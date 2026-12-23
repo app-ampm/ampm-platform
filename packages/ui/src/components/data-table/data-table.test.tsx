@@ -154,6 +154,35 @@ describe("DataTable", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("leaves a row with nothing to open alone: a total under the rows that do", async () => {
+    const open = jest.fn();
+    await renderWithProviders(
+      <DataTable
+        columns={COLUMNS}
+        rows={ROWS}
+        keyExtractor={(row) => row.id}
+        rowLink={(row) => (row.id === "a" ? { onPress: () => open(row.id) } : undefined)}
+        rowAccessibilityLabel={(row) => row.name}
+      />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Alpha" }));
+    expect(open).toHaveBeenCalledWith("a");
+    expect(screen.queryByRole("button", { name: "Beta" })).toBeNull();
+  });
+
+  it.each([1024, 390])("marks a column of AMPM's own figures, %i wide", async (width) => {
+    mockWindow.width = width;
+    const [name, count] = COLUMNS as [DataTableColumn<Row>, DataTableColumn<Row>];
+    await renderWithProviders(
+      <DataTable
+        columns={[name, { ...count, header: "Our cost", internal: true }]}
+        rows={ROWS.slice(0, 1)}
+        keyExtractor={(row) => row.id}
+      />,
+    );
+    expect(screen.getByLabelText("Our cost, only the team sees this")).toBeOnTheScreen();
+  });
+
   it("marks the open row with a bar and a tint, and says it is the current one", async () => {
     await renderWithProviders(
       <DataTable

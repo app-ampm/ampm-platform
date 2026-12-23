@@ -58,10 +58,9 @@ export function AskForChanges(props: AskForChangesProps) {
     <>
       <Button
         variant="secondary"
-        fullWidth
         loading={isSending}
         onPress={changes.open}
-        className="flex-1"
+        className="flex-auto"
         testID={`${testID}-changes`}
       >
         Ask for changes

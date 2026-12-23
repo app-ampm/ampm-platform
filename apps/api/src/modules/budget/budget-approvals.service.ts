@@ -124,17 +124,17 @@ export class BudgetApprovals {
       }
       const approvedAmount = moneyToDecimalString(approved);
       if (row.approvedAmount.equals(approvedAmount)) return toTeamLine(row);
-      const changed = await this.lines.update(
-        lineId,
-        { approvedAmount },
-        staffId(principal),
-        held.tx,
-      );
+      // The plan was what they agreed to, so it is put right with it; one the team has moved since stays theirs.
+      const planned = row.estimateAmount?.equals(row.approvedAmount)
+        ? { estimateAmount: approvedAmount }
+        : {};
+      const settled = { approvedAmount, ...planned };
+      const changed = await this.lines.update(lineId, settled, staffId(principal), held.tx);
       await this.writes.record(held, {
         action: "update",
         entityId: lineId,
         before: { approvedAmount: row.approvedAmount.toFixed(2) },
-        after: { approvedAmount, override: true, reason },
+        after: { ...settled, override: true, reason },
       });
       return toTeamLine(changed);
     });

@@ -33,10 +33,10 @@ export const MAX_BUDGET_LINES = 500;
 /** The most lines shared with the family, or put to it, in one go. */
 export const MAX_BUDGET_LINES_AT_ONCE = 100;
 
-/** The largest amount the numeric(14,2) columns hold, in paise. */
-const MAX_AMOUNT = 99_999_999_999_999;
+/** The largest amount a line holds, in paise: what its numeric(14,2) columns do. */
+export const MAX_BUDGET_AMOUNT = 99_999_999_999_999;
 const budgetAmount = money.refine(
-  ({ minor }) => minor >= 0 && minor <= MAX_AMOUNT,
+  ({ minor }) => minor >= 0 && minor <= MAX_BUDGET_AMOUNT,
   "Enter an amount of zero or more",
 );
 
@@ -73,6 +73,15 @@ const teamLineFields = {
   clientVisible: z.boolean(),
   /** The amount the family last said yes to: another figure than `approved` once Finance corrected it. */
   agreed: money.nullable(),
+  /** The hotel's proposal the line was made from, which the family had accepted; null for any other line. */
+  proposal: z
+    .object({
+      enquiryId: uuid,
+      versionNumber: z.number().int(),
+      amount: money,
+      acceptedAt: isoDateTime.nullable(),
+    })
+    .nullable(),
   /** What the family was last asked about it, answered or not; null when it never was. */
   asked: z
     .object({

@@ -1,6 +1,6 @@
 /*
- * The budget of Rhea's wedding (module G, D-322): what its family has approved, what they only see so far, and
- * what the team still keeps to itself, with what each costs AMPM. Synthetic throughout (data.md). Made once,
+ * The budget of Rhea's wedding (module G, D-322): what its family has approved, what they are asked about, what
+ * they only see so far, and what the team still keeps to itself, with what each costs AMPM. Synthetic throughout (data.md). Made once,
  * for a wedding with no line at all, so re-seeding never undoes what was done with it since.
  */
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -17,7 +17,7 @@ interface SeedLine {
   /** In whole rupees: what is planned, and what it costs AMPM; null while nobody knows. */
   readonly planned: number | null;
   readonly pays: number | null;
-  readonly stands: "approved" | "shared" | "kept";
+  readonly stands: "approved" | "asked" | "shared" | "kept";
   readonly internalNotes?: string;
 }
 
@@ -47,7 +47,7 @@ const LINES: readonly SeedLine[] = [
     side: "vendor",
     planned: 380_000,
     pays: 265_000,
-    stands: "shared",
+    stands: "asked",
   },
   {
     category: "music_and_artists",
@@ -77,13 +77,15 @@ const LINES: readonly SeedLine[] = [
   },
 ];
 
-/** The family's yes to a line a while ago: the version they were asked about, and the answer that locked it. */
-async function approve(
+/** A line put to the family: the version they were asked about a while ago, and their yes where they gave it. */
+async function ask(
   prisma: PrismaClient,
   { projectId, leadUserId, clientUserId }: SeedWedding,
   line: { readonly id: string; readonly title: string; readonly amount: number },
+  isAgreed: boolean,
 ): Promise<void> {
-  const decidedAt = new Date(Date.now() - 6 * DAY_MS);
+  const requestedAt = new Date(Date.now() - (isAgreed ? 8 : 2) * DAY_MS);
+  const decidedAt = isAgreed ? new Date(requestedAt.getTime() + 2 * DAY_MS) : null;
   const version = await prisma.budgetLineVersion.create({
     data: {
       budgetLineId: line.id,
@@ -100,19 +102,23 @@ async function approve(
       recordId: version.id,
       versionNumber: 1,
       requestedByUserId: leadUserId,
-      requestedAt: new Date(decidedAt.getTime() - 2 * DAY_MS),
-      answerBy: new Date(decidedAt.getTime() + 5 * DAY_MS),
-      status: "approved",
+      requestedAt,
+      answerBy: new Date(requestedAt.getTime() + 7 * DAY_MS),
+      status: isAgreed ? "approved" : "submitted",
       decidedAt,
       createdBy: leadUserId,
-      decisions: { create: { approverUserId: clientUserId, decision: "approved", decidedAt } },
+      ...(decidedAt && {
+        decisions: { create: { approverUserId: clientUserId, decision: "approved", decidedAt } },
+      }),
     },
   });
   const approvalId = approval.id;
   await prisma.budgetLineVersion.update({ where: { id: version.id }, data: { approvalId } });
   await prisma.budgetLine.update({
     where: { id: line.id },
-    data: { status: "approved", approvedAmount: line.amount, approvalId },
+    data: isAgreed
+      ? { status: "approved", approvedAmount: line.amount, approvalId }
+      : { status: "proposed" },
   });
 }
 
@@ -143,8 +149,9 @@ export async function seedWeddingBudget(prisma: PrismaClient, wedding: SeedWeddi
       },
       select: { id: true },
     });
-    if (stands === "approved" && planned !== null) {
-      await approve(prisma, wedding, { id, title: line.title, amount: planned });
+    if ((stands === "approved" || stands === "asked") && planned !== null) {
+      const put = { id, title: line.title, amount: planned };
+      await ask(prisma, wedding, put, stands === "approved");
     }
   }
 }

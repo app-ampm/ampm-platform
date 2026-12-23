@@ -3,7 +3,9 @@ import type { Href } from "expo-router";
 import {
   approvalProgress,
   capitalised,
+  clientAmount,
   countWord,
+  formatAmount,
   formatShortDay,
   indiaDate,
   listInWords,
@@ -138,25 +140,35 @@ const KIND: Readonly<Record<ApprovalRecordType, string>> = {
   client_request: "Request",
 };
 
-type Asked = Pick<ClientApproval, "recordType" | "versionNumber" | "requestedBy">;
+type Asked = Pick<ClientApproval, "recordType" | "amount" | "versionNumber" | "requestedBy">;
 
 /**
- * What it is, which version, and who at AMPM asked.
+ * What it is, for how much where that is what they are asked, which version, and who at AMPM asked.
  *
  * @example
  * versionLine(approval); // "Hotel proposal, version 3, from Ishaan"
+ * versionLine(flowers); // "Budget, ₹2,40,000, version 1, from Farah"
  */
-export const versionLine = ({ recordType, versionNumber, requestedBy }: Asked): string =>
-  `${KIND[recordType]}, version ${versionNumber}, from ${given(requestedBy.name)}`;
+export function versionLine({ recordType, amount, versionNumber, requestedBy }: Asked): string {
+  const price = amount ? `, ${formatAmount(clientAmount(amount.minor))}` : "";
+  return `${KIND[recordType]}${price}, version ${versionNumber}, from ${given(requestedBy.name)}`;
+}
 
 /** The family's own page of each kind of record; a kind with none yet can't be opened. */
-const PAGES: Readonly<Partial<Record<ApprovalRecordType, (recordId: string) => Href>>> = {
-  hotel_proposal: (id) => ({ pathname: "/portal/proposals/[id]", params: { id } }),
+const PAGES: Readonly<Partial<Record<ApprovalRecordType, (approval: ClientApproval) => Href>>> = {
+  hotel_proposal: ({ recordId }) => ({
+    pathname: "/portal/proposals/[id]",
+    params: { id: recordId },
+  }),
+  budget_line: ({ wedding, opens }) => ({
+    pathname: "/portal/wedding/budget/[lineId]",
+    params: { lineId: opens.entityId, wedding: wedding.id },
+  }),
 };
 
 /** Where the family looks at what they are asked, and answers it. */
-export const approvalHref = ({ recordType, recordId }: ClientApproval): Href | null =>
-  PAGES[recordType]?.(recordId) ?? null;
+export const approvalHref = (approval: ClientApproval): Href | null =>
+  PAGES[approval.recordType]?.(approval) ?? null;
 
 /**
  * Under the buttons: when an answer is wanted, what a yes does, and who else can give it.
@@ -165,7 +177,8 @@ export const approvalHref = ({ recordType, recordId }: ClientApproval): Href | n
  * decideNote(approval, me, now); // "Please answer by 13 Nov. Your yes locks this version. Either you or Kabir can decide."
  */
 export function decideNote(approval: ClientApproval, readerId: string, now: Date): string {
-  const { answerBy, requiredDecisions, answers } = approval;
+  const { answerBy, requiredDecisions, answers, amount } = approval;
+  const locks = `Your yes locks this ${amount ? "amount" : "version"}.`;
   const others = othersToAnswer(approval, readerId);
   const said = whoSaid(approval, readerId, "approved");
   const { isPast, name } = dueDay(answerBy, now);
@@ -173,12 +186,12 @@ export function decideNote(approval: ClientApproval, readerId: string, now: Date
   if (requiredDecisions > 1) {
     const both =
       answers.length > 0
-        ? `${capitalised(listInWords(said))} said yes. Your yes locks this version.`
+        ? `${capitalised(listInWords(said))} said yes. ${locks}`
         : `You and ${others[0] ?? "one more of you"} both need to say yes.`;
     return `${due} ${both}`;
   }
   const either = others.length > 0 ? ` Either you or ${eitherOf(others)} can decide.` : "";
-  return `${due} Your yes locks this version.${either}`;
+  return `${due} ${locks}${either}`;
 }
 
 /** Why the reader isn't asked for an answer to something that still waits. */

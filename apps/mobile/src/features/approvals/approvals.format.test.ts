@@ -1,5 +1,6 @@
 import type { ClientApproval } from "@ampm/core";
 
+import { FLOWERS_ASK, LINE_ID } from "../own-weddings/family-budget.fixtures";
 import { answered, APPROVAL, KABIR, LATER, SECOND_YES, YOU } from "./approvals.fixtures";
 import {
   alsoSeenBy,
@@ -151,5 +152,14 @@ describe("the tab and the home's card", () => {
     const menu: ClientApproval = { ...APPROVAL, recordType: "menu_version" };
     expect(approvalHref(menu)).toBeNull();
     expect(versionLine(menu)).toBe("Menu, version 3, from Ishaan");
+  });
+
+  it("says how much a line of the budget is for, and opens it on its wedding (D-323)", () => {
+    expect(versionLine(FLOWERS_ASK)).toBe("Budget, ₹2,40,000, version 1, from Ishaan");
+    expect(plain(decideNote(FLOWERS_ASK, you, NOW))).toContain("Your yes locks this amount.");
+    expect(approvalHref(FLOWERS_ASK)).toEqual({
+      pathname: "/portal/wedding/budget/[lineId]",
+      params: { lineId: LINE_ID, wedding: FLOWERS_ASK.wedding.id },
+    });
   });
 });

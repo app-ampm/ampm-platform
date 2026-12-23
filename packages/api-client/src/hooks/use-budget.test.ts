@@ -10,6 +10,11 @@ import {
   useWeddingBudgetCosts,
 } from "./use-budget";
 import {
+  useAddBudgetProposal,
+  useBudgetLineHistory,
+  useBudgetProposals,
+} from "./use-budget-behind";
+import {
   useBudgetCategories,
   useCreateBudgetCategory,
   useUpdateBudgetCategory,
@@ -20,7 +25,7 @@ import {
   useShareBudgetLines,
   useTakeBackBudgetAsk,
 } from "./use-budget-family";
-import { useClientBudget } from "./use-client-budget";
+import { useClientBudget, useClientBudgetLine } from "./use-client-budget";
 
 /* A wedding's budget: what is asked for and where it is kept, what is sent, and what is read again after. */
 
@@ -105,6 +110,24 @@ describe("what is read of a budget", () => {
       ["projects", "weddings", PROJECT, "budget"],
     ],
     [
+      "one line's history",
+      () => useBudgetLineHistory(PROJECT, LINE),
+      `${PATH}/lines/${LINE}/history`,
+      [...KEY, LINE, "history"],
+    ],
+    [
+      "the proposals it can take",
+      () => useBudgetProposals(PROJECT),
+      `${PATH}/proposals`,
+      [...KEY, "proposals"],
+    ],
+    [
+      "one line of the family's own",
+      () => useClientBudgetLine(PROJECT, LINE),
+      `/projects/weddings/${PROJECT}/budget/lines/${LINE}`,
+      ["projects", "weddings", PROJECT, "budget", LINE],
+    ],
+    [
       "the categories",
       () => useBudgetCategories(),
       "/projects-admin/budget-categories",
@@ -133,6 +156,13 @@ describe("what is changed", () => {
       "PATCH",
       `/lines/${LINE}`,
       { side: null },
+    ],
+    [
+      "takes an accepted proposal",
+      () => useAddBudgetProposal(PROJECT),
+      "POST",
+      "/proposals",
+      { proposalId: LINE, categoryId: LINE },
     ],
     ["shares", () => useShareBudgetLines(PROJECT), "POST", "/sharing", { lineIds: [LINE] }],
     ["asks", () => useAskAboutBudget(PROJECT), "POST", "/approvals", { lineIds: [LINE] }],

@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
-  MAX_BUDGET_LINES,
   type BudgetLineCreateRequest,
   type BudgetLineInternalView,
   type BudgetLineUpdateRequest,
@@ -13,7 +12,6 @@ import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { withItsFunction } from "../../db/wedding-functions.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
-import { BudgetCategoriesRepository } from "./budget-categories.repository.js";
 import {
   BudgetLinesRepository,
   type BudgetLineData,
@@ -21,7 +19,7 @@ import {
 } from "./budget-lines.repository.js";
 import { asStored, toData, toPatch, toTeamLine } from "./budget-lines.view.js";
 import type { LineOnWedding } from "./budget-reads.service.js";
-import { BudgetWrites, type HeldBudget } from "./budget-writes.service.js";
+import { BudgetWrites } from "./budget-writes.service.js";
 
 /** What the family was asked to say yes to: while they decide, none of it changes under them. */
 const ASKED_ABOUT = ["categoryId", "functionId", "title", "description", "estimateAmount"] as const;
@@ -40,7 +38,6 @@ export class BudgetLinesService {
   constructor(
     private readonly writes: BudgetWrites,
     private readonly lines: BudgetLinesRepository,
-    private readonly categories: BudgetCategoriesRepository,
   ) {}
 
   async create(
@@ -54,8 +51,8 @@ export class BudgetLinesService {
     if (request.cost !== undefined) assertCost(principal, projectId, [request.side]);
     const data = toData(request);
     const write = this.writes.on(principal, access, projectId, async (held) => {
-      await this.assertRoom(held);
-      await this.assertCategory(held, data.categoryId);
+      await this.writes.assertRoom(held);
+      await this.writes.assertCategory(held, data.categoryId);
       const row = await this.lines.create(projectId, data, staffId(principal), held.tx);
       await this.writes.record(held, { action: "create", entityId: row.id, after: data });
       return row;
@@ -79,7 +76,7 @@ export class BudgetLinesService {
       if (!isChanged({ before, after })) return row;
       assertSide(reach, after.side === undefined ? row.side : after.side);
       assertNotAsked(row, after);
-      if (after.categoryId !== undefined) await this.assertCategory(held, after.categoryId);
+      if (after.categoryId !== undefined) await this.writes.assertCategory(held, after.categoryId);
       const changed = await this.lines.update(lineId, after, staffId(principal), held.tx);
       await this.writes.record(held, { action: "update", entityId: lineId, before, after });
       return changed;
@@ -100,16 +97,6 @@ export class BudgetLinesService {
       const before = asStored(row);
       await this.writes.record(held, { action: "delete", entityId: row.id, before });
     });
-  }
-
-  private async assertRoom({ projectId, tx }: HeldBudget): Promise<void> {
-    if ((await this.lines.count(projectId, tx)) < MAX_BUDGET_LINES) return;
-    throw errors.conflict(`A budget holds ${MAX_BUDGET_LINES} lines at most`);
-  }
-
-  private async assertCategory({ tx }: HeldBudget, id: string): Promise<void> {
-    if (await this.categories.isInUse(id, tx)) return;
-    throw errors.validation([{ path: "categoryId", message: "Choose a category" }]);
   }
 }
 

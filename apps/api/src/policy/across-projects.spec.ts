@@ -72,6 +72,7 @@ const SIDED = [
   "BudgetController.budget",
   "BudgetController.budgetWithCosts",
   "BudgetController.line",
+  "BudgetController.lineHistory",
   "BudgetController.lineWithCost",
   "BudgetController.update",
   "BudgetFamilyController.correct",

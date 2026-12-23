@@ -50,6 +50,7 @@ export const uiCopy = {
   },
   internalPanel: {
     label: "Only the team sees this",
+    figure: (words: string): string => `${words}, only the team sees this`,
   },
   screenHeader: {
     back: "Back",

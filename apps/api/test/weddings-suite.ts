@@ -6,6 +6,7 @@ import type { HotelEnquiryStatus, Prisma } from "../src/generated/prisma/client.
 import { startApi } from "./start-api.js";
 import {
   removeTestApprovals,
+  removeTestBudgets,
   removeTestRequests,
   removeTestTasks,
   removeTestWeddings,
@@ -104,7 +105,8 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     const ofTheirs = { where: { enquiry: { accountId } } };
     await prisma.bookingMilestone.deleteMany(ofTheirs);
     await prisma.siteVisit.deleteMany(ofTheirs);
-    // A line goes with its proposal, and a proposal before the approval it names.
+    // A line goes with its proposal, and a proposal before the approval it names but after the budget it made.
+    await removeTestBudgets(prisma, tag);
     await prisma.hotelProposalLine.deleteMany({
       where: { proposal: { enquiry: { accountId } } },
     });

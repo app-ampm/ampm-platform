@@ -33,6 +33,9 @@ const TEAM_SELECT = {
   clientVisible: true,
   approvalId: true,
   approval: { select: { budgetAsk: { select: { amount: true } } } },
+  hotelProposal: {
+    select: { enquiryId: true, versionNumber: true, clientTotalAmount: true, decidedAt: true },
+  },
   internalNotes: true,
   updatedAt: true,
 } as const satisfies Prisma.BudgetLineSelect;
@@ -50,6 +53,14 @@ export interface BudgetLineData {
   readonly side: BudgetLineRow["side"];
   readonly internalCostEstimate: string | null;
   readonly internalNotes: string | null;
+}
+
+/** What a line has from the start when the family agreed to it elsewhere: in a hotel's proposal. */
+interface AgreedElsewhere {
+  readonly status: BudgetLineStatus;
+  readonly approvedAmount: string;
+  readonly clientVisible: boolean;
+  readonly hotelProposalId: string;
 }
 
 /** A change of a line: what the team edits, whether the family sees it, or where it stands. */
@@ -131,9 +142,29 @@ export class BudgetLinesRepository {
     return tx.budgetLine.count({ where: { projectId, deletedAt: null } });
   }
 
+  /** One line of those the family sees; null for any other. */
+  sharedOne(projectId: string, id: string): Promise<ClientLineRow | null> {
+    return this.prisma.budgetLine.findFirst({
+      where: { id, projectId, clientVisible: true, deletedAt: null },
+      select: CLIENT_SELECT,
+    });
+  }
+
+  /** Which of these hotels' proposals a line was made from already. */
+  async madeFrom(
+    proposalIds: readonly string[],
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<ReadonlySet<string>> {
+    const lines = await tx.budgetLine.findMany({
+      where: { hotelProposalId: { in: [...proposalIds] } },
+      select: { hotelProposalId: true },
+    });
+    return new Set(lines.flatMap(({ hotelProposalId }) => hotelProposalId ?? []));
+  }
+
   create(
     projectId: string,
-    data: BudgetLineData,
+    data: BudgetLineData | (BudgetLineData & AgreedElsewhere),
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<BudgetLineRow> {

@@ -3,6 +3,7 @@ export type StaffNoticeSubject =
   | "enquiry"
   | "enquiries"
   | "wedding"
+  | "budget"
   | "request"
   | "task"
   | "lead"

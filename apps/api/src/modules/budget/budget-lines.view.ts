@@ -51,13 +51,24 @@ function askedOf({ versions: [last] }: ClientLineRow): BudgetLineInternalView["a
   };
 }
 
+/** The hotel's proposal it was made from, at the price the family accepted. */
+function proposalOf({ hotelProposal }: BudgetLineRow): BudgetLineInternalView["proposal"] {
+  if (!hotelProposal) return null;
+  const { enquiryId, versionNumber, clientTotalAmount, decidedAt } = hotelProposal;
+  const acceptedAt = decidedAt?.toISOString() ?? null;
+  return { enquiryId, versionNumber, amount: toClientMoney(clientTotalAmount), acceptedAt };
+}
+
 /** One line for the team (TW-36), with nothing of what it costs AMPM. */
 export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
+  const proposal = proposalOf(row);
   return {
     ...shared(row),
     side: row.side,
     clientVisible: row.clientVisible,
-    agreed: priced(row.approval?.budgetAsk?.amount ?? null),
+    // Their yes to the line itself is the later one: a line made from a proposal starts from that.
+    agreed: priced(row.approval?.budgetAsk?.amount ?? null) ?? proposal?.amount ?? null,
+    proposal,
     asked: askedOf(row),
     internalNotes: row.internalNotes,
     updatedAt: row.updatedAt.toISOString(),

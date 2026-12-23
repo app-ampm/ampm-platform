@@ -1,9 +1,13 @@
+import type { Href } from "expo-router";
+
 import { useStaffAccess } from "@ampm/api-client";
 import type { StaffApproval, WeddingProjectStaffView } from "@ampm/core";
 import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { versionLine } from "@/features/approvals/approvals.format";
 import { RecordPicture } from "@/features/approvals/record-picture";
+import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
+import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { AnswerDay } from "./answer-day";
@@ -11,28 +15,41 @@ import { ApprovalAnswers } from "./approval-answers";
 import { answerChip, askedLine } from "./tracker.format";
 import { useApprovalPermissions } from "./use-approval-permissions";
 
-/** The enquiry its proposal is worked on, for someone who reads enquiries. */
-function OpenRecord({ approval }: { readonly approval: StaffApproval }) {
-  const link = usePageLink();
-  const canRead = useStaffAccess().holds("consultancy.enquiries.read");
+interface ApprovalOf {
+  readonly wedding: WeddingProjectStaffView;
+  readonly approval: StaffApproval;
+}
+
+/** Where the team works on what was asked, and what the way there says; null for someone who may not go. */
+function useRecordPage({ wedding, approval }: ApprovalOf): { href: Href; label: string } | null {
+  const readsEnquiries = useStaffAccess().holds("consultancy.enquiries.read");
+  const { canOpen: readsBudget } = useBudgetPermissions(wedding);
   const { entityType, entityId } = approval.opens;
-  if (!canRead || entityType !== "hotel_enquiry") return null;
+  if (entityType === "hotel_enquiry" && readsEnquiries) {
+    return { href: `/enquiries/${entityId}`, label: "Open the proposal" };
+  }
+  if (entityType !== "budget_line" || !readsBudget) return null;
+  return { href: weddingBudgetLineHref(wedding.id, entityId), label: "Open the budget line" };
+}
+
+function OpenRecord(of: ApprovalOf) {
+  const link = usePageLink();
+  const page = useRecordPage(of);
+  if (!page) return null;
   return (
     <Button
       variant="secondary"
       fullWidth
       iconEnd="arrow-right"
-      {...link(`/enquiries/${entityId}`)}
+      {...link(page.href)}
       testID="approval-open-record"
     >
-      Open the proposal
+      {page.label}
     </Button>
   );
 }
 
-export interface ApprovalDetailsProps {
-  readonly wedding: WeddingProjectStaffView;
-  readonly approval: StaffApproval;
+export interface ApprovalDetailsProps extends ApprovalOf {
   readonly onClose: () => void;
 }
 
@@ -54,7 +71,7 @@ export function ApprovalDetails({ wedding, approval, onClose }: ApprovalDetailsP
       {canChase && approval.status === "submitted" ? (
         <AnswerDay key={approval.answerBy} approval={approval} onMoved={onClose} />
       ) : null}
-      <OpenRecord approval={approval} />
+      <OpenRecord wedding={wedding} approval={approval} />
     </Stack>
   );
 }

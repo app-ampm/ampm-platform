@@ -63,6 +63,13 @@ export class ClientApprovalsService {
     return view;
   }
 
+  /** Those of these approvals the caller's family may read, in the order they are named. */
+  async ofRecords(principal: Principal, approvalIds: readonly string[]): Promise<ClientApproval[]> {
+    if (approvalIds.length === 0) return [];
+    const { userId, scope } = this.family(principal);
+    return this.views(principal, userId, await this.approvals.named(approvalIds, scope));
+  }
+
   async decide(
     principal: Principal,
     id: string,

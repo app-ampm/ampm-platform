@@ -52,8 +52,8 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   ),
   "budget.answered": say(
     "A family answered about their budget",
-    "Open the wedding to see what they said.",
-    "wedding",
+    "Open the budget to see what they said.",
+    "budget",
     "beside",
   ),
 };

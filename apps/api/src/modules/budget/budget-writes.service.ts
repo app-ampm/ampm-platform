@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors } from "@ampm/core";
+import { errors, MAX_BUDGET_LINES } from "@ampm/core";
 import type { BudgetReach } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
@@ -8,6 +8,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService, type AuditInput } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { BudgetCategoriesRepository } from "./budget-categories.repository.js";
 import { BudgetLinesRepository, type BudgetLineRow } from "./budget-lines.repository.js";
 
 /** A wedding's budget held still by the transaction that changes it. */
@@ -27,6 +28,7 @@ export class BudgetWrites {
     private readonly prisma: PrismaService,
     private readonly records: WeddingRecords,
     private readonly lines: BudgetLinesRepository,
+    private readonly categories: BudgetCategoriesRepository,
     private readonly audit: AuditService,
   ) {}
 
@@ -59,6 +61,18 @@ export class BudgetWrites {
     const rows = await this.lines.among(held.projectId, ids, reach, held.tx);
     if (rows.length !== ids.length) throw errors.notFound();
     return rows;
+  }
+
+  /** Refuses one line more than a budget holds (409). */
+  async assertRoom({ projectId, tx }: HeldBudget): Promise<void> {
+    if ((await this.lines.count(projectId, tx)) < MAX_BUDGET_LINES) return;
+    throw errors.conflict(`A budget holds ${MAX_BUDGET_LINES} lines at most`);
+  }
+
+  /** Refuses a category that is not there, or retired. */
+  async assertCategory({ tx }: HeldBudget, id: string): Promise<void> {
+    if (await this.categories.isInUse(id, tx)) return;
+    throw errors.validation([{ path: "categoryId", message: "Choose a category" }]);
   }
 
   /** Every change of an amount, or of what the family sees, is audited (permission-matrix §9). */

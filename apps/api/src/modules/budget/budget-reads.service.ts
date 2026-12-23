@@ -66,6 +66,11 @@ export class BudgetReads {
     return toFinanceLine(await this.require(principal, access, at, reach));
   }
 
+  /** Refuses, as one that is not there, a line the caller does not read. */
+  async assertReads(principal: Principal, access: Access, at: LineOnWedding): Promise<void> {
+    await this.require(principal, access, at, readReach(principal, at.projectId));
+  }
+
   private async require(
     principal: Principal,
     access: Access,

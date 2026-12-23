@@ -137,6 +137,16 @@ export class ApprovalsRepository {
     return { rows: page, nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null };
   }
 
+  /** Those of these approvals the scope reaches, in the order they are named. */
+  async named(ids: readonly string[], scope: Prisma.ApprovalWhereInput): Promise<ApprovalRow[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.prisma.approval.findMany({
+      where: { AND: [READABLE, scope, { id: { in: [...ids] } }] },
+      select: APPROVAL_SELECT,
+    });
+    return ids.flatMap((id) => rows.filter((row) => row.id === id));
+  }
+
   /** One approval the caller's scope reaches; null is the 404 of one that is not there. */
   find(id: string, scope: Prisma.ApprovalWhereInput): Promise<ApprovalRow | null> {
     return this.prisma.approval.findFirst({

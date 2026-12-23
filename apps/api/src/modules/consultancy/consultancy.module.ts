@@ -8,6 +8,7 @@ import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { MediaModule } from "../media/media.module.js";
+import { AcceptedProposalsRepository } from "./accepted-proposals.repository.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryRaise } from "./enquiry-raise.service.js";
@@ -139,9 +140,11 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     ClientRemindersService,
     EnquiryCounts,
     EnquiryLinks,
+    AcceptedProposalsRepository,
   ],
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
-  // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304).
-  exports: [EnquiryRaise, EnquiryCounts, EnquiryLinks],
+  // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304);
+  // a wedding's budget is filled from the proposals its family accepted (D-323).
+  exports: [EnquiryRaise, EnquiryCounts, EnquiryLinks, AcceptedProposalsRepository],
 })
 export class ConsultancyModule {}

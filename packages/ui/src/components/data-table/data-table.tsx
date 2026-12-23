@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import { cn } from "../../lib/cn";
 import type { PressTarget } from "../link/page-press";
 import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
-import { Text } from "../text";
+import { ColumnHeading } from "./column-heading";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
 import { DataTableStacked } from "./data-table-stacked";
 import { useTableWidth } from "./use-table-width";
@@ -22,6 +22,8 @@ export interface DataTableColumn<Row> {
   readonly grow?: boolean | undefined;
   /** `end` right-aligns the column, for dates, counts and money. */
   readonly align?: "start" | "end" | undefined;
+  /** AMPM's own figures, which no client reads: a closed eye before the heading, and an `InternalFigure` in each cell. */
+  readonly internal?: boolean | undefined;
   readonly render: (row: Row) => ReactNode;
   /**
    * For the last column of a table whose rows open something: whether this row's cell holds a button of its
@@ -38,9 +40,9 @@ export interface DataTableProps<Row> {
   readonly onRowPress?: ((row: Row) => void) | undefined;
   /**
    * The page a row opens, in place of `onRowPress`: each row is then a link, a real one in a browser. A
-   * row that opens a pop-up instead gives its `onPress` alone.
+   * row that opens a pop-up instead gives its `onPress` alone, and one that opens nothing (a total) none.
    */
-  readonly rowLink?: ((row: Row) => PressTarget) | undefined;
+  readonly rowLink?: ((row: Row) => PressTarget | undefined) | undefined;
   readonly rowAccessibilityLabel?: ((row: Row) => string) | undefined;
   /** The open row's key, when a detail beside the table shows it (T12's role in the side column). */
   readonly selectedKey?: string | undefined;
@@ -94,9 +96,7 @@ function HeaderRow<Row>({ columns }: { readonly columns: readonly DataTableColum
               column.align === "end" && "items-end",
             )}
           >
-            <Text variant="eyebrow" tone="muted" numberOfLines={1}>
-              {column.header}
-            </Text>
+            <ColumnHeading header={column.header} internal={column.internal} />
           </View>
         );
       })}

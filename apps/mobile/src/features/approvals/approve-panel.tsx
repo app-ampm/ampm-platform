@@ -26,12 +26,12 @@ export interface ApprovePanelProps {
     AskForChangesProps,
     "description" | "placeholder" | "isSending" | "onSend"
   >;
-  readonly no: Pick<SayNoProps, "title" | "isSending" | "onSend">;
+  readonly no: Pick<SayNoProps, "title" | "whyPlaceholder" | "isSending" | "onSend">;
   /** Begins the test ids: `proposal` for `proposal-accept`, `proposal-changes` and `proposal-decline`. */
   readonly testID: string;
 }
 
-/** Changes and no, side by side: even on a phone, the longer words wider at a desk. */
+/** Changes and no, side by side even on a phone: each as wide as its words ask, and what is left shared. */
 function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
   const { isWide } = useWindowClass();
   const ask = <AskForChanges {...changes} recordId={recordId} testID={testID} />;

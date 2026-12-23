@@ -1671,8 +1671,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-36.2 Approved amounts are locked
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Once the family has approved a line, correct its amount as PM (a), SA and HT; as FA with a reason. Send an approved amount in an ordinary edit of the line.
-- **Expected.** 409 for PM, SA and HT, saying it is locked; the FA correction succeeds with an audit event marked override, with the reason and both amounts. The edit is a 400: no edit of a line carries that field.
-- **References.** Field-matrix budget_lines.approved_amount; D-322.
+- **Expected.** 409 for PM, SA and HT, saying it is locked; the FA correction succeeds with an audit event marked override, with the reason and both amounts. The edit is a 400: no edit of a line carries that field. A planned amount that was the same moves with the correction; one the team has changed since stays. A line made from an accepted hotel proposal is approved at its price from the start, once for each proposal, and is locked the same way.
+- **References.** Field-matrix budget_lines.approved_amount; D-322, D-323.
 
 #### AC-36.3 Invoice arithmetic and GST fields (dormant: AMPM does not issue GST invoices from the platform, Q16)
 - **Type and priority.** Unit and API integration, P1 if activated, Phase 2, automated (V-12 dropped).

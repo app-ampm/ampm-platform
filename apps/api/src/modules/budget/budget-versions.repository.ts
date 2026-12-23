@@ -17,6 +17,12 @@ export type BudgetVersionRow = Prisma.BudgetLineVersionGetPayload<{
   select: typeof VERSION_SELECT;
 }>;
 
+/** One time the family was asked about a line, in the words of that time. */
+export interface AskedVersion {
+  readonly description: string | null;
+  readonly approvalId: string;
+}
+
 type NewVersion = Pick<
   Prisma.BudgetLineVersionUncheckedCreateInput,
   "budgetLineId" | "versionNumber" | "title" | "description" | "amount"
@@ -40,6 +46,18 @@ export class BudgetVersionsRepository {
       where: { id, line: { deletedAt: null } },
       select: VERSION_SELECT,
     });
+  }
+
+  /** Each time the family was asked about one line, the newest first. */
+  async asked(budgetLineId: string): Promise<AskedVersion[]> {
+    const versions = await this.prisma.budgetLineVersion.findMany({
+      where: { budgetLineId, approvalId: { not: null }, deletedAt: null },
+      orderBy: { versionNumber: "desc" },
+      select: { description: true, approvalId: true },
+    });
+    return versions.flatMap(({ description, approvalId }) =>
+      approvalId === null ? [] : [{ description, approvalId }],
+    );
   }
 
   create(

@@ -426,7 +426,7 @@ sequenceDiagram
     Note over A: Creating version 3 later marks the approval superseded and requires a new one
 ```
 
-Hotel proposals on a wedding are the first to run it (2a, D-317). The vendor proposal joins in module 4 by registering its own kind of record; nothing in the approvals module changes. A budget line is the second (3a, D-322): its record is a version of the line, with the words and the amount the family was asked about, and their yes locks that amount in the same transaction. The team sees a wedding's approvals together (TW-43, D-318), and a module above asks the approvals module whether the key ones are in: that is how a wedding may start getting ready.
+Hotel proposals on a wedding are the first to run it (2a, D-317). The vendor proposal joins in module 4 by registering its own kind of record; nothing in the approvals module changes. A budget line is the second (3a, D-322): its record is a version of the line, with the words and the amount the family was asked about, and their yes locks that amount in the same transaction. A line can also be made from a hotel proposal the family accepted (3b, D-323): the budget module reads those through the consultancy module, never from its tables, and asks nobody twice. The team sees a wedding's approvals together (TW-43, D-318), and a module above asks the approvals module whether the key ones are in: that is how a wedding may start getting ready.
 
 ### 7.4 Signed document download
 

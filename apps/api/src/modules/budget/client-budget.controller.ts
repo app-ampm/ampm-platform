@@ -1,5 +1,5 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
-import { uuid, type ClientBudget } from "@ampm/core";
+import { uuid, type ClientBudget, type ClientBudgetLine } from "@ampm/core";
 import { z } from "zod";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
@@ -11,6 +11,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ClientBudgetService } from "./client-budget.service.js";
 
 const projectParam = z.object({ projectId: uuid });
+const lineParam = z.object({ projectId: uuid, lineId: uuid });
 
 /**
  * The family's budget (CP-24), behind the same switch as the team's. Not permission-keyed, like the rest of
@@ -28,5 +29,13 @@ export class ClientBudgetController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<ClientBudget> {
     return this.budget.read(principal, projectId);
+  }
+
+  @Get("lines/:lineId")
+  line(
+    @ZodParams(lineParam) { projectId, lineId }: z.infer<typeof lineParam>,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ClientBudgetLine> {
+    return this.budget.line(principal, projectId, lineId);
   }
 }

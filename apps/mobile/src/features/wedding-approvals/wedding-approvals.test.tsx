@@ -3,6 +3,7 @@ import { pickFile } from "@ampm/ui";
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { ASK } from "../wedding-budget/wedding-budget.test-utils";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import {
   priyasMe,
@@ -183,6 +184,22 @@ describe("writing an answer down for someone (AC-06.6)", () => {
     await press("answer-approval");
     await fireEvent.press(await screen.findByRole("radio", { name: /Bagh Mahal/ }));
     expect(await screen.findByText("Kabir Malhotra is the one still to answer.")).toBeOnTheScreen();
+  });
+});
+
+describe("what was asked", () => {
+  it("opens the line of the budget they were asked about, for how much (D-323)", async () => {
+    await renderWithApi(page, trackerApi(priyasMe(), [ASK]).fetch);
+    await fireEvent.press(await screen.findByText(ASK.title));
+    const open = await screen.findByTestId("approval-open-record");
+    // In the table, and over it in the sheet.
+    expect(screen.getAllByText("Budget, ₹10,00,000, version 1, from Ishaan")).toHaveLength(2);
+    expect(open).toHaveTextContent("Open the budget line");
+    await fireEvent.press(open);
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/weddings/[projectId]/budget/[lineId]",
+      params: { projectId: WEDDING_ID, lineId: ASK.opens.entityId },
+    });
   });
 });
 

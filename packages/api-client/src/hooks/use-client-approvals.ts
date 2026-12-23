@@ -10,6 +10,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
+import { CLIENT_WEDDINGS_QUERY_KEY } from "./use-client-weddings";
 import { approvalsSearch, type ApprovalsQuery } from "./use-approvals";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { HOTEL_ENQUIRIES_QUERY_KEY } from "./use-hotel-enquiries";
@@ -57,9 +58,9 @@ export function useClientApproval(approvalId: string) {
 }
 
 /**
- * Answer an approval: yes, a request for changes saying which, or no saying why. The answer may settle the
- * proposal it is about, so that, its enquiry and its comments are read again; and after a refusal too, since
- * another of the family may have answered first.
+ * Answer an approval: yes, a request for changes saying which, or no saying why. The answer may settle what
+ * it is about: a proposal, with its enquiry and its comments, or a line of the wedding's budget. Those are read
+ * again; and after a refusal too, since another of the family may have answered first.
  *
  *   const decide = useDecideApproval(approval);
  *   decide.mutate({ decision: "revision_requested", comment: "Ten rooms fewer, please" });
@@ -76,6 +77,7 @@ export function useDecideApproval({ id, recordId }: Pick<ClientApproval, "id" | 
       for (const queryKey of [
         CLIENT_APPROVALS_QUERY_KEY,
         HOTEL_ENQUIRIES_QUERY_KEY,
+        CLIENT_WEDDINGS_QUERY_KEY,
         hotelProposalQueryKey(recordId),
         proposalCommentsQueryKey(recordId, "client"),
       ]) {

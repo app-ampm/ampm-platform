@@ -3067,9 +3067,10 @@ model HotelProposal {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry  HotelEnquiry        @relation(fields: [enquiryId], references: [id])
-  lines    HotelProposalLine[]
-  approval Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  enquiry    HotelEnquiry        @relation(fields: [enquiryId], references: [id])
+  lines      HotelProposalLine[]
+  approval   Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  budgetLine BudgetLine?
 
   @@unique([enquiryId, versionNumber])
   @@index([enquiryId, status])
@@ -3863,6 +3864,8 @@ model BudgetLine {
   clientVisible        Boolean          @default(false) @map("client_visible")
   /// The approval whose yes set `approved_amount`; another one takes its place with the next yes.
   approvalId           String?          @unique @map("approval_id") @db.Uuid
+  /// The hotel's proposal the line was made from (D-323): the family accepted its price before the line was here.
+  hotelProposalId      String?          @unique @map("hotel_proposal_id") @db.Uuid
   internalNotes        String?          @map("internal_notes") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -3876,10 +3879,12 @@ model BudgetLine {
   weddingFunction WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
   category        BudgetCategory      @relation(fields: [categoryId], references: [id])
   approval        Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  hotelProposal   HotelProposal?      @relation(fields: [hotelProposalId], references: [id], onDelete: Restrict)
   versions        BudgetLineVersion[]
 
-  // CHECKs in raw SQL (20270116000000): no amount below zero; a line the family is asked about has its
-  // amount; an approved amount comes with its approval; and what the family was asked or approved, it sees.
+  // CHECKs in raw SQL (20270116000000, 20270117000000): no amount below zero; a line the family is asked about
+  // has its amount; an approved amount comes with its approval or the proposal they accepted; and what the
+  // family was asked or approved, it sees.
   @@index([projectId, categoryId])
   @@index([functionId, projectId])
   @@index([categoryId])

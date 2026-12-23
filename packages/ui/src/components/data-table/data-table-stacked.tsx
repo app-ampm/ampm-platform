@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { cn } from "../../lib/cn";
-import { Text } from "../text";
+import { ColumnHeading } from "./column-heading";
 import { rowPress, type DataTableProps } from "./data-table";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
 
@@ -40,9 +40,7 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
       {lead ? <View className="pl-2">{lead.render(row)}</View> : null}
       {facts.map((column) => (
         <View key={column.key} className="flex-row items-center justify-between gap-3 pl-2">
-          <Text variant="eyebrow" tone="muted" numberOfLines={1} className="shrink-0">
-            {column.header}
-          </Text>
+          <ColumnHeading header={column.header} internal={column.internal} className="shrink-0" />
           <View className="min-w-0 shrink items-end">{column.render(row)}</View>
         </View>
       ))}

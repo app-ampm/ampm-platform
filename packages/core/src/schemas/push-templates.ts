@@ -121,7 +121,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "approval.recorded": push("AMPM wrote down your answer", "Open it to check it is right."),
   "approval.settled": push("Your family has answered", "Open it to see what was decided."),
   "approval.sent": push("A family was asked for their answer", "You’ll hear when they give it."),
-  "budget.answered": push("A family answered about their budget", "Open the wedding to see it."),
+  "budget.answered": push("A family answered about their budget", "Open the budget to see it."),
   "request.question": push("AMPM has a question for you", "Open it to read it and write back."),
   "request.answered": push("AMPM has answered you", "Open what you asked for to read the answer."),
   "request.done": push("Something you asked for is done", "Open it to see what AMPM wrote."),

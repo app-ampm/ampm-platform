@@ -197,6 +197,7 @@ describe("writing to an approval", () => {
     expect(seen.invalidated).toEqual([
       CLIENT_APPROVALS_QUERY_KEY,
       ["consultancy", "enquiries"],
+      ["projects", "weddings"],
       ["consultancy", "proposals", PROPOSAL],
       ["proposal-comments", "client", PROPOSAL],
     ]);

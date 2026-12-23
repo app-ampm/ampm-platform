@@ -70,6 +70,11 @@ export class ApprovalsService {
     return row === null ? null : this.view(row);
   }
 
+  /** The approvals of a record with a history of them, in the order they are named; its reader reaches it. */
+  async ofRecords(approvalIds: readonly string[]): Promise<StaffApproval[]> {
+    return this.views(await this.approvals.named(approvalIds, {}));
+  }
+
   /** Moves the day to answer by. The reminder starts again, since the day it was for has changed. */
   async update(
     principal: Principal,

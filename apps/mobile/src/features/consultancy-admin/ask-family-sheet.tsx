@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-
-import { hasDayPassed, indiaDay, isIsoDate } from "@ampm/core";
+import { indiaDay } from "@ampm/core";
 import { Button, DateInput, Sheet, Stack, Text } from "@ampm/ui";
+
+import { useAnswerDay } from "@/features/wedding-approvals/use-answer-day";
 
 import { useSendProposal, type ProposalToSend } from "./use-send-proposal";
 
@@ -10,34 +10,8 @@ export interface AskFamilySheetProps extends ProposalToSend {
   readonly onClose: () => void;
 }
 
-/** What is wrong with the day; nothing with an empty one, which leaves it to the setting. */
-function dayFault(day: string, validUntil: string | null): string | undefined {
-  if (day === "") return undefined;
-  if (!isIsoDate(day)) return "Choose a day, or leave it empty";
-  if (hasDayPassed(day, new Date())) return "That day has already passed";
-  const isTooLate = validUntil !== null && day > validUntil;
-  return isTooLate ? "The offer ends before that day. Choose an earlier one" : undefined;
-}
-
 const WHO_IS_ASKED =
   "This is for a wedding, so everyone who approves for the family is asked for their answer.";
-
-/** The day being chosen, emptied each time the sheet opens; its fault shows once a send was blocked by it. */
-function useAnswerDay(open: boolean, validUntil: string | null) {
-  const [day, setDay] = useState("");
-  const [showsFault, setShowsFault] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    setDay("");
-    setShowsFault(false);
-  }, [open]);
-  const fault = dayFault(day, validUntil);
-  const isFine = (): boolean => {
-    setShowsFault(fault !== undefined);
-    return fault === undefined;
-  };
-  return { day, setDay, errorText: showsFault ? fault : undefined, isFine };
-}
 
 /**
  * Sending a proposal on a wedding asks its family to approve it (D-317), so it takes the day AMPM would like

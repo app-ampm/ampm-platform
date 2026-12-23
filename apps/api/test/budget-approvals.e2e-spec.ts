@@ -88,6 +88,9 @@ describe("What a family approves of its budget (e2e)", () => {
     }
     const corrected = await correct(FA, id, line.id);
     expect(corrected.body.data).toMatchObject({ approved: inr(90_000), agreed: inr(100_000) });
+    // What was planned was what they agreed to, so it is put right with it and nothing is left to ask.
+    expect(corrected.body.data.estimate).toEqual(inr(90_000));
+    expect((await budget.ask(id, [line.id])).status).toBe(409);
     expect((await budget.theirs(kiara, id)).total.approved).toEqual(inr(90_000));
     const audited = await auditsOf(budget.suite, line.id);
     expect(audited.at(-1)).toMatchObject({
@@ -95,10 +98,20 @@ describe("What a family approves of its budget (e2e)", () => {
       beforeJson: { approvedAmount: "1000.00" },
       afterJson: {
         approvedAmount: "900.00",
+        estimateAmount: "900.00",
         override: true,
         reason: "The family paid part of it directly",
       },
     });
+  });
+
+  it("leaves a plan the team has moved since as it is when Finance corrects the approved amount", async () => {
+    const { id, kiara, line } = await start("Replanned");
+    await budget.settle(id, line, kiara);
+    await change(id, line.id, { estimate: inr(120_000) });
+    const corrected = await correct(FA, id, line.id);
+    expect(corrected.body.data).toMatchObject({ approved: inr(90_000), estimate: inr(120_000) });
+    expect((await budget.ask(id, [line.id])).status).toBe(200);
   });
 
   it("keeps the question as it was put while they decide, and lets AMPM take it back", async () => {

@@ -1,12 +1,16 @@
 import { Controller, Delete, Get, HttpCode, Patch, Post, UseGuards } from "@nestjs/common";
 import {
+  budgetFromProposalRequest,
   budgetLineCreateRequest,
   budgetLineUpdateRequest,
   uuid,
+  type BudgetFromProposalRequest,
   type BudgetLineCreateRequest,
   type BudgetLineFinanceView,
+  type BudgetLineHistory,
   type BudgetLineInternalView,
   type BudgetLineUpdateRequest,
+  type BudgetProposalList,
   type WeddingBudget,
   type WeddingBudgetFinance,
 } from "@ampm/core";
@@ -22,7 +26,9 @@ import {
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
+import { BudgetHistory } from "./budget-history.service.js";
 import { BudgetLinesService } from "./budget-lines.service.js";
+import { BudgetProposals } from "./budget-proposals.service.js";
 import { BudgetReads } from "./budget-reads.service.js";
 
 const projectParam = z.object({ projectId: uuid });
@@ -48,6 +54,8 @@ export class BudgetController {
   constructor(
     private readonly reads: BudgetReads,
     private readonly lines: BudgetLinesService,
+    private readonly history: BudgetHistory,
+    private readonly proposals: BudgetProposals,
   ) {}
 
   @Get()
@@ -88,6 +96,40 @@ export class BudgetController {
     @CurrentAccess() access: Access,
   ): Promise<BudgetLineFinanceView> {
     return this.reads.lineWithCost(principal, access, at);
+  }
+
+  @Get("lines/:lineId/history")
+  @RequirePermission(`${LINES}.read`, SIDED)
+  lineHistory(
+    @ZodParams(lineParam) at: LineParam,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<BudgetLineHistory> {
+    return this.history.of(principal, access, at);
+  }
+
+  /** The hotels' proposals the family accepted that have no line yet, for whoever may add one. */
+  @Get("proposals")
+  @RequirePermission(`${LINES}.create`, PROJECT)
+  openProposals(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<BudgetProposalList> {
+    return this.proposals.list(principal, access, projectId);
+  }
+
+  @Post("proposals")
+  @HttpCode(201)
+  @RequirePermission(`${LINES}.create`, PROJECT)
+  @SelfAudited()
+  addProposal(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @ZodBody(budgetFromProposalRequest) body: BudgetFromProposalRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<BudgetLineInternalView> {
+    return this.proposals.add(principal, access, projectId, body);
   }
 
   @Post("lines")

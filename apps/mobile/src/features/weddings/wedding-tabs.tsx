@@ -4,6 +4,7 @@ import type { WeddingProjectStaffView } from "@ampm/core";
 import { SegmentedControl } from "@ampm/ui";
 
 import { useApprovalPermissions } from "@/features/wedding-approvals/use-approval-permissions";
+import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
@@ -11,6 +12,7 @@ import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import {
   weddingApprovalsHref,
+  weddingBudgetHref,
   weddingFunctionsHref,
   weddingHotelsHref,
   weddingHref,
@@ -20,7 +22,7 @@ import {
 
 /** The parts of a wedding, each a page of its own. */
 export type WeddingSection =
-  "overview" | "functions" | "requests" | "approvals" | "people" | "hotels";
+  "overview" | "functions" | "budget" | "requests" | "approvals" | "people" | "hotels";
 
 interface Tab {
   readonly value: WeddingSection;
@@ -38,6 +40,7 @@ export interface WeddingTabsProps {
 function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
   const { id } = wedding;
   const functions = useFunctionPermissions(wedding);
+  const budget = useBudgetPermissions(wedding);
   const requests = useWeddingRequestPermissions(wedding);
   const approvals = useApprovalPermissions(wedding);
   const people = useWeddingPeoplePermissions(wedding);
@@ -50,6 +53,7 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
       href: weddingFunctionsHref(id),
       canOpen: functions.canOpen,
     },
+    { value: "budget", label: "Budget", href: weddingBudgetHref(id), canOpen: budget.canOpen },
     {
       value: "requests",
       label: "Requests",

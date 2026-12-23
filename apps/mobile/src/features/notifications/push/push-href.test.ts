@@ -26,6 +26,7 @@ describe("pushHref", () => {
     ["proposal.comment_from_client", "hotel_enquiry", `/enquiries/${ID}`],
     ["crm.follow_up_due", "lead", `/leads/${ID}`],
     ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
+    ["budget.answered", "wedding_project", `/weddings/${ID}/budget`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],
     ["task.given", "task", `/tasks/${ID}`],
   ])("opens the team's %s", (templateKey, entityType, href) => {

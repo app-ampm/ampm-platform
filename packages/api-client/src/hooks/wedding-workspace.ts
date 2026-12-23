@@ -8,6 +8,7 @@ export * from "./use-wedding-functions"; // its functions, day by day
 export * from "./use-function-programme"; // what happens at one, line by line
 export * from "./use-function-types"; // the kinds of function (TW-93)
 export * from "./use-budget"; // its budget, line by line (TW-36, TW-37)
+export * from "./use-budget-behind"; // how a line came to its amount, and lines from accepted proposals (TW-37)
 export * from "./use-budget-family"; // what the family sees and approves of it (D-322)
 export * from "./use-budget-categories"; // what a budget is sorted by (TW-93)
 export * from "./use-client-weddings"; // the family's own weddings (D-307)
