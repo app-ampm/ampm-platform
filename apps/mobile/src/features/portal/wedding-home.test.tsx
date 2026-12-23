@@ -9,6 +9,7 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { APPROVAL, approvalsApi, KABIR, LATER } from "../approvals/approvals.fixtures";
 import { ENQUIRY, HOTEL } from "../consultancy/consultancy.fixtures";
 import { notice } from "../notifications/notifications.fixtures";
+import { NEEDS_REPLY, requestsApi } from "../requests/requests.fixtures";
 import {
   onWedding,
   OWN_WEDDING,
@@ -206,6 +207,19 @@ describe("the home while their wedding is on hold (D-307)", () => {
       pathname: "/portal/proposals/[id]",
       params: { id: APPROVAL.recordId },
     });
+  });
+
+  it("asks for the reply AMPM waits for about something they asked, and opens it (D-320)", async () => {
+    const api = requestsApi({
+      requests: [NEEDS_REPLY],
+      extra: { "GET /consultancy/enquiries": data({ items: [], nextCursor: null }) },
+    });
+    await renderPortal(api);
+    const step = within(await screen.findByTestId("next-step"));
+    expect(step.getByText("Needs your reply")).toBeOnTheScreen();
+    expect(step.getByText("Ritu asked you something about it.")).toBeOnTheScreen();
+    await fireEvent.press(step.getByRole("link", { name: /Write back/ }));
+    expect(mockPush).toHaveBeenCalledWith(`/portal/wedding/requests/${NEEDS_REPLY.id}`);
   });
 
   it("asks one who has said yes for nothing", async () => {

@@ -1,11 +1,11 @@
 import { ME_QUERY_KEY } from "@ampm/api-client";
-import type { MeResponse } from "@ampm/core";
 
 import { APPROVAL, approvalsApi, LATER } from "@/features/approvals/approvals.fixtures";
 import { setAccessToken } from "@/lib/session";
 
 import { createTestQueryClient, ok, pendingFetch, renderWithApi, type FetchFn } from "../test/api";
 import { screen } from "../test/render";
+import { FAMILY } from "./app-chrome.fixtures";
 import { AppTabBar } from "./app-tab-bar";
 
 let mockPathname = "/";
@@ -16,32 +16,6 @@ jest.mock("expo-router", () => ({
 jest.mock("./use-window-class", () => ({
   useWindowClass: () => ({ isWide: false, isDesktop: false, isRailExpanded: false }),
 }));
-
-/** A client whose wedding AMPM is planning. */
-const FAMILY: MeResponse = {
-  principal: {
-    type: "client",
-    userId: "018f0000-0000-7000-8000-00000000cafe",
-    name: "Rhea Client",
-    email: null,
-    phone: null,
-    status: "active",
-    lastLoginAt: null,
-  },
-  roles: [],
-  customRoles: [],
-  customCapabilities: [],
-  memberships: [],
-  entitlements: {
-    modules: ["hotel_discovery", "hotel_assistance", "wedding_workspace"],
-    readOnlyModules: [],
-    hotelReach: [],
-    financeReach: [],
-    requestTypes: { wedding: [], account: [] },
-  },
-  isDemo: false,
-  features: ["weddings"],
-};
 
 /** The bar at a path, with /me already read, so that nothing asks for it again. */
 async function renderBar(path: string, fetchImpl: FetchFn = pendingFetch): Promise<void> {
@@ -61,6 +35,9 @@ describe("AppTabBar for a wedding's own family (D-318)", () => {
     // More keeps the enquiries, which are part of finding the hotel.
     ["Hotels", "/portal/requests"],
     ["Wedding", "/portal/wedding"],
+    // What they asked for is in More too, under the wedding's address as it is (D-320).
+    ["More", "/portal/wedding/requests"],
+    ["More", "/portal/wedding/requests/r1"],
   ])("has Approvals in place of Enquiries, with %s selected on %s", async (name, path) => {
     await renderBar(path);
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);

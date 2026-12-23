@@ -17,7 +17,8 @@ import { can, canTask, taskReach } from "@ampm/policy";
 
 import { changesOf, isChanged } from "../../common/changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
-import { Prisma } from "../../generated/prisma/client.js";
+import { withItsFunction } from "../../db/wedding-functions.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
@@ -36,20 +37,6 @@ const READ_LINKS = "tasks.task_dependencies.read";
 function assertDayAhead(day: string | null | undefined): void {
   if (day && hasDayPassed(day, new Date())) {
     throw errors.validation([{ path: "dueDate", message: "That day has passed" }]);
-  }
-}
-
-/** A function of another wedding is refused by the key that ties a task's two together. */
-async function withItsFunction<T>(write: Promise<T>): Promise<T> {
-  try {
-    return await write;
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-      throw errors.validation([
-        { path: "functionId", message: "Choose one of this wedding's functions" },
-      ]);
-    }
-    throw error;
   }
 }
 

@@ -15,6 +15,8 @@ export type WeddingHotelRow = Prisma.ProjectHotelGetPayload<{ select: typeof HOT
 
 const LOCKED_SELECT = {
   status: true,
+  clientAccessUntil: true,
+  archivedAt: true,
   primaryHotelId: true,
   destinationId: true,
   dateFrom: true,

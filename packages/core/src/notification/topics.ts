@@ -129,8 +129,11 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client"],
     label: "Your wedding",
     description:
-      "When AMPM needs your family’s answer, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
+      "When AMPM needs your family’s answer or replies to something you asked for, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
     eventTypes: [
+      "request.question",
+      "request.answered",
+      "request.done",
       "approval.requested",
       "approval.reminder",
       "approval.asked_again",
@@ -166,7 +169,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Weddings",
     description:
-      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, and when you ask a family for their answer.",
+      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer, and when a family asks you for something.",
     eventTypes: [
       "wedding.team_joined",
       "wedding.lead_given",
@@ -176,6 +179,9 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "wedding.approvals_started.team",
       "wedding.getting_ready.team",
       "approval.sent",
+      "request.sent",
+      "request.replied",
+      "request.withdrawn",
     ],
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,

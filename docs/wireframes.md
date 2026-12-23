@@ -724,11 +724,11 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 
 ### CP-36 Requests
 **Purpose.** Questions, change requests and support in one typed, tracked place instead of chat (W-8, A-20, A-21).
-**Who.** CO, CA (all types); CV (questions only). Subscriber-only accounts: questions and support.
+**Who.** CO, CA (all types); CV (questions only). An account with no wedding asks in the chat, not here (D-320).
 **Entry.** More; "Ask" actions throughout. **Template.** T1 list plus a T3 new-request form.
-**Regions.** New request: type (question, change request, support), what it is about (picker over records the client can see: function, budget line, proposal, design, guest household, enquiry, or none), title, description, attachments (documents with client visibility); list with status chips and last update.
-**Fields.** `client_requests`, `documents`.
-**Actions.** Submit; open (CP-37); withdraw.
+**Regions.** New request: type (question, change request, support), what it is about (one of the wedding's functions, the hotel, the guests, money, or nothing), and one box for the words; its title is made from them (D-320). List with status chips and last update: what waits for the client first, then the oldest; settled ones under them. Attachments come with CP-38.
+**Fields.** `client_requests`.
+**Actions.** Submit; open (CP-37).
 **States.** Clarification requested: highlighted with the question to answer.
 **Rules.** A change request to an approved item leads to a new version and a new approval, never an edit of the approved one (flow 6).
 **Phase and references.** 2 · A-20, A-21, U-12 (Q20, Q21).
@@ -736,10 +736,10 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 ### CP-37 Request detail
 **Purpose.** The thread and outcome of one request.
 **Who.** As CP-36. **Template.** T7.
-**Regions.** Header (type, title, status, related record link); thread (client messages and staff responses; staff internal comments never appear); outcome card (answer, or accepted with a client-facing impact summary, or rejected with reason); Withdraw.
+**Regions.** Header (number, what it is about, title); where it stands, with what happens next; thread (client messages and staff responses, the answer among them; staff internal comments never appear); Withdraw, for whoever asked.
 **Fields.** `client_requests`, `comments` with `is_internal = false`.
-**Actions.** Reply (while under review or clarification requested); Withdraw.
-**Rules.** `impact_flags_json` and `budget_impact_amount` are summarised in plain language by staff, not exposed raw.
+**Actions.** Reply (until it is rejected, implemented, closed or withdrawn); Withdraw.
+**Rules.** What a change would cost or move is told in the staff's own words, never as raw figures or flags.
 **Phase and references.** 2.
 
 ### CP-38 Documents and schedules

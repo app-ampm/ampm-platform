@@ -8,6 +8,7 @@ describe("pushHref", () => {
     ["proposal.comment_from_ampm", "hotel_proposal", `/portal/proposals/${ID}`],
     ["agreement.sent", "service_agreement", "/portal/plan"],
     ["chat.message", "conversation", `/portal/chat/${ID}`],
+    ["request.question", "client_request", `/portal/wedding/requests/${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
     ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {

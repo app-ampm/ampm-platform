@@ -26,6 +26,10 @@ type NoticeTemplate = (entityId: string | null) => NoticeCopy;
 const askedHref = (id: string | null): Href =>
   id ? `/portal/proposals/${id}` : "/portal/requests";
 
+/** Something a family asked AMPM for (CP-37). */
+const requestHref = (id: string | null): Href =>
+  id ? `/portal/wedding/requests/${id}` : "/portal/wedding/requests";
+
 /** The family's own page of the wedding a notice is about (CP-21). */
 const weddingHref = (id: string | null): Href =>
   id ? `/portal/wedding?wedding=${id}` : "/portal/wedding";
@@ -172,6 +176,21 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Open it to see what was decided.",
     href: askedHref(entityId),
   }),
+  "request.question": (entityId) => ({
+    title: "AMPM has a question for you",
+    body: "It’s about something you asked for. Open it to write back.",
+    href: requestHref(entityId),
+  }),
+  "request.answered": (entityId) => ({
+    title: "AMPM has answered you",
+    body: "Open what you asked for to read the answer.",
+    href: requestHref(entityId),
+  }),
+  "request.done": (entityId) => ({
+    title: "Something you asked for is done",
+    body: "Open it to see what AMPM wrote.",
+    href: requestHref(entityId),
+  }),
   "subscription.resumed": () => ({
     title: "Your plan is active again",
     body: "Hotel discovery is open.",
@@ -231,6 +250,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   payment: "rupee",
   wedding: "heart",
   approval: "check-circle",
+  request: "inbox",
   task: "list-checks",
 };
 

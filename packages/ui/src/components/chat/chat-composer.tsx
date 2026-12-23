@@ -10,6 +10,8 @@ export interface ChatComposerProps {
   readonly onChangeText: (text: string) => void;
   /** Called with the text trimmed; the composer does not send an empty message. */
   readonly onSend: (text: string) => void;
+  /** Told when they start to write, so the page can show the last line over a keyboard. */
+  readonly onFocus?: (() => void) | undefined;
   readonly sending?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   /** The longest message the API takes; the field stops there. */
@@ -85,6 +87,7 @@ export function ChatComposer({
   value,
   onChangeText,
   onSend,
+  onFocus,
   sending = false,
   disabled = false,
   maxLength,
@@ -112,6 +115,7 @@ export function ChatComposer({
         className={composerFieldStyles({ look })}
         value={value}
         onChangeText={onChangeText}
+        onFocus={onFocus}
         placeholder={placeholder}
         accessibilityLabel={uiCopy.chat.message}
         editable={!disabled}

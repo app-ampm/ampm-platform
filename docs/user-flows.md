@@ -377,7 +377,7 @@ Actors: client (CO, CA, CV), assigned staff, Project Manager (PM), the system. E
 ```mermaid
 flowchart TD
     subgraph client ["Client (CP-36, CP-37)"]
-        c1["New request: type, related record, description"]
+        c1["New request: type, what it is about, description"]
         c2("client_requests: submitted")
         c3["Answer clarification in the thread"]
         c4["Sees response or implemented change"]
@@ -416,7 +416,9 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| client_requests: submitted → under_review → clarification_requested → answered, accepted, rejected → implemented, or withdrawn | Request submitted (project lead); assigned (assignee); clarification (client); response (client); material flags (owners of affected records) | A Viewer may submit questions only (permission-matrix §6). Change requests that alter an approved version lead to a new version and a new approval (flow 5). Requests after project closure are support type only. The client can withdraw at any time before implementation. | CP-36, CP-37, TW-42, TW-32 |
+| client_requests: submitted → under_review → clarification_requested → under_review → answered, accepted, rejected → implemented → closed, or withdrawn | Request submitted (project lead); assigned (assignee); clarification (client); response (client); a line from either side (the other); material flags (owners of affected records) | A Viewer may submit questions only (permission-matrix §6). Change requests that alter an approved version lead to a new version and a new approval (flow 5). Requests after project closure are support type only. The client can withdraw at any time before implementation. A client who writes back on an answered request puts it back under review. | CP-36, CP-37, TW-42, TW-32 |
+
+**As built (D-320).** Whoever may answer a request takes it, which is what puts it under review; nobody hands it out first. A question to the client, an answer, a yes and a no each come with words, in the thread. Material changes and their review tasks wait for budgets (module 3). A client with no wedding yet asks in the chat instead.
 
 ---
 

@@ -122,6 +122,30 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family asked, to the team",
     when: "When something you shared goes to a family for their answer",
   },
+  "request.question": {
+    name: "Question about a request",
+    when: "When you ask a family about something they asked for",
+  },
+  "request.answered": {
+    name: "Request answered",
+    when: "When you answer a family, or say yes or no to a change they asked for",
+  },
+  "request.done": {
+    name: "Request done",
+    when: "When something a family asked for is done",
+  },
+  "request.sent": {
+    name: "New request from a family",
+    when: "When a family asks for something, to whoever runs the wedding",
+  },
+  "request.replied": {
+    name: "Family wrote back",
+    when: "When a family writes about their request, to whoever has it",
+  },
+  "request.withdrawn": {
+    name: "Request taken back",
+    when: "When a family takes back something they asked for",
+  },
   "task.given": { name: "New task", when: "When someone is given a task" },
   "task.ready": {
     name: "Task can start",
@@ -251,6 +275,7 @@ const AREA_OF_PREFIX: Readonly<Record<string, MessageArea>> = {
   agreement: "enquiries",
   chat: "enquiries",
   approval: "enquiries",
+  request: "enquiries",
   crm: "leads",
   hotel_form: "hotels",
 };

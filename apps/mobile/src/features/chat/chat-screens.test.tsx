@@ -299,17 +299,6 @@ describe("NewConversationScreen", () => {
     expect(sent[0]).toMatchObject({ projectId: second.id });
   });
 
-  it("starts from the name of the function a family asks to change, theirs to reword", async () => {
-    const sent: unknown[] = [];
-    const about = { projectId: OWN_WEDDING.id, subject: "Sangeet" };
-    await renderWithApi(<NewConversationScreen about={about} />, familyApi([OWN_WEDDING], sent));
-    expect(await screen.findByDisplayValue("Sangeet")).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByTestId("new-chat-body"), "Can it start at eight?");
-    await fireEvent.press(screen.getByTestId("new-chat-send"));
-    await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]).toMatchObject({ projectId: OWN_WEDDING.id, subject: "Sangeet" });
-  });
-
   it("carries the wedding it was opened from, and asks nothing of a family on one", async () => {
     const sent: unknown[] = [];
     const about = { projectId: OWN_WEDDING.id };

@@ -36,7 +36,7 @@ Merge steps 1 to 3 together. Between them the app is half one look and half the 
 | A deep red for late and wrong, in text only | 1 |
 | Illustrations until a hotel has cleared photos | 3 |
 | The team menu: Inbox and Enquiries at the top, the admin console under Settings | 3 |
-| Requests in place of "More" in the client's browser menu | When requests are built |
+| Requests in place of "More" in the client's browser menu | Built in Phase 2, 2d (D-320) |
 | The promises on the boards: a chat reply in 30 minutes, an enquiry answer in 24 hours, a deposit in 7 days that comes back for 21, 12-hour shifts | The step that shows them |
 | Privacy and terms wording | 10 |
 

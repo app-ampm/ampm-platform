@@ -92,6 +92,19 @@ export class WeddingRecords {
     return wedding;
   }
 
+  /**
+   * The same for a record a wedding takes even when it is over (a family's request for help): the caller
+   * decides by what this answers.
+   */
+  lock(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
+    return this.hotels.lock(projectId, tx);
+  }
+
+  /** Those of the family on this wedding who sign in, by id. */
+  async familyOf(projectId: string): Promise<readonly string[]> {
+    return (await this.team.people(projectId)).family;
+  }
+
   /** The wedding's hotels, by name. */
   async hotelsOf(projectId: string): Promise<WeddingPlace[]> {
     return (await this.hotels.list(projectId)).map(({ hotel: { id, name } }) => ({ id, name }));

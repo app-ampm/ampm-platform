@@ -70,6 +70,8 @@ export function useClientWedding(projectId: string) {
     queryKey: [...CLIENT_WEDDINGS_QUERY_KEY, projectId],
     queryFn: ({ signal }) =>
       api.get(`/projects/weddings/${projectId}`, clientWeddingDetail, signal),
+    // A form asks before its wedding is chosen.
+    enabled: projectId !== "",
   });
 }
 

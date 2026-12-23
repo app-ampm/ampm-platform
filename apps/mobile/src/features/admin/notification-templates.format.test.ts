@@ -87,6 +87,7 @@ describe("notification-templates.format", () => {
     const templates = {
       "wedding.lead_given": multi,
       "approval.sent": multi,
+      "request.sent": multi,
       "task.given": multi,
       "staff.invite": emailOnly,
     };
@@ -95,6 +96,7 @@ describe("notification-templates.format", () => {
     expect(keys()).toEqual(["staff.invite"]);
     expect(keys(["weddings"]).sort()).toEqual([
       "approval.sent",
+      "request.sent",
       "staff.invite",
       "task.given",
       "wedding.lead_given",

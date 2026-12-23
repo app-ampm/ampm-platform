@@ -26,6 +26,8 @@ export function useClientFunctions(projectId: string) {
   return useQuery<ClientFunctionList>({
     queryKey: [...CLIENT_WEDDINGS_QUERY_KEY, projectId, "functions"],
     queryFn: ({ signal }) => api.get(functionsOf(projectId), clientFunctionList, signal),
+    // A form asks before its wedding is chosen.
+    enabled: projectId !== "",
   });
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useClientFunction } from "@ampm/api-client";
+import { useClientFunction, useClientWeddings } from "@ampm/api-client";
 import type { ClientFunctionDetail } from "@ampm/core";
 import {
   ArchImage,
@@ -23,15 +23,18 @@ import {
 import { BackLink } from "@/components/back-link";
 import { Panel } from "@/components/panel";
 import { PicturePage } from "@/components/picture-page";
-import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { kindsFor } from "@/features/requests/ask.format";
+import { askHref } from "@/features/requests/requests.format";
 import { functionLook } from "@/features/wedding-functions/function-look";
 import {
   cancelledWords,
   FUNCTION_NOT_FOUND,
   functionStatus,
 } from "@/features/wedding-functions/functions.format";
+import { useIsChatClient } from "@/navigation/client-chat";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { FamilyFunctionDetails } from "./family-function-details";
@@ -92,20 +95,30 @@ function Cancelled({ cancelledAt }: { readonly cancelledAt: string }) {
   );
 }
 
-/** The way to have something of it changed: AMPM does it, once they have agreed it with the family. */
+/**
+ * The way to have something of it changed: a request about this function (CP-36, D-320). Not on the sample
+ * wedding a demo looks around, nor once the wedding is over.
+ */
 function AskForAChange({
   projectId,
   fn,
   className,
 }: Pick<FunctionPageProps, "projectId" | "fn"> & { readonly className?: string | undefined }) {
-  if (isOff(fn)) return null;
+  const link = usePageLink();
+  const isTheirs = useIsChatClient();
+  const wedding = useClientWeddings().data?.items.find(({ id }) => id === projectId);
+  const kind = "change_request";
+  if (isOff(fn) || !isTheirs || !kindsFor(wedding?.status).includes(kind)) return null;
   return (
-    <AskAmpmButton
-      about={{ projectId, subject: fn.name }}
-      look="paper"
-      label="Ask for a change"
+    <Button
+      variant="paper"
+      icon="message"
+      {...link(askHref({ weddingId: projectId, functionId: fn.id, kind }))}
       className={className}
-    />
+      testID="function-ask"
+    >
+      Ask for a change
+    </Button>
   );
 }
 

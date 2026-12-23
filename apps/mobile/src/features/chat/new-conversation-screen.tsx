@@ -24,15 +24,13 @@ export interface ConversationAbout {
   readonly enquiryId?: string | undefined;
   /** The wedding it is about, for a family on more than one; the server knows the only one (D-315). */
   readonly projectId?: string | undefined;
-  /** What to call it to begin with: the name of the function they came from (CP-23, D-316). */
-  readonly subject?: string | undefined;
 }
 
-/** The subject starts from the page the person came from, a hotel's or a function's; they can change it. */
+/** The subject starts from the hotel the person came from; they can change it. */
 function useStartingSubject(about: ConversationAbout): string {
   const hotel = useHotel(about.hotelId ?? "");
   if (about.enquiryId) return "My hotel enquiry";
-  return about.subject?.slice(0, SUBJECT_MAX_LENGTH) ?? hotel.data?.name ?? "";
+  return hotel.data?.name ?? "";
 }
 
 function failureText(error: Error): string {
@@ -193,9 +191,8 @@ function NewConversation({ about }: { readonly about: ConversationAbout }) {
 
 /**
  * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
- * hotel, an enquiry or a function, it is about that one and starts from its name; a family on more than one wedding
- * says which. Signed out, it asks for the
- * sign-in first. A form screen: a way back, which asks before a message is lost, and no tab bar. At
+ * hotel or an enquiry, it is about that one and starts from its name; a family on more than one wedding says
+ * which. Signed out, it asks for the sign-in first. A form screen: a way back, which asks before a message is lost, and no tab bar. At
  * `/portal/chat/new`.
  */
 export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {

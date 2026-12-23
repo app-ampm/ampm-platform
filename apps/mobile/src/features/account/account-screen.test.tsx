@@ -18,6 +18,7 @@ import {
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
+import { onWedding } from "../own-weddings/own-weddings.fixtures";
 import { NO_PLAN, TERM } from "../portal/portal.fixtures";
 import { CLIENT, CREATIVE, DEMO, STAFF } from "./account.fixtures";
 import { AccountScreen } from "./account-screen";
@@ -106,12 +107,21 @@ describe("AccountScreen", () => {
     expect(screen.queryByTestId("weddings")).toBeNull();
   });
 
+  it("puts what a family asked for first, and counts what waits for them (D-320)", async () => {
+    const counts = () => ok({ open: 3, needReply: 1 });
+    await renderScreen(
+      serves(onWedding(CLIENT), { ...WAITING, "/client-requests/counts": counts }),
+    );
+    await fireEvent.press(await screen.findByRole("link", { name: "Your requests, 1 to answer" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/wedding/requests");
+  });
+
   it("offers a demo only what a demo has", async () => {
     await renderScreen(serves(DEMO));
     const person = within(await screen.findByTestId("person"));
     expect(person.getByText("Demo account")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Notifications" })).toBeOnTheScreen();
-    for (const name of [/^My enquiries/, /^Chat with AMPM/, /^Your plan/])
+    for (const name of [/^My enquiries/, /^Your requests/, /^Chat with AMPM/, /^Your plan/])
       expect(screen.queryByRole("link", { name })).toBeNull();
   });
 

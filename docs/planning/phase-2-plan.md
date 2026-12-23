@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317), 2b (D-318) and 2c (D-319) of Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317), 2b (D-318), 2c (D-319) and 2d (D-320) of Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -96,8 +96,8 @@ Tables: `approvals`, `approval_decisions`, `tasks`, `task_steps`, `task_dependen
 | **2a Approvals (API)**, built 23 December | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
 | **2b Approval screens**, built 23 December | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
 | **2c Tasks**, built 23 December | TW-70 board and list, TW-71 task. "Yours today" on the team home, and what is next on a wedding's own page. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
-| **2d Client requests** | CP-36 and CP-37: ask a question, ask for a change, get help. Fix 9. | Flow 6 |
-| **2e Request queue** | TW-42 for the team. A chat message becomes a tracked request. Chat itself can never approve anything. | AC-37.2, 37.3 |
+| **2d Client requests**, built 23 December | CP-36 and CP-37: ask a question, ask for a change, get help, from the menu or from a function's own page. Fix 9. The team's side of the API is built with it; its screens are 2e. | Flow 6 |
+| **2e Request queue** | TW-42 for the team: the list, the page to answer on, handing one to somebody, notes among the team. A chat message becomes a tracked request. Chat itself can never approve anything. | AC-37.2, 37.3 |
 
 ### Module 3 · Budget and finance
 
@@ -214,6 +214,12 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 2c | The Team-Tasks board ticks with no signal | Left to Phase 4, with the rest of the team app's offline work. Until then a tick that can't reach AMPM says so and is taken back. |
 | 2c | The boards filter by owner and priority, move several tasks at once and ask for an exception | Left out: the list opens on one's own or everyone's, by wedding, by day or by progress, with a search. Exceptions belong to the live event, Phase 4. |
 | 2c | No notice on the morning a task is due | Left out: home and the menu count what is late or due. A daily message can come with the notification settings if the team asks. |
+| 2d | A help request could never be answered, one sent back never returned to review, and none could close (fix 9) | Built, in the matrix: whoever has it answers, a family that writes back returns it to review, and whoever has it, the Project Manager or a Super Admin closes it. Writing back also reopens an answered one: AMPM to confirm. Nothing closes by itself. |
+| 2d | Who gives a request to whom | Built: whoever may answer it takes it. The Project Manager or a Super Admin can take one over. Handing it to somebody else is 2e. |
+| 2d | Clients with no wedding, and demos (CP-36 let them ask) | Built: they write in the chat, as today. Nothing changes for them. |
+| 2d | The boards ask for a title, and let the family add a photo | One box for the words, and the title is made from them. Photos are left out until files (5d): no client page can upload one yet. |
+| 2d | The boards show what a change costs and moves | Left to budgets (module 3). Until then the team says it in words. |
+| 2d | Where Requests stands in the menu | Built: in a browser it takes the place of "More", whose pages are behind the avatar. On a phone it is the first line under More, and a gold card on the wedding's home when AMPM waits for a reply. |
 | 3a | Amounts carry their own currency | One currency per wedding. |
 | 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
 | 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |

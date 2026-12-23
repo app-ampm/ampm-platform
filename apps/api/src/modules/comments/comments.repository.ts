@@ -66,6 +66,17 @@ export class CommentsRepository {
     return { rows: pageRows, nextCursor: hasMore ? (pageRows.at(-1)?.id ?? null) : null };
   }
 
+  /** Everyone who has written where the client reads, by id. */
+  async authors(subject: CommentSubject): Promise<string[]> {
+    const { entityType, entityId } = subject;
+    const rows = await this.prisma.comment.findMany({
+      where: { entityType, entityId, isInternal: false, deletedAt: null },
+      distinct: ["authorUserId"],
+      select: { authorUserId: true },
+    });
+    return rows.map(({ authorUserId }) => authorUserId);
+  }
+
   async create(input: CommentCreate, tx: Prisma.TransactionClient): Promise<CommentRow> {
     return tx.comment.create({
       data: {

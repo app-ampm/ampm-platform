@@ -1738,21 +1738,19 @@ erDiagram
     client_requests {
         uuid id PK
         uuid project_id FK
-        uuid account_id FK
+        int number "its place among the wedding's requests, from 1 (D-320)"
         string request_type "enum question / change_request / support (A-20, A-21)"
-        uuid requested_by_user_id FK
-        string entity_type "nullable, the record the request is about"
-        uuid entity_id
-        string title
+        string topic "nullable enum hotel / guests / money; never with a function"
+        uuid function_id FK "nullable; one of the same wedding's, by a key on both columns"
+        string title "made from the words they wrote"
         text description
+        uuid requested_by_user_id FK
+        uuid assigned_user_id FK "nullable until someone takes it"
         string status "enum submitted / under_review / clarification_requested / answered / accepted / rejected / implemented / closed / withdrawn (closed added by Q21)"
-        bool is_material "A-25"
-        decimal budget_impact_amount
-        json impact_flags_json "budget, contract, task, run_of_show (SPEC section 8)"
-        uuid assigned_user_id FK
-        uuid responded_by FK
-        datetime responded_at
-        text response_text "CLIENT"
+        datetime status_since "when it came to stand where it does"
+        string outcome "nullable enum answered / accepted / rejected; kept once it is done or closed"
+        uuid responded_by FK "set exactly with outcome"
+        datetime responded_at "set exactly with outcome"
     }
     approvals {
         uuid id PK
@@ -1788,6 +1786,8 @@ Notes:
 - **Offline decisions.** When the family approves on a call, staff record the decision for the person who gave it, with `recorded_on_behalf_by` and a note of how it came or the message itself (Q5: a note or a document); the audit log names both people and shows it was not the client's own click. The family reads that AMPM wrote it down, never who, and never the file.
 - **Built as (2a, D-317).** Hotel proposals are the first `record_type`: sharing one whose enquiry is on a wedding opens its approval in the same transaction, and `hotel_proposals.approval_id` names it. A proposal on no wedding needs none, and is answered as before. The count per type, the days to answer and the days before a reminder are the configuration `approvals.policy`. The partial unique index `approvals_one_waiting_per_record` holds one waiting approval per record, `(approval_id, approver_user_id)` one answer per person, and CHECKs hold a settled approval to its date. Answers are counted while the approval's row is locked, so two given at once are counted in turn. An approval also ends as `superseded`, with no successor, when the enquiry it is about closes or is withdrawn. `approvals.policy.keyRecordTypes` names the kinds that must be settled before a wedding moves from approvals to pre-production (2b, D-318): none of that kind may wait, and where the family was asked at least one must have its yes; a kind it was never asked about holds nothing back.
 - **Client requests** replace both the messaging feature in the client-portal flowchart and the change-request record in the spec (A-20, A-21). A material request (A-25) raises flags on budgets, contracts, tasks and run-of-show items as SPEC §8 requires.
+- **Client requests, built as (2d, D-320).** A request belongs to a wedding, never to an account, and the family reads it by its number ("Request 31"). What anybody says about it, AMPM's answer included, is a line of `comments` the family can read; there is no answer kept beside the thread. A client with no wedding, and a demo, write to AMPM in the chat (module Q). CHECKs hold the outcome to its status, and somebody to every request AMPM has started on.
+- **Left out of `client_requests`** and to be added by the slice that needs them: `is_material`, `budget_impact_amount` and `impact_flags_json` (budgets, module 3), `entity_type` with `entity_id` (an ask about a budget line, a vendor or an invoice, with those pages) and files from the family (5d, CP-38).
 
 ---
 

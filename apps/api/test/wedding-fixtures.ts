@@ -63,11 +63,25 @@ export async function removeTestTasks(
   await prisma.task.deleteMany({ where: { id: ids } });
 }
 
-/** Removes the test weddings whose name starts so, with their members, tasks, functions, hotels and venues. */
+/** Removes these requests of families, with what was said and told about them. */
+export async function removeTestRequests(
+  prisma: PrismaService,
+  where: Prisma.ClientRequestWhereInput,
+): Promise<void> {
+  const rows = await prisma.clientRequest.findMany({ where, select: { id: true } });
+  const ids = { in: rows.map(({ id }) => id) };
+  const about = { where: { entityType: "client_request", entityId: ids } } as const;
+  await prisma.notification.deleteMany(about);
+  await prisma.comment.deleteMany(about);
+  await prisma.clientRequest.deleteMany({ where: { id: ids } });
+}
+
+/** Removes the test weddings whose name starts so, with their members, tasks, requests, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestApprovals(prisma, prefix);
   await removeTestTasks(prisma, { project });
+  await removeTestRequests(prisma, { project });
   await prisma.projectMember.deleteMany({ where: { project } });
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });

@@ -12580,6 +12580,93 @@
       "condition": null
     },
     {
+      "entity": "client_request",
+      "from": [
+        "under_review"
+      ],
+      "to": [
+        "answered"
+      ],
+      "restore": false,
+      "kind": "support",
+      "who": "The assigned staff member",
+      "roles": [],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "clarification_requested",
+        "answered"
+      ],
+      "to": [
+        "under_review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member; Either CR, by writing back",
+      "roles": [],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "clarification_requested",
+        "answered"
+      ],
+      "to": [
+        "under_review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member; Either CR, by writing back",
+      "roles": [],
+      "client": true,
+      "system": false,
+      "actors": [],
+      "condition": "by writing back"
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "answered",
+        "rejected",
+        "implemented"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member, PM (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
       "entity": "hotel_info_request",
       "from": [
         "open"

@@ -140,13 +140,20 @@ describe("one function of it (CP-23)", () => {
     expect(screen.getByLabelText("What to wear: Festive")).toBeOnTheScreen();
   });
 
-  it("asks for a change in a chat about the wedding, begun with the function's name", async () => {
+  it("asks for a change in a request about this function", async () => {
     await showFunction();
     await fireEvent.press(await screen.findByText("Ask for a change"));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/portal/chat/new",
-      params: { projectId: OWN_WEDDING.id, subject: "Sangeet" },
+      pathname: "/portal/wedding/requests/new",
+      params: { wedding: OWN_WEDDING.id, function: SANGEET.id, kind: "change_request" },
     });
+  });
+
+  it("asks for no change of a wedding that is over", async () => {
+    const over = { ...OWN_WEDDING, status: "closed" };
+    await showFunction({ "GET /projects/weddings": data({ items: [over] }) });
+    expect(await screen.findByLabelText("What to wear: Festive")).toBeOnTheScreen();
+    expect(screen.queryByText("Ask for a change")).toBeNull();
   });
 
   it("says a cancelled one is off, and nothing of how it would have gone", async () => {

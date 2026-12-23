@@ -3,17 +3,25 @@ import { drawSurfaces, GOLD, MIDNIGHT } from "@ampm/ui/testing";
 
 import { setAccessToken } from "@/lib/session";
 
-import { createTestQueryClient, pendingFetch, TEST_API_BASE } from "../test/api";
+import {
+  createTestQueryClient,
+  ok,
+  pendingFetch,
+  renderWithApi,
+  routedFetch,
+  TEST_API_BASE,
+} from "../test/api";
 import { renderWithProviders, screen } from "../test/render";
-import { CLIENT } from "./app-chrome.fixtures";
+import { CLIENT, FAMILY } from "./app-chrome.fixtures";
 import { ClientTopNav } from "./client-top-nav";
 
 jest.mock("expo-router", () => ({
   usePathname: () => "/portal",
   useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn() }),
 }));
+let mockIsDesktop = true;
 jest.mock("./use-window-class", () => ({
-  useWindowClass: () => ({ isWide: true, isDesktop: true, isRailExpanded: true }),
+  useWindowClass: () => ({ isWide: true, isDesktop: mockIsDesktop, isRailExpanded: mockIsDesktop }),
 }));
 
 describe("ClientTopNav as a tablet draws it", () => {
@@ -43,5 +51,47 @@ describe("ClientTopNav as a tablet draws it", () => {
     await view.rerender(nav("/portal/chat"));
     expect(link() === drawn.link).toBe(true);
     expect(count() === drawn.count).toBe(true);
+  });
+});
+
+describe("ClientTopNav for a wedding's own family (D-320)", () => {
+  afterEach(() => {
+    mockIsDesktop = true;
+  });
+  const show = async (pathname: string) => {
+    setAccessToken("signed-in-token");
+    const queryClient = createTestQueryClient({ staleTime: Infinity });
+    queryClient.setQueryData(ME_QUERY_KEY, FAMILY);
+    const api = routedFetch({
+      "/client-requests/counts": () => ok({ open: 4, needReply: 2 }),
+      "/me/notifications/unread-count": () => ok({ unread: 3 }),
+    });
+    await renderWithApi(<ClientTopNav me={FAMILY} pathname={pathname} />, api, { queryClient });
+  };
+  const areas = () =>
+    screen
+      .getAllByRole("link")
+      .map((link) => String(link.props.accessibilityLabel))
+      .filter((label) => !/^(Chat|Account)/.test(label));
+
+  it("has Requests in More's place at a desk, and the unseen notices on the avatar", async () => {
+    await show("/portal/wedding/requests");
+    expect(await screen.findByRole("link", { name: /^Requests, 2/ })).toBeSelected();
+    expect(screen.getByRole("link", { name: "Wedding" })).not.toBeSelected();
+    expect(areas().map((label) => label.replace(/,.*/, ""))).toEqual([
+      "Home",
+      "Hotels",
+      "Wedding",
+      "Approvals",
+      "Requests",
+    ]);
+    expect(await screen.findByRole("link", { name: /^Account, Rhea Client, 3/ })).toBeOnTheScreen();
+  });
+
+  it("keeps More on a tablet, which shows no avatar", async () => {
+    mockIsDesktop = false;
+    await show("/portal/wedding/requests/r1");
+    expect(await screen.findByRole("link", { name: /^More/ })).toBeSelected();
+    expect(screen.queryByRole("link", { name: /^Requests/ })).toBeNull();
   });
 });

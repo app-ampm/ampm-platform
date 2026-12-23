@@ -490,6 +490,9 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | under_review | accepted or rejected (change request) | PM (a), SA |
 | accepted | implemented | PM (a) |
 | any | withdrawn | The requester |
+| under_review | answered (support request) | The assigned staff member |
+| clarification_requested or answered | under_review | The assigned staff member; Either CR, by writing back |
+| answered, rejected or implemented | closed | The assigned staff member, PM (a), SA |
 
 ### Project closure checklist (SPEC §7 closure statuses)
 The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the required items of the `project_closure` checklist template. Each item is completed by the role in §5.15; the project closes per the wedding project table above.

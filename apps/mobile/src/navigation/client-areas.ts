@@ -5,7 +5,7 @@ import type { IconName } from "@ampm/ui";
 import { isOnRoute } from "./routes";
 
 export type ClientAreaKey =
-  "home" | "hotels" | "enquiries" | "wedding" | "approvals" | "more" | "chat";
+  "home" | "hotels" | "enquiries" | "wedding" | "approvals" | "requests" | "more" | "chat";
 
 /** The routes of the client portal's areas: each is the area's top-level screen. */
 export type ClientAreaPath =
@@ -14,6 +14,7 @@ export type ClientAreaPath =
   | "/portal/requests"
   | "/portal/wedding"
   | "/portal/approvals"
+  | "/portal/wedding/requests"
   | "/account"
   | "/portal/chat";
 
@@ -67,17 +68,33 @@ export const APPROVALS_AREA: ClientArea = {
   also: ["/portal/proposals"],
 };
 
-/**
- * The five once AMPM plans their wedding (the boards' own): Approvals takes the place of Enquiries, which
- * More keeps, and which are part of finding the hotel.
- */
-const FAMILY_AREAS: readonly ClientArea[] = [
+/** What the family has asked AMPM (Portal-Requests), an area of its own at a desk. */
+const REQUESTS_AREA: ClientArea = {
+  key: "requests",
+  label: "Requests",
+  icon: "clipboard",
+  href: "/portal/wedding/requests",
+};
+
+/** What is the same on a phone and at a desk once AMPM plans their wedding. */
+const FAMILY_FIRST: readonly ClientArea[] = [
   HOME,
   { ...HOTELS, also: ["/portal/requests"] },
   WEDDING,
   APPROVALS_AREA,
-  MORE,
 ];
+
+/**
+ * The five once AMPM plans their wedding (the boards' own): Approvals takes the place of Enquiries, which
+ * More keeps, and which are part of finding the hotel. Their requests are in More too (CP-36, D-320).
+ */
+const FAMILY_AREAS: readonly ClientArea[] = [
+  ...FAMILY_FIRST,
+  { ...MORE, also: ["/portal/plan", REQUESTS_AREA.href] },
+];
+
+/** At a desk Requests takes the place of More, whose account the avatar opens. */
+const FAMILY_DESK_AREAS: readonly ClientArea[] = [...FAMILY_FIRST, REQUESTS_AREA];
 
 /**
  * Live chat, beside the portal's top navigation (C8, D-222): on a phone it opens from the home's chat
@@ -90,9 +107,19 @@ export const CHAT_AREA: ClientArea = {
   href: "/portal/chat",
 };
 
+/** Which menu it is: a desk's has the avatar beside it, so a family's needs no More. */
+export interface MenuPlace {
+  readonly hasAvatar?: boolean | undefined;
+}
+
 /** The areas in their order: with a wedding of their own they are the family's. */
-const areasOf = (me: MeResponse | undefined): readonly ClientArea[] =>
-  hasOwnWedding(me) ? FAMILY_AREAS : CLIENT_AREAS;
+function areasOf(
+  me: MeResponse | undefined,
+  { hasAvatar = false }: MenuPlace,
+): readonly ClientArea[] {
+  if (!hasOwnWedding(me)) return CLIENT_AREAS;
+  return hasAvatar ? FAMILY_DESK_AREAS : FAMILY_AREAS;
+}
 
 /**
  * The areas a person sees: a demo has no enquiries of its own (AMPM asks no hotel for it), and an
@@ -100,14 +127,17 @@ const areasOf = (me: MeResponse | undefined): readonly ClientArea[] =>
  * Wedding tab opens for a client whose wedding AMPM plans (D-315), and for a demo on the sample one (D-316).
  * All five until `/me` answers.
  */
-export function clientAreasFor(me: MeResponse | undefined): readonly ClientArea[] {
+export function clientAreasFor(
+  me: MeResponse | undefined,
+  place: MenuPlace = {},
+): readonly ClientArea[] {
   if (!me) return CLIENT_AREAS;
   const isLocked: Partial<Record<ClientAreaKey, boolean>> = {
     enquiries: !me.entitlements.modules.includes("hotel_assistance"),
     wedding: !hasOwnWedding(me) && !hasSampleWedding(me),
   };
   const isDemo = me.principal.type === "demo";
-  return areasOf(me)
+  return areasOf(me, place)
     .filter(({ key }) => !isDemo || key !== "enquiries")
     .map((area) => ({
       ...area,
@@ -119,13 +149,14 @@ export function clientAreasFor(me: MeResponse | undefined): readonly ClientArea[
 export function activeClientArea(
   pathname: string,
   me: MeResponse | undefined,
+  place: MenuPlace = {},
 ): ClientArea | undefined {
   const reach = ({ href, also = [] }: ClientArea) =>
     Math.max(
       0,
       ...[href, ...also].filter((route) => isOnRoute(pathname, route)).map((r) => r.length),
     );
-  return areasOf(me).reduce<ClientArea | undefined>(
+  return areasOf(me, place).reduce<ClientArea | undefined>(
     (best, area) => (reach(area) > (best ? reach(best) : 0) ? area : best),
     undefined,
   );

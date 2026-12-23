@@ -175,7 +175,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs |
 | `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it. Folded it is 80 wide: each icon with a short name under it and its count, and a button that opens the whole menu over the page. Longer than the window, it shows an arrow at each end that hides rows |
 | `Drawer` | The whole menu over the page from the left, on a scrim; it closes on a choice, the cross, the scrim or Escape |
-| Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right |
+| Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right. With a wedding, Requests is its last place, the avatar opens the account and counts the notices, and between 1024 and 1199 the names stand without icons (D-320) |
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
@@ -191,7 +191,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
 | **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
 | **New: `ChoiceRow`** | One answer among a few, as a row to tap |
-| `Screen` | `edges="bleed"` lets a page open on a picture; `footerTone` is `night`, `cream` or `paper` (a card to write on) |
+| `Screen` | `edges="bleed"` lets a page open on a picture; `followKey` keeps the last line in sight for somebody writing at the page's foot, over the keyboard too (D-320); `footerTone` is `night`, `cream` or `paper` (a card to write on) |
 | `ChatComposer` | `look`: `bar` (client chat), `pill` (inside a card), `paper` (the team on a phone), `desk` (the team at a desk, two lines with tools and a named Send) |
 | `ListItem` | `tone`: `night` or `paper` for a card of its own, `flat` or `plain` inside one |
 
@@ -269,7 +269,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), or AMPM on the client (a proposal to answer, notices, answered chats), plain muted figures otherwise. The chats count where the chat opens: on its own pill from 768, on Home on a phone.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
 - **The rail between 768 and 1199** folds to icons with their names. Its button opens the whole menu, with each area's pages, so every page is a press or two away at any width (D-276).
-- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens (D-318), and Enquiries moves under More; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
+- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens (D-318), and Enquiries moves under More; in a browser Requests takes More's own place then (D-320), and what was under More is behind the avatar; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
 - **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
@@ -326,6 +326,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276, built in D-318) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
 | The bell for the team's Enquiries (Admin-Home) | A clipboard, as in the client's own menu | A bell says notifications, which are somewhere else |
 | A red count beside Late (Admin-Tasks) | The gold count, and the late day itself in `text-alert` | Red is for words, never a fill |
+| "Add a photo" on a request, and what a change costs and moves (App-NewRequest, Portal-Requests, App-Request, Portal-Request) | Left out until files (5d) and budgets (3) | Nothing can take a client's photo yet, and no figure stands behind the rows |
+| Requests in the client's browser menu, and nothing leading to the account (Portal-Home) | The avatar opens it, with the notices counted on it | The account, notices and sign out were under More, whose place Requests takes |
 | Whose tasks and which wedding, in two rows on a phone (Team-Tasks) | One row of chips: Mine, Everyone’s, then each wedding | Two rows, a search and the views left room for a single task |
 | The folded rail as icons alone | Each icon with its name | Nine icons without names have to be learned |
 | "Hotel discovery is yours already" on the locked Wedding tab (App-WeddingLocked) | "Finding the hotel comes first" | Someone without a plan, or in a demo, reads this page too |

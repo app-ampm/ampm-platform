@@ -49,8 +49,8 @@ export interface OwnWeddingScreenProps {
 
 /**
  * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), and what is settled of it at
- * `/portal/wedding/about` (CP-21, D-315). Read only: a change is asked for in the chat. Not under way, it says
- * so first.
+ * `/portal/wedding/about` (CP-21, D-315). Read only: a change is asked for (CP-36). Not under way, it says so
+ * first.
  *
  *   <OwnWeddingScreen weddings={items} weddingId={wedding} section="programme" tabBar={<AppTabBar />} />
  */

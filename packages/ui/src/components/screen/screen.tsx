@@ -50,6 +50,12 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly refreshControl?: ScrollViewProps["refreshControl"];
   /** Defaults to "handled", so a tap on a button works while the keyboard is up. */
   readonly keyboardShouldPersistTaps?: ScrollViewProps["keyboardShouldPersistTaps"];
+  /**
+   * Changes each time the person takes up the field that adds a line to the page's foot, and with each line
+   * they add there: the page keeps its last line in sight, over the keyboard too. It stays put when it first
+   * shows.
+   */
+  readonly followKey?: number | undefined;
   readonly className?: string;
   readonly testID?: string | undefined;
 }
@@ -65,6 +71,7 @@ type StageProps = Pick<
   | "contentClassName"
   | "refreshControl"
   | "keyboardShouldPersistTaps"
+  | "followKey"
   | "testID"
 > & {
   readonly insets: EdgeInsets;
@@ -119,6 +126,7 @@ function ScreenStage({
   tabBar,
   contentClassName,
   keyboardShouldPersistTaps = "handled",
+  followKey,
   testID,
   insets,
   hasFooter,
@@ -138,6 +146,7 @@ function ScreenStage({
         refreshControl={scrollProps.refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         automaticallyAdjustKeyboardInsets={adjustKeyboardInsets}
+        followKey={followKey}
       >
         <View
           className={cn(screenContentStyles({ width, frame, room, scroll }), contentClassName)}
@@ -232,6 +241,7 @@ export function Screen({
   contentClassName,
   refreshControl,
   keyboardShouldPersistTaps,
+  followKey,
   className,
   testID,
   ...rest
@@ -257,6 +267,7 @@ export function Screen({
         tone={footerTone}
         refreshControl={refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        followKey={followKey}
       >
         {children}
       </ScreenKeyboardArea>

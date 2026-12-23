@@ -3,6 +3,7 @@ import { indiaDate, taskWeekEnds, type TaskListQuery, type TaskState } from "@am
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
+import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
 import type { Prisma, TaskStatus } from "../../generated/prisma/client.js";
 
 const PERSON = { select: { id: true, name: true } } as const;
@@ -42,9 +43,7 @@ const TASK_SELECT = {
   blockedReason: true,
   closedAt: true,
   project: { select: { id: true, name: true, status: true, projectLeadUserId: true } },
-  weddingFunction: {
-    select: { id: true, name: true, deletedAt: true, functionType: { select: { typeKey: true } } },
-  },
+  weddingFunction: NAMED_FUNCTION,
   steps: STEPS,
   waitsFor: UNFINISHED,
 } as const satisfies Prisma.TaskSelect;

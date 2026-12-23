@@ -404,6 +404,9 @@ model User {
   approvalsRecorded     ApprovalDecision[]       @relation("ApprovalRecorder")
   tasksOwned            Task[]                   @relation("TaskOwner")
   tasksGiven            Task[]                   @relation("TaskCreator")
+  requestsAsked         ClientRequest[]          @relation("ClientRequestAsker")
+  requestsTaken         ClientRequest[]          @relation("ClientRequestAssignee")
+  requestsAnswered      ClientRequest[]          @relation("ClientRequestResponder")
   weddingsLed           WeddingProject[]
 
   @@index([userType, status])
@@ -668,6 +671,7 @@ model WeddingProject {
   functions         WeddingFunction[]
   approvals         Approval[]
   tasks             Task[]
+  clientRequests    ClientRequest[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -830,12 +834,13 @@ model WeddingFunction {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project       WeddingProject          @relation(fields: [projectId], references: [id])
-  functionType  FunctionType            @relation(fields: [functionTypeId], references: [id])
-  hotelVenue    HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
-  externalVenue ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
-  programme     FunctionProgrammeItem[]
-  tasks         Task[]
+  project        WeddingProject          @relation(fields: [projectId], references: [id])
+  functionType   FunctionType            @relation(fields: [functionTypeId], references: [id])
+  hotelVenue     HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
+  externalVenue  ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
+  programme      FunctionProgrammeItem[]
+  tasks          Task[]
+  clientRequests ClientRequest[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -3443,6 +3448,93 @@ enum CommentEntityType {
   incident
   hotel_enquiry
   hotel_proposal
+}
+
+/// What a request is for (data-model.md §11, A-20 and A-21).
+enum ClientRequestType {
+  question
+  change_request
+  support
+
+  @@map("client_request_type")
+}
+
+/// Where a request stands (permission-matrix §7, "Client request").
+enum ClientRequestStatus {
+  submitted
+  under_review
+  clarification_requested
+  answered
+  accepted
+  rejected
+  implemented
+  closed
+  withdrawn
+
+  @@map("client_request_status")
+}
+
+/// What a request is about when it is not one of the wedding's functions.
+enum ClientRequestTopic {
+  hotel
+  guests
+  money
+
+  @@map("client_request_topic")
+}
+
+/// What AMPM said in the end; a request that is done or closed keeps it.
+enum ClientRequestOutcome {
+  answered
+  accepted
+  rejected
+
+  @@map("client_request_outcome")
+}
+
+/// What a wedding's family asks of AMPM (data-model.md §11, Module I; CP-36, CP-37, TW-42): a question, a
+/// change or help. Everything said about it is a comment on it. `number` counts the wedding's requests from
+/// one, given while the wedding is held.
+model ClientRequest {
+  id                String                @id @default(uuid(7)) @db.Uuid
+  projectId         String                @map("project_id") @db.Uuid
+  number            Int
+  requestType       ClientRequestType     @map("request_type")
+  topic             ClientRequestTopic?
+  functionId        String?               @map("function_id") @db.Uuid
+  title             String                @db.VarChar(255)
+  description       String                @db.VarChar(5000)
+  requestedByUserId String                @map("requested_by_user_id") @db.Uuid
+  assignedUserId    String?               @map("assigned_user_id") @db.Uuid
+  status            ClientRequestStatus   @default(submitted)
+  statusSince       DateTime              @default(now()) @map("status_since") @db.Timestamptz(6)
+  outcome           ClientRequestOutcome?
+  respondedByUserId String?               @map("responded_by") @db.Uuid
+  respondedAt       DateTime?             @map("responded_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  requestedBy     User             @relation("ClientRequestAsker", fields: [requestedByUserId], references: [id])
+  assignee        User?            @relation("ClientRequestAssignee", fields: [assignedUserId], references: [id], onDelete: Restrict)
+  respondedBy     User?            @relation("ClientRequestResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+
+  // CHECKs in raw SQL (20270114000000): numbered from one, about one thing, taken by someone once started, and
+  // the outcome of its status with who gave it.
+  @@unique([projectId, number])
+  @@index([projectId, status])
+  @@index([assignedUserId, status])
+  @@index([status, topic])
+  @@index([functionId, projectId])
+  @@index([requestedByUserId])
+  @@index([respondedByUserId])
+  @@index([deletedAt])
+  @@map("client_requests")
 }
 
 /// A comment on a record (data-model.md §11, Module I): one polymorphic table for every thread, scoped by

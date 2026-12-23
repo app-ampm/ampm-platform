@@ -18,8 +18,8 @@ import { HotelInfoRequestsRepository } from "./hotel-info-requests.repository.js
 /*
  * Revoking a hotel information request: the move to `revoked` of permission-matrix §7 "Hotel information
  * request", which ends its link. Staff (SA, HT) revoke an open request or one awaiting changes, with a
- * reason (line 506); the System revokes a deleted hotel's live request, whatever its live status (lines
- * 505 and 506), inside the deletion's transaction, so a deleted hotel never keeps a live request.
+ * reason (line 510); the System revokes a deleted hotel's live request, whatever its live status (lines
+ * 510 and 511), inside the deletion's transaction, so a deleted hotel never keeps a live request.
  */
 
 const MACHINE = "hotel_info_request";

@@ -19,6 +19,7 @@ import { seedLeads } from "./seed-leads.js";
 import { roleIdFor, seedReference } from "./seed-reference.js";
 import { seedWedding } from "./seed-wedding.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
+import { seedWeddingRequests } from "./seed-wedding-requests.js";
 
 if (process.env["NODE_ENV"] === "production") {
   throw new Error(
@@ -176,7 +177,7 @@ async function main(): Promise<void> {
   await seedHotelSubresources(prisma);
   // Depends on the discovery plan, the negotiation service type and the Lake Pavilion hotel seeded above.
   await seedConsultancyDemo(prisma, client.id);
-  // Rhea's wedding, everyone on it and its functions, once her account and its hotel exist.
+  // Rhea's wedding, everyone on it, its functions and what she asked, once her account and its hotel exist.
   const wedding = {
     projectId: SEED.projectId,
     leadUserId: projectManager,
@@ -185,6 +186,7 @@ async function main(): Promise<void> {
   };
   await seedWedding(prisma, wedding);
   await seedWeddingFunctions(prisma, wedding);
+  await seedWeddingRequests(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
   console.log(

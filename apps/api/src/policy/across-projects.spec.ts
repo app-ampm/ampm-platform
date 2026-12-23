@@ -40,6 +40,11 @@ const NARROWED = [
   "TasksController.overview",
   "TasksController.remove",
   "TasksController.update",
+  // So does the requests module (`requestScope`, `canRequest`).
+  "TeamRequestsController.get",
+  "TeamRequestsController.messages",
+  "TeamRequestsController.move",
+  "TeamRequestsController.take",
   // Before a wedding exists: client and lead names, and one client's records on no wedding yet.
   "WeddingProjectsController.account",
   "WeddingProjectsController.accounts",

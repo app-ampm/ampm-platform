@@ -28,7 +28,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
-| I — Creative, approvals and client requests | 6 | 62 | 31 | 61 | 0 |
+| I — Creative, approvals and client requests | 6 | 60 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **131** | **1410** | **567** | **675** | **155** |
+| **Total** | **131** | **1408** | **567** | **673** | **155** |
 
-Fields by visibility class: CLIENT 642, INTERNAL 507, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 640, INTERNAL 507, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1679,27 +1679,25 @@ Created at stage: **Any** · Default editor: Author; SA may delete · Default vi
 
 ### `client_requests`
 
-Created at stage: **Any (client)** · Default editor: CO, CA, CV create; assigned staff respond; PM (a) and SA decide · Default visibility: CLIENT · Assumptions: A-20 (Q20), A-21 (Q21), A-25 (Q25)
+Created at stage: **Any (client)** · Default editor: Either CR creates; assigned staff respond; PM (a) and SA decide · Default visibility: CLIENT · Assumptions: A-20 (Q20), A-21 (Q21)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `project_id` (FK) | references wedding_projects |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `account_id` (FK) | references client_accounts |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `request_type` | one of the listed options; (A-20, A-21) | question, change_request, support | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `requested_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
-| `entity_type` | string, up to 255 characters; nullable, the record the request is about |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | Optional | — |
-| `entity_id` | must be reachable by the requester |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | Optional | — |
-| `title` | string, up to 255 characters |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `description` | text, up to 10,000 characters |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `status` | one of the listed options; (closed added by Q21) | submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | Per §7; submitted notifies the project lead; accepted material changes raise impact flags (SPEC §8) |
-| `is_material` | true or false; A-25 |  | SYS | CLIENT | Optional | Set from configurable thresholds (A-25) |
-| `budget_impact_amount` | numeric(14,2), 0 or more |  | PM (a); FA | CLIENT | Optional | — |
-| `impact_flags_json` | valid JSON matching the registered schema; budget, contract, task, run_of_show (SPEC section 8) |  | SYS | CLIENT | Optional | Creates review tasks on budgets, contracts, tasks and run-of-show items |
-| `assigned_user_id` (FK) | references users |  | PM (a); SA | CLIENT | Optional | Assignee notified |
-| `responded_by` (FK) | references users |  | SYS (acting user) | CLIENT | System | — |
-| `responded_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
-| `response_text` | text, up to 10,000 characters |  | Assigned staff | CLIENT | Before status answered, accepted or rejected | — |
+| `project_id` (FK) | references wedding_projects |  | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
+| `number` | integer, 0 or more; its place among the wedding's requests, from 1 (D-320) |  | SYS | CLIENT | At creation | The next one of the wedding, given when it is sent |
+| `request_type` | support only once the wedding is over or called off | question, change_request, support | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
+| `topic` | nothing when function_id is set |  | Requester | CLIENT | Optional | hotel opens it to the Hotel team |
+| `function_id` (FK) | a function of the same wedding |  | Requester | CLIENT | Optional | — |
+| `title` | string, up to 90 characters |  | SYS | CLIENT | At creation | Made from the description: its first sentence, cut at a word |
+| `description` | text, 1 to 5,000 characters; never changed afterwards |  | Requester | CLIENT | At creation | — |
+| `requested_by_user_id` (FK) | references users |  | SYS | CLIENT | At creation | — |
+| `assigned_user_id` (FK) | references users; nullable until someone takes it |  | Staff who may answer it, by taking it; PM (a) and SA from someone else | CLIENT | Before status under_review | Set with the taking |
+| `status` | one of the listed options; (closed added by Q21) | submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | Per §7; submitted notifies the project lead; the family is told of every step AMPM takes; a family that writes back returns it to under_review |
+| `status_since` | timestamp (UTC); when it came to stand where it does |  | SYS | CLIENT | Optional | Set with every change of status |
+| `outcome` | string, up to 255 characters; nullable enum answered / accepted / rejected; kept once it is done or closed |  | SYS | CLIENT | Optional | Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed |
+| `responded_by` (FK) | references users; set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
+| `responded_at` | timestamp (UTC); set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
 
 ### `approvals`
 

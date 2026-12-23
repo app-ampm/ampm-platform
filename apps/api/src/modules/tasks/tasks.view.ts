@@ -14,6 +14,7 @@ import {
 
 import type { StoredFields } from "../../common/changes.js";
 import { clockTime, isoDay, storedDay, storedTime } from "../../db/stored-times.js";
+import { functionNamed } from "../../db/wedding-functions.js";
 import type { CommentRow } from "../comments/comments.repository.js";
 import type { DocumentRow } from "../documents/documents.repository.js";
 import type { LinkedRow, TaskLinks } from "./task-links.repository.js";
@@ -22,13 +23,6 @@ import type { DueCount, TaskData, TaskPatch, TaskRow } from "./tasks.repository.
 
 const dayOf = (date: Date | null): string | null => (date === null ? null : isoDay(date));
 const timeOf = (time: Date | null): string | null => (time === null ? null : clockTime(time));
-
-/** A function that was taken off the wedding is named no more. */
-function toFunction({ weddingFunction }: TaskRow): TaskSummary["function"] {
-  if (!weddingFunction || weddingFunction.deletedAt !== null) return null;
-  const { id, name, functionType } = weddingFunction;
-  return { id, name, typeKey: functionType.typeKey };
-}
 
 /** One task as a list shows it. */
 export function toSummary(row: TaskRow, unattended: ReadonlySet<string>): TaskSummary {
@@ -43,7 +37,7 @@ export function toSummary(row: TaskRow, unattended: ReadonlySet<string>): TaskSu
     isUnattended: unattended.has(row.id),
     createdById: row.createdBy,
     wedding: row.project ? { id: row.project.id, name: row.project.name } : null,
-    function: toFunction(row),
+    function: functionNamed(row.weddingFunction),
     steps: {
       done: row.steps.filter(({ doneAt }) => doneAt !== null).length,
       total: row.steps.length,

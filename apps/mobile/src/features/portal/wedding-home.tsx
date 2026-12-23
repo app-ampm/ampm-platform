@@ -18,6 +18,7 @@ import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { WeddingChoice } from "@/features/own-weddings/wedding-choice";
 import { DeskWeddingHero, PhoneWeddingHero } from "@/features/own-weddings/wedding-hero";
 import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
+import { useRequestToAnswer } from "@/features/requests/use-request-to-answer";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AccountAvatar } from "./account-avatar";
@@ -26,12 +27,14 @@ import { HomeChatButton } from "./home-chat-button";
 import { needsAnswer, nextStep } from "./next-step";
 import { NextStepCard } from "./next-step-card";
 import { hasHotelAssistance } from "./portal.format";
+import { RequestStepCard } from "./request-step-card";
 import { useEnquiryStatus } from "./use-enquiry-status";
 import { useYourHotels } from "./use-your-hotels";
 
 /**
- * The one thing that needs their own answer: what AMPM asked of the wedding's family, the soonest first, or a
- * proposal on an enquiry of theirs that isn't part of it. Null when nothing does, or the wedding is on hold.
+ * The one thing that needs their own answer: what AMPM asked the wedding's family to approve, the soonest
+ * first, then what it asked about a request of theirs, or a proposal on an enquiry that isn't part of the
+ * wedding. Null when nothing does.
  */
 function useWaiting(me: MeResponse) {
   const { saved, enquiries, isPending } = useYourHotels(hasHotelAssistance(me));
@@ -39,8 +42,10 @@ function useWaiting(me: MeResponse) {
   const now = new Date();
   const step = nextStep(saved, enquiries, false, now, (enquiry) => !isDue(enquiry, now));
   const approvals = useApprovalsToAnswer();
+  const request = useRequestToAnswer();
   const card = (className?: string) => {
     if (approvals.length > 0) return <ApprovalStepCard {...{ approvals, className }} />;
+    if (request) return <RequestStepCard {...{ ...request, className }} />;
     return step && needsAnswer(step, now) ? <NextStepCard {...{ step, className }} /> : null;
   };
   return { isPending, card };

@@ -9,7 +9,7 @@ import { HOTEL_DELETED_REASON, HotelInfoRequestRevoker } from "./hotel-info-requ
 import type { HotelInfoRequestsRepository } from "./hotel-info-requests.repository.js";
 
 /*
- * Revoking a hotel information request (D-188 §2 and §3; permission-matrix §7 lines 506 and 507): SA and
+ * Revoking a hotel information request (D-188 §2 and §3; permission-matrix §7 lines 510 and 511): SA and
  * HT revoke an open request or one awaiting changes, with a reason; the System revokes a deleted hotel's
  * live request, whatever its live status. Each writes its event and audit in the change's transaction.
  */

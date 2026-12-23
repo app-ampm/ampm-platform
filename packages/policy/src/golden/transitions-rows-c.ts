@@ -1,70 +1,70 @@
 import type { GoldenTransition } from "./transitions-types";
 
 /*
- * Golden table of §7, lines 500-509 of docs/permission-matrix.md, written by hand from the document,
+ * Golden table of §7, lines 503-512 of docs/permission-matrix.md, written by hand from the document,
  * line by line (src/transitions-rows.golden.test.ts): the hotel information request (D-188 §2). The
  * moves a hotel's people cause are the System's, since the table names no hotel actor.
  */
 
 /**
- * The rows of §7 lines 500-509, in the document's order.
+ * The rows of §7 lines 503-512, in the document's order.
  *
  * @example
- * TRANSITIONS_498_TO_507.find((row) => row.line === 506)?.system; // true: a deleted hotel's request
+ * TRANSITIONS_498_TO_507.find((row) => row.line === 511)?.system; // true: a deleted hotel's request
  */
 export const TRANSITIONS_498_TO_507: readonly GoldenTransition[] = [
   // Hotel information request
   {
-    line: 500,
+    line: 503,
     entity: "hotel_info_request",
     from: ["open"],
     to: ["submitted"],
     system: true,
   },
   {
-    line: 501,
+    line: 504,
     entity: "hotel_info_request",
     from: ["submitted"],
     to: ["in_review"],
     movers: ["SA", "HT"],
   },
   {
-    line: 502,
+    line: 505,
     entity: "hotel_info_request",
     from: ["in_review"],
     to: ["submitted"],
     movers: ["SA", "HT"],
   },
   {
-    line: 503,
+    line: 506,
     entity: "hotel_info_request",
     from: ["in_review", "submitted"],
     to: ["changes_requested"],
     movers: ["SA", "HT"],
   },
   {
-    line: 504,
+    line: 507,
     entity: "hotel_info_request",
     from: ["changes_requested"],
     to: ["submitted"],
     system: true,
   },
   {
-    line: 505,
+    line: 508,
     entity: "hotel_info_request",
     from: ["in_review"],
     to: ["merged"],
     movers: ["SA", "HT"],
   },
   {
-    line: 506,
+    line: 509,
     entity: "hotel_info_request",
     from: ["submitted", "in_review"],
     to: ["rejected"],
     movers: ["SA", "HT"],
   },
   {
-    line: 507,
+    line: 510,
     entity: "hotel_info_request",
     from: ["open", "changes_requested"],
     to: ["revoked"],
@@ -72,14 +72,14 @@ export const TRANSITIONS_498_TO_507: readonly GoldenTransition[] = [
     system: true,
   },
   {
-    line: 508,
+    line: 511,
     entity: "hotel_info_request",
     from: ["submitted", "in_review"],
     to: ["revoked"],
     system: true,
   },
   {
-    line: 509,
+    line: 512,
     entity: "hotel_info_request",
     from: ["merged"],
     to: ["changes_requested"],
