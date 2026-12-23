@@ -524,6 +524,28 @@ A request's expiry is worked out from `expires_at`, never stored as a status. Th
 
 Signing a contract with a hotel or a vendor commits the budget lines it pays for, each of which the family has approved, and ending it lets them go again. Signing one with a hotel marks the "Contract signed" step of its enquiry done, and ending it takes that step back (D-324). Both are the System's, in the same change.
 
+### Payment milestone
+| From | To | Who |
+|---|---|---|
+| pending | invoiced | System, when its invoice goes out |
+| pending or invoiced | paid | System, when what the client paid covers it |
+| paid | pending or invoiced | System, when a payment is taken off or given back, or its amount grows |
+| invoiced | pending | System, when its invoice is cancelled |
+| pending or invoiced | waived | SA, FA, with a reason |
+| waived | pending or invoiced | SA, FA, taking that back |
+
+### Invoice
+| From | To | Who |
+|---|---|---|
+| draft | issued | SA, FA, with its PDF attached |
+| draft or issued | cancelled | SA, FA, with a reason |
+| issued | partially_paid or paid | System, when a payment is written down against it |
+| partially_paid | paid | System, when a payment is written down against it |
+| paid | partially_paid | System, when a payment is taken off or given back |
+| partially_paid or paid | issued | System, when every payment is taken off or given back |
+
+The invoices are made in AMPM's accounts software and kept here (Q16). One AMPM received from a hotel or a vendor is a draft at no time: it is there to be paid from the day it is written down. Whether a milestone or an invoice is late is worked out from its day, never stored as a status (D-325). Letting a milestone go cancels an invoice of it that nothing was paid on.
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -612,3 +634,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 11. **Client requests written down by AMPM** (D-321). The Project Manager creates one for the family on assigned weddings (§5, `CRUA (a)`), after a call or a meeting; AMPM's rows gave them `RUA (a)`. To confirm. Turning a client's chat message into a request needs no create right of its own: whoever may change that conversation may do it, the request is the client's, and it gives nobody the right to answer it.
 12. **Budget lines** (D-322). A "hotel line" or a "vendor line" (§5.7) is one marked as bought from a hotel or from a vendor; the Hotel team and the Vendor Coordinator work on those, on any wedding and on their own, and neither can mark a line so that it leaves them. An amount the family approved is corrected by Finance alone, with a reason: the Super Admin and the Project Manager are refused, and ask the family about a new one. Only the Super Admin deletes a line, and none that the family is asked about or approved. The Project Manager and Finance both put lines to the family. A line made from a hotel proposal the family accepted starts out approved, and whoever may add a line may make one (D-323). To confirm.
 13. **Contracts and what was spent** (D-324). A contract's kind decides who works on it (§5.7): the Hotel team keeps the hotels' and the Vendor Coordinator the vendors', on every wedding; Finance writes the client's and changes any; a Project Manager changes the client's on their own weddings and only reads the others; Sales reads the client's. Whoever keeps a contract marks it as signed. A cost is reached through its line: the Project Manager, the Hotel team and the Vendor Coordinator write one down on the lines they work on, and only Finance and the Super Admin put one right or take it off. To confirm.
+14. **Milestones, invoices and what was paid** (D-325). Finance and the Super Admin keep a wedding's milestones and AMPM's own invoices, and write down every payment, in and out; a Project Manager reads them all on their own weddings, and Sales reads what clients owe. A hotel's invoice is written down by the Hotel team, on any wedding, and a vendor's by the Vendor Coordinator, on the weddings they are on; each also adds its first file and reads whether it is paid, and neither pays it or replaces that file. The family reads its own milestones, and an invoice once it is sent; never a draft, a cancelled one, or anything a hotel or a vendor asked AMPM for.

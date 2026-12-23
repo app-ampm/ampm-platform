@@ -11,7 +11,18 @@ const ENTRY_SELECT = {
   incurredAt: true,
   createdBy: true,
   updatedAt: true,
+  budgetLineId: true,
+  invoiceId: true,
+  invoice: { select: { invoiceNumber: true } },
 } as const satisfies Prisma.CostEntrySelect;
+
+const INVOICE_COST_SELECT = {
+  ...ENTRY_SELECT,
+  line: { select: { id: true, title: true } },
+} as const satisfies Prisma.CostEntrySelect;
+
+/** A cost that came from an invoice, with the line it is on. */
+export type InvoiceCostRow = Prisma.CostEntryGetPayload<{ select: typeof INVOICE_COST_SELECT }>;
 
 type EntryRow = Prisma.CostEntryGetPayload<{ select: typeof ENTRY_SELECT }>;
 
@@ -65,9 +76,25 @@ export class CostEntriesRepository {
     });
   }
 
+  /** The costs that came from these invoices, each with its line's name. */
+  fromInvoices(
+    invoiceIds: readonly string[],
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<InvoiceCostRow[]> {
+    return tx.costEntry.findMany({
+      where: { invoiceId: { in: [...invoiceIds] }, deletedAt: null },
+      select: INVOICE_COST_SELECT,
+    });
+  }
+
   async create(
     { incurredAt, ...data }: CostEntryData,
-    on: { readonly projectId: string; readonly budgetLineId: string; readonly createdBy: string },
+    on: {
+      readonly projectId: string;
+      readonly budgetLineId: string;
+      readonly createdBy: string;
+      readonly invoiceId?: string;
+    },
     tx: Prisma.TransactionClient,
   ): Promise<string> {
     const entry = { ...data, ...on, incurredAt: storedDay(incurredAt) };
@@ -76,7 +103,7 @@ export class CostEntriesRepository {
 
   async update(
     id: string,
-    patch: Partial<CostEntryData> & { readonly deletedAt?: Date },
+    patch: Partial<CostEntryData> & { readonly budgetLineId?: string; readonly deletedAt?: Date },
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<void> {

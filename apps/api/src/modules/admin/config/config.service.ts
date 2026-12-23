@@ -21,6 +21,7 @@ import {
   type HotelVerificationPolicy,
   type NotificationChannelDefaults,
   type NotificationTemplates,
+  type PaymentRemindersPolicy,
   type ReconciliationPolicy,
   type SessionIdleTimeouts,
   type StorageDiskGuard,
@@ -72,6 +73,7 @@ export class ConfigService {
   get(key: "crm.lead_questionnaire"): Promise<LeadQuestionnaireTemplate>;
   get(key: "finance.reconciliation"): Promise<ReconciliationPolicy>;
   get(key: "approvals.policy"): Promise<ApprovalsPolicy>;
+  get(key: "finance.payment_reminders"): Promise<PaymentRemindersPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

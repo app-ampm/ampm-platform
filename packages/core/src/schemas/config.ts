@@ -6,6 +6,7 @@ import { consultancyClientNotices } from "./client-booking-notices.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
+import { paymentRemindersPolicy } from "./payment-reminders.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
 
@@ -254,6 +255,8 @@ export const CONFIG_REGISTRY = {
   "consultancy.client_notices": entry(consultancyClientNotices, consultancyClientNotices.parse({})),
   // D-317: how long a wedding's family has to answer, when it is reminded, and how many must say yes.
   "approvals.policy": entry(approvalsPolicy, approvalsPolicy.parse({})),
+  // D-325: when a wedding's family is reminded of an invoice AMPM sent them.
+  "finance.payment_reminders": entry(paymentRemindersPolicy, paymentRemindersPolicy.parse({})),
 };
 
 /** A known configuration key. */

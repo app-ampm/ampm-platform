@@ -21,12 +21,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
+| B — CRM, subscriptions and commercial agreements | 15 | 166 | 61 | 91 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 3 | 38 | 13 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 8 | 97 | 38 | 62 | 17 |
+| G — Budget and finance | 7 | 81 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
 | I — Creative, approvals and client requests | 6 | 61 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1415** | **569** | **675** | **155** |
+| **Total** | **131** | **1398** | **558** | **664** | **156** |
 
-Fields by visibility class: CLIENT 642, INTERNAL 512, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 631, INTERNAL 514, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -524,19 +524,18 @@ Created at stage: **Engagement** · Default editor: SM; SA; HT (hotel services);
 
 ### `payment_milestones`
 
-Created at stage: **Engagement** · Default editor: FA; SA · Default visibility: CLIENT · Assumptions: GP-6
+Created at stage: **Engagement** · Default editor: FA; SA · Default visibility: CLIENT · Assumptions: GP-6, D-325
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `service_agreement_id` (FK) | references service_agreements |  | FA; SA | CLIENT | At creation | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA | CLIENT | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | FA; SA | CLIENT | At creation | — |
 | `name` | string, up to 255 characters |  | FA; SA | CLIENT | At creation | — |
-| `due_date` | date |  | FA; SA | CLIENT | At creation | Unpaid milestones appear on dashboards and notify the client (SPEC §8) |
-| `amount` | numeric(14,2), 0 or more |  | FA; SA | CLIENT | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA | CLIENT | At creation | — |
-| `status` | one of the listed options | pending, invoiced, paid, overdue, waived | FA; SA | CLIENT | At creation | invoiced when an invoice is issued; paid when its payment succeeds; overdue by job |
-| `invoice_id` (FK) | references invoices |  | SYS | CLIENT | Optional | — |
+| `amount` | numeric(14,2), above zero; null while it is only the rest |  | FA; SA | CLIENT | Before its invoice goes out | Settled by its invoice as that goes out, and locked while it stands |
+| `due_date` | date |  | FA; SA | CLIENT | Before its invoice goes out | Settled by its invoice; late is worked out from it in India's day; the family is reminded before and after (SPEC §8) |
+| `status` | one of the listed options; (late is worked out, D-325) | pending, invoiced, paid, waived | SYS from its invoice and what is paid; FA and SA let it go or take that back | CLIENT | At creation | invoiced when its invoice goes out; paid when what came in covers it |
+| `waive_reason` | text, up to 10,000 characters; INTERNAL; why AMPM let it go |  | FA; SA | INTERNAL | Before status waived | — |
+| `reminded_at` | timestamp (UTC); when the family was last reminded |  | SYS | INTERNAL | System | Written by each reminder; one by hand a day at most |
 
 ### `payments`
 
@@ -559,10 +558,10 @@ Created at stage: **Subscription / engagement / vendor payment** · Default edit
 | `provider` | string, up to 255 characters |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `provider_ref` | gateway transaction id; unique |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `reference` | the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262) |  | FA; SA; SM | RESTRICTED-FINANCE | When recorded by hand | — |
-| `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id |
+| `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325) |
 | `paid_at` | never a day still to come in India on a manual record (D-262) |  | SYS from the gateway; FA for manual records | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Before status succeeded | — |
 | `recorded_by` (FK) | references users |  | SYS (acting user) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | System | — |
-| `refund_of_payment_id` (FK) | references payments; must be a succeeded payment; refund total never exceeds it |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
+| `refund_of_payment_id` (FK) | references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
 | `client_visible` | true or false; true for inbound client payments (A-4) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | true only for inbound client payments (A-4) |
 
 ### `webhook_events`
@@ -1368,8 +1367,7 @@ Created at stage: **Planning onwards** · Default editor: FA and SA; PM (a), VC 
 | `description` | text, up to 10,000 characters; whole table |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
 | `amount` | numeric(14,2), above zero |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | Added up as what was spent on the line, and into the final accounts |
 | `incurred_at` | date; not ahead of today in India |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
-| `invoice_id` (FK) | references invoices; nullable, vendor invoice |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
-| `payment_id` (FK) | references payments; nullable, outbound payment |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
+| `invoice_id` (FK) | a received invoice of the same wedding; one standing cost each |  | SYS | RESTRICTED-FINANCE | Optional | Written, changed and taken off with that invoice, never alone (D-325) |
 
 ### `contracts`
 
@@ -1397,47 +1395,25 @@ Created at stage: **Approvals** · Default editor: SA; FA; HT for hotel contract
 
 ### `invoices`
 
-Created at stage: **Approvals / closure** · Default editor: FA; SA; VC (a) and HT for received invoices · Default visibility: CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise · Assumptions: A-16 (Q16), GP-17, GP-18
+Created at stage: **Planning onwards** · Default editor: FA; SA; VC (a) and HT write down received invoices of their own side · Default visibility: CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise · Assumptions: A-16 (Q16), GP-17, GP-18, D-325
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | System | — |
-| `account_id` (FK) | references client_accounts |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `project_id` (FK) | references wedding_projects; nullable |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `direction` | one of the listed options; (GP-17) | issued_to_client, received_from_vendor, received_from_hotel | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `counterparty_type` | string, up to 255 characters |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `counterparty_id` | references client_accounts, vendors or hotels per counterparty_type |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `invoice_number` (unique) | sequential per financial year; unique; assigned at issue |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | System at issue | — |
-| `issue_date` | date |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `due_date` | date; not before issue_date |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | Overdue by job; dashboards and client notice |
-| `subtotal_amount` | numeric(14,2), 0 or more |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `tax_rate` | percentage 0 to 100 with 2 decimals |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `tax_amount` | subtotal multiplied by tax_rate |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `total_amount` | subtotal plus tax |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `supplier_gstin` | 15-character GSTIN format |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | When GST invoicing is enabled (Q16) | — |
-| `recipient_gstin` | 15-character GSTIN format |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `place_of_supply` | Indian state code |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | When GST invoicing is enabled (Q16) | — |
-| `status` | one of the listed options | draft, issued, partially_paid, paid, overdue, cancelled, credited | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | issued notifies the client and sets the milestone invoiced; paid from payments; overdue by job |
-| `payment_milestone_id` (FK) | references payment_milestones; nullable |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `document_id` (FK) | references see data model |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Before status issued (generated PDF) | — |
-| `client_visible` | true only when direction is issued_to_client |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | Sharing change audited; switches the client serialiser |
-
-### `invoice_lines`
-
-Created at stage: **Approvals / closure** · Default editor: FA; SA · Default visibility: Same class as the invoice
-
-| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
-|---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | Same class as the invoice | System | — |
-| `invoice_id` (FK) | references invoices |  | FA; SA | Same class as the invoice | At creation | — |
-| `description` | text, up to 10,000 characters |  | FA; SA | Same class as the invoice | At creation | — |
-| `budget_line_id` (FK) | references budget_lines; nullable |  | FA; SA | Same class as the invoice | Optional | — |
-| `hsn_sac_code` | 4 to 8 digits |  | FA; SA | Same class as the invoice | When GST invoicing is enabled (Q16) | — |
-| `quantity` | numeric, more than 0 |  | FA; SA | Same class as the invoice | At creation | — |
-| `unit_amount` | numeric(14,2), 0 or more |  | FA; SA | Same class as the invoice | At creation | — |
-| `tax_rate` | percentage 0 to 100 |  | FA; SA | Same class as the invoice | Optional | — |
-| `line_total` | quantity multiplied by unit_amount plus tax |  | FA; SA | Same class as the invoice | At creation | — |
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | System | — |
+| `project_id` (FK) | references wedding_projects |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `direction` | one of the listed options; (GP-17) | issued_to_client, received_from_vendor, received_from_hotel | Set as it is written, never changed | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `payment_milestone_id` (FK) | a milestone of the same wedding with no other standing invoice; null for a received one |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For an invoice to the client | — |
+| `hotel_id` (FK) | one of the wedding's hotels; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a hotel's invoice | — |
+| `vendor_name` | string, up to 255 characters; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a vendor's invoice | — |
+| `invoice_number` | from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `issue_date` | date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `due_date` | date; not before issue_date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | Late is worked out from it, never stored |
+| `total_amount` | numeric(14,2), above zero, tax included |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `status` | one of the listed options; (late is worked out, D-325) | draft, issued, partially_paid, paid, cancelled | FA and SA send and cancel; SYS from what is paid | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | issued tells the client and sets the milestone invoiced; partially_paid and paid follow the money; cancelled lets the milestone go back |
+| `sent_at` | timestamp (UTC); when it went to the family; null on a received one |  | SYS | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | System | Written as it goes to the family; null on a received one |
+| `document_id` (FK) | references documents; a PDF, or a picture of a received one |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | Before it goes to the family | Each new file is the next version of the document |
+| `cancel_reason` | text, up to 10,000 characters |  | FA; SA; VC (a) and HT write down received invoices of their own side | RESTRICTED-FINANCE | Before status cancelled | — |
+| `internal_notes` | text, up to 10,000 characters |  | FA; SA; VC (a) and HT write down received invoices of their own side | RESTRICTED-FINANCE | Optional | Never serialised to client, guest or demo principals |
 
 ### `project_final_accounts`
 

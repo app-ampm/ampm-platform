@@ -42,7 +42,7 @@ export class ClientWeddingsService {
 
   async get(principal: Principal, projectId: string): Promise<ClientWeddingDetail> {
     const { userId } = entitlementGate(principal, "wedding_workspace", false);
-    const wedding = await this.own(principal, projectId);
+    const wedding = await this.requireOwn(principal, projectId);
     const [hotels, venues, people] = await Promise.all([
       this.hotels.list(projectId),
       this.venues.list(projectId),
@@ -63,12 +63,8 @@ export class ClientWeddingsService {
     return { family: familyPeople(representatives, contacts, readerId), team };
   }
 
-  /** Refuses (404) a wedding that is not the caller's, or that they may no longer read. */
-  async requireOwn(principal: Principal, projectId: string): Promise<void> {
-    await this.own(principal, projectId);
-  }
-
-  private async own(principal: Principal, projectId: string): Promise<ClientWeddingRow> {
+  /** The caller's own wedding; the 404 of one that is not there when it isn't, or when they may no longer read it. */
+  async requireOwn(principal: Principal, projectId: string): Promise<ClientWeddingRow> {
     const rows = await this.readable(principal, new Date());
     const wedding = rows.find(({ id }) => id === projectId);
     if (!wedding) throw errors.notFound();

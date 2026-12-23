@@ -1692,7 +1692,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-36.6 Refunds and payment direction
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Refund more than the original payment; refund an outbound payment as a client refund; record an outbound vendor payment and fetch as CO.
-- **Expected.** 400; 400; the outbound payment is absent from the client response.
+- **Expected.** 400; 400; the outbound payment is absent from the client response. Giving back part of a milestone's payment leaves the milestone owed again (D-325).
 - **References.** Field-matrix payments; GP-17.
 
 ---

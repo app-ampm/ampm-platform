@@ -4,6 +4,8 @@
  * entry still reads, from its own words.
  */
 
+import { WEDDING_MESSAGES, type MessageMeta } from "./wedding-message-names";
+
 /** The groups the page sorts the messages into, in the order it shows them. */
 export const MESSAGE_AREAS = [
   { area: "accounts", label: "Signing in" },
@@ -14,11 +16,6 @@ export const MESSAGE_AREAS = [
   { area: "system", label: "To the team" },
 ] as const;
 export type MessageArea = (typeof MESSAGE_AREAS)[number]["area"];
-
-interface MessageMeta {
-  readonly name: string;
-  readonly when: string;
-}
 
 const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "auth.client_otp": { name: "Sign-in code", when: "When a client signs in with their phone" },
@@ -54,131 +51,7 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   },
   "enquiry.submitted": { name: "New hotel enquiry", when: "When a client sends an enquiry" },
   "enquiry.assigned": { name: "Enquiry given to you", when: "When an enquiry is given to someone" },
-  "wedding.team_joined": {
-    name: "Joined a wedding’s team",
-    when: "When someone is put on a wedding’s team",
-  },
-  "wedding.family_joined": {
-    name: "Wedding open to the family",
-    when: "When a client who signs in already is put on their wedding",
-  },
-  "wedding.lead_given": {
-    name: "Wedding given to you",
-    when: "When someone is given a wedding to run",
-  },
-  "wedding.planning_started": {
-    name: "Planning started",
-    when: "When you start planning a client’s wedding",
-  },
-  "wedding.on_hold": {
-    name: "Wedding on hold",
-    when: "When you put a client’s wedding on hold",
-  },
-  "wedding.resumed": {
-    name: "Wedding under way again",
-    when: "When a wedding on hold starts again",
-  },
-  "wedding.planning_started.team": {
-    name: "Planning started, to the team",
-    when: "When planning starts on a wedding someone is on",
-  },
-  "wedding.on_hold.team": {
-    name: "Wedding on hold, to the team",
-    when: "When a wedding someone is on goes on hold",
-  },
-  "wedding.resumed.team": {
-    name: "Wedding under way again, to the team",
-    when: "When a wedding someone is on starts again",
-  },
-  "wedding.approvals_started.team": {
-    name: "Wedding with the client, to the team",
-    when: "When a wedding someone is on moves on to the family’s approvals",
-  },
-  "wedding.getting_ready.team": {
-    name: "Wedding getting ready, to the team",
-    when: "When the key approvals are in and a wedding someone is on moves on",
-  },
-  "approval.requested": {
-    name: "Answer needed from the family",
-    when: "When you share something a wedding’s family must approve",
-  },
-  "approval.reminder": {
-    name: "Reminder to answer",
-    when: "Some days before the day you asked a family to answer by",
-  },
-  "approval.asked_again": {
-    name: "Reminder you send",
-    when: "When you press Remind on a wedding’s approvals",
-  },
-  "approval.recorded": {
-    name: "Answer written down",
-    when: "When you write down an answer someone gave you on a call",
-  },
-  "approval.settled": {
-    name: "Family has answered",
-    when: "When one of the family settles it, to the others who were asked",
-  },
-  "approval.sent": {
-    name: "Family asked, to the team",
-    when: "When something you shared goes to a family for their answer",
-  },
-  "budget.answered": {
-    name: "Family’s answer on the budget",
-    when: "When a family answers about a line of their budget, to whoever asked them",
-  },
-  "request.question": {
-    name: "Question about a request",
-    when: "When you ask a family about something they asked for",
-  },
-  "request.answered": {
-    name: "Request answered",
-    when: "When you answer a family, or say yes or no to a change they asked for",
-  },
-  "request.done": {
-    name: "Request done",
-    when: "When something a family asked for is done",
-  },
-  "request.message": {
-    name: "Message about a request",
-    when: "When you write to a family about something they asked for, without answering it yet",
-  },
-  "request.written_down": {
-    name: "Request written down",
-    when: "When you write down what a family asked for on a call",
-  },
-  "request.given": {
-    name: "Request given to someone",
-    when: "When someone is given a family’s request to answer",
-  },
-  "request.note": {
-    name: "Note on a request",
-    when: "When someone leaves the team a note on a family’s request",
-  },
-  "request.sent": {
-    name: "New request from a family",
-    when: "When a family asks for something, to whoever runs the wedding",
-  },
-  "request.replied": {
-    name: "Family wrote back",
-    when: "When a family writes about their request, to whoever has it",
-  },
-  "request.withdrawn": {
-    name: "Request taken back",
-    when: "When a family takes back something they asked for",
-  },
-  "task.given": { name: "New task", when: "When someone is given a task" },
-  "task.ready": {
-    name: "Task can start",
-    when: "When what a task was waiting for is done, to whoever does it",
-  },
-  "task.stuck": {
-    name: "Task stuck",
-    when: "When a task is marked stuck, to whoever gave it out and whoever runs the wedding",
-  },
-  "task.comment": {
-    name: "Comment on a task",
-    when: "When someone writes on a task, to the others on it",
-  },
+  ...WEDDING_MESSAGES,
   "enquiry.opened_for_you": {
     name: "Enquiry opened for a client",
     when: "When you open an enquiry for a client",
@@ -289,6 +162,7 @@ const AREA_OF_PREFIX: Readonly<Record<string, MessageArea>> = {
   client: "accounts",
   client_account: "accounts",
   subscription: "plans",
+  payment: "plans",
   enquiry: "enquiries",
   proposal: "enquiries",
   consultancy: "enquiries",

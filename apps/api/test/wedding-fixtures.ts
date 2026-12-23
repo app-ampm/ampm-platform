@@ -53,13 +53,40 @@ async function removeTestContracts(
   await prisma.document.deleteMany({ where: document });
 }
 
+/** Removes these weddings' milestones, the invoices on both sides with their papers, and the money on them. */
+async function removeTestPayments(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const milestones = await prisma.paymentMilestone.findMany({
+    where: { project },
+    select: { id: true },
+  });
+  const invoices = await prisma.invoice.findMany({ where: { project }, select: { id: true } });
+  const document = {
+    ownerType: "invoice",
+    ownerId: { in: invoices.map(({ id }) => id) },
+  } as const;
+  const about = { in: milestones.map(({ id }) => id) };
+  await prisma.notification.deleteMany({
+    where: { entityType: "payment_milestone", entityId: about },
+  });
+  await prisma.payment.deleteMany({ where: { project, refundOfPaymentId: { not: null } } });
+  await prisma.payment.deleteMany({ where: { project } });
+  await prisma.invoice.deleteMany({ where: { project } });
+  await prisma.paymentMilestone.deleteMany({ where: { project } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+}
+
 /**
- * Removes the budgets of the test weddings whose name starts so, with what was spent on them and the contracts
- * that pay for them: before the approvals and functions they name.
+ * Removes the budgets of the test weddings whose name starts so, with what was spent on them, the contracts
+ * that pay for them, and what was invoiced and paid: before the approvals and functions they name.
  */
 export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await prisma.costEntry.deleteMany({ where: { project } });
+  await removeTestPayments(prisma, project);
   await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });
   await prisma.budgetLine.deleteMany({ where: { project } });
   await removeTestContracts(prisma, { project });

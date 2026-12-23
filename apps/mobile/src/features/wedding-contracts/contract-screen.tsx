@@ -1,22 +1,12 @@
 import { useState, type ReactNode } from "react";
 
-import { useMe, useWedding } from "@ampm/api-client";
+import { useMe } from "@ampm/api-client";
 import type { WeddingContract, WeddingProjectStaffView } from "@ampm/core";
-import {
-  Columns,
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { Columns, EmptyState, QueryErrorState, Stack, useLayoutAt } from "@ampm/ui";
 
-import { WideWeddingFrame } from "@/features/weddings/wedding-frame";
+import { PartLoading, WeddingPartScreen } from "@/features/weddings/wedding-part-screen";
 import { weddingContractsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useBackTo } from "@/navigation/use-back-to";
 
 import { ContractCovers } from "./contract-covers";
 import { ContractFile } from "./contract-file";
@@ -28,7 +18,7 @@ import { CONTRACT_NOT_FOUND, isWithSupplier } from "./contracts.format";
 import { useContractPermissions } from "./use-contract-permissions";
 import { useWeddingContract } from "./use-wedding-contracts";
 
-const BACK_LABEL = "Back to the contracts";
+const SIGN_IN = "Sign in to view this contract";
 
 interface ContractPageProps {
   readonly wedding: WeddingProjectStaffView;
@@ -94,15 +84,6 @@ function LoadedContract({ wedding, contract }: ContractPageProps) {
   );
 }
 
-function ContractLoading() {
-  return (
-    <Stack gap={4.5} testID="contract-loading">
-      <Skeleton className="h-56 w-full rounded-3xl" />
-      <Skeleton className="h-36 w-full rounded-3xl" />
-    </Stack>
-  );
-}
-
 /** One of the wedding's contracts, among those its reader may have. */
 function ContractBody({
   wedding,
@@ -121,12 +102,12 @@ function ContractBody({
         error={error}
         onRetry={refetch}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view this contract" }}
+        signIn={{ title: SIGN_IN }}
         notFound={CONTRACT_NOT_FOUND}
       />
     );
   }
-  if (isPending || !isKnown) return <ContractLoading />;
+  if (isPending || !isKnown) return <PartLoading testID="contract-loading" />;
   return <EmptyState icon="file" {...CONTRACT_NOT_FOUND} testID="contract-none" />;
 }
 
@@ -144,41 +125,19 @@ export interface ContractScreenProps {
  *   <ContractScreen projectId={projectId} contractId={contractId} tabBar={<AppTabBar />} />
  */
 export function ContractScreen({ projectId, contractId, tabBar }: ContractScreenProps) {
-  const wedding = useWedding(projectId);
-  const isWide = useLayoutAt("md");
-  const goToSignIn = useGoToSignIn();
-  const title = wedding.data?.name ?? "Contract";
-  const frame = {
-    tabBar,
-    onBack: useBackTo(weddingContractsHref(projectId)),
-    backLabel: BACK_LABEL,
-    testID: "contract",
-  };
-  if (wedding.data && isWide) {
-    return (
-      <WideWeddingFrame wedding={wedding.data} section="contracts" {...frame}>
-        <ContractBody wedding={wedding.data} contractId={contractId} />
-      </WideWeddingFrame>
-    );
-  }
   return (
-    <Screen
-      width="wide"
+    <WeddingPartScreen
+      projectId={projectId}
+      section="contracts"
+      title="Contract"
+      home={weddingContractsHref(projectId)}
+      backLabel="Back to the contracts"
+      signIn={SIGN_IN}
+      notFound={CONTRACT_NOT_FOUND}
       tabBar={tabBar}
-      header={<ScreenHeader title={title} onBack={frame.onBack} backLabel={BACK_LABEL} />}
-      testID={frame.testID}
+      testID="contract"
     >
-      {wedding.data ? <ContractBody wedding={wedding.data} contractId={contractId} /> : null}
-      {wedding.isPending ? <ContractLoading /> : null}
-      {wedding.isError && !wedding.data ? (
-        <QueryErrorState
-          error={wedding.error}
-          onRetry={() => void wedding.refetch()}
-          onSignIn={goToSignIn}
-          signIn={{ title: "Sign in to view this contract" }}
-          notFound={CONTRACT_NOT_FOUND}
-        />
-      ) : null}
-    </Screen>
+      {(wedding) => <ContractBody wedding={wedding} contractId={contractId} />}
+    </WeddingPartScreen>
   );
 }

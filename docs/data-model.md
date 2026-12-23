@@ -34,7 +34,7 @@ Each assumption states the default adopted in this draft and what changes if AMP
 | A-13 | Q13 | Clients sign in with email and password, with phone OTP as an optional second factor. Staff must use email, password and an authenticator app (TOTP). Guests use token links only and never have accounts. **AMPM (2026-10-26): Changed. Clients are verified by email and mobile and sign in with mobile OTP; staff sign in with a password and an authenticator-app code; the identity service is AMPM's own API since 20 November 2026 (D-142), replacing Cognito.** | Phone-OTP-only for clients changes `users.password_hash` to nullable and adds an OTP flow on `auth_tokens`. |
 | A-14 | Q14 | Hosted in an Indian region with private object storage. No schema impact; noted so retention and residency rules are consistent. **AMPM (2026-10-26): Changed. Hosted on AMPM's dedicated VPS, a Hostinger KVM 4 in Mumbai; backups and files in Mumbai S3 buckets; all personal data stays in India.** | None for the schema. |
 | A-15 | Q15 | Sizing used for index and partition choices: up to 50 staff users, 40 concurrent projects, 1,500 guests per project, 500 hotels, 2 TB of media in year one. **AMPM (2026-10-25): Changed. About 200 hotels and 20 concurrent weddings; staff and guest capacity to be confirmed.** | Larger volumes change indexing and partitioning (notably `audit_events`, `notifications`, `guest_function_attendance`), not the model. |
-| A-16 | Q16 | Single currency (INR) at launch; a `currency` column is kept wherever money appears. GST fields exist on invoices and invoice lines. English only. Time zone is stored per project, default Asia/Kolkata. **AMPM (2026-10-25): Confirmed. INR and English confirmed; the platform does not issue GST invoices, so GST fields are dormant.** | Multi-currency adds exchange-rate snapshots on `payments` and `budget_lines`. |
+| A-16 | Q16 | Single currency (INR) at launch; a `currency` column is kept wherever money appears. GST fields were drafted for invoices and are not built (D-325). English only. Time zone is stored per project, default Asia/Kolkata. **AMPM (2026-10-25): Confirmed. INR and English confirmed; the platform does not issue GST invoices, so GST fields are dormant.** | Multi-currency adds exchange-rate snapshots on `payments` and `budget_lines`. |
 | A-17 | Q17 | Retention classes: closed leads 24 months; guest personal data 12 months after project close; identity documents checkout plus 30 days; demo data reset on a schedule. `retention_class` and `retention_until` sit on `documents`, `identity_documents` and `wedding_projects.client_access_until`. **AMPM (2026-10-25): Changed. No automatic deletion; retention and deletion require AMPM approval; periods to be confirmed. Jobs become proposed deletion lists awaiting approval.** | Different periods are configuration values. |
 | A-18 | Q18 | A wedding may use several hotels (`project_hotels`) and venues outside the database (`external_venues`). `wedding_projects.primary_hotel_id` is a convenience pointer only. **AMPM (2026-10-25): Confirmed. Multiple hotels and venues per wedding.** | Single-hotel weddings simply have one `project_hotels` row. |
 | A-19 | Q19 | Room blocks are held per project, hotel, room category and date range. Allocations reference a block. Occupants are individual guests, children included. Sharing rules are not enforced by the schema. **AMPM (2026-10-25): Confirmed. Room blocks by hotel, category and dates; team-managed allocation; room-wise and person-wise counts, children included.** | Rules such as "two adults per room maximum" become validations, not schema. |
@@ -69,7 +69,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Q21 change requests end in closed | `client_requests.status` gains `closed` |
 | Q3 Zoom call before purchase | `lead_activities.activity_type` gains `call_request` |
 | Q12 no website editing | Module P (`cms_pages`, `cms_showcase_items`) is retained as dormant and not built |
-| Q16 no GST invoices from the platform | GST fields on `invoices` and `invoice_lines` stay optional and unused |
+| Q16 no GST invoices from the platform | `invoices` holds the number, days, total and PDF of an invoice made elsewhere; no GST columns and no `invoice_lines` (D-325) |
 | Q1 native apps with offline use | No table changes; an offline change queue is a client-side store, mirrored by `audit_events` on sync (architecture §0a) |
 
 ## 1. Conventions
@@ -405,7 +405,7 @@ erDiagram
     plans ||--o{ plan_modules : entitles
     client_accounts ||--o{ service_agreements : signs
     service_types ||--o{ service_agreements : typed_as
-    service_agreements ||--o{ payment_milestones : schedules
+    wedding_projects ||--o{ payment_milestones : is_paid_in
     client_accounts ||--o{ payments : pays
     subscriptions ||--o{ payments : paid_by
     payment_milestones ||--o{ payments : settled_by
@@ -538,14 +538,13 @@ erDiagram
     }
     payment_milestones {
         uuid id PK
-        uuid service_agreement_id FK
         uuid project_id FK
         string name
-        date due_date
-        decimal amount
-        string currency
-        string status "enum pending / invoiced / paid / overdue / waived"
-        uuid invoice_id FK
+        decimal amount "nullable while it is only the rest; its invoice settles it"
+        date due_date "nullable; its invoice settles it"
+        string status "enum pending / invoiced / paid / waived (late is worked out, D-325)"
+        text waive_reason "INTERNAL; why AMPM let it go"
+        datetime reminded_at "when the family was last reminded"
     }
     payments {
         uuid id PK
@@ -620,6 +619,9 @@ Notes:
 - **Entitlements** (audit GP-1) are resolved as: active or trial subscription gives the `plan_modules` of its plan; an active `service_agreements` row gives its service's module; an active `project_members` row gives `wedding_workspace` for that project regardless of subscription state. Expiry removes the subscription modules and nothing else. The permission matrix §3 has the full table. A subscription that SA or FA suspends (with `suspended_at` and `suspend_reason`, cleared on resume) or that is cancelled (`cancelled_at`, `cancel_reason`: by SA or SM, or by the System for a `pending_payment` order left unpaid past `subscription.policy.unpaidOrderDays`) gives the lapsed set; the reasons are INTERNAL and every move is audited with its reason (D-214). A client account that SA or FA suspends (`client_accounts.status = suspended`, with `suspended_at`, `suspend_reason` and `status_before_suspension`, all cleared when it is lifted) keeps every record but refuses its logins: their sessions end, sign-in is refused after a correct code, and a token issued earlier is refused on its next request (D-215). Those who may suspend it read only its name, its status and the reason (`accountStandingView`, D-267): Finance may not read the account. The Super Admin may extend a running subscription (active, expiring or suspended) by whole days with a reason; an expiring one carried past the notice period returns to active, and the extension is audited with its days and reason (D-216). A renewal paid while another term on the account still runs (active or expiring) starts when the latest of them ends, its `starts_at` set to that end and its `ends_at` a plan term later, so no paid day is lost; the ending term then expires without telling the client, and the client reads their own terms and receipts (inbound, client-visible, paid or refunded) through the portal (D-217).
 - **Hotel assistance** (GP-5): the client's request creates a `hotel_enquiries` row (module D). If AMPM charges for it, Sales creates a `service_agreements` row that points back to the enquiry; work beyond availability checking waits for `status = active`.
 - **Payments** carry a direction and a counterparty so one table serves subscription receipts, milestone receipts, vendor payouts and refunds. `client_visible` is true only for inbound client payments. A payment recorded by hand keeps the bank's own reference (a UTR, a UPI id, a cheque number) in `reference`, which Finance matches to the bank statement; it is not unique, since two banks can print the same cheque number, and it never reaches the client. Its `provider_ref` is AMPM's own key that stops the same payment being recorded twice, and `paid_at` is never a day still to come in India (D-262). Payments recorded before D-262 have no `reference`: what Finance typed was not stored.
+- **Payment milestones (3d, D-325).** The parts a wedding's client pays AMPM in, on the wedding itself and not on a service agreement: the client signs one contract for the whole of it (D-324). One may have no amount yet (it is "the rest") and no day. Sending its invoice settles both, and they stay settled while that invoice stands. Its status moves only by its invoice and by money, in one place in the code; a person can only let it go, with a reason, or take that back. One is removed only while it never had an invoice or a payment.
+- **What pays a milestone (3d, D-325).** Rows of this one ledger, never a table of their own: `related_type` is `payment_milestone` for what the client paid and `invoice` for what AMPM paid a hotel or a vendor, with the bank's reference each time. The same reference twice on one of them is refused. What AMPM gives back is a row going out with `refund_of_payment_id`, never more than is left of the payment. The key and the check on that column are NOT VALID, so adding them read none of phase 1's rows. A milestone's payments are left out of the client's subscription receipts.
+- **Reminders to pay (3d, D-325).** `finance.payment_reminders` holds how many days before, how often after, and how many times at most. A daily job reminds a family only of an invoice AMPM has sent, never on a wedding that is on hold, closed or a demo. Finance can also send one by hand, once a day.
 - **Reconciliation (TW-80, D-239).** A daily job (and Finance's Run now) asks the payment gateway for its settlement report for each of the last `finance.reconciliation.lookbackDays` India days and keeps every line in `gateway_settlement_lines`, once (unique `(provider, entity_id)`), matched to the gateway payment whose `provider_ref` is the line's `order_id`. What does not agree becomes a `reconciliation_items` row: `not_in_ampm` for a line AMPM has no payment for (refunds, transfers and adjustments included, since Q3 gives AMPM no refund flow), `differs` for a matched line whose amount, currency or status disagrees, and `not_settled` for a succeeded gateway payment with no line after `notSettledAfterDays`. The uniques `(kind, settlement_line_id)` and `(kind, payment_id)` keep a re-run from filing anything twice; a later line clears an open `not_settled` item (`cleared`). Finance resolves the rest with a note (`resolved`, audited); nothing here changes a payment. Finance and the Super Admin only; finance records, never hard-deleted.
 - **`webhook_events` (feature 8.3):** the raw provider-webhook store api.md requires ("store the raw event"). Only signature-verified events are stored (a bad signature is a 401 that writes nothing); the unique `(provider, event_id)` makes a redelivery a no-op at ingest, and durable idempotency is also enforced by `payments.provider_ref` and the activation transaction. Append-only and operational, like `job_runs`: no soft-delete. Resend's signed delivery reports are stored here too, under `provider` `resend` and their `svix-id`, keeping only the type, time, ids, recipients and bounce type, never the subject (D-213). **`email_suppressions` (D-213):** the addresses AMPM no longer emails, one row per lowercased address (RESTRICTED-CONTACT) with the reason (`bounced` for a permanent bounce, `complained` for a spam complaint) and the `webhook_events` row that added it; the send job fails an email notification to a listed address instead of sending it. `notifications.provider_ref` is indexed so a report finds its email row by Message-ID. Operational, no soft delete; lifting an entry is a later Super Admin tool.
 
@@ -1403,10 +1405,10 @@ erDiagram
     hotel_enquiries |o--o{ contracts : is_about
     contracts |o--o{ booking_milestones : completes
     wedding_projects ||--o{ invoices : bills
-    invoices ||--o{ invoice_lines : itemises
-    budget_lines |o--o{ invoice_lines : billed_as
+    hotels |o--o{ invoices : asks_for
     invoices ||--o{ payments : settled_by
     payment_milestones |o--o{ invoices : invoiced_as
+    invoices |o--o| cost_entries : costs
     wedding_projects ||--o| project_final_accounts : closes_with
 
     budget_categories {
@@ -1453,8 +1455,7 @@ erDiagram
         text description "RESTRICTED table"
         decimal amount "above zero, in the wedding's currency"
         date incurred_at
-        uuid invoice_id FK "nullable, vendor invoice"
-        uuid payment_id FK "nullable, outbound payment"
+        uuid invoice_id FK "nullable, unique while it stands; the hotel's or vendor's invoice it follows (D-325)"
     }
     contracts {
         uuid id PK
@@ -1477,37 +1478,20 @@ erDiagram
     }
     invoices {
         uuid id PK
-        uuid account_id FK
-        uuid project_id FK "nullable"
+        uuid project_id FK
         string direction "enum issued_to_client / received_from_vendor / received_from_hotel (GP-17)"
-        string counterparty_type
-        uuid counterparty_id
-        string invoice_number UK
+        uuid payment_milestone_id FK "what AMPM asks the client for, null on any other (D-325)"
+        uuid hotel_id FK "a hotel's invoice, null on any other (D-325)"
+        string vendor_name "a vendor's invoice, null on any other (D-325)"
+        string invoice_number "from AMPM's accounts software, or the supplier's own"
         date issue_date
         date due_date
-        decimal subtotal_amount
-        decimal tax_rate "GST (A-16)"
-        decimal tax_amount
-        decimal total_amount
-        string currency
-        string supplier_gstin
-        string recipient_gstin
-        string place_of_supply
-        string status "enum draft / issued / partially_paid / paid / overdue / cancelled / credited"
-        uuid payment_milestone_id FK "nullable"
-        uuid document_id FK
-        bool client_visible "true only when direction is issued_to_client"
-    }
-    invoice_lines {
-        uuid id PK
-        uuid invoice_id FK
-        text description
-        uuid budget_line_id FK "nullable"
-        string hsn_sac_code
-        decimal quantity
-        decimal unit_amount
-        decimal tax_rate
-        decimal line_total
+        decimal total_amount "above zero, tax included, in the wedding's currency"
+        string status "enum draft / issued / partially_paid / paid / cancelled (late is worked out, D-325)"
+        datetime sent_at "when it went to the family; null on a received one"
+        uuid document_id FK "its PDF; needed before it goes to the family"
+        text cancel_reason "RESTRICTED"
+        text internal_notes "RESTRICTED"
     }
     project_final_accounts {
         uuid id PK
@@ -1528,16 +1512,18 @@ Notes:
 
 - **Three client-facing amounts, two internal.** The client sees `estimate_amount`, `approved_amount` and `actual_amount` of lines flagged `client_visible`. Internal cost columns are never serialised to a client session; the API uses separate response models per audience rather than filtering one model (SPEC §4 security note).
 - **Invoices are split by direction**, not by dual amount columns. An invoice issued to the client is a client document; invoices received from vendors and hotels are internal cost evidence. This closes the leak path noted in audit GP-17.
-- **GST.** `tax_rate`, `tax_amount`, GSTIN and HSN/SAC code fields exist so the platform can issue compliant invoices if AMPM confirms it will (Q16). Until then they are optional.
+- **GST.** AMPM makes its invoices in its accounts software (Q16), and the platform keeps the number, the days, the total and the PDF. So there are no tax, GSTIN or HSN/SAC columns and no `invoice_lines` table (D-325): they come only if AMPM ever issues invoices from here.
 - **Variance** (SPEC §9) is computed as `actual_amount - approved_amount` for the client view, and what the line's `cost_entries` come to less `internal_cost_estimate` for the internal view; it is a report, not a column.
 - `project_final_accounts` is one row per project, created at closure and approved by Finance before the project can close (module O).
-- **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `contract_id` with contracts (3c), `actual_amount` with invoices (3d), `vendor_assignment_id` with module H.
+- **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `contract_id` with contracts (3c), `actual_amount` with the client's budget (3e), `vendor_assignment_id` with module H.
 - **What the family approves of a budget (3a, D-322).** Asking about a line writes its title, description and planned amount as a version, shares the line, and opens an approval whose record is that version. Their yes copies the amount to `approved_amount` in the same transaction, and `approval_id` names that approval. While they decide, what they were asked about cannot be changed; what AMPM pays, who it buys from and its notes can. An amount they agreed to stands, with its approval, until they agree to another: a no, or a question taken back, leaves it as it was. Only Finance changes it without asking (AC-36.2), with a reason, in an audit event marked `override`. CHECKs hold an approved amount to its approval, a line that is asked about to an amount, and both to being shared. When the planned and the approved amount were the same, Finance's correction moves both, so the line does not read as waiting to be asked about again (D-323).
 - **A line from an accepted hotel proposal (3b, D-323).** `hotel_proposal_id` takes the place of the `hotel_enquiry_id` first drafted here: a line is made from one proposal, whose enquiry it leads to, and each proposal makes one line at most. The family agreed to the price when they accepted, so the line starts shared and `approved` at `client_total_amount`, with AMPM's cost from `internal_total_amount`, and rests on that proposal in place of an approval; `approval_id` joins it once the family is asked about another amount. The CHECK allows either. A line's history is its versions with their approvals, and Finance's corrections, which are read from the audit log and are never sent to the family.
 - **Contracts (3c, D-324).** One table and two response models, because the audiences differ: what the client pays AMPM is a client's figure, and what AMPM pays a hotel or a vendor never is. A contract is always a wedding's and names its other side by its kind: the client is the wedding's own, a hotel is one of the wedding's hotels, and a vendor is a name until module H has a list of them. CHECKs hold that naming, the days in order, a signed contract to its paper and its day, and an ended one to its reason. The amount is in the wedding's currency. `client_visible` comes with the family's papers (5d) and `vendor_assignment_id` with module H.
 - **What signing one does (3c, D-324).** A contract with a hotel or a vendor pays for lines of the budget bought from that kind of side, each line on one contract at a time. It can be signed only with its paper attached, on a day that has come, and once the family has approved every line it pays for; those lines become `committed` in the same transaction, and their planned amounts stand from then on. Its terms are settled too: only its lines, its notes and a newer version of its paper still change. Ending it says why, and gives the lines back as `approved`. A finished or ended contract takes no change at all.
 - **A hotel's contract and its enquiry (3c, D-324).** Signing one completes the `contract_signed` step of the wedding's open enquiry with that hotel, adding the step where there was none, and writes `booking_milestones.contract_id`; nothing else writes that column. Ending it takes the step back, unless another signed contract or the enquiry's own signed copy stands behind it. An enquiry on no wedding keeps the signed copy itself, in `document_id`, as before (D-132). The key on `contract_id` is NOT VALID, so adding it reads none of the rows phase 1 already has; a later migration validates it.
-- **Cost entries (3c, D-324).** Each cost as it came in, on the line it was for: what for, how much, above zero, and on which day, which cannot be ahead. What was spent on a line is their sum, worked out as it is read, so `internal_cost_actual` is not a column. At most 200 on a line. Links to a vendor's invoice and to the payment made come with 3d and module H.
+- **Cost entries (3c, D-324).** Each cost as it came in, on the line it was for: what for, how much, above zero, and on which day, which cannot be ahead. What was spent on a line is their sum, worked out as it is read, so `internal_cost_actual` is not a column. At most 200 on a line. One that came with an invoice is written by that invoice, through `invoice_id`, and is changed and removed with it, never alone (D-325).
+- **Invoices (3d, D-325).** One table and two response models again. AMPM's own invoice is for one payment milestone and is a draft until it goes to the family, which needs its PDF; a hotel's or a vendor's is there to be paid from the day it is written down. CHECKs hold who each one names, its days in order, its paper once sent and its reason once cancelled. Partial unique indexes let a milestone have one standing invoice, let AMPM use a number once, and let a wedding take a supplier's invoice once; a cancelled one leaves its place and its number. Late is worked out from the due day in India, so no job writes it and no `overdue` is stored.
+- **A supplier's invoice and the budget (3d, D-325).** One written down for a budget line puts its cost there, as a cost entry that follows it: the amount and the day change with it, and cancelling it takes the cost off. Paying it moves no budget line: `budget_lines.status` stays `committed`, and whether its `invoiced` and `paid` steps are wanted at all is still open.
 
 ---
 
@@ -2521,7 +2507,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | plans, plan_modules | B | 1 | Packages and module entitlements | — |
 | subscriptions | B | 1 | Trial and paid hotel-discovery access | — |
 | service_types, service_agreements | B | 1 | Paid services beyond the subscription | fee set by AMPM |
-| payment_milestones | B | 2 | Payment stages for engagements | — |
+| payment_milestones | B | 2 | What a wedding's client pays AMPM, part by part | waive_reason |
 | payments | B | 1 | Inbound and outbound money movements | outbound rows |
 | destinations | C | 1 | Destination catalogue | — |
 | hotels | C | 1 | Hotel profile | internal_rating, internal_notes |
@@ -2548,7 +2534,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | budget_categories, budget_lines | G | 2 | Estimate, approved, actual; internal cost | internal_cost_estimate, internal_cost_actual, internal_notes |
 | cost_entries | G | 2 | Internal actual costs | whole table |
 | contracts | G | 2 | Client, vendor and hotel contracts | vendor and hotel rows |
-| invoices, invoice_lines | G | 2 | Issued and received invoices with GST | received rows |
+| invoices | G | 2 | AMPM's invoices to clients, and the ones hotels and vendors send AMPM | received rows |
 | project_final_accounts | G | 4 | Closure reconciliation | cost and margin totals |
 | vendor_categories, vendors, vendor_category_links | H | 2 | Vendor master | contacts, internal_rating, internal_notes, bank details |
 | vendor_availability | H | 2 | Verified availability windows | — |
@@ -2631,7 +2617,7 @@ Count: 109 tables (including join tables, two of them dormant), against 35 rows 
 | GP-15 messaging | `client_requests` type question plus `comments` (A-20) |
 | GP-16 missing entities | §20.1 |
 | GP-17 payment direction, invoice split | `payments.direction`, `invoices.direction` |
-| GP-18 GST | tax and GSTIN fields on `invoices`, HSN/SAC on `invoice_lines` |
+| GP-18 GST | none kept: invoices are made in AMPM's accounts software (Q16, D-325) |
 | GP-19 missing statuses | every status enumeration is listed on its table; transitions are in permission matrix §7 |
 | GP-20 media rights | `media_assets.rights_status`, consent references |
 | GP-21 vendor availability | `vendor_availability` |

@@ -13116,6 +13116,253 @@
       "system": false,
       "actors": [],
       "condition": "each on the contracts §5.7 lets them change, with a reason"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending"
+      ],
+      "to": [
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its invoice goes out",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its invoice goes out"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending",
+        "invoiced"
+      ],
+      "to": [
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when what the client paid covers it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when what the client paid covers it"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "paid"
+      ],
+      "to": [
+        "pending",
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is taken off or given back, or its amount grows",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is taken off or given back, or its amount grows"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "invoiced"
+      ],
+      "to": [
+        "pending"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its invoice is cancelled",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its invoice is cancelled"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending",
+        "invoiced"
+      ],
+      "to": [
+        "waived"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "waived"
+      ],
+      "to": [
+        "pending",
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, taking that back",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "taking that back"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "issued"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with its PDF attached",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with its PDF attached"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "draft",
+        "issued"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "issued"
+      ],
+      "to": [
+        "partially_paid",
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is written down against it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is written down against it"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "partially_paid"
+      ],
+      "to": [
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is written down against it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is written down against it"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "paid"
+      ],
+      "to": [
+        "partially_paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is taken off or given back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is taken off or given back"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "partially_paid",
+        "paid"
+      ],
+      "to": [
+        "issued"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when every payment is taken off or given back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when every payment is taken off or given back"
     }
   ]
 }

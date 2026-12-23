@@ -109,7 +109,7 @@ Tables: `budget_categories`, `budget_lines`, `cost_entries`, `contracts`, `payme
 | **3a Budget lines (API)**, built 23 December | Categories and lines. Three separate answers: client, team, finance. An approved amount is locked; only Finance may override it, and that is audited. Asking the family about lines goes through Approvals. | AC-07.2, 36.1, 36.2 |
 | **3b Budget workbook**, built 23 December | TW-36 grid with AMPM's costs in a marked band, TW-37 one line with its history. Lines can be filled from an accepted hotel proposal. Asking the family gets its button here, so the page their approval opens has to come with it. | TW-36, TW-37 |
 | **3c Contracts and costs**, built 23 December | Contracts with clients, vendors and hotels; cost entries. Replaces the interim contract file on a booking milestone, for an enquiry that is on a wedding. | Flow 2's confirmed step |
-| **3d Milestones and invoices** | TW-81, TW-82. Finance records an invoice made in AMPM's accounts software, attaches its PDF and records bank transfers against milestones. Reminders and overdue. | AC-36.6 |
+| **3d Milestones and invoices**, built 23 December | TW-81, TW-82. Finance records an invoice made in AMPM's accounts software, attaches its PDF and records bank transfers against milestones. Reminders and overdue. | AC-36.6 |
 | **3e Client budget** | CP-24 and CP-25, showing only what the visibility setting allows. Bank-transfer details, no online payment. Statement download. | AC-06.2, 36.1 |
 | **3f Large changes** | A change above the thresholds, or a new date or venue, flags the wedding and creates a review task for each person it affects. | AC-25.2, 29.2 |
 

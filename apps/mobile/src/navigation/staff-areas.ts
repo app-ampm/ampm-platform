@@ -46,6 +46,8 @@ export interface StaffPage {
   /** Also shown to a role whose grant is limited to records about one of these, as an area's own is. */
   readonly about?: readonly Subject[] | undefined;
   readonly isAboutEveryone?: boolean | undefined;
+  /** The switch that must be on for the page to be there, in an area that is there without it (D-325). */
+  readonly feature?: string | undefined;
 }
 
 export interface StaffArea {
@@ -228,6 +230,13 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     pages: [
       { label: "Payments", href: "/finance", permission: null },
       {
+        // What clients pay for their weddings, and what hotels and vendors ask for (TW-82, D-325).
+        label: "Wedding payments",
+        href: "/finance/weddings",
+        permission: "crm.payment_milestones.read",
+        feature: WEDDINGS_FEATURE,
+      },
+      {
         label: "Check against the bank",
         href: "/finance/reconciliation",
         permission: "crm.payments.read",
@@ -267,8 +276,8 @@ function opens(
   return about.some((subject) => access.holdsFor(permission, { subjects: [subject] }));
 }
 
-/** Whether AMPM has the area at all today: not one that is switched off. */
-const exists = (me: StaffAccessSource, { feature }: StaffArea): boolean =>
+/** Whether AMPM has the area, or the page, at all today: not one that is switched off. */
+const exists = (me: StaffAccessSource, { feature }: Pick<StaffArea, "feature">): boolean =>
   feature === undefined || isFeatureOn(me, feature);
 
 function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {
@@ -282,15 +291,15 @@ function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): bo
  * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
  * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
  * from a system role or a custom role's capabilities (D-164), and one whose list is about every client
- * only when the grant reaches every client (`isAboutEveryone`). Weddings and Tasks are left out while
- * weddings are switched off.
+ * only when the grant reaches every client (`isAboutEveryone`). Weddings and Tasks, and
+ * the weddings' payments in Finance, are left out while weddings are switched off.
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
   const access = staffAccessFor(me);
   return STAFF_AREAS.filter((area) => grants(me, access, area)).map((area) => ({
     ...area,
-    pages: area.pages?.filter((page) => opens(access, page)),
+    pages: area.pages?.filter((page) => exists(me, page) && opens(access, page)),
   }));
 }
 

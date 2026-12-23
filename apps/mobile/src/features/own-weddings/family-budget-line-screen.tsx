@@ -109,7 +109,7 @@ export interface FamilyBudgetLineScreenProps {
 /**
  * One line of the family's own budget (CP-25, CP-35, D-323): what AMPM asks them to agree to and the way to say
  * yes, ask for changes or say no; or what is planned or agreed. What it costs AMPM is never sent. The budget
- * itself (CP-24) and what they have paid join with slice 3d.
+ * itself (CP-24) joins with slice 3e.
  *
  *   <FamilyBudgetLineScreen projectId={projectId} lineId={lineId} tabBar={<AppTabBar />} />
  */

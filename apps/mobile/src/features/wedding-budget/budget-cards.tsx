@@ -1,47 +1,24 @@
-import { clientAmount, type Money } from "@ampm/core";
-import { Card, InternalPanel, MoneyText, ProgressBar, Row, Text } from "@ampm/ui";
+import type { Money } from "@ampm/core";
+import { InternalPanel, Row, Text } from "@ampm/ui";
+
+import { AmountCard, FIGURE_CARD, FIGURE_SIZE } from "@/components/amount-card";
 
 import type { RowsSum } from "./budget-groups";
 import { approvedShare, costText, percentText, uncostedWords } from "./budget.format";
 
-/** Four across on a computer, two on a tablet, one under another on a phone. */
-const CARD = "w-full md:w-auto md:min-w-56 md:flex-1";
-
-interface AmountCardProps {
-  readonly label: string;
-  readonly amount: Money;
-  readonly note?: string | undefined;
-  /** How much of what is planned it is; left out for the plan itself. */
-  readonly share?: number | undefined;
-  readonly testID: string;
-}
-
-function AmountCard({ label, amount, note, share, testID }: AmountCardProps) {
-  return (
-    <Card tone="night" className={`${CARD} gap-1.5 rounded-xl md:rounded-3xl`} testID={testID}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <MoneyText amount={clientAmount(amount.minor)} variant="title" />
-      {share === undefined ? null : (
-        <ProgressBar value={share} label={`${label}, of what is planned`} className="mt-1.5" />
-      )}
-      {note ? (
-        <Text tone="muted" className="text-md">
-          {note}
-        </Text>
-      ) : null}
-    </Card>
-  );
+export interface MarginPanelProps {
+  readonly costs: NonNullable<RowsSum["costs"]>;
+  /** Whether it stands beside other figures, whose size it then takes. */
+  readonly isInRow?: boolean | undefined;
 }
 
 /** What AMPM keeps of what is approved, and which lines that leaves out. */
-export function MarginPanel({ costs }: { readonly costs: NonNullable<RowsSum["costs"]> }) {
+export function MarginPanel({ costs, isInRow = false }: MarginPanelProps) {
   const left = uncostedWords(costs);
   const { marginPercent, margin, spent } = costs;
   return (
-    <InternalPanel className={`${CARD} rounded-xl md:rounded-3xl`} testID="budget-margin">
-      <Text variant="title">
+    <InternalPanel className={`${FIGURE_CARD} rounded-xl md:rounded-3xl`} testID="budget-margin">
+      <Text variant="title" className={isInRow ? FIGURE_SIZE : undefined}>
         {marginPercent === null ? "No margin yet" : `${percentText(marginPercent)} margin`}
       </Text>
       {marginPercent === null ? null : (
@@ -58,22 +35,24 @@ export interface BudgetCardsProps {
   readonly total: RowsSum;
   /** What waits for the family's yes; null while nothing does. */
   readonly waiting: { readonly amount: Money; readonly note: string } | null;
+  /** What the client has paid AMPM; null until something has come, or for one who does not read it. */
+  readonly paid: Money | null;
 }
 
 /**
  * What the budget comes to (Admin-Budget): planned, approved, what waits for the family, and AMPM's margin for
- * those who may know all of its costs. What the client has paid joins with the payments (slice 3d).
+ * those who may know all of its costs, with what the client has paid (D-325) for those who read it.
  *
- *   <BudgetCards total={sumRows(rows, readsAllCosts)} waiting={null} />
+ *   <BudgetCards total={sumRows(rows, readsAllCosts)} waiting={null} paid={null} />
  */
-export function BudgetCards({ total: { sum, costs }, waiting }: BudgetCardsProps) {
+export function BudgetCards({ total: { sum, costs }, waiting, paid }: BudgetCardsProps) {
   return (
     <Row gap={3.5} align="stretch" wrap testID="budget-cards">
       <AmountCard label="Planned" amount={sum.planned} testID="budget-planned" />
       <AmountCard
         label="Approved"
         amount={sum.approved}
-        share={approvedShare(sum)}
+        share={{ value: approvedShare(sum), of: "what is planned" }}
         testID="budget-approved"
       />
       {waiting ? (
@@ -84,7 +63,8 @@ export function BudgetCards({ total: { sum, costs }, waiting }: BudgetCardsProps
           testID="budget-waiting"
         />
       ) : null}
-      {costs ? <MarginPanel costs={costs} /> : null}
+      {paid ? <AmountCard label="Paid by the family" amount={paid} testID="budget-paid" /> : null}
+      {costs ? <MarginPanel costs={costs} isInRow /> : null}
     </Row>
   );
 }

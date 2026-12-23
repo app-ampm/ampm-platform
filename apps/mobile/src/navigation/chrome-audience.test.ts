@@ -47,6 +47,7 @@ describe("homeInstead (D-266)", () => {
       "/portal/approvals",
       "/portal/wedding/requests/new",
       "/portal/wedding/budget/line-1",
+      "/portal/wedding/payments/milestone-1",
     ])
       expect(homeInstead(path, "demo")).toBe("/portal");
     expect(homeInstead("/portal/plan", "client")).toBeNull();

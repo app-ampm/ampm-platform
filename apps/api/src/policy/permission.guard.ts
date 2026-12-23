@@ -4,6 +4,7 @@ import { errors } from "@ampm/core";
 import {
   decideBeforeRead,
   holdsKey,
+  holdsKeyFor,
   SIDES,
   type PolicyPrincipal,
   type PolicyTarget,
@@ -101,12 +102,19 @@ function sidedAccess(
   return scope ? { key, scope } : null;
 }
 
-/** The access of a grant that reaches the caller's own weddings, on a route that narrows to them; or null. */
+/**
+ * The access of a grant that reaches the caller's own weddings, on a route that narrows to them; or null. One
+ * that is also limited to a side passes only where the route narrows to that too.
+ */
 function ownWeddingsAccess(
   caller: PolicyPrincipal,
-  { key, acrossProjects }: PermissionRequirement,
+  { key, acrossProjects, sided }: PermissionRequirement,
 ): Access | null {
-  return acrossProjects && holdsKey(caller, key) ? { key, scope: "assigned" } : null;
+  if (!acrossProjects) return null;
+  const holds =
+    holdsKey(caller, key) ||
+    (sided === true && SIDES.some((side) => holdsKeyFor(caller, key, { side })));
+  return holds ? { key, scope: "assigned" } : null;
 }
 
 function projectOf(request: Request, requirement: PermissionRequirement): string | undefined {

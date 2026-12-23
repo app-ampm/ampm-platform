@@ -22,8 +22,8 @@ export function chromeAudience(pathname: string, principalType: PrincipalType): 
 
 /**
  * The portal's pages a demo has nothing on: AMPM turns a demo into an account, so it has no plan to
- * pay for, no wedding details, no budget, nothing to approve or to ask for, and no chat (D-206, D-222,
- * D-318, D-320, D-323).
+ * pay for, no wedding details, no budget or payments, nothing to approve or to ask for, and no chat (D-206, D-222,
+ * D-318, D-320, D-323, D-325).
  * Its home says who to ask.
  */
 const CLOSED_TO_A_DEMO: readonly string[] = [
@@ -32,6 +32,7 @@ const CLOSED_TO_A_DEMO: readonly string[] = [
   "/portal/chat",
   "/portal/wedding/budget",
   "/portal/wedding/details",
+  "/portal/wedding/payments",
   "/portal/wedding/requests",
 ];
 

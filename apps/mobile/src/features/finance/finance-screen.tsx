@@ -8,8 +8,17 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { MeResponse, SubscriptionReportRow } from "@ampm/core";
-import { EmptyState, QueryErrorState, Screen, ScreenHeader, Stack, type PageLink } from "@ampm/ui";
+import {
+  EmptyState,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Stack,
+  useLayoutAt,
+  type PageLink,
+} from "@ampm/ui";
 
+import { OwedDoor } from "@/features/wedding-payments/owed-door";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -145,6 +154,7 @@ function useFinanceScreen(initialTab: FinanceTab) {
  *   <FinanceScreen tabBar={<AppTabBar />} />
  */
 export function FinanceScreen({ tabBar, initialTab = "awaiting" }: FinanceScreenProps) {
+  const isPhone = !useLayoutAt("md");
   const { body, actions, recording, setRecording } = useFinanceScreen(initialTab);
   return (
     <Screen
@@ -159,6 +169,7 @@ export function FinanceScreen({ tabBar, initialTab = "awaiting" }: FinanceScreen
         />
       }
     >
+      {isPhone ? <OwedDoor /> : null}
       <FinanceBody {...body} />
       <RecordPaymentSheet
         subscriptionId={recording?.subscriptionId ?? null}

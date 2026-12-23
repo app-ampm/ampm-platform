@@ -122,7 +122,7 @@ export interface BudgetLineScreenProps {
 /**
  * TW-37, one line of a wedding's budget (D-323): what is planned and approved, where it stands with the
  * family, what it costs AMPM, the contract that pays for it and what was spent so far (D-324) for those who may
- * know, and what has been agreed and corrected. Its payments join with slice 3d. One that is not this person's,
+ * know, and what has been agreed and corrected. One that is not this person's,
  * or that does not exist, reads the same.
  *
  *   <BudgetLineScreen projectId={projectId} lineId={lineId} tabBar={<AppTabBar />} />

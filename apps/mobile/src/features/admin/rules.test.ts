@@ -59,6 +59,14 @@ describe("ruleGroups", () => {
     expect(said("stepsTogetherMinutes")).toBe("1 hour");
   });
 
+  it("says when a wedding's family is reminded to pay (D-325)", () => {
+    const setting = "finance.payment_reminders";
+    const value = { remindDaysBefore: 3, remindLateEveryDays: 7, remindLateTimes: 0 };
+    expect(valueOf(setting, value, "remindDaysBefore")).toBe("3 days before");
+    expect(valueOf(setting, value, "remindLateEveryDays")).toBe("7 days");
+    expect(valueOf(setting, value, "remindLateTimes")).toBe("Never");
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");

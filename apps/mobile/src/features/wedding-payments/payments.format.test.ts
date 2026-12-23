@@ -1,0 +1,137 @@
+import { rupees } from "../wedding-budget/wedding-budget.test-utils";
+import { TODAY } from "../weddings/weddings.test-utils";
+import {
+  currentMilestone,
+  invoiceChip,
+  milestoneChip,
+  milestoneStanding,
+  nextToAsk,
+  paymentDetail,
+  sentInvoices,
+  totalsWords,
+  wasToldToday,
+} from "./payments.format";
+import {
+  ASKED,
+  DRAFT_INVOICE,
+  FIRST_PAYMENT,
+  HELD,
+  INVOICE,
+  MILESTONES,
+  paymentsOf,
+  PLANNED,
+  REST,
+} from "./wedding-payments.test-utils";
+
+const NOW = new Date(TODAY);
+const DAY_AFTER = new Date("2026-12-02T06:30:00.000Z");
+
+describe("where a milestone stands", () => {
+  it.each([
+    ["paid", HELD, NOW, "Paid 1 Nov", "success"],
+    ["with the family", ASKED, NOW, "Due 1 Dec", "warning"],
+    ["late", ASKED, DAY_AFTER, "One day late", "danger"],
+    ["not asked for yet", PLANNED, NOW, "Due 10 Jan", "info"],
+    ["on no day", REST, NOW, "No day yet", "neutral"],
+    ["let go", { ...ASKED, status: "waived" as const }, DAY_AFTER, "Let go", "neutral"],
+  ])("reads on its chip when %s", (_when, milestone, now, label, tone) => {
+    expect(milestoneChip(milestone, now)).toEqual({ label, tone });
+  });
+
+  it("is not late on the day itself, whatever the hour in India", () => {
+    const lastHour = new Date("2026-12-01T18:00:00.000Z");
+    expect(milestoneChip(ASKED, lastHour).label).toBe("Due 1 Dec");
+    expect(milestoneChip(ASKED, new Date("2026-12-01T18:31:00.000Z")).label).toBe("One day late");
+  });
+
+  it.each([
+    [ASKED, NOW, "₹10,00,000 is owed by 1 Dec 2026."],
+    [
+      { ...ASKED, received: rupees(400_000) },
+      NOW,
+      "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 Dec 2026.",
+    ],
+    [ASKED, DAY_AFTER, "One day late. ₹10,00,000 is still owed."],
+    [HELD, NOW, "All of it has come."],
+    [{ ...HELD, received: rupees(550_000) }, NOW, "All of it has come, and ₹50,000 more."],
+    [REST, NOW, "How much it is gets settled at the end."],
+    [PLANNED, NOW, "No invoice yet, so the family hasn’t been asked for it."],
+    [
+      { ...PLANNED, invoice: DRAFT_INVOICE },
+      NOW,
+      "Its invoice is written, and waits for its file.",
+    ],
+    [
+      { ...PLANNED, invoice: { ...DRAFT_INVOICE, file: INVOICE.file } },
+      NOW,
+      "Its invoice is ready to send.",
+    ],
+    [
+      { ...PLANNED, status: "waived" as const, waiveReason: "A gift to them" },
+      NOW,
+      "AMPM let it go: “A gift to them”",
+    ],
+  ])("is said in a sentence", (milestone, now, words) => {
+    expect(milestoneStanding(milestone, now)).toBe(words);
+  });
+
+  it.each([
+    ["sent today", { ...ASKED, invoice: { ...INVOICE, sentAt: TODAY } }, true],
+    ["reminded today", { ...ASKED, remindedAt: TODAY }, true],
+    ["told days ago", ASKED, false],
+    ["never asked", REST, false],
+  ])("knows whether the family heard of it today: %s", (_what, milestone, told) => {
+    expect(wasToldToday(milestone, NOW)).toBe(told);
+  });
+});
+
+describe("where an invoice stands", () => {
+  it.each([
+    ["draft", "Not sent yet"],
+    ["cancelled", "Cancelled"],
+    ["paid", "Paid 1 Nov"],
+    ["partially_paid", "Part paid"],
+    ["issued", "Due 1 Dec"],
+  ] as const)("reads on its chip when %s", (status, label) => {
+    expect(invoiceChip({ ...INVOICE, status }, [FIRST_PAYMENT], NOW).label).toBe(label);
+  });
+
+  it("says it is late before it says that some of it came", () => {
+    const partPaid = { ...INVOICE, status: "partially_paid" as const };
+    expect(invoiceChip(partPaid, [], DAY_AFTER)).toEqual({ label: "One day late", tone: "danger" });
+  });
+});
+
+describe("a wedding's payments together", () => {
+  it("says what was invoiced and what came, and leaves out what nobody was asked for", () => {
+    expect(totalsWords(paymentsOf(MILESTONES).totals)).toBe("₹10,00,000 invoiced, ₹5,00,000 paid");
+    expect(totalsWords(paymentsOf([HELD]).totals)).toBe("₹5,00,000 paid");
+    expect(totalsWords(paymentsOf([PLANNED]).totals)).toBe("Nothing paid yet");
+  });
+
+  it("lists the invoices the family has, the latest first, and never a draft", () => {
+    const later = {
+      ...PLANNED,
+      invoice: { ...DRAFT_INVOICE, sentAt: "2026-11-05T06:30:00.000Z" },
+    };
+    const draft = { ...REST, invoice: DRAFT_INVOICE };
+    const sent = sentInvoices({ milestones: [ASKED, later, draft] });
+    expect(sent.map(({ milestone }) => milestone.id)).toEqual([later.id, ASKED.id]);
+  });
+
+  it("knows which one is being paid, and which one is asked for next", () => {
+    const all = { milestones: [...MILESTONES] };
+    expect(currentMilestone(all)?.id).toBe(ASKED.id);
+    expect(nextToAsk(all)?.id).toBe(REST.id);
+    expect(currentMilestone({ milestones: [HELD, PLANNED] })?.id).toBe(PLANNED.id);
+    expect(currentMilestone({ milestones: [HELD] })).toBeNull();
+  });
+
+  it("says how a payment came, with the bank's reference and who wrote it down", () => {
+    expect(paymentDetail(FIRST_PAYMENT)).toBe(
+      "Bank transfer, NEFT SAMPLE a1. Written down by Farah Finance",
+    );
+    const online = { ...FIRST_PAYMENT, method: "gateway" as const, reference: null, by: null };
+    expect(paymentDetail(online)).toBe("Paid online");
+  });
+});

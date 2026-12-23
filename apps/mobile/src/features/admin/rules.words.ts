@@ -284,4 +284,27 @@ export const MONEY_RULES: readonly RuleWords[] = [
     note: "After that it shows in the payment checks",
     show: days,
   },
+  {
+    group: "money",
+    setting: "finance.payment_reminders",
+    path: "remindDaysBefore",
+    name: "We remind a family to pay",
+    note: "Only of an invoice you sent for their wedding",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "money",
+    setting: "finance.payment_reminders",
+    path: "remindLateEveryDays",
+    name: "Once it’s late, we remind them every",
+    note: "From the day after it was due",
+    show: days,
+  },
+  {
+    group: "money",
+    setting: "finance.payment_reminders",
+    path: "remindLateTimes",
+    name: "And that many times at most",
+    show: neverAtZero(count("time", "times")),
+  },
 ];

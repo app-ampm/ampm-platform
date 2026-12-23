@@ -59,7 +59,7 @@ function OpenMoney({ wedding }: WeddingOf) {
 /**
  * A wedding's money on its own page (Admin-Wedding): what the family has approved of what is planned and, for
  * those who may know all of its costs, AMPM's margin. Nothing while the budget is empty or for someone who
- * reads none of it. What the family has paid joins with the payments (slice 3d).
+ * reads none of it. What the family has paid stands beside it (`PaidPanel`, D-325).
  *
  *   <WeddingMoney wedding={wedding} />
  */

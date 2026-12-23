@@ -1,5 +1,5 @@
 /**
- * Golden table of the §10 permission keys (docs/permission-matrix.md lines 576-591), written by
+ * Golden table of the §10 permission keys (docs/permission-matrix.md lines 598-613), written by
  * hand from the document: every key as §10 spells it resolves to its §5 row, and exactly the roles
  * the §5 cells grant hold it. Where §10's holder list differs from §5, the comment says so.
  */
@@ -22,47 +22,47 @@ interface Golden {
 }
 
 const GOLDEN: readonly Golden[] = [
-  { line: 577, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
-  { line: 578, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
-  { line: 579, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
-  { line: 580, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
+  { line: 599, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
+  { line: 600, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
+  { line: 601, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
+  { line: 602, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
   {
-    line: 581,
+    line: 603,
     key: "consultancy.proposals.read_internal_amount",
     allowed: ["SA", "HT", "PM", "FA"],
   },
   // §10 names PM for the scoped key; SA holds the unscoped one (§5.5 line 202).
-  { line: 582, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
-  // The scope suffix does not change the row: lines 582 and 583 decide alike (§5.7 line 222; HT
+  { line: 604, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
+  // The scope suffix does not change the row: lines 604 and 605 decide alike (§5.7 line 222; HT
   // and VC hold it for their side's lines only).
-  { line: 583, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
-  { line: 584, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
+  { line: 605, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
+  { line: 606, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
   // §5.7 line 224 also gives PM "R (a)", which §10's holder list leaves out.
-  { line: 585, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
-  { line: 586, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
+  { line: 607, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
+  { line: 608, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
   {
-    line: 587,
+    line: 609,
     key: "guests.identity_documents.read:assigned",
     allowed: ["RG", "HL"],
     facts: { checks: ["check_in"] },
     grant: true,
   },
   {
-    line: 588,
+    line: 610,
     key: "guests.identity_documents.read",
     allowed: ["SA"],
     facts: { checks: ["break_glass"] },
   },
-  { line: 589, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
+  { line: 611, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
   // §10 still names PM; §5.6 line 213 (Q10) leaves the authorisation to SA alone (AC-13.2).
-  { line: 590, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
+  { line: 612, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
   {
-    line: 591,
+    line: 613,
     key: "projects.close:assigned",
     allowed: ["SA", "PM"],
     facts: { checks: ["closure_ready"] },
   },
-  { line: 592, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
+  { line: 614, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
 ];
 
 function member(role: StaffRole, golden: Golden): PolicyPrincipal {
@@ -78,7 +78,7 @@ function allowedRoles(golden: Golden): StaffRole[] {
 }
 
 describe("§10 permission keys as the document spells them", () => {
-  it("§10 lines 577-592: the golden table has every key of the document, in order", () => {
+  it("§10 lines 599-614: the golden table has every key of the document, in order", () => {
     const document = documentTableRows("## 10.", "## 11.");
     expect(GOLDEN.map((golden) => [golden.line, `\`${golden.key}\``])).toEqual(
       document.map((row) => [row.line, row.cells[0]]),

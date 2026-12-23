@@ -57,6 +57,9 @@ const NARROWED = [
   "TeamRequestsController.write",
   // Before a wedding exists: client and lead names, and one client's records on no wedding yet.
   "WeddingProjectsController.account",
+  // And what is owed over every wedding (`milestoneScope`, `billScope`).
+  "OwedListsController.bills",
+  "OwedListsController.milestones",
   "WeddingProjectsController.accounts",
   "WeddingProjectsController.leads",
   "WeddingProjectsController.counts",
@@ -69,6 +72,12 @@ const NARROWED = [
  * these routes, and their services read and write through `budgetReach` or `costReach`.
  */
 const SIDED = [
+  // What hotels and vendors ask AMPM to pay narrows through `billReach` and `billScope`.
+  "BillsController.attach",
+  "BillsController.create",
+  "BillsController.link",
+  "BillsController.list",
+  "OwedListsController.bills",
   "BudgetController.budget",
   "BudgetController.budgetWithCosts",
   "BudgetController.line",

@@ -34,6 +34,33 @@ export interface ConfigEditField {
 
 export const FLAG_MAP_PATH = "flags";
 
+const PAYMENT_REMINDERS: readonly ConfigEditField[] = [
+  {
+    path: "remindDaysBefore",
+    label: "We remind a family to pay, days before",
+    kind: "int",
+    min: 0,
+    max: 30,
+    help: "Only of an invoice you sent. 0 sends no reminder before the day.",
+  },
+  {
+    path: "remindLateEveryDays",
+    label: "Once it’s late, days between reminders",
+    kind: "int",
+    min: 1,
+    max: 60,
+    help: "The first goes out the day after it was due.",
+  },
+  {
+    path: "remindLateTimes",
+    label: "How many reminders once it’s late",
+    kind: "int",
+    min: 0,
+    max: 10,
+    help: "0 sends none. You can still press Remind yourself.",
+  },
+];
+
 const HOTEL_FORM_POLICY: readonly ConfigEditField[] = [
   {
     path: "mode",
@@ -236,6 +263,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       help: "Whatever the family was asked about here must have their yes first.",
     },
   ],
+  "finance.payment_reminders": PAYMENT_REMINDERS,
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",

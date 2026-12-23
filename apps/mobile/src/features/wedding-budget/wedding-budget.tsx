@@ -11,6 +11,7 @@ import { Button, EmptyState, SectionError, Skeleton, Stack, Text, useLayoutAt } 
 
 import { ActionBanner } from "@/components/action-banner";
 import { TableCard } from "@/features/hotels-admin/table-card";
+import { useClientPaid } from "@/features/wedding-payments/use-client-paid";
 
 import { BudgetActions } from "./budget-actions";
 import { BudgetCards } from "./budget-cards";
@@ -166,6 +167,7 @@ function waitingCard(rows: readonly BudgetRow[]) {
 
 function Workbook({ wedding, onAdd, ...loaded }: WeddingOf & LoadedBudget & { onAdd: () => void }) {
   const { canAdd } = useBudgetPermissions(wedding);
+  const paid = useClientPaid(wedding)?.received;
   const { rows, readsAllCosts } = loaded;
   if (rows.length === 0) {
     return (
@@ -185,7 +187,11 @@ function Workbook({ wedding, onAdd, ...loaded }: WeddingOf & LoadedBudget & { on
     <Stack gap={4.5} testID="wedding-budget">
       <BudgetHeader actions={<BudgetActions wedding={wedding} rows={rows} onAdd={onAdd} />} />
       <OpenProposals wedding={wedding} />
-      <BudgetCards total={sumRows(rows, readsAllCosts)} waiting={waitingCard(rows)} />
+      <BudgetCards
+        total={sumRows(rows, readsAllCosts)}
+        waiting={waitingCard(rows)}
+        paid={paid && paid.minor > 0 ? paid : null}
+      />
       <Lines wedding={wedding} {...loaded} />
     </Stack>
   );

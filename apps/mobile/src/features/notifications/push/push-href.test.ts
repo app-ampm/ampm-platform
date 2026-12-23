@@ -9,6 +9,7 @@ describe("pushHref", () => {
     ["agreement.sent", "service_agreement", "/portal/plan"],
     ["chat.message", "conversation", `/portal/chat/${ID}`],
     ["request.question", "client_request", `/portal/wedding/requests/${ID}`],
+    ["payment.invoice_sent", "payment_milestone", `/portal/wedding/payments/${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
     ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {
@@ -27,6 +28,7 @@ describe("pushHref", () => {
     ["crm.follow_up_due", "lead", `/leads/${ID}`],
     ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
     ["budget.answered", "wedding_project", `/weddings/${ID}/budget`],
+    ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],
     ["task.given", "task", `/tasks/${ID}`],
   ])("opens the team's %s", (templateKey, entityType, href) => {

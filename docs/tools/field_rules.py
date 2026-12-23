@@ -271,11 +271,15 @@ TABLES["service_agreements"] = T(
     hotel_enquiry_id=F(automation="Unblocks paid consultancy work on that enquiry (GP-5)"),
 )
 TABLES["payment_milestones"] = T(
-    "Engagement", "FA; SA", "CLIENT",
-    required=["service_agreement_id", "name", "due_date", "amount", "currency", "status"], assumptions="GP-6",
-    due_date=F(automation="Unpaid milestones appear on dashboards and notify the client (SPEC §8)"),
-    status=F(automation="invoiced when an invoice is issued; paid when its payment succeeds; overdue by job"),
-    invoice_id=F(editor=SYS),
+    "Engagement", "FA; SA", "CLIENT", required=["project_id", "name", "status"], assumptions="GP-6, D-325",
+    amount=F(required="Before its invoice goes out", validation="numeric(14,2), above zero; null while it is only the rest",
+             automation="Settled by its invoice as that goes out, and locked while it stands"),
+    due_date=F(required="Before its invoice goes out", validation="date",
+               automation="Settled by its invoice; late is worked out from it in India's day; the family is reminded before and after (SPEC §8)"),
+    status=F(editor="SYS from its invoice and what is paid; FA and SA let it go or take that back",
+             automation="invoiced when its invoice goes out; paid when what came in covers it"),
+    waive_reason=F(visibility="INTERNAL", required="Before status waived"),
+    reminded_at=F(editor=SYS, visibility="INTERNAL", automation="Written by each reminder; one by hand a day at most"),
 )
 TABLES["payments"] = T(
     "Subscription / engagement / vendor payment", "FA; SA; SYS (gateway webhooks)",
@@ -288,10 +292,10 @@ TABLES["payments"] = T(
     provider_ref=F(editor=SYS, validation="gateway transaction id; unique", required="When method is gateway"),
     reference=F(editor="FA; SA; SM", visibility="RESTRICTED-FINANCE", required="When recorded by hand",
                 validation="the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262)"),
-    status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id"),
+    status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325)"),
     paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded",
               validation="never a day still to come in India on a manual record (D-262)"),
-    refund_of_payment_id=F(validation="references payments; must be a succeeded payment; refund total never exceeds it"),
+    refund_of_payment_id=F(validation="references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325)"),
     client_visible=F(automation="true only for inbound client payments (A-4)"),
 )
 TABLES["webhook_events"] = T(
@@ -948,6 +952,8 @@ TABLES["cost_entries"] = T(
     required=["project_id", "budget_line_id", "description", "amount", "incurred_at"], assumptions="A-4 (Q4)",
     amount=F(validation="numeric(14,2), above zero", automation="Added up as what was spent on the line, and into the final accounts"),
     incurred_at=F(required="At creation", validation="date; not ahead of today in India"),
+    invoice_id=F(editor=SYS, validation="a received invoice of the same wedding; one standing cost each",
+                 automation="Written, changed and taken off with that invoice, never alone (D-325)"),
 )
 TABLES["contracts"] = T(
     "Approvals", "SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts",
@@ -966,28 +972,23 @@ TABLES["contracts"] = T(
     client_visible=F(validation="true only when party_type is client", automation="Sharing audited"),
 )
 TABLES["invoices"] = T(
-    "Approvals / closure", "FA; SA; VC (a) and HT for received invoices",
-    "CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise",
-    required=["account_id", "direction", "counterparty_type", "counterparty_id", "issue_date", "due_date", "subtotal_amount", "total_amount", "currency", "status"],
-    assumptions="A-16 (Q16), GP-17, GP-18",
-    invoice_number=F(editor=SYS, validation="sequential per financial year; unique; assigned at issue", required="System at issue"),
-    counterparty_id=F(validation="references client_accounts, vendors or hotels per counterparty_type"),
-    due_date=F(validation="date; not before issue_date", automation="Overdue by job; dashboards and client notice"),
-    tax_rate=F(validation="percentage 0 to 100 with 2 decimals"),
-    tax_amount=F(editor=SYS, validation="subtotal multiplied by tax_rate"),
-    total_amount=F(validation="subtotal plus tax"),
-    supplier_gstin=F(validation="15-character GSTIN format", required="When GST invoicing is enabled (Q16)"),
-    recipient_gstin=F(validation="15-character GSTIN format"),
-    place_of_supply=F(validation="Indian state code", required="When GST invoicing is enabled (Q16)"),
-    status=F(automation="issued notifies the client and sets the milestone invoiced; paid from payments; overdue by job"),
-    document_id=F(editor=SYS, required="Before status issued (generated PDF)"),
-    client_visible=F(validation="true only when direction is issued_to_client"),
-)
-TABLES["invoice_lines"] = T(
-    "Approvals / closure", "FA; SA", "Same class as the invoice", required=["invoice_id", "description", "quantity", "unit_amount", "line_total"],
-    hsn_sac_code=F(validation="4 to 8 digits", required="When GST invoicing is enabled (Q16)"),
-    quantity=F(validation="numeric, more than 0"), tax_rate=F(validation="percentage 0 to 100"),
-    line_total=F(validation="quantity multiplied by unit_amount plus tax"),
+    "Planning onwards", "FA; SA; VC (a) and HT write down received invoices of their own side",
+    "CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise",
+    required=["project_id", "direction", "invoice_number", "issue_date", "due_date", "total_amount", "status"],
+    assumptions="A-16 (Q16), GP-17, GP-18, D-325",
+    direction=F(editor="Set as it is written, never changed"),
+    payment_milestone_id=F(required="For an invoice to the client", validation="a milestone of the same wedding with no other standing invoice; null for a received one"),
+    hotel_id=F(required="For a hotel's invoice", validation="one of the wedding's hotels; null for any other"),
+    vendor_name=F(required="For a vendor's invoice", validation="string, up to 255 characters; null for any other"),
+    invoice_number=F(validation="from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number"),
+    due_date=F(validation="date; not before issue_date", automation="Late is worked out from it, never stored"),
+    total_amount=F(validation="numeric(14,2), above zero, tax included"),
+    status=F(editor="FA and SA send and cancel; SYS from what is paid",
+             automation="issued tells the client and sets the milestone invoiced; partially_paid and paid follow the money; cancelled lets the milestone go back"),
+    sent_at=F(editor=SYS, automation="Written as it goes to the family; null on a received one"),
+    document_id=F(required="Before it goes to the family", validation="references documents; a PDF, or a picture of a received one", automation="Each new file is the next version of the document"),
+    cancel_reason=F(visibility="RESTRICTED-FINANCE", required="Before status cancelled"),
+    internal_notes=F(visibility="RESTRICTED-FINANCE"),
 )
 TABLES["project_final_accounts"] = T(
     "Closure", "FA; SA; PM (a) compiles", "INTERNAL", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4)",

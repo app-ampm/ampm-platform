@@ -602,8 +602,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 ### CP-25 Invoice detail and payment
 **Purpose.** Read a client invoice and pay it (A-2, GP-6).
 **Who.** CO; CA with `can_view_finance`. **Template.** T2.
-**Regions.** Invoice header (number, dates, status, totals with tax); lines (description, quantity, unit, tax, total); payment options (hosted checkout button when online payment is enabled; bank-transfer details with the invoice number as reference); payment history for this invoice; Download PDF.
-**Fields.** `invoices` issued to client, `invoice_lines`, `payments`.
+**Regions.** Invoice header (number, dates, status, total); payment options (hosted checkout button when online payment is enabled; bank-transfer details with the invoice number as reference); payment history for this invoice; Download PDF. The lines and the tax are in the PDF (Q16, D-325).
+**Fields.** `invoices` issued to client, `payment_milestones`, `payments`.
 **Actions.** Pay online; Download; Ask about this invoice (CP-36).
 **States.** Paid (receipt); overdue (notice); partially paid (balance).
 **Rules.** Only invoices with `direction = issued_to_client` (GP-17).
@@ -1429,18 +1429,20 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Phase and references.** 1 · A-2, GP-17 (Q2).
 
 ### TW-81 Invoices
-**Purpose.** Issue client invoices and record received ones (GP-17, GP-18).
-**Who.** FA, SA; VC and HT record received invoices. **Template.** T1 with T3 editor.
-**Regions.** Issued (create from milestones or budget lines; lines with HSN or SAC and tax; GST fields; Issue generates the PDF and number; mark paid through payments; credit note); Received (upload vendor or hotel invoice, link cost entries, approve for payment).
-**Fields.** `invoices`, `invoice_lines`, `cost_entries`.
-**Phase and references.** 2 · A-16 (Q16).
+**Purpose.** Keep the invoices AMPM sends its clients and the ones it receives (GP-17).
+**Who.** FA, SA; VC and HT write down received invoices of their own side. **Template.** T2 inside the wedding.
+**Regions.** On the wedding's Payments tab. AMPM's own: number, days, total and PDF copied from its accounts software (Q16), one for each milestone; send to the family, cancel with a reason, what was paid on it. Received: who from, the budget line it is spent on, its file, what AMPM paid.
+**Fields.** `invoices`, `cost_entries`, `payments`.
+**Rules.** Nothing is sent without its PDF. Received invoices are internal and never reach a client (D-325). The platform makes no invoice: no tax, no credit note, no number of its own.
+**Phase and references.** 2 · A-16 (Q16), D-325.
 
 ### TW-82 Milestones and dunning
-**Purpose.** Payment stages across projects (GP-6).
-**Who.** FA, SA; SM, PM (a) read. **Template.** T1.
-**Regions.** All milestones by due date and status; reminder cadence; overdue list; waive with reason.
-**Fields.** `payment_milestones`.
-**Phase and references.** 2.
+**Purpose.** Payment stages of a wedding, and what is owed over all of them (GP-6).
+**Who.** FA, SA; SM, PM (a) read. **Template.** T1, with a page for each milestone.
+**Regions.** Late, the next 30 days, later and paid, for what families owe and for what AMPM owes hotels and vendors; one milestone with its invoice, its payments and what was given back; remind the family; let one go with a reason.
+**Fields.** `payment_milestones`, `payments`.
+**Rules.** Late is worked out from the day it is due. Reminders follow the setting `finance.payment_reminders` (D-325).
+**Phase and references.** 2 · D-325.
 
 ### TW-83 Reports hub
 **Purpose.** The reports of SPEC §9 with permission-filtered exports.

@@ -11,6 +11,7 @@ const ADVANCE: CostEntry = {
   description: "Advance to the florist",
   amount: rupees(60_000),
   incurredAt: "2026-11-02",
+  invoiceNumber: null,
   by: "Farah Finance",
   updatedAt: "2026-11-02T06:30:00.000Z",
 };

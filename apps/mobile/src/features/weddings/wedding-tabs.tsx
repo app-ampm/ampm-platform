@@ -7,6 +7,7 @@ import { useApprovalPermissions } from "@/features/wedding-approvals/use-approva
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
+import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
@@ -18,6 +19,7 @@ import {
   weddingFunctionsHref,
   weddingHotelsHref,
   weddingHref,
+  weddingPaymentsHref,
   weddingPeopleHref,
   weddingRequestsHref,
 } from "./weddings.format";
@@ -28,6 +30,7 @@ export type WeddingSection =
   | "functions"
   | "budget"
   | "contracts"
+  | "payments"
   | "requests"
   | "approvals"
   | "people"
@@ -45,6 +48,7 @@ const TABS: readonly Tab[] = [
   { value: "functions", label: "Functions", hrefOf: weddingFunctionsHref },
   { value: "budget", label: "Budget", hrefOf: weddingBudgetHref },
   { value: "contracts", label: "Contracts", hrefOf: weddingContractsHref },
+  { value: "payments", label: "Payments", hrefOf: weddingPaymentsHref },
   { value: "requests", label: "Requests", hrefOf: weddingRequestsHref },
   { value: "approvals", label: "Approvals", hrefOf: weddingApprovalsHref },
   { value: "people", label: "People", hrefOf: weddingPeopleHref },
@@ -64,6 +68,7 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
     functions: useFunctionPermissions(wedding).canOpen,
     budget: useBudgetPermissions(wedding).canOpen,
     contracts: useContractPermissions(wedding).canOpen,
+    payments: usePaymentPermissions(wedding).canOpen,
     requests: useWeddingRequestPermissions(wedding).canOpen,
     approvals: useApprovalPermissions(wedding).canOpen,
     people: useWeddingPeoplePermissions(wedding).canOpen,

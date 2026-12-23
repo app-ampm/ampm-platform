@@ -1,12 +1,10 @@
-import { useWeddingPlaces } from "@ampm/api-client";
 import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
 import type { SelectOption } from "@ampm/ui";
 
-import { choicesOf } from "@/features/wedding-budget/budget-line-form";
 import type { BudgetRow } from "@/features/wedding-budget/budget-groups";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useBudgetRows } from "@/features/wedding-budget/use-budget-rows";
-import { useWeddingPlacesPermissions } from "@/features/weddings/use-wedding-places-permissions";
+import { useHotelChoices } from "@/features/weddings/use-hotel-choices";
 
 import { partyOf, type ContractTarget } from "./contract-form";
 import { isWithSupplier } from "./contracts.format";
@@ -48,19 +46,15 @@ export function useContractChoices(
   target: ContractTarget,
   isOpen: boolean,
 ): ContractChoices {
-  const { canOpen } = useWeddingPlacesPermissions(wedding);
-  const isHotels = partyOf(target) === "hotel";
-  const places = useWeddingPlaces(wedding.id, { enabled: isOpen && isHotels && canOpen });
   const { rows, budget, error } = useBudgetRows(wedding);
   const { canOpen: canReadBudget } = useBudgetPermissions(wedding);
   const lines = rows.filter((row) => canTake(row, target)).map(({ line }) => line);
-  const own =
-    typeof target !== "string" && isWithSupplier(target) && target.supplier.hotelId
-      ? { id: target.supplier.hotelId, name: target.supplier.name }
-      : null;
-  const hotels = (places.data?.hotels ?? []).map(({ hotel }) => hotel);
+  const hotels = useHotelChoices(wedding, {
+    enabled: isOpen && partyOf(target) === "hotel",
+    own: typeof target !== "string" && isWithSupplier(target) ? target.supplier : undefined,
+  });
   return {
-    hotels: choicesOf(hotels, own),
+    hotels,
     lines,
     linesHint: hintOf(lines.length, {
       canOpen: canReadBudget,

@@ -21,6 +21,7 @@ export const DOCUMENT_OWNER_TYPES = [
   "approval",
   "task",
   "contract",
+  "invoice",
 ] as const;
 export const documentOwnerType = z.enum(DOCUMENT_OWNER_TYPES);
 export type DocumentOwnerType = z.infer<typeof documentOwnerType>;
@@ -35,6 +36,7 @@ const OWNER_LABEL: Readonly<Record<DocumentOwnerType, string>> = {
   approval: "Family’s decision",
   task: "Task",
   contract: "Contract",
+  invoice: "Invoice",
 };
 
 /**

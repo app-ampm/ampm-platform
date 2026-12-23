@@ -167,6 +167,14 @@ describe("configuration.edit", () => {
     });
   });
 
+  it("edits when a wedding's family is reminded to pay, within bounds (D-325)", () => {
+    const value = { remindDaysBefore: 3, remindLateEveryDays: 7, remindLateTimes: 3 };
+    const draft = configDraftFromValue("finance.payment_reminders", value);
+    expect(validateConfigDraft("finance.payment_reminders", draft).value).toEqual(value);
+    const every = { ...draft, remindLateEveryDays: "0" };
+    expect(validateConfigDraft("finance.payment_reminders", every).value).toBeUndefined();
+  });
+
   describe("the legal versions (D-231)", () => {
     it("edits both versions as text, refusing a blank one", () => {
       expect(isEditableConfigKey("legal.versions")).toBe(true);

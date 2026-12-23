@@ -19,6 +19,8 @@ export const costEntry = z.object({
   incurredAt: z.iso.date(),
   /** Who wrote it down; null for an account that is gone. */
   by: z.string().nullable(),
+  /** The supplier's invoice it came from, which it follows; null for one written down here. */
+  invoiceNumber: z.string().nullable(),
   updatedAt: isoDateTime,
 });
 export type CostEntry = z.infer<typeof costEntry>;

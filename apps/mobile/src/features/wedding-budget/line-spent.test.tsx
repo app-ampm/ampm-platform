@@ -30,6 +30,7 @@ const FIRST: CostEntry = {
   description: "First payment to hold the rooms",
   amount: rupees(100_000),
   incurredAt: "2026-11-02",
+  invoiceNumber: null,
   by: "Farah Finance",
   updatedAt: "2026-11-02T06:30:00.000Z",
 };
@@ -82,6 +83,15 @@ describe("what was spent on a line (TW-37, D-324)", () => {
     await renderWithApi(page, spentApi(weddingsMe(["FA"]), { items }).fetch);
     const total = await inside("budget-line-spent-total");
     expect(await total.findByText("₹80,000 more than the ₹8,20,000 expected.")).toBeOnTheScreen();
+  });
+
+  it("leaves one that came with an invoice to that invoice", async () => {
+    const billed = { ...FIRST, id: id("3"), invoiceNumber: "RN-7" };
+    await renderWithApi(page, spentApi(weddingsMe(["FA"]), { items: [FIRST, billed] }).fetch);
+    const row = await inside(`spent-${billed.id}`);
+    expect(row.getByText(/on invoice RN-7/)).toBeOnTheScreen();
+    expect(row.queryByRole("button")).toBeNull();
+    expect((await inside(`spent-${FIRST.id}`)).getAllByRole("button")).toHaveLength(2);
   });
 
   it.each<[string, MeResponse, readonly string[]]>([

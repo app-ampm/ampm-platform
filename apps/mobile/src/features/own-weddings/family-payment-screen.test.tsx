@@ -1,0 +1,115 @@
+import { Linking } from "react-native";
+
+import type { FamilyMilestone, MeResponse } from "@ampm/core";
+
+import { setAccessToken } from "@/lib/session";
+
+import { failure, renderWithApi } from "../../test/api";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { jsonResponse, ME_LOCKED, ME_SUBSCRIBER, portalApi } from "../portal/portal.fixtures";
+import type * as RouterStub from "../portal/portal.test-router";
+import { WeddingPaymentScreen } from "../portal/wedding-payment-screen";
+import { LATER, pageOf, TO_PAY } from "./family-payment.fixtures";
+import { onWedding, OWN_WEDDING } from "./own-weddings.fixtures";
+
+/* One payment for the family's own wedding, which every notice about it opens (CP-25, D-325). */
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+jest.mock("expo-router", () =>
+  jest.requireActual<typeof RouterStub>("../portal/portal.test-router").expoRouterStub({
+    push: (href) => mockPush(href),
+    replace: (href) => mockReplace(href),
+    back: jest.fn(),
+  }),
+);
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
+
+const AT = `/projects/payment-milestones/${TO_PAY.id}`;
+
+async function show(
+  answer: FamilyMilestone | Response,
+  me: MeResponse = onWedding(ME_SUBSCRIBER),
+): Promise<readonly string[]> {
+  const asked: string[] = [];
+  const api = portalApi(me, {
+    "GET /projects/weddings": () => jsonResponse({ data: { items: [OWN_WEDDING] } }),
+    [`GET ${AT}`]: () =>
+      answer instanceof Response ? answer : jsonResponse({ data: pageOf(answer) }),
+    [`POST ${AT}/invoice/link`]: () =>
+      jsonResponse({
+        data: { url: "/documents/links/paper", expiresAt: "2026-12-22T06:45:00.000Z" },
+      }),
+  });
+  await renderWithApi(<WeddingPaymentScreen milestoneId={TO_PAY.id} />, (input, init) => {
+    asked.push(new URL(String(input)).pathname);
+    return api(input, init);
+  });
+  return asked;
+}
+const inside = async (testID: string) => within(await screen.findByTestId(testID));
+
+beforeEach(() => {
+  setAccessToken("signed-in-token");
+  setToday("2026-12-22T06:30:00.000Z");
+  mockWindow.width = 390;
+});
+
+describe("one payment for their wedding", () => {
+  it.each([390, 1280])("says how much is left, by when and how to pay, at %i", async (width) => {
+    mockWindow.width = width;
+    await show(TO_PAY);
+    expect(await screen.findByRole("header", { name: TO_PAY.name })).toBeOnTheScreen();
+    expect(screen.getByText("Payment 2 of 3 for your wedding")).toBeOnTheScreen();
+    const standing = await inside("payment-standing");
+    expect(standing.getByText("Left to pay")).toBeOnTheScreen();
+    expect(standing.getByText("₹6,50,000")).toBeOnTheScreen();
+    const invoice = await inside("payment-invoice");
+    expect(invoice.getByText("SAMPLE/26-27/014")).toBeOnTheScreen();
+    expect(invoice.getByText("AMPM-2026-001")).toBeOnTheScreen();
+    const receipts = await inside("payment-receipts");
+    expect(receipts.getByText("₹4,00,000")).toBeOnTheScreen();
+    expect(receipts.getByText("AMPM gave back ₹50,000 of it.")).toBeOnTheScreen();
+  });
+
+  it("opens its invoice through a link of its own", async () => {
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await show(TO_PAY);
+    await fireEvent.press(await screen.findByTestId("payment-invoice-open"));
+    await waitFor(() => expect(open).toHaveBeenCalledWith("http://api.test/documents/links/paper"));
+    open.mockRestore();
+  });
+
+  it("asks for nothing before there is an invoice", async () => {
+    await show(LATER);
+    expect(await screen.findByText("Not known yet")).toBeOnTheScreen();
+    expect(screen.queryByTestId("payment-invoice")).toBeNull();
+    expect(screen.queryByTestId("payment-receipts")).toBeNull();
+  });
+
+  it("thanks them once it is paid, and tells them no more how to pay", async () => {
+    await show({ ...TO_PAY, status: "paid", received: { minor: 100_000_000, currency: "INR" } });
+    expect(await screen.findByText("All of it is paid. Thank you.")).toBeOnTheScreen();
+    expect(screen.getByTestId("payment-invoice")).toBeOnTheScreen();
+    expect(screen.queryByText("AMPM-2026-001")).toBeNull();
+  });
+
+  it("reads the same for one that is not there and one of another family", async () => {
+    await show(failure("not_found", 404));
+    expect(await screen.findByText("This payment isn’t here")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "See your wedding" }));
+    expect(mockReplace).toHaveBeenCalledWith("/portal/wedding");
+  });
+
+  it("is not asked for by someone with no wedding with AMPM", async () => {
+    const asked = await show(TO_PAY, ME_LOCKED);
+    await waitFor(() => expect(asked).toContain("/me"));
+    expect(screen.queryByTestId("payment-standing")).toBeNull();
+    expect(asked).not.toContain(AT);
+  });
+});

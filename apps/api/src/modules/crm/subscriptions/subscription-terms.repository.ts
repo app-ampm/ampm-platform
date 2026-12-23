@@ -58,7 +58,10 @@ export class SubscriptionTermsRepository {
     });
   }
 
-  /** The client's receipts: inbound, client-visible, paid or refunded; newest first. */
+  /**
+   * The client's receipts for their plan: inbound, client-visible, paid or refunded; newest first. What they
+   * pay for their wedding is read with the wedding (D-325).
+   */
   async receiptsOf(accountId: string): Promise<ReceiptRow[]> {
     return this.prisma.payment.findMany({
       where: {
@@ -66,6 +69,7 @@ export class SubscriptionTermsRepository {
         deletedAt: null,
         direction: "inbound",
         clientVisible: true,
+        purpose: { not: "milestone" },
         status: { in: ["succeeded", "refunded"] },
       },
       orderBy: [{ paidAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "desc" }],

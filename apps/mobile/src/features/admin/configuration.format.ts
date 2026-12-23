@@ -70,6 +70,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How long a wedding’s family has to answer AMPM, how early it is reminded, how many of its people must say yes, and what must be settled before a wedding gets ready.",
   },
+  "finance.payment_reminders": {
+    label: "Reminders to pay",
+    description:
+      "How early AMPM reminds a wedding’s family of an invoice, and how often once its day has passed.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

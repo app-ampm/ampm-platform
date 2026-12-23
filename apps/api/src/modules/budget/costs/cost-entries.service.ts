@@ -32,12 +32,13 @@ export interface EntryOnLine extends LineOnWedding {
 }
 
 const toList = (rows: readonly CostEntryRow[]): CostEntryList => ({
-  items: rows.map(({ id, description, amount, incurredAt, by, updatedAt }) => ({
+  items: rows.map(({ id, description, amount, incurredAt, by, updatedAt, invoice }) => ({
     id,
     description,
     amount: toInternalMoney(amount),
     incurredAt: isoDay(incurredAt),
     by,
+    invoiceNumber: invoice?.invoiceNumber ?? null,
     updatedAt: updatedAt.toISOString(),
   })),
   total: sumOfCosts(rows),
@@ -53,7 +54,8 @@ function assertDayCame(day: string | undefined): void {
 /**
  * What AMPM spent on each line of a wedding's budget (TW-37, D-324), RESTRICTED-FINANCE throughout. The teams
  * write costs down on their own lines; only Finance and the Super Admin put one right or take one off
- * (permission-matrix §5.7). Every answer is the line's costs as the change left them, with what they come to.
+ * (permission-matrix §5.7). One that came from a supplier's invoice follows that invoice and is not changed here
+ * (`InvoiceCosts`). Every answer is the line's costs as the change left them, with what they come to.
  */
 @Injectable()
 export class CostEntries {
@@ -145,10 +147,14 @@ export class CostEntries {
     });
   }
 
+  /** One that was written down here, as it stands. */
   private async stored({ tx }: HeldBudget, lineId: string, id: string): Promise<CostEntryData> {
     const row = await this.entries.find(lineId, id, tx);
     if (!row) throw errors.notFound();
-    const { description, amount, incurredAt } = row;
+    const { description, amount, incurredAt, invoice } = row;
+    if (invoice) {
+      throw errors.conflict(`It comes from invoice ${invoice.invoiceNumber}. Change it there.`);
+    }
     return { description, amount: amount.toFixed(2), incurredAt: isoDay(incurredAt) };
   }
 

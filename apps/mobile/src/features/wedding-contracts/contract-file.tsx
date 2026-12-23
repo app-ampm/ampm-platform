@@ -1,46 +1,15 @@
 import { useAttachContractFile, useContractFileLink } from "@ampm/api-client";
-import {
-  DOCUMENT_UPLOAD_TYPES,
-  formatDay,
-  MAX_DOCUMENT_UPLOAD_BYTES,
-  type WeddingContract,
-} from "@ampm/core";
-import { Button, pickFile, Row, Stack, Text, useToast } from "@ampm/ui";
+import { DOCUMENT_UPLOAD_TYPES, formatDay, type WeddingContract } from "@ampm/core";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { OpenLinkButton } from "@/features/hotels-admin/open-link-button";
-import { useSheetChange } from "@/features/weddings/use-sheet-change";
+import { useAttachPaper } from "@/features/weddings/use-attach-paper";
 
 export interface ContractFileProps {
   readonly projectId: string;
   readonly contract: WeddingContract;
   readonly canAttach: boolean;
-}
-
-const LIMIT_MB = MAX_DOCUMENT_UPLOAD_BYTES / (1024 * 1024);
-
-/** Picks its paper in a browser and sends it; one that is too big never leaves the machine. */
-function useAttach({ projectId, contract }: Omit<ContractFileProps, "canAttach">) {
-  const toast = useToast();
-  const attach = useAttachContractFile(projectId, contract);
-  const change = useSheetChange(() => undefined);
-  const choose = async (): Promise<void> => {
-    if (attach.isPending) return;
-    const picked = await pickFile(DOCUMENT_UPLOAD_TYPES.join(","));
-    if (!picked) {
-      toast.show({ title: "Attach the contract from the website", tone: "info" });
-      return;
-    }
-    if (picked.sizeBytes > MAX_DOCUMENT_UPLOAD_BYTES) {
-      toast.show({ title: `This file is over the ${LIMIT_MB} MB limit`, tone: "danger" });
-      return;
-    }
-    change(attach, { file: picked.file }, () => ({
-      title: contract.file ? "The new version is attached" : "The contract is attached",
-      tone: "success",
-    }));
-  };
-  return { choose: () => void choose(), isPending: attach.isPending };
 }
 
 /** Opens the paper through a 15-minute link: each press is a link of its own. */
@@ -66,8 +35,13 @@ function OpenPaper({ projectId, contract }: Omit<ContractFileProps, "canAttach">
  *   <ContractFile projectId={wedding.id} contract={contract} canAttach={rights.canAttach} />
  */
 export function ContractFile({ projectId, contract, canAttach }: ContractFileProps) {
-  const { choose, isPending } = useAttach({ projectId, contract });
   const { file } = contract;
+  const { choose, isPending } = useAttachPaper({
+    attach: useAttachContractFile(projectId, contract),
+    types: DOCUMENT_UPLOAD_TYPES,
+    name: "the contract",
+    said: file ? "The new version is attached" : "The contract is attached",
+  });
   return (
     <Panel title="The paper" testID="contract-file">
       {file ? (

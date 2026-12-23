@@ -31,6 +31,7 @@ import { ErrorReportsModule } from "./modules/error-reports/error-reports.module
 import { HealthModule } from "./modules/health/health.module.js";
 import { MetricsModule } from "./modules/metrics/metrics.module.js";
 import { BudgetModule } from "./modules/budget/budget.module.js";
+import { WeddingPaymentsModule } from "./modules/wedding-payments/wedding-payments.module.js";
 import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
 import { SpikeModule } from "./modules/spike/spike.module.js";
@@ -73,6 +74,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     ProjectsModule,
     FunctionsModule,
     BudgetModule,
+    WeddingPaymentsModule,
     TasksModule,
     ClientRequestsModule,
     DashboardModule,

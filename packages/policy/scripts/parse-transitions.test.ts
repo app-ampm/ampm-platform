@@ -167,7 +167,9 @@ describe("parseTransitions", () => {
     expect(() =>
       parseTransitions(table("Client request", "| under_review | answered (complaint) | SA |")),
     ).toThrow(/complaint/);
-    expect(() => parseTransitions(table("Invoice", "| draft | issued | FA |"))).toThrow(/Invoice/);
+    expect(() => parseTransitions(table("Rehearsal", "| draft | issued | FA |"))).toThrow(
+      /Rehearsal/,
+    );
     expect(() =>
       parseTransitions(table("Incident", "| open | assigned | whoever is on duty |")),
     ).toThrow(/no mover/);

@@ -45,8 +45,12 @@ function EntryButtons({ entry, onChange, onRemove }: Omit<EntryRowProps, "isFirs
   );
 }
 
+/** "20 Oct 2026", or "20 Oct 2026, on invoice MF-118" for a cost that a supplier's bill put here. */
+const daySpent = ({ incurredAt, invoiceNumber }: CostEntry): string =>
+  invoiceNumber ? `${formatDay(incurredAt)}, on invoice ${invoiceNumber}` : formatDay(incurredAt);
+
 function EntryRow({ isFirst, ...row }: EntryRowProps) {
-  const { id, description, amount, incurredAt, by } = row.entry;
+  const { id, description, amount, by, invoiceNumber } = row.entry;
   return (
     <Row
       gap={2}
@@ -61,10 +65,11 @@ function EntryRow({ isFirst, ...row }: EntryRowProps) {
           {costText(amount)}
         </Text>
         <Text tone="muted" className="text-md">
-          {by ? `${formatDay(incurredAt)}, by ${by}` : formatDay(incurredAt)}
+          {by ? `${daySpent(row.entry)}, by ${by}` : daySpent(row.entry)}
         </Text>
       </Stack>
-      <EntryButtons {...row} />
+      {/* One that a bill put here follows the bill, and is put right there. */}
+      {invoiceNumber === null ? <EntryButtons {...row} /> : null}
     </Row>
   );
 }
@@ -151,7 +156,7 @@ export interface LineSpentProps extends Pick<EntriesProps, "cost" | "rights"> {
 /**
  * What AMPM has spent on a line, cost by cost (TW-37, D-324), and whether that has gone past what it was
  * expected to come to. Whoever works on the line writes one down; only Finance and the Super Admin put one
- * right or take it off.
+ * right or take it off. One that a supplier's invoice put here follows that invoice (D-325).
  *
  *   <LineSpent projectId={wedding.id} lineId={line.id} cost={cost} rights={rights} />
  */

@@ -1,17 +1,7 @@
+import type { NoticeEmail } from "./client-notice-email";
 import type { NotificationTemplate } from "./notification-templates";
+import { PAYMENT_NOTICE_EMAILS } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
-
-/** One client notice's email: its subject, the line that says what happened, and where it leads. */
-interface NoticeEmail {
-  readonly subject: string;
-  readonly line: string;
-  /** The words of the link, e.g. "Open the proposal". */
-  readonly action: string;
-  /** The app's path the link opens; `{id}` is the notice's subject. */
-  readonly path: string;
-  /** Opened instead when the notice is not about a hotel's proposal, which has a page of its own. */
-  readonly otherwise?: string;
-}
 
 /**
  * The email that goes beside a client's in-app notice (D-250), by template key: every notice a client's
@@ -20,6 +10,7 @@ interface NoticeEmail {
  * anything a person typed are read in the app, after sign-in.
  */
 const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
+  ...PAYMENT_NOTICE_EMAILS,
   "proposal.shared": {
     subject: "Your hotel proposal is ready",
     line: "AMPM has shared a hotel proposal with you. You can read it, ask a question about it, accept it or ask for changes.",

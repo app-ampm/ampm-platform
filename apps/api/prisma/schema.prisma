@@ -676,6 +676,8 @@ model WeddingProject {
   budgetLines       BudgetLine[]
   contracts         Contract[]
   costEntries       CostEntry[]
+  paymentMilestones PaymentMilestone[]
+  invoices          Invoice[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -1522,7 +1524,7 @@ model Payment {
   status            PaymentStatus
   paidAt            DateTime?               @map("paid_at") @db.Timestamptz(6)
   recordedBy        String?                 @map("recorded_by") @db.Uuid
-  /// Gains its FK when refunds are built (A-2: no refund in v1); a plain column meanwhile.
+  /// The payment this one gives back, whole or in part: a milestone's only (D-325, AC-36.6).
   refundOfPaymentId String?                 @map("refund_of_payment_id") @db.Uuid
   clientVisible     Boolean                 @default(false) @map("client_visible")
 
@@ -1534,11 +1536,15 @@ model Payment {
 
   account             ClientAccount           @relation(fields: [accountId], references: [id])
   project             WeddingProject?         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  refundOf            Payment?                @relation("PaymentRefunds", fields: [refundOfPaymentId], references: [id], onDelete: Restrict)
+  refunds             Payment[]               @relation("PaymentRefunds")
   settlementLines     GatewaySettlementLine[]
   reconciliationItems ReconciliationItem[]
 
+  // CHECK in raw SQL (20270119000000): a refund goes out.
   @@index([accountId])
   @@index([projectId])
+  @@index([refundOfPaymentId])
   @@index([status])
   @@index([purpose])
   @@index([relatedType, relatedId])
@@ -1842,6 +1848,7 @@ model Hotel {
   savedBy           SavedHotel[]
   weddings          ProjectHotel[]
   contracts         Contract[]
+  invoices          Invoice[]
   weddingProjects   WeddingProject[]
   contacts          HotelContact[]
   rooms             HotelRoomCategory[]
@@ -3329,6 +3336,7 @@ model Document {
   accessLinks     DocumentAccessLink[]
   approvalAnswers ApprovalDecision[]
   contracts       Contract[]
+  invoices        Invoice[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -4009,6 +4017,8 @@ model CostEntry {
   description  String   @db.Text
   amount       Decimal  @db.Decimal(14, 2)
   incurredAt   DateTime @map("incurred_at") @db.Date
+  /// The hotel's or vendor's invoice it was written down from: it follows that invoice and is not changed alone.
+  invoiceId    String?  @map("invoice_id") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4018,9 +4028,120 @@ model CostEntry {
 
   project WeddingProject @relation(fields: [projectId], references: [id])
   line    BudgetLine     @relation(fields: [budgetLineId, projectId], references: [id, projectId])
+  invoice Invoice?       @relation(fields: [invoiceId, projectId], references: [id, projectId], onDelete: Restrict)
 
+  // Unique on a standing entry's invoice_id (partial index `cost_entries_standing_invoice_key`, raw SQL).
   @@index([projectId])
   @@index([budgetLineId, projectId])
+  @@index([invoiceId, projectId])
   @@index([deletedAt])
   @@map("cost_entries")
+}
+
+/// Where a payment milestone stands (permission-matrix §7). Late is worked out from its day, never stored.
+enum PaymentMilestoneStatus {
+  pending
+  invoiced
+  paid
+  waived
+
+  @@map("payment_milestone_status")
+}
+
+/// One part of what a wedding's client pays AMPM (TW-82, data-model §5, D-325). `amount` is null while it is only
+/// "the rest", and `due_date` while it has no day. Its invoice sets both when it goes out. What came in for it is
+/// in `payments` (`related_type` payment_milestone).
+model PaymentMilestone {
+  id          String                 @id @default(uuid(7)) @db.Uuid
+  projectId   String                 @map("project_id") @db.Uuid
+  name        String                 @db.VarChar(255)
+  amount      Decimal?               @db.Decimal(14, 2)
+  dueDate     DateTime?              @map("due_date") @db.Date
+  status      PaymentMilestoneStatus @default(pending)
+  /// Why AMPM let it go: INTERNAL.
+  waiveReason String?                @map("waive_reason") @db.Text
+  remindedAt  DateTime?              @map("reminded_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project  WeddingProject @relation(fields: [projectId], references: [id])
+  invoices Invoice[]
+
+  // CHECKs in raw SQL (20270119000000): an amount above zero, which an invoiced or paid one has; and a reason
+  // exactly while it is waived.
+  @@unique([id, projectId])
+  @@index([projectId])
+  @@index([status, dueDate])
+  @@index([deletedAt])
+  @@map("payment_milestones")
+}
+
+/// Who an invoice is from and to (GP-17). What a client is asked for and what AMPM is asked for are two audiences.
+enum InvoiceDirection {
+  issued_to_client
+  received_from_vendor
+  received_from_hotel
+
+  @@map("invoice_direction")
+}
+
+/// Where an invoice stands (permission-matrix §7).
+enum InvoiceStatus {
+  draft
+  issued
+  partially_paid
+  paid
+  cancelled
+
+  @@map("invoice_status")
+}
+
+/// One invoice of a wedding (module G, data-model §9, D-325), made elsewhere and kept here with its PDF (Q16):
+/// AMPM's own, for a milestone of the client's, or one AMPM received from a hotel or a vendor, which is
+/// RESTRICTED-FINANCE. What was paid of it is in `payments`, on the milestone or on the invoice itself.
+model Invoice {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  projectId          String           @map("project_id") @db.Uuid
+  direction          InvoiceDirection
+  paymentMilestoneId String?          @map("payment_milestone_id") @db.Uuid
+  hotelId            String?          @map("hotel_id") @db.Uuid
+  vendorName         String?          @map("vendor_name") @db.VarChar(255)
+  invoiceNumber      String           @map("invoice_number") @db.VarChar(100)
+  issueDate          DateTime         @map("issue_date") @db.Date
+  dueDate            DateTime         @map("due_date") @db.Date
+  totalAmount        Decimal          @map("total_amount") @db.Decimal(14, 2)
+  status             InvoiceStatus
+  /// When it went to the family; null on a draft and on a received one.
+  sentAt             DateTime?        @map("sent_at") @db.Timestamptz(6)
+  documentId         String?          @map("document_id") @db.Uuid
+  cancelReason       String?          @map("cancel_reason") @db.Text
+  internalNotes      String?          @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject    @relation(fields: [projectId], references: [id])
+  milestone PaymentMilestone? @relation(fields: [paymentMilestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  hotel     Hotel?            @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  document  Document?         @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  costs     CostEntry[]
+
+  // Raw SQL (20270119000000): CHECKs on who it names, its days, its paper once sent and its reason once
+  // cancelled; and partial unique indexes, so that a milestone has one standing invoice, AMPM uses a number
+  // once, and a wedding takes a supplier's invoice once.
+  @@unique([id, projectId])
+  @@index([projectId, direction])
+  @@index([direction, status, dueDate])
+  @@index([paymentMilestoneId, projectId])
+  @@index([hotelId])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("invoices")
 }

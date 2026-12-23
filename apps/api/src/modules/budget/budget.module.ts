@@ -34,6 +34,7 @@ import { SupplierContractsController } from "./contracts/supplier-contracts.cont
 import { CostEntriesController } from "./costs/cost-entries.controller.js";
 import { CostEntriesRepository } from "./costs/cost-entries.repository.js";
 import { CostEntries } from "./costs/cost-entries.service.js";
+import { InvoiceCosts } from "./costs/invoice-costs.service.js";
 
 /**
  * Module G — Budget and finance (phase 2, D-322): a wedding's budget line by line, behind the `weddings`
@@ -84,6 +85,9 @@ import { CostEntries } from "./costs/cost-entries.service.js";
     ContractFiles,
     CostEntriesRepository,
     CostEntries,
+    InvoiceCosts,
   ],
+  // A supplier's invoice writes its cost on a line of the budget (D-325).
+  exports: [InvoiceCosts],
 })
 export class BudgetModule {}

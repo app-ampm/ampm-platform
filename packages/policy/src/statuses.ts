@@ -227,4 +227,17 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: ["completed", "terminated"],
     statuses: ["draft", "sent", "signed", "active", "completed", "terminated"],
   },
+  payment_milestone: {
+    ...PLAIN,
+    heading: "Payment milestone",
+    // Nothing is final: money can be given back, and one that was let go can be taken up again.
+    terminal: [],
+    statuses: ["pending", "invoiced", "paid", "waived"],
+  },
+  invoice: {
+    ...PLAIN,
+    heading: "Invoice",
+    terminal: ["cancelled"],
+    statuses: ["draft", "issued", "partially_paid", "paid", "cancelled"],
+  },
 };

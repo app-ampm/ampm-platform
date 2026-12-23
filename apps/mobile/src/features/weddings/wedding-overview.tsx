@@ -9,6 +9,7 @@ import { EnquiryList } from "@/features/accounts/account-enquiries";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
+import { PaidPanel } from "@/features/wedding-payments/paid-panel";
 import { WeddingDays } from "@/features/wedding-functions/wedding-days";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -180,6 +181,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
           <HoldPanel wedding={wedding} />
           <WeddingTasks wedding={wedding} />
           <WeddingMoney wedding={wedding} />
+          <PaidPanel wedding={wedding} />
           <Enquiries wedding={wedding} />
           <Notes wedding={wedding} />
         </Stack>

@@ -33,7 +33,7 @@ class Routes {
   })
   readInternalCost(): void {}
 
-  // §10 line 590.
+  // §10 line 612.
   @RequirePermission("projects.close:assigned", { projectParam: "projectId" })
   closeProject(): void {}
 
@@ -42,13 +42,13 @@ class Routes {
   })
   authoriseException(): void {}
 
-  // §10 line 589 spells the same decision as the document does.
+  // §10 line 611 spells the same decision as the document does.
   @RequirePermission("functions.readiness.authorise_exception:assigned", {
     projectParam: "projectId",
   })
   authoriseExceptionAsDocumented(): void {}
 
-  // §10 line 582.
+  // §10 line 604.
   @RequirePermission("budget.lines.read_internal_cost:assigned", { projectParam: "projectId" })
   readInternalCostAsDocumented(): void {}
 
@@ -75,6 +75,16 @@ class Routes {
 
   @RequirePermission("tasks.incidents.read")
   listIncidentsUnnarrowed(): void {}
+
+  // What is owed to vendors over every wedding: the Vendor Coordinator's "CR (a) vendor" is their own weddings'.
+  @RequirePermission("budget.invoices_received_vendors_hotels.read", {
+    acrossProjects: true,
+    sided: true,
+  })
+  listBills(): void {}
+
+  @RequirePermission("budget.invoices_received_vendors_hotels.read", { acrossProjects: true })
+  listBillsUnnarrowed(): void {}
 
   open(): void {}
 }
@@ -161,6 +171,16 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(CLIENT, "listIncidents").status).toBe(404);
   });
 
+  it("D-325: passes one that is also limited to a side, only where the list narrows to both", () => {
+    expect(run(staff(["VC"]), "listBills")).toMatchObject({
+      allowed: true,
+      access: { scope: "assigned" },
+    });
+    expect(run(staff(["HT"]), "listBills")).toMatchObject({ access: { scope: "all" } });
+    expect(run(staff(["VC"]), "listBillsUnnarrowed").status).toBe(404);
+    expect(run(staff(["SM"]), "listBills").status).toBe(404);
+  });
+
   it("asks for a principal on a guarded route", () => {
     expect(run(null, "readIncidents").status).toBe(401);
   });
@@ -240,7 +260,7 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["SA"], []), "authoriseException").allowed).toBe(true);
   });
 
-  it("§10 line 589, AC-13.2: the key as §10 spells it refuses HL and PM (a) with 403, lets SA through", () => {
+  it("§10 line 611, AC-13.2: the key as §10 spells it refuses HL and PM (a) with 403, lets SA through", () => {
     for (const role of ["HL", "PM"] as const) {
       expect(run(staff([role]), "authoriseExceptionAsDocumented").status).toBe(403);
       expect(run(staff([role]), "authoriseExceptionAsDocumented", OTHER).status).toBe(404);
@@ -248,7 +268,7 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["SA"], []), "authoriseExceptionAsDocumented", OTHER).allowed).toBe(true);
   });
 
-  it("§10 line 582, §5.7 lines 220-221: budget.lines.read_internal_cost as §10 spells it", () => {
+  it("§10 line 604, §5.7 lines 220-221: budget.lines.read_internal_cost as §10 spells it", () => {
     expect(run(staff(["PM"]), "readInternalCostAsDocumented").allowed).toBe(true);
     expect(run(staff(["CD"]), "readInternalCostAsDocumented").status).toBe(403);
     expect(run(staff(["CD"]), "readInternalCostAsDocumented", OTHER).status).toBe(404);

@@ -10,6 +10,7 @@ import {
 } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
 
+import { PAYMENT_NOTICES } from "./payment-notices.format";
 import { staffNoticeCopy } from "./staff-notices.format";
 
 /** What a notice says and where it leads, as the inbox shows it (CP-39, D-210). */
@@ -20,7 +21,7 @@ export interface NoticeCopy {
   readonly href: Href | null;
 }
 
-type NoticeTemplate = (entityId: string | null, entityType: string | null) => NoticeCopy;
+export type NoticeTemplate = (entityId: string | null, entityType: string | null) => NoticeCopy;
 
 /** What a family was asked about: a hotel's proposal has a page of its own, anything else is in their approvals. */
 const askedHref = (id: string | null, entityType: string | null): Href =>
@@ -41,6 +42,7 @@ const weddingHref = (id: string | null): Href =>
  * to one), hotel discovery once a plan is active, or the plan page, where it is renewed.
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
+  ...PAYMENT_NOTICES,
   "enquiry.status_changed": (entityId) => ({
     title: "News about your enquiry",
     body: "Open it to see where it stands.",
