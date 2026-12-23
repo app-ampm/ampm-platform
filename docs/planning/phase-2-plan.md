@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317), 2b (D-318), 2c (D-319), 2d (D-320) and 2e (D-321), which completes Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and 6a (D-340) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -143,7 +143,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **6a What is late** | Overdue tasks, unpaid milestones and unconfirmed vendors on the team home and the wedding dashboard, each only for roles that may see it. | AC-29.4 |
+| **6a What is late**, built 23 December | Overdue tasks, unpaid milestones and unconfirmed vendors on the team home and the wedding dashboard, each only for roles that may see it. | AC-29.4 |
 | **6b Calendar** | TW-02 month and week, plus a personal feed for the phone's calendar with titles and times only. | TW-02 |
 | **6c Reports and exports** | TW-83: wedding progress, approvals, budget, margin, vendors, hotel requests, beside the two reports that exist. One export path that strips what a role may not take and records who took it. | AC-12.6, 30.1, 30.2 |
 | **6d Accounting export** | Invoices, payments and costs as a spreadsheet file for AMPM's accountant. | Architecture §10 |
@@ -302,6 +302,11 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 5d | The boards' "Download everything", the number of pages, "See what they see", the search on a phone | Left out. A list this long doesn't need them yet. |
 | 5d | The board's "Add a photo you like" on a change to a design (5b) | They send the picture as a file. The phone app can't pick a file yet: it says to use the website. |
 | 5d | The programme as a file | Made when it is asked for, from what the family reads. A PDF of one function only once its timings are shared. |
+| 6a | The test speaks of an hourly job | None. What is late is worked out when somebody looks, so it is never an hour old. |
+| 6a | Nobody said when a vendor counts as "unconfirmed" | From 30 days before its work: a vendor the family chose that hasn't signed, and work with vendors to choose from and none chosen. The 30 days are a setting in Rules. AMPM to confirm. |
+| 6a | A wedding on hold | Nothing on it is late until it goes on. |
+| 6a | Bills AMPM is late in paying, failed invitations, readiness, incidents | Not in this panel. The bills are on Finance's payments page; the others come with their own slices. |
+| 6a | The apps on phones today read the home's answer to the letter | What is late has an address of its own, so they go on working. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM

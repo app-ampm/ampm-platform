@@ -1,6 +1,7 @@
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
 import { enquiryFixture } from "../consultancy-admin/consultancy-admin.test-utils";
+import { LATE } from "../wedding-late/late.test-utils";
 import { WeddingScreen } from "./wedding-screen";
 import {
   CLIENT_ID,
@@ -82,6 +83,14 @@ describe("WeddingScreen", () => {
     expect(within(band).getByText("Two things are still to settle")).toBeOnTheScreen();
     expect(within(band).getByText("The dates and the hotel.")).toBeOnTheScreen();
     expect(await within(band).findByText("Start with the dates")).toBeOnTheScreen();
+    await settled();
+  });
+
+  it("says what is late on it, over its days (D-340)", async () => {
+    const api = weddingsApi(weddingsMe(["SA"]), { [`${WEDDING}/late`]: () => ok(LATE) });
+    await renderWithApi(page, api.fetch);
+    const late = within(await screen.findByTestId("wedding-late"));
+    expect(late.getByText("Four tasks are late")).toBeOnTheScreen();
     await settled();
   });
 

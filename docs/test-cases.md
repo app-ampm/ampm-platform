@@ -1472,7 +1472,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Create overdue tasks, an unpaid milestone, an unconfirmed vendor and an incomplete readiness check; run the hourly job; open TW-01 and TW-32.
 - **Expected.** Each appears in the right card for the right roles and nowhere for roles without permission.
-- **References.** TW-01, TW-32; permission-matrix §8.
+- **References.** TW-01, TW-32; permission-matrix §8; D-340. Automated in `apps/api/test/wedding-late.e2e-spec.ts` for the tasks, the milestones and the vendors. No hourly job is run: what is late is worked out when it is read, so it is never an hour old. The readiness check joins in Phase 3.
 
 #### AC-29.5 Escalation
 - **Type and priority.** Covered by AC-14.2.

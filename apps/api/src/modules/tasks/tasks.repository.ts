@@ -71,6 +71,14 @@ export type TaskPatch = Partial<Omit<TaskData, "projectId">> & {
   readonly deletedAt?: Date;
 };
 
+/** A task of a wedding that nobody finished in time. */
+export interface LateTaskRow {
+  readonly id: string;
+  readonly title: string;
+  readonly projectId: string;
+  readonly dueDate: Date;
+}
+
 /** How many open tasks a wedding, or none, has due on a day. */
 export interface DueCount {
   readonly projectId: string | null;
@@ -150,6 +158,24 @@ export class TasksRepository {
     });
     const rows = found.slice(0, limit);
     return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+  }
+
+  /** The open tasks of these weddings whose day has passed, the longest late first. */
+  async late(
+    scope: Prisma.TaskWhereInput,
+    projectIds: readonly string[],
+    now: Date,
+  ): Promise<LateTaskRow[]> {
+    const rows = await this.prisma.task.findMany({
+      where: {
+        AND: [scope, inState("open"), dueWhen("late", now), { projectId: { in: [...projectIds] } }],
+      },
+      orderBy: order("open"),
+      select: { id: true, title: true, dueDate: true, projectId: true },
+    });
+    return rows.flatMap(({ projectId, dueDate, ...task }) =>
+      projectId === null || dueDate === null ? [] : [{ ...task, projectId, dueDate }],
+    );
   }
 
   /** One task the caller's scope reaches; null is the 404 of one that is not there. */

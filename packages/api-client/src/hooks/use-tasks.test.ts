@@ -24,6 +24,7 @@ import {
   useUpdateTask,
 } from "./use-tasks";
 import { useWeddingChanges } from "./use-wedding-changes";
+import { useLateWeddings, useWeddingLate } from "./use-wedding-late";
 
 /* The team's tasks: what is asked for, what is sent, what is kept, and what is read again after. */
 
@@ -216,6 +217,19 @@ describe("writing tasks", () => {
     await queryFn({});
     expect(seen.asked).toEqual([`/projects-admin/weddings/${WEDDING}/changes`]);
     expect(queryKey[0]).toBe("tasks");
+  });
+
+  it("asks for what is late on every wedding and on one, under the tasks too", async () => {
+    const everywhere = useQueryOf(() => useLateWeddings());
+    const one = useQueryOf(() => useWeddingLate(WEDDING));
+    await everywhere.queryFn({});
+    await one.queryFn({});
+    expect(seen.asked).toEqual([
+      "/projects-admin/late",
+      `/projects-admin/weddings/${WEDDING}/late`,
+    ]);
+    expect(everywhere.queryKey).toEqual(["tasks", "late", "everywhere"]);
+    expect(one.queryKey).toEqual(["tasks", "late", WEDDING]);
   });
 
   it("forgets one that was taken off", async () => {

@@ -22,6 +22,7 @@ import {
   type OwedMilestoneRow,
   type OwedSum,
 } from "./owed.repository.js";
+import { stillDue } from "./payment-standing.js";
 
 const NOTHING = new Prisma.Decimal(0);
 
@@ -38,11 +39,7 @@ function viewsOf(owed: readonly OwedSum[], moved: Sums, toMoney: ToMoney, now: D
   };
   const owedIn = (view: ReturnType<typeof viewOf>) => {
     const rows = owed.filter((row) => viewOf(row) === view);
-    const left = rows.reduce<Prisma.Decimal>((sum, { id, amount }) => {
-      const rest = (amount ?? NOTHING).minus(moved.get(id) ?? NOTHING);
-      return rest.gt(0) ? sum.plus(rest) : sum;
-    }, NOTHING);
-    return { count: rows.length, owed: toMoney(left) };
+    return { count: rows.length, owed: toMoney(stillDue(rows, moved)) };
   };
   return { late: owedIn("late"), soon: owedIn("soon"), later: owedIn("later") };
 }

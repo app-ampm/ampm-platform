@@ -799,7 +799,8 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Fields.** `tasks`, `approvals`, `functions`, `wedding_projects`, `leads`, `subscriptions`, `hotel_verifications`, `hotel_enquiries`, `payment_milestones`, `notifications`, `incidents`, `checklists`.
 **Actions.** Each card links to its list; quick actions: New lead (SM), New enquiry (HT), Report incident (any staff on a live project).
 **States.** New staff member with no assignments: a card explaining that a Project Manager adds them to weddings.
-**Phase and references.** 1 (cards arrive with their modules) · W-2.
+**As built (6a, D-340).** "What is late" stands under the first card at a desk and under "Yours today" on a phone: a row for each wedding that has something late, the soonest first, in words ("Four late tasks, ₹12,50,000 not paid and two vendors not confirmed") with how far off the wedding is, and it opens the wedding. It shows the first five, then all when asked, and is not there while nothing is late. Each part is there only for who reads it.
+**Phase and references.** 1 (cards arrive with their modules) · W-2, D-340.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1083,7 +1084,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Transition status (guards from permission-matrix §7); Put on hold with reason; Open any card.
 **States.** Setup: a checklist of what to configure next. Live: the header turns into a live banner with a link to TW-76. Closure: progress of the closure checklist.
 **Rules.** Internal finance panel only for FA, SA, PM (a). The large changes still to look at stand first on the page: what changed, from what to what, who made it, who has still to look, and the reader's own task (D-327); the list of weddings counts them.
-**Phase and references.** 2 · W-5, P-3, D-327.
+**As built (6a, D-340).** The alerts are a panel, "What is late", over the large changes: late tasks, what the family has not paid by its day, and the vendors who have not signed though the day is near, a row for each. A row opens the task, the milestone or the vendor when there is one, and the list when there are more. Failed invitations, readiness and incidents join with their slices.
+**Phase and references.** 2 · W-5, P-3, D-327, D-340.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1509,7 +1511,7 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).
 
 ### TW-95 Configuration
-**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
+**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), how long before its day a vendor should have signed (D-340), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
 
 ### TW-96 Audit log
 **Purpose.** Search the append-only history (SPEC §10). **Who.** SA all; FA finance entities; PM (a) own projects. **Regions.** Filters (actor, entity, action, project, date); row detail with before and after (secrets masked); export (SA). **Phase.** 1.

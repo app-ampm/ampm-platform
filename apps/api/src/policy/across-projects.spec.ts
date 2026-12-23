@@ -64,6 +64,8 @@ const NARROWED = [
   // And what is owed over every wedding (`milestoneScope`, `billScope`).
   "OwedListsController.bills",
   "OwedListsController.milestones",
+  // What is late on the weddings a person opens, each part by its own module's reach (D-340).
+  "WeddingLateController.everywhere",
   "WeddingProjectsController.accounts",
   "WeddingProjectsController.leads",
   "WeddingProjectsController.counts",

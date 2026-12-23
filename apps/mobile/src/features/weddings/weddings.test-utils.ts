@@ -149,6 +149,7 @@ export function weddingsApi(
     [`${LIST}/counts`]: () => ok(COUNTS),
     [`${LIST}/${WEDDING_ID}`]: () => ok(weddingFixture()),
     [`${LIST}/${WEDDING_ID}/changes`]: () => ok({ items: [] }),
+    [`${LIST}/${WEDDING_ID}/late`]: () => ok({ tasks: null, payments: null, vendors: null }),
     [`${LIST}/setup/leads`]: () =>
       ok({ items: [{ id: me.principal.userId, name: me.principal.name }, PRIYA] }),
     [`${LIST}/setup/accounts`]: () =>

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 
+import { LATE_QUERY_KEY } from "./use-wedding-late";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /* Where AMPM's vendors stand, and what is read of each of them, or of a wedding's, hangs under. */
@@ -13,11 +14,11 @@ export const weddingVendorsKey = (projectId: string) =>
 
 export const weddingVendorsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/vendors`;
 
-/** After any write, a refused one too: the wedding's vendors, and the weddings on a vendor's own page. */
+/** After any write, a refused one too: the wedding's vendors, the weddings on a vendor's own page, and what is late. */
 export function useReadWeddingVendorsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
-    for (const queryKey of [weddingVendorsKey(projectId), VENDORS_QUERY_KEY]) {
+    for (const queryKey of [weddingVendorsKey(projectId), VENDORS_QUERY_KEY, LATE_QUERY_KEY]) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };

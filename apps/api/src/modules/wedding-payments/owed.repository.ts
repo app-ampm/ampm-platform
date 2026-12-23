@@ -44,6 +44,14 @@ export interface OwedSum {
   readonly dueDate: Date | null;
 }
 
+/** A milestone whose day has passed and that is not paid. */
+export interface LateMilestoneRow extends OwedSum {
+  readonly projectId: string;
+  readonly name: string;
+  readonly dueDate: Date;
+  readonly saidPaidAt: Date | null;
+}
+
 /** An invoice a family has and has not paid all of, for its reminders. */
 export interface InvoicedMilestone {
   readonly id: string;
@@ -112,6 +120,27 @@ export class OwedRepository {
       select: BILL_SELECT,
     });
     return pageOf(found, limit);
+  }
+
+  /** What the families of these weddings have not paid by its day, the longest late first. */
+  async lateMilestones(
+    scope: Prisma.PaymentMilestoneWhereInput,
+    projectIds: readonly string[],
+    now: Date,
+  ): Promise<LateMilestoneRow[]> {
+    const rows = await this.prisma.paymentMilestone.findMany({
+      where: { AND: [scope, milestonesIn("late", now), { projectId: { in: [...projectIds] } }] },
+      orderBy: [...SOONEST],
+      select: {
+        id: true,
+        projectId: true,
+        name: true,
+        amount: true,
+        dueDate: true,
+        saidPaidAt: true,
+      },
+    });
+    return rows.flatMap(({ dueDate, ...row }) => (dueDate === null ? [] : [{ ...row, dueDate }]));
   }
 
   /** Every milestone still owed, by its amount and its day, and how many are paid. */

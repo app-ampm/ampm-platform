@@ -222,7 +222,7 @@ describe("what the client pays", () => {
       { reason: "Wrong" },
     ],
   ])(
-    "%s, and reads the wedding's payments again, and what is owed over all",
+    "%s, and reads the wedding's payments again, what is owed over all, and what is late",
     async (_what, useHook, given, method, path, body?: object) => {
       const { mutationFn, onSettled } = useMutationOf(useHook);
       await mutationFn(given);
@@ -232,7 +232,7 @@ describe("what the client pays", () => {
         expect.objectContaining(sent),
       );
       onSettled?.();
-      expect(seen.invalidated).toEqual([[...KEY, "payments"], ["owed"]]);
+      expect(seen.invalidated).toEqual([[...KEY, "payments"], ["owed"], ["tasks", "late"]]);
     },
   );
 });

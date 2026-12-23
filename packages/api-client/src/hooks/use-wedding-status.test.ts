@@ -65,6 +65,7 @@ describe("useMoveWedding", () => {
     expect(seen.invalidated).toEqual([
       [...KEY, "list"],
       [...KEY, "counts"],
+      ["tasks", "late"],
     ]);
   });
 

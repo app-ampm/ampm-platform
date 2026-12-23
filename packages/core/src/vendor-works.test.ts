@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { VendorAssignmentStatus } from "./schemas/vendor-options";
-import { vendorsToRemindOf, vendorsUndecided, vendorWorkKey } from "./vendor-works";
+import {
+  unconfirmedWorks,
+  vendorsToRemindOf,
+  vendorsUndecided,
+  vendorWorkKey,
+} from "./vendor-works";
 
 const PHOTOS = { id: "photos" };
 const DECOR = { id: "decor" };
@@ -57,5 +62,32 @@ describe("vendorsToRemindOf", () => {
 
   it("never brings up a work that is settled", () => {
     expect(vendorsToRemindOf([asked(), asked("selected")], NOW)).toEqual([]);
+  });
+});
+
+describe("unconfirmedWorks", () => {
+  it("has each vendor that was chosen and has not signed, whoever else signed for the same work", () => {
+    const chosen = asked("selected");
+    const works = unconfirmedWorks([asked(), chosen, asked("contracted"), asked("delivering")]);
+    expect(works).toEqual([{ option: chosen, isChosen: true }]);
+  });
+
+  it("has a work once while nobody is chosen for it, sent to the family or not", () => {
+    const first = asked("option", { presentedAt: null });
+    const other = asked("shortlisted", { function: SANGEET });
+    expect(unconfirmedWorks([first, asked("shortlisted"), other])).toEqual([
+      { option: first, isChosen: false },
+      { option: other, isChosen: false },
+    ]);
+  });
+
+  it("has nothing for a work that is signed for, finished, or that every vendor left", () => {
+    const signed = [asked(), asked("contracted")];
+    const finished = [asked("completed", { category: DECOR })];
+    const left = [
+      asked("cancelled", { function: SANGEET }),
+      asked("declined", { function: SANGEET }),
+    ];
+    expect(unconfirmedWorks([...signed, ...finished, ...left])).toEqual([]);
   });
 });

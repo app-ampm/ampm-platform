@@ -13,6 +13,8 @@ import { ClientVendorOptionsController } from "./options/client-vendor-options.c
 import { ClientVendorOptionsService } from "./options/client-vendor-options.service.js";
 import { OptionWrites } from "./options/option-writes.service.js";
 import { VendorAnswersOnBehalf } from "./options/vendor-answers-on-behalf.service.js";
+import { UnconfirmedVendorsRepository } from "./options/unconfirmed-vendors.repository.js";
+import { UnconfirmedVendors } from "./options/unconfirmed-vendors.service.js";
 import { VendorAnswersController } from "./options/vendor-answers.controller.js";
 import { VendorAnswers } from "./options/vendor-answers.service.js";
 import { VendorContactSharingController } from "./options/vendor-contact-sharing.controller.js";
@@ -111,6 +113,8 @@ import { VendorsService } from "./vendors.service.js";
     VendorConversations,
     VendorContactSharing,
     VendorReminders,
+    UnconfirmedVendorsRepository,
+    UnconfirmedVendors,
     ClientVendorOptionsService,
   ],
   // The proposals for a vendor's work stand on its option, end with it, and answer it when the family says yes (D-332).
@@ -123,6 +127,8 @@ import { VendorsService } from "./vendors.service.js";
     VendorOptionEndings,
     VendorOptionNotices,
     VendorsRepository,
+    // The team's home and a wedding's own page say which work nobody has signed for (D-340).
+    UnconfirmedVendors,
   ],
 })
 export class VendorsModule {}

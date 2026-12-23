@@ -95,6 +95,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How many days AMPM counts on what a vendor said of its dates before asking them again.",
   },
+  "vendors.confirmation": {
+    label: "When a vendor should have signed",
+    description:
+      "How many days before a wedding each vendor should have signed. After that, it shows as late.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

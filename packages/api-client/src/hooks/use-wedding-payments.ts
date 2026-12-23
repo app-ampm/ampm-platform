@@ -9,6 +9,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { OWED_QUERY_KEY } from "./use-owed-lists";
+import { LATE_QUERY_KEY } from "./use-wedding-late";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /*
@@ -35,11 +36,11 @@ export function useWeddingPayments(
   });
 }
 
-/** Has a wedding's payments read again, and the lists over every wedding they are in. */
+/** Has a wedding's payments read again, the lists over every wedding they are in, and what is late. */
 export function useReadPaymentsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
-    for (const queryKey of [weddingPaymentsKey(projectId), OWED_QUERY_KEY]) {
+    for (const queryKey of [weddingPaymentsKey(projectId), OWED_QUERY_KEY, LATE_QUERY_KEY]) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };

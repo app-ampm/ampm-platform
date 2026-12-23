@@ -32,6 +32,7 @@ const KEY = ["projects-admin", "weddings", PROJECT];
 const VENDORS = [
   [...KEY, "vendors"],
   ["vendors-admin", "vendors"],
+  ["tasks", "late"],
 ];
 const AND_BUDGET = [...VENDORS, [...KEY, "budget"], ["approvals-admin", "approvals"]];
 

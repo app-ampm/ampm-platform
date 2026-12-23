@@ -10,6 +10,7 @@ import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
 import { ChangesPanel } from "@/features/wedding-changes/changes-panel";
+import { WeddingLatePanel } from "@/features/wedding-late/wedding-late-panel";
 import { PaidPanel } from "@/features/wedding-payments/paid-panel";
 import { WeddingDays } from "@/features/wedding-functions/wedding-days";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -164,9 +165,9 @@ export interface WeddingOverviewProps extends WeddingProps {
 
 /**
  * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
- * what is with the family, the large changes somebody has still to look at, its days with their functions, the
- * wedding's facts, what is next to do, its money, its hotel enquiries and the team's notes. Guests join with their
- * own part of Phase 2.
+ * what is with the family, what is late, the large changes somebody has still to look at, its days with their
+ * functions, the wedding's facts, what is next to do, its money, its hotel enquiries and the team's notes. Guests
+ * join with their own part of Phase 2.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */
@@ -176,6 +177,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
       <ToSettle wedding={wedding} />
       <OnHoldBanner wedding={wedding} onMove={onMove} />
       <WithFamilyBand wedding={wedding} onMove={onMove} />
+      <WeddingLatePanel wedding={wedding} />
       <ChangesPanel wedding={wedding} />
       <WeddingDays wedding={wedding} />
       <Columns ratios={[1, 1]} gap={4.5} align="start">

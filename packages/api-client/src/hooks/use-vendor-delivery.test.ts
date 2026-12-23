@@ -127,7 +127,7 @@ describe("what is changed", () => {
       expect.objectContaining({ method, body }),
     );
     onSettled?.();
-    expect(seen.invalidated).toEqual([KEY, ["vendors-admin", "vendors"]]);
+    expect(seen.invalidated).toEqual([KEY, ["vendors-admin", "vendors"], ["tasks", "late"]]);
   });
 
   it("takes one off, and says the vendor is finished", async () => {

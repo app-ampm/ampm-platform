@@ -1,5 +1,6 @@
 import { CONFIG_REGISTRY } from "@ampm/core";
 
+import { validateConfigDraft } from "./configuration.edit";
 import { ruleGroups, ruleName } from "./rules";
 import { channelsOn, duration, megabytes, switchesOn } from "./rules.values";
 
@@ -86,6 +87,16 @@ describe("ruleGroups", () => {
   it("says how long a vendor's word about its dates counts (D-328)", () => {
     const value = CONFIG_REGISTRY["vendors.availability"].default;
     expect(valueOf("vendors.availability", value, "maxAgeDays")).toBe("30 days");
+  });
+
+  it("says how early a vendor should have signed (D-340)", () => {
+    const value = CONFIG_REGISTRY["vendors.confirmation"].default;
+    expect(valueOf("vendors.confirmation", value, "daysBefore")).toBe("30 days before");
+    const draft = (daysBefore: string) =>
+      validateConfigDraft("vendors.confirmation", { daysBefore });
+    expect(draft("45").value).toEqual({ daysBefore: 45 });
+    expect(draft("0").value).toBeUndefined();
+    expect(draft("366").value).toBeUndefined();
   });
 
   it("says who of a family answers about a vendor's price (D-332)", () => {

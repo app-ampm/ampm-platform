@@ -144,6 +144,7 @@ describe("what is changed", () => {
     expect(seen.invalidated).toEqual([
       [...KEY, "vendors"],
       ["vendors-admin", "vendors"],
+      ["tasks", "late"],
       [...KEY, "contracts"],
       [...KEY, "budget"],
     ]);
@@ -153,7 +154,7 @@ describe("what is changed", () => {
     const hotel = { id: ID, party: "hotel" } as const;
     useMutationOf(() => useMoveContract(PROJECT, hotel)).onSettled?.();
     expect(seen.invalidated).toContainEqual(["consultancy-admin", "enquiries"]);
-    expect(seen.invalidated).toHaveLength(6);
+    expect(seen.invalidated).toHaveLength(7);
   });
 
   it("sends a paper as its bytes, and opens it at the API's own address", async () => {

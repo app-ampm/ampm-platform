@@ -30,6 +30,7 @@ import {
   type StorageDiskGuard,
   type SubscriptionPolicy,
   type VendorAvailabilityPolicy,
+  type VendorConfirmationPolicy,
 } from "@ampm/core";
 
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -82,6 +83,7 @@ export class ConfigService {
   get(key: "budget.family_view"): Promise<FamilyBudgetPolicy>;
   get(key: "weddings.large_changes"): Promise<LargeChangesPolicy>;
   get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
+  get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

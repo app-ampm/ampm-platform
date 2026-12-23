@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { Prisma } from "../../generated/prisma/client.js";
-import { invoiceStanding, milestoneStanding, movedOn } from "./payment-standing.js";
+import { invoiceStanding, milestoneStanding, movedOn, stillDue } from "./payment-standing.js";
 
 const inr = (rupees: number) => new Prisma.Decimal(rupees);
 const paid = (rupees: number) => ({ amount: inr(rupees), refundOfPaymentId: null });
@@ -33,5 +33,20 @@ describe("where a milestone and an invoice stand", () => {
     expect(milestoneStanding(rest, inr(0), false)).toBe("pending");
     const gone = { amount: inr(500), status: "waived" } as const;
     expect(milestoneStanding(gone, inr(500), true)).toBe("waived");
+  });
+
+  it("adds up what is still due, and takes nothing off for one paid too much or with no amount", () => {
+    const owed = [
+      { id: "part", amount: inr(500) },
+      { id: "over", amount: inr(100) },
+      { id: "open", amount: null },
+      { id: "whole", amount: inr(50) },
+    ];
+    const moved = new Map([
+      ["part", inr(200)],
+      ["over", inr(120)],
+    ]);
+    expect(stillDue(owed, moved).toFixed(2)).toBe("350.00");
+    expect(stillDue([], moved).toFixed(2)).toBe("0.00");
   });
 });

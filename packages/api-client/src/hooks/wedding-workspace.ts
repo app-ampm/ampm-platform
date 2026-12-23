@@ -24,6 +24,7 @@ export * from "./use-chat-requests";
 export * from "./use-tasks"; // what the team has to do (TW-70)
 export * from "./use-task-parts"; // a task's steps, files, talk, and what it waits for (TW-71)
 export * from "./use-wedding-changes"; // large changes of a wedding somebody has still to look at (D-327)
+export * from "./use-wedding-late"; // what is late on a wedding, and on every one (TW-01, TW-32, D-340)
 export * from "./use-contracts"; // its contracts, and where each stands (D-324)
 export * from "./use-contract-steps";
 export * from "./use-cost-entries"; // what was spent on a line of the budget (D-324)

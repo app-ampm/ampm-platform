@@ -81,6 +81,14 @@ export const VENDOR_RULES: readonly RuleWords[] = [
     note: "Counted from the day someone last asked",
     show: days,
   },
+  {
+    group: "vendors",
+    setting: "vendors.confirmation",
+    path: "daysBefore",
+    name: "A vendor should have signed",
+    note: "After that, the wedding says it is late",
+    show: daysBefore,
+  },
 ];
 
 export const SIGN_IN_RULES: readonly RuleWords[] = [

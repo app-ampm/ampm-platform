@@ -1,12 +1,17 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
-import { decideBeforeRead, holdsKey, type Scope } from "@ampm/policy";
+import type { Scope } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { listReach } from "../../policy/list-reach.js";
+import type { Principal } from "../../policy/principal.types.js";
 import { WeddingHotelsRepository, type LockedWedding } from "./wedding-hotels.repository.js";
-import { WeddingProjectsRepository, type WeddingRow } from "./wedding-projects.repository.js";
+import {
+  WeddingProjectsRepository,
+  type WeddingInHand,
+  type WeddingRow,
+} from "./wedding-projects.repository.js";
 import { WeddingTeamRepository, type TeamSeat } from "./wedding-team.repository.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
@@ -22,13 +27,7 @@ export interface WeddingPlace {
 }
 
 /** How far this person reads weddings, whatever right brought them to the record that names one. */
-function weddingReach(principal: Principal): Scope | null {
-  const caller = toPolicyPrincipal(principal);
-  const { allowed, scope } = decideBeforeRead(caller, READ_WEDDING);
-  if (allowed && scope) return scope;
-  // A grant on their own weddings needs one to be named before it is decided: the query narrows to them.
-  return holdsKey(caller, READ_WEDDING) ? "assigned" : null;
-}
+const weddingReach = (principal: Principal): Scope | null => listReach(principal, READ_WEDDING);
 
 /**
  * The wedding behind a record that belongs to one, for this module and for those that stand on it (functions,
@@ -69,6 +68,12 @@ export class WeddingRecords {
   async openOnes(principal: Principal): Promise<WeddingPlace[]> {
     const scope = weddingReach(principal);
     return scope ? this.weddings.openNames(principal, scope) : [];
+  }
+
+  /** The weddings the caller reads that AMPM is working on now, the soonest first: none that is on hold or closed. */
+  async inHand(principal: Principal): Promise<WeddingInHand[]> {
+    const scope = weddingReach(principal);
+    return scope ? this.weddings.inHand(principal, scope) : [];
   }
 
   /** AMPM's people on each of these weddings, whoever runs it first. */

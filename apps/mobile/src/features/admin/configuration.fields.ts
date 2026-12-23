@@ -240,6 +240,16 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       help: "Counted from the day someone last asked. After that, the list says it is old.",
     },
   ],
+  "vendors.confirmation": [
+    {
+      path: "daysBefore",
+      label: "A vendor should have signed, in days before",
+      kind: "int",
+      min: 1,
+      max: 365,
+      help: "Counted back from the day of its work. After that, the wedding says it is late.",
+    },
+  ],
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",

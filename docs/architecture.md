@@ -439,6 +439,8 @@ Invitations are a module of their own as well (5c, D-338): it owns `invitations`
 
 A wedding's files are a module above all of those (5d, D-339), and it owns no table. It keeps the files that hang on nothing but the wedding, through the documents module, and lists the others by asking: the budget, the wedding's payments and the vendors' prices each answer which of their files this reader may open (`WeddingPaperSource`), by the rules their own pages use, so a file is never opened here by someone who could not open it there (AC-20.5). The programme as a file belongs to the functions module. It is made from what the family's own pages read and nothing else, so a line the team keeps to itself has no way into it (AC-07.3).
 
+What is late on the weddings is put together by the dashboard module, a leaf that owns no table (6a, D-340). The projects module says which weddings the person may open and AMPM is working on; the tasks, the payments and the vendors each answer what of theirs is late on those, narrowed to what the person reads, by the scopes their own pages use. Nothing is stored and no job runs. It has addresses of its own (`GET /projects-admin/late` and `GET /projects-admin/weddings/:projectId/late`) and is no part of `GET /dashboard`, whose answer the phone apps in use read to the letter.
+
 ### 7.4 Signed document download
 
 ```mermaid

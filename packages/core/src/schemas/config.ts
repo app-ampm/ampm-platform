@@ -13,6 +13,7 @@ import { paymentRemindersPolicy } from "./payment-reminders.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
 import { vendorAvailabilityPolicy } from "./vendor-availability.js";
+import { vendorConfirmationPolicy } from "./wedding-late.js";
 
 /**
  * Configuration, not code (api.md): plans, prices, demo limits, labels, templates, thresholds and
@@ -269,6 +270,8 @@ export const CONFIG_REGISTRY = {
   "weddings.large_changes": entry(largeChangesPolicy, largeChangesPolicy.parse({})),
   // D-328 (GP-21): how long AMPM counts on what a vendor said of its days.
   "vendors.availability": entry(vendorAvailabilityPolicy, vendorAvailabilityPolicy.parse({})),
+  // D-340 (AC-29.4): how long before its day a vendor should have signed.
+  "vendors.confirmation": entry(vendorConfirmationPolicy, vendorConfirmationPolicy.parse({})),
 };
 
 /** A known configuration key. */

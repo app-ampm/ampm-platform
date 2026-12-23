@@ -7,6 +7,7 @@ import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { conversation } from "../chat/chat.fixtures";
 import { HENNA, overviewFixture, PERMIT, taskRoutes } from "../tasks/tasks.test-utils";
+import { OTHER_LATE } from "../wedding-late/late.test-utils";
 import { DashboardScreen } from "./dashboard-screen";
 
 const mockPush = jest.fn();
@@ -38,6 +39,7 @@ const WAITING = conversation({
 
 function api(me: MeResponse, data: StaffDashboard, routes = {}): FetchFn {
   return routedFetch({
+    "/projects-admin/late": () => ok({ items: [] }),
     ...routes,
     "/me": () => ok(me),
     "/dashboard": () => ok(data),
@@ -147,6 +149,21 @@ describe("Yours today, once weddings are on (D-319)", () => {
     expect(asked.some((url) => url.endsWith("/tasks?who=mine&when=due&limit=5"))).toBe(true);
     await fireEvent.press(yours.getByTestId("dashboard-tasks-all"));
     expect(mockPush).toHaveBeenCalledWith({ pathname: "/tasks", params: { who: "mine" } });
+  });
+
+  it("says what is late on their weddings, and nothing of it while weddings are off (D-340)", async () => {
+    const late = { "/projects-admin/late": () => ok({ items: [OTHER_LATE] }) };
+    const on = await renderWithApi(
+      <DashboardScreen />,
+      api(withTasks(["PM"]), NONE, taskRoutes(late)),
+    );
+    const panel = within(await screen.findByTestId("dashboard-late"));
+    expect(panel.getByText("Rhea & Aarav")).toBeOnTheScreen();
+    expect(panel.getByText("One late task")).toBeOnTheScreen();
+    await on.unmount();
+    await renderWithApi(<DashboardScreen />, api(staffMeFixture(["SA"]), DATA, late));
+    expect(await screen.findByTestId("dashboard-card-leads")).toBeOnTheScreen();
+    expect(screen.queryByTestId("dashboard-late")).toBeNull();
   });
 
   it("gives someone with no list of their own their tasks instead of an empty page", async () => {
