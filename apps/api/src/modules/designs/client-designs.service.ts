@@ -1,23 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import {
-  errors,
-  type ClientApproval,
-  type ClientDesignDetail,
-  type ClientDesignList,
-} from "@ampm/core";
+import { errors, type ClientDesignDetail, type ClientDesignList } from "@ampm/core";
 
 import type { Principal } from "../../policy/principal.types.js";
 import { weddingAccess } from "../../policy/wedding-state.js";
 import { ClientApprovalsService } from "../approvals/client-approvals.service.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
-import {
-  forTheFamily,
-  inTheSample,
-  toClientDesign,
-  toClientDesignItem,
-  toShown,
-} from "./client-designs.view.js";
+import { forTheFamily } from "../shown-versions/shown-version.view.js";
+import { inTheSample, toClientDesign, toClientDesignItem, toShown } from "./client-designs.view.js";
 import type { DesignAt } from "./design-writes.service.js";
 import { DesignsRepository } from "./designs.repository.js";
 
@@ -66,23 +56,13 @@ export class ClientDesigns {
     const versionIds = shown.versions.map(({ fields }) => fields.id);
     const [pictures, approval] = await Promise.all([
       this.pictures.shown(VERSION, versionIds, audienceOf(principal)),
-      this.question(principal, shown.current.row.approvalId),
+      this.approvals.about(principal, shown.current.row.approvalId),
     ]);
     const isUnderWay = weddingAccess(wedding, new Date()) === "active";
     const mayComment = principal.type === "client" && isUnderWay;
     const design = toClientDesign(shown, { pictures, approval, mayComment });
     if (principal.type !== "demo") return design;
     return { ...design, versions: design.versions.map(inTheSample) };
-  }
-
-  /** What they are asked about the version it stands at. The sample wedding's question is nobody's to answer. */
-  private async question(
-    principal: Principal,
-    approvalId: string | null,
-  ): Promise<ClientApproval | null> {
-    if (principal.type !== "client" || approvalId === null) return null;
-    const [approval] = await this.approvals.ofRecords(principal, [approvalId]);
-    return approval ?? null;
   }
 }
 

@@ -136,7 +136,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 |---|---|---|
 | **5a Design studio (team)**, built 23 December | TW-40: items, versions, internal review, share. | AC-09.1 |
 | **5b Design studio (client)**, built 23 December | CP-28 and CP-29 with comments pinned to the picture. | AC-09.5 |
-| **5c Invitations** | TW-41 editor and CP-30 approval. Sending to guests is Phase 3. | AC-09.7 |
+| **5c Invitations**, built 23 December | TW-41 editor and CP-30 approval. Sending to guests is Phase 3. | AC-09.7 |
 | **5d Files and schedules** | CP-38: shared files, and each function's programme as a PDF and a calendar file. | AC-20.5 |
 
 ### Module 6 · Calendar, reports and exports
@@ -285,6 +285,14 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 5b | The board's "Compare with version 1" | Choosing a version shows it with its own comments. Two side by side are left out. |
 | 5b | The board's "Add a photo you like" | Files from the family come with 5d. |
 | 5b | Designs in the demo's sample wedding | Three invented ones, with AMPM's own drawings and the invented family's comments. The prospect looks, and can answer nothing. |
+| 5c | An invitation had no word for "with the family", and a version none for "asked to change", "said no" or "taken back" | An invitation stands as a design does: `review` is added, and a version has the words of a design's version. One set of rules for both. |
+| 5c | The tables have one text for each version; the boards show words for the bride's side and the groom's | One text for everyone, or one for each side. The family says yes to both sides at once. |
+| 5c | A version had one file, needed before the yes | Up to 12 pictures, and none is needed: a reminder is often words alone. |
+| 5c | Who may write and share | The Creative lead and the Project Manager on the wedding, and the Super Admin. The RSVP team changes the words of a draft and the details, and shares nothing. The matrix gave the Creative lead no right to share one. AMPM to confirm. |
+| 5c | What the family wants changed | It says so with its answer. There are no pins and no conversation on an invitation. |
+| 5c | The boards' sending: the day, the counts, resending, the language, "See what they see" | Phase 3, with the guests. Until then both sides read that nobody has been sent anything. |
+| 5c | A yes to an invitation | Settles the words and the pictures. It makes no recipient and no link, and sends nothing (AC-09.7). |
+| 5c | Invitations in the demo's sample wedding | None, and the prospect sees no tab for them. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM

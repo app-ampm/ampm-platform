@@ -43,7 +43,7 @@ interface PictureTo<Item extends { readonly id: string }> {
  * a retry does not pile up orphaned "Being checked" rows in the team's list (best effort).
  *
  * @example
- * writeDownThenSend(api, { path, body: { mimeType, sizeBytes }, schema: designPicture }, file);
+ * writeDownThenSend(api, { path, body: { mimeType, sizeBytes }, schema: teamPicture }, file);
  */
 export async function writeDownThenSend<Item extends { readonly id: string }>(
   api: ApiClient,

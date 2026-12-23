@@ -136,6 +136,7 @@ describe("the family's programme (CP-22)", () => {
       "Designs",
       "Vendors",
       "Budget",
+      "Invitations",
       "Details",
     ]);
     await fireEvent.press(screen.getByRole("tab", { name: "Vendors" }));

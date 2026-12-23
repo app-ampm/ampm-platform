@@ -1,13 +1,13 @@
 import { Controller, Delete, HttpCode, Patch, Post, Req, UseGuards } from "@nestjs/common";
 import {
-  designPictureCreateRequest,
-  designPictureUpdateRequest,
+  teamPictureCreateRequest,
+  teamPictureUpdateRequest,
   MAX_MEDIA_UPLOAD_BYTES,
   uuid,
-  type DesignPicture,
-  type DesignPictureCreateRequest,
-  type DesignPictureUpdateRequest,
-  type DesignRemoved,
+  type TeamPicture,
+  type TeamPictureCreateRequest,
+  type TeamPictureUpdateRequest,
+  type RecordRemoved,
 } from "@ampm/core";
 import type { Request } from "express";
 import { z } from "zod";
@@ -50,10 +50,10 @@ export class DesignPicturesController {
   @SelfAudited()
   add(
     @ZodParams(versionParam) at: VersionParam,
-    @ZodBody(designPictureCreateRequest) body: DesignPictureCreateRequest,
+    @ZodBody(teamPictureCreateRequest) body: TeamPictureCreateRequest,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<DesignPicture> {
+  ): Promise<TeamPicture> {
     return this.pictures.add(principal, access, at, body);
   }
 
@@ -68,7 +68,7 @@ export class DesignPicturesController {
     @Req() req: Request,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<DesignPicture> {
+  ): Promise<TeamPicture> {
     const bytes = await readBoundedBody(req, octetStreamBody(MAX_MEDIA_UPLOAD_BYTES));
     return this.pictures.upload(principal, access, at, bytes);
   }
@@ -78,10 +78,10 @@ export class DesignPicturesController {
   @SelfAudited()
   update(
     @ZodParams(pictureParam) at: PictureParam,
-    @ZodBody(designPictureUpdateRequest) body: DesignPictureUpdateRequest,
+    @ZodBody(teamPictureUpdateRequest) body: TeamPictureUpdateRequest,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<DesignPicture> {
+  ): Promise<TeamPicture> {
     return this.pictures.update(principal, access, at, body);
   }
 
@@ -92,7 +92,7 @@ export class DesignPicturesController {
     @ZodParams(pictureParam) at: PictureParam,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<DesignRemoved> {
+  ): Promise<RecordRemoved> {
     return this.pictures.remove(principal, access, at);
   }
 }

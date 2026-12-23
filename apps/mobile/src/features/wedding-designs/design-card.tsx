@@ -4,10 +4,11 @@ import type { DesignListItem } from "@ampm/core";
 import { Card, Row, StatusChip, Text, useLargeText } from "@ampm/ui";
 
 import { DesignCover } from "@/features/designs/design-cover";
+import { versionName } from "@/features/shown-versions/version.format";
 import { weddingDesignHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { designChip, designLine, designSpoken, versionName } from "./designs.format";
+import { designChip, designLine, designSpoken } from "./designs.format";
 import { ToAnswer } from "./to-answer";
 
 export interface DesignCardProps {

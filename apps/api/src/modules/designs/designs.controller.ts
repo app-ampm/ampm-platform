@@ -7,7 +7,7 @@ import {
   type DesignDetail,
   type DesignList,
   type DesignPeople,
-  type DesignRemoved,
+  type RecordRemoved,
   type DesignUpdateRequest,
 } from "@ampm/core";
 import { z } from "zod";
@@ -109,7 +109,7 @@ export class DesignsController {
     @ZodParams(designParam) at: DesignParam,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<DesignRemoved> {
+  ): Promise<RecordRemoved> {
     return this.designs.remove(principal, access, at);
   }
 

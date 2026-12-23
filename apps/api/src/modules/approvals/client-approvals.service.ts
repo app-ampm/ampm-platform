@@ -70,6 +70,13 @@ export class ClientApprovalsService {
     return this.views(principal, userId, await this.approvals.named(approvalIds, scope));
   }
 
+  /** What a family is asked about the version it reads; a sample wedding's question is nobody's to answer. */
+  async about(principal: Principal, approvalId: string | null): Promise<ClientApproval | null> {
+    if (principal.type !== "client" || approvalId === null) return null;
+    const [approval] = await this.ofRecords(principal, [approvalId]);
+    return approval ?? null;
+  }
+
   async decide(
     principal: Principal,
     id: string,

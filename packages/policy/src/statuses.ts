@@ -269,4 +269,25 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "withdrawn",
     ],
   },
+  // Its versions decide where an invitation stands too; sending it, and what follows, is Phase 3 (D-338).
+  invitation: {
+    ...PLAIN,
+    heading: "Invitation",
+    terminal: [],
+    statuses: ["draft", "review", "approved", "closed"],
+  },
+  invitation_version: {
+    ...PLAIN,
+    heading: "Invitation version",
+    terminal: ["superseded", "withdrawn"],
+    statuses: [
+      "draft",
+      "shared",
+      "revision_requested",
+      "approved",
+      "rejected",
+      "superseded",
+      "withdrawn",
+    ],
+  },
 };

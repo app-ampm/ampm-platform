@@ -18,7 +18,7 @@ export interface RecordPictureProps {
 
 /**
  * What is being decided, seen: the hotel's own photo for its proposal, or a drawing until AMPM has one,
- * the one its hotel has everywhere else, or the one for what a vendor does. An amount of the budget has the drawing
+ * the one its hotel has everywhere else, the cards of an invitation, or the one for what a vendor does. An amount of the budget has the drawing
  * of a wedding’s own things.
  */
 export function RecordPicture({ record, className }: RecordPictureProps) {
@@ -34,6 +34,9 @@ export function RecordPicture({ record, className }: RecordPictureProps) {
   }
   if (recordType === "design_version") {
     return <PhotoPlaceholder scene="wedding" className={className} />;
+  }
+  if (recordType === "invitation_version") {
+    return <PhotoPlaceholder scene="invite" className={className} />;
   }
   return (
     <PhotoPlaceholder

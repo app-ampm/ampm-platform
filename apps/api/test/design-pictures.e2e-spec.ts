@@ -1,4 +1,4 @@
-import type { DesignPicture } from "@ampm/core";
+import type { TeamPicture } from "@ampm/core";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -101,7 +101,7 @@ describe("Pictures of a design (e2e)", () => {
   it("lets the Project Manager add one, and nobody reach one through another version", async () => {
     const at = await draft("The manager's");
     const other = await draft("Somebody else's");
-    const added: DesignPicture = await designs.ok(designs.at(PM, "post", id, at.path, PICTURE));
+    const added: TeamPicture = await designs.ok(designs.at(PM, "post", id, at.path, PICTURE));
     const sent = await designs.upload(PM, `${id}/designs${at.path}/${added.id}`, await jpeg());
     expect(sent.status).toBe(200);
     const wrong = `${other.path}/${added.id}`;

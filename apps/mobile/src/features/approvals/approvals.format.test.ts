@@ -3,6 +3,7 @@ import type { ClientApproval } from "@ampm/core";
 import { FLOWERS_ASK, LINE_ID } from "../own-weddings/family-budget.fixtures";
 import { answered, APPROVAL, KABIR, LATER, SECOND_YES, YOU } from "./approvals.fixtures";
 import { STAGE } from "../family-designs/family-designs.fixtures";
+import { SUITE } from "../family-invitations/family-invitations.fixtures";
 import { LUMEN, LUMEN_PRICE } from "../family-vendors/family-vendors.fixtures";
 import {
   alsoSeenBy,
@@ -180,6 +181,14 @@ describe("the tab and the home's card", () => {
     expect(approvalHref(STAGE.approval)).toEqual({
       pathname: "/portal/wedding/designs/[designId]",
       params: { designId: STAGE.id, wedding: STAGE.approval.wedding.id },
+    });
+  });
+
+  it("opens a version of an invitation on that invitation's own page (D-338)", () => {
+    if (!SUITE.approval) throw new Error("The suite waits for an answer");
+    expect(approvalHref(SUITE.approval)).toEqual({
+      pathname: "/portal/wedding/invitations/[invitationId]",
+      params: { invitationId: SUITE.id, wedding: SUITE.approval.wedding.id },
     });
   });
 });

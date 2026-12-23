@@ -262,7 +262,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 
 | Resource | SA | SM | HT | PM | CD | VC | RG | HL | FA |
 |---|---|---|---|---|---|---|---|---|---|
-| Invitations and versions | CRUDS | — | — | CRUS (a) | CRU (a) | — | RU (a) | — | — |
+| Invitations and versions | CRUDS | — | — | CRUS (a) | CRUS (a) | — | RU (a) | — | — |
 | Invitation distribution (recipients, send) | CRU | — | — | R (a) | — | — | CRU (a) | — | — |
 | Family groups and guests, standard fields | CRUD | — | — | CRU (a) | — | — | CRUD (a) | RU (a) | — |
 | Guest sensitive fields (allergies, accessibility) | R | — | — | R (a) | — | — | RU (a) | R (a) | — |
@@ -307,7 +307,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 |---|---|---|---|---|---|---|---|---|---|
 | Documents on records the role can reach | CRUD | CRU | CRU | CRUD (a) | CRU (a) | CRU | CRU (a) | CRU (a) | CRU |
 | Set client visibility on a document | S | — | S hotel proposals | S (a) | S (a) designs | S proposals | — | — | S invoices, client contracts |
-| Media assets | CRUD | RU rights, showcase | CRUD hotels | R, CUD (a) designs | CRUD (a) designs | CRUD vendors | — | — | — |
+| Media assets | CRUD | RU rights, showcase | CRUD hotels | R, CUD (a) designs, invitations | CRUD (a) designs, invitations | CRUD vendors | — | — | — |
 | Expiring access links | CRUD | C (o) | C (o) | C (a) | C (a) | C (o) | C (a) | C (a) | C (o) |
 
 A hotel's documents library (the fact sheets, menus, beverage menus, floor plans and other files a hotel sends, D-187) follows the §5.3 row "Hotel documents" for its documents and their expiring links, not the first and last rows above, and its documents are never set client-visible.
@@ -583,6 +583,30 @@ A design stands where its versions put it, so nobody sets its status by hand, ex
 
 What the family was shown stays as it was: its words and its pictures change only while it is a draft (AC-09.1). A draft may be deleted by whoever may delete designs (§5.9), and its number is free again, since the family never saw it.
 
+### Invitation
+| From | To | Who |
+|---|---|---|
+| draft | review | System, when a version is shown to the family |
+| draft | approved | System, when the version being worked on is deleted |
+| review | approved | System, when the family says yes, or a newer version than the one they agreed to is taken back |
+| review | draft | System, when the family says no or asks for a change, or the version is taken back |
+| approved | draft or review | System, when a newer version is started or shown |
+| draft, review or approved | closed | CD (a), PM (a), SA, which takes back a version the family is deciding on |
+| closed | draft or approved | CD (a), PM (a), SA |
+
+An invitation stands where its versions put it, as a design does (D-338). A yes makes it approved and sends nothing (AC-09.7): who gets it and when is the RSVP team's own act (§5.10), which comes with the guests (Phase 3), as do scheduled, sending and sent.
+
+### Invitation version
+| From | To | Who |
+|---|---|---|
+| draft | shared | CD (a), PM (a), SA, with its words written for everyone or for each side, and every picture checked and cleared for use |
+| shared | withdrawn | CD (a), PM (a), SA, which ends the question |
+| shared | approved, revision_requested or rejected | System, when the family's answer is settled (the Approval table above) |
+| shared, revision_requested or rejected | superseded | System, when a newer version is shared |
+| approved | superseded | System, when the family says yes to a newer version |
+
+The family says yes to a version as a whole: its pictures, and its words for both sides. After it was shown nothing of it changes; a draft may be deleted by whoever may delete invitations (§5.10).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -679,3 +703,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 19. **Vendor quotes and proposals** (D-332). The Vendor Coordinator and the Super Admin keep the quotes and say what a proposal costs AMPM. A Project Manager on the wedding reads both, may change the words and the client amount of a draft, and shares it; the cost and the quote behind it are refused from them. The Creative Director reads the client amounts and is told of no cost. A family reads a version once it is shared, never a draft, a quote, a cost or a margin. Whoever shares a price chooses where it goes in the budget among all of its lines, by name alone, and may have a new line planned for it, which follows from the right to share and gives no other right on the budget. A price that moves the whole budget beyond the limit is asked by a Super Admin, as any other (note on D-327). An answer is written down for the family by the Project Manager or the Super Admin alone (P-9). To confirm.
 20. **What a family says of its vendors** (D-333). Either representative reads every vendor it was sent, with its prices, and writes in the one conversation there is about each; whoever approves for the wedding also answers. On AMPM's side the Vendor Coordinator and the Project Manager on the wedding, and the Super Admin, read it and write back; nobody else of the team does. Whoever may change an option may remind the family of those it has still to choose. A demo's sample wedding shows invented vendors, without prices or a conversation, and takes no answer. To confirm.
 21. **What a family says of its designs** (D-337). Either representative reads every version it was shown and writes on the newest one, on a place in the picture or about all of it; whoever approves for the wedding also answers. On AMPM's side the Creative lead and the Project Manager on the wedding, and the Super Admin, read it and write back; for the rest of the team, who may read the design, there is no conversation. While the wedding is on hold the family writes nothing. A demo's sample wedding shows invented designs with an invented family's comments, and takes no answer. To confirm.
+22. **Invitations** (D-338). The Creative lead and the Project Manager on the wedding, and the Super Admin, write an invitation in versions, keep its pictures, show a version to the family, take it back, and put an invitation away or bring it back. AMPM's row gave the Creative lead no right to share one (§5.10), as it has for designs; both stand here so that a design and the invitation drawn from it are put to the family by the same person. The RSVP team reads them, and changes the details and the words of a draft; sending is its own act and comes with the guests. The Super Admin alone deletes one, and only what the family never saw. Either representative reads every version it was shown; whoever approves for the wedding answers. The other teams, Finance among them, have no invitations, and a demo's prospect is told of none. To confirm.

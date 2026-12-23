@@ -3,24 +3,9 @@ import type { DesignCategory, DesignStatus } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { VERSION_SELECT } from "../shown-versions/version.types.js";
 
 const NAMED = { select: { id: true, name: true } } as const;
-
-const VERSION_SELECT = {
-  id: true,
-  versionNumber: true,
-  summary: true,
-  status: true,
-  sharedAt: true,
-  sender: NAMED,
-  approvalId: true,
-  approval: {
-    select: { answerBy: true, decisions: { select: { approverUserId: true, comment: true } } },
-  },
-  decidedAt: true,
-  decider: NAMED,
-  updatedAt: true,
-} as const satisfies Prisma.DesignVersionSelect;
 
 const DESIGN_SELECT = {
   id: true,
@@ -46,7 +31,6 @@ const DESIGN_SELECT = {
 
 /** A design with every version of it that stands, the newest first. */
 export type DesignRow = Prisma.DesignItemGetPayload<{ select: typeof DESIGN_SELECT }>;
-export type DesignVersionRow = DesignRow["versions"][number];
 
 /** What a design says of itself, as it is stored. */
 export interface DesignData {

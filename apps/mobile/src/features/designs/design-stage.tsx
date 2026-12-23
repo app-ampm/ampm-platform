@@ -2,12 +2,11 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useMediaUrl } from "@ampm/api-client";
-import type { DesignListItem } from "@ampm/core";
 import { Button, cn, PhotoPlaceholder, PictureViewer, PinnedPicture } from "@ampm/ui";
 
 import type { ThreadSide } from "@/features/consultancy/proposal.format";
 
-import { designScene } from "./design-look";
+import { designScene, type DesignLook } from "./design-look";
 import { pinsOn } from "./design-talk.format";
 import type { DesignTalk } from "./use-design-talk";
 
@@ -20,7 +19,7 @@ export interface StagePicture {
 }
 
 export interface DesignStageProps {
-  readonly design: Pick<DesignListItem, "title" | "category" | "function">;
+  readonly design: DesignLook;
   /** The one that is looked at; undefined while there is none. */
   readonly picture: StagePicture | undefined;
   /** What is said about the version, for its pins; left out for a reader who doesn't read it. */

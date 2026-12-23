@@ -105,8 +105,12 @@ export * from "./vendor-delivery"; // what a wedding's vendor brings, and when i
 export * from "./vendor-quotes"; // what vendors ask AMPM, never a client's to read (TW-62, D-332)
 export * from "./vendor-proposals"; // what AMPM offers a family for a vendor's work, as the team works with it (TW-39, D-332)
 export * from "./client-vendor-proposals"; // and as the family reads it (CP-27, D-332)
+export * from "./record-pictures"; // the pictures of what a family is shown version by version
+export * from "./shown-versions"; // what every version of a design or an invitation says of itself
 export * from "./designs"; // a wedding's designs, version by version, as the team works on them (TW-40, D-336)
 export * from "./client-designs"; // and as its family reads them (CP-28, CP-29, D-337)
+export * from "./invitations"; // what its guests will be sent, as the team prepares it (TW-41, D-338)
+export * from "./client-invitations"; // and as its family reads it (CP-30, D-338)
 export * from "./design-comments"; // what the two say of one version, some of it pinned to a picture (D-337)
 export * from "./wedding-changes"; // a wedding's large changes and who still has to look (AC-25.2, AC-29.2, D-327)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)

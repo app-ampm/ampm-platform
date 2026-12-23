@@ -7,9 +7,10 @@ import { useReaderId } from "@/features/approvals/use-reader-id";
 import { familyDesignHref } from "@/features/own-weddings/own-wedding.format";
 import { DesignCover } from "@/features/designs/design-cover";
 import { whatItIs } from "@/features/designs/design-look";
+import { cardChip, cardLine, versionLabel } from "@/features/shown-versions/shown-version.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { cardChip, cardLine, designSpoken, versionLabel } from "./family-designs.format";
+import { designSpoken } from "./family-designs.format";
 
 export interface FamilyDesignCardProps {
   readonly projectId: string;

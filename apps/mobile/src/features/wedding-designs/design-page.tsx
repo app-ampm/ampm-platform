@@ -2,19 +2,22 @@ import { useState } from "react";
 
 import { useAddDesignNote, useDesignNotes, type DesignVersionOf } from "@ampm/api-client";
 import type { DesignDetail, DesignVersion, WeddingProjectStaffView } from "@ampm/core";
-import { designCurrent } from "@ampm/policy";
+import { currentVersionOf } from "@ampm/policy";
 import { Callout, Columns, Stack } from "@ampm/ui";
 
 import { TeamNotes } from "@/components/team-notes";
+import { VersionMoveSheet } from "@/features/shown-versions/version-move-sheet";
+import { isVersionMove } from "@/features/shown-versions/version-moves";
+import { draftOf } from "@/features/shown-versions/version.format";
+import { weddingDesignsHref } from "@/features/weddings/weddings.format";
 
 import type { DesignAsking } from "./design-buttons";
 import { DesignBrief, DesignFacts, PutAwayNote } from "./design-facts";
-import { DesignMoveSheet } from "./design-move-sheet";
-import type { DesignMove } from "./design-moves";
 import { DesignSheet } from "./design-sheet";
-import { draftOf } from "./designs.format";
+import { DESIGN_NOUN } from "./designs.format";
 import { ShareDesignSheet } from "./share-design-sheet";
 import { useDesignPermissions } from "./use-design-permissions";
+import { useDesignMoves } from "./use-design-writes";
 import { VersionPanel, type VersionPanelProps } from "./version-panel";
 import { WordsSheet } from "./words-sheet";
 
@@ -76,10 +79,6 @@ function DesignParts(props: VersionPanelProps) {
   );
 }
 
-const MOVES: readonly DesignAsking[] = ["take-back", "delete-version", "put-away", "delete"];
-const isMove = (asking: DesignAsking | null): asking is DesignMove =>
-  asking !== null && MOVES.includes(asking);
-
 interface SheetsProps extends DesignPageProps {
   readonly version: DesignVersion | null;
   readonly asking: DesignAsking | null;
@@ -91,6 +90,7 @@ interface SheetsProps extends DesignPageProps {
 function DesignSheets({ wedding, design, version, asking, onClose, onStarted }: SheetsProps) {
   const projectId = wedding.id;
   const draft = draftOf(design);
+  const of = { projectId, designId: design.id, versionId: version?.id ?? "" };
   return (
     <>
       <DesignSheet {...{ wedding, design, onClose }} isOpen={asking === "edit"} />
@@ -102,9 +102,13 @@ function DesignSheets({ wedding, design, version, asking, onClose, onStarted }: 
       {draft ? (
         <ShareDesignSheet {...{ projectId, design, draft, onClose }} isOpen={asking === "share"} />
       ) : null}
-      <DesignMoveSheet
-        {...{ projectId, design, version, onClose }}
-        move={isMove(asking) ? asking : null}
+      <VersionMoveSheet
+        {...{ version, onClose }}
+        record={design}
+        noun={DESIGN_NOUN}
+        move={isVersionMove(asking) ? asking : null}
+        writes={useDesignMoves(of)}
+        home={weddingDesignsHref(projectId)}
       />
     </>
   );
@@ -121,7 +125,7 @@ export function DesignPage({ wedding, design }: DesignPageProps) {
   const [asking, setAsking] = useState<DesignAsking | null>(null);
   const rights = useDesignPermissions(wedding).rightsOn(design);
   const version =
-    design.versions.find(({ id }) => id === chosenId) ?? designCurrent(design.versions);
+    design.versions.find(({ id }) => id === chosenId) ?? currentVersionOf(design.versions);
   return (
     <>
       <DesignParts

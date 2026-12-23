@@ -6,10 +6,10 @@ import {
   type DesignDetail,
   type DesignList,
   type DesignPeople,
-  type DesignRemoved,
+  type RecordRemoved,
   type DesignUpdateRequest,
 } from "@ampm/core";
-import { designCurrent } from "@ampm/policy";
+import { currentVersionOf } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -19,13 +19,14 @@ import { CommentsRepository } from "../comments/comments.repository.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { forTheTeam } from "../shown-versions/team-version.view.js";
 import { DesignConversations } from "./design-conversations.service.js";
 import { picturesOf } from "./design-keys.js";
 import { DesignNotices } from "./design-notices.js";
 import { DesignOwners } from "./design-owners.service.js";
 import { assertInUse, DesignWrites, type DesignAt } from "./design-writes.service.js";
 import { DesignsRepository, type DesignData } from "./designs.repository.js";
-import { asSent, inOrder, toDesign, toDesignItem } from "./designs.view.js";
+import { asSent, toDesign, toDesignItem } from "./designs.view.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -58,8 +59,11 @@ export class Designs {
 
   async list(principal: Principal, access: Access, projectId: string): Promise<DesignList> {
     await this.records.require(principal, access, projectId);
-    const rows = inOrder(await this.designs.list(projectId));
-    const shown = rows.flatMap(({ versions }) => designCurrent(versions)?.id ?? []);
+    const rows = forTheTeam(
+      await this.designs.list(projectId),
+      ({ status }) => status === "archived",
+    );
+    const shown = rows.flatMap(({ versions }) => currentVersionOf(versions)?.id ?? []);
     const [notes, covers, unanswered] = await Promise.all([
       this.comments.noteCounts("design_version", shown),
       this.pictures.covers("design_version", shown),
@@ -133,7 +137,7 @@ export class Designs {
   }
 
   /** Takes off a design the family was never shown. One they saw is put away instead, and kept. */
-  async remove(principal: Principal, access: Access, at: DesignAt): Promise<DesignRemoved> {
+  async remove(principal: Principal, access: Access, at: DesignAt): Promise<RecordRemoved> {
     const actorId = staffId(principal);
     await this.writes.on(principal, access, at, async (held) => {
       const { design, tx } = held;

@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import {
-  errors,
   type DesignDetail,
   type DesignVersionCreateRequest,
   type DesignVersionUpdateRequest,
@@ -9,13 +8,12 @@ import {
 import type { Access } from "../../common/request-context.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
+import { assertDraft, nextNumber, versionIn } from "../shown-versions/version.types.js";
 import { picturesOf } from "./design-keys.js";
 import { DesignVersionsRepository } from "./design-versions.repository.js";
 import {
-  assertDraft,
   assertInUse,
   DesignWrites,
-  versionOf,
   type DesignAt,
   type VersionAt,
 } from "./design-writes.service.js";
@@ -44,11 +42,7 @@ export class DesignVersions {
     await this.writes.on(principal, access, at, async (held) => {
       const { design, tx } = held;
       assertInUse(design);
-      const draft = design.versions.find(({ status }) => status === "draft");
-      if (draft) {
-        throw errors.conflict(`Version ${draft.versionNumber} is a draft already. Change that one`);
-      }
-      const versionNumber = Math.max(0, ...design.versions.map((row) => row.versionNumber)) + 1;
+      const versionNumber = nextNumber(design.versions);
       const said = { designItemId: design.id, versionNumber, summary };
       const id = await this.versions.create(said, actorId, tx);
       await this.writes.record(held, "design_version", {
@@ -69,7 +63,7 @@ export class DesignVersions {
   ): Promise<DesignDetail> {
     await this.writes.on(principal, access, at, async (held) => {
       assertInUse(held.design);
-      const version = versionOf(held.design, at.versionId);
+      const version = versionIn(held.design.versions, at.versionId);
       assertDraft(version);
       await this.versions.update(version.id, { summary }, staffId(principal), held.tx);
       await this.writes.record(held, "design_version", {
@@ -88,7 +82,7 @@ export class DesignVersions {
     await this.writes.on(principal, access, at, async (held) => {
       const { design, tx } = held;
       assertInUse(design);
-      const { id, status, versionNumber, summary } = versionOf(design, at.versionId);
+      const { id, status, versionNumber, summary } = versionIn(design.versions, at.versionId);
       assertDraft({ status });
       await this.pictures.removeAll(picturesOf(id), actorId, tx);
       await this.versions.update(id, { deletedAt: new Date() }, actorId, tx);

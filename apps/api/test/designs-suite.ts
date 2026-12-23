@@ -2,7 +2,7 @@ import type {
   ClientApproval,
   DesignDetail,
   DesignListItem,
-  DesignPicture,
+  TeamPicture,
   DesignVersion,
   StaffApproval,
 } from "@ampm/core";
@@ -60,7 +60,7 @@ export interface DesignsSuite {
     at: { readonly designId: string; readonly versionId: string },
     extra?: object,
     isSent?: boolean,
-  ): Promise<DesignPicture>;
+  ): Promise<TeamPicture>;
   /** Sends bytes for a picture that was written down; a small JPEG unless given. */
   upload(subject: string, path: string, bytes?: Buffer): Promise<request.Response>;
   share(projectId: string, at: { designId: string; versionId: string }): ReturnType<Call>;
@@ -122,7 +122,7 @@ export async function startDesigns(tag: string): Promise<DesignsSuite> {
   };
   const picture: DesignsSuite["picture"] = async (projectId, where, extra, isSent = true) => {
     const path = `/${where.designId}/versions/${where.versionId}/pictures`;
-    const added: DesignPicture = await mine("post", projectId, path, { ...PICTURE, ...extra });
+    const added: TeamPicture = await mine("post", projectId, path, { ...PICTURE, ...extra });
     if (!isSent) return added;
     const res = await upload(cd.subject, `${projectId}/designs${path}/${added.id}`);
     expect(res.status, JSON.stringify(res.body)).toBe(200);

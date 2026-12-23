@@ -1,20 +1,14 @@
-import type { DesignVersionStatus } from "@ampm/core";
+import type { VersionStatus } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import {
-  canBringDesignBack,
-  canPutDesignAway,
-  designCurrent,
-  designStanding,
-  designTalkedAbout,
-} from "./designs";
+import { canBringDesignBack, canPutDesignAway, designStanding } from "./designs";
 import type { PolicyPrincipal } from "./engine";
 import type { StaffRole } from "./roles";
 import { hasTransition } from "./transitions";
 
 const PROJECT = "p-1";
 
-const versions = (...statuses: DesignVersionStatus[]) =>
+const versions = (...statuses: VersionStatus[]) =>
   statuses.map((status, index) => ({ status, versionNumber: index + 1 }));
 
 const staff = (role: StaffRole, projectIds: readonly string[] = [PROJECT]): PolicyPrincipal => ({
@@ -29,58 +23,16 @@ describe("where a design's versions put it (permission-matrix §7, D-336)", () =
     [[], "briefing"],
     [["draft"], "in_progress"],
     [["shared"], "review"],
-    [["revision_requested"], "in_progress"],
-    [["rejected"], "in_progress"],
-    [["withdrawn"], "in_progress"],
     [["approved"], "approved"],
-    // The one they are deciding on counts before the one the team has begun.
-    [["shared", "draft"], "review"],
     [["approved", "draft"], "in_progress"],
-    [["approved", "shared"], "review"],
-    [["approved", "rejected"], "in_progress"],
-    // Taking back the newer one leaves what they agreed to.
-    [["approved", "withdrawn"], "approved"],
-    [["superseded", "approved"], "approved"],
-  ] satisfies [DesignVersionStatus[], string][])("%j is %s", (statuses, expected) => {
+  ] satisfies [VersionStatus[], string][])("%j is %s", (statuses, expected) => {
     expect(designStanding(versions(...statuses))).toBe(expected);
-  });
-
-  it("shows the version that decides it", () => {
-    const at = (...statuses: DesignVersionStatus[]) =>
-      designCurrent(versions(...statuses))?.versionNumber;
-    expect(at()).toBeUndefined();
-    expect(at("shared", "draft")).toBe(1);
-    expect(at("approved", "draft")).toBe(2);
-    expect(at("approved", "withdrawn")).toBe(1);
-    expect(at("superseded", "withdrawn")).toBe(2);
-  });
-
-  it("does not depend on the order they are read in", () => {
-    expect(designStanding(versions("approved", "rejected").toReversed())).toBe("in_progress");
   });
 
   it("stands nowhere the document has no way to", () => {
     const before = designStanding(versions("approved", "draft"));
     const after = designStanding(versions("approved", "shared"));
     expect(hasTransition("design_item", before, after)).toBe(true);
-  });
-});
-
-describe("the version a family talks about", () => {
-  const talked = (...statuses: DesignVersionStatus[]) =>
-    designTalkedAbout(versions(...statuses))?.versionNumber;
-
-  it("is the newest they can look at, whatever they said of it", () => {
-    expect(talked("superseded", "shared")).toBe(2);
-    expect(talked("approved")).toBe(1);
-    expect(talked("superseded", "revision_requested", "draft")).toBe(2);
-    expect(talked("superseded", "withdrawn")).toBe(1);
-  });
-
-  it("is none while they were shown none", () => {
-    expect(talked("draft")).toBeUndefined();
-    expect(talked("withdrawn")).toBeUndefined();
-    expect(talked()).toBeUndefined();
   });
 });
 

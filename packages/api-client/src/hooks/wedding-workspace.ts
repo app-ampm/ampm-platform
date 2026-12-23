@@ -50,3 +50,7 @@ export * from "./use-design-pictures";
 export * from "./use-design-notes"; // what the team says among itself about a version
 export * from "./use-client-designs"; // the family's own view of them (CP-28, CP-29, D-337)
 export * from "./use-design-conversation"; // and what it says with AMPM about each version
+export * from "./use-invitations"; // what its guests will be sent (TW-41, D-338)
+export * from "./use-invitation-versions"; // each version of one, its pictures, and showing it to the family
+export * from "./use-client-invitations"; // the family's own view of them (CP-30)
+export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's

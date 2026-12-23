@@ -1,12 +1,11 @@
-import type { DesignListItem } from "@ampm/core";
 import { PhotoPlaceholder } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
-import { designScene } from "./design-look";
+import { designScene, type DesignLook } from "./design-look";
 
 export interface DesignCoverProps {
-  readonly design: Pick<DesignListItem, "title" | "category" | "function">;
+  readonly design: DesignLook;
   /** Its first picture; null shows a drawing instead. */
   readonly url: string | null | undefined;
   /** Size and corners: `h-48 w-full`. */

@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { isoDateTime, optionalText, storableText, uuid } from "./common";
-import { mediaAssetCreateRequest, mediaRightsStatus, mediaScanStatus } from "./media";
+import { teamCover, teamPicture } from "./record-pictures";
+import { teamVersionFields } from "./shown-versions";
 
 /*
  * A wedding's designs as the team works on them (module I, TW-40, D-336): the décor of a function, a mood board, the
@@ -26,69 +27,23 @@ export type DesignCategory = z.infer<typeof designCategory>;
 export const designStatus = z.enum(["briefing", "in_progress", "review", "approved", "archived"]);
 export type DesignStatus = z.infer<typeof designStatus>;
 
-/** Where one version stands. `shared` waits for the family. */
-export const designVersionStatus = z.enum([
-  "draft",
-  "shared",
-  "revision_requested",
-  "approved",
-  "rejected",
-  "superseded",
-  "withdrawn",
-]);
-export type DesignVersionStatus = z.infer<typeof designVersionStatus>;
-
 /** The most designs one wedding keeps, those put away included, so that they are read in one go. */
 export const MAX_WEDDING_DESIGNS = 200;
-/** The most pictures one version has. */
-export const MAX_DESIGN_PICTURES = 12;
 
 const person = z.object({ id: uuid, name: z.string() }).strict();
 
-/** One picture of a version, as the team keeps it. */
-export const designPicture = z
-  .object({
-    id: uuid,
-    caption: z.string().nullable(),
-    scanStatus: mediaScanStatus,
-    rightsStatus: mediaRightsStatus,
-    /** 15-minute links; null until the picture has arrived and been checked. */
-    thumbnailUrl: z.string().nullable(),
-    webUrl: z.string().nullable(),
-  })
-  .strict();
-export type DesignPicture = z.infer<typeof designPicture>;
-
 const versionFields = {
-  id: uuid,
-  versionNumber: z.number().int().positive(),
-  status: designVersionStatus,
-  /** What it shows, or what changed, in the words the family reads. */
-  summary: z.string().nullable(),
-  /** When the family was shown it, and by whom; null for a draft. */
-  shared: z.object({ at: isoDateTime, by: person }).strict().nullable(),
-  /** The question it is, or was, to the family; null for a draft. */
-  approvalId: uuid.nullable(),
+  ...teamVersionFields,
   /** How many notes the team left on it, which no family reads. */
   noteCount: z.number().int().nonnegative(),
-  /** The last day the family was asked to answer by; null for a draft. */
-  answerBy: z.iso.date().nullable(),
-  /** What the family said, in the words of whoever settled it; null while they have not answered. */
-  answer: z
-    .object({ at: isoDateTime, by: person, comment: z.string().nullable() })
-    .strict()
-    .nullable(),
 };
 
 /** The version a design stands at, as the list shows it. */
 export const designCurrentVersion = z
   .object({
     ...versionFields,
-    /** Its first picture, as 15-minute links: in small for a card, and larger. Null while it has none. */
-    cover: z
-      .object({ thumbnailUrl: z.string().nullable(), webUrl: z.string().nullable() })
-      .strict()
-      .nullable(),
+    /** Its first picture; null while it has none. */
+    cover: teamCover.nullable(),
   })
   .strict();
 export type DesignCurrentVersion = z.infer<typeof designCurrentVersion>;
@@ -97,7 +52,7 @@ export type DesignCurrentVersion = z.infer<typeof designCurrentVersion>;
 export const designVersion = z
   .object({
     ...versionFields,
-    pictures: z.array(designPicture),
+    pictures: z.array(teamPicture),
     updatedAt: isoDateTime,
   })
   .strict();
@@ -181,31 +136,3 @@ export type DesignVersionCreateInput = z.input<typeof designVersionCreateRequest
 /** Change the words of a draft; a version the family was shown takes no change (409). */
 export const designVersionUpdateRequest = z.object({ summary }).strict();
 export type DesignVersionUpdateRequest = z.infer<typeof designVersionUpdateRequest>;
-
-/** Show a draft to the family and ask for their answer, by a day AMPM may choose. */
-export const designShareRequest = z.object({ answerBy: z.iso.date().optional() }).strict();
-export type DesignShareRequest = z.infer<typeof designShareRequest>;
-
-/** Write down a picture of a draft; its bytes are sent after it. AMPM's own work unless it says otherwise. */
-export const designPictureCreateRequest = z
-  .object({
-    mimeType: mediaAssetCreateRequest.shape.mimeType,
-    sizeBytes: mediaAssetCreateRequest.shape.sizeBytes,
-    caption: mediaAssetCreateRequest.shape.caption,
-    rightsStatus: mediaRightsStatus.default("owned"),
-  })
-  .strict();
-export type DesignPictureCreateRequest = z.infer<typeof designPictureCreateRequest>;
-export type DesignPictureCreateInput = z.input<typeof designPictureCreateRequest>;
-
-/** Change a picture's caption, or whether AMPM may use it. Only the fields sent change. */
-export const designPictureUpdateRequest = z
-  .object({ caption: mediaAssetCreateRequest.shape.caption, rightsStatus: mediaRightsStatus })
-  .partial()
-  .strict()
-  .refine((request) => Object.keys(request).length > 0, "Nothing to change");
-export type DesignPictureUpdateRequest = z.infer<typeof designPictureUpdateRequest>;
-
-/** The answer to a delete: the design, or the version, that is gone. */
-export const designRemoved = z.object({ id: uuid }).strict();
-export type DesignRemoved = z.infer<typeof designRemoved>;

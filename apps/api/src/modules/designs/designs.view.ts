@@ -1,15 +1,9 @@
-import type {
-  DesignCurrentVersion,
-  DesignDetail,
-  DesignListItem,
-  DesignPicture,
-  DesignVersion,
-} from "@ampm/core";
-import { designCurrent } from "@ampm/policy";
+import type { DesignCurrentVersion, DesignDetail, DesignListItem } from "@ampm/core";
+import { currentVersionOf } from "@ampm/policy";
 
-import { isoDay } from "../../db/stored-times.js";
 import type { RecordCover, RecordPicture } from "../media/record-pictures.service.js";
-import type { DesignRow, DesignVersionRow } from "./designs.repository.js";
+import { picturesIn, toTeamVersion } from "../shown-versions/team-version.view.js";
+import type { DesignRow } from "./designs.repository.js";
 
 /*
  * A wedding's designs as the team reads them (TW-40, D-336). Nothing here is sent to a client: the family's own model
@@ -23,29 +17,6 @@ interface Beside {
   /** How many of the family's comments wait for AMPM, by the design; one with none may not be there. */
   readonly unanswered: ReadonlyMap<string, number>;
 }
-
-/** What the one who settled it said; an answer is written once, by one person each. */
-export function answerTo({
-  decidedAt,
-  decider,
-  approval,
-}: DesignVersionRow): DesignVersion["answer"] {
-  if (!decidedAt || !decider) return null;
-  const said = approval?.decisions.find(({ approverUserId }) => approverUserId === decider.id);
-  return { at: decidedAt.toISOString(), by: decider, comment: said?.comment ?? null };
-}
-
-const versionFields = (row: DesignVersionRow, notes: Beside["notes"]) => ({
-  id: row.id,
-  versionNumber: row.versionNumber,
-  status: row.status,
-  summary: row.summary,
-  shared: row.sharedAt && row.sender && { at: row.sharedAt.toISOString(), by: row.sender },
-  approvalId: row.approvalId,
-  noteCount: notes.get(row.id) ?? 0,
-  answerBy: row.approval && isoDay(row.approval.answerBy),
-  answer: answerTo(row),
-});
 
 export const functionOf = ({ weddingFunction: fn }: Pick<DesignRow, "weddingFunction">) =>
   fn && { id: fn.id, name: fn.name, typeKey: fn.functionType.typeKey };
@@ -67,15 +38,14 @@ export function toDesignItem(
   row: DesignRow,
   { notes, unanswered, covers }: Beside & { readonly covers: ReadonlyMap<string, RecordCover> },
 ): DesignListItem {
-  const version = designCurrent(row.versions);
+  const version = currentVersionOf(row.versions);
   const current: DesignCurrentVersion | null = version && {
-    ...versionFields(version, notes),
+    ...toTeamVersion(version),
+    noteCount: notes.get(version.id) ?? 0,
     cover: covers.get(version.id) ?? null,
   };
   return { ...designFields(row, unanswered), current };
 }
-
-export const toPicture = ({ ownerId: _, ...picture }: RecordPicture): DesignPicture => picture;
 
 /** A design with every version of it and their pictures. */
 export function toDesign(
@@ -83,25 +53,12 @@ export function toDesign(
   { notes, unanswered, pictures }: Beside & { readonly pictures: readonly RecordPicture[] },
 ): DesignDetail {
   const versions = row.versions.map((version) => ({
-    ...versionFields(version, notes),
-    pictures: pictures.filter(({ ownerId }) => ownerId === version.id).map(toPicture),
+    ...toTeamVersion(version),
+    noteCount: notes.get(version.id) ?? 0,
+    pictures: picturesIn(pictures, version.id),
     updatedAt: version.updatedAt.toISOString(),
   }));
   return { ...designFields(row, unanswered), versions };
-}
-
-/** Those the family is deciding on first, whoever has waited longest at the top; those put away last. */
-export function inOrder(rows: readonly DesignRow[]): DesignRow[] {
-  const waitingSince = ({ status, versions }: DesignRow): number => {
-    if (status === "archived") return Number.POSITIVE_INFINITY;
-    const shared = versions.find((version) => version.status === "shared");
-    return shared?.sharedAt?.getTime() ?? Number.MAX_SAFE_INTEGER;
-  };
-  // Those that stand equal keep the order they were read in: the last worked on first.
-  return [...rows].sort((a, b) => {
-    const [first, second] = [waitingSince(a), waitingSince(b)];
-    return first === second ? 0 : first - second;
-  });
 }
 
 /** A design as the audit log keeps it, and as a request would send it. */

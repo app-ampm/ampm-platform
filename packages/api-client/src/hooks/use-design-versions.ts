@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   designDetail,
   type DesignDetail,
-  type DesignShareRequest,
+  type VersionShareRequest,
   type DesignVersionCreateInput,
   type DesignVersionUpdateRequest,
 } from "@ampm/core";
@@ -69,7 +69,7 @@ export function useShareDesignVersion(of: DesignVersionOf) {
   const api = useApiClient();
   const keep = useKeepDesign(of.projectId);
   const readAgain = useReadSharedDesignsAgain(of.projectId);
-  return useMutation<DesignDetail, Error, DesignShareRequest>({
+  return useMutation<DesignDetail, Error, VersionShareRequest>({
     mutationFn: (body) =>
       api.request(`${designVersionPath(of)}/share`, { method: "POST", body, schema: designDetail }),
     onSuccess: keep,

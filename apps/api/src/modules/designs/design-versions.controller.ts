@@ -2,7 +2,7 @@ import { Controller, Delete, Get, HttpCode, Patch, Post, UseGuards } from "@nest
 import {
   clientRequestMessageListQuery,
   clientRequestNoteCreate,
-  designShareRequest,
+  versionShareRequest,
   designVersionCreateRequest,
   designVersionUpdateRequest,
   uuid,
@@ -11,7 +11,7 @@ import {
   type ClientRequestNoteCreate,
   type ClientRequestNotePage,
   type DesignDetail,
-  type DesignShareRequest,
+  type VersionShareRequest,
   type DesignVersionCreateRequest,
   type DesignVersionUpdateRequest,
 } from "@ampm/core";
@@ -95,7 +95,7 @@ export class DesignVersionsController {
   @SelfAudited()
   share(
     @ZodParams(versionParam) at: VersionParam,
-    @ZodBody(designShareRequest) body: DesignShareRequest,
+    @ZodBody(versionShareRequest) body: VersionShareRequest,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
   ): Promise<DesignDetail> {

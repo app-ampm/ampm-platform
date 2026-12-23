@@ -80,6 +80,18 @@ export const familyDesignHref = (projectId: string, designId: string): Href => (
   params: { designId, wedding: projectId },
 });
 
+/** What their guests will be sent (CP-30). */
+export const familyInvitationsHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/invitations",
+  params: { wedding: projectId },
+});
+
+/** One invitation: its pictures, its words for each side, and their answer. */
+export const familyInvitationHref = (projectId: string, invitationId: string): Href => ({
+  pathname: "/portal/wedding/invitations/[invitationId]",
+  params: { invitationId, wedding: projectId },
+});
+
 /** One payment for it (CP-25). */
 export const paymentHref = (milestoneId: string): Href => ({
   pathname: "/portal/wedding/payments/[milestoneId]",

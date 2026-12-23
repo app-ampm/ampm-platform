@@ -176,6 +176,10 @@ describe("A wedding's large changes (e2e)", () => {
       );
       expect(made.status).toBe(201);
     }
+    // An invitation names the day of every function, so it is looked at again with each of them.
+    const suite = { title: "The suite", type: "invitation", channels: ["print"] };
+    const cards = `${WEDDINGS}/${id}/invitations`;
+    expect((await changes.suite.call(priya.subject, "post", cards, suite)).status).toBe(201);
     const path = `/functions/${sangeet}`;
     expect((await changes.edit(id, { startTime: "19:00" }, path)).status).toBe(200);
     expect(await changes.changes(SA, id)).toEqual([]);
@@ -189,7 +193,11 @@ describe("A wedding's large changes (e2e)", () => {
     expect(look).toMatchObject({
       title: "Look again: Sangeet has a new day",
       function: { id: sangeet },
-      steps: [{ title: "Book the band" }, { title: "Design: The stage" }],
+      steps: [
+        { title: "Book the band" },
+        { title: "Design: The stage" },
+        { title: "Invitation: The suite" },
+      ],
     });
   });
 

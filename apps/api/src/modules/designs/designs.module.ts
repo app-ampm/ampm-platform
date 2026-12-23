@@ -9,6 +9,7 @@ import { CommentsModule } from "../comments/comments.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { MediaModule } from "../media/media.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ShownVersionsModule } from "../shown-versions/shown-versions.module.js";
 import { ClientDesignsController } from "./client-designs.controller.js";
 import { ClientDesigns } from "./client-designs.service.js";
 import { DesignApprovalSubject } from "./design-approval-subject.js";
@@ -46,6 +47,7 @@ import { Designs } from "./designs.service.js";
     ProjectsModule,
     FunctionsModule,
     ApprovalsModule,
+    ShownVersionsModule,
   ],
   controllers: [
     DesignsController,

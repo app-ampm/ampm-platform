@@ -1,5 +1,11 @@
 import { KABIR, YOU } from "../approvals/approvals.fixtures";
 import {
+  cardChip,
+  cardLine,
+  versionLabel,
+  versionLine,
+} from "../shown-versions/shown-version.format";
+import {
   answeredDesign,
   COLOURS,
   EVERY_DESIGN,
@@ -7,14 +13,7 @@ import {
   MANDAP,
   STAGE,
 } from "./family-designs.fixtures";
-import {
-  cardChip,
-  cardLine,
-  designSpoken,
-  designsHeadline,
-  versionLabel,
-  versionLine,
-} from "./family-designs.format";
+import { designSpoken, designsHeadline } from "./family-designs.format";
 
 /* What a family reads about what is designed for them (CP-28, D-337). */
 

@@ -120,15 +120,17 @@ export type {
   RequestTypes,
 } from "./entitlements";
 export { canDecideVendor, vendorDecisionsFrom } from "./vendor-options";
-export {
-  canBringDesignBack,
-  canPutDesignAway,
-  designCurrent,
-  designStanding,
-  designTalkedAbout,
-  isDesignVersionSeen,
-} from "./designs";
+export { canBringDesignBack, canPutDesignAway, designStanding } from "./designs";
 export type { DesignStanding } from "./designs";
+export { canCloseInvitation, canReopenInvitation, invitationStanding } from "./invitations";
+export type { InvitationStanding } from "./invitations";
+export {
+  currentVersionOf,
+  isVersionSeen,
+  lastSeenVersionOf,
+  versionsStanding,
+} from "./shown-versions";
+export type { AnyVersion, VersionsStanding } from "./shown-versions";
 export {
   canFinishVendor,
   canReadDeliverables,

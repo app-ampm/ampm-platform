@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
+| J — Invitations, guests and RSVP | 9 | 107 | 42 | 55 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1431** | **561** | **664** | **154** |
+| **Total** | **132** | **1438** | **562** | **667** | **154** |
 
-Fields by visibility class: CLIENT 631, INTERNAL 549, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 634, INTERNAL 553, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1777,25 +1777,32 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); RG (a); SA · 
 | `project_id` (FK) | references wedding_projects |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
 | `invitation_type` | one of the listed options | save_the_date, invitation, reminder, update | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
 | `title` | string, up to 255 characters |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
-| `design_item_id` (FK) | references design_items; nullable |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
-| `channels_json` | subset of email, whatsapp, sms, print |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, approved, scheduled, sending, sent, closed | CD (a); PM (a); RG (a); SA | CLIENT | At creation | approved requires an approved version; sending creates recipients and tokens |
-| `scheduled_at` | timestamp (UTC) |  | RG (a) | CLIENT | Optional | Send job at the scheduled time |
-| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `design_item_id` (FK) | A design of the same wedding (D-338) |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
+| `channels` | At least one of whatsapp, email, sms, print |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
+| `status` | one of the listed options; (review added by D-338); scheduled / sending / sent with the sending, Phase 3 | draft, review, approved, closed | System; CD (a), PM (a) and SA put it away and bring it back | CLIENT | At creation | Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3) |
+| `client_visible` | true or false; written with the status, never by hand |  | SYS | CLIENT | Optional | True while the family may see a version of it and it is not put away (D-338) |
+| `scheduled_at` | timestamp (UTC); Phase 3 |  | RG (a) | CLIENT | Optional | Send job at the scheduled time (Phase 3) |
+| `sent_at` | timestamp (UTC); Phase 3 |  | SYS (when the action happens) | CLIENT | System | — |
 
 ### `invitation_versions`
 
-Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default visibility: CLIENT when shared
+Created at stage: **Planning** · Default editor: CD (a); PM (a); RG (a), the words of a draft; SA · Default visibility: CLIENT when shared
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when shared | System | — |
-| `invitation_id` (FK) | references invitations |  | CD (a); PM (a); SA | CLIENT when shared | At creation | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
-| `content_media_id` (FK) | references media_assets |  | CD (a); PM (a); SA | CLIENT when shared | Before status approved | — |
-| `message_text` | text, up to 10,000 characters |  | CD (a); PM (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, shared, approved, superseded | CD (a); PM (a); SA | CLIENT when shared | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
+| `invitation_id` (FK) | references invitations |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | At creation | — |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `summary` | text, up to 10,000 characters; a line about it, which the guests don't read |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | Optional | — |
+| `message_text` | Never together with the words for a side (D-338) |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, unless each side has its own words | — |
+| `message_text_bride` | Together with the groom's side's |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, when each side has its own words | — |
+| `message_text_groom` | Together with the bride's side's |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, when each side has its own words | — |
+| `status` | one of the listed options; (as design_versions, D-338) | draft, shared, revision_requested, approved, rejected, superseded, withdrawn | SYS | CLIENT when shared | At creation | shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338) |
+| `shared_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `shared_by` (FK) | set exactly with shared_at |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | one approval for each version |  | SYS | INTERNAL | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
+| `decided_by` (FK) | references users; whose answer settled it, whoever wrote it down |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
 ### `invitation_recipients`
 

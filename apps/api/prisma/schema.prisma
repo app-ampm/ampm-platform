@@ -379,51 +379,53 @@ model User {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  roles                  UserRole[]
-  memberships            ProjectMember[]
-  authTokens             AuthToken[]
-  preferences            NotificationPreference[]
-  auditEvents            AuditEvent[]
-  importJobs             ImportJob[]
-  sessions               Session[]
-  legalAcceptances       LegalAcceptance[]
-  legalDocumentsDrafted  LegalDocument[]          @relation("LegalDocumentCreator")
-  legalDocumentsIssued   LegalDocument[]          @relation("LegalDocumentPublisher")
-  devices                UserDevice[]
-  pushTokens             PushToken[]
-  leadsOwned             Lead[]
-  leadActivities         LeadActivity[]
-  clientAccountsPrimary  ClientAccount[]
-  accountContacts        AccountContact[]
-  recoveryCodes          UserRecoveryCode[]
-  conversationsAssigned  Conversation[]           @relation("ConversationAssignee")
-  messagesSent           Message[]
-  commentsAuthored       Comment[]
-  approvalsRequested     Approval[]
-  approvalAnswers        ApprovalDecision[]       @relation("ApprovalApprover")
-  approvalsRecorded      ApprovalDecision[]       @relation("ApprovalRecorder")
-  milestonesSaidPaid     PaymentMilestone[]       @relation("MilestoneSaidPaid")
-  tasksOwned             Task[]                   @relation("TaskOwner")
-  tasksGiven             Task[]                   @relation("TaskCreator")
-  weddingChanges         WeddingChange[]          @relation("WeddingChanger")
-  requestsAsked          ClientRequest[]          @relation("ClientRequestAsker")
-  requestsTaken          ClientRequest[]          @relation("ClientRequestAssignee")
-  requestsAnswered       ClientRequest[]          @relation("ClientRequestResponder")
-  requestsWritten        ClientRequest[]          @relation("ClientRequestWriter")
-  weddingsLed            WeddingProject[]
-  vendorDaysVerified     VendorAvailability[]
-  vendorOptionsSent      VendorAssignment[]       @relation("VendorOptionSender")
-  vendorOptionsAnswered  VendorAssignment[]       @relation("VendorOptionDecider")
-  vendorAnswersWritten   VendorAssignment[]       @relation("VendorOptionRecorder")
-  vendorsFinished        VendorAssignment[]       @relation("VendorOptionFinisher")
-  deliverablesReceived   VendorDeliverable[]      @relation("VendorDeliverableReceiver")
-  deliverablesAccepted   VendorDeliverable[]      @relation("VendorDeliverableAccepter")
-  vendorProposalsShared  VendorProposal[]         @relation("VendorProposalSender")
-  vendorProposalsDecided VendorProposal[]         @relation("VendorProposalDecider")
-  designsOwned           DesignItem[]             @relation("DesignOwner")
-  designVersionsShared   DesignVersion[]          @relation("DesignVersionSender")
-  designVersionsDecided  DesignVersion[]          @relation("DesignVersionDecider")
-  vendorQuotesAdded      VendorQuote[]
+  roles                     UserRole[]
+  memberships               ProjectMember[]
+  authTokens                AuthToken[]
+  preferences               NotificationPreference[]
+  auditEvents               AuditEvent[]
+  importJobs                ImportJob[]
+  sessions                  Session[]
+  legalAcceptances          LegalAcceptance[]
+  legalDocumentsDrafted     LegalDocument[]          @relation("LegalDocumentCreator")
+  legalDocumentsIssued      LegalDocument[]          @relation("LegalDocumentPublisher")
+  devices                   UserDevice[]
+  pushTokens                PushToken[]
+  leadsOwned                Lead[]
+  leadActivities            LeadActivity[]
+  clientAccountsPrimary     ClientAccount[]
+  accountContacts           AccountContact[]
+  recoveryCodes             UserRecoveryCode[]
+  conversationsAssigned     Conversation[]           @relation("ConversationAssignee")
+  messagesSent              Message[]
+  commentsAuthored          Comment[]
+  approvalsRequested        Approval[]
+  approvalAnswers           ApprovalDecision[]       @relation("ApprovalApprover")
+  approvalsRecorded         ApprovalDecision[]       @relation("ApprovalRecorder")
+  milestonesSaidPaid        PaymentMilestone[]       @relation("MilestoneSaidPaid")
+  tasksOwned                Task[]                   @relation("TaskOwner")
+  tasksGiven                Task[]                   @relation("TaskCreator")
+  weddingChanges            WeddingChange[]          @relation("WeddingChanger")
+  requestsAsked             ClientRequest[]          @relation("ClientRequestAsker")
+  requestsTaken             ClientRequest[]          @relation("ClientRequestAssignee")
+  requestsAnswered          ClientRequest[]          @relation("ClientRequestResponder")
+  requestsWritten           ClientRequest[]          @relation("ClientRequestWriter")
+  weddingsLed               WeddingProject[]
+  vendorDaysVerified        VendorAvailability[]
+  vendorOptionsSent         VendorAssignment[]       @relation("VendorOptionSender")
+  vendorOptionsAnswered     VendorAssignment[]       @relation("VendorOptionDecider")
+  vendorAnswersWritten      VendorAssignment[]       @relation("VendorOptionRecorder")
+  vendorsFinished           VendorAssignment[]       @relation("VendorOptionFinisher")
+  deliverablesReceived      VendorDeliverable[]      @relation("VendorDeliverableReceiver")
+  deliverablesAccepted      VendorDeliverable[]      @relation("VendorDeliverableAccepter")
+  vendorProposalsShared     VendorProposal[]         @relation("VendorProposalSender")
+  vendorProposalsDecided    VendorProposal[]         @relation("VendorProposalDecider")
+  designsOwned              DesignItem[]             @relation("DesignOwner")
+  designVersionsShared      DesignVersion[]          @relation("DesignVersionSender")
+  designVersionsDecided     DesignVersion[]          @relation("DesignVersionDecider")
+  invitationVersionsShared  InvitationVersion[]      @relation("InvitationVersionSender")
+  invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
+  vendorQuotesAdded         VendorQuote[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -701,6 +703,7 @@ model WeddingProject {
   changes           WeddingChange[]
   vendorAssignments VendorAssignment[]
   designs           DesignItem[]
+  invitations       Invitation[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -3696,16 +3699,17 @@ model Approval {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project        WeddingProject     @relation(fields: [projectId], references: [id])
-  requestedBy    User               @relation(fields: [requestedByUserId], references: [id])
-  supersededBy   Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
-  supersedes     Approval[]         @relation("ApprovalReplacement")
-  decisions      ApprovalDecision[]
-  hotelProposal  HotelProposal?
-  budgetAsk      BudgetLineVersion?
-  lockedLine     BudgetLine?
-  vendorProposal VendorProposal?
-  designVersion  DesignVersion?
+  project           WeddingProject     @relation(fields: [projectId], references: [id])
+  requestedBy       User               @relation(fields: [requestedByUserId], references: [id])
+  supersededBy      Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
+  supersedes        Approval[]         @relation("ApprovalReplacement")
+  decisions         ApprovalDecision[]
+  hotelProposal     HotelProposal?
+  budgetAsk         BudgetLineVersion?
+  lockedLine        BudgetLine?
+  vendorProposal    VendorProposal?
+  designVersion     DesignVersion?
+  invitationVersion InvitationVersion?
 
   // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
   // question at a time about a record, at least one answer needed, and an answered one has its date.
@@ -4703,7 +4707,7 @@ enum DesignStatus {
   @@map("design_status")
 }
 
-/// Where one version of a design stands. Keep in step with core `designVersionStatus`.
+/// Where one version of a design stands. Keep in step with core `versionStatus`.
 enum DesignVersionStatus {
   draft
   shared
@@ -4741,7 +4745,10 @@ model DesignItem {
   weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
   owner           User             @relation("DesignOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
   versions        DesignVersion[]
+  invitations     Invitation[]
 
+  // Unique for the pair alone: an invitation names a design of its own wedding.
+  @@unique([id, projectId])
   // Raw SQL (20270127000000): a design that was put away is not the family's to see.
   @@index([projectId, status])
   @@index([functionId, projectId])
@@ -4784,4 +4791,119 @@ model DesignVersion {
   @@index([decidedBy])
   @@index([deletedAt])
   @@map("design_versions")
+}
+
+/// What an invitation is. Keep in step with core `invitationType`.
+enum InvitationType {
+  save_the_date
+  invitation
+  reminder
+  update
+
+  @@map("invitation_type")
+}
+
+/// How an invitation is meant to reach the guests. Keep in step with core `invitationChannel`.
+enum InvitationChannel {
+  whatsapp
+  email
+  sms
+  print
+
+  @@map("invitation_channel")
+}
+
+/// Where an invitation stands, which its versions decide (permission-matrix §7). Keep in step with core
+/// `invitationStatus`; what follows a sending comes with it (Phase 3).
+enum InvitationStatus {
+  draft
+  review
+  approved
+  closed
+
+  @@map("invitation_status")
+}
+
+/// Where one version of an invitation stands. Keep in step with core `versionStatus`.
+enum InvitationVersionStatus {
+  draft
+  shared
+  revision_requested
+  approved
+  rejected
+  superseded
+  withdrawn
+
+  @@map("invitation_version_status")
+}
+
+/// Something a wedding's guests will be sent (data-model §12, TW-41, D-338): the save the date, the invitation, a
+/// reminder, an update. CLIENT once a version is shared. It names no guest: sending it is Phase 3.
+model Invitation {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  projectId      String              @map("project_id") @db.Uuid
+  invitationType InvitationType      @map("invitation_type")
+  title          String              @db.VarChar(255)
+  /// The design its cards are drawn as.
+  designItemId   String?             @map("design_item_id") @db.Uuid
+  channels       InvitationChannel[]
+  status         InvitationStatus    @default(draft)
+  /// The family can see a version of it. Written with the status, never by hand.
+  clientVisible  Boolean             @default(false) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project  WeddingProject      @relation(fields: [projectId], references: [id])
+  /// The pair, so that an invitation is drawn as one of its own wedding's designs.
+  design   DesignItem?         @relation(fields: [designItemId, projectId], references: [id, projectId], onDelete: Restrict)
+  versions InvitationVersion[]
+
+  // Raw SQL (20270128000000): one that was put away is not the family's to see; it goes out some way.
+  @@index([projectId, status])
+  @@index([designItemId, projectId])
+  @@index([deletedAt])
+  @@map("invitations")
+}
+
+/// One version of an invitation (data-model §12, AC-09.7, D-338): its words, for everyone or for each side, and its
+/// pictures, which are `media_assets` with `owner_type = invitation_version`. It is fixed once it is shared, and its
+/// approval is for that version alone.
+model InvitationVersion {
+  id               String                  @id @default(uuid(7)) @db.Uuid
+  invitationId     String                  @map("invitation_id") @db.Uuid
+  versionNumber    Int                     @map("version_number")
+  summary          String?                 @db.Text
+  messageText      String?                 @map("message_text") @db.Text
+  messageTextBride String?                 @map("message_text_bride") @db.Text
+  messageTextGroom String?                 @map("message_text_groom") @db.Text
+  status           InvitationVersionStatus @default(draft)
+  sharedAt         DateTime?               @map("shared_at") @db.Timestamptz(6)
+  sharedBy         String?                 @map("shared_by") @db.Uuid
+  approvalId       String?                 @unique @map("approval_id") @db.Uuid
+  decidedAt        DateTime?               @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy        String?                 @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  approval   Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender     User?      @relation("InvitationVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider    User?      @relation("InvitationVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270128000000): the CHECKs and partial unique indexes of `design_versions`, and that the words are for
+  // everyone or for each side, and all there once the family is shown them.
+  @@index([invitationId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("invitation_versions")
 }

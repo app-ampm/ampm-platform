@@ -4,10 +4,9 @@ import { Button, Input, Sheet } from "@ampm/ui";
 
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { nextVersionNumber } from "@/features/shown-versions/version.format";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
-
-import { nextVersionNumber } from "./designs.format";
 
 const SUMMARY_MAX = 2000;
 

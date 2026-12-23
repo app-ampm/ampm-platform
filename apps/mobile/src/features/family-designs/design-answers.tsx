@@ -3,8 +3,7 @@ import type { ClientApproval, ClientDesignVersion } from "@ampm/core";
 import { alsoSeenBy } from "@/features/approvals/approvals.format";
 import { ApprovePanel } from "@/features/approvals/approve-panel";
 import { useReaderId } from "@/features/approvals/use-reader-id";
-
-import { useDesignAnswer } from "./use-design-answer";
+import { useVersionAnswer } from "@/features/shown-versions/use-version-answer";
 
 export interface DesignAnswersProps {
   readonly version: ClientDesignVersion;
@@ -20,7 +19,7 @@ export interface DesignAnswersProps {
  */
 export function DesignAnswers({ version, approval }: DesignAnswersProps) {
   const readerId = useReaderId();
-  const { pending, send } = useDesignAnswer(approval);
+  const { pending, send } = useVersionAnswer(approval);
   const { id, versionNumber } = version;
   return (
     <ApprovePanel

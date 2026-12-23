@@ -1,16 +1,11 @@
 import type { DesignVersion } from "@ampm/core";
 
-import { designMoveWords } from "./design-moves";
 import {
   designChip,
   designLine,
   designSpoken,
   designsStanding,
-  fixedNote,
-  nextVersionNumber,
   unansweredWords,
-  versionChip,
-  versionStanding,
 } from "./designs.format";
 import { shareBlocker } from "./share-blocker";
 import {
@@ -31,43 +26,6 @@ import {
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 const said = (status: DesignVersion["status"], comment?: string) =>
   versionFixture(answered(status, comment ?? null));
-
-describe("where a version stands", () => {
-  it.each([
-    [versionFixture(), "Only the team sees it", /^Only the team sees this\./],
-    [said("revision_requested"), "Changes asked", "Rhea Sharma asked for changes on 4 Nov."],
-    [said("approved"), "Approved 4 Nov", "Rhea Sharma said yes on 4 Nov."],
-    [said("rejected"), "Turned down", "Rhea Sharma said no on 4 Nov."],
-    [
-      said("superseded"),
-      "Replaced",
-      "Rhea Sharma answered on 4 Nov, and a newer version took its place.",
-    ],
-    [
-      versionFixture({ status: "superseded" }),
-      "Replaced",
-      "A newer version took its place before they answered.",
-    ],
-    [versionFixture({ status: "withdrawn" }), "Taken back", /^Taken back\. The family doesn’t/],
-  ])("%#: says so in a chip and in a sentence", (version, chip, sentence) => {
-    expect(versionChip(version, NOW).label).toBe(chip);
-    expect(versionStanding(version, NOW)).toMatch(sentence);
-  });
-
-  it("says since when the family has it, and until when", () => {
-    const [waiting] = WITH_FAMILY.versions;
-    if (!waiting) throw new Error("no version");
-    expect(versionChip(waiting, NOW)).toEqual({ label: "With the family", tone: "warning" });
-    expect(versionStanding(waiting, NOW)).toBe("Shared 6 Nov. They have until 13 Nov.");
-    expect(versionStanding({ ...waiting, answerBy: null }, NOW)).toBe("Shared 6 Nov.");
-  });
-
-  it("says why one they have seen takes no change, and nothing of the others", () => {
-    expect(fixedNote(said("approved"))).toBe("Version 1 can’t change now that they’ve seen it.");
-    expect(fixedNote(versionFixture())).toBeNull();
-    expect(fixedNote(versionFixture({ status: "withdrawn" }))).toBeNull();
-  });
-});
 
 describe("a design on its card", () => {
   it.each([
@@ -108,60 +66,13 @@ describe("a design on its card", () => {
     expect(designsStanding(EVERY)).toBe("4 designs, 1 with the family");
     expect(designsStanding([DRAFTED])).toBe("1 design");
   });
-
-  it("numbers the next version after the last", () => {
-    expect(nextVersionNumber(NOT_STARTED)).toBe(1);
-    expect(nextVersionNumber(WITH_FAMILY)).toBe(3);
-  });
-});
-
-describe("what is asked before a move", () => {
-  const about = { design: WITH_FAMILY, version: WITH_FAMILY.versions[0] ?? null };
-
-  it("names the version it is about", () => {
-    expect(designMoveWords("take-back", about).title).toBe("Take version 2 back?");
-    expect(designMoveWords("delete-version", about)).toMatchObject({
-      confirm: "Delete version 2",
-      isDestructive: true,
-    });
-    expect(designMoveWords("delete", about).title).toBe("Delete Sangeet stage?");
-  });
-
-  it.each([
-    [WITH_FAMILY, /^The family is deciding on version 2\./],
-    [AGREED, /^The family doesn’t see it any more\./],
-    [DRAFTED, /^It leaves the list\./],
-  ])("%#: says what the family is left with when it is put away", (design, words) => {
-    expect(designMoveWords("put-away", { design, version: null }).description).toMatch(words);
-  });
 });
 
 describe("what keeps a draft from the family", () => {
-  it.each([
-    [[], "Add a picture first", "The family decides by looking at it."],
-    [
-      [pictureFixture({ scanStatus: "rejected" })],
-      "Take off what didn’t pass our check",
-      "“From the lawn”",
-    ],
-    [
-      [pictureFixture({ scanStatus: "pending", caption: null })],
-      "Still being checked",
-      "One picture. Try again in a moment.",
-    ],
-    [
-      [
-        pictureFixture({ rightsStatus: "consent_required" }),
-        pictureFixture({ caption: null, rightsStatus: "consent_required" }),
-      ],
-      "Say that we may use it",
-      "2 pictures. Change it there first.",
-    ],
-  ])("%#: says what to do first", (pictures, title, text) => {
-    expect(shareBlocker({ pictures })).toEqual({ title, text });
-  });
-
-  it("is nothing, once every picture is checked and ours to use", () => {
+  it("is that there is no picture, or what is wrong with one", () => {
+    expect(shareBlocker({ pictures: [] })?.title).toBe("Add a picture first");
+    const pending = pictureFixture({ scanStatus: "pending" });
+    expect(shareBlocker({ pictures: [pending] })?.title).toBe("Still being checked");
     expect(shareBlocker({ pictures: [pictureFixture()] })).toBeNull();
   });
 });

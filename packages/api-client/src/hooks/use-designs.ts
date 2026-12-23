@@ -3,12 +3,12 @@ import {
   designDetail,
   designList,
   designPeople,
-  designRemoved,
+  recordRemoved,
   type DesignCreateInput,
   type DesignDetail,
   type DesignList,
   type DesignPeople,
-  type DesignRemoved,
+  type RecordRemoved,
   type DesignUpdateRequest,
 } from "@ampm/core";
 
@@ -23,6 +23,7 @@ import {
   useReadSharedDesignsAgain,
   type DesignOf,
 } from "./design-keys";
+import { whileChecking } from "./version-pictures";
 
 /*
  * A wedding's designs as the team works on them (TW-40, D-336): what each is of, whose it is, and where its versions
@@ -49,14 +50,6 @@ export function useDesigns(projectId: string, { enabled = true }: ReadOptions = 
   });
 }
 
-/** How often a design is read again while one of its pictures is still being checked. */
-const WHILE_CHECKING_MS = 4000;
-
-const isChecking = (design: DesignDetail | undefined): boolean =>
-  design?.versions.some(({ pictures }) =>
-    pictures.some(({ scanStatus }) => scanStatus === "pending"),
-  ) ?? false;
-
 /** One design with every version of it, the newest first; read again by itself while a picture is being checked. */
 export function useDesign(of: DesignOf, { enabled = true }: ReadOptions = {}) {
   const api = useApiClient();
@@ -64,7 +57,7 @@ export function useDesign(of: DesignOf, { enabled = true }: ReadOptions = {}) {
     queryKey: designKey(of),
     queryFn: ({ signal }) => api.get(designPath(of), designDetail, signal),
     enabled,
-    refetchInterval: ({ state }) => (isChecking(state.data) ? WHILE_CHECKING_MS : false),
+    refetchInterval: ({ state }) => whileChecking(state.data),
   });
 }
 
@@ -109,9 +102,9 @@ export function useDeleteDesign({ projectId, designId }: DesignOf) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   const readAgain = useReadDesignsAgain(projectId);
-  return useMutation<DesignRemoved, Error, void>({
+  return useMutation<RecordRemoved, Error, void>({
     mutationFn: () =>
-      api.request(designPath({ projectId, designId }), { method: "DELETE", schema: designRemoved }),
+      api.request(designPath({ projectId, designId }), { method: "DELETE", schema: recordRemoved }),
     // What was read of it goes first: it is not there to be read again.
     onSuccess: () => queryClient.removeQueries({ queryKey: designKey({ projectId, designId }) }),
     onSettled: readAgain,

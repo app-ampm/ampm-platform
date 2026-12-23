@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import type { DesignDetail, DesignVersion } from "@ampm/core";
 import { Button, Row } from "@ampm/ui";
 
-import type { DesignMove } from "./design-moves";
-import { draftOf, nextVersionNumber } from "./designs.format";
+import type { VersionMove } from "@/features/shown-versions/version-moves";
+import { draftOf, needsAnother, nextVersionNumber } from "@/features/shown-versions/version.format";
+
 import type { DesignRights } from "./use-design-permissions";
 
 /** What a button on a design's page opens over it. */
-export type DesignAsking = DesignMove | "edit" | "start" | "words" | "share";
+export type DesignAsking = VersionMove | "edit" | "start" | "words" | "share";
 
 export interface DesignButtonsProps {
   readonly design: DesignDetail;
@@ -44,10 +45,6 @@ function DraftButtons({ version, rights, onAsk }: PartProps) {
     </>
   );
 }
-
-/** Whether the family left it with AMPM to make another: they asked for changes, said no, or it was taken back. */
-const needsAnother = (version: DesignVersion | null): boolean =>
-  version === null || ["revision_requested", "rejected", "withdrawn"].includes(version.status);
 
 /** Start the next version; not while one is in the making, which is looked at instead. */
 function StartButton({ design, version, rights, onAsk }: DesignButtonsProps) {

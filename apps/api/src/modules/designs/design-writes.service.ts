@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
-import { designStanding, isDesignVersionSeen } from "@ampm/policy";
+import { designStanding, isVersionSeen } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -8,7 +8,8 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService, type AuditInput } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { DesignsRepository, type DesignRow, type DesignVersionRow } from "./designs.repository.js";
+import type { HeldVersions } from "../shown-versions/version.types.js";
+import { DesignsRepository, type DesignRow } from "./designs.repository.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -30,26 +31,19 @@ export interface HeldDesign {
   readonly tx: Tx;
 }
 
-const FIXED =
-  "The family was shown this version, so it stays as it is. Start a new version to change it.";
 const PUT_AWAY = "This design was put away. Bring it back first.";
-
-/** Refuses a change to anything but a draft (AC-09.1). */
-export function assertDraft({ status }: Pick<DesignVersionRow, "status">): void {
-  if (status !== "draft") throw errors.conflict(FIXED);
-}
 
 /** Refuses new work on a design that was put away. */
 export function assertInUse({ status }: Pick<DesignRow, "status">): void {
   if (status === "archived") throw errors.conflict(PUT_AWAY);
 }
 
-/** The version among a design's own, or the 404 of one that is not there. */
-export function versionOf({ versions }: DesignRow, versionId: string): DesignVersionRow {
-  const version = versions.find(({ id }) => id === versionId);
-  if (!version) throw errors.notFound();
-  return version;
-}
+/** Its versions, held with it. */
+export const versionsOf = ({ projectId, design, tx }: HeldDesign): HeldVersions => ({
+  projectId,
+  versions: design.versions,
+  tx,
+});
 
 /**
  * What every change of a design goes through: the wedding is open and in reach, and it and the design are held until
@@ -89,7 +83,7 @@ export class DesignWrites {
     const design = await this.designs.find({ id, projectId }, tx);
     if (!design) throw errors.notFound();
     const status = designStanding(design.versions);
-    const clientVisible = design.versions.some(isDesignVersionSeen);
+    const clientVisible = design.versions.some(isVersionSeen);
     await this.designs.update(id, { status, clientVisible }, actorId, tx);
   }
 

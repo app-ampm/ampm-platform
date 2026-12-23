@@ -6,7 +6,7 @@ import {
   type DesignCommentListQuery,
   type DesignCommentPage,
 } from "@ampm/core";
-import { decide, decideReach, designTalkedAbout, isDesignVersionSeen } from "@ampm/policy";
+import { decide, decideReach, lastSeenVersionOf, isVersionSeen } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -16,13 +16,13 @@ import { CommentsRepository } from "../comments/comments.repository.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { versionIn } from "../shown-versions/version.types.js";
 import { toDesignComment, unansweredIn } from "./design-comments.view.js";
 import { REPLIES, SHOWN_DESIGNS, threadOf } from "./design-keys.js";
 import { DesignNotices } from "./design-notices.js";
 import {
   assertInUse,
   DesignWrites,
-  versionOf,
   type HeldDesign,
   type VersionAt,
 } from "./design-writes.service.js";
@@ -108,7 +108,7 @@ export class DesignConversations {
     const { projectId, designId: id } = at;
     const design = await this.designs.find({ id, projectId });
     if (!design) throw errors.notFound();
-    return this.page(versionOf(design, at.versionId).id, query);
+    return this.page(versionIn(design.versions, at.versionId).id, query);
   }
 
   async addStaff(
@@ -137,7 +137,7 @@ export class DesignConversations {
   ): Promise<ReadonlyMap<string, number>> {
     if (!inDesignConversations(principal, projectId, "read")) return new Map();
     const talked = designs.flatMap(({ id, versions }) => {
-      const version = designTalkedAbout(versions);
+      const version = lastSeenVersionOf(versions);
       return version ? [{ id, versionId: version.id }] : [];
     });
     const lines = await this.comments.lines(
@@ -156,7 +156,8 @@ export class DesignConversations {
     const { projectId, designId: id } = at;
     await this.weddings.requireOwn(principal, projectId);
     const design = await this.designs.find({ id, projectId, clientVisible: true });
-    if (!design || !isDesignVersionSeen(versionOf(design, at.versionId))) throw errors.notFound();
+    if (!design || !isVersionSeen(versionIn(design.versions, at.versionId)))
+      throw errors.notFound();
   }
 
   private async page(
@@ -176,9 +177,9 @@ export class DesignConversations {
     { body, pin, replyTo }: DesignCommentCreate,
   ): Promise<{ readonly design: DesignRow; readonly comment: DesignComment }> {
     assertInUse(design);
-    const { id, status } = versionOf(design, versionId);
+    const { id, status } = versionIn(design.versions, versionId);
     if (status === "draft") throw errors.conflict(NOT_SHOWN);
-    if (designTalkedAbout(design.versions)?.id !== id) throw errors.conflict(OVER);
+    if (lastSeenVersionOf(design.versions)?.id !== id) throw errors.conflict(OVER);
     if (pin) await this.assertPicture(id, pin.pictureId);
     const subject = threadOf(id);
     const answered = replyTo === null ? null : await this.comments.find(subject, replyTo, tx);

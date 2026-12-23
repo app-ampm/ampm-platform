@@ -1175,15 +1175,24 @@ TABLES["approval_decisions"] = T(
 
 # ---------------------------------------------------------------- Module J — invitations, guests, RSVP
 TABLES["invitations"] = T(
-    "Planning", "CD (a); PM (a); RG (a); SA", "CLIENT", required=["project_id", "invitation_type", "title", "status"], assumptions="AM-12",
-    channels_json=F(validation="subset of email, whatsapp, sms, print"),
-    scheduled_at=F(editor="RG (a)", automation="Send job at the scheduled time"),
-    status=F(automation="approved requires an approved version; sending creates recipients and tokens"),
+    "Planning", "CD (a); PM (a); RG (a); SA", "CLIENT", required=["project_id", "invitation_type", "title", "channels", "status"], assumptions="AM-12",
+    channels=F(validation="At least one of whatsapp, email, sms, print"),
+    design_item_id=F(validation="A design of the same wedding (D-338)"),
+    scheduled_at=F(editor="RG (a)", automation="Send job at the scheduled time (Phase 3)"),
+    status=F(editor="System; CD (a), PM (a) and SA put it away and bring it back", automation="Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3)"),
+    client_visible=F(editor=SYS, automation="True while the family may see a version of it and it is not put away (D-338)"),
 )
 TABLES["invitation_versions"] = T(
-    "Planning", "CD (a); PM (a); SA", "CLIENT when shared", required=["invitation_id", "version_number", "status"],
-    content_media_id=F(required="Before status approved"),
-    approval_id=F(editor=SYS),
+    "Planning", "CD (a); PM (a); RG (a), the words of a draft; SA", "CLIENT when shared", required=["invitation_id", "version_number", "status"],
+    message_text=F(required="Before it is shared, unless each side has its own words", validation="Never together with the words for a side (D-338)"),
+    message_text_bride=F(required="Before it is shared, when each side has its own words", validation="Together with the groom's side's"),
+    message_text_groom=F(required="Before it is shared, when each side has its own words", validation="Together with the bride's side's"),
+    status=F(editor=SYS, automation="shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338)"),
+    shared_at=F(editor=SYS, visibility="INTERNAL"),
+    shared_by=F(editor=SYS, visibility="INTERNAL", validation="set exactly with shared_at"),
+    approval_id=F(editor=SYS, visibility="INTERNAL", validation="one approval for each version"),
+    decided_at=F(editor=SYS, automation="Set with the family's answer"),
+    decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
 TABLES["invitation_recipients"] = T(
     "Guest operations", "RG (a); SA; SYS for delivery status", "INTERNAL",

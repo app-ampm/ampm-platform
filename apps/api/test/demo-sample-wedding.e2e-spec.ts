@@ -136,6 +136,10 @@ describe("The demo's sample wedding (e2e)", () => {
     expect((await suite.call("local:admin", "get", staffs)).status).toBe(404);
   });
 
+  it("has no invitations to read, as the pages it can open have none (permission-matrix §6)", async () => {
+    expect((await suite.call(DEMO, "get", `${SAMPLE}/invitations`)).status).toBe(404);
+  });
+
   it("leaves a real wedding as absent as one that does not exist", async () => {
     for (const path of [realId, `${realId}/functions`, SAMPLE_WEDDING.accountId]) {
       expect((await suite.call(DEMO, "get", `${MINE}/${path}`)).status, path).toBe(404);

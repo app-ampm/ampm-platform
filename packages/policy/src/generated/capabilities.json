@@ -4964,7 +4964,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.create:assigned#subject:design",
+    "id": "documents.media_assets.create:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "create",
@@ -4973,7 +4973,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5042,7 +5043,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.delete:assigned#subject:design",
+    "id": "documents.media_assets.delete:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "delete",
@@ -5051,7 +5052,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5143,7 +5145,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.read:assigned#subject:design",
+    "id": "documents.media_assets.read:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "read",
@@ -5152,7 +5154,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5242,7 +5245,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.update:assigned#subject:design",
+    "id": "documents.media_assets.update:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "update",
@@ -5251,7 +5254,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -6661,7 +6665,8 @@
     "isEscalationLocked": false,
     "label": "Share — Invitations and versions (assigned)",
     "sourceRoles": [
-      "PM"
+      "PM",
+      "CD"
     ]
   },
   {

@@ -1,5 +1,5 @@
 import type { DesignDetail, DesignVersion } from "@ampm/core";
-import { designTalkedAbout } from "@ampm/policy";
+import { lastSeenVersionOf } from "@ampm/policy";
 import { Stack, Text } from "@ampm/ui";
 
 import { DesignThreads } from "@/features/designs/design-threads";
@@ -21,7 +21,7 @@ export interface FamilyTalkProps {
 export const isTalkedAbout = (
   { versions }: Pick<DesignDetail, "versions">,
   { id }: Pick<DesignVersion, "id">,
-): boolean => designTalkedAbout(versions)?.id === id;
+): boolean => lastSeenVersionOf(versions)?.id === id;
 
 /**
  * What the family says about the version that is looked at, by the numbers on its pictures, with the way to answer and to

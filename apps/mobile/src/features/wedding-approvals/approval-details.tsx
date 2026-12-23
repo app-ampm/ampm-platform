@@ -8,10 +8,12 @@ import { versionLine } from "@/features/approvals/approvals.format";
 import { RecordPicture } from "@/features/approvals/record-picture";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
+import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
 import {
   weddingBudgetLineHref,
   weddingDesignHref,
+  weddingInvitationHref,
   weddingVendorHref,
 } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -32,6 +34,7 @@ function useRecordPage({ wedding, approval }: ApprovalOf): { href: Href; label: 
   const { canOpen: readsBudget } = useBudgetPermissions(wedding);
   const { canOpen: readsVendors } = useVendorOptionPermissions(wedding);
   const { canOpen: readsDesigns } = useDesignPermissions(wedding);
+  const { canOpen: readsInvitations } = useInvitationPermissions(wedding);
   const { entityType, entityId } = approval.opens;
   if (entityType === "hotel_enquiry" && readsEnquiries) {
     return { href: `/enquiries/${entityId}`, label: "Open the proposal" };
@@ -41,6 +44,9 @@ function useRecordPage({ wedding, approval }: ApprovalOf): { href: Href; label: 
   }
   if (entityType === "design_item" && readsDesigns) {
     return { href: weddingDesignHref(wedding.id, entityId), label: "Open the design" };
+  }
+  if (entityType === "invitation" && readsInvitations) {
+    return { href: weddingInvitationHref(wedding.id, entityId), label: "Open the invitation" };
   }
   if (entityType !== "budget_line" || !readsBudget) return null;
   return { href: weddingBudgetLineHref(wedding.id, entityId), label: "Open the budget line" };

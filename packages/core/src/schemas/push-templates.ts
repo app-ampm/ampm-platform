@@ -132,6 +132,10 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "design.note": push("A colleague left a note on a design", "Open the designs to read it."),
   "design.answered": push("A family answered about a design", "Open the designs to see it."),
   "design.written": push("A family wrote about a design", "Open the designs to read it."),
+  "invitation.answered": push(
+    "A family answered about an invitation",
+    "Open the invitations to see it.",
+  ),
   "vendor.sent": push("AMPM has vendors for you to look at", "Open it to see their work."),
   "vendor.reminder": push("AMPM is waiting to hear who you like", "Open it to choose."),
   "vendor.message": push("AMPM wrote to you about a vendor", "Open it to read it and write back."),

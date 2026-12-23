@@ -7,19 +7,22 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import {
   aboutWeddingHref,
   familyDesignsHref,
+  familyInvitationsHref,
   familyVendorsHref,
   ownWeddingHref,
   weddingBudgetHref,
 } from "./own-wedding.format";
 
 /** The parts of the family's wedding, each a page of its own. Guests join theirs later. */
-export type OwnWeddingSection = "programme" | "designs" | "vendors" | "budget" | "about";
+export type OwnWeddingSection =
+  "programme" | "designs" | "vendors" | "budget" | "invitations" | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
   { value: "designs", label: "Designs" },
   { value: "vendors", label: "Vendors" },
   { value: "budget", label: "Budget" },
+  { value: "invitations", label: "Invitations" },
   { value: "about", label: "Details" },
 ] as const satisfies readonly { readonly value: OwnWeddingSection; readonly label: string }[];
 
@@ -28,8 +31,12 @@ const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   designs: familyDesignsHref,
   vendors: familyVendorsHref,
   budget: weddingBudgetHref,
+  invitations: familyInvitationsHref,
   about: aboutWeddingHref,
 };
+
+/** The parts a demo's sample wedding hasn't: they would be refused there (permission-matrix §6). */
+const NOT_IN_THE_SAMPLE: readonly OwnWeddingSection[] = ["budget", "invitations"];
 
 /** The page of one part of one of their weddings. */
 export const sectionHref = (section: OwnWeddingSection, projectId: string): Href =>
@@ -44,7 +51,7 @@ export interface OwnWeddingTabsProps {
 /**
  * The parts of the family's wedding (App-Programme's track on a phone, Portal-Wedding's pills at a desk). A
  * tab replaces the page rather than stacking it, so back leaves the wedding. A demo's sample wedding has no
- * budget, so it has no tab for one.
+ * budget and no invitations, so it has no tab for either.
  *
  *   <OwnWeddingTabs projectId={wedding.id} section="programme" />
  */
@@ -52,7 +59,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   const router = useRouter();
   const { isWide } = useWindowClass();
   const isSample = hasSampleWedding(useMe().data);
-  const tabs = isSample ? TABS.filter(({ value }) => value !== "budget") : TABS;
+  const tabs = isSample ? TABS.filter(({ value }) => !NOT_IN_THE_SAMPLE.includes(value)) : TABS;
   const open = (value: string): void => {
     const tab = TABS.find((each) => each.value === value);
     if (tab && tab.value !== section) router.replace(sectionHref(tab.value, projectId));
@@ -60,7 +67,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   return (
     <SegmentedControl
       variant={isWide ? "tabs" : "pill"}
-      // Five of them are wider than a phone.
+      // Six of them are wider than a phone.
       scrollable={!isWide}
       accessibilityLabel="Parts of your wedding"
       options={tabs}

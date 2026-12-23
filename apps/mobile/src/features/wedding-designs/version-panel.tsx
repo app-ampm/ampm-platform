@@ -7,18 +7,19 @@ import {
   type DesignVersion,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import { isDesignVersionSeen } from "@ampm/policy";
+import { isVersionSeen } from "@ampm/policy";
 import { Card, cn, Text, useLayoutAt } from "@ampm/ui";
 
 import { DesignCover } from "@/features/designs/design-cover";
 import { writtenBy } from "@/features/designs/design-talk.format";
 import { useDesignTalk, type DesignTalk } from "@/features/designs/use-design-talk";
 import { WriteCommentSheet } from "@/features/designs/write-comment-sheet";
+import { VersionPictures } from "@/features/shown-versions/version-pictures";
 
 import { DesignButtons, type DesignAsking, type DesignButtonsProps } from "./design-buttons";
 import { FamilyTalk, isTalkedAbout } from "./family-talk";
 import type { DesignRights } from "./use-design-permissions";
-import { VersionPictures } from "./version-pictures";
+import { useDesignPictureWrites } from "./use-design-writes";
 import { DesignTitle, VersionWords } from "./version-words";
 
 export interface VersionPanelProps {
@@ -76,15 +77,17 @@ function Started(props: StartedProps) {
   const isWide = useLayoutAt("lg");
   const [shownId, show] = useState<string | null>(null);
   const picture = version.pictures.find(({ id }) => id === shownId) ?? version.pictures[0];
-  const projectId = wedding.id;
-  const isRead = rights.canReadTalk && isDesignVersionSeen(version);
-  const at = { projectId, designId: design.id, versionId: version.id, side: "staff" } as const;
-  const read = useDesignTalk(at, { enabled: isRead });
+  const of = { projectId: wedding.id, designId: design.id, versionId: version.id };
+  const writes = useDesignPictureWrites(of);
+  const isRead = rights.canReadTalk && isVersionSeen(version);
+  const read = useDesignTalk({ ...of, side: "staff" }, { enabled: isRead });
   const talk = isRead ? read : undefined;
   return (
     <Card padding="none" className={cn("md:rounded-3xl", isWide && "flex-row")} testID="design">
       <VersionPictures
-        {...{ projectId, design, version, rights, talk, picture }}
+        {...{ look: design, version, rights, writes, talk, picture }}
+        needsOne
+        example="e.g. The stage from the lawn"
         onShow={show}
         className={isWide ? "min-w-0 flex-1" : undefined}
       />

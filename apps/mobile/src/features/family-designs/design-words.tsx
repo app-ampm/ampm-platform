@@ -2,16 +2,17 @@ import { hasSampleWedding, useMe } from "@ampm/api-client";
 import type { ClientDesignDetail, ClientDesignVersion } from "@ampm/core";
 import { Callout, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
-import { useReaderId } from "@/features/approvals/use-reader-id";
 import { DesignThreads } from "@/features/designs/design-threads";
 import type { DesignTalk } from "@/features/designs/use-design-talk";
 import { WriteAboutAll } from "@/features/designs/write-about-all";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import { SettledCard } from "@/features/shown-versions/settled-card";
+import { EARLIER, isNewest, standingChip } from "@/features/shown-versions/shown-version.format";
+import { TheirAnswer } from "@/features/shown-versions/their-answer";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignAnswers } from "./design-answers";
-import { EARLIER, fromLine, standingChip, versionLine } from "./family-designs.format";
-import { SettledCard } from "./settled-card";
+import { fromLine } from "./family-designs.format";
 
 export interface DesignWordsProps {
   readonly projectId: string;
@@ -20,12 +21,6 @@ export interface DesignWordsProps {
   readonly talk: DesignTalk;
   readonly onShow: (pictureId: string) => void;
 }
-
-/** The version a design stands at for them: the newest they were shown. */
-export const isNewest = (
-  { versions }: Pick<ClientDesignDetail, "versions">,
-  { id }: Pick<ClientDesignVersion, "id">,
-): boolean => versions[0]?.id === id;
 
 /** What it is called, where it stands, who sent it and what it is for. */
 export function DesignTitle({ design, version }: Pick<DesignWordsProps, "design" | "version">) {
@@ -42,18 +37,6 @@ export function DesignTitle({ design, version }: Pick<DesignWordsProps, "design"
       <Text tone="muted">{fromLine(design, version)}</Text>
       {version.summary ? <Text>{version.summary}</Text> : null}
     </Stack>
-  );
-}
-
-/** What the family said of it, in the words of whoever answered; nothing while they have not. */
-function TheirAnswer({ version }: Pick<DesignWordsProps, "version">) {
-  const line = versionLine(version, useReaderId(), new Date());
-  if (!version.answer) return null;
-  const { comment } = version.answer;
-  return (
-    <Text tone="muted" testID="design-answer">
-      {comment ? `${line}: “${comment}”` : `${line}.`}
-    </Text>
   );
 }
 
@@ -112,7 +95,7 @@ export function DesignWords(props: DesignWordsProps) {
     <Stack gap={4.5} testID="design-words">
       <DesignTitle design={design} version={version} />
       {isSettled ? (
-        <SettledCard design={design} version={version} />
+        <SettledCard approval={design.approval} version={version} />
       ) : (
         <TheirAnswer version={version} />
       )}

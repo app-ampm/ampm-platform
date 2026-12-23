@@ -1,34 +1,16 @@
 import type { DesignDetail, DesignVersion } from "@ampm/core";
-import { Row, SegmentedControl, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { whatItIs } from "@/features/designs/design-look";
+import { fixedNote, versionChip, versionStanding } from "@/features/shown-versions/version.format";
+import { VersionTabs } from "@/features/shown-versions/version-tabs";
 
-import { designChip, fixedNote, versionChip, versionStanding } from "./designs.format";
+import { designChip } from "./designs.format";
 
-export interface VersionTabsProps {
+export interface VersionWordsProps {
   readonly design: DesignDetail;
   readonly version: DesignVersion;
   readonly onChoose: (versionId: string) => void;
-}
-
-/** One tab for each version, the newest first; its number alone while there is one. */
-function VersionTabs({ design, version, onChoose }: VersionTabsProps) {
-  if (design.versions.length === 1) {
-    return <Text weight="bold">{`Version ${version.versionNumber}`}</Text>;
-  }
-  return (
-    <SegmentedControl
-      scrollable
-      accessibilityLabel="Versions"
-      options={design.versions.map(({ id, versionNumber }) => ({
-        value: id,
-        label: `Version ${versionNumber}`,
-      }))}
-      value={version.id}
-      onChange={onChoose}
-      testID="design-versions"
-    />
-  );
 }
 
 export interface DesignTitleProps {
@@ -63,12 +45,12 @@ export function DesignTitle({ design, version }: DesignTitleProps) {
  *
  *   <VersionWords design={design} version={version} onChoose={setChosen} />
  */
-export function VersionWords({ design, version, onChoose }: VersionTabsProps) {
+export function VersionWords({ design, version, onChoose }: VersionWordsProps) {
   const { summary, answer, status } = version;
   const fixed = fixedNote(version);
   return (
     <>
-      <VersionTabs design={design} version={version} onChoose={onChoose} />
+      <VersionTabs versions={design.versions} version={version} onChoose={onChoose} />
       <Text tone="muted" testID="design-standing">
         {versionStanding(version, new Date())}
       </Text>

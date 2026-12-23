@@ -1,23 +1,16 @@
 import { Injectable } from "@nestjs/common";
-import type { DesignVersionStatus } from "@ampm/core";
+import type { VersionStatus } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
-
-/** Where a version goes, and what that writes beside it. */
-export interface VersionMove {
-  readonly status: DesignVersionStatus;
-  readonly sharedAt?: Date;
-  readonly sharedBy?: string;
-  readonly approvalId?: string;
-  readonly decidedAt?: Date;
-  readonly decidedBy?: string;
-}
+import type { VersionMove, VersionTable } from "../shown-versions/version.types.js";
 
 type Tx = Prisma.TransactionClient;
 
 /** Writes to `design_versions`; they are read with their design (`DesignsRepository`). */
 @Injectable()
-export class DesignVersionsRepository {
+export class DesignVersionsRepository implements VersionTable {
+  readonly recordType = "design_version";
+
   async create(
     data: {
       readonly designItemId: string;
@@ -49,7 +42,7 @@ export class DesignVersionsRepository {
 
   /** Moves a version on from where the caller found it. False when it has moved since. */
   async move(
-    { id, status }: { readonly id: string; readonly status: DesignVersionStatus },
+    { id, status }: { readonly id: string; readonly status: VersionStatus },
     to: VersionMove,
     actorId: string,
     tx: Tx,

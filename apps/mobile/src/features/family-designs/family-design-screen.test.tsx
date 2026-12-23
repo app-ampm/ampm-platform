@@ -213,7 +213,7 @@ describe("their answer (AC-09.1)", () => {
 
   it("is locked once it is settled, and says who said yes", async () => {
     await show(answeredDesign(STAGE, "approved"));
-    const settled = within(screen.getByTestId("design-settled"));
+    const settled = within(screen.getByTestId("settled"));
     expect(settled.getByText("This is settled")).toBeOnTheScreen();
     expect(settled.getByText(/^Kabir/)).toBeOnTheScreen();
     expect(settled.getByText(/^Version 3 is locked/)).toBeOnTheScreen();
@@ -222,7 +222,7 @@ describe("their answer (AC-09.1)", () => {
 
   it("is what they asked for while a new version is made, which is never said to be started", async () => {
     await show(answeredDesign(STAGE, "revision_requested", "Lower the lanterns"));
-    const answer = screen.getByTestId("design-answer");
+    const answer = screen.getByTestId("version-answer");
     expect(answer).toHaveTextContent(/^Kabir asked for changes on 21.Dec: “Lower the lanterns”$/);
     const standing = within(screen.getByTestId("design-standing"));
     expect(standing.getByText("Being changed")).toBeOnTheScreen();
@@ -252,6 +252,6 @@ describe("the sample of a demo (D-316)", () => {
   it("has nothing to answer on one that is settled", async () => {
     await show({ ...COLOURS, approval: null }, { me: onWedding(ME_DEMO) });
     expect(screen.queryByTestId("design-sample")).toBeNull();
-    expect(screen.getByTestId("design-settled")).toBeOnTheScreen();
+    expect(screen.getByTestId("settled")).toBeOnTheScreen();
   });
 });

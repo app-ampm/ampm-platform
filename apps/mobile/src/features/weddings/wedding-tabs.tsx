@@ -8,6 +8,7 @@ import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permi
 import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
 import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
+import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
 import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
@@ -22,6 +23,7 @@ import {
   weddingFunctionsHref,
   weddingHotelsHref,
   weddingHref,
+  weddingInvitationsHref,
   weddingPaymentsHref,
   weddingPeopleHref,
   weddingRequestsHref,
@@ -35,6 +37,7 @@ export type WeddingSection =
   | "designs"
   | "vendors"
   | "budget"
+  | "invitations"
   | "contracts"
   | "payments"
   | "requests"
@@ -55,6 +58,7 @@ const TABS: readonly Tab[] = [
   { value: "designs", label: "Designs", hrefOf: weddingDesignsHref },
   { value: "vendors", label: "Vendors", hrefOf: weddingVendorsHref },
   { value: "budget", label: "Budget", hrefOf: weddingBudgetHref },
+  { value: "invitations", label: "Invitations", hrefOf: weddingInvitationsHref },
   { value: "contracts", label: "Contracts", hrefOf: weddingContractsHref },
   { value: "payments", label: "Payments", hrefOf: weddingPaymentsHref },
   { value: "requests", label: "Requests", hrefOf: weddingRequestsHref },
@@ -77,6 +81,7 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
     designs: useDesignPermissions(wedding).canOpen,
     vendors: useVendorOptionPermissions(wedding).canOpen,
     budget: useBudgetPermissions(wedding).canOpen,
+    invitations: useInvitationPermissions(wedding).canOpen,
     contracts: useContractPermissions(wedding).canOpen,
     payments: usePaymentPermissions(wedding).canOpen,
     requests: useWeddingRequestPermissions(wedding).canOpen,

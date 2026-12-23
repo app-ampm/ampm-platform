@@ -3,13 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   designCreateRequest,
   designListItem,
-  designPictureCreateRequest,
-  designPictureUpdateRequest,
-  designShareRequest,
   designUpdateRequest,
   designVersionCreateRequest,
   designVersionUpdateRequest,
 } from "./designs";
+import { teamPictureCreateRequest, teamPictureUpdateRequest } from "./record-pictures";
+import { versionShareRequest } from "./shown-versions";
 
 const ID = "0192f3a0-7d3e-7b1a-9c2f-000000000001";
 const DESIGN = { title: "Sangeet décor", category: "render", ownerUserId: ID };
@@ -44,17 +43,17 @@ describe("a version and its pictures", () => {
 
   it("is AMPM's own picture unless it says otherwise", () => {
     const picture = { mimeType: "image/jpeg", sizeBytes: 1200 };
-    expect(designPictureCreateRequest.parse(picture).rightsStatus).toBe("owned");
-    expect(designPictureUpdateRequest.safeParse({}).success).toBe(false);
+    expect(teamPictureCreateRequest.parse(picture).rightsStatus).toBe("owned");
+    expect(teamPictureUpdateRequest.safeParse({}).success).toBe(false);
   });
 
   it("says nothing of who sees a picture: that follows its version", () => {
-    expect(designPictureUpdateRequest.safeParse({ visibility: "client" }).success).toBe(false);
+    expect(teamPictureUpdateRequest.safeParse({ visibility: "client" }).success).toBe(false);
   });
 
   it("is shared by the usual day, or one AMPM chooses", () => {
-    expect(designShareRequest.parse({})).toEqual({});
-    expect(designShareRequest.safeParse({ answerBy: "13 November" }).success).toBe(false);
+    expect(versionShareRequest.parse({})).toEqual({});
+    expect(versionShareRequest.safeParse({ answerBy: "13 November" }).success).toBe(false);
   });
 });
 

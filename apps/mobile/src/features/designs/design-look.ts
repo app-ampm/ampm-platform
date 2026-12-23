@@ -3,6 +3,9 @@ import type { SceneName } from "@ampm/ui";
 
 import { functionLook } from "@/features/wedding-functions/function-look";
 
+/** A design as far as seeing it goes: what a card or a stage needs of it, whatever else is known. */
+export type DesignLook = Pick<DesignListItem, "title" | "category" | "function">;
+
 /* What a design is of and for, as its family and the team both read and see it (CP-28, TW-40). */
 
 const CATEGORY: Readonly<Record<DesignCategory, string>> = {

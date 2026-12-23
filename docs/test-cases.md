@@ -792,7 +792,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Approve invitation version 1.
 - **Expected.** Invitation status `approved`; no recipients or tokens created; sending requires the explicit RG action in TW-41.
-- **References.** Flow 5, Flow 7; TW-41, CP-30.
+- **References.** Flow 5, Flow 7; TW-41, CP-30; D-338. The yes is automated in `apps/api/test/invitations.e2e-spec.ts`, and what the family reads after it in `apps/mobile/src/features/family-invitations/family-invitation-screen.test.tsx`. The RG's own action comes with the sending (Phase 3), and its half of this case with it.
 
 ### AC-10 Self-service and AMPM-assisted RSVP update the same guest database without duplicates
 

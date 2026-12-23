@@ -1038,18 +1038,25 @@ J,invitations,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,AM
 J,invitations,Planning,project_id,uuid,FK,,references wedding_projects,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
 J,invitations,Planning,invitation_type,string,,"save_the_date, invitation, reminder, update",one of the listed options,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
 J,invitations,Planning,title,string,,,"string, up to 255 characters",CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
-J,invitations,Planning,design_item_id,uuid,FK,,references design_items; nullable,CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
-J,invitations,Planning,channels_json,json,,,"subset of email, whatsapp, sms, print",CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
-J,invitations,Planning,status,string,,"draft, approved, scheduled, sending, sent, closed",one of the listed options,CD (a); PM (a); RG (a); SA,CLIENT,At creation,approved requires an approved version; sending creates recipients and tokens,AM-12
-J,invitations,Planning,scheduled_at,datetime,,,timestamp (UTC),RG (a),CLIENT,Optional,Send job at the scheduled time,AM-12
-J,invitations,Planning,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,AM-12
+J,invitations,Planning,design_item_id,uuid,FK,,A design of the same wedding (D-338),CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
+J,invitations,Planning,channels,array,,,"At least one of whatsapp, email, sms, print",CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
+J,invitations,Planning,status,string,,"draft, review, approved, closed","one of the listed options; (review added by D-338); scheduled / sending / sent with the sending, Phase 3","System; CD (a), PM (a) and SA put it away and bring it back",CLIENT,At creation,"Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3)",AM-12
+J,invitations,Planning,client_visible,bool,,,"true or false; written with the status, never by hand",SYS,CLIENT,Optional,True while the family may see a version of it and it is not put away (D-338),AM-12
+J,invitations,Planning,scheduled_at,datetime,,,timestamp (UTC); Phase 3,RG (a),CLIENT,Optional,Send job at the scheduled time (Phase 3),AM-12
+J,invitations,Planning,sent_at,datetime,,,timestamp (UTC); Phase 3,SYS (when the action happens),CLIENT,System,—,AM-12
 J,invitation_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,
-J,invitation_versions,Planning,invitation_id,uuid,FK,,references invitations,CD (a); PM (a); SA,CLIENT when shared,At creation,—,
-J,invitation_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",CD (a); PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),
-J,invitation_versions,Planning,content_media_id,uuid,FK,,references media_assets,CD (a); PM (a); SA,CLIENT when shared,Before status approved,—,
-J,invitation_versions,Planning,message_text,text,,,"text, up to 10,000 characters",CD (a); PM (a); SA,CLIENT,Optional,—,
-J,invitation_versions,Planning,status,string,,"draft, shared, approved, superseded",one of the listed options,CD (a); PM (a); SA,CLIENT when shared,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,
-J,invitation_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,
+J,invitation_versions,Planning,invitation_id,uuid,FK,,references invitations,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,At creation,—,
+J,invitation_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared","CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),
+J,invitation_versions,Planning,summary,text,,,"text, up to 10,000 characters; a line about it, which the guests don't read","CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,Optional,—,
+J,invitation_versions,Planning,message_text,text,,,Never together with the words for a side (D-338),"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, unless each side has its own words",—,
+J,invitation_versions,Planning,message_text_bride,text,,,Together with the groom's side's,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, when each side has its own words",—,
+J,invitation_versions,Planning,message_text_groom,text,,,Together with the bride's side's,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, when each side has its own words",—,
+J,invitation_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded, withdrawn","one of the listed options; (as design_versions, D-338)",SYS,CLIENT when shared,At creation,"shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338)",
+J,invitation_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
+J,invitation_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS,INTERNAL,System,—,
+J,invitation_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,
+J,invitation_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,
+J,invitation_versions,Planning,decided_by,uuid,FK,,"references users; whose answer settled it, whoever wrote it down",SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",
 J,invitation_recipients,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
 J,invitation_recipients,Guest operations,invitation_id,uuid,FK,,references invitations,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
 J,invitation_recipients,Guest operations,invitation_version_id,uuid,FK,,references invitation_versions,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"

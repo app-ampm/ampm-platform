@@ -1,7 +1,7 @@
 import type {
   ClientDesignDetail,
   ClientDesignItem,
-  ClientDesignPicture,
+  ShownPicture,
   ClientDesignVersion,
   DesignComment,
   MeResponse,
@@ -19,7 +19,7 @@ import { jsonResponse, ME_SUBSCRIBER, portalApi, type Handler } from "../portal/
 const id = (last: string): string => `018f0000-0000-7000-8000-0000000e${last.padStart(4, "0")}`;
 export const ISHAAN = { id: id("d1"), name: "Ishaan Sethi" };
 
-export const pictureOf = (last: string, caption: string | null): ClientDesignPicture => ({
+export const pictureOf = (last: string, caption: string | null): ShownPicture => ({
   id: id(last),
   caption,
   thumbnailUrl: `https://files.test/${last}-small.jpg`,

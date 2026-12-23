@@ -5,16 +5,17 @@ import { Button, Card, Columns, Screen, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { PicturePage } from "@/components/picture-page";
+import { DesignCover } from "@/features/designs/design-cover";
 import { DesignStage } from "@/features/designs/design-stage";
 import { PictureStrip } from "@/features/designs/picture-strip";
 import { useDesignTalk } from "@/features/designs/use-design-talk";
 import { WriteCommentSheet } from "@/features/designs/write-comment-sheet";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
+import { VersionChoice } from "@/features/shown-versions/version-choice";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignWords } from "./design-words";
-import { VersionChoice } from "./version-cards";
 
 const BACK = "Your designs";
 const BACK_LABEL = "Back to your designs";
@@ -134,7 +135,15 @@ function VersionPage({ projectId, design, version, onChoose, onBack, tabBar }: V
         />
       )}
       strip={<PictureStrip pictures={version.pictures} shownId={picture?.id} onShow={show} />}
-      versions={<VersionChoice {...{ design, version, onChoose }} />}
+      versions={
+        <VersionChoice
+          {...{ version, onChoose }}
+          versions={design.versions}
+          coverOf={({ pictures }, size) => (
+            <DesignCover design={design} url={pictures[0]?.thumbnailUrl} className={size} />
+          )}
+        />
+      }
       note={<WeddingStopNote stop={useWeddingStops()(projectId)} />}
       words={<DesignWords {...{ projectId, design, version, talk }} onShow={show} />}
     >

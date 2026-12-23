@@ -4,11 +4,12 @@ import { Card, cn, Icon, Row, StatusChip, Text, useLayoutAt } from "@ampm/ui";
 
 import { DesignCover } from "@/features/designs/design-cover";
 import { whatItIs } from "@/features/designs/design-look";
+import { versionName } from "@/features/shown-versions/version.format";
 import { weddingDesignHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import type { DesignCardProps } from "./design-card";
-import { designChip, designLine, designSpoken, versionName } from "./designs.format";
+import { designChip, designLine, designSpoken } from "./designs.format";
 import { ToAnswer } from "./to-answer";
 
 /** How many notes the team left, for a card that has the room; nothing while there is none. */

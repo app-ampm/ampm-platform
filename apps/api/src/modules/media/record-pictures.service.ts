@@ -44,7 +44,7 @@ export interface RecordPicture {
 export type RecordCover = Pick<RecordPicture, "thumbnailUrl" | "webUrl">;
 
 /** One picture of a record as the family sees it. */
-export interface ShownPicture {
+export interface ShownRecordPicture {
   readonly id: string;
   readonly ownerId: string;
   readonly caption: string | null;
@@ -58,6 +58,11 @@ export type NewPicture = Pick<
   "mimeType" | "sizeBytes" | "caption" | "rightsStatus"
 >;
 
+/** What a record needs before it is shown: a version of a design is its pictures, an invitation has words besides. */
+export interface ShowRule {
+  readonly mayHaveNone: boolean;
+}
+
 /** What the team may change of one. */
 export interface PicturePatch {
   readonly caption?: string | null | undefined;
@@ -70,8 +75,8 @@ const NOT_THERE: PictureKeys = { thumbnailKey: null, webKey: null };
 type Tx = Prisma.TransactionClient;
 
 /**
- * The pictures of a record that is shown to a family whole, or not at all: a version of a design (D-336), and later
- * of an invitation. Who sees one follows the record and is never chosen for a picture; a picture that has arrived is
+ * The pictures of a record that is shown to a family whole, or not at all: a version of a design (D-336) or of an
+ * invitation (D-338). Who sees one follows the record and is never chosen for a picture; a picture that has arrived is
  * never replaced. The module that owns the record decides who may do what, holds the record while it changes, and
  * passes the transaction it does so in.
  */
@@ -109,7 +114,7 @@ export class RecordPictures {
     ownerIds: readonly string[],
     audience: MediaAudience,
     { isFirst = false } = {},
-  ): Promise<ShownPicture[]> {
+  ): Promise<ShownRecordPicture[]> {
     const levels = visibilitiesFor(audience);
     const rows = await this.pictures.shown(ownerType, ownerIds, levels, isFirst);
     return rows.flatMap(({ thumbnailKey, webKey, ...row }) => {
@@ -166,6 +171,15 @@ export class RecordPictures {
     await this.record({ action: "delete", entityId: id, before, after: { deleted: true } }, tx);
   }
 
+  /**
+   * Begins a record with the pictures of another: those that arrived, in their order, with their captions and with who
+   * may use them. The files are the same ones, which nothing replaces or removes once they arrived; from here on each
+   * record keeps its own list. Answers how many came over, for the record's own audit event.
+   */
+  copy(from: PictureOwner, to: PictureOwner, actorId: string, tx: Tx): Promise<number> {
+    return this.pictures.copy(from, to, actorId, tx);
+  }
+
   /** Takes them away with a record that is deleted; the record's own audit event says so. */
   removeAll(owner: PictureOwner, actorId: string, tx: Tx): Promise<void> {
     return this.pictures.removeAll(owner, actorId, tx);
@@ -173,11 +187,16 @@ export class RecordPictures {
 
   /**
    * Shows them all to the family, with the record; answers which they are, for its audit event. Refuses (409) a
-   * record with none, or with one that has not arrived or that AMPM may not use yet (GP-20).
+   * record with none, unless it may have none, or with one that has not arrived or that AMPM may not use yet (GP-20).
    */
-  async show(owner: PictureOwner, actorId: string, tx: Tx): Promise<string[]> {
+  async show(
+    owner: PictureOwner,
+    actorId: string,
+    tx: Tx,
+    { mayHaveNone }: ShowRule = { mayHaveNone: false },
+  ): Promise<string[]> {
     const rows = await this.pictures.list(owner.ownerType, [owner.ownerId], tx);
-    if (rows.length === 0) throw errors.conflict("Add at least one picture first");
+    if (rows.length === 0 && !mayHaveNone) throw errors.conflict("Add at least one picture first");
     if (!rows.every(isReady)) {
       throw errors.conflict("A picture is still on its way, or couldn’t be used. Remove it first.");
     }

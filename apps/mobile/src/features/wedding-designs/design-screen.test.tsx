@@ -104,9 +104,9 @@ describe("one design of a wedding (TW-40, D-336)", () => {
     const version = versionFixture({ pictures: [pictureFixture(), SECOND_PICTURE] });
     const design = { ...DRAFTED, versions: [version] };
     await renderWithApi(pageOf(design), designsApi(priyasMe(), [design]).fetch);
-    expect(await screen.findByTestId("design-picture-words")).toHaveTextContent("From the lawn");
+    expect(await screen.findByTestId("version-picture-words")).toHaveTextContent("From the lawn");
     await fireEvent.press(screen.getByRole("radio", { name: "Picture 2 of 2" }));
-    expect(screen.getByTestId("design-picture-words")).toHaveTextContent("No caption");
+    expect(screen.getByTestId("version-picture-words")).toHaveTextContent("No caption");
   });
 
   it("says what keeps a picture from the family, on the picture", async () => {
@@ -122,7 +122,7 @@ describe("one design of a wedding (TW-40, D-336)", () => {
     expect(screen.getByText("Needs consent")).toBeOnTheScreen();
     await press("design-share");
     expect(await screen.findByText("Still being checked")).toBeOnTheScreen();
-    expect(screen.getByTestId("share-design-submit")).toBeDisabled();
+    expect(screen.getByTestId("share-version-submit")).toBeDisabled();
   });
 
   it("says so when nobody has started it, and what a finished one is", async () => {

@@ -9,6 +9,8 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignsTitle } from "../family-designs/designs-title";
 import { FamilyDesigns } from "../family-designs/family-designs";
+import { FamilyInvitations } from "../family-invitations/family-invitations";
+import { InvitationsTitle } from "../family-invitations/invitations-title";
 import { FamilyVendors } from "../family-vendors/family-vendors";
 import { VendorsTitle } from "../family-vendors/vendors-title";
 
@@ -30,7 +32,7 @@ interface HeaderProps {
 /** What a part of it is about, for one that has more to say than the days and the place. */
 const TITLES: Readonly<
   Partial<Record<OwnWeddingSection, ComponentType<{ readonly projectId: string }>>>
-> = { designs: DesignsTitle, vendors: VendorsTitle };
+> = { designs: DesignsTitle, vendors: VendorsTitle, invitations: InvitationsTitle };
 
 function Title({
   wedding,
@@ -77,6 +79,7 @@ const SECTIONS = {
   designs: FamilyDesigns,
   vendors: FamilyVendors,
   budget: FamilyBudget,
+  invitations: FamilyInvitations,
   about: AboutWedding,
 } as const;
 
@@ -91,7 +94,8 @@ export interface OwnWeddingScreenProps {
 /**
  * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), what is designed for it at
  * `/portal/wedding/designs` (CP-28, D-337), its vendors at `/portal/wedding/vendors` (CP-26, D-333), its budget at
- * `/portal/wedding/budget` (CP-24, D-326), and what is settled of it at `/portal/wedding/about` (CP-21, D-315).
+ * `/portal/wedding/budget` (CP-24, D-326), what their guests will be sent at `/portal/wedding/invitations` (CP-30,
+ * D-338), and what is settled of it at `/portal/wedding/about` (CP-21, D-315).
  * Read only: a change is asked for (CP-36). Not under way, it says so first.
  *
  *   <OwnWeddingScreen weddings={items} weddingId={wedding} section="programme" tabBar={<AppTabBar />} />

@@ -117,11 +117,11 @@ describe("the pictures of a draft", () => {
     jest.mocked(pickFile).mockResolvedValue({ ...picked, sizeBytes: 5 });
     const api = await open(DRAFTED);
     await press("picture-add");
-    expect(screen.getByTestId("design-picture-submit")).toBeDisabled();
-    await press("design-picture-choose");
+    expect(screen.getByTestId("version-picture-submit")).toBeDisabled();
+    await press("version-picture-choose");
     expect(await screen.findByText("gate.jpg")).toBeOnTheScreen();
-    await type("design-picture-caption", "From the gate");
-    await press("design-picture-submit");
+    await type("version-picture-caption", "From the gate");
+    await press("version-picture-submit");
     expect(await screen.findByText("Picture added")).toBeOnTheScreen();
     expect(sentBy(api)).toEqual([
       [
@@ -137,17 +137,17 @@ describe("the pictures of a draft", () => {
     jest.mocked(pickFile).mockResolvedValue({ ...picked, sizeBytes: 5e9 });
     const api = await open(DRAFTED);
     await press("picture-add");
-    await press("design-picture-choose");
+    await press("version-picture-choose");
     expect(await screen.findByText(/MB limit$/)).toBeOnTheScreen();
-    expect(screen.getByTestId("design-picture-submit")).toBeDisabled();
+    expect(screen.getByTestId("version-picture-submit")).toBeDisabled();
     expect(written(api)).toEqual([]);
   });
 
   it("changes what is said of one, and only that", async () => {
     const api = await open(DRAFTED);
     await press("picture-change");
-    await type("design-picture-caption", "From the lake");
-    await press("design-picture-save");
+    await type("version-picture-caption", "From the lake");
+    await press("version-picture-save");
     const path = `${ofDraft}/pictures/${pictureFixture().id}`;
     await waitFor(() =>
       expect(sentBy(api)).toEqual([[`PATCH ${path}`, { caption: "From the lake" }]]),
@@ -175,7 +175,7 @@ describe("with the family", () => {
     await fireEvent.press(await screen.findByRole("tab", { name: "Version 3" }));
     await press("design-share");
     expect(await screen.findByText(/It takes the place of version 2/)).toBeOnTheScreen();
-    await press("share-design-submit");
+    await press("share-version-submit");
     expect(await screen.findByText("The family is asked about Sangeet stage")).toBeOnTheScreen();
     expect(sentBy(api)).toEqual([[`POST ${own(design)}/versions/${DRAFT.id}/share`, {}]]);
   });
@@ -185,9 +185,9 @@ describe("with the family", () => {
     const routes = { [`${ofDraft}/share`]: () => failure("conflict", 409, message) };
     await open(DRAFTED, designsApi(priyasMe(), [DRAFTED], routes));
     await press("design-share");
-    await press("share-design-submit");
+    await press("share-version-submit");
     expect(await screen.findByText(message)).toBeOnTheScreen();
-    expect(screen.getByTestId("share-design-submit")).toBeOnTheScreen();
+    expect(screen.getByTestId("share-version-submit")).toBeOnTheScreen();
   });
 
   it("asks before one is taken back", async () => {

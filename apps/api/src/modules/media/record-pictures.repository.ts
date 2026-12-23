@@ -34,6 +34,19 @@ const SHOWN_SELECT = {
 
 export type ShownPictureRow = Prisma.MediaAssetGetPayload<{ select: typeof SHOWN_SELECT }>;
 
+/** What a picture is, whoever's list it is in. */
+const COPIED_SELECT = {
+  kind: true,
+  storageKey: true,
+  thumbnailKey: true,
+  webKey: true,
+  mimeType: true,
+  sizeBytes: true,
+  scanStatus: true,
+  caption: true,
+  rightsStatus: true,
+} as const satisfies Prisma.MediaAssetSelect;
+
 const IN_ORDER = [
   { sortOrder: "asc" },
   { id: "asc" },
@@ -113,6 +126,25 @@ export class RecordPicturesRepository {
       _max: { sortOrder: true },
     });
     return { count: _count, next: (_max.sortOrder ?? -1) + 1 };
+  }
+
+  /** Writes another record's pictures down for this one, as the team's own again; only those that arrived. */
+  async copy(
+    from: PictureOwner,
+    to: PictureOwner,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    const rows = await tx.mediaAsset.findMany({
+      where: { ...from, kind: "image", scanStatus: "clean", deletedAt: null },
+      orderBy: [...IN_ORDER],
+      select: COPIED_SELECT,
+    });
+    const by = { visibility: "internal", uploadedBy: actorId, createdBy: actorId } as const;
+    const { count } = await tx.mediaAsset.createMany({
+      data: rows.map((row, sortOrder) => ({ ...row, ...to, ...by, sortOrder })),
+    });
+    return count;
   }
 
   /** Who sees a record's pictures, all of them at once. */

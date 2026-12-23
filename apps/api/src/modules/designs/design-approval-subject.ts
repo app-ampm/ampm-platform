@@ -8,11 +8,12 @@ import {
   type ApprovalRecord,
   type ApprovalSubject,
 } from "../approvals/approval-registry.js";
-import { ApprovalRequests } from "../approvals/approval-requests.service.js";
 import { MediaService } from "../media/media.service.js";
+import { VersionSharing } from "../shown-versions/version-sharing.service.js";
+import { versionIn } from "../shown-versions/version.types.js";
 import { DesignNotices } from "./design-notices.js";
-import { DesignSharing } from "./design-sharing.service.js";
-import { DesignWrites, versionOf, type HeldDesign } from "./design-writes.service.js";
+import { DesignVersionsRepository } from "./design-versions.repository.js";
+import { DesignWrites, versionsOf, type HeldDesign } from "./design-writes.service.js";
 import { DesignsRepository, type DesignRow } from "./designs.repository.js";
 
 type Tx = Prisma.TransactionClient;
@@ -29,8 +30,8 @@ export class DesignApprovalSubject implements ApprovalSubject, OnModuleInit {
     private readonly registry: ApprovalRegistry,
     private readonly designs: DesignsRepository,
     private readonly writes: DesignWrites,
-    private readonly sharing: DesignSharing,
-    private readonly requests: ApprovalRequests,
+    private readonly table: DesignVersionsRepository,
+    private readonly versions: VersionSharing,
     private readonly notices: DesignNotices,
     private readonly media: MediaService,
   ) {}
@@ -64,7 +65,8 @@ export class DesignApprovalSubject implements ApprovalSubject, OnModuleInit {
   }
 
   async assertAnswerable(recordId: string): Promise<void> {
-    const { status } = versionOf(await this.require(recordId), recordId);
+    const { versions } = await this.require(recordId);
+    const { status } = versionIn(versions, recordId);
     if (status !== "shared") throw errors.conflict("AMPM is no longer asking about this design");
   }
 
@@ -74,29 +76,14 @@ export class DesignApprovalSubject implements ApprovalSubject, OnModuleInit {
   }
 
   async settle(outcome: ApprovalOutcome, tx: Tx): Promise<void> {
-    const { recordId, decision: status, approverUserId, recordedBy } = outcome;
-    const held = await this.hold(recordId, tx);
-    const version = versionOf(held.design, recordId);
-    const actorId = recordedBy ?? approverUserId;
-    if (status === "approved") await this.endEarlierYes(held, version.approvalId, actorId);
-    const to = { status, decidedAt: new Date(), decidedBy: approverUserId };
-    await this.sharing.move(held, version, to, actorId);
-    await this.writes.stand(held, actorId);
+    const held = await this.hold(outcome.recordId, tx);
+    await this.versions.settle(this.table, versionsOf(held), outcome);
+    await this.writes.stand(held, outcome.recordedBy ?? outcome.approverUserId);
   }
 
   async announce({ recordId, recordedBy, requestedByUserId }: ApprovalOutcome): Promise<void> {
     const design = await this.designs.ofVersion(recordId);
     if (design) await this.notices.answered(design, { recordedBy, askedBy: requestedByUserId });
-  }
-
-  /** The version they had agreed to gives way to the one they agree to now. */
-  private async endEarlierYes(held: HeldDesign, approvalId: string | null, actorId: string) {
-    const earlier = held.design.versions.find(({ status }) => status === "approved");
-    if (!earlier) return;
-    if (earlier.approvalId !== null && approvalId !== null) {
-      await this.requests.giveWay(earlier.approvalId, approvalId, actorId, held.tx);
-    }
-    await this.sharing.move(held, earlier, { status: "superseded" }, actorId);
   }
 
   private async hold(versionId: string, tx: Tx): Promise<HeldDesign> {

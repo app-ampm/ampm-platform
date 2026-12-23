@@ -1877,20 +1877,27 @@ erDiagram
         uuid project_id FK
         string invitation_type "enum save_the_date / invitation / reminder / update"
         string title "CLIENT"
-        uuid design_item_id FK "nullable"
-        json channels_json "email, whatsapp, sms, print"
-        string status "enum draft / approved / scheduled / sending / sent / closed"
-        datetime scheduled_at
-        datetime sent_at
+        uuid design_item_id FK "nullable; one of the same wedding's designs"
+        array channels "whatsapp, email, sms, print; at least one"
+        string status "enum draft / review / approved / closed (review added by D-338); scheduled / sending / sent with the sending, Phase 3"
+        bool client_visible "written with the status, never by hand"
+        datetime scheduled_at "Phase 3"
+        datetime sent_at "Phase 3"
     }
     invitation_versions {
         uuid id PK
         uuid invitation_id FK
         int version_number
-        uuid content_media_id FK
-        text message_text "CLIENT"
-        string status "enum draft / shared / approved / superseded"
-        uuid approval_id FK
+        text summary "a line about it, which the guests don't read"
+        text message_text "CLIENT; the words for everyone, or empty"
+        text message_text_bride "CLIENT; the words for the bride's side"
+        text message_text_groom "CLIENT; the words for the groom's side"
+        string status "enum draft / shared / revision_requested / approved / rejected / superseded / withdrawn (as design_versions, D-338)"
+        datetime shared_at
+        uuid shared_by FK "set exactly with shared_at"
+        uuid approval_id FK "one approval for each version"
+        datetime decided_at
+        uuid decided_by FK "whose answer settled it, whoever wrote it down"
     }
     invitation_recipients {
         uuid id PK
@@ -1994,6 +2001,7 @@ erDiagram
 
 Notes:
 
+- **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. `invitation_recipients` and `rsvp_tokens` come with the sending (Phase 3).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
 - **One token per family group** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.

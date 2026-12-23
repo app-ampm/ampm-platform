@@ -25,6 +25,7 @@ import { seedWeddingBudget } from "./seed-wedding-budget.js";
 import { seedWeddingContracts } from "./seed-wedding-contracts.js";
 import { seedWeddingPayments } from "./seed-wedding-payments.js";
 import { seedWeddingDesigns } from "./seed-wedding-designs.js";
+import { seedWeddingInvitations } from "./seed-wedding-invitations.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
 import { seedWeddingRequests } from "./seed-wedding-requests.js";
 import { seedWeddingVendorDelivery } from "./seed-wedding-vendor-delivery.js";
@@ -208,6 +209,7 @@ async function main(): Promise<void> {
   await seedWeddingVendorPrices(prisma, wedding);
   await seedWeddingVendorDelivery(prisma, wedding);
   await seedWeddingDesigns(prisma, wedding);
+  await seedWeddingInvitations(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
   await keepSampleArt(new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", ""));

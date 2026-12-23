@@ -2,11 +2,11 @@ import type {
   DesignComment,
   DesignDetail,
   DesignListItem,
-  DesignPicture,
+  TeamPicture,
   DesignVersion,
   MeResponse,
 } from "@ampm/core";
-import { designCurrent } from "@ampm/policy";
+import { currentVersionOf } from "@ampm/policy";
 
 import { ok, type Route } from "../../test/api";
 import { functionRoutes, SANGEET } from "../wedding-functions/wedding-functions.test-utils";
@@ -33,7 +33,7 @@ export const STARTED_ID = id("0103");
 export const NEW_PICTURE_ID = id("0303");
 const NOTED_AT = "2026-11-05T06:30:00.000Z";
 
-export const pictureFixture = (overrides: Partial<DesignPicture> = {}): DesignPicture => ({
+export const pictureFixture = (overrides: Partial<TeamPicture> = {}): TeamPicture => ({
   id: id("0301"),
   caption: "From the lawn",
   scanStatus: "clean",
@@ -135,7 +135,7 @@ export const EVERY = [WITH_FAMILY, AGREED, DRAFTED, NOT_STARTED, AWAY] as const;
 
 /** A design as the list shows it. */
 export function listed({ versions, ...design }: DesignDetail): DesignListItem {
-  const newest = designCurrent(versions);
+  const newest = currentVersionOf(versions);
   if (!newest) return { ...design, current: null };
   const { pictures, updatedAt: _, ...version } = newest;
   const first = pictures[0];
@@ -180,7 +180,7 @@ function versionRoutes(design: DesignDetail, version: DesignVersion): [string, R
     () => ok(design),
   ]);
   const added = pictureFixture({ id: NEW_PICTURE_ID, scanStatus: "pending" });
-  const ofPicture = ({ id: pictureId, ...picture }: DesignPicture): [string, Route][] => [
+  const ofPicture = ({ id: pictureId, ...picture }: TeamPicture): [string, Route][] => [
     [
       `${own}/pictures/${pictureId}`,
       (init) => ok(init?.method === "DELETE" ? { id: pictureId } : { id: pictureId, ...picture }),

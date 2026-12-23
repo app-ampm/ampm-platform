@@ -273,6 +273,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   budget: "wallet",
   vendor: "truck",
   design: "image",
+  invitation: "mail",
   task: "list-checks",
 };
 

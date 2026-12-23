@@ -138,10 +138,27 @@ async function removeTestDesigns(
   await prisma.designItem.deleteMany({ where: design });
 }
 
+/** Removes what these weddings' guests were to be sent, with the pictures: before the designs and the approvals it names. */
+async function removeTestInvitations(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const invitation = { project };
+  const rows = await prisma.invitationVersion.findMany({
+    where: { invitation },
+    select: { id: true },
+  });
+  const ownerId = { in: rows.map(({ id }) => id) };
+  await prisma.mediaAsset.deleteMany({ where: { ownerType: "invitation_version", ownerId } });
+  await prisma.invitationVersion.deleteMany({ where: { invitation } });
+  await prisma.invitation.deleteMany({ where: invitation });
+}
+
 /** Removes what the families of the test weddings whose name starts so were asked, with their answers and the budgets that name them. */
 export async function removeTestApprovals(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestBudgets(prisma, prefix);
+  await removeTestInvitations(prisma, project);
   await removeTestDesigns(prisma, project);
   await prisma.approvalDecision.deleteMany({ where: { approval: { project } } });
   await prisma.approval.updateMany({ where: { project }, data: { supersededByApprovalId: null } });
