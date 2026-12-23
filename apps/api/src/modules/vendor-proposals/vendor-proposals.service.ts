@@ -14,7 +14,11 @@ import { staffId, type Principal } from "../../policy/principal.types.js";
 import { BudgetVendorPrices } from "../budget/budget-vendor-prices.service.js";
 import { assertValidUntilAhead } from "../consultancy/day-checks.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { assertOnWedding, OptionWrites, type HeldOption } from "./option-writes.service.js";
+import {
+  assertOnWedding,
+  OptionWrites,
+  type HeldOption,
+} from "../vendors/options/option-writes.service.js";
 import { VendorQuotesRepository } from "./quotes/vendor-quotes.repository.js";
 import { reachesCosts } from "./vendor-proposal-keys.js";
 import {

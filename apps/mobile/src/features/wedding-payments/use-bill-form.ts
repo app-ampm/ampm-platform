@@ -24,6 +24,7 @@ import {
   BILL_LABELS,
   billBody,
   billChanges,
+  billOf,
   checkBill,
   draftFromBill,
   sideOf,
@@ -35,7 +36,7 @@ import { useBillChoices, type BillChoices } from "./use-bill-choices";
 
 export interface BillSheetProps {
   readonly wedding: WeddingProjectStaffView;
-  /** A bill to change, or the side a new one is from; null while the sheet is closed. */
+  /** A bill to change, or who a new one is from; null while the sheet is closed. */
   readonly target: BillTarget | null;
   readonly onClose: () => void;
 }
@@ -89,12 +90,13 @@ export function useBillForm(props: BillSheetProps): BillForm {
   const isOpen = props.target !== null;
   const target = useLast(props.target) ?? "vendor";
   const side = sideOf(target);
-  const bill = typeof target === "string" ? null : target;
+  const bill = billOf(target);
   const { save, isPending } = useSaveBill(props, bill);
   const sheet = useSheetDraft(isOpen, target, draftFromBill);
   const { draft, patch, showErrors, setShowErrors } = sheet;
   const { blocked, fieldRef } = useBlockedSave(BILL_LABELS, BILL_FIELD_ORDER);
-  const check = () => checkBill(draft, side, indiaDay(new Date()));
+  const choices = useBillChoices(props.wedding, target, isOpen);
+  const check = () => checkBill(draft, side, indiaDay(new Date()), choices.vendors.length > 0);
   const submit = (): void => {
     if (!isOpen || isPending) return;
     const errors = check();
@@ -108,7 +110,7 @@ export function useBillForm(props: BillSheetProps): BillForm {
     draft,
     patch,
     errors: showErrors ? check() : {},
-    ...useBillChoices(props.wedding, target, isOpen),
+    ...choices,
     fieldRef,
     isPending,
     submit,

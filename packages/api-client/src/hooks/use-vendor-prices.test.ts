@@ -167,17 +167,16 @@ describe("what is changed", () => {
       [`${proposals}/${ID}/share`, expect.objectContaining({ method: "POST", body })],
       [`${proposals}/${ID}/withdraw`, expect.objectContaining({ method: "POST" })],
     ]);
-    const ending = [
-      share,
-      withdraw,
-      useMutationOf(() => useCancelVendorOption(PROJECT, ID)),
-      useMutationOf(() => useRecordVendorAnswer(PROJECT, ID)),
-    ];
+    const ending = [share, withdraw, useMutationOf(() => useRecordVendorAnswer(PROJECT, ID))];
     for (const { onSettled } of ending) {
       seen.invalidated = [];
       onSettled?.();
       expect(seen.invalidated).toEqual(AND_BUDGET);
     }
+    // A contract nobody signed ends with the vendor, too (D-335).
+    seen.invalidated = [];
+    useMutationOf(() => useCancelVendorOption(PROJECT, ID)).onSettled?.();
+    expect(seen.invalidated).toEqual([...AND_BUDGET, [...KEY, "contracts"]]);
   });
 
   it("takes a quote off, and sends each file as its bytes", async () => {

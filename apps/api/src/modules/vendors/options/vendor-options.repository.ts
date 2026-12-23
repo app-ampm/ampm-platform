@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { VendorAssignmentStatus, VendorDecision } from "@ampm/core";
+import { VENDOR_GOING_AHEAD, type VendorAssignmentStatus, type VendorDecision } from "@ampm/core";
 
 import type { RecordScope } from "../../../db/scoping.js";
 import { PrismaService } from "../../../db/prisma.service.js";
@@ -28,6 +28,8 @@ const OPTION_SELECT = {
   cancelReason: true,
   internalNotes: true,
   isPick: true,
+  shareContact: true,
+  completionConfirmedAt: true,
   categoryId: true,
   createdBy: true,
   updatedAt: true,
@@ -46,6 +48,7 @@ const OPTION_SELECT = {
   project: { select: { accountId: true, dateFrom: true, dateTo: true } },
   decider: NAMED,
   recorder: NAMED,
+  finisher: NAMED,
 } as const satisfies Prisma.VendorAssignmentSelect;
 
 export type VendorOptionRow = Prisma.VendorAssignmentGetPayload<{ select: typeof OPTION_SELECT }>;
@@ -89,10 +92,13 @@ export interface OptionPatch {
   readonly presentedAt?: Date;
   readonly presentedBy?: string;
   readonly remindedAt?: Date;
+  readonly shareContact?: boolean;
+  readonly completionConfirmedAt?: Date;
+  readonly completionConfirmedBy?: string;
 }
 
 /** What the family goes ahead with: these keep a vendor's days. */
-const GOING_AHEAD: VendorAssignmentStatus[] = ["selected", "contracted", "delivering"];
+const GOING_AHEAD: VendorAssignmentStatus[] = [...VENDOR_GOING_AHEAD];
 /** Still the wedding's: neither turned down nor cancelled. */
 const STANDING: VendorAssignmentStatus[] = ["option", "shortlisted", ...GOING_AHEAD, "completed"];
 
@@ -272,6 +278,23 @@ export class VendorOptionsRepository {
       select: { createdBy: true, vendor: { select: { name: true } } },
     });
     return rows.map(({ createdBy, vendor }) => ({ createdBy, vendorName: vendor.name }));
+  }
+
+  /** The weddings whose families chose these vendors, of those in reach, by the day each begins. */
+  async chosen(
+    vendorIds: readonly string[],
+    { where, isDemo }: RecordScope,
+  ): Promise<(VendorWeddingRow & { readonly vendorId: string })[]> {
+    return this.prisma.vendorAssignment.findMany({
+      where: {
+        ...where,
+        vendorId: { in: [...vendorIds] },
+        status: { in: [...GOING_AHEAD, "completed"] },
+        project: { deletedAt: null, ...(isDemo === undefined ? {} : { isDemo }) },
+      },
+      orderBy: [{ project: { dateFrom: "asc" } }, { id: "asc" }],
+      select: { ...WEDDING_SELECT, vendorId: true },
+    });
   }
 
   /** Whether a vendor was ever put on a wedding, whatever became of it. */

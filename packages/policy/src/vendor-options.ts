@@ -4,6 +4,7 @@ import type { PolicyPrincipal } from "./engine";
 import { canTransition, hasTransition } from "./transitions";
 
 const ENTITY = "vendor_assignment";
+const UNDECIDED: readonly VendorAssignmentStatus[] = ["option", "shortlisted"];
 const DECISIONS: readonly VendorDecision[] = ["interested", "shortlisted", "selected", "declined"];
 
 /** "Interested" keeps an option where it is, so it is said by whoever may shortlist it. */
@@ -18,6 +19,8 @@ const moveOf = (decision: VendorDecision): Exclude<VendorDecision, "interested">
  * vendorDecisionsFrom("shortlisted"); // ["selected", "declined"]
  */
 export function vendorDecisionsFrom(status: VendorAssignmentStatus): readonly VendorDecision[] {
+  // A signed vendor goes back to chosen when its contract ends (D-335): that is the System's move, never an answer.
+  if (!UNDECIDED.includes(status)) return [];
   return DECISIONS.filter((decision) => {
     if (decision === "interested") return status === "option";
     return decision !== status && hasTransition(ENTITY, status, decision);

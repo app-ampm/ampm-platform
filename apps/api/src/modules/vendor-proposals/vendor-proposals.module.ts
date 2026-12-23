@@ -11,7 +11,6 @@ import { ProjectsModule } from "../projects/projects.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
 import { ClientVendorProposalsController } from "./client-vendor-proposals.controller.js";
 import { ClientVendorProposals } from "./client-vendor-proposals.service.js";
-import { OptionWrites } from "./option-writes.service.js";
 import { VendorQuoteFiles } from "./quotes/vendor-quote-files.service.js";
 import { VendorQuotesController } from "./quotes/vendor-quotes.controller.js";
 import { VendorQuotesRepository } from "./quotes/vendor-quotes.repository.js";
@@ -52,7 +51,6 @@ import { VendorProposals } from "./vendor-proposals.service.js";
   ],
   providers: [
     WeddingsFeatureGuard,
-    OptionWrites,
     VendorQuotesRepository,
     VendorQuotes,
     VendorQuoteFiles,

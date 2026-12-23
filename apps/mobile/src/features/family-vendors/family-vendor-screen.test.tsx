@@ -4,7 +4,7 @@ import { setAccessToken } from "@/lib/session";
 
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { familyVendorsHref } from "../own-weddings/own-wedding.format";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { jsonResponse, ME_DEMO } from "../portal/portal.fixtures";
@@ -111,6 +111,18 @@ describe("who they are and what they cost", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("vendor-work")).toBeNull();
     expect(screen.queryByTestId("vendor-price-amount")).toBeNull();
+  });
+
+  it("says whom to ring only where AMPM shares it with them", async () => {
+    await show(CHOSEN);
+    expect(screen.queryByTestId("vendor-ring")).toBeNull();
+    await screen.unmount();
+    const contact = { contactName: "Booking desk", phone: "+911234567041", email: null };
+    await show({ ...CHOSEN, contact });
+    const ring = within(screen.getByTestId("vendor-ring"));
+    expect(ring.getByText("Who to ring")).toBeOnTheScreen();
+    expect(ring.getByText("Booking desk")).toBeOnTheScreen();
+    expect(ring.getByLabelText("Call Booking desk")).toBeOnTheScreen();
   });
 
   it("opens the file AMPM put with the price", async () => {

@@ -1,5 +1,6 @@
-import { isFeatureOn, useMe, useStaffAccess } from "@ampm/api-client";
+import { isFeatureOn, staffPolicyPrincipal, useMe, useStaffAccess } from "@ampm/api-client";
 import { WEDDINGS_FEATURE } from "@ampm/core";
+import { canReadVendorWork } from "@ampm/policy";
 
 const PROFILES = "vendors.vendor_profiles_client_fields";
 const CONTACTS = "vendors.vendor_contacts";
@@ -38,6 +39,8 @@ export interface VendorPermissions {
   readonly canEditCategories: boolean;
   /** The weddings a vendor was offered for, or those of them they work on. */
   readonly canReadWeddings: boolean;
+  /** What each does over all of AMPM's weddings, and whether its contract is signed. */
+  readonly canReadWork: boolean;
   /** What a vendor asked for them. */
   readonly canReadQuotes: boolean;
 }
@@ -53,6 +56,7 @@ export function useVendorPermissions(): VendorPermissions {
   const access = useStaffAccess();
   const me = useMe().data;
   const isOpen = isFeatureOn(me, WEDDINGS_FEATURE);
+  const principal = me ? staffPolicyPrincipal(me) : null;
   const may = (key: string): boolean => isOpen && access.can(key);
   const part = (key: string): PartPermission => ({
     canRead: may(`${key}.read`),
@@ -73,6 +77,7 @@ export function useVendorPermissions(): VendorPermissions {
     },
     canEditCategories: may(`${CATEGORIES}.update`),
     canReadWeddings: isOpen && access.holds(`${WEDDINGS}.read`),
+    canReadWork: isOpen && principal !== null && canReadVendorWork(principal),
     canReadQuotes: isOpen && access.holds(`${QUOTES}.read`),
   };
 }

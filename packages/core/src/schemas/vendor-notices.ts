@@ -44,4 +44,10 @@ export const VENDOR_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "vendors",
     "beside",
   ),
+  "vendor.contract_signed": say(
+    "A vendor’s contract is signed",
+    "Open the wedding’s vendors to see who it is.",
+    "vendors",
+    "beside",
+  ),
 };

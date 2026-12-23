@@ -10,7 +10,8 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { useReadVendorPricesAgain, weddingVendorsPath } from "./use-vendor-options";
+import { useReadVendorPricesAgain } from "./use-vendor-options";
+import { weddingVendorsPath } from "./vendor-keys";
 
 /*
  * What a family said of a vendor on a call or in a message, written down by AMPM (AC-08.4, P-9, D-330): whose answer it

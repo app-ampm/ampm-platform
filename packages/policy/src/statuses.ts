@@ -142,6 +142,13 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "declined",
     ],
   },
+  // Accepted is not the end: the Project Manager sends back what turns out wrong until the vendor is finished (D-335).
+  vendor_deliverable: {
+    ...PLAIN,
+    heading: "Vendor deliverable",
+    terminal: [],
+    statuses: ["pending", "in_progress", "delivered", "accepted", "rejected"],
+  },
   function: {
     ...PLAIN,
     heading: "Function status and readiness",
@@ -207,7 +214,7 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
   hotel_info_request: {
     ...PLAIN,
     heading: "Hotel information request",
-    // D-188 §2: merged is left only by the reopen row (§7 line 512); rejected and revoked are final.
+    // D-188 §2: merged is left only by the reopen row (§7 line 524); rejected and revoked are final.
     // Expiry is worked out from expires_at, never a status. Keep in step with core hotelInfoRequestStatus.
     terminal: ["merged", "rejected", "revoked"],
     statuses: [

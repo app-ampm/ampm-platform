@@ -7,6 +7,7 @@ import { VendorContactFacts } from "@/features/vendors/vendor-contact-facts";
 import { VendorNotesFacts } from "@/features/vendors/vendor-notes-facts";
 import { VendorPart } from "@/features/vendors/vendor-part";
 
+import { ShareContact } from "./share-contact";
 import type { VendorOptionRights } from "./use-vendor-option-permissions";
 
 interface OptionPartProps {
@@ -14,14 +15,19 @@ interface OptionPartProps {
   readonly option: VendorOptionItem;
 }
 
-/** Who to ring about this wedding. */
-function OptionContact({ projectId, option }: OptionPartProps) {
+/** Who to ring about this wedding, and whether its family sees it too. */
+function OptionContact({
+  projectId,
+  option,
+  canShare,
+}: OptionPartProps & { readonly canShare: boolean }) {
   const contact = useVendorOptionContact(projectId, option.id);
   return (
     <VendorPart title="Contact" query={contact} testID="option-contact">
       {(it) => (
         <Panel title="Contact" testID="option-contact">
           <VendorContactFacts contact={it} name={option.vendor.name} />
+          <ShareContact {...{ projectId, option, canShare }} contact={it} />
         </Panel>
       )}
     </VendorPart>
@@ -45,17 +51,19 @@ function OptionOpinion({ projectId, option }: OptionPartProps) {
 }
 
 export interface OptionTeamPartsProps extends OptionPartProps {
-  readonly rights: Pick<VendorOptionRights, "canRing" | "canReadOpinion">;
+  readonly rights: Pick<VendorOptionRights, "canRing" | "canShareContact" | "canReadOpinion">;
 }
 
 /**
- * What the family never reads of a vendor: who to ring, the team's note for this wedding, and what the team thinks
+ * What the family never reads of a vendor unless AMPM shows it: who to ring, the team's note for this wedding, and what the team thinks
  * of it. What few people read is not even asked for otherwise.
  */
 export function OptionTeamParts({ projectId, option, rights }: OptionTeamPartsProps) {
   return (
     <>
-      {rights.canRing ? <OptionContact projectId={projectId} option={option} /> : null}
+      {rights.canRing ? (
+        <OptionContact {...{ projectId, option }} canShare={rights.canShareContact} />
+      ) : null}
       <InternalPanel testID="option-team-notes">
         <Stack>
           <Text variant="label">Notes for this wedding</Text>

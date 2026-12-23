@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isoDateTime, optionalText, page, cursorQuery, storableText, uuid } from "./common";
+import { isoDateTime, optionalText, cursorQuery, storableText, uuid } from "./common";
 import { vendorAvailabilityAnswer } from "./vendor-availability";
 import { vendorCategoryName, vendorStatus } from "./vendors";
 
@@ -22,6 +22,23 @@ export const vendorAssignmentStatus = z.enum([
   "declined",
 ]);
 export type VendorAssignmentStatus = z.infer<typeof vendorAssignmentStatus>;
+
+/** What the family goes ahead with: these are chosen and AMPM works with them until they are finished. */
+export const VENDOR_GOING_AHEAD = ["selected", "contracted", "delivering"] as const;
+
+/**
+ * Whether the family chose this vendor and AMPM still works with it: from then on a contract can be written with it,
+ * and what it brings can be listed.
+ *
+ * @example
+ * isVendorGoingAhead("contracted"); // true
+ */
+export const isVendorGoingAhead = (status: VendorAssignmentStatus): boolean =>
+  VENDOR_GOING_AHEAD.some((ahead) => ahead === status);
+
+/** Whether this vendor can send AMPM an invoice: once chosen, and still when it is finished or was taken off. */
+export const canVendorInvoice = (status: VendorAssignmentStatus): boolean =>
+  isVendorGoingAhead(status) || status === "completed" || status === "cancelled";
 
 /**
  * What a family can say of a vendor they were shown (SPEC §5). Interested keeps it an option; shortlisted, selected
@@ -92,6 +109,8 @@ const optionFields = {
     .nullable(),
   /** The one AMPM would choose, of those offered for the same work; the family is told so (D-332). */
   isPick: z.boolean(),
+  /** The family sees whom to ring there, because AMPM decided so for this wedding (Q4, D-335). */
+  isContactShared: z.boolean(),
   /** Why AMPM took it off the wedding; the team's own. */
   cancelReason: z.string().nullable(),
   /** RESTRICTED-NOTES: the team's own, never sent to the family. */
@@ -248,10 +267,6 @@ export const vendorWedding = z
   })
   .strict();
 export type VendorWedding = z.infer<typeof vendorWedding>;
-
-/** The newest wedding first, of those its reader reaches. */
-export const vendorWeddingPage = page(vendorWedding);
-export type VendorWeddingPage = z.infer<typeof vendorWeddingPage>;
 
 export const vendorWeddingQuery = cursorQuery.extend({ cursor: uuid.optional() });
 export type VendorWeddingQuery = z.infer<typeof vendorWeddingQuery>;

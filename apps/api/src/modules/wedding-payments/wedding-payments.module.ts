@@ -31,6 +31,7 @@ import { PaymentNotices } from "./payment-notices.js";
 import { PaymentReads } from "./payment-reads.service.js";
 import { PaymentReminders } from "./payment-reminders.service.js";
 import { PaymentWrites } from "./payment-writes.service.js";
+import { VendorBills } from "./vendor-bills.service.js";
 import { BudgetStatements } from "./statement/budget-statements.service.js";
 
 /**
@@ -74,12 +75,14 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     BillsService,
     BillFiles,
     BillPayments,
+    VendorBills,
     OwedLists,
     FamilyPaymentsService,
     FamilySaysPaid,
     BudgetStatements,
   ],
-  // What a family has still to pay is looked at again when its wedding changes (D-327).
-  exports: [MilestonesRepository],
+  // What a family has still to pay is looked at again when its wedding changes (D-327), and a vendor's page says what
+  // AMPM paid it (D-335).
+  exports: [MilestonesRepository, VendorBills],
 })
 export class WeddingPaymentsModule {}

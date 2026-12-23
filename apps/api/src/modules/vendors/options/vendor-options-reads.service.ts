@@ -4,7 +4,7 @@ import {
   type VendorContact,
   type VendorNotes,
   type VendorOptionItem,
-  type VendorWeddingPage,
+  type VendorWedding,
   type VendorWeddingQuery,
   type WeddingVendors,
 } from "@ampm/core";
@@ -87,7 +87,7 @@ export class VendorOptionsReads {
     access: Access,
     vendorId: string,
     query: VendorWeddingQuery,
-  ): Promise<VendorWeddingPage> {
+  ): Promise<{ items: VendorWedding[]; nextCursor: string | null }> {
     if (!(await this.vendors.exists(vendorId))) throw errors.notFound();
     const scope = recordScope(principal, access.scope);
     const { rows, nextCursor } = await this.options.ofVendor(vendorId, scope, query);

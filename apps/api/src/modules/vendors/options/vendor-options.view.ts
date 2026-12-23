@@ -3,6 +3,7 @@ import {
   type ClientVendorOption,
   type ClientVendorStanding,
   type VendorAssignmentStatus,
+  type VendorContact,
   type VendorOptionDays,
   type VendorOptionItem,
   type VendorWedding,
@@ -33,7 +34,15 @@ export function daysOf({ weddingFunction, project }: Placed): {
 }
 
 /** The function a vendor is for, by name and day; null for the whole wedding. */
-export function functionOf({ weddingFunction }: Pick<VendorOptionRow, "weddingFunction">) {
+export function functionOf({
+  weddingFunction,
+}: {
+  readonly weddingFunction: {
+    readonly id: string;
+    readonly name: string;
+    readonly functionDate: Date;
+  } | null;
+}) {
   if (!weddingFunction) return null;
   const { id, name, functionDate } = weddingFunction;
   return { id, name, functionDate: isoDay(functionDate) };
@@ -89,6 +98,7 @@ export function toVendorOption(
       evidenceDocumentId: row.clientDecisionEvidenceId,
     },
     isPick: isPicked(row),
+    isContactShared: row.shareContact,
     cancelReason: row.cancelReason,
     internalNotes: row.internalNotes,
     updatedAt: row.updatedAt.toISOString(),
@@ -108,17 +118,24 @@ const STANDING: Readonly<Record<VendorAssignmentStatus, ClientVendorStanding>> =
   declined: "declined",
 };
 
+/** What goes with an option for the family reading it. */
+export interface ClientOptionExtras {
+  readonly coverUrl: string | null;
+  readonly mayDecide: boolean;
+  /** Whom to ring there; undefined unless AMPM shared it with this family. */
+  readonly contact: VendorContact | undefined;
+}
+
 /** One option for the family it was sent to; null for one they were never shown. */
 export function toClientVendorOption(
   row: VendorOptionRow,
-  coverUrl: string | null,
-  mayDecide: boolean,
+  { coverUrl, mayDecide, contact }: ClientOptionExtras,
 ): ClientVendorOption | null {
   if (row.presentedAt === null || row.scopeText === null) return null;
   const { id, name, baseCity, serviceArea, descriptionClient: description } = row.vendor;
   const standing = STANDING[row.status];
   const said = answerOf(row);
-  return {
+  const option = {
     id: row.id,
     vendor: { id, name, baseCity, serviceArea, description, coverUrl },
     category: row.category,
@@ -130,6 +147,7 @@ export function toClientVendorOption(
     answer: said && { ...said.answer, recordedByAmpm: said.recorder !== null },
     canDecide: mayDecide && standing === "open",
   };
+  return contact ? { ...option, contact } : option;
 }
 
 export function toVendorWedding(row: VendorWeddingRow): VendorWedding {

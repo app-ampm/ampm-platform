@@ -1,4 +1,4 @@
-import type { MeResponse, VendorOptionItem, WeddingVendors } from "@ampm/core";
+import type { MeResponse, VendorOptionItem, VendorWeddingItem, WeddingVendors } from "@ampm/core";
 
 import { ok, type Route } from "../../test/api";
 import {
@@ -19,7 +19,9 @@ import { WEDDING_ID } from "../weddings/weddings.test-utils";
 
 const id = (suffix: string): string => `018f0000-0000-7000-8000-00000011${suffix}`;
 
-export const WEDDING_VENDORS = `/projects-admin/weddings/${WEDDING_ID}/vendors`;
+const ON_THE_WEDDING = `/projects-admin/weddings/${WEDDING_ID}`;
+export const WEDDING_VENDORS = `${ON_THE_WEDDING}/vendors`;
+const NONE = { minor: 0, currency: "INR" };
 export const SHUTTER_ID = id("0101");
 const LANE_ID = id("0102");
 
@@ -80,6 +82,7 @@ export const optionFixture = (overrides: Partial<VendorOptionItem> = {}): Vendor
   isPick: false,
   cancelReason: null,
   internalNotes: null,
+  isContactShared: false,
   updatedAt: "2026-11-05T06:30:00.000Z",
   ...overrides,
 });
@@ -129,10 +132,25 @@ export const TURNED_DOWN: VendorOptionItem = {
 };
 export const EVERY = [CHOSEN, WAITING, NOT_SENT, TURNED_DOWN] as const;
 
+/** One of a vendor's weddings on its own page, as somebody who knows none of AMPM's costs reads it. */
+export const vendorWeddingFixture = (
+  overrides: Partial<VendorWeddingItem> = {},
+): VendorWeddingItem => ({
+  id: id("0001"),
+  wedding: { id: WEDDING_ID, name: "Ananya & Kabir" },
+  category: PHOTOGRAPHY,
+  function: null,
+  from: "2027-02-12",
+  to: "2027-02-14",
+  status: "selected",
+  isPresented: true,
+  ...overrides,
+});
+
 /** On the wedding's team without running it, as a Vendor Coordinator is. */
 export { ON_IT } from "../wedding-functions/wedding-functions.test-utils";
 
-interface Standing {
+export interface FamilyStanding {
   readonly approvers?: WeddingVendors["approvers"];
   readonly routes?: Readonly<Record<string, Route>>;
 }
@@ -141,7 +159,7 @@ interface Standing {
 export function optionsApi(
   me: MeResponse,
   options: readonly VendorOptionItem[] = EVERY,
-  { approvers = [RHEA, KABIR], routes = {} }: Standing = {},
+  { approvers = [RHEA, KABIR], routes = {} }: FamilyStanding = {},
 ): WeddingsApi {
   const ofOption = (option: VendorOptionItem): [string, Route][] => {
     const own = `${WEDDING_VENDORS}/${option.id}`;
@@ -155,6 +173,8 @@ export function optionsApi(
         `${own}/contact`,
         () => ok({ contactName: "Booking desk", phone: "+911234567041", email: null }),
       ],
+      [`${own}/contact-sharing`, () => ok({ ...option, isContactShared: !option.isContactShared })],
+      [`${own}/deliverables`, () => ok({ items: [], finished: null })],
       [`${own}/notes`, () => ok({ internalRating: 4, internalNotes: "Came late once." })],
     ];
   };
@@ -164,8 +184,10 @@ export function optionsApi(
       ok(init?.method === "POST" ? { items: [NOT_SENT] } : { items: options, approvers }),
     [`${WEDDING_VENDORS}/send`]: () => ok({ items: [NOT_SENT] }),
     [`${WEDDING_VENDORS}/remind`]: () => ok({ reminded: approvers.length }),
-    [`/projects-admin/weddings/${WEDDING_ID}/vendor-proposals`]: () => ok({ items: [] }),
-    [`/projects-admin/weddings/${WEDDING_ID}/vendor-quotes`]: () => ok({ items: [] }),
+    [`${ON_THE_WEDDING}/vendor-proposals`]: () => ok({ items: [] }),
+    [`${ON_THE_WEDDING}/vendor-quotes`]: () => ok({ items: [] }),
+    [`${ON_THE_WEDDING}/contracts/suppliers`]: () => ok({ items: [] }),
+    [`${ON_THE_WEDDING}/bills`]: () => ok({ items: [], totals: { billed: NONE, paid: NONE } }),
     ...Object.fromEntries(options.flatMap(ofOption)),
     ...routes,
   });

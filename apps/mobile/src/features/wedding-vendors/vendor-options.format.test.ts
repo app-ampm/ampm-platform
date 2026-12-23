@@ -1,4 +1,4 @@
-import type { VendorAssignmentStatus, VendorWedding } from "@ampm/core";
+import type { VendorAssignmentStatus, VendorPaperStanding } from "@ampm/core";
 
 import {
   daysAsked,
@@ -11,7 +11,8 @@ import {
   vendorGroups,
   vendorRemindState,
   vendorsStanding,
-  vendorWeddingChip,
+  vendorWeddingChips,
+  vendorWeddingMoney,
   whatFor,
 } from "./vendor-options.format";
 import {
@@ -23,11 +24,13 @@ import {
   optionFixture,
   TAKEN,
   TURNED_DOWN,
+  vendorWeddingFixture,
   WAITING,
 } from "./wedding-vendors.test-utils";
 
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 const SENT = "2026-11-03T06:30:00.000Z";
+const ONE_WEDDING = vendorWeddingFixture();
 
 describe("where a vendor stands", () => {
   const interested = answerFixture({ decision: "interested" });
@@ -74,11 +77,34 @@ describe("where a vendor stands", () => {
   });
 
   it("says on the vendor's own page only whether the family has been shown it", () => {
-    const chip = (status: VendorAssignmentStatus, isPresented: boolean) =>
-      vendorWeddingChip({ status, isPresented } as VendorWedding).label;
-    expect(chip("option", false)).toBe("Not sent yet");
-    expect(chip("option", true)).toBe("With the family");
-    expect(chip("selected", true)).toBe("Chosen");
+    const chips = (status: VendorAssignmentStatus, isPresented: boolean) =>
+      vendorWeddingChips({ ...ONE_WEDDING, status, isPresented }).map(({ label }) => label);
+    expect(chips("option", false)).toEqual(["Not sent yet"]);
+    expect(chips("option", true)).toEqual(["With the family"]);
+    expect(chips("selected", true)).toEqual(["Chosen"]);
+  });
+
+  it("says on that page that a contract is missing, only once the family chose them", () => {
+    const chips = (status: VendorAssignmentStatus, contract: VendorPaperStanding) =>
+      vendorWeddingChips({ ...ONE_WEDDING, status, contract, cost: null }).map(
+        ({ label }) => label,
+      );
+    expect(chips("option", "none")).toEqual(["With the family"]);
+    expect(chips("selected", "none")).toEqual(["Chosen", "No contract yet"]);
+    expect(chips("selected", "unsigned")).toEqual(["Chosen", "Contract not signed"]);
+    expect(chips("contracted", "signed")).toEqual(["Contract signed"]);
+    expect(chips("cancelled", "none")).toEqual(["Taken off"]);
+  });
+
+  it("says what AMPM pays them and has paid, as far as its reader may know", () => {
+    const inr = (rupees: number) => ({ minor: rupees * 100, currency: "INR" as const });
+    const signed = { ...ONE_WEDDING, contract: "signed" as const, cost: inr(640_000) };
+    expect(vendorWeddingMoney(ONE_WEDDING)).toBeNull();
+    expect(vendorWeddingMoney(signed)).toBe("We pay ₹6,40,000");
+    expect(vendorWeddingMoney({ ...signed, paid: inr(0) })).toBe("We pay ₹6,40,000");
+    expect(vendorWeddingMoney({ ...signed, paid: inr(320_000) })).toBe(
+      "We pay ₹6,40,000, ₹3,20,000 paid",
+    );
   });
 });
 

@@ -1,6 +1,7 @@
 import type { ContractParty } from "@ampm/core";
 import { Checkbox, DateInput, Input, InternalPanel, Row, Select, Stack, Text } from "@ampm/ui";
 
+import { VendorSide } from "@/features/paper-suppliers/vendor-side";
 import { lineChip, lineDetail } from "@/features/wedding-budget/budget.format";
 
 import { CONTRACT_LABELS as LABELS } from "./contract-form";
@@ -15,7 +16,7 @@ interface FormOf {
 
 /** Who a contract with a hotel or a vendor is with; one with the client is with the wedding's own. */
 function OtherSide({ form }: FormOf) {
-  const { party, draft, patch, errors, hotels, isSettled, fieldRef } = form;
+  const { party, draft, patch, errors, hotels, vendors, isSettled, fieldRef } = form;
   if (party === "hotel") {
     return (
       <Select
@@ -34,16 +35,10 @@ function OtherSide({ form }: FormOf) {
   }
   if (party !== "vendor") return null;
   return (
-    <Input
-      label={LABELS.vendorName}
-      required
-      placeholder="e.g. Monsoon Frames"
-      value={draft.vendorName}
-      onChangeText={(vendorName) => patch({ vendorName })}
-      errorText={errors.vendorName}
-      maxLength={TEXT_MAX}
+    <VendorSide
+      {...{ draft, patch, errors, vendors }}
       disabled={isSettled}
-      ref={fieldRef("vendorName")}
+      nameRef={fieldRef("vendorName")}
       testID="contract-vendor"
     />
   );

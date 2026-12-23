@@ -5,7 +5,7 @@ import { useApiClient } from "../provider";
 import { clientVendorsKey, clientVendorsPath } from "./use-client-vendors";
 import { useCursorList, type CursorListResult } from "./use-cursor-list";
 import type { ProposalSide } from "./use-proposal-thread";
-import { weddingVendorsKey, weddingVendorsPath } from "./use-vendor-options";
+import { weddingVendorsKey, weddingVendorsPath } from "./vendor-keys";
 
 /** One vendor of a wedding, and who is asking: its family, or AMPM's team. */
 export interface VendorConversationAt {

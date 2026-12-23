@@ -18,6 +18,7 @@ import { MediaService } from "../../media/media.service.js";
 import { ClientWeddingsService } from "../../projects/client-weddings.service.js";
 import { SAMPLE_DECIDER } from "../../projects/sample-team.js";
 import { VendorAnswers } from "./vendor-answers.service.js";
+import { VendorContactSharing } from "./vendor-contact-sharing.service.js";
 import type { OptionAt } from "./vendor-options-reads.service.js";
 import { VendorOptionsRepository, type VendorOptionRow } from "./vendor-options.repository.js";
 import { toClientVendorOption } from "./vendor-options.view.js";
@@ -45,6 +46,7 @@ export class ClientVendorOptionsService {
     private readonly answers: VendorAnswers,
     private readonly gate: ClientWeddingGate,
     private readonly media: MediaService,
+    private readonly sharing: VendorContactSharing,
   ) {}
 
   async list(principal: Principal, projectId: string): Promise<ClientVendorOptionList> {
@@ -134,9 +136,18 @@ export class ClientVendorOptionsService {
     mayDecide: boolean,
   ): Promise<ClientVendorOption[]> {
     const vendorIds = rows.map(({ vendorId }) => vendorId);
-    const covers = await this.media.clientCovers("vendor", vendorIds, "client");
+    const [covers, contacts] = await Promise.all([
+      this.media.clientCovers("vendor", vendorIds, "client"),
+      this.sharing.shared(rows),
+    ]);
     return rows
-      .map((row) => toClientVendorOption(row, covers.get(row.vendorId) ?? null, mayDecide))
+      .map((row) =>
+        toClientVendorOption(row, {
+          coverUrl: covers.get(row.vendorId) ?? null,
+          mayDecide,
+          contact: contacts.get(row.id),
+        }),
+      )
       .filter((view) => view !== null);
   }
 }

@@ -24,6 +24,7 @@ import { seedWeddingContracts } from "./seed-wedding-contracts.js";
 import { seedWeddingPayments } from "./seed-wedding-payments.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
 import { seedWeddingRequests } from "./seed-wedding-requests.js";
+import { seedWeddingVendorDelivery } from "./seed-wedding-vendor-delivery.js";
 import { seedWeddingVendorPrices } from "./seed-wedding-vendor-prices.js";
 import { seedWeddingVendors } from "./seed-wedding-vendors.js";
 
@@ -202,6 +203,7 @@ async function main(): Promise<void> {
   await seedVendors(prisma, wedding);
   await seedWeddingVendors(prisma, wedding);
   await seedWeddingVendorPrices(prisma, wedding);
+  await seedWeddingVendorDelivery(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
   console.log(

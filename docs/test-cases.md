@@ -742,7 +742,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332); who reads the conversation about a vendor in `apps/api/test/vendor-conversations.e2e-spec.ts` (D-333).
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332); who reads the conversation about a vendor in `apps/api/test/vendor-conversations.e2e-spec.ts` (D-333); the contact, which a family reads only where AMPM shows it, in `apps/api/test/vendor-contact-sharing.e2e-spec.ts`, and that nothing of a vendor's contracts or of what it brings reaches one in `vendor-contracts.e2e-spec.ts` and `vendor-deliverables.e2e-spec.ts` (D-335).
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 
@@ -1051,8 +1051,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-15.3 Vendor completion item
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Leave one deliverable unaccepted; attempt the item; accept it; retry.
-- **Expected.** 409 naming the vendor; acceptance sets `completion_confirmed_at`; then success.
-- **References.** TW-63, TW-45; data-model §10 notes.
+- **Expected.** 409 naming the vendor; once everything is accepted and a contract is signed, the Project Manager's "They're done" sets `completion_confirmed_at`; then success.
+- **References.** TW-63, TW-45; data-model §10 notes; D-335. The vendor's side, before there is a closure checklist, is automated in `apps/api/test/vendor-deliverables.e2e-spec.ts`.
 
 #### AC-15.4 Final accounts item
 - **Type and priority.** End to end, P1, Phase 4, automated.

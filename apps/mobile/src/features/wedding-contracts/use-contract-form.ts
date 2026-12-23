@@ -24,6 +24,7 @@ import {
   clientChanges,
   CONTRACT_FIELD_ORDER,
   CONTRACT_LABELS,
+  contractOf,
   draftFromContract,
   partyOf,
   supplierBody,
@@ -37,7 +38,7 @@ import { useContractChoices, type ContractChoices } from "./use-contract-choices
 
 export interface ContractSheetProps {
   readonly wedding: WeddingProjectStaffView;
-  /** A contract to change, or the side to write a new one with; null while the sheet is closed. */
+  /** A contract to change, or who to write a new one with; null while the sheet is closed. */
   readonly target: ContractTarget | null;
   readonly onClose: () => void;
 }
@@ -102,7 +103,7 @@ export function useContractForm(props: ContractSheetProps): ContractForm {
   const isOpen = props.target !== null;
   const target = useLast(props.target) ?? "client";
   const party = partyOf(target);
-  const contract = typeof target === "string" ? null : target;
+  const contract = contractOf(target);
   const { save, isPending } = useSaveContract(props, contract);
   const { draft, patch, showErrors, setShowErrors } = useSheetDraft(
     isOpen,
@@ -110,9 +111,11 @@ export function useContractForm(props: ContractSheetProps): ContractForm {
     draftFromContract,
   );
   const { blocked, fieldRef } = useBlockedSave(CONTRACT_LABELS, CONTRACT_FIELD_ORDER);
+  const choices = useContractChoices(wedding, target, isOpen);
+  const check = () => checkContract(draft, party, choices.vendors.length > 0);
   const submit = (): void => {
     if (!isOpen || isPending) return;
-    const errors = checkContract(draft, party);
+    const errors = check();
     setShowErrors(hasErrors(errors));
     if (!blocked(errors)) save(draft, party);
   };
@@ -122,8 +125,8 @@ export function useContractForm(props: ContractSheetProps): ContractForm {
     isSettled: contract !== null && contract.status !== "draft" && contract.status !== "sent",
     draft,
     patch,
-    errors: showErrors ? checkContract(draft, party) : {},
-    ...useContractChoices(wedding, target, isOpen),
+    errors: showErrors ? check() : {},
+    ...choices,
     fieldRef,
     isPending,
     submit,

@@ -196,7 +196,7 @@ export function peopleOptions(
 /** The wedding's functions, with none of them first; the task's own stays though it was cancelled since. */
 export function functionOptions(
   functions: readonly { readonly id: string; readonly name: string }[],
-  own: TaskDetail["function"] | undefined,
+  own: { readonly id: string; readonly name: string } | null | undefined,
 ): readonly Option[] {
   const known = functions.map(named);
   const isKnown = !own || known.some(({ value }) => value === own.id);

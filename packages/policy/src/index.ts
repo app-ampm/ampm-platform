@@ -120,3 +120,12 @@ export type {
   RequestTypes,
 } from "./entitlements";
 export { canDecideVendor, vendorDecisionsFrom } from "./vendor-options";
+export {
+  canFinishVendor,
+  canReadDeliverables,
+  canReadVendorWork,
+  deliverableMoves,
+  isDeliverableMove,
+  vendorNextStanding,
+  type VendorDeliveryFacts,
+} from "./vendor-delivery";

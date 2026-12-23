@@ -8,12 +8,13 @@ import {
   vendorDecisionComment,
   vendorOptionFunction,
 } from "./vendor-options";
+import { vendorContact } from "./vendor-private";
 import { vendorCategoryName } from "./vendors";
 
 /*
  * The vendors AMPM offers a wedding, as its family reads them (CP-26, AC-08.1 to AC-08.4, D-330): the name, the
- * work and AMPM's words. Never who to ring, a rating, a note, a rate, whether the vendor is free, or how many
- * others there might have been.
+ * work and AMPM's words. Never a rating, a note, a rate, whether the vendor is free, or how many others there might
+ * have been. Whom to ring is there only where AMPM decided so for that wedding (D-335).
  */
 
 /**
@@ -26,7 +27,7 @@ export type ClientVendorStanding = z.infer<typeof clientVendorStanding>;
 const person = z.object({ id: uuid, name: z.string() }).strict();
 
 /** One vendor a family was shown. */
-export const clientVendorOption = z
+const clientVendorPlain = z
   .object({
     id: uuid,
     vendor: z
@@ -65,6 +66,17 @@ export const clientVendorOption = z
     canDecide: z.boolean(),
   })
   .strict();
+
+/** The same once AMPM decided that this family may ring the vendor itself (Q4, D-335): never before it is chosen. */
+const clientVendorWithContact = clientVendorPlain.extend({ contact: vendorContact });
+
+/**
+ * One vendor a family was shown. Whom to ring is absent unless AMPM shared it with them.
+ *
+ * @example
+ * const contact = "contact" in option ? option.contact : null;
+ */
+export const clientVendorOption = z.union([clientVendorWithContact, clientVendorPlain]);
 export type ClientVendorOption = z.infer<typeof clientVendorOption>;
 
 /** Every vendor the family was shown, by what they do. */

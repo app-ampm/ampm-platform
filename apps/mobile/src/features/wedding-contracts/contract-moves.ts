@@ -34,6 +34,13 @@ export interface ContractMoveWords {
   readonly done: string;
 }
 
+const VENDOR_KEPT = " They can’t be taken off the wedding while it stands.";
+const VENDOR_FREE = " With no other signed contract, they can be taken off the wedding again.";
+
+/** What it means for a vendor of the wedding (D-335); nothing for anybody else. */
+const ofVendor = (contract: WeddingContract, words: string): string =>
+  isWithSupplier(contract) && contract.supplier.optionId !== null ? words : "";
+
 /** What signing it settles, and which step of the hotel's enquiry that marks done. */
 function signingWords(contract: WeddingContract): string {
   const isSupplier = isWithSupplier(contract);
@@ -45,7 +52,7 @@ function signingWords(contract: WeddingContract): string {
     isSupplier && contract.enquiryId
       ? " The “Contract signed” step of the hotel’s enquiry is marked done."
       : "";
-  return `Its terms are settled from then on${ofLines}. To change them, you’d end it and write another.${ofEnquiry}`;
+  return `Its terms are settled from then on${ofLines}. To change them, you’d end it and write another.${ofEnquiry}${ofVendor(contract, VENDOR_KEPT)}`;
 }
 
 /** What ending it leaves, and frees. */
@@ -59,7 +66,7 @@ function endingWords(contract: WeddingContract): string {
     isSupplier && contract.enquiryId && contract.signedAt
       ? " The “Contract signed” step of the hotel’s enquiry is taken back, unless another contract stands behind it."
       : "";
-  return `It stays here as the record, and nothing about it can be changed after this.${ofLines}${ofEnquiry}`;
+  return `It stays here as the record, and nothing about it can be changed after this.${ofLines}${ofEnquiry}${contract.signedAt ? ofVendor(contract, VENDOR_FREE) : ""}`;
 }
 
 /** The moves that read the same for every contract. */

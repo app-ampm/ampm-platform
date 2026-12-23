@@ -1,26 +1,30 @@
 import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
 import type { SelectOption } from "@ampm/ui";
 
+import { useVendorChoices } from "@/features/paper-suppliers/use-vendor-choices";
 import type { BudgetRow } from "@/features/wedding-budget/budget-groups";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useBudgetRows } from "@/features/wedding-budget/use-budget-rows";
 import { useHotelChoices } from "@/features/weddings/use-hotel-choices";
 
-import { partyOf, type ContractTarget } from "./contract-form";
+import { contractOf, partyOf, type ContractTarget } from "./contract-form";
 import { isWithSupplier } from "./contracts.format";
 
 /** Whether a line can be put on this contract, or is on it: from its side, on no other, and agreed once it is signed. */
 function canTake({ line, costs }: BudgetRow, target: ContractTarget): boolean {
   if (line.side !== partyOf(target)) return false;
   const on = costs?.contract ?? null;
-  if (typeof target === "string") return on === null;
-  if (on !== null) return on.id === target.id;
-  return target.status === "draft" || target.status === "sent" || line.status === "approved";
+  const contract = contractOf(target);
+  if (contract === null) return on === null;
+  if (on !== null) return on.id === contract.id;
+  return contract.status === "draft" || contract.status === "sent" || line.status === "approved";
 }
 
 export interface ContractChoices {
   /** The wedding's hotels, the contract's own among them. */
   readonly hotels: readonly SelectOption<string>[];
+  /** The vendors its family chose, and "Someone else"; none when it has none. */
+  readonly vendors: readonly SelectOption<string>[];
   /** The lines of the budget it can pay for; none while the budget is not here. */
   readonly lines: readonly BudgetLineInternalView[];
   /** What the form says over them, or in their place. */
@@ -49,12 +53,18 @@ export function useContractChoices(
   const { rows, budget, error } = useBudgetRows(wedding);
   const { canOpen: canReadBudget } = useBudgetPermissions(wedding);
   const lines = rows.filter((row) => canTake(row, target)).map(({ line }) => line);
-  const hotels = useHotelChoices(wedding, {
-    enabled: isOpen && partyOf(target) === "hotel",
-    own: typeof target !== "string" && isWithSupplier(target) ? target.supplier : undefined,
+  const contract = contractOf(target);
+  const own = contract && isWithSupplier(contract) ? contract.supplier : undefined;
+  const party = partyOf(target);
+  const hotels = useHotelChoices(wedding, { enabled: isOpen && party === "hotel", own });
+  const vendors = useVendorChoices(wedding, {
+    paper: "contract",
+    enabled: isOpen && party === "vendor",
+    own,
   });
   return {
     hotels,
+    vendors,
     lines,
     linesHint: hintOf(lines.length, {
       canOpen: canReadBudget,

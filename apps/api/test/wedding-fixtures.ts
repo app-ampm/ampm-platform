@@ -175,6 +175,7 @@ async function removeTestVendorOptions(prisma: PrismaService, prefix: string): P
   const about = { where: { entityType: "vendor_assignment", entityId: ids } } as const;
   await prisma.notification.deleteMany(about);
   await prisma.comment.deleteMany(about);
+  await prisma.vendorDeliverable.deleteMany({ where: { vendorAssignmentId: ids } });
   await prisma.vendorAssignment.deleteMany({ where: { id: ids } });
   await prisma.documentAccessLink.deleteMany({ where: { document } });
   await prisma.document.deleteMany({ where: document });

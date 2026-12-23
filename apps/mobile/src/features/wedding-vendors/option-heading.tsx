@@ -97,7 +97,7 @@ function Who({ option }: Pick<OptionHeadingProps, "option">) {
  * reads, where it stands, and what this person may do about it.
  */
 export function OptionHeading(props: OptionHeadingProps) {
-  const { option } = props;
+  const { option, rights } = props;
   return (
     <Card tone="paper" className="gap-4 rounded-xl p-4.5 md:rounded-3xl md:px-7 md:py-6">
       <Who option={option} />
@@ -109,6 +109,11 @@ export function OptionHeading(props: OptionHeadingProps) {
         </Stack>
       ) : null}
       <Buttons {...props} />
+      {rights.mustEndContract ? (
+        <Text tone="muted" testID="option-under-contract">
+          They have a signed contract. To take them off the wedding, end it first.
+        </Text>
+      ) : null}
     </Card>
   );
 }

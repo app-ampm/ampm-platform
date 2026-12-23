@@ -26,8 +26,8 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 7 | 82 | 30 | 53 | 18 |
-| H — Vendors, artists and production | 10 | 118 | 40 | 50 | 19 |
+| G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
+| H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1423** | **561** | **666** | **154** |
+| **Total** | **132** | **1428** | **561** | **665** | **154** |
 
-Fields by visibility class: CLIENT 633, INTERNAL 539, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 632, INTERNAL 545, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1401,7 +1401,7 @@ Created at stage: **Approvals** · Default editor: SA; FA; HT for hotel contract
 | `party_type` | one of the listed options | client, vendor, hotel | Set as it is written, never changed | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
 | `hotel_id` (FK) | one of the wedding's hotels; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a hotel contract | — |
 | `vendor_name` | string, up to 255 characters; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a vendor contract | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family chose; null for a hotel, and for a vendor named by hand |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Signing moves the vendor to contracted, and ending the last signed one back to selected (D-335) |
 | `hotel_enquiry_id` (FK) | the wedding's open enquiry with that hotel |  | SYS | INTERNAL | Optional | Its contract_signed step is done once this is signed (D-324) |
 | `title` | string, up to 255 characters |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
 | `amount` | numeric(14,2), 0 or more; settled once signed |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
@@ -1426,6 +1426,7 @@ Created at stage: **Planning onwards** · Default editor: FA; SA; VC (a) and HT 
 | `payment_milestone_id` (FK) | a milestone of the same wedding with no other standing invoice; null for a received one |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For an invoice to the client | — |
 | `hotel_id` (FK) | one of the wedding's hotels; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a hotel's invoice | — |
 | `vendor_name` | string, up to 255 characters; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a vendor's invoice | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family chose; null for any other, and for a vendor named by hand (D-335) |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | Optional | — |
 | `invoice_number` | from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
 | `issue_date` | date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
 | `due_date` | date; not before issue_date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | Late is worked out from it, never stored |
@@ -1545,10 +1546,9 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 | `cancel_reason` | Up to 1,000 characters |  | VC; PM (a); SA | INTERNAL | When cancelled | — |
 | `is_pick` | One at most for the same work |  | VC; PM (a); SA | CLIENT | Optional | Marking one takes the mark off the other |
 | `reminded_at` | Only once presented |  | SYS | INTERNAL | System | Set on every option still to choose when the family is reminded; once a day at most (D-333) |
-| `contract_id` (FK) | references contracts; nullable |  | SYS | INTERNAL | Optional | — |
-| `completion_confirmed_at` | timestamp (UTC); vendor completion for closure |  | SYS | INTERNAL | System | Closure checklist vendor completion item |
-| `completion_confirmed_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
-| `share_contact` | true or false; true only in an AMPM-approved case (Q4) |  | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | Optional | — |
+| `completion_confirmed_at` | Everything the vendor was to bring is accepted, and a contract is signed |  | PM (a) | INTERNAL | System | Closure checklist vendor completion item (D-335) |
+| `completion_confirmed_by` (FK) | references users; INTERNAL |  | SYS | INTERNAL | System | — |
+| `share_contact` | Only for a vendor the family chose, with a phone or an email |  | VC; SA | INTERNAL | Optional | The family reads the vendor's contact on its page of that vendor; ends when the vendor comes off the wedding (D-335) |
 | `internal_notes` | text, up to 10,000 characters |  | VC; PM (a); SA; client decision by CO, CA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `vendor_quotes`
@@ -1595,19 +1595,24 @@ Created at stage: **Planning** · Default editor: VC; PM (a); SA · Default visi
 
 ### `vendor_deliverables`
 
-Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks delivered · Default visibility: INTERNAL
+Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks delivered · Default visibility: INTERNAL · Only for a vendor the family chose; at most 100 on one
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; of the same wedding |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
+| `function_id` (FK) | references functions; nullable, of the same wedding |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
 | `title` | string, up to 255 characters |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
-| `due_at` | timestamp (UTC) |  | VC; PM (a) | INTERNAL | Optional | Overdue items appear on dashboards (SPEC §8) |
-| `status` | one of the listed options | pending, in_progress, delivered, accepted, rejected | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | accepted by PM (a); when all are accepted, completion_confirmed_at is set on the assignment |
-| `accepted_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
+| `due_date` | date; may be a day that has gone |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | Late is worked out from it, never stored |
+| `due_time` | Only with a day; India's time |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `status` | one of the listed options | pending, in_progress, delivered, accepted, rejected | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | Per §7; accepted and sent back by PM (a) alone; the first under way moves a contracted vendor to delivering (D-335) |
 | `notes` | text, up to 10,000 characters |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `delivered_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `delivered_by` (FK) | references users; who saw it come |  | SYS | INTERNAL | System | — |
+| `accepted_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `accepted_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `to_put_right` | Up to 2,000 characters |  | PM (a) | INTERNAL | When sent back | — |
 
 ### `artist_bookings`
 

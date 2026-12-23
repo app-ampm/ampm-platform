@@ -7,7 +7,7 @@ import { placeLine } from "./family-vendors.format";
 import { VendorPhoto } from "./vendor-photo";
 
 /**
- * Who a vendor is and what they would do for this wedding, as AMPM tells the family (CP-27). Never who to ring.
+ * Who a vendor is and what they would do for this wedding, as AMPM tells the family (CP-27).
  *
  *   <VendorAbout option={offer.option} />
  */

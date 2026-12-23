@@ -1,40 +1,16 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import { useWeddingBills } from "@ampm/api-client";
 import type { BudgetSide, WeddingBill, WeddingBillList, WeddingProjectStaffView } from "@ampm/core";
-import {
-  Button,
-  InternalFigure,
-  InternalPanel,
-  ListItem,
-  Row,
-  SectionError,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { Button, InternalPanel, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { costText } from "@/features/wedding-budget/budget.format";
-import { weddingBillHref } from "@/features/weddings/weddings.format";
-import { usePageLink } from "@/navigation/use-page-link";
 
 import type { BillTarget } from "./bill-form";
 import { BillSheet } from "./bill-sheet";
-import { ADD_BILL, billAbout, billChip, billsTitle, billSummary } from "./bills.format";
+import { BillRows } from "./bill-rows";
+import { ADD_BILL, billsTitle } from "./bills.format";
 import { usePaymentPermissions } from "./use-payment-permissions";
-
-function BillMarks({ bill }: { readonly bill: WeddingBill }) {
-  return (
-    <Row gap={2} align="center" wrap>
-      <View>
-        <StatusChip {...billChip(bill, new Date())} size="sm" />
-      </View>
-      <InternalFigure>{costText(bill.cost)}</InternalFigure>
-    </Row>
-  );
-}
 
 interface BillsOf {
   readonly wedding: WeddingProjectStaffView;
@@ -45,29 +21,11 @@ function Bills({
   wedding,
   bills,
 }: BillsOf & { readonly bills: readonly WeddingBill[] | undefined }) {
-  const link = usePageLink();
   if (!bills) return <Skeleton className="h-24 w-full" />;
   if (bills.length === 0) {
     return <Text tone="muted">None yet. What they ask AMPM to pay is written down here.</Text>;
   }
-  return (
-    <View accessibilityRole="list">
-      {bills.map((bill) => (
-        <ListItem
-          key={bill.id}
-          tone="plain"
-          title={`${bill.supplier.name}, ${bill.number}`}
-          titleLines={2}
-          subtitle={billAbout(bill)}
-          footer={<BillMarks bill={bill} />}
-          showChevron
-          {...link(weddingBillHref(wedding.id, bill.id))}
-          accessibilityLabel={billSummary(bill, new Date())}
-          testID={`bill-${bill.id}`}
-        />
-      ))}
-    </View>
-  );
+  return <BillRows projectId={wedding.id} bills={bills} />;
 }
 
 interface HeadingProps {

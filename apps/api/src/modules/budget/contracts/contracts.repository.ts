@@ -4,6 +4,7 @@ import { SIGNED_CONTRACT_STATUSES, type ContractParty, type ContractStatus } fro
 import { PrismaService } from "../../../db/prisma.service.js";
 import { storedDay } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import type { SupplierColumns } from "./paper-suppliers.service.js";
 
 const CONTRACT_SELECT = {
   id: true,
@@ -11,6 +12,7 @@ const CONTRACT_SELECT = {
   partyType: true,
   hotelId: true,
   vendorName: true,
+  vendorAssignmentId: true,
   hotelEnquiryId: true,
   title: true,
   amount: true,
@@ -45,14 +47,12 @@ const CONTRACT_SELECT = {
 export type ContractRow = Prisma.ContractGetPayload<{ select: typeof CONTRACT_SELECT }>;
 
 /** What the team writes of a contract: its amount in rupees, to the paisa, and its days as "2027-11-20". */
-export interface ContractData {
+export interface ContractData extends SupplierColumns {
   readonly title: string;
   readonly amount: string;
   readonly startDate: string | null;
   readonly endDate: string | null;
   readonly internalNotes: string | null;
-  readonly hotelId: string | null;
-  readonly vendorName: string | null;
 }
 
 /** The contracts of a wedding, or those that pay for one of its functions or one line of its budget. */
@@ -134,6 +134,29 @@ export class ContractsRepository {
       where: { projectId, status: { in: LIVE }, deletedAt: null, ...(lines && { lines }) },
       orderBy: [...IN_ORDER],
       select: { title: true, createdBy: true },
+    });
+  }
+
+  /** Those with these vendors of a wedding that stand so. */
+  withVendors(
+    optionIds: readonly string[],
+    statuses: readonly ContractStatus[],
+    tx: Prisma.TransactionClient = this.prisma,
+  ) {
+    return tx.contract.findMany({
+      where: {
+        vendorAssignmentId: { in: [...optionIds] },
+        status: { in: [...statuses] },
+        deletedAt: null,
+      },
+      orderBy: { id: "asc" },
+      select: {
+        id: true,
+        projectId: true,
+        vendorAssignmentId: true,
+        status: true,
+        amount: true,
+      },
     });
   }
 

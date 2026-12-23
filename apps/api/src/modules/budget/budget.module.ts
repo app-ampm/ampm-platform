@@ -37,7 +37,10 @@ import { ContractLines } from "./contracts/contract-lines.service.js";
 import { ContractMoves } from "./contracts/contract-moves.service.js";
 import { ContractsRepository } from "./contracts/contracts.repository.js";
 import { ContractsService } from "./contracts/contracts.service.js";
+import { PaperSuppliers } from "./contracts/paper-suppliers.service.js";
 import { SupplierContractsController } from "./contracts/supplier-contracts.controller.js";
+import { VendorContracts } from "./contracts/vendor-contracts.service.js";
+import { WeddingVendors } from "./contracts/wedding-vendors.js";
 import { CostEntriesController } from "./costs/cost-entries.controller.js";
 import { CostEntriesRepository } from "./costs/cost-entries.repository.js";
 import { CostEntries } from "./costs/cost-entries.service.js";
@@ -97,6 +100,9 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     ContractLines,
     ContractMoves,
     ContractFiles,
+    WeddingVendors,
+    PaperSuppliers,
+    VendorContracts,
     CostEntriesRepository,
     CostEntries,
     InvoiceCosts,
@@ -104,13 +110,17 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
   // A supplier's invoice writes its cost on a line of the budget (D-325), the family's statement prints the
   // budget as they read it (D-326), and a change they ask for is measured against it (D-327). The contracts say
   // whose agreements a large change of the wedding touches. A vendor's price the family says yes to goes on a line
-  // (D-332).
+  // (D-332). Who a paper is with is worked out once for contracts and invoices; and the module that joins the vendors
+  // to them says who keeps the vendors, and asks what AMPM agreed with each (D-335).
   exports: [
     InvoiceCosts,
     ClientBudgetService,
     BudgetImpact,
     BudgetVendorPrices,
     ContractsRepository,
+    WeddingVendors,
+    PaperSuppliers,
+    VendorContracts,
   ],
 })
 export class BudgetModule {}

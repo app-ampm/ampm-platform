@@ -140,7 +140,10 @@ describe("what is changed", () => {
       expect.objectContaining({ method, body }),
     );
     onSettled?.();
+    // The vendors too: a signed contract moves the vendor it is with (D-335).
     expect(seen.invalidated).toEqual([
+      [...KEY, "vendors"],
+      ["vendors-admin", "vendors"],
       [...KEY, "contracts"],
       [...KEY, "budget"],
     ]);
@@ -150,7 +153,7 @@ describe("what is changed", () => {
     const hotel = { id: ID, party: "hotel" } as const;
     useMutationOf(() => useMoveContract(PROJECT, hotel)).onSettled?.();
     expect(seen.invalidated).toContainEqual(["consultancy-admin", "enquiries"]);
-    expect(seen.invalidated).toHaveLength(4);
+    expect(seen.invalidated).toHaveLength(6);
   });
 
   it("sends a paper as its bytes, and opens it at the API's own address", async () => {

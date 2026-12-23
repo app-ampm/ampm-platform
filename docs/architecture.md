@@ -431,6 +431,8 @@ Hotel proposals on a wedding are the first to run it (2a, D-317). Each kind of r
 
 The vendor proposal is the third (4d, D-332), in a module of its own above vendors and budget. Sharing names the budget line the price is for, or has the budget module plan one. An answer takes its locks in one order, whichever way it comes in: the wedding, the option, the approval, the proposal, the budget line. So two answers for vendors on the same line can't both be a yes: the first ends the question about the other, in its own transaction. The line, the option and the approvals it closes are each changed by the module that owns them.
 
+What a vendor delivers is a module of its own too (4f, D-335), above the budget, the wedding's payments and the vendors: it owns `vendor_deliverables`. The budget module never reads the vendors. It asks through a port which vendor of a wedding a contract or an invoice may be with, and says through the same port that one was signed or ended; the delivery module answers it, and moves the vendor in the same transaction. The locks are taken in one order: the wedding, the vendor's option, then the paper.
+
 ### 7.4 Signed document download
 
 ```mermaid

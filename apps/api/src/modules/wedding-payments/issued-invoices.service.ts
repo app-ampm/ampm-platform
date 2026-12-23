@@ -102,6 +102,7 @@ export class IssuedInvoices {
         direction: "issued_to_client",
         paymentMilestoneId: milestoneId,
         hotelId: null,
+        vendorAssignmentId: null,
         vendorName: null,
         status: "draft",
       } as const;

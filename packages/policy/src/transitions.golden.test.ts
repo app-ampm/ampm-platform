@@ -81,7 +81,7 @@ describe("§7 a plain 'any' reaches every status but the terminal ones", () => {
     expect(canTransition(staff(["SA"]), "subscription", "suspended", "cancelled")).not.toBeNull();
   });
 
-  it("§7 line 448: a completed or declined vendor assignment is not cancelled", () => {
+  it("§7 line 449: a completed or declined vendor assignment is not cancelled", () => {
     for (const from of ["completed", "declined"]) {
       expect(canTransition(pm, "vendor_assignment", from, "cancelled", onProject)).toBeNull();
     }
@@ -90,7 +90,7 @@ describe("§7 a plain 'any' reaches every status but the terminal ones", () => {
     ).not.toBeNull();
   });
 
-  it("§7 lines 473 and 482: completed tasks and checked-out rooms are not cancelled", () => {
+  it("§7 lines 485 and 494: completed tasks and checked-out rooms are not cancelled", () => {
     expect(canTransition(pm, "task", "completed", "cancelled", onProject)).toBeNull();
     expect(canTransition(pm, "task", "in_progress", "cancelled", onProject)).not.toBeNull();
     expect(canTransition(pm, "room_allocation", "checked_out", "cancelled", onProject)).toBeNull();
@@ -99,7 +99,7 @@ describe("§7 a plain 'any' reaches every status but the terminal ones", () => {
     ).not.toBeNull();
   });
 
-  it("§7 line 492: the requester does not withdraw a rejected, implemented or closed request", () => {
+  it("§7 line 504: the requester does not withdraw a rejected, implemented or closed request", () => {
     const mine = { ...onProject, requesterId: "c-1" };
     for (const from of ["rejected", "implemented", "closed"]) {
       expect(canTransition(client, "client_request", from, "withdrawn", mine)).toBeNull();
@@ -120,7 +120,7 @@ describe("§7 a plain 'any' reaches every status but the terminal ones", () => {
 });
 
 describe("§7 'any <qualifier>' rows never reach terminal states", () => {
-  it("§7 line 464: a resolved or closed incident is not escalated by 'any open state'", () => {
+  it("§7 line 476: a resolved or closed incident is not escalated by 'any open state'", () => {
     const pm = staff(["PM"]);
     for (const from of ["resolved", "closed"]) {
       expect(canTransition(pm, "incident", from, "escalated", onProject)).toBeNull();
@@ -143,7 +143,7 @@ describe("§7 'any <qualifier>' rows never reach terminal states", () => {
 });
 
 describe("§7 client request", () => {
-  it("§7 lines 488-489: the assigned staff member reviews, questions and answers a request", () => {
+  it("§7 lines 500-501: the assigned staff member reviews, questions and answers a request", () => {
     const assignee = staff(["RG"]);
     const assigned = { assigneeId: "u-1" };
     expect(
@@ -175,7 +175,7 @@ describe("§7 client request", () => {
     ).toBeNull();
   });
 
-  it("§7 line 490: PM (a) or SA accept or reject a change request, not a question", () => {
+  it("§7 line 502: PM (a) or SA accept or reject a change request, not a question", () => {
     const pm = staff(["PM"]);
     const change = { ...onProject, kind: "change_request" };
     expect(canTransition(pm, "client_request", "under_review", "rejected", change)).not.toBeNull();
@@ -193,7 +193,7 @@ describe("§7 client request", () => {
     ).not.toBeNull();
   });
 
-  it("§7 line 492: the requester withdraws their own request", () => {
+  it("§7 line 504: the requester withdraws their own request", () => {
     expect(
       canTransition(client, "client_request", "submitted", "withdrawn", {
         ...onProject,
@@ -215,7 +215,7 @@ describe("§7 client request", () => {
 });
 
 describe("§7 function readiness and subscriptions", () => {
-  it("§7 line 455, data-model.md lines 1155 and 2152: only the System derives readiness, even past an exception", () => {
+  it("§7 line 467, data-model.md lines 1155 and 2152: only the System derives readiness, even past an exception", () => {
     expect(canTransition(system, "function_readiness", "blocked", "ready")).not.toBeNull();
     expect(canTransition(system, "function_readiness", "not_started", "ready")).not.toBeNull();
     // AC-13.2: SA authorises the exception on the checklist item (decide() on readiness_exceptions);
@@ -227,7 +227,7 @@ describe("§7 function readiness and subscriptions", () => {
     }
   });
 
-  it("§7 line 456: a ready function goes live by PM (a) or HL (a) on the day", () => {
+  it("§7 line 468: a ready function goes live by PM (a) or HL (a) on the day", () => {
     expect(
       canTransition(staff(["HL"]), "function_readiness", "ready", "live", onProject),
     ).not.toBeNull();
@@ -255,7 +255,7 @@ describe("§7 function readiness and subscriptions", () => {
 describe("§7 hotel information request (D-188 §2)", () => {
   const request = "hotel_info_request";
 
-  it("§7 lines 503 and 507: only the System submits, since a hotel's people act through the form", () => {
+  it("§7 lines 515 and 519: only the System submits, since a hotel's people act through the form", () => {
     for (const from of ["open", "changes_requested"]) {
       expect(canTransition(system, request, from, "submitted")).not.toBeNull();
       for (const role of ["SA", "HT", "SM", "PM"] as const) {
@@ -265,7 +265,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 lines 504-509: SA and HT review, request changes, merge and reject; SM and PM only read", () => {
+  it("§7 lines 516-521: SA and HT review, request changes, merge and reject; SM and PM only read", () => {
     const moves = [
       ["submitted", "in_review"],
       ["in_review", "submitted"],
@@ -287,7 +287,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     expect(canTransition(staff(["SA"]), request, "submitted", "merged")).toBeNull();
   });
 
-  it("§7 line 510: staff revoke an open request or one awaiting changes; the System when the hotel is deleted", () => {
+  it("§7 line 522: staff revoke an open request or one awaiting changes; the System when the hotel is deleted", () => {
     for (const from of ["open", "changes_requested"]) {
       expect(canTransition(staff(["HT"]), request, from, "revoked")).not.toBeNull();
       expect(canTransition(system, request, from, "revoked")).not.toBeNull();
@@ -295,7 +295,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 line 511: the System revokes a submitted or in-review request when the hotel is deleted, staff never", () => {
+  it("§7 line 523: the System revokes a submitted or in-review request when the hotel is deleted, staff never", () => {
     for (const from of ["submitted", "in_review"]) {
       expect(canTransition(system, request, from, "revoked"), from).not.toBeNull();
       for (const role of ["SA", "HT", "SM", "PM"] as const) {
@@ -315,7 +315,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 line 512: a merged request leaves merged only by reopening; rejected and revoked are final", () => {
+  it("§7 line 524: a merged request leaves merged only by reopening; rejected and revoked are final", () => {
     expect(canTransition(staff(["HT"]), request, "merged", "changes_requested")).not.toBeNull();
     for (const to of ["open", "submitted", "in_review", "rejected", "revoked"]) {
       expect(canTransition(staff(["SA"]), request, "merged", to), to).toBeNull();

@@ -54,8 +54,8 @@ export interface VendorOptionScreenProps {
 /**
  * One vendor AMPM offers a wedding (TW-38, D-330): what it is for and would do, what the family said, whether it is
  * free, who to ring, and what can be done about where it stands; what it asks AMPM and what the family pays for it
- * (TW-39, TW-62, D-332). Its contract joins with its slice (4f). One that is not this person's, or that does not
- * exist, reads the same.
+ * (TW-39, TW-62, D-332); and, once it is chosen, what it brings and AMPM's papers with it (TW-63, D-335). One that is
+ * not this person's, or that does not exist, reads the same.
  *
  *   <VendorOptionScreen projectId={projectId} optionId={optionId} tabBar={<AppTabBar />} />
  */

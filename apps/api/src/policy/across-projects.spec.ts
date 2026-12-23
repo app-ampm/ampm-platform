@@ -57,7 +57,7 @@ const NARROWED = [
   "TeamRequestsController.take",
   "TeamRequestsController.write",
   // A vendor's weddings, on its own page, and what it asked for on them.
-  "VendorWeddingsController.list",
+  "VendorWorkController.weddings",
   "VendorWeddingQuotesController.list",
   // Before a wedding exists: client and lead names, and one client's records on no wedding yet.
   "WeddingProjectsController.account",

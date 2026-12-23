@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   MAX_WEDDING_BILLS,
-  type ContractSupplier,
   type WeddingBillList,
   type WeddingBillRequest,
   type WeddingBillUpdateRequest,
@@ -14,6 +13,7 @@ import { moneyToDecimalString } from "../../common/money.js";
 import type { Access } from "../../common/request-context.js";
 import type { InvoiceDirection } from "../../generated/prisma/client.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { PaperSuppliers } from "../budget/contracts/paper-suppliers.service.js";
 import { InvoiceCosts } from "../budget/costs/invoice-costs.service.js";
 import { WeddingLedger } from "../crm/ledger/wedding-ledger.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
@@ -29,11 +29,6 @@ import { assertDayCame, PaymentWrites, type HeldPayments } from "./payment-write
 
 const CANCELLED = "This invoice was cancelled";
 const PAID_ON = "Some of it is paid, so what is printed on it stays as it is";
-
-const supplierColumns = (supplier: ContractSupplier) =>
-  supplier.party === "hotel"
-    ? { hotelId: supplier.hotelId, vendorName: null }
-    : { hotelId: null, vendorName: supplier.name };
 
 const assertCame = (issueDate: string | undefined): void =>
   assertDayCame(issueDate, "issueDate", "An invoice can’t be from a day still to come");
@@ -60,6 +55,7 @@ export class BillsService {
     private readonly invoices: InvoicesRepository,
     private readonly ledger: WeddingLedger,
     private readonly costs: InvoiceCosts,
+    private readonly suppliers: PaperSuppliers,
   ) {}
 
   async list(principal: Principal, access: Access, projectId: string): Promise<WeddingBillList> {
@@ -80,9 +76,9 @@ export class BillsService {
     }
     return this.writes.on(principal, access, projectId, async (held) => {
       await this.assertRoom(held);
-      if (supplier.party === "hotel") await this.assertHotel(held, supplier.hotelId);
+      const from = await this.suppliers.columnsOf("invoice", supplier, { projectId, tx: held.tx });
       const terms = { ...printed, invoiceNumber, totalAmount: moneyToDecimalString(cost) };
-      const data = { ...terms, ...supplierColumns(supplier) };
+      const data = { ...terms, ...from };
       const place = { projectId, direction, paymentMilestoneId: null, status: "issued" } as const;
       const id = await this.invoices.create({ ...data, ...place }, staffId(principal), held.tx);
       const after = { direction, ...data };
@@ -108,23 +104,25 @@ export class BillsService {
       const stored: InvoiceData = {
         ...termsOf(row),
         hotelId: row.hotelId,
+        vendorAssignmentId: row.vendorAssignmentId,
         vendorName: row.vendorName,
       };
+      const on = { projectId, tx: held.tx };
+      const from = supplier && (await this.suppliers.columnsOf("invoice", supplier, on, stored));
       const changes = changesOf<Partial<InvoiceData>>(stored, {
         ...toTerms({ ...printed, amount: cost }),
-        ...(supplier ? supplierColumns(supplier) : {}),
+        ...from,
       });
       const isPrinted = Object.keys(changes.after).some((field) => field !== "internalNotes");
       if (isPrinted && row.status !== "issued") throw errors.conflict(PAID_ON);
       assertDaysInOrder({ ...stored, ...changes.after });
-      if (changes.after.hotelId) await this.assertHotel(held, changes.after.hotelId);
       if (isChanged(changes)) {
         await this.invoices.update(invoiceId, changes.after, staffId(principal), held.tx);
         const event = { action: "update", entityId: invoiceId, ...changes } as const;
         await this.writes.record(held, "invoice", event);
       }
-      const on = lineId === undefined ? await this.lineOf(held, invoiceId) : lineId;
-      await this.follow(held, invoiceId, on, staffId(principal));
+      const line = lineId === undefined ? await this.lineOf(held, invoiceId) : lineId;
+      await this.follow(held, invoiceId, line, staffId(principal));
       return this.read(principal, projectId, held);
     });
   }
@@ -204,11 +202,5 @@ export class BillsService {
     const received = { projectId: wedding.id, direction: { not: "issued_to_client" } } as const;
     if ((await this.invoices.count(received, tx)) < MAX_WEDDING_BILLS) return;
     throw errors.conflict(`A wedding holds ${MAX_WEDDING_BILLS} invoices at most`);
-  }
-
-  private async assertHotel({ wedding, tx }: HeldPayments, hotelId: string): Promise<void> {
-    if (await this.records.hasHotel(wedding.id, hotelId, tx)) return;
-    const message = "Choose one of this wedding’s hotels";
-    throw errors.validation([{ path: "supplier.hotelId", message }]);
   }
 }

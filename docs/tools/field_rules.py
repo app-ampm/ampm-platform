@@ -978,6 +978,7 @@ TABLES["contracts"] = T(
     party_type=F(editor="Set as it is written, never changed"),
     hotel_id=F(required="For a hotel contract", validation="one of the wedding's hotels; null for any other contract"),
     vendor_name=F(required="For a vendor contract", validation="string, up to 255 characters; null for any other contract"),
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family chose; null for a hotel, and for a vendor named by hand", automation="Signing moves the vendor to contracted, and ending the last signed one back to selected (D-335)"),
     hotel_enquiry_id=F(editor=SYS, visibility="INTERNAL", validation="the wedding's open enquiry with that hotel", automation="Its contract_signed step is done once this is signed (D-324)"),
     amount=F(validation="numeric(14,2), 0 or more; settled once signed"),
     end_date=F(validation="date; not before start_date"),
@@ -996,6 +997,7 @@ TABLES["invoices"] = T(
     payment_milestone_id=F(required="For an invoice to the client", validation="a milestone of the same wedding with no other standing invoice; null for a received one"),
     hotel_id=F(required="For a hotel's invoice", validation="one of the wedding's hotels; null for any other"),
     vendor_name=F(required="For a vendor's invoice", validation="string, up to 255 characters; null for any other"),
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family chose; null for any other, and for a vendor named by hand (D-335)"),
     invoice_number=F(validation="from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number"),
     due_date=F(validation="date; not before issue_date", automation="Late is worked out from it, never stored"),
     total_amount=F(validation="numeric(14,2), above zero, tax included"),
@@ -1057,8 +1059,9 @@ TABLES["vendor_assignments"] = T(
     presented_at=F(editor="SYS when the option is shared", automation="Makes the option client-visible"),
     is_pick=F(editor="VC; PM (a); SA", validation="One at most for the same work", automation="Marking one takes the mark off the other"),
     reminded_at=F(editor=SYS, visibility="INTERNAL", validation="Only once presented", automation="Set on every option still to choose when the family is reminded; once a day at most (D-333)"),
-    contract_id=F(editor=SYS, visibility="INTERNAL"),
-    completion_confirmed_at=F(editor=SYS, visibility="INTERNAL", automation="Closure checklist vendor completion item"),
+    completion_confirmed_at=F(editor="PM (a)", visibility="INTERNAL", validation="Everything the vendor was to bring is accepted, and a contract is signed", automation="Closure checklist vendor completion item (D-335)"),
+    completion_confirmed_by=F(editor=SYS, visibility="INTERNAL"),
+    share_contact=F(editor="VC; SA", visibility="INTERNAL", validation="Only for a vendor the family chose, with a phone or an email", automation="The family reads the vendor's contact on its page of that vendor; ends when the vendor comes off the wedding (D-335)"),
 )
 TABLES["vendor_quotes"] = T(
     "Planning", "VC; SA", table_class="RESTRICTED-FINANCE",
@@ -1082,8 +1085,12 @@ TABLES["vendor_proposals"] = T(
 )
 TABLES["vendor_deliverables"] = T(
     "Approvals", "VC; PM (a); SA; HL (a) marks delivered", "INTERNAL", required=["vendor_assignment_id", "title", "status"],
-    due_at=F(editor="VC; PM (a)"),
-    status=F(automation="accepted by PM (a); when all are accepted, completion_confirmed_at is set on the assignment"),
+    note="Only for a vendor the family chose; at most 100 on one",
+    due_date=F(validation="date; may be a day that has gone", automation="Late is worked out from it, never stored"),
+    due_time=F(validation="Only with a day; India's time"),
+    status=F(automation="Per §7; accepted and sent back by PM (a) alone; the first under way moves a contracted vendor to delivering (D-335)"),
+    delivered_at=F(editor=SYS), delivered_by=F(editor=SYS), accepted_at=F(editor=SYS), accepted_by=F(editor=SYS),
+    to_put_right=F(editor="PM (a)", required="When sent back", validation="Up to 2,000 characters"),
 )
 TABLES["artist_bookings"] = T(
     "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["vendor_assignment_id", "function_id", "artist_name", "status"],

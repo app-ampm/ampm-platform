@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { budgetSide } from "./budget.js";
 import { money, uuid } from "./common.js";
-import { contractSupplier } from "./contracts.js";
+import { contractSupplier, supplierNamed } from "./contracts.js";
 import {
   hasInvoiceDaysInOrder,
   INVOICE_DAYS_IN_ORDER,
@@ -25,11 +25,7 @@ export const MAX_WEDDING_BILLS = 300;
 export const weddingBill = z.object({
   id: uuid,
   party: budgetSide,
-  supplier: z.object({
-    /** The hotel; null for a vendor, whom AMPM keeps by name alone until it has a list of them. */
-    hotelId: uuid.nullable(),
-    name: z.string(),
-  }),
+  supplier: supplierNamed,
   number: z.string(),
   issueDate: z.iso.date(),
   dueDate: z.iso.date(),

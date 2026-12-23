@@ -442,10 +442,22 @@ Status lists are the enumerations on each table in data-model.md. This section a
 |---|---|---|
 | option or shortlisted | shortlisted or declined | Either CR as a client decision; VC, PM (a) or SA recording the client's decision |
 | option or shortlisted | selected | Either CR; PM (a) or SA on the client's behalf with evidence |
-| selected | contracted | VC, when the contract is signed |
-| contracted | delivering | VC, PM (a) |
+| selected | contracted | System, when the contract is signed |
+| contracted | delivering | System, when the first of the work is under way |
+| contracted or delivering | selected | System, when the contract is ended |
 | delivering | completed | PM (a), when every deliverable is accepted |
 | any | cancelled | PM (a), VC, SA, with reason |
+
+The System's three moves follow from what a person did, in the same change (D-335): whoever may move a vendor's contract signs or ends it, and whoever may mark a deliverable starts the work.
+
+### Vendor deliverable
+| From | To | Who |
+|---|---|---|
+| pending or rejected | in_progress | VC, PM (a), SA |
+| pending, in_progress or rejected | delivered | VC, PM (a), SA, HL (a) |
+| delivered | in_progress | VC, PM (a), SA, when it was marked by mistake |
+| delivered | accepted | PM (a) |
+| delivered or accepted | rejected | PM (a), with what to put right |
 
 ### Function status and readiness
 | From | To | Who |
@@ -522,7 +534,7 @@ A request's expiry is worked out from `expires_at`, never stored as a status. Th
 | signed or active | completed | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
 | any | terminated | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with a reason |
 
-Signing a contract with a hotel or a vendor commits the budget lines it pays for, each of which the family has approved, and ending it lets them go again. Signing one with a hotel marks the "Contract signed" step of its enquiry done, and ending it takes that step back (D-324). Both are the System's, in the same change.
+Signing a contract with a hotel or a vendor commits the budget lines it pays for, each of which the family has approved, and ending it lets them go again. Signing one with a hotel marks the "Contract signed" step of its enquiry done, and ending it takes that step back (D-324). Signing one with a vendor of the wedding moves that vendor to contracted, and ending the last such contract moves it back to selected (D-335). Taking a vendor off a wedding ends its contracts that are not signed yet; one that is signed has to be ended first, by whoever §5.7 lets change it (D-335). All of these are the System's, in the same change.
 
 ### Payment milestone
 | From | To | Who |
@@ -624,7 +636,7 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 1. **Readiness exception authority** (P-8). Project Manager plus Super Admin, or Super Admin only? (Q10)
 2. **Break-glass reads** (P-5). Should Super Admin be able to read identity documents at all, or should that require two people? (Q8)
 3. **On-behalf decisions** (P-9). Allowed with evidence, or never? (Q5)
-4. **Vendor contacts after selection.** Restricted throughout in this draft; AMPM may want a per-assignment share flag so the couple can speak to their photographer. (Q4, Q22)
+4. **Vendor contacts after selection.** Decided and built (D-335): restricted, until whoever may change vendor contacts (§5.8) shows one to the family of one wedding, for a vendor that family has chosen. It is taken back the same way, and ends when the vendor comes off the wedding. (Q4, Q22)
 5. **Client Owner edits to the guest list after invitations go out.** Allowed in this draft, with the RSVP team notified; AMPM may prefer changes to route through requests. (Q7)
 6. **Client Viewer and the guest list.** No access in this draft, counts only. (Q7)
 7. **Sales visibility of project budgets.** None in this draft; Sales sees service agreement fees only. (Q6)

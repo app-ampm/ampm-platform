@@ -29,7 +29,7 @@ function AnswerRow({
       subtitle={answerLine(answer, new Date())}
       footer={
         hasMore ? (
-          <Stack gap={2.5}>
+          <Stack gap={2.5} className="min-w-0 shrink">
             {comment ? <Text>{`“${comment}”`}</Text> : null}
             {evidenceDocumentId ? (
               <EvidenceButton link={link} documentId={evidenceDocumentId} name={approver.name} />

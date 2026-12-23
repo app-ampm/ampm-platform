@@ -72,6 +72,52 @@ describe("the list", () => {
     expect(screen.queryByTestId("vendors-table")).toBeNull();
   });
 
+  describe("what they do for AMPM (D-335)", () => {
+    const WORK = "/vendors-admin/work";
+    const next = {
+      wedding: { id: COPPER_ID, name: "Ananya & Kabir" },
+      date: "2027-02-12",
+      contract: "unsigned",
+    };
+    const routes = {
+      [WORK]: () =>
+        ok({
+          items: [
+            { vendorId: FRAMES_ID, weddings: 11, next },
+            { vendorId: COPPER_ID, weddings: 0, next: null },
+          ],
+        }),
+    };
+
+    it("is three columns, and a line on a phone", async () => {
+      const api = vendorsApi(weddingsMe(["VC"]), routes);
+      await renderWithApi(<VendorsListScreen />, api.fetch);
+      const table = within(await screen.findByTestId("vendors-table"));
+      for (const words of ["Weddings", "Next job", "Contract", "12 Feb", "Not signed"]) {
+        expect(await table.findByText(words)).toBeOnTheScreen();
+      }
+      expect(table.getByText("11")).toBeOnTheScreen();
+      expect(
+        table.getByLabelText(/11 weddings with us, next 12 Feb, contract not signed/),
+      ).toBeOnTheScreen();
+      await screen.unmount();
+      mockWindow.width = 390;
+      await renderWithApi(<VendorsListScreen />, vendorsApi(weddingsMe(["VC"]), routes).fetch);
+      const row = within(await screen.findByTestId(`vendor-row-${FRAMES_ID}`));
+      expect(
+        await row.findByText("11 weddings with us, next 12 Feb, contract not signed"),
+      ).toBeOnTheScreen();
+    });
+
+    it("is not even asked for by someone who reads only their own weddings", async () => {
+      const api = vendorsApi(weddingsMe(["PM"]), routes);
+      await renderWithApi(<VendorsListScreen />, api.fetch);
+      await screen.findByTestId("vendors-table");
+      expect(screen.queryByText("Next job")).toBeNull();
+      expect(api.sent.some(({ path }) => path === WORK)).toBe(false);
+    });
+  });
+
   it("has no rating, and no way to add or pick, for Sales", async () => {
     const api = vendorsApi(weddingsMe(["SM"]), {
       [VENDORS]: () => ok({ items: [framesUnrated], nextCursor: null }),

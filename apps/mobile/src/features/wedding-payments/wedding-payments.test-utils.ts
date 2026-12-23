@@ -144,7 +144,7 @@ export const paymentsOf = (
 export const FLORIST_BILL: WeddingBill = {
   id: id("51"),
   party: "vendor",
-  supplier: { hotelId: null, name: "Marigold Lane" },
+  supplier: { hotelId: null, optionId: null, name: "Marigold Lane" },
   number: "ML-88",
   issueDate: "2026-10-20",
   dueDate: "2026-11-03",
@@ -162,7 +162,7 @@ export const PALACE_BILL: WeddingBill = {
   ...FLORIST_BILL,
   id: id("52"),
   party: "hotel",
-  supplier: { hotelId: HOTEL_ID, name: "Raj Niwas Palace" },
+  supplier: { hotelId: HOTEL_ID, optionId: null, name: "Raj Niwas Palace" },
   number: "RN-7",
   issueDate: "2026-11-02",
   dueDate: "2026-11-30",

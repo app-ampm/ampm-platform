@@ -125,7 +125,7 @@ Tables: `vendor_categories`, `vendors`, `vendor_category_links`, `vendor_availab
 | **4c Options**, built 23 December | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
 | **4d Quotes and proposals**, built 23 December | TW-62 raw quotes, TW-39 versioned proposals. The family's approval locks the version and fills the budget line. | AC-07.1, 09.2 |
 | **4e Client: vendors**, built 23 December | CP-26 options with prices, CP-27 proposal. Never a quote, a margin or a phone number. | AC-08.1, 08.2, 08.5 |
-| **4f Contracts and delivery** | TW-63: contract, deliverables, completion, payments to vendors. Sharing a vendor's contact is a choice AMPM makes per case. | Matrix §7, vendors |
+| **4f Contracts and delivery**, built 23 December | TW-63: contract, deliverables, completion, payments to vendors. Sharing a vendor's contact is a choice AMPM makes per case. | Matrix §7, vendors |
 
 ### Module 5 · Designs, invitations and files
 
@@ -237,8 +237,8 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4a | The matrix lets the Vendor Coordinator read a vendor's bank details; its own rule on bank details names Finance and the Super Admin alone | Built to the rule: the Vendor Coordinator cannot open them. AMPM to confirm. |
 | 4a | A Project Manager and Hospitality read a vendor's contact, and a Project Manager its rating and notes, on their own weddings | Built with 4c: from the wedding, while the vendor is offered or chosen there, and not from the vendor's own page. |
 | 4a | How old a vendor's word about its dates may be | 30 days, in Settings, Rules. After that the list says it is old, and never hides the vendor. |
-| 4a | The boards show a vendor's papers with their end dates, and how each wedding went | Neither is in the data design, and 4b leaves both out. The contracts (4f) decide the papers; "How it went" is AMPM's to ask for. |
-| 4b | The boards show a vendor's weddings, its next job, its contract, "Work with us" and "Ask for a quote" | Join with the slices that have them: 4c a wedding, 4d what they asked us, 4f a contract. No empty column stands in. |
+| 4a | The boards show a vendor's papers with their end dates, and how each wedding went | The contracts came with 4f, each with its own days. Other papers with an end date, and "How it went", are in no data design and are left out until AMPM asks for them. |
+| 4b | The boards show a vendor's weddings, its next job, its contract, "Work with us" and "Ask for a quote" | Each came with the slice that has it: 4c a wedding, 4d what they asked us, 4f a contract. "Ask for a quote" is left out: nothing is sent to a vendor from the platform. |
 | 4b | The board has no page for the pictures of a vendor's work, or for what vendors do | Both added. The pictures are kept as a hotel's are, and are never for everyone. |
 | 4b | What a family sees of a vendor | Its name, what it does, where, AMPM's words and the cleared pictures. Not its website or Instagram: a family deals with vendors through AMPM. AMPM to confirm. |
 | 4b | One status for many vendors | All of those picked change, or none does; 200 at most at once. |
@@ -263,6 +263,13 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4e | How often a family is reminded of its vendors | Once a day at most, never the day they were sent, and only when somebody presses the button. |
 | 4e | A price past its last day | It can't be agreed any more. The family asks for a new one, or says no. |
 | 4e | Vendors in the demo's sample wedding | Invented ones, without prices. The prospect looks, and can answer nothing. |
+| 4f | The data design keeps one contract on a vendor's place in a wedding | Built the other way round: a contract, and an invoice, says which vendor of the wedding it is with. So a vendor can have more than one. One with a vendor AMPM never offered is still written by name. |
+| 4f | Who moves a vendor to "contracted" and "delivering" | The system, from what people do: signing the contract, and starting the work. Ending the contract takes the vendor back to "chosen". |
+| 4f | A vendor with a signed contract is taken off the wedding | Refused until the contract is ended, by whoever may end it. Contracts not signed yet end with the vendor. |
+| 4f | The test plan has a vendor finished by the last thing accepted | A person says it: "They're done", by the Project Manager, once everything is accepted and a contract is signed. There may be more to come, and there is no way back. AMPM to confirm. |
+| 4f | Who may take something off the list of what a vendor brings | The Super Admin alone, as the matrix has it. The Vendor Coordinator and the Project Manager can change what it says. AMPM to confirm. |
+| 4f | Whose choice it is that a family may ring a vendor | The Vendor Coordinator's or the Super Admin's, one wedding at a time, only for a vendor that family chose. It can be taken back. AMPM to confirm. |
+| 4f | A reminder about something a vendor owes | None is sent. The page says how late it is. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM

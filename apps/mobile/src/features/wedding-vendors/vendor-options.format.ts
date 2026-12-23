@@ -5,6 +5,7 @@ import {
   formatDayRange,
   formatShortDay,
   indiaDay,
+  isVendorGoingAhead,
   listInWords,
   vendorsToRemindOf,
   vendorsUndecided,
@@ -13,11 +14,11 @@ import {
   type VendorDecision,
   type VendorOptionDays,
   type VendorOptionItem,
-  type VendorWedding,
+  type VendorWeddingItem,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
-import { WHOLE_WEDDING } from "@/features/wedding-budget/budget.format";
+import { costText, WHOLE_WEDDING } from "@/features/wedding-budget/budget.format";
 
 /*
  * What the team reads about a wedding's vendors (TW-38, D-330): what each is for, where it stands with the family,
@@ -32,7 +33,7 @@ export const OPTION_NOT_FOUND = {
 
 /** What the family gets of a vendor, said wherever the team works with one (Admin-VendorOptions). */
 export const FAMILY_SEES =
-  "A vendor’s name, its pictures, what it would do, and the price you share. Never its quote, and never a phone number.";
+  "A vendor’s name, its pictures, what it would do, and the price you share. Never its quote. Its phone number only once they chose it and you show it to them.";
 
 interface Words {
   readonly label: string;
@@ -59,11 +60,36 @@ export function optionChip({ status, presentedAt, answer }: VendorOptionItem): W
 }
 
 /** The same on the vendor's own page, which says of a wedding only whether its family has been shown it. */
-export function vendorWeddingChip({ status, isPresented }: VendorWedding): Words {
+function vendorWeddingChip({ status, isPresented }: VendorWeddingItem): Words {
   if (status !== "option") return CHIP[status];
   return isPresented
     ? { label: "With the family", tone: "warning" }
     : { label: "Not sent yet", tone: "neutral" };
+}
+
+const PAPER: Readonly<Record<"none" | "unsigned", Words>> = {
+  none: { label: "No contract yet", tone: "warning" },
+  unsigned: { label: "Contract not signed", tone: "warning" },
+};
+
+/** Where a vendor stands with one wedding, and that a contract is still to be signed where the family chose it. */
+export function vendorWeddingChips(it: VendorWeddingItem): readonly Words[] {
+  const paper = "contract" in it && it.contract !== "signed" ? PAPER[it.contract] : null;
+  const isMissing = paper !== null && isVendorGoingAhead(it.status);
+  return [vendorWeddingChip(it), ...(isMissing ? [paper] : [])];
+}
+
+/**
+ * What AMPM pays a vendor for a wedding, and how much of it is paid; null while nothing is agreed or paid, and for who
+ * may not know.
+ *
+ * @example
+ * vendorWeddingMoney(it); // "We pay ₹6,40,000, ₹3,20,000 paid"
+ */
+export function vendorWeddingMoney(it: VendorWeddingItem): string | null {
+  const cost = "cost" in it && it.cost ? `We pay ${costText(it.cost)}` : null;
+  const paid = "paid" in it && it.paid.minor > 0 ? `${costText(it.paid)} paid` : null;
+  return [cost, paid].filter(Boolean).join(", ") || null;
 }
 
 /** Turned down or taken off, so nobody works with it here any more. */
@@ -131,7 +157,7 @@ export function optionStanding(option: VendorOptionItem, now: Date): string {
     case "selected":
       return `The family chose them${on}. The contract comes next.`;
     case "contracted":
-      return "The contract is signed.";
+      return "The contract is signed. What they bring comes next.";
     case "delivering":
       return "They’re at work on the wedding.";
     case "completed":

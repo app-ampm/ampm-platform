@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { WeddingApprovers } from "../../../policy/wedding-approvers.js";
 import { NoticeSender } from "../../admin/notification/notice-sender.js";
+import { StaffAlertRecipients } from "../../admin/notification/staff-alert-recipients.js";
 import { CommentsRepository } from "../../comments/comments.repository.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import type { VendorOptionRow } from "./vendor-options.repository.js";
@@ -25,6 +26,7 @@ export class VendorOptionNotices {
     private readonly records: WeddingRecords,
     private readonly approvers: WeddingApprovers,
     private readonly comments: CommentsRepository,
+    private readonly staff: StaffAlertRecipients,
   ) {}
 
   /** AMPM sent the family vendors to choose from: one message to each who may answer, however many were sent. */
@@ -67,6 +69,19 @@ export class VendorOptionNotices {
       return family.map((person) => person.id).filter((userId) => inIt.has(userId));
     };
     await this.sender.tell(who, "vendor.message", conversationOf(id), FAILURE);
+  }
+
+  /** A vendor's contract is signed (user flow 4): Finance and whoever runs the wedding hear, except who signed it. */
+  async contractSigned(projectId: string, actorId: string): Promise<void> {
+    const who = async () => {
+      const [finance, seats] = await Promise.all([
+        this.staff.ids(["FA"]),
+        this.records.teamsOf([projectId]),
+      ]);
+      const leads = seats.filter(({ isLead }) => isLead).map(({ id }) => id);
+      return [...new Set([...finance, ...leads])].filter((id) => id !== actorId);
+    };
+    await this.sender.tell(who, "vendor.contract_signed", weddingOf(projectId), FAILURE);
   }
 
   /** Those of the wedding's family who may answer and sign in already. */

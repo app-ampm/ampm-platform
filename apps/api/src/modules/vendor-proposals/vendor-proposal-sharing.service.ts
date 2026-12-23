@@ -13,7 +13,7 @@ import { ApprovalRequests, type ApprovalTerms } from "../approvals/approval-requ
 import { BudgetVendorPrices } from "../budget/budget-vendor-prices.service.js";
 import { assertOfferStands } from "../consultancy/day-checks.js";
 import type { VendorOptionRow } from "../vendors/options/vendor-options.repository.js";
-import { assertOnWedding, type HeldOption } from "./option-writes.service.js";
+import { assertOnWedding, type HeldOption } from "../vendors/options/option-writes.service.js";
 import {
   VendorProposalsRepository,
   type ProposalMove,

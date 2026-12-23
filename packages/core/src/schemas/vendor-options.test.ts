@@ -32,6 +32,7 @@ const OFFER = {
   isAwaitingReply: false,
   answer: null,
   isPick: false,
+  isContactShared: false,
   cancelReason: null,
   internalNotes: null,
   updatedAt: AT,

@@ -23,7 +23,8 @@ import {
   type ContractData,
   type ContractRow,
 } from "./contracts.repository.js";
-import { asStored, supplierColumns, toStored, type TermsChange } from "./contracts.view.js";
+import { asStored, toStored, type TermsChange } from "./contracts.view.js";
+import { PaperSuppliers } from "./paper-suppliers.service.js";
 
 /** One contract of one wedding, among the kinds a route is about. */
 export interface ContractAt {
@@ -33,7 +34,15 @@ export interface ContractAt {
 }
 
 /** What both sides signed: none of it changes afterwards. */
-const TERMS = ["title", "amount", "startDate", "endDate", "hotelId", "vendorName"] as const;
+const TERMS = [
+  "title",
+  "amount",
+  "startDate",
+  "endDate",
+  "hotelId",
+  "vendorAssignmentId",
+  "vendorName",
+] as const;
 
 const SETTLED =
   "This contract is signed, so its terms are settled. End it and write another to change them.";
@@ -50,6 +59,7 @@ export class ContractsService {
     private readonly writes: BudgetWrites,
     private readonly contracts: ContractsRepository,
     private readonly lines: ContractLines,
+    private readonly suppliers: PaperSuppliers,
     private readonly bookings: BookingContracts,
     private readonly audit: AuditService,
   ) {}
@@ -84,7 +94,8 @@ export class ContractsService {
     request: ClientContractCreateRequest,
   ): Promise<ContractRow> {
     const amount = moneyToDecimalString(request.amount);
-    const data = { ...request, amount, hotelId: null, vendorName: null };
+    const nobody = { hotelId: null, vendorAssignmentId: null, vendorName: null };
+    const data = { ...request, amount, ...nobody };
     return this.writes.on(principal, access, projectId, (held) =>
       this.add(held, principal, "client", data),
     );
@@ -100,10 +111,10 @@ export class ContractsService {
     if (!reached(principal, "create", projectId, [party]).includes(party)) {
       throw errors.forbidden("You can only write contracts with the side you look after");
     }
-    const data = { ...terms, amount: moneyToDecimalString(cost), ...supplierColumns(supplier) };
+    const data = { ...terms, amount: moneyToDecimalString(cost) };
     return this.writes.on(principal, access, projectId, async (held) => {
-      if (supplier.party === "hotel") await this.assertHotel(held, supplier.hotelId);
-      const row = await this.add(held, principal, party, data);
+      const side = await this.suppliers.columnsOf("contract", supplier, held);
+      const row = await this.add(held, principal, party, { ...data, ...side });
       if (lineIds.length === 0) return row;
       await this.cover(held, row, lineIds, principal);
       return this.again(held, row);
@@ -114,19 +125,24 @@ export class ContractsService {
     principal: Principal,
     access: Access,
     at: ContractAt,
-    { lineIds, ...change }: TermsChange & { readonly lineIds?: readonly string[] | undefined },
+    {
+      lineIds,
+      supplier,
+      ...terms
+    }: TermsChange & { readonly lineIds?: readonly string[] | undefined },
   ): Promise<ContractRow> {
     return this.writes.on(principal, access, at.projectId, async (held) => {
       const row = await this.require(principal, "update", at, held.tx);
       if (row.status === "completed" || row.status === "terminated") throw errors.conflict(OVER);
-      if (change.supplier && change.supplier.party !== row.partyType) {
+      if (supplier && supplier.party !== row.partyType) {
         throw errors.conflict("A contract stays with the side it was written for");
       }
       const stored = asStored(row);
-      const { before, after } = changesOf<Partial<ContractData>>(stored, toStored(change));
+      const side = supplier && (await this.suppliers.columnsOf("contract", supplier, held, stored));
+      const change = { ...toStored(terms), ...side };
+      const { before, after } = changesOf<Partial<ContractData>>(stored, change);
       assertUnsettled(row, after);
       assertDays({ ...stored, ...after });
-      if (after.hotelId) await this.assertHotel(held, after.hotelId);
       if (isChanged({ before, after })) {
         const enquiry = after.hotelId ? await this.enquiryOf(held, after.hotelId) : {};
         await this.contracts.update(row.id, { ...after, ...enquiry }, staffId(principal), held.tx);
@@ -186,12 +202,6 @@ export class ContractsService {
   private async enquiryOf({ projectId, tx }: HeldBudget, hotelId: string | null) {
     const enquiry = hotelId ? await this.bookings.enquiryWith(projectId, hotelId, tx) : null;
     return { hotelEnquiryId: enquiry };
-  }
-
-  private async assertHotel({ projectId, tx }: HeldBudget, hotelId: string): Promise<void> {
-    if (await this.records.hasHotel(projectId, hotelId, tx)) return;
-    const message = "Choose one of this wedding’s hotels";
-    throw errors.validation([{ path: "supplier.hotelId", message }]);
   }
 }
 

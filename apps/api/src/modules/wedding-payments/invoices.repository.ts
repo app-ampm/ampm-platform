@@ -4,6 +4,7 @@ import type { BudgetSide, InvoiceStatus } from "@ampm/core";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import type { InvoiceDirection, Prisma } from "../../generated/prisma/client.js";
+import type { SupplierColumns } from "../budget/contracts/paper-suppliers.service.js";
 
 const INVOICE_SELECT = {
   id: true,
@@ -11,6 +12,7 @@ const INVOICE_SELECT = {
   direction: true,
   paymentMilestoneId: true,
   hotelId: true,
+  vendorAssignmentId: true,
   vendorName: true,
   invoiceNumber: true,
   issueDate: true,
@@ -37,13 +39,7 @@ export interface InvoiceTerms {
   readonly internalNotes: string | null;
 }
 
-/** Who a received one is from, in the one column that side has. */
-export interface InvoiceSupplier {
-  readonly hotelId: string | null;
-  readonly vendorName: string | null;
-}
-
-export type InvoiceData = InvoiceTerms & InvoiceSupplier;
+export type InvoiceData = InvoiceTerms & SupplierColumns;
 
 type InvoicePatch = Partial<InvoiceData> & {
   readonly status?: InvoiceStatus;
@@ -104,6 +100,16 @@ export class InvoicesRepository {
     return tx.invoice.findFirst({
       where: { paymentMilestoneId, status: { not: "cancelled" }, deletedAt: null },
       select: INVOICE_SELECT,
+    });
+  }
+
+  /** Those from these vendors of a wedding, whatever became of each: money that went out for one stays paid. */
+  ofVendors(
+    optionIds: readonly string[],
+  ): Promise<{ readonly id: string; readonly vendorAssignmentId: string | null }[]> {
+    return this.prisma.invoice.findMany({
+      where: { vendorAssignmentId: { in: [...optionIds] }, deletedAt: null },
+      select: { id: true, vendorAssignmentId: true },
     });
   }
 

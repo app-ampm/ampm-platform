@@ -17,7 +17,11 @@ import { AuditService, type AuditInput } from "../../../policy/audit.service.js"
 import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { VendorsRepository } from "../../vendors/vendors.repository.js";
-import { assertOnWedding, OptionWrites, type HeldOption } from "../option-writes.service.js";
+import {
+  assertOnWedding,
+  OptionWrites,
+  type HeldOption,
+} from "../../vendors/options/option-writes.service.js";
 import { VendorProposalsRepository } from "../vendor-proposals.repository.js";
 import { VendorQuotesRepository, type VendorQuoteRow } from "./vendor-quotes.repository.js";
 import { asSent, quoteImage, toQuoteData, toQuotes, toWeddingQuote } from "./vendor-quotes.view.js";

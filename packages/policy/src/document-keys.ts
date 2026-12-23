@@ -2,7 +2,7 @@ import { MATRIX } from "./matrix";
 import type { RowName } from "./record-rows";
 
 /**
- * §10's resource names (permission-matrix.md lines 598-613) that are not the generated resource of
+ * §10's resource names (permission-matrix.md lines 610-625) that are not the generated resource of
  * their row, by `module.resource`, with the §5 row each names in its own module. A key spelt this
  * way decides on that row, so a route written with the documented key reaches the same grants as
  * the generated spelling. A §10 key that names its row from another module is in OUTSIDE_KEYS

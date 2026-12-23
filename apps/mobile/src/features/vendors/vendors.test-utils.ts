@@ -218,6 +218,7 @@ const THE_LIST: Readonly<Record<string, Route>> = {
       categories: [PHOTOGRAPHY_ID, FILM_ID].map((categoryId) => ({ categoryId, count: 1 })),
     }),
   [`${VENDORS}/status`]: () => ok({ changed: 2 }),
+  "/vendors-admin/work": () => ok({ items: [] }),
   [CATEGORIES]: (init) => answersFor(init?.method, { items: CATEGORY_LIST }, CATEGORY_LIST[0]),
   [`${CATEGORIES}/${PHOTOGRAPHY_ID}`]: () => ok(CATEGORY_LIST[0]),
 };

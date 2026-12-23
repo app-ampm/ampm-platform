@@ -1,16 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
 
-import type { Access } from "../../common/request-context.js";
-import { PrismaService } from "../../db/prisma.service.js";
-import type { Prisma } from "../../generated/prisma/client.js";
-import type { Principal } from "../../policy/principal.types.js";
-import { WeddingRecords } from "../projects/wedding-records.service.js";
-import type { OptionAt } from "../vendors/options/vendor-options-reads.service.js";
-import {
-  VendorOptionsRepository,
-  type VendorOptionRow,
-} from "../vendors/options/vendor-options.repository.js";
+import type { Access } from "../../../common/request-context.js";
+import { PrismaService } from "../../../db/prisma.service.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
+import type { Principal } from "../../../policy/principal.types.js";
+import { WeddingRecords } from "../../projects/wedding-records.service.js";
+import type { OptionAt } from "./vendor-options-reads.service.js";
+import { VendorOptionsRepository, type VendorOptionRow } from "./vendor-options.repository.js";
 
 /** A vendor of a wedding, both held still by the transaction that changes what hangs on it. */
 export interface HeldOption {
@@ -20,8 +17,8 @@ export interface HeldOption {
 }
 
 /**
- * What every change of a quote or a proposal goes through: the wedding is open and in reach, and it and the vendor
- * are held until the change is saved, in that order, as everything of a wedding's vendors is.
+ * What every change of a quote, a proposal or what a vendor brings goes through: the wedding is open and in reach,
+ * and it and the vendor are held until the change is saved, in that order, as everything of a wedding's vendors is.
  */
 @Injectable()
 export class OptionWrites {

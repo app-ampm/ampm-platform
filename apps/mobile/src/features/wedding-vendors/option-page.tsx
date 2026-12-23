@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { VendorOptionItem, WeddingProjectStaffView } from "@ampm/core";
 import { Columns, Stack, useLayoutAt } from "@ampm/ui";
 
+import { DeliveryPanel } from "@/features/vendor-delivery/delivery-panel";
+import { VendorPapersPanel } from "@/features/vendor-delivery/vendor-papers-panel";
 import { QuotesPanel } from "@/features/vendor-prices/quotes-panel";
 import { VendorPrice } from "@/features/vendor-prices/vendor-price";
 
@@ -31,7 +33,10 @@ interface PartsProps extends Pick<OptionPageProps, "wedding" | "option" | "optio
   readonly onAsk: (asking: OptionAsking) => void;
 }
 
-/** The vendor, the family's answer, its price, what is said of it and its days; what only the team reads stands beside them on a computer. */
+/**
+ * The vendor, the family's answer, what it brings, its price, what is said of it and its days; what only the team reads
+ * stands beside them on a computer.
+ */
 function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
   const isWide = useLayoutAt("lg");
   const rights = useVendorOptionPermissions(wedding).rightsOn(option);
@@ -41,6 +46,7 @@ function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
       {option.answer ? (
         <OptionAnswerPanel projectId={wedding.id} optionId={option.id} answer={option.answer} />
       ) : null}
+      <DeliveryPanel wedding={wedding} option={option} />
       <VendorPrice wedding={wedding} option={option} options={options} />
       {rights.canReadTalk ? (
         <OptionTalk projectId={wedding.id} option={option} canWrite={rights.canWriteToFamily} />
@@ -50,6 +56,7 @@ function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
   );
   const team = (
     <Stack gap={4.5}>
+      <VendorPapersPanel wedding={wedding} option={option} />
       <QuotesPanel wedding={wedding} option={option} />
       <OptionTeamParts projectId={wedding.id} option={option} rights={rights} />
     </Stack>

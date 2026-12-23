@@ -7,7 +7,7 @@ import type { DocumentOwner } from "../../documents/documents.repository.js";
 import { DocumentsService } from "../../documents/documents.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { VendorOptionsRepository } from "../../vendors/options/vendor-options.repository.js";
-import { OptionWrites } from "../option-writes.service.js";
+import { OptionWrites } from "../../vendors/options/option-writes.service.js";
 import { assertUnused, VendorQuotes, type QuoteAt } from "./vendor-quotes.service.js";
 import { VendorQuotesRepository, type VendorQuoteRow } from "./vendor-quotes.repository.js";
 

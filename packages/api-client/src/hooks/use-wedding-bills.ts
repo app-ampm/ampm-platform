@@ -13,6 +13,7 @@ import { useApiClient } from "../provider";
 import { budgetKey } from "./use-budget";
 import { OWED_QUERY_KEY } from "./use-owed-lists";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { VENDORS_QUERY_KEY } from "./vendor-keys";
 
 /*
  * What a wedding's hotels and vendors ask AMPM to pay, and what AMPM paid them (TW-81, D-325), for those who may
@@ -39,7 +40,9 @@ export function useWeddingBills(
 function useReadBillsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
-    for (const queryKey of [billsKey(projectId), budgetKey(projectId), OWED_QUERY_KEY]) {
+    // A vendor's own page says what was paid to it.
+    const keys = [billsKey(projectId), budgetKey(projectId), OWED_QUERY_KEY, VENDORS_QUERY_KEY];
+    for (const queryKey of keys) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };

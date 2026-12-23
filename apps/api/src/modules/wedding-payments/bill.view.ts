@@ -28,7 +28,7 @@ function toBill(row: InvoiceRow, { lines, entries }: BillParts): WeddingBill {
   return {
     id: row.id,
     party: sideOfBill(row),
-    supplier: { hotelId: row.hotelId, name: supplierOf(row) },
+    supplier: { hotelId: row.hotelId, optionId: row.vendorAssignmentId, name: supplierOf(row) },
     number: row.invoiceNumber,
     issueDate: isoDay(row.issueDate),
     dueDate: isoDay(row.dueDate),

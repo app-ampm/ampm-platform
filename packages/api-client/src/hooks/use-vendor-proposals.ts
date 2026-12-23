@@ -14,12 +14,9 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import {
-  useReadVendorPricesAgain,
-  useReadWeddingVendorsAgain,
-  weddingVendorsKey,
-} from "./use-vendor-options";
+import { useReadVendorPricesAgain } from "./use-vendor-options";
 import { WEDDINGS_PATH } from "./use-weddings";
+import { useReadWeddingVendorsAgain, weddingVendorsKey } from "./vendor-keys";
 
 /*
  * What AMPM offers a wedding's family for its vendors' work, version by version, as the team works with it (TW-39,

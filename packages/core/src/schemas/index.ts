@@ -101,6 +101,7 @@ export * from "./vendors"; // AMPM's vendors as its team reads them (TW-60, TW-6
 export * from "./vendor-portfolio"; // a vendor's pictures, and what a family is shown of it (TW-61, D-329)
 export * from "./vendor-options"; // the vendors AMPM offers a wedding, as the team works with them (TW-38, D-330)
 export * from "./client-vendor-options"; // and as its family reads and answers them (CP-26, D-330)
+export * from "./vendor-delivery"; // what a wedding's vendor brings, and when it is finished (TW-63, D-335)
 export * from "./vendor-quotes"; // what vendors ask AMPM, never a client's to read (TW-62, D-332)
 export * from "./vendor-proposals"; // what AMPM offers a family for a vendor's work, as the team works with it (TW-39, D-332)
 export * from "./client-vendor-proposals"; // and as the family reads it (CP-27, D-332)

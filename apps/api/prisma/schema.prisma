@@ -415,6 +415,9 @@ model User {
   vendorOptionsSent      VendorAssignment[]       @relation("VendorOptionSender")
   vendorOptionsAnswered  VendorAssignment[]       @relation("VendorOptionDecider")
   vendorAnswersWritten   VendorAssignment[]       @relation("VendorOptionRecorder")
+  vendorsFinished        VendorAssignment[]       @relation("VendorOptionFinisher")
+  deliverablesReceived   VendorDeliverable[]      @relation("VendorDeliverableReceiver")
+  deliverablesAccepted   VendorDeliverable[]      @relation("VendorDeliverableAccepter")
   vendorProposalsShared  VendorProposal[]         @relation("VendorProposalSender")
   vendorProposalsDecided VendorProposal[]         @relation("VendorProposalDecider")
   vendorQuotesAdded      VendorQuote[]
@@ -861,6 +864,7 @@ model WeddingFunction {
   budgetLines    BudgetLine[]
   changes        WeddingChange[]
   vendorOptions  VendorAssignment[]
+  deliverables   VendorDeliverable[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -4068,22 +4072,25 @@ enum ContractStatus {
 /// a response of its own, and neither reaches a client. The client is the wedding's own account, so it is not
 /// repeated here; a vendor is a name until module H keeps them.
 model Contract {
-  id             String         @id @default(uuid(7)) @db.Uuid
-  projectId      String         @map("project_id") @db.Uuid
-  partyType      ContractParty  @map("party_type")
-  hotelId        String?        @map("hotel_id") @db.Uuid
-  vendorName     String?        @map("vendor_name") @db.VarChar(255)
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  projectId          String         @map("project_id") @db.Uuid
+  partyType          ContractParty  @map("party_type")
+  hotelId            String?        @map("hotel_id") @db.Uuid
+  /// The vendor as the paper names it, whether or not it is one of the wedding's.
+  vendorName         String?        @map("vendor_name") @db.VarChar(255)
+  /// The vendor of this wedding it is with (D-335); null for a hotel, and for one named by hand.
+  vendorAssignmentId String?        @map("vendor_assignment_id") @db.Uuid
   /// The client's enquiry with that hotel, whose `contract_signed` step this one completes.
-  hotelEnquiryId String?        @map("hotel_enquiry_id") @db.Uuid
-  title          String         @db.VarChar(255)
-  amount         Decimal        @db.Decimal(14, 2)
-  startDate      DateTime?      @map("start_date") @db.Date
-  endDate        DateTime?      @map("end_date") @db.Date
-  status         ContractStatus @default(draft)
-  signedAt       DateTime?      @map("signed_at") @db.Date
-  documentId     String?        @map("document_id") @db.Uuid
-  endReason      String?        @map("end_reason") @db.Text
-  internalNotes  String?        @map("internal_notes") @db.Text
+  hotelEnquiryId     String?        @map("hotel_enquiry_id") @db.Uuid
+  title              String         @db.VarChar(255)
+  amount             Decimal        @db.Decimal(14, 2)
+  startDate          DateTime?      @map("start_date") @db.Date
+  endDate            DateTime?      @map("end_date") @db.Date
+  status             ContractStatus @default(draft)
+  signedAt           DateTime?      @map("signed_at") @db.Date
+  documentId         String?        @map("document_id") @db.Uuid
+  endReason          String?        @map("end_reason") @db.Text
+  internalNotes      String?        @map("internal_notes") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4095,14 +4102,18 @@ model Contract {
   hotel        Hotel?             @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   hotelEnquiry HotelEnquiry?      @relation(fields: [hotelEnquiryId], references: [id], onDelete: Restrict)
   document     Document?          @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// The pair, so that it is with a vendor of its own wedding.
+  vendorOption VendorAssignment?  @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
   lines        BudgetLine[]
   milestones   BookingMilestone[]
 
   // CHECKs in raw SQL (20270118000000): the other side is named the one way its kind is; it does not end before
-  // it starts; a signed one has its paper and its day; and an ended one says why.
+  // it starts; a signed one has its paper and its day; and an ended one says why. Only one with a vendor names a
+  // vendor of the wedding (20270126000000).
   @@unique([id, projectId])
   @@index([projectId, partyType])
   @@index([hotelId])
+  @@index([vendorAssignmentId, projectId])
   @@index([hotelEnquiryId])
   @@index([documentId])
   @@index([deletedAt])
@@ -4216,6 +4227,8 @@ model Invoice {
   paymentMilestoneId String?          @map("payment_milestone_id") @db.Uuid
   hotelId            String?          @map("hotel_id") @db.Uuid
   vendorName         String?          @map("vendor_name") @db.VarChar(255)
+  /// The vendor of this wedding it is from (D-335); null on every other.
+  vendorAssignmentId String?          @map("vendor_assignment_id") @db.Uuid
   invoiceNumber      String           @map("invoice_number") @db.VarChar(100)
   issueDate          DateTime         @map("issue_date") @db.Date
   dueDate            DateTime         @map("due_date") @db.Date
@@ -4233,11 +4246,13 @@ model Invoice {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project   WeddingProject    @relation(fields: [projectId], references: [id])
-  milestone PaymentMilestone? @relation(fields: [paymentMilestoneId, projectId], references: [id, projectId], onDelete: Restrict)
-  hotel     Hotel?            @relation(fields: [hotelId], references: [id], onDelete: Restrict)
-  document  Document?         @relation(fields: [documentId], references: [id], onDelete: Restrict)
-  costs     CostEntry[]
+  project      WeddingProject    @relation(fields: [projectId], references: [id])
+  milestone    PaymentMilestone? @relation(fields: [paymentMilestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  hotel        Hotel?            @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  document     Document?         @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// The pair, so that it is from a vendor of its own wedding.
+  vendorOption VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  costs        CostEntry[]
 
   // Raw SQL (20270119000000): CHECKs on who it names, its days, its paper once sent and its reason once
   // cancelled; and partial unique indexes, so that a milestone has one standing invoice, AMPM uses a number
@@ -4247,6 +4262,7 @@ model Invoice {
   @@index([direction, status, dueDate])
   @@index([paymentMilestoneId, projectId])
   @@index([hotelId])
+  @@index([vendorAssignmentId, projectId])
   @@index([documentId])
   @@index([deletedAt])
   @@map("invoices")
@@ -4438,15 +4454,20 @@ model VendorAssignment {
   clientDecisionEvidenceId String?              @map("client_decision_evidence_document_id") @db.Uuid
 
   /// The family sees it from here.
-  presentedAt   DateTime? @map("presented_at") @db.Timestamptz(6)
-  presentedBy   String?   @map("presented_by") @db.Uuid
+  presentedAt           DateTime? @map("presented_at") @db.Timestamptz(6)
+  presentedBy           String?   @map("presented_by") @db.Uuid
   /// INTERNAL: when AMPM last brought it up with the family (D-333).
-  remindedAt    DateTime? @map("reminded_at") @db.Timestamptz(6)
+  remindedAt            DateTime? @map("reminded_at") @db.Timestamptz(6)
   /// INTERNAL: why AMPM took it off the wedding.
-  cancelReason  String?   @map("cancel_reason") @db.Text
-  internalNotes String?   @map("internal_notes") @db.Text
+  cancelReason          String?   @map("cancel_reason") @db.Text
+  internalNotes         String?   @map("internal_notes") @db.Text
   /// CLIENT: the one AMPM would choose, of those offered for the same work (D-332).
-  isPick        Boolean   @default(false) @map("is_pick")
+  isPick                Boolean   @default(false) @map("is_pick")
+  /// The family sees whom to ring at this vendor: AMPM's choice, case by case (Q4, D-335).
+  shareContact          Boolean   @default(false) @map("share_contact")
+  /// INTERNAL: who said the vendor is finished, and when.
+  completionConfirmedAt DateTime? @map("completion_confirmed_at") @db.Timestamptz(6)
+  completionConfirmedBy String?   @map("completion_confirmed_by") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4454,16 +4475,20 @@ model VendorAssignment {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  project         WeddingProject      @relation(fields: [projectId], references: [id], onDelete: Restrict)
   /// The pair, so that an option's function is one of its own wedding's.
-  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
-  vendor          Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  category        VendorCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  presenter       User?            @relation("VendorOptionSender", fields: [presentedBy], references: [id], onDelete: Restrict)
-  decider         User?            @relation("VendorOptionDecider", fields: [clientDecisionBy], references: [id], onDelete: Restrict)
-  recorder        User?            @relation("VendorOptionRecorder", fields: [clientDecisionRecordedBy], references: [id], onDelete: Restrict)
-  evidence        Document?        @relation(fields: [clientDecisionEvidenceId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  vendor          Vendor              @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  category        VendorCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  presenter       User?               @relation("VendorOptionSender", fields: [presentedBy], references: [id], onDelete: Restrict)
+  decider         User?               @relation("VendorOptionDecider", fields: [clientDecisionBy], references: [id], onDelete: Restrict)
+  recorder        User?               @relation("VendorOptionRecorder", fields: [clientDecisionRecordedBy], references: [id], onDelete: Restrict)
+  evidence        Document?           @relation(fields: [clientDecisionEvidenceId], references: [id], onDelete: Restrict)
+  finisher        User?               @relation("VendorOptionFinisher", fields: [completionConfirmedBy], references: [id], onDelete: Restrict)
   quotes          VendorQuote[]
+  contracts       Contract[]
+  invoices        Invoice[]
+  deliverables    VendorDeliverable[]
   proposals       VendorProposal[]
   budgetLines     BudgetLine[]
 
@@ -4471,6 +4496,7 @@ model VendorAssignment {
   // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
   // that a cancelled one has its reason; and one standing offer of a vendor for the same work of the same function.
   // One pick for the same work of the same function (20270124000000). Reminded only of what was shown (20270125000000).
+  // A contact is shared only once the vendor is chosen, and a finished one says who finished it (20270126000000).
   @@unique([id, projectId])
   @@index([projectId, categoryId])
   @@index([vendorId, status])
@@ -4480,8 +4506,61 @@ model VendorAssignment {
   @@index([clientDecisionBy])
   @@index([clientDecisionRecordedBy])
   @@index([clientDecisionEvidenceId])
+  @@index([completionConfirmedBy])
   @@index([deletedAt])
   @@map("vendor_assignments")
+}
+
+/// Where one thing a vendor brings stands. Keep in step with core `vendorDeliverableStatus`.
+enum VendorDeliverableStatus {
+  pending
+  in_progress
+  delivered
+  accepted
+  rejected
+
+  @@map("vendor_deliverable_status")
+}
+
+/// INTERNAL: one thing a vendor brings to a wedding (data-model §10, TW-63, D-335), followed until somebody accepts it.
+model VendorDeliverable {
+  id                 String                  @id @default(uuid(7)) @db.Uuid
+  projectId          String                  @map("project_id") @db.Uuid
+  vendorAssignmentId String                  @map("vendor_assignment_id") @db.Uuid
+  /// The function it is for; null when it is for none in particular.
+  functionId         String?                 @map("function_id") @db.Uuid
+  title              String                  @db.VarChar(255)
+  dueDate            DateTime?               @map("due_date") @db.Date
+  dueTime            DateTime?               @map("due_time") @db.Time(0)
+  status             VendorDeliverableStatus @default(pending)
+  notes              String?                 @db.Text
+  deliveredAt        DateTime?               @map("delivered_at") @db.Timestamptz(6)
+  deliveredBy        String?                 @map("delivered_by") @db.Uuid
+  acceptedAt         DateTime?               @map("accepted_at") @db.Timestamptz(6)
+  acceptedBy         String?                 @map("accepted_by") @db.Uuid
+  /// What the vendor has to put right; null unless it was sent back.
+  toPutRight         String?                 @map("to_put_right") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pairs, so that it is for its own wedding's vendor and function.
+  assignment      VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  receiver        User?            @relation("VendorDeliverableReceiver", fields: [deliveredBy], references: [id], onDelete: Restrict)
+  accepter        User?            @relation("VendorDeliverableAccepter", fields: [acceptedBy], references: [id], onDelete: Restrict)
+
+  // CHECKs in raw SQL (20270126000000): a time has its day; one that came, or was accepted, says when and by whom;
+  // and one sent back says what to put right.
+  @@index([vendorAssignmentId, projectId])
+  @@index([functionId, projectId])
+  @@index([deliveredBy])
+  @@index([acceptedBy])
+  @@index([deletedAt])
+  @@map("vendor_deliverables")
 }
 
 /// RESTRICTED-FINANCE as a whole: what a vendor asks AMPM for its work on a wedding (data-model §10, TW-62, D-332).

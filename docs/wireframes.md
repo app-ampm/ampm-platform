@@ -630,6 +630,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **States.** Superseded (banner to the current version); awaiting a second approver (progress "1 of 2 decisions").
 **Rules.** `internal_cost` absent. Approved versions are read-only.
 **As built (4e, D-333).** One page for each vendor, /portal/wedding/vendors/[optionId], which the approvals and the notices open: who they are and their work, the price that stands with its answers, the earlier prices with what the family said to each, and "Ask us about them". A yes chooses the vendor and locks its price. A no turns the vendor down while it isn't chosen; of one they have chosen, it refuses the price alone and says why. A price past its last day can't be agreed: they ask for a new one, or say no. The conversation is about the vendor, not one version, so it goes on when the price changes.
+**As built (4f, D-335).** "Who to ring" shows the vendor's contact, its phone and its email, only where AMPM decided so for this wedding. Nothing of the contract, of what is owed or of the list of what they bring reaches the family.
 **Phase and references.** 2 · A-4, AM-7 (Q4, Q5).
 
 ### CP-28 Design studio
@@ -1169,9 +1170,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Present; Record client decision on behalf with evidence (PM (a), SA); New proposal (TW-39); Contract (TW-63); Cancel with reason.
 **States.** Vendor booked elsewhere on the date: warning on present.
 **Rules.** Fewer than five options never blocks presenting (SPEC §12).
-**As built (4c, D-330).** The wedding's Vendors tab, /weddings/[projectId]/vendors: a card for each kind of work instead of a board of columns, with chips that count them, and those turned down or taken off folded below. Vendors are added first, several at once, for one function or the whole wedding, and sent after, all or none; one can't be sent before somebody has written what it would do. The picker says whether each is free on the days, and a warning stops nothing. One vendor's page is /vendors/[optionId]: what it would do, its days, the family's answer with the message that shows it, whom to ring, and the team's notes. The Vendor Coordinator writes down interest, a shortlist or a no; a yes is the Project Manager's or the Super Admin's to write down. No contract or deliverables yet (4f).
+**As built (4c, D-330).** The wedding's Vendors tab, /weddings/[projectId]/vendors: a card for each kind of work instead of a board of columns, with chips that count them, and those turned down or taken off folded below. Vendors are added first, several at once, for one function or the whole wedding, and sent after, all or none; one can't be sent before somebody has written what it would do. The picker says whether each is free on the days, and a warning stops nothing. One vendor's page is /vendors/[optionId]: what it would do, its days, the family's answer with the message that shows it, whom to ring, and the team's notes. The Vendor Coordinator writes down interest, a shortlist or a no; a yes is the Project Manager's or the Super Admin's to write down.
 **As built (4d, D-332).** From 768 up each kind of work is a table with what the family pays, the vendor's latest quote and the margin, the last two for those who may know AMPM's costs; a phone says the same in words. "Our pick" marks one vendor for each work, and the family reads it.
 **As built (4e, D-333).** "Remind them" sends the family one message about every vendor they have still to choose, once a day at most and never the day a vendor was sent. A vendor's page has "With the family": one conversation for each vendor, whatever its prices have been, which the family reads and writes in too. Who waits for a reply shows "They wrote" on the list and on the page.
+**As built (4f, D-335).** A vendor's page has what they bring and the papers with them (TW-63). A vendor with a signed contract can't be taken off the wedding until the contract is ended, and the page says so. Under the contact, the Vendor Coordinator or the Super Admin can show it to the family, or stop.
 **Phase and references.** 2 · P-9 (Q5).
 
 ### TW-39 Vendor proposal editor
@@ -1313,7 +1315,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Columns (name, categories, base city, service area, status, rating (RESTRICTED-NOTES, VC and SA only), availability indicator for a chosen date, portfolio count, active assignments); filters; New vendor; bulk status.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`.
 **As built (4a, D-328).** The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
-**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the assignments, the contract or the number of pictures: they join with 4f.
+**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the number of pictures.
+**As built (4f, D-335).** Three columns more, for whoever reads every wedding (VC, SA, FA): how many weddings the vendor has with AMPM, the day of the next one, and whether that one has its contract signed. A phone says the same in a line.
 **Phase and references.** 2 · A-22.
 
 ### TW-61 Vendor profile editor
@@ -1322,9 +1325,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Tabs: Profile (name, client description, website, Instagram, base city, service area, categories, status); Contacts (RESTRICTED-CONTACT); Internal (rating, notes; RESTRICTED-NOTES); Compliance (GSTIN; bank details document RESTRICTED-BANK); Availability (date ranges with status, verified date, source); Portfolio (media with rights); Assignments (across projects); Quotes (TW-62); Contracts (TW-63). Preview as client shows the option card.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`, `vendor_assignments`, `vendor_quotes`, `contracts`.
 **As built (4a, D-328).** Contacts, the internal part and the bank details are each read and written on a route of their own, so the page asks only for the parts its reader may have. The bank details are one paper Finance attaches; the Super Admin and Finance alone open it.
-**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model. No Contracts yet (4f).
+**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model.
 **As built (4c, D-330).** A Weddings panel: each wedding the vendor was offered for, what for, when and where it stands, the latest first, and a way to it for whoever works on that wedding. The Vendor Coordinator reads them all, a Project Manager their own.
 **As built (4d, D-332).** A panel, "What they asked us": every quote on those weddings, the latest first, for those who may know AMPM's costs.
+**As built (4f, D-335).** The Weddings panel is "Work with us": each wedding the vendor was chosen for says whether its contract is signed too, and, for those who may read vendor contracts and payments, what AMPM pays for it and what it has paid.
 **Phase and references.** 2 · GP-21, P-3.
 
 ### TW-62 Vendor quotes
@@ -1341,7 +1345,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, PM (a), SA; FA amounts; HL marks delivered. **Template.** T2.
 **Regions.** Contracts (party vendor, amount, dates, status, document, signed date); deliverables (title, function, due, status, accepted by and at); completion confirmation; linked received invoices and outbound payments.
 **Fields.** `contracts`, `vendor_deliverables`, `vendor_assignments`, `invoices`, `payments`.
-**Phase and references.** 2.
+**As built (4f, D-335).** No page of its own: two panels on the vendor's page of the wedding, /weddings/[projectId]/vendors/[optionId], once the family chose it. "What they bring" lists each thing with its function, its day, how late it is, and who saw it come and found it right. The Vendor Coordinator, the Project Manager and the Super Admin keep the list; Hospitality marks what has come; the Project Manager alone accepts something, sends it back with what to put right, and says that the vendor is done, once everything is accepted and a contract is signed. Beside it, marked as the team's own, are the contracts with this vendor and what AMPM was asked to pay and has paid, for those who may read each. A new contract starts with the vendor, what the price is for, what AMPM pays and its line of the budget; a new invoice with the vendor and that line. Both open on their own pages, as before (3c, 3d), where a vendor of the wedding is now chosen from a list, or named by hand.
+**Phase and references.** 2 · D-335.
 
 ### TW-64 Artists and production
 **Purpose.** Performers, riders and production items per function (SPEC §3 "artist booking, technical rider, production item").
@@ -1742,7 +1747,7 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 2. **Mobile grouping of the team workspace** (W-2, CF-3). Hotels and Guests under More on phones is the default.
 3. **Family members as portal users** (CP-21, Q5). The Client Owner requests; AMPM adds. AMPM may prefer self-invitation by the Owner.
 4. **Readiness visibility to clients** (CP-22, CP-23). Hidden in this draft.
-5. **Vendor contacts after selection** (CP-26, CP-27, Q4, Q22). Hidden throughout; a per-assignment share flag would change the option card.
+5. **Vendor contacts after selection** (CP-26, CP-27, Q4, Q22). Decided and built (4f, D-335): hidden, until AMPM shows one to the family of one wedding, on the page of a vendor it chose.
 6. **Guest-facing programme and calendar files** (GR-07, CP-23). Offered in this draft; AMPM may want programmes private until the week of the wedding.
 7. **Demo content** (DM-01, A-28). Masked real hotels and one sample wedding is the default.
 8. **Booking milestone amounts to the client** (CP-09, W-14, Q4).

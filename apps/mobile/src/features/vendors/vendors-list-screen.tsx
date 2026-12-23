@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import { useVendorCounts, useVendors, type CursorListResult } from "@ampm/api-client";
+import {
+  useVendorCounts,
+  useVendors,
+  useVendorWork,
+  type CursorListResult,
+} from "@ampm/api-client";
 import type { VendorListItem } from "@ampm/core";
 import { EmptyState, LoadMore, QueryErrorState, Screen, Stack, useLayoutAt } from "@ampm/ui";
 
@@ -63,6 +68,11 @@ function VendorsEmpty({ state }: Pick<BodyProps, "state">) {
 
 function VendorsBody({ vendors, state }: BodyProps) {
   const isTable = useLayoutAt("md");
+  const { canReadWork } = useVendorPermissions();
+  const work = useVendorWork(
+    vendors.items.map(({ id }) => id),
+    { enabled: canReadWork },
+  );
   const link = usePageLink();
   const goToSignIn = useGoToSignIn();
   if (vendors.isPending) return <TableLoading testID="vendors-loading" />;
@@ -83,6 +93,7 @@ function VendorsBody({ vendors, state }: BodyProps) {
       <List
         vendors={vendors.items}
         linkTo={(vendorId) => link(vendorHref(vendorId))}
+        work={canReadWork ? work : undefined}
         picking={state.picked ? { picked: state.picked, onToggle: state.togglePicked } : undefined}
       />
       <LoadMore

@@ -30,6 +30,7 @@ import type { Offer } from "./family-works";
 import { useFamilyWorks } from "./use-family-works";
 import { VendorAbout } from "./vendor-about";
 import { VendorPrice } from "./vendor-price";
+import { VendorRing } from "./vendor-ring";
 import { VendorTalk } from "./vendor-talk";
 import { VendorWork } from "./vendor-work";
 import { VendorsLoading } from "./vendors-loading";
@@ -65,7 +66,12 @@ function TheirAnswer({ offer: { option } }: Pick<VendorOf, "offer">) {
 function VendorBody({ projectId, offer }: VendorOf) {
   const { isWide } = useWindowClass();
   const { option } = offer;
-  const about = <VendorAbout option={option} />;
+  const about = (
+    <>
+      <VendorAbout option={option} />
+      <VendorRing option={option} />
+    </>
+  );
   const work = <VendorWork projectId={projectId} optionId={option.id} name={option.vendor.name} />;
   const answers = (
     <>
@@ -152,7 +158,7 @@ function useOffer(optionId: string, projectIds: readonly string[]) {
 /**
  * One vendor AMPM sent the family, at `/portal/wedding/vendors/[optionId]` (CP-27, AC-08.2, D-333): who they are,
  * their work, the price AMPM shares with the way to say yes, ask for changes or say no, and what is said about them.
- * Never a quote, a margin or a phone number.
+ * Never a quote or a margin, and whom to ring only where AMPM decided so (D-335).
  *
  *   <FamilyVendorScreen projectIds={[wedding.id]} optionId={optionId} tabBar={<AppTabBar />} />
  */

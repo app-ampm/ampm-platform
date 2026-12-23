@@ -1,10 +1,12 @@
 import {
   formatDay,
+  formatShortDay,
   type VendorAvailabilityStatus,
   type VendorCounts,
   type VendorListItem,
   type VendorProfile,
   type VendorStatus,
+  type VendorWorkSummary,
 } from "@ampm/core";
 import type { SceneName, StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
@@ -112,8 +114,40 @@ export const vendorLine = (vendor: Doing & Place): string =>
 export const ratingText = (rating: number | null): string =>
   rating === null ? "—" : `${rating} of 5`;
 
+const PAPER: Readonly<Record<NonNullable<VendorWorkSummary["next"]>["contract"], Words>> = {
+  none: { label: "None yet", tone: "warning" },
+  unsigned: { label: "Not signed", tone: "warning" },
+  signed: { label: "Signed", tone: "success" },
+};
+const IN_A_LINE: Readonly<Record<keyof typeof PAPER, string>> = {
+  none: "no contract yet",
+  unsigned: "contract not signed",
+  signed: "contract signed",
+};
+
+/** Whether the contract for their next wedding is signed, as a chip reads; null with no wedding ahead. */
+export const nextContractWords = ({ next }: VendorWorkSummary): Words | null =>
+  next === null ? null : PAPER[next.contract];
+
+/** "Next 12 Feb": the day they next work for AMPM; null with no wedding ahead. */
+export const nextJobWords = ({ next }: VendorWorkSummary, now: Date): string | null =>
+  next === null ? null : formatShortDay(next.date, now);
+
+/** "11 weddings with us"; "No wedding with us yet". */
+export function weddingsWithUs({ weddings }: VendorWorkSummary): string {
+  if (weddings === 0) return "No wedding with us yet";
+  return weddings === 1 ? "1 wedding with us" : `${weddings} weddings with us`;
+}
+
+/** The same with the next job, on a phone's row and as a screen reader says it: "11 weddings with us, next 12 Feb". */
+export function workLine(work: VendorWorkSummary, now: Date): string {
+  const next = nextJobWords(work, now);
+  const contract = work.next === null ? null : IN_A_LINE[work.next.contract];
+  return [weddingsWithUs(work), next && `next ${next}`, contract].filter(Boolean).join(", ");
+}
+
 /** A row, as a screen reader says it. */
-export function vendorRowSummary(vendor: VendorListItem): string {
+export function vendorRowSummary(vendor: VendorListItem, work?: VendorWorkSummary): string {
   const days = vendorDaysAnswer(vendor);
   const rating = "internalRating" in vendor ? vendor.internalRating : null;
   return [
@@ -122,6 +156,7 @@ export function vendorRowSummary(vendor: VendorListItem): string {
     vendorPlace(vendor),
     rating === null ? null : `rated ${ratingText(rating)}`,
     days ? `on those days: ${days.label.toLowerCase()}` : null,
+    work ? workLine(work, new Date()) : null,
     STATUS[vendor.status].label,
   ]
     .filter((part) => part !== null)

@@ -57,15 +57,21 @@ export const contractLine = z.object({
 });
 export type ContractLine = z.infer<typeof contractLine>;
 
+/** Who a contract or an invoice is with, as it was written. */
+export const supplierNamed = z.object({
+  /** The hotel; null for a vendor. */
+  hotelId: uuid.nullable(),
+  /** The vendor of this wedding, as its team works with it (D-335); null for a hotel, and for one named by hand. */
+  optionId: uuid.nullable(),
+  name: z.string(),
+});
+export type SupplierNamed = z.infer<typeof supplierNamed>;
+
 /** AMPM's contract with a hotel or a vendor. RESTRICTED-FINANCE: none of it ever reaches a client. */
 export const supplierContract = z.object({
   ...contractFields,
   party: z.enum(["hotel", "vendor"]),
-  supplier: z.object({
-    /** The hotel; null for a vendor, whom AMPM keeps by name alone until it has a list of them. */
-    hotelId: uuid.nullable(),
-    name: z.string(),
-  }),
+  supplier: supplierNamed,
   /** What AMPM pays them. */
   cost: money,
   /** The client's enquiry with that hotel, whose "Contract signed" step it completes. */
@@ -139,9 +145,13 @@ export const clientContractUpdateRequest = z
 export type ClientContractUpdateRequest = z.infer<typeof clientContractUpdateRequest>;
 export type ClientContractUpdateInput = z.input<typeof clientContractUpdateRequest>;
 
-/** One of the wedding's hotels, or a vendor by name. */
-export const contractSupplier = z.discriminatedUnion("party", [
+/**
+ * One of the wedding's hotels, one of its vendors, or somebody who is on no list of AMPM's, by name. A contract with
+ * a vendor of the wedding is what moves that vendor on (D-335).
+ */
+export const contractSupplier = z.union([
   z.object({ party: z.literal("hotel"), hotelId: uuid }).strict(),
+  z.object({ party: z.literal("vendor"), optionId: uuid }).strict(),
   z
     .object({
       party: z.literal("vendor"),

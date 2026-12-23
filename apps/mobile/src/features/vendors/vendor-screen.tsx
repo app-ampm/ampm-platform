@@ -146,8 +146,8 @@ export interface VendorScreenProps {
 
 /**
  * TW-61, one of AMPM's vendors (Admin-Vendor, D-329): its work, what it does and where, when it is free and the
- * weddings it was offered for (D-330); and, each for the few who may read it, who to ring, what it asked AMPM (D-332),
- * where it is paid and what the team thinks of it. Its contracts join with their slice (4f).
+ * weddings it was offered for (D-330), with their contracts and what is paid (D-335); and, each for the few who may
+ * read it, who to ring, what it asked AMPM (D-332), where it is paid and what the team thinks of it.
  *
  *   <VendorScreen vendorId={vendorId} tabBar={<AppTabBar />} />
  */

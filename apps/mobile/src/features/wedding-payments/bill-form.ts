@@ -1,12 +1,19 @@
 import type {
   BudgetSide,
-  ContractSupplier,
   WeddingBill,
   WeddingBillInput,
   WeddingBillUpdateRequest,
 } from "@ampm/core";
 
-import { changedEntries, textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
+import { changedEntries } from "@/features/hotels-admin/hotel-form-fields";
+import {
+  checkSupplier,
+  draftFromSupplier,
+  NO_SUPPLIER,
+  SUPPLIER_LABELS,
+  supplierOf,
+  type SupplierDraft,
+} from "@/features/paper-suppliers/supplier-draft";
 
 import {
   amountOf,
@@ -23,23 +30,28 @@ import {
  * from, and the line of the budget it is spent on. No fetching, no rendering.
  */
 
-/** What the sheet is opened for: a bill to change, or the side a new one is from. */
-export type BillTarget = WeddingBill | BudgetSide;
+/** A new bill from a vendor the family chose, on the line of the budget its price is on (D-335). */
+export interface VendorBillStart {
+  readonly optionId: string;
+  readonly lineId: string | null;
+}
+
+/** What the sheet is opened for: a bill to change, the side a new one is from, or the vendor it is from. */
+export type BillTarget = WeddingBill | BudgetSide | VendorBillStart;
 
 /** The choice that a bill is on no line of the budget. */
 export const NO_LINE = "none";
 
-export interface BillDraft extends InvoiceDraft {
-  readonly hotelId: string;
-  readonly vendorName: string;
+export interface BillDraft extends InvoiceDraft, SupplierDraft {
   readonly lineId: string;
 }
 
 /** The fields that can be wrong, in the order the sheet shows them, with their labels. */
-export const BILL_LABELS = { hotelId: "Hotel", vendorName: "Vendor", ...INVOICE_LABELS } as const;
+export const BILL_LABELS = { ...SUPPLIER_LABELS, ...INVOICE_LABELS } as const;
 export type BillField = keyof typeof BILL_LABELS;
 export const BILL_FIELD_ORDER: readonly BillField[] = [
   "hotelId",
+  "optionId",
   "vendorName",
   "number",
   "issueDate",
@@ -47,39 +59,39 @@ export const BILL_FIELD_ORDER: readonly BillField[] = [
   "amount",
 ];
 
-export const sideOf = (target: BillTarget): BudgetSide =>
-  typeof target === "string" ? target : target.party;
+/** The bill a target is; null for a new one. */
+export const billOf = (target: BillTarget): WeddingBill | null =>
+  typeof target === "string" || "optionId" in target ? null : target;
+
+export function sideOf(target: BillTarget): BudgetSide {
+  if (typeof target === "string") return target;
+  return "optionId" in target ? "vendor" : target.party;
+}
 
 export function draftFromBill(target: BillTarget): BillDraft {
-  if (typeof target === "string") {
-    return { ...newInvoiceDraft(), hotelId: "", vendorName: "", lineId: NO_LINE };
+  const empty = { ...newInvoiceDraft(), ...NO_SUPPLIER, lineId: NO_LINE };
+  if (typeof target === "string") return empty;
+  if ("optionId" in target) {
+    return { ...empty, optionId: target.optionId, lineId: target.lineId ?? NO_LINE };
   }
   const { supplier, line, cost } = target;
   return {
     ...draftFromPrinted(target, cost.minor),
-    hotelId: supplier.hotelId ?? "",
-    vendorName: supplier.hotelId ? "" : supplier.name,
+    ...draftFromSupplier(supplier),
     lineId: line?.id ?? NO_LINE,
   };
 }
 
-export function checkBill(
+/** What is wrong with it; `hasVendors` when the wedding has vendors to choose from. */
+export const checkBill = (
   draft: BillDraft,
   side: BudgetSide,
   today: string,
-): Record<BillField, string | undefined> {
-  const hasVendor = textOrNull(withoutNul(draft.vendorName)) !== null;
-  return {
-    hotelId: side === "hotel" && draft.hotelId === "" ? "Choose the hotel" : undefined,
-    vendorName: side === "vendor" && !hasVendor ? "Say who the vendor is" : undefined,
-    ...checkInvoice(draft, today),
-  };
-}
-
-const supplierOf = ({ hotelId, vendorName }: BillDraft, side: BudgetSide): ContractSupplier =>
-  side === "hotel"
-    ? { party: side, hotelId }
-    : { party: side, name: withoutNul(vendorName).trim() };
+  hasVendors = false,
+): Record<BillField, string | undefined> => ({
+  ...checkSupplier(draft, side, hasVendors),
+  ...checkInvoice(draft, today),
+});
 
 /** What a bill sends, once the draft has passed its checks. */
 export const billBody = (draft: BillDraft, side: BudgetSide) =>

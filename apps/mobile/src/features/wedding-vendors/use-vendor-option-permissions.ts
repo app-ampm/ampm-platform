@@ -1,4 +1,9 @@
-import type { VendorDecision, VendorOptionItem, WeddingProjectStaffView } from "@ampm/core";
+import {
+  isVendorGoingAhead,
+  type VendorDecision,
+  type VendorOptionItem,
+  type WeddingProjectStaffView,
+} from "@ampm/core";
 import {
   can,
   canDecideVendor,
@@ -25,10 +30,14 @@ export interface VendorOptionRights {
   readonly canEditFunction: boolean;
   readonly canSend: boolean;
   readonly canTakeOff: boolean;
+  /** They could take it off, were it not for the contract that is signed with it. */
+  readonly mustEndContract: boolean;
   /** The answers of the family's they may write down now. */
   readonly decisions: readonly VendorDecision[];
   /** Read who to ring there. */
   readonly canRing: boolean;
+  /** Decide whether the family sees whom to ring, once it chose the vendor. */
+  readonly canShareContact: boolean;
   /** Read what the team thinks of them. */
   readonly canReadOpinion: boolean;
   /** Read what the family and AMPM say about them, from the day they are sent. */
@@ -54,6 +63,70 @@ export interface VendorOptionPermissions {
   readonly rightsOn: (option: VendorOptionItem) => VendorOptionRights;
 }
 
+/** Who asks about which wedding, and whether it still changes. */
+interface Asked {
+  readonly principal: PolicyPrincipal | null;
+  readonly projectId: string;
+  /** Not finished. */
+  readonly isOpen: boolean;
+  /** Nor on hold: the family hears and answers. */
+  readonly isUnderWay: boolean;
+}
+
+const holds = ({ principal, projectId }: Asked, key: string): boolean =>
+  principal !== null && can(principal, key, { projectId });
+
+type Moves = Pick<VendorOptionRights, "canTakeOff" | "mustEndContract" | "decisions">;
+
+/** Where they may move the vendor: a signed contract keeps it on the wedding until the contract is ended. */
+function movesOn(asked: Asked, { status, presentedAt }: VendorOptionItem): Moves {
+  const { principal, projectId, isOpen, isUnderWay } = asked;
+  const isSigned = status === "contracted" || status === "delivering";
+  const mayCancel =
+    isOpen &&
+    principal !== null &&
+    canTransition(principal, "vendor_assignment", status, "cancelled", { projectId }) !== null;
+  const mayWrite = (decision: VendorDecision): boolean =>
+    principal !== null && canDecideVendor(principal, { projectId, status }, decision);
+  return {
+    canTakeOff: mayCancel && !isSigned,
+    mustEndContract: mayCancel && isSigned,
+    decisions:
+      isUnderWay && presentedAt !== null ? vendorDecisionsFrom(status).filter(mayWrite) : [],
+  };
+}
+
+type OnContact = Pick<VendorOptionRights, "canRing" | "canShareContact" | "canReadOpinion">;
+
+/** What they read of the vendor itself, and whether they decide that the family may ring it. */
+function contactOn(asked: Asked, option: VendorOptionItem): OnContact {
+  const isChosen = isVendorGoingAhead(option.status) || option.status === "completed";
+  return {
+    canRing: !isGone(option) && holds(asked, "vendors.vendor_contacts.read"),
+    canShareContact: asked.isOpen && isChosen && holds(asked, "vendors.vendor_contacts.update"),
+    canReadOpinion: !isGone(option) && holds(asked, "vendors.vendor_internal_rating_notes.read"),
+  };
+}
+
+function rightsOf(asked: Asked, option: VendorOptionItem): VendorOptionRights {
+  const { principal, projectId, isOpen, isUnderWay } = asked;
+  const { status, presentedAt } = option;
+  const isSent = presentedAt !== null;
+  const canEdit = isOpen && holds(asked, `${OPTIONS}.update`);
+  const canEditWork = canEdit && (status === "option" || status === "shortlisted");
+  return {
+    canEdit,
+    canEditWork,
+    canEditFunction: canEditWork && !isSent,
+    canSend: canEdit && isUnderWay && status === "option" && !isSent,
+    ...movesOn(asked, option),
+    ...contactOn(asked, option),
+    canReadTalk: isSent && mayTalk(principal, projectId, "read"),
+    canWriteToFamily:
+      isOpen && isSent && !isGone(option) && mayTalk(principal, projectId, "create"),
+  };
+}
+
 /**
  * What the person may do with the vendors of a wedding (permission-matrix §5.8, §7 and note 18, D-330): the Vendor
  * Coordinator, its Project Manager and the Super Admin offer them, and only the last two write a yes down. The
@@ -66,38 +139,13 @@ export function useVendorOptionPermissions(
   wedding: Pick<WeddingProjectStaffView, "id" | "status" | "projectLead">,
 ): VendorOptionPermissions {
   const principal = useWeddingPrincipal()(wedding);
-  const projectId = wedding.id;
-  const may = (key: string): boolean => principal !== null && can(principal, key, { projectId });
   const isOpen = wedding.status !== "closed";
   const isUnderWay = isOpen && wedding.status !== "on_hold";
-  const rightsOn = (option: VendorOptionItem): VendorOptionRights => {
-    const { status, presentedAt } = option;
-    const isSent = presentedAt !== null;
-    const canEdit = isOpen && may(`${OPTIONS}.update`);
-    const canEditWork = canEdit && (status === "option" || status === "shortlisted");
-    const mayMove = (to: string): boolean =>
-      principal !== null &&
-      canTransition(principal, "vendor_assignment", status, to, { projectId }) !== null;
-    const mayWrite = (decision: VendorDecision): boolean =>
-      principal !== null && canDecideVendor(principal, { projectId, status }, decision);
-    return {
-      canEdit,
-      canEditWork,
-      canEditFunction: canEditWork && !isSent,
-      canSend: canEdit && isUnderWay && status === "option" && !isSent,
-      canTakeOff: isOpen && mayMove("cancelled"),
-      decisions: isUnderWay && isSent ? vendorDecisionsFrom(status).filter(mayWrite) : [],
-      canRing: !isGone(option) && may("vendors.vendor_contacts.read"),
-      canReadOpinion: !isGone(option) && may("vendors.vendor_internal_rating_notes.read"),
-      canReadTalk: isSent && mayTalk(principal, projectId, "read"),
-      canWriteToFamily:
-        isOpen && isSent && !isGone(option) && mayTalk(principal, projectId, "create"),
-    };
-  };
+  const asked: Asked = { principal, projectId: wedding.id, isOpen, isUnderWay };
   return {
-    canOpen: may(`${OPTIONS}.read`),
-    canOffer: isOpen && may(`${OPTIONS}.create`),
-    canRemind: isUnderWay && may(`${OPTIONS}.update`),
-    rightsOn,
+    canOpen: holds(asked, `${OPTIONS}.read`),
+    canOffer: isOpen && holds(asked, `${OPTIONS}.create`),
+    canRemind: isUnderWay && holds(asked, `${OPTIONS}.update`),
+    rightsOn: (option) => rightsOf(asked, option),
   };
 }

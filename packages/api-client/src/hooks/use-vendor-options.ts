@@ -16,37 +16,27 @@ import {
   type VendorOptionsSendRequest,
   type VendorOptionUpdateRequest,
   type VendorReminderResult,
-  type VendorWedding,
+  type VendorWeddingItem,
   type WeddingVendors,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
 import { APPROVALS_QUERY_KEY } from "./approval-keys";
 import { budgetKey } from "./use-budget";
+import { contractsKey } from "./use-contracts";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
-import { VENDORS_PATH, VENDORS_QUERY_KEY } from "./vendor-keys";
+import {
+  useReadWeddingVendorsAgain,
+  VENDORS_PATH,
+  VENDORS_QUERY_KEY,
+  weddingVendorsKey,
+  weddingVendorsPath,
+} from "./vendor-keys";
 
 /*
  * The vendors AMPM offers a wedding, as its team works with them (TW-38, D-330). What the family says of one, written
  * down by AMPM, is in `use-vendor-answers`.
  */
-
-/** Everything read about one wedding's vendors hangs under this. */
-export const weddingVendorsKey = (projectId: string) =>
-  [...WEDDINGS_QUERY_KEY, projectId, "vendors"] as const;
-
-export const weddingVendorsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/vendors`;
-
-/** After any write, a refused one too: the wedding's vendors, and the weddings on a vendor's own page. */
-export function useReadWeddingVendorsAgain(projectId: string): () => void {
-  const queryClient = useQueryClient();
-  return () => {
-    for (const queryKey of [weddingVendorsKey(projectId), VENDORS_QUERY_KEY]) {
-      void queryClient.invalidateQueries({ queryKey });
-    }
-  };
-}
 
 /**
  * After a write that can begin or end the question of a vendor's price (D-332): the vendors, and with them the budget,
@@ -141,10 +131,14 @@ export function useUpdateVendorOption(projectId: string, optionId: string) {
   });
 }
 
-/** Take a vendor off the wedding, with a reason only the team reads. A price the family was deciding on ends with it. */
+/**
+ * Take a vendor off the wedding, with a reason only the team reads. A price the family was deciding on ends with it,
+ * and so does a contract nobody signed.
+ */
 export function useCancelVendorOption(projectId: string, optionId: string) {
   const api = useApiClient();
-  const readAgain = useReadVendorPricesAgain(projectId);
+  const readPricesAgain = useReadVendorPricesAgain(projectId);
+  const queryClient = useQueryClient();
   return useMutation<VendorOptionItem, Error, VendorOptionCancelRequest>({
     mutationFn: (body) =>
       api.request(`${weddingVendorsPath(projectId)}/${optionId}/cancel`, {
@@ -152,7 +146,10 @@ export function useCancelVendorOption(projectId: string, optionId: string) {
         body,
         schema: vendorOptionItem,
       }),
-    onSettled: readAgain,
+    onSettled: () => {
+      readPricesAgain();
+      void queryClient.invalidateQueries({ queryKey: contractsKey(projectId) });
+    },
   });
 }
 
@@ -186,10 +183,13 @@ export function useVendorOptionNotes(
   });
 }
 
-/** The weddings a vendor was offered for, of those the reader reaches, the latest first. */
+/**
+ * The weddings a vendor was offered for, of those the reader reaches, the latest first. Each says what AMPM agreed to
+ * pay for it, and has paid, for who may read that of it.
+ */
 export function useVendorWeddings(vendorId: string, options: CursorListOptions = {}) {
   const api = useApiClient();
-  return useCursorList<VendorWedding>(
+  return useCursorList<VendorWeddingItem>(
     [...VENDORS_QUERY_KEY, vendorId, "weddings"],
     (cursor, signal) => {
       const page = cursor ? `?cursor=${cursor}` : "";

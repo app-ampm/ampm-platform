@@ -14,9 +14,13 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
-import { useReadWeddingVendorsAgain, weddingVendorsKey } from "./use-vendor-options";
 import { WEDDINGS_PATH } from "./use-weddings";
-import { VENDORS_PATH, VENDORS_QUERY_KEY } from "./vendor-keys";
+import {
+  useReadWeddingVendorsAgain,
+  VENDORS_PATH,
+  VENDORS_QUERY_KEY,
+  weddingVendorsKey,
+} from "./vendor-keys";
 
 /*
  * What a wedding's vendors ask AMPM for their work (TW-62, D-332), for those who may know AMPM's costs. No client hook

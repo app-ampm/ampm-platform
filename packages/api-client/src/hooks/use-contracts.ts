@@ -18,6 +18,7 @@ import {
 import { useApiClient } from "../provider";
 import { budgetKey } from "./use-budget";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { useReadWeddingVendorsAgain } from "./vendor-keys";
 
 /*
  * A wedding's contracts (D-324), read as two lists: AMPM's with the client, and those with the hotels and
@@ -33,12 +34,14 @@ export const contractsPath = (projectId: string, party: WeddingContract["party"]
   `${WEDDINGS_PATH}/${projectId}/contracts/${party === "client" ? "client" : "suppliers"}`;
 
 /**
- * After any write, a refused one too: the contracts, and the budget, whose lines say which contract they are
- * on and whether that has bound them.
+ * After any write, a refused one too: the contracts; the budget, whose lines say which contract they are on and
+ * whether that has bound them; and the vendors, whose signed contract moves them on (D-335).
  */
 export function useReadContractsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
+  const readVendorsAgain = useReadWeddingVendorsAgain(projectId);
   return () => {
+    readVendorsAgain();
     for (const queryKey of [contractsKey(projectId), budgetKey(projectId)]) {
       void queryClient.invalidateQueries({ queryKey });
     }
@@ -107,7 +110,7 @@ export function useUpdateClientContract(projectId: string, contractId: string) {
 }
 
 /**
- * Write a contract with one of the wedding's hotels, or a vendor by name.
+ * Write a contract with one of the wedding's hotels, one of the vendors its family chose, or somebody by name.
  *
  *   const create = useCreateSupplierContract(wedding.id);
  *   create.mutate({ title: "Rooms", supplier: { party: "hotel", hotelId }, cost, lineIds });

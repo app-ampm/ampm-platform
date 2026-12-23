@@ -260,7 +260,12 @@ describe("the bills of hotels and vendors", () => {
         expect.objectContaining({ method }),
       );
       onSettled?.();
-      expect(seen.invalidated).toEqual([[...KEY, "bills"], [...KEY, "budget"], ["owed"]]);
+      expect(seen.invalidated).toEqual([
+        [...KEY, "bills"],
+        [...KEY, "budget"],
+        ["owed"],
+        ["vendors-admin", "vendors"],
+      ]);
     },
   );
 });

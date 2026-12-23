@@ -11,9 +11,12 @@ import { MediaModule } from "../media/media.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ClientVendorOptionsController } from "./options/client-vendor-options.controller.js";
 import { ClientVendorOptionsService } from "./options/client-vendor-options.service.js";
+import { OptionWrites } from "./options/option-writes.service.js";
 import { VendorAnswersOnBehalf } from "./options/vendor-answers-on-behalf.service.js";
 import { VendorAnswersController } from "./options/vendor-answers.controller.js";
 import { VendorAnswers } from "./options/vendor-answers.service.js";
+import { VendorContactSharingController } from "./options/vendor-contact-sharing.controller.js";
+import { VendorContactSharing } from "./options/vendor-contact-sharing.service.js";
 import { VendorConversationsController } from "./options/vendor-conversations.controller.js";
 import { VendorConversations } from "./options/vendor-conversations.service.js";
 import { VendorOptionChecks } from "./options/vendor-option-checks.service.js";
@@ -26,7 +29,6 @@ import { VendorOptionsRepository } from "./options/vendor-options.repository.js"
 import { VendorOptionsService } from "./options/vendor-options.service.js";
 import { VendorPicksRepository } from "./options/vendor-picks.repository.js";
 import { VendorReminders } from "./options/vendor-reminders.service.js";
-import { VendorWeddingsController } from "./options/vendor-weddings.controller.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorAvailabilityController } from "./vendor-availability.controller.js";
 import { VendorAvailabilityRepository } from "./vendor-availability.repository.js";
@@ -77,7 +79,7 @@ import { VendorsService } from "./vendors.service.js";
     VendorOptionsController,
     VendorAnswersController,
     VendorConversationsController,
-    VendorWeddingsController,
+    VendorContactSharingController,
     ClientVendorOptionsController,
   ],
   providers: [
@@ -96,6 +98,7 @@ import { VendorsService } from "./vendors.service.js";
     VendorAvailabilityReads,
     VendorAvailabilityService,
     VendorOptionsRepository,
+    OptionWrites,
     VendorOptionChecks,
     VendorOptionDaysReads,
     VendorOptionsReads,
@@ -106,10 +109,20 @@ import { VendorsService } from "./vendors.service.js";
     VendorAnswers,
     VendorAnswersOnBehalf,
     VendorConversations,
+    VendorContactSharing,
     VendorReminders,
     ClientVendorOptionsService,
   ],
   // The proposals for a vendor's work stand on its option, end with it, and answer it when the family says yes (D-332).
-  exports: [VendorOptionsRepository, VendorOptionEndings, VendorOptionNotices, VendorsRepository],
+  // What it brings, and the papers AMPM has with it, are kept above this module too (D-335).
+  exports: [
+    VendorOptionsRepository,
+    VendorOptionsReads,
+    OptionWrites,
+    VendorOptionChecks,
+    VendorOptionEndings,
+    VendorOptionNotices,
+    VendorsRepository,
+  ],
 })
 export class VendorsModule {}

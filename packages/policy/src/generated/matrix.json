@@ -11925,15 +11925,10 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "VC, when the contract is signed",
-      "roles": [
-        {
-          "role": "VC",
-          "assigned": false
-        }
-      ],
+      "who": "System, when the contract is signed",
+      "roles": [],
       "client": false,
-      "system": false,
+      "system": true,
       "actors": [],
       "condition": "when the contract is signed"
     },
@@ -11947,21 +11942,30 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "VC, PM (a)",
-      "roles": [
-        {
-          "role": "VC",
-          "assigned": false
-        },
-        {
-          "role": "PM",
-          "assigned": true
-        }
-      ],
+      "who": "System, when the first of the work is under way",
+      "roles": [],
       "client": false,
-      "system": false,
+      "system": true,
       "actors": [],
-      "condition": null
+      "condition": "when the first of the work is under way"
+    },
+    {
+      "entity": "vendor_assignment",
+      "from": [
+        "contracted",
+        "delivering"
+      ],
+      "to": [
+        "selected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the contract is ended",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the contract is ended"
     },
     {
       "entity": "vendor_assignment",
@@ -12018,6 +12022,148 @@
       "system": false,
       "actors": [],
       "condition": "with reason"
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "pending",
+        "rejected"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "pending",
+        "in_progress",
+        "rejected"
+      ],
+      "to": [
+        "delivered"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA, HL (a)",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA, when it was marked by mistake",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "when it was marked by mistake"
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "accepted"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a)",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered",
+        "accepted"
+      ],
+      "to": [
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), with what to put right",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with what to put right"
     },
     {
       "entity": "function",

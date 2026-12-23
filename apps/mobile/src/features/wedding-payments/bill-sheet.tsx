@@ -1,31 +1,25 @@
 import { indiaDay } from "@ampm/core";
-import { Button, Callout, Input, Select, Sheet, Stack } from "@ampm/ui";
+import { Button, Callout, Select, Sheet, Stack } from "@ampm/ui";
+
+import { VendorSide } from "@/features/paper-suppliers/vendor-side";
 
 import { BILL_LABELS as LABELS } from "./bill-form";
 import { InvoiceAmount, InvoiceDays, InvoiceInternal, NumberField } from "./invoice-fields";
 import { useBillForm, type BillForm, type BillSheetProps } from "./use-bill-form";
 
-const VENDOR_MAX = 255;
-
 interface FormOf {
   readonly form: BillForm;
 }
 
-/** Who it is from: one of the wedding's hotels, or a vendor by name. */
+/** Who it is from: one of the wedding's hotels, one of its vendors, or somebody by name. */
 function Sender({ form }: FormOf) {
-  const { side, draft, patch, errors, hotels, isSettled, fieldRef } = form;
+  const { side, draft, patch, errors, hotels, vendors, isSettled, fieldRef } = form;
   if (side === "vendor") {
     return (
-      <Input
-        label={LABELS.vendorName}
-        required
-        placeholder="e.g. Monsoon Frames"
-        value={draft.vendorName}
-        onChangeText={(vendorName) => patch({ vendorName })}
-        errorText={errors.vendorName}
-        maxLength={VENDOR_MAX}
+      <VendorSide
+        {...{ draft, patch, errors, vendors }}
         disabled={isSettled}
-        ref={fieldRef("vendorName")}
+        nameRef={fieldRef("vendorName")}
         testID="bill-vendor"
       />
     );

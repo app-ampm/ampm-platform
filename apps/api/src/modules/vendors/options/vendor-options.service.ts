@@ -148,7 +148,8 @@ export class VendorOptionsService {
       if (!canTransition(caller, "vendor_assignment", status, "cancelled", { projectId })) {
         throw errors.forbidden();
       }
-      const patch = { status: "cancelled", cancelReason: reason } as const;
+      // The family no longer rings somebody who isn't theirs.
+      const patch = { status: "cancelled", cancelReason: reason, shareContact: false } as const;
       await this.options.update(id, patch, staffId(principal), tx);
       await this.endings.ended(id, staffId(principal), tx);
       await this.record(

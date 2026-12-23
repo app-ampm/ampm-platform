@@ -1482,8 +1482,8 @@ erDiagram
         uuid project_id FK
         string party_type "enum client / vendor / hotel"
         uuid hotel_id FK "a hotel contract's hotel, null on any other (D-324)"
-        string vendor_name "a vendor contract's vendor, null on any other (D-324)"
-        uuid vendor_assignment_id FK "nullable"
+        string vendor_name "a vendor contract's vendor as the paper names it, null on any other (D-324)"
+        uuid vendor_assignment_id FK "the vendor of this wedding it is with; null for a hotel, and for one named by hand (D-335)"
         uuid hotel_enquiry_id FK "nullable; the enquiry with that hotel, whose contract_signed step it completes"
         string title
         decimal amount "what the client pays AMPM, or what AMPM pays a hotel or a vendor (A-4)"
@@ -1503,6 +1503,7 @@ erDiagram
         uuid payment_milestone_id FK "what AMPM asks the client for, null on any other (D-325)"
         uuid hotel_id FK "a hotel's invoice, null on any other (D-325)"
         string vendor_name "a vendor's invoice, null on any other (D-325)"
+        uuid vendor_assignment_id FK "the vendor of this wedding it is from; null for a hotel, and for one named by hand (D-335)"
         string invoice_number "from AMPM's accounts software, or the supplier's own"
         date issue_date
         date due_date
@@ -1541,7 +1542,7 @@ Notes:
 - **The budget statement (3e, D-326).** A PDF the API makes from that same view, with the milestones and what was paid. It is a document of type `budget_statement` owned by the wedding, a new version whenever it reads differently from the last, opened through a signed link like any other file. Nobody can upload one.
 - **What the family approves of a budget (3a, D-322).** Asking about a line writes its title, description and planned amount as a version, shares the line, and opens an approval whose record is that version. Their yes copies the amount to `approved_amount` in the same transaction, and `approval_id` names that approval. While they decide, what they were asked about cannot be changed; what AMPM pays, who it buys from and its notes can. An amount they agreed to stands, with its approval, until they agree to another: a no, or a question taken back, leaves it as it was. Only Finance changes it without asking (AC-36.2), with a reason, in an audit event marked `override`. CHECKs hold an approved amount to its approval, a line that is asked about to an amount, and both to being shared. When the planned and the approved amount were the same, Finance's correction moves both, so the line does not read as waiting to be asked about again (D-323).
 - **A line from an accepted hotel proposal (3b, D-323).** `hotel_proposal_id` takes the place of the `hotel_enquiry_id` first drafted here: a line is made from one proposal, whose enquiry it leads to, and each proposal makes one line at most. The family agreed to the price when they accepted, so the line starts shared and `approved` at `client_total_amount`, with AMPM's cost from `internal_total_amount`, and rests on that proposal in place of an approval; `approval_id` joins it once the family is asked about another amount. The CHECK allows either. A line's history is its versions with their approvals, and Finance's corrections, which are read from the audit log and are never sent to the family.
-- **Contracts (3c, D-324).** One table and two response models, because the audiences differ: what the client pays AMPM is a client's figure, and what AMPM pays a hotel or a vendor never is. A contract is always a wedding's and names its other side by its kind: the client is the wedding's own, a hotel is one of the wedding's hotels, and a vendor is a name until module H has a list of them. CHECKs hold that naming, the days in order, a signed contract to its paper and its day, and an ended one to its reason. The amount is in the wedding's currency. `client_visible` comes with the family's papers (5d) and `vendor_assignment_id` with module H.
+- **Contracts (3c, D-324).** One table and two response models, because the audiences differ: what the client pays AMPM is a client's figure, and what AMPM pays a hotel or a vendor never is. A contract is always a wedding's and names its other side by its kind: the client is the wedding's own, a hotel is one of the wedding's hotels, and a vendor is one of the wedding's (D-335) or a name. CHECKs hold that naming, the days in order, a signed contract to its paper and its day, and an ended one to its reason. The amount is in the wedding's currency. `client_visible` comes with the family's papers (5d).
 - **What signing one does (3c, D-324).** A contract with a hotel or a vendor pays for lines of the budget bought from that kind of side, each line on one contract at a time. It can be signed only with its paper attached, on a day that has come, and once the family has approved every line it pays for; those lines become `committed` in the same transaction, and their planned amounts stand from then on. Its terms are settled too: only its lines, its notes and a newer version of its paper still change. Ending it says why, and gives the lines back as `approved`. A finished or ended contract takes no change at all.
 - **A hotel's contract and its enquiry (3c, D-324).** Signing one completes the `contract_signed` step of the wedding's open enquiry with that hotel, adding the step where there was none, and writes `booking_milestones.contract_id`; nothing else writes that column. Ending it takes the step back, unless another signed contract or the enquiry's own signed copy stands behind it. An enquiry on no wedding keeps the signed copy itself, in `document_id`, as before (D-132). The key on `contract_id` is NOT VALID, so adding it reads none of the rows phase 1 already has; a later migration validates it.
 - **Cost entries (3c, D-324).** Each cost as it came in, on the line it was for: what for, how much, above zero, and on which day, which cannot be ahead. What was spent on a line is their sum, worked out as it is read, so `internal_cost_actual` is not a column. At most 200 on a line. One that came with an invoice is written by that invoice, through `invoice_id`, and is changed and removed with it, never alone (D-325).
@@ -1636,10 +1637,9 @@ erDiagram
         text cancel_reason "INTERNAL"
         bool is_pick "CLIENT once presented; the one AMPM would choose, one at most for the same work"
         datetime reminded_at "INTERNAL; when AMPM last brought it up with the family (D-333)"
-        uuid contract_id FK "nullable"
-        datetime completion_confirmed_at "vendor completion for closure"
-        uuid completion_confirmed_by FK
-        bool share_contact "true only in an AMPM-approved case (Q4)"
+        datetime completion_confirmed_at "INTERNAL; when somebody said the vendor is done, for closure"
+        uuid completion_confirmed_by FK "INTERNAL"
+        bool share_contact "true only where AMPM shows this family whom to ring (Q4, D-335)"
         text internal_notes "RESTRICTED"
     }
     vendor_quotes {
@@ -1676,14 +1676,19 @@ erDiagram
     }
     vendor_deliverables {
         uuid id PK
-        uuid vendor_assignment_id FK
-        uuid function_id FK "nullable"
+        uuid project_id FK
+        uuid vendor_assignment_id FK "of the same wedding"
+        uuid function_id FK "nullable, of the same wedding"
         string title
-        datetime due_at
+        date due_date "nullable; may be a day that has gone"
+        time due_time "nullable, and only with a day"
         string status "enum pending / in_progress / delivered / accepted / rejected"
-        uuid accepted_by FK
-        datetime accepted_at
         text notes
+        datetime delivered_at
+        uuid delivered_by FK "who saw it come"
+        datetime accepted_at
+        uuid accepted_by FK
+        text to_put_right "only while it is sent back"
     }
     artist_bookings {
         uuid id PK
@@ -1720,12 +1725,14 @@ Notes:
 - **Quotes versus proposals.** `vendor_quotes` are what vendors send AMPM and are internal. `vendor_proposals` are what AMPM shows the client, versioned, with a client amount and an internal cost (A-4). A proposal's `approval_id` points at the approval that locked that exact version.
 - **Quotes and proposals as built (4d, D-332).** Both belong to an option of the wedding, and are numbered for it. A quote has no status: the latest counts, and one is past its last day when the calendar says so. Once a price built on it was shared, a quote stays as it is. An option has at most one proposal of each kind at a time: one being written, one the family is deciding on, one they agreed to; the database holds that. A proposal that is no draft was shared by somebody, for a line of the budget, with an approval of its own. Proposals of several vendors may wait on the same line. The yes makes the version `accepted`, the option `selected` and the line `approved` at the client amount, in one transaction, and ends the question about the others (`superseded`). There is no `supersedes_proposal_id`: the numbers say it, and `currency` is the wedding's.
 - **The family's own pages (4e, D-333).** A family has one conversation about each vendor it was sent: `comments` with `entity_type = vendor_assignment` and `is_internal = false`, whatever the versions of its price. One that asks waits for a reply until somebody at AMPM writes after it; that is read from the last comment, and kept nowhere. `reminded_at` is set on every option the family has still to choose, all at once, never on the day one was presented and once a day at most; the database refuses it on one that was not presented. "None of these" turns down every option it names, or none. The vendors of the demo's sample wedding are rows of their own with `is_demo`, written with it every night: no list, search or report of AMPM's vendors has them, and their names may repeat a real one.
-- **Completion.** `vendor_assignments.completion_confirmed_at` is set when all deliverables are `accepted`; the closure checklist item "vendor completion" reads it (module O).
+- **Completion (4f, D-335).** `vendor_assignments.completion_confirmed_at` is set, with who, when the Project Manager says a vendor is done: everything it was to bring is `accepted`, and a contract with it is signed. The status becomes `completed` in the same change, and there is no way back. The closure checklist item "vendor completion" reads it (module O).
+- **What a vendor brings (4f, D-335).** `vendor_deliverables`, for a vendor the family chose, at most 100 on one. Its day and time are kept as a task's are, in India's time, and a late one is worked out and never stored. Going back a step takes away the day and the name that step wrote. CHECKs hold a time to its day, what came and what was accepted to its when and who, and what was sent back to its reason. The first one under way moves the vendor to `delivering` once its contract is signed.
+- **Papers with a vendor (4f, D-335).** `contracts` and `invoices` say which vendor of the wedding they are with, in `vendor_assignment_id`, a key on the pair with `project_id`; so one vendor can have several contracts, and `vendor_assignments` has no `contract_id`. `vendor_name` keeps the name as it was when the paper was written. Signing one moves the vendor to `contracted`, and ending the last signed one moves it back to `selected`. A vendor with a signed contract can't be taken off the wedding; its contracts not signed yet are ended with it.
 - **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
 - **Pictures of a vendor's work (4b, D-329).** `media_assets` with `owner_type = vendor`, under the rule for every picture (GP-20): a family sees one that is scanned, set to clients and cleared for use. `visibility = public` is refused for a vendor. The first one added stands for the vendor on the list.
-- **Options (4c, D-330).** `vendor_assignments` as built, without `contract_id`, `completion_confirmed_*` and `share_contact`, which join with 4f. An option is for one function of its own wedding, or for all of it, and a vendor is offered once at a time for the same work. The database holds the rules a screen could forget: what is sent says what the vendor would do, an answer has its day and its person, one written down by AMPM shows how it came, a vendor goes ahead only on the family's yes, and one taken off has its reason. The warnings about a vendor's days are worked out at each read and never stored.
+- **Options (4c, D-330).** `vendor_assignments` as built, to which 4f added `completion_confirmed_*` and `share_contact`. An option is for one function of its own wedding, or for all of it, and a vendor is offered once at a time for the same work. The database holds the rules a screen could forget: what is sent says what the vendor would do, an answer has its day and its person, one written down by AMPM shows how it came, a vendor goes ahead only on the family's yes, and one taken off has its reason. The warnings about a vendor's days are worked out at each read and never stored.
 - **Availability (4a, D-328, GP-21).** What a vendor said of a run of days, with who heard it and when, which the system keeps. New days or a new answer count as heard now, and so does "still so"; a note alone does not. It is old after `configurations.vendors.availability.maxAgeDays` (30). Asked about some days, a vendor answers with the worst it said of any of them, and is free only if it said so of every one; otherwise it has still to be asked.
-- Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). If AMPM wants selected vendors' contacts shared after selection, that becomes a `client_visible` flag on `vendors`, settable per assignment.
+- **Whom a family may ring (4f, D-335).** Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). `vendor_assignments.share_contact` shows one to the family of one wedding, once it chose that vendor and there is a phone or an email to show. The family reads the contact as it is now, on that vendor's page alone. It ends when AMPM takes it back, or the vendor comes off the wedding.
 
 ---
 
@@ -2694,7 +2701,7 @@ Not resolved by a data model (they are policy or platform decisions): GP-4 recur
 These are design choices a reviewer should confirm; each has a default in the draft.
 
 1. **Client-visible actuals.** `budget_lines.actual_amount` is client-visible by default. If AMPM prefers clients to see only approved amounts and invoices, drop the CLIENT marker (Q4).
-2. **Vendor contacts after selection.** Vendor phone and email are restricted throughout. Some clients expect to speak to their photographer directly; a per-assignment `share_contact` flag would allow it (Q4, Q22).
+2. **Vendor contacts after selection.** Vendor phone and email are restricted, until AMPM shows one to the family of one wedding: `vendor_assignments.share_contact`, built with 4f (D-335) (Q4, Q22).
 3. **Guest contact details to the client.** The client sees guest names, phones and emails because the family supplied them. Confirm this holds when AMPM adds guests on the family's behalf (Q7).
 4. **Comments table scope.** One polymorphic `comments` table serves designs, proposals, menus, requests, tasks, incidents and enquiries. Splitting it per entity is cleaner for indexing but multiplies code; the draft keeps one table with a type check constraint. Built in W5 slice 5d (D-228) for the thread on a hotel proposal, with `hotel_proposal` added to `entity_type` (a PostgreSQL enum, which is the type check).
 5. **Demo hotels.** Demo accounts see real hotels flagged `demo_visible` with rate items masked. If AMPM prefers invented sample hotels, seed them as `hotels` rows with `status = inactive` and `demo_visible = true` (A-28).

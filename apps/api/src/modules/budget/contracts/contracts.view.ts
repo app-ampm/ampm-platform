@@ -1,7 +1,6 @@
 import type {
   ClientContract,
   ClientContractUpdateRequest,
-  ContractSupplier,
   SupplierContract,
   SupplierContractUpdateRequest,
 } from "@ampm/core";
@@ -50,19 +49,11 @@ export const supplierName = (row: Pick<ContractRow, "hotel" | "vendorName">): st
 export const toSupplierContract = (row: ContractRow): SupplierContract => ({
   ...shared(row),
   party: row.partyType === "hotel" ? "hotel" : "vendor",
-  supplier: { hotelId: row.hotelId, name: supplierName(row) },
+  supplier: { hotelId: row.hotelId, optionId: row.vendorAssignmentId, name: supplierName(row) },
   cost: toInternalMoney(row.amount),
   enquiryId: row.hotelEnquiryId,
   lines: row.lines.map(({ id, title, status }) => ({ id, title, status })),
 });
-
-/** Who it is with, in the one column that kind has. */
-export const supplierColumns = (
-  supplier: ContractSupplier,
-): Pick<ContractData, "hotelId" | "vendorName"> =>
-  supplier.party === "hotel"
-    ? { hotelId: supplier.hotelId, vendorName: null }
-    : { hotelId: null, vendorName: supplier.name };
 
 /** A change of either kind of contract, with its one amount under one name. */
 export type TermsChange = Omit<ClientContractUpdateRequest, "amount"> &
@@ -71,10 +62,12 @@ export type TermsChange = Omit<ClientContractUpdateRequest, "amount"> &
   };
 
 /** The fields of a change as they are stored; one that is not sent stays out. */
-export const toStored = ({ amount, supplier, ...rest }: TermsChange): Partial<ContractData> => ({
+export const toStored = ({
+  amount,
+  ...rest
+}: Omit<TermsChange, "supplier">): Partial<ContractData> => ({
   ...rest,
   ...(amount === undefined ? {} : { amount: moneyToDecimalString(amount) }),
-  ...(supplier === undefined ? {} : supplierColumns(supplier)),
 });
 
 /** A stored contract as a change would write it, for what the change changes. */
@@ -85,5 +78,6 @@ export const asStored = (row: ContractRow): ContractData => ({
   endDate: dayOf(row.endDate),
   internalNotes: row.internalNotes,
   hotelId: row.hotelId,
+  vendorAssignmentId: row.vendorAssignmentId,
   vendorName: row.vendorName,
 });

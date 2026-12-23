@@ -12,6 +12,7 @@ import {
 } from "./contracts";
 
 const HOTEL = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
+const OPTION = "0192f3a0-7d3e-7b1a-9c2f-0000000000c1";
 const LINE = "0192f3a0-7d3e-7b1a-9c2f-0000000000b1";
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
@@ -34,14 +35,26 @@ describe("a contract with a hotel or a vendor", () => {
     });
   });
 
-  it("names a hotel by its record and a vendor by name, never both", () => {
+  it("names a hotel by its record, a vendor of the wedding by its own, and anybody else by name", () => {
     const named = (supplier: object) =>
       supplierContractCreateRequest.safeParse({ ...contract, supplier }).success;
     expect(named({ party: "vendor", name: "Marigold Décor" })).toBe(true);
     expect(named({ party: "vendor", name: "  " })).toBe(false);
+    expect(named({ party: "vendor", optionId: OPTION })).toBe(true);
+    expect(named({ party: "vendor", optionId: OPTION, name: "Marigold Décor" })).toBe(false);
     expect(named({ party: "vendor", hotelId: HOTEL })).toBe(false);
     expect(named({ party: "hotel", hotelId: HOTEL, name: "The Fort" })).toBe(false);
     expect(named({ party: "client" })).toBe(false);
+  });
+
+  it("says what is missing beside the name of a vendor on no list", () => {
+    const { error } = supplierContractCreateRequest.safeParse({
+      ...contract,
+      supplier: { party: "vendor", name: " " },
+    });
+    expect(error?.issues.map(({ path, message }) => [path.join("."), message])).toEqual([
+      ["supplier.name", "Say who the vendor is"],
+    ]);
   });
 
   it("does not end before it starts, and takes one day on its own", () => {
