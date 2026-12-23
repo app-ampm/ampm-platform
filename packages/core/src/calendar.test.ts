@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
   addMonths,
   dayInFull,
   dayOfWeek,
+  monthInWeeks,
   monthOf,
   monthTitle,
   monthWeeks,
   readDay,
   shortDayOfWeek,
+  weekFrom,
 } from "./calendar";
+import { CALENDAR_DAYS_MOST } from "./schemas/team-calendar";
 
 describe("readDay", () => {
   it("reads a day however it is written, the day before the month", () => {
@@ -74,5 +78,43 @@ describe("the months of a calendar", () => {
       monthWeeks({ year, month }).flat().filter(Boolean);
     expect(days(2028, 2)).toHaveLength(29);
     expect(days(2026, 12)).toHaveLength(31);
+  });
+});
+
+describe("the weeks of the team's calendar", () => {
+  it("run from Monday to Sunday, across months and years", () => {
+    expect(weekFrom("2027-04-22")).toEqual(weekFrom("2027-04-19"));
+    expect(weekFrom("2027-04-25")[0]).toBe("2027-04-19");
+    expect(weekFrom("2027-01-01")).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+    ]);
+  });
+
+  it("are whole in a month's, with the days of the months beside it", () => {
+    const november = monthInWeeks({ year: 2026, month: 11 });
+    expect(november).toHaveLength(6);
+    expect(november[0]?.[0]).toBe("2026-10-26");
+    expect(november.at(-1)?.at(-1)).toBe("2026-12-06");
+    // A February that starts on a Monday fills four weeks and no more.
+    expect(monthInWeeks({ year: 2027, month: 2 })).toHaveLength(4);
+  });
+
+  it("are never more than a page of the calendar asks for", () => {
+    const months = Array.from({ length: 48 }, (_, by) => addMonths({ year: 2026, month: 1 }, by));
+    const most = Math.max(...months.map((month) => monthInWeeks(month).length));
+    expect(most * 7).toBe(CALENDAR_DAYS_MOST);
+  });
+});
+
+describe("addDays", () => {
+  it("counts on and back over the end of a month", () => {
+    expect(addDays("2027-02-28", 1)).toBe("2027-03-01");
+    expect(addDays("2028-03-01", -1)).toBe("2028-02-29");
   });
 });

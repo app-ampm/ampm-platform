@@ -80,6 +80,9 @@ export interface StaffArea {
 /** The staff-management key only the Super Admin holds: the admin pages of Settings (TW-90, "Who: SA"). */
 export const ADMIN_PERMISSION = "admin.staff_users.update";
 
+/** What opens the weddings, and with them the calendar of what is on (TW-02). */
+const READ_WEDDINGS = "projects.wedding_projects.read";
+
 /** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
 export const ADMIN_CONSOLE = "/admin";
 
@@ -105,6 +108,16 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     icon: "home",
     href: "/home",
     permission: null,
+    // Neither is there while weddings are switched off: a list of one page would only repeat the area.
+    pages: [
+      { label: "Today", href: "/home", permission: READ_WEDDINGS, feature: WEDDINGS_FEATURE },
+      {
+        label: "Calendar",
+        href: "/home/calendar",
+        permission: READ_WEDDINGS,
+        feature: WEDDINGS_FEATURE,
+      },
+    ],
   },
   {
     key: "chat",

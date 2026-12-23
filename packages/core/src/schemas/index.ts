@@ -95,6 +95,7 @@ export * from "./bank-details"; // the account a wedding's family pays AMPM into
 export * from "./family-budget-view"; // which amounts of its budget a family sees (CP-24, R7, D-326)
 export * from "./large-changes"; // how far a change goes before everyone it touches looks again (R18, D-327)
 export * from "./wedding-late"; // what is late on a wedding, and on every one (AC-29.4, D-340)
+export * from "./team-calendar"; // what is on, day by day, and its link for a phone (TW-02, D-341)
 export * from "./vendor-categories"; // what a vendor does for a wedding: Décor, Photography and the rest (module H, D-328)
 export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)
 export * from "./vendor-private"; // a vendor's contact, its rating and notes, its bank details: each read alone (AC-08.5, D-328)

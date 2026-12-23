@@ -6,6 +6,7 @@ import type { StaffDashboard } from "@ampm/core";
 import { Columns, EmptyState, Grid, QueryErrorState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
 import { ArchLinkCard } from "@/components/arch-link-card";
+import { CalendarDoor } from "@/features/calendar/calendar-door";
 import { YoursToday } from "@/features/tasks/yours-today";
 import { LateWeddingsPanel } from "@/features/wedding-late/late-weddings-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -110,6 +111,7 @@ function DayWithTasks({ needed, waiting, late, others }: DayWithTasksProps) {
       <Stack gap={4.5}>
         {needed}
         <YoursToday />
+        <CalendarDoor />
         {late}
         {waiting}
         <OtherLists cards={others} />

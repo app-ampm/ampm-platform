@@ -25,6 +25,11 @@ describe("pageName", () => {
     expect(pageName(["enquiries"])).toBe("Enquiries");
     expect(pageName(["finance", "reconciliation"])).toBe("Check against the bank");
     expect(pageName(["portal", "requests"])).toBe("Enquiries");
+    expect(pageName(["home", "calendar"])).toBe("Calendar");
+  });
+
+  it("keeps the team's home by the area's name, which the menu lists as Today", () => {
+    expect(pageName(["home"])).toBe("Home");
   });
 
   it("says what kind of page a record's is, never whose", () => {

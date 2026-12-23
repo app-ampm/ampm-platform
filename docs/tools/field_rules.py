@@ -73,8 +73,9 @@ TABLES["project_members"] = T(
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",
-    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 10 minutes", required="System"),
-    used_at=F(automation="Single use; a used token is refused"),
+    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 10 minutes; "
+                                         "calendar link 90 days after it was last asked for (D-341)", required="System"),
+    used_at=F(automation="Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341)"),
 )
 TABLES["user_recovery_codes"] = T(
     "System", SYS, required=["user_id", "code_hash"], assumptions="A-13 (Q13), D-142",

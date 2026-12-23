@@ -161,6 +161,18 @@ describe("the pages inside an area", () => {
     expect(pagesOf(["FA"], "finance")).toEqual(["Payments", "Check against the bank"]);
   });
 
+  it("has the calendar under Home for whoever opens weddings, once they are on (D-341)", () => {
+    const homeOf = (roles: StaffRoleCode[], features: string[]) =>
+      staffAreasFor({ ...signedIn("staff", roles), features })
+        .find((area) => area.key === "home")
+        ?.pages?.map((page) => page.label);
+    expect(homeOf(["PM"], ["weddings"])).toEqual(["Today", "Calendar"]);
+    // One page would only say the area's name again.
+    expect(homeOf(["PM"], [])).toEqual([]);
+    expect(activeStaffArea("/home/calendar")?.key).toBe("home");
+    expect(activeStaffPage("/home/calendar")).toBe("/home/calendar");
+  });
+
   it("has the weddings' payments in Finance once weddings are on (D-325)", () => {
     const pagesWith = (features: string[]) =>
       staffAreasFor({ ...signedIn("staff", ["FA"]), features })

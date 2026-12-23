@@ -182,7 +182,8 @@ describe("a client whose wedding is on hold", () => {
     await fireEvent.press(await screen.findByTestId("proposal-decline"));
     weddings = ok({ items: [WEDDING] });
     await fireEvent.press(await screen.findByTestId("proposal-decline-sheet-confirm"));
-    expect(await screen.findByText(WEDDING_REFUSALS.onHold)).toBeOnTheScreen();
+    // The words are drawn again as the wedding is read again, so they are looked up anew until both are there.
+    await waitFor(() => expect(screen.getByText(WEDDING_REFUSALS.onHold)).toBeOnTheScreen());
     await waitFor(() => expect(screen.queryByTestId("proposal-accept")).toBeNull());
     expect(screen.getByTestId("wedding-stop")).toBeOnTheScreen();
   });

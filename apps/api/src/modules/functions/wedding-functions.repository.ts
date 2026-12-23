@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import type { DaySpan } from "../../calendar/calendar-ask.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { storedDay } from "../../db/stored-times.js";
 import type { FunctionStatus, Prisma } from "../../generated/prisma/client.js";
 
 /**
@@ -46,6 +48,20 @@ export type WeddingFunctionRow = Prisma.WeddingFunctionGetPayload<{
   select: typeof FUNCTION_SELECT;
 }>;
 
+/** One on the team's calendar. */
+const DAY_SELECT = {
+  id: true,
+  projectId: true,
+  functionType: { select: { typeKey: true } },
+  name: true,
+  functionDate: true,
+  startTime: true,
+  endTime: true,
+  status: true,
+} as const satisfies Prisma.WeddingFunctionSelect;
+
+type FunctionDayRow = Prisma.WeddingFunctionGetPayload<{ select: typeof DAY_SELECT }>;
+
 /** What the team writes of a function, as it is stored. */
 export type FunctionData = Pick<
   Prisma.WeddingFunctionUncheckedCreateInput,
@@ -87,6 +103,20 @@ export class WeddingFunctionsRepository {
         { id: "asc" },
       ],
       select: FUNCTION_SELECT,
+    });
+  }
+
+  /** Those that stand on some days of these weddings, by day and time, for the team's calendar (D-341). */
+  between(projectIds: readonly string[], { from, to }: DaySpan): Promise<FunctionDayRow[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        functionDate: { gte: storedDay(from), lte: storedDay(to) },
+        status: { not: "cancelled" },
+        deletedAt: null,
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: DAY_SELECT,
     });
   }
 

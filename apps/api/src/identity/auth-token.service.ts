@@ -25,7 +25,7 @@ const SIGN_IN_TOKEN_TTL_MS = {
 export type SignInTokenPurpose = keyof typeof SIGN_IN_TOKEN_TTL_MS;
 
 /** A high-entropy random token is looked up by a fast hash — the right primitive, unlike a password. */
-function hashToken(raw: string): string {
+export function hashToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
 }
 
@@ -182,14 +182,19 @@ export class AuthTokenService {
   /**
    * Retires a user's live sign-in challenges and reset links (D-142 security review): a password reset or
    * an administrator's reset must also cancel a sign-in already past the old password, which would
-   * otherwise finish within its five minutes and open a session after every session was revoked.
+   * otherwise finish within its five minutes and open a session after every session was revoked. Their calendar's
+   * private link ends with them (D-341): whoever had the account may have made it.
    */
   async retireSignInTokens(
     userId: string,
     client: Prisma.TransactionClient = this.prisma,
   ): Promise<void> {
     await client.authToken.updateMany({
-      where: { userId, purpose: { in: ["sign_in_challenge", "password_reset"] }, usedAt: null },
+      where: {
+        userId,
+        purpose: { in: ["sign_in_challenge", "password_reset", "calendar_feed"] },
+        usedAt: null,
+      },
       data: { usedAt: new Date() },
     });
   }

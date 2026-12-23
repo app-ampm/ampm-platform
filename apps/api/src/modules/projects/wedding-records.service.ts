@@ -10,6 +10,7 @@ import { WeddingHotelsRepository, type LockedWedding } from "./wedding-hotels.re
 import {
   WeddingProjectsRepository,
   type WeddingInHand,
+  type WeddingOnCalendar,
   type WeddingRow,
 } from "./wedding-projects.repository.js";
 import { WeddingTeamRepository, type TeamSeat } from "./wedding-team.repository.js";
@@ -74,6 +75,12 @@ export class WeddingRecords {
   async inHand(principal: Principal): Promise<WeddingInHand[]> {
     const scope = weddingReach(principal);
     return scope ? this.weddings.inHand(principal, scope) : [];
+  }
+
+  /** The weddings the caller reads that have days on a calendar: all but those on hold, whose days nobody keeps. */
+  async onCalendar(principal: Principal): Promise<WeddingOnCalendar[]> {
+    const scope = weddingReach(principal);
+    return scope ? this.weddings.onCalendar(principal, scope) : [];
   }
 
   /** AMPM's people on each of these weddings, whoever runs it first. */

@@ -160,10 +160,14 @@ describe("Yours today, once weddings are on (D-319)", () => {
     const panel = within(await screen.findByTestId("dashboard-late"));
     expect(panel.getByText("Rhea & Aarav")).toBeOnTheScreen();
     expect(panel.getByText("One late task")).toBeOnTheScreen();
+    // A phone has no menu of Home's pages: its calendar is a row here (D-341).
+    await fireEvent.press(screen.getByTestId("home-calendar"));
+    expect(mockPush).toHaveBeenCalledWith("/home/calendar");
     await on.unmount();
     await renderWithApi(<DashboardScreen />, api(staffMeFixture(["SA"]), DATA, late));
     expect(await screen.findByTestId("dashboard-card-leads")).toBeOnTheScreen();
     expect(screen.queryByTestId("dashboard-late")).toBeNull();
+    expect(screen.queryByTestId("home-calendar")).toBeNull();
   });
 
   it("gives someone with no list of their own their tasks instead of an empty page", async () => {

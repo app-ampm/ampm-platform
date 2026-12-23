@@ -199,6 +199,8 @@ PATTERNS: list[tuple[str, re.Pattern[bytes] | Prefiltered, frozenset[int]]] = [
         re.compile(rb"(?:%3[Dd]|=3D)(?P<secret>hf[ls]_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"),
         ANY,
     ),
+    # The secret of a person's calendar link (D-341), the same 43 characters; it stands in an address, before .ics.
+    ("calendar-link", re.compile(rb"(?P<secret>cal_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"), WORD_DASH),
     # An age secret key (sops/age): the master key that decrypts every encrypted secret; never in a transcript.
     ("age-secret-key", re.compile(rb"(?P<secret>AGE-SECRET-KEY-1[0-9A-Z]{50,})"), WORD_DASH),
     # A password inside a connection URL, the user part may be empty (redis://:pw@host); eight characters

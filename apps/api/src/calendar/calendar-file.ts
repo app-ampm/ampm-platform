@@ -16,6 +16,8 @@ export interface CalendarEvent {
   /** Lines of plain text, joined as they are. */
   readonly notes: readonly string[];
   readonly isCertain: boolean;
+  /** Marks a day without taking it up: something due by it, where a person is as free as before. */
+  readonly takesNoTime?: boolean;
 }
 
 export interface CalendarFile {
@@ -23,6 +25,8 @@ export interface CalendarFile {
   /** The day it speaks of: the same events on the same day are the same file. */
   readonly madeOn: Date;
   readonly events: readonly CalendarEvent[];
+  /** For a file a calendar fetches again by itself: how many hours it may wait. */
+  readonly refreshHours?: number;
 }
 
 /** The most bytes a line of the file may have before it goes on to the next one. */
@@ -68,22 +72,30 @@ const eventLines = (event: CalendarEvent, madeOn: Date): string[] => [
   ...(event.place === null ? [] : [`LOCATION:${escaped(event.place)}`]),
   ...(event.notes.length === 0 ? [] : [`DESCRIPTION:${escaped(event.notes.join("\n"))}`]),
   `STATUS:${event.isCertain ? "CONFIRMED" : "TENTATIVE"}`,
+  ...(event.takesNoTime ? ["TRANSP:TRANSPARENT"] : []),
   "END:VEVENT",
 ];
 
+/** How often to fetch it again, in the format's own word and in the older one Outlook reads. */
+const refreshLines = (hours: number): string[] => [
+  `REFRESH-INTERVAL;VALUE=DURATION:PT${hours}H`,
+  `X-PUBLISHED-TTL:PT${hours}H`,
+];
+
 /**
- * The file, as bytes to keep.
+ * The file, as bytes to keep or to send.
  *
  * @example
  * writeCalendar({ name: "Rhea & Aarav", madeOn, events: [{ id, title: "Sangeet", when: { from, until }, … }] });
  */
-export function writeCalendar({ name, madeOn, events }: CalendarFile): Buffer {
+export function writeCalendar({ name, madeOn, events, refreshHours }: CalendarFile): Buffer {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//AMPM//Wedding programme//EN",
     "CALSCALE:GREGORIAN",
     `X-WR-CALNAME:${escaped(name)}`,
+    ...(refreshHours === undefined ? [] : refreshLines(refreshHours)),
     ...events.flatMap((event) => eventLines(event, madeOn)),
     "END:VCALENDAR",
   ];

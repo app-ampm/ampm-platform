@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { indiaDate, taskWeekEnds, type TaskListQuery, type TaskState } from "@ampm/core";
 
+import type { DaySpan } from "../../calendar/calendar-ask.js";
 import { OPEN_TASK } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
@@ -78,6 +79,19 @@ export interface LateTaskRow {
   readonly projectId: string;
   readonly dueDate: Date;
 }
+
+/** One on the team's calendar. */
+const DAY_SELECT = {
+  id: true,
+  title: true,
+  projectId: true,
+  ownerUserId: true,
+  owner: PERSON,
+  dueDate: true,
+  dueTime: true,
+} as const satisfies Prisma.TaskSelect;
+
+type TaskDayRow = Prisma.TaskGetPayload<{ select: typeof DAY_SELECT }> & { readonly dueDate: Date };
 
 /** How many open tasks a wedding, or none, has due on a day. */
 export interface DueCount {
@@ -176,6 +190,27 @@ export class TasksRepository {
     return rows.flatMap(({ projectId, dueDate, ...task }) =>
       projectId === null || dueDate === null ? [] : [{ ...task, projectId, dueDate }],
     );
+  }
+
+  /** Open tasks due on some days, of these weddings or of none, for the team's calendar (D-341). */
+  async dueBetween(
+    scope: Prisma.TaskWhereInput,
+    projectIds: readonly string[],
+    { from, to }: DaySpan,
+  ): Promise<TaskDayRow[]> {
+    const rows = await this.prisma.task.findMany({
+      where: {
+        AND: [
+          scope,
+          inState("open"),
+          { dueDate: { gte: storedDay(from), lte: storedDay(to) } },
+          { OR: [{ projectId: null }, { projectId: { in: [...projectIds] } }] },
+        ],
+      },
+      orderBy: order("open"),
+      select: DAY_SELECT,
+    });
+    return rows.flatMap(({ dueDate, ...task }) => (dueDate === null ? [] : [{ ...task, dueDate }]));
   }
 
   /** One task the caller's scope reaches; null is the 404 of one that is not there. */

@@ -48,6 +48,7 @@ enum AuthTokenPurpose {
   otp
   magic_link
   sign_in_challenge
+  calendar_feed
 }
 
 /// `external` (D-188 §5): someone outside AMPM, such as a hotel's contact; `recipient_id` is the record the
@@ -927,6 +928,8 @@ model AuthToken {
 
   @@index([userId, purpose])
   @@index([expiresAt])
+  // A calendar asks by its token many times a day (D-341).
+  @@index([tokenHash])
   @@map("auth_tokens")
 }
 

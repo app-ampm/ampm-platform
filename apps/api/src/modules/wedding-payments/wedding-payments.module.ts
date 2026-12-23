@@ -29,6 +29,7 @@ import { MilestonesService } from "./milestones.service.js";
 import { OwedListsController } from "./owed-lists.controller.js";
 import { OwedLists } from "./owed-lists.service.js";
 import { OwedRepository } from "./owed.repository.js";
+import { PaymentDays } from "./payment-days.service.js";
 import { PaymentNotices } from "./payment-notices.js";
 import { PaymentReads } from "./payment-reads.service.js";
 import { PaymentReminders } from "./payment-reminders.service.js";
@@ -81,13 +82,15 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     VendorBills,
     OwedLists,
     LatePaymentReads,
+    PaymentDays,
     FamilyPaymentsService,
     FamilySaysPaid,
     BudgetStatements,
   ],
   // What a family has still to pay is looked at again when its wedding changes (D-327), and a vendor's page says what
   // AMPM paid it (D-335). A wedding's files list its invoices (D-339).
-  // The team's home and a wedding's own page say what was not paid in time (D-340).
-  exports: [MilestonesRepository, VendorBills, InvoicePapers, LatePaymentReads],
+  // The team's home and a wedding's own page say what was not paid in time (D-340), and the team's calendar when
+  // each payment is due (D-341).
+  exports: [MilestonesRepository, VendorBills, InvoicePapers, LatePaymentReads, PaymentDays],
 })
 export class WeddingPaymentsModule {}

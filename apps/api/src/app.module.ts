@@ -39,6 +39,7 @@ import { WeddingPaymentsModule } from "./modules/wedding-payments/wedding-paymen
 import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
 import { SpikeModule } from "./modules/spike/spike.module.js";
+import { TeamCalendarModule } from "./modules/team-calendar/team-calendar.module.js";
 import { TasksModule } from "./modules/tasks/tasks.module.js";
 import { VendorDeliveryModule } from "./modules/vendor-delivery/vendor-delivery.module.js";
 import { VendorProposalsModule } from "./modules/vendor-proposals/vendor-proposals.module.js";
@@ -92,6 +93,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     ChangeReviewsModule,
     ClientRequestsModule,
     DashboardModule,
+    TeamCalendarModule,
     DemoModule,
     ChatModule,
     SpikeModule,

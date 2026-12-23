@@ -826,7 +826,8 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Regions.** Functions, site visits, task due dates, milestones, staff shifts; filters by project and type; personal calendar feed link (ICS, signed URL).
 **Fields.** `functions`, `site_visits`, `tasks`, `payment_milestones`, `staff_assignments`.
 **Actions.** Open item; copy feed link.
-**Phase and references.** 2 · W-12, architecture §10 calendar row.
+**As built (6b, D-341).** "Calendar", under Home in the menu and a row on the phone's home. A month in weeks from Monday, or a week, with the ways to the ones beside it and back to today. On it: the functions in their colours, a wedding's day that has no function, hotel visits, and what is due (tasks still to do, the family's payments, the family's answers). It can be narrowed to one of those, to one's own, or to one wedding. At a desk a day opens its list and the week stands in columns; on a phone the month has a dot for each thing and the chosen day's list under it. Each thing opens where it is looked after; nothing is added here. "On your phone" makes the private link, shown once, which can be replaced or ended. Left for later: calls and meetings (no record of them has a time yet), staff shifts and "Who's away" (Phase 4), rates to check and proposals about to end.
+**Phase and references.** 2 · W-12, architecture §10 calendar row, D-341.
 
 ### Leads and Clients
 

@@ -245,6 +245,16 @@ def hotel_form_cases() -> list[Case]:
     ]
 
 
+def calendar_link_cases() -> list[Case]:
+    """The secret of a person's calendar link (D-341), the same 43 characters, in the address a phone asks."""
+    link = "ca" + "l_" + "Aa0-_" * 8 + "Bb1"
+    return [
+        ("a calendar link", tool_result(f"webcal://site.ampm.example/calendar-feeds/{link}.ics"), 1, [link[4:]]),
+        ("a cal_ identifier, not a link", tool_result("SELECT cal_events_of_a_month FROM days"), 0, []),
+        ("a cal_ run longer than a link", tool_result(f"{link}Q"), 0, []),
+    ]
+
+
 def residual_code_cases() -> list[Case]:
     """What the residual rules must leave alone: code, labels, prompts, expansions and paths."""
     return [
@@ -749,7 +759,7 @@ def run() -> int:
     failures: list[str] = []
     cases = baseline_cases() + ops01_cases() + ops04_cases() + ops05_cases()
     cases += named_and_prefix_cases() + residual_cases() + code_and_prose_cases() + residual_code_cases()
-    cases += hidden_and_mixed_case_cases() + hotel_form_cases()
+    cases += hidden_and_mixed_case_cases() + hotel_form_cases() + calendar_link_cases()
     for case in cases + escape_cases():
         failures += check_case(*case)
     failures += check_head_stops_at_prose() + check_lines_kept_apart() + check_nested_json_survives()

@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { DUE_SOON_DAYS, indiaDate, type PaymentsListQuery, type PaymentsView } from "@ampm/core";
 
+import type { DaySpan } from "../../calendar/calendar-ask.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 const WEDDING = { select: { id: true, name: true, code: true } } as const;
@@ -51,6 +53,9 @@ export interface LateMilestoneRow extends OwedSum {
   readonly dueDate: Date;
   readonly saidPaidAt: Date | null;
 }
+
+/** A milestone still to be paid, on the day it is due by. */
+type PaymentDayRow = Omit<LateMilestoneRow, "amount" | "saidPaidAt">;
 
 /** An invoice a family has and has not paid all of, for its reminders. */
 export interface InvoicedMilestone {
@@ -139,6 +144,24 @@ export class OwedRepository {
         dueDate: true,
         saidPaidAt: true,
       },
+    });
+    return rows.flatMap(({ dueDate, ...row }) => (dueDate === null ? [] : [{ ...row, dueDate }]));
+  }
+
+  /** What the families of these weddings still have to pay by some days, for the team's calendar (D-341). */
+  async dueBetween(
+    scope: Prisma.PaymentMilestoneWhereInput,
+    projectIds: readonly string[],
+    { from, to }: DaySpan,
+  ): Promise<PaymentDayRow[]> {
+    const rows = await this.prisma.paymentMilestone.findMany({
+      where: {
+        AND: [scope, { projectId: { in: [...projectIds] } }],
+        status: { in: ["pending", "invoiced"] },
+        dueDate: { gte: storedDay(from), lte: storedDay(to) },
+      },
+      orderBy: [...SOONEST],
+      select: { id: true, projectId: true, name: true, dueDate: true },
     });
     return rows.flatMap(({ dueDate, ...row }) => (dueDate === null ? [] : [{ ...row, dueDate }]));
   }

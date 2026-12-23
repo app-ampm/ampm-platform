@@ -75,6 +75,9 @@ export type WeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof WEDDIN
 /** A wedding AMPM is working on now, by its name and its days. */
 export type WeddingInHand = Pick<WeddingRow, "id" | "name" | "dateFrom" | "dateTo">;
 
+/** One on the team's calendar: it is over once it is closed. */
+export type WeddingOnCalendar = WeddingInHand & Pick<WeddingRow, "status">;
+
 export type ClientWeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof CLIENT_SELECT }>;
 
 /** A status, with what a hold keeps beside it: all of it while on hold, none of it otherwise. */
@@ -218,6 +221,15 @@ export class WeddingProjectsRepository {
       },
       orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
       select: { id: true, name: true, dateFrom: true, dateTo: true },
+    });
+  }
+
+  /** Those in reach that are not on hold, over or not, for the team's calendar (D-341). */
+  onCalendar(principal: Principal, scope: Scope): Promise<WeddingOnCalendar[]> {
+    return this.prisma.weddingProject.findMany({
+      where: { AND: [weddingsInScope(principal, scope), { status: { not: "on_hold" } }] },
+      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
+      select: { id: true, name: true, dateFrom: true, dateTo: true, status: true },
     });
   }
 

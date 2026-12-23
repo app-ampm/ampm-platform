@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
+import { AnswerDaysRepository } from "./answer-days.repository.js";
+import { AnswerDays } from "./answer-days.service.js";
 import { ApprovalAnswers } from "./approval-answers.service.js";
 import { ApprovalNotices } from "./approval-notices.js";
 import { ApprovalRegistry } from "./approval-registry.js";
@@ -36,6 +38,8 @@ import { WeddingApprovals } from "./wedding-approvals.service.js";
     ApprovalsService,
     ClientApprovalsService,
     WeddingApprovals,
+    AnswerDaysRepository,
+    AnswerDays,
   ],
   exports: [
     ApprovalRegistry,
@@ -45,6 +49,8 @@ import { WeddingApprovals } from "./wedding-approvals.service.js";
     ClientApprovalsService,
     // A wedding moves on once its key approvals are in (D-318).
     WeddingApprovals,
+    // The team's calendar shows the day each is to be answered by (D-341).
+    AnswerDays,
   ],
 })
 export class ApprovalsModule {}

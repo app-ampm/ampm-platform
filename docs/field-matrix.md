@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-23 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-24 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -203,10 +203,10 @@ Created at stage: **System** · Default editor: SYS · Default visibility: INTER
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `user_id` (FK) | references see data model |  | SYS | INTERNAL | At creation | — |
-| `purpose` | one of the listed options | invite, password_reset, otp, magic_link, sign_in_challenge | SYS | INTERNAL | At creation | — |
+| `purpose` | one of the listed options; (D-341) | invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed | SYS | INTERNAL | At creation | — |
 | `token_hash` | string, up to 255 characters |  | SYS | SECRET | At creation | — |
-| `expires_at` | invite 7 days; password reset 1 hour; OTP 10 minutes |  | SYS | INTERNAL | System | Refused after expiry |
-| `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used token is refused |
+| `expires_at` | invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341) |  | SYS | INTERNAL | System | Refused after expiry |
+| `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341) |
 | `attempts` | integer, 0 or more; wrong answers against a sign-in challenge; five burn it |  | SYS | INTERNAL | Optional | — |
 
 ### `notifications`

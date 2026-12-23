@@ -27,6 +27,8 @@ const UNLISTED = {
   "/field-notes": "Field notes",
   "/forgot-password": "Forgot your password",
   "/gallery": "Component gallery",
+  // The menu calls it Today, beside the calendar it is listed with.
+  "/home": "Home",
   "/hotels/[id]": "Hotel",
   "/hotels/compare": "Compare hotels",
   "/hotels/destinations": "Places",

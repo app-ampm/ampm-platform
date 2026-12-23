@@ -11,6 +11,7 @@ import { ReviewTasksRepository } from "./review-tasks.repository.js";
 import { ReviewTasks } from "./review-tasks.service.js";
 import { TaskAccess } from "./task-access.service.js";
 import { TaskComments } from "./task-comments.service.js";
+import { TaskDays } from "./task-days.service.js";
 import { TaskFiles } from "./task-files.service.js";
 import { TaskLinksRepository } from "./task-links.repository.js";
 import { TaskLinksService } from "./task-links.service.js";
@@ -50,9 +51,10 @@ import { TasksService } from "./tasks.service.js";
     ReviewTasksRepository,
     ReviewTasks,
     LateTaskReads,
+    TaskDays,
   ],
   // A large change of a wedding is given out as tasks by the module that finds whom it touches (D-327). The team's
-  // home and a wedding's own page say what is late (D-340).
-  exports: [ReviewTasks, LateTaskReads],
+  // home and a wedding's own page say what is late (D-340), and its calendar what is due when (D-341).
+  exports: [ReviewTasks, LateTaskReads, TaskDays],
 })
 export class TasksModule {}

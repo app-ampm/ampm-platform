@@ -5,7 +5,6 @@ import {
   holdsKey,
   resolveClientEntitlements,
   resolveCustomGrants,
-  roleFromKey,
   type Entitlements,
   type PolicyPrincipal,
   type PolicyTarget,
@@ -23,7 +22,8 @@ import {
   type PrincipalRecord,
   type PrincipalRole,
 } from "./principal.repository.js";
-import type { Principal } from "./principal.types.js";
+import { personOf, splitRoles } from "./principal-parts.js";
+import type { Principal, StaffPrincipal } from "./principal.types.js";
 import { effectiveWedding, nextWindowEnd } from "./wedding-state.js";
 
 type ResolvedGrants = ReadonlyMap<string, readonly RoleGrant[]>;
@@ -50,23 +50,6 @@ const NO_CUSTOM: CustomAuthority = {
 export interface StaffMember {
   readonly id: string;
   readonly name: string;
-}
-
-/** Splits held roles into the nine system codes and the custom roles. */
-function splitRoles(held: readonly PrincipalRole[]): {
-  roles: StaffRole[];
-  customRoles: PrincipalRole[];
-} {
-  const roles: StaffRole[] = [];
-  const customRoles: PrincipalRole[] = [];
-  for (const role of held) {
-    const code = roleFromKey(role.roleKey);
-    // One of the nine only when it is both a known code AND flagged system; a non-system role that
-    // reused a reserved key resolves fail-closed through its own grants, never the matrix role's.
-    if (code !== undefined && role.isSystem) roles.push(code);
-    else customRoles.push(role);
-  }
-  return { roles, customRoles };
 }
 
 /** The earliest of the moments given, or null when there is none. */
@@ -99,23 +82,30 @@ export class PrincipalService {
     if (!record) throw errors.unauthenticated("No account for this sign-in");
     if (record.status !== "active") throw errors.unauthenticated("This account is not active");
     void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
-    const base = {
-      userId: record.id,
-      name: record.name,
-      email: record.email,
-      phone: record.phone,
-      status: record.status,
-      lastLoginAt: record.lastLoginAt,
-      memberships: record.memberships,
-    };
-    if (record.userType === "staff") {
-      return { type: "staff", ...(await this.staffAuthority(record.id, record.roles)), ...base };
-    }
+    if (record.userType === "staff") return this.staffPrincipal(record);
     const entitlements = await this.entitlementsFor(record);
     // A suspended account's logins are refused on every request, not only at sign-in (Flow 12, D-215):
     // a token issued before the suspension stops working at once, whatever its sessions' state.
     if (entitlements.signInRefused) throw errors.unauthenticated(SIGN_IN_ERRORS.accountSuspended);
-    return { type: record.userType, entitlements, ...base };
+    return { type: record.userType, entitlements, ...personOf(record) };
+  }
+
+  /**
+   * An active member of the team, as their own sign-in would resolve them, for a door that knows them by something
+   * else (the private link of their calendar, D-341). Null for anyone who could not sign in, and for a client.
+   *
+   * @example
+   * const reader = await this.principals.staff(userId); // null once they are disabled
+   */
+  async staff(userId: string): Promise<StaffPrincipal | null> {
+    const record = await this.repository.findById(userId);
+    if (record?.userType !== "staff" || record.status !== "active") return null;
+    return this.staffPrincipal(record);
+  }
+
+  private async staffPrincipal(record: PrincipalRecord): Promise<StaffPrincipal> {
+    const authority = await this.staffAuthority(record.id, record.roles);
+    return { type: "staff", ...authority, ...personOf(record) };
   }
 
   /**

@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and 6a (D-340) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and 6a and 6b (D-340, D-341) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -144,7 +144,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | **6a What is late**, built 23 December | Overdue tasks, unpaid milestones and unconfirmed vendors on the team home and the wedding dashboard, each only for roles that may see it. | AC-29.4 |
-| **6b Calendar** | TW-02 month and week, plus a personal feed for the phone's calendar with titles and times only. | TW-02 |
+| **6b Calendar**, built 24 December | TW-02 month and week, plus a personal feed for the phone's calendar with titles and times only. | TW-02 |
 | **6c Reports and exports** | TW-83: wedding progress, approvals, budget, margin, vendors, hotel requests, beside the two reports that exist. One export path that strips what a role may not take and records who took it. | AC-12.6, 30.1, 30.2 |
 | **6d Accounting export** | Invoices, payments and costs as a spreadsheet file for AMPM's accountant. | Architecture §10 |
 
@@ -307,7 +307,11 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 6a | A wedding on hold | Nothing on it is late until it goes on. |
 | 6a | Bills AMPM is late in paying, failed invitations, readiness, incidents | Not in this panel. The bills are on Finance's payments page; the others come with their own slices. |
 | 6a | The apps on phones today read the home's answer to the letter | What is late has an address of its own, so they go on working. |
-| 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
+| 6b | Nowhere to keep a calendar feed's private link | The login-token table, with a new purpose. A person has one link, shown once, and can replace or end it. It ends by itself 90 days after a phone last asked. |
+| 6b | The board's calls and meetings, "Who's away", rates to check and proposals about to end | Left out. Nothing records the time of a call yet, and shifts come in Phase 4. |
+| 6b | The board's "Add" | Left out. Each thing is added where it belongs, and opens there. |
+| 6b | What a phone shows to whoever picks it up | Titles, days and times, with the wedding's name. Of the tasks only the person's own. No place, client or amount. |
+| 6b | A wedding's day with no function on it yet | It is on the calendar all the same, under the wedding's name. |
 
 ## 7. What is needed from you and AMPM
 

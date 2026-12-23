@@ -67,10 +67,10 @@ A,project_members,Project setup,invited_at,datetime,,,timestamp (UTC),SYS (when 
 A,project_members,Project setup,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-13 (Q13)
 A,auth_tokens,System,user_id,uuid,FK,,references see data model,SYS,INTERNAL,At creation,—,A-13 (Q13)
-A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge",one of the listed options,SYS,INTERNAL,At creation,—,A-13 (Q13)
+A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed",one of the listed options; (D-341),SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,token_hash,string,,,"string, up to 255 characters",SYS,SECRET,At creation,—,A-13 (Q13)
-A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 10 minutes,SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
-A,auth_tokens,System,used_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,Single use; a used token is refused,A-13 (Q13)
+A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341),SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
+A,auth_tokens,System,used_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341),A-13 (Q13)
 A,auth_tokens,System,attempts,int,,,"integer, 0 or more; wrong answers against a sign-in challenge; five burn it",SYS,INTERNAL,Optional,—,A-13 (Q13)
 A,notifications,System,id,uuid,PK,,"UUID v7, generated",SYS,Recipient only,System,—,A-11 (Q11)
 A,notifications,System,recipient_type,string,,"user, guest, external",one of the listed options,SYS,Recipient only,At creation,—,A-11 (Q11)

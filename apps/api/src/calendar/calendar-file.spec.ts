@@ -43,6 +43,15 @@ describe("a calendar file (D-339)", () => {
     ]);
   });
 
+  it("says of a day something is due by that it takes no time, and how often to fetch the file again", () => {
+    const due = { ...SANGEET, when: { day: "2027-02-13" }, takesNoTime: true };
+    const file = { name: "AMPM", madeOn, events: [due, SANGEET], refreshHours: 1 };
+    const lines = linesOf(writeCalendar(file).toString("utf8"));
+    expect(lines.filter((line) => line === "TRANSP:TRANSPARENT")).toHaveLength(1);
+    expect(lines).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H");
+    expect(lines).toContain("X-PUBLISHED-TTL:PT1H");
+  });
+
   it("is the whole day while nobody has said the time, and has no end nobody knows", () => {
     const day = written([{ ...SANGEET, when: { day: "2027-02-13" }, place: null, notes: [] }]);
     expect(day).toContain("DTSTART;VALUE=DATE:20270213\r\n");

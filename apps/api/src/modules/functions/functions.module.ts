@@ -8,6 +8,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ClientFunctionsController } from "./client-functions.controller.js";
 import { ClientFunctionsService } from "./client-functions.service.js";
 import { FunctionChecks } from "./function-checks.service.js";
+import { FunctionDays } from "./function-days.service.js";
 import { FunctionMoves } from "./function-moves.service.js";
 import { FunctionProgrammeController } from "./function-programme.controller.js";
 import { FunctionProgrammeRepository } from "./function-programme.repository.js";
@@ -50,7 +51,9 @@ import { WeddingFunctionsService } from "./wedding-functions.service.js";
     FunctionProgrammeService,
     ClientFunctionsService,
     ProgrammeFiles,
+    FunctionDays,
   ],
-  exports: [WeddingFunctionsRepository],
+  // The team's calendar shows them day by day (D-341).
+  exports: [WeddingFunctionsRepository, FunctionDays],
 })
 export class FunctionsModule {}

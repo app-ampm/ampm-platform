@@ -61,6 +61,7 @@ import { AssistanceRequestsController } from "./assistance-requests.controller.j
 import { AssistanceRequestsService } from "./assistance-requests.service.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCounts } from "./enquiry-counts.js";
+import { VisitDays } from "./visit-days.service.js";
 
 /**
  * Module D — Hotel consultancy. 10.1 built the enquiry pipeline (`consultancy-admin` on
@@ -124,6 +125,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     SiteVisitsService,
     SiteVisitsClientService,
     SiteVisitsRepository,
+    VisitDays,
     ProposalsService,
     ProposalDecisions,
     ProposalApprovals,
@@ -149,13 +151,14 @@ import { EnquiryCounts } from "./enquiry-counts.js";
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
   // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304);
   // a wedding's budget is filled from the proposals its family accepted (D-323), and its contract with a hotel
-  // makes the enquiry's step done (D-324).
+  // makes the enquiry's step done (D-324). The team's calendar shows the visits to hotels (D-341).
   exports: [
     EnquiryRaise,
     EnquiryCounts,
     EnquiryLinks,
     AcceptedProposalsRepository,
     BookingContracts,
+    VisitDays,
   ],
 })
 export class ConsultancyModule {}

@@ -66,6 +66,11 @@ const NARROWED = [
   "OwedListsController.milestones",
   // What is late on the weddings a person opens, each part by its own module's reach (D-340).
   "WeddingLateController.everywhere",
+  // What is on over some days, the same way, and the link to one's own (D-341).
+  "TeamCalendarController.between",
+  "TeamCalendarController.endLink",
+  "TeamCalendarController.link",
+  "TeamCalendarController.makeLink",
   "WeddingProjectsController.accounts",
   "WeddingProjectsController.leads",
   "WeddingProjectsController.counts",
