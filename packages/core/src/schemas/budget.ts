@@ -52,7 +52,7 @@ const lineFields = {
   function: lineFunction.nullable(),
   title: z.string(),
   description: z.string().nullable(),
-  /** What it is planned to cost the family. */
+  /** What it is planned to cost the family; not known yet, or kept from them (`budget.family_view`), when null. */
   estimate: money.nullable(),
   /** What the family approved, or Finance corrected that to. Nothing else changes it. */
   approved: money.nullable(),
@@ -131,7 +131,12 @@ const totals = {
 };
 
 /** The budget as the wedding's own family reads it (CP-24): only the lines shared with it. */
-export const clientBudget = z.object({ ...totals, lines: z.array(budgetLineClientView) });
+export const clientBudget = z.object({
+  ...totals,
+  lines: z.array(budgetLineClientView),
+  /** Whether AMPM shows them what it plans, beside what they approved (`budget.family_view`). */
+  showsPlanned: z.boolean(),
+});
 export type ClientBudget = z.infer<typeof clientBudget>;
 
 /** The budget as the team reads it (TW-36): the lines its reader works on, and nothing of AMPM's costs. */

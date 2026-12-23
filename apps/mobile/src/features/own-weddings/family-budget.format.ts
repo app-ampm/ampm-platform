@@ -47,8 +47,29 @@ function agreedWords(approved: Money, asks: readonly FamilyAsk[]): string {
   return `You said yes to ${priceOf(yes)}. We’ve put the amount right since.`;
 }
 
+/**
+ * What a line comes to in the list of its category. Where AMPM keeps its plan to itself, one they were not asked
+ * about says no more than that.
+ *
+ * @example
+ * lineAmountWords(line, true); // "₹11,00,000 approved, of ₹12,00,000 planned"
+ */
+export function lineAmountWords(
+  { approved, estimate, waitingApprovalId }: BudgetLineClientView,
+  showsPlanned: boolean,
+): string {
+  const isSame = approved?.minor === estimate?.minor;
+  if (approved && (isSame || !estimate)) return `${priceOf(approved)} approved`;
+  if (approved && estimate)
+    return waitingApprovalId
+      ? `${priceOf(approved)} approved, now ${priceOf(estimate)}`
+      : `${priceOf(approved)} approved, of ${priceOf(estimate)} planned`;
+  if (estimate) return `${priceOf(estimate)}${waitingApprovalId ? "" : " planned"}`;
+  return showsPlanned ? "No amount yet" : "Nothing approved yet";
+}
+
 /** Where a line stands while nothing about it waits for them. */
-export function familyStanding({ line, asks }: ClientBudgetLine, now: Date): string {
+export function familyStanding({ line, asks, showsPlanned }: ClientBudgetLine, now: Date): string {
   const { approved, estimate } = line;
   if (approved) return agreedWords(approved, asks);
   const last = asks[0]?.approval;
@@ -56,7 +77,8 @@ export function familyStanding({ line, asks }: ClientBudgetLine, now: Date): str
     const on = last.decidedAt ? ` on ${formatShortDay(last.decidedAt, now)}` : "";
     return `You answered${on}. We’re looking at it again, and will come back to you.`;
   }
-  return estimate
-    ? "This is what we’ve planned. We’ll ask you before it’s settled."
-    : "We’re still working out what this will cost.";
+  if (estimate) return "This is what we’ve planned. We’ll ask you before it’s settled.";
+  return showsPlanned
+    ? "We’re still working out what this will cost."
+    : "We’ll ask you once there’s an amount to agree on.";
 }

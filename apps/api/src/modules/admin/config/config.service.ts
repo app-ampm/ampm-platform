@@ -9,12 +9,14 @@ import {
   type ConsultancyChargeablePolicy,
   type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
+  type FamilyBudgetPolicy,
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
   type LeadQuestionnaireTemplate,
   type LegalVersions,
   type ApprovalsPolicy,
+  type BankDetailsPolicy,
   type ChatConsolePolicy,
   type HotelFormUploadLimits,
   type DemoCatalogueLimits,
@@ -74,6 +76,8 @@ export class ConfigService {
   get(key: "finance.reconciliation"): Promise<ReconciliationPolicy>;
   get(key: "approvals.policy"): Promise<ApprovalsPolicy>;
   get(key: "finance.payment_reminders"): Promise<PaymentRemindersPolicy>;
+  get(key: "finance.bank_details"): Promise<BankDetailsPolicy>;
+  get(key: "budget.family_view"): Promise<FamilyBudgetPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

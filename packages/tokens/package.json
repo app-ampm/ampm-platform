@@ -17,7 +17,11 @@
       "types": "./dist/tailwind.preset.web.d.cts",
       "default": "./dist/tailwind.preset.web.cjs"
     },
-    "./tokens.css": "./dist/tokens.css"
+    "./tokens.css": "./dist/tokens.css",
+    "./print": {
+      "types": "./dist/print.d.ts",
+      "default": "./dist/print.js"
+    }
   },
   "scripts": {
     "build": "node scripts/build.ts",

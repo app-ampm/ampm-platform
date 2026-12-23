@@ -38,6 +38,24 @@ export const aboutWeddingHref = (projectId: string): Href => ({
   params: { wedding: projectId },
 });
 
+/** What it costs them and what they pay (CP-24). */
+export const weddingBudgetHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/budget",
+  params: { wedding: projectId },
+});
+
+/** One line of that budget (CP-25). */
+export const budgetLineHref = (projectId: string, lineId: string): Href => ({
+  pathname: "/portal/wedding/budget/[lineId]",
+  params: { lineId, wedding: projectId },
+});
+
+/** One payment for it (CP-25). */
+export const paymentHref = (milestoneId: string): Href => ({
+  pathname: "/portal/wedding/payments/[milestoneId]",
+  params: { milestoneId },
+});
+
 /** The wedding the home and the tab open on: the first that is not finished, or else the first. */
 export const mainWedding = (
   weddings: readonly ClientWeddingView[],

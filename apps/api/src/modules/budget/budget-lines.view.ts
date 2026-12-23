@@ -6,6 +6,7 @@ import {
   type BudgetLineFinanceView,
   type BudgetLineInternalView,
   type BudgetLineUpdateRequest,
+  type FamilyBudgetPolicy,
   type Money,
 } from "@ampm/core";
 
@@ -35,10 +36,18 @@ const shared = (row: ClientLineRow) => ({
   status: row.status,
 });
 
-/** One line for the wedding's own family (CP-25). */
-export function toClientLine(row: ClientLineRow): BudgetLineClientView {
-  const waitingApprovalId = row.status === "proposed" ? row.versions[0]?.approvalId : null;
-  return { ...shared(row), waitingApprovalId: waitingApprovalId ?? null };
+/**
+ * One line for the wedding's own family (CP-24). What AMPM plans is left out where `budget.family_view` says so, but
+ * for a line they are asked about: nobody can answer on an amount they are not shown.
+ */
+export function toClientLine(
+  row: ClientLineRow,
+  { showsPlanned }: FamilyBudgetPolicy,
+): BudgetLineClientView {
+  const isAsked = row.status === "proposed";
+  const waitingApprovalId = isAsked ? (row.versions[0]?.approvalId ?? null) : null;
+  const line = { ...shared(row), waitingApprovalId };
+  return showsPlanned || isAsked ? line : { ...line, estimate: null };
 }
 
 /** What the family was last asked about the line. */

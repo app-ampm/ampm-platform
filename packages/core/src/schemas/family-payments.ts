@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { money, uuid } from "./common.js";
+import { payTo } from "./bank-details.js";
+import { isoDateTime, money, uuid } from "./common.js";
 import { milestoneStatus } from "./payment-standing.js";
 import { paymentMethod } from "./payments.js";
 
@@ -43,6 +44,8 @@ export const familyMilestone = z
     dueDate: z.iso.date().nullable(),
     status: milestoneStatus,
     received: money,
+    /** When one of them said it is paid; null once AMPM has written that money down, or asked again. */
+    saidPaidAt: isoDateTime.nullable(),
     invoice: familyInvoice.nullable(),
     payments: z.array(familyPayment),
   })
@@ -53,6 +56,8 @@ export const familyPayments = z
   .object({
     /** What to write on a bank transfer, so AMPM knows whose it is. */
     reference: z.string(),
+    /** AMPM's account, while an invoice waits to be paid; null when none does or AMPM has not filled it in. */
+    payTo: payTo.nullable(),
     milestones: z.array(familyMilestone),
   })
   .strict();
@@ -63,6 +68,7 @@ export const familyMilestonePage = z
   .object({
     wedding: z.object({ id: uuid, name: z.string() }).strict(),
     reference: z.string(),
+    payTo: payTo.nullable(),
     milestone: familyMilestone,
   })
   .strict();

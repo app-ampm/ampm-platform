@@ -13,7 +13,9 @@ import { noticeCopy } from "../notices.format";
 function staffHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
   if (templateKey === "budget.answered") return `/weddings/${entityId}/budget`;
-  if (templateKey === "payment.milestone_paid") return `/weddings/${entityId}/payments`;
+  if (templateKey === "payment.milestone_paid" || templateKey === "payment.said_paid") {
+    return `/weddings/${entityId}/payments`;
+  }
   if (entityType === "hotel_enquiry") return `/enquiries/${entityId}`;
   if (entityType === "lead") return `/leads/${entityId}`;
   if (entityType === "wedding_project") return `/weddings/${entityId}`;

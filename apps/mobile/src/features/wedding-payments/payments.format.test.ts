@@ -1,5 +1,6 @@
 import { rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { TODAY } from "../weddings/weddings.test-utils";
+import { askWords } from "./milestone-steps";
 import {
   currentMilestone,
   invoiceChip,
@@ -25,12 +26,15 @@ import {
 
 const NOW = new Date(TODAY);
 const DAY_AFTER = new Date("2026-12-02T06:30:00.000Z");
+/** One of the family said it is paid, and Finance has not found it yet (D-326). */
+const SAID = { ...ASKED, saidPaid: { at: "2026-11-30T06:30:00.000Z", by: "Meera Shah" } };
 
 describe("where a milestone stands", () => {
   it.each([
     ["paid", HELD, NOW, "Paid 1 Nov", "success"],
     ["with the family", ASKED, NOW, "Due 1 Dec", "warning"],
     ["late", ASKED, DAY_AFTER, "One day late", "danger"],
+    ["said to be paid, late or not", SAID, DAY_AFTER, "They say it’s paid", "info"],
     ["not asked for yet", PLANNED, NOW, "Due 10 Jan", "info"],
     ["on no day", REST, NOW, "No day yet", "neutral"],
     ["let go", { ...ASKED, status: "waived" as const }, DAY_AFTER, "Let go", "neutral"],
@@ -82,6 +86,19 @@ describe("where a milestone stands", () => {
     ["never asked", REST, false],
   ])("knows whether the family heard of it today: %s", (_what, milestone, told) => {
     expect(wasToldToday(milestone, NOW)).toBe(told);
+  });
+
+  it("says who told AMPM that it is paid, and what to do about it", () => {
+    expect(milestoneStanding(SAID, DAY_AFTER)).toBe(
+      "Meera Shah said on 30 Nov 2026 that it’s paid. Look for it in the bank, then write it down. One day late. ₹10,00,000 is still owed.",
+    );
+    const nobody = { ...SAID, saidPaid: { ...SAID.saidPaid, by: null } };
+    expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 Nov 2026/);
+  });
+
+  it("has Finance look in the bank before reminding them", () => {
+    expect(askWords("remind", SAID, NOW).description).toMatch(/^They say it’s paid, so look/);
+    expect(askWords("remind", ASKED, NOW).description).toMatch(/^They read that/);
   });
 });
 

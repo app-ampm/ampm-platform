@@ -167,6 +167,24 @@ export class DocumentsService {
   }
 
   /**
+   * Keeps a file AMPM made for this owner, one of its type at a time: the last one again when its bytes are the
+   * same, and otherwise the next version of it.
+   *
+   * @example
+   * const { id } = await documents.keepLatest({ owner, documentType: "budget_statement", … }, actorId);
+   */
+  async keepLatest(
+    input: Omit<StoreDocumentInput, "previousVersionId">,
+    actorId: string,
+  ): Promise<Pick<DocumentRow, "id">> {
+    const owner = { ...input.owner, documentTypes: [input.documentType] };
+    const latest = await this.repo.latestOf(owner);
+    if (latest?.checksum === sha256(input.bytes)) return latest;
+    const next = { ...input, previousVersionId: latest?.id ?? null };
+    return this.store(next, actorId, () => Promise.resolve());
+  }
+
+  /**
    * Whether this is a live document of this owner, for a record that names one by its id.
    *
    * @example

@@ -75,6 +75,16 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How early AMPM reminds a wedding’s family of an invoice, and how often once its day has passed.",
   },
+  "finance.bank_details": {
+    label: "The account families pay into",
+    description:
+      "What a wedding’s family reads beside an invoice you sent. Fill in all four, or leave them all empty: then they are told to ask AMPM.",
+  },
+  "budget.family_view": {
+    label: "What a family sees of its budget",
+    description:
+      "They always see what they approved. This is whether they see what you plan as well. What AMPM spends never reaches them.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

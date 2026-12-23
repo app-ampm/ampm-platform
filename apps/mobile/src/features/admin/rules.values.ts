@@ -23,6 +23,10 @@ export const yesNo = (value: unknown): string => (value === true ? "Yes" : "No")
 export const text = (value: unknown): string =>
   typeof value === "string" && value.length > 0 ? value : NOT_SET;
 
+/** An account by its last four digits, which is enough to know it by: "The account ending 0123". */
+export const accountEnding = (value: unknown): string =>
+  typeof value === "string" && value.length > 4 ? `The account ending ${value.slice(-4)}` : NOT_SET;
+
 /** How many a list holds: "4 services". */
 export function howMany(one: string, many: string) {
   return (value: unknown): string => count(one, many)(Array.isArray(value) ? value.length : 0);

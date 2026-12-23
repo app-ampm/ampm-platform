@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   documentLinkView,
   familyMilestonePage,
@@ -43,6 +43,24 @@ export function useClientMilestone(milestoneId: string) {
   return useQuery<FamilyMilestonePage>({
     queryKey: [...paymentsKey, "milestone", milestoneId],
     queryFn: ({ signal }) => api.get(milestonePath(milestoneId), familyMilestonePage, signal),
+  });
+}
+
+/**
+ * Tell AMPM that they paid it by bank transfer (D-326). It moves no money: Finance looks for it, and writes it down.
+ *
+ *   const said = useSayPaid(milestone.id);
+ *   said.mutate();
+ */
+export function useSayPaid(milestoneId: string) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<FamilyMilestonePage, Error, void>({
+    mutationFn: () => {
+      const path = `${milestonePath(milestoneId)}/said-paid`;
+      return api.request(path, { method: "POST", schema: familyMilestonePage });
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: paymentsKey }),
   });
 }
 

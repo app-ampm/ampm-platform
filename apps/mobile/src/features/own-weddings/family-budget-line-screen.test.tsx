@@ -15,10 +15,11 @@ import { onWedding, OWN_WEDDING } from "./own-weddings.fixtures";
 /* One line of the family's own budget, and their answer to it (CP-25, CP-35, D-323). */
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 jest.mock("expo-router", () =>
   jest.requireActual<typeof RouterStub>("../portal/portal.test-router").expoRouterStub({
     push: (href) => mockPush(href),
-    replace: jest.fn(),
+    replace: (href) => mockReplace(href),
     back: jest.fn(),
   }),
 );
@@ -173,7 +174,11 @@ describe("when they can't answer", () => {
     });
     await renderWithApi(<WeddingBudgetLineScreen lineId={LINE_ID} />, api);
     expect(await screen.findByText("This isn’t in your budget")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "See your approvals" }));
+    await fireEvent.press(screen.getByRole("button", { name: "See your budget" }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/budget",
+      params: { wedding: OWN_WEDDING.id },
+    });
   });
 
   it("isn't there for a client with no wedding under way", async () => {

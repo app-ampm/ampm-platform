@@ -1,12 +1,7 @@
 import { View } from "react-native";
 
 import { useClientInvoiceLink } from "@ampm/api-client";
-import {
-  clientAmount,
-  formatDay,
-  type FamilyMilestone,
-  type FamilyMilestonePage,
-} from "@ampm/core";
+import { clientAmount, formatDay, type FamilyMilestone } from "@ampm/core";
 import { Card, cn, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
@@ -20,13 +15,14 @@ import {
   leftToPay,
   priceText,
 } from "./family-payment.format";
+import { SayPaid, type SayPaidProps } from "./say-paid";
 
 interface MilestoneOf {
   readonly milestone: FamilyMilestone;
 }
 
-/** How much is left to pay, or was paid, and what they do next. */
-export function PaymentStanding({ milestone }: MilestoneOf) {
+/** How much is left to pay, or was paid, and what they do next: pay it, and say so. */
+export function PaymentStanding({ milestone, reference }: SayPaidProps) {
   const { status, received } = milestone;
   const isSettled = status === "paid";
   const amount = isSettled ? received : leftToPay(milestone);
@@ -50,14 +46,15 @@ export function PaymentStanding({ milestone }: MilestoneOf) {
         <StatusChip {...familyPaymentChip(milestone, new Date())} testID="payment-status" />
       </Row>
       <Text>{familyPaymentStanding(milestone, new Date())}</Text>
+      <SayPaid milestone={milestone} reference={reference} />
     </Card>
   );
 }
 
-/** The invoice AMPM sent, and what to write on the bank transfer that pays it. */
-export function PaymentInvoice({ milestone, reference }: Omit<FamilyMilestonePage, "wedding">) {
+/** The invoice AMPM sent, and its PDF. */
+export function PaymentInvoice({ milestone }: MilestoneOf) {
   const link = useClientInvoiceLink(milestone.id);
-  const { invoice, status } = milestone;
+  const { invoice } = milestone;
   if (!invoice) return null;
   const { number, issueDate, dueDate, amount } = invoice;
   return (
@@ -85,12 +82,6 @@ export function PaymentInvoice({ milestone, reference }: Omit<FamilyMilestonePag
           { key: "due", label: "Due", value: formatDay(dueDate) },
         ]}
       />
-      {status === "invoiced" ? (
-        <Text tone="muted">
-          Pay it by bank transfer and write <Text weight="bold">{reference}</Text> as the reference,
-          so AMPM knows it’s yours.
-        </Text>
-      ) : null}
     </Panel>
   );
 }

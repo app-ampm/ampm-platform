@@ -12,6 +12,7 @@ const MILESTONE_SELECT = {
   amount: true,
   dueDate: true,
   status: true,
+  saidPaidAt: true,
   project: WEDDING,
   invoices: {
     where: { status: { in: ["issued", "partially_paid", "paid"] }, deletedAt: null },
@@ -138,11 +139,15 @@ export class OwedRepository {
     return { owed: owed.map(({ totalAmount, ...row }) => ({ ...row, amount: totalAmount })), paid };
   }
 
-  /** The invoices families have and owe on that are due by a day, on weddings that are under way. */
+  /**
+   * The invoices families have and owe on that are due by a day, on weddings that are under way. One they say they
+   * have paid is Finance's to look for first (D-326).
+   */
   async invoiced(dueBy: Date): Promise<InvoicedMilestone[]> {
     const rows = await this.prisma.paymentMilestone.findMany({
       where: {
         status: "invoiced",
+        saidPaidAt: null,
         dueDate: { lte: dueBy },
         deletedAt: null,
         project: { deletedAt: null, isDemo: false, status: { notIn: ["on_hold", "closed"] } },

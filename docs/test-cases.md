@@ -635,12 +635,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** Project created with a code matching `AMPM-YYYY-NNN` and status `setup`; the saved hotels, enquiry and agreement carry the project id; readiness and closure checklists created from templates; client members and staff notified; nothing else was mandatory.
 - **References.** Flow 3; TW-31; SPEC §5; U-6, GP-27 (Q10).
 
-#### AC-06.2 Client roles and the finance flag shape the portal
-- **Type and priority.** Generated authorisation suite plus end to end, P1, Phase 2, automated.
-- **Principal.** CO; CA without `can_view_finance`; CV.
-- **Steps.** Fetch CP-20 and CP-24 payloads as each.
-- **Expected.** CO sees the budget card and lines; CA receives no budget fields and no budget route (404); CV receives no budget and no guest list route; none of the three payloads contain a placeholder describing the missing region.
-- **References.** A-5, W-5 (Q5, Q4); permission-matrix §6.
+#### AC-06.2 Both representatives read the same budget and payments
+- **Type and priority.** API integration plus end to end, P1, Phase 2, automated.
+- **Principal.** The bride's representative; the groom's; a contact of the family who does not sign in to this wedding; another family; the demo.
+- **Steps.** Fetch CP-24 and CP-25, the statement's link and an invoice's link as each. Say that an invoice is paid as one representative, then as the other. Turn `budget.family_view` off and fetch again.
+- **Expected.** The two representatives read the same lines, amounts and payments; everyone else gets a 404. The second to say it is paid changes nothing and Finance is told once; no payment is written. With the setting off no planned amount is in any payload or in the statement.
+- **References.** Q5 (replaces the A-5 roles and `can_view_finance`), Q4, R7, D-326; permission-matrix §6.
 
 #### AC-06.3 Membership scopes projects on the same account
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
@@ -1664,9 +1664,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-36.1 Client and internal amounts never mix
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
-- **Steps.** Fetch every budget, proposal, contract, invoice and payment route as CO, CA with finance, CV, PM (a), VC, HT, FA.
-- **Expected.** Internal cost, margin, received invoices, vendor contracts, raw quotes and outbound payments appear only for the roles in permission-matrix §4; client totals equal the sum of visible lines.
-- **References.** A-4, P-3 (Q4).
+- **Steps.** Fetch every budget, proposal, contract, invoice and payment route, and the budget statement, as CR, PM (a), VC, HT, FA.
+- **Expected.** Internal cost, margin, received invoices, vendor contracts, raw quotes and outbound payments appear only for the roles in permission-matrix §4; client totals equal the sum of visible lines, on the page and in the statement.
+- **References.** A-4, P-3 (Q4), D-326.
 
 #### AC-36.2 Approved amounts are locked
 - **Type and priority.** API integration, P1, Phase 2, automated.

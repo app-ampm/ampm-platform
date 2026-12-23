@@ -12,7 +12,7 @@ import {
 import { lateWords } from "@/features/tasks/tasks.format";
 import { costText, priceText } from "@/features/wedding-budget/budget.format";
 
-import { THE_REST, type PaymentChip } from "./payments.format";
+import { SAYS_PAID, THE_REST, type PaymentChip } from "./payments.format";
 
 /* What Finance reads of the payments of every wedding (Admin-Payments, TW-82, D-325). No fetching, no rendering. */
 
@@ -90,7 +90,8 @@ function chipOf(item: Owed, paidSoFar: Money, now: Date): PaymentChip {
  * dueMilestoneChip(milestone, new Date()); // { label: "Five days late", tone: "danger" }
  */
 export function dueMilestoneChip(milestone: DueMilestone, now: Date): PaymentChip {
-  const { status, invoiceNumber, received } = milestone;
+  const { status, invoiceNumber, received, saidPaidAt } = milestone;
+  if (saidPaidAt) return SAYS_PAID;
   const isLate = isPaymentLate(milestone, now);
   if (status === "pending" && invoiceNumber === null && !isLate) {
     return { label: "Not asked for yet", tone: "neutral" };

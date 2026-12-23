@@ -280,6 +280,8 @@ TABLES["payment_milestones"] = T(
              automation="invoiced when its invoice goes out; paid when what came in covers it"),
     waive_reason=F(visibility="INTERNAL", required="Before status waived"),
     reminded_at=F(editor=SYS, visibility="INTERNAL", automation="Written by each reminder; one by hand a day at most"),
+    said_paid_at=F(editor="CR, on an invoice that waits", automation="Tells Finance and stops the reminders; no payment. Cleared by a payment and by the next reminder (D-326)"),
+    said_paid_by=F(editor=SYS, visibility="INTERNAL", automation="Whoever of the family said it (D-326)"),
 )
 TABLES["payments"] = T(
     "Subscription / engagement / vendor payment", "FA; SA; SYS (gateway webhooks)",

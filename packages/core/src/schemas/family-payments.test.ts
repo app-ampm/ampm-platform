@@ -16,6 +16,7 @@ const MILESTONE = {
   dueDate: "2027-01-15",
   status: "invoiced",
   received: inr(400),
+  saidPaidAt: null,
   invoice: { number: "0217", issueDate: "2027-01-05", dueDate: "2027-01-15", amount: inr(1000) },
   payments: [{ id: ID, amount: inr(400), paidOn: "2027-01-10", method: "upi", givenBack: inr(0) }],
 };

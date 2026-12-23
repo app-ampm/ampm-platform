@@ -1,4 +1,10 @@
-import type { ClientApproval, ClientBudgetLine } from "@ampm/core";
+import {
+  sumBudget,
+  type BudgetLineClientView,
+  type ClientApproval,
+  type ClientBudget,
+  type ClientBudgetLine,
+} from "@ampm/core";
 
 import { answered, APPROVAL, YOU } from "../approvals/approvals.fixtures";
 
@@ -35,12 +41,14 @@ export const ASKED: ClientBudgetLine = {
     status: "proposed",
     waitingApprovalId: FLOWERS_ASK.id,
   },
+  showsPlanned: true,
   asks: [{ description: "Marigold and jasmine", approval: FLOWERS_ASK }],
 };
 
 /** The same once the reader has said yes. */
 export const AGREED: ClientBudgetLine = {
   line: { ...ASKED.line, approved: rupees(240_000), status: "approved", waitingApprovalId: null },
+  showsPlanned: true,
   asks: [
     {
       description: "Marigold and jasmine",
@@ -58,5 +66,42 @@ export const AGREED: ClientBudgetLine = {
 /** Still only planned: nobody has been asked. */
 export const PLANNED: ClientBudgetLine = {
   line: { ...ASKED.line, status: "draft", waitingApprovalId: null },
+  showsPlanned: true,
   asks: [],
 };
+
+const VENUE = { id: id("c2"), name: "Venue and rooms" };
+
+/** The palace, agreed at less than was planned. */
+export const PALACE_LINE: BudgetLineClientView = {
+  id: id("2"),
+  category: VENUE,
+  function: null,
+  title: "Raj Niwas Palace, three nights",
+  description: null,
+  estimate: rupees(4_000_000),
+  approved: rupees(3_850_000),
+  status: "approved",
+  waitingApprovalId: null,
+};
+
+/** Their budget with these lines in it, summed as the server does. */
+export function budgetOf(
+  lines: readonly BudgetLineClientView[],
+  { showsPlanned = true }: { readonly showsPlanned?: boolean } = {},
+): ClientBudget {
+  const categories = [...new Map(lines.map(({ category }) => [category.id, category])).values()];
+  return {
+    lines: [...lines],
+    total: sumBudget(lines),
+    byCategory: categories.map((category) => ({
+      category,
+      ...sumBudget(lines.filter((line) => line.category.id === category.id)),
+    })),
+    byFunction: [],
+    showsPlanned,
+  };
+}
+
+/** The palace, agreed, and the flowers that wait for their yes. */
+export const BUDGET = budgetOf([PALACE_LINE, ASKED.line]);

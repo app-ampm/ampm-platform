@@ -36,8 +36,14 @@ export const PAYMENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   },
 };
 
-/** To whoever runs the wedding. */
+/** To whoever runs the wedding, and to Finance when a family says it has paid (D-326). */
 export const PAYMENT_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
+  "payment.said_paid": say(
+    "A family says it has paid",
+    "Look for it in the bank, then write it down on the milestone.",
+    "payments",
+    "beside",
+  ),
   "payment.milestone_paid": say(
     "A family paid a milestone",
     "Open the wedding’s payments to see what comes next.",

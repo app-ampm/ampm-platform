@@ -9,7 +9,8 @@ const EARLIER = "2026-12-18T09:45:00Z";
 describe("documents admin (D-238)", () => {
   it("names each owner, keeping an unknown key as stored", () => {
     expect(documentOwnerLabel("hotel_info_request")).toBe("Hotel form");
-    expect(documentOwnerLabel("wedding_project")).toBe("wedding_project");
+    expect(documentOwnerLabel("wedding_project")).toBe("Wedding");
+    expect(documentOwnerLabel("dance_floor")).toBe("dance_floor");
   });
 
   it("works out a link's status, revoked first", () => {

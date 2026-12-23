@@ -4,6 +4,7 @@ import {
   answeredAsks,
   familyStanding,
   lineAbout,
+  lineAmountWords,
   standsUntil,
   waitingAsk,
 } from "./family-budget.format";
@@ -45,6 +46,34 @@ describe("what a family reads about a line of their budget (D-323)", () => {
     );
     // AMPM took the question back before they answered: they answered nothing.
     expect(standing(TAKEN_BACK)).toMatch(/^This is what we’ve planned\./);
+  });
+
+  it("says no more than that they will be asked, where AMPM keeps its plan to itself (R7)", () => {
+    const line = { ...PLANNED.line, estimate: null };
+    expect(standing({ ...PLANNED, line, showsPlanned: false })).toBe(
+      "We’ll ask you once there’s an amount to agree on.",
+    );
+    expect(lineAmountWords(line, false)).toBe("Nothing approved yet");
+  });
+
+  it("says what a line comes to in the list", () => {
+    const more = { minor: 30_000_000, currency: "INR" as const };
+    const words = [
+      PLANNED.line,
+      { ...PLANNED.line, estimate: null },
+      ASKED.line,
+      AGREED.line,
+      { ...AGREED.line, estimate: more },
+      { ...AGREED.line, estimate: more, waitingApprovalId: FLOWERS_ASK.id },
+    ].map((line) => lineAmountWords(line, true));
+    expect(words).toEqual([
+      "₹2,40,000 planned",
+      "No amount yet",
+      "₹2,40,000",
+      "₹2,40,000 approved",
+      "₹2,40,000 approved, of ₹3,00,000 planned",
+      "₹2,40,000 approved, now ₹3,00,000",
+    ]);
   });
 
   it("knows the question that waits, those they answered, and what stands meanwhile", () => {

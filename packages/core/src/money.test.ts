@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { clientAmount, formatAmount, formatShortAmount, internalAmount } from "./money";
+import {
+  clientAmount,
+  formatAmount,
+  formatLongAmount,
+  formatShortAmount,
+  internalAmount,
+} from "./money";
 
 describe("money", () => {
   it("formats whole rupees with Indian grouping", () => {
@@ -22,6 +28,13 @@ describe("money", () => {
   it("keeps a small amount in full", () => {
     expect(formatShortAmount(clientAmount(320000), clientAmount(380000))).toBe("₹3,200–3,800");
     expect(formatShortAmount(clientAmount(90000), clientAmount(90000))).toBe("₹900");
+  });
+
+  it("says a large amount in lakh and crore, and a small one in full", () => {
+    expect(formatLongAmount(clientAmount(1_34_00_000_00))).toBe("₹1.34 crore");
+    expect(formatLongAmount(clientAmount(50_00_000_00))).toBe("₹50 lakh");
+    expect(formatLongAmount(clientAmount(62_50_000_00))).toBe("₹62.5 lakh");
+    expect(formatLongAmount(clientAmount(95_000_00))).toBe("₹95,000");
   });
 
   it("refuses fractional minor units", () => {

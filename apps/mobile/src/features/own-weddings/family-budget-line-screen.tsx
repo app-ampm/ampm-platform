@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
 import { useClientBudgetLine } from "@ampm/api-client";
@@ -28,6 +29,7 @@ import {
   lineAbout,
   waitingAsk,
 } from "./family-budget.format";
+import { weddingBudgetHref } from "./own-wedding.format";
 import { useWeddingStops } from "./use-wedding-stops";
 import { WeddingStopNote } from "./wedding-stop-note";
 
@@ -39,6 +41,7 @@ interface LineOf {
 function Standing({ found }: LineOf) {
   const { approved, estimate, description } = found.line;
   const amount = approved ?? estimate;
+  const planned = found.showsPlanned || estimate ? "Planned" : "So far";
   return (
     <Card
       tone="paper"
@@ -47,12 +50,14 @@ function Standing({ found }: LineOf) {
     >
       <Stack gap={1.5}>
         <Text weight="semibold" tone="muted">
-          {approved ? "Agreed" : "Planned"}
+          {approved ? "Agreed" : planned}
         </Text>
         {amount ? (
           <MoneyText amount={clientAmount(amount.minor)} variant="display" />
         ) : (
-          <Text variant="heading">Not known yet</Text>
+          <Text variant="heading">
+            {found.showsPlanned ? "Not known yet" : "Nothing to agree on yet"}
+          </Text>
         )}
       </Stack>
       {description ? <Text>{description}</Text> : null}
@@ -77,9 +82,14 @@ function LineBody({ found, projectId }: LineOf & { readonly projectId: string })
   );
 }
 
-function LineHeader({ found }: { readonly found: ClientBudgetLine | undefined }) {
+interface LineHeaderProps {
+  readonly found: ClientBudgetLine | undefined;
+  readonly projectId: string;
+}
+
+function LineHeader({ found, projectId }: LineHeaderProps) {
   const { isWide } = useWindowClass();
-  const back = useBackTo("/portal/approvals");
+  const back = useBackTo(weddingBudgetHref(projectId));
   const title = found?.line.title ?? "Your budget";
   const subtitle = found ? lineAbout(found.line) : undefined;
   if (!isWide) return <ScreenHeader title={title} subtitle={subtitle} onBack={back} />;
@@ -108,20 +118,20 @@ export interface FamilyBudgetLineScreenProps {
 
 /**
  * One line of the family's own budget (CP-25, CP-35, D-323): what AMPM asks them to agree to and the way to say
- * yes, ask for changes or say no; or what is planned or agreed. What it costs AMPM is never sent. The budget
- * itself (CP-24) joins with slice 3e.
+ * yes, ask for changes or say no; or what is planned or agreed. What it costs AMPM is never sent.
  *
  *   <FamilyBudgetLineScreen projectId={projectId} lineId={lineId} tabBar={<AppTabBar />} />
  */
 export function FamilyBudgetLineScreen({ projectId, lineId, tabBar }: FamilyBudgetLineScreenProps) {
   const line = useClientBudgetLine(projectId, lineId);
   const goToSignIn = useGoToSignIn();
-  const toApprovals = useBackTo("/portal/approvals");
+  const router = useRouter();
+  const budget = weddingBudgetHref(projectId);
   return (
     <Screen
       width="content"
       tabBar={tabBar}
-      header={<LineHeader found={line.data} />}
+      header={<LineHeader found={line.data} projectId={projectId} />}
       testID="family-budget-line"
     >
       {line.isPending ? (
@@ -133,7 +143,7 @@ export function FamilyBudgetLineScreen({ projectId, lineId, tabBar }: FamilyBudg
           onSignIn={goToSignIn}
           notFound={{
             ...FAMILY_LINE_NOT_FOUND,
-            action: { label: "See your approvals", onPress: toApprovals },
+            action: { label: "See your budget", onPress: () => router.replace(budget) },
           }}
         />
       ) : (

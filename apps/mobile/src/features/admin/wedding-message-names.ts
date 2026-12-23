@@ -148,6 +148,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding payment received",
     when: "When you write down money a family paid",
   },
+  "payment.said_paid": {
+    name: "A family says it has paid",
+    when: "When a family presses “I’ve paid”, to your Finance team",
+  },
   "payment.milestone_paid": {
     name: "Milestone paid, to the team",
     when: "When a family has paid all of a milestone, to whoever runs the wedding",

@@ -3,7 +3,7 @@ import vm from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
-import { colors, contrastPairs, palette, surfaceScopes } from "../src/colors.ts";
+import { colors, contrastPairs, palette, surfaceScopes, type Hex } from "../src/colors.ts";
 import { opacity } from "../src/opacity.ts";
 import { webFontVariables } from "../src/typography.ts";
 import { contrast } from "./contrast.ts";
@@ -187,6 +187,19 @@ describe("generate", () => {
     expect(ready).not.toContain("--color-");
     for (const preset of [outputs.preset, outputs.webPreset])
       expect(preset).toContain('".scope-ready": {');
+  });
+
+  it("writes the colours of what is printed as plain values, readable on white paper", () => {
+    const { print, printTypes } = generate();
+    const values = /export const printColors = (\{[^}]*\})/.exec(print)?.[1];
+    const inks: Record<string, Hex> = JSON.parse(values ?? "{}");
+    expect(Object.keys(inks)).toEqual(["ink", "muted", "accent", "line", "shade"]);
+    for (const ink of ["ink", "muted", "accent"]) {
+      expect(contrast(inks[ink] ?? "#FFFFFF", "#FFFFFF"), ink).toBeGreaterThanOrEqual(
+        MIN_TEXT_CONTRAST,
+      );
+      expect(printTypes).toContain(`${ink}: string`);
+    }
   });
 
   it("types the presets as a Tailwind Config", () => {

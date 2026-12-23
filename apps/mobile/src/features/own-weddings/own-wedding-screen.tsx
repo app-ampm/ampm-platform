@@ -7,6 +7,7 @@ import { Screen, ScreenHeader, Stack } from "@ampm/ui";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AboutWedding } from "./about-wedding";
+import { FamilyBudget } from "./family-budget";
 import { mainWedding, weddingSubtitle, weddingTitle } from "./own-wedding.format";
 import { OwnWeddingTabs, sectionHref, type OwnWeddingSection } from "./own-wedding-tabs";
 import { Programme } from "./programme";
@@ -26,6 +27,16 @@ function Header({ wedding, section }: HeaderProps) {
   // One that is not theirs has no parts to open: the page says it isn't here.
   if (!wedding) return <ScreenHeader size="display" title="Your wedding" />;
   const tabs = <OwnWeddingTabs projectId={wedding.id} section={section} />;
+  if (section === "budget") {
+    // At a desk what is paid heads the page itself (Portal-Budget).
+    if (isWide) return tabs;
+    return (
+      <Stack gap={4}>
+        <ScreenHeader size="display" title="Budget" />
+        {tabs}
+      </Stack>
+    );
+  }
   return (
     <Stack gap={isWide ? 3 : 4}>
       {isWide ? tabs : null}
@@ -39,6 +50,8 @@ function Header({ wedding, section }: HeaderProps) {
   );
 }
 
+const SECTIONS = { programme: Programme, budget: FamilyBudget, about: AboutWedding } as const;
+
 export interface OwnWeddingScreenProps {
   readonly weddings: readonly ClientWeddingView[];
   /** The one the address names; without it, the first that is not finished. */
@@ -48,9 +61,9 @@ export interface OwnWeddingScreenProps {
 }
 
 /**
- * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), and what is settled of it at
- * `/portal/wedding/about` (CP-21, D-315). Read only: a change is asked for (CP-36). Not under way, it says so
- * first.
+ * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), its budget at
+ * `/portal/wedding/budget` (CP-24, D-326), and what is settled of it at `/portal/wedding/about` (CP-21, D-315).
+ * Read only: a change is asked for (CP-36). Not under way, it says so first.
  *
  *   <OwnWeddingScreen weddings={items} weddingId={wedding} section="programme" tabBar={<AppTabBar />} />
  */
@@ -59,7 +72,7 @@ export function OwnWeddingScreen({ weddings, weddingId, section, tabBar }: OwnWe
   const stopOf = useWeddingStops();
   const chosenId = weddingId ?? mainWedding(weddings)?.id ?? "";
   const shown = weddings.find(({ id }) => id === chosenId);
-  const Section = section === "about" ? AboutWedding : Programme;
+  const Section = SECTIONS[section];
   return (
     <Screen
       width="split"

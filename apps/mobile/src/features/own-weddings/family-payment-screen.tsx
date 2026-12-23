@@ -12,12 +12,14 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { FAMILY_PAYMENT_NOT_FOUND, whichPart } from "./family-payment.format";
 import { PaymentInvoice, PaymentReceipts, PaymentStanding } from "./family-payment-parts";
+import { weddingBudgetHref } from "./own-wedding.format";
+import { PayTo } from "./pay-to";
 
 const WEDDING_HOME = "/portal/wedding";
 
 function PaymentHeader({ page }: { readonly page: FamilyMilestonePage | undefined }) {
   const { isWide } = useWindowClass();
-  const back = useBackTo(page ? `/portal/wedding?wedding=${page.wedding.id}` : WEDDING_HOME);
+  const back = useBackTo(page ? weddingBudgetHref(page.wedding.id) : WEDDING_HOME);
   const title = page?.milestone.name ?? "Your payment";
   const subtitle = page ? whichPart(page.milestone) : undefined;
   if (!isWide) return <ScreenHeader title={title} subtitle={subtitle} onBack={back} />;
@@ -45,8 +47,7 @@ export interface FamilyPaymentScreenProps {
 
 /**
  * One payment for the family's wedding, which every notice about it opens (CP-25, D-325): how much, by when, the
- * invoice once AMPM has sent it, what to write on the bank transfer, and what they have paid. All their payments
- * together, and the budget they are for, join with slice 3e.
+ * invoice once AMPM has sent it, where and how to pay it by bank transfer, and what they have paid.
  *
  *   <FamilyPaymentScreen milestoneId={milestoneId} tabBar={<AppTabBar />} />
  */
@@ -75,8 +76,9 @@ export function FamilyPaymentScreen({ milestoneId, tabBar }: FamilyPaymentScreen
         />
       ) : (
         <Stack gap={4.5}>
-          <PaymentStanding milestone={page.data.milestone} />
-          <PaymentInvoice milestone={page.data.milestone} reference={page.data.reference} />
+          <PaymentStanding milestone={page.data.milestone} reference={page.data.reference} />
+          <PayTo page={page.data} />
+          <PaymentInvoice milestone={page.data.milestone} />
           <PaymentReceipts milestone={page.data.milestone} />
         </Stack>
       )}

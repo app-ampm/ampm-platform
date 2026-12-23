@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { budgetSide } from "./budget.js";
-import { cursorQuery, money, page, uuid } from "./common.js";
+import { cursorQuery, isoDateTime, money, page, uuid } from "./common.js";
 import { invoiceStatus, milestoneStatus } from "./payment-standing.js";
 
 /*
@@ -28,6 +28,8 @@ export const dueMilestone = z.object({
   received: money,
   /** The number of the invoice that went out for it; null while none has. */
   invoiceNumber: z.string().nullable(),
+  /** When the family said it is paid, while Finance has still to find the money. */
+  saidPaidAt: isoDateTime.nullable(),
 });
 export type DueMilestone = z.infer<typeof dueMilestone>;
 

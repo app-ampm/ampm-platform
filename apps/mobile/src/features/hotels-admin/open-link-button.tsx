@@ -1,8 +1,7 @@
-import { Linking } from "react-native";
-
 import type { DocumentLinkView } from "@ampm/core";
-import { isAppError } from "@ampm/core";
-import { Button, useToast } from "@ampm/ui";
+import { Button } from "@ampm/ui";
+
+import { useOpenLink } from "./use-open-link";
 
 /** A mint of a 15-minute link, as the api-client's link hooks give it. */
 export interface LinkMint {
@@ -44,19 +43,8 @@ export function OpenLinkButton({
   variant = "secondary",
   testID,
 }: OpenLinkButtonProps) {
-  const toast = useToast();
   const label = inBrowser ? "Open" : "Download";
-  const open = (): void => {
-    if (link.isPending) return;
-    link.mutate(id, {
-      onSuccess: ({ url }) => void Linking.openURL(url),
-      onError: (error) =>
-        toast.show({
-          title: isAppError(error) ? error.message : "Could not open the file",
-          tone: "danger",
-        }),
-    });
-  };
+  const open = useOpenLink(link.isPending, (callbacks) => link.mutate(id, callbacks));
   return (
     <Button
       variant={variant}

@@ -1,7 +1,9 @@
 import {
+  capitalised,
   clientAmount,
   formatAmount,
   formatDay,
+  formatShortDay,
   isPaymentLate,
   stillOwed,
   type FamilyMilestone,
@@ -21,6 +23,9 @@ export const FAMILY_PAYMENT_NOT_FOUND = {
   title: "This payment isn’t here",
   description: "AMPM may have taken it off. Your wedding has everything that is yours.",
 } as const;
+
+/** What stands for the amount of a payment nobody has put a figure on. */
+export const THE_REST = "The rest";
 
 const METHOD: Readonly<Record<PaymentMethod, string>> = {
   gateway: "online",
@@ -52,9 +57,39 @@ export function familyPaymentChip(milestone: FamilyMilestone, now: Date): Family
   if (status === "paid") return { label: "Paid", tone: "success" };
   if (status === "waived") return { label: "Nothing to pay", tone: "neutral" };
   if (status === "pending") return { label: "Not yet", tone: "neutral" };
+  if (milestone.saidPaidAt) return { label: "AMPM is checking", tone: "info" };
   if (isPaymentLate(milestone, now)) return { label: "Late", tone: "danger" };
-  return { label: "To pay", tone: "warning" };
+  const { dueDate } = milestone;
+  return { label: dueDate ? `Due ${formatShortDay(dueDate, now)}` : "To pay", tone: "warning" };
 }
+
+/**
+ * Its day on a small card among the others.
+ *
+ * @example
+ * paymentCardDay(milestone, new Date()); // "Paid 2 Oct"
+ */
+export function paymentCardDay(milestone: FamilyMilestone, now: Date): string {
+  const { status, dueDate, payments, saidPaidAt } = milestone;
+  if (status === "waived") return "Nothing to pay";
+  if (status === "paid") {
+    const last = payments
+      .map(({ paidOn }) => paidOn)
+      .sort()
+      .at(-1);
+    return last ? `Paid ${formatShortDay(last, now)}` : "Paid";
+  }
+  if (saidPaidAt) return "AMPM is checking";
+  if (!dueDate) return "No day yet";
+  const left = leftToPay(milestone);
+  const some = milestone.received.minor > 0 && left ? `${priceText(left)} left, ` : "";
+  const due = `${some}due ${formatShortDay(dueDate, now)}`;
+  return isPaymentLate(milestone, now) ? `Late, ${due}` : capitalised(due);
+}
+
+/** What happens once they have said it is paid. */
+export const saidPaidWords = (saidPaidAt: string): string =>
+  `You told AMPM on ${formatDay(saidPaidAt)} that it’s paid. They’re looking for it, and tell you once it has come.`;
 
 /** "₹5,00,000 has come so far. " once some of it has. */
 const soFar = ({ received }: FamilyMilestone): string =>
@@ -74,9 +109,10 @@ export function familyPaymentStanding(milestone: FamilyMilestone, now: Date): st
     const howMuch = amount ? "" : "AMPM tells you how much it is nearer the day. ";
     return `${soFar(milestone)}${howMuch}You don’t need to do anything until AMPM sends its invoice.`;
   }
+  if (milestone.saidPaidAt) return `${soFar(milestone)}${saidPaidWords(milestone.saidPaidAt)}`;
   if (!dueDate) return `${soFar(milestone)}It’s ready to be paid.`;
   if (isPaymentLate(milestone, now)) {
-    return `${soFar(milestone)}It was due on ${formatDay(dueDate)}. If you’ve paid it, tell AMPM and they’ll look for it.`;
+    return `${soFar(milestone)}It was due on ${formatDay(dueDate)}. If you’ve paid it, say so here and AMPM looks for it.`;
   }
   const what = milestone.received.minor > 0 ? "the rest" : "it";
   return `${soFar(milestone)}Please pay ${what} by ${formatDay(dueDate)}.`;

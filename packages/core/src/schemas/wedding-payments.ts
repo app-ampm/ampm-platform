@@ -58,6 +58,8 @@ export const paymentMilestone = z.object({
   received: money,
   /** When the family was last reminded of it. */
   remindedAt: isoDateTime.nullable(),
+  /** One of the family said it is paid, and AMPM has not found the money or asked again since. */
+  saidPaid: z.object({ at: isoDateTime, by: z.string().nullable() }).nullable(),
   /** The invoice that stands for it, a draft included; null when there is none. */
   invoice: issuedInvoice.nullable(),
   payments: z.array(receivedPayment),

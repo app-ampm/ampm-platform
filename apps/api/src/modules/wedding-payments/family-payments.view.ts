@@ -48,6 +48,7 @@ export function toFamilyMilestones({
       dueDate: row.dueDate && isoDay(row.dueDate),
       status: row.status,
       received: toClientMoney(movedOn(paid)),
+      saidPaidAt: row.saidPaidAt?.toISOString() ?? null,
       invoice: invoice ? toFamilyInvoice(invoice) : null,
       payments: toFamilyPayments(paid),
     };

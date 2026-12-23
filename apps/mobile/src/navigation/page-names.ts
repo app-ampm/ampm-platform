@@ -53,6 +53,7 @@ const UNLISTED = {
   "/portal/requests/[id]": "Enquiry",
   "/portal/requests/new": "Ask about your dates",
   "/portal/wedding/about": "About your wedding",
+  "/portal/wedding/budget": "Your budget",
   "/portal/wedding/budget/[lineId]": "Budget line",
   "/portal/wedding/payments/[milestoneId]": "Payment",
   "/portal/wedding/details": "Your wedding",

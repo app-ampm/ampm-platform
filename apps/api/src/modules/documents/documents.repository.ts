@@ -119,6 +119,15 @@ export class DocumentsRepository {
     });
   }
 
+  /** This owner's latest document and the checksum of its bytes; null while it has none. */
+  latestOf(owner: DocumentOwner): Promise<{ id: string; checksum: string | null } | null> {
+    return this.prisma.document.findFirst({
+      where: ownedBy(owner),
+      orderBy: [{ versionNumber: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+      select: { id: true, checksum: true },
+    });
+  }
+
   /** Every live row of this owner, every version included, newest first (D-187 §6). */
   listByOwner(owner: DocumentOwner): Promise<DocumentRow[]> {
     return this.prisma.document.findMany({

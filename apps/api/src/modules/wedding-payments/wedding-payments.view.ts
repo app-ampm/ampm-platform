@@ -83,6 +83,10 @@ const toMilestone = (
   waiveReason: row.waiveReason,
   received: toClientMoney(movedOn(entries)),
   remindedAt: row.remindedAt?.toISOString() ?? null,
+  saidPaid: row.saidPaidAt && {
+    at: row.saidPaidAt.toISOString(),
+    by: row.saidPaidOf?.name ?? null,
+  },
   invoice: invoice && toIssuedInvoice(invoice),
   payments: toReceived(entries),
 });

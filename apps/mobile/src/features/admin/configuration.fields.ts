@@ -1,65 +1,15 @@
 import { hotelFormMode, serviceKey } from "@ampm/core";
 
+import type { ConfigEditField } from "./configuration-field";
+import { BANK_DETAILS, FAMILY_BUDGET_VIEW, PAYMENT_REMINDERS } from "./configuration-money.fields";
+
 /*
  * The fields the configuration editor shows for each key it can edit (admin console). The bounds here
  * only make a field's message friendly; the key's own `@ampm/core` schema, which the API enforces on the
  * write, re-checks every assembled value (configuration.edit.ts). A key with no entry stays read-only.
  */
 
-/** How one field of a configuration value is edited. */
-export type ConfigEditFieldKind = "int" | "boolean" | "enumSet" | "flagMap" | "choice" | "text";
-
-/** One editable field of a configuration value. */
-export interface ConfigEditField {
-  /** The value property this field sets; for a flag map, the value is the record itself. */
-  readonly path: string;
-  readonly label: string;
-  readonly kind: ConfigEditFieldKind;
-  /** For `int`: the smallest value the schema allows. */
-  readonly min?: number;
-  /** For `int`: the largest value the schema allows. */
-  readonly max?: number;
-  /** For `enumSet` and `choice`: the options to choose from. */
-  readonly options?: readonly string[];
-  /** For `choice`: a line under each option saying what it does. */
-  readonly optionHelp?: Readonly<Record<string, string>>;
-  /** For `text`: the longest text the schema allows; a blank text is saved as none. */
-  readonly maxLength?: number;
-  /** For `text`: the keyboard to offer. */
-  readonly keyboard?: "email";
-  /** For `text`: what the field says when the schema refuses the text (a malformed address). */
-  readonly invalid?: string;
-  readonly help?: string;
-}
-
 export const FLAG_MAP_PATH = "flags";
-
-const PAYMENT_REMINDERS: readonly ConfigEditField[] = [
-  {
-    path: "remindDaysBefore",
-    label: "We remind a family to pay, days before",
-    kind: "int",
-    min: 0,
-    max: 30,
-    help: "Only of an invoice you sent. 0 sends no reminder before the day.",
-  },
-  {
-    path: "remindLateEveryDays",
-    label: "Once it’s late, days between reminders",
-    kind: "int",
-    min: 1,
-    max: 60,
-    help: "The first goes out the day after it was due.",
-  },
-  {
-    path: "remindLateTimes",
-    label: "How many reminders once it’s late",
-    kind: "int",
-    min: 0,
-    max: 10,
-    help: "0 sends none. You can still press Remind yourself.",
-  },
-];
 
 const HOTEL_FORM_POLICY: readonly ConfigEditField[] = [
   {
@@ -264,6 +214,8 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
     },
   ],
   "finance.payment_reminders": PAYMENT_REMINDERS,
+  "finance.bank_details": BANK_DETAILS,
+  "budget.family_view": FAMILY_BUDGET_VIEW,
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",

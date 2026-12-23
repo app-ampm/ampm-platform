@@ -38,6 +38,11 @@ describe("what is owed over every wedding (Admin-Payments)", () => {
   it.each([
     ["late", LATE_PART, "Five days late"],
     ["part paid", SOON, "Part paid"],
+    [
+      "said to be paid",
+      { ...LATE_PART, saidPaidAt: "2026-11-30T06:30:00.000Z" },
+      "They say it’s paid",
+    ],
     ["not paid", { ...SOON, received: rupees(0) }, "Not paid yet"],
     [
       "never asked for",

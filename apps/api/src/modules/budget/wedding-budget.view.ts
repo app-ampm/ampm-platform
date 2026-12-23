@@ -3,6 +3,7 @@ import {
   sumBudgetCosts,
   type BudgetLineFinanceView,
   type ClientBudget,
+  type FamilyBudgetPolicy,
   type PricedLine,
   type WeddingBudget,
   type WeddingBudgetFinance,
@@ -86,9 +87,12 @@ function costsOf(
 }
 
 /** The budget for the wedding's own family (CP-24). */
-export function toClientBudget(rows: readonly ClientLineRow[]): ClientBudget {
-  const lines = rows.map(toClientLine);
-  return { ...totalsOf(lines, daysOf(rows)), lines };
+export function toClientBudget(
+  rows: readonly ClientLineRow[],
+  policy: FamilyBudgetPolicy,
+): ClientBudget {
+  const lines = rows.map((row) => toClientLine(row, policy));
+  return { ...totalsOf(lines, daysOf(rows)), lines, showsPlanned: policy.showsPlanned };
 }
 
 /** The budget for the team (TW-36). */

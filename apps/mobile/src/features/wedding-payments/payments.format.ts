@@ -80,11 +80,15 @@ export function invoiceChip(
   return { label: `Due ${formatShortDay(dueDate, now)}`, tone: "warning" };
 }
 
+/** On a part the family says it has paid, until Finance finds the money or asks again (D-326). */
+export const SAYS_PAID: PaymentChip = { label: "They say it’s paid", tone: "info" };
+
 /** Where a part stands, on its chip. */
 export function milestoneChip(milestone: PaymentMilestone, now: Date): PaymentChip {
-  const { status, dueDate, payments } = milestone;
+  const { status, dueDate, payments, saidPaid } = milestone;
   if (status === "waived") return { label: "Let go", tone: "neutral" };
   if (status === "paid") return paidChip(payments, now);
+  if (saidPaid) return SAYS_PAID;
   if (isPaymentLate(milestone, now)) {
     return { label: lateWords(dueDate, now) ?? "Late", tone: "danger" };
   }
@@ -109,6 +113,12 @@ function pendingWords(milestone: PaymentMilestone): string {
   return `${soFar(milestone)}No invoice yet, so the family hasn’t been asked for it.`;
 }
 
+/** "Meera Shah said on 22 Dec 2026 that it’s paid. "; nothing while nobody has. */
+const saidWords = ({ saidPaid }: PaymentMilestone): string =>
+  saidPaid
+    ? `${saidPaid.by ?? "The family"} said on ${formatDay(saidPaid.at)} that it’s paid. Look for it in the bank, then write it down. `
+    : "";
+
 /**
  * Where a part stands and what comes next, in a sentence or two.
  *
@@ -125,10 +135,11 @@ export function milestoneStanding(milestone: PaymentMilestone, now: Date): strin
     return over > 0 ? `All of it has come, and ${more} more.` : "All of it has come.";
   }
   const owed = priceText(owedOn(milestone) ?? received);
+  const said = saidWords(milestone);
   if (isPaymentLate(milestone, now)) {
-    return `${lateWords(dueDate, now) ?? "Late"}. ${owed} is still owed.`;
+    return `${said}${lateWords(dueDate, now) ?? "Late"}. ${owed} is still owed.`;
   }
-  return `${soFar(milestone)}${owed} is owed${dueDate ? ` by ${formatDay(dueDate)}` : ""}.`;
+  return `${said}${soFar(milestone)}${owed} is owed${dueDate ? ` by ${formatDay(dueDate)}` : ""}.`;
 }
 
 /** Whether the family heard about it today already, which is all they hear in one day. */

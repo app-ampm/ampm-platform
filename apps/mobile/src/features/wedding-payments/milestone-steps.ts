@@ -98,11 +98,17 @@ const sendWords = ({ invoice }: PaymentMilestone): AskWords => ({
   done: "The family has the invoice",
 });
 
+/** Before one the family says it has paid: a reminder tells them that AMPM hasn’t found it. */
+const checkFirst = ({ saidPaid }: PaymentMilestone): string =>
+  saidPaid ? "They say it’s paid, so look for it in the bank first. " : "";
+
 const remindWords = (milestone: PaymentMilestone, now: Date): AskWords => ({
   title: "Remind the family?",
-  description: isPaymentLate(milestone, now)
-    ? "They read that this payment is late, and to tell AMPM if they’ve paid it."
-    : "They read that this payment is due soon.",
+  description: `${checkFirst(milestone)}${
+    isPaymentLate(milestone, now)
+      ? "They read that this payment is late, and to tell AMPM if they’ve paid it."
+      : "They read that this payment is due soon."
+  }`,
   confirm: "Remind them",
   done: "The family is reminded",
 });

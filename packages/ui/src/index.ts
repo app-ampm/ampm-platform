@@ -101,6 +101,7 @@ export * from "./components/offline-state";
 export * from "./components/query-error-state";
 export * from "./components/section-error";
 export * from "./components/scroll-row";
+export * from "./components/share-bar";
 export * from "./components/sheet";
 export * from "./components/drawer";
 export * from "./components/confirm-sheet";

@@ -10,7 +10,7 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { jsonResponse, ME_LOCKED, ME_SUBSCRIBER, portalApi } from "../portal/portal.fixtures";
 import type * as RouterStub from "../portal/portal.test-router";
 import { WeddingPaymentScreen } from "../portal/wedding-payment-screen";
-import { LATER, pageOf, TO_PAY } from "./family-payment.fixtures";
+import { LATER, PAY_TO, pageOf, TO_PAY } from "./family-payment.fixtures";
 import { onWedding, OWN_WEDDING } from "./own-weddings.fixtures";
 
 /* One payment for the family's own wedding, which every notice about it opens (CP-25, D-325). */
@@ -71,10 +71,36 @@ describe("one payment for their wedding", () => {
     expect(standing.getByText("₹6,50,000")).toBeOnTheScreen();
     const invoice = await inside("payment-invoice");
     expect(invoice.getByText("SAMPLE/26-27/014")).toBeOnTheScreen();
-    expect(invoice.getByText("AMPM-2026-001")).toBeOnTheScreen();
+    expect((await inside("payment-pay-to")).getByText("AMPM-2026-001")).toBeOnTheScreen();
     const receipts = await inside("payment-receipts");
     expect(receipts.getByText("₹4,00,000")).toBeOnTheScreen();
     expect(receipts.getByText("AMPM gave back ₹50,000 of it.")).toBeOnTheScreen();
+  });
+
+  it("says where to pay, for as long as it waits (D-326)", async () => {
+    await show(jsonResponse({ data: pageOf(TO_PAY, PAY_TO) }));
+    const payTo = await inside("payment-pay-to");
+    for (const words of ["AMPM Sample Account", "Sample Bank", "000000000000", "SMPL0000000"]) {
+      expect(payTo.getByText(words)).toBeOnTheScreen();
+    }
+    expect(payTo.getByText("AMPM-2026-001")).toBeOnTheScreen();
+    expect(payTo.queryByText(/Ask AMPM for its account number/)).toBeNull();
+  });
+
+  it("tells them to ask for the account until AMPM has filled it in", async () => {
+    await show(TO_PAY);
+    const payTo = await inside("payment-pay-to");
+    expect(payTo.getByText(/Ask AMPM for its account number/)).toBeOnTheScreen();
+    expect(payTo.queryByText("IFSC")).toBeNull();
+  });
+
+  it("offers to say it is paid, until they have", async () => {
+    await show(TO_PAY);
+    expect(await screen.findByTestId("payment-say-paid")).toBeOnTheScreen();
+    await screen.unmount();
+    await show({ ...TO_PAY, saidPaidAt: "2026-12-21T06:30:00.000Z" });
+    expect(await screen.findByText(/You told AMPM on 21 Dec 2026/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("payment-say-paid")).toBeNull();
   });
 
   it("opens its invoice through a link of its own", async () => {

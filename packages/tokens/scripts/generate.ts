@@ -52,6 +52,9 @@ export interface Outputs {
   readonly webPreset: string;
   readonly types: string;
   readonly css: string;
+  /** The few plain values a PDF is printed with. */
+  readonly print: string;
+  readonly printTypes: string;
 }
 
 export interface MeasuredPair {
@@ -316,6 +319,26 @@ function cssSource(): string {
   ].join("\n\n");
 }
 
+/**
+ * What AMPM prints on paper (the PDFs the API makes), as plain values: a server has no stylesheet to read a
+ * variable from. The colours of a paper card, on a page that is white.
+ */
+const PRINT = {
+  ink: surfaceScopes["on-paper"].primary,
+  muted: surfaceScopes["on-paper"].muted,
+  accent: surfaceScopes["on-paper"].accent,
+  line: surfaceScopes["on-paper"].subtle,
+  shade: surfaceScopes["on-paper"]["surface-elevated"],
+} as const;
+
+const printSource = (): string =>
+  `${header}\n\nexport const printColors = ${JSON.stringify(PRINT, null, 2)};\n`;
+
+function printTypes(): string {
+  const fields = Object.keys(PRINT).map((name) => `  readonly ${name}: string;`);
+  return [header, "export declare const printColors: {", ...fields, "};", ""].join("\n");
+}
+
 /** Checks the contrast gate, then returns the files' contents. */
 export function generate(): Outputs {
   checkContrast();
@@ -324,5 +347,7 @@ export function generate(): Outputs {
     webPreset: webPresetSource(),
     types: presetTypes(),
     css: cssSource(),
+    print: printSource(),
+    printTypes: printTypes(),
   };
 }

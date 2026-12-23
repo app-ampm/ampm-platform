@@ -18,7 +18,7 @@ const MIB = 1024 * 1024;
 const PDF_JPEG_PNG_20 = { pdf: 20 * MIB, jpeg: 20 * MIB, png: 20 * MIB };
 
 describe("DOCUMENT_TYPES", () => {
-  it("lists every stored type and the three the hotel library adds (D-187 §3)", () => {
+  it("lists every stored type, those the hotel library adds (D-187 §3) and the statement (D-326)", () => {
     expect(DOCUMENT_TYPES).toEqual([
       "proposal",
       "contract",
@@ -34,6 +34,7 @@ describe("DOCUMENT_TYPES", () => {
       "fact_sheet",
       "beverage_menu",
       "floor_plan",
+      "budget_statement",
     ]);
     expect(documentType.options).toEqual(DOCUMENT_TYPES);
   });
@@ -76,10 +77,14 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
 
   it("takes every other type as a PDF, JPEG or PNG of 20 MiB, as before", () => {
     const others = DOCUMENT_TYPES.filter(
-      (type) => !["fact_sheet", "menu", "beverage_menu"].includes(type),
+      (type) => !["fact_sheet", "menu", "beverage_menu", "budget_statement"].includes(type),
     );
     expect(others).toContain("floor_plan");
     for (const type of others) expect(DOCUMENT_TYPE_RULES[type], type).toEqual(PDF_JPEG_PNG_20);
+  });
+
+  it("takes a budget statement as a PDF alone, since AMPM makes it (D-326)", () => {
+    expect(DOCUMENT_TYPE_RULES.budget_statement).toEqual({ pdf: 20 * MIB });
   });
 
   it("names only kinds the content checks decide, never a media-only kind", () => {

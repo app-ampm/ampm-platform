@@ -189,6 +189,8 @@ describe("Who reaches a wedding's payments and bills (e2e)", () => {
         ["get", `/projects/weddings/${id}/payments`],
         ["get", `/projects/payment-milestones/${part}`],
         ["post", `/projects/payment-milestones/${part}/invoice/link`],
+        ["post", `/projects/payment-milestones/${part}/said-paid`],
+        ["post", `/projects/weddings/${id}/budget/statement/link`],
       ] as const) {
         expect((await call(as(role), method, path)).status, `${role} ${path}`).toBe(404);
       }

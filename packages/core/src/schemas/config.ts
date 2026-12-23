@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 import { approvalsPolicy } from "./approvals.js";
+import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
+import { familyBudgetPolicy } from "./family-budget-view.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
@@ -257,6 +259,10 @@ export const CONFIG_REGISTRY = {
   "approvals.policy": entry(approvalsPolicy, approvalsPolicy.parse({})),
   // D-325: when a wedding's family is reminded of an invoice AMPM sent them.
   "finance.payment_reminders": entry(paymentRemindersPolicy, paymentRemindersPolicy.parse({})),
+  // D-326: the account a wedding's family pays into; empty until AMPM fills it in.
+  "finance.bank_details": entry(bankDetailsPolicy, bankDetailsPolicy.parse({})),
+  // D-326 (R7): which amounts of its budget a wedding's family sees.
+  "budget.family_view": entry(familyBudgetPolicy, familyBudgetPolicy.parse({})),
 };
 
 /** A known configuration key. */

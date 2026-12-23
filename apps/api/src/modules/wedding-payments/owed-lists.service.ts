@@ -56,6 +56,7 @@ const toDueMilestone = (row: OwedMilestoneRow, moved: Sums): DueMilestone => ({
   status: row.status,
   received: toClientMoney(moved.get(row.id) ?? NOTHING),
   invoiceNumber: row.invoices[0]?.invoiceNumber ?? null,
+  saidPaidAt: row.saidPaidAt?.toISOString() ?? null,
 });
 
 const toDueBill = (row: OwedBillRow, moved: Sums): DueBill => ({

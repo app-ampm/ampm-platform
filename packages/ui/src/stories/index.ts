@@ -41,6 +41,7 @@ import { stories as segmentedControl } from "../components/segmented-control/seg
 import { stories as select } from "../components/select/select.stories";
 import { stories as drawer } from "../components/drawer/drawer.stories";
 import { stories as scrollRow } from "../components/scroll-row/scroll-row.stories";
+import { stories as shareBar } from "../components/share-bar/share-bar.stories";
 import { stories as sheet } from "../components/sheet/sheet.stories";
 import { stories as skeleton } from "../components/skeleton/skeleton.stories";
 import { stories as stat } from "../components/stat/stat.stories";
@@ -89,6 +90,7 @@ export const allStories: readonly StoryModule[] = [
   stat,
   avatar,
   progressBar,
+  shareBar,
   garland,
   stepper,
   callout,

@@ -13,6 +13,8 @@ import {
   type ClientApproval,
 } from "@ampm/core";
 
+import { budgetLineHref } from "@/features/own-weddings/own-wedding.format";
+
 /* What a family reads about something AMPM asked them to decide (CP-35, D-317, D-318). */
 
 type Person = ClientApproval["approvers"][number];
@@ -160,10 +162,7 @@ const PAGES: Readonly<Partial<Record<ApprovalRecordType, (approval: ClientApprov
     pathname: "/portal/proposals/[id]",
     params: { id: recordId },
   }),
-  budget_line: ({ wedding, opens }) => ({
-    pathname: "/portal/wedding/budget/[lineId]",
-    params: { lineId: opens.entityId, wedding: wedding.id },
-  }),
+  budget_line: ({ wedding, opens }) => budgetLineHref(wedding.id, opens.entityId),
 };
 
 /** Where the family looks at what they are asked, and answers it. */

@@ -29,6 +29,7 @@ describe("pushHref", () => {
     ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
     ["budget.answered", "wedding_project", `/weddings/${ID}/budget`],
     ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
+    ["payment.said_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],
     ["task.given", "task", `/tasks/${ID}`],
   ])("opens the team's %s", (templateKey, entityType, href) => {

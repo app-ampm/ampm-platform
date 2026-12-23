@@ -402,6 +402,7 @@ model User {
   approvalsRequested    Approval[]
   approvalAnswers       ApprovalDecision[]       @relation("ApprovalApprover")
   approvalsRecorded     ApprovalDecision[]       @relation("ApprovalRecorder")
+  milestonesSaidPaid    PaymentMilestone[]       @relation("MilestoneSaidPaid")
   tasksOwned            Task[]                   @relation("TaskOwner")
   tasksGiven            Task[]                   @relation("TaskCreator")
   requestsAsked         ClientRequest[]          @relation("ClientRequestAsker")
@@ -3287,6 +3288,7 @@ enum DocumentType {
   fact_sheet
   beverage_menu
   floor_plan
+  budget_statement
 }
 
 enum DocumentVisibility {
@@ -4061,6 +4063,9 @@ model PaymentMilestone {
   /// Why AMPM let it go: INTERNAL.
   waiveReason String?                @map("waive_reason") @db.Text
   remindedAt  DateTime?              @map("reminded_at") @db.Timestamptz(6)
+  /// One of the family said it is paid (D-326); empty again once AMPM writes the money down, or asks again.
+  saidPaidAt  DateTime?              @map("said_paid_at") @db.Timestamptz(6)
+  saidPaidBy  String?                @map("said_paid_by") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4068,14 +4073,16 @@ model PaymentMilestone {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project  WeddingProject @relation(fields: [projectId], references: [id])
-  invoices Invoice[]
+  project    WeddingProject @relation(fields: [projectId], references: [id])
+  saidPaidOf User?          @relation("MilestoneSaidPaid", fields: [saidPaidBy], references: [id], onDelete: Restrict)
+  invoices   Invoice[]
 
   // CHECKs in raw SQL (20270119000000): an amount above zero, which an invoiced or paid one has; and a reason
-  // exactly while it is waived.
+  // exactly while it is waived. (20270120000000): who said it is paid with when, and only while it is invoiced.
   @@unique([id, projectId])
   @@index([projectId])
   @@index([status, dueDate])
+  @@index([saidPaidBy])
   @@index([deletedAt])
   @@map("payment_milestones")
 }

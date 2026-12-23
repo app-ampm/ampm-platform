@@ -8,12 +8,11 @@ import {
   neverAtZero,
   switchesOn,
   text,
-  yesNo,
 } from "./rules.values";
 
 /*
  * The rules page's own words (Admin-Rules): what each stored value is called, and a note where the name
- * alone would leave a question. The form hotels fill in has its own file.
+ * alone would leave a question. The form hotels fill in, and the rules about money, have files of their own.
  */
 
 export type RuleGroupKey =
@@ -233,78 +232,5 @@ export const SERVER_RULES: readonly RuleWords[] = [
     path: WHOLE,
     name: "Features on trial",
     show: switchesOn,
-  },
-];
-
-export const MONEY_RULES: readonly RuleWords[] = [
-  {
-    group: "money",
-    setting: "subscription.policy",
-    path: "expiryNoticeDays",
-    name: "We say a plan ends soon",
-    note: "To the client and their salesperson",
-    show: daysBefore,
-  },
-  {
-    group: "money",
-    setting: "subscription.policy",
-    path: "unpaidOrderDays",
-    name: "An unpaid order is cancelled after",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "consultancy.chargeable_services",
-    path: "chargeableServiceKeys",
-    name: "Services a client pays for",
-    note: "They need an agreement before you start",
-    show: howMany("service", "services"),
-  },
-  {
-    group: "money",
-    setting: "consultancy.milestone_amounts_visible",
-    path: "milestoneAmountsVisible",
-    name: "Clients see each booking step’s amount",
-    note: "For when they pay the hotel themselves",
-    show: yesNo,
-  },
-  {
-    group: "money",
-    setting: "finance.reconciliation",
-    path: "lookbackDays",
-    name: "We check the payments of the last",
-    note: "Every day, against the payment company",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "finance.reconciliation",
-    path: "notSettledAfterDays",
-    name: "A payment should reach the bank within",
-    note: "After that it shows in the payment checks",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "finance.payment_reminders",
-    path: "remindDaysBefore",
-    name: "We remind a family to pay",
-    note: "Only of an invoice you sent for their wedding",
-    show: neverAtZero(daysBefore),
-  },
-  {
-    group: "money",
-    setting: "finance.payment_reminders",
-    path: "remindLateEveryDays",
-    name: "Once it’s late, we remind them every",
-    note: "From the day after it was due",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "finance.payment_reminders",
-    path: "remindLateTimes",
-    name: "And that many times at most",
-    show: neverAtZero(count("time", "times")),
   },
 ];

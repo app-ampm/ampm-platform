@@ -573,41 +573,42 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Phase and references.** 2 · AM-2.
 
 ### CP-24 Budget
-**Purpose.** The client-facing budget: estimate, approved and billed amounts, invoices, payments and milestones (SPEC §2.3 "Budget summary showing only approved client-facing fields").
-**Who.** CO; CA and CV only with `can_view_finance`. **Template.** T2.
-**Regions.** Summary (estimate, approved, actual, variance, paid, outstanding); Lines (category, function, title, estimate, approved, actual, status; only `client_visible` lines); Invoices (number, date, due, total, status; open CP-25); Payments (date, amount, method, status); Milestones (name, due, amount, status, Pay).
-**Fields.** `budget_lines` client amounts, `invoices` issued to client, `payments` with `client_visible`, `payment_milestones`.
-**Actions.** Pay milestone (CP-25); Download statement (signed PDF); Ask about a line (CP-36 question with the line preselected).
-**States.** No approved lines yet: summary shows estimates only with a note.
-**Rules.** Internal cost, margin, vendor quotes, vendor contracts and vendor invoices do not exist in this response (A-4, P-3).
-**Phase and references.** 2 · A-4, P-3, W-5 (Q4).
+**Purpose.** What the wedding comes to for its family: what is paid, what is due, what they approved and what is still open (SPEC §2.3 "Budget summary showing only approved client-facing fields").
+**Who.** Both representatives alike (Q5). **Template.** T2, a tab of the wedding beside its programme.
+**Regions.** The headline and one bar in four parts (paid, due now, approved, not decided); the payment that waits, with its invoice and "I've paid"; the categories, each opening to its lines with a page of their own; every payment in the order it falls due; the statement.
+**Fields.** `budget_lines` client amounts, `payment_milestones`, `invoices` sent to the client, `payments` that came in.
+**Actions.** Get the invoice; say it is paid; Get a statement (PDF, signed link); open a line and answer it; Ask about your budget (CP-36, a question).
+**States.** Nothing shared yet: it says that the budget comes here. Payments but no lines: only the payments. While `budget.family_view` keeps the plan back: only approved amounts, and no "not decided" part.
+**Rules.** What was spent, internal cost, margin, vendor quotes, vendor contracts and received invoices do not exist in this response (A-4, P-3). A demo's sample wedding has no budget tab (D-326).
+**Phase and references.** 2 · A-4, P-3, W-5 (Q4), R7, D-326.
 
 ```text
 +----------------------------------------------------------------------+
-|  Budget                                        Approved view . INR    |
-|  Estimate 1,20,00,000 . Approved 86,50,000 . Billed 25,00,000         |
-|  Paid 25,00,000 . Outstanding 0 . Next milestone 15 Nov 20,00,000     |
-+----------------------------------------------------------------------+
-| [Lines] [Invoices] [Payments] [Milestones]                            |
-|  Category     Function   Item                Estimate  Approved  Status
-|  Venue        All        Rambagh Palace       40,00,000 38,50,000 Approved
-|  Decor        Sangeet    Stage and florals    12,00,000 11,00,000 Approved
-|  Decor        Reception  Mandap and lighting  15,00,000     -     Proposed
-|  Catering     Reception  Dinner, 450 plates   20,25,000 20,25,000 Approved
-|  ...                                                                   |
-|                                       [Download statement] [Ask]       |
+|  Programme  [Budget]  Details                                         |
+| +--------------------------------------------+ +-------------------+ |
+| | 50 lakh paid, of 1.34 crore planned         | | Payment 2 of 4    | |
+| | [paid ####|due ##|approved ######|open ...] | | 12,50,000  15 Dec | |
+| | Paid  Due now  Approved  Not decided        | | [Get the invoice] | |
+| +--------------------------------------------+ | [I've paid]       | |
+|                                                 +-------------------+ |
+| Where it goes                                      [Get a statement]  |
+|  Venue and rooms   ##################|        38.5 L of 40 L       v  |
+|  Decor             ######|                    Not yet  of 12 L     v  |
+| Your payments                                                         |
+|  [First, paid]  [Second, due 15 Dec]  [Third, 1 Mar]  [The rest]      |
+|  Nothing is added to what you've approved without your yes.  [Ask]    |
 +----------------------------------------------------------------------+
 ```
 
 ### CP-25 Invoice detail and payment
-**Purpose.** Read a client invoice and pay it (A-2, GP-6).
-**Who.** CO; CA with `can_view_finance`. **Template.** T2.
-**Regions.** Invoice header (number, dates, status, total); payment options (hosted checkout button when online payment is enabled; bank-transfer details with the invoice number as reference); payment history for this invoice; Download PDF. The lines and the tax are in the PDF (Q16, D-325).
-**Fields.** `invoices` issued to client, `payment_milestones`, `payments`.
-**Actions.** Pay online; Download; Ask about this invoice (CP-36).
-**States.** Paid (receipt); overdue (notice); partially paid (balance).
-**Rules.** Only invoices with `direction = issued_to_client` (GP-17).
-**Phase and references.** 2 · A-2, A-16 (Q2, Q16).
+**Purpose.** Read one payment for the wedding and its invoice, and pay it by bank transfer (A-2, GP-6).
+**Who.** Both representatives alike (Q5). **Template.** T2.
+**Regions.** What is left to pay and by when, with "I've paid"; AMPM's bank account and the wedding's reference to write on the transfer; the invoice (number, amount, dates, its PDF); what was paid so far. The invoice's lines and tax are in the PDF (Q16, D-325).
+**Fields.** `payment_milestones`, `invoices` sent to the client, `payments`, the setting `finance.bank_details`.
+**Actions.** Open the invoice; say it is paid, after one question. No online payment in the first release (Q4).
+**States.** Not asked for yet; due; part paid; late; said to be paid ("AMPM is checking"); paid; let go. While AMPM's account is not filled in, the family is told to ask AMPM for it.
+**Rules.** Only invoices with `direction = issued_to_client` that were sent (GP-17). "I've paid" tells Finance and moves no money: only Finance or the Super Admin writes a payment down (D-326).
+**Phase and references.** 2 · A-2, A-16 (Q2, Q16), D-325, D-326.
 
 ### CP-26 Vendor options
 **Purpose.** Review presented vendors by category and record decisions (SPEC §2.3 "Vendor options by category, portfolio, proposal and decision actions", BIZ Step 8).

@@ -14,6 +14,7 @@ import { BillsService } from "./bills.service.js";
 import { FamilyPaymentsController } from "./family-payments.controller.js";
 import { FamilyPaymentsService } from "./family-payments.service.js";
 import { FamilyReminder } from "./family-reminder.service.js";
+import { FamilySaysPaid } from "./family-says-paid.service.js";
 import { InvoiceFiles } from "./invoice-files.service.js";
 import { InvoicesRepository } from "./invoices.repository.js";
 import { IssuedInvoicesController } from "./issued-invoices.controller.js";
@@ -30,13 +31,14 @@ import { PaymentNotices } from "./payment-notices.js";
 import { PaymentReads } from "./payment-reads.service.js";
 import { PaymentReminders } from "./payment-reminders.service.js";
 import { PaymentWrites } from "./payment-writes.service.js";
+import { BudgetStatements } from "./statement/budget-statements.service.js";
 
 /**
  * Module G — Budget and finance, its second half (phase 2, D-325): the milestones a wedding's client pays in, the
  * invoices on both sides, and the reminders, behind the `weddings` feature switch. It owns `payment_milestones` and
  * `invoices`. The money itself is in the CRM's payments ledger, which it reaches through `WeddingLedger` alone; a
  * supplier's invoice writes its cost on a line of the budget through that module; and the PDFs are kept by the
- * documents module. None of them imports this one. PrismaService, the job queue and the audit kernel are @Global.
+ * documents module, the statement a family downloads among them (D-326). None of them imports this one. PrismaService, the job queue and the audit kernel are @Global.
  */
 @Module({
   imports: [
@@ -74,6 +76,8 @@ import { PaymentWrites } from "./payment-writes.service.js";
     BillPayments,
     OwedLists,
     FamilyPaymentsService,
+    FamilySaysPaid,
+    BudgetStatements,
   ],
 })
 export class WeddingPaymentsModule {}

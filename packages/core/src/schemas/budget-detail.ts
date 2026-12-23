@@ -37,6 +37,8 @@ export type BudgetLineHistory = z.infer<typeof budgetLineHistory>;
  */
 export const clientBudgetLine = z.object({
   line: budgetLineClientView,
+  /** Whether AMPM shows them what it plans before it asks (`budget.family_view`). */
+  showsPlanned: z.boolean(),
   asks: z.array(
     z.object({
       /** What AMPM wrote about the line when it asked. */

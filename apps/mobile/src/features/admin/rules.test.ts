@@ -67,6 +67,15 @@ describe("ruleGroups", () => {
     expect(valueOf(setting, value, "remindLateTimes")).toBe("Never");
   });
 
+  it("says which account families pay into by its last digits (D-326)", () => {
+    const account = { accountName: "AMPM Sample", accountNumber: "000000001234" };
+    const said = (value: object, path: string) => valueOf("finance.bank_details", value, path);
+    expect(said(account, "accountName")).toBe("AMPM Sample");
+    expect(said(account, "accountNumber")).toBe("The account ending 1234");
+    expect(said({ accountNumber: null }, "accountNumber")).toBe("Not set");
+    expect(valueOf("budget.family_view", { showsPlanned: false }, "showsPlanned")).toBe("No");
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");

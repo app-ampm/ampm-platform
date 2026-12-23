@@ -60,6 +60,7 @@ export const HELD: PaymentMilestone = {
   waiveReason: null,
   received: rupees(500_000),
   remindedAt: null,
+  saidPaid: null,
   invoice: null,
   payments: [FIRST_PAYMENT],
 };
@@ -277,6 +278,7 @@ export const LATE_PART: DueMilestone = {
   status: "invoiced",
   received: rupees(400_000),
   invoiceNumber: INVOICE.number,
+  saidPaidAt: null,
 };
 
 export const LATE_BILL: DueBill = {

@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
+import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
@@ -52,6 +53,7 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     ConsultancyModule,
     DocumentsModule,
     NotificationModule,
+    ConfigModule,
   ],
   controllers: [
     BudgetCategoriesController,
@@ -87,7 +89,8 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     CostEntries,
     InvoiceCosts,
   ],
-  // A supplier's invoice writes its cost on a line of the budget (D-325).
-  exports: [InvoiceCosts],
+  // A supplier's invoice writes its cost on a line of the budget (D-325), and the family's statement prints the
+  // budget as they read it (D-326).
+  exports: [InvoiceCosts, ClientBudgetService],
 })
 export class BudgetModule {}

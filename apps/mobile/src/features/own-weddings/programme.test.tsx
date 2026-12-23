@@ -208,6 +208,15 @@ describe("the sample wedding a demo looks around (AC-03.5, D-316)", () => {
     expect(screen.queryByText("Ask for a change")).toBeNull();
   });
 
+  it("has no budget to open (D-326)", async () => {
+    await showTab({}, ME_DEMO);
+    expect(await screen.findByText("Details")).toBeOnTheScreen();
+    expect(screen.queryByText("Budget")).toBeNull();
+    await screen.unmount();
+    await showTab();
+    expect(await screen.findByText("Budget")).toBeOnTheScreen();
+  });
+
   it("keeps the tab as it was until the first sample is made", async () => {
     await showTab({ "GET /projects/weddings": data({ items: [] }) }, ME_DEMO);
     expect(await screen.findByText("This opens when AMPM plans your wedding")).toBeOnTheScreen();

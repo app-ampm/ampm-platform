@@ -126,6 +126,10 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "payment.due_soon": push("A wedding payment is due soon", "Open it to see how to pay."),
   "payment.late": push("A wedding payment is late", "Open it. If you’ve paid, tell AMPM."),
   "payment.received": push("AMPM has your payment", "Open it to see what you’ve paid."),
+  "payment.said_paid": push(
+    "A family says it has paid",
+    "Open the wedding’s payments to see which.",
+  ),
   "payment.milestone_paid": push(
     "A family paid a milestone",
     "Open the wedding’s payments to see it.",

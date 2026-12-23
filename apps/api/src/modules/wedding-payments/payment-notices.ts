@@ -3,6 +3,7 @@ import { indiaDate } from "@ampm/core";
 
 import { storedDay } from "../../db/stored-times.js";
 import { NoticeSender } from "../admin/notification/notice-sender.js";
+import { StaffAlertRecipients } from "../admin/notification/staff-alert-recipients.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 
 /** What a wedding's family is told of a milestone, by template key. */
@@ -16,13 +17,14 @@ const NEWS_DAYS = 14;
 /**
  * What is said of a wedding's payments (permission-matrix §8, D-325): the family hears that an invoice came, that
  * it is due or late, and that their money arrived; whoever runs the wedding hears that a milestone was paid.
- * Sent after the change commits; one that cannot be queued is logged and never fails the change.
+ * Finance hears that a family says it has paid (D-326). Sent after the change commits; one that cannot be queued is logged and never fails the change.
  */
 @Injectable()
 export class PaymentNotices {
   constructor(
     private readonly sender: NoticeSender,
     private readonly records: WeddingRecords,
+    private readonly staff: StaffAlertRecipients,
   ) {}
 
   invoiceSent(projectId: string, milestoneId: string): Promise<void> {
@@ -53,6 +55,12 @@ export class PaymentNotices {
     if (leadUserId === actorId) return;
     const wedding = { entityType: "wedding_project", entityId: projectId };
     await this.sender.tell(async () => [leadUserId], "payment.milestone_paid", wedding, FAILURE);
+  }
+
+  /** A family says it has paid: everybody in Finance hears it, since any of them may look in the bank. */
+  async saidPaid(projectId: string): Promise<void> {
+    const wedding = { entityType: "wedding_project", entityId: projectId };
+    await this.sender.tell(() => this.staff.ids(["FA"]), "payment.said_paid", wedding, FAILURE);
   }
 
   private async toFamily(projectId: string, milestoneId: string, key: FamilyNotice): Promise<void> {

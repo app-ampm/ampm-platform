@@ -21,7 +21,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 166 | 61 | 91 | 27 |
+| B — CRM, subscriptions and commercial agreements | 15 | 168 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 3 | 38 | 13 | 28 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **131** | **1398** | **558** | **664** | **156** |
+| **Total** | **131** | **1400** | **558** | **665** | **156** |
 
-Fields by visibility class: CLIENT 631, INTERNAL 514, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 632, INTERNAL 515, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -536,6 +536,8 @@ Created at stage: **Engagement** · Default editor: FA; SA · Default visibility
 | `status` | one of the listed options; (late is worked out, D-325) | pending, invoiced, paid, waived | SYS from its invoice and what is paid; FA and SA let it go or take that back | CLIENT | At creation | invoiced when its invoice goes out; paid when what came in covers it |
 | `waive_reason` | text, up to 10,000 characters; INTERNAL; why AMPM let it go |  | FA; SA | INTERNAL | Before status waived | — |
 | `reminded_at` | timestamp (UTC); when the family was last reminded |  | SYS | INTERNAL | System | Written by each reminder; one by hand a day at most |
+| `said_paid_at` | timestamp (UTC); when one of the family said it is paid; no payment (D-326) |  | CR, on an invoice that waits | CLIENT | System | Tells Finance and stops the reminders; no payment. Cleared by a payment and by the next reminder (D-326) |
+| `said_paid_by` (FK) | references users; which of them |  | SYS | INTERNAL | System | Whoever of the family said it (D-326) |
 
 ### `payments`
 
@@ -2216,7 +2218,7 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `owner_id` | must exist; access follows the owning record |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `document_type` | one of the listed options; menu is the food menu (D-187) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters; private object storage |  | SYS | SECRET | At creation | — |
 | `mime_type` | the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload |  | SYS | Per the visibility field | At creation | — |
 | `size_bytes` | integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB) |  | SYS | Per the visibility field | At creation | — |

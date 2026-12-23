@@ -1,21 +1,23 @@
-import { useRouter, type Href } from "expo-router";
-
+import { hasSampleWedding, useMe } from "@ampm/api-client";
 import { SegmentedControl } from "@ampm/ui";
+import { useRouter, type Href } from "expo-router";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { aboutWeddingHref, ownWeddingHref } from "./own-wedding.format";
+import { aboutWeddingHref, ownWeddingHref, weddingBudgetHref } from "./own-wedding.format";
 
-/** The parts of the family's wedding, each a page of its own. Vendors, budget and guests join theirs later. */
-export type OwnWeddingSection = "programme" | "about";
+/** The parts of the family's wedding, each a page of its own. Vendors and guests join theirs later. */
+export type OwnWeddingSection = "programme" | "budget" | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
+  { value: "budget", label: "Budget" },
   { value: "about", label: "Details" },
 ] as const satisfies readonly { readonly value: OwnWeddingSection; readonly label: string }[];
 
 const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   programme: ownWeddingHref,
+  budget: weddingBudgetHref,
   about: aboutWeddingHref,
 };
 
@@ -31,13 +33,16 @@ export interface OwnWeddingTabsProps {
 
 /**
  * The parts of the family's wedding (App-Programme's track on a phone, Portal-Wedding's pills at a desk). A
- * tab replaces the page rather than stacking it, so back leaves the wedding.
+ * tab replaces the page rather than stacking it, so back leaves the wedding. A demo's sample wedding has no
+ * budget, so it has no tab for one.
  *
  *   <OwnWeddingTabs projectId={wedding.id} section="programme" />
  */
 export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   const router = useRouter();
   const { isWide } = useWindowClass();
+  const isSample = hasSampleWedding(useMe().data);
+  const tabs = isSample ? TABS.filter(({ value }) => value !== "budget") : TABS;
   const open = (value: string): void => {
     const tab = TABS.find((each) => each.value === value);
     if (tab && tab.value !== section) router.replace(sectionHref(tab.value, projectId));
@@ -47,7 +52,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
       variant={isWide ? "tabs" : "pill"}
       fullWidth={!isWide}
       accessibilityLabel="Parts of your wedding"
-      options={TABS}
+      options={tabs}
       value={section}
       onChange={open}
       testID="own-wedding-tabs"

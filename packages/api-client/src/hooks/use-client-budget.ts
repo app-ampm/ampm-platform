@@ -1,9 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   clientBudget,
   clientBudgetLine,
+  documentLinkView,
   type ClientBudget,
   type ClientBudgetLine,
+  type DocumentLinkView,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
@@ -35,5 +37,20 @@ export function useClientBudgetLine(projectId: string, lineId: string) {
     queryKey: [...clientBudgetKey(projectId), lineId],
     queryFn: ({ signal }) =>
       api.get(`/projects/weddings/${projectId}/budget/lines/${lineId}`, clientBudgetLine, signal),
+  });
+}
+
+/**
+ * Have AMPM print their budget and payments as they stand (D-326), and mint a 15-minute link to the PDF: once per
+ * press, since every link is written down.
+ */
+export function useBudgetStatementLink(projectId: string) {
+  const api = useApiClient();
+  return useMutation<DocumentLinkView, Error, void>({
+    mutationFn: async () => {
+      const path = `/projects/weddings/${projectId}/budget/statement/link`;
+      const link = await api.request(path, { method: "POST", schema: documentLinkView });
+      return { ...link, url: api.mediaUrl(link.url) ?? link.url };
+    },
   });
 }

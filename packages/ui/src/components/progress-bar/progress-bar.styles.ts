@@ -13,7 +13,7 @@ export const progressTrackStyles = variants(
   "w-full overflow-hidden rounded-full bg-surface-inset",
   {
     variants: {
-      size: { sm: "h-1.5", md: "h-2", lg: "h-2.5" },
+      size: { sm: "h-1.5", md: "h-2", lg: "h-2.5", xl: "h-4.5" },
     },
     defaultVariants: { size: "md" },
   },
@@ -33,13 +33,16 @@ export const progressFillStyles = variants("h-full rounded-full", {
 export type ProgressFillStyleProps = VariantProps<typeof progressFillStyles>;
 export type ProgressBarTone = NonNullable<ProgressFillStyleProps["tone"]>;
 
+/** The line across a continuous bar at a second value: what was planned, beside what is agreed. */
+export const progressMarkStyles = "absolute inset-y-0 w-1 bg-primary";
+
 /** Segmented mode (a wizard's steps, a readiness count): a row of equal pills, 4 apart. */
 export const progressSegmentsStyles = "flex w-full flex-row gap-1";
 
 /** One segment of a segmented bar: filled in the tone, otherwise the track. */
 export const progressSegmentStyles = variants("flex-1 rounded-full", {
   variants: {
-    size: { sm: "h-1.5", md: "h-2", lg: "h-2.5" },
+    size: { sm: "h-1.5", md: "h-2", lg: "h-2.5", xl: "h-4.5" },
     tone: { highlight: "", brand: "", quiet: "" },
     filled: { true: "", false: "bg-surface-inset" },
   },

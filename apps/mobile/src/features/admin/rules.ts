@@ -4,13 +4,13 @@ import { asRecord } from "./rules.values";
 import {
   HOTEL_RULES,
   MESSAGE_RULES,
-  MONEY_RULES,
   SERVER_RULES,
   SIGN_IN_RULES,
   WHOLE,
   type RuleGroupKey,
   type RuleWords,
 } from "./rules.words";
+import { MONEY_RULES } from "./rules-money.words";
 
 /*
  * The rules page (Admin-Rules): each value AMPM works by as one line with a name, a note and the value in

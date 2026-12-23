@@ -30,6 +30,7 @@ export const DOCUMENT_TYPES = [
   "fact_sheet",
   "beverage_menu",
   "floor_plan",
+  "budget_statement",
 ] as const;
 
 export const documentType = z.enum(DOCUMENT_TYPES);
@@ -50,6 +51,7 @@ const DOCUMENT_TYPE_LABEL: Readonly<Record<DocumentType, string>> = {
   fact_sheet: "Fact sheet",
   beverage_menu: "Beverage menu",
   floor_plan: "Floor plan",
+  budget_statement: "Budget statement",
 };
 
 /**
@@ -93,6 +95,8 @@ export const DOCUMENT_TYPE_RULES: Readonly<Record<DocumentType, DocumentKindCaps
   fact_sheet: { pdf: 20 * MIB, pptx: 25 * MIB, ppsx: 25 * MIB, potx: 25 * MIB, ppt: 25 * MIB },
   beverage_menu: MENU,
   floor_plan: PDF_AND_IMAGES,
+  // AMPM makes it itself (D-326), so it is only ever a PDF.
+  budget_statement: { pdf: 20 * MIB },
 };
 
 /**

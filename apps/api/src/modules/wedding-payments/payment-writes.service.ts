@@ -94,7 +94,7 @@ export class PaymentWrites {
 
   /** Every change of money, or of what is asked for, is audited with its wedding (permission-matrix §9). */
   async record(
-    { wedding, tx }: HeldPayments,
+    { wedding, tx }: { readonly wedding: Pick<WeddingRow, "id">; readonly tx: HeldPayments["tx"] },
     entityType: Entity,
     event: Omit<AuditInput, "entityType" | "projectId">,
   ): Promise<void> {

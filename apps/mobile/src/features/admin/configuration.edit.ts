@@ -1,9 +1,10 @@
 import { CONFIG_REGISTRY, isConfigKey } from "@ampm/core";
 
-import { CONFIG_EDIT_FIELDS, type ConfigEditField } from "./configuration.fields";
+import type { ConfigEditField } from "./configuration-field";
+import { CONFIG_EDIT_FIELDS } from "./configuration.fields";
 import { CONFIG_KEY_WITH_OWN_SCREEN, prettifyIdentifier } from "./configuration.format";
 
-export type { ConfigEditField, ConfigEditFieldKind } from "./configuration.fields";
+export type { ConfigEditField, ConfigEditFieldKind } from "./configuration-field";
 
 /*
  * The editor model for the configuration inventory (admin console): which keys a Super Admin can edit

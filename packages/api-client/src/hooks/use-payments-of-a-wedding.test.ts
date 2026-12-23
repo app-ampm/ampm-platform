@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useClientInvoiceLink, useClientMilestone, useClientPayments } from "./use-client-payments";
+import { useBudgetStatementLink } from "./use-client-budget";
+import {
+  useClientInvoiceLink,
+  useClientMilestone,
+  useClientPayments,
+  useSayPaid,
+} from "./use-client-payments";
 import {
   useAttachInvoiceFile,
   useCancelInvoice,
@@ -259,6 +265,17 @@ describe("the bills of hotels and vendors", () => {
   );
 });
 
+it("tells AMPM that a family has paid, and reads their payments again (D-326)", async () => {
+  const { mutationFn, onSettled } = useMutationOf(() => useSayPaid(ID));
+  await mutationFn();
+  expect(seen.request).toHaveBeenCalledWith(
+    `${MINE}/said-paid`,
+    expect.objectContaining({ method: "POST" }),
+  );
+  onSettled?.();
+  expect(seen.invalidated).toEqual([["projects", "weddings", "payments"]]);
+});
+
 it("sends a PDF as its bytes", async () => {
   await useMutationOf(() => useAttachInvoiceFile(PROJECT, ID)).mutationFn({ file: "%PDF" });
   await useMutationOf(() => useAttachBillFile(PROJECT)).mutationFn({ billId: ID, file: "%PDF" });
@@ -276,6 +293,11 @@ it.each([
   ],
   ["a bill", () => useBillFileLink(PROJECT, ID), `${WEDDING}/bills/${ID}/file/link`],
   ["the family's invoice", () => useClientInvoiceLink(ID), `${MINE}/invoice/link`],
+  [
+    "the family's budget",
+    () => useBudgetStatementLink(PROJECT),
+    `/projects/weddings/${PROJECT}/budget/statement/link`,
+  ],
 ])("opens the PDF of %s at the API's own address", async (_what, useHook, path) => {
   const link = await useMutationOf(useHook).mutationFn();
   expect(seen.request).toHaveBeenCalledWith(path, expect.objectContaining({ method: "POST" }));

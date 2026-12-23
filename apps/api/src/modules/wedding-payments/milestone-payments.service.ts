@@ -13,6 +13,7 @@ import { Prisma } from "../../generated/prisma/client.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
 import { WeddingLedger, type LedgerEntry } from "../crm/ledger/wedding-ledger.js";
 import { MilestoneStanding } from "./milestone-standing.service.js";
+import { MilestonesRepository, NOT_SAID_PAID } from "./milestones.repository.js";
 import type { MilestoneAt } from "./milestones.service.js";
 import { PaymentNotices } from "./payment-notices.js";
 import { PaymentReads } from "./payment-reads.service.js";
@@ -60,6 +61,7 @@ export class MilestonePayments {
     private readonly writes: PaymentWrites,
     private readonly reads: PaymentReads,
     private readonly standing: MilestoneStanding,
+    private readonly milestones: MilestonesRepository,
     private readonly ledger: WeddingLedger,
     private readonly notices: PaymentNotices,
   ) {}
@@ -84,6 +86,10 @@ export class MilestonePayments {
         const on = placeOf(held, milestoneId, actorId);
         const id = await this.ledger.receive(toWrite(request), on, held.tx);
         await this.record(held, id, milestoneId, request);
+        // The money they said they sent is this, or part of it: what is left is asked for as before.
+        if (milestone.saidPaidAt) {
+          await this.milestones.update(milestoneId, NOT_SAID_PAID, actorId, held.tx);
+        }
         const settled = await this.standing.settle(held, milestoneId, actorId);
         const { projectLeadUserId } = held.wedding;
         return { view: await this.reads.after(held), lead: projectLeadUserId, ...settled };

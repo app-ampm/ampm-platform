@@ -14,6 +14,8 @@ const MILESTONE_SELECT = {
   status: true,
   waiveReason: true,
   remindedAt: true,
+  saidPaidAt: true,
+  saidPaidOf: { select: { name: true } },
 } as const satisfies Prisma.PaymentMilestoneSelect;
 
 export type MilestoneRow = Prisma.PaymentMilestoneGetPayload<{ select: typeof MILESTONE_SELECT }>;
@@ -29,8 +31,17 @@ type MilestonePatch = Partial<MilestoneData> & {
   readonly status?: MilestoneStatus;
   readonly waiveReason?: string | null;
   readonly remindedAt?: Date;
+  readonly saidPaidAt?: Date | null;
+  readonly saidPaidBy?: string | null;
   readonly deletedAt?: Date;
 };
+
+/** What the family said is settled, or asked again (D-326). */
+export const NOT_SAID_PAID = { saidPaidAt: null, saidPaidBy: null } as const;
+
+/** What the family said of an invoice goes once the milestone no longer waits for its money. */
+const saidWith = ({ status }: MilestonePatch) =>
+  status !== undefined && status !== "invoiced" ? NOT_SAID_PAID : {};
 
 const inColumns = <T extends { readonly dueDate?: string | null }>({ dueDate, ...rest }: T) => ({
   ...rest,
@@ -95,17 +106,17 @@ export class MilestonesRepository {
   ): Promise<void> {
     await tx.paymentMilestone.update({
       where: { id },
-      data: { ...inColumns(patch), updatedBy: actorId },
+      data: { ...inColumns(patch), ...saidWith(patch), updatedBy: actorId },
     });
   }
 
-  /** Says the family is being reminded, unless somebody said so meanwhile; whether this call did. */
+  /** Says the family is being reminded, unless somebody was first or they say it is paid; whether this call did. */
   async claimReminder(
     { id, remindedAt }: Pick<MilestoneRow, "id" | "remindedAt">,
     now: Date,
   ): Promise<boolean> {
     const { count } = await this.prisma.paymentMilestone.updateMany({
-      where: { id, remindedAt, status: "invoiced", deletedAt: null },
+      where: { id, remindedAt, saidPaidAt: null, status: "invoiced", deletedAt: null },
       data: { remindedAt: now },
     });
     return count === 1;

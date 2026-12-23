@@ -175,6 +175,33 @@ describe("configuration.edit", () => {
     expect(validateConfigDraft("finance.payment_reminders", every).value).toBeUndefined();
   });
 
+  it("takes AMPM's account whole or not at all, as it is printed (D-326)", () => {
+    const key = "finance.bank_details";
+    const account = {
+      accountName: "AMPM Sample Account",
+      bankName: "Sample Bank",
+      accountNumber: "0000 0000 0000",
+      ifsc: "smpl0000000",
+    };
+    expect(validateConfigDraft(key, account).value).toEqual({
+      ...account,
+      accountNumber: "000000000000",
+      ifsc: "SMPL0000000",
+    });
+    const empty = { accountName: "", bankName: "", accountNumber: "", ifsc: "" };
+    expect(validateConfigDraft(key, empty).value).toMatchObject({ accountNumber: null });
+    expect(validateConfigDraft(key, { ...account, bankName: "" }).fieldErrors).toEqual({
+      bankName: "Fill this in, or leave all four empty",
+    });
+    expect(validateConfigDraft(key, { ...account, ifsc: "SMPL12" }).fieldErrors).toEqual({
+      ifsc: "Enter the 11 letters and digits, such as ABCD0123456",
+    });
+    const hidden = configDraftFromValue("budget.family_view", { showsPlanned: false });
+    expect(validateConfigDraft("budget.family_view", hidden).value).toEqual({
+      showsPlanned: false,
+    });
+  });
+
   describe("the legal versions (D-231)", () => {
     it("edits both versions as text, refusing a blank one", () => {
       expect(isEditableConfigKey("legal.versions")).toBe(true);

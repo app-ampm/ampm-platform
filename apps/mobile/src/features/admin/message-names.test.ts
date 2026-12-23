@@ -6,7 +6,7 @@ describe("messageName", () => {
     expect(messageName("hotel_form.link")).toBe("Hotel form link");
   });
 
-  it.each(["invoice_sent", "due_soon", "late", "received", "milestone_paid"])(
+  it.each(["invoice_sent", "due_soon", "late", "received", "milestone_paid", "said_paid"])(
     "names payment.%s, about a wedding's payments (D-325)",
     (what) => {
       expect(messageName(`payment.${what}`)).not.toBe(`Payment ${what.replace("_", " ")}`);

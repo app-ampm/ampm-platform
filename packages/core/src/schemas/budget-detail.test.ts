@@ -12,7 +12,7 @@ const ID = "0192f1a0-0000-7000-8000-0000000a0001";
 describe("what stands behind a line of the budget (D-323)", () => {
   it("keeps what Finance corrected, and who asked, from the family (AC-36.1)", () => {
     expect(Object.keys(budgetLineHistory.shape)).toEqual(["asks", "corrections"]);
-    expect(Object.keys(clientBudgetLine.shape)).toEqual(["line", "asks"]);
+    expect(Object.keys(clientBudgetLine.shape)).toEqual(["line", "showsPlanned", "asks"]);
     const line = Object.keys(clientBudgetLine.shape.line.shape);
     for (const field of ["agreed", "proposal", "internalNotes", "side", "cost", "margin"]) {
       expect(line, field).not.toContain(field);
