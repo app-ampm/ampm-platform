@@ -337,7 +337,7 @@ flowchart TB
 | Video delivery | Hotel walkthroughs, wedding films, invitations | Cloudflare Stream or Mux | Proposed | Account, days |
 | Push notifications | Waking the apps for chat and alerts | Apple and Google services | Proposed | App-store accounts in AMPM's name |
 | Analytics and bot check | Public website only | Privacy-respecting analytics; a form bot check | Small default | A tick |
-| Accounting export | Handing finance records to the accountant | CSV; Tally XML if AMPM uses Tally | Small default | Name the accounting tool |
+| Accounting export | Handing finance records to the accountant | Excel (.xlsx); CSV or Tally XML on request | Small default | A tick (Excel), or name another tool |
 | Calendar feed | Staff calendars | Signed feed per user; Google Calendar sync later | Proposed, phase 2 | None |
 | Hotel systems | Live availability or rates | None in the first release; manual | Locked (Q9: on request) | Tell us if a hotel partner offers an interface |
 | Monitoring | Logs, metrics, errors | CloudWatch and Sentry | Proposed | None |

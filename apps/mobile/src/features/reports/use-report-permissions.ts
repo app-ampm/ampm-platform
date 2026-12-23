@@ -3,6 +3,7 @@ import { WEDDINGS_FEATURE } from "@ampm/core";
 import {
   canExportReport,
   canRunReport,
+  canTakeBooks,
   WEDDING_REPORTS,
   type PolicyPrincipal,
   type WeddingReport,
@@ -19,7 +20,11 @@ export interface ReportPermissions {
   readonly keeps: readonly WeddingReport[];
   /** Whether where leads come from is theirs to read too (AC-01.7). */
   readonly runsFunnel: boolean;
+  /** Whether they may take AMPM's books to its accountant (D-343). */
+  readonly takesBooks: boolean;
 }
+
+const NOTHING = { keeps: [], runsFunnel: false, takesBooks: false } as const;
 
 /**
  * Which reports the person has (permission-matrix §5.16, D-342). The server decides, and narrows each to the weddings
@@ -29,14 +34,15 @@ export interface ReportPermissions {
  */
 export function useReportPermissions(): ReportPermissions {
   const me = useMe().data;
-  if (!me) return { isOff: false, runs: undefined, keeps: [], runsFunnel: false };
+  if (!me) return { isOff: false, runs: undefined, ...NOTHING };
   const isOn = isFeatureOn(me, WEDDINGS_FEATURE);
   const principal: PolicyPrincipal | null = isOn ? staffPolicyPrincipal(me) : null;
-  if (!principal) return { isOff: !isOn, runs: [], keeps: [], runsFunnel: false };
+  if (!principal) return { isOff: !isOn, runs: [], ...NOTHING };
   return {
     isOff: false,
     runs: WEDDING_REPORTS.filter((report) => canRunReport(principal, report)),
     keeps: WEDDING_REPORTS.filter((report) => canExportReport(principal, report)),
     runsFunnel: staffAccessFor(me).holds(RUN_FUNNEL),
+    takesBooks: canTakeBooks(principal),
   };
 }

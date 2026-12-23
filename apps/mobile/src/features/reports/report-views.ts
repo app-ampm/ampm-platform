@@ -142,7 +142,7 @@ export const marginText = (percent: number, isUnder: boolean): string =>
   isUnder ? `${percentText(percent)}, under` : percentText(percent);
 
 /** How many weddings the card of all the reports has room for. */
-const MARGIN_BARS = 5;
+const MOST_BARS = 5;
 
 /** The weddings that leave the least, of those with a margin to show. */
 export function marginBars(
@@ -152,7 +152,7 @@ export function marginBars(
   const known = rows.flatMap((row) =>
     row.marginPercent === null ? [] : [{ row, percent: row.marginPercent }],
   );
-  const least = known.sort((a, b) => a.percent - b.percent).slice(0, MARGIN_BARS);
+  const least = known.sort((a, b) => a.percent - b.percent).slice(0, MOST_BARS);
   const most = Math.max(0, ...least.map(({ percent }) => percent));
   return least.map(({ row, percent }) => ({
     key: row.wedding.id,

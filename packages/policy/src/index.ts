@@ -24,7 +24,15 @@ export { principalReadableClasses, staffReadableClasses } from "./visibility";
 export type { ClassContext } from "./visibility";
 export { exportClassesOf, exportShape, exportableClasses, reportExclusions } from "./exports";
 export type { ExportShape } from "./exports";
-export { canExportReport, canRunReport, reportKey, reportRow, WEDDING_REPORTS } from "./reports";
+export {
+  BOOKS_KEY,
+  canExportReport,
+  canRunReport,
+  canTakeBooks,
+  reportKey,
+  reportRow,
+  WEDDING_REPORTS,
+} from "./reports";
 export type { WeddingReport } from "./reports";
 export { CHECKS, FIELD_GROUPS, SIDES, SUBJECTS, VIEWS, unmetConditions } from "./conditions";
 export type {

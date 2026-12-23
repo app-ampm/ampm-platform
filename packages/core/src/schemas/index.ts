@@ -99,6 +99,7 @@ export * from "./team-calendar"; // what is on, day by day, and its link for a p
 export * from "./reports"; // the reports over the weddings, and the file of one (TW-83, D-342)
 export * from "./report-costs"; // what the weddings cost AMPM and leave it: RESTRICTED-FINANCE (TW-83, D-342)
 export * from "./report-suppliers"; // the reports on vendors and on what is asked of hotels (TW-83, D-342)
+export * from "./books"; // AMPM's books over some days, for its accountant (D-343)
 export * from "./vendor-categories"; // what a vendor does for a wedding: Décor, Photography and the rest (module H, D-328)
 export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)
 export * from "./vendor-private"; // a vendor's contact, its rating and notes, its bank details: each read alone (AC-08.5, D-328)

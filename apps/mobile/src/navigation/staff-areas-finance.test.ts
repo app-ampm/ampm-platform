@@ -12,10 +12,16 @@ function financeOf(role: StaffRoleCode, features: readonly string[]) {
 }
 
 describe("Finance in the menu", () => {
-  it("has the weddings' payments and the reports once weddings are on (D-325, D-342)", () => {
+  it("has the weddings' payments and the reports once weddings are on (D-325, D-342, D-343)", () => {
     expect(financeOf("FA", ["weddings"])).toEqual({
       href: "/finance",
-      pages: ["Payments", "Wedding payments", "Check against the bank", "Reports"],
+      pages: [
+        "Payments",
+        "Wedding payments",
+        "Check against the bank",
+        "Reports",
+        "For the accountant",
+      ],
     });
     expect(financeOf("FA", [])?.pages).toEqual(["Payments", "Check against the bank"]);
   });

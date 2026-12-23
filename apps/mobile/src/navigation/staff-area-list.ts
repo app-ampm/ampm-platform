@@ -1,7 +1,7 @@
 import type { Href } from "expo-router";
 
 import { WEDDINGS_FEATURE } from "@ampm/core";
-import { reportKey, WEDDING_REPORTS, type Subject } from "@ampm/policy";
+import { BOOKS_KEY, reportKey, WEDDING_REPORTS, type Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
 import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
@@ -280,6 +280,13 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         label: "Reports",
         href: "/finance/reports",
         permission: RUN_REPORTS,
+        feature: WEDDINGS_FEATURE,
+      },
+      {
+        // Every invoice, payment and cost of some days, as an Excel file (D-343).
+        label: "For the accountant",
+        href: "/finance/books",
+        permission: BOOKS_KEY,
         feature: WEDDINGS_FEATURE,
       },
       {

@@ -15,17 +15,18 @@ export interface ChoiceSwitchProps<T extends string> {
 }
 
 /**
- * One choice of a few over a report, tighter on a phone, where it scrolls sideways once it is too wide.
+ * One choice of a few over a report, tighter on a phone. It scrolls sideways once it is too wide, up to a desk's width.
  *
  *   <ChoiceSwitch label="Which weddings" choices={WEDDINGS} value="current" onChange={setWeddings} testID="…" />
  */
 export function ChoiceSwitch<T extends string>(props: ChoiceSwitchProps<T>) {
   const { label, choices, value, onChange, testID } = props;
   const isPhone = !useLayoutAt("md");
+  const isNarrow = !useLayoutAt("lg");
   return (
     <SegmentedControl
       size={isPhone ? "sm" : "md"}
-      scrollable={isPhone}
+      scrollable={isNarrow}
       options={choices.map((choice) => ({ value: choice.value, label: choice.label }))}
       value={value}
       onChange={(next) => {

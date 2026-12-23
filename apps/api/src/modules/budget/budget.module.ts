@@ -45,6 +45,7 @@ import { SupplierContractsController } from "./contracts/supplier-contracts.cont
 import { VendorContracts } from "./contracts/vendor-contracts.service.js";
 import { WeddingVendors } from "./contracts/wedding-vendors.js";
 import { CostEntriesController } from "./costs/cost-entries.controller.js";
+import { CostBook } from "./costs/cost-book.js";
 import { CostEntriesRepository } from "./costs/cost-entries.repository.js";
 import { CostEntries } from "./costs/cost-entries.service.js";
 import { InvoiceCosts } from "./costs/invoice-costs.service.js";
@@ -78,6 +79,7 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     CostEntriesController,
   ],
   providers: [
+    CostBook,
     WeddingsFeatureGuard,
     BudgetCategoriesRepository,
     BudgetCategoriesService,
@@ -131,6 +133,7 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     PaperSuppliers,
     VendorContracts,
     BudgetStandings,
+    CostBook,
   ],
 })
 export class BudgetModule {}

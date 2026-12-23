@@ -1,4 +1,5 @@
 import { holdsKey, type PolicyPrincipal } from "./engine";
+import { exportClassesOf } from "./exports";
 
 /*
  * The reports over AMPM's weddings (TW-83, permission-matrix §5.16, D-342) and the row of the matrix each stands on. A
@@ -56,3 +57,20 @@ export const canRunReport = (principal: PolicyPrincipal, report: WeddingReport):
  */
 export const canExportReport = (principal: PolicyPrincipal, report: WeddingReport): boolean =>
   holdsKey(principal, reportKey(report, "export"));
+
+/**
+ * What takes AMPM's books to its accountant (architecture §10, D-343): the right to take what the weddings cost, since
+ * the file holds every cost.
+ */
+export const BOOKS_KEY = reportKey("margins", "export");
+
+/**
+ * Whether a person may take the books: Finance and the Super Admin. The file is the payments ledger too, so it takes the
+ * right to read that; and a custom role alone never has it, as no file with a cost is ever its (P-10).
+ *
+ * @example
+ * canTakeBooks({ type: "staff", roles: ["FA"] }); // true
+ */
+export const canTakeBooks = (principal: PolicyPrincipal): boolean =>
+  holdsKey(principal, "crm.payments.read") &&
+  (exportClassesOf(principal, reportRow("margins"))?.has("RESTRICTED-FINANCE") ?? false);

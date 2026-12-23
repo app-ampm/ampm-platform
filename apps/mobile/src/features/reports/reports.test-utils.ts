@@ -1,14 +1,15 @@
-import type {
-  AnswerReportRow,
-  BudgetReport,
-  BudgetReportRow,
-  HotelRequestReportRow,
-  MarginReport,
-  MarginReportRow,
-  MeResponse,
-  ProgressReportRow,
-  ReportedWedding,
-  VendorReportRow,
+import {
+  marginPercent,
+  type AnswerReportRow,
+  type BudgetReport,
+  type BudgetReportRow,
+  type HotelRequestReportRow,
+  type MarginReport,
+  type MarginReportRow,
+  type MeResponse,
+  type ProgressReportRow,
+  type ReportedWedding,
+  type VendorReportRow,
 } from "@ampm/core";
 
 import { ok, type Route } from "../../test/api";
@@ -86,30 +87,31 @@ export const BUDGET_ROW: BudgetReportRow = {
 };
 export const BUDGETS: BudgetReport["summary"] = { weddings: 1, ...BUDGET_FIGURES };
 
+/** What the families approved, what it costs AMPM, and what that leaves. */
+const left = (approved: number, cost: number) => ({
+  approved: rupees(approved),
+  cost: rupees(cost),
+  margin: rupees(approved - cost),
+  marginPercent: marginPercent(rupees(approved), rupees(cost)),
+});
+
 export const MARGIN_ROW: MarginReportRow = {
   wedding: REPORTED,
-  approved: rupees(4_000_000),
-  cost: rupees(3_356_000),
+  ...left(4_000_000, 3_356_000),
   spent: rupees(1_000_000),
   overspent: rupees(0),
-  margin: rupees(644_000),
-  marginPercent: 16.1,
   uncosted: 0,
 };
 export const OTHER_MARGIN_ROW: MarginReportRow = {
   ...MARGIN_ROW,
   wedding: OTHER_REPORTED,
-  margin: rupees(960_000),
-  marginPercent: 24,
+  ...left(4_000_000, 3_040_000),
 };
 export const MARGINS: MarginReport["summary"] = {
   weddings: 2,
-  approved: rupees(8_000_000),
-  cost: rupees(6_396_000),
+  ...left(8_000_000, 6_396_000),
   spent: rupees(2_000_000),
   overspent: rupees(0),
-  margin: rupees(1_604_000),
-  marginPercent: 20.1,
   uncosted: 0,
   target: { percent: 18, under: 1 },
 };

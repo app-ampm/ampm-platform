@@ -15,6 +15,8 @@ import { FamilyPaymentsController } from "./family-payments.controller.js";
 import { FamilyPaymentsService } from "./family-payments.service.js";
 import { FamilyReminder } from "./family-reminder.service.js";
 import { FamilySaysPaid } from "./family-says-paid.service.js";
+import { InvoiceBookRepository } from "./invoice-book.repository.js";
+import { InvoiceBook } from "./invoice-book.service.js";
 import { InvoiceFiles } from "./invoice-files.service.js";
 import { InvoicesRepository } from "./invoices.repository.js";
 import { InvoicePapers } from "./invoice-papers.service.js";
@@ -62,6 +64,8 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     FamilyPaymentsController,
   ],
   providers: [
+    InvoiceBookRepository,
+    InvoiceBook,
     WeddingsFeatureGuard,
     MilestonesRepository,
     InvoicesRepository,
@@ -100,6 +104,7 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     LatePaymentReads,
     PaymentDays,
     PaymentStandings,
+    InvoiceBook,
   ],
 })
 export class WeddingPaymentsModule {}

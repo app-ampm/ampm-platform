@@ -4,13 +4,12 @@ import type { WeddingReport } from "@ampm/policy";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
 import { downloadCsv } from "@/features/admin/download-csv";
+import { CAN_SAVE_FILES } from "@/features/admin/download-file";
 
-/** What is said after a download: how much is in it, that it was cut short, or where to do it from a phone. */
-export function keptToast(
-  isSaved: boolean,
-  { rowCount, truncated }: Pick<ReportFile, "rowCount" | "truncated">,
-): ToastOptions {
-  if (!isSaved) return { title: "Download this from the website version", tone: "info" };
+const NOT_HERE: ToastOptions = { title: "Download this from the website version", tone: "info" };
+
+/** What is said after a download: how much is in it, and that it was cut short. */
+function keptToast({ rowCount, truncated }: ReportFile): ToastOptions {
   const rows = `${rowCount} ${rowCount === 1 ? "row" : "rows"}`;
   return {
     title: truncated ? `Downloaded the first ${rows}` : `Downloaded ${rows}`,
@@ -30,10 +29,18 @@ export function useKeepReport() {
   const file = useReportFile();
   const keep = (report: WeddingReport, filters: ReportFilters): void => {
     if (file.isPending) return;
+    // Said before anything is asked for: the server notes each file it makes as taken.
+    if (!CAN_SAVE_FILES) {
+      toast.show(NOT_HERE);
+      return;
+    }
     file.mutate(
       { report, filters },
       {
-        onSuccess: (kept) => toast.show(keptToast(downloadCsv(kept.fileName, kept.csv), kept)),
+        onSuccess: (kept) => {
+          downloadCsv(kept.fileName, kept.csv);
+          toast.show(keptToast(kept));
+        },
         onError: () => toast.show({ title: "We couldn’t download the report", tone: "danger" }),
       },
     );

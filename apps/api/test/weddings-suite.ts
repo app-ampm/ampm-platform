@@ -127,6 +127,8 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     await removeTestVendors(prisma, tag);
     await clearLogins();
     await removeTestWeddings(prisma, tag);
+    // What a wedding was paid went with it; this is what they paid for a plan.
+    await prisma.payment.deleteMany({ where: { accountId } });
     await prisma.clientAccount.deleteMany({ where: { id: accountId } });
   }
 

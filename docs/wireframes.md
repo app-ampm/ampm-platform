@@ -1456,7 +1456,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Ledger (direction, counterparty, purpose, amount, method, the bank's or the gateway's reference, status, date, related record); Record manual payment (inbound or outbound, evidence); Refund (gateway, reason); Reconciliation (gateway settlements against the ledger: matched, unmatched, actions). Milestones due are listed in TW-82.
 **Fields.** `payments`.
 **Rules.** Outbound rows are RESTRICTED-FINANCE.
-**Phase and references.** 1 · A-2, GP-17 (Q2).
+**As built (6d, D-343).** "For the accountant" is a page of its own in Finance, for Finance and the Super Admin. It is taken for this month, the last one, this financial year or the last one (from 1 April), or any days up to a year. It says what those days come to: what AMPM invoiced, what it was invoiced, money in, money out and costs. "Download for Excel" gives a workbook with a sheet for the totals, the invoices, the payments and the costs. A cost that is on an invoice too names it, so nobody adds the same money twice. The phone app shows the figures and sends the person to a browser for the file.
+**Phase and references.** 1, and the accountant's file 2 · A-2, GP-17 (Q2), D-343.
 
 ### TW-81 Invoices
 **Purpose.** Keep the invoices AMPM sends its clients and the ones it receives (GP-17).

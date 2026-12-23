@@ -28,6 +28,12 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }));
 
 const mockDownload = jest.fn((_name: string, _csv: string) => true);
+const mockDevice = { canSave: true };
+jest.mock("../admin/download-file", () => ({
+  get CAN_SAVE_FILES() {
+    return mockDevice.canSave;
+  },
+}));
 jest.mock("../admin/download-csv", () => ({
   downloadCsv: (name: string, csv: string) => mockDownload(name, csv),
 }));
@@ -46,7 +52,8 @@ beforeEach(() => {
   setToday(TODAY);
   mockWindow.width = 1440;
   mockPush.mockClear();
-  mockDownload.mockClear().mockReturnValue(true);
+  mockDownload.mockClear();
+  mockDevice.canSave = true;
 });
 
 describe("one report (TW-83, D-342)", () => {
@@ -175,10 +182,13 @@ describe("a report as a file (P-10, D-342)", () => {
     await fireEvent.press(await screen.findByTestId("report-download"));
     expect(await screen.findByText("Downloaded the first 1 row")).toBeOnTheScreen();
     await screen.unmount();
-    mockDownload.mockReturnValue(false);
-    await show(<ReportScreen report="answers" />, withFile(false));
+    mockDevice.canSave = false;
+    const api = withFile(false);
+    await show(<ReportScreen report="answers" />, api);
     await fireEvent.press(await screen.findByTestId("report-download"));
     expect(await screen.findByText("Download this from the website version")).toBeOnTheScreen();
+    // Nobody took anything, so the server is not made to note that they did.
+    expect(askedOf(api, "answers/export")).toBeUndefined();
   });
 
   it("is not offered to a role that may only read the report", async () => {
