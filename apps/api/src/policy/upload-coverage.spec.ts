@@ -57,6 +57,7 @@ const KNOWN_UPLOADS = [
   "HotelFormController.sendFileContent",
   "ApprovalsController.addEvidence",
   "TaskPartsController.addFile",
+  "VendorPrivateController.attachBankDetails",
 ];
 
 const nameOf = (route: ControllerRoute) => `${route.cls.name}.${route.handler}`;

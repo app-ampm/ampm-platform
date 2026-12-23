@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { normaliseHotelPhone } from "../hotel-phone";
-import { storableText, uuid } from "./common";
+import { optionalText, storableText, uuid } from "./common";
 import { hotelContactView } from "./hotels-admin";
 
 /*
@@ -60,13 +60,6 @@ export const weddingPlaces = z.object({
 export type WeddingPlaces = z.infer<typeof weddingPlaces>;
 
 const NOTES_MAX = 10_000;
-
-/** Text that may be left empty, which is stored as nothing. */
-const optionalText = (max: number) =>
-  storableText()
-    .max(max)
-    .nullable()
-    .transform((text) => (text === "" ? null : text));
 
 /** Put a hotel on a wedding. A new main hotel leaves the earlier one there for more rooms. */
 export const weddingHotelAddRequest = z

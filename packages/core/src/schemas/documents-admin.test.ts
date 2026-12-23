@@ -10,6 +10,7 @@ describe("documents admin (D-238)", () => {
   it("names each owner, keeping an unknown key as stored", () => {
     expect(documentOwnerLabel("hotel_info_request")).toBe("Hotel form");
     expect(documentOwnerLabel("wedding_project")).toBe("Wedding");
+    expect(documentOwnerLabel("vendor")).toBe("Vendor");
     expect(documentOwnerLabel("dance_floor")).toBe("dance_floor");
   });
 

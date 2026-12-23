@@ -9,6 +9,7 @@ import {
   removeTestBudgets,
   removeTestRequests,
   removeTestTasks,
+  removeTestVendors,
   removeTestWeddings,
 } from "./wedding-fixtures.js";
 
@@ -122,6 +123,8 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     });
     await prisma.serviceAgreement.deleteMany({ where: { accountId } });
     await prisma.accountContact.deleteMany({ where: { accountId } });
+    // What a vendor said of its days names who heard it.
+    await removeTestVendors(prisma, tag);
     await clearLogins();
     await removeTestWeddings(prisma, tag);
     await prisma.clientAccount.deleteMany({ where: { id: accountId } });

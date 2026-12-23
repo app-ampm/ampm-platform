@@ -51,6 +51,10 @@ export {
   venueLayoutsText,
 } from "./hotel-row-text";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
+export { GSTIN_REFUSAL, normaliseGstin } from "./gstin";
+export { INSTAGRAM_REFUSAL, normaliseInstagramHandle } from "./instagram";
+export { isVendorWordStale, vendorOverDays } from "./vendor-days";
+export type { VendorDays } from "./vendor-days";
 export { maskPhone } from "./phone-mask";
 export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and

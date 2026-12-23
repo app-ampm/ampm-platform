@@ -4,6 +4,7 @@ import {
   isWellFormedText,
   LONE_SURROGATE_MESSAGE,
   NUL_TEXT_MESSAGE,
+  optionalText,
   storableJsonText,
 } from "./common";
 
@@ -34,5 +35,18 @@ describe("storableJsonText", () => {
     expect(storableJsonText().safeParse("Lawn \ud83d").error?.issues[0]?.message).toBe(
       LONE_SURROGATE_MESSAGE,
     );
+  });
+});
+
+describe("optionalText", () => {
+  it("keeps what is written, and nothing when it is left empty", () => {
+    expect(["  Lake View ", "   ", "", null].map((text) => optionalText(20).parse(text))).toEqual([
+      "Lake View",
+      null,
+      null,
+      null,
+    ]);
+    expect(optionalText(4).safeParse("Lake View").success).toBe(false);
+    expect(optionalText(20).safeParse(undefined).success).toBe(false);
   });
 });

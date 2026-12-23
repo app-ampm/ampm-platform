@@ -742,7 +742,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22).
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`; the raw quote and the client's vendor routes join with 4d and 4e.
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 

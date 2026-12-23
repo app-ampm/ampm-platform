@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { CLOCK_TIME, endsAfter } from "../clock-times";
-import { isoDateTime, storableText, uuid } from "./common";
+import { isoDateTime, optionalText, storableText, uuid } from "./common";
 
 /*
  * Contracts for a wedding's functions (module F, phase 2 slice 1f): the Mehendi, the Sangeet and the rest,
@@ -88,13 +88,6 @@ export const functionOptions = z.object({
 export type FunctionOptions = z.infer<typeof functionOptions>;
 
 const NOTES_MAX = 10_000;
-
-/** Text that may be left empty, which is stored as nothing. */
-const optionalText = (max: number) =>
-  storableText()
-    .max(max)
-    .nullable()
-    .transform((text) => (text === "" ? null : text));
 
 const clockTime = z.string().regex(CLOCK_TIME, "Enter a time, such as 19:30");
 

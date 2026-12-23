@@ -12,6 +12,7 @@ import { reconciliationPolicy } from "./payment-reconciliation.js";
 import { paymentRemindersPolicy } from "./payment-reminders.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
+import { vendorAvailabilityPolicy } from "./vendor-availability.js";
 
 /**
  * Configuration, not code (api.md): plans, prices, demo limits, labels, templates, thresholds and
@@ -266,6 +267,8 @@ export const CONFIG_REGISTRY = {
   "budget.family_view": entry(familyBudgetPolicy, familyBudgetPolicy.parse({})),
   // D-327 (R18, Q25): how far a money change goes before everyone it touches looks again.
   "weddings.large_changes": entry(largeChangesPolicy, largeChangesPolicy.parse({})),
+  // D-328 (GP-21): how long AMPM counts on what a vendor said of its days.
+  "vendors.availability": entry(vendorAvailabilityPolicy, vendorAvailabilityPolicy.parse({})),
 };
 
 /** A known configuration key. */

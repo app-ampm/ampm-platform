@@ -1579,7 +1579,7 @@ erDiagram
         uuid id PK
         string category_key UK "decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other"
         string name
-        uuid parent_id FK
+        int sort_order "where it stands in the lists"
         bool is_active
     }
     vendors {
@@ -1712,6 +1712,8 @@ Notes:
 - **Options to the client.** Presenting a vendor creates a `vendor_assignments` row with `status = option` and `presented_at` set. Five to ten options per category is a guideline, not a constraint (SPEC §12): nothing in the schema limits the count.
 - **Quotes versus proposals.** `vendor_quotes` are what vendors send AMPM and are internal. `vendor_proposals` are what AMPM shows the client, versioned, with a client amount and an internal cost (A-4). A proposal's `approval_id` points at the approval that locked that exact version.
 - **Completion.** `vendor_assignments.completion_confirmed_at` is set when all deliverables are `accepted`; the closure checklist item "vendor completion" reads it (module O).
+- **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
+- **Availability (4a, D-328, GP-21).** What a vendor said of a run of days, with who heard it and when, which the system keeps. New days or a new answer count as heard now, and so does "still so"; a note alone does not. It is old after `configurations.vendors.availability.maxAgeDays` (30). Asked about some days, a vendor answers with the worst it said of any of them, and is free only if it said so of every one; otherwise it has still to be asked.
 - Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). If AMPM wants selected vendors' contacts shared after selection, that becomes a `client_visible` flag on `vendors`, settable per assignment.
 
 ---
@@ -2295,7 +2297,7 @@ erDiagram
         string owner_type "the record the file belongs to (hotel_info_request for a hotel form upload, D-197)"
         uuid owner_id
         string title
-        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326)"
+        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement / bank_details, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328)"
         string storage_key "RESTRICTED, private object storage"
         string mime_type
         int size_bytes

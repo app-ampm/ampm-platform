@@ -1465,10 +1465,10 @@ Created at stage: **Configuration** · Default editor: SA; VC · Default visibil
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `category_key` (unique) | lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other |  | SA; VC | CLIENT | At creation | — |
+| `category_key` (unique) | lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other |  | SYS | CLIENT | At creation | Made from the name when it is added; never changes |
 | `name` | string, up to 255 characters |  | SA; VC | CLIENT | At creation | — |
-| `parent_id` (FK) | references vendor_categories; no cycles |  | SA; VC | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA; VC | CLIENT | Optional | — |
+| `sort_order` | integer, 0 or more; unique within its parent; where it stands in the lists |  | SA; VC | CLIENT | Optional | — |
+| `is_active` | true or false |  | SA; VC | CLIENT | Optional | A retired one keeps its vendors and is offered to no other |
 
 ### `vendors`
 
@@ -1477,7 +1477,7 @@ Created at stage: **Vendor onboarding** · Default editor: VC; SA · Default vis
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `name` | string, up to 255 characters; when presented |  | VC; SA | CLIENT | At creation | — |
+| `name` | the only one of its name in its city, whatever the capitals |  | VC; SA | CLIENT | At creation | — |
 | `primary_category_id` (FK) | references vendor_categories |  | VC; SA | CLIENT | At creation | — |
 | `description_client` | text, up to 10,000 characters |  | VC; SA | CLIENT | Before the vendor is presented to a client | — |
 | `contact_name` | string, up to 255 characters |  | VC; SA | RESTRICTED-CONTACT | Optional | — |
@@ -1491,8 +1491,8 @@ Created at stage: **Vendor onboarding** · Default editor: VC; SA · Default vis
 | `internal_rating` | integer 1 to 5 |  | VC; SA | RESTRICTED-NOTES | Optional | — |
 | `internal_notes` | text, up to 10,000 characters |  | VC; SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 | `gstin` | 15-character GSTIN format |  | VC; SA | INTERNAL | Optional | — |
-| `bank_details_document_id` (FK) | references documents |  | VC; SA | RESTRICTED-BANK | Optional | — |
-| `onboarded_at` | timestamp (UTC) |  | VC | INTERNAL | Optional | — |
+| `bank_details_document_id` (FK) | references documents; a PDF or a picture |  | FA | RESTRICTED-BANK | Optional | Each new paper is the next version of the document |
+| `onboarded_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | Set the first time the vendor turns active or preferred |
 
 ### `vendor_category_links`
 
@@ -1513,10 +1513,10 @@ Created at stage: **Vendor onboarding / planning** · Default editor: VC; SA · 
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `vendor_id` (FK) | references vendors |  | VC; SA | INTERNAL | At creation | — |
 | `date_from` | date |  | VC; SA | INTERNAL | At creation | — |
-| `date_to` | date; not before date_from |  | VC; SA | INTERNAL | At creation | — |
+| `date_to` | on or after date_from; not over yet when it is written down |  | VC; SA | INTERNAL | At creation | — |
 | `status` | one of the listed options; (GP-21) | available, tentative, booked, unavailable | VC; SA | INTERNAL | At creation | booked windows warn when the vendor is assigned to an overlapping function |
-| `verified_at` | timestamp (UTC) |  | VC | INTERNAL | Optional | Stale after the configured age (BIZ rule 6) |
-| `verified_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+| `verified_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | When the days or the answer were last heard or said to be still so; old after vendors.availability.maxAgeDays (D-328) |
+| `verified_by` (FK) | references users |  | SYS | INTERNAL | System | Whoever wrote it down or said it is still so |
 | `source` | string, up to 255 characters |  | VC; SA | INTERNAL | Optional | — |
 | `note` | text, up to 10,000 characters |  | VC; SA | INTERNAL | Optional | — |
 
@@ -2240,7 +2240,7 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `owner_id` | must exist; access follows the owning record |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters; private object storage |  | SYS | SECRET | At creation | — |
 | `mime_type` | the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload |  | SYS | Per the visibility field | At creation | — |
 | `size_bytes` | integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB) |  | SYS | Per the visibility field | At creation | — |

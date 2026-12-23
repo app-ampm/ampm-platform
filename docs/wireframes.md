@@ -1306,6 +1306,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, SA edit; PM, CD, HL, FA, SM read client fields. **Template.** T1.
 **Regions.** Columns (name, categories, base city, service area, status, rating (RESTRICTED-NOTES, VC and SA only), availability indicator for a chosen date, portfolio count, active assignments); filters; New vendor; bulk status.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`.
+**As built (4a, D-328).** The server's side is built; the screens are 4b. The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
 **Phase and references.** 2 · A-22.
 
 ### TW-61 Vendor profile editor
@@ -1313,6 +1314,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, SA edit; FA bank details; others read client fields. **Template.** T2.
 **Regions.** Tabs: Profile (name, client description, website, Instagram, base city, service area, categories, status); Contacts (RESTRICTED-CONTACT); Internal (rating, notes; RESTRICTED-NOTES); Compliance (GSTIN; bank details document RESTRICTED-BANK); Availability (date ranges with status, verified date, source); Portfolio (media with rights); Assignments (across projects); Quotes (TW-62); Contracts (TW-63). Preview as client shows the option card.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`, `vendor_assignments`, `vendor_quotes`, `contracts`.
+**As built (4a, D-328).** Contacts, the internal part and the bank details are each read and written on a route of their own, so the page asks only for the parts its reader may have. The bank details are one paper Finance attaches; the Super Admin and Finance alone open it.
 **Phase and references.** 2 · GP-21, P-3.
 
 ### TW-62 Vendor quotes

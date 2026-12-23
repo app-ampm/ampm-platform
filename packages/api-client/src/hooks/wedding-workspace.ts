@@ -32,3 +32,7 @@ export * from "./use-issued-invoices";
 export * from "./use-wedding-bills"; // what its hotels and vendors ask AMPM to pay
 export * from "./use-owed-lists"; // and what is owed over every wedding (TW-82)
 export * from "./use-client-payments"; // the family's own view of what they pay
+export * from "./use-vendors"; // AMPM's vendors (TW-60, TW-61, D-328)
+export * from "./use-vendor-private"; // who to ring, what the team thinks, where they are paid
+export * from "./use-vendor-availability"; // and when each said it is free
+export * from "./use-vendor-categories"; // what vendors do for a wedding

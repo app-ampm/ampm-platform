@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { CLOCK_TIME } from "../clock-times";
 import { TASK_WHENS } from "../task-days";
-import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
+import { cursorQuery, isoDateTime, optionalText, page, storableText, uuid } from "./common";
 import { weddingChangeKind } from "./large-changes";
 
 /*
@@ -175,12 +175,6 @@ export const TASK_TITLE_MAX = 255;
 export const TASK_STEPS_MAX = 50;
 /** The most files one task holds. */
 export const TASK_FILES_MAX = 20;
-
-const optionalText = (max: number) =>
-  storableText()
-    .max(max)
-    .nullable()
-    .transform((text) => (text === "" ? null : text));
 
 /**
  * What is wrong with a due time on its own; null when nothing is. A form asks it of what is typed, and the

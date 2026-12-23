@@ -35,6 +35,7 @@ describe("DOCUMENT_TYPES", () => {
       "beverage_menu",
       "floor_plan",
       "budget_statement",
+      "bank_details",
     ]);
     expect(documentType.options).toEqual(DOCUMENT_TYPES);
   });

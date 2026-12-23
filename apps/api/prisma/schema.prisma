@@ -411,6 +411,7 @@ model User {
   requestsAnswered      ClientRequest[]          @relation("ClientRequestResponder")
   requestsWritten       ClientRequest[]          @relation("ClientRequestWriter")
   weddingsLed           WeddingProject[]
+  vendorDaysVerified    VendorAvailability[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -3292,6 +3293,7 @@ enum DocumentType {
   beverage_menu
   floor_plan
   budget_statement
+  bank_details
 }
 
 enum DocumentVisibility {
@@ -3342,6 +3344,7 @@ model Document {
   approvalAnswers ApprovalDecision[]
   contracts       Contract[]
   invoices        Invoice[]
+  vendorBanks     Vendor[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -4228,4 +4231,136 @@ model Invoice {
   @@index([documentId])
   @@index([deletedAt])
   @@map("invoices")
+}
+
+/// What a vendor does for a wedding (module H, data-model §10, D-328). Never deleted: vendors point at it.
+model VendorCategory {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  categoryKey String  @unique @map("category_key") @db.VarChar(64)
+  name        String  @db.VarChar(255)
+  sortOrder   Int     @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  vendorsFirst Vendor[]
+  vendorsAlso  VendorCategoryLink[]
+
+  @@index([deletedAt])
+  @@map("vendor_categories")
+}
+
+/// Where AMPM stands with a vendor. An inactive or a blacklisted one can be put on no wedding.
+enum VendorStatus {
+  prospective
+  active
+  preferred
+  inactive
+  blacklisted
+
+  @@map("vendor_status")
+}
+
+/// A supplier AMPM buys from for a wedding (TW-60, TW-61, module H, D-328). `contact_name`, `phone` and `email` are
+/// RESTRICTED-CONTACT, `internal_rating` and `internal_notes` RESTRICTED-NOTES, and the document RESTRICTED-BANK:
+/// each is read through a route of its own, and none ever by a client.
+model Vendor {
+  id                    String       @id @default(uuid(7)) @db.Uuid
+  name                  String       @db.VarChar(255)
+  status                VendorStatus @default(prospective)
+  primaryCategoryId     String       @map("primary_category_id") @db.Uuid
+  descriptionClient     String?      @map("description_client") @db.Text
+  website               String?      @db.VarChar(255)
+  /// Without its @ sign.
+  instagramHandle       String?      @map("instagram_handle") @db.VarChar(30)
+  baseCity              String?      @map("base_city") @db.VarChar(255)
+  serviceArea           String?      @map("service_area") @db.VarChar(255)
+  gstin                 String?      @db.VarChar(15)
+  contactName           String?      @map("contact_name") @db.VarChar(255)
+  phone                 String?      @db.VarChar(32)
+  email                 String?      @db.VarChar(255)
+  internalRating        Int?         @map("internal_rating") @db.SmallInt
+  internalNotes         String?      @map("internal_notes") @db.Text
+  /// The latest version of the paper that says where AMPM pays them. No account number is ever a column.
+  bankDetailsDocumentId String?      @map("bank_details_document_id") @db.Uuid
+  /// The first time they became active or preferred.
+  onboardedAt           DateTime?    @map("onboarded_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  primaryCategory VendorCategory       @relation(fields: [primaryCategoryId], references: [id], onDelete: Restrict)
+  otherCategories VendorCategoryLink[]
+  availability    VendorAvailability[]
+  bankDetails     Document?            @relation(fields: [bankDetailsDocumentId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270122000000): CHECKs on the rating and on onboarded_at, and a partial unique index on the name and
+  // the city of a standing vendor, whatever its capitals.
+  @@index([name, id])
+  @@index([primaryCategoryId])
+  @@index([status])
+  @@index([bankDetailsDocumentId])
+  @@index([deletedAt])
+  @@map("vendors")
+}
+
+/// What else a vendor does. Its links are written over as the vendor's profile changes; the audit keeps the history.
+model VendorCategoryLink {
+  id         String @id @default(uuid(7)) @db.Uuid
+  vendorId   String @map("vendor_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+
+  vendor   Vendor         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([vendorId, categoryId])
+  @@index([categoryId])
+  @@map("vendor_category_links")
+}
+
+enum VendorAvailabilityStatus {
+  available
+  tentative
+  booked
+  unavailable
+
+  @@map("vendor_availability_status")
+}
+
+/// What a vendor told AMPM of a run of days, both ends counted, who asked and when (GP-21, D-328).
+model VendorAvailability {
+  id         String                   @id @default(uuid(7)) @db.Uuid
+  vendorId   String                   @map("vendor_id") @db.Uuid
+  dateFrom   DateTime                 @map("date_from") @db.Date
+  dateTo     DateTime                 @map("date_to") @db.Date
+  status     VendorAvailabilityStatus
+  source     String?                  @db.VarChar(255)
+  note       String?                  @db.Text
+  verifiedAt DateTime                 @map("verified_at") @db.Timestamptz(6)
+  verifiedBy String                   @map("verified_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  verifier User   @relation(fields: [verifiedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270122000000): a CHECK that the days are in order.
+  @@index([vendorId, dateFrom, dateTo])
+  @@index([verifiedBy])
+  @@index([deletedAt])
+  @@map("vendor_availability")
 }

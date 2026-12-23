@@ -90,6 +90,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How far a wedding’s budget moves before everyone it touches is asked to look again, how long they have, and when only a Super Admin decides. A new date or place always counts.",
   },
+  "vendors.availability": {
+    label: "When a vendor’s dates are old",
+    description:
+      "How many days AMPM counts on what a vendor said of its dates before asking them again.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

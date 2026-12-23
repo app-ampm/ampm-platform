@@ -222,6 +222,16 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "finance.bank_details": BANK_DETAILS,
   "budget.family_view": FAMILY_BUDGET_VIEW,
   "weddings.large_changes": LARGE_CHANGES,
+  "vendors.availability": [
+    {
+      path: "maxAgeDays",
+      label: "Ask a vendor about its dates again after, in days",
+      kind: "int",
+      min: 1,
+      max: 365,
+      help: "Counted from the day someone last asked. After that, the list says it is old.",
+    },
+  ],
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",

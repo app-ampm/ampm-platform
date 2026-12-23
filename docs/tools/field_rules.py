@@ -1018,7 +1018,8 @@ TABLES["project_final_accounts"] = T(
 
 # ---------------------------------------------------------------- Module H — vendors, artists, production
 TABLES["vendor_categories"] = T("Configuration", "SA; VC", "CLIENT", required=["category_key", "name"],
-                                parent_id=F(validation="references vendor_categories; no cycles"))
+                                category_key=F(editor=SYS, automation="Made from the name when it is added; never changes"),
+                                is_active=F(automation="A retired one keeps its vendors and is offered to no other"))
 TABLES["vendors"] = T(
     "Vendor onboarding", "VC; SA", "CLIENT", required=["name", "primary_category_id", "status"],
     assumptions="A-22 (Q22), P-11 (Q22), P-3 contact tier",
@@ -1026,13 +1027,18 @@ TABLES["vendors"] = T(
     status=F(visibility="INTERNAL", automation="blacklisted and inactive vendors cannot be assigned"),
     internal_rating=F(validation="integer 1 to 5"),
     gstin=F(visibility="INTERNAL", validation="15-character GSTIN format"),
-    onboarded_at=F(editor="VC", visibility="INTERNAL"),
+    onboarded_at=F(editor=SYS, visibility="INTERNAL", automation="Set the first time the vendor turns active or preferred"),
+    name=F(validation="the only one of its name in its city, whatever the capitals"),
+    bank_details_document_id=F(editor="FA", visibility="RESTRICTED-BANK", validation="references documents; a PDF or a picture",
+                               automation="Each new paper is the next version of the document"),
     website=F(validation="valid URL"), instagram_handle=F(validation="handle without the at sign"),
 )
 TABLES["vendor_category_links"] = T("Vendor onboarding", "VC; SA", "CLIENT", required=["vendor_id", "category_id"], note="unique pair")
 TABLES["vendor_availability"] = T(
     "Vendor onboarding / planning", "VC; SA", "INTERNAL", required=["vendor_id", "date_from", "date_to", "status"], assumptions="GP-21",
-    verified_at=F(editor="VC", automation="Stale after the configured age (BIZ rule 6)"),
+    verified_at=F(editor=SYS, automation="When the days or the answer were last heard or said to be still so; old after vendors.availability.maxAgeDays (D-328)"),
+    verified_by=F(editor=SYS, automation="Whoever wrote it down or said it is still so"),
+    date_to=F(validation="on or after date_from; not over yet when it is written down"),
     status=F(automation="booked windows warn when the vendor is assigned to an overlapping function"),
 )
 TABLES["vendor_assignments"] = T(

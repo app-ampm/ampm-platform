@@ -120,7 +120,7 @@ Tables: `vendor_categories`, `vendors`, `vendor_category_links`, `vendor_availab
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **4a Vendor master (API)** | Vendors, categories, availability. Contacts, rating, notes and bank details each behind their own permission. | AC-08.5 |
+| **4a Vendor master (API)**, built 23 December | Vendors, categories, availability. Contacts, rating, notes and bank details each behind their own permission. | AC-08.5 |
 | **4b Vendor screens** | TW-60 list with bulk status, TW-61 profile with portfolio, and "see what the client sees". | AC-23.3 |
 | **4c Options** | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
 | **4d Quotes and proposals** | TW-62 raw quotes, TW-39 versioned proposals. The family's approval locks the version and fills the budget line. | AC-07.1, 09.2 |
@@ -234,6 +234,11 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 3f | "Senior management too" above 15% | Built: a Super Admin alone asks the family for that much, and alone says yes to a request that costs it. |
 | 3f | The family's budget board promises "If a line moves by more than 10%, we ask you again" | Left out. We ask for every new amount, and Finance may still correct one without asking. AMPM to word the promise. |
 | 3f | A function called off | Left out: it asks nobody to look again. The Project Manager calls it off and tells the team. AMPM to say if it should. |
+| 4a | The matrix lets the Vendor Coordinator read a vendor's bank details; its own rule on bank details names Finance and the Super Admin alone | Built to the rule: the Vendor Coordinator cannot open them. AMPM to confirm. |
+| 4a | A Project Manager and Hospitality read a vendor's contact, and a Project Manager its rating and notes, on their own weddings | Joins with 4c, when a vendor is first on a wedding. Until then neither reads them. |
+| 4a | How old a vendor's word about its dates may be | 30 days, in Settings, Rules. After that the list says it is old, and never hides the vendor. |
+| 4a | The boards show a vendor's papers with their end dates, and how each wedding went | Not in the data design. Decided with the screens (4b) and the contracts (4f). |
+| 4a | The categories, and the vendors AMPM works with | Ten categories from the data design. The vendors in the sample data are made up: AMPM's own list is needed before weddings go live. |
 | 4d | A proposal approved with no budget line | Approving creates the line. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 

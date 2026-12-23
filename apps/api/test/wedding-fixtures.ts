@@ -158,3 +158,19 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await prisma.externalVenue.deleteMany({ where: { project } });
   await prisma.weddingProject.deleteMany({ where: project });
 }
+
+/** Removes every vendor whose name starts with the tag, with their days, links and papers. */
+export async function removeTestVendors(prisma: PrismaService, tag: string): Promise<void> {
+  const rows = await prisma.vendor.findMany({
+    where: { name: { startsWith: tag } },
+    select: { id: true },
+  });
+  const ids = { in: rows.map(({ id }) => id) };
+  const document = { ownerType: "vendor", ownerId: ids } as const;
+  await prisma.vendorAvailability.deleteMany({ where: { vendorId: ids } });
+  await prisma.vendorCategoryLink.deleteMany({ where: { vendorId: ids } });
+  await prisma.vendor.deleteMany({ where: { id: ids } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+  await prisma.vendorCategory.deleteMany({ where: { name: { startsWith: tag } } });
+}

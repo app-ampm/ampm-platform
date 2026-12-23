@@ -211,6 +211,12 @@ describe("configuration.edit", () => {
     expect(Object.keys(never.fieldErrors ?? {})).toEqual(["linePercent", "seniorPercent"]);
   });
 
+  it("keeps a vendor's word about its dates for a day at least (D-328)", () => {
+    const key = "vendors.availability";
+    expect(validateConfigDraft(key, { maxAgeDays: "14" }).value).toEqual({ maxAgeDays: 14 });
+    expect(validateConfigDraft(key, { maxAgeDays: "0" }).value).toBeUndefined();
+  });
+
   describe("the legal versions (D-231)", () => {
     it("edits both versions as text, refusing a blank one", () => {
       expect(isEditableConfigKey("legal.versions")).toBe(true);

@@ -16,7 +16,7 @@ import {
  */
 
 export type RuleGroupKey =
-  "hotels" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
+  "hotels" | "vendors" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
 
 /** One value of a stored setting, and how the page says it. */
 export interface RuleWords {
@@ -69,6 +69,17 @@ export const HOTEL_RULES: readonly RuleWords[] = [
     path: "maxHotelsPerDestination",
     name: "Hotels in each of them",
     show: count("hotel", "hotels"),
+  },
+];
+
+export const VENDOR_RULES: readonly RuleWords[] = [
+  {
+    group: "vendors",
+    setting: "vendors.availability",
+    path: "maxAgeDays",
+    name: "We ask a vendor about its dates again after",
+    note: "Counted from the day someone last asked",
+    show: days,
   },
 ];
 

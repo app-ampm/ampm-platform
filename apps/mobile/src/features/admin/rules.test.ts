@@ -83,6 +83,11 @@ describe("ruleGroups", () => {
     expect(paths.map(said)).toEqual(["10%", "5%", "15%", "3 days"]);
   });
 
+  it("says how long a vendor's word about its dates counts (D-328)", () => {
+    const value = CONFIG_REGISTRY["vendors.availability"].default;
+    expect(valueOf("vendors.availability", value, "maxAgeDays")).toBe("30 days");
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");
