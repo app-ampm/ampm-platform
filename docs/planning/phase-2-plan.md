@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 6 (slices 1a to 6d, D-304 to D-343) and the walk-through (7a, D-344) are built on their own branch, which leaves gate G2 (7b) for the testing phase; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** built. Modules 1 to 7 (slices 1a to 7a, D-304 to D-344) are on `main` and on production since 24 December 2026, with weddings switched off. Gate G2 (7b, D-346) was run the same day on a copy of its own; its fixes are on `test/weddings-gate-g2`.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -153,7 +153,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | **7a Walk-through**, built 24 December | Flows 3 to 6 on phone, tablet and web, with fixes. The sample wedding filled in completely. | AC-31.1, 32.1 (engaged rows) |
-| **7b Gate G2** | Load test with 100 staff on 40 weddings, the G2 test pack, a short guide for AMPM's team. Runs in the testing phase before launch (D-204). | AC-34.3, AMPM's scenarios 8, 9, 10, 17 |
+| **7b Gate G2**, run 24 December | Load test with 100 staff on 40 weddings, the G2 test pack, a short guide for AMPM's team. Results in §9. | AC-34.3, AMPM's scenarios 8, 9, 10, 17 |
 
 **Not in Phase 2:** guests, RSVP and sending invitations, menus, rooms and travel (Phase 3); run of show, readiness, incidents, artists, closing and final accounts (Phase 4). Online milestone payments and GST invoices are out of the first release (Q10, Q16). The build plan lists AC-36.5 under G2, but it tests final accounts, so it moves to G4.
 
@@ -331,6 +331,16 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 7a | Files in the demo's sample wedding | Three made-up ones, drawn by the platform itself, to open. |
 | 7a | Finance is not told on its home of an invoice that waits for its file | Left out. Finance is told by a notification; the home's numbers belong to the discovery launch and stay as they are until it is over. |
 | 7a | A phone's calendar has days a little narrower than 44 points | Left. Seven days have to fit side by side; each is 43 wide and 48 tall. |
+| 7b | A family's open question about a price changed to a newer price under their thumb | Fixed. The question belongs to the version it was asked about, and closes when another takes its place. |
+| 7b | A design or an invitation was approved by one press | Fixed. It is asked once more, as a price or a hotel is (D-250). |
+| 7b | A client's home did not show an agreement that waits, and sold a plan to one who had just said yes to full management | Fixed. The agreement comes first; after the yes the home and the Wedding tab say the wedding is being set up. |
+| 7b | The family's home named an approval due next week above an invoice due today | Fixed. Whichever is wanted first comes first. |
+| 7b | "Check the highlighted fields" stayed on screen after the form was put right | Fixed. It goes with the next message, or with its form. |
+| 7b | The same vendor for two functions read the same in approvals, questions and lists | Fixed. The function is named. |
+| 7b | Nothing said that a function is on a day outside the wedding's | Fixed. The form, the list and the function's page say so. It is still allowed: dates may be rough. |
+| 7b | The first visit downloaded 8.4 MB of script | Cut to 6.5 MB: only the icons in use, and the words of one language in the checks of forms. |
+| 7b | The app is one download, so a first visit on slow 4G takes about 13 seconds | Left. It is once for each new version, and later visits take 1 to 1.5 seconds. Splitting it by page is off on purpose (D-129). |
+| 7b | After an answer is written down for a family, the old row stays about a second | Left. It is right once the list is read again. |
 
 ## 7. What is needed from you and AMPM
 
@@ -359,3 +369,22 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 - Every acceptance case named above passes as an automated test. AC-06.1's checklists wait for their Phase 4 tables, and AC-06.2 is rewritten for the two equal representatives (Q5).
 - No cost, margin, quote, vendor contact or internal note appears in any client response, proven on the responses themselves.
 - `pnpm check`, the API e2e suite and the generated authorisation suite are green on every slice.
+
+## 9. Gate G2, 24 December 2026
+
+Run on a copy of its own on the developer's Mac, never on production. Every person and wedding in it is made up.
+
+| What was checked | Result |
+|---|---|
+| Flows 3 to 6 on phone, tablet and web, as a client, both representatives, a demo, a prospect and each staff role | They run from an accepted agreement to signed contracts. 20 faults found, 19 fixed and 1 left (the main ones are in §6) |
+| AC-34.3: 100 staff on 40 weddings, 50 seconds | 6,565 answers, no error; 95% in under 40 ms (limit 400) and 99% in under 61 ms |
+| AC-34.3: a dashboard on 4G (9 Mbps) | 2.9 s on a first visit, 0.9 s after it (limit 3) |
+| The same on slow 4G (1.6 Mbps) | About 13.5 s on a first visit, over the limit; 1.0 to 1.5 s after it |
+| No cost, margin, quote, contact or note reaches a client | 130 raw answers searched for planted secrets: none |
+| One family and another's wedding, on the same client account (AC-06.3) | Every address of a family's answers 404, by a test that finds the addresses itself |
+| Clients on 275 staff addresses | All 404 |
+| WCAG 2.1 AA on 63 pages, by axe | One kind of finding left, on purpose: links whose spoken name says more than their text |
+
+To run the load test again, see the head of `apps/api/scripts/wedding-load.ts`. It refuses any database whose name does not end in `_load`.
+
+**Not covered:** a real phone with a screen reader, and AMPM's own pilot wedding. AC-31.3 (renaming a status label) has no test, as labels are in the code and nobody can rename one.
