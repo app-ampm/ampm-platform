@@ -4,6 +4,10 @@
     "slug": "ampm",
     "owner": "appampms-team",
     "version": "1.0.0",
+    "runtimeVersion": { "policy": "fingerprint" },
+    "updates": {
+      "url": "https://u.expo.dev/12e09a54-20c5-47bf-9133-d6af1319bfd4"
+    },
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "ampm",
