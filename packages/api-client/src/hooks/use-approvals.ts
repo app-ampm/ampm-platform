@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   approvalEvidence,
   documentLinkView,
@@ -11,10 +11,12 @@ import {
   type ApprovalUpdateRequest,
   type DocumentLinkView,
   type StaffApproval,
+  type WeddingApprovalStanding,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { APPROVALS_QUERY_KEY } from "./approval-keys";
+import { APPROVALS_QUERY_KEY, approvalStandingKey } from "./approval-keys";
+import { countsAfter, moveInLists } from "./approval-lists";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { proposalCommentsQueryKey } from "./use-proposal-thread";
 import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
@@ -94,6 +96,17 @@ export function useProposalApproval(
 /** The approval a write is about, and the record it moves. */
 type WrittenApproval = Pick<StaffApproval, "id" | "recordId">;
 
+/** What the write answered, put wherever the team reads this approval, so no page shows it as it was until it is read again. */
+function keepAnswered(queryClient: QueryClient, approval: StaffApproval): void {
+  queryClient.setQueryData([...APPROVALS_QUERY_KEY, approval.id], approval);
+  moveInLists(queryClient, APPROVALS_QUERY_KEY, approval);
+  queryClient.setQueryData<WeddingApprovalStanding>(
+    approvalStandingKey(approval.wedding.id),
+    (standing) =>
+      standing && { ...standing, counts: countsAfter(standing.counts, approval.status) },
+  );
+}
+
 /**
  * One write to an approval. An answer moves the proposal it is about and that proposal's enquiry, or a line of the
  * wedding's budget and its vendor, so all are read again; and after a refusal too, since the family may have answered first.
@@ -112,7 +125,7 @@ function useApprovalWrite<Given extends object>(
         body,
         schema: staffApproval,
       }),
-    onSuccess: (approval) => queryClient.setQueryData([...APPROVALS_QUERY_KEY, id], approval),
+    onSuccess: (approval) => keepAnswered(queryClient, approval),
     onSettled: () => {
       for (const queryKey of [
         APPROVALS_QUERY_KEY,

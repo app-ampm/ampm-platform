@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { RequestReviewScreen } from "@/features/hotel-info-requests/request-review-screen";
+import { teamScreen } from "@/areas/team";
+
+const RequestReviewScreen = teamScreen("RequestReviewScreen");
 
 export default function RequestReviewRoute() {
   const { requestId } = useLocalSearchParams<{ requestId: string }>();

@@ -10,6 +10,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
+import { countsAfter, moveInLists } from "./approval-lists";
 import { CLIENT_WEDDINGS_QUERY_KEY } from "./use-client-weddings";
 import { approvalsSearch, type ApprovalsQuery } from "./use-approvals";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
@@ -22,6 +23,8 @@ import { proposalCommentsQueryKey } from "./use-proposal-thread";
  * reads them; `canDecide` says whether this reader may answer now. Who at AMPM wrote an answer down, and the
  * message kept with it, never come this far.
  */
+
+const CLIENT_COUNTS_KEY = [...CLIENT_APPROVALS_QUERY_KEY, "counts"] as const;
 
 /**
  * The family's approvals: what waits for them, soonest day first; what is settled, newest first.
@@ -42,7 +45,7 @@ export function useClientApprovals(query: ApprovalsQuery = {}, options: CursorLi
 export function useClientApprovalCounts(options: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<ApprovalCounts>({
-    queryKey: [...CLIENT_APPROVALS_QUERY_KEY, "counts"],
+    queryKey: CLIENT_COUNTS_KEY,
     queryFn: ({ signal }) => api.get("/approvals/counts", approvalCounts, signal),
     enabled: options.enabled ?? true,
   });
@@ -71,8 +74,14 @@ export function useDecideApproval({ id, recordId }: Pick<ClientApproval, "id" | 
   return useMutation<ClientApproval, Error, ApprovalDecisionInput>({
     mutationFn: (body) =>
       api.request(`/approvals/${id}/decision`, { method: "POST", body, schema: clientApproval }),
-    onSuccess: (approval) =>
-      queryClient.setQueryData([...CLIENT_APPROVALS_QUERY_KEY, id], approval),
+    onSuccess: (approval) => {
+      queryClient.setQueryData([...CLIENT_APPROVALS_QUERY_KEY, id], approval);
+      queryClient.setQueryData<ApprovalCounts>(
+        CLIENT_COUNTS_KEY,
+        (counts) => counts && countsAfter(counts, approval.status),
+      );
+      moveInLists(queryClient, CLIENT_APPROVALS_QUERY_KEY, approval);
+    },
     onSettled: () => {
       for (const queryKey of [
         CLIENT_APPROVALS_QUERY_KEY,

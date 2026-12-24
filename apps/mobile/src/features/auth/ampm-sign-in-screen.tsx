@@ -3,6 +3,8 @@ import { useState } from "react";
 
 import { Button, Row, SignInLayout } from "@ampm/ui";
 
+import { useAreaAhead } from "@/areas/use-area-ahead";
+
 import { AccessHelpLink } from "./access-help-link";
 import { ClientSignInForm } from "./client-sign-in-form";
 import { NewHereCard } from "./new-here-card";
@@ -77,6 +79,7 @@ export function AmpmSignInScreen() {
   const [audience, setAudience] = useState<Audience>("client");
   const team = useAmpmSignIn();
   const client = useAmpmClientSignIn();
+  useAreaAhead(audience === "team" ? "staff" : "client");
   if (audience === "client") {
     return <ClientSignInScreen signIn={client} onTeamSignIn={() => setAudience("team")} />;
   }

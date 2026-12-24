@@ -1,9 +1,9 @@
 import { View } from "react-native";
 
-import type { HotelDetailView } from "@ampm/core";
-import { Skeleton, Text } from "@ampm/ui";
+import { Text } from "@ampm/ui";
 
 import { HotelPicture } from "../hotels/hotel-picture";
+import { HotelStandIn } from "./hotel-stand-in";
 import type { EnquiryHotel } from "./use-enquiry-hotel";
 
 export interface EnquiryPictureProps extends EnquiryHotel {
@@ -11,17 +11,18 @@ export interface EnquiryPictureProps extends EnquiryHotel {
   readonly line: string;
 }
 
-function PictureOf({ hotel }: { readonly hotel: HotelDetailView | undefined }) {
+function PictureOf({ hotel, isReading }: Pick<EnquiryHotel, "hotel" | "isReading">) {
   // Behind the plate, which stands at its foot.
-  if (!hotel) return <Skeleton className="absolute inset-0" />;
-  return <HotelPicture hotel={hotel} className="absolute inset-0" />;
+  const place = "absolute inset-0";
+  if (!hotel) return <HotelStandIn isReading={isReading} className={place} />;
+  return <HotelPicture hotel={hotel} className={place} />;
 }
 
 /** The hotel at the head of an enquiry at a desk: its picture, with its name and the stay on a plate. */
-export function EnquiryPicture({ hotel, name, line }: EnquiryPictureProps) {
+export function EnquiryPicture({ hotel, isReading, name, line }: EnquiryPictureProps) {
   return (
     <View className="h-80 justify-end overflow-hidden rounded-3xl p-6">
-      <PictureOf hotel={hotel} />
+      <PictureOf hotel={hotel} isReading={isReading} />
       <View className="max-w-full self-start rounded-bar bg-surface px-6 pb-3.5 pt-3">
         <Text
           variant="title"

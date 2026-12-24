@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { RequestDetailScreen } from "@/features/consultancy/request-detail-screen";
+import { clientScreen } from "@/areas/client";
+
+const RequestDetailScreen = clientScreen("RequestDetailScreen");
 
 export default function RequestDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

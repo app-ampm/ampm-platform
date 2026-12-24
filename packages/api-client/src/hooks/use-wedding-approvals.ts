@@ -7,10 +7,8 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { APPROVALS_QUERY_KEY } from "./approval-keys";
+import { APPROVALS_QUERY_KEY, approvalStandingKey } from "./approval-keys";
 
-/** Under the approvals' own key, so whatever moves an approval has these counts read again. */
-const standingKey = (projectId: string) => [...APPROVALS_QUERY_KEY, "wedding", projectId] as const;
 const path = (projectId: string) => `/approvals-admin/weddings/${projectId}`;
 
 /**
@@ -25,7 +23,7 @@ export function useWeddingApprovalStanding(
 ) {
   const api = useApiClient();
   return useQuery<WeddingApprovalStanding>({
-    queryKey: standingKey(projectId),
+    queryKey: approvalStandingKey(projectId),
     queryFn: ({ signal }) => api.get(path(projectId), weddingApprovalStanding, signal),
     enabled: options.enabled ?? true,
   });

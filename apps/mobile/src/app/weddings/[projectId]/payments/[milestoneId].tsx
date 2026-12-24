@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { MilestoneScreen } from "@/features/wedding-payments/milestone-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const MilestoneScreen = teamScreen("MilestoneScreen");
 
 export default function WeddingMilestoneRoute() {
   const { projectId, milestoneId } = useLocalSearchParams<{

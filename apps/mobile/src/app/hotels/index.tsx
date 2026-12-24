@@ -1,8 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { HotelsScreen } from "@/features/hotels/hotels-screen";
+import { clientScreen } from "@/areas/client";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 import { firstParam } from "@/navigation/params";
+
+const HotelsScreen = clientScreen("HotelsScreen");
 
 /** The number of guests a link asks for, when it is one. */
 function guestCount(value: string | undefined): number | undefined {

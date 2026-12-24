@@ -5,6 +5,8 @@ import { ACTIVATION_ERRORS, SIGN_IN_ERRORS, type InvitationPreview } from "@ampm
 import { useInvitationPreview } from "@ampm/api-client";
 import { Button, SignInLayout, Stack, Stepper, Text, useAnnounce } from "@ampm/ui";
 
+import { useAreaAhead } from "@/areas/use-area-ahead";
+
 import { EnrollForm, SpareCodesForm } from "./authenticator-forms";
 import { ClientCodeStep } from "./client-code-step";
 import { InlineAlert } from "./inline-alert";
@@ -129,6 +131,7 @@ function StaffStepForm({ activation }: { readonly activation: AmpmActivation }) 
 /** A staff invitation (D-142): the password, the authenticator, then the spare codes. */
 function StaffActivation({ token, invitation }: StepsProps) {
   const activation = useAmpmActivation(token);
+  useAreaAhead("staff");
   const step = activation.phase.kind;
   return (
     <SignInLayout
@@ -189,6 +192,7 @@ function ClientStep({ activation }: { readonly activation: AmpmClientActivation 
  */
 function ClientActivation({ token, invitation }: StepsProps) {
   const activation = useAmpmClientActivation(token);
+  useAreaAhead("client");
   return (
     <SignInLayout
       testID="activate"

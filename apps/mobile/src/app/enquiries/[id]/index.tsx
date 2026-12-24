@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { StaffEnquiryDetailScreen } from "@/features/consultancy-admin/enquiry-detail-screen";
+import { teamScreen } from "@/areas/team";
 import { parseQueueAssignee, parseQueueStage } from "@/features/consultancy-admin/queue-filter";
+
+const StaffEnquiryDetailScreen = teamScreen("StaffEnquiryDetailScreen");
 
 export default function StaffEnquiryDetailRoute() {
   const { id, stage, assignee } = useLocalSearchParams<{

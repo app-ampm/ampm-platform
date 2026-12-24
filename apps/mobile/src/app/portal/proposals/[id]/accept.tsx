@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { ProposalAcceptScreen } from "@/features/consultancy/proposal-accept-screen";
+import { clientScreen } from "@/areas/client";
+
+const ProposalAcceptScreen = clientScreen("ProposalAcceptScreen");
 
 export default function ProposalAcceptRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

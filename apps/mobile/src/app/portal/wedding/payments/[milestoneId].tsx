@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { WeddingPaymentScreen } from "@/features/portal/wedding-payment-screen";
+import { clientScreen } from "@/areas/client";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const WeddingPaymentScreen = clientScreen("WeddingPaymentScreen");
 
 export default function PortalPaymentRoute() {
   const { milestoneId } = useLocalSearchParams<{ milestoneId: string }>();

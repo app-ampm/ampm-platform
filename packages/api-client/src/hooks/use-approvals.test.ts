@@ -68,6 +68,8 @@ vi.mock("@tanstack/react-query", () => {
     useQueryClient: () => ({
       invalidateQueries: ({ queryKey }: { queryKey: unknown }) => seen.invalidated.push(queryKey),
       setQueryData: (...set: unknown[]) => seen.cached.push(set),
+      // No list has been read yet; what an answer does to one that has is `approval-lists.test.ts`.
+      getQueryCache: () => ({ findAll: () => [] }),
     }),
   };
 });
@@ -177,11 +179,12 @@ describe("writing to an approval", () => {
       `/approvals/${ID}/decision`,
     ],
   ])("sends %s and keeps what comes back", async (_what, useHook, body, method, path) => {
+    seen.answer = { id: ID, status: "submitted", wedding: { id: WEDDING } };
     const { mutationFn, onSuccess } = useMutationOf(useHook);
     const answer = await mutationFn(body);
     expect(seen.sent).toEqual([[path, { method, body }]]);
     onSuccess(answer);
-    expect(seen.cached).toEqual([[expect.arrayContaining([ID]), answer]]);
+    expect(seen.cached[0]).toEqual([expect.arrayContaining([ID]), answer]);
   });
 
   it("reads the proposal, its enquiry and its comments again, after a refusal too", () => {

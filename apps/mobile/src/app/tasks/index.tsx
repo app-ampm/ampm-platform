@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { TasksScreen } from "@/features/tasks/tasks-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const TasksScreen = teamScreen("TasksScreen");
 
 /** TW-70, the team's tasks: `?wedding=<id>` opens on one wedding's, `?who=mine` on the reader's own. */
 export default function TasksRoute() {

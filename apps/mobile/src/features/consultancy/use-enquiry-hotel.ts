@@ -18,11 +18,13 @@ export function enquiryHotelName(enquiry: AskedHotel | undefined): string {
 export interface EnquiryHotel {
   /** The hotel itself, for its picture; undefined until it arrives, and for good when it is refused. */
   readonly hotel: HotelDetailView | undefined;
+  /** The hotel is still on its way. False with no hotel means there will be none to show. */
+  readonly isReading: boolean;
   readonly name: string;
 }
 
 /** The hotel an enquiry is about: its name from the enquiry, its picture through the shared hotel query. */
 export function useEnquiryHotel(enquiry: AskedHotel): EnquiryHotel {
-  const { data: hotel } = useHotel(enquiry.hotelId);
-  return { hotel, name: enquiryHotelName(enquiry) };
+  const { data: hotel, isPending } = useHotel(enquiry.hotelId);
+  return { hotel, isReading: isPending, name: enquiryHotelName(enquiry) };
 }

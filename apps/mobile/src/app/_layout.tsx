@@ -1,27 +1,17 @@
 import "../global.css";
 
-import { GildaDisplay_400Regular } from "@expo-google-fonts/gilda-display";
-import {
-  Manrope_400Regular,
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
-} from "@expo-google-fonts/manrope";
-import { RozhaOne_400Regular } from "@expo-google-fonts/rozha-one";
-import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ApiProvider } from "@ampm/api-client";
-import { fontFaces } from "@ampm/tokens";
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
+import { useAppFonts } from "@/lib/app-fonts";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
@@ -38,20 +28,8 @@ reportUncaughtErrors();
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
 export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
 
-/** Festival Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
-const FONTS = {
-  [fontFaces.display]: RozhaOne_400Regular,
-  [fontFaces.quote]: GildaDisplay_400Regular,
-  [fontFaces.sans]: Manrope_400Regular,
-  [fontFaces.sansMedium]: Manrope_500Medium,
-  [fontFaces.sansSemibold]: Manrope_600SemiBold,
-  [fontFaces.sansBold]: Manrope_700Bold,
-  [fontFaces.sansExtrabold]: Manrope_800ExtraBold,
-};
-
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(FONTS);
-  const ready = fontsLoaded || fontError !== null;
+  const hasFonts = useAppFonts();
 
   // Restore a kept session (a refresh on the web, a restart on a phone, D-231) before the first screen,
   // so the entry route never sends a signed-in person to sign-in. Client-only, in an effect.
@@ -61,10 +39,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (ready && restored) void SplashScreen.hideAsync();
-  }, [ready, restored]);
+    if (hasFonts && restored) void SplashScreen.hideAsync();
+  }, [hasFonts, restored]);
 
-  if (!ready || !restored) return null;
+  if (!hasFonts || !restored) return null;
 
   return (
     <ApiProvider

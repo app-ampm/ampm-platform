@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { WeddingDesignScreen } from "@/features/portal/wedding-design-screen";
+import { clientScreen } from "@/areas/client";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const WeddingDesignScreen = clientScreen("WeddingDesignScreen");
 
 export default function PortalDesignRoute() {
   const { designId, wedding } = useLocalSearchParams<{ designId: string; wedding?: string }>();
