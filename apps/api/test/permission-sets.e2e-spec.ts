@@ -80,6 +80,18 @@ describe("Permission sets (e2e)", () => {
         .send({ value }),
     );
 
+  it("gives a set a capability the catalog gained after this database was set up", async () => {
+    const capabilityKey = "creative.approvals.read:assigned";
+    await prisma.grantableCapability.deleteMany({ where: { capabilityKey } });
+
+    const made = await http()
+      .post("/admin/permission-sets")
+      .set("authorization", await sa())
+      .send({ name: "Approval readers", capabilityIds: [capabilityKey] })
+      .expect(201);
+    expect(made.body.data.capabilities.map((c: { id: string }) => c.id)).toEqual([capabilityKey]);
+  });
+
   it("delivers a set's capabilities to a role holder, through attach, detach and delete", async () => {
     const admin = await sa();
 

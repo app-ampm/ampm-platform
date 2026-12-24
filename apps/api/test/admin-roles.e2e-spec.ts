@@ -104,6 +104,21 @@ describe("Admin roles (e2e)", () => {
       .expect(404);
   });
 
+  it("gives a role a capability the catalog gained after this database was set up", async () => {
+    // As on a server set up some releases ago: the code knows the capability, its table does not.
+    const capabilityKey = "creative.approvals.read:all";
+    await prisma.grantableCapability.deleteMany({ where: { capabilityKey } });
+    const capabilityIds = [capabilityKey, "admin.configurations.update:all"];
+
+    const made = await http()
+      .post("/admin/roles")
+      .set("authorization", await sa())
+      .send({ name: "Reads approvals", capabilityIds })
+      .expect(201);
+    const held = made.body.data.capabilities.map((c: { id: string }) => c.id);
+    expect(held.sort()).toEqual([...capabilityIds].sort());
+  });
+
   it("lists every assignable role (system first) with resolved capabilities", async () => {
     const admin = await sa();
     const made = await http()

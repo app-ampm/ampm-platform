@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { capabilityRowIds } from "../capability-rows.js";
 
 /** A role with the capability keys it grants directly (permission sets land in slice 6b). */
 export interface RoleRow {
@@ -104,26 +105,12 @@ export class PrismaRolesRepository extends RolesRepository {
     client: Prisma.TransactionClient,
   ): Promise<void> {
     await client.roleGrant.deleteMany({ where: { roleId } });
-    const wanted = [...new Set(capabilityKeys)];
-    if (wanted.length === 0) return;
-    const capabilities = await client.grantableCapability.findMany({
-      where: { capabilityKey: { in: wanted } },
-      select: { id: true, capabilityKey: true },
-    });
-    // The service has already validated every key against the code catalog, so a shortfall means the
-    // grantable_capabilities table is behind the catalog. Fail closed and surface the drift rather than
-    // silently persist a partial grant (which would also make the audit's after-image a lie).
-    if (capabilities.length !== wanted.length) {
-      const found = new Set(capabilities.map((capability) => capability.capabilityKey));
-      const missing = wanted.filter((key) => !found.has(key));
-      throw new Error(
-        `grantable_capabilities is missing ${missing.length} catalog capability(ies) [${missing.join(", ")}]; run the seed (pnpm --filter api db:seed)`,
-      );
-    }
+    const capabilityIds = await capabilityRowIds(client, capabilityKeys);
+    if (capabilityIds.length === 0) return;
     await client.roleGrant.createMany({
-      data: capabilities.map((capability) => ({
+      data: capabilityIds.map((grantableCapabilityId) => ({
         roleId,
-        grantableCapabilityId: capability.id,
+        grantableCapabilityId,
         createdBy,
       })),
     });
