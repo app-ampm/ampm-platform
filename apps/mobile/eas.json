@@ -32,6 +32,7 @@
     "preview": {
       "extends": "base",
       "distribution": "internal",
+      "channel": "preview",
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_API_URL": "https://app.ampmverse.com/_api",
@@ -50,6 +51,7 @@
     "production": {
       "extends": "base",
       "autoIncrement": true,
+      "channel": "production",
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://app.ampmverse.com/_api",

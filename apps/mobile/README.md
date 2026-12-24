@@ -66,4 +66,37 @@ npx eas-cli@latest build --platform ios --profile testflight --auto-submit
 
 Always name the profile. Without it, EAS builds and submits the store app.
 
+### Over-the-air updates (D-348)
+
+A new build is only needed when the phone's own part of the app changes. Screens, wording, logic, pictures and fonts go straight to the installed app through EAS Update, in AMPM's Expo project. Run it from a checkout of `main`, with its dependencies installed:
+
+```bash
+pnpm --filter mobile send-update preview "What changed"
+```
+
+`preview` is the app in TestFlight and the Android test build, `production` the store app. Add `--check` to see what would happen and send nothing. Put the server live first when the change needs it: the app asks the production API, and a phone with the new screens cannot wait for it.
+
+**When a phone gets it.** The app looks for an update each time it starts, downloads it behind the open screen, and shows it at the next start. So a tester closes the app fully, opens it, leaves it open for about half a minute, then closes and opens it again. Closed too early, it finishes the download next time. An app that only waits in the background keeps the old version.
+
+**What still needs a build.** A new or updated native package, which includes every Expo package patch, the icon, the splash screen, the app's name, permissions, and anything else in `app.json`, `app.config.ts` or a config plugin. Nobody has to remember the list: each build carries a fingerprint of its native part (`runtimeVersion`, tuned in `fingerprint.config.js`), a phone takes only updates with the same one, and `send-update` refuses when no build on that channel has it. Builds up to TestFlight build 7 have no update code in them and never get one.
+
+**Always use the command, never `eas update` itself.** `eas update` does not read the build profile's settings in `eas.json`, so the app would come out looking for its API on `localhost`. The command passes them, ignores this machine's `.env`, clears Metro's cache, and sends only committed code that is on `main`.
+
+**Before sending,** open the app from the same code on a simulator, up to its first screen. A crash at the start is the one fault that can lock people out, and the phone only sometimes saves itself (tried on 24 December 2026):
+
+- It crashes before its first screen: the phone drops that version for good and opens the last one that worked.
+- It crashes just after: the phone counts the version as working and the app quits at every start. It then looks for a newer update for five seconds before it quits, so a fix gets through: the app quits once more and the next start is good. On a slow connection it may never finish, and the way out is to install the app again.
+
+**Taking one back.** Send an earlier version again, from `apps/mobile`. It goes out like any other update, in seconds, since nothing is built. The first command lists the versions with their group ids:
+
+```bash
+npx eas-cli@latest update:list --branch preview
+```
+
+```bash
+npx eas-cli@latest update:republish --group <group id> --message "Back to the version before"
+```
+
+**Rules and limits.** Apple and Google allow this for fixes and improvements, not for turning the app into something else than was reviewed. Expo's free plan covers 1,000 phones updated a month and has no charges beyond it. Whoever can publish in AMPM's Expo team can change the app on every phone, so keep that team small and its sign-ins on two-step verification. Expo's signing of updates, which would close this, needs its Production plan.
+
 `build.base.pnpm` in `eas.json` must match `packageManager` in the root `package.json`. Do not add `corepack` there: with a set Node version, EAS then installs its own pnpm over Corepack's and the build stops.
