@@ -5,7 +5,10 @@
 // handling and the web's live region. Playwright on the Expo web export covers whole flows later.
 
 // Lucide's `react-native` export condition points at its ESM build; Jest takes the CommonJS one instead.
-const lucide = "<rootDir>/../../node_modules/lucide-react-native/dist/cjs/lucide-react-native.js";
+const lucide = {
+  "^lucide-react-native/icons/(.*)$":
+    "<rootDir>/../../node_modules/lucide-react-native/dist/cjs/icons/$1.js",
+};
 
 /** @type {import("jest").Config} */
 export default {
@@ -23,7 +26,7 @@ export default {
       setupFiles: ["<rootDir>/jest.setup.cjs"],
       // Testing Library's async wait limit (findBy*, waitFor): set after the framework, see the file.
       setupFilesAfterEnv: ["<rootDir>/jest.after-env.cjs"],
-      moduleNameMapper: { "^lucide-react-native$": lucide },
+      moduleNameMapper: lucide,
     },
     {
       displayName: "web",
@@ -37,7 +40,7 @@ export default {
         // React Native 0.87 dropped this module; Expo's Metro sends it to react-native-web's registry
         // on the web (expo/cli withMetroMultiPlatform), and react-native-svg's web build imports it.
         "^@react-native/assets-registry/registry(\\.js)?$": "react-native-web/asset-registry",
-        "^lucide-react-native$": lucide,
+        ...lucide,
       },
     },
   ],
