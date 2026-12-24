@@ -34,6 +34,15 @@ describe("TabBar", () => {
     expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
   });
 
+  it("keeps a view under every pill, so Android still knows it is round when its tab opens", async () => {
+    await renderWithProviders(
+      <TabBar items={CLIENT_TABS} activeKey="hotels" onSelect={() => undefined} />,
+    );
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab.children[0]).toHaveProp("collapsable", false);
+    }
+  });
+
   it("reports the pressed tab's key, locked tabs included", async () => {
     const onSelect = jest.fn();
     await renderWithProviders(<TabBar items={CLIENT_TABS} activeKey="home" onSelect={onSelect} />);

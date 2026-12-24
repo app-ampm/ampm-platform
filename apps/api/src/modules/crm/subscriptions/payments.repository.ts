@@ -44,7 +44,8 @@ export interface PaymentWriteData {
   readonly currency: string;
   readonly method: PaymentMethod;
   readonly provider: string | null;
-  readonly providerRef: string;
+  /** Null on a transfer only awaited: neither the gateway nor Finance has given it a reference. */
+  readonly providerRef: string | null;
   readonly reference: string | null;
   readonly status: PaymentStatus;
   readonly paidAt: Date | null;
@@ -60,6 +61,14 @@ export interface GatewayOrderRow {
   readonly amount: Prisma.Decimal;
   readonly currency: string;
   readonly createdAt: Date;
+}
+
+/** A payment towards a plan that nobody has finished: an unpaid online order, or an awaited transfer. */
+export interface OpenAttemptRow {
+  readonly id: string;
+  readonly status: PaymentStatus;
+  readonly method: PaymentMethod;
+  readonly providerRef: string | null;
 }
 
 export interface PaymentListFilters {
@@ -148,12 +157,41 @@ export class PaymentsRepository {
     await client.payment.update({ where: { id }, data: { status: "failed" } });
   }
 
+  /** The payments towards a subscription that are still open (D-305). */
+  async openAttempts(
+    subscriptionId: string,
+    client: Prisma.TransactionClient,
+  ): Promise<OpenAttemptRow[]> {
+    return client.payment.findMany({
+      where: {
+        relatedType: "subscription",
+        relatedId: subscriptionId,
+        status: { in: ["initiated", "pending"] },
+        deletedAt: null,
+      },
+      select: { id: true, status: true, method: true, providerRef: true },
+    });
+  }
+
+  /** Cancels an open attempt, unless its status changed since it was read; whether it did. */
+  async markCancelled(
+    { id, status }: Pick<OpenAttemptRow, "id" | "status">,
+    client: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const { count } = await client.payment.updateMany({
+      where: { id, status },
+      data: { status: "cancelled" },
+    });
+    return count === 1;
+  }
+
+  /** The ledger, newest first. A cancelled payment is no money and nothing to wait for: left out (D-305). */
   async list(
     filters: PaymentListFilters,
     limit: number,
     cursor?: string,
   ): Promise<{ rows: PaymentRow[]; nextCursor: string | null }> {
-    const where: Prisma.PaymentWhereInput = { deletedAt: null };
+    const where: Prisma.PaymentWhereInput = { deletedAt: null, status: { not: "cancelled" } };
     // The whole ledger leaves demo accounts out, as the subscription report does (D-127); one account
     // asked for by id lists its own payments, demo or not.
     if (filters.accountId) where.accountId = filters.accountId;

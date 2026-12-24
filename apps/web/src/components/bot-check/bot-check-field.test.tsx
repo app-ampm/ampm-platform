@@ -46,6 +46,21 @@ describe("bot check field", () => {
     expect(html).not.toContain("token-1");
   });
 
+  it("shows AMPM's own check itself, since it has no widget, as tall as one (D-334)", () => {
+    const states: [BotCheck, string][] = [
+      [{ status: "checking", own: true }, COPY.checking],
+      [{ status: "passed", token: "token-2", own: true }, COPY.passed],
+    ];
+    for (const [check, words] of states) {
+      const html = render(check);
+      expect(html).toContain('<div id="bot-check"></div>');
+      expect(html).toMatch(/<p id="bot-check-status" class="[^"]*min-h-16[^"]*">/);
+      expect(html).toContain(`${words}</p>`);
+      expect(html).not.toContain("sr-only");
+      expect(html).not.toContain("token-2");
+    }
+  });
+
   it("announces a failed check as a notice, with a way to run it again", () => {
     const html = render({ status: "failed" });
     expect(html).toContain('<div id="bot-check"></div>');

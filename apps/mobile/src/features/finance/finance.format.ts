@@ -63,7 +63,7 @@ export function paidWithLabel(method: PaymentMethod): string {
 
 const STATE_LABEL: Record<PaymentStatus, string> = {
   initiated: "Not finished",
-  pending: "On its way",
+  pending: "Waiting",
   succeeded: "Paid",
   failed: "Didn’t go through",
   refunded: "Paid back",
@@ -89,7 +89,7 @@ export function paymentForLabel(purpose: PaymentPurpose): string {
   return FOR_LABEL[purpose];
 }
 
-/** The last payment towards a plan: "Not finished, online", or that nobody has tried. */
+/** The last payment towards a plan: "Waiting, bank transfer", or that nobody has tried. */
 export function lastAttemptLabel(row: SubscriptionReportRow): string {
   if (!row.lastPayment) return "None yet";
   const { method, status } = row.lastPayment;

@@ -9,7 +9,7 @@ import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
-import { ME_SUBSCRIBER } from "../portal/portal.fixtures";
+import { ENDED_PLAN, ME_ENDED, ME_SUBSCRIBER } from "../portal/portal.fixtures";
 import {
   DECISION_ROUTE,
   ENQUIRY,
@@ -169,6 +169,25 @@ describe("a client whose wedding is on hold", () => {
     expect(await screen.findByTestId("wedding-stop")).toBeOnTheScreen();
     expect(screen.queryByTestId("proposal-accept")).toBeNull();
   });
+
+  it.each([
+    ["the enquiry", <RequestDetailScreen key="enquiry" enquiryId={ENQUIRY_ID} />],
+    ["the proposal", <ProposalScreen key="proposal" proposalId={PROPOSAL_ID} />],
+    ["the list", <RequestsListScreen key="list" />],
+  ])(
+    "reads the wedding's reason on %s, not to renew, when their plan has ended too",
+    async (_, at) => {
+      const enquiry = { [`GET /consultancy/enquiries/${ENQUIRY_ID}`]: ok(ENQUIRY_DETAIL) };
+      const api = enquiryDetailApi({
+        ...routes({ ...enquiry, "GET /crm/portal/plan": ok(ENDED_PLAN) }),
+        "GET /me": ok(onWedding(ME_ENDED)),
+      });
+      await renderWithApi(at, api);
+      expect(await screen.findByTestId("wedding-stop")).toBeOnTheScreen();
+      expect(screen.queryByTestId("read-only-note")).toBeNull();
+      expect(screen.queryByTestId("proposal-accept")).toBeNull();
+    },
+  );
 
   it("hears why when the wedding was put on hold while the page was open", async () => {
     let weddings: FakeResponse = ok({ items: [{ ...WEDDING, status: "planning" }] });

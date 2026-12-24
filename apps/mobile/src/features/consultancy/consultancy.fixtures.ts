@@ -71,6 +71,7 @@ export const HOTEL: HotelDetailView = {
 export const ENQUIRY: HotelEnquiryClientView = {
   id: ENQUIRY_ID,
   hotelId: HOTEL_ID,
+  hotelName: "The Lake Pavilion",
   projectId: null,
   status: "client_decision",
   dateFrom: "2027-02-12",
@@ -98,6 +99,7 @@ export const CLOSED_ENQUIRY: HotelEnquiryClientView = {
   ...ENQUIRY,
   id: CLOSED_ENQUIRY_ID,
   hotelId: OTHER_HOTEL_ID,
+  hotelName: "The Amber Court",
   status: "closed",
   outcome: "no_availability",
   dateFrom: "2027-02-28",

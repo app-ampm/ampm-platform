@@ -3,6 +3,7 @@ import {
   errors,
   indiaDay,
   type ManualPaymentRequest,
+  type PortalBankTransferResponse,
   type SubscriptionCreateRequest,
   type SubscriptionCreateResponse,
   type SubscriptionListQuery,
@@ -12,15 +13,16 @@ import {
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma, type PaymentStatus } from "../../../generated/prisma/client.js";
-import { AuditService } from "../../../policy/audit.service.js";
 import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { toClientMoney } from "../../../common/money.js";
 import { PAYMENT_ADAPTER, type PaymentAdapter } from "./payment.adapter.js";
-import { PaymentsRepository, type PaymentWriteData } from "./payments.repository.js";
+import { PaymentAttemptsService } from "./payment-attempts.service.js";
+import { gatewayPaymentData, manualPaymentData, type PlanPayment } from "./payment-data.js";
+import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository, type PlanRow } from "./plans.repository.js";
 import { SubscriptionActivationService } from "./subscription-activation.service.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
-import { SubscriptionsRepository, type SubscriptionRow } from "./subscriptions.repository.js";
+import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { toSubscriptionView } from "./subscriptions.view.js";
 
 /**
@@ -47,7 +49,7 @@ export class SubscriptionsService {
     private readonly payments: PaymentsRepository,
     private readonly plans: PlansRepository,
     private readonly activation: SubscriptionActivationService,
-    private readonly audit: AuditService,
+    private readonly attempts: PaymentAttemptsService,
     private readonly prisma: PrismaService,
     @Inject(PAYMENT_ADAPTER) private readonly adapter: PaymentAdapter,
   ) {}
@@ -56,30 +58,54 @@ export class SubscriptionsService {
     request: SubscriptionCreateRequest,
     actorId: string,
   ): Promise<SubscriptionCreateResponse> {
-    const plan = await this.plans.findActiveById(request.planId);
-    if (!plan) throw errors.notFound("No such plan");
-    if (!(await this.subscriptions.accountExists(request.accountId))) {
-      throw errors.notFound("No such account");
-    }
-    // Reuse an existing pending subscription for this account + plan: a retried purchase (e.g. after an
-    // earlier order call failed) picks it back up rather than orphaning or duplicating it.
-    const subscriptionId =
-      (await this.subscriptions.findPendingForAccountPlan(request.accountId, plan.id)) ??
-      (await this.createPendingSubscription(request, plan, actorId));
-    // ...and that subscription's still-open order, so a repeated purchase mints no second one (D-149).
-    const orderId =
-      (await this.openOrderFor(subscriptionId, plan)) ??
-      (await this.createOrder(request.accountId, subscriptionId, plan, actorId));
+    const started = await this.startPlan(request, actorId);
+    // The subscription's still-open order, so a repeated purchase mints no second one (D-149).
+    const orderId = (await this.openOrderFor(started)) ?? (await this.createOrder(started));
+    await this.attempts.payOnline(started.subscriptionId, orderId);
     return {
-      subscriptionId,
+      subscriptionId: started.subscriptionId,
       status: "pending_payment",
       order: {
         provider: this.adapter.provider,
         orderId,
-        amount: toClientMoney(plan.priceAmount),
+        amount: toClientMoney(started.plan.priceAmount),
         keyId: this.adapter.keyId,
       },
     };
+  }
+
+  /**
+   * Start a purchase to be paid by bank transfer (D-305): the pending subscription, and a payment that
+   * waits for the money instead of a gateway order. Finance records the transfer when it arrives, which
+   * activates the plan as ever (`recordManualPayment`).
+   */
+  async createByTransfer(
+    request: SubscriptionCreateRequest,
+    actorId: string,
+  ): Promise<PortalBankTransferResponse> {
+    const started = await this.startPlan(request, actorId);
+    await this.attempts.awaitTransfer(started);
+    return { subscriptionId: started.subscriptionId, status: "pending_payment" };
+  }
+
+  /**
+   * The account's pending subscription to the plan, a new one unless one already waits: a retried purchase
+   * (e.g. after an earlier order call failed) picks it back up rather than orphaning or duplicating it.
+   */
+  private async startPlan(
+    request: SubscriptionCreateRequest,
+    actorId: string,
+  ): Promise<PlanPayment> {
+    const { accountId } = request;
+    const plan = await this.plans.findActiveById(request.planId);
+    if (!plan) throw errors.notFound("No such plan");
+    if (!(await this.subscriptions.accountExists(accountId))) {
+      throw errors.notFound("No such account");
+    }
+    const subscriptionId =
+      (await this.subscriptions.findPendingForAccountPlan(accountId, plan.id)) ??
+      (await this.createPendingSubscription(request, plan, actorId));
+    return { accountId, subscriptionId, plan, actorId };
   }
 
   /**
@@ -87,7 +113,7 @@ export class SubscriptionsService {
    * that is payable, made for the plan's current price, and less than ORDER_REUSE_MS old. Null means a
    * new order: the price changed, the order was paid, or it is too old to hand out again.
    */
-  private async openOrderFor(subscriptionId: string, plan: PlanRow): Promise<string | null> {
+  private async openOrderFor({ subscriptionId, plan }: PlanPayment): Promise<string | null> {
     const latest = await this.payments.latestGatewayOrder(subscriptionId);
     if (!latest || !PAYABLE.has(latest.status)) return null;
     const recent = Date.now() - latest.createdAt.getTime() < ORDER_REUSE_MS;
@@ -96,21 +122,15 @@ export class SubscriptionsService {
   }
 
   /** Mints a gateway order for the subscription and records its initiated payment; the order id. */
-  private async createOrder(
-    accountId: string,
-    subscriptionId: string,
-    plan: PlanRow,
-    actorId: string,
-  ): Promise<string> {
+  private async createOrder(started: PlanPayment): Promise<string> {
+    const { plan, subscriptionId } = started;
     // The gateway order is a network call, kept outside the transaction; card data never touches AMPM.
     const order = await this.adapter.createOrder({
       amountMinor: toClientMoney(plan.priceAmount).minor,
       currency: plan.currency,
       receipt: subscriptionId,
     });
-    await this.recordPayment(
-      gatewayPaymentData(accountId, subscriptionId, plan, order.orderId, actorId),
-    );
+    await this.attempts.record(gatewayPaymentData(started, order.orderId));
     return order.orderId;
   }
 
@@ -138,33 +158,6 @@ export class SubscriptionsService {
   }
 
   /**
-   * Create a payment and its audit in one transaction — payments are RESTRICTED-FINANCE records, so
-   * every create and change is audited with before/after (permission-matrix §9); this is the codebase's
-   * first finance-table audit.
-   */
-  private async recordPayment(data: PaymentWriteData): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const paymentId = await this.payments.create(data, tx);
-      await this.audit.record(
-        {
-          action: "create",
-          entityType: "payment",
-          entityId: paymentId,
-          after: {
-            status: data.status,
-            purpose: data.purpose,
-            method: data.method,
-            amount: data.amount.toString(),
-            // What Finance typed, on a payment recorded by hand: the trail shows what was entered (D-262).
-            ...(data.reference === null ? {} : { reference: data.reference, paidAt: data.paidAt }),
-          },
-        },
-        tx,
-      );
-    });
-  }
-
-  /**
    * Record a manual bank transfer against a pending subscription (TW-14, Finance), then run the same
    * activation step as the webhook (AC-02.4). The amount comes from the plan, not the request; the bank's
    * reference is kept with the payment, and a day still to come is refused (D-262). Runs in the recorder's
@@ -188,7 +181,8 @@ export class SubscriptionsService {
     if (!plan) throw errors.conflict("The subscription's plan is no longer available");
     const providerRef = `manual_${subscriptionId}`;
     try {
-      await this.recordPayment(manualPaymentData(sub, plan, providerRef, request, actorId));
+      const payment = { accountId: sub.accountId, subscriptionId, plan, actorId };
+      await this.attempts.record(manualPaymentData(payment, providerRef, request));
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         throw errors.conflict("A manual payment is already recorded for this subscription");
@@ -217,68 +211,10 @@ export class SubscriptionsService {
   }
 }
 
-/** The inbound, client-visible gateway payment a purchase records (initiated until the webhook lands). */
-function gatewayPaymentData(
-  accountId: string,
-  subscriptionId: string,
-  plan: PlanRow,
-  orderId: string,
-  actorId: string,
-): PaymentWriteData {
-  return {
-    accountId,
-    direction: "inbound",
-    counterpartyType: "client",
-    purpose: "subscription",
-    relatedType: "subscription",
-    relatedId: subscriptionId,
-    amount: plan.priceAmount,
-    currency: plan.currency,
-    method: "gateway",
-    provider: "razorpay",
-    providerRef: orderId,
-    reference: null,
-    status: "initiated",
-    paidAt: null,
-    recordedBy: null,
-    clientVisible: true,
-    createdBy: actorId,
-  };
-}
-
 /** Money received has a day that has come: a date after today in India is a slip of the keyboard (D-262). */
 function assertReceived(paidAt: string | undefined): void {
   if (paidAt === undefined || indiaDay(new Date(paidAt)) <= indiaDay(new Date())) return;
   throw errors.validation([
     { path: "paidAt", message: "The day the payment was received can't be in the future" },
   ]);
-}
-
-/** The inbound, client-visible manual payment Finance records (already succeeded, off-gateway). */
-function manualPaymentData(
-  sub: SubscriptionRow,
-  plan: PlanRow,
-  providerRef: string,
-  request: ManualPaymentRequest,
-  actorId: string,
-): PaymentWriteData {
-  return {
-    accountId: sub.accountId,
-    direction: "inbound",
-    counterpartyType: "client",
-    purpose: "subscription",
-    relatedType: "subscription",
-    relatedId: sub.id,
-    amount: plan.priceAmount,
-    currency: plan.currency,
-    method: request.method,
-    provider: null,
-    providerRef,
-    reference: request.reference,
-    status: "succeeded",
-    paidAt: request.paidAt ? new Date(request.paidAt) : new Date(),
-    recordedBy: actorId,
-    clientVisible: true,
-    createdBy: actorId,
-  };
 }

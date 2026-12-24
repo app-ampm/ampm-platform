@@ -565,7 +565,7 @@ erDiagram
         string provider
         string provider_ref
         string reference "nullable; the bank's reference on a payment recorded by hand (D-262)"
-        string status "enum initiated / pending / succeeded / failed / refunded / cancelled"
+        string status "enum initiated / pending / succeeded / failed / refunded / cancelled; a plan has one open attempt, initiated or pending, and the rest are cancelled (D-305)"
         datetime paid_at
         uuid recorded_by FK
         uuid refund_of_payment_id FK

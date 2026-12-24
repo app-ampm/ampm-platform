@@ -12,6 +12,7 @@ import { defineJob } from "../../../jobs/job.types.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
+import { PaymentAttemptsService } from "./payment-attempts.service.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 
@@ -31,6 +32,7 @@ export const subscriptionUnpaidJob = defineJob("crm.subscription.unpaid_sweep", 
 export class SubscriptionUnpaidService implements OnModuleInit {
   constructor(
     private readonly subscriptions: SubscriptionsRepository,
+    private readonly attempts: PaymentAttemptsService,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
@@ -76,6 +78,7 @@ export class SubscriptionUnpaidService implements OnModuleInit {
         data,
       );
       if (count !== 1) return false;
+      await this.attempts.closeOpen(id, tx);
       await this.audit.record(
         {
           action: "update",

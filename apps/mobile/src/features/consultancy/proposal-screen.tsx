@@ -6,7 +6,6 @@ import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@am
 
 import { BackLink } from "@/components/back-link";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
-import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -17,7 +16,9 @@ import { ProposalPaper } from "./proposal-paper";
 import { ProposalThread } from "./proposal-thread";
 import { OtherVersions, ProposalChanges, ReplacedNote } from "./proposal-versions";
 import { isThreadOpen } from "./proposal.format";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { ReadOnlyNote } from "./read-only-note";
+import { enquiryHotelName } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 
 interface ProposalProps {
   readonly proposal: HotelProposalClientView;
@@ -33,7 +34,7 @@ function enquiryHref(proposal: HotelProposalClientView | undefined): Href {
 function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientView | undefined }) {
   const { isWide } = useWindowClass();
   const back = useBackTo(enquiryHref(proposal));
-  const { name } = useEnquiryHotel(proposal?.hotelId ?? "");
+  const name = enquiryHotelName(useHotelEnquiry(proposal?.enquiryId ?? "").data);
   const subtitle = proposal ? `The hotel’s proposal, version ${proposal.versionNumber}` : undefined;
   if (!isWide) return <ScreenHeader title={name} subtitle={subtitle} onBack={back} />;
   return (
@@ -62,7 +63,7 @@ function ProposalBody({ proposal }: ProposalProps) {
   const { isWide } = useWindowClass();
   const versions = useHotelProposals(proposal.enquiryId).data?.items ?? [];
   const stop = useWeddingStops()(useHotelEnquiry(proposal.enquiryId).data?.projectId);
-  const isReadOnly = stop !== null;
+  const isReadOnly = useIsReadOnly() || stop !== null;
   const paper = <ProposalPaper proposal={proposal} isOnItsPage isReadOnly={isReadOnly} />;
   const replaced = <ReplacedNote proposal={proposal} versions={versions} />;
   const changes = <ProposalChanges proposal={proposal} versions={versions} />;
@@ -71,7 +72,7 @@ function ProposalBody({ proposal }: ProposalProps) {
   if (!isWide)
     return (
       <Stack gap={4}>
-        <WeddingStopNote stop={stop} />
+        <ReadOnlyNote stop={stop} />
         {replaced}
         {paper}
         {changes}
@@ -81,7 +82,7 @@ function ProposalBody({ proposal }: ProposalProps) {
     );
   return (
     <Stack gap={5}>
-      <WeddingStopNote stop={stop} />
+      <ReadOnlyNote stop={stop} />
       <Columns ratios={[1.2, 1]} gap={5.5} align="start">
         <Stack gap={5}>
           {comments}

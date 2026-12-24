@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import {
   useCompletePayment,
+  usePortalBankTransfer,
   usePortalSubscribe,
   useRefreshPortalPlan,
   useVerifyPayment,
@@ -9,24 +10,27 @@ import {
 import { type SubscriptionOrder } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
+import { messageOf } from "@/features/auth/refusal-text";
+
 import { paymentPhase, type PaymentPhase } from "./portal.format";
 import { openRazorpayCheckout, RazorpayCheckoutDismissedError } from "./razorpay-checkout";
 
 interface Pending {
   readonly subscriptionId: string;
-  readonly order: SubscriptionOrder;
+  /** The order to pay online; none while the plan waits for a bank transfer. */
+  readonly order: SubscriptionOrder | null;
 }
 
 export interface PlanPurchase {
   readonly phase: PaymentPhase;
-  /** The subscription is being created (the pay button shows it is busy). */
+  /** The way of paying is being set up: the plan and its order, or its bank transfer. */
   readonly subscribing: boolean;
   /** The pending payment is the dev stub, so the pay control reads as a demo (not a resumable checkout). */
   readonly demo: boolean;
   readonly subscribe: () => void;
-  /** Starts the plan for a bank transfer: Finance then sees it as not paid, and no checkout opens. */
+  /** Starts the plan for a bank transfer: Finance then sees it waits for one, and no checkout opens. */
   readonly payByTransfer: () => void;
-  /** The client chose a bank transfer; paying online instead turns it off. */
+  /** The client chose a bank transfer; paying online instead (`subscribe`) turns it off. */
   readonly byTransfer: boolean;
   readonly completePayment: () => void;
 }
@@ -47,18 +51,22 @@ interface CheckoutTools {
  * result, the plan is read again: a UPI payment can be approved after the client has closed it, and then
  * Razorpay's webhook has opened the plan.
  */
-function takeHostedPayment(target: Pending, planName: string, tools: CheckoutTools): void {
+function takeHostedPayment(
+  { subscriptionId, order }: Pending,
+  planName: string,
+  tools: CheckoutTools,
+): void {
   const { verify, refresh, toast } = tools;
-  if (isStubOrder(target.order)) return; // the stub completes through the dev endpoint, not checkout
+  if (!order || isStubOrder(order)) return; // the stub completes through the dev endpoint, not checkout
   openRazorpayCheckout({
-    keyId: target.order.keyId,
-    orderId: target.order.orderId,
-    amount: target.order.amount,
+    keyId: order.keyId,
+    orderId: order.orderId,
+    amount: order.amount,
     description: planName,
   })
     .then((result) =>
       verify.mutate(
-        { subscriptionId: target.subscriptionId, ...result },
+        { subscriptionId, ...result },
         {
           onError: () => toast.show({ title: "We could not confirm your payment", tone: "danger" }),
         },
@@ -72,18 +80,29 @@ function takeHostedPayment(target: Pending, planName: string, tools: CheckoutToo
 }
 
 /** Starts the plan as a pending subscription, to be paid online or by a bank transfer. */
-function useStartPlan(planId: string, onStarted: (target: Pending, byTransfer: boolean) => void) {
+function useStartPlan(planId: string, onStarted: (target: Pending) => void) {
   const toast = useToast();
-  const subscribe = usePortalSubscribe();
-  const start = (byTransfer: boolean): void =>
-    subscribe.mutate(
-      { planId },
-      {
-        onSuccess: ({ subscriptionId, order }) => onStarted({ subscriptionId, order }, byTransfer),
-        onError: () => toast.show({ title: "Could not start the subscription", tone: "danger" }),
-      },
-    );
-  return { start, starting: subscribe.isPending };
+  const online = usePortalSubscribe();
+  const transfer = usePortalBankTransfer();
+  const onError = (error: unknown) =>
+    toast.show({
+      title: "Could not start the subscription",
+      description: messageOf(error),
+      tone: "danger",
+    });
+  return {
+    startOnline: () =>
+      online.mutate(
+        { planId },
+        { onSuccess: ({ subscriptionId, order }) => onStarted({ subscriptionId, order }), onError },
+      ),
+    startTransfer: () =>
+      transfer.mutate(
+        { planId },
+        { onSuccess: ({ subscriptionId }) => onStarted({ subscriptionId, order: null }), onError },
+      ),
+    starting: online.isPending || transfer.isPending,
+  };
 }
 
 /**
@@ -98,16 +117,13 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
   const verify = useVerifyPayment();
   const checkout: CheckoutTools = { verify, refresh: useRefreshPortalPlan(), toast };
   const [pending, setPending] = useState<Pending | null>(null);
-  const [byTransfer, setByTransfer] = useState(false);
-  const { start, starting } = useStartPlan(planId, (target, transfer) => {
+  const { startOnline, startTransfer, starting } = useStartPlan(planId, (target) => {
     setPending(target);
-    setByTransfer(transfer);
-    if (!transfer) takeHostedPayment(target, planName, checkout);
+    takeHostedPayment(target, planName, checkout);
   });
 
   const completePayment = (): void => {
-    if (!pending) return;
-    setByTransfer(false);
+    if (!pending?.order) return;
     if (!isStubOrder(pending.order)) {
       takeHostedPayment(pending, planName, checkout); // reopen a closed checkout
       return;
@@ -123,10 +139,10 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
   return {
     phase: paymentPhase(pending?.subscriptionId ?? null, settling),
     subscribing: starting,
-    demo: pending ? isStubOrder(pending.order) : false,
-    subscribe: () => start(false),
-    payByTransfer: () => start(true),
-    byTransfer,
+    demo: pending?.order ? isStubOrder(pending.order) : false,
+    subscribe: startOnline,
+    payByTransfer: startTransfer,
+    byTransfer: pending !== null && pending.order === null,
     completePayment,
   };
 }

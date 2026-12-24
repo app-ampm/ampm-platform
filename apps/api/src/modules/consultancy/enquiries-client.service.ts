@@ -27,7 +27,7 @@ import { demoRequestNote } from "./demo-request-note.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
-import { EnquiryInsightsRepository, NO_ANSWER } from "./enquiry-insights.repository.js";
+import { EnquiryInsightsRepository, NO_CLIENT_EXTRAS } from "./enquiry-insights.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
@@ -94,10 +94,7 @@ export class EnquiriesClientService {
       request,
       summary: null,
     });
-    return {
-      kind: "enquiry",
-      enquiry: toEnquiryClientView(row, await this.insights.answerFor(row.id)),
-    };
+    return { kind: "enquiry", enquiry: await this.view(row) };
   }
 
   async listOwn(
@@ -107,9 +104,9 @@ export class EnquiriesClientService {
     const { userId } = this.gate(principal, "hotel_assistance", false);
     const accountId = await this.accountIdOrThrow(userId);
     const { rows, nextCursor } = await this.enquiries.listForAccount(accountId, query);
-    const answers = await this.insights.answersFor(rows.map((row) => row.id));
+    const extras = await this.insights.clientExtrasFor(rows);
     return {
-      items: rows.map((row) => toEnquiryClientView(row, answers.get(row.id) ?? NO_ANSWER)),
+      items: rows.map((row) => toEnquiryClientView(row, extras.get(row.id) ?? NO_CLIENT_EXTRAS)),
       nextCursor,
     };
   }
@@ -119,7 +116,7 @@ export class EnquiriesClientService {
     const accountId = await this.accountIdOrThrow(userId);
     const row = await this.requireOwn(id, accountId);
     const events = await this.events.listByEnquiry(row.id);
-    return toEnquiryClientDetailView(row, await this.insights.answerFor(row.id), events);
+    return toEnquiryClientDetailView(row, await this.insights.clientExtrasOf(row), events);
   }
 
   async updateOwnNote(
@@ -133,10 +130,7 @@ export class EnquiriesClientService {
     await this.weddingGate.assertWritable(principal, "hotel_assistance", row.projectId);
     if (isTerminalEnquiry(row.status)) throw errors.conflict("A closed enquiry is read-only");
     await this.enquiries.updateNotesClient(id, request.notesClient, userId);
-    return toEnquiryClientView(
-      await this.requireOwn(id, accountId),
-      await this.insights.answerFor(id),
-    );
+    return this.view(await this.requireOwn(id, accountId));
   }
 
   /**
@@ -155,10 +149,11 @@ export class EnquiriesClientService {
       throw errors.conflict("This enquiry can no longer be withdrawn");
     }
     await this.withdrawal.withdraw(principal, current);
-    return toEnquiryClientView(
-      await this.requireOwn(id, accountId),
-      await this.insights.answerFor(id),
-    );
+    return this.view(await this.requireOwn(id, accountId));
+  }
+
+  private async view(row: EnquiryRow): Promise<HotelEnquiryClientView> {
+    return toEnquiryClientView(row, await this.insights.clientExtrasOf(row));
   }
 
   private async requireOwn(id: string, accountId: string): Promise<EnquiryRow> {

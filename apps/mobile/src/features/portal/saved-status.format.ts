@@ -30,6 +30,12 @@ const AVAILABLE = { label: "Available", tone: "success" } as const;
 const PROPOSAL = { label: "Proposal", tone: "danger", icon: "clock" } as const;
 const ASKED = { label: "Asked hotel", tone: "warning" } as const;
 
+/** A proposal that waited for an answer their plan no longer lets them give: theirs to read, not gold. */
+export const PROPOSAL_TO_READ: SavedStatus = {
+  chip: { label: "Proposal", tone: "info" },
+  line: "They have your dates. Their proposal is here to read.",
+};
+
 function askedLine(submittedAt: string | null, now: Date): string {
   return submittedAt ? `We asked on ${formatShortDay(submittedAt, now)}.` : "We’re asking them.";
 }

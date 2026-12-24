@@ -10,7 +10,7 @@ import type {
 import { toClientMoney } from "../../common/money.js";
 
 import type { EnquiryEventRow } from "./enquiry-events.repository.js";
-import type { EnquiryAnswer, EnquiryStaffExtras } from "./enquiry-insights.repository.js";
+import type { EnquiryClientExtras, EnquiryStaffExtras } from "./enquiry-insights.repository.js";
 import type { EnquiryRow } from "./enquiries.repository.js";
 
 /**
@@ -31,16 +31,20 @@ function dateOnly(date: Date): string {
 /** What a client view adds to the shared fields: their standing answer (D-250), or the day to give one by. */
 export function toEnquiryClientView(
   row: EnquiryRow,
-  { proposalAnswer, answerBy }: EnquiryAnswer,
+  { hotelName, proposalAnswer, answerBy }: EnquiryClientExtras,
 ): HotelEnquiryClientView {
-  return { ...clientFieldsOf(row), proposalAnswer, answerBy };
+  return { ...clientFieldsOf(row, hotelName), proposalAnswer, answerBy };
 }
 
-/** The CLIENT-class fields both audiences read. */
-function clientFieldsOf(row: EnquiryRow): Omit<HotelEnquiryClientView, keyof EnquiryAnswer> {
+/** The fields both audiences read. */
+function clientFieldsOf(
+  row: EnquiryRow,
+  hotelName: string | null,
+): Omit<HotelEnquiryClientView, "proposalAnswer" | "answerBy"> {
   return {
     id: row.id,
     hotelId: row.hotelId,
+    hotelName,
     projectId: row.projectId,
     status: row.status,
     dateFrom: dateOnly(row.dateFrom),
@@ -73,10 +77,9 @@ export function toEnquiryStaffView(
   extras: EnquiryStaffExtras,
 ): HotelEnquiryStaffView {
   const base: HotelEnquiryStaffView = {
-    ...clientFieldsOf(row),
+    ...clientFieldsOf(row, extras.hotelName),
     accountId: row.accountId,
     accountName: extras.accountName,
-    hotelName: extras.hotelName,
     requestedByUserId: row.requestedByUserId,
     assignedUserId: row.assignedUserId,
     assignedUserName: extras.assignedUserName,
@@ -111,11 +114,11 @@ export function toEnquiryEventView(event: EnquiryEventRow): HotelEnquiryEventVie
 
 export function toEnquiryClientDetailView(
   row: EnquiryRow,
-  answer: EnquiryAnswer,
+  extras: EnquiryClientExtras,
   events: readonly EnquiryEventRow[],
 ): HotelEnquiryClientDetailView {
   return {
-    ...toEnquiryClientView(row, answer),
+    ...toEnquiryClientView(row, extras),
     events: events.filter((event) => !event.internalOnly).map(toEnquiryEventClientView),
   };
 }

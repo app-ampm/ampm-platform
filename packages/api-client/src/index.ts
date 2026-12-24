@@ -25,6 +25,7 @@ export {
   type StaffAccess,
   type StaffAccessSource,
 } from "./staff-access";
+export { requestBotChallenge } from "./bot-check"; // AMPM's own check, when Turnstile fails (D-334)
 export { useRequestAccessHelp, useSubmitEnquiry } from "./hooks/use-submit-enquiry";
 export { LEADS_QUERY_KEY, useLeads } from "./hooks/use-leads";
 export * from "./hooks/accounts"; // client accounts, their contacts, and who may sign in
@@ -92,6 +93,7 @@ export {
   type CursorPage,
 } from "./hooks/use-cursor-list";
 export * from "./hooks/use-plan-admin"; // plan administration (TW-92) and the public catalogue
+export { usePortalBankTransfer } from "./hooks/use-portal-bank-transfer";
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";

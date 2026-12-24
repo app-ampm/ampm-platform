@@ -6,8 +6,9 @@ import { useWaitingApprovalOf } from "@/features/approvals/use-waiting-approval-
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 
 import { isSettled } from "../consultancy/enquiry.format";
+import { useIsReadOnly } from "../consultancy/use-is-read-only";
 import { isAnswerDue } from "./next-step";
-import { answerDue, savedStatus, type SavedStatus } from "./saved-status.format";
+import { answerDue, PROPOSAL_TO_READ, savedStatus, type SavedStatus } from "./saved-status.format";
 
 export interface EnquiryStatus {
   /** Where it stands, as `savedStatus` says it, or that its wedding is on hold. */
@@ -40,7 +41,8 @@ function useAsked() {
 /**
  * Where the client's enquiries stand, their weddings' standing with them (D-307): one on a wedding on hold
  * says that, and asks for no answer until AMPM starts again; one that somebody else of the family decides, or
- * that they have said yes to already, says whose turn it is (D-318). A settled one stays settled.
+ * that they have said yes to already, says whose turn it is (D-318). Once their plan has ended, a proposal
+ * that waited for their answer is there to read (D-310). A settled one stays settled.
  *
  *   const { statusOf, isDue } = useEnquiryStatus();
  *   statusOf(enquiry, new Date()).line // "Your wedding is on hold."
@@ -48,7 +50,9 @@ function useAsked() {
 export function useEnquiryStatus(): EnquiryStatus {
   const stopOf = useWeddingStops();
   const askedOf = useAsked();
+  const isReadOnly = useIsReadOnly();
   const isDue: EnquiryStatus["isDue"] = (enquiry, now) =>
+    !isReadOnly &&
     isAnswerDue(enquiry, now) &&
     stopOf(enquiry.projectId) === null &&
     askedOf(enquiry, now).turn === null;
@@ -57,6 +61,7 @@ export function useEnquiryStatus(): EnquiryStatus {
       if (!enquiry) return savedStatus(enquiry, now);
       const stop = isSettled(enquiry) ? null : stopOf(enquiry.projectId);
       if (stop) return { chip: { label: stop.chip, tone: "neutral" }, line: `${stop.title}.` };
+      if (isReadOnly && isAnswerDue(enquiry, now)) return PROPOSAL_TO_READ;
       const { turn, asked } = askedOf(enquiry, now);
       if (!turn) return savedStatus(asked, now);
       return {

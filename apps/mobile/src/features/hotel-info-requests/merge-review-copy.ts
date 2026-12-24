@@ -175,10 +175,6 @@ export const MERGE_REVIEW_COPY = {
     checklistHelp: "Keep it a draft until each of these is done.",
   },
   checklist: {
-    description: "A few words for clients",
-    destination: "A place that is switched on",
-    roomOrVenue: "At least one room or venue",
-    photo: "At least one photo clients can see",
     sevenFive: "Nothing the hotel said no to showing, unless there is a reason",
   },
 } as const;

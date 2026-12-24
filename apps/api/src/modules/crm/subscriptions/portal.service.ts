@@ -4,6 +4,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   errors,
   type DevCompletePaymentResponse,
+  type PortalBankTransferResponse,
   type PortalVerifyPaymentRequest,
   type PortalVerifyPaymentResponse,
   type SubscriptionCreateResponse,
@@ -42,20 +43,17 @@ export class PortalService {
   ) {}
 
   async subscribe(userId: string, planId: string): Promise<SubscriptionCreateResponse> {
-    const accountId = await this.accountIdForUser(userId);
-    // Q2: the client tells AMPM about the wedding before paying (the "Your wedding" step, D-218).
-    if (!(await weddingDetailsConfirmed(this.prisma, accountId))) {
-      throw errors.conflict("Tell us about your wedding before choosing a plan");
-    }
+    const accountId = await this.buyingAccount(userId);
     const result = await this.subscriptionsService.create({ accountId, planId }, userId);
-    // The staff purchase audits the subscription create via the interceptor, which does not fire for a
-    // client principal — so the client self-purchase audits its own subscription create here (§9).
-    await this.audit.record({
-      action: "create",
-      entityType: "subscription",
-      entityId: result.subscriptionId,
-      after: { status: result.status },
-    });
+    await this.auditStarted(result);
+    return result;
+  }
+
+  /** The same purchase, to be paid by bank transfer: no gateway order, and Finance sees it waits (D-305). */
+  async payByTransfer(userId: string, planId: string): Promise<PortalBankTransferResponse> {
+    const accountId = await this.buyingAccount(userId);
+    const result = await this.subscriptionsService.createByTransfer({ accountId, planId }, userId);
+    await this.auditStarted(result);
     return result;
   }
 
@@ -139,6 +137,28 @@ export class PortalService {
   /** A system-principal request context (a fresh request id), so an activation audits as SYS (AC-21). */
   private systemContext(name: string): RequestContext {
     return { requestId: randomUUID(), ip: null, principal: { type: "system", name }, access: null };
+  }
+
+  /** The caller's account, once it may buy: Q2, the wedding comes first ("Your wedding", D-218). */
+  private async buyingAccount(userId: string): Promise<string> {
+    const accountId = await this.accountIdForUser(userId);
+    if (!(await weddingDetailsConfirmed(this.prisma, accountId))) {
+      throw errors.conflict("Tell us about your wedding before choosing a plan");
+    }
+    return accountId;
+  }
+
+  /**
+   * The staff purchase audits the subscription create via the interceptor, which does not fire for a
+   * client principal, so the client self-purchase audits its own subscription create here (§9).
+   */
+  private async auditStarted(started: PortalBankTransferResponse): Promise<void> {
+    await this.audit.record({
+      action: "create",
+      entityType: "subscription",
+      entityId: started.subscriptionId,
+      after: { status: started.status },
+    });
   }
 
   /** The client's own account, derived from their contact row — never trusted from the request. */

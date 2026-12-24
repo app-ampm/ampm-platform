@@ -14,8 +14,10 @@ import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 import { HotelProfileFields } from "./hotel-profile-fields";
 import { HotelProfileSaveBar } from "./hotel-profile-save-bar";
 import { hotelDetailsHref, hotelRecordFacts } from "./hotel-record.format";
+import { SwitchOnSheet } from "./switch-on-sheet";
 import { useDestinationPermissions } from "./use-destination-permissions";
 import { useHotelProfileForm } from "./use-hotel-profile-form";
+import { useSwitchOn } from "./use-switch-on";
 
 /** What someone whose role changes no hotel is told, before they have typed anything. */
 const NOT_FOR_THIS_ROLE = {
@@ -38,10 +40,9 @@ function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
   const addDestination = useAddDestination();
   const form = useHotelProfileForm(hotel);
   const page = useUnsavedPage(form.isChanged);
-  const onSave = (): void =>
-    form.save((hotelId) =>
-      page.moveOn(() => (hotel ? back() : router.replace(hotelDetailsHref(hotelId)))),
-    );
+  const goOn = (hotelId: string): void =>
+    page.moveOn(() => (hotel ? back() : router.replace(hotelDetailsHref(hotelId))));
+  const switchOn = useSwitchOn(hotel, form, () => form.save(goOn));
   return (
     <Screen
       width="wide"
@@ -62,11 +63,12 @@ function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
           isNew={hotel === null}
           isChanged={form.isChanged}
           isSaving={form.isSaving}
-          onSave={onSave}
+          onSave={switchOn.onSave}
         />
       }
     >
       <HotelProfileFields form={form} hotel={hotel} onAddDestination={addDestination} />
+      <SwitchOnSheet {...switchOn.sheet} />
       <UnsavedSheet {...page} />
     </Screen>
   );
@@ -145,7 +147,7 @@ export interface HotelProfileScreenProps {
  * Adds a hotel to the catalogue, or changes one's profile, on a page of its own (H1.1b, D-178): who it
  * is, where it is and how guests reach it, who sees it, its event space, its food and drink, its booking
  * terms (internal) and, for someone who may set them, AMPM's rating and notes. Leaving asks first while
- * anything is not saved. The server derives the slug from the name (it never changes after) and checks
+ * anything is not saved, and so does switching it on for clients while something they need is missing. The server derives the slug from the name (it never changes after) and checks
  * every field again. Rooms, venues, contacts and photos have pages and forms of their own.
  *
  *   <HotelProfileScreen />                    // a new hotel

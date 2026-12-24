@@ -339,7 +339,7 @@ All limits fail closed under `hotel_form:*` keys, never the client sign-in keys.
 
 | Scope | Limit |
 | --- | --- |
-| Every code request | A Turnstile pass, checked for hostname and action, with a 5-second timeout |
+| Every code request | A Turnstile pass, checked for hostname and action, with a 5-second timeout; or, when Turnstile fails the visitor, a pass from AMPM's own check, good once for the same action (D-334) |
 | Per network | 10 code requests a minute, 60 a day |
 | Per mobile | A 30-second pause, then 5 an hour and 10 a day |
 | Per request | 20 code requests an hour, 50 a day; at most 10 verified people |
@@ -1411,7 +1411,7 @@ Update each in the same pull request as the slice that needs it.
 | **Photo rights.** Brand imagery, renders and photos of past weddings | Photos stay internal by default; "Show to clients" is decided per photo, only under a Yes to 7.5; GP-20 still applies |
 | **Privacy.** New data principals while the notice is a placeholder | Release waits for approved wording (HF-G2); masking and retention go through a Super Admin |
 | **In-app browsers** (WhatsApp, Gmail) may lose sessionStorage or the file picker | The browser matrix; an "open in your browser" hint; resuming takes one code |
-| **Outages.** Turnstile or the limiter failing blocks code requests and submits (fail closed) | Retry messages; autosaved drafts; alerts |
+| **Outages.** The limiter failing blocks code requests and submits (fail closed); Turnstile failing in the browser no longer does (D-334) | AMPM's own check in Turnstile's place; retry messages; autosaved drafts; alerts |
 | **Duplicates.** Name variants may produce duplicate hotels | Duplicate hints with name variants and deleted web addresses; "Merge into an existing hotel" at review |
 
 ---

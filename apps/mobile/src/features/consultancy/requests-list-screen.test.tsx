@@ -87,8 +87,8 @@ describe("RequestsListScreen", () => {
     expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
     expect(screen.getByText("Asked hotel")).toBeOnTheScreen();
     expect(screen.getAllByText("3 Nov")).toHaveLength(2);
-    // The second hotel is out of reach (404): the row keeps a general name, and says how it closed.
-    expect(screen.getByText("Your hotel")).toBeOnTheScreen();
+    // The second hotel is out of reach (404): the enquiry still names it, and says how it closed.
+    expect(screen.getByText("The Amber Court")).toBeOnTheScreen();
     expect(screen.getByText("28 Feb – 2 Mar, 1 guest")).toBeOnTheScreen();
     expect(screen.getByText("Not free")).toBeOnTheScreen();
   });
@@ -244,7 +244,7 @@ describe("RequestsListScreen at a desk", () => {
     });
     const closed = await card(CLOSED_ENQUIRY_ID);
     expect(closed.getByText("They aren’t free on your dates.")).toBeOnTheScreen();
-    await fireEvent.press(closed.getByRole("link", { name: "Try other dates, Your hotel" }));
+    await fireEvent.press(closed.getByRole("link", { name: "Try other dates, The Amber Court" }));
     expect(mockRouter.push).toHaveBeenLastCalledWith({
       pathname: "/portal/requests/new",
       params: { hotelId: OTHER_HOTEL_ID },

@@ -31,7 +31,9 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { ProposalAcceptFrame } from "./proposal-accept-frame";
 import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
 import { isExpiredForDecision } from "./proposal.format";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { ReadOnlyNote } from "./read-only-note";
+import { enquiryHotelName } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 import { useProposalAnswering } from "./use-proposal-answering";
 import { useProposalDecision } from "./use-proposal-decision";
 
@@ -134,15 +136,36 @@ function NothingToAccept({ proposal, stop }: AcceptProps & { readonly stop: Wedd
 
 const AcceptLoading = () => <Skeleton className="h-64 w-full" testID="accept-loading" />;
 
+/** It waits for an answer that their plan no longer lets them give: why, and the way to renew. */
+function CannotAccept({ proposal, name }: AcceptProps & { readonly name: string }) {
+  const back = useBackTo(proposalHref(proposal.id));
+  return (
+    <Stack gap={4} testID="accept-closed">
+      <Text variant="title" accessibilityRole="header">
+        You can’t answer this proposal just now
+      </Text>
+      <Text weight="semibold" tone="muted" className="md:text-lg">
+        {name}
+      </Text>
+      <ReadOnlyNote stop={null} />
+      <Button variant="secondary" onPress={back}>
+        Back to the proposal
+      </Button>
+    </Stack>
+  );
+}
+
 function AcceptQuestion({ proposal }: AcceptProps) {
   const enquiry = useHotelEnquiry(proposal.enquiryId);
   const milestones = useBookingMilestones(proposal.enquiryId);
-  const { name } = useEnquiryHotel(proposal.hotelId);
+  const name = enquiryHotelName(enquiry.data);
+  const isReadOnly = useIsReadOnly();
   const { approval, turn, stillNeeded } = useProposalAnswering(proposal);
   const stop = useWeddingStops()(enquiry.data?.projectId) ?? turn;
   const now = new Date();
   if (stop || proposal.status !== "shared" || isExpiredForDecision(proposal, now))
     return <NothingToAccept proposal={proposal} stop={stop} />;
+  if (isReadOnly) return <CannotAccept proposal={proposal} name={name} />;
   if (approval === undefined) return <AcceptLoading />;
   const deposit = depositDue(milestones.data?.items ?? []);
   return (

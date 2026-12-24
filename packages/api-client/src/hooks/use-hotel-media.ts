@@ -26,14 +26,18 @@ export function hotelMediaQueryKey(hotelId: string) {
 /**
  * One hotel's media assets as staff see them (`GET /media?ownerType=hotel&ownerId=`,
  * `hotels.hotel_media_rights_status.read`): every photo with its scan state, visibility and rights,
- * cursor-paginated. Staff-only, gated server-side.
+ * cursor-paginated. Staff-only, gated server-side. Pass `enabled: false` while nothing needs them.
  */
-export function useHotelMedia(hotelId: string) {
+export function useHotelMedia(
+  hotelId: string,
+  { enabled = true }: { readonly enabled?: boolean } = {},
+) {
   const api = useApiClient();
   return useQuery<MediaAssetPage>({
     queryKey: hotelMediaQueryKey(hotelId),
     queryFn: ({ signal }) =>
       api.get(`/media?ownerType=hotel&ownerId=${hotelId}`, mediaAssetPage, signal),
+    enabled,
   });
 }
 

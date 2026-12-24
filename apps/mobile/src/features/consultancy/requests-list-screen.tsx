@@ -15,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -22,13 +23,16 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { ASKING_CLOSED } from "./consultancy.format";
 import { EnquiryPaperCard, EnquiryRow } from "./enquiry-card";
 import { isSettled } from "./enquiry.format";
+import { ReadOnlyNote } from "./read-only-note";
+import { useIsReadOnly } from "./use-is-read-only";
 import { answerFirst } from "../portal/next-step";
 
 type Enquiries = ReturnType<typeof useHotelEnquiries>;
 
 /**
  * On a phone, the way to a new one from the list; a desk has the hotel pages beside it. Left out where
- * the list says what stands in the way (no plan yet, no connection): the new one would say it again.
+ * the page says what stands in the way (no plan, or one that ended; no connection): the new one would
+ * say it again.
  */
 function NewEnquiry() {
   const link = usePageLink();
@@ -129,6 +133,10 @@ function EnquiriesBody({ enquiries }: { readonly enquiries: Enquiries }) {
 export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { isWide } = useWindowClass();
   const enquiries = useHotelEnquiries();
+  const isReadOnly = useIsReadOnly();
+  // On no wedding in particular: the wedding on hold their access hangs on, where there is one.
+  const stop = useWeddingStops()(null);
+  const hasNew = !isWide && !enquiries.isError && !isReadOnly;
   return (
     <Screen
       width="split"
@@ -140,11 +148,12 @@ export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
             titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
             title="My enquiries"
             subtitle={isWide ? "We chase the hotels. You see where each one stands." : undefined}
-            trailing={isWide || enquiries.isError ? undefined : <NewEnquiry />}
+            trailing={hasNew ? <NewEnquiry /> : undefined}
           />
         </Stack>
       }
     >
+      <ReadOnlyNote stop={stop} />
       <EnquiriesBody enquiries={enquiries} />
     </Screen>
   );

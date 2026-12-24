@@ -31,6 +31,9 @@ describe("finance.format", () => {
   it("names the last payment, or says there was none", () => {
     expect(lastAttemptLabel(reportRowFixture({}))).toBe("Not finished, online");
     expect(lastAttemptLabel(reportRowFixture({ lastPayment: null }))).toBe("None yet");
+    const awaited = { method: "bank_transfer", status: "pending", paidAt: null } as const;
+    const lastPayment = { ...awaited, createdAt: "2026-11-15T04:07:35.000Z" };
+    expect(lastAttemptLabel(reportRowFixture({ lastPayment }))).toBe("Waiting, bank transfer");
   });
 
   it("says how it was paid and where it stands, in plain words", () => {

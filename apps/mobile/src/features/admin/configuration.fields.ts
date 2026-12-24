@@ -121,6 +121,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   ],
   "hotel.verification_policy": [
     { path: "maxAgeDays", label: "Rates count as old after, in days", kind: "int", min: 1 },
+    {
+      path: "dueSoonDays",
+      label: "We ask you to check them, days before",
+      kind: "int",
+      min: 1,
+      max: 365,
+      help: "From then on they show in Rates to check.",
+    },
   ],
   "legal.versions": [
     {

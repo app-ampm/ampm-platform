@@ -16,6 +16,7 @@ import {
   pagePress,
 } from "@ampm/ui";
 
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -25,6 +26,7 @@ import { useEnquiryStatus, type EnquiryStatus } from "../portal/use-enquiry-stat
 import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 
 export interface EnquiryCardProps {
   readonly enquiry: HotelEnquiryClientView;
@@ -35,14 +37,17 @@ interface EnquiryAction {
   readonly href: Href;
 }
 
-/** What the client can do about it from the list: finish it, answer it, try again, or look closer. */
-function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
-  if (enquiry.status === "draft")
+/**
+ * What the client can do about it from the list: finish it, answer it, try again, or look closer, which is
+ * all there is while their enquiries can only be read.
+ */
+function enquiryAction(enquiry: HotelEnquiryClientView, isReadOnly: boolean): EnquiryAction {
+  if (enquiry.status === "draft" && !isReadOnly)
     return {
       label: "Finish and send",
       href: { pathname: "/portal/requests/new", params: { draftId: enquiry.id } },
     };
-  if (enquiry.outcome === "no_availability")
+  if (enquiry.outcome === "no_availability" && !isReadOnly)
     return {
       label: "Try other dates",
       href: { pathname: "/portal/requests/new", params: { hotelId: enquiry.hotelId } },
@@ -58,7 +63,8 @@ function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
 function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
   const link = usePageLink();
   const { isDue } = useEnquiryStatus();
-  const action = enquiryAction(enquiry);
+  const stop = useWeddingStops()(enquiry.projectId);
+  const action = enquiryAction(enquiry, useIsReadOnly() || stop !== null);
   return (
     <Button
       variant={isDue(enquiry, new Date()) ? "primary" : "secondary"}
@@ -97,7 +103,7 @@ function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: stri
 /** One enquiry at a desk (Portal-Enquiries): the hotel, how far it has come, and what to do about it. */
 export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
   const { isDesktop } = useWindowClass();
-  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const { hotel, name } = useEnquiryHotel(enquiry);
   const { statusOf } = useEnquiryStatus();
   const step = enquiryStep(enquiry);
   const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
@@ -154,7 +160,7 @@ function rowStanding(
  */
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const link = usePageLink();
-  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const { hotel, name } = useEnquiryHotel(enquiry);
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
   const now = new Date();

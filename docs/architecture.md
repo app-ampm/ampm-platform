@@ -383,7 +383,7 @@ sequenceDiagram
     K->>A: Mark payment succeeded, subscription active, starts_at and ends_at from plan
     A->>A: Recompute entitlements, write audit events
     K->>N: Confirmation to client, notice to Sales
-    Note over A,K: Offline path. Finance records a bank transfer as a payment row and the same activation step runs
+    Note over A,K: Offline path. The client chooses bank transfer, and a pending payment waits for it with no order (D-305). Finance records the transfer as a payment row and the same activation step runs
 ```
 
 ### 7.2 RSVP submission through a family-group token (A-7)

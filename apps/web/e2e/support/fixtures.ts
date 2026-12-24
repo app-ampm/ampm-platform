@@ -45,6 +45,23 @@ export async function standInTurnstile(page: Page): Promise<void> {
   );
 }
 
+/** Turnstile's API, refusing every visitor with the code it gives one it takes for a robot. */
+const REFUSING_STUB = `window.turnstile = {
+  render(container, options) {
+    setTimeout(() => options["error-callback"]("300010"), 50);
+    return "e2e-refusing-widget";
+  },
+  reset() {},
+  remove() {},
+};`;
+
+/** Has Turnstile refuse the page's visitor instead of passing them (D-334). */
+export async function refuseInTurnstile(page: Page): Promise<void> {
+  await page.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/javascript", body: REFUSING_STUB }),
+  );
+}
+
 declare global {
   interface Window {
     /** What the stand-in drew each widget with (TURNSTILE_STUB). */

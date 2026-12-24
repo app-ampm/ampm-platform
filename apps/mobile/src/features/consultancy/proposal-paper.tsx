@@ -94,7 +94,7 @@ function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
 export interface ProposalPaperProps extends PaperProps {
   /** On the version's own page, which has the comments; elsewhere the card links to them. */
   readonly isOnItsPage?: boolean | undefined;
-  /** The enquiry can be read, not changed (its wedding is on hold): the answer is not asked for. */
+  /** It can be read, not changed: the answer is not asked for. */
   readonly isReadOnly?: boolean | undefined;
 }
 
