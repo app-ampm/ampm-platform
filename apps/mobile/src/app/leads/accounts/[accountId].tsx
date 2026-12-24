@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { AccountDetailScreen } from "@/features/accounts/account-detail-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const AccountDetailScreen = teamScreen("AccountDetailScreen");
 
 export default function AccountDetailRoute() {
   const { accountId } = useLocalSearchParams<{ accountId: string }>();

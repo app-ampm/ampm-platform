@@ -8,7 +8,6 @@ import {
   cn,
   focusRingStyles,
   Row,
-  Skeleton,
   StatusChip,
   Stepper,
   Text,
@@ -25,6 +24,7 @@ import { isWaitingOnClient } from "../portal/next-step";
 import { useEnquiryStatus, type EnquiryStatus } from "../portal/use-enquiry-status";
 import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
+import { HotelStandIn } from "./hotel-stand-in";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
 import { useIsReadOnly } from "./use-is-read-only";
 
@@ -103,7 +103,7 @@ function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: stri
 /** One enquiry at a desk (Portal-Enquiries): the hotel, how far it has come, and what to do about it. */
 export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
   const { isDesktop } = useWindowClass();
-  const { hotel, name } = useEnquiryHotel(enquiry);
+  const { hotel, isReading, name } = useEnquiryHotel(enquiry);
   const { statusOf } = useEnquiryStatus();
   const step = enquiryStep(enquiry);
   const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
@@ -116,7 +116,7 @@ export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
       {hotel ? (
         <HotelPhoto hotel={hotel} className="h-36 w-48 shrink-0 rounded-lg" />
       ) : (
-        <Skeleton className="h-36 w-48 shrink-0 rounded-lg" />
+        <HotelStandIn isReading={isReading} className="h-36 w-48 shrink-0 rounded-lg" />
       )}
       <View className="min-w-0 flex-1 gap-3">
         <EnquiryName enquiry={enquiry} name={name} />
@@ -160,7 +160,7 @@ function rowStanding(
  */
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const link = usePageLink();
-  const { hotel, name } = useEnquiryHotel(enquiry);
+  const { hotel, isReading, name } = useEnquiryHotel(enquiry);
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
   const now = new Date();
@@ -177,7 +177,7 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
       {hotel ? (
         <HotelPhoto hotel={hotel} className="h-16 w-14 shrink-0 rounded" />
       ) : (
-        <Skeleton className="h-16 w-14 shrink-0 rounded" />
+        <HotelStandIn isReading={isReading} className="h-16 w-14 shrink-0 rounded" />
       )}
       <View className="min-w-0 flex-1 gap-1">
         <Text weight="extrabold" numberOfLines={lines}>

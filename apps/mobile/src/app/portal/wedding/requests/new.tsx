@@ -2,7 +2,9 @@ import { useLocalSearchParams } from "expo-router";
 
 import { requestType } from "@ampm/core";
 
-import { NewRequestPage } from "@/features/portal/requests-pages";
+import { clientScreen } from "@/areas/client";
+
+const NewRequestPage = clientScreen("NewRequestPage");
 
 export default function PortalNewRequestRoute() {
   const params = useLocalSearchParams<{ wedding?: string; function?: string; kind?: string }>();

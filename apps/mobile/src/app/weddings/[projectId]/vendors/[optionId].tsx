@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { VendorOptionScreen } from "@/features/wedding-vendors/vendor-option-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const VendorOptionScreen = teamScreen("VendorOptionScreen");
 
 export default function WeddingVendorRoute() {
   const { projectId, optionId } = useLocalSearchParams<{ projectId: string; optionId: string }>();

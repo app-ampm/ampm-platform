@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { ChatThreadScreen } from "@/features/chat/chat-thread-screen";
+import { clientScreen } from "@/areas/client";
+
+const ChatThreadScreen = clientScreen("ChatThreadScreen");
 
 export default function ChatThreadRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
+import { clientScreen } from "@/areas/client";
 import { hotelIdsFrom, initialTarget } from "@/features/consultancy/assistance-request.form";
-import { AssistanceRequestScreen } from "@/features/consultancy/assistance-request-screen";
+
+const AssistanceRequestScreen = clientScreen("AssistanceRequestScreen");
 
 /** CP-07: `?hotelId=` (one hotel), `?hotelIds=a,b` (the compare table), `?destinationId=` (help me choose), `?draftId=` (finish a draft). */
 export default function NewRequestRoute() {

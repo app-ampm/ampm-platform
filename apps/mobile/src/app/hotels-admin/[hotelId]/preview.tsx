@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { HotelClientPreviewScreen } from "@/features/hotels-admin/hotel-client-preview-screen";
+import { teamScreen } from "@/areas/team";
+
+const HotelClientPreviewScreen = teamScreen("HotelClientPreviewScreen");
 
 export default function HotelClientPreviewRoute() {
   const { hotelId } = useLocalSearchParams<{ hotelId: string }>();

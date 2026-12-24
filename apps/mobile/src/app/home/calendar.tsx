@@ -1,5 +1,7 @@
-import { CalendarScreen } from "@/features/calendar/calendar-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const CalendarScreen = teamScreen("CalendarScreen");
 
 /** TW-02, the team's calendar. */
 export default function CalendarRoute() {

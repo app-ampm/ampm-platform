@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { HotelMediaScreen } from "@/features/hotels-admin/hotel-media-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const HotelMediaScreen = teamScreen("HotelMediaScreen");
 
 export default function HotelMediaRoute() {
   const { hotelId } = useLocalSearchParams<{ hotelId: string }>();

@@ -76,6 +76,43 @@ beforeEach(() => {
   mockWindow.width = 390;
 });
 
+describe("the hotel's picture for a client whose plan has ended", () => {
+  const hidden = { includeHiddenElements: true } as const;
+
+  it.each(WIDTHS)(
+    "is a drawing in the list, not a block that loads for ever, %s",
+    async (_, width) => {
+      mockWindow.width = width;
+      await renderWithApi(<RequestsListScreen />, endedApi());
+      const row = within(await screen.findByTestId(`request-${ENQUIRY_ID}`));
+      expect(await row.findByTestId("artwork-haveli", hidden)).toBeOnTheScreen();
+      expect(row.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
+      // A drawing of nowhere in particular says nothing about the hotel, so it is not read out either.
+      expect(row.queryByRole("image")).toBeNull();
+    },
+  );
+
+  it("is the same drawing at the head of the enquiry at a desk", async () => {
+    mockWindow.width = 1440;
+    await renderWithApi(<RequestDetailScreen enquiryId={ENQUIRY_ID} />, endedApi());
+    expect(await screen.findByTestId("artwork-haveli", hidden)).toBeOnTheScreen();
+    expect(screen.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
+  });
+
+  it("is still a loading block while the hotel is on its way", async () => {
+    const never = new Promise<Response>(() => undefined);
+    const api = endedApi();
+    const waiting: typeof fetch = (input, init) =>
+      String(input instanceof Request ? input.url : input).endsWith(`/hotels/${HOTEL_ID}`)
+        ? never
+        : api(input, init);
+    await renderWithApi(<RequestsListScreen />, waiting);
+    const row = within(await screen.findByTestId(`request-${ENQUIRY_ID}`));
+    expect(await row.findByTestId("enquiry-picture-loading", hidden)).toBeOnTheScreen();
+    expect(row.queryByTestId("artwork-haveli", hidden)).toBeNull();
+  });
+});
+
 describe("the hotel's name for a client whose plan has ended", () => {
   it.each(WIDTHS)("tells their enquiries apart in the list, %s", async (_, width) => {
     mockWindow.width = width;

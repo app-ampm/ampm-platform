@@ -223,6 +223,27 @@ describe("writing down what the family said (AC-08.4)", () => {
     ]);
   });
 
+  it("shows the answer at once, without waiting for the vendors to be read again", async () => {
+    const answered = { ...WAITING, status: "selected", answer: answerFixture() };
+    const path = `${own(WAITING)}/decision`;
+    const api = optionsApi(priyasMe(), [WAITING], { routes: { [path]: () => ok(answered) } });
+    let isAnswered = false;
+    // Everything asked after the answer stays on its way, as on a slow line.
+    const slow: typeof fetch = (input, init) => {
+      if (isAnswered) return new Promise(() => undefined);
+      isAnswered = String(input).endsWith(path);
+      return api.fetch(input, init);
+    };
+    await renderWithApi(pageOf(WAITING), slow);
+    await press("option-answer");
+    await choose("vendor-answer-said", /They choose it/);
+    await choose("vendor-answer-who", /Kabir/);
+    await type("vendor-answer-note", "On a call");
+    await press("vendor-answer-submit");
+    expect(await screen.findByText("Kabir’s yes is written down")).toBeOnTheScreen();
+    expect(screen.getByText(/We love their light/)).toBeOnTheScreen();
+  });
+
   it("keeps their message first, then names it, and doesn't send it twice", async () => {
     jest.mocked(pickFile).mockResolvedValue({
       file: new Blob(["%PDF-1.4"]),

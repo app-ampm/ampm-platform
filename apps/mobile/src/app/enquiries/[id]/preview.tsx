@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { EnquiryClientPreviewScreen } from "@/features/consultancy-admin/enquiry-client-preview-screen";
+import { teamScreen } from "@/areas/team";
+
+const EnquiryClientPreviewScreen = teamScreen("EnquiryClientPreviewScreen");
 
 export default function EnquiryClientPreviewRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

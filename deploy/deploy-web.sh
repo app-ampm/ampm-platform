@@ -81,8 +81,9 @@ echo "Syncing dist/ -> $WEB_SSH:$HTTPDOCS ..."
 # --delete prunes stale assets, but NEVER the box's hand-placed control files, which live outside the
 # export and must survive every deploy: .htaccess (the [P] proxy to /_api, the SPA fallback, the
 # headers and the Basic-Auth stanza), the .htpasswd it points at, the ACME challenge dir used for cert
-# renewal, and the target marker.
-rsync -az --delete -e "$RSYNC_RSH" \
+# renewal, and the target marker. The old files go last, once the new page that no longer names them is
+# there: the app fetches its team and client parts while it is open (D-349).
+rsync -az --delete-after -e "$RSYNC_RSH" \
   --exclude='.htaccess' --exclude='.htpasswd' --exclude='.well-known/' --exclude='.ampm-target' \
   dist/ "$WEB_SSH:$HTTPDOCS/"
 # shellcheck disable=SC2029

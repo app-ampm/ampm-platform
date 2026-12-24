@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { ChatConversationScreen } from "@/features/chat-console/chat-conversation-screen";
+import { teamScreen } from "@/areas/team";
 import { parseConsoleView } from "@/features/chat-console/console.format";
+
+const ChatConversationScreen = teamScreen("ChatConversationScreen");
 
 export default function ChatConversationRoute() {
   const { id, view } = useLocalSearchParams<{ id: string; view?: string }>();

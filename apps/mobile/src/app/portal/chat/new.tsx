@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { NewConversationScreen } from "@/features/chat/new-conversation-screen";
+import { clientScreen } from "@/areas/client";
+
+const NewConversationScreen = clientScreen("NewConversationScreen");
 
 export default function NewConversationRoute() {
   const { hotelId, enquiryId, projectId } = useLocalSearchParams<{

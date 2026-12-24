@@ -1,7 +1,9 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 
-import { DestinationScreen } from "@/features/hotels/destination-screen";
+import { clientScreen } from "@/areas/client";
 import { firstParam } from "@/navigation/params";
+
+const DestinationScreen = clientScreen("DestinationScreen");
 
 export default function DestinationRoute() {
   const { id, name, tab } = useLocalSearchParams<{

@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { CompareScreen } from "@/features/hotels/compare-screen";
+import { clientScreen } from "@/areas/client";
 import { parseCompareIds } from "@/features/hotels/hotels.format";
+
+const CompareScreen = clientScreen("CompareScreen");
 
 export default function CompareRoute() {
   const { ids } = useLocalSearchParams<{ ids?: string | string[] }>();

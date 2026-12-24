@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { StaffUserDetailScreen } from "@/features/admin/staff-user-detail-screen";
+import { teamScreen } from "@/areas/team";
+
+const StaffUserDetailScreen = teamScreen("StaffUserDetailScreen");
 
 export default function StaffUserRoute() {
   const { userId } = useLocalSearchParams<{ userId: string }>();

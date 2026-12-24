@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { RequestPage } from "@/features/portal/requests-pages";
+import { clientScreen } from "@/areas/client";
+
+const RequestPage = clientScreen("RequestPage");
 
 export default function PortalRequestRoute() {
   const { requestId } = useLocalSearchParams<{ requestId: string }>();

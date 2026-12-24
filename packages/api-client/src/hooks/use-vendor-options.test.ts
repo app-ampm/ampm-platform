@@ -59,6 +59,7 @@ vi.mock("@tanstack/react-query", () => ({
   },
   useQueryClient: () => ({
     invalidateQueries: ({ queryKey }: { queryKey: unknown }) => seen.invalidated.push(queryKey),
+    setQueryData: () => undefined,
   }),
 }));
 vi.mock("../provider", () => ({

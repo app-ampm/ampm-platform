@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { WeddingVendorChoiceScreen } from "@/features/portal/wedding-vendor-choice-screen";
+import { clientScreen } from "@/areas/client";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const WeddingVendorChoiceScreen = clientScreen("WeddingVendorChoiceScreen");
 
 export default function PortalVendorChoiceRoute() {
   const { work, wedding } = useLocalSearchParams<{ work?: string; wedding?: string }>();

@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { SubscriptionDetailScreen } from "@/features/subscriptions/subscription-detail-screen";
+import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const SubscriptionDetailScreen = teamScreen("SubscriptionDetailScreen");
 
 export default function SubscriptionDetailRoute() {
   const { subscriptionId } = useLocalSearchParams<{ subscriptionId: string }>();

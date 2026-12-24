@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { WeddingBudgetLineScreen } from "@/features/portal/wedding-budget-line-screen";
+import { clientScreen } from "@/areas/client";
 import { AppTabBar } from "@/navigation/app-tab-bar";
+
+const WeddingBudgetLineScreen = clientScreen("WeddingBudgetLineScreen");
 
 export default function PortalBudgetLineRoute() {
   const { lineId, wedding } = useLocalSearchParams<{ lineId: string; wedding?: string }>();
