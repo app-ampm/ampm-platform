@@ -6,12 +6,14 @@ import type * as RouterStub from "./portal.test-router";
 
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { APPROVAL } from "../approvals/approvals.fixtures";
 import { LUMEN } from "../family-vendors/family-vendors.fixtures";
 import { PAYMENTS, TO_PAY } from "../own-weddings/family-payment.fixtures";
 import { onWedding, OWN_WEDDING, OWN_WEDDING_DETAIL } from "../own-weddings/own-weddings.fixtures";
 import { agreementFixture } from "./agreement.fixtures";
 import {
   jsonResponse,
+  ME_LOCKED,
   ME_SUBSCRIBER,
   portalApi,
   renderPortal,
@@ -81,6 +83,16 @@ describe("what waits for the family on the wedding's home", () => {
     });
   });
 
+  // TO_PAY is due on 4 January: a yes wanted before that comes first, one wanted after it waits.
+  it.each([
+    ["2027-01-04", "₹6,50,000 to pay"],
+    ["2027-01-03", APPROVAL.title],
+  ])("is the invoice or their yes, whichever is wanted first: %s", async (answerBy, title) => {
+    const approvals = { "GET /approvals": list([{ ...APPROVAL, answerBy }]) };
+    await onHome({ ...INVOICED, ...approvals });
+    expect((await step()).getByText(title)).toBeOnTheScreen();
+  });
+
   it("is an agreement AMPM waits for them to accept", async () => {
     await onHome(AGREEMENT);
     expect((await step()).getByText("Full management")).toBeOnTheScreen();
@@ -109,6 +121,24 @@ describe("an agreement before AMPM plans their wedding", () => {
     );
     await fireEvent.press((await step()).getByRole("link", { name: "Read the agreement" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
+  });
+
+  // Before the plan the home only sold the plan, and the agreement waited unsaid under More.
+  it.each([390, 1440])("comes before the plan of a client without one, at %i", async (width) => {
+    mockWindow.width = width;
+    await renderPortal(api({ ...ME_LOCKED, features: ["weddings"] }, [], AGREEMENT));
+    await waitFor(async () =>
+      expect((await step()).getByText("Full management")).toBeOnTheScreen(),
+    );
+    expect(await screen.findByText("Open every hotel for a month")).toBeOnTheScreen();
+  });
+
+  it("leaves nothing to buy once they accepted it, only what is coming", async () => {
+    const accepted = agreementFixture({ status: "accepted" });
+    const agreements = { "GET /crm/portal/service-agreements": list([accepted]) };
+    await renderPortal(api({ ...ME_LOCKED, features: ["weddings"] }, [], agreements));
+    expect(await screen.findByText("We’re getting your wedding ready")).toBeOnTheScreen();
+    expect(screen.queryByText("Open every hotel for a month")).toBeNull();
   });
 
   it("is not asked about while weddings are switched off", async () => {

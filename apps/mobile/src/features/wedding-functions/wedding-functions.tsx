@@ -2,11 +2,11 @@ import { useState } from "react";
 
 import { useMe, useWeddingFunctions } from "@ampm/api-client";
 import { dayOfWeek, type WeddingFunction, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, EmptyState, Grid, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, EmptyState, Grid, Icon, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { FunctionCard } from "./function-card";
 import { FunctionSheet } from "./function-sheet";
-import { functionsByDay, functionsCount } from "./functions.format";
+import { functionsByDay, functionsCount, outsideWords } from "./functions.format";
 import { useFunctionPermissions } from "./use-function-permissions";
 
 export interface WeddingFunctionsProps {
@@ -14,7 +14,7 @@ export interface WeddingFunctionsProps {
 }
 
 interface FunctionsListProps {
-  readonly projectId: string;
+  readonly wedding: WeddingProjectStaffView;
   readonly functions: readonly WeddingFunction[];
   /** Opens the form for one more; left out for a reader who may not add one. */
   readonly onAdd: (() => void) | undefined;
@@ -30,8 +30,29 @@ function FunctionsLoading() {
   );
 }
 
+/** The day, and that it isn't one of the wedding's where it isn't. */
+function DayHeading({
+  day,
+  wedding,
+}: Pick<FunctionsListProps, "wedding"> & { readonly day: string }) {
+  const outside = outsideWords(day, wedding);
+  return (
+    <Stack gap={1}>
+      <Text variant="heading" accessibilityRole="header">
+        {dayOfWeek(day)}
+      </Text>
+      {outside ? (
+        <Row gap={2}>
+          <Icon name="alert-triangle" size="sm" tone="alert" />
+          <Text className="shrink">{outside}</Text>
+        </Row>
+      ) : null}
+    </Stack>
+  );
+}
+
 /** The functions under their days; those of one day stand side by side where the window has the room. */
-function FunctionsList({ projectId, functions, onAdd }: FunctionsListProps) {
+function FunctionsList({ wedding, functions, onAdd }: FunctionsListProps) {
   return (
     <Stack gap={6} testID="wedding-functions">
       <Row gap={3} justify="between" wrap>
@@ -46,12 +67,10 @@ function FunctionsList({ projectId, functions, onAdd }: FunctionsListProps) {
       </Row>
       {functionsByDay(functions).map(({ day, functions: onDay }) => (
         <Stack key={day} gap={3} testID={`function-day-${day}`}>
-          <Text variant="heading" accessibilityRole="header">
-            {dayOfWeek(day)}
-          </Text>
+          <DayHeading day={day} wedding={wedding} />
           <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5}>
             {onDay.map((fn) => (
-              <FunctionCard key={fn.id} projectId={projectId} fn={fn} />
+              <FunctionCard key={fn.id} projectId={wedding.id} fn={fn} />
             ))}
           </Grid>
         </Stack>
@@ -78,7 +97,7 @@ function FunctionsBody({
   if (functions.isPending) return <FunctionsLoading />;
   const { items } = functions.data;
   if (items.length > 0) {
-    return <FunctionsList projectId={wedding.id} functions={items} onAdd={onAdd} />;
+    return <FunctionsList wedding={wedding} functions={items} onAdd={onAdd} />;
   }
   return (
     <EmptyState

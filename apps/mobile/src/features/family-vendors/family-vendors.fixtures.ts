@@ -136,6 +136,15 @@ export const LUMEN_PRICE: ClientVendorProposal = {
   },
 };
 
+/** The version after it, for ₹4,00,000, that waits in its place. */
+export const LUMEN_NEWER_PRICE: ClientVendorProposal = {
+  ...LUMEN_PRICE,
+  id: id("53"),
+  versionNumber: 2,
+  amount: rupees(400_000),
+  approval: { ...LUMEN_PRICE.approval, id: id("63"), recordId: id("53"), versionNumber: 2 },
+};
+
 /** A price that no longer asks for anything, with what the reader said to it. */
 export const settledPrice = (
   price: ClientVendorProposal,

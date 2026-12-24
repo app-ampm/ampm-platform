@@ -12,6 +12,7 @@ export function HomeLoading() {
       className="gap-4"
       testID="home-loading"
       accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Loading your hotels"
     >
       <Skeleton className="h-64 w-full rounded-xl" />

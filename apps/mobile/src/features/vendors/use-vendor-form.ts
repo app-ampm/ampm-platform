@@ -4,8 +4,8 @@ import { useCreateVendor, useUpdateVendor } from "@ampm/api-client";
 import { isAppError, type VendorProfile } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import { blockedSaveToastFor } from "@/features/hotels-admin/hotel-form-fields";
 import { useFieldFocus, type FieldFocus } from "@/features/hotels-admin/use-field-focus";
+import { useBlockedSaveToast } from "@/features/hotels-admin/use-sheet-form";
 
 import {
   checkVendor,
@@ -36,7 +36,7 @@ export interface VendorForm {
 
 /** The errors on show, each under its field; showing some names the first in a toast and focuses it. */
 function useVendorErrors() {
-  const toast = useToast();
+  const sayBlocked = useBlockedSaveToast();
   const { fieldRef, focusField } = useFieldFocus<VendorField>();
   const [errors, setErrors] = useState<VendorErrors>({});
   return {
@@ -52,7 +52,7 @@ function useVendorErrors() {
       setErrors(found);
       const first = VENDOR_FIELD_ORDER.find((field) => found[field] !== undefined);
       if (!first) return false;
-      toast.show(blockedSaveToastFor(VENDOR_LABELS[first], found[first] ?? ""));
+      sayBlocked(VENDOR_LABELS[first], found[first] ?? "");
       focusField(first);
       return true;
     },

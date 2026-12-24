@@ -86,10 +86,12 @@ export function moneyParts(
 ): readonly SharePart[] {
   const { paid, due, approved, planned } = sumsOf(budget, payments);
   const asked = paid + due;
+  // All of what they approved while nothing was asked for; from then on only the rest of it, which is less.
+  const later = Math.max(0, approved - asked);
   return [
     part("paid", "Paid", paid, "highlight"),
     part("due", "Due now", due, "brand"),
-    part("approved", "Approved", Math.max(0, approved - asked), "quiet"),
+    part("approved", asked > 0 ? "To pay later" : "Approved", later, "quiet"),
     part("open", "Not decided", Math.max(0, planned - Math.max(approved, asked)), "empty"),
   ];
 }

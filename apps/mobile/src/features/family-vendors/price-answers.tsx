@@ -6,11 +6,11 @@ import { ApprovePanel } from "@/features/approvals/approve-panel";
 import { AskForChanges } from "@/features/approvals/ask-for-changes";
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
-import { useKeptFlag } from "@/lib/kept-state";
 
 import { ChooseSheet } from "./choose-sheet";
 import { hasPriceEnded, type Offer } from "./family-works";
 import { NO_TO_VENDOR, NotForUs } from "./not-for-us";
+import { useAskingToChoose } from "./use-asking-to-choose";
 import { usePriceAnswer } from "./use-price-answer";
 import { useVendorChoice } from "./use-vendor-choice";
 
@@ -75,7 +75,7 @@ function EndedAnswers(props: PriceAnswersProps) {
 function Answers(props: PriceAnswersProps) {
   const { projectId, offer, price } = props;
   const readerId = useReaderId();
-  const [isAsking, setAsking] = useKeptFlag(`choose-${offer.option.id}`);
+  const [isAsking, setAsking] = useAskingToChoose(offer);
   const { vendor, standing } = offer.option;
   const changes = useChanges(props);
   const no = useNo(props);

@@ -204,9 +204,14 @@ describe("the comments on it (AC-09.5)", () => {
 });
 
 describe("their answer (AC-09.1)", () => {
-  it("is a yes to the version in front of them", async () => {
+  // It locks the version and can't be taken back here, so it is asked once more, as a price is (D-250).
+  it("is a yes to the version in front of them, on the second press", async () => {
     const { sent } = await show(STAGE);
     await fireEvent.press(screen.getByRole("button", { name: "Approve version 3" }));
+    expect(await screen.findByText("Say yes to version 3?")).toBeOnTheScreen();
+    expect(screen.getByText(/You can’t change your answer here afterwards\.$/)).toBeOnTheScreen();
+    expect(sent).toEqual([]);
+    await press("design-yes-confirm");
     expect(await screen.findByText("You said yes. It’s settled.")).toBeOnTheScreen();
     expect(sent).toEqual([{ path: DECISION, body: { decision: "approved" } }]);
   });

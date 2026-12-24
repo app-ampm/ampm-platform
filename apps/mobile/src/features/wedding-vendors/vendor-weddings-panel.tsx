@@ -1,5 +1,3 @@
-import { View } from "react-native";
-
 import { useVendorWeddings } from "@ampm/api-client";
 import type { VendorWeddingItem } from "@ampm/core";
 import {
@@ -15,6 +13,7 @@ import {
 import { can } from "@ampm/policy";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 import { weddingVendorHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -93,11 +92,11 @@ export function VendorWeddingsPanel({ vendorId }: { readonly vendorId: string })
       {!weddings.isPending && weddings.items.length === 0 ? (
         <Text tone="muted">Not offered for a wedding yet.</Text>
       ) : null}
-      <View accessibilityRole="list">
+      <RowList>
         {weddings.items.map((it, index) => (
           <WeddingRow key={it.id} it={it} isFirst={index === 0} />
         ))}
-      </View>
+      </RowList>
       <LoadMore
         hasMore={weddings.hasMore}
         loading={weddings.isLoadingMore}

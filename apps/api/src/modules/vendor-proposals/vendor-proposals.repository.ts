@@ -129,7 +129,7 @@ export class VendorProposalsRepository {
         vendorAssignmentId: true,
         title: true,
         clientAmount: true,
-        assignment: { select: { vendor: NAMED } },
+        assignment: { select: { vendor: NAMED, weddingFunction: NAMED } },
       },
     });
   }

@@ -3,9 +3,10 @@ import { StyleSheet } from "react-native";
 import { spyOnAnnounce } from "../../test/announce";
 import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Button } from "../button";
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "./toast-provider";
+import { useToast } from "./toast-provider";
 import { toastIcons } from "./toast-viewport";
 import type { ToastOptions } from "./toast.types";
+import { DEFAULT_TOAST_DURATION_MS } from "./use-toast-items";
 
 const SAVED: ToastOptions = { title: "Saved", description: "All good", tone: "success" };
 

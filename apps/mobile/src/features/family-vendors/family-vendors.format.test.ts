@@ -213,6 +213,13 @@ describe("the question before a yes", () => {
     });
   });
 
+  it("says which function, where they are for one: another may be settled already", () => {
+    const open = { ...MARIGOLD, standing: "open", answer: null } as const;
+    expect(chooseQuestion(offerOf(open), null).title).toBe(
+      `Choose ${MARIGOLD.vendor.name} for Sangeet?`,
+    );
+  });
+
   it("says the price comes after where there is none", () => {
     expect(chooseQuestion(offerOf(SLOW_LIGHT), null).description).toBe(
       `We’ll ask you about the price next. ${LAST}`,

@@ -7,8 +7,9 @@ import { act, fireEvent, renderWithProviders, screen, within } from "../../test/
 import { Drawer } from "../drawer";
 import { Input } from "../input";
 import { Sheet } from "../sheet";
-import { DEFAULT_TOAST_DURATION_MS, useToast } from "./toast-provider";
+import { useToast } from "./toast-provider";
 import type { ToastOptions } from "./toast.types";
+import { DEFAULT_TOAST_DURATION_MS } from "./use-toast-items";
 
 const FAILED: ToastOptions = { title: "We couldn’t save the note", tone: "danger" };
 const SAVED: ToastOptions = { title: "Note saved", tone: "success" };

@@ -16,6 +16,7 @@ import {
   SECOND_YES,
 } from "../approvals/approvals.fixtures";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
+import { agreementFixture } from "./agreement.fixtures";
 import { ApprovalsTab } from "./approvals-tab";
 import { failure, jsonResponse, ME_SUBSCRIBER, pending, portalApi } from "./portal.fixtures";
 
@@ -166,6 +167,19 @@ describe("the Approvals tab's other states", () => {
     expect(
       await screen.findByText("Nothing yet. Each answer you give is kept here."),
     ).toBeOnTheScreen();
+  });
+
+  it("says it is on its way to someone who said yes to full management", async () => {
+    const accepted = agreementFixture({
+      status: "accepted",
+      acceptedAt: "2026-12-20T06:30:00.000Z",
+    });
+    const agreements = () => jsonResponse({ data: { items: [accepted], nextCursor: null } });
+    const me = { ...ME_SUBSCRIBER, features: ["weddings"] };
+    const api = portalApi(me, { "GET /crm/portal/service-agreements": agreements });
+    await renderWithApi(<ApprovalsTab />, api);
+    expect(await screen.findByText("We’re getting your wedding ready")).toBeOnTheScreen();
+    expect(screen.queryByText(/The fee is agreed with you first/)).toBeNull();
   });
 
   it("shows what the Wedding tab shows to someone on no wedding", async () => {

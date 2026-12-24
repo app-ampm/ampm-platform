@@ -1,7 +1,8 @@
 import { useVendorProposalFileLink } from "@ampm/api-client";
 import type { VendorOptionItem, VendorProposalItem } from "@ampm/core";
 import { InternalFigure, ListItem, Stack, StatusChip, Text } from "@ampm/ui";
-import { View } from "react-native";
+
+import { RowList } from "@/components/row-list";
 
 import { OpenLinkButton } from "@/features/hotels-admin/open-link-button";
 
@@ -52,11 +53,11 @@ export function EarlierVersions({
   return (
     <Stack gap={1.5} testID="price-earlier">
       <Text variant="label">Earlier versions</Text>
-      <View accessibilityRole="list">
+      <RowList>
         {versions.map((version) => (
           <EarlierVersion key={version.id} {...of} version={version} />
         ))}
-      </View>
+      </RowList>
     </Stack>
   );
 }

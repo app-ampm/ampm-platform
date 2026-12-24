@@ -33,7 +33,7 @@ function usePlace({ wedding, option, options, versions, isOpen }: SharePriceProp
     places,
     key,
     options: places.data ? placeOptions(places.data, { option }) : [],
-    help: places.data ? placeHelp(places.data, key) : undefined,
+    help: places.data ? placeHelp(places.data, key, { option, versions }) : undefined,
     choose: (chosen: string): void => patch({ chosen }),
   };
 }

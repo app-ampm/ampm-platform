@@ -171,7 +171,7 @@ export function changedEntries<T extends object>(next: T, opened: T): Partial<T>
 
 /**
  * The toast for a save the checks blocked: it names the first field to fix, by its label, and why, since
- * the field may sit in a panel out of sight. The toast carries its own live region.
+ * the field may sit in a panel out of sight. The toast carries its own live region, and goes with the next try.
  *
  * @example
  * blockedSaveToastFor("Max occupancy", "Max occupancy is a whole number from 1 to 100");
@@ -181,5 +181,6 @@ export function blockedSaveToastFor(label: string, message: string): ToastOption
     title: "Check the highlighted fields",
     description: `${label}: ${message}`,
     tone: "danger",
+    isCorrection: true,
   };
 }

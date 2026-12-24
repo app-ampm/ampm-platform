@@ -2,6 +2,8 @@ import { Pressable, View } from "react-native";
 
 import { Card, Icon, ListItem, Row, StatusChip, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
+
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -72,7 +74,7 @@ function GroupCard({ group, isFolded, projectId, by, onFold }: GroupCardProps) {
       </Pressable>
       <SumLine total={group} />
       {isFolded ? null : (
-        <View accessibilityRole="list">
+        <RowList>
           {group.rows.map((row) => (
             <ListItem
               key={row.line.id}
@@ -88,7 +90,7 @@ function GroupCard({ group, isFolded, projectId, by, onFold }: GroupCardProps) {
               testID={`budget-line-${row.line.id}`}
             />
           ))}
-        </View>
+        </RowList>
       )}
     </Card>
   );

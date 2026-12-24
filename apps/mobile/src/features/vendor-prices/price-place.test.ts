@@ -16,6 +16,7 @@ import {
 } from "./vendor-prices.test-utils";
 
 const ON_LINE = `line:${LINE.id}`;
+const DECIDING = `line:${PLACES.lines[1]?.id}`;
 const NEW_LINE = `category:${PHOTOS_CATEGORY.id}`;
 const placeFor = (over: Partial<PlaceFor> = {}): PlaceFor => ({
   option: WAITING,
@@ -83,11 +84,20 @@ describe("what a place means", () => {
   });
 
   it("is said under the field", () => {
-    expect(placeHelp(PLACES, ON_LINE)).toBe("Their yes writes this price on it");
-    expect(placeHelp(PLACES, `line:${PLACES.lines[1]?.id}`)).toMatch(
-      /^They’re deciding on another/,
-    );
-    expect(placeHelp(PLACES, NEW_LINE)).toBe("The family sees the new line once they say yes");
-    expect(placeHelp(PLACES, null)).toBeUndefined();
+    const help = (key: string | null, of = placeFor()) => placeHelp(PLACES, key, of);
+    expect(help(ON_LINE)).toBe("Their yes writes this price on it");
+    expect(help(DECIDING)).toMatch(/^They’re deciding on another/);
+    expect(help(NEW_LINE)).toBe("The family sees the new line once they say yes");
+    expect(help(null)).toBeUndefined();
+  });
+
+  it("never calls this vendor's own price before another vendor", () => {
+    const budgetLine = { id: PLACES.lines[1]?.id ?? "", title: "Band and sound" };
+    const before = { ...WITH_THEM, optionId: WAITING.id, budgetLine };
+    const rival = { ...before, optionId: CHOSEN.id };
+    const help = (versions: PlaceFor["versions"]) =>
+      placeHelp(PLACES, DECIDING, placeFor({ versions }));
+    expect(help([DRAFT, before])).toBe("Their yes writes this price on it");
+    expect(help([DRAFT, before, rival])).toMatch(/^They’re deciding on another/);
   });
 });

@@ -64,6 +64,16 @@ describe("who asked, when, and who has it", () => {
     expect(dayWords("2026-12-21T06:30:00.000Z", NOW)).toBe("yesterday");
   });
 
+  it("tells the family of a change that a dearer price is theirs to agree first", () => {
+    const yes = { status: "accepted", outcome: "accepted" } as const;
+    const news = (requestType: ClientRequest["requestType"]) =>
+      requestNews(at({ ...yes, requestType }), "Ritu", YOU.id);
+    expect(news("change_request")).toMatch(
+      /If a price goes up, we ask for your yes to it first\.$/,
+    );
+    expect(news("question")).toBe("Ritu said yes, and is seeing to it now.");
+  });
+
   it.each([
     ["submitted", null, "You, today"],
     ["under_review", RITU, "You, today. Ritu is checking it"],

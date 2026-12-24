@@ -10,7 +10,7 @@ import {
 } from "../family-vendors/family-vendors.fixtures";
 import { PAYMENTS, TO_PAY } from "../own-weddings/family-payment.fixtures";
 import { OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
-import { agreementStep, paymentStep, vendorStep } from "./waiting-steps.format";
+import { agreementStep, isPaymentFirst, paymentStep, vendorStep } from "./waiting-steps.format";
 
 const NOW = new Date("2026-12-22T06:30:00.000Z");
 
@@ -74,6 +74,20 @@ describe("what waits on the wedding's home beside their yes (D-344)", () => {
         params: { optionId: LUMEN.id, wedding: OWN_WEDDING.id },
       },
     });
+  });
+
+  it("says which function the work is for: another's may be settled", () => {
+    const open = { ...MARIGOLD, standing: "open", answer: null, canDecide: true } as const;
+    expect(vendorStep(familyWorks(offersOf([open], [])), OWN_WEDDING, NOW)?.body).toBe(
+      "For Sangeet, 13 Feb. One to look at.",
+    );
+  });
+
+  it("puts an invoice before their yes only when it is due by then", () => {
+    expect(isPaymentFirst([TO_PAY], "2027-01-04")).toBe(true);
+    expect(isPaymentFirst([TO_PAY], "2027-01-03")).toBe(false);
+    expect(isPaymentFirst([{ ...TO_PAY, dueDate: null }], "2027-01-04")).toBe(false);
+    expect(isPaymentFirst([], "2027-01-04")).toBe(false);
   });
 
   it("asks nothing of one who only looks, or once somebody is chosen", () => {

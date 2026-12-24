@@ -21,6 +21,7 @@ export function InvitationsLoading() {
       gap={4.5}
       testID="invitations-loading"
       accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Loading your invitations"
     >
       <Skeleton className="h-72 w-full rounded-3xl" />

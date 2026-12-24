@@ -2,7 +2,7 @@ import type { ClientVendorOption, ClientVendorProposal } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
 
-import { renderWithApi } from "../../test/api";
+import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { familyVendorsHref } from "../own-weddings/own-wedding.format";
@@ -14,6 +14,7 @@ import {
   answeredBy,
   familyVendorsApi,
   LUMEN,
+  LUMEN_NEWER_PRICE,
   LUMEN_PRICE,
   MARIGOLD,
   MARIGOLD_PRICE,
@@ -56,6 +57,7 @@ const priced = (over: Partial<ClientVendorProposal>) => ({ prices: [{ ...LUMEN_P
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const type = async (testID: string, text: string) =>
   fireEvent.changeText(await screen.findByTestId(testID), text);
+const PRICES = `GET /projects/weddings/${OWN_WEDDING.id}/vendor-proposals`;
 const decision = `/approvals/${LUMEN_PRICE.approval.id}/decision`;
 
 beforeEach(() => {
@@ -142,6 +144,28 @@ describe("answering its price", () => {
     await press(`choose-sheet-${LUMEN.id}-confirm`);
     expect(await screen.findByText(/^You chose Lumen and Lace\. We’ll/)).toBeOnTheScreen();
     expect(sent).toEqual([{ path: decision, body: { decision: "approved" } }]);
+  });
+
+  // The question names an amount: it must never turn into a question about another one under their thumb.
+  it("closes the question when a newer price takes the place of the one it asks about", async () => {
+    let prices = [LUMEN_PRICE];
+    const { sent } = await show(CHOSEN, {
+      extra: {
+        [PRICES]: () => jsonResponse({ data: { items: prices } }),
+        [`POST ${decision}`]: () => {
+          prices = [LUMEN_NEWER_PRICE, { ...LUMEN_PRICE, standing: "replaced" }];
+          return failure("conflict", 409);
+        },
+      },
+    });
+    await fireEvent.press(await screen.findByText("Yes to this price"));
+    expect(await screen.findByText("Say yes to ₹4,50,000?")).toBeOnTheScreen();
+    await press(`choose-sheet-${LUMEN.id}-confirm`);
+    expect(await screen.findByText("₹4,00,000")).toBeOnTheScreen();
+    expect(screen.queryByTestId(`choose-sheet-${LUMEN.id}`)).toBeNull();
+    expect(sent).toHaveLength(1);
+    await fireEvent.press(await screen.findByText("Yes to this price"));
+    expect(await screen.findByText("Say yes to ₹4,00,000?")).toBeOnTheScreen();
   });
 
   it("asks for changes in their own words", async () => {

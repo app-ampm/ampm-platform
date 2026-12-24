@@ -237,12 +237,15 @@ export interface ChooseQuestion {
  * chooseQuestion(offer, null).title; // "Choose Lumen and Lace?"
  */
 export function chooseQuestion(offer: Offer, needed: string | null): ChooseQuestion {
-  const { standing, vendor } = offer.option;
+  const { standing, vendor, function: at } = offer.option;
   const price = waitingPrice(offer);
   const last = "You can’t change your answer here afterwards.";
   const isChosen = standing !== "open";
   const confirmLabel = isChosen ? "Yes, agree it" : "Yes, choose them";
-  const title = isChosen && price ? `Say yes to ${priceText(price)}?` : `Choose ${vendor.name}?`;
+  const title =
+    isChosen && price
+      ? `Say yes to ${priceText(price)}?`
+      : `Choose ${vendor.name}${at ? ` for ${at.name}` : ""}?`;
   if (!price)
     return { title, confirmLabel, description: `We’ll ask you about the price next. ${last}` };
   if (needed)

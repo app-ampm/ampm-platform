@@ -13,6 +13,7 @@ function ProgrammeLoading() {
       gap={3}
       testID="programme-loading"
       accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Loading your programme"
     >
       {["first", "second", "third"].map((key) => (

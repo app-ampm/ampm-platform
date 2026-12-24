@@ -1,9 +1,8 @@
-import { View } from "react-native";
-
 import { formatDay, type WeddingPayments } from "@ampm/core";
 import { cn, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { priceText } from "@/features/wedding-budget/budget.format";
 
 /**
@@ -19,7 +18,7 @@ export function CancelledInvoices({
   if (invoices.length === 0) return null;
   return (
     <Panel title="Cancelled" testID="cancelled-invoices">
-      <View accessibilityRole="list">
+      <RowList>
         {invoices.map((invoice, index) => (
           <Stack
             key={invoice.id}
@@ -34,7 +33,7 @@ export function CancelledInvoices({
             ) : null}
           </Stack>
         ))}
-      </View>
+      </RowList>
     </Panel>
   );
 }

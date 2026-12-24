@@ -31,6 +31,20 @@ type Tx = Prisma.TransactionClient;
 /** What each answer but a yes makes of a version. */
 const AFTER = { rejected: "declined", revision_requested: "revision_requested" } as const;
 
+interface Work {
+  readonly vendor: { readonly name: string };
+  readonly weddingFunction: { readonly name: string } | null;
+}
+
+/**
+ * "Lumen and Lace: The wedding in photographs". The same vendor may be asked about for two functions, so it says which
+ * one, unless the title does already: "Marigold Lane: Décor, Reception".
+ */
+function calledFor(title: string, { vendor, weddingFunction: at }: Work): string {
+  const isNamed = at === null || title.toLowerCase().includes(at.name.toLowerCase());
+  return `${vendor.name}: ${title}${isNamed ? "" : `, ${at.name}`}`;
+}
+
 /**
  * A vendor's proposal as something a wedding's family approves (AC-09.2, D-332): what it is called, when it can take
  * no answer, and what the answer does to it. It ends with its vendor: one taken off the wedding, or turned down,
@@ -65,12 +79,12 @@ export class VendorProposalApprovalSubject
     const vendorIds = rows.map(({ assignment }) => assignment.vendor.id);
     const covers = await this.media.clientCovers("vendor", vendorIds, "client");
     return new Map(
-      rows.map(({ id, vendorAssignmentId, title, clientAmount, assignment: { vendor } }) => [
+      rows.map(({ id, vendorAssignmentId, title, clientAmount, assignment }) => [
         id,
         {
-          title: `${vendor.name}: ${title}`,
+          title: calledFor(title, assignment),
           hotel: null,
-          pictureUrl: covers.get(vendor.id) ?? null,
+          pictureUrl: covers.get(assignment.vendor.id) ?? null,
           amount: toClientMoney(clientAmount),
           opens: { entityType: "vendor_assignment", entityId: vendorAssignmentId },
         },

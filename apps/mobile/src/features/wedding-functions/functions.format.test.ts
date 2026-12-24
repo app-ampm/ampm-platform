@@ -5,6 +5,7 @@ import {
   functionsCount,
   functionSentence,
   functionSummary,
+  outsideWords,
   roomWords,
   venueWords,
 } from "./functions.format";
@@ -48,6 +49,18 @@ describe("when and where a function is", () => {
     expect(roomWords(hall, 300)).toBe("Holds 300");
     expect(roomWords(hall, 301)).toBe("Holds 300, fewer than the guests expected");
     expect(roomWords({ ...hall, capacity: null }, 900)).toBeUndefined();
+  });
+});
+
+describe("a day that isn't the wedding's", () => {
+  const wedding = { dateFrom: "2027-02-12", dateTo: "2027-02-14" };
+
+  it("is said to be outside it, and a day of it isn't", () => {
+    const outside = "Outside the wedding’s days, 12–14 Feb 2027";
+    expect(outsideWords("2027-02-11", wedding)?.replaceAll("\u00A0", " ")).toBe(outside);
+    expect(outsideWords("2027-02-15", wedding)?.replaceAll("\u00A0", " ")).toBe(outside);
+    for (const day of ["2027-02-12", "2027-02-14", ""])
+      expect(outsideWords(day, wedding)).toBeUndefined();
   });
 });
 

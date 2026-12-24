@@ -1,9 +1,9 @@
-import { View } from "react-native";
-
 import { useVendorWeddingQuotes } from "@ampm/api-client";
 import { formatDay, type VendorWeddingQuote } from "@ampm/core";
 import { can } from "@ampm/policy";
 import { InternalPanel, ListItem, LoadMore, SectionError, Skeleton, Text } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
 
 import { costText } from "@/features/wedding-budget/budget.format";
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
@@ -55,11 +55,11 @@ export function VendorAskedPanel({ vendorId }: { readonly vendorId: string }) {
       <Text variant="label">{TITLE}</Text>
       {quotes.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {!quotes.isPending && quotes.items.length === 0 ? <Text>No quote from them yet.</Text> : null}
-      <View accessibilityRole="list">
+      <RowList>
         {quotes.items.map((it, index) => (
           <AskedRow key={it.id} it={it} isFirst={index === 0} />
         ))}
-      </View>
+      </RowList>
       <LoadMore
         hasMore={quotes.hasMore}
         loading={quotes.isLoadingMore}

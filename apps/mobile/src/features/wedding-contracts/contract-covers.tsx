@@ -1,8 +1,8 @@
 import type { SupplierContract, WeddingProjectStaffView } from "@ampm/core";
 import { ListItem, StatusChip, Text } from "@ampm/ui";
-import { View } from "react-native";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { lineStatusChip } from "@/features/wedding-budget/budget.format";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
@@ -28,7 +28,7 @@ export function ContractCovers({ wedding, contract: { lines }, canEdit }: Contra
             : "No line of the budget."}
         </Text>
       ) : null}
-      <View accessibilityRole="list">
+      <RowList>
         {lines.map(({ id, title, status }) => (
           <ListItem
             key={id}
@@ -41,7 +41,7 @@ export function ContractCovers({ wedding, contract: { lines }, canEdit }: Contra
             testID={`contract-covers-${id}`}
           />
         ))}
-      </View>
+      </RowList>
     </Panel>
   );
 }

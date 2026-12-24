@@ -3,7 +3,7 @@ import { formatShortDay, isPaymentLate } from "@ampm/core";
 import type { Href } from "expo-router";
 
 import { needsReader, type FamilyWork } from "@/features/family-vendors/family-works";
-import { chooseTitle, workWords } from "@/features/family-vendors/family-vendors.format";
+import { chooseTitle, forLine, workWords } from "@/features/family-vendors/family-vendors.format";
 import { waitingPayment } from "@/features/own-weddings/family-money";
 import { leftToPay, priceText } from "@/features/own-weddings/family-payment.format";
 import {
@@ -42,6 +42,17 @@ export function paymentStep(milestones: readonly FamilyMilestone[], now: Date): 
   };
 }
 
+/**
+ * Whether the invoice that waits is due by the day their soonest answer is wanted: then paying it comes first.
+ *
+ * @example
+ * isPaymentFirst(milestones, "2026-12-31"); // true for one due on 24 December
+ */
+export function isPaymentFirst(milestones: readonly FamilyMilestone[], answerBy: string): boolean {
+  const dueDate = waitingPayment(milestones)?.dueDate;
+  return dueDate != null && dueDate <= answerBy;
+}
+
 const more = (others: number): string => {
   if (others === 0) return "";
   return others === 1 ? " One more waits after it." : ` ${others} more wait after it.`;
@@ -76,10 +87,12 @@ export function vendorStep(
   const [work, ...others] = works.filter((one) => one.standing === "choose" && needsReader(one));
   const [only, second] = work?.open ?? [];
   if (!work || !only) return null;
+  // The same work may be settled for another function, so it says which this one is for.
+  const at = work.function ? `${forLine(work, now)}. ` : "";
   return {
     label: "Yours to choose",
     title: chooseTitle(work),
-    body: `${workWords(work, now).line}.${more(others.length)}`,
+    body: `${at}${workWords(work, now).line}.${more(others.length)}`,
     button: second ? "Look at them" : "Look at this one",
     href: second ? chooseVendorHref(id, work.key) : familyVendorHref(id, only.option.id),
   };

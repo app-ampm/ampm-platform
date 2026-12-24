@@ -1,7 +1,10 @@
+import type { MeResponse } from "@ampm/core";
 import { Badge, Card, Icon, ListItem } from "@ampm/ui";
 
 import { useClientChatUnread, useIsChatClient } from "@/navigation/client-chat";
 import { usePageLink } from "@/navigation/use-page-link";
+
+import { hasHotelAssistance } from "./portal.format";
 
 /** The way into the client's hotel enquiries (Flow 2), for a client whose plan includes them. */
 export function EnquiriesLink() {
@@ -17,6 +20,16 @@ export function EnquiriesLink() {
       className="border-t-0"
       testID="enquiries-link"
     />
+  );
+}
+
+/** The same on a card of its own, for a client who holds enquiries without the plan (an agreement, a project). */
+export function OwnEnquiries({ me }: { readonly me: MeResponse }) {
+  if (!hasHotelAssistance(me)) return null;
+  return (
+    <Card padding="none" className="px-4 py-1">
+      <EnquiriesLink />
+    </Card>
   );
 }
 
