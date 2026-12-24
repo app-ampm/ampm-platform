@@ -39,7 +39,7 @@ describe("the words of a task's page", () => {
   });
 
   it("says who spoke and when", () => {
-    const old = commentFixture({ createdAt: "2026-10-01T06:30:00.000Z" });
+    const old = commentFixture({ createdAt: new Date(2026, 9, 1, 12, 0).toISOString() });
     expect(commentMeta(commentFixture(), true, NOW)).toBe("You, today, 09:20");
     expect(commentMeta(old, false, NOW)).toMatch(/^Zoya Creative, .*1 Oct.*, 12:00$/);
   });

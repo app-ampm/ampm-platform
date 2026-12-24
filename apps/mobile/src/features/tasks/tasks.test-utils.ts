@@ -135,7 +135,8 @@ export const commentFixture = (overrides: Partial<TaskComment> = {}): TaskCommen
   id: id("0501"),
   body: "She can do forty hands an hour.",
   author: ZOYA,
-  createdAt: "2026-11-06T03:50:00.000Z",
+  // 09:20 on the device's own clock, which is what the page shows, whatever zone the tests run in.
+  createdAt: new Date(2026, 10, 6, 9, 20).toISOString(),
   ...overrides,
 });
 
