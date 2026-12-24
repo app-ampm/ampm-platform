@@ -16,6 +16,7 @@
     "dev": "nest start --watch --env-file .env",
     "dev:token": "node --env-file-if-exists=.env --import tsx scripts/dev-token.ts",
     "load:uploads": "node --import tsx scripts/hotel-form-upload-load.ts",
+    "load:weddings": "node --env-file-if-exists=.env --import tsx scripts/wedding-load.ts",
     "lint": "eslint .",
     "start": "nest start --env-file .env",
     "start:debug": "nest start --debug --watch --env-file .env",

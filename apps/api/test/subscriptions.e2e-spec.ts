@@ -305,7 +305,7 @@ describe("Subscription purchase and activation (e2e)", () => {
     ).toBe(1);
   });
 
-  it("removes only the subscription modules on expiry and deletes nothing (AC-02.7)", async () => {
+  it("removes only the subscription modules on expiry and deletes nothing (AC-02.7, AC-32.2)", async () => {
     const { accountId, subject } = await provisionSubscriber("expiry");
     const { subscriptionId, orderId } = await purchase(accountId);
     await webhook("payment.captured", orderId, `${EMAIL_PREFIX}-evt-expiry`).expect(200);

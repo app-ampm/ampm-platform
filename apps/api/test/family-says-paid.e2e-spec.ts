@@ -59,7 +59,7 @@ describe("A family that says it has paid (e2e)", () => {
     expect((await payments.theirOne(kiara, later.id)).payTo, "nothing to pay yet").toBeNull();
   });
 
-  it("tells Finance once, moves no money, and shows both sides that it was said", async () => {
+  it("AC-06.2: tells Finance once, moves no money, and shows both sides the same", async () => {
     const part = await payments.sent(id);
     const before = await told();
     const answered = await say(kiara, part.id);
@@ -75,6 +75,7 @@ describe("A family that says it has paid (e2e)", () => {
       expect(again.body.data.milestone.saidPaidAt).toBe(milestone.saidPaidAt);
     }
     expect((await told()) - before).toBe(finance);
+    expect(await payments.theirs(dev, id)).toEqual(await payments.theirs(kiara, id));
 
     const theirs = await payments.milestone(id, part.id);
     expect(theirs.saidPaid).toEqual({ at: milestone.saidPaidAt, by: expect.any(String) });

@@ -271,7 +271,7 @@ describe("ServiceAgreementsService.transition (hand-rolled machine)", () => {
     ).rejects.toMatchObject({ code: "conflict" });
   });
 
-  it("busts the entitlement cache for every account client user when activating (accepted → active)", async () => {
+  it("AC-32.4: busts the entitlement cache for every account client user when activating (accepted → active)", async () => {
     const { service, principals } = build(makeRow({ status: "accepted" }));
     await service.transition(staff(), access, "agr-1", { status: "active" });
     expect(principals.invalidateEntitlements).toHaveBeenCalledWith("client-user-1");
