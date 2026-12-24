@@ -18,6 +18,7 @@ import {
 } from "@ampm/policy";
 
 import { Prisma, type PrismaClient, type ServiceCategory } from "../src/generated/prisma/client.js";
+import { capabilityRow } from "../src/modules/admin/capability-rows.js";
 
 /** Seeds all reference data and returns the role ids by role code. */
 export async function seedReference(db: PrismaClient): Promise<ReadonlyMap<StaffRole, string>> {
@@ -77,32 +78,27 @@ async function seedConfigurations(db: PrismaClient): Promise<void> {
 }
 
 /**
- * The code-defined capability catalog (D-036) from @ampm/policy — the same set serialised to
- * packages/policy/src/generated/capabilities.json. Each capability is upserted by its stable key and
- * rows no longer in the catalog are removed, so the table mirrors the matrix. Dormant: nothing reads
- * it yet, and no `role_grants` reference it, so the reconciling delete is safe.
+ * The code-defined capability catalog (D-036) from @ampm/policy, the same set serialised to
+ * packages/policy/src/generated/capabilities.json. Each capability is upserted by its stable key, and a
+ * row the catalog no longer has is removed unless a custom role or a permission set still points at it:
+ * that grant opens nothing (resolveCustomGrants drops it), and it is theirs to take off.
  */
 async function seedGrantableCapabilities(db: PrismaClient): Promise<void> {
-  for (const capability of GRANTABLE_CAPABILITIES) {
-    const data = {
-      module: capability.module,
-      resource: capability.resource,
-      action: capability.action,
-      scope: capability.scope,
-      conditions: [...capability.conditions] as Prisma.InputJsonValue,
-      sourceRoles: [...capability.sourceRoles] as Prisma.InputJsonValue,
-      isStaffOnly: capability.isStaffOnly,
-      isEscalationLocked: capability.isEscalationLocked,
-      label: capability.label,
-    };
+  const rows = GRANTABLE_CAPABILITIES.map(capabilityRow);
+  for (const { capabilityKey, ...data } of rows) {
     await db.grantableCapability.upsert({
-      where: { capabilityKey: capability.id },
+      where: { capabilityKey },
       update: data,
-      create: { capabilityKey: capability.id, ...data },
+      create: { capabilityKey, ...data },
     });
   }
-  const current = GRANTABLE_CAPABILITIES.map((capability) => capability.id);
-  await db.grantableCapability.deleteMany({ where: { capabilityKey: { notIn: current } } });
+  await db.grantableCapability.deleteMany({
+    where: {
+      capabilityKey: { notIn: rows.map((row) => row.capabilityKey) },
+      roleGrants: { none: {} },
+      permissionSetGrants: { none: {} },
+    },
+  });
 }
 
 /** The lead sources the enquiry form and the Sales workspace classify leads by (SA-editable reference). */
