@@ -8,8 +8,14 @@ describe("pushHref", () => {
     ["proposal.comment_from_ampm", "hotel_proposal", `/portal/proposals/${ID}`],
     ["agreement.sent", "service_agreement", "/portal/plan"],
     ["chat.message", "conversation", `/portal/chat/${ID}`],
+    ["request.question", "client_request", `/portal/wedding/requests/${ID}`],
+    ["payment.invoice_sent", "payment_milestone", `/portal/wedding/payments/${ID}`],
+    ["vendor.sent", "wedding_project", `/portal/wedding/vendors?wedding=${ID}`],
+    ["vendor.message", "vendor_assignment", `/portal/wedding/vendors/${ID}`],
+    ["design.message", "design_item", `/portal/wedding/designs/${ID}`],
+    ["file.shared", "wedding_project", `/portal/wedding/files?wedding=${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
-    ["subscription.expiring", "subscription", "/portal"],
+    ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {
     expect(pushHref({ templateKey, entityType, entityId: ID }, "client")).toBe(href);
   });
@@ -24,6 +30,20 @@ describe("pushHref", () => {
     ["enquiry.submitted", "hotel_enquiry", `/enquiries/${ID}`],
     ["proposal.comment_from_client", "hotel_enquiry", `/enquiries/${ID}`],
     ["crm.follow_up_due", "lead", `/leads/${ID}`],
+    ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
+    ["budget.answered", "wedding_project", `/weddings/${ID}/budget`],
+    ["vendor.answered", "wedding_project", `/weddings/${ID}/vendors`],
+    ["vendor.written", "wedding_project", `/weddings/${ID}/vendors`],
+    ["design.given", "wedding_project", `/weddings/${ID}/designs`],
+    ["design.note", "wedding_project", `/weddings/${ID}/designs`],
+    ["design.answered", "wedding_project", `/weddings/${ID}/designs`],
+    ["design.written", "wedding_project", `/weddings/${ID}/designs`],
+    ["invitation.answered", "wedding_project", `/weddings/${ID}/invitations`],
+    ["file.added", "wedding_project", `/weddings/${ID}/files`],
+    ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
+    ["payment.said_paid", "wedding_project", `/weddings/${ID}/payments`],
+    ["request.sent", "client_request", `/weddings/requests/${ID}`],
+    ["task.given", "task", `/tasks/${ID}`],
   ])("opens the team's %s", (templateKey, entityType, href) => {
     expect(pushHref({ templateKey, entityType, entityId: ID }, "staff")).toBe(href);
   });

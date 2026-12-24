@@ -11,6 +11,7 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 
 import { useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
 import type { ScreenEdges } from "./screen.styles";
+import { useFollowEnd } from "./use-follow-end";
 
 /** A part's test ID, after the screen's own. */
 export const part = (testID: string | undefined, name: string) =>
@@ -69,6 +70,8 @@ export interface ScreenBodyProps {
   readonly refreshControl: ScrollViewProps["refreshControl"];
   readonly keyboardShouldPersistTaps: ScrollViewProps["keyboardShouldPersistTaps"];
   readonly automaticallyAdjustKeyboardInsets: boolean;
+  /** Changes as the person adds to the page's foot, which the page then keeps in sight. */
+  readonly followKey: number | undefined;
 }
 
 /**
@@ -83,6 +86,7 @@ export function ScreenBody({
   edges,
   insetBelow,
   testID,
+  followKey,
   ...scrollProps
 }: ScreenBodyProps) {
   const isUnderClock = scroll && edges === "bleed" && insets.top > 0;
@@ -90,6 +94,7 @@ export function ScreenBody({
   const { scrollRef, onScroll, ...typedField } = useTypedFieldOnPage(
     scrollProps.automaticallyAdjustKeyboardInsets,
   );
+  const follow = useFollowEnd(scrollRef, followKey, typedField);
   const spacer =
     insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
   const body = scroll ? (
@@ -100,6 +105,7 @@ export function ScreenBody({
       testID={part(testID, "scroll")}
       {...scrollProps}
       {...typedField}
+      {...follow}
       {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll)}
     >
       {children}

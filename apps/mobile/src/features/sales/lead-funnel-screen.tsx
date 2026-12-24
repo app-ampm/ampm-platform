@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { View } from "react-native";
 
+import { Bars } from "@/components/bars";
+import { NumbersNote } from "@/components/numbers-note";
 import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -11,14 +12,12 @@ import type { LeadFunnelView, MeResponse } from "@ampm/core";
 import {
   Columns,
   EmptyState,
-  Icon,
   QueryErrorState,
   Screen,
   ScreenHeader,
   SegmentedControl,
   Skeleton,
   Stack,
-  Text,
 } from "@ampm/ui";
 
 import {
@@ -29,26 +28,10 @@ import {
   statusBars,
   type FunnelWindow,
 } from "./lead-funnel";
-import { FunnelBars } from "./lead-funnel-bars";
 import { convertedFinding, leadsNote, rangeInWords, sourceFinding } from "./lead-funnel-words";
 import { statusLabel } from "./sales.format";
 
 const FUNNEL_PERMISSION = "reports.lead_source_conversion_funnel.read";
-
-/** What the numbers add up to, in a well under the bars. */
-function FunnelNote({ children }: { readonly children: string }) {
-  return (
-    <View
-      className="mt-2 flex-row items-start gap-3 rounded-md bg-surface-inset px-4 py-3"
-      testID="funnel-total"
-    >
-      <Icon name="info" size="md" className="text-primary" />
-      <Text weight="semibold" className="min-w-0 flex-1 text-md">
-        {children}
-      </Text>
-    </View>
-  );
-}
 
 /** How far the leads have got, beside where they came from: side by side from 1024, stacked below. */
 function FunnelReport({ view }: { readonly view: LeadFunnelView }) {
@@ -64,24 +47,24 @@ function FunnelReport({ view }: { readonly view: LeadFunnelView }) {
   const stages = statusBars(view).map(({ status, count, fraction }) => ({
     key: status,
     label: statusLabel(status),
-    count,
+    value: String(count),
     fraction,
   }));
   const sources = sourceBars(view).map(({ sourceKey, name, count, fraction }) => ({
     key: sourceKey,
     label: name,
-    count,
+    value: String(count),
     fraction,
   }));
   return (
     <Columns ratios={[1, 1]} gap={4.5} testID="funnel-columns">
       <Panel title={convertedFinding(view)} className="grow" testID="funnel-by-stage">
-        <FunnelBars bars={stages} />
-        <FunnelNote>{leadsNote(view)}</FunnelNote>
+        <Bars bars={stages} />
+        <NumbersNote testID="funnel-total">{leadsNote(view)}</NumbersNote>
       </Panel>
       {sources.length > 0 ? (
         <Panel title={sourceFinding(view)} className="grow" testID="funnel-by-source">
-          <FunnelBars bars={sources} />
+          <Bars bars={sources} />
         </Panel>
       ) : null}
     </Columns>

@@ -17,6 +17,7 @@ export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate
 export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
 export {
+  isFeatureOn,
   staffAccessFor,
   staffPolicyPrincipal,
   staffRoleNames,
@@ -42,6 +43,8 @@ export {
   type SubscriptionReportFilter,
 } from "./hooks/use-subscription-report";
 export * from "./hooks/leads"; // the lead, its timeline, actions, convert, demo and the funnel
+export * from "./hooks/use-reports"; // the reports over the weddings (TW-83, D-342)
+export * from "./hooks/use-books"; // AMPM's books for its accountant (D-343)
 export { useDemoContact } from "./hooks/use-demo-contact"; // Talk to AMPM from the demo (DM-01)
 // Module A admin console (feature 5.1): the staff directory (TW-90). Staff-only; gated server-side.
 export {
@@ -204,6 +207,7 @@ export {
   useUpdateMedia,
   type AddHotelMediaInput,
 } from "./hooks/use-hotel-media";
+export type { AddMediaInput } from "./hooks/add-media";
 // Module D consultancy (feature 10.1): the client side of hotel enquiries (CP-07/08).
 export {
   HOTEL_ENQUIRIES_QUERY_KEY,
@@ -273,14 +277,7 @@ export {
   useStaffProposals,
   useUpdateProposal,
 } from "./hooks/use-staff-proposals";
-export {
-  STAFF_SITE_VISITS_QUERY_KEY,
-  staffSiteVisitsQueryKey,
-  useCreateSiteVisit,
-  useStaffSiteVisits,
-  useTransitionSiteVisit,
-  useUpdateSiteVisit,
-} from "./hooks/use-staff-site-visits";
+export * from "./hooks/use-staff-site-visits";
 export {
   STAFF_MILESTONES_QUERY_KEY,
   staffMilestonesQueryKey,
@@ -303,4 +300,5 @@ export {
   type StaffServiceAgreementsQuery,
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";
+export * from "./hooks/wedding-workspace"; // everything of phase 2
 export * from "./hooks/sign-in";

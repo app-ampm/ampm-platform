@@ -46,6 +46,25 @@ describe("Checkbox", () => {
     expect(JSON.stringify(screen.toJSON())).toContain("text-highlight-deep-ink");
   });
 
+  it("keeps its spoken name with the label left out, on a target of 44 by 44", async () => {
+    await renderWithProviders(<Harness label="Done: Print place cards" hideLabel />);
+    const box = screen.getByRole("checkbox", { name: "Done: Print place cards" });
+    expect(screen.queryByText("Done: Print place cards")).toBeNull();
+    expect(classes(box.props.className)).toEqual(
+      expect.arrayContaining(["min-h-touch", "min-w-touch"]),
+    );
+    await fireEvent.press(box);
+    expect(box).toBeChecked();
+  });
+
+  it("strikes a step through once it is ticked", async () => {
+    await renderWithProviders(<Harness label="Permit in hand" strikesWhenTicked />);
+    const struck = () => classes(screen.getByText("Permit in hand").props.className);
+    expect(struck()).not.toContain("line-through");
+    await fireEvent.press(screen.getByRole("checkbox"));
+    expect(struck()).toContain("line-through");
+  });
+
   it("does nothing when disabled, and says so", async () => {
     const onCheckedChange = jest.fn();
     await renderWithProviders(

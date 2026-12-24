@@ -30,7 +30,7 @@ describe("§5.10 identity documents (P-5)", () => {
     expect(decide(elsewhere, key, { projectId: "p-1" }).allowed).toBe(false);
   });
 
-  it("§10 lines 573-573, P-5 line 21: an explicit grant counts however §10 spells its key", () => {
+  it("§10 lines 621-621, P-5 line 21: an explicit grant counts however §10 spells its key", () => {
     for (const spelling of [
       "guests.identity_documents.read:assigned",
       "guests.family_groups_guests_standard.read_identity",
@@ -74,7 +74,7 @@ describe("§5.10 identity documents (P-5)", () => {
     );
   });
 
-  it("§5.10 line 270, §10 line 574: the Super Admin reads identity documents by break-glass only", () => {
+  it("§5.10 line 270, §10 line 622: the Super Admin reads identity documents by break-glass only", () => {
     expect(decide(staff(["SA"]), key).reason).toBe("condition_unmet");
     expect(decide(staff(["SA"]), key, { checks: ["break_glass"] })).toMatchObject({
       allowed: true,
@@ -114,7 +114,7 @@ describe("§5.7 internal cost", () => {
     expect(decide(staff(["HT"]), contracts, { side: "vendor" }).allowed).toBe(false);
   });
 
-  it("§5.7 line 222, §10 line 570: Finance and the Super Admin read internal cost everywhere", () => {
+  it("§5.7 line 222, §10 line 618: Finance and the Super Admin read internal cost everywhere", () => {
     expect(decide(staff(["FA"]), read)).toMatchObject({ allowed: true, scope: "all" });
     expect(decide(staff(["SA"]), read)).toMatchObject({ allowed: true, scope: "all" });
   });
@@ -167,6 +167,17 @@ describe("§5.6 and §5.15 field and precondition notes", () => {
       "condition_unmet",
     );
     expect(decide(cd, key, { projectId: "p-1" }).reason).toBe("condition_unmet");
+  });
+
+  it("§5.6 line 209: Creative and Hospitality open the functions of their own weddings", () => {
+    const key = "functions.functions.read";
+    for (const role of ["CD", "HL"] as const) {
+      expect(decide(staff([role]), key, { projectId: "p-1" }), role).toMatchObject({
+        allowed: true,
+        scope: "assigned",
+      });
+      expect(decide(staff([role]), key, { projectId: "p-2" }).allowed, role).toBe(false);
+    }
   });
 
   it("§5.15 line 320: a PM closes a project only when the checklist and final accounts are done", () => {
@@ -235,7 +246,7 @@ describe("§1 layer 2: a principal's permissions are the union of its roles", ()
   });
 
   it("§1 line 51, §5.9 line 257: subjects granted by different roles combine too, at the narrower scope", () => {
-    const key = "creative.approvals_submit_for_decision.create";
+    const key = "creative.approvals.create";
     const target = { projectId: "p-1", subjects: ["hotel_proposal", "design"] } as const;
     expect(decide(staff(["HT", "CD"]), key, target)).toMatchObject({
       allowed: true,

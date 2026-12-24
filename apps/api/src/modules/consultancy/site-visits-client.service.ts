@@ -8,9 +8,10 @@ import {
   type SiteVisitListQuery,
 } from "@ampm/core";
 
+import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
-import { EnquiriesRepository } from "./enquiries.repository.js";
+import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { SiteVisitsRepository } from "./site-visits.repository.js";
 import { toSiteVisitClientView } from "./site-visits.view.js";
 
@@ -28,6 +29,7 @@ export class SiteVisitsClientService {
   constructor(
     private readonly visits: SiteVisitsRepository,
     private readonly enquiries: EnquiriesRepository,
+    private readonly weddingGate: ClientWeddingGate,
   ) {}
 
   async listForEnquiry(
@@ -35,7 +37,7 @@ export class SiteVisitsClientService {
     enquiryId: string,
     query: SiteVisitListQuery,
   ): Promise<SiteVisitClientPage> {
-    const accountId = await this.accountOf(principal, false);
+    const accountId = await this.accountOf(principal);
     await this.requireOwnEnquiry(enquiryId, accountId);
     const { rows, nextCursor } = await this.visits.listForEnquiry(enquiryId, query);
     return { items: rows.map(toSiteVisitClientView), nextCursor };
@@ -47,10 +49,11 @@ export class SiteVisitsClientService {
     request: SiteVisitFeedbackRequest,
     now: Date = new Date(),
   ): Promise<SiteVisitClientView> {
-    const { userId, accountId } = await this.account(principal, true);
+    const { userId, accountId } = await this.account(principal);
     const visit = await this.visits.findById(visitId);
     if (!visit) throw errors.notFound();
-    await this.requireOwnEnquiry(visit.enquiryId, accountId);
+    const { projectId } = await this.requireOwnEnquiry(visit.enquiryId, accountId);
+    await this.weddingGate.assertWritable(principal, "hotel_assistance", projectId);
     const standing = { status: visit.status, scheduledAt: visit.scheduledAt.toISOString() };
     if (!canReviewVisit(standing, now)) throw errors.conflict(NOT_VISITED_YET);
     await this.visits.updateFeedback(visitId, request.clientFeedback, userId);
@@ -60,20 +63,18 @@ export class SiteVisitsClientService {
   }
 
   /** The enquiry must exist and belong to the caller's account; otherwise absence (404). */
-  private async requireOwnEnquiry(enquiryId: string, accountId: string): Promise<void> {
+  private async requireOwnEnquiry(enquiryId: string, accountId: string): Promise<EnquiryRow> {
     const enquiry = await this.enquiries.findByIdForAccount(enquiryId, accountId);
     if (!enquiry) throw errors.notFound();
+    return enquiry;
   }
 
-  private async accountOf(principal: Principal, needWrite: boolean): Promise<string> {
-    return (await this.account(principal, needWrite)).accountId;
+  private async accountOf(principal: Principal): Promise<string> {
+    return (await this.account(principal)).accountId;
   }
 
-  private async account(
-    principal: Principal,
-    needWrite: boolean,
-  ): Promise<{ userId: string; accountId: string }> {
-    const { userId } = entitlementGate(principal, "hotel_assistance", needWrite);
+  private async account(principal: Principal): Promise<{ userId: string; accountId: string }> {
+    const { userId } = entitlementGate(principal, "hotel_assistance", false);
     const accountId = await this.enquiries.accountIdForUser(userId);
     if (!accountId) throw errors.notFound();
     return { userId, accountId };

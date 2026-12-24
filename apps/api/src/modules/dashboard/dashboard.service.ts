@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { decideBeforeRead } from "@ampm/policy";
+import { decideBeforeRead, holdsKey } from "@ampm/policy";
 import type { StaffDashboard } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
@@ -11,8 +11,8 @@ import { HotelFreshnessCounts } from "../hotels/hotel-freshness-counts.js";
 
 /**
  * The read key of what each card counts (D-233): a role gets a card only when it may read that list. A
- * Project Manager's enquiry grant reaches their own weddings only, and the queue (naming no wedding)
- * refuses them, so they get no enquiry card. The subscription card follows the Finance area's report key.
+ * Project Manager's enquiry grant reaches their own weddings only, so their card counts those, as the
+ * queue lists them (D-306). The subscription card follows the Finance area's report key.
  * The hotel card follows the rate cards' read key; the app shows it only where the hotel catalogue area
  * it opens is shown too.
  */
@@ -24,6 +24,9 @@ export const DASHBOARD_CARD_KEYS = {
 } as const;
 
 type CardKey = keyof typeof DASHBOARD_CARD_KEYS;
+
+/** The cards whose count narrows to the caller's own weddings, as the route of their list does. */
+const ACROSS_PROJECTS: ReadonlySet<CardKey> = new Set(["enquiries"]);
 
 /**
  * The staff dashboard (TW-01, D-233): each card's counts, from its own module with that module's scope,
@@ -58,6 +61,7 @@ function accessFor(principal: Principal): (card: CardKey) => Access | null {
   return (card) => {
     const key = DASHBOARD_CARD_KEYS[card];
     const decision = decideBeforeRead(caller, key);
-    return decision.allowed && decision.scope ? { key, scope: decision.scope } : null;
+    if (decision.allowed && decision.scope) return { key, scope: decision.scope };
+    return ACROSS_PROJECTS.has(card) && holdsKey(caller, key) ? { key, scope: "assigned" } : null;
   };
 }

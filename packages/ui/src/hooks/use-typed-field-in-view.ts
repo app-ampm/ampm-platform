@@ -101,13 +101,16 @@ function useKeyboardCover(
 /**
  * Looks again once the keyboard has come to rest. A list that it makes shorter gets there in steps beside
  * it, and iOS stops a scroll at the end the list has by then: the last box of a form would stay below it.
+ * `isOff` for a list this never happens to. Memoise `look`.
+ *
+ *   useKeyboardAtRest(isInset, bringUp);
  */
-function useKeyboardAtRest(isInset: boolean, look: () => void) {
+export function useKeyboardAtRest(isOff: boolean, look: () => void) {
   useEffect(() => {
-    if (isInset || !isOurs()) return undefined;
+    if (isOff || !isOurs()) return undefined;
     const subscription = Keyboard.addListener("keyboardDidShow", look);
     return () => subscription.remove();
-  }, [isInset, look]);
+  }, [isOff, look]);
 }
 
 /**

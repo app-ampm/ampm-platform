@@ -1,4 +1,8 @@
-import type { NotificationTemplate, NotificationTemplates } from "@ampm/core";
+import {
+  WEDDINGS_FEATURE,
+  type NotificationTemplate,
+  type NotificationTemplates,
+} from "@ampm/core";
 
 import { messageArea, messageName, messageWhen, type MessageArea } from "./message-names";
 import { channelsInWords, notificationChannelLabel } from "./notifications.format";
@@ -78,12 +82,30 @@ export function withWords(text: string): string {
   return text.replace(PLACEHOLDER, (_match, name: string) => `[${placeholderWords(name)}]`);
 }
 
-/** Every message, sorted by name, for the group chosen (or all of them). */
+/** The messages of a switched part of AMPM, by how their keys begin (D-306). */
+const FEATURE_OF_PREFIX: Readonly<Record<string, string>> = {
+  wedding: WEDDINGS_FEATURE,
+  approval: WEDDINGS_FEATURE,
+  request: WEDDINGS_FEATURE,
+  task: WEDDINGS_FEATURE,
+};
+
+function isSent(key: string, features: readonly string[]): boolean {
+  const feature = FEATURE_OF_PREFIX[key.split(".")[0] ?? ""];
+  return feature === undefined || features.includes(feature);
+}
+
+/**
+ * Every message, sorted by name, for the group chosen (or all of them); none of a part of AMPM that is
+ * not among the `features` switched on, since nobody is sent them.
+ */
 export function templateEntries(
   templates: NotificationTemplates,
   area: MessageArea | "all",
+  features: readonly string[] = [],
 ): TemplateEntry[] {
   return Object.entries(templates)
+    .filter(([key]) => isSent(key, features))
     .map(([key, template]) => ({ key, template }))
     .filter((entry) => area === "all" || messageArea(entry.key) === area)
     .sort((a, b) => messageName(a.key).localeCompare(messageName(b.key)));

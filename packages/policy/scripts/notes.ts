@@ -232,4 +232,10 @@ export const READINGS: Readonly<Record<string, string>> = {
   // the narrower reading holds in both layers: VC has no grant, as the class layer never opens the
   // class to VC; SA keeps line 238's "R" and FA its "RU" (ENGINE-4).
   "§5.8 Vendor bank details, VC: RU": "—",
+  // §5.6 line 209: as written, the note narrows the read with the edit, so Creative and Hospitality could
+  // change a function's theme or its logistics notes and not open the function. The rest of the document has
+  // them read it: its programme on line 210 ("R (a)", "CRU (a)"), and wireframe TW-34 ("CD, HL limited
+  // fields; others read") limits what they edit. So the note is on the edit alone (slice 1f).
+  "§5.6 Functions, CD: RU (a) theme, dress code": "R (a), U (a) theme, dress code",
+  "§5.6 Functions, HL: RU (a) logistics notes": "R (a), U (a) logistics notes",
 };

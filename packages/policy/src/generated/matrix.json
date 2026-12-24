@@ -3245,7 +3245,13 @@
         "CD": [
           {
             "actions": [
-              "read",
+              "read"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          },
+          {
+            "actions": [
               "update"
             ],
             "scope": "assigned",
@@ -3281,7 +3287,13 @@
         "HL": [
           {
             "actions": [
-              "read",
+              "read"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          },
+          {
+            "actions": [
               "update"
             ],
             "scope": "assigned",
@@ -5938,7 +5950,7 @@
         "SA": "CRUDA",
         "SM": "R",
         "HT": "RU hotel-related",
-        "PM": "RUA (a)",
+        "PM": "CRUA (a)",
         "CD": "RU (a)",
         "VC": "RU (a)",
         "RG": "RU (a)",
@@ -5988,6 +6000,7 @@
         "PM": [
           {
             "actions": [
+              "create",
               "read",
               "update",
               "approve"
@@ -6052,9 +6065,9 @@
     {
       "section": "5.9",
       "module": "creative",
-      "resource": "approvals_submit_for_decision",
+      "resource": "approvals",
       "label": "Approvals, submit for decision",
-      "provisional": true,
+      "provisional": false,
       "cells": {
         "SA": "CRU",
         "SM": "—",
@@ -6357,7 +6370,7 @@
         "SM": "—",
         "HT": "—",
         "PM": "CRUS (a)",
-        "CD": "CRU (a)",
+        "CD": "CRUS (a)",
         "VC": "—",
         "RG": "RU (a)",
         "HL": "—",
@@ -6396,7 +6409,8 @@
             "actions": [
               "create",
               "read",
-              "update"
+              "update",
+              "share"
             ],
             "scope": "assigned",
             "conditions": []
@@ -8339,8 +8353,8 @@
         "SA": "CRUD",
         "SM": "RU rights, showcase",
         "HT": "CRUD hotels",
-        "PM": "R",
-        "CD": "CRUD (a) designs",
+        "PM": "R, CUD (a) designs, invitations",
+        "CD": "CRUD (a) designs, invitations",
         "VC": "CRUD vendors",
         "RG": "—",
         "HL": "—",
@@ -8403,6 +8417,23 @@
             ],
             "scope": "all",
             "conditions": []
+          },
+          {
+            "actions": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "scope": "assigned",
+            "conditions": [
+              {
+                "kind": "subject",
+                "anyOf": [
+                  "design",
+                  "invitation"
+                ]
+              }
+            ]
           }
         ],
         "CD": [
@@ -8418,7 +8449,8 @@
               {
                 "kind": "subject",
                 "anyOf": [
-                  "design"
+                  "design",
+                  "invitation"
                 ]
               }
             ]
@@ -10034,7 +10066,7 @@
       "label": "Vendor options, client descriptions, portfolios",
       "provisional": true,
       "cells": {
-        "CR": "R",
+        "CR": "R, comment",
         "GU": "—",
         "DP": "R sample"
       },
@@ -10046,6 +10078,20 @@
             ],
             "scope": "own",
             "conditions": []
+          },
+          {
+            "actions": [
+              "create"
+            ],
+            "scope": "own",
+            "conditions": [
+              {
+                "kind": "subject",
+                "anyOf": [
+                  "comment"
+                ]
+              }
+            ]
           }
         ],
         "GU": [],
@@ -11785,17 +11831,18 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "System, when a new version of the record is created",
+      "who": "System, when a new version of the record is created or the record is closed (D-317)",
       "roles": [],
       "client": false,
       "system": true,
       "actors": [],
-      "condition": "when a new version of the record is created"
+      "condition": "when a new version of the record is created or the record is closed (D-317)"
     },
     {
       "entity": "vendor_assignment",
       "from": [
-        "option"
+        "option",
+        "shortlisted"
       ],
       "to": [
         "shortlisted",
@@ -11803,7 +11850,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR as a client decision; VC or PM (a) recording the client's decision",
+      "who": "Either CR as a client decision; VC, PM (a) or SA recording the client's decision",
       "roles": [],
       "client": true,
       "system": false,
@@ -11813,7 +11860,8 @@
     {
       "entity": "vendor_assignment",
       "from": [
-        "option"
+        "option",
+        "shortlisted"
       ],
       "to": [
         "shortlisted",
@@ -11821,7 +11869,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR as a client decision; VC or PM (a) recording the client's decision",
+      "who": "Either CR as a client decision; VC, PM (a) or SA recording the client's decision",
       "roles": [
         {
           "role": "VC",
@@ -11830,6 +11878,10 @@
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -11840,6 +11892,7 @@
     {
       "entity": "vendor_assignment",
       "from": [
+        "option",
         "shortlisted"
       ],
       "to": [
@@ -11847,7 +11900,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR; PM (a) on the client's behalf with evidence",
+      "who": "Either CR; PM (a) or SA on the client's behalf with evidence",
       "roles": [],
       "client": true,
       "system": false,
@@ -11857,6 +11910,7 @@
     {
       "entity": "vendor_assignment",
       "from": [
+        "option",
         "shortlisted"
       ],
       "to": [
@@ -11864,11 +11918,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR; PM (a) on the client's behalf with evidence",
+      "who": "Either CR; PM (a) or SA on the client's behalf with evidence",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -11886,15 +11944,10 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "VC, when the contract is signed",
-      "roles": [
-        {
-          "role": "VC",
-          "assigned": false
-        }
-      ],
+      "who": "System, when the contract is signed",
+      "roles": [],
       "client": false,
-      "system": false,
+      "system": true,
       "actors": [],
       "condition": "when the contract is signed"
     },
@@ -11908,21 +11961,30 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "VC, PM (a)",
-      "roles": [
-        {
-          "role": "VC",
-          "assigned": false
-        },
-        {
-          "role": "PM",
-          "assigned": true
-        }
-      ],
+      "who": "System, when the first of the work is under way",
+      "roles": [],
       "client": false,
-      "system": false,
+      "system": true,
       "actors": [],
-      "condition": null
+      "condition": "when the first of the work is under way"
+    },
+    {
+      "entity": "vendor_assignment",
+      "from": [
+        "contracted",
+        "delivering"
+      ],
+      "to": [
+        "selected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the contract is ended",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the contract is ended"
     },
     {
       "entity": "vendor_assignment",
@@ -11979,6 +12041,148 @@
       "system": false,
       "actors": [],
       "condition": "with reason"
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "pending",
+        "rejected"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "pending",
+        "in_progress",
+        "rejected"
+      ],
+      "to": [
+        "delivered"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA, HL (a)",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "VC, PM (a), SA, when it was marked by mistake",
+      "roles": [
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "when it was marked by mistake"
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "accepted"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a)",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "vendor_deliverable",
+      "from": [
+        "delivered",
+        "accepted"
+      ],
+      "to": [
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), with what to put right",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with what to put right"
     },
     {
       "entity": "function",
@@ -12229,7 +12433,8 @@
     {
       "entity": "task",
       "from": [
-        "not_started"
+        "not_started",
+        "in_progress"
       ],
       "to": [
         "in_progress",
@@ -12238,11 +12443,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "The owner, PM (a)",
+      "who": "The owner, PM (a), SA",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12255,18 +12464,24 @@
     {
       "entity": "task",
       "from": [
-        "blocked"
+        "blocked",
+        "completed"
       ],
       "to": [
-        "in_progress"
+        "in_progress",
+        "completed"
       ],
       "restore": false,
       "kind": null,
-      "who": "The owner, PM (a)",
+      "who": "The owner, PM (a), SA",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12557,6 +12772,93 @@
       "condition": null
     },
     {
+      "entity": "client_request",
+      "from": [
+        "under_review"
+      ],
+      "to": [
+        "answered"
+      ],
+      "restore": false,
+      "kind": "support",
+      "who": "The assigned staff member",
+      "roles": [],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "clarification_requested",
+        "answered"
+      ],
+      "to": [
+        "under_review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member; Either CR, by writing back",
+      "roles": [],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "clarification_requested",
+        "answered"
+      ],
+      "to": [
+        "under_review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member; Either CR, by writing back",
+      "roles": [],
+      "client": true,
+      "system": false,
+      "actors": [],
+      "condition": "by writing back"
+    },
+    {
+      "entity": "client_request",
+      "from": [
+        "answered",
+        "rejected",
+        "implemented"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assigned staff member, PM (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
       "entity": "hotel_info_request",
       "from": [
         "open"
@@ -12810,6 +13112,996 @@
       "system": false,
       "actors": [],
       "condition": "reopening the request, refused while another request for the hotel is live"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "sent"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft",
+        "sent"
+      ],
+      "to": [
+        "signed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "signed"
+      ],
+      "to": [
+        "active"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "signed",
+        "active"
+      ],
+      "to": [
+        "completed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft",
+        "sent",
+        "signed",
+        "active"
+      ],
+      "to": [
+        "terminated"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change, with a reason"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending"
+      ],
+      "to": [
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its invoice goes out",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its invoice goes out"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending",
+        "invoiced"
+      ],
+      "to": [
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when what the client paid covers it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when what the client paid covers it"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "paid"
+      ],
+      "to": [
+        "pending",
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is taken off or given back, or its amount grows",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is taken off or given back, or its amount grows"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "invoiced"
+      ],
+      "to": [
+        "pending"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its invoice is cancelled",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its invoice is cancelled"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "pending",
+        "invoiced"
+      ],
+      "to": [
+        "waived"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "payment_milestone",
+      "from": [
+        "waived"
+      ],
+      "to": [
+        "pending",
+        "invoiced"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, taking that back",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "taking that back"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "issued"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with its PDF attached",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with its PDF attached"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "draft",
+        "issued"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "issued"
+      ],
+      "to": [
+        "partially_paid",
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is written down against it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is written down against it"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "partially_paid"
+      ],
+      "to": [
+        "paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is written down against it",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is written down against it"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "paid"
+      ],
+      "to": [
+        "partially_paid"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a payment is taken off or given back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a payment is taken off or given back"
+    },
+    {
+      "entity": "invoice",
+      "from": [
+        "partially_paid",
+        "paid"
+      ],
+      "to": [
+        "issued"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when every payment is taken off or given back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when every payment is taken off or given back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "briefing"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its first version is started",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its first version is started"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "in_progress"
+      ],
+      "to": [
+        "briefing",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the version being worked on is deleted",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the version being worked on is deleted"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "in_progress",
+        "approved"
+      ],
+      "to": [
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a version is shown to the family",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a version is shown to the family"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes, or a newer version than the one they agreed to is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes, or a newer version than the one they agreed to is taken back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says no or asks for a change, or the version is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says no or asks for a change, or the version is taken back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is started",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is started"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "briefing",
+        "in_progress",
+        "review",
+        "approved"
+      ],
+      "to": [
+        "archived"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which takes back a version the family is deciding on",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which takes back a version the family is deciding on"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "archived"
+      ],
+      "to": [
+        "briefing",
+        "in_progress",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "shared"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, with at least one picture, and every picture checked and cleared for use",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with at least one picture, and every picture checked and cleared for use"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "withdrawn"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which ends the question",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which ends the question"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "approved",
+        "revision_requested",
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family's answer is settled (the Approval table above)",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family's answer is settled (the Approval table above)"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared",
+        "revision_requested",
+        "rejected"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is shared",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is shared"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes to a newer version",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes to a newer version"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a version is shown to the family",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a version is shown to the family"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the version being worked on is deleted",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the version being worked on is deleted"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes, or a newer version than the one they agreed to is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes, or a newer version than the one they agreed to is taken back"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "draft"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says no or asks for a change, or the version is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says no or asks for a change, or the version is taken back"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "draft",
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is started or shown",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is started or shown"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "draft",
+        "review",
+        "approved"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which takes back a version the family is deciding on",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which takes back a version the family is deciding on"
+    },
+    {
+      "entity": "invitation",
+      "from": [
+        "closed"
+      ],
+      "to": [
+        "draft",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "invitation_version",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "shared"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, with its words written for everyone or for each side, and every picture checked and cleared for use",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with its words written for everyone or for each side, and every picture checked and cleared for use"
+    },
+    {
+      "entity": "invitation_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "withdrawn"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which ends the question",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which ends the question"
+    },
+    {
+      "entity": "invitation_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "approved",
+        "revision_requested",
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family's answer is settled (the Approval table above)",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family's answer is settled (the Approval table above)"
+    },
+    {
+      "entity": "invitation_version",
+      "from": [
+        "shared",
+        "revision_requested",
+        "rejected"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is shared",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is shared"
+    },
+    {
+      "entity": "invitation_version",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes to a newer version",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes to a newer version"
     }
   ]
 }

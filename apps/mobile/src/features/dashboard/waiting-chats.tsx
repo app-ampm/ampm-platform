@@ -56,8 +56,14 @@ export function WaitingChats({ chats }: { readonly chats: ChatSummary }) {
       {chats.waiting.slice(0, SHOWN).map((conversation) => (
         <WaitingRow key={conversation.id} conversation={conversation} />
       ))}
-      <View className="min-h-3 flex-1" />
-      <Button variant="ink" fullWidth {...link("/chat")} testID="dashboard-open-inbox">
+      <View className="flex-1" />
+      <Button
+        variant="ink"
+        fullWidth
+        {...link("/chat")}
+        className="mt-2"
+        testID="dashboard-open-inbox"
+      >
         Open the inbox
       </Button>
     </Panel>

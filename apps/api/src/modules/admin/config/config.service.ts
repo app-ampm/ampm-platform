@@ -9,21 +9,29 @@ import {
   type ConsultancyChargeablePolicy,
   type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
+  type FamilyBudgetPolicy,
+  type LargeChangesPolicy,
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
   type LeadQuestionnaireTemplate,
   type LegalVersions,
+  type MarginTargetPolicy,
+  type ApprovalsPolicy,
+  type BankDetailsPolicy,
   type ChatConsolePolicy,
   type HotelFormUploadLimits,
   type DemoCatalogueLimits,
   type HotelVerificationPolicy,
   type NotificationChannelDefaults,
   type NotificationTemplates,
+  type PaymentRemindersPolicy,
   type ReconciliationPolicy,
   type SessionIdleTimeouts,
   type StorageDiskGuard,
   type SubscriptionPolicy,
+  type VendorAvailabilityPolicy,
+  type VendorConfirmationPolicy,
 } from "@ampm/core";
 
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -70,6 +78,14 @@ export class ConfigService {
   get(key: "legal.versions"): Promise<LegalVersions>;
   get(key: "crm.lead_questionnaire"): Promise<LeadQuestionnaireTemplate>;
   get(key: "finance.reconciliation"): Promise<ReconciliationPolicy>;
+  get(key: "approvals.policy"): Promise<ApprovalsPolicy>;
+  get(key: "finance.payment_reminders"): Promise<PaymentRemindersPolicy>;
+  get(key: "finance.bank_details"): Promise<BankDetailsPolicy>;
+  get(key: "budget.family_view"): Promise<FamilyBudgetPolicy>;
+  get(key: "weddings.large_changes"): Promise<LargeChangesPolicy>;
+  get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
+  get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
+  get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }
@@ -84,6 +100,7 @@ export class ConfigService {
    * const { mode } = await this.config.getFresh("hotel_form.policy");
    */
   getFresh(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
+  getFresh(key: "feature.flags"): Promise<FeatureFlags>;
   async getFresh(key: ConfigKey): Promise<unknown> {
     return this.parse(key, await this.load(key));
   }

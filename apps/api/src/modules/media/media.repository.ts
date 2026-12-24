@@ -3,6 +3,7 @@ import type {
   MediaAssetCreateRequest,
   MediaAssetUpdateRequest,
   MediaListQuery,
+  MediaOwnerType,
   MediaRightsStatus,
   MediaScanStatus,
   MediaVisibility,
@@ -89,6 +90,15 @@ export type MediaVideoRow = Prisma.MediaAssetGetPayload<{ select: typeof VIDEO_S
  */
 const UPLOAD_CLAIM_TTL_MS = 5 * 60 * 1000;
 
+/** Whose media a caller may reach: one kind of owner's, or one owner's. */
+export interface MediaReach {
+  readonly ownerType: MediaOwnerType;
+  readonly ownerId?: string;
+}
+
+/** What `hotels.hotel_media_rights_status` reaches: every hotel's media, and no other owner's. */
+export const HOTEL_MEDIA: MediaReach = { ownerType: "hotel" };
+
 @Injectable()
 export class MediaRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -97,8 +107,9 @@ export class MediaRepository {
     request: MediaAssetCreateRequest,
     storageKey: string,
     actorId: string,
+    tx: Prisma.TransactionClient = this.prisma,
   ): Promise<MediaAssetRow> {
-    return this.prisma.mediaAsset.create({
+    return tx.mediaAsset.create({
       data: {
         ownerType: request.ownerType,
         ownerId: request.ownerId,
@@ -120,13 +131,13 @@ export class MediaRepository {
   }
 
   /**
-   * A live asset the staff media routes may reach by id. A hotel form photo (owner type
-   * `hotel_info_request`, D-197 §3) is left out, the same as absence: it is reached through its request
-   * alone until a reviewer adopts it (Slice 11).
+   * A live asset a caller may reach by id: one of a hotel's, unless it says whose it reaches. Anybody else's is
+   * the same as absence, so a hotel form photo (owner type `hotel_info_request`, D-197 §3) is reached through its
+   * request alone until a reviewer adopts it (Slice 11), and a vendor's picture through its vendor (D-329).
    */
-  async find(id: string): Promise<MediaAssetRow | null> {
+  async find(id: string, reach: MediaReach = HOTEL_MEDIA): Promise<MediaAssetRow | null> {
     return this.prisma.mediaAsset.findFirst({
-      where: { id, deletedAt: null, ownerType: { not: "hotel_info_request" } },
+      where: { id, deletedAt: null, ...reach },
       select: MEDIA_SELECT,
     });
   }
@@ -313,10 +324,22 @@ export class MediaRepository {
    * its storage writes and tearing the rendition set.
    */
   async claimUpload(id: string, actorId: string): Promise<boolean> {
+    return this.claim({ id }, actorId);
+  }
+
+  /**
+   * The same for a file whose record may not change once it has arrived: false for one that is there already, so
+   * an upload that began before the record was fixed can't replace what was fixed (D-336).
+   */
+  async claimFirstUpload(id: string, actorId: string): Promise<boolean> {
+    return this.claim({ id, scanStatus: { not: "clean" } }, actorId);
+  }
+
+  private async claim(where: Prisma.MediaAssetWhereInput, actorId: string): Promise<boolean> {
     const staleCutoff = new Date(Date.now() - UPLOAD_CLAIM_TTL_MS);
     const result = await this.prisma.mediaAsset.updateMany({
       where: {
-        id,
+        ...where,
         deletedAt: null,
         OR: [{ uploadStartedAt: null }, { uploadStartedAt: { lt: staleCutoff } }],
       },

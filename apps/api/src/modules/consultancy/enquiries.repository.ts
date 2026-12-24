@@ -184,8 +184,8 @@ export class EnquiriesRepository {
 
   /**
    * The staff queue: the guard's scope, the query's filters and the service's holder filter, all met;
-   * longest wait first (`readQueue`), or one client's (the account hub), newest first. The account filter
-   * is never in `filters`, so the client path (always its own account) cannot be widened by it.
+   * longest wait first (`readQueue`), or one client's or one wedding's, newest first. Those two filters
+   * are never in `filters`, so the client path (always its own account) cannot be widened by them.
    */
   async listStaff(
     scopeWhere: Prisma.HotelEnquiryWhereInput,
@@ -193,7 +193,7 @@ export class EnquiriesRepository {
     holderWhere: Prisma.HotelEnquiryWhereInput = {},
   ): Promise<{ rows: EnquiryRow[]; nextCursor: string | null }> {
     const where = this.staffWhere(scopeWhere, query, holderWhere);
-    if (query.accountId) return this.page(where, query);
+    if (query.accountId || query.projectId) return this.page(where, query);
     return readQueue(query, ({ where: part, ...read }) =>
       this.prisma.hotelEnquiry.findMany({
         where: { AND: [where, part], deletedAt: null },
@@ -219,11 +219,10 @@ export class EnquiriesRepository {
     holderWhere: Prisma.HotelEnquiryWhereInput,
   ): Prisma.HotelEnquiryWhereInput {
     const byAccount = query.accountId ? { accountId: query.accountId } : {};
-    return {
-      ...scopeWhere,
-      ...byAccount,
-      AND: [this.filters(query), holderWhere, STAFF_VISIBLE_ENQUIRY],
-    };
+    // Met beside the scope, never spread over it: a scope of one's own weddings is on `projectId` too.
+    const byWedding = query.projectId ? { projectId: query.projectId } : {};
+    const all = [this.filters(query), holderWhere, STAFF_VISIBLE_ENQUIRY, byAccount, byWedding];
+    return { ...scopeWhere, AND: all };
   }
 
   async updateStatus(

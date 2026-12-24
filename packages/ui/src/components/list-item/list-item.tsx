@@ -18,7 +18,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   /** Manrope 700, on one line unless `titleLines` allows more; in full once the phone's text is large. */
   readonly title: string;
   /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
-  readonly titleLines?: 1 | 2 | undefined;
+  readonly titleLines?: 1 | 2 | 3 | undefined;
   /** Up to two lines under the title, muted. */
   readonly subtitle?: string | undefined;
   /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
@@ -52,7 +52,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
 
 interface TextBlockProps {
   readonly title: string;
-  readonly titleLines: 1 | 2 | undefined;
+  readonly titleLines: 1 | 2 | 3 | undefined;
   readonly subtitle: string | undefined;
   readonly meta: string | undefined;
   readonly footer: ReactNode;

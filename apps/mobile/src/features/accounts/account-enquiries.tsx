@@ -60,19 +60,22 @@ function AccountEnquiryRow({
   );
 }
 
-/** The loaded enquiries; a longer history says only the newest show, and none says when one appears. */
-function EnquiryList({
-  items,
-  hasMore,
-  linkTo,
-}: {
+export interface EnquiryListProps {
   readonly items: readonly HotelEnquiryStaffView[];
   readonly hasMore: boolean;
   readonly linkTo: (enquiryId: string) => PageLink;
-}) {
-  if (items.length === 0) {
-    return <Text tone="muted">None yet. One shows here when they ask us about a hotel.</Text>;
-  }
+  /** What an empty list says. */
+  readonly none: string;
+}
+
+/**
+ * The hotel enquiries of a page that is itself about the client or the wedding, so each is named by its
+ * hotel; a longer history says only the newest show, and none says when one appears.
+ *
+ *   <EnquiryList items={items} hasMore={false} linkTo={linkTo} none="None yet." />
+ */
+export function EnquiryList({ items, hasMore, linkTo, none }: EnquiryListProps) {
+  if (items.length === 0) return <Text tone="muted">{none}</Text>;
   return (
     <View>
       {items.map((enquiry, index) => (
@@ -165,6 +168,7 @@ export function AccountEnquiries({
           items={enquiries.data.items}
           hasMore={Boolean(enquiries.data.nextCursor)}
           linkTo={(enquiryId) => link(`/enquiries/${enquiryId}`)}
+          none="None yet. One shows here when they ask us about a hotel."
         />
       )}
     </Panel>

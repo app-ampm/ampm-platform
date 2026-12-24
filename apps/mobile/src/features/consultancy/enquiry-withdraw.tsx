@@ -2,6 +2,7 @@ import { useWithdrawEnquiry } from "@ampm/api-client";
 import { isHotelEnquiryWithdrawable, type HotelEnquiryClientDetailView } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
+import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
 import { useKeptFlag } from "@/lib/kept-state";
 
 /**
@@ -12,13 +13,18 @@ import { useKeptFlag } from "@/lib/kept-state";
  */
 export function EnquiryWithdraw({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
   const toast = useToast();
+  const refusalWords = useRefusalWords();
   const withdraw = useWithdrawEnquiry(enquiry.id);
   const [confirming, setConfirming] = useKeptFlag(`withdraw-${enquiry.id}`);
   if (!isHotelEnquiryWithdrawable(enquiry.status)) return null;
   const run = (): void =>
     withdraw.mutate(undefined, {
       onSuccess: () => setConfirming(false),
-      onError: () => toast.show({ title: "We couldn’t take it back. Try again.", tone: "danger" }),
+      onError: (error) =>
+        toast.show({
+          title: refusalWords(error, "We couldn’t take it back. Try again."),
+          tone: "danger",
+        }),
     });
   return (
     <>

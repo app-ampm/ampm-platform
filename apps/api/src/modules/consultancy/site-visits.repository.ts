@@ -21,6 +21,18 @@ const SITE_VISIT_SELECT = {
 
 export type SiteVisitRow = Prisma.SiteVisitGetPayload<{ select: typeof SITE_VISIT_SELECT }>;
 
+/** One on the team's calendar, with what its names are looked up by. */
+const DAY_SELECT = {
+  id: true,
+  scheduledAt: true,
+  status: true,
+  enquiry: {
+    select: { id: true, projectId: true, accountId: true, hotelId: true, assignedUserId: true },
+  },
+} as const satisfies Prisma.SiteVisitSelect;
+
+export type VisitDayRow = Prisma.SiteVisitGetPayload<{ select: typeof DAY_SELECT }>;
+
 export interface SiteVisitWriteData {
   readonly enquiryId: string;
   readonly hotelId: string;
@@ -130,6 +142,23 @@ export class SiteVisitsRepository {
     await this.prisma.siteVisit.update({
       where: { id },
       data: { clientFeedback, updatedBy: actorId },
+    });
+  }
+
+  /** Those planned or made between two moments, for the team's calendar (D-341): none on a request that ended first. */
+  between(reach: Prisma.SiteVisitWhereInput, from: Date, before: Date): Promise<VisitDayRow[]> {
+    return this.prisma.siteVisit.findMany({
+      where: {
+        AND: [reach, { enquiry: { deletedAt: null, status: { not: "draft" } } }],
+        scheduledAt: { gte: from, lt: before },
+        OR: [
+          { status: "completed" },
+          { status: { in: ["proposed", "confirmed"] }, enquiry: { status: { not: "closed" } } },
+        ],
+        deletedAt: null,
+      },
+      orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+      select: DAY_SELECT,
     });
   }
 

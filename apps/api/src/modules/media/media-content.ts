@@ -48,6 +48,9 @@ export const MAX_UPLOAD_BYTES = MAX_MEDIA_UPLOAD_BYTES;
  */
 const DERIVABLE_IMAGE_KINDS: ReadonlySet<ContentKind> = new Set(["jpeg", "png", "webp"]);
 
+/** Those of them a record takes that shows its pictures and nothing else (a design's version, D-336). */
+export const SHOWN_IMAGE_KINDS: readonly ContentKind[] = [...DERIVABLE_IMAGE_KINDS];
+
 /** Whether an upload of this kind can have web/thumbnail derivatives generated (AC-24.1). */
 export function isDerivableImage(kind: ContentKind): boolean {
   return DERIVABLE_IMAGE_KINDS.has(kind);

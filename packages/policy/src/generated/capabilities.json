@@ -2630,9 +2630,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all",
+    "id": "creative.approvals.create:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [],
@@ -2644,9 +2644,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:budget_line+contract+invoice",
+    "id": "creative.approvals.create:all#subject:budget_line+contract+invoice",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2667,9 +2667,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:hotel_proposal",
+    "id": "creative.approvals.create:all#subject:hotel_proposal",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2688,9 +2688,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:vendor_proposal",
+    "id": "creative.approvals.create:all#subject:vendor_proposal",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2709,9 +2709,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:assigned",
+    "id": "creative.approvals.create:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "assigned",
     "conditions": [],
@@ -2723,9 +2723,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:assigned#subject:design+invitation",
+    "id": "creative.approvals.create:assigned#subject:design+invitation",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "assigned",
     "conditions": [
@@ -2745,9 +2745,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.read:all",
+    "id": "creative.approvals.read:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "read",
     "scope": "all",
     "conditions": [],
@@ -2759,9 +2759,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.read:assigned",
+    "id": "creative.approvals.read:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "read",
     "scope": "assigned",
     "conditions": [],
@@ -2773,9 +2773,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.update:all",
+    "id": "creative.approvals.update:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "update",
     "scope": "all",
     "conditions": [],
@@ -2787,9 +2787,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.update:assigned",
+    "id": "creative.approvals.update:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "update",
     "scope": "assigned",
     "conditions": [],
@@ -2840,6 +2840,20 @@
     "label": "Create — Client requests (questions, change requests, support)",
     "sourceRoles": [
       "SA"
+    ]
+  },
+  {
+    "id": "creative.client_requests.create:assigned",
+    "module": "creative",
+    "resource": "client_requests",
+    "action": "create",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Client requests (questions, change requests, support) (assigned)",
+    "sourceRoles": [
+      "PM"
     ]
   },
   {
@@ -4950,7 +4964,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.create:assigned#subject:design",
+    "id": "documents.media_assets.create:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "create",
@@ -4959,7 +4973,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -4967,6 +4982,7 @@
     "isEscalationLocked": false,
     "label": "Create — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },
@@ -5027,7 +5043,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.delete:assigned#subject:design",
+    "id": "documents.media_assets.delete:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "delete",
@@ -5036,7 +5052,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5044,6 +5061,7 @@
     "isEscalationLocked": false,
     "label": "Delete — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },
@@ -5127,7 +5145,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.read:assigned#subject:design",
+    "id": "documents.media_assets.read:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "read",
@@ -5136,7 +5154,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5226,7 +5245,7 @@
     ]
   },
   {
-    "id": "documents.media_assets.update:assigned#subject:design",
+    "id": "documents.media_assets.update:assigned#subject:design+invitation",
     "module": "documents",
     "resource": "media_assets",
     "action": "update",
@@ -5235,7 +5254,8 @@
       {
         "kind": "subject",
         "anyOf": [
-          "design"
+          "design",
+          "invitation"
         ]
       }
     ],
@@ -5243,6 +5263,7 @@
     "isEscalationLocked": false,
     "label": "Update — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },
@@ -5472,50 +5493,9 @@
     "sourceRoles": [
       "HT",
       "PM",
+      "CD",
       "VC",
-      "RG"
-    ]
-  },
-  {
-    "id": "functions.functions.read:assigned#fields:dress_code+theme",
-    "module": "functions",
-    "resource": "functions",
-    "action": "read",
-    "scope": "assigned",
-    "conditions": [
-      {
-        "kind": "fields",
-        "only": [
-          "theme",
-          "dress_code"
-        ]
-      }
-    ],
-    "isStaffOnly": true,
-    "isEscalationLocked": false,
-    "label": "Read — Functions (assigned)",
-    "sourceRoles": [
-      "CD"
-    ]
-  },
-  {
-    "id": "functions.functions.read:assigned#fields:logistics_notes",
-    "module": "functions",
-    "resource": "functions",
-    "action": "read",
-    "scope": "assigned",
-    "conditions": [
-      {
-        "kind": "fields",
-        "only": [
-          "logistics_notes"
-        ]
-      }
-    ],
-    "isStaffOnly": true,
-    "isEscalationLocked": false,
-    "label": "Read — Functions (assigned)",
-    "sourceRoles": [
+      "RG",
       "HL"
     ]
   },
@@ -6685,7 +6665,8 @@
     "isEscalationLocked": false,
     "label": "Share — Invitations and versions (assigned)",
     "sourceRoles": [
-      "PM"
+      "PM",
+      "CD"
     ]
   },
   {

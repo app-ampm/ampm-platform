@@ -99,7 +99,8 @@ const ROWS: readonly Row[] = [
   {
     line: 361,
     label: "Vendor options, client descriptions, portfolios",
-    CR: plain("read"),
+    // Its conversation, beside the answer (D-333).
+    CR: { read: {}, create: { subjects: ["comment"] } },
     DP: SAMPLE,
   },
   {

@@ -19,12 +19,13 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Sizes: sm 6, md 8, lg 10",
+      name: "Sizes: sm 6, md 8, lg 10, xl 18",
       render: () => (
         <Stack gap={3}>
           <ProgressBar value={0.35} size="sm" label="Small" />
           <ProgressBar value={0.6} size="md" label="Medium" />
           <ProgressBar value={0.85} size="lg" label="Large" />
+          <ProgressBar value={0.5} size="xl" label="Largest" />
         </Stack>
       ),
     },
@@ -50,6 +51,18 @@ export const stories = defineStories({
           tone="quiet"
           label="Zenana Courtyard"
           valueText="Holds 180"
+        />
+      ),
+    },
+    {
+      name: "With a mark: agreed, against what was planned",
+      render: () => (
+        <ProgressBar
+          value={0.33}
+          mark={0.56}
+          size="xl"
+          label="Décor"
+          valueText="A third agreed, a little over half planned"
         />
       ),
     },

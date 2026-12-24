@@ -96,6 +96,16 @@ export const hotelProposalUpdateRequest = z
 export type HotelProposalUpdateRequest = z.infer<typeof hotelProposalUpdateRequest>;
 
 /**
+ * What goes with sharing a proposal: the day a wedding's family is asked to answer by (D-317), for a proposal
+ * on a wedding only. Without one the setting decides, and a share that sends no body at all still works.
+ */
+export const hotelProposalShareRequest = z
+  .object({ answerBy: isoDate.optional() })
+  .strict()
+  .prefault({});
+export type HotelProposalShareRequest = z.infer<typeof hotelProposalShareRequest>;
+
+/**
  * The client's decision on a shared proposal (their own enquiry's proposal only; entitlement-gated). A
  * request for changes says what should change in `note`, which joins the proposal's comments. It stays
  * optional: an app installed before it sends none, and an expired proposal is only asked for again.

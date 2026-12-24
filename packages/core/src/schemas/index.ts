@@ -17,7 +17,6 @@ export * from "./bot-check"; // AMPM's own check, when Turnstile fails (D-334)
 export * from "./error-reports"; // errors the app and website tell the API (D-254)
 export * from "./legal-consent"; // privacy and terms acceptance, the versions in force (D-231)
 export * from "./legal-documents"; // the legal texts the Super Admin publishes (D-242)
-export * from "./client-logins";
 export * from "./health";
 export * from "./staff-users";
 export * from "./identity";
@@ -77,6 +76,55 @@ export * from "./consultancy";
 // Module B paid-service agreements (service-agreements.ts), feature 10.2. GP-5: an active hotel-assistance
 // agreement unblocks work beyond availability checking on its linked enquiry (the AC-05.7 gate).
 export * from "./service-agreements";
+export * from "./client-weddings"; // a wedding as its own family reads it: the home and its overview (CP-20, CP-21, D-315)
+export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
+export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
+export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
+export * from "./budget-detail"; // one line's history, and lines from an accepted proposal (TW-37, D-323)
+export * from "./budget"; // a wedding's budget: the family's, the team's and Finance's answers (TW-36, CP-24, D-322)
+export * from "./contract-status"; // who a contract is with, and where it stands (D-324)
+export * from "./contracts"; // a wedding's contracts: the client's, and the hotels' and vendors' (D-324)
+export * from "./cost-entries"; // what AMPM spent on a line of the budget (TW-37, D-324)
+export * from "./payment-standing"; // where a milestone, an invoice and a bill stand, and whether one is late (D-325)
+export * from "./payment-entries"; // money written down by hand, and what is printed on an invoice (D-325)
+export * from "./wedding-payments"; // what a wedding's client pays, milestone by milestone (TW-81, TW-82, D-325)
+export * from "./wedding-bills"; // what hotels and vendors ask AMPM to pay (TW-81, D-325)
+export * from "./family-payments"; // a wedding's payments as its own family reads them (CP-25, D-325)
+export * from "./payment-lists"; // what is owed over every wedding (TW-82, D-325)
+export * from "./payment-reminders"; // when a family is reminded of an invoice (D-325)
+export * from "./bank-details"; // the account a wedding's family pays AMPM into (CP-25, D-326)
+export * from "./family-budget-view"; // which amounts of its budget a family sees (CP-24, R7, D-326)
+export * from "./large-changes"; // how far a change goes before everyone it touches looks again (R18, D-327)
+export * from "./wedding-late"; // what is late on a wedding, and on every one (AC-29.4, D-340)
+export * from "./team-calendar"; // what is on, day by day, and its link for a phone (TW-02, D-341)
+export * from "./reports"; // the reports over the weddings, and the file of one (TW-83, D-342)
+export * from "./report-costs"; // what the weddings cost AMPM and leave it: RESTRICTED-FINANCE (TW-83, D-342)
+export * from "./report-suppliers"; // the reports on vendors and on what is asked of hotels (TW-83, D-342)
+export * from "./books"; // AMPM's books over some days, for its accountant (D-343)
+export * from "./vendor-categories"; // what a vendor does for a wedding: Décor, Photography and the rest (module H, D-328)
+export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)
+export * from "./vendor-private"; // a vendor's contact, its rating and notes, its bank details: each read alone (AC-08.5, D-328)
+export * from "./vendors"; // AMPM's vendors as its team reads them (TW-60, TW-61, D-328)
+export * from "./vendor-portfolio"; // a vendor's pictures, and what a family is shown of it (TW-61, D-329)
+export * from "./vendor-options"; // the vendors AMPM offers a wedding, as the team works with them (TW-38, D-330)
+export * from "./client-vendor-options"; // and as its family reads and answers them (CP-26, D-330)
+export * from "./vendor-delivery"; // what a wedding's vendor brings, and when it is finished (TW-63, D-335)
+export * from "./vendor-quotes"; // what vendors ask AMPM, never a client's to read (TW-62, D-332)
+export * from "./vendor-proposals"; // what AMPM offers a family for a vendor's work, as the team works with it (TW-39, D-332)
+export * from "./client-vendor-proposals"; // and as the family reads it (CP-27, D-332)
+export * from "./record-pictures"; // the pictures of what a family is shown version by version
+export * from "./shown-versions"; // what every version of a design or an invitation says of itself
+export * from "./designs"; // a wedding's designs, version by version, as the team works on them (TW-40, D-336)
+export * from "./client-designs"; // and as its family reads them (CP-28, CP-29, D-337)
+export * from "./invitations"; // what its guests will be sent, as the team prepares it (TW-41, D-338)
+export * from "./client-invitations"; // and as its family reads it (CP-30, D-338)
+export * from "./wedding-files"; // every file of a wedding, as its team reads them (TW-44, D-339)
+export * from "./family-files"; // and those its family may open (CP-38, D-339)
+export * from "./design-comments"; // what the two say of one version, some of it pinned to a picture (D-337)
+export * from "./wedding-changes"; // a wedding's large changes and who still has to look (AC-25.2, AC-29.2, D-327)
+export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)
+export * from "./wedding-people"; // the people on a wedding: the team and the two representatives (TW-33, D-309)
+export * from "./wedding-projects"; // wedding projects: list, create, one wedding (TW-30 to TW-32, D-304)
 // W5 slice 5c: the full CP-07 request, several hotels, services, drafts (assistance-requests.ts, D-227).
 export * from "./assistance-requests";
 // Module D hotel site visits (site-visits.ts), feature 10.3. Dual-audience: the client sees date/status
@@ -88,6 +136,10 @@ export * from "./site-visits";
 export * from "./hotel-proposals";
 // The comment thread on a hotel proposal (proposal-comments.ts, CP-10, W5 slice 5d, D-228).
 export * from "./proposal-comments";
+export * from "./approvals"; // what a wedding's family is asked to decide on (CP-35, TW-43, D-317)
+export * from "./staff-client-requests"; // the same as the team works on them, and what it keeps to itself (TW-42, slices 2d and 2e)
+export * from "./client-requests"; // what a wedding's family asks of AMPM, and the thread about it (CP-36, CP-37, slice 2d)
+export * from "./tasks"; // the team's tasks, their steps, files and the talk about each (TW-70, TW-71, slice 2c)
 // Module D hotel booking milestones (booking-milestones.ts), feature 10.5. One `amount` column, absent
 // from the client view unless the W-14 config flag is on; a done `confirmed` milestone + a signed
 // contract are the enquiry→confirmed guard (AC-05.6).

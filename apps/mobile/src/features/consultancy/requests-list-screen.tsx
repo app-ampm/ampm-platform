@@ -15,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -133,6 +134,8 @@ export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
   const { isWide } = useWindowClass();
   const enquiries = useHotelEnquiries();
   const isReadOnly = useIsReadOnly();
+  // On no wedding in particular: the wedding on hold their access hangs on, where there is one.
+  const stop = useWeddingStops()(null);
   const hasNew = !isWide && !enquiries.isError && !isReadOnly;
   return (
     <Screen
@@ -150,7 +153,7 @@ export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
         </Stack>
       }
     >
-      <ReadOnlyNote />
+      <ReadOnlyNote stop={stop} />
       <EnquiriesBody enquiries={enquiries} />
     </Screen>
   );

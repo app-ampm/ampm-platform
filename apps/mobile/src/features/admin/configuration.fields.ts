@@ -1,36 +1,19 @@
-import { hotelFormMode, serviceKey } from "@ampm/core";
+import { hotelFormMode, serviceKey, WEDDINGS_FEATURE } from "@ampm/core";
+
+import type { ConfigEditField } from "./configuration-field";
+import {
+  BANK_DETAILS,
+  FAMILY_BUDGET_VIEW,
+  LARGE_CHANGES,
+  MARGIN_TARGET,
+  PAYMENT_REMINDERS,
+} from "./configuration-money.fields";
 
 /*
  * The fields the configuration editor shows for each key it can edit (admin console). The bounds here
  * only make a field's message friendly; the key's own `@ampm/core` schema, which the API enforces on the
  * write, re-checks every assembled value (configuration.edit.ts). A key with no entry stays read-only.
  */
-
-/** How one field of a configuration value is edited. */
-export type ConfigEditFieldKind = "int" | "boolean" | "enumSet" | "flagMap" | "choice" | "text";
-
-/** One editable field of a configuration value. */
-export interface ConfigEditField {
-  /** The value property this field sets; for a flag map, the value is the record itself. */
-  readonly path: string;
-  readonly label: string;
-  readonly kind: ConfigEditFieldKind;
-  /** For `int`: the smallest value the schema allows. */
-  readonly min?: number;
-  /** For `int`: the largest value the schema allows. */
-  readonly max?: number;
-  /** For `enumSet` and `choice`: the options to choose from. */
-  readonly options?: readonly string[];
-  /** For `choice`: a line under each option saying what it does. */
-  readonly optionHelp?: Readonly<Record<string, string>>;
-  /** For `text`: the longest text the schema allows; a blank text is saved as none. */
-  readonly maxLength?: number;
-  /** For `text`: the keyboard to offer. */
-  readonly keyboard?: "email";
-  /** For `text`: what the field says when the schema refuses the text (a malformed address). */
-  readonly invalid?: string;
-  readonly help?: string;
-}
 
 export const FLAG_MAP_PATH = "flags";
 
@@ -113,6 +96,10 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       path: FLAG_MAP_PATH,
       label: "Features on trial",
       kind: "flagMap",
+      options: [WEDDINGS_FEATURE],
+      optionHelp: {
+        [WEDDINGS_FEATURE]: "Plan weddings in AMPM. Each family gets pages of its own.",
+      },
       help: "One that isn’t here is off.",
     },
   ],
@@ -201,6 +188,80 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       min: 0,
       max: 1440,
       help: "Steps added, or done, close together. 0 sends a message for each.",
+    },
+  ],
+  "approvals.policy": [
+    {
+      path: "answerWithinDays",
+      label: "A family has this long to decide, in days",
+      kind: "int",
+      min: 1,
+      max: 60,
+      help: "When nobody chose a day. Nothing closes after it.",
+    },
+    {
+      path: "remindDaysBefore",
+      label: "We remind them, days before",
+      kind: "int",
+      min: 0,
+      max: 14,
+      help: "Only those who have not answered. 0 sends no reminder.",
+    },
+    {
+      path: "hotelProposalDecisions",
+      label: "People who must say yes to a hotel proposal",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next proposal.",
+    },
+    {
+      path: "vendorProposalDecisions",
+      label: "People who must say yes to a vendor’s price",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next price they are asked about.",
+    },
+    {
+      path: "budgetLineDecisions",
+      label: "People who must say yes to a line of the budget",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next line they are asked about.",
+    },
+    {
+      path: "keyRecordTypes",
+      label: "What must be settled before a wedding gets ready",
+      kind: "enumSet",
+      options: ["hotel_proposal", "vendor_proposal"],
+      help: "Whatever the family was asked about here must have their yes first.",
+    },
+  ],
+  "finance.payment_reminders": PAYMENT_REMINDERS,
+  "finance.bank_details": BANK_DETAILS,
+  "budget.family_view": FAMILY_BUDGET_VIEW,
+  "finance.margin_target": MARGIN_TARGET,
+  "weddings.large_changes": LARGE_CHANGES,
+  "vendors.availability": [
+    {
+      path: "maxAgeDays",
+      label: "Ask a vendor about its dates again after, in days",
+      kind: "int",
+      min: 1,
+      max: 365,
+      help: "Counted from the day someone last asked. After that, the list says it is old.",
+    },
+  ],
+  "vendors.confirmation": [
+    {
+      path: "daysBefore",
+      label: "A vendor should have signed, in days before",
+      kind: "int",
+      min: 1,
+      max: 365,
+      help: "Counted back from the day of its work. After that, the wedding says it is late.",
     },
   ],
   "consultancy.milestone_amounts_visible": [

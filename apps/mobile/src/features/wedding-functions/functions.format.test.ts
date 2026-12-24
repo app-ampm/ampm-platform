@@ -1,0 +1,84 @@
+import { functionLook } from "./function-look";
+import {
+  clockSpan,
+  functionsByDay,
+  functionsCount,
+  functionSentence,
+  functionSummary,
+  roomWords,
+  venueWords,
+} from "./functions.format";
+import { ALL, BRUNCH, HALDI, KINDS, PHERAS, SANGEET } from "./wedding-functions.test-utils";
+
+describe("when and where a function is", () => {
+  it("gives its times on the 24-hour clock, as far as they are known", () => {
+    expect([SANGEET, HALDI, PHERAS].map(clockSpan)).toEqual([
+      "19:30 to 01:00",
+      "From 10:00",
+      undefined,
+    ]);
+  });
+
+  it("says it in a sentence", () => {
+    expect(functionSentence(SANGEET)).toBe(
+      "Saturday 13 February, 19:30 to 01:00. Darbar Hall, 236 guests.",
+    );
+    expect(functionSentence(PHERAS)).toBe("Sunday 14 February, no time yet. No venue yet.");
+    expect(functionSentence(BRUNCH)).toBe("Sunday 14 February, from 11:00.");
+  });
+
+  it("names the hotel of a venue that is in one", () => {
+    expect([SANGEET, HALDI, PHERAS, BRUNCH].map(venueWords)).toEqual([
+      "Darbar Hall, Raj Niwas Palace",
+      "Ghat Side Lawn",
+      "No venue yet",
+      undefined,
+    ]);
+  });
+
+  it("reads out what its card shows", () => {
+    expect(functionSummary(SANGEET)).toBe(
+      "Sangeet, 19:30 to 01:00, Darbar Hall, Raj Niwas Palace, Planned",
+    );
+    expect(functionSummary(BRUNCH)).toBe("Farewell brunch, From 11:00, Cancelled");
+  });
+
+  it("says what a venue holds, and that it is too few", () => {
+    const hall = { name: "Darbar Hall", capacity: 300 };
+    expect(roomWords(hall, 300)).toBe("Holds 300");
+    expect(roomWords(hall, 301)).toBe("Holds 300, fewer than the guests expected");
+    expect(roomWords({ ...hall, capacity: null }, 900)).toBeUndefined();
+  });
+});
+
+describe("the functions of a wedding", () => {
+  it("stand under their days", () => {
+    expect(
+      functionsByDay(ALL).map(({ day, functions }) => [day, functions.map(({ name }) => name)]),
+    ).toEqual([
+      ["2027-02-12", ["Haldi"]],
+      ["2027-02-13", ["Sangeet"]],
+      ["2027-02-14", ["Pheras", "Farewell brunch"]],
+    ]);
+  });
+
+  it("are counted without those cancelled", () => {
+    expect(functionsCount(ALL)).toBe("Three functions over three days, and one cancelled");
+    expect(functionsCount([SANGEET])).toBe("One function");
+    expect(functionsCount([PHERAS, { ...SANGEET, functionDate: PHERAS.functionDate }])).toBe(
+      "Two functions",
+    );
+  });
+});
+
+describe("how a function looks", () => {
+  it("has its own colour and drawing, or the one every other kind shares", () => {
+    expect(functionLook(KINDS.ceremony)).toEqual({
+      colour: "wedding",
+      tone: "wedding",
+      scene: "wedding",
+    });
+    expect(functionLook(KINDS.brunch)).toMatchObject({ colour: "other", tone: "peacock" });
+    expect(functionLook({ key: "cocktails-by-the-pool" })).toEqual(functionLook(KINDS.brunch));
+  });
+});

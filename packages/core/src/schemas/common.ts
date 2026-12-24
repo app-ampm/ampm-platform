@@ -65,6 +65,19 @@ export function storableJsonText() {
   return storableText().refine(isWellFormedText, LONE_SURROGATE_MESSAGE);
 }
 
+/**
+ * Text a form may leave empty: trimmed, and kept as null when nothing is left. Null clears it.
+ *
+ * @example
+ * optionalText(255).parse("  "); // null
+ */
+export function optionalText(max: number) {
+  return storableText()
+    .max(max)
+    .nullable()
+    .transform((text) => (text === "" ? null : text));
+}
+
 export const cursorQuery = z.object({
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),

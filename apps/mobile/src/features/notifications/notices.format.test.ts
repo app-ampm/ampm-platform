@@ -26,14 +26,14 @@ describe("noticeCopy", () => {
     expect(noticeCopy(notice({ templateKey: "subscription.expiring" })).title).toBe(
       "Your plan ends soon",
     );
-    expect(noticeCopy(notice({ templateKey: "subscription.expired" })).href).toBe("/portal");
+    expect(noticeCopy(notice({ templateKey: "subscription.expired" })).href).toBe("/portal/plan");
     expect(noticeCopy(notice({ templateKey: "subscription.suspended" })).title).toBe(
       "Your plan is paused",
     );
     expect(noticeCopy(notice({ templateKey: "subscription.resumed" })).href).toBe("/hotels");
-    expect(noticeCopy(notice({ templateKey: "subscription.cancelled" })).href).toBe("/portal");
+    expect(noticeCopy(notice({ templateKey: "subscription.cancelled" })).href).toBe("/portal/plan");
     const extended = noticeCopy(notice({ templateKey: "subscription.extended" }));
-    expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal" });
+    expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal/plan" });
   });
 
   it("opens the proposal AMPM commented on (D-228)", () => {
@@ -47,6 +47,78 @@ describe("noticeCopy", () => {
       href: "/portal/proposals/018f0000-0000-7000-8000-0000000000c1",
     });
   });
+
+  it.each([
+    "request.question",
+    "request.answered",
+    "request.done",
+    "request.message",
+    "request.written_down",
+  ])("opens the request a %s is about (D-320)", (templateKey) => {
+    const about = { templateKey, entityType: "client_request", entityId: ENQUIRY_ID };
+    expect(noticeCopy(notice(about)).href).toBe(`/portal/wedding/requests/${ENQUIRY_ID}`);
+  });
+
+  it.each(["invoice_sent", "due_soon", "late", "received"])(
+    "opens the payment a payment.%s is about, as the email beside it does (D-325)",
+    (what) => {
+      const templateKey = `payment.${what}`;
+      const { href, title } = noticeCopy(notice({ templateKey, entityId: ENQUIRY_ID }));
+      expect(href).toBe(`/portal/wedding/payments/${ENQUIRY_ID}`);
+      expect(href).toBe(noticeEmailPath(templateKey, ENQUIRY_ID));
+      expect(title).not.toBe("A notice from AMPM");
+    },
+  );
+
+  it.each([
+    ["sent", `/portal/wedding/vendors?wedding=${ENQUIRY_ID}`],
+    ["reminder", `/portal/wedding/vendors?wedding=${ENQUIRY_ID}`],
+    ["message", `/portal/wedding/vendors/${ENQUIRY_ID}`],
+  ])(
+    "opens the vendors a vendor.%s is about, as the email beside it does (D-333)",
+    (what, page) => {
+      const templateKey = `vendor.${what}`;
+      const { href, title } = noticeCopy(notice({ templateKey, entityId: ENQUIRY_ID }));
+      expect(href).toBe(page);
+      expect(href).toBe(noticeEmailPath(templateKey, ENQUIRY_ID));
+      expect(title).not.toBe("A notice from AMPM");
+      expect(noticeCopy(notice({ templateKey, entityId: null })).href).toBe(
+        "/portal/wedding/vendors",
+      );
+    },
+  );
+
+  it("opens the design AMPM wrote about, and says no more of it (D-337)", () => {
+    const templateKey = "design.message";
+    const about = notice({ templateKey, entityType: "design_item", entityId: ENQUIRY_ID });
+    const { title, href } = noticeCopy(about);
+    expect(title).toBe("AMPM wrote to you about a design");
+    expect(href).toBe(`/portal/wedding/designs/${ENQUIRY_ID}`);
+  });
+
+  it("opens their files when AMPM shares one, and names none (D-339)", () => {
+    const templateKey = "file.shared";
+    const about = notice({ templateKey, entityType: "wedding_project", entityId: ENQUIRY_ID });
+    expect(noticeCopy(about)).toMatchObject({
+      title: "AMPM shared a file with you",
+      href: `/portal/wedding/files?wedding=${ENQUIRY_ID}`,
+    });
+    expect(noticeIcon(templateKey)).toBe("file");
+  });
+
+  it.each(["requested", "reminder", "recorded", "settled"])(
+    "opens what an approval.%s is about where it is read, as the email beside it does (D-322)",
+    (what) => {
+      const templateKey = `approval.${what}`;
+      const opens = (entityType: string) =>
+        noticeCopy(notice({ templateKey, entityType, entityId: ENQUIRY_ID })).href;
+      expect(opens("hotel_proposal")).toBe(`/portal/proposals/${ENQUIRY_ID}`);
+      expect(opens("budget_line")).toBe("/portal/approvals");
+      for (const type of ["hotel_proposal", "budget_line", "wedding_project"]) {
+        expect(opens(type)).toBe(noticeEmailPath(templateKey, ENQUIRY_ID, type));
+      }
+    },
+  );
 
   it("opens the enquiry AMPM opened for the client (D-229)", () => {
     const opened = notice({

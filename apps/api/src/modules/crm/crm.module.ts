@@ -7,6 +7,7 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { AccountContactsController } from "./accounts/account-contacts.controller.js";
 import { AccountContactsService } from "./accounts/account-contacts.service.js";
 import { AccountInviteService } from "./accounts/account-invite.service.js";
+import { ClientSignIns } from "./accounts/client-sign-ins.service.js";
 import { AccountSuspensionRepository } from "./accounts/account-suspension.repository.js";
 import { AccountSuspensionService } from "./accounts/account-suspension.service.js";
 import { PortalWeddingController } from "./accounts/portal-wedding.controller.js";
@@ -82,13 +83,14 @@ import { ReferenceDataService } from "./reference-data/reference-data.service.js
     DemoCarryOverService,
     AccountContactsService,
     AccountInviteService,
+    ClientSignIns,
     AccountsRepository,
     AccountSuspensionService,
     AccountSuspensionRepository,
     PortalWeddingService,
     PortalWeddingRepository,
   ],
-  // The staff dashboard counts new leads (D-233).
-  exports: [LeadCounts],
+  // The staff dashboard counts new leads (D-233); a wedding asks a client's people to represent it (D-309).
+  exports: [LeadCounts, ClientSignIns],
 })
 export class CrmModule {}

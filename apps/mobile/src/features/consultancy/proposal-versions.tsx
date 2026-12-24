@@ -1,7 +1,12 @@
-import type { HotelProposalClientView } from "@ampm/core";
-import { Callout, FactList, ListItem, StatusChip, type PageLink } from "@ampm/ui";
+import { useClientApprovals, useHotelEnquiry } from "@ampm/api-client";
+import type { ClientApproval, HotelProposalClientView } from "@ampm/core";
+import { Callout, FactList, type PageLink } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { othersTurn } from "@/features/approvals/approvals.format";
+import { versionStory } from "@/features/approvals/decided.format";
+import { useReaderId } from "@/features/approvals/use-reader-id";
+import { VersionTimeline } from "@/features/approvals/version-timeline";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { proposalBadge, proposalDates } from "./consultancy.format";
@@ -57,31 +62,33 @@ export function ReplacedNote({ proposal, versions }: ProposalVersionsProps) {
   );
 }
 
-/** The other versions, newest first, each to open. Nothing while there is only this one. */
+/** What the wedding's family did with each version, by the version's id; empty for an enquiry on no wedding. */
+function useVersionAnswers(enquiryId: string): ReadonlyMap<string, ClientApproval> {
+  const projectId = useHotelEnquiry(enquiryId).data?.projectId ?? undefined;
+  const { items } = useClientApprovals(
+    { projectId, recordType: "hotel_proposal" },
+    { enabled: projectId !== undefined },
+  );
+  return new Map(items.map((approval) => [approval.recordId, approval]));
+}
+
+/** Every version AMPM has shared, newest first, each to open. Nothing while there is only this one. */
 export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
   const linkTo = useVersionLink();
-  const others = versionsNewestFirst(versions).filter(({ id }) => id !== proposal.id);
-  if (others.length === 0) return null;
-  return (
-    <Panel title="Other versions" tone="night" testID="proposal-versions">
-      <>
-        {others.map((version, index) => {
-          const badge = proposalBadge[version.status];
-          return (
-            <ListItem
-              key={version.id}
-              tone="plain"
-              title={`Version ${version.versionNumber}`}
-              subtitle={proposalDates(version) ?? undefined}
-              trailing={<StatusChip label={badge.label} tone={badge.tone} />}
-              showChevron
-              {...linkTo(version.id)}
-              className={index === 0 ? "border-t-0" : undefined}
-              testID={`version-${version.id}`}
-            />
-          );
-        })}
-      </>
-    </Panel>
-  );
+  const readerId = useReaderId();
+  const answers = useVersionAnswers(proposal.enquiryId);
+  const now = new Date();
+  const timeline = versionsNewestFirst(versions).map((version) => {
+    const approval = answers.get(version.id);
+    const story = approval ? versionStory(approval, readerId, now) : null;
+    const turn = approval ? othersTurn(approval, readerId) : null;
+    return {
+      id: version.id,
+      versionNumber: version.versionNumber,
+      line: story ?? proposalDates(version) ?? "",
+      chip: turn ? { label: turn.chip, tone: "warning" as const } : proposalBadge[version.status],
+      link: linkTo(version.id),
+    };
+  });
+  return <VersionTimeline versions={timeline} shownId={proposal.id} testID="proposal-versions" />;
 }

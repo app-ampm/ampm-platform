@@ -1,6 +1,7 @@
 import { Text } from "react-native";
 
 import { renderWithProviders, screen } from "../../test/render";
+import { InternalFigure } from "./internal-figure";
 import { InternalPanel } from "./internal-panel";
 import { internalPanelBoxStyles } from "./internal-panel.styles";
 
@@ -33,5 +34,15 @@ describe("InternalPanel", () => {
     expect(panel.props.className).toContain("px-4");
     expect(panel.props.className).toContain("mt-2");
     expect(internalPanelBoxStyles()).toContain("gap-2");
+  });
+});
+
+describe("InternalFigure", () => {
+  it("boxes one figure in the same dashes, and says who sees it", async () => {
+    await renderWithProviders(<InternalFigure testID="cost">₹47,90,000</InternalFigure>);
+    expect(screen.getByTestId("cost").props.className).toContain("border-dashed");
+    expect(screen.getByLabelText("₹47,90,000, only the team sees this")).toHaveTextContent(
+      "₹47,90,000",
+    );
   });
 });

@@ -36,6 +36,8 @@ export interface StaffEnquiriesQuery {
   readonly hotelId?: string;
   /** One client's enquiries (the account hub). */
   readonly accountId?: string;
+  /** One wedding's enquiries (TW-32). */
+  readonly projectId?: string;
   readonly cursor?: string;
 }
 
@@ -54,6 +56,7 @@ export function staffEnquiriesPath(query: StaffEnquiriesQuery): string {
   if (query.waiting) params.set("waiting", query.waiting);
   if (query.hotelId) params.set("hotelId", query.hotelId);
   if (query.accountId) params.set("accountId", query.accountId);
+  if (query.projectId) params.set("projectId", query.projectId);
   if (query.cursor) params.set("cursor", query.cursor);
   const suffix = params.toString();
   return `/consultancy-admin/enquiries${suffix ? `?${suffix}` : ""}`;

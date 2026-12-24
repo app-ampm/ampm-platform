@@ -3,11 +3,15 @@ import { Button, Stack, Stepper, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
+import { EnquiryFamilyAnswer } from "./enquiry-family-answer";
 import { nextStep, PIPELINE_STEPS, pipelineIndex, type EnquiryTab } from "./enquiry-next-step";
 import { EnquiryStatusActions } from "./enquiry-status-actions";
 
 export interface EnquiryStandingPanelProps {
-  readonly enquiry: Pick<HotelEnquiryStaffView, "id" | "status" | "outcome" | "latestProposal">;
+  readonly enquiry: Pick<
+    HotelEnquiryStaffView,
+    "id" | "projectId" | "status" | "outcome" | "latestProposal"
+  >;
   /** Opens the tab the next step's work is on. */
   readonly onOpenTab: (tab: EnquiryTab) => void;
 }
@@ -43,6 +47,9 @@ export function EnquiryStandingPanel({ enquiry, onOpenTab }: EnquiryStandingPane
           </Button>
         ) : null}
       </Stack>
+      {enquiry.projectId && enquiry.latestProposal ? (
+        <EnquiryFamilyAnswer proposalId={enquiry.latestProposal.id} />
+      ) : null}
       <EnquiryStatusActions enquiry={enquiry} />
     </Panel>
   );

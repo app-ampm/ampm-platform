@@ -6,18 +6,35 @@ import { audienceOf } from "@/navigation/routes";
 
 import { noticeCopy } from "../notices.format";
 
-/** The team's pushes are about an enquiry or a lead; each opens on its own screen. */
-function staffHref({ entityType, entityId }: PushData): Href | null {
+/**
+ * The team's pushes are about an enquiry, a lead, a wedding, a request or a task; each opens on its own screen,
+ * and what a family says of its budget or a vendor, its payment, a design or an invitation, and a file it sent, on that
+ * tab of its wedding.
+ */
+function staffHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
+  if (templateKey === "budget.answered") return `/weddings/${entityId}/budget`;
+  if (templateKey === "vendor.answered" || templateKey === "vendor.written")
+    return `/weddings/${entityId}/vendors`;
+  if (templateKey.startsWith("design.")) return `/weddings/${entityId}/designs`;
+  if (templateKey === "invitation.answered") return `/weddings/${entityId}/invitations`;
+  if (templateKey === "file.added") return `/weddings/${entityId}/files`;
+  if (templateKey === "payment.milestone_paid" || templateKey === "payment.said_paid") {
+    return `/weddings/${entityId}/payments`;
+  }
   if (entityType === "hotel_enquiry") return `/enquiries/${entityId}`;
   if (entityType === "lead") return `/leads/${entityId}`;
+  if (entityType === "wedding_project") return `/weddings/${entityId}`;
+  if (entityType === "client_request") return `/weddings/requests/${entityId}`;
+  if (entityType === "task") return `/tasks/${entityId}`;
   return null;
 }
 
 /** A client's chat reply opens its conversation; every other push opens what its inbox notice opens. */
-function clientHref({ templateKey, entityId }: PushData): Href | null {
+function clientHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (templateKey === "chat.message") return entityId ? `/portal/chat/${entityId}` : "/portal/chat";
-  return noticeCopy({ templateKey, entityId: entityId ?? null }).href;
+  const about = { entityType: entityType ?? null, entityId: entityId ?? null };
+  return noticeCopy({ templateKey, ...about }).href;
 }
 
 /**

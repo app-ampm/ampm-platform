@@ -125,7 +125,7 @@ function tableRow(row: MatrixRow): MatrixRow {
 
 /**
  * A plain read grant on the row at a scope the context satisfies. A class column opens on it only:
- * a conditioned read ("RU (a) theme, dress code") names the columns or records it covers.
+ * a conditioned read ("RU (a) vendor cues") names the columns or records it covers.
  */
 function readsPlainly(roles: readonly StaffRole[], row: MatrixRow, context: ClassContext) {
   return roles.some((role) =>

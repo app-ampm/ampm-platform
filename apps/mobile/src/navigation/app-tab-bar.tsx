@@ -74,7 +74,7 @@ function ClientTabBar({ me, pathname }: PersonTabBarProps) {
         locked,
         badge: waiting[key],
       }))}
-      activeKey={activeClientArea(pathname)?.key ?? ""}
+      activeKey={activeClientArea(pathname, me)?.key ?? ""}
       onSelect={(key) => {
         const area = areas.find((candidate) => candidate.key === key);
         if (area) open(area.href);
@@ -132,8 +132,8 @@ function PersonTabBar() {
 /**
  * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
  * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
- * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More; a staff member their first
- * four areas and More. In the phone app the page only asks for the one bar that lies over all of them
+ * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More, with Approvals in place of
+ * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More. In the phone app the page only asks for the one bar that lies over all of them
  * (`TabBarDock`), so it stays still from page to page; in a browser, whose pages do not move, the page
  * draws it.
  */

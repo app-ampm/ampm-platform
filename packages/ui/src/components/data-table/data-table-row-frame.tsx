@@ -20,7 +20,19 @@ export interface DataTableRowFrameProps {
   /** What a press on the row does; none for a row to read. */
   readonly press: PressTarget | undefined;
   readonly label: string | undefined;
+  /**
+   * A cell stands beside the press on the same line, so the press grows to be as tall as that cell. It grows
+   * from its own height (`grow`, never `flex-1`): a phone counts `flex-1` as none, and the words spill out.
+   */
+  readonly isBesideCell?: boolean | undefined;
 }
+
+/** The rule under a row and, for the open one, its fill: the same under a cell that stands beside the press. */
+export const rowBandStyles = ({
+  last,
+  selected,
+}: Pick<DataTableRowFrameProps, "last" | "selected">): string =>
+  cn(!last && "border-b border-subtle", selected && "bg-surface-inset");
 
 /**
  * One row of a DataTable, as a table line or a phone's stacked block: the divider under it, and, for
@@ -35,13 +47,14 @@ export function DataTableRowFrame({
   selected,
   press,
   label,
+  isBesideCell = false,
 }: DataTableRowFrameProps) {
   const body = (
     <View
       className={cn(
         className,
-        !last && "border-b border-subtle",
-        selected && "bg-surface-inset",
+        isBesideCell && "grow",
+        rowBandStyles({ last, selected }),
         press && groupFocusRingInsideStyles,
       )}
     >
@@ -59,7 +72,7 @@ export function DataTableRowFrame({
     <Pressable
       {...pagePress(press)}
       accessibilityLabel={label}
-      className={cn("group web:outline-none", pressableRowStyles)}
+      className={cn("group web:outline-none", isBesideCell && "grow", pressableRowStyles)}
       {...(selected ? SELECTED_ROW_A11Y : {})}
     >
       {body}

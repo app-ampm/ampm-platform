@@ -87,6 +87,7 @@ import { HotelSearchIndex } from "./hotel-search-index.service.js";
 import { HotelSearchRepository } from "./hotel-search.repository.js";
 import { HotelsRepository } from "./hotels.repository.js";
 import { HotelsService } from "./hotels.service.js";
+import { SavedHotelLinks } from "./saved-hotel-links.service.js";
 import { SavedHotelsStaffController } from "./saved-hotels-staff.controller.js";
 import { SavedHotelsStaffRepository } from "./saved-hotels-staff.repository.js";
 import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
@@ -208,6 +209,7 @@ import { PublicDestinationsService } from "./public-destinations.service.js";
     HotelFormEmailGate,
     SavedHotelsStaffService,
     SavedHotelsStaffRepository,
+    SavedHotelLinks,
   ],
   // ConsultancyModule (Module D, feature 10.1) injects HotelsService for the enquiry reach check; the
   // hotel form's module (D-189) writes its requests' events through the journal, and moves a submitted
@@ -220,6 +222,8 @@ import { PublicDestinationsService } from "./public-destinations.service.js";
     HotelInfoRequestJournal,
     HotelInfoRequestsRepository,
     HotelInfoRequestMergeRowsRepository,
+    // A new wedding takes the client's saved hotels with it (D-304).
+    SavedHotelLinks,
   ],
 })
 export class HotelsModule {}

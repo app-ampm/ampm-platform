@@ -142,6 +142,13 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "declined",
     ],
   },
+  // Accepted is not the end: the Project Manager sends back what turns out wrong until the vendor is finished (D-335).
+  vendor_deliverable: {
+    ...PLAIN,
+    heading: "Vendor deliverable",
+    terminal: [],
+    statuses: ["pending", "in_progress", "delivered", "accepted", "rejected"],
+  },
   function: {
     ...PLAIN,
     heading: "Function status and readiness",
@@ -195,7 +202,11 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "closed",
       "withdrawn",
     ],
-    kinds: { question: "question", "change request": "change_request" },
+    kinds: {
+      question: "question",
+      "change request": "change_request",
+      "support request": "support",
+    },
     // §6 line 374: the representatives, a guest (support request) and the demo (routed to Sales)
     // create requests; "The assigned staff member" is staff.
     actors: { assignee: ["staff"], requester: ["client", "guest", "demo"] },
@@ -203,7 +214,7 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
   hotel_info_request: {
     ...PLAIN,
     heading: "Hotel information request",
-    // D-188 §2: merged is left only by the reopen row (§7 line 509); rejected and revoked are final.
+    // D-188 §2: merged is left only by the reopen row (§7 line 524); rejected and revoked are final.
     // Expiry is worked out from expires_at, never a status. Keep in step with core hotelInfoRequestStatus.
     terminal: ["merged", "rejected", "revoked"],
     statuses: [
@@ -214,6 +225,69 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "merged",
       "rejected",
       "revoked",
+    ],
+  },
+  contract: {
+    ...PLAIN,
+    heading: "Contract",
+    // One that ran its course, or was ended, is never taken up again: another is written.
+    terminal: ["completed", "terminated"],
+    statuses: ["draft", "sent", "signed", "active", "completed", "terminated"],
+  },
+  payment_milestone: {
+    ...PLAIN,
+    heading: "Payment milestone",
+    // Nothing is final: money can be given back, and one that was let go can be taken up again.
+    terminal: [],
+    statuses: ["pending", "invoiced", "paid", "waived"],
+  },
+  invoice: {
+    ...PLAIN,
+    heading: "Invoice",
+    terminal: ["cancelled"],
+    statuses: ["draft", "issued", "partially_paid", "paid", "cancelled"],
+  },
+  // Its versions decide where a design stands; one that was put away can be brought back (D-336).
+  design_item: {
+    ...PLAIN,
+    heading: "Design",
+    terminal: [],
+    statuses: ["briefing", "in_progress", "review", "approved", "archived"],
+  },
+  // What the family agreed to stands until they agree to a newer one.
+  design_version: {
+    ...PLAIN,
+    heading: "Design version",
+    terminal: ["superseded", "withdrawn"],
+    statuses: [
+      "draft",
+      "shared",
+      "revision_requested",
+      "approved",
+      "rejected",
+      "superseded",
+      "withdrawn",
+    ],
+  },
+  // Its versions decide where an invitation stands too; sending it, and what follows, is Phase 3 (D-338).
+  invitation: {
+    ...PLAIN,
+    heading: "Invitation",
+    terminal: [],
+    statuses: ["draft", "review", "approved", "closed"],
+  },
+  invitation_version: {
+    ...PLAIN,
+    heading: "Invitation version",
+    terminal: ["superseded", "withdrawn"],
+    statuses: [
+      "draft",
+      "shared",
+      "revision_requested",
+      "approved",
+      "rejected",
+      "superseded",
+      "withdrawn",
     ],
   },
 };

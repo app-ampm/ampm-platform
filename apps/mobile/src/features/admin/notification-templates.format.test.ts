@@ -82,4 +82,24 @@ describe("notification-templates.format", () => {
       "subscription.expired",
     ]);
   });
+
+  it("lists a switched part's messages only while it is on (D-306)", () => {
+    const templates = {
+      "wedding.lead_given": multi,
+      "approval.sent": multi,
+      "request.sent": multi,
+      "task.given": multi,
+      "staff.invite": emailOnly,
+    };
+    const keys = (features?: string[]) =>
+      templateEntries(templates, "all", features).map((entry) => entry.key);
+    expect(keys()).toEqual(["staff.invite"]);
+    expect(keys(["weddings"]).sort()).toEqual([
+      "approval.sent",
+      "request.sent",
+      "staff.invite",
+      "task.given",
+      "wedding.lead_given",
+    ]);
+  });
 });

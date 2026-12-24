@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../db/prisma.service.js";
-import { Prisma, type DocumentType } from "../../generated/prisma/client.js";
+import {
+  Prisma,
+  type DocumentType,
+  type DocumentVisibility,
+} from "../../generated/prisma/client.js";
 
 /*
  * Prisma access for Module N documents (D-132): queries and scoping, no business rules. The SECRET
@@ -70,6 +74,7 @@ export interface DocumentWriteData {
   readonly previousVersionId: string | null;
   /** The hotel form's file the document keeps (D-197 §1), when a hotel person sent it. */
   readonly intakeFileId: string | null;
+  readonly visibility: DocumentVisibility;
 }
 
 export interface LinkWriteData {
@@ -103,7 +108,6 @@ export class DocumentsRepository {
         ...fields,
         ownerType: owner.ownerType,
         ownerId: owner.ownerId,
-        visibility: "internal",
         uploadedBy,
         createdBy: uploadedBy,
       },
@@ -119,12 +123,49 @@ export class DocumentsRepository {
     });
   }
 
+  /** This owner's latest document and the checksum of its bytes; null while it has none. */
+  latestOf(owner: DocumentOwner): Promise<{ id: string; checksum: string | null } | null> {
+    return this.prisma.document.findFirst({
+      where: ownedBy(owner),
+      orderBy: [{ versionNumber: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+      select: { id: true, checksum: true },
+    });
+  }
+
   /** Every live row of this owner, every version included, newest first (D-187 §6). */
   listByOwner(owner: DocumentOwner): Promise<DocumentRow[]> {
     return this.prisma.document.findMany({
       where: ownedBy(owner),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: DOCUMENT_SELECT,
+    });
+  }
+
+  /** These live documents, whoever owns them. */
+  listById(ids: readonly string[]): Promise<DocumentRow[]> {
+    return this.prisma.document.findMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      select: DOCUMENT_SELECT,
+    });
+  }
+
+  /** The people who added files, by id. */
+  uploaders(ids: readonly string[]) {
+    return this.prisma.user.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, name: true, userType: true },
+    });
+  }
+
+  async setVisibility(
+    ids: readonly string[],
+    visibility: DocumentVisibility,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.document.updateMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      data: { visibility, updatedBy: actorId },
     });
   }
 

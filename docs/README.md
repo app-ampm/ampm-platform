@@ -30,7 +30,7 @@ The package has two parts. Part A is written for AMPM and needs no technical bac
 | B2 | [decision-register.md](decision-register.md) | Every assumption indexed by the question it depends on (generated) |
 | B3 | [user-flows.md](user-flows.md) | Twelve end-to-end flows with statuses, notifications and screens |
 | B4 | [wireframes.md](wireframes.md) | Screen-by-screen specification, 126 screens, with sketches |
-| B5 | [data-model.md](data-model.md) | Entity-relationship model, 109 tables in 18 diagrams |
+| B5 | [data-model.md](data-model.md) | Entity-relationship model, 110 tables in 18 diagrams |
 | B6 | [permission-matrix.md](permission-matrix.md) | Roles, entitlements, visibility classes, transitions, audited actions |
 | B7 | [field-matrix.md](field-matrix.md) ([csv](field-matrix.csv)) | Every field: type, validation, editor, visibility, when required, automation (generated) |
 | B8 | [architecture.md](architecture.md) | Technology, hosting, security, backups, maintenance, integration plan |

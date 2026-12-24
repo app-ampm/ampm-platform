@@ -30,6 +30,11 @@ export const DOCUMENT_TYPES = [
   "fact_sheet",
   "beverage_menu",
   "floor_plan",
+  "budget_statement",
+  "bank_details",
+  "guest_list",
+  "reference",
+  "calendar",
 ] as const;
 
 export const documentType = z.enum(DOCUMENT_TYPES);
@@ -50,6 +55,11 @@ const DOCUMENT_TYPE_LABEL: Readonly<Record<DocumentType, string>> = {
   fact_sheet: "Fact sheet",
   beverage_menu: "Beverage menu",
   floor_plan: "Floor plan",
+  budget_statement: "Budget statement",
+  bank_details: "Bank details",
+  guest_list: "Guest list",
+  reference: "Picture or idea",
+  calendar: "Calendar",
 };
 
 /**
@@ -67,7 +77,12 @@ export type DocumentKindCaps = Readonly<Partial<Record<ContentKind, number>>>;
 
 const MIB = 1024 * 1024;
 const PDF_AND_IMAGES: DocumentKindCaps = { pdf: 20 * MIB, jpeg: 20 * MIB, png: 20 * MIB };
-const MENU: DocumentKindCaps = { ...PDF_AND_IMAGES, xlsx: 10 * MIB, xltx: 10 * MIB, xls: 10 * MIB };
+const PDF_AND_WORKBOOKS: DocumentKindCaps = {
+  ...PDF_AND_IMAGES,
+  xlsx: 10 * MIB,
+  xltx: 10 * MIB,
+  xls: 10 * MIB,
+};
 
 /**
  * What each document type takes (D-187 §3): a fact sheet as a PDF or a presentation; a food or beverage
@@ -83,7 +98,7 @@ export const DOCUMENT_TYPE_RULES: Readonly<Record<DocumentType, DocumentKindCaps
   contract: PDF_AND_IMAGES,
   invoice: PDF_AND_IMAGES,
   design: PDF_AND_IMAGES,
-  menu: MENU,
+  menu: PDF_AND_WORKBOOKS,
   schedule: PDF_AND_IMAGES,
   rooming_list: PDF_AND_IMAGES,
   rider: PDF_AND_IMAGES,
@@ -91,8 +106,17 @@ export const DOCUMENT_TYPE_RULES: Readonly<Record<DocumentType, DocumentKindCaps
   consent: PDF_AND_IMAGES,
   other: PDF_AND_IMAGES,
   fact_sheet: { pdf: 20 * MIB, pptx: 25 * MIB, ppsx: 25 * MIB, potx: 25 * MIB, ppt: 25 * MIB },
-  beverage_menu: MENU,
+  beverage_menu: PDF_AND_WORKBOOKS,
   floor_plan: PDF_AND_IMAGES,
+  // AMPM makes it itself (D-326), so it is only ever a PDF.
+  budget_statement: { pdf: 20 * MIB },
+  // A cancelled cheque or the bank's letter (D-328).
+  bank_details: PDF_AND_IMAGES,
+  // Families keep theirs in a workbook as often as on paper.
+  guest_list: PDF_AND_WORKBOOKS,
+  reference: PDF_AND_IMAGES,
+  // The days of a wedding for a phone's calendar, which AMPM writes (D-339).
+  calendar: { ics: 1 * MIB },
 };
 
 /**

@@ -13,6 +13,13 @@ import {
 /** A live document of an owner: its latest version and the versions it replaced, newest first. */
 export type OwnedDocument = VersionedDocument<DocumentRow>;
 
+/** Who changes a document of which wedding, and the transaction it is changed in. */
+interface DocumentChange {
+  readonly actorId: string;
+  readonly projectId: string;
+  readonly tx: Prisma.TransactionClient;
+}
+
 /**
  * The versions of an owner's documents (data-model §16, D-187 §6), for an owner that keeps a library,
  * the hotel first: its live documents with their earlier versions, the checks that a replacement or a
@@ -63,6 +70,38 @@ export class DocumentVersionsService {
   /** How many live documents the owner holds, in a transaction when one is given. */
   countLive(owner: DocumentOwner, tx?: Prisma.TransactionClient): Promise<number> {
     return this.repo.countLive(owner, tx);
+  }
+
+  /**
+   * Shows copies of a document to the family of its wedding, or keeps them for the team, with an audit of each, in the
+   * caller's transaction. A copy that stands so already is left alone.
+   */
+  async show(
+    copies: readonly DocumentRow[],
+    to: "client" | "internal",
+    { actorId, projectId, tx }: DocumentChange,
+  ): Promise<void> {
+    const changed = copies.filter(({ visibility }) => visibility !== to);
+    await this.repo.setVisibility(
+      changed.map(({ id }) => id),
+      to,
+      actorId,
+      tx,
+    );
+    for (const { id, visibility } of changed) {
+      await this.audit.record(
+        {
+          action: "share",
+          entityType: "document",
+          entityId: id,
+          projectId,
+          before: { visibility },
+          after: { visibility: to },
+          maskImages: false,
+        },
+        tx,
+      );
+    }
   }
 
   /**

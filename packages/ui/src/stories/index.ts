@@ -19,6 +19,8 @@ import { stories as functionMark } from "../components/function-mark/function-ma
 import { stories as garland } from "../components/garland/garland.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
+import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
+import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
 import { stories as video } from "../components/video/video.stories";
 import { stories as input } from "../components/input/input.stories";
 import { stories as internalPanel } from "../components/internal-panel/internal-panel.stories";
@@ -41,6 +43,7 @@ import { stories as segmentedControl } from "../components/segmented-control/seg
 import { stories as select } from "../components/select/select.stories";
 import { stories as drawer } from "../components/drawer/drawer.stories";
 import { stories as scrollRow } from "../components/scroll-row/scroll-row.stories";
+import { stories as shareBar } from "../components/share-bar/share-bar.stories";
 import { stories as sheet } from "../components/sheet/sheet.stories";
 import { stories as skeleton } from "../components/skeleton/skeleton.stories";
 import { stories as stat } from "../components/stat/stat.stories";
@@ -49,6 +52,7 @@ import { stories as statusChip } from "../components/status-chip/status-chip.sto
 import { stories as stepper } from "../components/stepper/stepper.stories";
 import { stories as tabBar } from "../components/tab-bar/tab-bar.stories";
 import { stories as text } from "../components/text/text.stories";
+import { stories as timeInput } from "../components/time-input/time-input.stories";
 import { stories as toast } from "../components/toast/toast.stories";
 import { stories as toggle } from "../components/toggle/toggle.stories";
 import type { StoryModule } from "./define";
@@ -75,6 +79,7 @@ export const allStories: readonly StoryModule[] = [
   select,
   calendar,
   dateInput,
+  timeInput,
   dateRangeField,
   statusChip,
   chat,
@@ -87,6 +92,7 @@ export const allStories: readonly StoryModule[] = [
   stat,
   avatar,
   progressBar,
+  shareBar,
   garland,
   stepper,
   callout,
@@ -98,6 +104,8 @@ export const allStories: readonly StoryModule[] = [
   factList,
   functionMark,
   image,
+  pinnedPicture,
+  pictureViewer,
   video,
   skeleton,
   states,

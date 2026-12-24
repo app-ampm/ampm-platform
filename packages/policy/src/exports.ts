@@ -1,5 +1,5 @@
 import { FINANCE_EXPORT_ROLES, NEVER_EXPORTED, type VisibilityClass } from "./classes";
-import { grantsForRole } from "./engine";
+import { grantsForRole, holdsKey, type PolicyPrincipal } from "./engine";
 import { MATRIX, type ReportExclusion } from "./matrix";
 import type { StaffRole } from "./roles";
 
@@ -49,6 +49,20 @@ function withoutNeverExported(classes: Set<VisibilityClass>): Set<VisibilityClas
   return classes;
 }
 
+/** What the roles may take of a report, less what the report leaves out for them. */
+function classesOf(
+  roles: readonly StaffRole[],
+  exclusions: readonly ReportExclusion[],
+): Set<VisibilityClass> {
+  const classes = baseClasses(roles);
+  for (const exclusion of exclusions) {
+    if (exclusion.kind !== "class") continue;
+    if (!roles.some((role) => exclusion.unlessRoles.includes(role)))
+      classes.delete(exclusion.class);
+  }
+  return withoutNeverExported(classes);
+}
+
 /**
  * The shape of a §5.16 report's export for the roles, or of its named variant. Throws unless a role
  * holds `reports.<report>.export` (its scope on the target is decide()'s), and on an unknown report
@@ -68,13 +82,7 @@ export function exportShape(
   if (!roles.some((role) => (grantsForRole(role).get(key) ?? []).length > 0)) {
     throw new Error(`${roles.join(", ") || "no role"} may not export the report "${report}"`);
   }
-  const classes = baseClasses(roles);
-  for (const exclusion of exclusions) {
-    if (exclusion.kind !== "class") continue;
-    if (!roles.some((role) => exclusion.unlessRoles.includes(role)))
-      classes.delete(exclusion.class);
-  }
-  withoutNeverExported(classes);
+  const classes = classesOf(roles, exclusions);
   if (variant === undefined) return { classes, onlyFields: null };
   const named = exclusions.find(
     (exclusion) => exclusion.kind === "variant" && exclusion.variant === variant,
@@ -98,4 +106,21 @@ export function exportableClasses(
 ): ReadonlySet<VisibilityClass> {
   if (report !== undefined) return exportShape(roles, report).classes;
   return withoutNeverExported(baseClasses(roles));
+}
+
+/**
+ * What this person may take away of a §5.16 report, by their system roles and their custom ones together (D-342); null
+ * when none of them lets them take it. A custom role never adds RESTRICTED-FINANCE, which is Finance's and the Super
+ * Admin's alone (P-10), so its holder takes what the report says without it.
+ *
+ * @example
+ * exportClassesOf(principal, "hotel_shortlist_enquiries_site")?.has("RESTRICTED-FINANCE"); // the hotel team: false
+ */
+export function exportClassesOf(
+  principal: PolicyPrincipal,
+  report: string,
+): ReadonlySet<VisibilityClass> | null {
+  const exclusions = reportExclusions(report);
+  if (!holdsKey(principal, `reports.${report}.export`)) return null;
+  return classesOf(principal.roles ?? [], exclusions);
 }

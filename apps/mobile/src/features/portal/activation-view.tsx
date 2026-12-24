@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 
 import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
-import { Callout, Card, Screen, ScreenHeader } from "@ampm/ui";
+import { Card, Screen, ScreenHeader } from "@ampm/ui";
 
-import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ActivationGarland } from "./activation-garland";
@@ -12,7 +11,7 @@ import { EndedView } from "./ended-view";
 import { EnquiriesLink } from "./home-links";
 import { PlanCheckout } from "./plan-checkout";
 import { PlanList, PlansOnSale } from "./plan-list";
-import { canBrowseHotels, hasHotelAssistance, termWords } from "./portal.format";
+import { hasHotelAssistance, termWords } from "./portal.format";
 import { coupleNames } from "./wedding-summary";
 import { WeddingStep } from "./wedding-step";
 
@@ -28,30 +27,20 @@ function useOfferTitle(): string {
   return days ? `Open every hotel for ${termWords(days)}` : "Open every hotel";
 }
 
-/** A client who already holds some hotels, or enquiries, without the plan (an agreement, a project). */
-function AlreadyYours({ me }: { readonly me: MeResponse }) {
-  const link = usePageLink();
+/** A client who already holds enquiries without the plan (an agreement, a project). */
+function OwnEnquiries({ me }: { readonly me: MeResponse }) {
+  if (!hasHotelAssistance(me)) return null;
   return (
-    <>
-      {canBrowseHotels(me) ? (
-        <Callout
-          kind="indicative"
-          title="Some hotels are open to you already"
-          action={{ label: "Look at them", ...link("/hotels") }}
-        />
-      ) : null}
-      {hasHotelAssistance(me) ? (
-        <Card padding="none" className="px-4 py-1">
-          <EnquiriesLink />
-        </Card>
-      ) : null}
-    </>
+    <Card padding="none" className="px-4 py-1">
+      <EnquiriesLink />
+    </Card>
   );
 }
 
 /**
  * Before hotel discovery is active (CP-11, App-Activate and Portal-Activate): what a month opens, the
- * wedding's details to check (Q2, D-218), then the payment. A client whose plan ended, was paused or
+ * wedding's details to check (Q2, D-218), then the payment. What AMPM opened to them already, the hotels
+ * of a wedding it runs, stands before it (D-311). A client whose plan ended, was paused or
  * cancelled gets the page that says so and renews it (`EndedView`, D-217).
  */
 export function ActivationView({ me, tabBar }: ActivationViewProps) {
@@ -67,7 +56,7 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
         <ScreenHeader title={title} />
         <WeddingStep />
         {isConfirmed ? <PlanList /> : null}
-        <AlreadyYours me={me} />
+        <OwnEnquiries me={me} />
       </Screen>
     );
   }
@@ -79,7 +68,7 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
       header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
     >
       <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
-      <AlreadyYours me={me} />
+      <OwnEnquiries me={me} />
     </Screen>
   );
 }

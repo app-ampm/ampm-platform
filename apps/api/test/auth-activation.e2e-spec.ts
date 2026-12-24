@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -9,8 +7,10 @@ import { AuthTokenService } from "../src/identity/auth-token.service.js";
 import { IDENTITY_ADAPTER } from "../src/identity/identity.types.js";
 import type { LocalIdentityAdapter } from "../src/identity/local.adapter.js";
 import { startApi } from "./start-api.js";
+import { makeTestWedding, removeTestWeddings } from "./wedding-fixtures.js";
 
 const DOMAIN = "@activate-e2e.example";
+const TAG = "E2E-Activation";
 
 /**
  * Invitation activation end to end (Module A, feature 5.2, D-041): an invited user presents their
@@ -34,6 +34,7 @@ describe("Activation (e2e)", () => {
       await prisma.projectMember.deleteMany({ where: { userId: user.id } });
       await prisma.user.delete({ where: { id: user.id } });
     }
+    await removeTestWeddings(prisma, TAG);
   }
 
   beforeAll(async () => {
@@ -64,7 +65,7 @@ describe("Activation (e2e)", () => {
     handle: string,
   ): Promise<{ id: string; email: string; projectId: string }> {
     const email = `${handle}${DOMAIN}`;
-    const projectId = randomUUID();
+    const projectId = await makeTestWedding(prisma, { name: `${TAG} ${handle}` });
     const user = await prisma.user.create({
       data: {
         userType: "client",

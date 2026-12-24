@@ -16,12 +16,12 @@ import {
   pagePress,
 } from "@ampm/ui";
 
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
 import { isWaitingOnClient } from "../portal/next-step";
-import { answerDue } from "../portal/saved-status.format";
 import { useEnquiryStatus, type EnquiryStatus } from "../portal/use-enquiry-status";
 import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
@@ -63,7 +63,8 @@ function enquiryAction(enquiry: HotelEnquiryClientView, isReadOnly: boolean): En
 function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
   const link = usePageLink();
   const { isDue } = useEnquiryStatus();
-  const action = enquiryAction(enquiry, useIsReadOnly());
+  const stop = useWeddingStops()(enquiry.projectId);
+  const action = enquiryAction(enquiry, useIsReadOnly() || stop !== null);
   return (
     <Button
       variant={isDue(enquiry, new Date()) ? "primary" : "secondary"}
@@ -141,10 +142,10 @@ interface RowStanding extends Badge {
 /** Where a phone's row says it stands: in gold the day it needs their answer by, or its status. */
 function rowStanding(
   enquiry: HotelEnquiryClientView,
-  { statusOf, isDue }: EnquiryStatus,
+  { statusOf, dueLine }: EnquiryStatus,
   now: Date,
 ): RowStanding {
-  const due = isDue(enquiry, now) ? answerDue(enquiry, now) : null;
+  const due = dueLine(enquiry, now);
   const { chip } = statusOf(enquiry, now);
   return {
     ...chip,

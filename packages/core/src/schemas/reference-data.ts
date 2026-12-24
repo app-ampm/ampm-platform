@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { keyFromName } from "../reference-key.js";
 import { uuid } from "./common.js";
 import { ACCESS_HELP_SOURCE_KEY } from "./leads.js";
 import { serviceCategory } from "./service-agreements.js";
@@ -18,25 +19,12 @@ import { serviceCategory } from "./service-agreements.js";
  */
 export const SYSTEM_LEAD_SOURCE_KEYS: readonly string[] = ["website", ACCESS_HELP_SOURCE_KEY];
 
-const LEAD_SOURCE_KEY_MAX = 64;
-
 /**
- * The stable key a new lead source is filed under, from its name: lowercase words joined by
- * underscores, starting with a letter.
+ * The stable key a new lead source is filed under, from its name (`keyFromName`).
  *
  * @example leadSourceKeyFor("Instagram — Spring 2027"); // "instagram_spring_2027"
  */
-export function leadSourceKeyFor(name: string): string {
-  const words = name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-  if (words === "") return "";
-  const key = /^[a-z]/.test(words) ? words : `source_${words}`;
-  return key.slice(0, LEAD_SOURCE_KEY_MAX).replace(/_+$/, "");
-}
+export const leadSourceKeyFor = (name: string): string => keyFromName(name, "source");
 
 const referenceName = z.string().trim().min(2).max(80);
 

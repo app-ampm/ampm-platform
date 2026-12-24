@@ -1,18 +1,23 @@
+import type { ReactNode } from "react";
+
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import type { StaffDashboard } from "@ampm/core";
-import { Columns, EmptyState, Grid, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import { Columns, EmptyState, Grid, QueryErrorState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
 import { ArchLinkCard } from "@/components/arch-link-card";
+import { CalendarDoor } from "@/features/calendar/calendar-door";
+import { YoursToday } from "@/features/tasks/yours-today";
+import { LateWeddingsPanel } from "@/features/wedding-late/late-weddings-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import type { StaffAreaKey } from "@/navigation/staff-areas";
+import type { StaffAreaKey } from "@/navigation/staff-area-list";
 
 import { AttentionCard } from "./attention-card";
 import {
   attentionCard,
   dashboardCards,
-  type ChatSummary,
   type DashboardCard,
+  type WaitingClients,
 } from "./dashboard.format";
 import { WaitingChats } from "./waiting-chats";
 
@@ -51,10 +56,17 @@ function NothingYet() {
 }
 
 /** The other lists the person looks after, each a way in (Admin-Home's row of arches). */
-function OtherLists({ cards }: { readonly cards: readonly DashboardCard[] }) {
+function OtherLists({
+  cards,
+  isNarrow = false,
+}: {
+  readonly cards: readonly DashboardCard[];
+  /** In a column of the page rather than across it: two side by side at most. */
+  readonly isNarrow?: boolean;
+}) {
   if (cards.length === 0) return null;
   // Four sit two and two rather than three and one.
-  const lg = cards.length === 4 ? 2 : 3;
+  const lg = isNarrow || cards.length === 4 ? 2 : 3;
   return (
     <Grid columns={{ base: 1, md: 2, lg }} gap={3.5} testID="dashboard-cards">
       {cards.map(({ key, scene, title, detail, href }) => (
@@ -71,43 +83,96 @@ function OtherLists({ cards }: { readonly cards: readonly DashboardCard[] }) {
   );
 }
 
-export interface DashboardBodyProps {
+export interface DashboardBodyProps extends WaitingClients {
   readonly dashboard: UseQueryResult<StaffDashboard>;
   readonly areas: ReadonlySet<StaffAreaKey>;
-  /** Null for a role without the chat console, and until its conversations load. */
-  readonly chats: ChatSummary | null;
+}
+
+interface DayWithTasksProps {
+  /** The one thing that needs someone now. */
+  readonly needed: ReactNode;
+  /** The clients waiting for a reply. */
+  readonly waiting: ReactNode;
+  /** What is late on their weddings; null for a role with none. */
+  readonly late: ReactNode;
+  readonly others: readonly DashboardCard[];
+}
+
+/**
+ * The page once the person has tasks: at a desk what is late and what they look after at the left, and what is
+ * theirs to do and to answer at the right; on a phone their tasks come first.
+ */
+function DayWithTasks({ needed, waiting, late, others }: DayWithTasksProps) {
+  const isWide = useLayoutAt("lg");
+  if (!isWide || (!needed && others.length === 0)) {
+    return (
+      <Stack gap={4.5}>
+        {needed}
+        <YoursToday />
+        <CalendarDoor />
+        {late}
+        {waiting}
+        <OtherLists cards={others} />
+      </Stack>
+    );
+  }
+  // Someone with no other list has the clients who wait where the lists would be.
+  const isShort = others.length === 0;
+  return (
+    <Columns ratios={[1.7, 1]} align="start">
+      <Stack gap={4.5}>
+        {needed}
+        {late}
+        {isShort ? waiting : <OtherLists cards={others} isNarrow />}
+      </Stack>
+      <Stack gap={4.5}>
+        <YoursToday />
+        {isShort ? null : waiting}
+      </Stack>
+    </Columns>
+  );
 }
 
 function DashboardLoaded({
   data,
   areas,
   chats,
+  requests,
 }: Omit<DashboardBodyProps, "dashboard"> & { readonly data: StaffDashboard }) {
-  const cards = dashboardCards(data, chats, {
+  const clients = { chats, requests };
+  const cards = dashboardCards(data, clients, {
     leads: areas.has("leads"),
     enquiries: areas.has("enquiries"),
     finance: areas.has("finance"),
     hotels: areas.has("hotels"),
   });
-  if (cards.length === 0 && !areas.has("chat")) return <NothingYet />;
-  const attention = attentionCard(data, chats);
+  const hasTasks = areas.has("tasks");
+  if (cards.length === 0 && !areas.has("chat") && !hasTasks) return <NothingYet />;
+  const attention = attentionCard(data, clients);
   const answers = areas.has("chat") || areas.has("enquiries");
   const first = cards.find(({ key }) => key === attention);
   // The chats have a card of their own, so they never also show among the lists.
   const others = cards.filter(({ key }) => key !== attention && key !== "chat");
+  const waiting = chats ? <WaitingChats chats={chats} /> : null;
+  const needed = answers || first ? <AttentionCard card={first} /> : null;
+  const late = areas.has("weddings") ? <LateWeddingsPanel /> : null;
+  if (hasTasks) {
+    return <DayWithTasks needed={needed} waiting={waiting} late={late} others={others} />;
+  }
   return (
     <Stack gap={4.5}>
       <Columns ratios={[1.7, 1]}>
-        {answers ? <AttentionCard card={first} /> : null}
-        {chats ? <WaitingChats chats={chats} /> : null}
+        {needed}
+        {waiting}
       </Columns>
+      {late}
       <OtherLists cards={others} />
     </Stack>
   );
 }
 
 /** What the day holds: its loading and error states, then the cards the person's areas show. */
-export function DashboardBody({ dashboard, areas, chats }: DashboardBodyProps) {
+export function DashboardBody({ dashboard, ...rest }: DashboardBodyProps) {
   const goToSignIn = useGoToSignIn();
   if (dashboard.isPending) return <DashboardLoading />;
   if (dashboard.isError) {
@@ -120,5 +185,5 @@ export function DashboardBody({ dashboard, areas, chats }: DashboardBodyProps) {
       />
     );
   }
-  return <DashboardLoaded data={dashboard.data} areas={areas} chats={chats} />;
+  return <DashboardLoaded data={dashboard.data} {...rest} />;
 }

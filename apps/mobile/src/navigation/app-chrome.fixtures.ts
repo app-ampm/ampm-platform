@@ -41,4 +41,9 @@ export const CLIENT = me("client", [], "Rhea Client", [
   "saved_hotels",
   "hotel_assistance",
 ]);
+/** Whose wedding AMPM is planning. */
+export const FAMILY: MeResponse = {
+  ...me("client", [], "Rhea Client", ["hotel_discovery", "hotel_assistance", "wedding_workspace"]),
+  features: ["weddings"],
+};
 export const DEMO = me("demo", [], "Dev Demo");

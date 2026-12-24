@@ -100,7 +100,7 @@ describe("parseMatrix", () => {
     expect(() => parseMatrix(othersBlock, "others")).toThrow(/indented/);
   });
 
-  it("§10 lines 570, 571 and 576: stops when a §10 key names a row label the section does not have", () => {
+  it("§10 lines 618, 619 and 624: stops when a §10 key names a row label the section does not have", () => {
     const block = [
       "### 5.7 Budget and finance",
       ROLES,
@@ -126,7 +126,7 @@ describe("parseMatrix", () => {
         "| Artist bookings | CRUD | — | — | CRU (a) | R (a) | CRU | — | R (a) | — |",
         "| Artist fee, internal | RU | — | — | R (a) | — | RU | — | — | R |",
       ].join("\n");
-    const rows = parseMatrix(vendors("RU"), "staff");
+    const rows = parseMatrix(vendors("RU"), "staff", { partial: true });
     const bank = rows.find((row) => row.label === "Vendor bank details");
     expect(bank?.cells["VC"]).toBe("RU");
     expect(bank?.grants["VC"]).toEqual([]);
@@ -134,7 +134,7 @@ describe("parseMatrix", () => {
     expect(bank?.grants["SA"]).toEqual([{ actions: ["read"], scope: "all", conditions: [] }]);
     expect(rows.find((row) => row.label === "Vendor contacts")?.grants["VC"]).toEqual(readUpdate);
     // Once the document changes the cell, the reading names nothing: review it, never drop it.
-    expect(() => parseMatrix(vendors("R"), "staff")).toThrow(/READINGS/);
+    expect(() => parseMatrix(vendors("R"), "staff", { partial: true })).toThrow(/READINGS/);
   });
 
   it("§4 line 125, §5.8 line 238: a whole §5 block without the reading's subsection stops", () => {

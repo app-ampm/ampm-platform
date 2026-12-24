@@ -85,10 +85,23 @@ export function monthTitle({ year, month }: CalendarMonth): string {
   return `${MONTH_NAMES[month - 1] ?? ""} ${year}`;
 }
 
+const weekdayOf = (day: string): string =>
+  WEEKDAY_NAMES[new Date(`${day}T00:00:00.000Z`).getUTCDay()] ?? "";
+
 /** A day in full, as a screen reader should say it: "Sunday 14 February 2027". */
 export function dayInFull(day: string): string {
-  const weekday = WEEKDAY_NAMES[new Date(`${day}T00:00:00.000Z`).getUTCDay()] ?? "";
-  return `${weekday} ${Number(day.slice(8, 10))} ${monthTitle(monthOf(day))}`;
+  return `${weekdayOf(day)} ${Number(day.slice(8, 10))} ${monthTitle(monthOf(day))}`;
+}
+
+/** The same without its year, for a day of a wedding whose year is known: "Sunday 14 February". */
+export function dayOfWeek(day: string): string {
+  return dayInFull(day).replace(/ \d{4}$/, "");
+}
+
+/** The same cut short, for a tile or a line that also has a time: "Sun 14 Feb". */
+export function shortDayOfWeek(day: string): string {
+  const [weekday = "", date = "", month = ""] = dayOfWeek(day).split(" ");
+  return `${weekday.slice(0, 3)} ${date} ${month.slice(0, 3)}`;
 }
 
 /**
@@ -110,4 +123,41 @@ export function monthWeeks({
       return day >= 1 && day <= days ? isoOf(year, month, day) : null;
     }),
   );
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The day so many days on, or back: `addDays("2027-02-28", 1)` is "2027-03-01". */
+export function addDays(day: string, by: number): string {
+  return new Date(Date.parse(`${day}T00:00:00.000Z`) + by * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * The week a day is in, from Monday to Sunday: the team's calendar keeps a weekend, when most weddings are, in one
+ * piece. The month a day is picked from starts on Sunday (`monthWeeks`).
+ *
+ *   weekFrom("2027-04-22") // ["2027-04-19", …, "2027-04-25"]
+ */
+export function weekFrom(day: string): readonly string[] {
+  const sinceMonday =
+    (new Date(`${day}T00:00:00.000Z`).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
+  const monday = addDays(day, -sinceMonday);
+  return Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(monday, index));
+}
+
+/**
+ * The weeks a month touches, each whole and from Monday, so the first and the last may hold days of the months
+ * beside it.
+ *
+ *   monthInWeeks({ year: 2026, month: 11 })[0] // ["2026-10-26", …, "2026-11-01"]
+ */
+export function monthInWeeks({ year, month }: CalendarMonth): readonly (readonly string[])[] {
+  const last = isoOf(year, month, new Date(Date.UTC(year, month, 0)).getUTCDate());
+  const weeks: (readonly string[])[] = [];
+  let week = weekFrom(isoOf(year, month, 1));
+  while ((week[0] ?? last) <= last) {
+    weeks.push(week);
+    week = weekFrom(addDays(week[0] ?? last, DAYS_IN_WEEK));
+  }
+  return weeks;
 }

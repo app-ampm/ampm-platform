@@ -1,10 +1,11 @@
 import { View } from "react-native";
 
 import { useMediaDownloadUrl } from "@ampm/api-client";
-import type { MediaAssetView } from "@ampm/core";
 import { cn, Icon } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
+
+import type { MediaItem } from "./media.format";
 
 /** row: the 80 square beside a row's text; tile: the full width of a picture card, at 16:9. */
 export type MediaThumbSize = "row" | "tile";
@@ -15,7 +16,7 @@ const SIZE_CLASS: Record<MediaThumbSize, string> = {
 };
 
 export interface MediaThumbProps {
-  readonly media: MediaAssetView;
+  readonly media: MediaItem;
   readonly size: MediaThumbSize;
 }
 
@@ -25,11 +26,13 @@ export function MediaThumb({ media, size }: MediaThumbProps) {
   const clean = media.scanStatus === "clean";
   // A download URL is minted only for a clean asset; a video has no thumbnail derivative (that download is a
   // 404), so only an image mints a preview — a video keeps the film placeholder.
-  const link = useMediaDownloadUrl(media.id, "thumbnail", clean && !isVideo);
-  if (clean && !isVideo && link.data) {
+  const asks = clean && !isVideo && media.thumbnailUrl === undefined;
+  const link = useMediaDownloadUrl(media.id, "thumbnail", asks);
+  const url = asks ? link.data?.url : media.thumbnailUrl;
+  if (clean && !isVideo && url) {
     return (
       <MediaImage
-        uri={link.data.url}
+        uri={url}
         alt={media.caption ?? ""}
         className={SIZE_CLASS[size]}
         radius={size === "row" ? "md" : "none"}

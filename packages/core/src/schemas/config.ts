@@ -1,12 +1,20 @@
 import { z } from "zod";
 
+import { approvalsPolicy } from "./approvals.js";
+import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
+import { familyBudgetPolicy } from "./family-budget-view.js";
+import { largeChangesPolicy } from "./large-changes.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
+import { paymentRemindersPolicy } from "./payment-reminders.js";
+import { marginTargetPolicy } from "./report-costs.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
+import { vendorAvailabilityPolicy } from "./vendor-availability.js";
+import { vendorConfirmationPolicy } from "./wedding-late.js";
 
 /**
  * Configuration, not code (api.md): plans, prices, demo limits, labels, templates, thresholds and
@@ -251,6 +259,22 @@ export const CONFIG_REGISTRY = {
   "finance.reconciliation": entry(reconciliationPolicy, reconciliationPolicy.parse({})),
   // D-265: how long before a visit or a booking step the client is reminded, and which steps make one notice.
   "consultancy.client_notices": entry(consultancyClientNotices, consultancyClientNotices.parse({})),
+  // D-317: how long a wedding's family has to answer, when it is reminded, and how many must say yes.
+  "approvals.policy": entry(approvalsPolicy, approvalsPolicy.parse({})),
+  // D-325: when a wedding's family is reminded of an invoice AMPM sent them.
+  "finance.payment_reminders": entry(paymentRemindersPolicy, paymentRemindersPolicy.parse({})),
+  // D-326: the account a wedding's family pays into; empty until AMPM fills it in.
+  "finance.bank_details": entry(bankDetailsPolicy, bankDetailsPolicy.parse({})),
+  // D-326 (R7): which amounts of its budget a wedding's family sees.
+  "budget.family_view": entry(familyBudgetPolicy, familyBudgetPolicy.parse({})),
+  // D-327 (R18, Q25): how far a money change goes before everyone it touches looks again.
+  "weddings.large_changes": entry(largeChangesPolicy, largeChangesPolicy.parse({})),
+  // D-328 (GP-21): how long AMPM counts on what a vendor said of its days.
+  "vendors.availability": entry(vendorAvailabilityPolicy, vendorAvailabilityPolicy.parse({})),
+  // D-340 (AC-29.4): how long before its day a vendor should have signed.
+  "vendors.confirmation": entry(vendorConfirmationPolicy, vendorConfirmationPolicy.parse({})),
+  // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
+  "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
 };
 
 /** A known configuration key. */

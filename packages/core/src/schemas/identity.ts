@@ -109,6 +109,9 @@ export type CustomRoleRef = z.infer<typeof customRoleRef>;
  * server allows. Both lists are empty for staff with only system roles, while DYNAMIC_ROLES is off,
  * and for clients and demo users; they default to empty so a response without them still parses.
  *
+ * `features` names the parts of AMPM that are switched on (`feature.flags`) and that the app must know of
+ * to show their menu entries (D-306); left out, none are.
+ *
  * @example
  * return meResponse.parse({ principal, roles, customRoles, customCapabilities, ...rest });
  */
@@ -126,6 +129,8 @@ export const meResponse = z.object({
   customRoles: z.array(customRoleRef).default([]),
   /** Catalogue capability ids, e.g. `crm.leads.read:all` (packages/policy capabilities.json). */
   customCapabilities: z.array(z.string().min(1)).default([]),
+  /** Any name, not an enum: an app older than the API must still read a switch it does not know. */
+  features: z.array(z.string().min(1)).optional(),
   memberships: z.array(membership),
   entitlements,
   isDemo: z.boolean(),

@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
-import { RefreshControl, Text } from "react-native";
+import { RefreshControl, ScrollView, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { mockFrames, mockKeyboard, nextFrame } from "../../test/keyboard";
 import { classes, fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { TabBar } from "../tab-bar";
 import { keyboardAvoidance, Screen } from "./screen";
@@ -223,6 +224,68 @@ describe("Screen", () => {
       "automaticallyAdjustKeyboardInsets",
       true,
     );
+  });
+
+  it("goes to a line the person added at the foot, and stays put when it first shows", async () => {
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    scrollToEnd.mockClear();
+    const page = (sent: number) => (
+      <Screen followKey={sent} testID="screen">
+        <Text>{`${sent} sent`}</Text>
+      </Screen>
+    );
+    const grow = () => fireEvent(screen.getByTestId("screen-scroll"), "contentSizeChange", 0, 900);
+    const { rerender } = await renderWithProviders(page(0));
+    await grow();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await rerender(page(1));
+    // The line is not there yet: it comes with the page's new height.
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await grow();
+    await grow();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    scrollToEnd.mockRestore();
+  });
+
+  it("keeps its last line over the keyboard of somebody who starts to write, and no other time", async () => {
+    mockFrames();
+    const keyboard = mockKeyboard({ top: 500, bottom: 844, width: 390 });
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    scrollToEnd.mockClear();
+    const page = (started: number) => (
+      <Screen followKey={started} testID="screen">
+        <Text>Ritu asked you something</Text>
+      </Screen>
+    );
+    const layOut = (height: number) =>
+      fireEvent(screen.getByTestId("screen-scroll"), "layout", {
+        persist: () => undefined,
+        nativeEvent: { layout: { x: 0, y: 0, width: 390, height } },
+      });
+    const { rerender } = await renderWithProviders(page(0));
+    await layOut(700);
+    // The browser's window made smaller, say.
+    await layOut(600);
+    await nextFrame();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await rerender(page(1));
+    await layOut(320);
+    // The page is told first and gets shorter after: asked now, iOS would stop at its old end.
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await nextFrame();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    // On an iPhone the page is still getting shorter then, and has its real end once the keyboard rests.
+    await keyboard.settle();
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    // The keyboard goes: they may have scrolled up to read.
+    await layOut(600);
+    await nextFrame();
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    jest.restoreAllMocks();
   });
 
   it("makes room for the keyboard one way per platform, never twice", () => {

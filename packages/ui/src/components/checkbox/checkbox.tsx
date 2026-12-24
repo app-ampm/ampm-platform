@@ -28,6 +28,13 @@ export interface CheckboxProps extends Omit<
   readonly label: string;
   /** A quieter line under the label. */
   readonly description?: string | undefined;
+  /**
+   * Leaves the box alone, 44 square, where the row beside it already says what it ticks (a task in a
+   * list). The label is still what screen readers hear.
+   */
+  readonly hideLabel?: boolean | undefined;
+  /** For one line of a list to work through: a bold label, struck through once it is ticked. */
+  readonly strikesWhenTicked?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   /** Turns the box's line the alert colour and shows the message under the label; announced. */
   readonly errorText?: string | undefined;
@@ -59,14 +66,39 @@ interface TextProps {
   readonly description: string | undefined;
   readonly descriptionId: string;
   readonly disabled: boolean;
+  /** Undefined for a plain label; whether it is ticked for one that is struck through then. */
+  readonly isStruck: boolean | undefined;
 }
 
-function CheckboxText({ label, description, descriptionId, disabled }: TextProps) {
-  return (
-    <View className={checkboxTextStyles}>
+/** A plain label is a sentence to agree to; a step's is bold, and quiet with a line through it once done. */
+function CheckboxLabel({
+  label,
+  disabled,
+  isStruck,
+}: Pick<TextProps, "label" | "disabled" | "isStruck">) {
+  if (isStruck === undefined) {
+    return (
       <Text variant="bodySmall" tone={disabled ? "disabled" : "body"}>
         {label}
       </Text>
+    );
+  }
+  return (
+    <Text
+      weight="bold"
+      tone={isStruck ? "muted" : "primary"}
+      className={isStruck ? "line-through" : ""}
+    >
+      {label}
+    </Text>
+  );
+}
+
+function CheckboxText({ description, descriptionId, ...words }: TextProps) {
+  const { disabled } = words;
+  return (
+    <View className={checkboxTextStyles}>
+      <CheckboxLabel {...words} />
       {description ? (
         <Text variant="bodySmall" tone={disabled ? "disabled" : "muted"} nativeID={descriptionId}>
           {description}
@@ -108,7 +140,7 @@ type RowAccessibilityInput = Pick<
   | "errorText"
   | "descriptionId"
   | "messageId"
-> & { readonly disabled: boolean };
+> & { readonly disabled: boolean; readonly hideLabel: boolean };
 
 /**
  * What screen readers hear: a checkbox and its state, named by the label, then error and description.
@@ -117,7 +149,8 @@ type RowAccessibilityInput = Pick<
  */
 function rowAccessibility(row: RowAccessibilityInput) {
   const { checked, disabled, description, errorText } = row;
-  const describedBy = [description && row.descriptionId, errorText && row.messageId].filter(
+  const isDescribed = description && !row.hideLabel;
+  const describedBy = [isDescribed && row.descriptionId, errorText && row.messageId].filter(
     Boolean,
   );
   return {
@@ -131,12 +164,14 @@ function rowAccessibility(row: RowAccessibilityInput) {
   };
 }
 
-/** The pressable row: the box, then the label and description. */
+/** The pressable row: the box, then the label and description unless they are left out. */
 function CheckboxRow({
   checked,
   onCheckedChange,
   label,
   description,
+  hideLabel = false,
+  strikesWhenTicked = false,
   disabled = false,
   errorText,
   accessibilityLabel,
@@ -145,9 +180,18 @@ function CheckboxRow({
   messageId,
   ...rest
 }: RowProps) {
-  const spoken = { checked, disabled, label, accessibilityLabel, description, errorText };
+  const spoken = {
+    checked,
+    disabled,
+    label,
+    accessibilityLabel,
+    description,
+    errorText,
+    hideLabel,
+  };
   const change = useUnsavedField(checked, onCheckedChange);
   const toggle = () => change(!checked);
+  const isStruck = strikesWhenTicked ? checked : undefined;
   return (
     <Pressable
       {...rowAccessibility({ ...spoken, descriptionId, messageId })}
@@ -155,11 +199,13 @@ function CheckboxRow({
       {...rest}
       disabled={disabled}
       onPress={toggle}
-      className={checkboxRowStyles({ disabled })}
+      className={checkboxRowStyles({ disabled, hideLabel })}
       testID={testID}
     >
       <CheckboxBox {...{ checked, disabled, testID }} invalid={Boolean(errorText)} />
-      <CheckboxText {...{ label, description, descriptionId, disabled }} />
+      {hideLabel ? null : (
+        <CheckboxText {...{ label, description, descriptionId, disabled, isStruck }} />
+      )}
     </Pressable>
   );
 }
@@ -173,6 +219,8 @@ function CheckboxRow({
  *
  *   <Checkbox label="I'd like a demo of hotel discovery" checked={demo} onCheckedChange={setDemo} />
  *   <Checkbox label="I've read the privacy notice" checked={consent} onCheckedChange={setConsent} errorText={errors.consent} />
+ *   <Checkbox label="Permit in hand" strikesWhenTicked checked={step.isDone} onCheckedChange={tick} />
+ *   <Checkbox label={`Done: ${task.title}`} hideLabel checked={isDone} onCheckedChange={tick} />
  */
 export function Checkbox({ className, ...row }: CheckboxProps) {
   const descriptionId = useId();

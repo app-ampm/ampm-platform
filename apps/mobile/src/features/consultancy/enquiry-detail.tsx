@@ -3,6 +3,8 @@ import type { HotelEnquiryClientDetailView, HotelProposalClientView } from "@amp
 import { Callout, Columns, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
 import { KeepState } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -34,8 +36,10 @@ type Proposals = ReturnType<typeof useHotelProposals>;
 interface RecordsProps extends DetailProps {
   /** Left out while it can only be read. */
   readonly onEditNote: (() => void) | undefined;
-  /** It can be read, not changed: the plan it came with has ended. */
+  /** It can be read, not changed: its wedding is on hold (D-307), or the plan it came with has ended (D-310). */
   readonly isReadOnly: boolean;
+  /** The wedding's reason, where that is what stops it. */
+  readonly stop: WeddingStop | null;
 }
 
 interface PageProps extends RecordsProps {
@@ -90,11 +94,11 @@ function Earlier({ versions }: Pick<PageProps, "versions">) {
 
 /** App-Enquiry: one column, the proposal and the answer to it right under where it stands. */
 function PhonePage(props: PageProps) {
-  const { enquiry, versions, isReadOnly } = props;
+  const { enquiry, versions, isReadOnly, stop } = props;
   return (
     <Stack gap={4}>
       <EnquiryStanding enquiry={enquiry} />
-      <ReadOnlyNote />
+      <ReadOnlyNote stop={stop} />
       <EnquiryBubble events={enquiry.events} />
       <ProposalOrState {...props} />
       <Changes versions={versions} />
@@ -109,7 +113,7 @@ function PhonePage(props: PageProps) {
 
 /** Portal-Enquiry: the hotel and what is known at the left, the proposal and the answer at the right. */
 function DeskPage(props: PageProps) {
-  const { enquiry, versions, isReadOnly } = props;
+  const { enquiry, versions, isReadOnly, stop } = props;
   const hotel = useEnquiryHotel(enquiry);
   return (
     <Columns ratios={[1.2, 1]} gap={5.5} align="start">
@@ -120,7 +124,7 @@ function DeskPage(props: PageProps) {
         <Records {...props} />
       </Stack>
       <Stack gap={5}>
-        <ReadOnlyNote />
+        <ReadOnlyNote stop={stop} />
         <ProposalOrState {...props} />
         <EnquiryAgreement enquiryId={enquiry.id} />
         <Earlier versions={versions} />
@@ -131,10 +135,10 @@ function DeskPage(props: PageProps) {
 }
 
 /** A draft has not reached AMPM: only what it says so far, and finishing or discarding it. */
-function DraftPage({ enquiry, onEditNote, isReadOnly }: RecordsProps) {
+function DraftPage({ enquiry, onEditNote, isReadOnly, stop }: RecordsProps) {
   return (
     <Stack gap={4}>
-      <ReadOnlyNote />
+      <ReadOnlyNote stop={stop} />
       {isReadOnly ? (
         <Callout kind="info" title="This enquiry isn’t sent yet">
           We haven’t seen it.
@@ -158,7 +162,8 @@ function SentPage(props: RecordsProps) {
 /** One enquiry and everything that hangs off it, once it has loaded. */
 export function EnquiryDetail({ enquiry }: DetailProps) {
   const note = useEnquiryNote(enquiry);
-  const isReadOnly = useIsReadOnly();
+  const stop = useWeddingStops()(enquiry.projectId);
+  const isReadOnly = useIsReadOnly() || stop !== null;
   const Page = enquiry.status === "draft" ? DraftPage : SentPage;
   return (
     <KeepState>
@@ -166,6 +171,7 @@ export function EnquiryDetail({ enquiry }: DetailProps) {
         enquiry={enquiry}
         onEditNote={isReadOnly ? undefined : note.open}
         isReadOnly={isReadOnly}
+        stop={stop}
       />
       <EnquiryNoteSheet enquiry={enquiry} note={note} />
     </KeepState>

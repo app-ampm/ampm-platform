@@ -133,6 +133,13 @@ describe("HotelsScreen in every other state", () => {
   });
 });
 
+const wedded = clientMe(SUBSCRIBER);
+/** Someone AMPM runs a wedding for, with no plan running. */
+const onAWedding: typeof wedded = {
+  ...wedded,
+  entitlements: { ...wedded.entitlements, hotelReach: ["project_hotels"] },
+};
+
 describe("HotelsScreen without hotel discovery", () => {
   it("points a client who has not paid to the plans, and never searches", async () => {
     const api = searchApi([PAVILION], { me: clientMe([]) });
@@ -153,6 +160,28 @@ describe("HotelsScreen without hotel discovery", () => {
     await fireEvent.press(screen.getByRole("link", { name: "Saved" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels/saved");
     expect(searched(api.calls)).toBe(false);
+  });
+
+  it("lists a wedding's own hotels to its family, with nothing to search or compare (D-311)", async () => {
+    const api = searchApi([PAVILION, HAVELI], { me: onAWedding });
+    await renderWithApi(<HotelsScreen />, api.fetch);
+    expect(await screen.findByText("Your wedding’s hotels")).toBeOnTheScreen();
+    await fireEvent.press(
+      await screen.findByRole("link", { name: /^The Lake Pavilion in Udaipur, Rajasthan/ }),
+    );
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels/[id]",
+      params: { id: PAVILION.id },
+    });
+    expect(screen.queryByTestId("hotels-compare-toggle")).toBeNull();
+    expect(screen.queryByTestId("hotel-filters-button")).toBeNull();
+    expect(screen.queryByTestId("discovery-tabs")).toBeNull();
+  });
+
+  it("says what comes here while the wedding has no hotel", async () => {
+    await renderWithApi(<HotelsScreen />, searchApi([], { me: onAWedding }).fetch);
+    expect(await screen.findByText("No hotels here yet")).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "See plans" })).toBeOnTheScreen();
   });
 
   it("explains a search the server refuses instead of offering a retry", async () => {

@@ -8,9 +8,9 @@ import type {
 import type { StatusTone } from "@ampm/ui";
 
 /*
- * Presentation helpers for a hotel's photos and film (H1.1): how a photo's scan state, who-can-see-it and
- * rights read, and the option lists the staff pick from. No fetching, no rules: the GP-20 gate is the
- * server's; `rightsClearedForClients` only mirrors it to warn before a rejected save.
+ * Presentation helpers for photos and film, a hotel's (H1.1) or a vendor's (D-329): how a photo's scan state,
+ * who-can-see-it and rights read, and the option lists the staff pick from. No fetching, no rules: the GP-20
+ * gate is the server's; `rightsClearedForClients` only mirrors it to warn before a rejected save.
  */
 
 const SCAN_LABEL: Record<MediaScanStatus, string> = {
@@ -68,13 +68,14 @@ export function rightsTone(rights: MediaRightsStatus): StatusTone {
   return RIGHTS_TONE[rights];
 }
 
-/** The options the staff picker offers, each enum in a sensible order. */
-export const VISIBILITY_OPTIONS: readonly MediaVisibility[] = [
-  "internal",
-  "client",
-  "demo",
-  "public",
+/** Who can be let see one, in a sensible order: a new photo starts with the first. */
+export type VisibilityChoices<Visibility extends MediaVisibility = MediaVisibility> = readonly [
+  Visibility,
+  ...Visibility[],
 ];
+
+/** The options the staff picker offers, each enum in a sensible order. */
+export const VISIBILITY_OPTIONS: VisibilityChoices = ["internal", "client", "demo", "public"];
 export const RIGHTS_OPTIONS: readonly MediaRightsStatus[] = [
   "owned",
   "licensed",
@@ -92,8 +93,18 @@ export function isClientFacing(visibility: MediaVisibility): boolean {
   return visibility !== "internal";
 }
 
+/** One photo or video as the manager's rows and sheets take it: a hotel's, or a vendor's (D-329). */
+export interface MediaItem<Visibility extends MediaVisibility = MediaVisibility> extends Pick<
+  MediaAssetView,
+  "id" | "kind" | "caption" | "scanStatus" | "rightsStatus"
+> {
+  readonly visibility: Visibility;
+  /** A signed link its list came with, null while it has none. Left out, the thumbnail asks for one itself. */
+  readonly thumbnailUrl?: string | null | undefined;
+}
+
 /** The name a photo or video goes by in the manager: its caption, or what it is. */
-export function mediaName(media: MediaAssetView): string {
+export function mediaName(media: Pick<MediaItem, "caption" | "kind">): string {
   return media.caption ?? (media.kind === "video" ? "Untitled video" : "Untitled photo");
 }
 

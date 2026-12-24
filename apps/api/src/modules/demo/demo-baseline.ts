@@ -2,9 +2,9 @@ import type { Prisma } from "../../generated/prisma/client.js";
 
 /**
  * The synthetic demo baseline the nightly restore (feature 5.5) and the seed both build from, so the
- * demo data is defined in exactly one place (data.md). Today the only demo-scoped kernel entity is the
- * demo account; wedding-domain tables carrying `is_demo` / `demo_visible` are added as their own reset
- * specs in `demo-baseline.repository.ts` when they land.
+ * demo data is defined in exactly one place (data.md): the demo account here, and the sample wedding in
+ * `sample-wedding.ts` (D-316). Any other table carrying `is_demo` adds its own reset to
+ * `demo-baseline.repository.ts` when it lands.
  */
 
 /** A fixed id (not generated) so the restore and the seed are idempotent and the demo identity is stable. */

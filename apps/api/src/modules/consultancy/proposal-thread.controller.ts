@@ -6,6 +6,7 @@ import {
   uuid,
   type DocumentLinkView,
   type HotelProposalInternalView,
+  type ProposalApproval,
   type ProposalCommentCreate,
   type ProposalCommentListQuery,
   type ProposalCommentPage,
@@ -28,6 +29,7 @@ import {
 import type { Principal } from "../../policy/principal.types.js";
 import { ProposalCommentsService } from "./proposal-comments.service.js";
 import { ProposalDocumentService } from "./proposal-document.service.js";
+import { ProposalsService } from "./proposals.service.js";
 
 /**
  * The staff side of a proposal's own resources (CP-10, W5 slice 5d, D-228). The guard admits whoever reads
@@ -40,7 +42,19 @@ export class ProposalThreadController {
   constructor(
     private readonly comments: ProposalCommentsService,
     private readonly documents: ProposalDocumentService,
+    private readonly proposals: ProposalsService,
   ) {}
+
+  /** What the wedding's family was asked about this version, and their answer (D-317); null for no wedding. */
+  @Get("approval")
+  @RequirePermission("consultancy.proposals.read")
+  approval(
+    @ZodParams(z.object({ proposalId: uuid })) params: { proposalId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<ProposalApproval> {
+    return this.proposals.approval(principal, access, params.proposalId);
+  }
 
   @Get("comments")
   @RequirePermission("consultancy.proposals.read")

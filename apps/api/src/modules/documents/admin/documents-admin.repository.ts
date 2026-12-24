@@ -33,6 +33,9 @@ export type AccessLinkRow = Prisma.DocumentAccessLinkGetPayload<{ select: typeof
 /** How many of a file's links the detail shows, newest first. */
 const LINK_LIMIT = 20;
 const ALWAYS = Prisma.sql`TRUE`;
+/** Not a file of the wedding a demo prospect looks around, which no member of staff meets (D-316, D-344). */
+const NOT_A_DEMOS = Prisma.sql`NOT EXISTS (
+  SELECT 1 FROM wedding_projects p WHERE p.id = d.project_id AND p.is_demo)`;
 
 function listFilters(query: DocumentsAdminQuery): Prisma.Sql {
   const parts = [
@@ -83,7 +86,7 @@ export class DocumentsAdminRepository {
         d.version_number AS "versionNumber", d.visibility::text AS "visibility", d.created_at AS "createdAt",
         ${openLinks(now)} AS "activeLinks"
       FROM documents d
-      WHERE d.deleted_at IS NULL
+      WHERE d.deleted_at IS NULL AND ${NOT_A_DEMOS}
         AND NOT EXISTS (SELECT 1 FROM documents n WHERE n.previous_version_id = d.id AND n.deleted_at IS NULL)
         AND ${listFilters(query)} AND ${afterCursor(query.cursor)}
       ORDER BY d.created_at DESC, d.id DESC
@@ -100,7 +103,7 @@ export class DocumentsAdminRepository {
         d.owner_id AS "ownerId", d.mime_type AS "mimeType", d.size_bytes AS "sizeBytes",
         d.version_number AS "versionNumber", d.visibility::text AS "visibility", d.created_at AS "createdAt",
         ${openLinks(now)} AS "activeLinks"
-      FROM documents d WHERE d.id = ${id}::uuid AND d.deleted_at IS NULL`;
+      FROM documents d WHERE d.id = ${id}::uuid AND d.deleted_at IS NULL AND ${NOT_A_DEMOS}`;
     return rows[0] ?? null;
   }
 

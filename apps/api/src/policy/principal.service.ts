@@ -2,10 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { errors, SIGN_IN_ERRORS, type CustomRoleRef } from "@ampm/core";
 import {
   can,
+  holdsKey,
   resolveClientEntitlements,
   resolveCustomGrants,
-  roleFromKey,
   type Entitlements,
+  type PolicyPrincipal,
   type PolicyTarget,
   type RoleGrant,
   type StaffRole,
@@ -21,7 +22,9 @@ import {
   type PrincipalRecord,
   type PrincipalRole,
 } from "./principal.repository.js";
-import type { Principal } from "./principal.types.js";
+import { personOf, splitRoles } from "./principal-parts.js";
+import type { Principal, StaffPrincipal } from "./principal.types.js";
+import { effectiveWedding, nextWindowEnd } from "./wedding-state.js";
 
 type ResolvedGrants = ReadonlyMap<string, readonly RoleGrant[]>;
 
@@ -49,21 +52,10 @@ export interface StaffMember {
   readonly name: string;
 }
 
-/** Splits held roles into the nine system codes and the custom roles. */
-function splitRoles(held: readonly PrincipalRole[]): {
-  roles: StaffRole[];
-  customRoles: PrincipalRole[];
-} {
-  const roles: StaffRole[] = [];
-  const customRoles: PrincipalRole[] = [];
-  for (const role of held) {
-    const code = roleFromKey(role.roleKey);
-    // One of the nine only when it is both a known code AND flagged system; a non-system role that
-    // reused a reserved key resolves fail-closed through its own grants, never the matrix role's.
-    if (code !== undefined && role.isSystem) roles.push(code);
-    else customRoles.push(role);
-  }
-  return { roles, customRoles };
+/** The earliest of the moments given, or null when there is none. */
+function soonest(moments: readonly (Date | null)[]): Date | null {
+  const times = moments.flatMap((moment) => (moment ? [moment.getTime()] : []));
+  return times.length === 0 ? null : new Date(Math.min(...times));
 }
 
 /**
@@ -90,23 +82,30 @@ export class PrincipalService {
     if (!record) throw errors.unauthenticated("No account for this sign-in");
     if (record.status !== "active") throw errors.unauthenticated("This account is not active");
     void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
-    const base = {
-      userId: record.id,
-      name: record.name,
-      email: record.email,
-      phone: record.phone,
-      status: record.status,
-      lastLoginAt: record.lastLoginAt,
-      memberships: record.memberships,
-    };
-    if (record.userType === "staff") {
-      return { type: "staff", ...(await this.staffAuthority(record.id, record.roles)), ...base };
-    }
+    if (record.userType === "staff") return this.staffPrincipal(record);
     const entitlements = await this.entitlementsFor(record);
     // A suspended account's logins are refused on every request, not only at sign-in (Flow 12, D-215):
     // a token issued before the suspension stops working at once, whatever its sessions' state.
     if (entitlements.signInRefused) throw errors.unauthenticated(SIGN_IN_ERRORS.accountSuspended);
-    return { type: record.userType, entitlements, ...base };
+    return { type: record.userType, entitlements, ...personOf(record) };
+  }
+
+  /**
+   * An active member of the team, as their own sign-in would resolve them, for a door that knows them by something
+   * else (the private link of their calendar, D-341). Null for anyone who could not sign in, and for a client.
+   *
+   * @example
+   * const reader = await this.principals.staff(userId); // null once they are disabled
+   */
+  async staff(userId: string): Promise<StaffPrincipal | null> {
+    const record = await this.repository.findById(userId);
+    if (record?.userType !== "staff" || record.status !== "active") return null;
+    return this.staffPrincipal(record);
+  }
+
+  private async staffPrincipal(record: PrincipalRecord): Promise<StaffPrincipal> {
+    const authority = await this.staffAuthority(record.id, record.roles);
+    return { type: "staff", ...authority, ...personOf(record) };
   }
 
   /**
@@ -145,6 +144,61 @@ export class PrincipalService {
     userIds?: readonly string[],
     target?: PolicyTarget,
   ): Promise<StaffMember[]> {
+    return this.staffWho((principal) => can(principal, key, target), userIds);
+  }
+
+  /**
+   * The active staff whose roles grant `key` in any scope, by name: who a wedding can be given to, since
+   * a grant on "their own weddings" reaches it once they are on its team. `staffHolding` is for a record
+   * the holder must reach without that.
+   *
+   * @example
+   * const leads = await this.principals.staffHoldingAnywhere("projects.wedding_projects.update");
+   */
+  staffHoldingAnywhere(key: string, userIds?: readonly string[]): Promise<StaffMember[]> {
+    return this.staffWho((principal) => holdsKey(principal, key), userIds);
+  }
+
+  /**
+   * The active staff whose roles reach their own records of `key`, wherever those are, by name: who a record
+   * can be given to without being put on its wedding ("(o)", or every record).
+   *
+   * @example
+   * const owners = await this.principals.staffReachingOwn("tasks.tasks.read");
+   */
+  staffReachingOwn(key: string, userIds?: readonly string[]): Promise<StaffMember[]> {
+    return this.staffWho(
+      (principal) => can(principal, key, { ownerId: principal.userId }),
+      userIds,
+    );
+  }
+
+  /**
+   * The active staff whose roles reach a record of a wedding, by name: those whose grant of `key` covers it
+   * wherever it is, and of the wedding's team (`teamIds`) those whose grant covers it for being on it. Only
+   * those among `userIds` when given.
+   *
+   * @example
+   * const people = await this.principals.staffReaching("creative.client_requests.update",
+   *   { projectId, subjects: ["hotel"] }, seats.map(({ id }) => id));
+   */
+  staffReaching(
+    key: string,
+    target: PolicyTarget & { readonly projectId: string },
+    teamIds: readonly string[],
+    userIds?: readonly string[],
+  ): Promise<StaffMember[]> {
+    const team = new Set(teamIds);
+    return this.staffWho((principal) => {
+      const isOnTeam = principal.userId !== undefined && team.has(principal.userId);
+      return can({ ...principal, projectIds: isOnTeam ? [target.projectId] : [] }, key, target);
+    }, userIds);
+  }
+
+  private async staffWho(
+    holds: (principal: PolicyPrincipal) => boolean,
+    userIds?: readonly string[],
+  ): Promise<StaffMember[]> {
     const staff = await this.repository.activeStaff(userIds);
     const holding: StaffMember[] = [];
     for (const member of staff) {
@@ -157,9 +211,7 @@ export class PrincipalService {
         resolvedGrants,
         projectIds: [],
       };
-      if (can(principal, key, target)) {
-        holding.push({ id: member.id, name: member.name });
-      }
+      if (holds(principal)) holding.push({ id: member.id, name: member.name });
     }
     return holding;
   }
@@ -207,25 +259,24 @@ export class PrincipalService {
   private async entitlementsFor(record: PrincipalRecord): Promise<Entitlements> {
     const cached = this.entitlements.get(record.id);
     if (cached) return cached;
-    // The subscription dimension now comes from module B (feature 8.3): a client's account subscription
-    // status. Agreements still await module C/D. A project's status (on hold, closed) lives in
-    // wedding_projects (module E); until then an active membership is an active project.
+    // The account's subscriptions (feature 8.3) and the person's weddings (D-307) each say where they stand;
+    // a membership that names no wedding opens nothing.
     const now = new Date();
-    const terms =
-      record.userType === "client" ? await this.repository.accountSubscriptions(record.id) : [];
+    const isClient = record.userType === "client";
+    const terms = isClient ? await this.repository.accountSubscriptions(record.id) : [];
+    const projectIds = isClient ? record.memberships.map(({ projectId }) => projectId) : [];
+    const weddings = await this.repository.weddingStates(projectIds);
     const entitlements = resolveClientEntitlements({
       isDemo: record.userType === "demo",
-      suspended:
-        record.userType === "client" && (await this.repository.accountSuspended(record.id)),
+      suspended: isClient && (await this.repository.accountSuspended(record.id)),
       subscription: effectiveSubscription(terms, now),
       // An active hotel-assistance agreement grants the module (data-model §4, feature 10.2, GP-5).
       hotelAssistanceAgreement:
-        record.userType === "client"
-          ? await this.repository.accountHasActiveHotelAgreement(record.id)
-          : false,
-      project: record.memberships.length > 0 ? "active" : "none",
+        isClient && (await this.repository.accountHasActiveHotelAgreement(record.id)),
+      project: effectiveWedding(weddings, now),
     });
-    this.entitlements.set(record.id, entitlements, nextTermEnd(terms, now));
+    const until = soonest([nextTermEnd(terms, now), nextWindowEnd(weddings, now)]);
+    this.entitlements.set(record.id, entitlements, until);
     return entitlements;
   }
 }

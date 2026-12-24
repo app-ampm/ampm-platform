@@ -19,11 +19,13 @@ import { ftypMedia, sniffFamily } from "./sniff.js";
 /** The largest file the checks read: the largest cap of any upload (25 MiB). */
 export const MAX_INSPECTED_BYTES = 25 * 1024 * 1024;
 
-const RASTER: Readonly<Record<string, ContentKind>> = {
+/** The kinds the first bytes settle by themselves. */
+const BY_FAMILY: Readonly<Record<string, ContentKind>> = {
   jpeg: "jpeg",
   png: "png",
   webp: "webp",
   gif: "gif",
+  ics: "ics",
 };
 
 function acceptedOrRefused(kind: ContentKind, accepted: ReadonlySet<ContentKind>): ContentKind {
@@ -55,7 +57,7 @@ async function kindOf(bytes: Buffer, accepted: ReadonlySet<ContentKind>): Promis
     case "ftyp":
       return inspectFtyp(bytes, accepted);
     default:
-      return acceptedOrRefused(RASTER[family] ?? refuse("unknown_type", family), accepted);
+      return acceptedOrRefused(BY_FAMILY[family] ?? refuse("unknown_type", family), accepted);
   }
 }
 

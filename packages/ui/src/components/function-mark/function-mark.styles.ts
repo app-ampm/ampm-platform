@@ -8,6 +8,23 @@ export const functionMarkStyles = {
 
 export type WeddingFunction = keyof typeof functionMarkStyles;
 
+/** A function's colour: one of the four, or the deep peacock the rest share (a reception, a brunch). */
+export type FunctionColour = WeddingFunction | "other";
+
+export const functionColourStyles = {
+  ...functionMarkStyles,
+  other: "text-highlight-deep",
+} as const satisfies Record<FunctionColour, string>;
+
+/** The scope that makes words readable on each colour. */
+export const functionScopeStyles = {
+  mehendi: "on-mehendi",
+  haldi: "on-haldi",
+  sangeet: "on-sangeet",
+  wedding: "on-wedding",
+  other: "on-peacock",
+} as const satisfies Record<FunctionColour, string>;
+
 /** A mark in a line of text, in a list, and beside a name with a second line under it. */
 export const functionMarkSizes = {
   sm: { width: 22, height: 27 },

@@ -207,6 +207,8 @@ def self_test() -> int:
     assert redact_secrets.find(b'href=3D"https://site.example/hotel-form#k=3Dhf' + b"l_" + hotel_form + b'"'), (
         "a quoted-printable form link"
     )
+    calendar = b"https://site.example/_api/calendar-feeds/ca" + b"l_" + hotel_form + b".ics"
+    assert redact_secrets.find(calendar), "a calendar link (D-341)"
     assert not redact_secrets.find(b"const hfl_link_token_generation = 2;"), "an identifier stays clean"
     assert not redact_secrets.find(b"PGPASSWORD=change-me-via-sops\n"), "placeholder must stay clean"
     assert PRIVATE_KEY.search(age) and PRIVATE_KEY.search(b"-----BEGIN OPENSSH PRIVATE KEY-----")

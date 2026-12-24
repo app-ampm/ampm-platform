@@ -172,7 +172,7 @@ describe("The client's home at a desk (Portal-Start)", () => {
     await renderPortal(homeApi(HOTELS, [later, PROPOSAL_WAITS]));
     const step = within(await screen.findByTestId("next-step"));
     expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
-    expect(step.getByText(/One more proposal waits in your enquiries\./)).toBeOnTheScreen();
+    expect(step.getByText(/One more proposal waits for you\./)).toBeOnTheScreen();
   });
 
   it("never asks about hotels it has not checked for an enquiry yet", async () => {

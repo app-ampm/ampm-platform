@@ -48,7 +48,6 @@ export interface BookingMilestoneEditPatch {
   readonly clientRemindedAt?: null;
   readonly amount?: string | null;
   readonly currency?: string | null;
-  readonly contractId?: string | null;
 }
 
 export interface MilestoneStatusPatch {
@@ -231,16 +230,16 @@ export class BookingMilestonesRepository {
     return row !== null;
   }
 
-  /** AC-05.6 guard (interim signed-contract signal until Module G contracts land): a done
-   *  `contract_signed` milestone carrying an uploaded document. The id is set only by the contract upload
-   *  route (D-132), so a non-null `document_id` names a stored, scanned file. */
+  /** AC-05.6 guard: a done `contract_signed` milestone with the signed contract behind it. That is either the
+   *  paper uploaded to the milestone (D-132), whose id only that route sets, or the wedding's own contract with
+   *  the hotel (D-324), whose id only `BookingContracts` sets, when it is signed. */
   async hasSignedContract(enquiryId: string): Promise<boolean> {
     const row = await this.prisma.bookingMilestone.findFirst({
       where: {
         enquiryId,
         milestoneType: "contract_signed",
         status: "done",
-        documentId: { not: null },
+        OR: [{ documentId: { not: null } }, { contractId: { not: null } }],
         deletedAt: null,
       },
       select: { id: true },

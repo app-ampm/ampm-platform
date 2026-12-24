@@ -106,7 +106,7 @@ describe("the Wedding tab until AMPM is appointed (App-WeddingLocked)", () => {
   it("shows what opens and takes a client to the chat to ask", async () => {
     await renderWithApi(<WeddingScreen />, portalApi(ME_LOCKED));
     expect(
-      screen.getByRole("header", { name: "This opens when AMPM plans your wedding" }),
+      await screen.findByRole("header", { name: "This opens when AMPM plans your wedding" }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Guests, rooms and travel")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Talk to AMPM about it" }));

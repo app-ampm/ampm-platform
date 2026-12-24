@@ -10,6 +10,8 @@ export interface FactRow {
   readonly value: string | null;
   /** A quieter line under the value. */
   readonly detail?: string | undefined;
+  /** Whether it is there to be copied: an account number, a reference. */
+  readonly isCopied?: boolean | undefined;
   /** At the end of the row: a chip, a link. */
   readonly trailing?: ReactNode;
 }
@@ -29,7 +31,7 @@ interface FactLineProps {
 }
 
 function FactLine({ item, isFirst, isStacked }: FactLineProps) {
-  const { label, value, detail, trailing } = item;
+  const { label, value, detail, isCopied, trailing } = item;
   return (
     <View
       role="listitem"
@@ -54,7 +56,9 @@ function FactLine({ item, isFirst, isStacked }: FactLineProps) {
           {label}
         </Text>
         <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
-          <Text weight="bold">{value ?? "—"}</Text>
+          <Text weight="bold" selectable={isCopied}>
+            {value ?? "—"}
+          </Text>
           {detail ? (
             <Text tone="muted" className="text-md">
               {detail}

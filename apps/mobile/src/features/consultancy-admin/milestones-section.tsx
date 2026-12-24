@@ -74,10 +74,11 @@ export function MilestonesSection({ enquiryId }: { readonly enquiryId: string })
 /** The milestone's status, whether its signed contract is attached, and (staff always see it) its amount. */
 function MilestoneFacts({ milestone }: { readonly milestone: BookingMilestoneStaffView }) {
   const badge = staffMilestoneBadge[milestone.status];
+  const hasContract = milestone.documentId !== null || milestone.contractId !== null;
   return (
     <Row gap={2} wrap align="center">
       <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-      {milestone.documentId ? <StatusChip label="Contract attached" tone="info" size="sm" /> : null}
+      {hasContract ? <StatusChip label="Contract attached" tone="info" size="sm" /> : null}
       {milestone.amount ? (
         <MoneyText amount={clientAmount(milestone.amount.minor, milestone.amount.currency)} />
       ) : null}

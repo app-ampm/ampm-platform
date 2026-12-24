@@ -22,6 +22,19 @@ export interface RecordScope {
 const LIVE = { deletedAt: null } as const;
 
 /**
+ * The records that match any one of these filters, and none at all when there are none. An empty `OR` is not
+ * that: Prisma leaves it out when it stands beside another filter, and the query then finds everything.
+ *
+ * @example
+ * prisma.task.findMany({ where: { AND: [LIVE, anyOf(parts)] } });
+ */
+export function anyOf<T extends object>(
+  filters: readonly T[],
+): { OR: T[] } | { id: { in: string[] } } {
+  return filters.length > 0 ? { OR: [...filters] } : { id: { in: [] } };
+}
+
+/**
  * The scope of one request. Staff reach what their grant's scope reaches: every wedding, their
  * weddings, or their own records. Clients and the demo reach their own weddings only (§6 line 345),
  * through the visibilities addressed to them.

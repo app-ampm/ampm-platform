@@ -133,7 +133,7 @@ Exports (SPEC §9) include PUBLIC, CLIENT and INTERNAL fields subject to the mat
 
 ## 5. Permission matrix: staff roles
 
-Legend: **C** create, **R** read, **U** update, **D** delete (soft), **A** approve, decide or authorise, **S** share with the client (set client visibility), **X** export. A trailing **(a)** limits the actions to weddings the user is a member of; **(o)** limits them to records the user created or owns. **—** means no access. Where a resource name says "client fields" or "internal fields", the row covers only that visibility class. Every staff user holds their own notification preferences (W2 slice 2c, D-211) through the Notifications log row at own scope, as they read their own inbox; no other row is needed. Suspending a client account and lifting the suspension (its logins refused at sign-in, their sessions ended) is the Super Admin's and Finance's alone, whatever the account row's update grant says (D-215, `canSuspendClientAccount` in packages/policy).
+Legend: **C** create, **R** read, **U** update, **D** delete (soft), **A** approve, decide or authorise, **S** share with the client (set client visibility), **X** export. A trailing **(a)** limits the actions to weddings the user is a member of; **(o)** limits them to records the user created or owns. **—** means no access. Where a resource name says "client fields" or "internal fields", the row covers only that visibility class. Every staff user holds their own notification preferences (W2 slice 2c, D-211) through the Notifications log row at own scope, as they read their own inbox; no other row is needed. Suspending a client account and lifting the suspension (its logins refused at sign-in, their sessions ended) is the Super Admin's and Finance's alone, whatever the account row's update grant says (D-215, `canSuspendClientAccount` in packages/policy). On the Functions row (§5.6), CD's "theme, dress code" and HL's "logistics notes" limit what they edit: both read the whole function of their own weddings (D-313).
 
 ### 5.1 Administration
 
@@ -253,7 +253,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Design items and versions | CRUDS | — | — | CRUS (a) | CRUDS (a) | R (a) | R (a) | R (a) | — |
 | Comments, internal | CRUD | CR (o) UD | CR (o) UD | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (o) UD |
 | Comments, client-visible replies | CRUD | — | CRU hotel threads | CRU (a) | CRU (a) design threads | CRU (a) proposal threads | CRU (a) guest threads | — | CRU invoice threads |
-| Client requests (questions, change requests, support) | CRUDA | R | RU hotel-related | RUA (a) | RU (a) | RU (a) | RU (a) | RU (a) | R |
+| Client requests (questions, change requests, support) | CRUDA | R | RU hotel-related | CRUA (a) | RU (a) | RU (a) | RU (a) | RU (a) | R |
 | Approvals, submit for decision | CRU | — | C hotel proposals | CRU (a) | C (a) designs, invitations | C proposals | — | — | C budget lines, contracts, invoices |
 | Approval decisions, on the client's behalf with evidence | A | — | — | A (a) | — | — | — | — | — |
 | Live chat conversations and messages (Q20) | CRUD | CRU | CRU hotel conversations | CRU (a) | R (a) | R (a) | CRU (a) guest conversations | CRU (a) | R |
@@ -262,7 +262,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 
 | Resource | SA | SM | HT | PM | CD | VC | RG | HL | FA |
 |---|---|---|---|---|---|---|---|---|---|
-| Invitations and versions | CRUDS | — | — | CRUS (a) | CRU (a) | — | RU (a) | — | — |
+| Invitations and versions | CRUDS | — | — | CRUS (a) | CRUS (a) | — | RU (a) | — | — |
 | Invitation distribution (recipients, send) | CRU | — | — | R (a) | — | — | CRU (a) | — | — |
 | Family groups and guests, standard fields | CRUD | — | — | CRU (a) | — | — | CRUD (a) | RU (a) | — |
 | Guest sensitive fields (allergies, accessibility) | R | — | — | R (a) | — | — | RU (a) | R (a) | — |
@@ -307,7 +307,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 |---|---|---|---|---|---|---|---|---|---|
 | Documents on records the role can reach | CRUD | CRU | CRU | CRUD (a) | CRU (a) | CRU | CRU (a) | CRU (a) | CRU |
 | Set client visibility on a document | S | — | S hotel proposals | S (a) | S (a) designs | S proposals | — | — | S invoices, client contracts |
-| Media assets | CRUD | RU rights, showcase | CRUD hotels | R | CRUD (a) designs | CRUD vendors | — | — | — |
+| Media assets | CRUD | RU rights, showcase | CRUD hotels | R, CUD (a) designs, invitations | CRUD (a) designs, invitations | CRUD vendors | — | — | — |
 | Expiring access links | CRUD | C (o) | C (o) | C (a) | C (a) | C (o) | C (a) | C (a) | C (o) |
 
 A hotel's documents library (the fact sheets, menus, beverage menus, floor plans and other files a hotel sends, D-187) follows the §5.3 row "Hotel documents" for its documents and their expiring links, not the first and last rows above, and its documents are never set client-visible.
@@ -358,7 +358,7 @@ Same legend as §5. "Own" means the wedding or account the principal belongs to;
 | Client budget: estimate, approved, actual amounts of client-visible lines | To confirm (Q4); internal data never | — | R sample masked |
 | Invoices issued to the client, inbound payments, milestones | To confirm (Q4) | — | — |
 | Pay a milestone online (A-2) | — (not in the first release, Q4) | — | — |
-| Vendor options, client descriptions, portfolios | R | — | R sample |
+| Vendor options, client descriptions, portfolios | R, comment | — | R sample |
 | Vendor decision (interested, shortlisted, selected, declined) | U (either representative) | — | — |
 | Vendor proposals, client amounts | R, A | — | R sample |
 | Shared design versions | R, comment, A | — | R sample |
@@ -435,17 +435,29 @@ Status lists are the enumerations on each table in data-model.md. This section a
 |---|---|---|
 | draft | submitted | The requester per §5.9 |
 | submitted | approved, revision_requested or rejected | Either CR; PM (a) or SA on the client's behalf with a note or record (P-9 confirmed). Approved needs `required_decisions` approvals, one by default; one rejection or revision request moves it immediately |
-| any | superseded | System, when a new version of the record is created |
+| any | superseded | System, when a new version of the record is created or the record is closed (D-317) |
 
 ### Vendor assignment
 | From | To | Who |
 |---|---|---|
-| option | shortlisted or declined | Either CR as a client decision; VC or PM (a) recording the client's decision |
-| shortlisted | selected | Either CR; PM (a) on the client's behalf with evidence |
-| selected | contracted | VC, when the contract is signed |
-| contracted | delivering | VC, PM (a) |
+| option or shortlisted | shortlisted or declined | Either CR as a client decision; VC, PM (a) or SA recording the client's decision |
+| option or shortlisted | selected | Either CR; PM (a) or SA on the client's behalf with evidence |
+| selected | contracted | System, when the contract is signed |
+| contracted | delivering | System, when the first of the work is under way |
+| contracted or delivering | selected | System, when the contract is ended |
 | delivering | completed | PM (a), when every deliverable is accepted |
 | any | cancelled | PM (a), VC, SA, with reason |
+
+The System's three moves follow from what a person did, in the same change (D-335): whoever may move a vendor's contract signs or ends it, and whoever may mark a deliverable starts the work.
+
+### Vendor deliverable
+| From | To | Who |
+|---|---|---|
+| pending or rejected | in_progress | VC, PM (a), SA |
+| pending, in_progress or rejected | delivered | VC, PM (a), SA, HL (a) |
+| delivered | in_progress | VC, PM (a), SA, when it was marked by mistake |
+| delivered | accepted | PM (a) |
+| delivered or accepted | rejected | PM (a), with what to put right |
 
 ### Function status and readiness
 | From | To | Who |
@@ -468,8 +480,8 @@ Status lists are the enumerations on each table in data-model.md. This section a
 ### Task
 | From | To | Who |
 |---|---|---|
-| not_started | in_progress, blocked, completed | The owner, PM (a) |
-| blocked | in_progress | The owner, PM (a) |
+| not_started or in_progress | in_progress, blocked, completed | The owner, PM (a), SA |
+| blocked or completed | in_progress, completed | The owner, PM (a), SA |
 | any | cancelled | The creator, PM (a), SA |
 
 ### Room allocation
@@ -490,6 +502,9 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | under_review | accepted or rejected (change request) | PM (a), SA |
 | accepted | implemented | PM (a) |
 | any | withdrawn | The requester |
+| under_review | answered (support request) | The assigned staff member |
+| clarification_requested or answered | under_review | The assigned staff member; Either CR, by writing back |
+| answered, rejected or implemented | closed | The assigned staff member, PM (a), SA |
 
 ### Project closure checklist (SPEC §7 closure statuses)
 The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the required items of the `project_closure` checklist template. Each item is completed by the role in §5.15; the project closes per the wedding project table above.
@@ -510,6 +525,88 @@ The spec's closure sequence (open items, departure, vendor reconciliation, final
 
 A request's expiry is worked out from `expires_at`, never stored as a status. The moves a hotel's people cause are the System's, since this table names no hotel actor (D-188). Deleting a hotel revokes its live request, whatever its live status, so a deleted hotel never keeps one (D-188 §3).
 
+### Contract
+| From | To | Who |
+|---|---|---|
+| draft | sent | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| draft or sent | signed | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed |
+| signed | active | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| signed or active | completed | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| any | terminated | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with a reason |
+
+Signing a contract with a hotel or a vendor commits the budget lines it pays for, each of which the family has approved, and ending it lets them go again. Signing one with a hotel marks the "Contract signed" step of its enquiry done, and ending it takes that step back (D-324). Signing one with a vendor of the wedding moves that vendor to contracted, and ending the last such contract moves it back to selected (D-335). Taking a vendor off a wedding ends its contracts that are not signed yet; one that is signed has to be ended first, by whoever §5.7 lets change it (D-335). All of these are the System's, in the same change.
+
+### Payment milestone
+| From | To | Who |
+|---|---|---|
+| pending | invoiced | System, when its invoice goes out |
+| pending or invoiced | paid | System, when what the client paid covers it |
+| paid | pending or invoiced | System, when a payment is taken off or given back, or its amount grows |
+| invoiced | pending | System, when its invoice is cancelled |
+| pending or invoiced | waived | SA, FA, with a reason |
+| waived | pending or invoiced | SA, FA, taking that back |
+
+### Invoice
+| From | To | Who |
+|---|---|---|
+| draft | issued | SA, FA, with its PDF attached |
+| draft or issued | cancelled | SA, FA, with a reason |
+| issued | partially_paid or paid | System, when a payment is written down against it |
+| partially_paid | paid | System, when a payment is written down against it |
+| paid | partially_paid | System, when a payment is taken off or given back |
+| partially_paid or paid | issued | System, when every payment is taken off or given back |
+
+The invoices are made in AMPM's accounts software and kept here (Q16). One AMPM received from a hotel or a vendor is a draft at no time: it is there to be paid from the day it is written down. Whether a milestone or an invoice is late is worked out from its day, never stored as a status (D-325). Letting a milestone go cancels an invoice of it that nothing was paid on.
+
+### Design
+| From | To | Who |
+|---|---|---|
+| briefing | in_progress | System, when its first version is started |
+| in_progress | briefing or approved | System, when the version being worked on is deleted |
+| in_progress or approved | review | System, when a version is shown to the family |
+| review | approved | System, when the family says yes, or a newer version than the one they agreed to is taken back |
+| review | in_progress | System, when the family says no or asks for a change, or the version is taken back |
+| approved | in_progress | System, when a newer version is started |
+| briefing, in_progress, review or approved | archived | CD (a), PM (a), SA, which takes back a version the family is deciding on |
+| archived | briefing, in_progress or approved | CD (a), PM (a), SA |
+
+A design stands where its versions put it, so nobody sets its status by hand, except to put it away and to bring it back (D-336).
+
+### Design version
+| From | To | Who |
+|---|---|---|
+| draft | shared | CD (a), PM (a), SA, with at least one picture, and every picture checked and cleared for use |
+| shared | withdrawn | CD (a), PM (a), SA, which ends the question |
+| shared | approved, revision_requested or rejected | System, when the family's answer is settled (the Approval table above) |
+| shared, revision_requested or rejected | superseded | System, when a newer version is shared |
+| approved | superseded | System, when the family says yes to a newer version |
+
+What the family was shown stays as it was: its words and its pictures change only while it is a draft (AC-09.1). A draft may be deleted by whoever may delete designs (§5.9), and its number is free again, since the family never saw it.
+
+### Invitation
+| From | To | Who |
+|---|---|---|
+| draft | review | System, when a version is shown to the family |
+| draft | approved | System, when the version being worked on is deleted |
+| review | approved | System, when the family says yes, or a newer version than the one they agreed to is taken back |
+| review | draft | System, when the family says no or asks for a change, or the version is taken back |
+| approved | draft or review | System, when a newer version is started or shown |
+| draft, review or approved | closed | CD (a), PM (a), SA, which takes back a version the family is deciding on |
+| closed | draft or approved | CD (a), PM (a), SA |
+
+An invitation stands where its versions put it, as a design does (D-338). A yes makes it approved and sends nothing (AC-09.7): who gets it and when is the RSVP team's own act (§5.10), which comes with the guests (Phase 3), as do scheduled, sending and sent.
+
+### Invitation version
+| From | To | Who |
+|---|---|---|
+| draft | shared | CD (a), PM (a), SA, with its words written for everyone or for each side, and every picture checked and cleared for use |
+| shared | withdrawn | CD (a), PM (a), SA, which ends the question |
+| shared | approved, revision_requested or rejected | System, when the family's answer is settled (the Approval table above) |
+| shared, revision_requested or rejected | superseded | System, when a newer version is shared |
+| approved | superseded | System, when the family says yes to a newer version |
+
+The family says yes to a version as a whole: its pictures, and its words for both sides. After it was shown nothing of it changes; a draft may be deleted by whoever may delete invitations (§5.10).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -522,10 +619,10 @@ Mapped from SPEC §8. The system acts without a user but every change is still w
 | Daily, for hotel verifications older than `maxAgeDays` in configuration `hotel.verification_policy` | Mark the verification and dependent rate cards stale; show the stale label; never present stale rates as confirmed |
 | Every 15 minutes, when the server's free disk space is below `warnGiB`, or below `floorGiB`, in configuration `storage.disk_guard` (D-177) | Notify the active Super Admin and Hotel team staff in-app and by email, on a move to a worse level and then at most once a day per level; one in-app notice when the space is back above `warnGiB` |
 | Approval submitted | Notify the client approvers of that wedding and the requesting staff member |
-| Material client request accepted, or a budget line, date or venue changes beyond the configured threshold | Set `impact_flags_json`; create review tasks on affected budget lines, contracts, tasks and run-of-show items |
+| Material client request accepted, or a budget line, date or venue changes beyond the configured threshold | Note the change (`wedding_changes`) and give each person whose work it touches one task to look again, with a step for each affected function, task, contract, hotel enquiry and unpaid milestone (D-327). Vendor assignments and run-of-show items join when they are built |
 | Attendance changes | Recalculate function totals and `menu_headcounts`; flag room allocations and transfers for the affected guests |
 | Room allocation or transfer changes | Notify the Hospitality and RSVP members of that wedding |
-| Daily | Surface overdue tasks, unpaid milestones, unconfirmed vendors and incomplete readiness checks on dashboards |
+| Whenever a dashboard is read | Surface overdue tasks, unpaid milestones and unconfirmed vendors on the team's home and on the wedding, worked out as they are read, with no job (D-340, note 24). Incomplete readiness checks join when they are built |
 | Critical incident unassigned beyond the configured minutes | Escalate per the configured chain and notify |
 | Any notification sent | Log recipient, channel, timestamp and delivery status |
 | Subscription reaches `ends_at` minus notice period, then `ends_at` | Move to expiring, then expired; notify Sales and the client; remove subscription modules only |
@@ -588,10 +685,27 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 1. **Readiness exception authority** (P-8). Project Manager plus Super Admin, or Super Admin only? (Q10)
 2. **Break-glass reads** (P-5). Should Super Admin be able to read identity documents at all, or should that require two people? (Q8)
 3. **On-behalf decisions** (P-9). Allowed with evidence, or never? (Q5)
-4. **Vendor contacts after selection.** Restricted throughout in this draft; AMPM may want a per-assignment share flag so the couple can speak to their photographer. (Q4, Q22)
+4. **Vendor contacts after selection.** Decided and built (D-335): restricted, until whoever may change vendor contacts (§5.8) shows one to the family of one wedding, for a vendor that family has chosen. It is taken back the same way, and ends when the vendor comes off the wedding. (Q4, Q22)
 5. **Client Owner edits to the guest list after invitations go out.** Allowed in this draft, with the RSVP team notified; AMPM may prefer changes to route through requests. (Q7)
 6. **Client Viewer and the guest list.** No access in this draft, counts only. (Q7)
 7. **Sales visibility of project budgets.** None in this draft; Sales sees service agreement fees only. (Q6)
 8. **Hospitality access to hotel contacts** on assigned projects. Granted in this draft for on-site coordination. (Q6)
 9. **Multiple required approvals.** `required_decisions` defaults to 1 for every record type; AMPM may set 2 for budget and contract approvals. (Q5)
 10. **Engaged clients and hotel search.** This draft lets an engaged client without a live subscription see only the hotels linked to their project. AMPM may prefer the package to include discovery. (Q3, Q10)
+11. **Client requests written down by AMPM** (D-321). The Project Manager creates one for the family on assigned weddings (§5, `CRUA (a)`), after a call or a meeting; AMPM's rows gave them `RUA (a)`. To confirm. Turning a client's chat message into a request needs no create right of its own: whoever may change that conversation may do it, the request is the client's, and it gives nobody the right to answer it.
+12. **Budget lines** (D-322). A "hotel line" or a "vendor line" (§5.7) is one marked as bought from a hotel or from a vendor; the Hotel team and the Vendor Coordinator work on those, on any wedding and on their own, and neither can mark a line so that it leaves them. An amount the family approved is corrected by Finance alone, with a reason: the Super Admin and the Project Manager are refused, and ask the family about a new one. Only the Super Admin deletes a line, and none that the family is asked about or approved. The Project Manager and Finance both put lines to the family. A line made from a hotel proposal the family accepted starts out approved, and whoever may add a line may make one (D-323). To confirm.
+13. **Contracts and what was spent** (D-324). A contract's kind decides who works on it (§5.7): the Hotel team keeps the hotels' and the Vendor Coordinator the vendors', on every wedding; Finance writes the client's and changes any; a Project Manager changes the client's on their own weddings and only reads the others; Sales reads the client's. Whoever keeps a contract marks it as signed. A cost is reached through its line: the Project Manager, the Hotel team and the Vendor Coordinator write one down on the lines they work on, and only Finance and the Super Admin put one right or take it off. To confirm.
+14. **Milestones, invoices and what was paid** (D-325). Finance and the Super Admin keep a wedding's milestones and AMPM's own invoices, and write down every payment, in and out; a Project Manager reads them all on their own weddings, and Sales reads what clients owe. A hotel's invoice is written down by the Hotel team, on any wedding, and a vendor's by the Vendor Coordinator, on the weddings they are on; each also adds its first file and reads whether it is paid, and neither pays it or replaces that file. The family reads its own milestones, and an invoice once it is sent; never a draft, a cancelled one, or anything a hotel or a vendor asked AMPM for.
+15. **What a family reads of its money** (D-326). Both representatives alike read the lines the team shared with their planned and approved amounts, the milestones, the invoices AMPM sent and what was paid, and download all of it as one statement. The planned amounts can be kept back by a setting. Either can say that an invoice is paid: Finance is told and looks in the bank, and only Finance or the Super Admin writes a payment down. A demo's sample wedding shows no budget. The two rows of §6 stay to be confirmed until AMPM answers Q4 and R7; until then this is how it is built.
+16. **Large changes** (D-327, R18). Beyond 10 percent on a line, 5 percent of the whole budget, or a new date or place, others look again; the limits are the setting `weddings.large_changes`. The Project Manager puts to the family what moves the whole budget by 15 percent at most, counting what the family is deciding on already, and beyond that only a Super Admin asks. In the same way only a Super Admin says yes to a family's own change that would move it further. What a change costs is said by whoever may look after the request and work on the budget. The changes still to look at are read by everyone who reads the wedding, those about money only by those who read its whole budget, and by no client. To confirm.
+17. **Vendors** (D-328). The Vendor Coordinator and the Super Admin keep the vendors, what they do, whom to ring, the rating, the notes and when each is free, on no wedding in particular. What the team reads of a vendor is its profile, without those parts; the list tells its rating to whoever keeps ratings, and when it is free to whoever reads that. The reads §5.8 gives a Project Manager and Hospitality on their own weddings are note 18. Bank details follow §4, not the Vendor Coordinator's cell of §5.8: Finance attaches the paper, Finance and the Super Admin open it, each opening is audited, and nobody else is told whether there is one. The pictures of a vendor's work follow "Media assets" (§5.14), at the vendor's own address and never set to everyone; whoever reads the profile may also see what a family would be shown, which holds the cleared pictures alone (D-329). No client reads any of this. To confirm.
+18. **Vendor options** (D-330). An option is a vendor AMPM offers a wedding for one kind of work, for one function or for all of it. The Vendor Coordinator writes them on every wedding, a Project Manager on their own, and the Super Admin anywhere; a family reads one only once it is sent. A family's own answer is given by whoever approves for it, and may go straight from an option to a yes, or turn one down after shortlisting it. AMPM writes an answer down for one of them with a note of how it came or the message itself; a yes is written down by the Project Manager or the Super Admin alone (P-9). While a vendor is an option that still stands, or is chosen, on a wedding of theirs, a Project Manager reads its contact, rating and notes there and Hospitality its contact, through that wedding and nowhere else. When a vendor is free, and that another of AMPM's weddings has it on the same days, is told to whoever reads vendor availability; the other wedding is never named. To confirm.
+19. **Vendor quotes and proposals** (D-332). The Vendor Coordinator and the Super Admin keep the quotes and say what a proposal costs AMPM. A Project Manager on the wedding reads both, may change the words and the client amount of a draft, and shares it; the cost and the quote behind it are refused from them. The Creative Director reads the client amounts and is told of no cost. A family reads a version once it is shared, never a draft, a quote, a cost or a margin. Whoever shares a price chooses where it goes in the budget among all of its lines, by name alone, and may have a new line planned for it, which follows from the right to share and gives no other right on the budget. A price that moves the whole budget beyond the limit is asked by a Super Admin, as any other (note on D-327). An answer is written down for the family by the Project Manager or the Super Admin alone (P-9). To confirm.
+20. **What a family says of its vendors** (D-333). Either representative reads every vendor it was sent, with its prices, and writes in the one conversation there is about each; whoever approves for the wedding also answers. On AMPM's side the Vendor Coordinator and the Project Manager on the wedding, and the Super Admin, read it and write back; nobody else of the team does. Whoever may change an option may remind the family of those it has still to choose. A demo's sample wedding shows invented vendors, without prices or a conversation, and takes no answer. To confirm.
+21. **What a family says of its designs** (D-337). Either representative reads every version it was shown and writes on the newest one, on a place in the picture or about all of it; whoever approves for the wedding also answers. On AMPM's side the Creative lead and the Project Manager on the wedding, and the Super Admin, read it and write back; for the rest of the team, who may read the design, there is no conversation. While the wedding is on hold the family writes nothing. A demo's sample wedding shows invented designs with an invented family's comments, and takes no answer. To confirm.
+22. **Invitations** (D-338). The Creative lead and the Project Manager on the wedding, and the Super Admin, write an invitation in versions, keep its pictures, show a version to the family, take it back, and put an invitation away or bring it back. AMPM's row gave the Creative lead no right to share one (§5.10), as it has for designs; both stand here so that a design and the invitation drawn from it are put to the family by the same person. The RSVP team reads them, and changes the details and the words of a draft; sending is its own act and comes with the guests. The Super Admin alone deletes one, and only what the family never saw. Either representative reads every version it was shown; whoever approves for the wedding answers. The other teams, Finance among them, have no invitations, and a demo's prospect is told of none. To confirm.
+23. **A wedding's files** (D-339). A file kept with a wedding itself is read, added and replaced by everyone who reaches the wedding and whose role has "Documents on records the role can reach" (§5.14), with two kept narrower by what they say: a contract is for those who read the contract with the client (§5.7), and a list of guests for those who read the guests (§5.10). A new file is the team's own. Sharing it and taking it back is "Set client visibility": the Super Admin, the Project Manager on the wedding, and Finance for a contract. The Super Admin and the Project Manager take one off. A file on a record (a contract, an invoice, a bill, a vendor's price or quote) follows that record and is changed there. Either representative opens what was shared, the papers of what they were sent, and what either of them sent; both may send, and neither takes one off. While the wedding is on hold they send nothing. A demo's sample wedding has a programme to print and three files AMPM made up, to open and not to send. To confirm.
+24. **What is late** (D-340). It gives no right of its own: each part follows the right to read what is late. Late tasks are for those who read them (§5.13), payments a family has not made for those who read its milestones (§5.7), and work with no vendor signed for those who read a wedding's vendors (§5.8), all of it only on weddings the person may open. A part that is not theirs is left out without a word. What AMPM owes its hotels and vendors is never in it. A wedding on hold or closed has nothing late, and a demo's is not counted. No client reads any of this.
+25. **The team's calendar** (D-341). It gives no right of its own. Whoever opens weddings (§5.5) has one, and each thing on it follows the right to read it: functions (§5.6), visits, tasks (§5.13), the family's payments (§5.7) and the family's answers. A wedding on hold is not on it, a demo's is not, and one that is over keeps its days with nothing due. Each person may make one private link that shows it on their own phone. The link carries titles, days and times, with the names of the weddings, and of the tasks only the person's own; no place, client, note or amount. It works for as long as the person is on AMPM's team and opens weddings, looked up again each time a phone asks. It ends when they end it or make another, when their sign-in is reset, or after 90 days in which no phone asked. Making and ending one is in the history. No client has a calendar or a link.
+26. **The reports over AMPM's weddings** (D-342). The right to run a report (§5.16) covers all that report says: whoever has it needs no right to the tasks, the bills or the vendors it counts, and a Project Manager's reports hold their own weddings alone. "Wedding progress, deadlines, approval tracker" is two reports, one of the weddings and one of what the families were asked. A demo's wedding is in none of them, and one on hold or over has nothing late. What families pay is told in the client's amounts alone; costs and margins are a report of their own, which a Project Manager reads and does not take away. The vendors' report says whether a bill is late and gives no amount. A file holds only the classes its row allows, whatever the page shows, and who took it, with which filters and how many rows, is in the history. AMPM's row lets Sales read the weddings' progress and the hotel requests, and take neither. The lead funnel may be exported by this table and has no file yet. No client runs a report.
+27. **AMPM's books for its accountant** (D-343). The Excel file of every invoice, payment and cost in some days is for Finance and the Super Admin. It needs the right to export "Budget: internal cost, margin" and the right to read the payment ledger, both over every wedding, and a role AMPM makes itself does not get it by having them (P-10). It holds clients', hotels' and vendors' names and the banks' references for payments, and no account number, contact or internal note. Plans that clients bought are in it, and an archived client's payments stay in it; a demo's are not. Each look at the sums and each file is in the history, with its days and how many rows it had.

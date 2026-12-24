@@ -1,7 +1,7 @@
 /**
  * Synthetic seed (data.md) for development, the e2e tests and the test stack: on top of the reference
  * data (seed-reference.ts), a Super Admin, a project manager, a creative and a client representative
- * who are members of one project, plus demo hotels, leads and the consultancy demo. Example-domain
+ * who are members of one wedding, plus demo hotels, leads and the consultancy demo. Example-domain
  * emails, reserved phone range, local identity subjects. Never real people. Every write is an upsert,
  * so the seed runs again without duplicating anything. It refuses to run in production (D-141), where
  * prisma/bootstrap.ts seeds the reference data and invites the first Super Admin instead.
@@ -11,11 +11,29 @@ import { GRANTABLE_CAPABILITIES, type StaffRole } from "@ampm/policy";
 
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { upsertDemoAccount, upsertDemoUser } from "../src/modules/demo/demo-baseline.js";
+import { keepSampleArt } from "../src/modules/demo/sample-designs.js";
+import { keepSampleFiles } from "../src/modules/demo/sample-files.js";
+import { restoreSampleWedding } from "../src/modules/demo/sample-wedding.js";
+import { LocalStorageAdapter } from "../src/storage/local.adapter.js";
 import { seedConsultancyDemo } from "./seed-consultancy.js";
 import { seedHotels } from "./seed-hotels.js";
 import { seedHotelSubresources } from "./seed-hotel-subresources.js";
 import { seedLeads } from "./seed-leads.js";
 import { roleIdFor, seedReference } from "./seed-reference.js";
+import { seedVendors } from "./seed-vendors.js";
+import { seedWedding } from "./seed-wedding.js";
+import { seedWeddingBudget } from "./seed-wedding-budget.js";
+import { seedWeddingContracts } from "./seed-wedding-contracts.js";
+import { seedWeddingPapers } from "./seed-wedding-papers.js";
+import { seedWeddingPayments } from "./seed-wedding-payments.js";
+import { seedWeddingDesigns } from "./seed-wedding-designs.js";
+import { seedWeddingInvitations } from "./seed-wedding-invitations.js";
+import { seedWeddingFunctions } from "./seed-wedding-functions.js";
+import { seedWeddingRequests } from "./seed-wedding-requests.js";
+import { seedWeddingTasks } from "./seed-wedding-tasks.js";
+import { seedWeddingVendorDelivery } from "./seed-wedding-vendor-delivery.js";
+import { seedWeddingVendorPrices } from "./seed-wedding-vendor-prices.js";
+import { seedWeddingVendors } from "./seed-wedding-vendors.js";
 
 if (process.env["NODE_ENV"] === "production") {
   throw new Error(
@@ -28,7 +46,7 @@ if (!url) throw new Error("DATABASE_URL is required to seed");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
 /**
- * The synthetic accounts and the project they belong to; `subject` is what `dev:token` mints.
+ * The synthetic accounts and the wedding they belong to; `subject` is what `dev:token` mints.
  *
  * @example
  * SEED.creative.subject; // "local:cd"
@@ -43,6 +61,8 @@ export const SEED = {
   hotelTeam: { email: "hotel@example.com", name: "Hema Hotels", subject: "local:ht" },
   // Finance / Accounts: subscriptions, the payment ledger and billing (permission-matrix §5.2, FA).
   finance: { email: "finance@example.com", name: "Farah Finance", subject: "local:fa" },
+  // Vendor Coordinator: keeps AMPM's vendors, their contacts, ratings and photos (permission-matrix §5.8).
+  vendorCoordinator: { email: "vendors@example.com", name: "Vinay Vendors", subject: "local:vc" },
   client: { email: "client@example.com", name: "Rhea Client", subject: "local:client" },
   disabled: { email: "disabled@example.com", name: "Dev Disabled", subject: "local:disabled" },
   projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
@@ -87,23 +107,11 @@ async function assignRole(userId: string, roleId: string): Promise<void> {
   });
 }
 
-/** An active staff membership of the seeded project. */
-async function joinProject(userId: string, projectRole: "project_lead" | "staff"): Promise<void> {
-  await prisma.projectMember.upsert({
-    where: { projectId_userId: { projectId: SEED.projectId, userId } },
-    update: { status: "active" },
-    create: {
-      projectId: SEED.projectId,
-      userId,
-      projectRole,
-      status: "active",
-      acceptedAt: new Date(),
-    },
-  });
-}
-
-/** The Super Admin, the project lead and creative, Sales, the Hotel team, Finance, and a disabled account. */
-async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>): Promise<void> {
+/**
+ * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, the Vendor Coordinator, and
+ * a disabled account; answers those who are on the seeded wedding's team.
+ */
+async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   const member = async (
     account: Account,
     role: StaffRole,
@@ -114,33 +122,17 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>): Promise<void>
     return user.id;
   };
   await member(SEED.superAdmin, "SA", { phone: "+911234567001", mfaEnabled: true });
-  const pm = await member(SEED.projectManager, "PM", { phone: "+911234567002", mfaEnabled: true });
-  await joinProject(pm, "project_lead");
-  await joinProject(await member(SEED.creative, "CD", { phone: "+911234567004" }), "staff");
-  await member(SEED.sales, "SM", { mfaEnabled: true });
-  await member(SEED.hotelTeam, "HT", { mfaEnabled: true });
-  await member(SEED.finance, "FA", { mfaEnabled: true });
-  await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
-}
-
-/** The client representative (bride's side) with finance view and approval rights on the project. */
-async function seedClient(): Promise<string> {
-  const client = await upsertAccount(SEED.client, { userType: "client", phone: "+911234567003" });
-  await prisma.projectMember.upsert({
-    where: { projectId_userId: { projectId: SEED.projectId, userId: client.id } },
-    update: { status: "active" },
-    create: {
-      projectId: SEED.projectId,
-      userId: client.id,
-      projectRole: "client_representative",
-      clientSide: "bride",
-      canViewFinance: true,
-      canApprove: true,
-      status: "active",
-      acceptedAt: new Date(),
-    },
+  const leadUserId = await member(SEED.projectManager, "PM", {
+    phone: "+911234567002",
+    mfaEnabled: true,
   });
-  return client.id;
+  const staffUserId = await member(SEED.creative, "CD", { phone: "+911234567004" });
+  await member(SEED.sales, "SM", { mfaEnabled: true });
+  const hotelUserId = await member(SEED.hotelTeam, "HT", { mfaEnabled: true });
+  await member(SEED.finance, "FA", { mfaEnabled: true });
+  const vendorsUserId = await member(SEED.vendorCoordinator, "VC", { mfaEnabled: true });
+  await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
+  return { leadUserId, staffUserId, vendorsUserId, hotelUserId };
 }
 
 /**
@@ -186,8 +178,8 @@ async function main(): Promise<void> {
   // Roles, configuration, lead sources, plans, service types and the capability catalog first: the
   // synthetic accounts, leads and the consultancy demo below depend on them.
   const roleIds = await seedReference(prisma);
-  await seedStaff(roleIds);
-  const clientUserId = await seedClient();
+  const team = await seedStaff(roleIds);
+  const client = await upsertAccount(SEED.client, { userType: "client", phone: "+911234567003" });
   await seedPortalDemoClient();
   // The canonical demo account, defined once in the demo baseline the nightly restore also rebuilds (5.5).
   await upsertDemoUser(prisma);
@@ -199,10 +191,31 @@ async function main(): Promise<void> {
   // Venues, rooms and a verified client-visible rate card per hotel, so discovery renders with real figures.
   await seedHotelSubresources(prisma);
   // Depends on the discovery plan, the negotiation service type and the Lake Pavilion hotel seeded above.
-  await seedConsultancyDemo(prisma, clientUserId);
+  await seedConsultancyDemo(prisma, client.id);
+  // Rhea's wedding, everyone on it, its functions and what she asked, once her account and its hotel exist.
+  const wedding = { projectId: SEED.projectId, clientUserId: client.id, ...team };
+  await seedWedding(prisma, wedding);
+  await seedWeddingFunctions(prisma, wedding);
+  await seedWeddingBudget(prisma, wedding);
+  await seedWeddingContracts(prisma, wedding);
+  await seedWeddingPayments(prisma, wedding);
+  await seedWeddingRequests(prisma, wedding);
+  await seedVendors(prisma, wedding);
+  await seedWeddingVendors(prisma, wedding);
+  await seedWeddingVendorPrices(prisma, wedding);
+  await seedWeddingVendorDelivery(prisma, wedding);
+  await seedWeddingDesigns(prisma, wedding);
+  await seedWeddingInvitations(prisma, wedding);
+  await seedWeddingPapers(prisma, wedding);
+  await seedWeddingTasks(prisma, wedding);
+  // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
+  await restoreSampleWedding(prisma, new Date());
+  const storage = new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", "");
+  await keepSampleArt(storage);
+  await keepSampleFiles(storage);
   console.log(
-    "seeded roles, permissions, eight synthetic accounts, four synthetic hotels, Rhea's hotel " +
-      `consultancy demo, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
+    "seeded roles, permissions, nine synthetic accounts, four synthetic hotels, Rhea's hotel " +
+      `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
   );
 }
 

@@ -3,14 +3,15 @@ import { View, type ViewProps } from "react-native";
 import { cn } from "../../lib/cn";
 import { ArchGlyph } from "./arch-glyph";
 import {
+  functionColourStyles,
   functionMarkSizes,
-  functionMarkStyles,
+  type FunctionColour,
   type FunctionMarkSize,
-  type WeddingFunction,
 } from "./function-mark.styles";
 
 export interface FunctionMarkProps extends Omit<ViewProps, "children"> {
-  readonly of: WeddingFunction;
+  /** Its colour; `other` for one that is not among the four. */
+  readonly of: FunctionColour;
   readonly size?: FunctionMarkSize | undefined;
   readonly className?: string;
   readonly testID?: string | undefined;
@@ -23,7 +24,7 @@ export interface FunctionMarkProps extends Omit<ViewProps, "children"> {
  *   <Row gap={3.5}><FunctionMark of="sangeet" size="lg" /><Text weight="bold">Sangeet</Text></Row>
  */
 export function FunctionMark({ of, size = "md", className, ...rest }: FunctionMarkProps) {
-  const color = functionMarkStyles[of];
+  const color = functionColourStyles[of];
   return (
     <View
       accessibilityElementsHidden

@@ -1,8 +1,8 @@
 /*
  * The RESTRICTED-NOTES part of the §4 golden table (docs/permission-matrix.md line 122, "Staff with
  * module access per §5"), written by hand from the document: the records it is tried on and, per
- * role, the ones whose §5 cell opens it (line in the comment). A conditioned read ("RU (a) theme,
- * dress code") names the columns or records it covers, so it opens no notes: the contexts in which
+ * role, the ones whose §5 cell opens it (line in the comment). A conditioned read ("RU (a) vendor
+ * cues") names the columns or records it covers, so it opens no notes: the contexts in which
  * a role holds only such a read must close the class (src/visibility.golden.test.ts).
  */
 import { A, type ClassGolden, on, ROWS } from "./class-contexts";
@@ -27,8 +27,8 @@ const PLAIN = {
 
 // Records on which some role holds only a conditioned read.
 const CONDITIONED = {
-  // 208, functions' internal_notes (line 122): CD "RU (a) theme, dress code", HL "RU (a) logistics
-  // notes"; SA CRUD, SM R, HT R (a), PM CRUD (a), VC R (a), RG R (a), FA R read the row plainly.
+  // 209, functions' internal_notes (line 122): every role reads the row plainly, SA, SM and FA on any
+  // wedding and the rest on their own. CD's and HL's notes are on what they edit (notes.ts READINGS).
   functionsTheme: on(ROWS.functions, { assigned: true, fields: ["theme", "dress_code"] }),
   functionsLogistics: on(ROWS.functions, { assigned: true, fields: ["logistics_notes"] }),
   // 210: VC "RU (a) vendor cues"; SA, PM, CD R (a), HL CRU (a) plainly.
@@ -44,7 +44,7 @@ const CLIENT_LINES = ["clientLinesHotel", "clientLinesVendor"];
  * §4 line 122, RESTRICTED-NOTES, with every context it is tried in and the roles that open it.
  *
  * @example
- * NOTES_GOLDEN.opens.CD?.includes("functionsTheme"); // false: a conditioned read opens no notes
+ * NOTES_GOLDEN.opens.VC?.includes("runOfShowCues"); // false: a conditioned read opens no notes
  */
 export const NOTES_GOLDEN: ClassGolden = {
   cls: "RESTRICTED-NOTES",
@@ -64,13 +64,16 @@ export const NOTES_GOLDEN: ClassGolden = {
       ...["vendorContacts", "guests", "internalComments", "incidents"],
       ...Object.keys(CONDITIONED),
     ],
-    CD: ["internalComments", "incidents", "runOfShowCues", ...CLIENT_LINES],
+    CD: ["internalComments", "incidents", ...FUNCTIONS, "runOfShowCues", ...CLIENT_LINES],
     VC: [
       ...["vendorProfiles", "vendorProfilesUnassigned", "vendorContacts", "internalComments"],
       ...["incidents", ...FUNCTIONS],
     ],
     RG: ["guests", "internalComments", "incidents", ...FUNCTIONS, "runOfShowCues"],
-    HL: ["guests", "internalComments", "incidents", "runOfShowCues", ...CLIENT_LINES],
+    HL: [
+      ...["guests", "internalComments", "incidents"],
+      ...[...FUNCTIONS, "runOfShowCues", ...CLIENT_LINES],
+    ],
     FA: ["projects", "projectsUnassigned", "ownInternalComments", ...FUNCTIONS, ...CLIENT_LINES],
   },
 };

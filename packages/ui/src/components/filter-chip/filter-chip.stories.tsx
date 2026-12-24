@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { defineStories } from "../../stories/define";
-import type { WeddingFunction } from "../function-mark/function-mark.styles";
+import type { FunctionColour } from "../function-mark";
 import { Row } from "../layout";
 import { FilterChip } from "./filter-chip";
 
@@ -18,7 +18,7 @@ const FUNCTIONS = [
 ] as const;
 
 interface ToggleRowProps {
-  readonly chips: readonly { readonly label: string; readonly of: WeddingFunction | undefined }[];
+  readonly chips: readonly { readonly label: string; readonly of: FunctionColour | undefined }[];
   readonly startsOn: readonly string[];
 }
 
@@ -61,6 +61,19 @@ export const stories = defineStories({
       description:
         "One that is on takes its function's own colour, with a tick; its name says which.",
       render: () => <ToggleRow chips={FUNCTIONS} startsOn={["Sangeet", "Wedding"]} />,
+    },
+    {
+      name: "One function of several",
+      description:
+        "A page about one at a time: it has its function's colour, the rest their marks.",
+      render: () => (
+        <Row gap={2} wrap>
+          <FilterChip of="mehendi" label="Mehendi" />
+          <FilterChip of="sangeet" label="Sangeet" selected />
+          <FilterChip of="wedding" label="Pheras" />
+          <FilterChip of="other" label="Reception" />
+        </Row>
+      ),
     },
     {
       name: "Views of a list",

@@ -23,6 +23,7 @@ export function ProposalMainAction({
       <SendProposalButton
         proposal={proposal}
         enquiryId={enquiry.id}
+        projectId={enquiry.projectId}
         callName={callName}
         onSent={onLeave}
         className={className}

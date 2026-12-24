@@ -50,9 +50,14 @@ export const uiCopy = {
   },
   internalPanel: {
     label: "Only the team sees this",
+    figure: (words: string): string => `${words}, only the team sees this`,
   },
   screenHeader: {
     back: "Back",
+  },
+  pictureViewer: {
+    zoomIn: "Make it larger",
+    zoomOut: "Show all of it",
   },
   stat: {
     summary: (label: string, value: string, caption?: string) =>
@@ -136,6 +141,7 @@ export const uiCopy = {
     today: "today",
     clear: "Clear this date",
   },
+  time: { placeholder: "e.g. 19:30" },
   dateRange: {
     custom: "Custom range",
     from: "From",

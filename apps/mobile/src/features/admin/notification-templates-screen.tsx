@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useNotificationTemplates, useStaffAccess } from "@ampm/api-client";
+import { useMe, useNotificationTemplates, useStaffAccess } from "@ampm/api-client";
 import type { NotificationTemplates } from "@ampm/core";
 import {
   Columns,
@@ -32,14 +32,19 @@ type AreaChoice = MessageArea | "all";
 
 interface AreaChipsProps {
   readonly templates: NotificationTemplates;
+  /** The switched parts of AMPM that are on; the messages of the others are not listed. */
+  readonly features: readonly string[];
   readonly area: AreaChoice;
   readonly onArea: (area: AreaChoice) => void;
 }
 
 /** The groups that have a message in them, with how many each has. */
-function AreaChips({ templates, area, onArea }: AreaChipsProps) {
+function AreaChips({ templates, features, area, onArea }: AreaChipsProps) {
   const areas = [{ area: "all", label: "All messages" } as const, ...MESSAGE_AREAS]
-    .map((option) => ({ ...option, count: templateEntries(templates, option.area).length }))
+    .map((option) => ({
+      ...option,
+      count: templateEntries(templates, option.area, features).length,
+    }))
     .filter((option) => option.count > 0);
   return (
     <Row gap={2} wrap testID="template-areas">
@@ -68,7 +73,8 @@ function Messages({ templates, canEdit }: MessagesProps) {
   const [area, setArea] = useState<AreaChoice>("all");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<TemplateEntry | null>(null);
-  const entries = templateEntries(templates, area);
+  const features = useMe().data?.features ?? [];
+  const entries = templateEntries(templates, area, features);
   const open = entries.find((entry) => entry.key === openKey);
   const beside = isSplit ? (open ?? entries[0]) : undefined;
   const edit = (entry: TemplateEntry | undefined) =>
@@ -80,7 +86,7 @@ function Messages({ templates, canEdit }: MessagesProps) {
       : undefined;
   return (
     <Stack gap={4.5}>
-      <AreaChips templates={templates} area={area} onArea={setArea} />
+      <AreaChips templates={templates} features={features} area={area} onArea={setArea} />
       <Columns align="start" ratios={[1, 1.04]}>
         <MessageList
           entries={entries}

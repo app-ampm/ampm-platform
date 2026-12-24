@@ -48,6 +48,7 @@ enum AuthTokenPurpose {
   otp
   magic_link
   sign_in_challenge
+  calendar_feed
 }
 
 /// `external` (D-188 §5): someone outside AMPM, such as a hotel's contact; `recipient_id` is the record the
@@ -379,26 +380,53 @@ model User {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  roles                 UserRole[]
-  memberships           ProjectMember[]
-  authTokens            AuthToken[]
-  preferences           NotificationPreference[]
-  auditEvents           AuditEvent[]
-  importJobs            ImportJob[]
-  sessions              Session[]
-  legalAcceptances      LegalAcceptance[]
-  legalDocumentsDrafted LegalDocument[]          @relation("LegalDocumentCreator")
-  legalDocumentsIssued  LegalDocument[]          @relation("LegalDocumentPublisher")
-  devices               UserDevice[]
-  pushTokens            PushToken[]
-  leadsOwned            Lead[]
-  leadActivities        LeadActivity[]
-  clientAccountsPrimary ClientAccount[]
-  accountContacts       AccountContact[]
-  recoveryCodes         UserRecoveryCode[]
-  conversationsAssigned Conversation[]           @relation("ConversationAssignee")
-  messagesSent          Message[]
-  commentsAuthored      Comment[]
+  roles                     UserRole[]
+  memberships               ProjectMember[]
+  authTokens                AuthToken[]
+  preferences               NotificationPreference[]
+  auditEvents               AuditEvent[]
+  importJobs                ImportJob[]
+  sessions                  Session[]
+  legalAcceptances          LegalAcceptance[]
+  legalDocumentsDrafted     LegalDocument[]          @relation("LegalDocumentCreator")
+  legalDocumentsIssued      LegalDocument[]          @relation("LegalDocumentPublisher")
+  devices                   UserDevice[]
+  pushTokens                PushToken[]
+  leadsOwned                Lead[]
+  leadActivities            LeadActivity[]
+  clientAccountsPrimary     ClientAccount[]
+  accountContacts           AccountContact[]
+  recoveryCodes             UserRecoveryCode[]
+  conversationsAssigned     Conversation[]           @relation("ConversationAssignee")
+  messagesSent              Message[]
+  commentsAuthored          Comment[]
+  approvalsRequested        Approval[]
+  approvalAnswers           ApprovalDecision[]       @relation("ApprovalApprover")
+  approvalsRecorded         ApprovalDecision[]       @relation("ApprovalRecorder")
+  milestonesSaidPaid        PaymentMilestone[]       @relation("MilestoneSaidPaid")
+  tasksOwned                Task[]                   @relation("TaskOwner")
+  tasksGiven                Task[]                   @relation("TaskCreator")
+  weddingChanges            WeddingChange[]          @relation("WeddingChanger")
+  requestsAsked             ClientRequest[]          @relation("ClientRequestAsker")
+  requestsTaken             ClientRequest[]          @relation("ClientRequestAssignee")
+  requestsAnswered          ClientRequest[]          @relation("ClientRequestResponder")
+  requestsWritten           ClientRequest[]          @relation("ClientRequestWriter")
+  weddingsLed               WeddingProject[]
+  vendorDaysVerified        VendorAvailability[]
+  vendorOptionsSent         VendorAssignment[]       @relation("VendorOptionSender")
+  vendorOptionsAnswered     VendorAssignment[]       @relation("VendorOptionDecider")
+  vendorAnswersWritten      VendorAssignment[]       @relation("VendorOptionRecorder")
+  vendorsFinished           VendorAssignment[]       @relation("VendorOptionFinisher")
+  deliverablesReceived      VendorDeliverable[]      @relation("VendorDeliverableReceiver")
+  deliverablesAccepted      VendorDeliverable[]      @relation("VendorDeliverableAccepter")
+  vendorProposalsShared     VendorProposal[]         @relation("VendorProposalSender")
+  vendorProposalsDecided    VendorProposal[]         @relation("VendorProposalDecider")
+  designsOwned              DesignItem[]             @relation("DesignOwner")
+  designVersionsShared      DesignVersion[]          @relation("DesignVersionSender")
+  designVersionsDecided     DesignVersion[]          @relation("DesignVersionDecider")
+  invitationVersionsShared  InvitationVersion[]      @relation("InvitationVersionSender")
+  invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
+  vendorQuotesAdded         VendorQuote[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -566,7 +594,7 @@ model RolePermissionSet {
 }
 
 /// Membership of a wedding project: staff reach for assigned roles, the client representatives
-/// (two per wedding, one per side, Q5). `project_id` gains its relation when module E lands.
+/// (two per wedding, one per side, Q5).
 model ProjectMember {
   id             String           @id @default(uuid(7)) @db.Uuid
   projectId      String           @map("project_id") @db.Uuid
@@ -585,12 +613,302 @@ model ProjectMember {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user    User           @relation(fields: [userId], references: [id])
+  project WeddingProject @relation(fields: [projectId], references: [id])
 
   @@unique([projectId, userId])
   @@index([projectId, status])
   @@index([userId, status])
   @@map("project_members")
+}
+
+/// Where a wedding stands (permission-matrix §7, "Wedding project").
+enum WeddingProjectStatus {
+  setup
+  planning
+  approvals
+  pre_production
+  ready
+  live
+  closure
+  closed
+  on_hold
+
+  @@map("wedding_project_status")
+}
+
+/// One wedding (module E, data-model §7, D-304): the parent of every wedding record. Its account, code and
+/// currency are fixed when it is created. `internal_notes` is RESTRICTED-NOTES and never reaches a client.
+model WeddingProject {
+  id                        String                @id @default(uuid(7)) @db.Uuid
+  /// AMPM, the year of `created_at` (UTC) and the next number of `wedding_project_code_seq`.
+  code                      String                @unique @db.VarChar(32)
+  accountId                 String                @map("account_id") @db.Uuid
+  name                      String                @db.VarChar(255)
+  status                    WeddingProjectStatus  @default(setup)
+  dateFrom                  DateTime              @map("date_from") @db.Date
+  dateTo                    DateTime              @map("date_to") @db.Date
+  datesTentative            Boolean               @default(true) @map("dates_tentative")
+  destinationId             String?               @map("destination_id") @db.Uuid
+  /// A convenience pointer only: the wedding's hotels are `project_hotels` (A-18), and this follows its
+  /// `primary` row, written with it (D-311).
+  primaryHotelId            String?               @map("primary_hotel_id") @db.Uuid
+  guestEstimate             Int?                  @map("guest_estimate")
+  guestEstimateConfirmed    Boolean               @default(false) @map("guest_estimate_confirmed")
+  timezone                  String                @default("Asia/Kolkata") @db.VarChar(64)
+  currency                  String                @default("INR") @db.VarChar(3)
+  primaryServiceAgreementId String?               @map("primary_service_agreement_id") @db.Uuid
+  projectLeadUserId         String                @map("project_lead_user_id") @db.Uuid
+  isDemo                    Boolean               @default(false) @map("is_demo")
+  /// Why the team paused it: INTERNAL, never sent to the client (D-307).
+  onHoldReason              String?               @map("on_hold_reason") @db.Text
+  /// What the family reads while it is on hold; null when AMPM left them none.
+  onHoldClientMessage       String?               @map("on_hold_client_message") @db.Text
+  /// The status it goes back to when it resumes; set only while it is on hold.
+  statusBeforeHold          WeddingProjectStatus? @map("status_before_hold")
+  closedAt                  DateTime?             @map("closed_at") @db.Timestamptz(6)
+  archivedAt                DateTime?             @map("archived_at") @db.Timestamptz(6)
+  archivedBy                String?               @map("archived_by") @db.Uuid
+  clientAccessUntil         DateTime?             @map("client_access_until") @db.Timestamptz(6)
+  internalNotes             String?               @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  account                 ClientAccount     @relation(fields: [accountId], references: [id])
+  destination             Destination?      @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  primaryHotel            Hotel?            @relation(fields: [primaryHotelId], references: [id], onDelete: Restrict)
+  primaryServiceAgreement ServiceAgreement? @relation("PrimaryAgreement", fields: [primaryServiceAgreementId], references: [id], onDelete: Restrict)
+  projectLead             User              @relation(fields: [projectLeadUserId], references: [id])
+
+  members           ProjectMember[]
+  hotels            ProjectHotel[]
+  externalVenues    ExternalVenue[]
+  functions         WeddingFunction[]
+  approvals         Approval[]
+  tasks             Task[]
+  clientRequests    ClientRequest[]
+  budgetLines       BudgetLine[]
+  contracts         Contract[]
+  costEntries       CostEntry[]
+  paymentMilestones PaymentMilestone[]
+  invoices          Invoice[]
+  serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
+  savedHotels       SavedHotel[]
+  hotelEnquiries    HotelEnquiry[]
+  bookingMilestones BookingMilestone[]
+  payments          Payment[]
+  changes           WeddingChange[]
+  vendorAssignments VendorAssignment[]
+  designs           DesignItem[]
+  invitations       Invitation[]
+
+  // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
+  // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
+  @@index([accountId])
+  @@index([status, dateFrom])
+  @@index([dateFrom])
+  @@index([destinationId])
+  @@index([primaryHotelId])
+  @@index([primaryServiceAgreementId])
+  @@index([projectLeadUserId])
+  @@index([deletedAt])
+  @@map("wedding_projects")
+}
+
+/// What a hotel is to a wedding (A-18). Keep in step with core `weddingHotelRole`.
+enum ProjectHotelRole {
+  primary
+  overflow
+  venue_only
+
+  @@map("project_hotel_role")
+}
+
+/// One of a wedding's hotels (data-model §7, D-311). Unique on (project_id, hotel_id), so a hotel put back
+/// takes up its old row. A wedding has at most one live `primary`: the service moves the earlier one to
+/// `overflow` in the same transaction, and the partial unique index `project_hotels_project_live_primary_key`
+/// (raw SQL in 20270110000000) backs it. `notes` is the team's own and never reaches the family.
+model ProjectHotel {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  projectId String           @map("project_id") @db.Uuid
+  hotelId   String           @map("hotel_id") @db.Uuid
+  hotelRole ProjectHotelRole @map("hotel_role")
+  notes     String?          @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  hotel   Hotel          @relation(fields: [hotelId], references: [id])
+
+  @@unique([projectId, hotelId])
+  @@index([hotelId])
+  @@index([deletedAt])
+  @@map("project_hotels")
+}
+
+/// A venue of a wedding outside its hotels (data-model §7, A-18, D-311): a temple, a lawn, a beach. Its
+/// contact is RESTRICTED-CONTACT, its phone in E.164, and `notes` the team's own; none reaches the family.
+model ExternalVenue {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  projectId    String  @map("project_id") @db.Uuid
+  name         String  @db.VarChar(255)
+  address      String? @db.Text
+  contactName  String? @map("contact_name") @db.VarChar(255)
+  contactPhone String? @map("contact_phone") @db.VarChar(16)
+  capacity     Int?
+  notes        String? @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject    @relation(fields: [projectId], references: [id])
+  functions WeddingFunction[]
+
+  @@index([projectId])
+  @@index([deletedAt])
+  @@map("external_venues")
+}
+
+/// The kinds of function a wedding may have (module F, data-model §8): reference rows, planted by the
+/// migration 20270111000000 and kept by the Super Admin (TW-93). `type_key` never changes; a retired kind
+/// stays on the functions that have it.
+model FunctionType {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  typeKey   String  @unique @map("type_key") @db.VarChar(64)
+  name      String  @db.VarChar(255)
+  sortOrder Int     @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  functions WeddingFunction[]
+
+  @@index([deletedAt])
+  @@map("function_types")
+}
+
+/// Where a function is held (AM-2). Keep in step with core `functionVenueKind`.
+enum FunctionVenueKind {
+  hotel_venue
+  external_venue
+  tbd
+
+  @@map("function_venue_kind")
+}
+
+/// Where a function stands (A-26). Keep in step with core `functionStatus` and policy `statuses.ts`.
+enum FunctionStatus {
+  planned
+  confirmed
+  cancelled
+
+  @@map("function_status")
+}
+
+/// How ready a function is, worked out from its checklist (A-26). Keep in step with core `functionReadiness`.
+enum FunctionReadinessStatus {
+  not_started
+  in_progress
+  blocked
+  ready
+  live
+  completed
+
+  @@map("function_readiness_status")
+}
+
+/// One function of a wedding (data-model §8): the Sangeet, the Mehendi. A time is on the clock where the
+/// wedding is, and an end earlier than its start is the next morning's. `logistics_notes` is INTERNAL and
+/// `internal_notes` RESTRICTED-NOTES: neither reaches the family. A cancelled function keeps its record and
+/// `cancelled_at` (AC-07.4); only one added by mistake, never confirmed, is taken off (`deleted_at`).
+model WeddingFunction {
+  id              String                  @id @default(uuid(7)) @db.Uuid
+  projectId       String                  @map("project_id") @db.Uuid
+  functionTypeId  String                  @map("function_type_id") @db.Uuid
+  name            String                  @db.VarChar(255)
+  functionDate    DateTime                @map("function_date") @db.Date
+  startTime       DateTime?               @map("start_time") @db.Time(0)
+  endTime         DateTime?               @map("end_time") @db.Time(0)
+  venueKind       FunctionVenueKind       @default(tbd) @map("venue_kind")
+  hotelVenueId    String?                 @map("hotel_venue_id") @db.Uuid
+  externalVenueId String?                 @map("external_venue_id") @db.Uuid
+  guestEstimate   Int?                    @map("guest_estimate")
+  theme           String?                 @db.VarChar(255)
+  dressCode       String?                 @map("dress_code") @db.VarChar(255)
+  status          FunctionStatus          @default(planned)
+  cancelledAt     DateTime?               @map("cancelled_at") @db.Timestamptz(6)
+  readinessStatus FunctionReadinessStatus @default(not_started) @map("readiness_status")
+  logisticsNotes  String?                 @map("logistics_notes") @db.Text
+  internalNotes   String?                 @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project        WeddingProject          @relation(fields: [projectId], references: [id])
+  functionType   FunctionType            @relation(fields: [functionTypeId], references: [id])
+  hotelVenue     HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
+  externalVenue  ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
+  programme      FunctionProgrammeItem[]
+  tasks          Task[]
+  clientRequests ClientRequest[]
+  budgetLines    BudgetLine[]
+  changes        WeddingChange[]
+  vendorOptions  VendorAssignment[]
+  deliverables   VendorDeliverable[]
+  designs        DesignItem[]
+
+  // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
+  // estimate, and a cancelled function has its date and no other does.
+  // The pair a record names to show that its function is one of its own wedding's (tasks, budget lines).
+  @@unique([id, projectId])
+  @@index([projectId, functionDate])
+  @@index([functionTypeId])
+  @@index([hotelVenueId])
+  @@index([externalVenueId])
+  @@index([deletedAt])
+  @@map("functions")
+}
+
+/// One line of a function's programme (data-model §8), told in the order it happens. The family reads the
+/// lines with `client_visible`, and no others.
+model FunctionProgrammeItem {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  functionId    String    @map("function_id") @db.Uuid
+  startTime     DateTime  @map("start_time") @db.Time(0)
+  endTime       DateTime? @map("end_time") @db.Time(0)
+  title         String    @db.VarChar(255)
+  description   String?   @db.Text
+  clientVisible Boolean   @default(true) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  weddingFunction WeddingFunction @relation(fields: [functionId], references: [id])
+
+  @@index([functionId])
+  @@index([deletedAt])
+  @@map("function_programme_items")
 }
 
 /// One-time tokens the API mints itself: invitations, password-reset links and the short-lived
@@ -610,6 +928,8 @@ model AuthToken {
 
   @@index([userId, purpose])
   @@index([expiresAt])
+  // A calendar asks by its token many times a day (D-341).
+  @@index([tokenHash])
   @@map("auth_tokens")
 }
 
@@ -1075,6 +1395,7 @@ model ClientAccount {
   savedHotels       SavedHotel[]
   serviceAgreements ServiceAgreement[]
   conversations     Conversation[]
+  weddingProjects   WeddingProject[]
 
   @@index([status])
   @@index([primaryContactUserId])
@@ -1213,7 +1534,6 @@ model Subscription {
 model Payment {
   id                String                  @id @default(uuid(7)) @db.Uuid
   accountId         String                  @map("account_id") @db.Uuid
-  /// Gains its relation when module E (wedding projects) lands; a plain column meanwhile.
   projectId         String?                 @map("project_id") @db.Uuid
   direction         PaymentDirection
   counterpartyType  PaymentCounterpartyType @map("counterparty_type")
@@ -1232,7 +1552,7 @@ model Payment {
   status            PaymentStatus
   paidAt            DateTime?               @map("paid_at") @db.Timestamptz(6)
   recordedBy        String?                 @map("recorded_by") @db.Uuid
-  /// Gains its FK when refunds are built (A-2: no refund in v1); a plain column meanwhile.
+  /// The payment this one gives back, whole or in part: a milestone's only (D-325, AC-36.6).
   refundOfPaymentId String?                 @map("refund_of_payment_id") @db.Uuid
   clientVisible     Boolean                 @default(false) @map("client_visible")
 
@@ -1243,11 +1563,16 @@ model Payment {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   account             ClientAccount           @relation(fields: [accountId], references: [id])
+  project             WeddingProject?         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  refundOf            Payment?                @relation("PaymentRefunds", fields: [refundOfPaymentId], references: [id], onDelete: Restrict)
+  refunds             Payment[]               @relation("PaymentRefunds")
   settlementLines     GatewaySettlementLine[]
   reconciliationItems ReconciliationItem[]
 
+  // CHECK in raw SQL (20270119000000): a refund goes out.
   @@index([accountId])
   @@index([projectId])
+  @@index([refundOfPaymentId])
   @@index([status])
   @@index([purpose])
   @@index([relatedType, relatedId])
@@ -1411,7 +1736,7 @@ model ServiceType {
 model ServiceAgreement {
   id               String                 @id @default(uuid(7)) @db.Uuid
   accountId        String                 @map("account_id") @db.Uuid
-  /// Gains its relation when module E (wedding projects) lands; back-filled on project creation (GP-27).
+  /// Null until a wedding takes the agreement with it, when it is created (GP-27, D-304).
   projectId        String?                @map("project_id") @db.Uuid
   serviceTypeId    String                 @map("service_type_id") @db.Uuid
   /// Reciprocal of hotel_enquiries.service_agreement_id; a plain column (module D), no Prisma relation.
@@ -1433,8 +1758,10 @@ model ServiceAgreement {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account     ClientAccount @relation(fields: [accountId], references: [id])
-  serviceType ServiceType   @relation(fields: [serviceTypeId], references: [id])
+  account     ClientAccount    @relation(fields: [accountId], references: [id])
+  serviceType ServiceType      @relation(fields: [serviceTypeId], references: [id])
+  project     WeddingProject?  @relation("ProjectAgreements", fields: [projectId], references: [id], onDelete: Restrict)
+  primaryFor  WeddingProject[] @relation("PrimaryAgreement")
 
   @@index([accountId, status])
   @@index([serviceTypeId])
@@ -1473,6 +1800,7 @@ model Destination {
 
   hotels           Hotel[]
   proposedRequests HotelInfoRequest[]
+  weddingProjects  WeddingProject[]
 
   @@index([status])
   @@index([deletedAt])
@@ -1546,6 +1874,10 @@ model Hotel {
 
   destination       Destination              @relation(fields: [destinationId], references: [id])
   savedBy           SavedHotel[]
+  weddings          ProjectHotel[]
+  contracts         Contract[]
+  invoices          Invoice[]
+  weddingProjects   WeddingProject[]
   contacts          HotelContact[]
   rooms             HotelRoomCategory[]
   venues            HotelVenue[]
@@ -1579,12 +1911,14 @@ model SavedHotel {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account ClientAccount @relation(fields: [accountId], references: [id])
-  hotel   Hotel         @relation(fields: [hotelId], references: [id])
+  account ClientAccount   @relation(fields: [accountId], references: [id])
+  hotel   Hotel           @relation(fields: [hotelId], references: [id])
+  project WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
 
   @@unique([accountId, hotelId])
   @@index([accountId])
   @@index([hotelId])
+  @@index([projectId])
   @@index([deletedAt])
   @@map("saved_hotels")
 }
@@ -1728,8 +2062,9 @@ model HotelVenue {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel     Hotel           @relation(fields: [hotelId], references: [id])
+  hotel     Hotel             @relation(fields: [hotelId], references: [id])
   rateItems HotelRateItem[]
+  functions WeddingFunction[]
 
   @@index([hotelId])
   @@index([deletedAt])
@@ -2652,10 +2987,12 @@ model HotelEnquiry {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
+  project       WeddingProject?     @relation(fields: [projectId], references: [id], onDelete: Restrict)
   events        HotelEnquiryEvent[]
   siteVisits    SiteVisit[]
   proposals     HotelProposal[]
   milestones    BookingMilestone[]
+  contracts     Contract[]
   conversations Conversation[]
 
   // A partial unique index on (account_id, hotel_id) WHERE status <> 'closed' AND deleted_at IS NULL
@@ -2757,8 +3094,9 @@ model HotelProposal {
   sharedAt             DateTime?           @map("shared_at") @db.Timestamptz(6)
   decidedAt            DateTime?           @map("decided_at") @db.Timestamptz(6)
   decidedByUserId      String?             @map("decided_by_user_id") @db.Uuid
-  /// Gains its FK when approvals (module I) land; a plain column meanwhile (brief §2.3).
-  approvalId           String?             @map("approval_id") @db.Uuid
+  /// The family's approval of this version, for a proposal on a wedding (D-317); null for any other, which its
+  /// client answers directly. One approval is for one version, and never for another.
+  approvalId           String?             @unique @map("approval_id") @db.Uuid
   /// Self-reference to the version this one supersedes; a plain column (set within the revision txn).
   supersedesProposalId String?             @map("supersedes_proposal_id") @db.Uuid
 
@@ -2768,8 +3106,10 @@ model HotelProposal {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry HotelEnquiry        @relation(fields: [enquiryId], references: [id])
-  lines   HotelProposalLine[]
+  enquiry    HotelEnquiry        @relation(fields: [enquiryId], references: [id])
+  lines      HotelProposalLine[]
+  approval   Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  budgetLine BudgetLine?
 
   @@unique([enquiryId, versionNumber])
   @@index([enquiryId, status])
@@ -2807,11 +3147,12 @@ model HotelProposalLine {
 }
 
 /// A booking milestone for an enquiry (data-model §6, feature 10.5, AC-05.6). The pipeline's closing
-/// steps: a done `confirmed` milestone plus a signed contract (interim: a done `contract_signed` milestone
-/// carrying an uploaded `document_id`) are what let the enquiry reach `confirmed`. One `amount` column
+/// steps: a done `confirmed` milestone plus a signed contract (a done `contract_signed` milestone, with the
+/// signed paper as its `document_id` or a wedding's contract as its `contract_id`) are what let the enquiry reach
+/// `confirmed`. One `amount` column
 /// (A-4) the client sees only where the W-14 config flag is on — no client/internal split. Payments are
 /// recorded, not collected (offline bank transfer, v1). `project_id` is back-filled by Module E (GP-27);
-/// `contract_id` (Module G) and `document_id` (Module N) are plain columns until those modules land.
+/// `document_id` (Module N) is a plain column.
 /// Standard columns per data.md §1.
 model BookingMilestone {
   id               String                 @id @default(uuid(7)) @db.Uuid
@@ -2825,7 +3166,8 @@ model BookingMilestone {
   clientRemindedAt DateTime?              @map("client_reminded_at") @db.Timestamptz(6)
   amount           Decimal?               @db.Decimal(14, 2)
   currency         String?                @db.VarChar(3)
-  /// Gains its FK when contracts (module G) land; a plain column meanwhile (brief §2.3).
+  /// The wedding's contract with the hotel that made this step done (D-324): written when that is signed, and
+  /// by nothing else.
   contractId       String?                @map("contract_id") @db.Uuid
   /// Gains its FK when the documents service (module N) lands; a plain column meanwhile.
   documentId       String?                @map("document_id") @db.Uuid
@@ -2836,7 +3178,9 @@ model BookingMilestone {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry HotelEnquiry @relation(fields: [enquiryId], references: [id])
+  enquiry  HotelEnquiry    @relation(fields: [enquiryId], references: [id])
+  project  WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  contract Contract?       @relation(fields: [contractId], references: [id], onDelete: Restrict)
 
   @@index([enquiryId, status])
   @@index([status, dueAt])
@@ -2971,6 +3315,11 @@ enum DocumentType {
   fact_sheet
   beverage_menu
   floor_plan
+  budget_statement
+  bank_details
+  guest_list
+  reference
+  calendar
 }
 
 enum DocumentVisibility {
@@ -3017,7 +3366,14 @@ model Document {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  accessLinks DocumentAccessLink[]
+  accessLinks     DocumentAccessLink[]
+  approvalAnswers ApprovalDecision[]
+  contracts       Contract[]
+  invoices        Invoice[]
+  vendorBanks     Vendor[]
+  vendorAnswers   VendorAssignment[]
+  vendorQuotes    VendorQuote[]
+  vendorProposals VendorProposal[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -3117,13 +3473,15 @@ model Conversation {
 
 /// One message in a conversation (field-matrix `messages`); `read_at` is the other side's read receipt.
 model Message {
-  id             String            @id @default(uuid(7)) @db.Uuid
-  conversationId String            @map("conversation_id") @db.Uuid
-  senderType     MessageSenderType @map("sender_type")
+  id              String            @id @default(uuid(7)) @db.Uuid
+  conversationId  String            @map("conversation_id") @db.Uuid
+  senderType      MessageSenderType @map("sender_type")
   /// The sending user (client representative or staff); null for a system message.
-  senderId       String?           @map("sender_id") @db.Uuid
-  body           String            @db.VarChar(4000)
-  readAt         DateTime?         @map("read_at") @db.Timestamptz(6)
+  senderId        String?           @map("sender_id") @db.Uuid
+  body            String            @db.VarChar(4000)
+  /// The tracked request this client's message became (AC-37.2, D-321).
+  clientRequestId String?           @unique @map("client_request_id") @db.Uuid
+  readAt          DateTime?         @map("read_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -3131,8 +3489,9 @@ model Message {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  conversation Conversation @relation(fields: [conversationId], references: [id])
-  sender       User?        @relation(fields: [senderId], references: [id])
+  conversation  Conversation   @relation(fields: [conversationId], references: [id])
+  sender        User?          @relation(fields: [senderId], references: [id])
+  clientRequest ClientRequest? @relation(fields: [clientRequestId], references: [id], onDelete: Restrict)
 
   @@index([conversationId, id])
   @@index([conversationId, senderType, readAt])
@@ -3149,6 +3508,109 @@ enum CommentEntityType {
   incident
   hotel_enquiry
   hotel_proposal
+  vendor_assignment
+}
+
+/// What a request is for (data-model.md §11, A-20 and A-21).
+enum ClientRequestType {
+  question
+  change_request
+  support
+
+  @@map("client_request_type")
+}
+
+/// Where a request stands (permission-matrix §7, "Client request").
+enum ClientRequestStatus {
+  submitted
+  under_review
+  clarification_requested
+  answered
+  accepted
+  rejected
+  implemented
+  closed
+  withdrawn
+
+  @@map("client_request_status")
+}
+
+/// What a request is about when it is not one of the wedding's functions.
+enum ClientRequestTopic {
+  hotel
+  guests
+  money
+
+  @@map("client_request_topic")
+}
+
+/// What AMPM said in the end; a request that is done or closed keeps it.
+enum ClientRequestOutcome {
+  answered
+  accepted
+  rejected
+
+  @@map("client_request_outcome")
+}
+
+/// What a wedding's family asks of AMPM (data-model.md §11, Module I; CP-36, CP-37, TW-42): a question, a
+/// change or help. Everything said about it is a comment on it. `number` counts the wedding's requests from
+/// one, given while the wedding is held.
+model ClientRequest {
+  id                String                @id @default(uuid(7)) @db.Uuid
+  projectId         String                @map("project_id") @db.Uuid
+  number            Int
+  requestType       ClientRequestType     @map("request_type")
+  topic             ClientRequestTopic?
+  functionId        String?               @map("function_id") @db.Uuid
+  title             String                @db.VarChar(255)
+  description       String                @db.VarChar(5000)
+  requestedByUserId String                @map("requested_by_user_id") @db.Uuid
+  /// Who at AMPM wrote it down for them, from the chat or a call (D-321); null when they asked in the app.
+  writtenByUserId   String?               @map("written_by") @db.Uuid
+  assignedUserId    String?               @map("assigned_user_id") @db.Uuid
+  status            ClientRequestStatus   @default(submitted)
+  statusSince       DateTime              @default(now()) @map("status_since") @db.Timestamptz(6)
+  outcome           ClientRequestOutcome?
+  respondedByUserId String?               @map("responded_by") @db.Uuid
+  respondedAt       DateTime?             @map("responded_at") @db.Timestamptz(6)
+  /// The line of the budget a change falls on, and what it adds to that or takes from it (D-327); both or neither.
+  budgetLineId      String?               @map("budget_line_id") @db.Uuid
+  costAmount        Decimal?              @map("cost_amount") @db.Decimal(14, 2)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  requestedBy     User             @relation("ClientRequestAsker", fields: [requestedByUserId], references: [id])
+  writtenBy       User?            @relation("ClientRequestWriter", fields: [writtenByUserId], references: [id], onDelete: Restrict)
+  assignee        User?            @relation("ClientRequestAssignee", fields: [assignedUserId], references: [id], onDelete: Restrict)
+  respondedBy     User?            @relation("ClientRequestResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+  /// The message in the chat it was made of, when it began there.
+  chatMessage     Message?
+  /// The pair, so that the line is one of its own wedding's.
+  budgetLine      BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  changes         WeddingChange[]
+
+  // CHECKs in raw SQL (20270114000000): numbered from one, about one thing, taken by someone once started, and
+  // the outcome of its status with who gave it; and what it costs with the line it falls on, for a change alone
+  // (20270121000000).
+  @@unique([id, projectId])
+  @@unique([projectId, number])
+  @@index([projectId, status])
+  @@index([assignedUserId, status])
+  @@index([status, topic])
+  @@index([functionId, projectId])
+  @@index([requestedByUserId])
+  @@index([writtenByUserId])
+  @@index([respondedByUserId])
+  @@index([budgetLineId, projectId])
+  @@index([deletedAt])
+  @@map("client_requests")
 }
 
 /// A comment on a record (data-model.md §11, Module I): one polymorphic table for every thread, scoped by
@@ -3179,4 +3641,1275 @@ model Comment {
   @@index([entityType, entityId, id])
   @@index([deletedAt])
   @@map("comments")
+}
+
+/// What a wedding's family may be asked to decide on (data-model.md §11). Keep in step with core
+/// `approvalRecordType`.
+enum ApprovalRecordType {
+  vendor_proposal
+  hotel_proposal
+  design_version
+  menu_version
+  invitation_version
+  budget_line
+  contract
+  client_request
+
+  @@map("approval_record_type")
+}
+
+/// Where an approval stands (permission-matrix §7, "Approval"). Keep in step with core `approvalStatus` and
+/// policy `statuses.ts`.
+enum ApprovalStatus {
+  draft
+  submitted
+  revision_requested
+  approved
+  rejected
+  superseded
+
+  @@map("approval_status")
+}
+
+/// What one of the family answers. Keep in step with core `approvalDecision`.
+enum ApprovalAnswer {
+  approved
+  revision_requested
+  rejected
+
+  @@map("approval_answer")
+}
+
+/// AMPM asking a wedding's family to decide on one exact version of a record (data-model.md §11, D-317). The
+/// record is polymorphic: the module that owns it registers how it is named and what an answer does to it, and
+/// this module never reads it. `answer_by` is the day the family was asked to answer by, by India's calendar;
+/// nothing closes when it passes. `reminded_at` marks the one reminder, and moving the day clears it.
+model Approval {
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  projectId              String             @map("project_id") @db.Uuid
+  recordType             ApprovalRecordType @map("record_type")
+  recordId               String             @map("record_id") @db.Uuid
+  versionNumber          Int                @map("version_number")
+  requestedByUserId      String             @map("requested_by_user_id") @db.Uuid
+  requestedAt            DateTime           @map("requested_at") @db.Timestamptz(6)
+  answerBy               DateTime           @map("answer_by") @db.Date
+  remindedAt             DateTime?          @map("reminded_at") @db.Timestamptz(6)
+  requiredDecisions      Int                @default(1) @map("required_decisions")
+  status                 ApprovalStatus     @default(draft)
+  decidedAt              DateTime?          @map("decided_at") @db.Timestamptz(6)
+  supersededByApprovalId String?            @map("superseded_by_approval_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project           WeddingProject     @relation(fields: [projectId], references: [id])
+  requestedBy       User               @relation(fields: [requestedByUserId], references: [id])
+  supersededBy      Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
+  supersedes        Approval[]         @relation("ApprovalReplacement")
+  decisions         ApprovalDecision[]
+  hotelProposal     HotelProposal?
+  budgetAsk         BudgetLineVersion?
+  lockedLine        BudgetLine?
+  vendorProposal    VendorProposal?
+  designVersion     DesignVersion?
+  invitationVersion InvitationVersion?
+
+  // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
+  // question at a time about a record, at least one answer needed, and an answered one has its date.
+  @@index([projectId, status])
+  @@index([status, answerBy])
+  @@index([recordType, recordId])
+  @@index([requestedByUserId])
+  @@index([supersededByApprovalId])
+  @@index([deletedAt])
+  @@map("approvals")
+}
+
+/// One person's answer to an approval (data-model.md §11). When AMPM wrote it down for them, after a call or a
+/// message, `recorded_on_behalf_by` names who did, with the note (`comment`) or the document that shows it: a
+/// CHECK, D-317. The document is INTERNAL; that AMPM recorded it is not.
+model ApprovalDecision {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  approvalId         String         @map("approval_id") @db.Uuid
+  approverUserId     String         @map("approver_user_id") @db.Uuid
+  decision           ApprovalAnswer
+  comment            String?        @db.VarChar(10000)
+  decidedAt          DateTime       @map("decided_at") @db.Timestamptz(6)
+  recordedOnBehalfBy String?        @map("recorded_on_behalf_by") @db.Uuid
+  evidenceDocumentId String?        @map("evidence_document_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  approval   Approval  @relation(fields: [approvalId], references: [id])
+  approver   User      @relation("ApprovalApprover", fields: [approverUserId], references: [id])
+  recordedBy User?     @relation("ApprovalRecorder", fields: [recordedOnBehalfBy], references: [id], onDelete: Restrict)
+  evidence   Document? @relation(fields: [evidenceDocumentId], references: [id], onDelete: Restrict)
+
+  @@unique([approvalId, approverUserId])
+  @@index([approverUserId])
+  @@index([recordedOnBehalfBy])
+  @@index([evidenceDocumentId])
+  @@index([deletedAt])
+  @@map("approval_decisions")
+}
+
+/// Where a task stands (permission-matrix §7, "Task"). Keep in step with core `taskStatus`.
+enum TaskStatus {
+  not_started
+  in_progress
+  blocked
+  completed
+  cancelled
+
+  @@map("task_status")
+}
+
+/// Least pressing first, which is the order the enum sorts in. Keep in step with core `taskPriority`.
+enum TaskPriority {
+  low
+  normal
+  high
+  urgent
+
+  @@map("task_priority")
+}
+
+/// Something one of the team is to do (data-model.md §15, Module M, slice 2c), for a wedding or for AMPM
+/// itself. INTERNAL: no family ever reads one. `created_by` is who gave it out, which decides who may cancel
+/// it. The day it is due is by India's calendar, and a time is on the clock where the work is.
+model Task {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  projectId     String?      @map("project_id") @db.Uuid
+  functionId    String?      @map("function_id") @db.Uuid
+  title         String       @db.VarChar(255)
+  description   String?      @db.Text
+  ownerUserId   String       @map("owner_user_id") @db.Uuid
+  dueDate       DateTime?    @map("due_date") @db.Date
+  dueTime       DateTime?    @map("due_time") @db.Time(0)
+  priority      TaskPriority @default(normal)
+  status        TaskStatus   @default(not_started)
+  blockedReason String?      @map("blocked_reason") @db.VarChar(1000)
+  closedAt      DateTime?    @map("closed_at") @db.Timestamptz(6)
+  /// The large change of its wedding it asks someone to look at again (D-327); null for one somebody gave out.
+  changeId      String?      @map("change_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject?  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  /// The pair, so that the change is one of its own wedding's.
+  change          WeddingChange?   @relation(fields: [changeId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User             @relation("TaskOwner", fields: [ownerUserId], references: [id])
+  creator         User?            @relation("TaskCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  steps           TaskStep[]
+  waitsFor        TaskDependency[] @relation("TaskWaiting")
+  holdsUp         TaskDependency[] @relation("TaskWaitedFor")
+
+  // CHECKs in raw SQL (20270113000000): a time has its day, a function its wedding, a stuck task its reason
+  // and a closed one its date; one about a change of a wedding is on that wedding (20270121000000).
+  @@index([projectId, status])
+  @@index([ownerUserId, status])
+  @@index([status, dueDate])
+  @@index([functionId, projectId])
+  @@index([createdBy])
+  @@index([changeId, projectId])
+  @@index([deletedAt])
+  @@map("tasks")
+}
+
+/// What of a wedding changed, in a large change (D-327). Keep in step with core `weddingChangeKind`.
+enum WeddingChangeKind {
+  wedding_dates
+  main_hotel
+  function_date
+  function_venue
+  budget_line
+  budget_total
+  client_request
+
+  @@map("wedding_change_kind")
+}
+
+/// Module E: a large change of a wedding (AC-25.2, AC-29.2, D-327), written with the change itself. The people it
+/// touches look again through tasks of theirs that name it; it is open while one of those is.
+model WeddingChange {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  projectId       String            @map("project_id") @db.Uuid
+  kind            WeddingChangeKind
+  functionId      String?           @map("function_id") @db.Uuid
+  budgetLineId    String?           @map("budget_line_id") @db.Uuid
+  clientRequestId String?           @map("client_request_id") @db.Uuid
+  /// What stood before and what stands now (`weddingChangeFacts` in core), with the names of that day.
+  factsJson       Json              @map("facts_json")
+  changedByUserId String            @map("changed_by_user_id") @db.Uuid
+  /// When its tasks were given out; null until the job has.
+  givenOutAt      DateTime?         @map("given_out_at") @db.Timestamptz(6)
+  /// When a later one took its place, or it was undone before anyone had looked.
+  withdrawnAt     DateTime?         @map("withdrawn_at") @db.Timestamptz(6)
+  /// For a family's own change: when they said yes to the amount it led to, which is then no change again.
+  agreedAt        DateTime?         @map("agreed_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  budgetLine      BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  clientRequest   ClientRequest?   @relation(fields: [clientRequestId, projectId], references: [id, projectId], onDelete: Restrict)
+  changedBy       User             @relation("WeddingChanger", fields: [changedByUserId], references: [id])
+  tasks           Task[]
+
+  // CHECK in raw SQL (20270121000000): it names what its kind is about, and nothing else.
+  @@unique([id, projectId])
+  @@index([projectId, kind])
+  @@index([functionId, projectId])
+  @@index([budgetLineId, projectId])
+  @@index([clientRequestId, projectId])
+  @@index([changedByUserId])
+  @@index([deletedAt])
+  @@map("wedding_changes")
+}
+
+/// One line of a task's own list, ticked as it is done (data-model.md §15). `sort_order` is the order they were
+/// added in.
+model TaskStep {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  taskId    String    @map("task_id") @db.Uuid
+  title     String    @db.VarChar(255)
+  dueDate   DateTime? @map("due_date") @db.Date
+  doneAt    DateTime? @map("done_at") @db.Timestamptz(6)
+  sortOrder Int       @map("sort_order")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  task Task @relation(fields: [taskId], references: [id])
+
+  @@index([taskId])
+  @@index([deletedAt])
+  @@map("task_steps")
+}
+
+/// One task that can't start until another of the same wedding is done (data-model.md §15). The API refuses a
+/// circle; a partial unique index (raw SQL, 20270113000000) keeps one live row a pair.
+model TaskDependency {
+  id              String @id @default(uuid(7)) @db.Uuid
+  taskId          String @map("task_id") @db.Uuid
+  dependsOnTaskId String @map("depends_on_task_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  task      Task @relation("TaskWaiting", fields: [taskId], references: [id])
+  dependsOn Task @relation("TaskWaitedFor", fields: [dependsOnTaskId], references: [id])
+
+  @@index([taskId])
+  @@index([dependsOnTaskId])
+  @@index([deletedAt])
+  @@map("task_dependencies")
+}
+
+// ---------------------------------------------------------------- Module G — budget and finance
+// (docs/data-model.md §9). Slice 3a of phase 2: a wedding's budget, line by line, and what its family was
+// asked about each. Contracts, cost entries and invoices join it in slices 3c and 3d. Client-facing amounts
+// and AMPM's cost are different columns and never meet in a client's response (A-4, AC-36.1).
+
+/// Who AMPM buys a line from, which decides who works on it: the hotel team, or the vendor team.
+enum BudgetSide {
+  hotel
+  vendor
+
+  @@map("budget_side")
+}
+
+enum BudgetLineStatus {
+  draft
+  proposed
+  approved
+  committed
+  invoiced
+  paid
+  closed
+
+  @@map("budget_line_status")
+}
+
+model BudgetCategory {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  categoryKey String  @unique @map("category_key") @db.VarChar(64)
+  name        String  @db.VarChar(255)
+  sortOrder   Int     @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  lines BudgetLine[]
+
+  @@index([deletedAt])
+  @@map("budget_categories")
+}
+
+model BudgetLine {
+  id                   String           @id @default(uuid(7)) @db.Uuid
+  projectId            String           @map("project_id") @db.Uuid
+  /// The function it is for; null when it is for the whole wedding.
+  functionId           String?          @map("function_id") @db.Uuid
+  categoryId           String           @map("category_id") @db.Uuid
+  title                String           @db.VarChar(255)
+  description          String?          @db.Text
+  estimateAmount       Decimal?         @map("estimate_amount") @db.Decimal(14, 2)
+  /// Written by the approval that locks it, and after that by Finance alone (AC-36.2).
+  approvedAmount       Decimal?         @map("approved_amount") @db.Decimal(14, 2)
+  /// INTERNAL: the approved amount the team last planned around, which the next one is measured against (D-327).
+  reviewedAmount       Decimal?         @map("reviewed_amount") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: what it costs AMPM. Never in a client's response.
+  internalCostEstimate Decimal?         @map("internal_cost_estimate") @db.Decimal(14, 2)
+  status               BudgetLineStatus @default(draft)
+  side                 BudgetSide?
+  clientVisible        Boolean          @default(false) @map("client_visible")
+  /// The approval whose yes set `approved_amount`; another one takes its place with the next yes.
+  approvalId           String?          @unique @map("approval_id") @db.Uuid
+  /// The hotel's proposal the line was made from (D-323): the family accepted its price before the line was here.
+  hotelProposalId      String?          @unique @map("hotel_proposal_id") @db.Uuid
+  /// The contract with a hotel or a vendor that pays for it (D-324); signing that commits the line.
+  contractId           String?          @map("contract_id") @db.Uuid
+  /// The vendor of the wedding whose price the family said yes to for it (D-332).
+  vendorAssignmentId   String?          @map("vendor_assignment_id") @db.Uuid
+  internalNotes        String?          @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project          WeddingProject      @relation(fields: [projectId], references: [id])
+  /// The pair, so that a line's function is one of its own wedding's.
+  weddingFunction  WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  category         BudgetCategory      @relation(fields: [categoryId], references: [id])
+  approval         Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  hotelProposal    HotelProposal?      @relation(fields: [hotelProposalId], references: [id], onDelete: Restrict)
+  versions         BudgetLineVersion[]
+  /// The pair, so that a line's contract is one of its own wedding's.
+  contract         Contract?           @relation(fields: [contractId, projectId], references: [id, projectId], onDelete: Restrict)
+  costEntries      CostEntry[]
+  clientRequests   ClientRequest[]
+  changes          WeddingChange[]
+  /// The pair, so that a line's vendor is one of its own wedding's.
+  vendorAssignment VendorAssignment?   @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  vendorProposals  VendorProposal[]
+
+  // CHECKs in raw SQL (20270116000000, 20270117000000, 20270118000000): no amount below zero; a line the family
+  // is asked about has its amount; an approved amount comes with its approval or the proposal they accepted; what
+  // the family was asked or approved, it sees; and a committed line is on a contract.
+  @@unique([id, projectId])
+  @@index([projectId, categoryId])
+  @@index([contractId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([functionId, projectId])
+  @@index([categoryId])
+  @@index([deletedAt])
+  @@map("budget_lines")
+}
+
+/// What the family was asked about a line, word for word: an approval is for one of these, so what it said
+/// yes to stays known whatever becomes of the line (D-322). Never changed once written.
+model BudgetLineVersion {
+  id            String  @id @default(uuid(7)) @db.Uuid
+  budgetLineId  String  @map("budget_line_id") @db.Uuid
+  versionNumber Int     @map("version_number")
+  title         String  @db.VarChar(255)
+  description   String? @db.Text
+  amount        Decimal @db.Decimal(14, 2)
+  /// Set in the transaction that writes the version.
+  approvalId    String? @unique @map("approval_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  line     BudgetLine @relation(fields: [budgetLineId], references: [id])
+  approval Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+
+  @@unique([budgetLineId, versionNumber])
+  @@index([deletedAt])
+  @@map("budget_line_versions")
+}
+
+/// Who the other side of a contract is (data-model §9).
+enum ContractParty {
+  client
+  vendor
+  hotel
+
+  @@map("contract_party")
+}
+
+/// Where a contract stands; who may move it is permission-matrix §7 (D-324).
+enum ContractStatus {
+  draft
+  sent
+  signed
+  active
+  completed
+  terminated
+
+  @@map("contract_status")
+}
+
+/// A wedding's contract (data-model §9, D-324): the one with its client, or one with a hotel or a vendor AMPM
+/// buys from. `amount` is what the client pays on the first, and RESTRICTED-FINANCE on the others: each kind has
+/// a response of its own, and neither reaches a client. The client is the wedding's own account, so it is not
+/// repeated here; a vendor is a name until module H keeps them.
+model Contract {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  projectId          String         @map("project_id") @db.Uuid
+  partyType          ContractParty  @map("party_type")
+  hotelId            String?        @map("hotel_id") @db.Uuid
+  /// The vendor as the paper names it, whether or not it is one of the wedding's.
+  vendorName         String?        @map("vendor_name") @db.VarChar(255)
+  /// The vendor of this wedding it is with (D-335); null for a hotel, and for one named by hand.
+  vendorAssignmentId String?        @map("vendor_assignment_id") @db.Uuid
+  /// The client's enquiry with that hotel, whose `contract_signed` step this one completes.
+  hotelEnquiryId     String?        @map("hotel_enquiry_id") @db.Uuid
+  title              String         @db.VarChar(255)
+  amount             Decimal        @db.Decimal(14, 2)
+  startDate          DateTime?      @map("start_date") @db.Date
+  endDate            DateTime?      @map("end_date") @db.Date
+  status             ContractStatus @default(draft)
+  signedAt           DateTime?      @map("signed_at") @db.Date
+  documentId         String?        @map("document_id") @db.Uuid
+  endReason          String?        @map("end_reason") @db.Text
+  internalNotes      String?        @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject     @relation(fields: [projectId], references: [id])
+  hotel        Hotel?             @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  hotelEnquiry HotelEnquiry?      @relation(fields: [hotelEnquiryId], references: [id], onDelete: Restrict)
+  document     Document?          @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// The pair, so that it is with a vendor of its own wedding.
+  vendorOption VendorAssignment?  @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  lines        BudgetLine[]
+  milestones   BookingMilestone[]
+
+  // CHECKs in raw SQL (20270118000000): the other side is named the one way its kind is; it does not end before
+  // it starts; a signed one has its paper and its day; and an ended one says why. Only one with a vendor names a
+  // vendor of the wedding (20270126000000).
+  @@unique([id, projectId])
+  @@index([projectId, partyType])
+  @@index([hotelId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([hotelEnquiryId])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("contracts")
+}
+
+/// What AMPM spent on a line of the budget, one cost at a time (data-model §9, D-324). RESTRICTED-FINANCE. What a
+/// line has cost so far is their sum, worked out when it is read and never kept beside them.
+model CostEntry {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  projectId    String   @map("project_id") @db.Uuid
+  budgetLineId String   @map("budget_line_id") @db.Uuid
+  description  String   @db.Text
+  amount       Decimal  @db.Decimal(14, 2)
+  incurredAt   DateTime @map("incurred_at") @db.Date
+  /// The hotel's or vendor's invoice it was written down from: it follows that invoice and is not changed alone.
+  invoiceId    String?  @map("invoice_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  line    BudgetLine     @relation(fields: [budgetLineId, projectId], references: [id, projectId])
+  invoice Invoice?       @relation(fields: [invoiceId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // Unique on a standing entry's invoice_id (partial index `cost_entries_standing_invoice_key`, raw SQL).
+  @@index([projectId])
+  @@index([budgetLineId, projectId])
+  @@index([invoiceId, projectId])
+  @@index([deletedAt])
+  @@map("cost_entries")
+}
+
+/// Where a payment milestone stands (permission-matrix §7). Late is worked out from its day, never stored.
+enum PaymentMilestoneStatus {
+  pending
+  invoiced
+  paid
+  waived
+
+  @@map("payment_milestone_status")
+}
+
+/// One part of what a wedding's client pays AMPM (TW-82, data-model §5, D-325). `amount` is null while it is only
+/// "the rest", and `due_date` while it has no day. Its invoice sets both when it goes out. What came in for it is
+/// in `payments` (`related_type` payment_milestone).
+model PaymentMilestone {
+  id          String                 @id @default(uuid(7)) @db.Uuid
+  projectId   String                 @map("project_id") @db.Uuid
+  name        String                 @db.VarChar(255)
+  amount      Decimal?               @db.Decimal(14, 2)
+  dueDate     DateTime?              @map("due_date") @db.Date
+  status      PaymentMilestoneStatus @default(pending)
+  /// Why AMPM let it go: INTERNAL.
+  waiveReason String?                @map("waive_reason") @db.Text
+  remindedAt  DateTime?              @map("reminded_at") @db.Timestamptz(6)
+  /// One of the family said it is paid (D-326); empty again once AMPM writes the money down, or asks again.
+  saidPaidAt  DateTime?              @map("said_paid_at") @db.Timestamptz(6)
+  saidPaidBy  String?                @map("said_paid_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project    WeddingProject @relation(fields: [projectId], references: [id])
+  saidPaidOf User?          @relation("MilestoneSaidPaid", fields: [saidPaidBy], references: [id], onDelete: Restrict)
+  invoices   Invoice[]
+
+  // CHECKs in raw SQL (20270119000000): an amount above zero, which an invoiced or paid one has; and a reason
+  // exactly while it is waived. (20270120000000): who said it is paid with when, and only while it is invoiced.
+  @@unique([id, projectId])
+  @@index([projectId])
+  @@index([status, dueDate])
+  @@index([saidPaidBy])
+  @@index([deletedAt])
+  @@map("payment_milestones")
+}
+
+/// Who an invoice is from and to (GP-17). What a client is asked for and what AMPM is asked for are two audiences.
+enum InvoiceDirection {
+  issued_to_client
+  received_from_vendor
+  received_from_hotel
+
+  @@map("invoice_direction")
+}
+
+/// Where an invoice stands (permission-matrix §7).
+enum InvoiceStatus {
+  draft
+  issued
+  partially_paid
+  paid
+  cancelled
+
+  @@map("invoice_status")
+}
+
+/// One invoice of a wedding (module G, data-model §9, D-325), made elsewhere and kept here with its PDF (Q16):
+/// AMPM's own, for a milestone of the client's, or one AMPM received from a hotel or a vendor, which is
+/// RESTRICTED-FINANCE. What was paid of it is in `payments`, on the milestone or on the invoice itself.
+model Invoice {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  projectId          String           @map("project_id") @db.Uuid
+  direction          InvoiceDirection
+  paymentMilestoneId String?          @map("payment_milestone_id") @db.Uuid
+  hotelId            String?          @map("hotel_id") @db.Uuid
+  vendorName         String?          @map("vendor_name") @db.VarChar(255)
+  /// The vendor of this wedding it is from (D-335); null on every other.
+  vendorAssignmentId String?          @map("vendor_assignment_id") @db.Uuid
+  invoiceNumber      String           @map("invoice_number") @db.VarChar(100)
+  issueDate          DateTime         @map("issue_date") @db.Date
+  dueDate            DateTime         @map("due_date") @db.Date
+  totalAmount        Decimal          @map("total_amount") @db.Decimal(14, 2)
+  status             InvoiceStatus
+  /// When it went to the family; null on a draft and on a received one.
+  sentAt             DateTime?        @map("sent_at") @db.Timestamptz(6)
+  documentId         String?          @map("document_id") @db.Uuid
+  cancelReason       String?          @map("cancel_reason") @db.Text
+  internalNotes      String?          @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject    @relation(fields: [projectId], references: [id])
+  milestone    PaymentMilestone? @relation(fields: [paymentMilestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  hotel        Hotel?            @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  document     Document?         @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// The pair, so that it is from a vendor of its own wedding.
+  vendorOption VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  costs        CostEntry[]
+
+  // Raw SQL (20270119000000): CHECKs on who it names, its days, its paper once sent and its reason once
+  // cancelled; and partial unique indexes, so that a milestone has one standing invoice, AMPM uses a number
+  // once, and a wedding takes a supplier's invoice once.
+  @@unique([id, projectId])
+  @@index([projectId, direction])
+  @@index([direction, status, dueDate])
+  @@index([paymentMilestoneId, projectId])
+  @@index([hotelId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("invoices")
+}
+
+/// What a vendor does for a wedding (module H, data-model §10, D-328). Never deleted: vendors point at it.
+model VendorCategory {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  categoryKey String  @unique @map("category_key") @db.VarChar(64)
+  name        String  @db.VarChar(255)
+  sortOrder   Int     @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  vendorsFirst Vendor[]
+  vendorsAlso  VendorCategoryLink[]
+  assignments  VendorAssignment[]
+
+  @@index([deletedAt])
+  @@map("vendor_categories")
+}
+
+/// Where AMPM stands with a vendor. An inactive or a blacklisted one can be put on no wedding.
+enum VendorStatus {
+  prospective
+  active
+  preferred
+  inactive
+  blacklisted
+
+  @@map("vendor_status")
+}
+
+/// A supplier AMPM buys from for a wedding (TW-60, TW-61, module H, D-328). `contact_name`, `phone` and `email` are
+/// RESTRICTED-CONTACT, `internal_rating` and `internal_notes` RESTRICTED-NOTES, and the document RESTRICTED-BANK:
+/// each is read through a route of its own, and none ever by a client.
+model Vendor {
+  id                    String       @id @default(uuid(7)) @db.Uuid
+  name                  String       @db.VarChar(255)
+  status                VendorStatus @default(prospective)
+  primaryCategoryId     String       @map("primary_category_id") @db.Uuid
+  descriptionClient     String?      @map("description_client") @db.Text
+  website               String?      @db.VarChar(255)
+  /// Without its @ sign.
+  instagramHandle       String?      @map("instagram_handle") @db.VarChar(30)
+  baseCity              String?      @map("base_city") @db.VarChar(255)
+  serviceArea           String?      @map("service_area") @db.VarChar(255)
+  gstin                 String?      @db.VarChar(15)
+  contactName           String?      @map("contact_name") @db.VarChar(255)
+  phone                 String?      @db.VarChar(32)
+  email                 String?      @db.VarChar(255)
+  internalRating        Int?         @map("internal_rating") @db.SmallInt
+  internalNotes         String?      @map("internal_notes") @db.Text
+  /// The latest version of the paper that says where AMPM pays them. No account number is ever a column.
+  bankDetailsDocumentId String?      @map("bank_details_document_id") @db.Uuid
+  /// The first time they became active or preferred.
+  onboardedAt           DateTime?    @map("onboarded_at") @db.Timestamptz(6)
+  /// An invented one of the demo's sample wedding: no list of AMPM's has it (D-333).
+  isDemo                Boolean      @default(false) @map("is_demo")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  primaryCategory VendorCategory       @relation(fields: [primaryCategoryId], references: [id], onDelete: Restrict)
+  otherCategories VendorCategoryLink[]
+  availability    VendorAvailability[]
+  assignments     VendorAssignment[]
+  bankDetails     Document?            @relation(fields: [bankDetailsDocumentId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270122000000): CHECKs on the rating and on onboarded_at, and a partial unique index on the name and
+  // the city of a standing vendor that is AMPM's own (20270125000000), whatever its capitals.
+  @@index([name, id])
+  @@index([primaryCategoryId])
+  @@index([status])
+  @@index([bankDetailsDocumentId])
+  @@index([deletedAt])
+  @@map("vendors")
+}
+
+/// What else a vendor does. Its links are written over as the vendor's profile changes; the audit keeps the history.
+model VendorCategoryLink {
+  id         String @id @default(uuid(7)) @db.Uuid
+  vendorId   String @map("vendor_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+
+  vendor   Vendor         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([vendorId, categoryId])
+  @@index([categoryId])
+  @@map("vendor_category_links")
+}
+
+enum VendorAvailabilityStatus {
+  available
+  tentative
+  booked
+  unavailable
+
+  @@map("vendor_availability_status")
+}
+
+/// What a vendor told AMPM of a run of days, both ends counted, who asked and when (GP-21, D-328).
+model VendorAvailability {
+  id         String                   @id @default(uuid(7)) @db.Uuid
+  vendorId   String                   @map("vendor_id") @db.Uuid
+  dateFrom   DateTime                 @map("date_from") @db.Date
+  dateTo     DateTime                 @map("date_to") @db.Date
+  status     VendorAvailabilityStatus
+  source     String?                  @db.VarChar(255)
+  note       String?                  @db.Text
+  verifiedAt DateTime                 @map("verified_at") @db.Timestamptz(6)
+  verifiedBy String                   @map("verified_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  verifier User   @relation(fields: [verifiedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270122000000): a CHECK that the days are in order.
+  @@index([vendorId, dateFrom, dateTo])
+  @@index([verifiedBy])
+  @@index([deletedAt])
+  @@map("vendor_availability")
+}
+
+/// Where a vendor stands on a wedding (permission-matrix §7, "Vendor assignment"). Keep in step with core
+/// `vendorAssignmentStatus`.
+enum VendorAssignmentStatus {
+  option
+  shortlisted
+  selected
+  contracted
+  delivering
+  completed
+  cancelled
+  declined
+
+  @@map("vendor_assignment_status")
+}
+
+/// What the family last said of a vendor. Keep in step with core `vendorClientDecision`.
+enum VendorClientDecision {
+  none
+  interested
+  shortlisted
+  selected
+  declined
+
+  @@map("vendor_client_decision")
+}
+
+/// A vendor AMPM offers a wedding for one kind of work, and what became of it (data-model §10, D-330). The family
+/// reads it from `presented_at`, and never the notes, the reason it ended or who wrote it down.
+model VendorAssignment {
+  id         String                 @id @default(uuid(7)) @db.Uuid
+  projectId  String                 @map("project_id") @db.Uuid
+  /// The function it is for; null when it is for the whole wedding.
+  functionId String?                @map("function_id") @db.Uuid
+  vendorId   String                 @map("vendor_id") @db.Uuid
+  categoryId String                 @map("category_id") @db.Uuid
+  /// CLIENT: what they would do, in AMPM's words to the family.
+  scopeText  String?                @map("scope_text") @db.Text
+  status     VendorAssignmentStatus @default(option)
+
+  clientDecision           VendorClientDecision @default(none) @map("client_decision")
+  clientDecisionAt         DateTime?            @map("client_decision_at") @db.Timestamptz(6)
+  /// Whose answer it is, whoever wrote it down.
+  clientDecisionBy         String?              @map("client_decision_by") @db.Uuid
+  /// Their words, or AMPM's note of how the answer came.
+  clientDecisionComment    String?              @map("client_decision_comment") @db.Text
+  /// Who at AMPM wrote it down for them; null when they answered themselves (P-9).
+  clientDecisionRecordedBy String?              @map("client_decision_recorded_by") @db.Uuid
+  clientDecisionEvidenceId String?              @map("client_decision_evidence_document_id") @db.Uuid
+
+  /// The family sees it from here.
+  presentedAt           DateTime? @map("presented_at") @db.Timestamptz(6)
+  presentedBy           String?   @map("presented_by") @db.Uuid
+  /// INTERNAL: when AMPM last brought it up with the family (D-333).
+  remindedAt            DateTime? @map("reminded_at") @db.Timestamptz(6)
+  /// INTERNAL: why AMPM took it off the wedding.
+  cancelReason          String?   @map("cancel_reason") @db.Text
+  internalNotes         String?   @map("internal_notes") @db.Text
+  /// CLIENT: the one AMPM would choose, of those offered for the same work (D-332).
+  isPick                Boolean   @default(false) @map("is_pick")
+  /// The family sees whom to ring at this vendor: AMPM's choice, case by case (Q4, D-335).
+  shareContact          Boolean   @default(false) @map("share_contact")
+  /// INTERNAL: who said the vendor is finished, and when.
+  completionConfirmedAt DateTime? @map("completion_confirmed_at") @db.Timestamptz(6)
+  completionConfirmedBy String?   @map("completion_confirmed_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  /// The pair, so that an option's function is one of its own wedding's.
+  weddingFunction WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  vendor          Vendor              @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  category        VendorCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  presenter       User?               @relation("VendorOptionSender", fields: [presentedBy], references: [id], onDelete: Restrict)
+  decider         User?               @relation("VendorOptionDecider", fields: [clientDecisionBy], references: [id], onDelete: Restrict)
+  recorder        User?               @relation("VendorOptionRecorder", fields: [clientDecisionRecordedBy], references: [id], onDelete: Restrict)
+  evidence        Document?           @relation(fields: [clientDecisionEvidenceId], references: [id], onDelete: Restrict)
+  finisher        User?               @relation("VendorOptionFinisher", fields: [completionConfirmedBy], references: [id], onDelete: Restrict)
+  quotes          VendorQuote[]
+  contracts       Contract[]
+  invoices        Invoice[]
+  deliverables    VendorDeliverable[]
+  proposals       VendorProposal[]
+  budgetLines     BudgetLine[]
+
+  // Raw SQL (20270123000000): CHECKs that what the family sees says what they would do, that an answer has its day
+  // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
+  // that a cancelled one has its reason; and one standing offer of a vendor for the same work of the same function.
+  // One pick for the same work of the same function (20270124000000). Reminded only of what was shown (20270125000000).
+  // A contact is shared only once the vendor is chosen, and a finished one says who finished it (20270126000000).
+  @@unique([id, projectId])
+  @@index([projectId, categoryId])
+  @@index([vendorId, status])
+  @@index([functionId, projectId])
+  @@index([categoryId])
+  @@index([presentedBy])
+  @@index([clientDecisionBy])
+  @@index([clientDecisionRecordedBy])
+  @@index([clientDecisionEvidenceId])
+  @@index([completionConfirmedBy])
+  @@index([deletedAt])
+  @@map("vendor_assignments")
+}
+
+/// Where one thing a vendor brings stands. Keep in step with core `vendorDeliverableStatus`.
+enum VendorDeliverableStatus {
+  pending
+  in_progress
+  delivered
+  accepted
+  rejected
+
+  @@map("vendor_deliverable_status")
+}
+
+/// INTERNAL: one thing a vendor brings to a wedding (data-model §10, TW-63, D-335), followed until somebody accepts it.
+model VendorDeliverable {
+  id                 String                  @id @default(uuid(7)) @db.Uuid
+  projectId          String                  @map("project_id") @db.Uuid
+  vendorAssignmentId String                  @map("vendor_assignment_id") @db.Uuid
+  /// The function it is for; null when it is for none in particular.
+  functionId         String?                 @map("function_id") @db.Uuid
+  title              String                  @db.VarChar(255)
+  dueDate            DateTime?               @map("due_date") @db.Date
+  dueTime            DateTime?               @map("due_time") @db.Time(0)
+  status             VendorDeliverableStatus @default(pending)
+  notes              String?                 @db.Text
+  deliveredAt        DateTime?               @map("delivered_at") @db.Timestamptz(6)
+  deliveredBy        String?                 @map("delivered_by") @db.Uuid
+  acceptedAt         DateTime?               @map("accepted_at") @db.Timestamptz(6)
+  acceptedBy         String?                 @map("accepted_by") @db.Uuid
+  /// What the vendor has to put right; null unless it was sent back.
+  toPutRight         String?                 @map("to_put_right") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pairs, so that it is for its own wedding's vendor and function.
+  assignment      VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  receiver        User?            @relation("VendorDeliverableReceiver", fields: [deliveredBy], references: [id], onDelete: Restrict)
+  accepter        User?            @relation("VendorDeliverableAccepter", fields: [acceptedBy], references: [id], onDelete: Restrict)
+
+  // CHECKs in raw SQL (20270126000000): a time has its day; one that came, or was accepted, says when and by whom;
+  // and one sent back says what to put right.
+  @@index([vendorAssignmentId, projectId])
+  @@index([functionId, projectId])
+  @@index([deliveredBy])
+  @@index([acceptedBy])
+  @@index([deletedAt])
+  @@map("vendor_deliverables")
+}
+
+/// RESTRICTED-FINANCE as a whole: what a vendor asks AMPM for its work on a wedding (data-model §10, TW-62, D-332).
+/// Each new one is the next version of the last. No client route reads this table.
+model VendorQuote {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  vendorAssignmentId String    @map("vendor_assignment_id") @db.Uuid
+  versionNumber      Int       @map("version_number")
+  amount             Decimal   @db.Decimal(14, 2)
+  receivedOn         DateTime  @map("received_on") @db.Date
+  validUntil         DateTime? @map("valid_until") @db.Date
+  /// What they sent, as a file.
+  documentId         String?   @map("document_id") @db.Uuid
+  internalNotes      String?   @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a quote is for its own wedding's vendor.
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  author     User             @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  document   Document?        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  proposals  VendorProposal[]
+
+  // Raw SQL (20270124000000): a CHECK that no quote is below zero.
+  @@unique([vendorAssignmentId, versionNumber])
+  @@unique([id, vendorAssignmentId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([createdBy])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("vendor_quotes")
+}
+
+/// Where one version of a vendor's proposal stands. Keep in step with core `vendorProposalStatus`.
+enum VendorProposalStatus {
+  draft
+  shared
+  revision_requested
+  accepted
+  declined
+  superseded
+  withdrawn
+
+  @@map("vendor_proposal_status")
+}
+
+/// What AMPM offers a family for one vendor's work, at the price they pay (data-model §10, TW-39, D-332). Each
+/// version is fixed once it is shared, and its approval is for that version alone (AC-09.2).
+model VendorProposal {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  projectId          String               @map("project_id") @db.Uuid
+  vendorAssignmentId String               @map("vendor_assignment_id") @db.Uuid
+  versionNumber      Int                  @map("version_number")
+  title              String               @db.VarChar(255)
+  description        String?              @db.Text
+  /// What is in the price, one thing each.
+  inclusions         String[]
+  clientAmount       Decimal              @map("client_amount") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: what it costs AMPM. Never in a client's response (A-4).
+  internalCost       Decimal?             @map("internal_cost") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: the vendor's quote it was built on.
+  quoteId            String?              @map("quote_id") @db.Uuid
+  validUntil         DateTime?            @map("valid_until") @db.Date
+  status             VendorProposalStatus @default(draft)
+  documentId         String?              @map("document_id") @db.Uuid
+  /// The line of the budget its price is for, chosen as it is shared; the family's yes writes the price there.
+  budgetLineId       String?              @map("budget_line_id") @db.Uuid
+  sharedAt           DateTime?            @map("shared_at") @db.Timestamptz(6)
+  sharedBy           String?              @map("shared_by") @db.Uuid
+  approvalId         String?              @unique @map("approval_id") @db.Uuid
+  decidedAt          DateTime?            @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy          String?              @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a proposal is for its own wedding's vendor.
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  /// The pair, so that a quote is of the same vendor for the same work.
+  quote      VendorQuote?     @relation(fields: [quoteId, vendorAssignmentId], references: [id, vendorAssignmentId], onDelete: Restrict)
+  /// The pair, so that the line is of the same wedding's budget.
+  budgetLine BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  approval   Approval?        @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  document   Document?        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  sender     User?            @relation("VendorProposalSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider    User?            @relation("VendorProposalDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270124000000): CHECKs that no amount is below zero, that one the family was shown has its day, its
+  // sender, its approval and its line of the budget, and that an answered one has its day and its person; and at
+  // most one draft, one waiting and one accepted version of the same vendor's work.
+  @@unique([vendorAssignmentId, versionNumber])
+  @@index([projectId, status])
+  @@index([vendorAssignmentId, projectId])
+  @@index([budgetLineId, projectId])
+  @@index([quoteId, vendorAssignmentId])
+  @@index([documentId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("vendor_proposals")
+}
+
+/// What a design is of (data-model §11). Keep in step with core `designCategory`.
+enum DesignCategory {
+  concept
+  moodboard
+  render
+  invitation
+  save_the_date
+  stationery
+  signage
+  other
+
+  @@map("design_category")
+}
+
+/// Where a design stands, which its versions decide (permission-matrix §7). Keep in step with core `designStatus`.
+enum DesignStatus {
+  briefing
+  in_progress
+  review
+  approved
+  archived
+
+  @@map("design_status")
+}
+
+/// Where one version of a design stands. Keep in step with core `versionStatus`.
+enum DesignVersionStatus {
+  draft
+  shared
+  revision_requested
+  approved
+  rejected
+  superseded
+  withdrawn
+
+  @@map("design_version_status")
+}
+
+/// Something AMPM designs for a wedding (data-model §11, TW-40, D-336): the décor of a function, a mood board, the
+/// invitation. The title is CLIENT once a version is shared; the brief is INTERNAL always.
+model DesignItem {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  projectId     String         @map("project_id") @db.Uuid
+  functionId    String?        @map("function_id") @db.Uuid
+  category      DesignCategory
+  title         String         @db.VarChar(255)
+  briefText     String?        @map("brief_text") @db.Text // INTERNAL
+  status        DesignStatus   @default(briefing)
+  ownerUserId   String         @map("owner_user_id") @db.Uuid
+  /// The family can see a version of it. Written with the status, never by hand.
+  clientVisible Boolean        @default(false) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that a design is for one of its own wedding's functions.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User             @relation("DesignOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  versions        DesignVersion[]
+  invitations     Invitation[]
+
+  // Unique for the pair alone: an invitation names a design of its own wedding.
+  @@unique([id, projectId])
+  // Raw SQL (20270127000000): a design that was put away is not the family's to see.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([ownerUserId])
+  @@index([deletedAt])
+  @@map("design_items")
+}
+
+/// One version of a design (data-model §11, AC-09.1, D-336). Its pictures are `media_assets` with
+/// `owner_type = design_version`. It is fixed once it is shared, and its approval is for that version alone.
+model DesignVersion {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  designItemId  String              @map("design_item_id") @db.Uuid
+  versionNumber Int                 @map("version_number")
+  summary       String?             @db.Text
+  status        DesignVersionStatus @default(draft)
+  sharedAt      DateTime?           @map("shared_at") @db.Timestamptz(6)
+  sharedBy      String?             @map("shared_by") @db.Uuid
+  approvalId    String?             @unique @map("approval_id") @db.Uuid
+  decidedAt     DateTime?           @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy     String?             @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  design   DesignItem @relation(fields: [designItemId], references: [id], onDelete: Restrict)
+  approval Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender   User?      @relation("DesignVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider  User?      @relation("DesignVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270127000000): CHECKs that one the family was shown has its day, its sender and its approval, and an
+  // answered one its day and its person; one live version of each number; and at most one draft, one waiting and one
+  // approved version of a design.
+  @@index([designItemId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("design_versions")
+}
+
+/// What an invitation is. Keep in step with core `invitationType`.
+enum InvitationType {
+  save_the_date
+  invitation
+  reminder
+  update
+
+  @@map("invitation_type")
+}
+
+/// How an invitation is meant to reach the guests. Keep in step with core `invitationChannel`.
+enum InvitationChannel {
+  whatsapp
+  email
+  sms
+  print
+
+  @@map("invitation_channel")
+}
+
+/// Where an invitation stands, which its versions decide (permission-matrix §7). Keep in step with core
+/// `invitationStatus`; what follows a sending comes with it (Phase 3).
+enum InvitationStatus {
+  draft
+  review
+  approved
+  closed
+
+  @@map("invitation_status")
+}
+
+/// Where one version of an invitation stands. Keep in step with core `versionStatus`.
+enum InvitationVersionStatus {
+  draft
+  shared
+  revision_requested
+  approved
+  rejected
+  superseded
+  withdrawn
+
+  @@map("invitation_version_status")
+}
+
+/// Something a wedding's guests will be sent (data-model §12, TW-41, D-338): the save the date, the invitation, a
+/// reminder, an update. CLIENT once a version is shared. It names no guest: sending it is Phase 3.
+model Invitation {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  projectId      String              @map("project_id") @db.Uuid
+  invitationType InvitationType      @map("invitation_type")
+  title          String              @db.VarChar(255)
+  /// The design its cards are drawn as.
+  designItemId   String?             @map("design_item_id") @db.Uuid
+  channels       InvitationChannel[]
+  status         InvitationStatus    @default(draft)
+  /// The family can see a version of it. Written with the status, never by hand.
+  clientVisible  Boolean             @default(false) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project  WeddingProject      @relation(fields: [projectId], references: [id])
+  /// The pair, so that an invitation is drawn as one of its own wedding's designs.
+  design   DesignItem?         @relation(fields: [designItemId, projectId], references: [id, projectId], onDelete: Restrict)
+  versions InvitationVersion[]
+
+  // Raw SQL (20270128000000): one that was put away is not the family's to see; it goes out some way.
+  @@index([projectId, status])
+  @@index([designItemId, projectId])
+  @@index([deletedAt])
+  @@map("invitations")
+}
+
+/// One version of an invitation (data-model §12, AC-09.7, D-338): its words, for everyone or for each side, and its
+/// pictures, which are `media_assets` with `owner_type = invitation_version`. It is fixed once it is shared, and its
+/// approval is for that version alone.
+model InvitationVersion {
+  id               String                  @id @default(uuid(7)) @db.Uuid
+  invitationId     String                  @map("invitation_id") @db.Uuid
+  versionNumber    Int                     @map("version_number")
+  summary          String?                 @db.Text
+  messageText      String?                 @map("message_text") @db.Text
+  messageTextBride String?                 @map("message_text_bride") @db.Text
+  messageTextGroom String?                 @map("message_text_groom") @db.Text
+  status           InvitationVersionStatus @default(draft)
+  sharedAt         DateTime?               @map("shared_at") @db.Timestamptz(6)
+  sharedBy         String?                 @map("shared_by") @db.Uuid
+  approvalId       String?                 @unique @map("approval_id") @db.Uuid
+  decidedAt        DateTime?               @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy        String?                 @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  approval   Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender     User?      @relation("InvitationVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider    User?      @relation("InvitationVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270128000000): the CHECKs and partial unique indexes of `design_versions`, and that the words are for
+  // everyone or for each side, and all there once the family is shown them.
+  @@index([invitationId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("invitation_versions")
 }

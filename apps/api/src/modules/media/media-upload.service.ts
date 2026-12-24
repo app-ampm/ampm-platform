@@ -27,6 +27,14 @@ interface DetectedMedia {
   readonly mimeType: string;
 }
 
+/** What a record asks of its files beyond what every file has to be. */
+export interface UploadRule {
+  /** A file that has arrived stays: another one is another asset. */
+  readonly isOnce?: boolean;
+  /** The only kinds it takes, when that is fewer than the asset's declared kind does. */
+  readonly kinds?: readonly ContentKind[];
+}
+
 /**
  * The media upload pipeline (Module N, feature 9.3b/c): the write path that turns an asset's registered row
  * into stored, scanned, derived bytes. Kept apart from MediaService (which owns CRUD, the gallery and
@@ -54,8 +62,9 @@ export class MediaUploadService {
     asset: MediaAssetRow,
     bytes: Buffer,
     actorId: string,
+    rule: UploadRule = {},
   ): Promise<MediaAssetRow> {
-    const detected = await this.detect(asset, bytes);
+    const detected = await this.detect(asset, bytes, rule);
     if (bytes.length > MAX_UPLOAD_BYTES) {
       throw errors.validation([], `File exceeds the ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB limit`);
     }
@@ -71,7 +80,7 @@ export class MediaUploadService {
     // rendition set) and demotes to `pending` + clears the derivative keys so the overwrite -> commit window
     // stays fail-closed (AC-20.3: a link minted while clean cannot serve not-yet-committed bytes). The claim
     // is released when the upload settles (commit) or fails (below); the stale TTL is the crash backstop.
-    await this.claimOrConflict(id, actorId);
+    await this.claimOrConflict(id, actorId, rule);
     try {
       const keys =
         scanStatus === "clean"
@@ -120,8 +129,12 @@ export class MediaUploadService {
    * The kind the content checks find, among those the asset's declared kind takes; a refusal is logged
    * with its rule, never what the file said, and answered with its core message (D-187 §3).
    */
-  private async detect(asset: MediaAssetRow, bytes: Buffer): Promise<DetectedMedia> {
-    const result = await inspectContent(bytes, new Set(MEDIA_CONTENT_KINDS[asset.kind]));
+  private async detect(
+    asset: MediaAssetRow,
+    bytes: Buffer,
+    { kinds = MEDIA_CONTENT_KINDS[asset.kind] }: UploadRule,
+  ): Promise<DetectedMedia> {
+    const result = await inspectContent(bytes, new Set(kinds));
     if (result.ok) return { kind: result.kind, mimeType: CONTENT_KINDS[result.kind].mimeType };
     this.logger.info("upload.refused", {
       reason: result.reason,
@@ -216,7 +229,15 @@ export class MediaUploadService {
   }
 
   /** Acquire the per-asset upload claim or refuse (slice 5c): a concurrent upload to the same asset is a 409. */
-  private async claimOrConflict(id: string, actorId: string): Promise<void> {
+  private async claimOrConflict(
+    id: string,
+    actorId: string,
+    { isOnce }: UploadRule,
+  ): Promise<void> {
+    if (isOnce) {
+      if (await this.repo.claimFirstUpload(id, actorId)) return;
+      throw errors.conflict("This picture is there already, or is on its way");
+    }
     if (!(await this.repo.claimUpload(id, actorId))) {
       throw errors.conflict("An upload is already in progress for this media asset");
     }

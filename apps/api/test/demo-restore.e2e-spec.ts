@@ -4,10 +4,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import { DEMO_USER, upsertDemoAccount, upsertDemoUser } from "../src/modules/demo/demo-baseline.js";
 import { DemoRestoreService } from "../src/modules/demo/demo-restore.service.js";
+import { restoreSampleWedding, SAMPLE_WEDDING } from "../src/modules/demo/sample-wedding.js";
 import { startApi } from "./start-api.js";
+import { makeTestWedding, removeTestWeddings } from "./wedding-fixtures.js";
 
-/** A test project id; project_members.project_id has no FK to a projects table yet (module E). */
+/** The wedding both users are put on. */
 const TEST_PROJECT = "0192f3a0-7d3e-7b1a-9c2f-0000000000e1";
+const TAG = "E2E-DemoRestore";
 
 /**
  * The nightly demo-restore end to end (feature 5.5). The centerpiece is the scoping-safety test: for
@@ -24,6 +27,8 @@ describe("Demo restore (e2e)", () => {
     ({ app } = await startApi());
     prisma = app.get(PrismaService);
     service = app.get(DemoRestoreService);
+    await removeTestWeddings(prisma, TAG);
+    await makeTestWedding(prisma, { id: TEST_PROJECT, name: TAG });
   });
 
   afterEach(async () => {
@@ -46,9 +51,11 @@ describe("Demo restore (e2e)", () => {
     // the account's primary_contact and the self contact's user_id (both ON DELETE SET NULL), so later
     // e2e files would otherwise inherit a demo account whose contact no longer resolves the demo user.
     await upsertDemoAccount(prisma);
+    await restoreSampleWedding(prisma, new Date());
   });
 
   afterAll(async () => {
+    await removeTestWeddings(prisma, TAG);
     await app.close();
   });
 
@@ -166,11 +173,18 @@ describe("Demo restore (e2e)", () => {
 
   it("records the run outcome on a job_runs row", async () => {
     await service.restore("outcome-1");
-    const run = await prisma.jobRun.findFirst({ where: { idempotencyKey: "outcome-1" } });
+    // The newest: a run is kept, those of earlier runs of this suite among them.
+    const run = await prisma.jobRun.findFirst({
+      where: { idempotencyKey: "outcome-1" },
+      orderBy: { startedAt: "desc" },
+    });
     expect(run?.jobName).toBe("demo.restore");
     expect(run?.status).toBe("succeeded");
     expect(run?.finishedAt).not.toBeNull();
-    expect(run?.detailJson).toEqual([{ table: "users", deleted: expect.any(Number), inserted: 1 }]);
+    expect(run?.detailJson).toEqual([
+      { table: "users", deleted: expect.any(Number), inserted: 1 },
+      { table: "wedding_projects", deleted: expect.any(Number), inserted: expect.any(Number) },
+    ]);
   });
 
   it("rolls back the whole reset when the baseline write fails (atomic)", async () => {
@@ -178,6 +192,8 @@ describe("Demo restore (e2e)", () => {
     await prisma.session.deleteMany({ where: { userId: DEMO_USER.id } });
     // A `demo` lead activity (user_id is ON DELETE RESTRICT) would block this hard delete; clear any.
     await prisma.leadActivity.deleteMany({ where: { userId: DEMO_USER.id } });
+    // They lead the sample wedding on paper (D-316).
+    await removeTestWeddings(prisma, SAMPLE_WEDDING.name);
     await prisma.user.delete({ where: { id: DEMO_USER.id } });
     await prisma.user.create({
       data: {

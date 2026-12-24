@@ -36,6 +36,19 @@ export interface PermissionRequirement {
    * a caller whose grant reaches every record passes without it.
    */
   readonly subject?: Subject | undefined;
+  /**
+   * A grant limited to what hotels sell, or to what vendors do (the Hotel team's "RU hotel lines"), may pass
+   * here. Declare it only when the handler narrows to the caller's own sides (`budgetReach`), so they reach
+   * those lines and no others. A caller whose grant reaches every record passes without it.
+   */
+  readonly sided?: boolean | undefined;
+  /**
+   * The route names no wedding: a list, a record found by its own id, or creating a wedding. A grant that
+   * reaches only the caller's own weddings then passes with the scope `assigned`. Declare it only when the
+   * handler narrows to that scope (`recordScope`), so the caller reads their weddings' records and no
+   * others, or puts them on the wedding it creates.
+   */
+  readonly acrossProjects?: boolean | undefined;
 }
 
 /**

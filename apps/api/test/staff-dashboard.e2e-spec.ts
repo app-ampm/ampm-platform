@@ -59,9 +59,11 @@ describe("Staff dashboard (e2e)", () => {
     expect(await shown("local:sm")).toEqual(["enquiries", "hotels", "leads", "subscriptions"]);
     expect(await shown("local:ht")).toEqual(["enquiries", "hotels", "leads"]);
     expect(await shown("local:fa")).toEqual(["enquiries", "hotels", "subscriptions"]);
-    // A PM's enquiry grant reaches their weddings only, and the queue refuses them: no card either.
-    expect(await shown("local:pm")).toEqual(["hotels", "leads"]);
-    expect((await get("local:pm", "/consultancy-admin/enquiries?waiting=ampm")).status).toBe(404);
+    // A PM's card counts the enquiries of their own weddings, as their list shows them (D-306).
+    expect(await shown("local:pm")).toEqual(["enquiries", "hotels", "leads"]);
+    expect((await dashboardOf("local:pm")).enquiries.waiting).toBe(
+      await rowsOf("local:pm", "/consultancy-admin/enquiries?waiting=ampm&limit=100"),
+    );
   });
 
   it("refuses a client", async () => {

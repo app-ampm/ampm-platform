@@ -32,6 +32,15 @@ describe("ProgressBar", () => {
     expect(screen.getByRole("progressbar")).toHaveAccessibilityValue({ now: 100 });
   });
 
+  it("draws a line at a second value, inside the track at either end", async () => {
+    await renderWithProviders(<ProgressBar value={0.2} mark={0.5} testID="bar" />);
+    expect(screen.getByTestId("bar-mark")).toHaveStyle({ left: "50%", marginLeft: -2 });
+    await screen.rerender(<ProgressBar value={0.2} mark={1.4} testID="bar" />);
+    expect(screen.getByTestId("bar-mark")).toHaveStyle({ left: "100%", marginLeft: -4 });
+    await screen.rerender(<ProgressBar value={0.2} testID="bar" />);
+    expect(screen.queryByTestId("bar-mark")).toBeNull();
+  });
+
   it("fills the first round(value × steps) segments in segmented mode", async () => {
     await renderWithProviders(<ProgressBar value={3 / 7} steps={7} size="sm" testID="rsvp" />);
     const segments = Array.from({ length: 7 }, (_, index) =>

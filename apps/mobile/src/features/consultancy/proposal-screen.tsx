@@ -5,6 +5,7 @@ import type { HotelProposalClientView } from "@ampm/core";
 import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -61,7 +62,8 @@ function CommentsCard({ proposal, isReadOnly }: ProposalProps & { readonly isRea
 function ProposalBody({ proposal }: ProposalProps) {
   const { isWide } = useWindowClass();
   const versions = useHotelProposals(proposal.enquiryId).data?.items ?? [];
-  const isReadOnly = useIsReadOnly();
+  const stop = useWeddingStops()(useHotelEnquiry(proposal.enquiryId).data?.projectId);
+  const isReadOnly = useIsReadOnly() || stop !== null;
   const paper = <ProposalPaper proposal={proposal} isOnItsPage isReadOnly={isReadOnly} />;
   const replaced = <ReplacedNote proposal={proposal} versions={versions} />;
   const changes = <ProposalChanges proposal={proposal} versions={versions} />;
@@ -70,6 +72,7 @@ function ProposalBody({ proposal }: ProposalProps) {
   if (!isWide)
     return (
       <Stack gap={4}>
+        <ReadOnlyNote stop={stop} />
         {replaced}
         {paper}
         {changes}
@@ -78,17 +81,20 @@ function ProposalBody({ proposal }: ProposalProps) {
       </Stack>
     );
   return (
-    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
-      <Stack gap={5}>
-        {comments}
-        {changes}
-      </Stack>
-      <Stack gap={5}>
-        {replaced}
-        {paper}
-        {others}
-      </Stack>
-    </Columns>
+    <Stack gap={5}>
+      <ReadOnlyNote stop={stop} />
+      <Columns ratios={[1.2, 1]} gap={5.5} align="start">
+        <Stack gap={5}>
+          {comments}
+          {changes}
+        </Stack>
+        <Stack gap={5}>
+          {replaced}
+          {paper}
+          {others}
+        </Stack>
+      </Columns>
+    </Stack>
   );
 }
 
@@ -114,7 +120,6 @@ export function ProposalScreen({ proposalId }: { readonly proposalId: string }) 
         />
       ) : (
         <KeepState key={proposal.data.id}>
-          <ReadOnlyNote />
           <ProposalBody proposal={proposal.data} />
         </KeepState>
       )}

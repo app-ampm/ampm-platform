@@ -35,7 +35,7 @@ describe("parseTransitions", () => {
     });
   });
 
-  it("§7 line 463: 'any open state' is the named set of open incident states", () => {
+  it("§7 line 475: 'any open state' is the named set of open incident states", () => {
     const [rule] = parseTransitions(
       table(
         "Incident",
@@ -72,7 +72,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 lines 486-491: the assigned staff member and the requester are actors; qualifiers are kinds", () => {
+  it("§7 lines 498-503: the assigned staff member and the requester are actors; qualifiers are kinds", () => {
     const rules = parseTransitions(
       table(
         "Client request",
@@ -113,7 +113,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 line 454: readiness is derived by the System; 'an exception needs SA' names no mover", () => {
+  it("§7 line 466: readiness is derived by the System; 'an exception needs SA' names no mover", () => {
     const rules = parseTransitions(
       table(
         "Function status and readiness",
@@ -167,7 +167,9 @@ describe("parseTransitions", () => {
     expect(() =>
       parseTransitions(table("Client request", "| under_review | answered (complaint) | SA |")),
     ).toThrow(/complaint/);
-    expect(() => parseTransitions(table("Invoice", "| draft | issued | FA |"))).toThrow(/Invoice/);
+    expect(() => parseTransitions(table("Rehearsal", "| draft | issued | FA |"))).toThrow(
+      /Rehearsal/,
+    );
     expect(() =>
       parseTransitions(table("Incident", "| open | assigned | whoever is on duty |")),
     ).toThrow(/no mover/);
@@ -177,7 +179,7 @@ describe("parseTransitions", () => {
     ).toThrow(/owner/);
   });
 
-  it("§7 line 491: stops on an indented row instead of skipping it", () => {
+  it("§7 line 503: stops on an indented row instead of skipping it", () => {
     const block = table(
       "Client request",
       "| accepted | implemented | PM (a) |",

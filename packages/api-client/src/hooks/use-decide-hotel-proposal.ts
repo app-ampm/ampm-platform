@@ -6,6 +6,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
 import { HOTEL_ENQUIRIES_QUERY_KEY, hotelEnquiryQueryKey } from "./use-hotel-enquiries";
 import { hotelProposalQueryKey, hotelProposalsQueryKey } from "./use-hotel-proposals";
 import { proposalCommentsQueryKey } from "./use-proposal-thread";
@@ -27,6 +28,8 @@ export function useDecideHotelProposal(proposalId: string, enquiryId: string) {
         schema: hotelProposalClientView,
       }),
     onSuccess: () => {
+      // On a wedding the answer went through the proposal's approval (D-317).
+      void queryClient.invalidateQueries({ queryKey: CLIENT_APPROVALS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: hotelProposalQueryKey(proposalId) });
       void queryClient.invalidateQueries({ queryKey: hotelProposalsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: hotelEnquiryQueryKey(enquiryId) });

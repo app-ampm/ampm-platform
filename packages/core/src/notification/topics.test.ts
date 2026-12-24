@@ -34,6 +34,14 @@ describe("notification topics", () => {
     ]);
   });
 
+  it("lists a switched part's topic only once it is on (D-306)", () => {
+    const keys = (features: string[]) => topicsFor("staff", features).map((topic) => topic.key);
+    expect(keys([])).not.toContain("weddings");
+    expect(keys(["weddings"])).toContain("weddings");
+    expect(topicsFor("client").map((topic) => topic.key)).not.toContain("wedding");
+    expect(topicsFor("client", ["weddings"]).map((topic) => topic.key)).toContain("wedding");
+  });
+
   it("offers WhatsApp to clients only", () => {
     const withWhatsapp = NOTIFICATION_TOPICS.filter((topic) => topic.channels.includes("whatsapp"));
     expect(withWhatsapp.every((topic) => topic.audiences.join() === "client")).toBe(true);
@@ -63,7 +71,10 @@ describe("notification topics", () => {
       "requests",
       "chat",
       "agreements",
+      "wedding",
       "enquiries",
+      "weddings",
+      "tasks",
       "leads",
     ]);
   });

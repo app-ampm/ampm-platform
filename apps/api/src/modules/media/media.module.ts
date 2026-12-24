@@ -9,6 +9,8 @@ import { MediaIntakePurgeService } from "./media-intake-purge.service.js";
 import { MediaIntakeService } from "./media-intake.service.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaService } from "./media.service.js";
+import { RecordPicturesRepository } from "./record-pictures.repository.js";
+import { RecordPictures } from "./record-pictures.service.js";
 
 /**
  * Module N — gallery media. Owns `media_assets` and its staff-management surface (feature 9.3). Exports
@@ -30,9 +32,18 @@ import { MediaService } from "./media.service.js";
     MediaIntakeRepository,
     MediaAdoptionService,
     MediaAdoptionRepository,
+    RecordPictures,
+    RecordPicturesRepository,
   ],
   // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3); MediaAdoptionService
-  // moves the adopted ones onto their hotel (D-200).
-  exports: [MediaService, MediaIntakeService, MediaAdoptionService, MediaIntakePurgeService],
+  // moves the adopted ones onto their hotel (D-200); RecordPictures keeps a record's own, which are shown to a
+  // family when the record is and never one by one (D-336).
+  exports: [
+    MediaService,
+    MediaIntakeService,
+    MediaAdoptionService,
+    MediaIntakePurgeService,
+    RecordPictures,
+  ],
 })
 export class MediaModule {}

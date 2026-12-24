@@ -2,6 +2,7 @@ import { defineStories } from "../../stories/define";
 import { SAMPLE_AMOUNTS } from "../../stories/fixtures/sample-amounts";
 import { Divider, Row, Stack } from "../layout";
 import { Text } from "../text";
+import { InternalFigure } from "./internal-figure";
 import { InternalPanel } from "./internal-panel";
 
 // Staff-screen samples (T5 rate card, T6 enquiries). A client screen never renders this panel.
@@ -47,6 +48,15 @@ export const stories = defineStories({
             confirm 60 rooms.
           </Text>
         </InternalPanel>
+      ),
+    },
+    {
+      name: "One figure, in a table's cell",
+      render: () => (
+        <Row gap={3}>
+          <InternalFigure>{SAMPLE_AMOUNTS.lawnHire}</InternalFigure>
+          <InternalFigure>14.9%</InternalFigure>
+        </Row>
       ),
     },
   ],

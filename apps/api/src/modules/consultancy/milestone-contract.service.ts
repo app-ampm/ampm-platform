@@ -24,8 +24,9 @@ const ownerOf = (milestone: BookingMilestoneRow): DocumentOwner => ({
 });
 
 /**
- * The signed contract on a `contract_signed` booking milestone (AC-05.6, D-132) — the interim contract
- * signal the enquiry's confirmed-guard reads until Module G contracts land. Access follows the owning
+ * The signed contract on a `contract_signed` booking milestone (AC-05.6, D-132): what the enquiry's
+ * confirmed-guard reads for an enquiry on no wedding, whose contract is only a paper. On a wedding the contract
+ * is a record of its own, which marks the milestone when it is signed (`BookingContracts`, D-324). Access follows the owning
  * record (security.md): both routes load the milestone in the caller's scope first (the guard already
  * checked `consultancy.booking_milestones.update` to attach, `.read` to view), and the file itself is
  * stored and served by Module N's DocumentsService. Attaching is open while the milestone is pending or

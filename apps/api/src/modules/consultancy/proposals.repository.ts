@@ -77,6 +77,7 @@ export interface ProposalStatusPatch {
   readonly decidedAt?: Date;
   readonly decidedByUserId?: string | null;
   readonly supersedesProposalId?: string;
+  readonly approvalId?: string | null;
 }
 
 /**
@@ -189,18 +190,18 @@ export class ProposalsRepository {
   }
 
   /**
-   * Compare-and-swap on the status: the proposal moves only if it still holds `expectedStatus`, so two
-   * concurrent moves (a client decision racing a staff supersede) cannot both win. Returns rows changed.
+   * Compare-and-swap on the status and the approval: the proposal moves only as the caller read it, so two
+   * concurrent moves (a client decision racing a staff supersede) cannot both win, and a client's direct
+   * answer cannot pass by an approval that was asked for meanwhile. Returns rows changed.
    */
   async updateStatus(
-    id: string,
-    expectedStatus: HotelProposalStatus,
+    { id, status, approvalId }: Pick<ProposalRow, "id" | "status" | "approvalId">,
     patch: ProposalStatusPatch,
     actorId: string,
     client: Prisma.TransactionClient,
   ): Promise<number> {
     const result = await client.hotelProposal.updateMany({
-      where: { id, status: expectedStatus },
+      where: { id, status, approvalId },
       data: { ...patch, updatedBy: actorId },
     });
     return result.count;

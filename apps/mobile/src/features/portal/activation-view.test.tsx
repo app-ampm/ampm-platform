@@ -114,23 +114,6 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     expect(await screen.findByText("Could not complete the payment")).toBeOnTheScreen();
   });
 
-  it("lets a principal with a scoped hotel set browse it before subscribing", async () => {
-    // A project member reaches their own wedding's hotels without the discovery plan. (A demo
-    // prospect gets the demo home instead: demo-home.test.tsx.)
-    const scoped = {
-      ...ME_LOCKED,
-      entitlements: {
-        ...ME_LOCKED.entitlements,
-        modules: ["hotel_discovery" as const],
-        hotelReach: ["project_hotels" as const],
-      },
-    };
-    await renderPortal(portalApi(scoped));
-    await fireEvent.press(await screen.findByRole("link", { name: "Look at them" }));
-    expect(mockPush).toHaveBeenCalledWith("/hotels");
-    expect(screen.getByText("Open every hotel for a month")).toBeOnTheScreen();
-  });
-
   it("offers the hotel requests to a client entitled to hotel assistance", async () => {
     const agreement = {
       ...ME_LOCKED,

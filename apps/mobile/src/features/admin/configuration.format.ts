@@ -65,6 +65,46 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How early AMPM reminds a client of a hotel visit or a booking step, and how long new steps share one message.",
   },
+  "approvals.policy": {
+    label: "When a family decides",
+    description:
+      "How long a wedding’s family has to answer AMPM, how early it is reminded, how many of its people must say yes, and what must be settled before a wedding gets ready.",
+  },
+  "finance.payment_reminders": {
+    label: "Reminders to pay",
+    description:
+      "How early AMPM reminds a wedding’s family of an invoice, and how often once its day has passed.",
+  },
+  "finance.bank_details": {
+    label: "The account families pay into",
+    description:
+      "What a wedding’s family reads beside an invoice you sent. Fill in all four, or leave them all empty: then they are told to ask AMPM.",
+  },
+  "finance.margin_target": {
+    label: "Our margin",
+    description:
+      "How much of a wedding’s price we mean to keep. The report on margins says which weddings leave less. Families never see it.",
+  },
+  "budget.family_view": {
+    label: "What a family sees of its budget",
+    description:
+      "They always see what they approved. This is whether they see what you plan as well. What AMPM spends never reaches them.",
+  },
+  "weddings.large_changes": {
+    label: "Large changes",
+    description:
+      "How far a wedding’s budget moves before everyone it touches is asked to look again, how long they have, and when only a Super Admin decides. A new date or place always counts.",
+  },
+  "vendors.availability": {
+    label: "When a vendor’s dates are old",
+    description:
+      "How many days AMPM counts on what a vendor said of its dates before asking them again.",
+  },
+  "vendors.confirmation": {
+    label: "When a vendor should have signed",
+    description:
+      "How many days before a wedding each vendor should have signed. After that, it shows as late.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

@@ -199,15 +199,16 @@ export const STAFF_ROWS_5_1_TO_5_7: readonly GoldenRow[] = [
     PM: assigned("CRUD"),
   }),
   // §5.6 Functions, programme and run-of-show
+  // CD and HL read the function whole; their note is on what they edit (notes.ts READINGS, slice 1f).
   row(209, "5.6", "Functions", {
     SA: "CRUD",
     SM: "R",
     HT: assigned("R"),
     PM: assigned("CRUD"),
-    CD: assigned("RU", { fields: ["theme", "dress_code"] }),
+    CD: [assigned("R"), assigned("U", { fields: ["theme", "dress_code"] })],
     VC: assigned("R"),
     RG: assigned("R"),
-    HL: assigned("RU", { fields: ["logistics_notes"] }),
+    HL: [assigned("R"), assigned("U", { fields: ["logistics_notes"] })],
     FA: "R",
   }),
   row(210, "5.6", "Programme items (shared schedule)", {

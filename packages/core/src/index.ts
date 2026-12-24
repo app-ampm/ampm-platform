@@ -2,7 +2,13 @@
  * @ampm/core: pure TypeScript shared by the apps and the API; no React, no I/O (code.md).
  */
 
-export { clientAmount, formatAmount, formatShortAmount, internalAmount } from "./money";
+export {
+  clientAmount,
+  formatAmount,
+  formatLongAmount,
+  formatShortAmount,
+  internalAmount,
+} from "./money";
 export type { ClientAmount, Currency, InternalAmount } from "./money";
 export {
   isIsoDate,
@@ -46,6 +52,17 @@ export {
 } from "./hotel-row-text";
 export { mostVenueGuests } from "./venue-guests";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
+export { GSTIN_REFUSAL, normaliseGstin } from "./gstin";
+export { INSTAGRAM_REFUSAL, normaliseInstagramHandle } from "./instagram";
+export { isVendorWordStale, vendorDayWarnings, vendorOverDays } from "./vendor-days";
+export type { VendorDays } from "./vendor-days";
+export {
+  unconfirmedWorks,
+  vendorsToRemindOf,
+  vendorsUndecided,
+  vendorWorkKey,
+} from "./vendor-works";
+export type { UnconfirmedOption, VendorAsked, VendorStanding, VendorWork } from "./vendor-works";
 export { maskPhone } from "./phone-mask";
 export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and
@@ -92,12 +109,17 @@ export type {
 } from "./hotel-row-match";
 
 export {
+  addDays,
   addMonths,
   dayInFull,
+  dayOfWeek,
+  monthInWeeks,
   monthOf,
   monthTitle,
   monthWeeks,
   readDay,
+  shortDayOfWeek,
+  weekFrom,
   WEEKDAY_NAMES,
 } from "./calendar";
 export type { CalendarMonth } from "./calendar";
@@ -110,12 +132,27 @@ export {
   hasDayPassed,
   passedWeddingDate,
   indiaDate,
+  indiaMidnight,
+  indiaMoment,
   indiaDay,
   relativeDay,
   formatShortDayRange,
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
+export { clientRequestTitle } from "./client-request-title";
+export { TASK_WHENS, taskWeekEnds, taskWhen } from "./task-days";
+export type { TaskWhen } from "./task-days";
+export {
+  CLOCK_TIME,
+  endsAfter,
+  endsNextDay,
+  intoFunction,
+  readTime,
+  spokenSpan,
+  spokenTime,
+} from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";
+export { csvCell, csvText } from "./csv";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 
 export {
@@ -133,6 +170,33 @@ export type { LogEntry, LogFields, LogLevel, LogSink, Logger, LoggerOptions } fr
 
 export { parseEnv } from "./env";
 
+export {
+  lineMargin,
+  marginPercent,
+  overPlan,
+  overspend,
+  sumBudget,
+  sumBudgetCosts,
+} from "./budget-sums";
+export {
+  askedLine,
+  askedShift,
+  costStanding,
+  isLargeAsk,
+  needsSuperAdmin,
+  reaches,
+  shiftPercent,
+  wholeBudget,
+} from "./large-change";
+export type { AskedLine, CostedChange, CostStanding, MoneyShift } from "./large-change";
+export type {
+  BudgetCostSum,
+  BudgetSum,
+  CostedLine,
+  LineMargin,
+  PricedLine,
+  SpentLine,
+} from "./budget-sums";
 export * from "./schemas";
 export * from "./schemas/upload-refusals"; // why an upload's content is refused, and its message (D-187)
 

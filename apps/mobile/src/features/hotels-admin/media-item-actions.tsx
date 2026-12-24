@@ -1,16 +1,19 @@
-import type { MediaAssetView } from "@ampm/core";
 import { Button, Row } from "@ampm/ui";
 
-import { mediaName } from "./media.format";
+import { mediaName, type MediaItem } from "./media.format";
 
-export interface MediaItemActionsProps {
-  readonly media: MediaAssetView;
-  readonly onEdit: (media: MediaAssetView) => void;
-  readonly onDelete: (media: MediaAssetView) => void;
+export interface MediaItemActionsProps<Item extends MediaItem = MediaItem> {
+  readonly media: Item;
+  readonly onEdit: (media: Item) => void;
+  readonly onDelete: (media: Item) => void;
 }
 
 /** Edit and remove for one photo or video, named after it for screen readers. */
-export function MediaItemActions({ media, onEdit, onDelete }: MediaItemActionsProps) {
+export function MediaItemActions<Item extends MediaItem>({
+  media,
+  onEdit,
+  onDelete,
+}: MediaItemActionsProps<Item>) {
   const name = mediaName(media);
   return (
     <Row>

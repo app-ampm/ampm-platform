@@ -62,15 +62,15 @@ A,project_members,Project setup,project_role,string,,"project_lead, staff, clien
 A,project_members,Project setup,client_side,string,,"bride, groom",one of the listed options; for client representatives (Q5),SA; PM (a); SM for client members,CLIENT,Optional,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_view_finance,bool,,,"true or false; configuration, true for representatives pending Q4",SA; PM (a); SM for client members,CLIENT,Optional,Gates the client finance serialisers (P-2),"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_approve,bool,,,"true or false; configuration, true for representatives",SA; PM (a); SM for client members,CLIENT,Optional,Gates approval decisions and vendor selections,"A-5 (Q5), P-2 (Q5)"
-A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,removed revokes access at once; set by the retention job after client_access_until (A-23),"A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)","A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,invited_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-13 (Q13)
 A,auth_tokens,System,user_id,uuid,FK,,references see data model,SYS,INTERNAL,At creation,—,A-13 (Q13)
-A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge",one of the listed options,SYS,INTERNAL,At creation,—,A-13 (Q13)
+A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed",one of the listed options; (D-341),SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,token_hash,string,,,"string, up to 255 characters",SYS,SECRET,At creation,—,A-13 (Q13)
-A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 10 minutes,SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
-A,auth_tokens,System,used_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,Single use; a used token is refused,A-13 (Q13)
+A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341),SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
+A,auth_tokens,System,used_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341),A-13 (Q13)
 A,auth_tokens,System,attempts,int,,,"integer, 0 or more; wrong answers against a sign-in challenge; five burn it",SYS,INTERNAL,Optional,—,A-13 (Q13)
 A,notifications,System,id,uuid,PK,,"UUID v7, generated",SYS,Recipient only,System,—,A-11 (Q11)
 A,notifications,System,recipient_type,string,,"user, guest, external",one of the listed options,SYS,Recipient only,At creation,—,A-11 (Q11)
@@ -115,7 +115,7 @@ A,audit_events,System,after_json,json,,,"valid JSON; restricted and secret field
 A,audit_events,System,ip_address,string,,,"string, up to 255 characters",SYS (append-only; never updated or deleted),INTERNAL,Optional,—,
 A,audit_events,System,occurred_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
 A,configurations,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-A,configurations,Configuration,config_key,string,UK,,"lowercase snake_case; unique; e.g. hotel.verification_policy, material_change_threshold_pct",SA,INTERNAL,At creation,—,
+A,configurations,Configuration,config_key,string,UK,,"lowercase snake_case; unique; e.g. hotel.verification_policy, weddings.large_changes",SA,INTERNAL,At creation,—,
 A,configurations,Configuration,value_json,json,,,valid JSON matching the schema registered for config_key,SA,INTERNAL,At creation,Takes effect on the next job run or request; change audited,
 A,configurations,Configuration,scope,string,,"global, project",one of the listed options,SA,INTERNAL,At creation,—,
 A,configurations,Configuration,scope_id,uuid,,,references wedding_projects when scope is project,SA,INTERNAL,Optional,—,
@@ -248,15 +248,16 @@ B,service_agreements,Engagement,status,string,,"draft, sent, accepted, active, c
 B,service_agreements,Engagement,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-4 (Q4), GP-5, GP-27"
 B,service_agreements,Engagement,accepted_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,System,—,"A-4 (Q4), GP-5, GP-27"
 B,service_agreements,Engagement,document_id,uuid,FK,,references see data model,SM; SA; HT (hotel services); PM (a),CLIENT,Before status active (signed agreement),—,"A-4 (Q4), GP-5, GP-27"
-B,payment_milestones,Engagement,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,GP-6
-B,payment_milestones,Engagement,service_agreement_id,uuid,FK,,references service_agreements,FA; SA,CLIENT,At creation,—,GP-6
-B,payment_milestones,Engagement,project_id,uuid,FK,,references wedding_projects,FA; SA,CLIENT,Optional,—,GP-6
-B,payment_milestones,Engagement,name,string,,,"string, up to 255 characters",FA; SA,CLIENT,At creation,—,GP-6
-B,payment_milestones,Engagement,due_date,date,,,date,FA; SA,CLIENT,At creation,Unpaid milestones appear on dashboards and notify the client (SPEC §8),GP-6
-B,payment_milestones,Engagement,amount,decimal,,,"numeric(14,2), 0 or more",FA; SA,CLIENT,At creation,—,GP-6
-B,payment_milestones,Engagement,currency,string,,,"ISO 4217 code, default INR (A-16)",FA; SA,CLIENT,At creation,—,GP-6
-B,payment_milestones,Engagement,status,string,,"pending, invoiced, paid, overdue, waived",one of the listed options,FA; SA,CLIENT,At creation,invoiced when an invoice is issued; paid when its payment succeeds; overdue by job,GP-6
-B,payment_milestones,Engagement,invoice_id,uuid,FK,,references invoices,SYS,CLIENT,Optional,—,GP-6
+B,payment_milestones,Engagement,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"GP-6, D-325"
+B,payment_milestones,Engagement,project_id,uuid,FK,,references wedding_projects,FA; SA,CLIENT,At creation,—,"GP-6, D-325"
+B,payment_milestones,Engagement,name,string,,,"string, up to 255 characters",FA; SA,CLIENT,At creation,—,"GP-6, D-325"
+B,payment_milestones,Engagement,amount,decimal,,,"numeric(14,2), above zero; null while it is only the rest",FA; SA,CLIENT,Before its invoice goes out,"Settled by its invoice as that goes out, and locked while it stands","GP-6, D-325"
+B,payment_milestones,Engagement,due_date,date,,,date,FA; SA,CLIENT,Before its invoice goes out,Settled by its invoice; late is worked out from it in India's day; the family is reminded before and after (SPEC §8),"GP-6, D-325"
+B,payment_milestones,Engagement,status,string,,"pending, invoiced, paid, waived","one of the listed options; (late is worked out, D-325)",SYS from its invoice and what is paid; FA and SA let it go or take that back,CLIENT,At creation,invoiced when its invoice goes out; paid when what came in covers it,"GP-6, D-325"
+B,payment_milestones,Engagement,waive_reason,text,,,"text, up to 10,000 characters; INTERNAL; why AMPM let it go",FA; SA,INTERNAL,Before status waived,—,"GP-6, D-325"
+B,payment_milestones,Engagement,reminded_at,datetime,,,timestamp (UTC); when the family was last reminded,SYS,INTERNAL,System,Written by each reminder; one by hand a day at most,"GP-6, D-325"
+B,payment_milestones,Engagement,said_paid_at,datetime,,,timestamp (UTC); when one of the family said it is paid; no payment (D-326),"CR, on an invoice that waits",CLIENT,System,Tells Finance and stops the reminders; no payment. Cleared by a payment and by the next reminder (D-326),"GP-6, D-325"
+B,payment_milestones,Engagement,said_paid_by,uuid,FK,,references users; which of them,SYS,INTERNAL,System,Whoever of the family said it (D-326),"GP-6, D-325"
 B,payments,Subscription / engagement / vendor payment,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,System,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,account_id,uuid,FK,,references client_accounts,FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,At creation,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,project_id,uuid,FK,,references wedding_projects; nullable,FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,Optional,—,"A-2 (Q2), A-4 (Q4), GP-17"
@@ -272,10 +273,10 @@ B,payments,Subscription / engagement / vendor payment,method,string,,"gateway, b
 B,payments,Subscription / engagement / vendor payment,provider,string,,,"string, up to 255 characters",SYS,CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,When method is gateway,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,provider_ref,string,,,gateway transaction id; unique,SYS,CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,When method is gateway,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,reference,string,,,"the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262)",FA; SA; SM,RESTRICTED-FINANCE,When recorded by hand,—,"A-2 (Q2), A-4 (Q4), GP-17"
-B,payments,Subscription / engagement / vendor payment,status,string,,"initiated, pending, succeeded, failed, refunded, cancelled",one of the listed options,FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,At creation,succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id,"A-2 (Q2), A-4 (Q4), GP-17"
+B,payments,Subscription / engagement / vendor payment,status,string,,"initiated, pending, succeeded, failed, refunded, cancelled",one of the listed options,FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,At creation,succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325),"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,paid_at,datetime,,,never a day still to come in India on a manual record (D-262),SYS from the gateway; FA for manual records,CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,Before status succeeded,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,recorded_by,uuid,FK,,references users,SYS (acting user),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,System,—,"A-2 (Q2), A-4 (Q4), GP-17"
-B,payments,Subscription / engagement / vendor payment,refund_of_payment_id,uuid,FK,,references payments; must be a succeeded payment; refund total never exceeds it,FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,Optional,—,"A-2 (Q2), A-4 (Q4), GP-17"
+B,payments,Subscription / engagement / vendor payment,refund_of_payment_id,uuid,FK,,references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325),FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,Optional,—,"A-2 (Q2), A-4 (Q4), GP-17"
 B,payments,Subscription / engagement / vendor payment,client_visible,bool,,,true or false; true for inbound client payments (A-4),FA; SA; SYS (gateway webhooks),CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows,Optional,true only for inbound client payments (A-4),"A-2 (Q2), A-4 (Q4), GP-17"
 B,webhook_events,Operational,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,feature 8.3
 B,webhook_events,Operational,provider,string,,,"string, up to 255 characters; e.g. razorpay",SYS,INTERNAL,At creation,—,feature 8.3
@@ -666,8 +667,8 @@ D,booking_milestones,Consultancy / booking,client_reminded_at,datetime,,,timesta
 D,booking_milestones,Consultancy / booking,status,string,,"pending, done, overdue, cancelled",one of the listed options,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,At creation,done on the confirmed milestone enables enquiry status confirmed,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,amount,decimal,,,"numeric(14,2), 0 or more",HT; SA; PM (a); FA for amounts and paid milestones,CLIENT when the client pays the hotel directly; confirm (Q4),Optional,—,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,currency,string,,,"ISO 4217 code, default INR (A-16)",HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Optional,—,A-4 (Q4) for amounts
-D,booking_milestones,Consultancy / booking,contract_id,uuid,FK,,references contracts,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Before the confirmed milestone is done,—,A-4 (Q4) for amounts
-D,booking_milestones,Consultancy / booking,document_id,uuid,FK,,references see data model,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Optional,—,A-4 (Q4) for amounts
+D,booking_milestones,Consultancy / booking,contract_id,uuid,FK,,references contracts; written only as the wedding's contract with that hotel is signed or ended,SYS,INTERNAL,"Before the confirmed milestone is done, on a wedding's enquiry",Marks the contract_signed step done; ending the contract takes it back (D-324),A-4 (Q4) for amounts
+D,booking_milestones,Consultancy / booking,document_id,uuid,FK,,references documents; the signed copy of an enquiry on no wedding (D-132),HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Optional,—,A-4 (Q4) for amounts
 E,wedding_projects,Project setup,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,code,string,UK,,generated AMPM-YYYY-NNN; unique,SYS,CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,account_id,uuid,FK,,references client_accounts,SA; SM (create); PM (a),CLIENT,At creation,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
@@ -685,7 +686,9 @@ E,wedding_projects,Project setup,currency,string,,,"ISO 4217 code, default INR (
 E,wedding_projects,Project setup,primary_service_agreement_id,uuid,FK,,references service_agreements,SA; SM (create); PM (a),INTERNAL,Optional,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,project_lead_user_id,uuid,FK,,references users,SA; SM; PM (a),CLIENT,At creation,Lead receives all project notifications,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,is_demo,bool,,,true or false; fixed at creation,SA; SM (create); PM (a),INTERNAL,Optional,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
-E,wedding_projects,Project setup,on_hold_reason,string,,,"string, up to 255 characters",SA; SM (create); PM (a),INTERNAL,Before status on_hold,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
+E,wedding_projects,Project setup,on_hold_reason,string,,,"string, up to 255 characters; internal: the team's reason",SA; SM (create); PM (a),INTERNAL,Before status on_hold,Cleared when the wedding is resumed,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
+E,wedding_projects,Project setup,on_hold_client_message,string,,,Only while status is on_hold,SA; SM (create); PM (a),CLIENT,Optional,Shown on the family's pages; cleared when the wedding is resumed,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
+E,wedding_projects,Project setup,status_before_hold,string,,,Never on_hold or closed,SYS,INTERNAL,System,"Set by a hold; the status a resume goes back to, then cleared","A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,closed_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,archived_at,datetime,,,"timestamp (UTC); A-24, set on AMPM approval (Q23)",SYS,INTERNAL,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,archived_by,uuid,FK,,references users; nullable; the approving user (Q23),SYS (acting user),CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
@@ -694,46 +697,59 @@ E,wedding_projects,Project setup,internal_notes,text,,,"text, up to 10,000 chara
 E,project_hotels,Project setup,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-18 (Q18)
 E,project_hotels,Project setup,project_id,uuid,FK,,references wedding_projects,PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
 E,project_hotels,Project setup,hotel_id,uuid,FK,,references hotels,PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
-E,project_hotels,Project setup,hotel_role,string,,"primary, overflow, venue_only",one of the listed options; (A-18),PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
-E,project_hotels,Project setup,notes,text,,,"text, up to 10,000 characters",PM (a); HT; SA,CLIENT,Optional,—,A-18 (Q18)
+E,project_hotels,Project setup,hotel_role,string,,"primary, overflow, venue_only",one of the listed options; (A-18),PM (a); HT; SA,CLIENT,At creation,A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311),A-18 (Q18)
+E,project_hotels,Project setup,notes,text,,,"text, up to 10,000 characters",PM (a); HT; SA,INTERNAL,Optional,"The team's own: left out of the family's page (CP-21, D-311)",A-18 (Q18)
 E,external_venues,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-18 (Q18)
 E,external_venues,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); SA; HL (a),CLIENT,At creation,—,A-18 (Q18)
 E,external_venues,Planning,name,string,,,"string, up to 255 characters",PM (a); SA; HL (a),CLIENT,At creation,—,A-18 (Q18)
 E,external_venues,Planning,address,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,contact_name,string,,,"string, up to 255 characters",PM (a); SA; HL (a),RESTRICTED-CONTACT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,contact_phone,string,,,"E.164 format, default +91",PM (a); SA; HL (a),RESTRICTED-CONTACT,Optional,—,A-18 (Q18)
-E,external_venues,Planning,capacity,int,,,"integer, 0 or more",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
-E,external_venues,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
+E,external_venues,Planning,capacity,int,,,"whole number, 1 to 100,000",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
+E,external_venues,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),INTERNAL,Optional,"The team's own: left out of the family's page (CP-21, D-311)",A-18 (Q18)
+E,wedding_changes,Planning,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,At creation,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,kind,string,,"wedding_dates, main_hotel, function_date, function_venue, budget_line, budget_total, client_request",one of the listed options,SYS,INTERNAL,At creation,"Decides which records it reaches, and so whose tasks it makes","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,function_id,uuid,FK,,a function of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,budget_line_id,uuid,FK,,a line of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,client_request_id,uuid,FK,,a request of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,facts_json,json,,,"by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs",SYS,INTERNAL,At creation,Takes in an earlier change of the same thing nobody had begun to look at,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,changed_by_user_id,uuid,FK,,"references users; whoever made it: the one of the family who said yes, for an amount",SYS (acting user),INTERNAL,At creation,Asked to look again only at their own records,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,given_out_at,datetime,,,timestamp (UTC); when its tasks were given out,SYS (when the action happens),INTERNAL,System,"Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,withdrawn_at,datetime,,,"timestamp (UTC); put back, or taken into a later one, before anybody looked",SYS (when the action happens),INTERNAL,System,"Set when it is put back or taken into a later one, or its wedding is closed","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,agreed_at,datetime,,,timestamp (UTC); when the family agreed to the amount that came of their request,SYS (when the action happens),INTERNAL,System,Set when the family agrees to an amount on the line; the line's page then stops saying what was promised,"A-25 (Q25), R18, D-327"
 F,function_types,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
-F,function_types,Configuration,type_key,string,UK,,"lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other",SA,CLIENT,At creation,—,
+F,function_types,Configuration,type_key,string,UK,,"lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other",SA,CLIENT,At creation,"Made from the name when a type is added, and never changes (D-313)",
 F,function_types,Configuration,name,string,,,"string, up to 255 characters",SA,CLIENT,At creation,—,
 F,function_types,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent",SA,CLIENT,Optional,—,
-F,function_types,Configuration,is_active,bool,,,true or false,SA,CLIENT,Optional,—,
+F,function_types,Configuration,is_active,bool,,,true or false,SA,CLIENT,Optional,A retired type stays on the functions that have it and is offered for no new one (D-313),
 F,functions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,function_type_id,uuid,FK,,references function_types,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,name,string,,,"string, up to 255 characters",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,function_date,date,,,date within the project range unless dates_tentative,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,"Countdown, programme, attendance invites, capacity checks","A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,start_time,time,,,time of day in the project time zone,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
-F,functions,Planning,end_time,time,,,time; after start_time,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,end_time,time,,,"time; needs start_time; earlier than it is the next morning, up to 16 hours after (D-313)",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,venue_kind,string,,"hotel_venue, external_venue, tbd",hotel_venue requires hotel_venue_id; external_venue requires external_venue_id,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
-F,functions,Planning,hotel_venue_id,uuid,FK,,references hotel_venues; nullable,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
-F,functions,Planning,external_venue_id,uuid,FK,,references external_venues; nullable,PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,hotel_venue_id,uuid,FK,,a venue in one of the wedding's hotels (D-313),PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,That hotel stays on the wedding while the function stands,"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,external_venue_id,uuid,FK,,a venue on the wedding's own list (D-313),PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,That venue stays on the wedding while the function stands,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,guest_estimate,int,,,"integer, 0 or more",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,Compared with venue capacity; replaced by confirmed attendance,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,theme,string,,,"string, up to 255 characters",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,dress_code,string,,,"string, up to 255 characters",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
-F,functions,Planning,status,string,,"planned, confirmed, cancelled",one of the listed options; (A-26),PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,status,string,,"planned, confirmed, cancelled",one of the listed options; (A-26),PM (a) confirms; PM (a) and SA cancel,CLIENT,At creation,"Cancelled is final and keeps the record, its date and its programme (AC-07.4)","A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,cancelled_at,datetime,,,timestamp (UTC); nullable; set with cancelled and with no other status (D-313),SYS,CLIENT,System,Set when it is cancelled; the family sees it (D-313),"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,readiness_status,string,,"not_started, in_progress, blocked, ready, live, completed",one of the listed options; derived from checklist (A-26),SYS from the readiness checklist; live and completed by PM (a),CLIENT,System,ready needs every required item done or excepted (A-26),"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,readiness_exception_note,text,,,"text, up to 10,000 characters; documented authorised exception (SPEC section 7)",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,INTERNAL,When an exception is authorised,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,readiness_exception_by,uuid,FK,,references users,SYS (authorising user),INTERNAL,System,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,logistics_notes,text,,,"text, up to 10,000 characters; INTERNAL, how the function is run (D-313)",PM (a); SA; HL (a),INTERNAL,Optional,"How it is run: left out of the family's page (CP-23, D-313)","A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,internal_notes,text,,,"text, up to 10,000 characters",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-26 (AM-3), AM-2, P-8 (Q10)"
 F,function_programme_items,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 F,function_programme_items,Planning,function_id,uuid,FK,,references functions,PM (a); SA; HL (a),CLIENT when client_visible,At creation,—,
 F,function_programme_items,Planning,start_time,time,,,time of day in the project time zone,PM (a); SA; HL (a),CLIENT when client_visible,At creation,—,
-F,function_programme_items,Planning,end_time,time,,,time; after start_time,PM (a); SA; HL (a),CLIENT when client_visible,Optional,—,
+F,function_programme_items,Planning,end_time,time,,,"time; earlier than start_time is past midnight, up to 16 hours after (D-313)",PM (a); SA; HL (a),CLIENT when client_visible,Optional,—,
 F,function_programme_items,Planning,title,string,,,"string, up to 255 characters",PM (a); SA; HL (a),CLIENT,At creation,—,
 F,function_programme_items,Planning,description,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,
-F,function_programme_items,Planning,client_visible,bool,,,true or false; default true,PM (a); SA; HL (a),CLIENT when client_visible,Optional,Shared programme for the client and guests,
+F,function_programme_items,Planning,client_visible,bool,,,"true or false; default true for one who may share, false for HL (a) (D-313)",PM (a); SA (the share right),CLIENT when client_visible,Optional,Shared programme for the client and guests; sharing is audited,
 F,run_of_show_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,function_id,uuid,FK,,references functions,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,sequence,int,,,"integer, 0 or more; unique within its parent",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
@@ -748,85 +764,77 @@ F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),HL (a
 F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
 G,budget_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
-G,budget_categories,Configuration,category_key,string,UK,,lowercase snake_case; unique,SA; FA,CLIENT,At creation,—,
+G,budget_categories,Configuration,category_key,string,UK,,unique; made from the name and never changed,SYS,CLIENT,At creation,—,
 G,budget_categories,Configuration,name,string,,,"string, up to 255 characters",SA; FA,CLIENT,At creation,—,
-G,budget_categories,Configuration,parent_id,uuid,FK,,references budget_categories; no cycles,SA; FA,CLIENT,Optional,—,
-G,budget_categories,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; FA,CLIENT,Optional,—,
-G,budget_categories,Configuration,is_active,bool,,,true or false,SA; FA,CLIENT,Optional,—,
+G,budget_categories,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; FA,CLIENT,At creation,—,
+G,budget_categories,Configuration,is_active,bool,,,true or false,SA; FA,CLIENT,Optional,A retired category stays on the lines that have it; no other line can take it,
 G,budget_lines,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,function_id,uuid,FK,,references functions; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,function_id,uuid,FK,,a function of the same wedding,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,category_id,uuid,FK,,references budget_categories,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,title,string,,,"string, up to 255 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,description,text,,,"text, up to 10,000 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,estimate_amount,decimal,,,"numeric(14,2), 0 or more; planning estimate",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,Client budget summary; estimate change beyond the threshold sets a material flag (A-25),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,approved_amount,decimal,,,"numeric(14,2), 0 or more; locked by approval",SYS from the approval that locked it; FA override is audited,CLIENT,Before status approved,Locked by approval; later changes go through a change request,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,estimate_amount,decimal,,,0 or more; fixed while the family decides on it,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,"Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327)","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,approved_amount,decimal,,,"numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it","SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override",CLIENT,Before status approved,"Locked by approval; a new amount goes to the family again, and this one stands until they agree","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,actual_amount,decimal,,,"numeric(14,2), 0 or more; amount billed to the client",FA; SA,CLIENT,Optional,Client variance = actual minus approved (SPEC §9),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,internal_cost_estimate,decimal,,,"numeric(14,2), 0 or more; (A-4)",PM (a); VC (a); HT; FA,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,internal_cost_actual,decimal,,,"numeric(14,2), 0 or more; (A-4)",FA; SYS from cost entries,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,currency,string,,,"ISO 4217 code, default INR (A-16)",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,status,string,,"draft, proposed, approved, committed, invoiced, paid, closed",one of the listed options,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,hotel_enquiry_id,uuid,FK,,references hotel_enquiries; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,approval_id,uuid,FK,,references approvals; nullable,SYS,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,client_visible,bool,,,true or false,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,Sharing audited; hidden lines are excluded from the client summary,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,reviewed_amount,decimal,,,"numeric(14,2), 0 or more; INTERNAL; the agreed amount the team last planned around (D-327)",SYS,INTERNAL,Optional,The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,internal_cost_estimate,decimal,,,0 or more,PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,status,string,,"draft, proposed, approved, committed, invoiced, paid, closed",one of the listed options,SYS,CLIENT when client_visible,At creation,"proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable; the vendor whose price the family agreed to for it (D-332),SYS,INTERNAL,Optional,The vendor whose price the family agreed to for the line (D-332),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,hotel_proposal_id,uuid,FK,,an accepted proposal on the same wedding; one line for each,SYS,INTERNAL,Optional,"Makes the line, shared and approved at the proposal's price; opens its enquiry","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,contract_id,uuid,FK,,"a contract of the same wedding, with the line's own side; one at a time",Whoever may change the contract,RESTRICTED-FINANCE,Optional,Signing the contract commits the line; ending it frees it (D-324),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,side,string,,"hotel, vendor",hotel or vendor,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,INTERNAL,Optional,Decides whether HT or VC works on the line; neither can move it out of their own reach,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,approval_id,uuid,FK,,"references approvals; nullable, unique; the approval whose yes set approved_amount",SYS,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,client_visible,bool,,,true or false,PM (a); FA; SA,CLIENT when client_visible,Optional,Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,internal_notes,text,,,"text, up to 10,000 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,cost_entries,Execution / closure,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,A-4 (Q4)
-G,cost_entries,Execution / closure,project_id,uuid,FK,,references wedding_projects,FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
-G,cost_entries,Execution / closure,budget_line_id,uuid,FK,,references budget_lines,FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
-G,cost_entries,Execution / closure,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,Optional,—,A-4 (Q4)
-G,cost_entries,Execution / closure,description,text,,,"text, up to 10,000 characters; whole table",FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
-G,cost_entries,Execution / closure,amount,decimal,,,"numeric(14,2), 0 or more",FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,Summed into budget_lines.internal_cost_actual and final accounts,A-4 (Q4)
-G,cost_entries,Execution / closure,currency,string,,,"ISO 4217 code, default INR (A-16)",FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
-G,cost_entries,Execution / closure,incurred_at,date,,,date,FA; PM (a); VC (a),RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
-G,cost_entries,Execution / closure,invoice_id,uuid,FK,,"references invoices; nullable, vendor invoice",FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,Optional,—,A-4 (Q4)
-G,cost_entries,Execution / closure,payment_id,uuid,FK,,"references payments; nullable, outbound payment",FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,Optional,—,A-4 (Q4)
+G,budget_line_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,budget_line_id,uuid,FK,,references budget_lines,SYS,CLIENT,At creation,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,version_number,int,,,integer from 1; unique within the line,SYS,CLIENT,At creation,A new version supersedes earlier approvals (SPEC §12),"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,title,string,,,"string, up to 255 characters; as it was asked",SYS,CLIENT,At creation,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,description,text,,,"text, up to 10,000 characters; as it was asked",SYS,CLIENT,Optional,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,amount,decimal,,,0 or more; the line's planned amount as it then stood,SYS,CLIENT,At creation,Becomes budget_lines.approved_amount with the family's yes,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,approval_id,uuid,FK,,"references approvals; nullable, unique; set as the version is written",SYS,CLIENT,Optional,—,"A-5 (Q5), SPEC §12 version lock"
+G,cost_entries,Planning onwards,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,A-4 (Q4)
+G,cost_entries,Planning onwards,project_id,uuid,FK,,references wedding_projects,"FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
+G,cost_entries,Planning onwards,budget_line_id,uuid,FK,,references budget_lines,"FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
+G,cost_entries,Planning onwards,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,"FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,Optional,—,A-4 (Q4)
+G,cost_entries,Planning onwards,description,text,,,"text, up to 10,000 characters; whole table","FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
+G,cost_entries,Planning onwards,amount,decimal,,,"numeric(14,2), above zero","FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,At creation,"Added up as what was spent on the line, and into the final accounts",A-4 (Q4)
+G,cost_entries,Planning onwards,incurred_at,date,,,date; not ahead of today in India,"FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none",RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
+G,cost_entries,Planning onwards,invoice_id,uuid,FK,,a received invoice of the same wedding; one standing cost each,SYS,RESTRICTED-FINANCE,Optional,"Written, changed and taken off with that invoice, never alone (D-325)",A-4 (Q4)
 G,contracts,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,System,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,project_id,uuid,FK,,references wedding_projects; nullable for account-level client contracts,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,party_type,string,,"client, vendor, hotel",one of the listed options,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,party_id,uuid,,,"references client_accounts, vendors or hotels per party_type",FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,hotel_enquiry_id,uuid,FK,,references hotel_enquiries; nullable,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,title,string,,,"string, up to 255 characters",FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,amount,decimal,,,"numeric(14,2), 0 or more",FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,currency,string,,,"ISO 4217 code, default INR (A-16)",FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,start_date,date,,,date,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,end_date,date,,,date; not before start_date,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,status,string,,"draft, sent, signed, active, completed, terminated",one of the listed options,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,signed moves linked budget lines to committed and vendor assignments to contracted; audited,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,signed_at,datetime,,,timestamp (UTC),FA; VC; HT,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Before status signed,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,document_id,uuid,FK,,references see data model,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Before status signed,—,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,client_visible,bool,,,true only when party_type is client,FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,Sharing audited,"A-4 (Q4), P-3 (Q4)"
-G,contracts,Approvals,internal_notes,text,,,"text, up to 10,000 characters",FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a),RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), P-3 (Q4)"
-G,invoices,Approvals / closure,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,System,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,account_id,uuid,FK,,references client_accounts,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,project_id,uuid,FK,,references wedding_projects; nullable,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,direction,string,,"issued_to_client, received_from_vendor, received_from_hotel",one of the listed options; (GP-17),FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,counterparty_type,string,,,"string, up to 255 characters",FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,counterparty_id,uuid,,,"references client_accounts, vendors or hotels per counterparty_type",FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,invoice_number,string,UK,,sequential per financial year; unique; assigned at issue,SYS,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,System at issue,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,issue_date,date,,,date,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,due_date,date,,,date; not before issue_date,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,Overdue by job; dashboards and client notice,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,subtotal_amount,decimal,,,"numeric(14,2), 0 or more",FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,tax_rate,decimal,,,percentage 0 to 100 with 2 decimals,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,tax_amount,decimal,,,subtotal multiplied by tax_rate,SYS,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,total_amount,decimal,,,subtotal plus tax,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,currency,string,,,"ISO 4217 code, default INR (A-16)",FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,supplier_gstin,string,,,15-character GSTIN format,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,When GST invoicing is enabled (Q16),—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,recipient_gstin,string,,,15-character GSTIN format,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,place_of_supply,string,,,Indian state code,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,When GST invoicing is enabled (Q16),—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,status,string,,"draft, issued, partially_paid, paid, overdue, cancelled, credited",one of the listed options,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,At creation,issued notifies the client and sets the milestone invoiced; paid from payments; overdue by job,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,payment_milestone_id,uuid,FK,,references payment_milestones; nullable,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,document_id,uuid,FK,,references see data model,SYS,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Before status issued (generated PDF),—,"A-16 (Q16), GP-17, GP-18"
-G,invoices,Approvals / closure,client_visible,bool,,,true only when direction is issued_to_client,FA; SA; VC (a) and HT for received invoices,CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise,Optional,Sharing change audited; switches the client serialiser,"A-16 (Q16), GP-17, GP-18"
-G,invoice_lines,Approvals / closure,id,uuid,PK,,"UUID v7, generated",SYS,Same class as the invoice,System,—,
-G,invoice_lines,Approvals / closure,invoice_id,uuid,FK,,references invoices,FA; SA,Same class as the invoice,At creation,—,
-G,invoice_lines,Approvals / closure,description,text,,,"text, up to 10,000 characters",FA; SA,Same class as the invoice,At creation,—,
-G,invoice_lines,Approvals / closure,budget_line_id,uuid,FK,,references budget_lines; nullable,FA; SA,Same class as the invoice,Optional,—,
-G,invoice_lines,Approvals / closure,hsn_sac_code,string,,,4 to 8 digits,FA; SA,Same class as the invoice,When GST invoicing is enabled (Q16),—,
-G,invoice_lines,Approvals / closure,quantity,decimal,,,"numeric, more than 0",FA; SA,Same class as the invoice,At creation,—,
-G,invoice_lines,Approvals / closure,unit_amount,decimal,,,"numeric(14,2), 0 or more",FA; SA,Same class as the invoice,At creation,—,
-G,invoice_lines,Approvals / closure,tax_rate,decimal,,,percentage 0 to 100,FA; SA,Same class as the invoice,Optional,—,
-G,invoice_lines,Approvals / closure,line_total,decimal,,,quantity multiplied by unit_amount plus tax,FA; SA,Same class as the invoice,At creation,—,
+G,contracts,Approvals,project_id,uuid,FK,,references wedding_projects,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,party_type,string,,"client, vendor, hotel",one of the listed options,"Set as it is written, never changed",CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,hotel_id,uuid,FK,,one of the wedding's hotels; null for any other contract,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,For a hotel contract,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,vendor_name,string,,,"string, up to 255 characters; null for any other contract",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,For a vendor contract,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,vendor_assignment_id,uuid,FK,,"a vendor of the same wedding the family chose; null for a hotel, and for a vendor named by hand",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,"Signing moves the vendor to contracted, and ending the last signed one back to selected (D-335)","A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,hotel_enquiry_id,uuid,FK,,the wedding's open enquiry with that hotel,SYS,INTERNAL,Optional,Its contract_signed step is done once this is signed (D-324),"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,title,string,,,"string, up to 255 characters",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,amount,decimal,,,"numeric(14,2), 0 or more; settled once signed",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,start_date,date,,,date; nullable,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,end_date,date,,,date; not before start_date,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,status,string,,"draft, sent, signed, active, completed, terminated",one of the listed options,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,At creation,"signed moves the budget lines it pays for to committed, each approved first, and vendor assignments to contracted; terminated frees them; audited","A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,signed_at,date,,,date; not ahead of today in India,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Before status signed,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,document_id,uuid,FK,,references see data model; the paper; needed before it is signed,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Before status signed,Each new paper is the next version of the document,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,end_reason,text,,,"text, up to 10,000 characters; ; why it was ended",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,RESTRICTED-FINANCE,Before status terminated,—,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,client_visible,bool,,,true only when party_type is client,SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts,Optional,Sharing audited,"A-4 (Q4), P-3 (Q4)"
+G,contracts,Approvals,internal_notes,text,,,"text, up to 10,000 characters",SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), P-3 (Q4)"
+G,invoices,Planning onwards,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,System,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,project_id,uuid,FK,,references wedding_projects,FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,direction,string,,"issued_to_client, received_from_vendor, received_from_hotel",one of the listed options; (GP-17),"Set as it is written, never changed",CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,payment_milestone_id,uuid,FK,,a milestone of the same wedding with no other standing invoice; null for a received one,FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,For an invoice to the client,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,hotel_id,uuid,FK,,one of the wedding's hotels; null for any other,FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,For a hotel's invoice,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,vendor_name,string,,,"string, up to 255 characters; null for any other",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,For a vendor's invoice,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,vendor_assignment_id,uuid,FK,,"a vendor of the same wedding the family chose; null for any other, and for a vendor named by hand (D-335)",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,Optional,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,invoice_number,string,,,"from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,issue_date,date,,,date,FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,due_date,date,,,date; not before issue_date,FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,"Late is worked out from it, never stored","A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,total_amount,decimal,,,"numeric(14,2), above zero, tax included",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,status,string,,"draft, issued, partially_paid, paid, cancelled","one of the listed options; (late is worked out, D-325)",FA and SA send and cancel; SYS from what is paid,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,At creation,issued tells the client and sets the milestone invoiced; partially_paid and paid follow the money; cancelled lets the milestone go back,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,sent_at,datetime,,,timestamp (UTC); when it went to the family; null on a received one,SYS,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,System,Written as it goes to the family; null on a received one,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,document_id,uuid,FK,,"references documents; a PDF, or a picture of a received one",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,Before it goes to the family,Each new file is the next version of the document,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,cancel_reason,text,,,"text, up to 10,000 characters",FA; SA; VC (a) and HT write down received invoices of their own side,RESTRICTED-FINANCE,Before status cancelled,—,"A-16 (Q16), GP-17, GP-18, D-325"
+G,invoices,Planning onwards,internal_notes,text,,,"text, up to 10,000 characters",FA; SA; VC (a) and HT write down received invoices of their own side,RESTRICTED-FINANCE,Optional,"Never serialised to client, guest or demo principals","A-16 (Q16), GP-17, GP-18, D-325"
 G,project_final_accounts,Closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
 G,project_final_accounts,Closure,project_id,uuid,FK,,references wedding_projects,FA; SA; PM (a) compiles,INTERNAL,At creation,—,"A-4 (Q4), P-3 (Q4)"
 G,project_final_accounts,Closure,total_client_billed,decimal,,,"numeric(14,2), 0 or more",SYS,CLIENT (closing statement),Optional,Sum of issued client invoices,"A-4 (Q4), P-3 (Q4)"
@@ -839,12 +847,12 @@ G,project_final_accounts,Closure,reconciled_by,uuid,FK,,references users,SYS (ac
 G,project_final_accounts,Closure,approved_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
 G,project_final_accounts,Closure,document_id,uuid,FK,,references see data model,FA; SA; PM (a) compiles,INTERNAL,Optional,—,"A-4 (Q4), P-3 (Q4)"
 H,vendor_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
-H,vendor_categories,Configuration,category_key,string,UK,,"lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other",SA; VC,CLIENT,At creation,—,
+H,vendor_categories,Configuration,category_key,string,UK,,"lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other",SYS,CLIENT,At creation,Made from the name when it is added; never changes,
 H,vendor_categories,Configuration,name,string,,,"string, up to 255 characters",SA; VC,CLIENT,At creation,—,
-H,vendor_categories,Configuration,parent_id,uuid,FK,,references vendor_categories; no cycles,SA; VC,CLIENT,Optional,—,
-H,vendor_categories,Configuration,is_active,bool,,,true or false,SA; VC,CLIENT,Optional,—,
+H,vendor_categories,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent; where it stands in the lists",SA; VC,CLIENT,Optional,—,
+H,vendor_categories,Configuration,is_active,bool,,,true or false,SA; VC,CLIENT,Optional,A retired one keeps its vendors and is offered to no other,
 H,vendors,Vendor onboarding,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
-H,vendors,Vendor onboarding,name,string,,,"string, up to 255 characters; when presented",VC; SA,CLIENT,At creation,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
+H,vendors,Vendor onboarding,name,string,,,"the only one of its name in its city, whatever the capitals",VC; SA,CLIENT,At creation,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,primary_category_id,uuid,FK,,references vendor_categories,VC; SA,CLIENT,At creation,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,description_client,text,,,"text, up to 10,000 characters",VC; SA,CLIENT,Before the vendor is presented to a client,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,contact_name,string,,,"string, up to 255 characters",VC; SA,RESTRICTED-CONTACT,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
@@ -858,18 +866,19 @@ H,vendors,Vendor onboarding,status,string,,"prospective, active, preferred, inac
 H,vendors,Vendor onboarding,internal_rating,int,,,integer 1 to 5,VC; SA,RESTRICTED-NOTES,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,internal_notes,text,,,"text, up to 10,000 characters",VC; SA,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,gstin,string,,,15-character GSTIN format,VC; SA,INTERNAL,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
-H,vendors,Vendor onboarding,bank_details_document_id,uuid,FK,,references documents,VC; SA,RESTRICTED-BANK,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
-H,vendors,Vendor onboarding,onboarded_at,datetime,,,timestamp (UTC),VC,INTERNAL,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
+H,vendors,Vendor onboarding,bank_details_document_id,uuid,FK,,references documents; a PDF or a picture,FA,RESTRICTED-BANK,Optional,Each new paper is the next version of the document,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
+H,vendors,Vendor onboarding,onboarded_at,datetime,,,timestamp (UTC),SYS,INTERNAL,Optional,Set the first time the vendor turns active or preferred,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
+H,vendors,Vendor onboarding,is_demo,bool,,,true or false; fixed at creation,SYS,INTERNAL,Optional,The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333),"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendor_category_links,Vendor onboarding,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 H,vendor_category_links,Vendor onboarding,vendor_id,uuid,FK,,references vendors,VC; SA,CLIENT,At creation,—,
 H,vendor_category_links,Vendor onboarding,category_id,uuid,FK,,references vendor_categories,VC; SA,CLIENT,At creation,—,
 H,vendor_availability,Vendor onboarding / planning,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,GP-21
 H,vendor_availability,Vendor onboarding / planning,vendor_id,uuid,FK,,references vendors,VC; SA,INTERNAL,At creation,—,GP-21
 H,vendor_availability,Vendor onboarding / planning,date_from,date,,,date,VC; SA,INTERNAL,At creation,—,GP-21
-H,vendor_availability,Vendor onboarding / planning,date_to,date,,,date; not before date_from,VC; SA,INTERNAL,At creation,—,GP-21
+H,vendor_availability,Vendor onboarding / planning,date_to,date,,,on or after date_from; not over yet when it is written down,VC; SA,INTERNAL,At creation,—,GP-21
 H,vendor_availability,Vendor onboarding / planning,status,string,,"available, tentative, booked, unavailable",one of the listed options; (GP-21),VC; SA,INTERNAL,At creation,booked windows warn when the vendor is assigned to an overlapping function,GP-21
-H,vendor_availability,Vendor onboarding / planning,verified_at,datetime,,,timestamp (UTC),VC,INTERNAL,Optional,Stale after the configured age (BIZ rule 6),GP-21
-H,vendor_availability,Vendor onboarding / planning,verified_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,GP-21
+H,vendor_availability,Vendor onboarding / planning,verified_at,datetime,,,timestamp (UTC),SYS,INTERNAL,Optional,When the days or the answer were last heard or said to be still so; old after vendors.availability.maxAgeDays (D-328),GP-21
+H,vendor_availability,Vendor onboarding / planning,verified_by,uuid,FK,,references users,SYS,INTERNAL,System,Whoever wrote it down or said it is still so,GP-21
 H,vendor_availability,Vendor onboarding / planning,source,string,,,"string, up to 255 characters",VC; SA,INTERNAL,Optional,—,GP-21
 H,vendor_availability,Vendor onboarding / planning,note,text,,,"text, up to 10,000 characters",VC; SA,INTERNAL,Optional,—,GP-21
 H,vendor_assignments,Planning (presenting options),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
@@ -879,52 +888,63 @@ H,vendor_assignments,Planning (presenting options),vendor_id,uuid,FK,,references
 H,vendor_assignments,Planning (presenting options),category_id,uuid,FK,,references vendor_categories,"VC; PM (a); SA; client decision by CO, CA",CLIENT once presented_at is set,At creation,—,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),scope_text,text,,,"text, up to 10,000 characters","VC; PM (a); SA; client decision by CO, CA",CLIENT,Before presented,—,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),status,string,,"option, shortlisted, selected, contracted, delivering, completed, cancelled, declined",one of the listed options,"VC; PM (a); SA; client decision by CO, CA",CLIENT once presented_at is set,At creation,Per §7; selected links the vendor to the project; completed needs every deliverable accepted,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),client_decision,string,,"none, interested, shortlisted, selected, declined",one of the listed options; (SPEC section 5),"CO, CA; VC or PM (a) recording the decision",CLIENT once presented_at is set,At creation,selected moves status to selected; declined closes the option,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),client_decision,string,,"none, interested, shortlisted, selected, declined",one of the listed options; (SPEC section 5),"CO, CA; VC, PM (a) or SA recording the decision, a yes by PM (a) or SA alone",CLIENT once presented_at is set,At creation,selected moves status to selected; declined closes the option,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),client_decision_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),client_decision_by,uuid,FK,,references users,SYS (acting user),CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),client_decision_by,uuid,FK,,references users; whose answer it is,SYS (acting user),CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),client_decision_comment,text,,,"Up to 2,000 characters: their words, or how the answer came","VC; PM (a); SA; client decision by CO, CA",CLIENT,Optional,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),client_decision_recorded_by,uuid,FK,,references users; who at AMPM wrote it down; null when they answered themselves (P-9),SYS,INTERNAL,System,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),client_decision_evidence_document_id,uuid,FK,,A recorded decision has a comment or this (P-9),"VC; PM (a); SA; client decision by CO, CA",INTERNAL,Optional,—,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),presented_at,datetime,,,timestamp (UTC); sees the option from here,SYS when the option is shared,CLIENT,System,Makes the option client-visible,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),contract_id,uuid,FK,,references contracts; nullable,SYS,INTERNAL,Optional,—,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),completion_confirmed_at,datetime,,,timestamp (UTC); vendor completion for closure,SYS,INTERNAL,System,Closure checklist vendor completion item,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),completion_confirmed_by,uuid,FK,,references users,SYS (acting user),CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),share_contact,bool,,,true or false; true only in an AMPM-approved case (Q4),"VC; PM (a); SA; client decision by CO, CA",CLIENT once presented_at is set,Optional,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),presented_by,uuid,FK,,references users,SYS,INTERNAL,System,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),cancel_reason,text,,,"Up to 1,000 characters",VC; PM (a); SA,INTERNAL,When cancelled,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),is_pick,bool,,,One at most for the same work,VC; PM (a); SA,CLIENT,Optional,Marking one takes the mark off the other,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),reminded_at,datetime,,,Only once presented,SYS,INTERNAL,System,Set on every option still to choose when the family is reminded; once a day at most (D-333),"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),completion_confirmed_at,datetime,,,"Everything the vendor was to bring is accepted, and a contract is signed",PM (a),INTERNAL,System,Closure checklist vendor completion item (D-335),"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),completion_confirmed_by,uuid,FK,,references users; INTERNAL,SYS,INTERNAL,System,—,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),share_contact,bool,,,"Only for a vendor the family chose, with a phone or an email",VC; SA,INTERNAL,Optional,The family reads the vendor's contact on its page of that vendor; ends when the vendor comes off the wedding (D-335),"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),internal_notes,text,,,"text, up to 10,000 characters","VC; PM (a); SA; client decision by CO, CA",RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_quotes,Planning,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,vendor_id,uuid,FK,,references vendors,VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
 H,vendor_quotes,Planning,project_id,uuid,FK,,references wedding_projects,VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",VC; SA,RESTRICTED-FINANCE,At creation,A new version supersedes earlier approvals (SPEC §12),"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,amount,decimal,,,"numeric(14,2), 0 or more; whole table, raw quote to AMPM",VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,currency,string,,,"ISO 4217 code, default INR (A-16)",VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,received_at,datetime,,,timestamp (UTC),VC,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,valid_until,date,,,date,VC; SA,RESTRICTED-FINANCE,Optional,Expired quotes flagged,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,document_id,uuid,FK,,references see data model,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_quotes,Planning,status,string,,"received, shortlisted, selected, rejected, expired",one of the listed options,VC; SA,RESTRICTED-FINANCE,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,"A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; of the same wedding; the vendor is that option's,VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option",VC; SA,RESTRICTED-FINANCE,At creation,A new version supersedes earlier approvals (SPEC §12),"A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,amount,decimal,,,0 or more,VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,received_on,date,,,Not a day to come,VC; SA,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,valid_until,date,,,On or after received_on,VC; SA,RESTRICTED-FINANCE,Optional,"Past it, the quote says it is no longer good","A-4 (Q4), P-3 (Q4)"
+H,vendor_quotes,Planning,document_id,uuid,FK,,references see data model; what the vendor sent,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4), P-3 (Q4)"
 H,vendor_quotes,Planning,internal_notes,text,,,"text, up to 10,000 characters",VC; SA,RESTRICTED-FINANCE,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), P-3 (Q4)"
 H,vendor_proposals,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,project_id,uuid,FK,,references wedding_projects,VC; PM (a); SA,CLIENT when shared,At creation,—,"A-4 (Q4), P-3 (Q4)"
 H,vendor_proposals,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments,VC; PM (a); SA,CLIENT when shared,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",VC; PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option",VC; PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),"A-4 (Q4), P-3 (Q4)"
 H,vendor_proposals,Planning,title,string,,,"string, up to 255 characters",VC; PM (a); SA,CLIENT,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,description_client,text,,,"text, up to 10,000 characters",VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,inclusions_text,text,,,"text, up to 10,000 characters",VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,client_visible_amount,decimal,,,"numeric(14,2), 0 or more; (A-4)",VC; PM (a); SA,CLIENT,Before status shared,Client budget and approval,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,internal_cost,decimal,,,"numeric(14,2), 0 or more; (A-4)",VC; PM (a); SA,RESTRICTED-FINANCE,Before status shared (margin check),Margin report,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,currency,string,,,"ISO 4217 code, default INR (A-16)",VC; PM (a); SA,CLIENT when shared,At creation,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,status,string,,"draft, shared, revision_requested, accepted, declined, superseded",one of the listed options,VC; PM (a); SA,CLIENT when shared,At creation,shared notifies approvers; accepted locks the version and creates or updates the budget line; superseded on a new version,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,shared_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,decided_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,decided_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,document_id,uuid,FK,,references see data model,VC; PM (a); SA,CLIENT when shared,Before status shared,—,"A-4 (Q4), P-3 (Q4)"
-H,vendor_proposals,Planning,supersedes_proposal_id,uuid,FK,,references vendor_proposals,SYS,CLIENT when shared,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,description,text,,,"text, up to 10,000 characters",VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,inclusions,text,,,"At most 30, up to 300 characters each",VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,client_amount,decimal,,,0 or more,VC; PM (a); SA,CLIENT,At creation,The budget line's approved amount with the family's yes,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,internal_cost,decimal,,,0 or more,VC; SA,RESTRICTED-FINANCE,Optional,The budget line's cost with the family's yes; the margin,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,quote_id,uuid,FK,,A quote of the same option,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,valid_until,date,,,Not over when it is shared; no answer is asked for after it,VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,status,string,,"draft, shared, revision_requested, accepted, declined, superseded, withdrawn",one of the listed options,SYS,CLIENT when shared,At creation,"shared asks the family; accepted locks the version, chooses the vendor and approves the budget line; superseded by a newer version, or by another vendor's price for the same line","A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,document_id,uuid,FK,,references see data model; optional,VC; PM (a); SA,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,budget_line_id,uuid,FK,,A line of the same wedding that no other vendor was agreed for; a new one is planned for it,VC; PM (a); SA,INTERNAL,When shared,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,shared_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,shared_by,uuid,FK,,references users,SYS,INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,approval_id,uuid,FK,,references approvals; unique; the question it is to the family,SYS,CLIENT when shared,Optional,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
+H,vendor_proposals,Planning,decided_by,uuid,FK,,references users; whose answer it was,SYS,CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
 H,vendor_deliverables,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-H,vendor_deliverables,Approvals,vendor_assignment_id,uuid,FK,,references vendor_assignments,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,At creation,—,
-H,vendor_deliverables,Approvals,function_id,uuid,FK,,references functions; nullable,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,—,
+H,vendor_deliverables,Approvals,project_id,uuid,FK,,references wedding_projects,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,—,
+H,vendor_deliverables,Approvals,vendor_assignment_id,uuid,FK,,references vendor_assignments; of the same wedding,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,At creation,—,
+H,vendor_deliverables,Approvals,function_id,uuid,FK,,"references functions; nullable, of the same wedding",VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,—,
 H,vendor_deliverables,Approvals,title,string,,,"string, up to 255 characters",VC; PM (a); SA; HL (a) marks delivered,INTERNAL,At creation,—,
-H,vendor_deliverables,Approvals,due_at,datetime,,,timestamp (UTC),VC; PM (a),INTERNAL,Optional,Overdue items appear on dashboards (SPEC §8),
-H,vendor_deliverables,Approvals,status,string,,"pending, in_progress, delivered, accepted, rejected",one of the listed options,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,At creation,"accepted by PM (a); when all are accepted, completion_confirmed_at is set on the assignment",
-H,vendor_deliverables,Approvals,accepted_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
-H,vendor_deliverables,Approvals,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,
+H,vendor_deliverables,Approvals,due_date,date,,,date; may be a day that has gone,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,"Late is worked out from it, never stored",
+H,vendor_deliverables,Approvals,due_time,time,,,Only with a day; India's time,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,—,
+H,vendor_deliverables,Approvals,status,string,,"pending, in_progress, delivered, accepted, rejected",one of the listed options,VC; PM (a); SA; HL (a) marks delivered,INTERNAL,At creation,Per §7; accepted and sent back by PM (a) alone; the first under way moves a contracted vendor to delivering (D-335),
 H,vendor_deliverables,Approvals,notes,text,,,"text, up to 10,000 characters",VC; PM (a); SA; HL (a) marks delivered,INTERNAL,Optional,—,
+H,vendor_deliverables,Approvals,delivered_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
+H,vendor_deliverables,Approvals,delivered_by,uuid,FK,,references users; who saw it come,SYS,INTERNAL,System,—,
+H,vendor_deliverables,Approvals,accepted_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
+H,vendor_deliverables,Approvals,accepted_by,uuid,FK,,references users,SYS,INTERNAL,System,—,
+H,vendor_deliverables,Approvals,to_put_right,text,,,"Up to 2,000 characters",PM (a),INTERNAL,When sent back,—,
 H,artist_bookings,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-4 (Q4) for the fee
 H,artist_bookings,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
 H,artist_bookings,Pre-production,function_id,uuid,FK,,references functions,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
@@ -954,41 +974,45 @@ I,design_items,Planning,function_id,uuid,FK,,references functions; nullable,CD (
 I,design_items,Planning,category,string,,"concept, moodboard, render, invitation, save_the_date, stationery, signage, other",one of the listed options,CD (a); PM (a); SA,CLIENT when client_visible,At creation,—,
 I,design_items,Planning,title,string,,,"string, up to 255 characters",CD (a); PM (a); SA,CLIENT,At creation,—,
 I,design_items,Planning,brief_text,text,,,"text, up to 10,000 characters; design brief",CD (a); PM (a); SA,INTERNAL,Optional,—,
-I,design_items,Planning,status,string,,"briefing, in_progress, review, approved, archived",one of the listed options,CD (a); PM (a); SA,CLIENT when client_visible,At creation,approved when the current version is approved,
+I,design_items,Planning,status,string,,"briefing, in_progress, review, approved, archived",one of the listed options,"System; CD (a), PM (a) and SA put it away and bring it back",CLIENT when client_visible,At creation,Worked out from its versions (D-336),
 I,design_items,Planning,owner_user_id,uuid,FK,,references users,PM (a); CD (a),CLIENT when client_visible,At creation,—,
-I,design_items,Planning,client_visible,bool,,,true or false,CD (a); PM (a); SA,CLIENT when client_visible,Optional,Sharing change audited; switches the client serialiser,
+I,design_items,Planning,client_visible,bool,,,true or false,SYS,CLIENT when client_visible,Optional,True while the family may see a version of it and it is not put away (D-336),
 I,design_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,SPEC §12 version lock
 I,design_versions,Planning,design_item_id,uuid,FK,,references design_items,CD (a); PM (a); SA,CLIENT when shared,At creation,—,SPEC §12 version lock
 I,design_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",CD (a); PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),SPEC §12 version lock
 I,design_versions,Planning,summary,text,,,"text, up to 10,000 characters",CD (a); PM (a); SA,CLIENT,Optional,—,SPEC §12 version lock
-I,design_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded",one of the listed options,CD (a); PM (a); SA,CLIENT when shared,At creation,shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version,SPEC §12 version lock
-I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,SPEC §12 version lock
-I,design_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,SPEC §12 version lock
+I,design_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded, withdrawn",one of the listed options; (withdrawn added by D-336),CD (a); PM (a); SA,CLIENT when shared,At creation,"shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336)",SPEC §12 version lock
+I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,SPEC §12 version lock
+I,design_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS,INTERNAL,System,—,SPEC §12 version lock
+I,design_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,SPEC §12 version lock
+I,design_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,SPEC §12 version lock
+I,design_versions,Planning,decided_by,uuid,FK,,"references users; whose answer settled it, whoever wrote it down",SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",SPEC §12 version lock
 I,comments,Any,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT unless is_internal,System,—,
-I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
+I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal, vendor_assignment",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,entity_id,uuid,,,must exist and be reachable by the author,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,author_user_id,uuid,FK,,references users,SYS (acting user),CLIENT unless is_internal,At creation,—,
 I,comments,Any,body,text,,,"text, up to 10,000 characters",Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,is_internal,bool,,,true or false; true is never client-visible,Author at creation; cannot be changed later,CLIENT unless is_internal,Optional,Internal comments never reach client serialisers,
 I,comments,Any,parent_comment_id,uuid,FK,,references comments on the same entity,Author; SA may delete,CLIENT unless is_internal,Optional,—,
-I,comments,Any,annotation_json,json,,,x and y between 0 and 1 of the image,Author; SA may delete,CLIENT unless is_internal,Optional,—,
-I,client_requests,Any (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),project_id,uuid,FK,,references wedding_projects,"CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),account_id,uuid,FK,,references client_accounts,"CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),request_type,string,,"question, change_request, support","one of the listed options; (A-20, A-21)","CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),requested_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),entity_type,string,,,"string, up to 255 characters; nullable, the record the request is about","CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,Optional,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),entity_id,uuid,,,must be reachable by the requester,"CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,Optional,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),title,string,,,"string, up to 255 characters","CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),description,text,,,"text, up to 10,000 characters","CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),status,string,,"submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn",one of the listed options; (closed added by Q21),"CO, CA, CV create; assigned staff respond; PM (a) and SA decide",CLIENT,At creation,Per §7; submitted notifies the project lead; accepted material changes raise impact flags (SPEC §8),"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),is_material,bool,,,true or false; A-25,SYS,CLIENT,Optional,Set from configurable thresholds (A-25),"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),budget_impact_amount,decimal,,,"numeric(14,2), 0 or more",PM (a); FA,CLIENT,Optional,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),impact_flags_json,json,,,"valid JSON matching the registered schema; budget, contract, task, run_of_show (SPEC section 8)",SYS,CLIENT,Optional,"Creates review tasks on budgets, contracts, tasks and run-of-show items","A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),assigned_user_id,uuid,FK,,references users,PM (a); SA,CLIENT,Optional,Assignee notified,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),responded_by,uuid,FK,,references users,SYS (acting user),CLIENT,System,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),responded_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
-I,client_requests,Any (client),response_text,text,,,"text, up to 10,000 characters",Assigned staff,CLIENT,"Before status answered, accepted or rejected",—,"A-20 (Q20), A-21 (Q21), A-25 (Q25)"
+I,comments,Any,annotation_json,json,,,"pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337)",Author at creation; cannot be changed later,CLIENT unless is_internal,Optional,—,
+I,client_requests,Any (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),project_id,uuid,FK,,references wedding_projects,Either CR creates; assigned staff respond; PM (a) and SA decide,CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),number,int,,,"integer, 0 or more; its place among the wedding's requests, from 1 (D-320)",SYS,CLIENT,At creation,"The next one of the wedding, given when it is sent","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),request_type,string,,"question, change_request, support",support only once the wedding is over or called off,Either CR creates; assigned staff respond; PM (a) and SA decide,CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),topic,string,,,nothing when function_id is set,"Requester; whoever has it, PM (a) and SA may put it right while it is open",CLIENT,Optional,hotel opens it to the Hotel team,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),function_id,uuid,FK,,a function of the same wedding,Requester; as topic,CLIENT,Optional,—,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),title,string,,,"string, up to 255 characters","SYS; whoever has it, PM (a) and SA may put it right while it is open",CLIENT,At creation,"Made from the description: its first sentence, cut at a word at 90 characters","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),description,text,,,"text, 1 to 5,000 characters; never changed afterwards",Requester; PM (a) and SA write one down for them,CLIENT,At creation,"The message itself, when it comes from the chat","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),requested_by_user_id,uuid,FK,,one of the wedding's family,SYS,CLIENT,At creation,"The sender, when it comes from the chat","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),written_by,uuid,FK,,references users; nullable; who at AMPM wrote it down for the family (D-321),SYS,INTERNAL,System,Set when AMPM writes one down after a call or from the chat; the family reads only that AMPM did,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),assigned_user_id,uuid,FK,,somebody who may answer this request,"Staff who may answer it, by taking it; whoever has it, PM (a) and SA by giving it",CLIENT,Before status under_review,Set with the taking,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),status,string,,"submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn",one of the listed options; (closed added by Q21),Either CR creates; assigned staff respond; PM (a) and SA decide,CLIENT,At creation,Per §7; submitted notifies the project lead; the family is told of every step AMPM takes; a family that writes back returns it to under_review,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),status_since,datetime,,,timestamp (UTC); when it came to stand where it does,SYS,CLIENT,Optional,Set with every change of status,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),outcome,string,,,"string, up to 255 characters; nullable enum answered / accepted / rejected; kept once it is done or closed",SYS,CLIENT,Optional,"Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),responded_by,uuid,FK,,references users; set exactly with outcome,SYS,CLIENT,System,Set and cleared with outcome,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),responded_at,datetime,,,timestamp (UTC); set exactly with outcome,SYS,CLIENT,System,Set and cleared with outcome,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),budget_line_id,uuid,FK,,a line of the same wedding; only on a change request,"Whoever has it, PM (a) and SA, if they also work on the budget",INTERNAL,Optional,"Set and cleared with cost_amount, until it is answered (D-327)","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),cost_amount,decimal,,,"numeric(14,2), not zero; below zero is less",As budget_line_id,INTERNAL,Optional,A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327),"A-20 (Q20), A-21 (Q21)"
 I,approvals,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,project_id,uuid,FK,,references wedding_projects,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,record_type,string,,"vendor_proposal, hotel_proposal, design_version, menu_version, invitation_version, budget_line, contract, client_request",one of the listed options,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
@@ -996,34 +1020,43 @@ I,approvals,Approvals,record_id,uuid,,,UUID,Requester per permission-matrix §5.
 I,approvals,Approvals,version_number,int,,,integer; must equal the record's version at submission,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,Locks that exact version,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,requested_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,requested_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
+I,approvals,Approvals,answer_by,date,,,"today or later; for a hotel proposal, not after its valid_until",Requester; PM (a); SA,CLIENT,At creation,Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes,"A-5 (Q5), AM-7, SPEC §12 version lock"
+I,approvals,Approvals,reminded_at,datetime,,,"timestamp (UTC); nullable; when they were last reminded, by the daily job or by the team (D-318); cleared when answer_by moves",SYS,CLIENT,System,"Set by the reminder job, or when the team reminds them (at most once a day, D-318); cleared when answer_by moves","A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,required_decisions,int,,,"integer, 1 or more; default 1; configurable per record_type",Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,Approval completes when approved decisions reach it,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,status,string,,"draft, submitted, revision_requested, approved, rejected, superseded",one of the listed options,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,decided_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,superseded_by_approval_id,uuid,FK,,references approvals,SYS,CLIENT,Optional,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approval_decisions,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,P-9 (Q5)
-I,approval_decisions,Approvals,approval_id,uuid,FK,,references approvals,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,approver_user_id,uuid,FK,,references users,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,decision,string,,"approved, revision_requested, rejected",one of the listed options,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,comment,text,,,"text, up to 10,000 characters","CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,When decision is revision_requested or rejected,—,P-9 (Q5)
+I,approval_decisions,Approvals,approval_id,uuid,FK,,references approvals,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,approver_user_id,uuid,FK,,references users,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,decision,string,,"approved, revision_requested, rejected",one of the listed options,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,comment,text,,,"text, up to 10,000 characters","CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,When decision is revision_requested or rejected; when recorded on behalf with no document,—,P-9 (Q5)
 I,approval_decisions,Approvals,decided_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,At creation,—,P-9 (Q5)
 I,approval_decisions,Approvals,recorded_on_behalf_by,uuid,FK,,references users; staff user when the decision was given offline,SYS (acting staff user),CLIENT,System,Audit shows the decision was recorded by staff,P-9 (Q5)
-I,approval_decisions,Approvals,evidence_document_id,uuid,FK,,references documents; required when recorded on behalf,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,When recorded on behalf,—,P-9 (Q5)
+I,approval_decisions,Approvals,evidence_document_id,uuid,FK,,A document kept with this approval,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,When recorded on behalf with no comment (Q5: a note or a document),—,P-9 (Q5)
 J,invitations,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,AM-12
 J,invitations,Planning,project_id,uuid,FK,,references wedding_projects,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
 J,invitations,Planning,invitation_type,string,,"save_the_date, invitation, reminder, update",one of the listed options,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
 J,invitations,Planning,title,string,,,"string, up to 255 characters",CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
-J,invitations,Planning,design_item_id,uuid,FK,,references design_items; nullable,CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
-J,invitations,Planning,channels_json,json,,,"subset of email, whatsapp, sms, print",CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
-J,invitations,Planning,status,string,,"draft, approved, scheduled, sending, sent, closed",one of the listed options,CD (a); PM (a); RG (a); SA,CLIENT,At creation,approved requires an approved version; sending creates recipients and tokens,AM-12
-J,invitations,Planning,scheduled_at,datetime,,,timestamp (UTC),RG (a),CLIENT,Optional,Send job at the scheduled time,AM-12
-J,invitations,Planning,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,AM-12
+J,invitations,Planning,design_item_id,uuid,FK,,A design of the same wedding (D-338),CD (a); PM (a); RG (a); SA,CLIENT,Optional,—,AM-12
+J,invitations,Planning,channels,array,,,"At least one of whatsapp, email, sms, print",CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
+J,invitations,Planning,status,string,,"draft, review, approved, closed","one of the listed options; (review added by D-338); scheduled / sending / sent with the sending, Phase 3","System; CD (a), PM (a) and SA put it away and bring it back",CLIENT,At creation,"Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3)",AM-12
+J,invitations,Planning,client_visible,bool,,,"true or false; written with the status, never by hand",SYS,CLIENT,Optional,True while the family may see a version of it and it is not put away (D-338),AM-12
+J,invitations,Planning,scheduled_at,datetime,,,timestamp (UTC); Phase 3,RG (a),CLIENT,Optional,Send job at the scheduled time (Phase 3),AM-12
+J,invitations,Planning,sent_at,datetime,,,timestamp (UTC); Phase 3,SYS (when the action happens),CLIENT,System,—,AM-12
 J,invitation_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,
-J,invitation_versions,Planning,invitation_id,uuid,FK,,references invitations,CD (a); PM (a); SA,CLIENT when shared,At creation,—,
-J,invitation_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",CD (a); PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),
-J,invitation_versions,Planning,content_media_id,uuid,FK,,references media_assets,CD (a); PM (a); SA,CLIENT when shared,Before status approved,—,
-J,invitation_versions,Planning,message_text,text,,,"text, up to 10,000 characters",CD (a); PM (a); SA,CLIENT,Optional,—,
-J,invitation_versions,Planning,status,string,,"draft, shared, approved, superseded",one of the listed options,CD (a); PM (a); SA,CLIENT when shared,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,
-J,invitation_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,
+J,invitation_versions,Planning,invitation_id,uuid,FK,,references invitations,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,At creation,—,
+J,invitation_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared","CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),
+J,invitation_versions,Planning,summary,text,,,"text, up to 10,000 characters; a line about it, which the guests don't read","CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT when shared,Optional,—,
+J,invitation_versions,Planning,message_text,text,,,Never together with the words for a side (D-338),"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, unless each side has its own words",—,
+J,invitation_versions,Planning,message_text_bride,text,,,Together with the groom's side's,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, when each side has its own words",—,
+J,invitation_versions,Planning,message_text_groom,text,,,Together with the bride's side's,"CD (a); PM (a); RG (a), the words of a draft; SA",CLIENT,"Before it is shared, when each side has its own words",—,
+J,invitation_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded, withdrawn","one of the listed options; (as design_versions, D-338)",SYS,CLIENT when shared,At creation,"shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338)",
+J,invitation_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
+J,invitation_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS,INTERNAL,System,—,
+J,invitation_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,
+J,invitation_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,
+J,invitation_versions,Planning,decided_by,uuid,FK,,"references users; whose answer settled it, whoever wrote it down",SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",
 J,invitation_recipients,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
 J,invitation_recipients,Guest operations,invitation_id,uuid,FK,,references invitations,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
 J,invitation_recipients,Guest operations,invitation_version_id,uuid,FK,,references invitation_versions,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
@@ -1232,26 +1265,28 @@ L,menu_headcounts,System,dietary_category,string,,,"string, up to 255 characters
 L,menu_headcounts,System,expected_count,int,,,"integer, 0 or more; from attendance and dietary preference (A-7)",SYS,INTERNAL,At creation,Recalculated on attendance or dietary change,"A-7 (Q7), GP-24"
 L,menu_headcounts,System,guaranteed_count,int,,,"integer, 0 or more; the number given to the caterer",PM (a),INTERNAL,Optional,Frozen when sent to the caterer; difference reported,"A-7 (Q7), GP-24"
 L,menu_headcounts,System,calculated_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
-M,tasks,Any,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible; INTERNAL otherwise,System,—,
-M,tasks,Any,project_id,uuid,FK,,"references wedding_projects; nullable, global tasks allowed",Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
-M,tasks,Any,function_id,uuid,FK,,references functions; nullable,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
-M,tasks,Any,title,string,,,"string, up to 255 characters",Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,At creation,—,
-M,tasks,Any,description,text,,,"text, up to 10,000 characters",Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
-M,tasks,Any,owner_user_id,uuid,FK,,references users,Creator; PM (a),CLIENT when client_visible; INTERNAL otherwise,At creation,Owner notified on assignment,
-M,tasks,Any,due_at,datetime,,,timestamp (UTC),Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,Overdue items appear on dashboards (SPEC §8),
-M,tasks,Any,priority,string,,"low, normal, high, urgent",one of the listed options,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,At creation,—,
-M,tasks,Any,status,string,,"not_started, in_progress, blocked, completed, cancelled",one of the listed options,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,At creation,Per §7; blocked requires blocked_reason; overdue on dashboards,
-M,tasks,Any,is_milestone,bool,,,true or false; shown on the client dashboard milestones,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,Shown on the client dashboard,
-M,tasks,Any,client_visible,bool,,,true or false; pending decisions the client must act on,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,Pending decisions list for the client,
-M,tasks,Any,blocked_reason,text,,,"text, up to 10,000 characters",Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Before status blocked,—,
-M,tasks,Any,completed_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when client_visible; INTERNAL otherwise,System,—,
-M,tasks,Any,entity_type,string,,,"string, up to 255 characters; nullable, related record",Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
-M,tasks,Any,entity_id,uuid,,,optional link to any record in the same project,Creator; owner; PM (a); SA,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
-M,tasks,Any,checklist_item_id,uuid,FK,,references checklist_items; nullable,SYS,CLIENT when client_visible; INTERNAL otherwise,Optional,—,
+M,tasks,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
+M,tasks,Any,project_id,uuid,FK,,"a wedding the creator may read, still open; never changed afterwards",Creator; owner; PM (a); SA,INTERNAL,Optional,Null for AMPM's own work,
+M,tasks,Any,function_id,uuid,FK,,a function of the same wedding,Creator; owner; PM (a); SA,INTERNAL,Optional,—,
+M,tasks,Any,title,string,,,"string, 1 to 255 characters",Creator; owner; PM (a); SA,INTERNAL,At creation,—,
+M,tasks,Any,description,text,,,"text, up to 10,000 characters",Creator; owner; PM (a); SA,INTERNAL,Optional,—,
+M,tasks,Any,owner_user_id,uuid,FK,,active staff who can reach the task,Creator; PM (a); SA,INTERNAL,At creation,"Owner told of it, unless they gave it to themselves",
+M,tasks,Any,due_date,date,,,today or later when set or moved,Creator; owner; PM (a); SA,INTERNAL,Optional,Late from the next day in India; counted on the home page and the menu,
+M,tasks,Any,due_time,time,,,only with due_date,Creator; owner; PM (a); SA,INTERNAL,Optional,—,
+M,tasks,Any,priority,string,,"low, normal, high, urgent",one of the listed options,Creator; owner; PM (a); SA,INTERNAL,At creation,—,
+M,tasks,Any,status,string,,"not_started, in_progress, blocked, completed, cancelled",one of the listed options,Creator; owner; PM (a); SA,INTERNAL,At creation,Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting,
+M,tasks,Any,blocked_reason,string,,,"string, up to 1,000 characters",Creator; owner; PM (a); SA,INTERNAL,Before status blocked,Cleared when it moves again; the giver and the wedding's PM are told,
+M,tasks,Any,closed_at,datetime,,,timestamp (UTC); set exactly while the task is completed or cancelled,SYS,INTERNAL,System,Set on completed or cancelled; cleared when it is opened again,
+M,tasks,Any,change_id,uuid,FK,,a large change of the same wedding,SYS,INTERNAL,Optional,Set on the tasks a large change gives out; the change is open while one of them is (D-327),
+M,task_steps,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
+M,task_steps,Any,task_id,uuid,FK,,references tasks,Whoever may edit the task,INTERNAL,At creation,—,
+M,task_steps,Any,title,string,,,"string, 1 to 255 characters; at most 50 steps on a task",Whoever may edit the task,INTERNAL,At creation,—,
+M,task_steps,Any,due_date,date,,,today or later when set or moved,Whoever may edit the task,INTERNAL,Optional,Overdue items appear on dashboards (SPEC §8),
+M,task_steps,Any,done_at,datetime,,,timestamp (UTC); nullable; set when the step is ticked,SYS (when the action happens),INTERNAL,System,"Set when ticked, cleared when the tick is taken off",
+M,task_steps,Any,sort_order,int,,,"integer, 0 or more; unique within its parent",SYS,INTERNAL,At creation,In the order they were added,
 M,task_dependencies,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 M,task_dependencies,Any,task_id,uuid,FK,,references tasks,PM (a); SA; task creator,INTERNAL,At creation,—,
 M,task_dependencies,Any,depends_on_task_id,uuid,FK,,references tasks in the same project; no cycles,PM (a); SA; task creator,INTERNAL,At creation,Dependent task cannot start before the prerequisite completes,
-M,task_dependencies,Any,dependency_type,string,,,"string, up to 255 characters; finish_to_start",PM (a); SA; task creator,INTERNAL,At creation,—,
 M,staff_assignments,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,GP-30
 M,staff_assignments,Pre-production,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
 M,staff_assignments,Pre-production,function_id,uuid,FK,,references functions; nullable,PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
@@ -1281,17 +1316,17 @@ M,incidents,Live,client_visible,bool,,,true or false; default false,Reporter; as
 N,documents,Any,id,uuid,PK,,"UUID v7, generated",SYS,Per the visibility field,System,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,project_id,uuid,FK,,references wedding_projects; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,account_id,uuid,FK,,references client_accounts; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
-N,documents,Any,owner_type,string,,,"string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
-N,documents,Any,owner_id,uuid,,,must exist; access follows the owning record,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
+N,documents,Any,owner_type,string,,,"string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
+N,documents,Any,owner_id,uuid,,,"must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,title,string,,,"string, up to 255 characters","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
-N,documents,Any,document_type,string,,"proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan",one of the listed options; menu is the food menu (D-187),"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
+N,documents,Any,document_type,string,,"proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details","one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,storage_key,string,,,"string, up to 255 characters; private object storage",SYS,SECRET,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,mime_type,string,,,"the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload",SYS,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,size_bytes,int,,,"integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB)",SYS,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,checksum,string,,,SHA-256 hex,SYS,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",SYS,Per the visibility field,At creation,A new upload with previous_version_id increments it,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,previous_version_id,uuid,FK,,references documents,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
-N,documents,Any,visibility,string,,"internal, client, guest, public",one of the listed options,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,Sharing audited; guest and public need explicit permission,"A-17 (Q17), A-14 (Q14)"
+N,documents,Any,visibility,string,,"internal, client, guest, public",one of the listed options,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,"Sharing audited; guest and public need explicit permission; a wedding's own file starts internal, and one the family sent is client from the start (D-339)","A-17 (Q17), A-14 (Q14)"
 N,documents,Any,uploaded_by,uuid,FK,,"references users; null for a hotel form upload, which intake_file_id names",SYS (acting user),Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,intake_file_id,uuid,,,UUID; the hotel form file it was kept for (D-197),"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,retention_class,string,,,"string, up to 255 characters; A-17",SYS from document_type; SA override,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
@@ -1388,7 +1423,7 @@ P,cms_showcase_items,Content,is_published,bool,,,"true only when the media right
 P,cms_showcase_items,Content,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; SM,PUBLIC when is_published,At creation,—,"A-12 (Q12), GP-20"
 Q,conversations,Any (client or staff opens a chat),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),account_id,uuid,FK,,references client_accounts,"CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,—,A-20 changed (Q20)
-Q,conversations,Any (client or staff opens a chat),project_id,uuid,FK,,"references wedding_projects; nullable, subscriber conversations have no project","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,Optional,—,A-20 changed (Q20)
+Q,conversations,Any (client or staff opens a chat),project_id,uuid,FK,,"references wedding_projects; nullable, the wedding it is about; none for a client on no wedding","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,Optional,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),subject,string,,,"string, up to 255 characters","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),status,string,,"open, waiting_on_client, closed",one of the listed options,"CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,open and waiting_on_client surface on the team dashboard; closed after inactivity per configuration,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),assigned_user_id,uuid,FK,,references users; nullable,SA; the handling team,CLIENT,Optional,Assignee notified in real time,A-20 changed (Q20)
@@ -1400,5 +1435,5 @@ Q,messages,Any,sender_type,string,,"client, staff, system",one of the listed opt
 Q,messages,Any,sender_id,uuid,,,references users or the client representative per sender_type,SYS (acting user),CLIENT,System,—,A-20 changed (Q20)
 Q,messages,Any,body,text,,,"text, up to 4,000 characters",Sender,CLIENT,At creation,—,A-20 changed (Q20)
 Q,messages,Any,attachment_document_id,uuid,FK,,references documents; nullable,Sender,CLIENT,Optional,—,A-20 changed (Q20)
-Q,messages,Any,client_request_id,uuid,FK,,references see data model; nullable; set when a message is turned into a tracked request,"Staff, when a message is turned into a tracked request",CLIENT,Optional,Creates the request with this message as its description,A-20 changed (Q20)
+Q,messages,Any,client_request_id,uuid,FK,,only on a client's message; unique,"Staff who may change the conversation, once",CLIENT,Optional,"Creates the request with this message as its description, and a system line in the thread",A-20 changed (Q20)
 Q,messages,Any,read_at,datetime,,,timestamp (UTC),SYS,CLIENT,System,Read receipts per side,A-20 changed (Q20)

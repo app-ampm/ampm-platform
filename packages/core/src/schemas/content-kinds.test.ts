@@ -24,12 +24,15 @@ describe("CONTENT_KINDS (D-187 §2)", () => {
       "xlsx",
       "xltx",
       "xls",
+      "ics",
     ]);
   });
 
   it("serves each kind with a media type and a download extension", () => {
     for (const [kind, info] of Object.entries(CONTENT_KINDS)) {
-      expect(info.mimeType, kind).toMatch(/^(application|image|video)\/[a-z0-9.+-]+$/);
+      expect(info.mimeType, kind).toMatch(
+        /^(application|image|video|text)\/[a-z0-9.+-]+(; charset=utf-8)?$/,
+      );
       expect(info.extension, kind).toMatch(/^[a-z0-9]{3,4}$/);
     }
     expect(CONTENT_KINDS.ppt.mimeType).toBe("application/vnd.ms-powerpoint");

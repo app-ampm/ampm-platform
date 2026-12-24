@@ -9,7 +9,7 @@ import type { ClassAction, VerbAction } from "./keys";
  *
  * A key as §10 spells it resolves to its row through DOCUMENT_RESOURCES (document-keys.ts, the §10
  * resource names of the row's own module), OUTSIDE_KEYS (a row named from another module) or a
- * KEY_ALIASES row: `hotels.contacts.read` (§10 line 565) decides on "Hotel contacts". A new §10 key
+ * KEY_ALIASES row: `hotels.contacts.read` (§10 line 613) decides on "Hotel contacts". A new §10 key
  * that none of them covers fails keys.golden.test.ts and document-keys.test.ts.
  *
  * @example
@@ -82,6 +82,11 @@ export const RESOURCES: Record<string, Record<string, string>> = {
     "Site visits": "site_visits",
     "Hotel proposals, client amounts": "proposals",
     "Booking milestones": "booking_milestones",
+  },
+  // Phase 2 slice 2a (D-317) curated the approvals' row: `creative.approvals.*`. Recording a family's answer
+  // for them keeps §10's own key, `approvals.decisions.create_on_behalf` (OUTSIDE_KEYS).
+  "5.9": {
+    "Approvals, submit for decision": "approvals",
   },
   // §10 names this report's export key `reports.budget_internal.export`.
   "5.16": {
@@ -230,15 +235,15 @@ export interface OutsideKey {
  * OUTSIDE_KEYS["projects.close"]?.section; // "5.15"
  */
 export const OUTSIDE_KEYS: Record<string, OutsideKey> = {
-  // §10 line 571: raw vendor quotes are the §5.7 (budget) row of line 224.
+  // §10 line 619: raw vendor quotes are the §5.7 (budget) row of line 224.
   "vendors.quotes.read": { section: "5.7", label: "Vendor quotes", as: "read" },
-  // §10 line 572: recording a client decision with evidence is the §5.9 (creative) row of line 258.
+  // §10 line 620: recording a client decision with evidence is the §5.9 (creative) row of line 258.
   "approvals.decisions.create_on_behalf": {
     section: "5.9",
     label: "Approval decisions, on the client's behalf with evidence",
     as: "approve",
   },
-  // §10 line 577: closing a project is the §5.15 (closure) decision of line 320.
+  // §10 line 625: closing a project is the §5.15 (closure) decision of line 320.
   "projects.close": { section: "5.15", label: "Close the project", as: "approve" },
 };
 

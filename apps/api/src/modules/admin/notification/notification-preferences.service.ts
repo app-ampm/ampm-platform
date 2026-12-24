@@ -17,6 +17,7 @@ import { decide, decideReach } from "@ampm/policy";
 
 import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, toPolicyPrincipal } from "../../../policy/principal.types.js";
+import { ConfigService } from "../config/config.service.js";
 import { NOTIFICATION_ADAPTERS, type NotificationAdapters } from "./notification.adapter.js";
 import {
   NotificationPreferencesRepository,
@@ -84,6 +85,7 @@ export class NotificationPreferencesService {
     private readonly preferences: NotificationPreferencesRepository,
     private readonly audit: AuditService,
     @Inject(NOTIFICATION_ADAPTERS) private readonly adapters: NotificationAdapters,
+    private readonly config: ConfigService,
   ) {}
 
   async get(principal: Principal): Promise<NotificationPreferences> {
@@ -96,7 +98,8 @@ export class NotificationPreferencesService {
     body: SetTopicPreference,
   ): Promise<NotificationPreferences> {
     const owner = this.owner(principal, "update");
-    const topic = this.offered(owner.audience).find((candidate) => candidate.key === topicKey);
+    const offered = await this.offered(owner.audience);
+    const topic = offered.find((candidate) => candidate.key === topicKey);
     if (!topic) throw errors.notFound("No such notification topic");
     if (!topic.channels.includes(body.channel)) {
       throw errors.validation([{ path: "channel", message: "This topic is not sent that way" }]);
@@ -131,9 +134,16 @@ export class NotificationPreferencesService {
     return this.view(owner);
   }
 
-  /** The audience's topics; no push switch while AMPM cannot send a push (D-245). */
-  private offered(audience: NotificationAudience): readonly NotificationTopic[] {
-    const topics = topicsFor(audience);
+  /**
+   * The audience's topics: none of a part of AMPM that is switched off (D-306), and no push switch while
+   * AMPM cannot send a push (D-245).
+   */
+  private async offered(audience: NotificationAudience): Promise<readonly NotificationTopic[]> {
+    const flags = await this.config.get("feature.flags");
+    const topics = topicsFor(
+      audience,
+      Object.keys(flags).filter((name) => flags[name] === true),
+    );
     if (this.adapters.isLive("push")) return topics;
     return topics.map((topic) => ({
       ...topic,
@@ -142,7 +152,7 @@ export class NotificationPreferencesService {
   }
 
   private async view(owner: Owner): Promise<NotificationPreferences> {
-    const topics = this.offered(owner.audience);
+    const topics = await this.offered(owner.audience);
     const choices = await this.preferences.choices(
       owner.userId,
       topics.flatMap((topic) => topic.eventTypes),

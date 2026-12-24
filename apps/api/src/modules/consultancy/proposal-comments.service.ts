@@ -11,11 +11,8 @@ import { decide, decideReach } from "@ampm/policy";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { type Principal, staffId, toPolicyPrincipal } from "../../policy/principal.types.js";
-import {
-  type CommentRow,
-  type CommentSubject,
-  CommentsRepository,
-} from "../comments/comments.repository.js";
+import { type CommentSubject, CommentsRepository } from "../comments/comments.repository.js";
+import { toCommentView } from "../comments/comments.view.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { proposalComment, proposalScope } from "./proposals.helpers.js";
@@ -144,14 +141,4 @@ function requireOpen(row: ProposalRow): void {
   if (!OPEN_STATUSES.includes(row.status)) {
     throw errors.conflict(`A ${row.status} proposal's comments are closed`);
   }
-}
-
-/** A comment as both sides see it: who wrote it is a name and a side, never their user id. */
-export function toCommentView(row: CommentRow): ProposalCommentView {
-  return {
-    id: row.id,
-    body: row.body,
-    author: { name: row.author.name, side: row.author.userType === "staff" ? "ampm" : "client" },
-    createdAt: row.createdAt.toISOString(),
-  };
 }

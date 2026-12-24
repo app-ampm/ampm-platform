@@ -609,7 +609,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Principal.** HT.
 - **Steps.** Attempt the transition to `confirmed` with no milestones; add a confirmed milestone marked done but no contract; add a signed contract.
-- **Expected.** 409, 409, then success; the guard message names the missing item each time.
+- **Expected.** 409, 409, then success; the guard message names the missing item each time. On a wedding's enquiry, signing the wedding's contract with that hotel is what adds the signed contract, and ending it takes it away again (D-324).
 - **References.** Permission-matrix §7 hotel enquiry; SPEC §7 "enquiry is not a confirmed booking".
 
 #### AC-05.7 Chargeable services wait for an active agreement
@@ -635,12 +635,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** Project created with a code matching `AMPM-YYYY-NNN` and status `setup`; the saved hotels, enquiry and agreement carry the project id; readiness and closure checklists created from templates; client members and staff notified; nothing else was mandatory.
 - **References.** Flow 3; TW-31; SPEC §5; U-6, GP-27 (Q10).
 
-#### AC-06.2 Client roles and the finance flag shape the portal
-- **Type and priority.** Generated authorisation suite plus end to end, P1, Phase 2, automated.
-- **Principal.** CO; CA without `can_view_finance`; CV.
-- **Steps.** Fetch CP-20 and CP-24 payloads as each.
-- **Expected.** CO sees the budget card and lines; CA receives no budget fields and no budget route (404); CV receives no budget and no guest list route; none of the three payloads contain a placeholder describing the missing region.
-- **References.** A-5, W-5 (Q5, Q4); permission-matrix §6.
+#### AC-06.2 Both representatives read the same budget and payments
+- **Type and priority.** API integration plus end to end, P1, Phase 2, automated.
+- **Principal.** The bride's representative; the groom's; a contact of the family who does not sign in to this wedding; another family; the demo.
+- **Steps.** Fetch CP-24 and CP-25, the statement's link and an invoice's link as each. Say that an invoice is paid as one representative, then as the other. Turn `budget.family_view` off and fetch again.
+- **Expected.** The two representatives read the same lines, amounts and payments; everyone else gets a 404. The second to say it is paid changes nothing and Finance is told once; no payment is written. With the setting off no planned amount is in any payload or in the statement.
+- **References.** Q5 (replaces the A-5 roles and `can_view_finance`), Q4, R7, D-326; permission-matrix §6.
 
 #### AC-06.3 Membership scopes projects on the same account
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
@@ -663,12 +663,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** 404 on the next request; audit event on the membership change.
 - **References.** Permission-matrix §9; architecture §6 sessions.
 
-#### AC-06.6 On-behalf decision requires evidence and is badged
+#### AC-06.6 On-behalf decision requires a note or a document and is badged
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Principal.** PM (a); CO.
-- **Steps.** Record a proposal approval on behalf without a document; then with an evidence document; read CP-27 as CO.
-- **Expected.** 400 naming `evidence_document_id`; then success with `recorded_on_behalf_by`; the client view shows the "Recorded on behalf" badge; the audit event names the staff user.
-- **References.** P-9; V-14 (Q5).
+- **Steps.** Record a proposal approval on behalf with neither a note nor a document; then with a document (and, on another, with a note alone); read CP-35 as CO.
+- **Expected.** 400 naming `comment`, saying to write how they told us or attach their message; then success with `recorded_on_behalf_by`; the client view shows that AMPM recorded it, without the staff name or the file; the audit event names the staff user and the person whose answer it is.
+- **References.** P-9; V-14 (Q5: a note or a document, D-317).
 
 #### AC-06.7 Subscription expiry does not touch the workspace
 - **Type and priority.** Job test, P1, Phase 2, automated.
@@ -683,12 +683,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** VC; CO.
 - **Steps.** Create functions Sangeet and Reception; present a decor vendor to each with its own proposal; approve the Sangeet proposal as CO.
 - **Expected.** Sangeet assignment `selected` and its budget line `approved`; Reception assignment and proposal unchanged; the approvals tracker lists one approved and one pending.
-- **References.** Flow 4; TW-34, TW-38, TW-43, CP-27; SPEC §12.
+- **References.** Flow 4; TW-34, TW-38, TW-43, CP-27; SPEC §12. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`.
 
 #### AC-07.2 Budget totals per function and project
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Add lines to two functions and one project-level line; read TW-36 and CP-24 totals.
-- **Expected.** Function subtotals and the project total match the sum of visible lines; internal totals present only for FA, SA and PM (a).
+- **Expected.** Function subtotals and the project total match the sum of visible lines; internal totals present only for FA, SA and PM (a). HT and VC read the costs of their own lines and no total of them (D-322).
 - **References.** TW-36, CP-24; AC-36.1.
 
 #### AC-07.3 Programme and run-of-show belong to one function
@@ -717,32 +717,32 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** VC; CO.
 - **Steps.** Present two photographers; open CP-26 as CO.
 - **Expected.** Two cards, no warning or "incomplete" text in the client response; `presented_at` set on both.
-- **References.** Flow 4; TW-38, CP-26; SPEC §12.
+- **References.** Flow 4; TW-38, CP-26; SPEC §12; D-330. D-333. Automated in `apps/api/test/vendor-options.e2e-spec.ts`, and the family's screen in `apps/mobile/src/features/family-vendors/choose-vendor-screen.test.tsx`.
 
 #### AC-08.2 Twelve options present cleanly
 - **Type and priority.** API integration, P2, Phase 2, automated.
 - **Steps.** Present twelve caterers.
 - **Expected.** All twelve created; no limit applied; board paginates per W-11 if needed.
-- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10".
+- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10"; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`. A wedding's vendors come on one page; the family's screens never say how many are usual (`family-vendors.test.tsx`).
 
 #### AC-08.3 Availability conflict warns but does not block
 - **Type and priority.** API integration, P2, Phase 2, automated.
 - **Steps.** Mark a vendor `booked` for the function date on TW-61; present them on TW-38.
 - **Expected.** 201 with a warning field naming the conflict; the card shows the warning to staff only.
-- **References.** GP-21; TW-38.
+- **References.** GP-21; TW-38; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts` and `packages/core/src/vendor-days.test.ts`.
 
 #### AC-08.4 Client decisions and staff-recorded decisions
 - **Type and priority.** End to end, P1, Phase 2, automated.
 - **Principal.** CO; VC.
 - **Steps.** As CO mark one option interested, one shortlisted, one declined, one selected; as VC record a decision on behalf with evidence for a fifth.
 - **Expected.** `client_decision` and `client_decision_by` set per option; `selected` moves the assignment status; the on-behalf decision carries the badge and audit; CA without `can_approve` receives 403 on decisions.
-- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38.
+- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38; D-330. Automated in `apps/api/test/vendor-options-answers.e2e-spec.ts`. The VC writes down interest, a shortlist or a no; a yes takes the PM or the SA. The family's own answers, and "none of these", are in `apps/api/test/vendor-family.e2e-spec.ts` and `apps/mobile/src/features/family-vendors/family-vendors.test.tsx` (D-333).
 
 #### AC-08.5 Vendor internals never reach the client
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22).
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332); who reads the conversation about a vendor in `apps/api/test/vendor-conversations.e2e-spec.ts` (D-333); the contact, which a family reads only where AMPM shows it, in `apps/api/test/vendor-contact-sharing.e2e-spec.ts`, and that nothing of a vendor's contracts or of what it brings reaches one in `vendor-contracts.e2e-spec.ts` and `vendor-deliverables.e2e-spec.ts` (D-335).
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 
@@ -751,14 +751,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CD (a); CO.
 - **Steps.** Share design version 1; create version 2; attempt to edit version 1's files and summary.
 - **Expected.** Approval for version 1 becomes `superseded`; a new approval exists for version 2; edits to version 1 return 409; CP-29 shows version 1 read-only with a link to version 2.
-- **References.** Flow 5; TW-40, CP-29; SPEC §12.
+- **References.** Flow 5; TW-40, CP-29; SPEC §12; D-336. The team's side is automated in `apps/api/test/designs.e2e-spec.ts` and `design-pictures.e2e-spec.ts`: a version the family has seen refuses any change to its words and its pictures. A version they had already agreed to stands, with its approval, until they agree to the newer one. What the family reads of it, version by version, is in `apps/api/test/family-designs.e2e-spec.ts` and `apps/mobile/src/features/family-designs/family-design-screen.test.tsx` (D-337).
 
 #### AC-09.2 Approval locks the version and the budget line
 - **Type and priority.** End to end, P1, Phase 2, automated.
 - **Principal.** CO; VC.
 - **Steps.** Approve vendor proposal version 2 on CP-27.
 - **Expected.** Approval `approved` with `version_number` 2; proposal `accepted`; files and amounts immutable (409 on edit); linked budget line status `approved` with `approved_amount` equal to the client amount and `approval_id` set; audit events on each.
-- **References.** Flow 4; TW-39, TW-36, CP-27.
+- **References.** Flow 4; TW-39, TW-36, CP-27. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`; the family’s own page in `apps/mobile/src/features/family-vendors/family-vendor-screen.test.tsx` (D-333).
 
 #### AC-09.3 Multiple approvers
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -779,7 +779,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO; CD (a).
 - **Steps.** CO adds a pinned comment; CD adds an internal comment and a client-visible reply; CO reloads.
 - **Expected.** Pin coordinates stored in 0 to 1; the internal comment is absent from the client body and its text appears nowhere; the reply appears.
-- **References.** CP-29, TW-40; A-20.
+- **References.** CP-29, TW-40; A-20; D-337. Automated in `apps/api/test/design-conversations.e2e-spec.ts`; the pins and their numbers on both sides in `apps/mobile/src/features/family-designs/family-design-screen.test.tsx` and `apps/mobile/src/features/wedding-designs/family-talk.test.tsx`.
 
 #### AC-09.6 Menu approval freezes the guaranteed headcount
 - **Type and priority.** End to end, P2, Phase 3, automated.
@@ -792,7 +792,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Approve invitation version 1.
 - **Expected.** Invitation status `approved`; no recipients or tokens created; sending requires the explicit RG action in TW-41.
-- **References.** Flow 5, Flow 7; TW-41, CP-30.
+- **References.** Flow 5, Flow 7; TW-41, CP-30; D-338. The yes is automated in `apps/api/test/invitations.e2e-spec.ts`, and what the family reads after it in `apps/mobile/src/features/family-invitations/family-invitation-screen.test.tsx`. The RG's own action comes with the sending (Phase 3), and its half of this case with it.
 
 ### AC-10 Self-service and AMPM-assisted RSVP update the same guest database without duplicates
 
@@ -941,7 +941,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** RG (a), FA, PM (a), PM (other).
 - **Steps.** Export the guest list, the budget and the manifests as each.
 - **Expected.** RG's file has no sensitive or identity fields; FA's budget export includes internal cost; PM (a)'s export is limited to their projects and PM (other) receives 404; every export writes an audit event with filters and row count.
-- **References.** Permission-matrix §5.16, §9; P-10.
+- **References.** Permission-matrix §5.16, §9; P-10; D-342. Automated in `apps/api/test/report-exports.e2e-spec.ts` for the six reports of Phase 2; the guest list and the manifests join in Phase 3. A budget's file holds the client's amounts, and the costs are a file of their own that a Project Manager does not take. The accountant's Excel file (D-343) is held to the same in `apps/api/test/books.e2e-spec.ts`.
 
 #### AC-12.7 No self-escalation of roles
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
@@ -1051,8 +1051,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-15.3 Vendor completion item
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Leave one deliverable unaccepted; attempt the item; accept it; retry.
-- **Expected.** 409 naming the vendor; acceptance sets `completion_confirmed_at`; then success.
-- **References.** TW-63, TW-45; data-model §10 notes.
+- **Expected.** 409 naming the vendor; once everything is accepted and a contract is signed, the Project Manager's "They're done" sets `completion_confirmed_at`; then success.
+- **References.** TW-63, TW-45; data-model §10 notes; D-335. The vendor's side, before there is a closure checklist, is automated in `apps/api/test/vendor-deliverables.e2e-spec.ts`.
 
 #### AC-15.4 Final accounts item
 - **Type and priority.** End to end, P1, Phase 4, automated.
@@ -1240,7 +1240,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
 - **Steps.** Attach a document to a vendor proposal; fetch it as CO before and after the proposal is shared; as CV; as a CO of another project.
 - **Expected.** 404, then 200, 200 (read), 404.
-- **References.** Data-model §1 visibility; architecture §6.
+- **References.** Data-model §1 visibility; architecture §6. D-332. Automated for a vendor proposal in `apps/api/test/vendor-proposals-access.e2e-spec.ts`, and in the list of a wedding's files for contracts, invoices, bills, prices and quotes in `apps/api/test/wedding-papers.e2e-spec.ts` (D-339); a file kept with the wedding itself, before and after it is shared, in `apps/api/test/wedding-files.e2e-spec.ts`; the programme as a file in `apps/api/test/programme-files.e2e-spec.ts`.
 
 ### AC-21 Audit trail (SPEC §10; permission-matrix §9)
 
@@ -1307,7 +1307,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Select 800 guests and set invited functions; select 200 vendors and set status inactive.
 - **Expected.** Completed as one job with progress; one audit event per changed row; under 30 seconds for 800 rows.
-- **References.** TW-50, TW-60; SPEC §10.
+- **References.** TW-50, TW-60; SPEC §10; D-329. The vendors are automated in `apps/api/test/vendor-status.e2e-spec.ts` (one request, all or none, so no job is needed for 200); the guests join in Phase 3.
 
 #### AC-23.4 Hotel search relevance
 - **Type and priority.** API integration, P2, Phase 1, automated.
@@ -1355,7 +1355,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Set the material-change threshold to 5 percent; change an approved line by 6 percent; then set 10 percent and change another by 6 percent.
 - **Expected.** First change flagged material with impact tasks; second not flagged.
-- **References.** A-25 (Q25); TW-95.
+- **References.** A-25 (Q25); TW-95; D-327. Automated in `apps/api/test/budget-large-changes.e2e-spec.ts`.
 
 #### AC-25.3 Checklist templates
 - **Type and priority.** API integration, P2, Phase 4, automated.
@@ -1461,9 +1461,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-29.2 Material change creates review tasks
 - **Type and priority.** Job test, P1, Phase 2, automated.
-- **Steps.** Accept a material change request affecting a budget line, a contract and a cue.
-- **Expected.** `impact_flags_json` set; one review task per affected record to its owner.
-- **References.** Flow 6; A-25; AC-25.2.
+- **Steps.** Say what a change request costs on a line of the budget that is under contract; accept it.
+- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. Cues join with the run of show (Phase 4).
+- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`.
 
 #### AC-29.3 Room and transfer changes notify logistics
 - **Type and priority.** Covered by AC-11.2 and AC-11.3.
@@ -1472,7 +1472,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Create overdue tasks, an unpaid milestone, an unconfirmed vendor and an incomplete readiness check; run the hourly job; open TW-01 and TW-32.
 - **Expected.** Each appears in the right card for the right roles and nowhere for roles without permission.
-- **References.** TW-01, TW-32; permission-matrix §8.
+- **References.** TW-01, TW-32; permission-matrix §8; D-340. Automated in `apps/api/test/wedding-late.e2e-spec.ts` for the tasks, the milestones and the vendors. No hourly job is run: what is late is worked out when it is read, so it is never an hour old. The readiness check joins in Phase 3.
 
 #### AC-29.5 Escalation
 - **Type and priority.** Covered by AC-14.2.
@@ -1501,7 +1501,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2 to 5, automated.
 - **Steps.** Run each report against the seed with known expected totals.
 - **Expected.** Totals and counts match the seed exactly; filters apply.
-- **References.** TW-83.
+- **References.** TW-83; D-342. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2.
 
 #### AC-30.2 Report permissions
 - **Type and priority.** Generated authorisation suite, P1, automated.
@@ -1542,7 +1542,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated from permission-matrix §3, P1, Phase 1 onward, automated.
 - **Steps.** Seed an account in each row of §3; compute entitlements; fetch the representative route for each module column.
 - **Expected.** Exactly the documented access per cell.
-- **References.** Permission-matrix §3; GP-1.
+- **References.** Permission-matrix §3; GP-1. The module set of every row is held in `packages/policy/src/entitlements.test.ts`. The wedding's four rows are also asked over HTTP in `apps/api/test/weddings-entitlements.e2e-spec.ts` (7a, D-344).
 
 #### AC-32.2 Downgrade is read-only before removal
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -1664,15 +1664,15 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-36.1 Client and internal amounts never mix
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
-- **Steps.** Fetch every budget, proposal, contract, invoice and payment route as CO, CA with finance, CV, PM (a), VC, HT, FA.
-- **Expected.** Internal cost, margin, received invoices, vendor contracts, raw quotes and outbound payments appear only for the roles in permission-matrix §4; client totals equal the sum of visible lines.
-- **References.** A-4, P-3 (Q4).
+- **Steps.** Fetch every budget, proposal, contract, invoice and payment route, and the budget statement, as CR, PM (a), VC, HT, FA.
+- **Expected.** Internal cost, margin, received invoices, vendor contracts, raw quotes and outbound payments appear only for the roles in permission-matrix §4; client totals equal the sum of visible lines, on the page and in the statement.
+- **References.** A-4, P-3 (Q4), D-326.
 
 #### AC-36.2 Approved amounts are locked
 - **Type and priority.** API integration, P1, Phase 2, automated.
-- **Steps.** Edit `approved_amount` directly as PM (a); as FA with an override.
-- **Expected.** 409 for PM; FA override succeeds with an audit event marked override.
-- **References.** Field-matrix budget_lines.approved_amount.
+- **Steps.** Once the family has approved a line, correct its amount as PM (a), SA and HT; as FA with a reason. Send an approved amount in an ordinary edit of the line.
+- **Expected.** 409 for PM, SA and HT, saying it is locked; the FA correction succeeds with an audit event marked override, with the reason and both amounts. The edit is a 400: no edit of a line carries that field. A planned amount that was the same moves with the correction; one the team has changed since stays. A line made from an accepted hotel proposal is approved at its price from the start, once for each proposal, and is locked the same way.
+- **References.** Field-matrix budget_lines.approved_amount; D-322, D-323.
 
 #### AC-36.3 Invoice arithmetic and GST fields (dormant: AMPM does not issue GST invoices from the platform, Q16)
 - **Type and priority.** Unit and API integration, P1 if activated, Phase 2, automated (V-12 dropped).
@@ -1692,7 +1692,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-36.6 Refunds and payment direction
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Refund more than the original payment; refund an outbound payment as a client refund; record an outbound vendor payment and fetch as CO.
-- **Expected.** 400; 400; the outbound payment is absent from the client response.
+- **Expected.** 400; 400; the outbound payment is absent from the client response. Giving back part of a milestone's payment leaves the milestone owed again (D-325).
 - **References.** Field-matrix payments; GP-17.
 
 ---

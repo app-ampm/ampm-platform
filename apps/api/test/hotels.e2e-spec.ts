@@ -279,10 +279,9 @@ describe("Hotel discovery (e2e)", () => {
     expect(demo.items.map((h) => h.id).sort()).toEqual([hotelA, hotelB].sort());
   });
 
-  it("denies an out-of-reach (project_hotels) principal — empty list, 404 on detail and save", async () => {
-    // ACTIVE_PROJECT grants hotel_discovery (read) + saved_hotels (write) but hotelReach
-    // ['project_hotels'], whose catalogue joins are deferred — the empty-reach branch. No active
-    // catalogue hotel may leak through list, detail or save. Regression guard for the findInReach
+  it("denies a project_hotels principal who is on no wedding — empty list, 404 on detail and save", async () => {
+    // A client on a wedding reaches that wedding's hotels alone (D-311; weddings-places.e2e-spec.ts), so one
+    // on no wedding reaches none: no active catalogue hotel may leak through list, detail or save. Regression guard for the findInReach
     // id-clobber bug: the client HAS an account, so a 404 on save proves the reach guard, not a
     // missing account.
     const { userId } = await provisionClient("project-only");

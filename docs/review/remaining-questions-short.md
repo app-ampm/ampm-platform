@@ -52,7 +52,7 @@ Nineteen questions remain after your answers of 25 October. Nine need a decision
 
 ## Small defaults
 
-- Accounting export for your accountant: ☐ CSV · ☐ Tally · ☐ Zoho Books · ☐ other ______
+- Accounting export for your accountant: ☐ Excel sheet, .xlsx (default) · ☐ CSV · ☐ Tally · ☐ Zoho Books · ☐ other ______
 - Website analytics and a bot check on the forms: ☐ fine · ☐ no analytics
 - Who at AMPM signs each phase's acceptance: ______
 - Emergency reading of identity documents by the Super Admin, audited: ☐ allowed · ☐ two people · ☐ never

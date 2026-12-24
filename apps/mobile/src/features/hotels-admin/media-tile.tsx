@@ -4,13 +4,17 @@ import { MediaChips } from "./media-chips";
 import { MediaItemActions } from "./media-item-actions";
 import type { MediaRowProps } from "./media-row";
 import { MediaThumb } from "./media-thumb";
-import { mediaName } from "./media.format";
+import { mediaName, type MediaItem } from "./media.format";
 
 /**
  * One photo or video as a paper picture card (from 768): the picture across the top, its name, its chips,
  * then edit and remove. It fills its cell, so a row of tiles lines up.
  */
-export function MediaTile({ media, onEdit, onDelete }: MediaRowProps) {
+export function MediaTile<Item extends MediaItem>({
+  media,
+  onEdit,
+  onDelete,
+}: MediaRowProps<Item>) {
   return (
     <Card
       tone="paper"
@@ -24,9 +28,11 @@ export function MediaTile({ media, onEdit, onDelete }: MediaRowProps) {
           {mediaName(media)}
         </Text>
         <MediaChips media={media} />
-        <Row justify="end" className="mt-auto">
-          <MediaItemActions media={media} onEdit={onEdit} onDelete={onDelete} />
-        </Row>
+        {onEdit && onDelete ? (
+          <Row justify="end" className="mt-auto">
+            <MediaItemActions media={media} onEdit={onEdit} onDelete={onDelete} />
+          </Row>
+        ) : null}
       </Stack>
     </Card>
   );

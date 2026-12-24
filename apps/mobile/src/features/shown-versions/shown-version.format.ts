@@ -1,0 +1,134 @@
+import {
+  capitalised,
+  countWord,
+  formatShortDay,
+  listInWords,
+  type ShownStanding,
+  type ShownVersion,
+} from "@ampm/core";
+
+import { dueLabel } from "@/features/approvals/approvals.format";
+
+import type { Chip } from "./version.format";
+
+/*
+ * What a family reads about any version AMPM showed it: a design's (CP-28, CP-29, D-337) or an invitation's (CP-30,
+ * D-338). No fetching.
+ */
+
+/** "Ishaan", of Ishaan Sethi. */
+export const given = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
+
+type Version = Pick<ShownVersion, "status" | "versionNumber" | "shared" | "answer">;
+
+/** Whoever answered, as the reader is told it: "You", "Kabir". */
+const answeredBy = ({ by }: NonNullable<Version["answer"]>, readerId: string): string =>
+  by.id === readerId ? "You" : given(by.name);
+
+/**
+ * What happened with one version, for its card and under its name.
+ *
+ * @example
+ * versionLine(version, me, now); // "Kabir asked for changes on 2 Nov"
+ */
+export function versionLine(version: Version, readerId: string, now: Date): string {
+  const { status, answer, shared } = version;
+  if (!answer) {
+    const day = formatShortDay(shared.at, now);
+    return status === "superseded" ? `Shared ${day}, then replaced` : `Shared ${day}`;
+  }
+  const who = answeredBy(answer, readerId);
+  const on = `on ${formatShortDay(answer.at, now)}`;
+  switch (status) {
+    case "approved":
+      return `${who} said yes ${on}`;
+    case "rejected":
+      return `${who} said no ${on}`;
+    case "revision_requested":
+      return `${who} asked for changes ${on}`;
+    // What a replaced version was answered isn't kept beside it, only that it was, and the words.
+    case "superseded":
+    case "shared":
+      return `${who} answered ${on}`;
+  }
+}
+
+/** "Version 3, now" for the newest they were shown, "Version 2" for one before it. */
+export const versionLabel = (
+  { versionNumber }: Pick<Version, "versionNumber">,
+  isNewest: boolean,
+): string => `Version ${versionNumber}${isNewest ? ", now" : ""}`;
+
+/** Whether this is the version it stands at for them: the newest they were shown. */
+export const isNewest = (
+  { versions }: { readonly versions: readonly { readonly id: string }[] },
+  { id }: { readonly id: string },
+): boolean => versions[0]?.id === id;
+
+interface Placed {
+  readonly standing: ShownStanding;
+  readonly version: Pick<Version, "status">;
+  /** The day AMPM asked for an answer by, while it waits for one. */
+  readonly answerBy: string | undefined;
+}
+
+/** Where it stands, on its chip: the day to answer by while it waits for them. */
+export function standingChip({ standing, version, answerBy }: Placed, now: Date): Chip {
+  if (standing === "waiting")
+    return {
+      label: answerBy ? dueLabel(answerBy, now) : "To decide",
+      tone: "danger",
+      icon: "clock",
+    };
+  if (standing === "approved") return { label: "Settled", tone: "success" };
+  if (version.status === "rejected") return { label: "You said no", tone: "neutral", icon: "x" };
+  return { label: "Being changed", tone: "warning", icon: "edit" };
+}
+
+/** One of them as a list has it: the version it stands at, and the day AMPM asked for an answer by. */
+interface Listed {
+  readonly standing: ShownStanding;
+  readonly current: Version & { readonly summary: string | null; readonly answerBy: string };
+}
+
+/** The chip of its card in the list. */
+export const cardChip = ({ standing, current }: Listed, now: Date): Chip =>
+  standingChip({ standing, version: current, answerBy: current.answerBy }, now);
+
+/**
+ * The line of words on its card: what AMPM says of it, or what they last said themselves.
+ *
+ * @example
+ * cardLine(design, me, now); // "Kabir asked for changes on 2 Nov"
+ */
+export function cardLine({ current }: Listed, readerId: string, now: Date): string {
+  const { status, summary, answer } = current;
+  if (summary && (status === "shared" || status === "approved")) return summary;
+  if (answer?.comment) return `“${answer.comment}”`;
+  return versionLine(current, readerId, now);
+}
+
+/** On a version before the one it stands at, which asks for nothing any more. */
+export const EARLIER: Chip = { label: "Earlier version", tone: "neutral" };
+
+/**
+ * What heads a page of them: how many are theirs to decide, how many AMPM is changing, and how many are settled.
+ *
+ * @example
+ * standingsHeadline(designs, "Your designs"); // "One to decide and two settled"
+ */
+export function standingsHeadline(
+  records: readonly { readonly standing: ShownStanding }[],
+  whenNone: string,
+): string {
+  const part = (standing: ShownStanding, words: string): string | null => {
+    const howMany = records.filter((record) => record.standing === standing).length;
+    return howMany > 0 ? `${countWord(howMany)} ${words}` : null;
+  };
+  const parts = [
+    part("waiting", "to decide"),
+    part("in_progress", "being changed"),
+    part("approved", "settled"),
+  ].filter((words) => words !== null);
+  return parts.length > 0 ? capitalised(listInWords(parts)) : whenNone;
+}

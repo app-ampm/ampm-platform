@@ -2,9 +2,9 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 
-import { useHotel, useOpenConversation } from "@ampm/api-client";
+import { useClientWeddings, useHotel, useOpenConversation } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, Callout, Card, Input, Screen, ScreenHeader, Stack } from "@ampm/ui";
+import { Button, Callout, Card, Input, Screen, ScreenHeader, Select, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
@@ -18,13 +18,15 @@ import { MESSAGE_MAX_LENGTH, SUBJECT_MAX_LENGTH } from "./chat.format";
 
 const ALL_CHATS = "/portal/chat";
 
-/** What the conversation is about, when it was opened from a hotel or an enquiry. */
+/** What the conversation is about, when it was opened from a hotel, an enquiry or a wedding. */
 export interface ConversationAbout {
   readonly hotelId?: string | undefined;
   readonly enquiryId?: string | undefined;
+  /** The wedding it is about, for a family on more than one; the server knows the only one (D-315). */
+  readonly projectId?: string | undefined;
 }
 
-/** The subject starts from the hotel's name when the person came from it; they can change it. */
+/** The subject starts from the hotel the person came from; they can change it. */
 function useStartingSubject(about: ConversationAbout): string {
   const hotel = useHotel(about.hotelId ?? "");
   if (about.enquiryId) return "My hotel enquiry";
@@ -33,6 +35,22 @@ function useStartingSubject(about: ConversationAbout): string {
 
 function failureText(error: Error): string {
   return isAppError(error) ? error.message : "Your message didn’t reach us. Try again.";
+}
+
+/**
+ * Which wedding it is about, asked only of a family on more than one: an enquiry says so itself, and an
+ * only wedding goes without saying.
+ */
+function useWhichWedding(about: ConversationAbout) {
+  const weddings = useClientWeddings().data?.items ?? [];
+  const [chosen, setChosen] = useState(about.projectId ?? null);
+  const isAsked = weddings.length > 1 && !about.enquiryId;
+  return {
+    options: isAsked ? weddings.map(({ id, name }) => ({ value: id, label: name })) : [],
+    chosen,
+    choose: setChosen,
+    isMissing: isAsked && chosen === null,
+  };
 }
 
 /**
@@ -45,9 +63,11 @@ function useNewConversation(about: ConversationAbout) {
   const startingSubject = useStartingSubject(about);
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState("");
+  const which = useWhichWedding(about);
   const shownSubject = subject ?? startingSubject;
   const page = useUnsavedPage(body.trim() !== "" || shownSubject !== startingSubject);
-  const canSend = shownSubject.trim().length > 0 && body.trim().length > 0 && !open.isPending;
+  const isWritten = shownSubject.trim().length > 0 && body.trim().length > 0;
+  const canSend = isWritten && !which.isMissing && !open.isPending;
   const send = (): void => {
     if (!canSend) return;
     open.mutate(
@@ -56,6 +76,7 @@ function useNewConversation(about: ConversationAbout) {
         body: body.trim(),
         ...(about.enquiryId ? { hotelEnquiryId: about.enquiryId } : {}),
         ...(about.hotelId && !about.enquiryId ? { hotelId: about.hotelId } : {}),
+        ...(which.chosen && !about.enquiryId ? { projectId: which.chosen } : {}),
       },
       {
         onSuccess: ({ id }) =>
@@ -69,6 +90,7 @@ function useNewConversation(about: ConversationAbout) {
     setSubject,
     body,
     setBody,
+    which,
     canSend,
     send,
     isSending: open.isPending,
@@ -76,11 +98,26 @@ function useNewConversation(about: ConversationAbout) {
   };
 }
 
+/** Which of their weddings, for the few families on more than one; nothing for the rest. */
+function WhichWedding({ which }: { readonly which: ReturnType<typeof useWhichWedding> }) {
+  if (which.options.length === 0) return null;
+  return (
+    <Select
+      label="Which wedding?"
+      options={which.options}
+      value={which.chosen}
+      onChange={which.choose}
+      testID="new-chat-wedding"
+    />
+  );
+}
+
 /** The API's refusal, then what it is about, the message, and Send. */
 function NewConversationFields({ form }: { readonly form: ReturnType<typeof useNewConversation> }) {
   return (
     <Card tone="paper" className="gap-4 p-4.5 md:rounded-3xl md:px-7 md:py-6" testID="new-chat">
       {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
+      <WhichWedding which={form.which} />
       <Input
         label="What is it about?"
         value={form.shownSubject}
@@ -154,8 +191,8 @@ function NewConversation({ about }: { readonly about: ConversationAbout }) {
 
 /**
  * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
- * hotel or an enquiry, it is about that one and starts from its name. Signed out, it asks for the
- * sign-in first. A form screen: a way back, which asks before a message is lost, and no tab bar. At
+ * hotel or an enquiry, it is about that one and starts from its name; a family on more than one wedding says
+ * which. Signed out, it asks for the sign-in first. A form screen: a way back, which asks before a message is lost, and no tab bar. At
  * `/portal/chat/new`.
  */
 export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {

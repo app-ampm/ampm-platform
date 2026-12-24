@@ -1,3 +1,7 @@
+import type { ReactNode } from "react";
+import { useMe } from "@ampm/api-client";
+import { Text } from "@ampm/ui";
+
 import { screen } from "../../test/render";
 import { hotelTeamMeFixture } from "./consultancy-admin.test-utils";
 import { ok, pageOf, PROPOSAL_ID, proposalFixture, renderWithApi } from "./commercial.fixtures";
@@ -10,6 +14,17 @@ const ANSWER = {
   author: { name: "Ananya Sharma", side: "client" },
   createdAt: "2026-12-17T10:00:00.000Z",
 };
+
+/** Says when `/me` has answered: before that nobody has any rights, so "shows nothing" would prove nothing. */
+function SignedIn({ children }: { readonly children: ReactNode }) {
+  const me = useMe();
+  return (
+    <>
+      {me.data ? <Text>Signed in</Text> : null}
+      {children}
+    </>
+  );
+}
 
 describe("ProposalDocumentControls (CP-10, D-228)", () => {
   it("asks for the document on a draft and offers to attach it", async () => {
@@ -42,12 +57,27 @@ describe("StaffProposalThread", () => {
     expect(screen.getByTestId("proposal-comment")).toBeOnTheScreen();
   });
 
-  it("shows nothing to someone without the grant, or on a draft", async () => {
+  it("shows nothing to someone without the grant", async () => {
+    const finance = { "GET /me": () => ok({ ...hotelTeamMeFixture(), roles: ["FA"] }) };
     const sent = await renderWithApi(
-      <StaffProposalThread proposal={proposalFixture({ status: "shared" })} />,
-      {},
+      <SignedIn>
+        <StaffProposalThread proposal={proposalFixture({ status: "shared" })} />
+      </SignedIn>,
+      finance,
     );
+    expect(await screen.findByText("Signed in")).toBeOnTheScreen();
     expect(screen.queryByTestId("proposal-thread")).toBeNull();
     expect(sent.some((request) => request.path.includes("/comments"))).toBe(false);
+  });
+
+  it("shows nothing on a draft, even to the Super Admin", async () => {
+    await renderWithApi(
+      <SignedIn>
+        <StaffProposalThread proposal={proposalFixture({ status: "draft" })} />
+      </SignedIn>,
+      {},
+    );
+    expect(await screen.findByText("Signed in")).toBeOnTheScreen();
+    expect(screen.queryByTestId("proposal-thread")).toBeNull();
   });
 });

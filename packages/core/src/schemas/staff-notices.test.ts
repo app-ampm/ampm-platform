@@ -51,6 +51,15 @@ describe("staff notices (D-250, D-253)", () => {
 
   it("link to what they are about, or to the inbox when that has no screen", () => {
     expect(noticeEmailPath("enquiry.submitted", "e-1")).toBe("/enquiries/e-1");
+    expect(noticeEmailPath("wedding.lead_given", "w-1")).toBe("/weddings/w-1");
+    expect(noticeEmailPath("vendor.answered", "w-1")).toBe("/weddings/w-1/vendors");
+    expect(noticeEmailPath("vendor.written", "w-1")).toBe("/weddings/w-1/vendors");
+    expect(noticeEmailPath("vendor.contract_signed", "w-1")).toBe("/weddings/w-1/vendors");
+    expect(noticeEmailPath("design.written", "w-1")).toBe("/weddings/w-1/designs");
+    expect(noticeEmailPath("design.given", "w-1")).toBe("/weddings/w-1/designs");
+    expect(noticeEmailPath("invitation.answered", "w-1")).toBe("/weddings/w-1/invitations");
+    expect(noticeEmailPath("task.given", "t-1")).toBe("/tasks/t-1");
+    expect(noticeEmailPath("request.sent", "r-1")).toBe("/weddings/requests/r-1");
     expect(noticeEmailPath("subscription.activated.sales", "a-1")).toBe("/leads/accounts/a-1");
     expect(noticeEmailPath("consultancy.milestone_overdue", "m-1")).toBe("/enquiries");
     expect(noticeEmailPath("system.hotel_form_sms_cap", null)).toBe("/account/notifications");

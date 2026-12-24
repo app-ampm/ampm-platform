@@ -126,8 +126,8 @@ export const segmentStyles = variants(
       { variant: "pill", selected: true, indicator: false, className: "bg-track-active" },
       { variant: ["tabs", "nav"], selected: true, indicator: false, className: "bg-primary" },
       { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
-      // Sharing a phone's width, the words need the room more than the ends do.
-      { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-5" },
+      // Sharing a phone's width or a side panel's, the words need the room more than the ends do.
+      { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-2" },
       // Inside its target it is the target that takes the share.
       { fullWidth: true, nested: true, className: "flex-none" },
       { variant: "tabs", selected: false, className: "bg-track" },

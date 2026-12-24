@@ -19,7 +19,7 @@ import {
   overCapRefusal,
   uploadRefusal,
 } from "../../common/upload-refusal.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { DocumentVisibility, Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { AV_SCANNER, type AvScanner } from "../../storage/av-scanner.js";
 import {
@@ -60,6 +60,8 @@ export interface StoreDocumentInput {
   readonly bytes: Buffer;
   /** The document this one replaces on the same owner, if any; it gets the next version number. */
   readonly previousVersionId: string | null;
+  /** Whether the family may open it from the start: a file of its own. The team keeps any other to itself. */
+  readonly visibility?: DocumentVisibility | undefined;
   /**
    * The hotel form's file this document keeps, when a hotel person sent it (D-197 §1): the document then
    * has no uploader, and the store is called with a null actor.
@@ -150,6 +152,7 @@ export class DocumentsService {
       versionNumber: previous ? previous.versionNumber + 1 : 1,
       previousVersionId: previous?.id ?? null,
       intakeFileId: input.intakeFileId ?? null,
+      visibility: input.visibility ?? "internal",
     };
     await this.storage.putObject(storageKey, bytes, mimeType);
     try {
@@ -164,6 +167,34 @@ export class DocumentsService {
       await this.storage.deleteObject(storageKey);
       throw error;
     }
+  }
+
+  /**
+   * Keeps a file AMPM made for this owner, one of its type at a time: the last one again when its bytes are the
+   * same, and otherwise the next version of it.
+   *
+   * @example
+   * const { id } = await documents.keepLatest({ owner, documentType: "budget_statement", … }, actorId);
+   */
+  async keepLatest(
+    input: Omit<StoreDocumentInput, "previousVersionId">,
+    actorId: string,
+  ): Promise<Pick<DocumentRow, "id">> {
+    const owner = { ...input.owner, documentTypes: [input.documentType] };
+    const latest = await this.repo.latestOf(owner);
+    if (latest?.checksum === sha256(input.bytes)) return latest;
+    const next = { ...input, previousVersionId: latest?.id ?? null };
+    return this.store(next, actorId, () => Promise.resolve());
+  }
+
+  /**
+   * Whether this is a live document of this owner, for a record that names one by its id.
+   *
+   * @example
+   * if (!(await documents.belongs(id, { ownerType: "approval", ownerId }))) throw errors.notFound();
+   */
+  async belongs(id: string, owner: DocumentOwner): Promise<boolean> {
+    return (await this.repo.findOwned(id, owner)) !== null;
   }
 
   /**

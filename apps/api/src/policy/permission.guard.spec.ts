@@ -12,6 +12,7 @@ import type { ClientPrincipal, Principal, StaffPrincipal } from "./principal.typ
 
 const MEMBER = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const OTHER = "0192f3a0-7d3e-7b1a-9c2f-0000000000b2";
+const BUDGET = "budget.budget_lines_client_facing.read";
 
 /** Routes as a controller declares them; the guard reads the same metadata. */
 class Routes {
@@ -32,7 +33,7 @@ class Routes {
   })
   readInternalCost(): void {}
 
-  // §10 line 576.
+  // §10 line 624.
   @RequirePermission("projects.close:assigned", { projectParam: "projectId" })
   closeProject(): void {}
 
@@ -41,13 +42,13 @@ class Routes {
   })
   authoriseException(): void {}
 
-  // §10 line 575 spells the same decision as the document does.
+  // §10 line 623 spells the same decision as the document does.
   @RequirePermission("functions.readiness.authorise_exception:assigned", {
     projectParam: "projectId",
   })
   authoriseExceptionAsDocumented(): void {}
 
-  // §10 line 568.
+  // §10 line 616.
   @RequirePermission("budget.lines.read_internal_cost:assigned", { projectParam: "projectId" })
   readInternalCostAsDocumented(): void {}
 
@@ -63,6 +64,27 @@ class Routes {
 
   @RequirePermission("crm.service_agreements.update")
   updateAgreementUnnarrowed(): void {}
+
+  // §5.7 row 220: the Hotel team's "RU hotel lines" and the Vendor Coordinator's "RU vendor lines (a)".
+  @RequirePermission(BUDGET, { projectParam: "projectId", sided: true })
+  readBudget(): void {}
+
+  // A list names no wedding: the handler narrows to the caller's own (D-304).
+  @RequirePermission("tasks.incidents.read", { acrossProjects: true })
+  listIncidents(): void {}
+
+  @RequirePermission("tasks.incidents.read")
+  listIncidentsUnnarrowed(): void {}
+
+  // What is owed to vendors over every wedding: the Vendor Coordinator's "CR (a) vendor" is their own weddings'.
+  @RequirePermission("budget.invoices_received_vendors_hotels.read", {
+    acrossProjects: true,
+    sided: true,
+  })
+  listBills(): void {}
+
+  @RequirePermission("budget.invoices_received_vendors_hotels.read", { acrossProjects: true })
+  listBillsUnnarrowed(): void {}
 
   open(): void {}
 }
@@ -129,6 +151,34 @@ function run(principal: Principal | null, route: keyof Routes, projectId = MEMBE
 describe("PermissionGuard (architecture §6 step 4)", () => {
   it("lets a route without a permission key through", () => {
     expect(run(staff(["PM"]), "open").allowed).toBe(true);
+  });
+
+  it("D-304: passes a grant on the caller's own weddings where a list narrows to them", () => {
+    expect(run(staff(["PM"]), "listIncidents")).toMatchObject({
+      allowed: true,
+      access: { key: "tasks.incidents.read", scope: "assigned" },
+    });
+    // On no wedding yet: they pass, and the list is empty.
+    expect(run(staff(["PM"], []), "listIncidents")).toMatchObject({
+      access: { scope: "assigned" },
+    });
+    expect(run(staff(["SA"], []), "listIncidents")).toMatchObject({ access: { scope: "all" } });
+  });
+
+  it("D-304: still refuses one where the route does not narrow, and anyone without the grant", () => {
+    expect(run(staff(["PM"]), "listIncidentsUnnarrowed").status).toBe(404);
+    expect(run(staff(["SM"]), "listIncidents").status).toBe(404);
+    expect(run(CLIENT, "listIncidents").status).toBe(404);
+  });
+
+  it("D-325: passes one that is also limited to a side, only where the list narrows to both", () => {
+    expect(run(staff(["VC"]), "listBills")).toMatchObject({
+      allowed: true,
+      access: { scope: "assigned" },
+    });
+    expect(run(staff(["HT"]), "listBills")).toMatchObject({ access: { scope: "all" } });
+    expect(run(staff(["VC"]), "listBillsUnnarrowed").status).toBe(404);
+    expect(run(staff(["SM"]), "listBills").status).toBe(404);
   });
 
   it("asks for a principal on a guarded route", () => {
@@ -210,7 +260,7 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["SA"], []), "authoriseException").allowed).toBe(true);
   });
 
-  it("§10 line 575, AC-13.2: the key as §10 spells it refuses HL and PM (a) with 403, lets SA through", () => {
+  it("§10 line 623, AC-13.2: the key as §10 spells it refuses HL and PM (a) with 403, lets SA through", () => {
     for (const role of ["HL", "PM"] as const) {
       expect(run(staff([role]), "authoriseExceptionAsDocumented").status).toBe(403);
       expect(run(staff([role]), "authoriseExceptionAsDocumented", OTHER).status).toBe(404);
@@ -218,7 +268,7 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["SA"], []), "authoriseExceptionAsDocumented", OTHER).allowed).toBe(true);
   });
 
-  it("§10 line 568, §5.7 lines 220-221: budget.lines.read_internal_cost as §10 spells it", () => {
+  it("§10 line 616, §5.7 lines 220-221: budget.lines.read_internal_cost as §10 spells it", () => {
     expect(run(staff(["PM"]), "readInternalCostAsDocumented").allowed).toBe(true);
     expect(run(staff(["CD"]), "readInternalCostAsDocumented").status).toBe(403);
     expect(run(staff(["CD"]), "readInternalCostAsDocumented", OTHER).status).toBe(404);
@@ -257,5 +307,11 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["FA"], []), "updateAgreement").status).toBe(403);
     expect(run(staff(["CD"]), "updateAgreement").status).toBe(404);
     expect(run(staff(["PM"]), "updateAgreement").status).toBe(404);
+  });
+
+  it("§5.7: a route that narrows to a side lets a grant limited to one through, where it reaches", () => {
+    expect(run(staff(["HT"], []), "readBudget").access?.scope).toBe("all");
+    expect(run(staff(["VC"]), "readBudget").access?.scope).toBe("assigned");
+    expect(run(staff(["VC"], []), "readBudget").status).toBe(404);
   });
 });

@@ -8,16 +8,15 @@ import {
   neverAtZero,
   switchesOn,
   text,
-  yesNo,
 } from "./rules.values";
 
 /*
  * The rules page's own words (Admin-Rules): what each stored value is called, and a note where the name
- * alone would leave a question. The form hotels fill in has its own file.
+ * alone would leave a question. The form hotels fill in, and the rules about money, have files of their own.
  */
 
 export type RuleGroupKey =
-  "hotels" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
+  "hotels" | "vendors" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
 
 /** One value of a stored setting, and how the page says it. */
 export interface RuleWords {
@@ -70,6 +69,25 @@ export const HOTEL_RULES: readonly RuleWords[] = [
     path: "maxHotelsPerDestination",
     name: "Hotels in each of them",
     show: count("hotel", "hotels"),
+  },
+];
+
+export const VENDOR_RULES: readonly RuleWords[] = [
+  {
+    group: "vendors",
+    setting: "vendors.availability",
+    path: "maxAgeDays",
+    name: "We ask a vendor about its dates again after",
+    note: "Counted from the day someone last asked",
+    show: days,
+  },
+  {
+    group: "vendors",
+    setting: "vendors.confirmation",
+    path: "daysBefore",
+    name: "A vendor should have signed",
+    note: "After that, the wedding says it is late",
+    show: daysBefore,
   },
 ];
 
@@ -169,6 +187,54 @@ export const MESSAGE_RULES: readonly RuleWords[] = [
     note: "Steps added, or done, close together",
     show: neverAtZero(duration),
   },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "answerWithinDays",
+    name: "A family has this long to decide",
+    note: "When nobody chose a day. Nothing closes after it",
+    show: days,
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "remindDaysBefore",
+    name: "We remind a family to decide",
+    note: "Only those who have not answered",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "hotelProposalDecisions",
+    name: "Who must say yes to a hotel proposal",
+    note: "Of the two who sign in for a wedding’s family",
+    show: count("person", "people"),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "vendorProposalDecisions",
+    name: "Who must say yes to a vendor’s price",
+    note: "Of the two who sign in for a wedding’s family",
+    show: count("person", "people"),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "budgetLineDecisions",
+    name: "Who must say yes to a line of the budget",
+    note: "Of the two who sign in for a wedding’s family",
+    show: count("person", "people"),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "keyRecordTypes",
+    name: "Settled before a wedding gets ready",
+    note: "The family’s yes to each kind they were asked about",
+    show: howMany("kind", "kinds"),
+  },
 ];
 
 export const SERVER_RULES: readonly RuleWords[] = [
@@ -193,55 +259,5 @@ export const SERVER_RULES: readonly RuleWords[] = [
     path: WHOLE,
     name: "Features on trial",
     show: switchesOn,
-  },
-];
-
-export const MONEY_RULES: readonly RuleWords[] = [
-  {
-    group: "money",
-    setting: "subscription.policy",
-    path: "expiryNoticeDays",
-    name: "We say a plan ends soon",
-    note: "To the client and their salesperson",
-    show: daysBefore,
-  },
-  {
-    group: "money",
-    setting: "subscription.policy",
-    path: "unpaidOrderDays",
-    name: "An unpaid order is cancelled after",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "consultancy.chargeable_services",
-    path: "chargeableServiceKeys",
-    name: "Services a client pays for",
-    note: "They need an agreement before you start",
-    show: howMany("service", "services"),
-  },
-  {
-    group: "money",
-    setting: "consultancy.milestone_amounts_visible",
-    path: "milestoneAmountsVisible",
-    name: "Clients see each booking step’s amount",
-    note: "For when they pay the hotel themselves",
-    show: yesNo,
-  },
-  {
-    group: "money",
-    setting: "finance.reconciliation",
-    path: "lookbackDays",
-    name: "We check the payments of the last",
-    note: "Every day, against the payment company",
-    show: days,
-  },
-  {
-    group: "money",
-    setting: "finance.reconciliation",
-    path: "notSettledAfterDays",
-    name: "A payment should reach the bank within",
-    note: "After that it shows in the payment checks",
-    show: days,
   },
 ];

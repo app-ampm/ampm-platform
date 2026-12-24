@@ -3,6 +3,8 @@ import { setAccessToken } from "@/lib/session";
 import { failure, ok, renderWithApi, routedFetch, type Route } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HOTEL, HOTEL_ID } from "../consultancy/consultancy.fixtures";
+import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
+import { ME_LOCKED } from "../portal/portal.fixtures";
 import { CONVERSATION_ID, ENQUIRY_ID, chatMessage, conversation } from "./chat.fixtures";
 import { ChatListScreen } from "./chat-list-screen";
 import { ChatThreadScreen } from "./chat-thread-screen";
@@ -265,5 +267,46 @@ describe("NewConversationScreen", () => {
       body: "Can we visit on Sunday?",
       hotelEnquiryId: ENQUIRY_ID,
     });
+  });
+
+  /** A family's API: their weddings, and each conversation they open. */
+  const familyApi = (weddings: readonly unknown[], sent: unknown[]) =>
+    routedFetch({
+      "/me": () => ok(onWedding(ME_LOCKED)),
+      "/projects/weddings": () => ok({ items: weddings }),
+      [BASE]: (init) => {
+        sent.push(JSON.parse(String(init?.body)));
+        return ok(conversation());
+      },
+    });
+  const write = async () => {
+    await fireEvent.changeText(screen.getByTestId("new-chat-subject"), "Rooms");
+    await fireEvent.changeText(screen.getByTestId("new-chat-body"), "How many are left?");
+  };
+
+  it("asks a family on two weddings which one it is about, and says it to AMPM (D-315)", async () => {
+    const sent: unknown[] = [];
+    const second = { ...OWN_WEDDING, id: ENQUIRY_ID, name: "Meera & Dev" };
+    const api = familyApi([OWN_WEDDING, second], sent);
+    await renderWithApi(<NewConversationScreen about={{}} />, api);
+    const which = await screen.findByTestId("new-chat-wedding");
+    await write();
+    expect(screen.getByTestId("new-chat-send")).toBeDisabled();
+    await fireEvent.press(which);
+    await fireEvent.press(await screen.findByRole("radio", { name: "Meera & Dev" }));
+    await fireEvent.press(screen.getByTestId("new-chat-send"));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ projectId: second.id });
+  });
+
+  it("carries the wedding it was opened from, and asks nothing of a family on one", async () => {
+    const sent: unknown[] = [];
+    const about = { projectId: OWN_WEDDING.id };
+    await renderWithApi(<NewConversationScreen about={about} />, familyApi([OWN_WEDDING], sent));
+    await write();
+    await fireEvent.press(screen.getByTestId("new-chat-send"));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ projectId: OWN_WEDDING.id });
+    expect(screen.queryByTestId("new-chat-wedding")).toBeNull();
   });
 });

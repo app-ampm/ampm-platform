@@ -1,0 +1,191 @@
+import {
+  capitalised,
+  formatDay,
+  formatShortDay,
+  indiaDay,
+  isPaymentLate,
+  stillOwed,
+  type InvoiceStatus,
+  type IssuedInvoice,
+  type Money,
+  type PaymentEntry,
+  type PaymentMethod,
+  type PaymentMilestone,
+  type WeddingPayments,
+} from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
+
+import { lateWords } from "@/features/tasks/tasks.format";
+import { priceText } from "@/features/wedding-budget/budget.format";
+
+/* What the team reads about what a wedding's client pays (TW-81, TW-82, D-325): each part, its invoice, its money. */
+
+/** What a part that is not there means, or one that is not this person's: the server never says which. */
+export const MILESTONE_NOT_FOUND = {
+  title: "This milestone isn’t here",
+  description: "It may have been taken off, or it isn’t one you work on.",
+} as const;
+
+/** The amount of a part nobody has put a figure on. */
+export const THE_REST = "The rest";
+
+export interface PaymentChip {
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
+const METHOD: Readonly<Record<PaymentMethod, string>> = {
+  gateway: "Paid online",
+  bank_transfer: "Bank transfer",
+  upi: "UPI",
+  cheque: "Cheque",
+  cash: "Cash",
+};
+export const methodName = (method: PaymentMethod): string => METHOD[method];
+
+/** The day the last of these payments was made; null while there is none. */
+export const lastPaidOn = (payments: readonly Pick<PaymentEntry, "paidOn">[]): string | null =>
+  payments.reduce<string | null>(
+    (last, { paidOn }) => (last === null || paidOn > last ? paidOn : last),
+    null,
+  );
+
+const paidChip = (payments: readonly Pick<PaymentEntry, "paidOn">[], now: Date): PaymentChip => {
+  const day = lastPaidOn(payments);
+  return { label: day ? `Paid ${formatShortDay(day, now)}` : "Paid", tone: "success" };
+};
+
+interface Billed {
+  readonly status: InvoiceStatus;
+  readonly dueDate: string;
+}
+
+/**
+ * Where an invoice stands, AMPM's own or a supplier's, on its chip.
+ *
+ * @example
+ * invoiceChip(invoice, payments, new Date()); // { label: "Five days late", tone: "danger" }
+ */
+export function invoiceChip(
+  { status, dueDate }: Billed,
+  payments: readonly Pick<PaymentEntry, "paidOn">[],
+  now: Date,
+): PaymentChip {
+  if (status === "draft") return { label: "Not sent yet", tone: "neutral" };
+  if (status === "cancelled") return { label: "Cancelled", tone: "neutral" };
+  if (status === "paid") return paidChip(payments, now);
+  const late = lateWords(dueDate, now);
+  if (late) return { label: late, tone: "danger" };
+  if (status === "partially_paid") return { label: "Part paid", tone: "warning" };
+  return { label: `Due ${formatShortDay(dueDate, now)}`, tone: "warning" };
+}
+
+/** On a part the family says it has paid, until Finance finds the money or asks again (D-326). */
+export const SAYS_PAID: PaymentChip = { label: "They say it’s paid", tone: "info" };
+
+/** Where a part stands, on its chip. */
+export function milestoneChip(milestone: PaymentMilestone, now: Date): PaymentChip {
+  const { status, dueDate, payments, saidPaid } = milestone;
+  if (status === "waived") return { label: "Let go", tone: "neutral" };
+  if (status === "paid") return paidChip(payments, now);
+  if (saidPaid) return SAYS_PAID;
+  if (isPaymentLate(milestone, now)) {
+    return { label: lateWords(dueDate, now) ?? "Late", tone: "danger" };
+  }
+  if (dueDate === null) return { label: "No day yet", tone: "neutral" };
+  const tone = status === "invoiced" ? "warning" : "info";
+  return { label: `Due ${formatShortDay(dueDate, now)}`, tone };
+}
+
+/** What is still to be paid of a part; null while nobody has said how much it is. */
+export const owedOn = ({ amount, received }: PaymentMilestone): Money | null =>
+  stillOwed(amount, received);
+
+/** "₹5,00,000 of it has come. " while only some of it has. */
+const soFar = ({ received }: PaymentMilestone): string =>
+  received.minor > 0 ? `${priceText(received)} of it has come. ` : "";
+
+function pendingWords(milestone: PaymentMilestone): string {
+  const { amount, invoice } = milestone;
+  if (invoice?.file) return `${soFar(milestone)}Its invoice is ready to send.`;
+  if (invoice) return `${soFar(milestone)}Its invoice is written, and waits for its file.`;
+  if (amount === null) return "How much it is gets settled at the end.";
+  return `${soFar(milestone)}No invoice yet, so the family hasn’t been asked for it.`;
+}
+
+/** "Meera Shah said on 22 Dec 2026 that it’s paid. "; nothing while nobody has. */
+const saidWords = ({ saidPaid }: PaymentMilestone): string =>
+  saidPaid
+    ? `${saidPaid.by ?? "The family"} said on ${formatDay(saidPaid.at)} that it’s paid. Look for it in the bank, then write it down. `
+    : "";
+
+/**
+ * Where a part stands and what comes next, in a sentence or two.
+ *
+ * @example
+ * milestoneStanding(milestone, new Date()); // "₹12,50,000 is owed by 15 Dec 2026."
+ */
+export function milestoneStanding(milestone: PaymentMilestone, now: Date): string {
+  const { status, amount, dueDate, received, waiveReason } = milestone;
+  if (status === "waived") return waiveReason ? `AMPM let it go: “${waiveReason}”` : "Let go.";
+  if (status === "pending") return pendingWords(milestone);
+  if (status === "paid") {
+    const over = amount ? received.minor - amount.minor : 0;
+    const more = priceText({ minor: over, currency: "INR" });
+    return over > 0 ? `All of it has come, and ${more} more.` : "All of it has come.";
+  }
+  const owed = priceText(owedOn(milestone) ?? received);
+  const said = saidWords(milestone);
+  if (isPaymentLate(milestone, now)) {
+    return `${said}${lateWords(dueDate, now) ?? "Late"}. ${owed} is still owed.`;
+  }
+  return `${said}${soFar(milestone)}${owed} is owed${dueDate ? ` by ${formatDay(dueDate)}` : ""}.`;
+}
+
+/** Whether the family heard about it today already, which is all they hear in one day. */
+export function wasToldToday({ invoice, remindedAt }: PaymentMilestone, now: Date): boolean {
+  const today = indiaDay(now);
+  return [invoice?.sentAt, remindedAt].some((at) => at && indiaDay(new Date(at)) === today);
+}
+
+/** "₹62,50,000 invoiced, ₹50,00,000 paid"; the first is left out until the family has an invoice. */
+export const totalsWords = ({ invoiced, received }: WeddingPayments["totals"]): string => {
+  const paid = received.minor > 0 ? `${priceText(received)} paid` : "nothing paid yet";
+  return invoiced.minor > 0 ? `${priceText(invoiced)} invoiced, ${paid}` : capitalised(paid);
+};
+
+/** Under one payment: how it came, the bank's reference and who wrote it down. */
+export function paymentDetail({ method, reference, by }: PaymentEntry): string {
+  const how = reference ? `${methodName(method)}, ${reference}` : methodName(method);
+  return by ? `${how}. Written down by ${by}` : how;
+}
+
+/** "From 2 Nov 2026, due 15 Dec 2026" */
+export const invoiceDays = ({
+  issueDate,
+  dueDate,
+}: Pick<IssuedInvoice, "issueDate" | "dueDate">): string =>
+  `From ${formatDay(issueDate)}, due ${formatDay(dueDate)}`;
+
+/** The invoices the family has, the latest first, each with the part it is for. */
+export function sentInvoices({ milestones }: Pick<WeddingPayments, "milestones">) {
+  return milestones
+    .flatMap((milestone) => {
+      const { invoice } = milestone;
+      return invoice?.sentAt ? [{ milestone, invoice, sentAt: invoice.sentAt }] : [];
+    })
+    .sort((one, other) => other.sentAt.localeCompare(one.sentAt));
+}
+export type SentInvoice = ReturnType<typeof sentInvoices>[number];
+
+/** The first part the family has not been asked for: what an invoice comes next for. */
+export const nextToAsk = ({
+  milestones,
+}: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>
+  milestones.find(({ status }) => status === "pending") ?? null;
+
+/** The part that is being paid now, which the row of cards lights up: the first that is not settled. */
+export const currentMilestone = ({
+  milestones,
+}: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>
+  milestones.find(({ status }) => status === "invoiced") ?? nextToAsk({ milestones });

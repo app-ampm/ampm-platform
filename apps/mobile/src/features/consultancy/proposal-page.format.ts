@@ -177,60 +177,98 @@ export function depositDue(
   );
 }
 
-/** "If you say yes" in a sentence or two: what AMPM does, and the deposit when one is set. */
-export function ifYouSayYes(deposit: BookingMilestoneClientView | undefined, now: Date): string {
-  const booking = "We book it with the hotel on these terms.";
+/**
+ * "If you say yes" in a sentence or two: what AMPM does, and the deposit when one is set. `stillNeeded` is
+ * whoever has to say yes too before that.
+ */
+export function ifYouSayYes(
+  deposit: BookingMilestoneClientView | undefined,
+  now: Date,
+  stillNeeded: string | null = null,
+): string {
+  const booking = stillNeeded
+    ? `Once ${stillNeeded} says yes too, we book it with the hotel on these terms.`
+    : "We book it with the hotel on these terms.";
   if (!deposit) return `${booking} Each step after that shows here.`;
   const amount = deposit.amount ? `, ${amountText(deposit.amount)},` : "";
   const due = deposit.dueAt ? ` by ${byDay(deposit.dueAt, now)}` : "";
   return `${booking} You pay the deposit${amount}${due}.`;
 }
 
-/** What the client answered and when; null while they have not. */
-export function answerLine(proposal: HotelProposalClientView, now: Date): string | null {
+/** Who answered: "You", unless it was somebody else of the wedding's family. */
+export interface AnswerGiven {
+  readonly answeredBy: string;
+  readonly recordedFor: string | null;
+}
+
+/**
+ * What was answered and when; null while nothing was.
+ *
+ * @example
+ * answerLine(proposal, now, { answeredBy: "Kabir", recordedFor: null }); // "Kabir said yes on 5 Nov. We’re booking it."
+ */
+export function answerLine(
+  proposal: HotelProposalClientView,
+  now: Date,
+  { answeredBy: who, recordedFor }: AnswerGiven = { answeredBy: "You", recordedFor: null },
+): string | null {
   const on = proposal.decidedAt ? ` on ${formatShortDay(proposal.decidedAt, now)}` : "";
-  if (proposal.status === "accepted") return `You said yes${on}. We’re booking it.`;
-  if (proposal.status === "declined") return `You said no${on}.`;
+  const byHand = recordedFor ? ` AMPM wrote it down for ${recordedFor}.` : "";
+  if (proposal.status === "accepted") return `${who} said yes${on}. We’re booking it.${byHand}`;
+  if (proposal.status === "declined") return `${who} said no${on}.${byHand}`;
   if (proposal.status === "revision_requested")
-    return `You asked for changes${on}. We’ll send a new version.`;
+    return `${who} asked for changes${on}. We’ll send a new version.${byHand}`;
   return null;
 }
 
-/** What saying yes sets going, for the page before it: only what AMPM has written down. */
+/** While somebody else must say yes too, nothing is booked until they do. */
+const waitRow = (stillNeeded: string): FactListItem => ({
+  key: "both",
+  label: "Now",
+  title: `We wait for ${stillNeeded}`,
+  detail: "You both need to say yes",
+});
+
+const depositRow = ({ dueAt, amount }: BookingMilestoneClientView, now: Date): FactListItem => ({
+  key: "deposit",
+  label: dueAt ? `By ${byDay(dueAt, now)}` : "Next",
+  title: amount ? `You pay the deposit, ${amountText(amount)}` : "You pay the deposit",
+});
+
+const AFTER_YES: readonly FactListItem[] = [
+  {
+    key: "then",
+    label: "Then",
+    title: "You follow each step here",
+    detail: "The contract, the payments and any visits show on this enquiry",
+  },
+  {
+    key: "after",
+    label: "After that",
+    title: "Your answer stands",
+    detail: "You can’t change it here, so ask for changes first if something isn’t right",
+  },
+];
+
+/**
+ * What saying yes sets going, for the page before it: only what AMPM has written down. `stillNeeded` is
+ * whoever has to say yes too first.
+ */
 export function acceptRows(
   rooms: number | null,
   deposit: BookingMilestoneClientView | undefined,
   now: Date,
+  stillNeeded: string | null = null,
 ): readonly FactListItem[] {
-  const rows: FactListItem[] = [
+  return [
+    ...(stillNeeded ? [waitRow(stillNeeded)] : []),
     {
       key: "now",
-      label: "Now",
+      label: stillNeeded ? "Next" : "Now",
       title: "AMPM books it with the hotel",
       detail: rooms ? `${figureText(rooms)} rooms, on these terms` : "On these terms",
     },
-  ];
-  if (deposit)
-    rows.push({
-      key: "deposit",
-      label: deposit.dueAt ? `By ${byDay(deposit.dueAt, now)}` : "Next",
-      title: deposit.amount
-        ? `You pay the deposit, ${amountText(deposit.amount)}`
-        : "You pay the deposit",
-    });
-  return [
-    ...rows,
-    {
-      key: "then",
-      label: "Then",
-      title: "You follow each step here",
-      detail: "The contract, the payments and any visits show on this enquiry",
-    },
-    {
-      key: "after",
-      label: "After that",
-      title: "Your answer stands",
-      detail: "You can’t change it here, so ask for changes first if something isn’t right",
-    },
+    ...(deposit ? [depositRow(deposit, now)] : []),
+    ...AFTER_YES,
   ];
 }

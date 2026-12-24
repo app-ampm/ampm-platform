@@ -1,5 +1,7 @@
 import type { LeadView } from "@ampm/core";
-import { Avatar, Card, Icon, ListItem, StatusChip, type PageLink } from "@ampm/ui";
+import { Avatar, Card, ListItem, StatusChip, type PageLink } from "@ampm/ui";
+
+import { PickMark } from "@/components/pick-mark";
 
 import { leadCardLabel, leadSignals } from "./lead-signals";
 import { leadPlan, statusLabel, statusTone } from "./sales.format";
@@ -15,13 +17,6 @@ export interface LeadsListProps {
 export interface LeadSelection {
   readonly selected: readonly string[];
   readonly onToggle: (leadId: string) => void;
-}
-
-/** The pick mark: a check when picked, a plus to pick; the label says which, not the icon alone. */
-function PickMark({ picked }: { readonly picked: boolean }) {
-  return (
-    <Icon name={picked ? "check-circle" : "plus"} size="lg" tone={picked ? "primary" : "muted"} />
-  );
 }
 
 /**
@@ -48,7 +43,7 @@ export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
               .join(", ")}
             leading={
               selection ? (
-                <PickMark picked={picked} />
+                <PickMark isPicked={picked} />
               ) : (
                 <Avatar name={lead.name} tone="highlight" />
               )

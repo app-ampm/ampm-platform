@@ -71,7 +71,7 @@ This is a wireframe *specification*: for every screen it fixes purpose, audience
 ### TW-98 Chat console
 **Purpose.** Staff side of live chat (Q20).
 **Who.** SA, SM, HT, PM (a), RG (a), HL (a); CD, VC and FA read. **Entry.** Home dashboard "Open conversations" card; notification. **Template.** T1 list with a T7 thread panel.
-**Regions.** Queue (account, wedding, subject, waiting time, assignee, status); thread; composer with canned replies; assign; "Turn into a request" (choose type, pre-fills the message); close; the client's recent requests and enquiries in the side panel for context.
+**Regions.** Queue (account, wedding, subject, waiting time, assignee, status); thread; composer with canned replies; assign; "Make it a request" (one of the client's messages, which wedding where they have more than one, its kind and what it is about; D-321); close; the client's recent requests and enquiries in the side panel for context.
 **Fields.** `conversations`, `messages`, `client_requests`.
 **Actions.** Reply; assign; convert; close.
 **States.** Unassigned conversation older than the configured minutes is highlighted and notified to the department lead.
@@ -519,6 +519,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Open any card's target; Ask a question.
 **States.** Setup status: a welcome card listing what AMPM is preparing. On hold: banner with the reason the client may see (copy from PM). Closed: CP-41 banner.
 **Rules.** Finance card absent without the flag (W-5). Countdown only with dates (W-12). No readiness, internal cost, staff notes.
+**As built (7a, D-344).** One gold card says the one thing that waits for them, the most pressing first: what needs their yes, a question AMPM asked back, an invoice to pay, an agreement to accept, a vendor to choose, then a hotel's proposal that is not part of the wedding. An invoice, an agreement and a vendor are not asked for while the wedding is on hold.
 **Phase and references.** 2 · A-5, W-5, W-12 (Q5, Q4).
 
 ```text
@@ -568,46 +569,47 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Who.** CO, CA, CV. **Template.** T2.
 **Regions.** Tabs: Programme (client-visible programme items as a timeline with download to calendar); Venue (hotel venue or external venue facts, map); Design (design items for this function, CP-29); Vendors (presented options and selected vendors for this function, CP-26); Menu (CP-34); Guests (invited and attending counts for this function; CO and CA may open CP-33 filtered).
 **Fields.** `function_programme_items` with `client_visible`, `hotel_venues` or `external_venues`, `design_items`, `vendor_assignments` presented, `menus`, `guest_function_attendance` counts.
-**Actions.** Request a change (CP-36 with the function preselected).
-**Rules.** Run-of-show, production items, artist fees and staffing are absent.
+**Actions.** Request a change (CP-36 with the function preselected). As a PDF, and for a calendar (5d, D-339).
+**Rules.** Run-of-show, production items, artist fees and staffing are absent, in the files as on the page.
 **Phase and references.** 2 · AM-2.
 
 ### CP-24 Budget
-**Purpose.** The client-facing budget: estimate, approved and billed amounts, invoices, payments and milestones (SPEC §2.3 "Budget summary showing only approved client-facing fields").
-**Who.** CO; CA and CV only with `can_view_finance`. **Template.** T2.
-**Regions.** Summary (estimate, approved, actual, variance, paid, outstanding); Lines (category, function, title, estimate, approved, actual, status; only `client_visible` lines); Invoices (number, date, due, total, status; open CP-25); Payments (date, amount, method, status); Milestones (name, due, amount, status, Pay).
-**Fields.** `budget_lines` client amounts, `invoices` issued to client, `payments` with `client_visible`, `payment_milestones`.
-**Actions.** Pay milestone (CP-25); Download statement (signed PDF); Ask about a line (CP-36 question with the line preselected).
-**States.** No approved lines yet: summary shows estimates only with a note.
-**Rules.** Internal cost, margin, vendor quotes, vendor contracts and vendor invoices do not exist in this response (A-4, P-3).
-**Phase and references.** 2 · A-4, P-3, W-5 (Q4).
+**Purpose.** What the wedding comes to for its family: what is paid, what is due, what they approved and what is still open (SPEC §2.3 "Budget summary showing only approved client-facing fields").
+**Who.** Both representatives alike (Q5). **Template.** T2, a tab of the wedding beside its programme.
+**Regions.** The headline and one bar in four parts (paid, due now, approved, not decided); the payment that waits, with its invoice and "I've paid"; the categories, each opening to its lines with a page of their own; every payment in the order it falls due; the statement.
+**Fields.** `budget_lines` client amounts, `payment_milestones`, `invoices` sent to the client, `payments` that came in.
+**Actions.** Get the invoice; say it is paid; Get a statement (PDF, signed link); open a line and answer it; Ask about your budget (CP-36, a question).
+**States.** Nothing shared yet: it says that the budget comes here. Payments but no lines: only the payments. While `budget.family_view` keeps the plan back: only approved amounts, and no "not decided" part.
+**Rules.** What was spent, internal cost, margin, vendor quotes, vendor contracts and received invoices do not exist in this response (A-4, P-3). A demo's sample wedding has no budget tab (D-326).
+**Phase and references.** 2 · A-4, P-3, W-5 (Q4), R7, D-326.
 
 ```text
 +----------------------------------------------------------------------+
-|  Budget                                        Approved view . INR    |
-|  Estimate 1,20,00,000 . Approved 86,50,000 . Billed 25,00,000         |
-|  Paid 25,00,000 . Outstanding 0 . Next milestone 15 Nov 20,00,000     |
-+----------------------------------------------------------------------+
-| [Lines] [Invoices] [Payments] [Milestones]                            |
-|  Category     Function   Item                Estimate  Approved  Status
-|  Venue        All        Rambagh Palace       40,00,000 38,50,000 Approved
-|  Decor        Sangeet    Stage and florals    12,00,000 11,00,000 Approved
-|  Decor        Reception  Mandap and lighting  15,00,000     -     Proposed
-|  Catering     Reception  Dinner, 450 plates   20,25,000 20,25,000 Approved
-|  ...                                                                   |
-|                                       [Download statement] [Ask]       |
+|  Programme  [Budget]  Details                                         |
+| +--------------------------------------------+ +-------------------+ |
+| | 50 lakh paid, of 1.34 crore planned         | | Payment 2 of 4    | |
+| | [paid ####|due ##|approved ######|open ...] | | 12,50,000  15 Dec | |
+| | Paid  Due now  Approved  Not decided        | | [Get the invoice] | |
+| +--------------------------------------------+ | [I've paid]       | |
+|                                                 +-------------------+ |
+| Where it goes                                      [Get a statement]  |
+|  Venue and rooms   ##################|        38.5 L of 40 L       v  |
+|  Decor             ######|                    Not yet  of 12 L     v  |
+| Your payments                                                         |
+|  [First, paid]  [Second, due 15 Dec]  [Third, 1 Mar]  [The rest]      |
+|  Nothing is added to what you've approved without your yes.  [Ask]    |
 +----------------------------------------------------------------------+
 ```
 
 ### CP-25 Invoice detail and payment
-**Purpose.** Read a client invoice and pay it (A-2, GP-6).
-**Who.** CO; CA with `can_view_finance`. **Template.** T2.
-**Regions.** Invoice header (number, dates, status, totals with tax); lines (description, quantity, unit, tax, total); payment options (hosted checkout button when online payment is enabled; bank-transfer details with the invoice number as reference); payment history for this invoice; Download PDF.
-**Fields.** `invoices` issued to client, `invoice_lines`, `payments`.
-**Actions.** Pay online; Download; Ask about this invoice (CP-36).
-**States.** Paid (receipt); overdue (notice); partially paid (balance).
-**Rules.** Only invoices with `direction = issued_to_client` (GP-17).
-**Phase and references.** 2 · A-2, A-16 (Q2, Q16).
+**Purpose.** Read one payment for the wedding and its invoice, and pay it by bank transfer (A-2, GP-6).
+**Who.** Both representatives alike (Q5). **Template.** T2.
+**Regions.** What is left to pay and by when, with "I've paid"; AMPM's bank account and the wedding's reference to write on the transfer; the invoice (number, amount, dates, its PDF); what was paid so far. The invoice's lines and tax are in the PDF (Q16, D-325).
+**Fields.** `payment_milestones`, `invoices` sent to the client, `payments`, the setting `finance.bank_details`.
+**Actions.** Open the invoice; say it is paid, after one question. No online payment in the first release (Q4).
+**States.** Not asked for yet; due; part paid; late; said to be paid ("AMPM is checking"); paid; let go. While AMPM's account is not filled in, the family is told to ask AMPM for it.
+**Rules.** Only invoices with `direction = issued_to_client` that were sent (GP-17). "I've paid" tells Finance and moves no money: only Finance or the Super Admin writes a payment down (D-326).
+**Phase and references.** 2 · A-2, A-16 (Q2, Q16), D-325, D-326.
 
 ### CP-26 Vendor options
 **Purpose.** Review presented vendors by category and record decisions (SPEC §2.3 "Vendor options by category, portfolio, proposal and decision actions", BIZ Step 8).
@@ -617,6 +619,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Decision (writes `client_decision`); Open proposal (CP-27); Ask about this vendor (CP-36).
 **States.** Category with no options yet: "AMPM is shortlisting" with the expected date from the task if shared. Fewer than five options is normal and not labelled as incomplete (SPEC §12).
 **Rules.** Vendor contact details, raw quotes, internal rating and notes absent (permission-matrix §4). A staff-recorded decision shows the on-behalf badge.
+**As built (4e, D-333).** A tab of the family's wedding, /portal/wedding/vendors. From 768 up it has a tile for each kind of work (what is left to do first, and the soonest day before the others), and those sent for it stand side by side at /portal/wedding/vendors/choose, each with its price and what is in it. A phone shows a card at a time, with "Not for us" and "Shortlist"; the shortlist is compared on the same page once it has two. A work with one vendor opens that vendor's page. "Choose" asks once more: where a price waits, it is the yes to that price; before there is one, AMPM asks about the price next. "None of these feels right" says no to those on the page, with what is missing. AMPM's pick is marked. "Interested" is not offered, and nothing says how many others there might be, or whether a vendor is free. A demo prospect looks at the sample wedding's vendors and can answer nothing.
 **Phase and references.** 2 · A-4, P-9, SPEC §5 vendor decision (Q4, Q5, Q22).
 
 ### CP-27 Vendor proposal detail
@@ -627,6 +630,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Approve; Request revision (comment required); Decline (reason required).
 **States.** Superseded (banner to the current version); awaiting a second approver (progress "1 of 2 decisions").
 **Rules.** `internal_cost` absent. Approved versions are read-only.
+**As built (4e, D-333).** One page for each vendor, /portal/wedding/vendors/[optionId], which the approvals and the notices open: who they are and their work, the price that stands with its answers, the earlier prices with what the family said to each, and "Ask us about them". A yes chooses the vendor and locks its price. A no turns the vendor down while it isn't chosen; of one they have chosen, it refuses the price alone and says why. A price past its last day can't be agreed: they ask for a new one, or say no. The conversation is about the vendor, not one version, so it goes on when the price changes.
+**As built (4f, D-335).** "Who to ring" shows the vendor's contact, its phone and its email, only where AMPM decided so for this wedding. Nothing of the contract, of what is owed or of the list of what they bring reaches the family.
 **Phase and references.** 2 · A-4, AM-7 (Q4, Q5).
 
 ### CP-28 Design studio
@@ -635,6 +640,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Regions.** Cards: title, category, function, current shared version thumbnail, status (in progress with AMPM, awaiting your decision, approved), last updated.
 **Fields.** `design_items` with `client_visible`, `design_versions` with status shared or later, `media_assets`.
 **Actions.** Open (CP-29). **States.** Nothing shared yet: explanation.
+**As built (5b, D-337).** A tab of the family's wedding, /portal/wedding/designs. The title says how it stands ("One to decide, one being changed and one settled"). A card for each design: its picture, what it is and for which function, its version, where it stands, and what AMPM or the family said last of it. Those that wait for the family come first, the soonest day at the top. That AMPM is making a next version is never said. The programme says when a function has a design to decide, and a function's page (CP-23) shows its designs. A demo prospect looks at three invented ones and can answer nothing.
 **Phase and references.** 2.
 
 ### CP-29 Design item detail
@@ -645,6 +651,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Add pinned comment; Approve; Request revision; Reject.
 **States.** Draft not yet shared: not reachable. Superseded: read-only with link.
 **Rules.** Internal comments absent (A-20). Brief text absent (internal).
+**As built (5b, D-337).** /portal/wedding/designs/[designId], which the approvals and the notices open: the picture large, with its other pictures and its versions, beside the words, the comments and the answer. A phone opens on the picture. Pressing a place in the picture asks what they think of it and puts a numbered pin there; the same number stands beside the comment, and pressing either shows the other. A comment can also be about all of it, and anybody can answer one, once deep. They write on the newest version they were shown; the ones before it are read with their own comments. "Approve", "Ask for changes" (which asks what) and "Say no" answer the approval of that exact version; once settled the page says who said yes and what is next to decide. The picture opens by itself, to look at it closer. While the wedding is on hold everything is read and nothing is written. Left out: a tick on a comment that was dealt with, two versions side by side, and a photo from the family (5d).
 **Phase and references.** 2 · A-20.
 
 ### CP-30 Invitations and save-the-dates
@@ -654,6 +661,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `invitations`, `invitation_versions`, `invitation_recipients` aggregated counts.
 **Actions.** Approve version; Request revision; Ask to resend failures (CP-36 support).
 **Rules.** Recipient-level delivery detail stays with the RSVP team (TW-41); the client sees counts.
+**As built (5c, D-338).** A tab of the family's wedding, /portal/wedding/invitations, and a page for each, /portal/wedding/invitations/[invitationId], which the approvals open. At a desk the tab shows the first one that waits whole, with its answer, then "When they go out" with a line for each; a phone shows a card for each, and opens the page. The picture and the words stand together, the bride's side and the groom's side one press apart when each has its own words. "Approve the suite" ("Approve version 2" for anything but the invitation itself), "Ask for changes" and "Say no" answer the approval of that exact version, pictures and both sides' words as one. A yes sends nothing, and the page says so: "Nobody has been sent it". Each one says "Not sent yet" until sending is built. An earlier version they were shown can be read. That AMPM is making a next version is never said. While the wedding is on hold everything is read and nothing answered. Not in the demo's sample wedding. Left out, with the sending (Phase 3): the day it goes out, how many were sent, delivered and opened, a choice of language, and seeing it as a guest does.
 **Phase and references.** 2 (design), 3 (distribution) · AM-12.
 
 ### CP-31 Guest list
@@ -724,11 +732,11 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 
 ### CP-36 Requests
 **Purpose.** Questions, change requests and support in one typed, tracked place instead of chat (W-8, A-20, A-21).
-**Who.** CO, CA (all types); CV (questions only). Subscriber-only accounts: questions and support.
+**Who.** CO, CA (all types); CV (questions only). An account with no wedding asks in the chat, not here (D-320).
 **Entry.** More; "Ask" actions throughout. **Template.** T1 list plus a T3 new-request form.
-**Regions.** New request: type (question, change request, support), what it is about (picker over records the client can see: function, budget line, proposal, design, guest household, enquiry, or none), title, description, attachments (documents with client visibility); list with status chips and last update.
-**Fields.** `client_requests`, `documents`.
-**Actions.** Submit; open (CP-37); withdraw.
+**Regions.** New request: type (question, change request, support), what it is about (one of the wedding's functions, the hotel, the guests, money, or nothing), and one box for the words; its title is made from them (D-320). List with status chips and last update: what waits for the client first, then the oldest; settled ones under them. A file is sent on CP-38 (D-339), not with the ask.
+**Fields.** `client_requests`.
+**Actions.** Submit; open (CP-37).
 **States.** Clarification requested: highlighted with the question to answer.
 **Rules.** A change request to an approved item leads to a new version and a new approval, never an edit of the approved one (flow 6).
 **Phase and references.** 2 · A-20, A-21, U-12 (Q20, Q21).
@@ -736,10 +744,10 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 ### CP-37 Request detail
 **Purpose.** The thread and outcome of one request.
 **Who.** As CP-36. **Template.** T7.
-**Regions.** Header (type, title, status, related record link); thread (client messages and staff responses; staff internal comments never appear); outcome card (answer, or accepted with a client-facing impact summary, or rejected with reason); Withdraw.
+**Regions.** Header (number, what it is about, title); where it stands, with what happens next; thread (client messages and staff responses, the answer among them; staff internal comments never appear); Withdraw, for whoever asked.
 **Fields.** `client_requests`, `comments` with `is_internal = false`.
-**Actions.** Reply (while under review or clarification requested); Withdraw.
-**Rules.** `impact_flags_json` and `budget_impact_amount` are summarised in plain language by staff, not exposed raw.
+**Actions.** Reply (until it is rejected, implemented, closed or withdrawn); Withdraw.
+**Rules.** What a change would cost or move is told in the staff's own words, never as raw figures or flags.
 **Phase and references.** 2.
 
 ### CP-38 Documents and schedules
@@ -749,6 +757,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `documents` with `visibility = client`, `function_programme_items`.
 **Actions.** Download; Upload; Share link is never offered (links are minted per download).
 **Rules.** Internal documents absent. Downloads expire in 15 minutes.
+**As built (5d, D-339).** A tab of the family's wedding, /portal/wedding/files. "Your files", with who can open them, by name; chips for contracts, invoices, prices, plans and other files, only where there is more than one kind; then a card for each at a desk and a row on a phone: what it is, who of them sent it, its kind and size, and of an invoice what it asks for and by when. One button opens it, by a link of its own. "Send AMPM a file" takes a contract, a guest list, a picture or idea, or another file, and asks them to keep passports out of it; it is not there while the wedding is on hold, once it is over, or in the demo's sample wedding. What they sent stays as they sent it: to change one they send another. Under the files, "Your programme": the whole of it, then each function that still stands, as a PDF to print and as a file for a calendar, made at that moment. A function whose timings AMPM has not shared has only the calendar. A hotel's proposal, the designs and the budget statement stay on their own pages. The demo's sample wedding has three files made up for it, to open. That AMPM keeps other files, or is making a newer version, is never said. Left out: downloading everything at once, the number of pages, and a search.
 **Phase and references.** 2 · T-7 row 7.
 
 ### CP-39 Notifications and preferences
@@ -791,7 +800,8 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Fields.** `tasks`, `approvals`, `functions`, `wedding_projects`, `leads`, `subscriptions`, `hotel_verifications`, `hotel_enquiries`, `payment_milestones`, `notifications`, `incidents`, `checklists`.
 **Actions.** Each card links to its list; quick actions: New lead (SM), New enquiry (HT), Report incident (any staff on a live project).
 **States.** New staff member with no assignments: a card explaining that a Project Manager adds them to weddings.
-**Phase and references.** 1 (cards arrive with their modules) · W-2.
+**As built (6a, D-340).** "What is late" stands under the first card at a desk and under "Yours today" on a phone: a row for each wedding that has something late, the soonest first, in words ("Four late tasks, ₹12,50,000 not paid and two vendors not confirmed") with how far off the wedding is, and it opens the wedding. It shows the first five, then all when asked, and is not there while nothing is late. Each part is there only for who reads it.
+**Phase and references.** 1 (cards arrive with their modules) · W-2, D-340.
 
 ```text
 +----------------------------------------------------------------------+
@@ -817,7 +827,8 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Regions.** Functions, site visits, task due dates, milestones, staff shifts; filters by project and type; personal calendar feed link (ICS, signed URL).
 **Fields.** `functions`, `site_visits`, `tasks`, `payment_milestones`, `staff_assignments`.
 **Actions.** Open item; copy feed link.
-**Phase and references.** 2 · W-12, architecture §10 calendar row.
+**As built (6b, D-341).** "Calendar", under Home in the menu and a row on the phone's home. A month in weeks from Monday, or a week, with the ways to the ones beside it and back to today. On it: the functions in their colours, a wedding's day that has no function, hotel visits, and what is due (tasks still to do, the family's payments, the family's answers). It can be narrowed to one of those, to one's own, or to one wedding. At a desk a day opens its list and the week stands in columns; on a phone the month has a dot for each thing and the chosen day's list under it. Each thing opens where it is looked after; nothing is added here. "On your phone" makes the private link, shown once, which can be replaced or ended. Left for later: calls and meetings (no record of them has a time yet), staff shifts and "Who's away" (Phase 4), rates to check and proposals about to end.
+**Phase and references.** 2 · W-12, architecture §10 calendar row, D-341.
 
 ### Leads and Clients
 
@@ -872,6 +883,7 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Fields.** `client_accounts`, `account_contacts`, `users`, `project_members`, `subscriptions`, `service_agreements`, `payments`, `invoices`, `wedding_projects`, `saved_hotels`, `hotel_enquiries`.
 **Actions.** Invite portal user (AUTH-02); Suspend account (SA, SM, with reason; refuses sign-in); Create subscription (TW-14); Create agreement (TW-15); Create project (TW-31).
 **Rules.** Billing and notes tabs render only for permitted roles (W-5).
+**As built (7a, D-344).** Once weddings are on, a Weddings panel lists what AMPM plans for this client, each with its days, its place and where it stands, and "New wedding" opens TW-31 with the client already chosen. A Project Manager reads no client's page (§5.2) and starts one from the weddings' list.
 **Phase and references.** 1 · A-5, P-3.
 
 ### TW-14 Subscription detail
@@ -1074,8 +1086,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `wedding_projects`, `project_members`, `functions`, `approvals`, `tasks`, `budget_lines`, `client_requests`, `guest_function_attendance`, `room_blocks`, `room_allocations`, `payment_milestones`, `vendor_assignments`, `invitation_recipients`, `checklists`, `incidents`, `audit_events`.
 **Actions.** Transition status (guards from permission-matrix §7); Put on hold with reason; Open any card.
 **States.** Setup: a checklist of what to configure next. Live: the header turns into a live banner with a link to TW-76. Closure: progress of the closure checklist.
-**Rules.** Internal finance panel only for FA, SA, PM (a).
-**Phase and references.** 2 · W-5, P-3.
+**Rules.** Internal finance panel only for FA, SA, PM (a). The large changes still to look at stand first on the page: what changed, from what to what, who made it, who has still to look, and the reader's own task (D-327); the list of weddings counts them.
+**As built (6a, D-340).** The alerts are a panel, "What is late", over the large changes: late tasks, what the family has not paid by its day, and the vendors who have not signed though the day is near, a row for each. A row opens the task, the milestone or the vendor when there is one, and the list when there are more. Failed invitations, readiness and incidents join with their slices.
+**Phase and references.** 2 · W-5, P-3, D-327, D-340.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1128,9 +1141,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Summary bar (client totals; internal totals and margin only for permitted roles, in a visibly separate band); grid grouped by category and function: title, status, estimate, approved, actual (client columns), internal cost estimate, internal cost actual, margin (internal columns, present only for permitted roles), client visible toggle, approval, links (proposal, contract, invoices, cost entries); filters; Add line; Propose (request approval); Import lines from an accepted proposal; Variance view; Export (audited, class-filtered).
 **Fields.** `budget_lines`, `budget_categories`, `approvals`, `vendor_proposals`, `hotel_proposals`, `contracts`, `invoices`, `cost_entries`.
 **Actions.** As listed; open a line (TW-37); approved amounts are locked and change only through a change request (flow 6).
-**States.** Material change beyond threshold on an approved line: warning and automatic change-request suggestion (A-25).
+**States.** Asking the family about amounts that go beyond the limits says so before it is sent, and one that moves the whole budget further than a Project Manager may decide is left to a Super Admin (R18). The large changes about money that are still to look at stand above the lines (D-327).
 **Rules.** Internal columns are omitted from the response for roles without the finance class (W-5).
-**Phase and references.** 2 · A-4, A-25, P-3 (Q4, Q25).
+**Phase and references.** 2 · A-4, A-25, P-3 (Q4, Q25), D-327.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1166,6 +1179,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Present; Record client decision on behalf with evidence (PM (a), SA); New proposal (TW-39); Contract (TW-63); Cancel with reason.
 **States.** Vendor booked elsewhere on the date: warning on present.
 **Rules.** Fewer than five options never blocks presenting (SPEC §12).
+**As built (4c, D-330).** The wedding's Vendors tab, /weddings/[projectId]/vendors: a card for each kind of work instead of a board of columns, with chips that count them, and those turned down or taken off folded below. Vendors are added first, several at once, for one function or the whole wedding, and sent after, all or none; one can't be sent before somebody has written what it would do. The picker says whether each is free on the days, and a warning stops nothing. One vendor's page is /vendors/[optionId]: what it would do, its days, the family's answer with the message that shows it, whom to ring, and the team's notes. The Vendor Coordinator writes down interest, a shortlist or a no; a yes is the Project Manager's or the Super Admin's to write down.
+**As built (4d, D-332).** From 768 up each kind of work is a table with what the family pays, the vendor's latest quote and the margin, the last two for those who may know AMPM's costs; a phone says the same in words. "Our pick" marks one vendor for each work, and the family reads it.
+**As built (4e, D-333).** "Remind them" sends the family one message about every vendor they have still to choose, once a day at most and never the day a vendor was sent. A vendor's page has "With the family": one conversation for each vendor, whatever its prices have been, which the family reads and writes in too. Who waits for a reply shows "They wrote" on the list and on the page.
+**As built (4f, D-335).** A vendor's page has what they bring and the papers with them (TW-63). A vendor with a signed contract can't be taken off the wedding until the contract is ended, and the page says so. Under the contact, the Vendor Coordinator or the Super Admin can show it to the family, or stop.
 **Phase and references.** 2 · P-9 (Q5).
 
 ### TW-39 Vendor proposal editor
@@ -1175,6 +1192,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `vendor_proposals`, `vendor_quotes`, `approvals`, `comments`.
 **Actions.** Share; New version; Record decision on behalf; Withdraw.
 **Rules.** Shared versions immutable; Preview as client renders CP-27.
+**As built (4d, D-332).** No page of its own: a panel, "What the family pays", on the vendor's page of the wedding (/weddings/[projectId]/vendors/[optionId]), with the newest version, where it stands in words, and every earlier one below with what the family said of it. A version is written and changed in a sheet: what it is for, the price, what is in it, a last day, and boxed as AMPM's own the quote it is built on, the cost and the margin. Sharing asks where the price goes in the budget, a line it has or a new one, and by when an answer is wanted. The Project Manager and the Super Admin write a yes or a no down from the same panel. A document is optional. The comments and "Preview as client" join with CP-27 (4e).
 **Phase and references.** 2 · A-4, P-9 (Q4, Q5).
 
 ### TW-40 Design items and versions
@@ -1184,6 +1202,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `design_items`, `design_versions`, `media_assets`, `comments`, `approvals`.
 **Actions.** New item; Upload version; Share; New version from feedback; Archive.
 **Rules.** Client sees only shared versions and client-visible items.
+**As built (5a, D-336).** A tab of the wedding, /weddings/[projectId]/designs (board Admin-Designs): the design the family has had longest, large, then a card for each other one with its picture, its version and where that stands. Those put away are folded under them. Each design has a page, /designs/[designId]: the pictures of the version looked at, beside where it stands with the family, what it shows, and what comes next; a tab for each version; the details, the brief, and the team's notes on that version. The brief and the notes are boxed as AMPM's own. A version is up to 12 pictures, each with a caption and whether AMPM may use it, and a draft can't be shared until every one is checked and cleared. Once shared, nothing in it changes. AMPM can take it back, or add the next version. The CD, the PM and the SA do all this; only the CD and the SA delete, and only what the family never saw. The client's comments and their pins join with CP-29 (5b).
+**As built (5b, D-337).** "What the family says" stands beside the pictures of the version talked about, with the same numbers on the picture as the family sees. Each comment nobody has answered says so, and "Answer Rhea" is the page's one gold button while one waits, unless the family has asked for a next version. The team can also write to the family about all of it. The list and the cards count the comments that wait. The CD, the PM and the SA read and write; for the others there is no conversation. The team's own notes stay apart, boxed.
 **Phase and references.** 2 · A-20.
 
 ### TW-41 Invitations editor and distribution
@@ -1193,15 +1213,16 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `invitations`, `invitation_versions`, `invitation_recipients`, `rsvp_tokens`.
 **Actions.** Share version for approval; Schedule send; Send now; Resend failed; Revoke and reissue token.
 **Rules.** Sending requires an approved version and opt-in for WhatsApp recipients (U-10); channel templates come from TW-94.
+**As built (5c, D-338).** The versions and the family's yes; the distribution is Phase 3. A tab of the wedding, /weddings/[projectId]/invitations: a card for each, with its picture, how it is meant to go out and where it stands, and those put away folded under them. Each has a page, /weddings/[projectId]/invitations/[invitationId]: the pictures of the version looked at beside its words and what comes next, a tab for each version, the details, and a card that says nothing goes to the guests yet. The words are the same for everyone or one text for each side, and a version can't be shared until they are whole. Pictures are not needed to share it, but every one there is must be checked and cleared. A new version begins with the words before it, and may begin with the pictures of that version or of the design the family agreed to. The CD, the PM and the SA write, share, take back and put away; the RG changes the words of a draft and the details; only the SA deletes, and only what the family never saw. No notes and no conversation: what the family wants changed it says with its answer.
 **Phase and references.** 2 and 3 · A-7, A-11, AM-12.
 
 ### TW-42 Client requests queue and detail
 **Purpose.** Handle questions, change requests and support with impact tracking (A-20, A-21, A-25).
 **Who.** PM (a), SA decide; assigned staff respond; others per matrix. **Template.** T1 with T7 detail.
-**Regions.** Queue (type, project, title, requester, status, assignee, age, material flag); detail: thread (internal toggle), related record, status actions (under review, request clarification, answer, accept, reject with reason, implemented), budget impact amount, impact flags with the review tasks they created.
+**Regions.** Queue on the wedding's Requests tab and, for every wedding, under Weddings: To answer, Yours, With the family, To do, Finished; title, requester, when, what it is about, status, who has it. At a desk the chosen one opens beside the wedding's list; elsewhere each has its page (D-321). Detail: what both sides said; status, kind, about, who has it, who answered, who wrote it down; one box for the words with the actions its status allows; notes only the team sees; and for a change, what it would cost, on which line of the budget, and how far that goes (D-327).
 **Fields.** `client_requests`, `comments`, `tasks`.
-**Actions.** Assign; respond; transition; create review tasks (automatic for material).
-**Phase and references.** 2 · A-25 (Q25).
+**Actions.** Take; give to someone; correct title, kind and subject; ask back, answer, say yes or no, mark done, close; write to the family without moving it; write one down for them (PM (a), SA); say what a change costs, before the yes; open its line of the budget, after it. A yes beyond the limits gives out the tasks to look again by itself, and a very large one is the Super Admin's to say (D-327).
+**Phase and references.** 2 · A-25 (Q25), D-320, D-321, D-327.
 
 ### TW-43 Approvals tracker
 **Purpose.** Every approval in a project and its age (SPEC §9 "approval tracker").
@@ -1217,6 +1238,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `documents`, `document_access_links`.
 **Actions.** Upload; Replace version; Set visibility (audited); Revoke link.
 **Rules.** Identity documents never appear here (separate panel in TW-51 with the grant).
+**As built (5d, D-339).** For a wedding, a tab of its page: /weddings/[projectId]/files. Every file this person may open: those kept with the wedding itself, and those of its contracts, invoices, bills, prices and quotes, which are changed where they are. Chips by kind, and one for what only the team sees; a table from 768 and rows on a phone, with who can open each. "Upload" keeps a new file for the team alone. A press on one says who can open it and offers, by role, to share it with the family, take it back, put a newer version in its place, or take it off. A newer version stays with the team until it is shared, and the family goes on opening the one it has. The links that were minted are listed at /admin/documents (D-238), not here. Left out: "See what they see", a search on a phone, and the designs as rows.
 **Phase and references.** 1.
 
 ### TW-45 Closure checklist and final accounts
@@ -1305,6 +1327,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, SA edit; PM, CD, HL, FA, SM read client fields. **Template.** T1.
 **Regions.** Columns (name, categories, base city, service area, status, rating (RESTRICTED-NOTES, VC and SA only), availability indicator for a chosen date, portfolio count, active assignments); filters; New vendor; bulk status.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`.
+**As built (4a, D-328).** The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
+**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the number of pictures.
+**As built (4f, D-335).** Three columns more, for whoever reads every wedding (VC, SA, FA): how many weddings the vendor has with AMPM, the day of the next one, and whether that one has its contract signed. A phone says the same in a line.
 **Phase and references.** 2 · A-22.
 
 ### TW-61 Vendor profile editor
@@ -1312,6 +1337,11 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, SA edit; FA bank details; others read client fields. **Template.** T2.
 **Regions.** Tabs: Profile (name, client description, website, Instagram, base city, service area, categories, status); Contacts (RESTRICTED-CONTACT); Internal (rating, notes; RESTRICTED-NOTES); Compliance (GSTIN; bank details document RESTRICTED-BANK); Availability (date ranges with status, verified date, source); Portfolio (media with rights); Assignments (across projects); Quotes (TW-62); Contracts (TW-63). Preview as client shows the option card.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`, `vendor_assignments`, `vendor_quotes`, `contracts`.
+**As built (4a, D-328).** Contacts, the internal part and the bank details are each read and written on a route of their own, so the page asks only for the parts its reader may have. The bank details are one paper Finance attaches; the Super Admin and Finance alone open it.
+**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model.
+**As built (4c, D-330).** A Weddings panel: each wedding the vendor was offered for, what for, when and where it stands, the latest first, and a way to it for whoever works on that wedding. The Vendor Coordinator reads them all, a Project Manager their own.
+**As built (4d, D-332).** A panel, "What they asked us": every quote on those weddings, the latest first, for those who may know AMPM's costs.
+**As built (4f, D-335).** The Weddings panel is "Work with us": each wedding the vendor was chosen for says whether its contract is signed too, and, for those who may read vendor contracts and payments, what AMPM pays for it and what it has paid.
 **Phase and references.** 2 · GP-21, P-3.
 
 ### TW-62 Vendor quotes
@@ -1320,6 +1350,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Project, vendor, assignment, version, amount, received, valid until, document, status, notes; link to the proposal built from it.
 **Fields.** `vendor_quotes`.
 **Rules.** RESTRICTED-FINANCE table; never previewed to clients.
+**As built (4d, D-332).** No page of its own: a panel, "What they ask us", on the vendor's page of the wedding, the latest first, each with its day, its last day, its file and notes. A quote behind a price the family was shown stays as it is. The vendor's own page lists what it asked on every wedding its reader reaches.
 **Phase and references.** 2 · P-3 (Q4).
 
 ### TW-63 Vendor contracts and deliverables
@@ -1327,7 +1358,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, PM (a), SA; FA amounts; HL marks delivered. **Template.** T2.
 **Regions.** Contracts (party vendor, amount, dates, status, document, signed date); deliverables (title, function, due, status, accepted by and at); completion confirmation; linked received invoices and outbound payments.
 **Fields.** `contracts`, `vendor_deliverables`, `vendor_assignments`, `invoices`, `payments`.
-**Phase and references.** 2.
+**As built (4f, D-335).** No page of its own: two panels on the vendor's page of the wedding, /weddings/[projectId]/vendors/[optionId], once the family chose it. "What they bring" lists each thing with its function, its day, how late it is, and who saw it come and found it right. The Vendor Coordinator, the Project Manager and the Super Admin keep the list; Hospitality marks what has come; the Project Manager alone accepts something, sends it back with what to put right, and says that the vendor is done, once everything is accepted and a contract is signed. Beside it, marked as the team's own, are the contracts with this vendor and what AMPM was asked to pay and has paid, for those who may read each. A new contract starts with the vendor, what the price is for, what AMPM pays and its line of the budget; a new invoice with the vendor and that line. Both open on their own pages, as before (3c, 3d), where a vendor of the wedding is now chosen from a list, or named by hand.
+**Phase and references.** 2 · D-335.
 
 ### TW-64 Artists and production
 **Purpose.** Performers, riders and production items per function (SPEC §3 "artist booking, technical rider, production item").
@@ -1426,28 +1458,32 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Ledger (direction, counterparty, purpose, amount, method, the bank's or the gateway's reference, status, date, related record); Record manual payment (inbound or outbound, evidence); Refund (gateway, reason); Reconciliation (gateway settlements against the ledger: matched, unmatched, actions). Milestones due are listed in TW-82.
 **Fields.** `payments`.
 **Rules.** Outbound rows are RESTRICTED-FINANCE.
-**Phase and references.** 1 · A-2, GP-17 (Q2).
+**As built (6d, D-343).** "For the accountant" is a page of its own in Finance, for Finance and the Super Admin. It is taken for this month, the last one, this financial year or the last one (from 1 April), or any days up to a year. It says what those days come to: what AMPM invoiced, what it was invoiced, money in, money out and costs. "Download for Excel" gives a workbook with a sheet for the totals, the invoices, the payments and the costs. A cost that is on an invoice too names it, so nobody adds the same money twice. The phone app shows the figures and sends the person to a browser for the file.
+**Phase and references.** 1, and the accountant's file 2 · A-2, GP-17 (Q2), D-343.
 
 ### TW-81 Invoices
-**Purpose.** Issue client invoices and record received ones (GP-17, GP-18).
-**Who.** FA, SA; VC and HT record received invoices. **Template.** T1 with T3 editor.
-**Regions.** Issued (create from milestones or budget lines; lines with HSN or SAC and tax; GST fields; Issue generates the PDF and number; mark paid through payments; credit note); Received (upload vendor or hotel invoice, link cost entries, approve for payment).
-**Fields.** `invoices`, `invoice_lines`, `cost_entries`.
-**Phase and references.** 2 · A-16 (Q16).
+**Purpose.** Keep the invoices AMPM sends its clients and the ones it receives (GP-17).
+**Who.** FA, SA; VC and HT write down received invoices of their own side. **Template.** T2 inside the wedding.
+**Regions.** On the wedding's Payments tab. AMPM's own: number, days, total and PDF copied from its accounts software (Q16), one for each milestone; send to the family, cancel with a reason, what was paid on it. Received: who from, the budget line it is spent on, its file, what AMPM paid.
+**Fields.** `invoices`, `cost_entries`, `payments`.
+**Rules.** Nothing is sent without its PDF. Received invoices are internal and never reach a client (D-325). The platform makes no invoice: no tax, no credit note, no number of its own.
+**Phase and references.** 2 · A-16 (Q16), D-325.
 
 ### TW-82 Milestones and dunning
-**Purpose.** Payment stages across projects (GP-6).
-**Who.** FA, SA; SM, PM (a) read. **Template.** T1.
-**Regions.** All milestones by due date and status; reminder cadence; overdue list; waive with reason.
-**Fields.** `payment_milestones`.
-**Phase and references.** 2.
+**Purpose.** Payment stages of a wedding, and what is owed over all of them (GP-6).
+**Who.** FA, SA; SM, PM (a) read. **Template.** T1, with a page for each milestone.
+**Regions.** Late, the next 30 days, later and paid, for what families owe and for what AMPM owes hotels and vendors; one milestone with its invoice, its payments and what was given back; remind the family; let one go with a reason.
+**Fields.** `payment_milestones`, `payments`.
+**Rules.** Late is worked out from the day it is due. Reminders follow the setting `finance.payment_reminders` (D-325).
+**Phase and references.** 2 · D-325.
 
 ### TW-83 Reports hub
 **Purpose.** The reports of SPEC §9 with permission-filtered exports.
 **Who.** Per permission-matrix §5.16. **Template.** T1 of reports; each report is a T1 with filters, a table, counts and an Export action.
 **Regions.** Lead source and conversion funnel; subscription status and payment history; hotel shortlist, enquiries, visits and milestones; wedding progress, deadlines and approvals; budget estimate, approved, payments, actual and variance (client view); internal cost and margin; vendor selection, contracts, deliverables and payments; RSVP progress and attendance; rooming and manifests; schedules, run-of-show and readiness; overdue tasks, incidents and closure.
 **Rules.** Exports strip sensitive, identity, bank and secret classes always and finance classes unless permitted (P-10); every export is audited.
-**Phase and references.** 2 to 5.
+**As built (6c, D-342).** "Reports", a page of Finance. Phase 2 has six: how weddings are going, what families answered, what families pay, what weddings cost us, vendors on weddings, and requests to hotels; the lead funnel stands beside them and the subscriptions stay on Finance. The hub has a card for each report the person's role has, with the finding as its title ("Families have paid 9% of what they approved") and a few bars. A report has its own page: the same finding, then a row for each thing, which opens where that thing is looked after. It narrows to weddings under way, finished or all, to one wedding, to the answers that wait or are late, or to requests since a day. Costs and margins are in the panel only the team sees. A margin is told against AMPM's target once a Super Admin sets one in Rules. "Download" is on the report, for the roles that may take it, and holds what the page shows. RSVP, rooming, schedules and incidents come with Phases 3 and 4.
+**Phase and references.** 2 to 5 · D-342.
 
 ### TW-84 Final accounts
 **Purpose.** Reconcile and approve a wedding's accounts before closure (SPEC §3 "final account").
@@ -1474,13 +1510,13 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Configurable commercial plans (SPEC §10). **Who.** SA. **Regions.** Plans (fields per field matrix), modules per plan, demo plan, terms version, retire. **Phase.** 1 · A-3 (Q3).
 
 ### TW-93 Reference data
-**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **Phase.** 1 onward.
+**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **As built (4b, D-329).** The vendor categories are at /vendors/categories, beside the list they narrow: add, rename, retire. **As built (7a, D-344).** "Kinds of function" on the Lists page: a Super Admin adds one, renames it and takes it out of use, and may bring it back. The four with a colour of their own keep it whatever they are called; every other kind has the deep peacock. **Phase.** 1 onward.
 
 ### TW-94 Notification templates and channels
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).
 
 ### TW-95 Configuration
-**Purpose.** Thresholds and rules: verification age, material-change thresholds, escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
+**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), how long before its day a vendor should have signed (D-340), the margin AMPM means to keep (D-342), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
 
 ### TW-96 Audit log
 **Purpose.** Search the append-only history (SPEC §10). **Who.** SA all; FA finance entities; PM (a) own projects. **Regions.** Filters (actor, entity, action, project, date); row detail with before and after (secrets masked); export (SA). **Phase.** 1.
@@ -1726,7 +1762,7 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 2. **Mobile grouping of the team workspace** (W-2, CF-3). Hotels and Guests under More on phones is the default.
 3. **Family members as portal users** (CP-21, Q5). The Client Owner requests; AMPM adds. AMPM may prefer self-invitation by the Owner.
 4. **Readiness visibility to clients** (CP-22, CP-23). Hidden in this draft.
-5. **Vendor contacts after selection** (CP-26, CP-27, Q4, Q22). Hidden throughout; a per-assignment share flag would change the option card.
+5. **Vendor contacts after selection** (CP-26, CP-27, Q4, Q22). Decided and built (4f, D-335): hidden, until AMPM shows one to the family of one wedding, on the page of a vendor it chose.
 6. **Guest-facing programme and calendar files** (GR-07, CP-23). Offered in this draft; AMPM may want programmes private until the week of the wedding.
 7. **Demo content** (DM-01, A-28). Masked real hotels and one sample wedding is the default.
 8. **Booking milestone amounts to the client** (CP-09, W-14, Q4).

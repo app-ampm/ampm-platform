@@ -33,7 +33,8 @@ export function isPaymentMilestone(type: BookingMilestoneType): boolean {
 
 /** Create request → write row: the single money object drives both the amount and currency columns; the
  *  project is inherited from the enquiry (never the request), to be back-filled by Module E (GP-27). A
- *  new milestone carries no document: the signed contract is attached by upload (D-132). */
+ *  new milestone carries no document: the signed contract is attached by upload (D-132), and a wedding's own
+ *  contract finds its milestone when it is signed (D-324). */
 export function buildMilestoneWrite(
   request: BookingMilestoneCreateRequest,
   enquiry: EnquiryRow,
@@ -45,9 +46,19 @@ export function buildMilestoneWrite(
     dueAt: request.dueAt ? new Date(request.dueAt) : null,
     amount: request.amount ? moneyToDecimalString(request.amount) : null,
     currency: request.amount ? request.amount.currency : null,
-    contractId: request.contractId,
+    contractId: null,
     documentId: null,
   };
+}
+
+/** Refuses a contract named by hand: only signing it on its wedding puts it here, which is what the enquiry's
+ *  confirmation rests on (AC-05.6, D-324). The app has only ever sent none. */
+export function assertNoContractNamed({
+  contractId,
+}: Pick<BookingMilestoneUpdateRequest, "contractId">): void {
+  if (!contractId) return;
+  const message = "A contract joins its milestone when it is signed on the wedding";
+  throw errors.validation([{ path: "contractId", message }]);
 }
 
 /** Whether a due date is over in India; a milestone with none never is. */
@@ -70,7 +81,6 @@ export function buildMilestoneEditPatch(
     clientRemindedAt?: null;
     amount?: string | null;
     currency?: string | null;
-    contractId?: string | null;
   } = {};
   if (request.dueAt !== undefined) {
     patch.dueAt = request.dueAt ? new Date(request.dueAt) : null;
@@ -81,7 +91,6 @@ export function buildMilestoneEditPatch(
     patch.amount = request.amount ? moneyToDecimalString(request.amount) : null;
     patch.currency = request.amount ? request.amount.currency : null;
   }
-  if (request.contractId !== undefined) patch.contractId = request.contractId;
   return patch;
 }
 
@@ -100,13 +109,11 @@ export function editMilestoneAuditImage(
       status: current.status,
       dueAt: isoOf(current.dueAt),
       amount: amountOf(current.amount),
-      contractId: current.contractId,
     },
     after: {
       status: patch.status ?? current.status,
       dueAt: patch.dueAt === undefined ? isoOf(current.dueAt) : isoOf(patch.dueAt),
       amount: patch.amount === undefined ? amountOf(current.amount) : patch.amount,
-      contractId: patch.contractId === undefined ? current.contractId : patch.contractId,
     },
   };
 }

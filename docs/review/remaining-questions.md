@@ -442,7 +442,7 @@ flowchart LR
 
 These are small. A tick keeps the default; a line changes it.
 
-1. **Accounting software** for the finance export (the platform issues no GST invoices, so Finance exports records to your accountant): ☐ CSV only (default) ☐ Tally ☐ Zoho Books ☐ other: ______
+1. **Accounting export** for your accountant (the platform issues no GST invoices, so Finance exports records to your accountant): ☐ Excel spreadsheet, .xlsx (default) ☐ CSV ☐ Tally ☐ Zoho Books ☐ other: ______
 2. **Public website analytics and bot protection:** privacy-respecting analytics on the public pages only, and a bot check on the enquiry and demo forms. ☐ fine ☐ no analytics
 3. **Who at AMPM signs each phase's acceptance** on the staging system before a release: ______
 4. **Emergency reading of identity documents by the Super Admin,** audited each time: ☐ allowed (default) ☐ requires two people ☐ never

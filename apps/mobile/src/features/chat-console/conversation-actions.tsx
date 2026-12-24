@@ -3,8 +3,9 @@ import { Button, Stack } from "@ampm/ui";
 
 import type { ConsoleThreadState } from "./console-composer";
 import { RaiseEnquiryAction } from "./raise-enquiry-action";
+import { RequestFromChatAction } from "./request-from-chat-action";
 
-/** What a chat may become: an enquiry the hotel team works on, or closed. Both keep every word. */
+/** What a chat may become: a request of their wedding, an enquiry the hotel team works on, or closed. */
 export function ConversationActions({
   conversation,
   thread,
@@ -14,6 +15,7 @@ export function ConversationActions({
 }) {
   return (
     <Stack gap={2.5}>
+      <RequestFromChatAction conversation={conversation} />
       <RaiseEnquiryAction conversation={conversation} />
       {conversation.status === "closed" ? null : (
         <Button

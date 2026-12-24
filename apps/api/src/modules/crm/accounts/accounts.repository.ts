@@ -72,14 +72,14 @@ export interface AccountContactWriteData {
   readonly createdBy: string;
 }
 
-/** The contact fields the hub may change, plus the login an invite attaches; a key left out stays. */
+/** The contact fields the hub may change, plus the login an invite attaches (null once it ends); a key left out stays. */
 export interface AccountContactPatch {
   readonly name?: string;
   readonly relation?: string;
   readonly email?: string | null;
   readonly phone?: string | null;
   readonly isDecisionMaker?: boolean;
-  readonly userId?: string;
+  readonly userId?: string | null;
 }
 
 /** The account fields the hub may change (TW-13); a key left out is left as it is. */
@@ -213,6 +213,13 @@ export class AccountsRepository {
       select: CONTACT_FIELDS,
     });
     return contact ? toContactRow(contact) : null;
+  }
+
+  /** The live contacts a login belongs to: one, unless staff recorded the person twice. */
+  async contactsWithLogin(userId: string, client: Prisma.TransactionClient): Promise<string[]> {
+    const where = { userId, deletedAt: null };
+    const contacts = await client.accountContact.findMany({ where, select: { id: true } });
+    return contacts.map(({ id }) => id);
   }
 
   async updateContact(

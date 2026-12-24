@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-22 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-24 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -21,25 +21,25 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
+| B — CRM, subscriptions and commercial agreements | 15 | 168 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
-| D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
-| E — Wedding project | 3 | 36 | 13 | 29 | 3 |
-| F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
-| G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
-| H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
-| I — Creative, approvals and client requests | 6 | 60 | 30 | 59 | 0 |
-| J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
+| D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
+| E — Wedding project | 4 | 49 | 17 | 28 | 3 |
+| F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
+| G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
+| H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
+| I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
+| J — Invitations, guests and RSVP | 9 | 107 | 42 | 55 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
-| M — Tasks, staffing and incidents | 4 | 46 | 20 | 16 | 17 |
+| M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1403** | **564** | **689** | **155** |
+| **Total** | **132** | **1438** | **562** | **667** | **154** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 486, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 634, INTERNAL 553, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -191,7 +191,7 @@ Created at stage: **Project setup** · Default editor: SA; PM (a); SM for client
 | `client_side` | one of the listed options; for client representatives (Q5) | bride, groom | SA; PM (a); SM for client members | CLIENT | Optional | — |
 | `can_view_finance` | true or false; configuration, true for representatives pending Q4 |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates the client finance serialisers (P-2) |
 | `can_approve` | true or false; configuration, true for representatives |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates approval decisions and vendor selections |
-| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once; set by the retention job after client_access_until (A-23) |
+| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23) |
 | `invited_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 
@@ -203,10 +203,10 @@ Created at stage: **System** · Default editor: SYS · Default visibility: INTER
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `user_id` (FK) | references see data model |  | SYS | INTERNAL | At creation | — |
-| `purpose` | one of the listed options | invite, password_reset, otp, magic_link, sign_in_challenge | SYS | INTERNAL | At creation | — |
+| `purpose` | one of the listed options; (D-341) | invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed | SYS | INTERNAL | At creation | — |
 | `token_hash` | string, up to 255 characters |  | SYS | SECRET | At creation | — |
-| `expires_at` | invite 7 days; password reset 1 hour; OTP 10 minutes |  | SYS | INTERNAL | System | Refused after expiry |
-| `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used token is refused |
+| `expires_at` | invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341) |  | SYS | INTERNAL | System | Refused after expiry |
+| `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341) |
 | `attempts` | integer, 0 or more; wrong answers against a sign-in challenge; five burn it |  | SYS | INTERNAL | Optional | — |
 
 ### `notifications`
@@ -293,7 +293,7 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `config_key` (unique) | lowercase snake_case; unique; e.g. hotel.verification_policy, material_change_threshold_pct |  | SA | INTERNAL | At creation | — |
+| `config_key` (unique) | lowercase snake_case; unique; e.g. hotel.verification_policy, weddings.large_changes |  | SA | INTERNAL | At creation | — |
 | `value_json` | valid JSON matching the schema registered for config_key |  | SA | INTERNAL | At creation | Takes effect on the next job run or request; change audited |
 | `scope` | one of the listed options | global, project | SA | INTERNAL | At creation | — |
 | `scope_id` | references wedding_projects when scope is project |  | SA | INTERNAL | Optional | — |
@@ -524,19 +524,20 @@ Created at stage: **Engagement** · Default editor: SM; SA; HT (hotel services);
 
 ### `payment_milestones`
 
-Created at stage: **Engagement** · Default editor: FA; SA · Default visibility: CLIENT · Assumptions: GP-6
+Created at stage: **Engagement** · Default editor: FA; SA · Default visibility: CLIENT · Assumptions: GP-6, D-325
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `service_agreement_id` (FK) | references service_agreements |  | FA; SA | CLIENT | At creation | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA | CLIENT | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | FA; SA | CLIENT | At creation | — |
 | `name` | string, up to 255 characters |  | FA; SA | CLIENT | At creation | — |
-| `due_date` | date |  | FA; SA | CLIENT | At creation | Unpaid milestones appear on dashboards and notify the client (SPEC §8) |
-| `amount` | numeric(14,2), 0 or more |  | FA; SA | CLIENT | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA | CLIENT | At creation | — |
-| `status` | one of the listed options | pending, invoiced, paid, overdue, waived | FA; SA | CLIENT | At creation | invoiced when an invoice is issued; paid when its payment succeeds; overdue by job |
-| `invoice_id` (FK) | references invoices |  | SYS | CLIENT | Optional | — |
+| `amount` | numeric(14,2), above zero; null while it is only the rest |  | FA; SA | CLIENT | Before its invoice goes out | Settled by its invoice as that goes out, and locked while it stands |
+| `due_date` | date |  | FA; SA | CLIENT | Before its invoice goes out | Settled by its invoice; late is worked out from it in India's day; the family is reminded before and after (SPEC §8) |
+| `status` | one of the listed options; (late is worked out, D-325) | pending, invoiced, paid, waived | SYS from its invoice and what is paid; FA and SA let it go or take that back | CLIENT | At creation | invoiced when its invoice goes out; paid when what came in covers it |
+| `waive_reason` | text, up to 10,000 characters; INTERNAL; why AMPM let it go |  | FA; SA | INTERNAL | Before status waived | — |
+| `reminded_at` | timestamp (UTC); when the family was last reminded |  | SYS | INTERNAL | System | Written by each reminder; one by hand a day at most |
+| `said_paid_at` | timestamp (UTC); when one of the family said it is paid; no payment (D-326) |  | CR, on an invoice that waits | CLIENT | System | Tells Finance and stops the reminders; no payment. Cleared by a payment and by the next reminder (D-326) |
+| `said_paid_by` (FK) | references users; which of them |  | SYS | INTERNAL | System | Whoever of the family said it (D-326) |
 
 ### `payments`
 
@@ -559,10 +560,10 @@ Created at stage: **Subscription / engagement / vendor payment** · Default edit
 | `provider` | string, up to 255 characters |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `provider_ref` | gateway transaction id; unique |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `reference` | the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262) |  | FA; SA; SM | RESTRICTED-FINANCE | When recorded by hand | — |
-| `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id |
+| `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325) |
 | `paid_at` | never a day still to come in India on a manual record (D-262) |  | SYS from the gateway; FA for manual records | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Before status succeeded | — |
 | `recorded_by` (FK) | references users |  | SYS (acting user) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | System | — |
-| `refund_of_payment_id` (FK) | references payments; must be a succeeded payment; refund total never exceeds it |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
+| `refund_of_payment_id` (FK) | references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
 | `client_visible` | true or false; true for inbound client payments (A-4) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | true only for inbound client payments (A-4) |
 
 ### `webhook_events`
@@ -1157,8 +1158,8 @@ Created at stage: **Consultancy / booking** · Default editor: HT; SA; PM (a); F
 | `status` | one of the listed options | pending, done, overdue, cancelled | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | At creation | done on the confirmed milestone enables enquiry status confirmed |
 | `amount` | numeric(14,2), 0 or more |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT when the client pays the hotel directly; confirm (Q4) | Optional | — |
 | `currency` | ISO 4217 code, default INR (A-16) |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
-| `contract_id` (FK) | references contracts |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Before the confirmed milestone is done | — |
-| `document_id` (FK) | references see data model |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
+| `contract_id` (FK) | references contracts; written only as the wedding's contract with that hotel is signed or ended |  | SYS | INTERNAL | Before the confirmed milestone is done, on a wedding's enquiry | Marks the contract_signed step done; ending the contract takes it back (D-324) |
+| `document_id` (FK) | references documents; the signed copy of an enquiry on no wedding (D-132) |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
 
 ---
 
@@ -1187,7 +1188,9 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 | `primary_service_agreement_id` (FK) | references service_agreements |  | SA; SM (create); PM (a) | INTERNAL | Optional | — |
 | `project_lead_user_id` (FK) | references users |  | SA; SM; PM (a) | CLIENT | At creation | Lead receives all project notifications |
 | `is_demo` | true or false; fixed at creation |  | SA; SM (create); PM (a) | INTERNAL | Optional | — |
-| `on_hold_reason` | string, up to 255 characters |  | SA; SM (create); PM (a) | INTERNAL | Before status on_hold | — |
+| `on_hold_reason` | string, up to 255 characters; internal: the team's reason |  | SA; SM (create); PM (a) | INTERNAL | Before status on_hold | Cleared when the wedding is resumed |
+| `on_hold_client_message` | Only while status is on_hold |  | SA; SM (create); PM (a) | CLIENT | Optional | Shown on the family's pages; cleared when the wedding is resumed |
+| `status_before_hold` | Never on_hold or closed |  | SYS | INTERNAL | System | Set by a hold; the status a resume goes back to, then cleared |
 | `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `archived_at` | timestamp (UTC); A-24, set on AMPM approval (Q23) |  | SYS | INTERNAL | System | — |
 | `archived_by` (FK) | references users; nullable; the approving user (Q23) |  | SYS (acting user) | CLIENT | System | — |
@@ -1196,19 +1199,19 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 
 ### `project_hotels`
 
-Created at stage: **Project setup** · Default editor: PM (a); HT; SA · Default visibility: CLIENT · Assumptions: A-18 (Q18) · unique on project_id and hotel_id
+Created at stage: **Project setup** · Default editor: PM (a); HT; SA · Default visibility: CLIENT · Assumptions: A-18 (Q18) · unique on project_id and hotel_id; one live primary hotel for a wedding (D-311)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); HT; SA | CLIENT | At creation | — |
 | `hotel_id` (FK) | references hotels |  | PM (a); HT; SA | CLIENT | At creation | — |
-| `hotel_role` | one of the listed options; (A-18) | primary, overflow, venue_only | PM (a); HT; SA | CLIENT | At creation | — |
-| `notes` | text, up to 10,000 characters |  | PM (a); HT; SA | CLIENT | Optional | — |
+| `hotel_role` | one of the listed options; (A-18) | primary, overflow, venue_only | PM (a); HT; SA | CLIENT | At creation | A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311) |
+| `notes` | text, up to 10,000 characters |  | PM (a); HT; SA | INTERNAL | Optional | The team's own: left out of the family's page (CP-21, D-311) |
 
 ### `external_venues`
 
-Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default visibility: CLIENT · Assumptions: A-18 (Q18)
+Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default visibility: CLIENT · Assumptions: A-18 (Q18) · added and taken off by PM (a) and SA; HT too (permission-matrix §5.5)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
@@ -1218,8 +1221,26 @@ Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default 
 | `address` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
 | `contact_name` | string, up to 255 characters |  | PM (a); SA; HL (a) | RESTRICTED-CONTACT | Optional | — |
 | `contact_phone` | E.164 format, default +91 |  | PM (a); SA; HL (a) | RESTRICTED-CONTACT | Optional | — |
-| `capacity` | integer, 0 or more |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
-| `notes` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
+| `capacity` | whole number, 1 to 100,000 |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
+| `notes` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | INTERNAL | Optional | The team's own: left out of the family's page (CP-21, D-311) |
+
+### `wedding_changes`
+
+Created at stage: **Planning** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: A-25 (Q25), R18, D-327 · written in the transaction that makes the change; no family route reads it
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | At creation | — |
+| `kind` | one of the listed options | wedding_dates, main_hotel, function_date, function_venue, budget_line, budget_total, client_request | SYS | INTERNAL | At creation | Decides which records it reaches, and so whose tasks it makes |
+| `function_id` (FK) | a function of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `budget_line_id` (FK) | a line of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `client_request_id` (FK) | a request of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `facts_json` | by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs |  | SYS | INTERNAL | At creation | Takes in an earlier change of the same thing nobody had begun to look at |
+| `changed_by_user_id` (FK) | references users; whoever made it: the one of the family who said yes, for an amount |  | SYS (acting user) | INTERNAL | At creation | Asked to look again only at their own records |
+| `given_out_at` | timestamp (UTC); when its tasks were given out |  | SYS (when the action happens) | INTERNAL | System | Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays |
+| `withdrawn_at` | timestamp (UTC); put back, or taken into a later one, before anybody looked |  | SYS (when the action happens) | INTERNAL | System | Set when it is put back or taken into a later one, or its wedding is closed |
+| `agreed_at` | timestamp (UTC); when the family agreed to the amount that came of their request |  | SYS (when the action happens) | INTERNAL | System | Set when the family agrees to an amount on the line; the line's page then stops saying what was promised |
 
 ---
 
@@ -1232,10 +1253,10 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `type_key` (unique) | lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other |  | SA | CLIENT | At creation | — |
+| `type_key` (unique) | lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other |  | SA | CLIENT | At creation | Made from the name when a type is added, and never changes (D-313) |
 | `name` | string, up to 255 characters |  | SA | CLIENT | At creation | — |
 | `sort_order` | integer, 0 or more; unique within its parent |  | SA | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA | CLIENT | Optional | — |
+| `is_active` | true or false |  | SA | CLIENT | Optional | A retired type stays on the functions that have it and is offered for no new one (D-313) |
 
 ### `functions`
 
@@ -1249,17 +1270,19 @@ Created at stage: **Planning** · Default editor: PM (a); SA; CD (a) for theme a
 | `name` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | — |
 | `function_date` | date within the project range unless dates_tentative |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | Countdown, programme, attendance invites, capacity checks |
 | `start_time` | time of day in the project time zone |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `end_time` | time; after start_time |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
+| `end_time` | time; needs start_time; earlier than it is the next morning, up to 16 hours after (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `venue_kind` | hotel_venue requires hotel_venue_id; external_venue requires external_venue_id | hotel_venue, external_venue, tbd | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | — |
-| `hotel_venue_id` (FK) | references hotel_venues; nullable |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `external_venue_id` (FK) | references external_venues; nullable |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
+| `hotel_venue_id` (FK) | a venue in one of the wedding's hotels (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | That hotel stays on the wedding while the function stands |
+| `external_venue_id` (FK) | a venue on the wedding's own list (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | That venue stays on the wedding while the function stands |
 | `guest_estimate` | integer, 0 or more |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | Compared with venue capacity; replaced by confirmed attendance |
 | `theme` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `dress_code` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a) confirms; PM (a) and SA cancel | CLIENT | At creation | Cancelled is final and keeps the record, its date and its programme (AC-07.4) |
+| `cancelled_at` | timestamp (UTC); nullable; set with cancelled and with no other status (D-313) |  | SYS | CLIENT | System | Set when it is cancelled; the family sees it (D-313) |
 | `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live and completed by PM (a) | CLIENT | System | ready needs every required item done or excepted (A-26) |
 | `readiness_exception_note` | text, up to 10,000 characters; documented authorised exception (SPEC section 7) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | INTERNAL | When an exception is authorised | — |
 | `readiness_exception_by` (FK) | references users |  | SYS (authorising user) | INTERNAL | System | — |
+| `logistics_notes` | text, up to 10,000 characters; INTERNAL, how the function is run (D-313) |  | PM (a); SA; HL (a) | INTERNAL | Optional | How it is run: left out of the family's page (CP-23, D-313) |
 | `internal_notes` | text, up to 10,000 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `function_programme_items`
@@ -1271,10 +1294,10 @@ Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default 
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `function_id` (FK) | references functions |  | PM (a); SA; HL (a) | CLIENT when client_visible | At creation | — |
 | `start_time` | time of day in the project time zone |  | PM (a); SA; HL (a) | CLIENT when client_visible | At creation | — |
-| `end_time` | time; after start_time |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | — |
+| `end_time` | time; earlier than start_time is past midnight, up to 16 hours after (D-313) |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | — |
 | `title` | string, up to 255 characters |  | PM (a); SA; HL (a) | CLIENT | At creation | — |
 | `description` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
-| `client_visible` | true or false; default true |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | Shared programme for the client and guests |
+| `client_visible` | true or false; default true for one who may share, false for HL (a) (D-313) |  | PM (a); SA (the share right) | CLIENT when client_visible | Optional | Shared programme for the client and guests; sharing is audited |
 
 ### `run_of_show_items`
 
@@ -1307,11 +1330,10 @@ Created at stage: **Configuration** · Default editor: SA; FA · Default visibil
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `category_key` (unique) | lowercase snake_case; unique |  | SA; FA | CLIENT | At creation | — |
+| `category_key` (unique) | unique; made from the name and never changed |  | SYS | CLIENT | At creation | — |
 | `name` | string, up to 255 characters |  | SA; FA | CLIENT | At creation | — |
-| `parent_id` (FK) | references budget_categories; no cycles |  | SA; FA | CLIENT | Optional | — |
-| `sort_order` | integer, 0 or more; unique within its parent |  | SA; FA | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA; FA | CLIENT | Optional | — |
+| `sort_order` | integer, 0 or more; unique within its parent |  | SA; FA | CLIENT | At creation | — |
+| `is_active` | true or false |  | SA; FA | CLIENT | Optional | A retired category stays on the lines that have it; no other line can take it |
 
 ### `budget_lines`
 
@@ -1321,106 +1343,99 @@ Created at stage: **Planning** · Default editor: PM (a); FA; SA; VC (a) for ven
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
+| `function_id` (FK) | a function of the same wedding |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
 | `category_id` (FK) | references budget_categories |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | At creation | — |
 | `description` | text, up to 10,000 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Optional | — |
-| `estimate_amount` | numeric(14,2), 0 or more; planning estimate |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; estimate change beyond the threshold sets a material flag (A-25) |
-| `approved_amount` | numeric(14,2), 0 or more; locked by approval |  | SYS from the approval that locked it; FA override is audited | CLIENT | Before status approved | Locked by approval; later changes go through a change request |
+| `estimate_amount` | 0 or more; fixed while the family decides on it |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327) |
+| `approved_amount` | numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it |  | SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override | CLIENT | Before status approved | Locked by approval; a new amount goes to the family again, and this one stands until they agree |
 | `actual_amount` | numeric(14,2), 0 or more; amount billed to the client |  | FA; SA | CLIENT | Optional | Client variance = actual minus approved (SPEC §9) |
-| `internal_cost_estimate` | numeric(14,2), 0 or more; (A-4) |  | PM (a); VC (a); HT; FA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
-| `internal_cost_actual` | numeric(14,2), 0 or more; (A-4) |  | FA; SYS from cost entries | RESTRICTED-FINANCE | Optional | Internal variance and margin |
-| `currency` | ISO 4217 code, default INR (A-16) |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
-| `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
-| `hotel_enquiry_id` (FK) | references hotel_enquiries; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
-| `approval_id` (FK) | references approvals; nullable |  | SYS | CLIENT when client_visible | Optional | — |
-| `client_visible` | true or false |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | Sharing audited; hidden lines are excluded from the client summary |
+| `reviewed_amount` | numeric(14,2), 0 or more; INTERNAL; the agreed amount the team last planned around (D-327) |  | SYS | INTERNAL | Optional | The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327) |
+| `internal_cost_estimate` | 0 or more |  | PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
+| `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | SYS | CLIENT when client_visible | At creation | proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments |
+| `vendor_assignment_id` (FK) | references vendor_assignments; nullable; the vendor whose price the family agreed to for it (D-332) |  | SYS | INTERNAL | Optional | The vendor whose price the family agreed to for the line (D-332) |
+| `hotel_proposal_id` (FK) | an accepted proposal on the same wedding; one line for each |  | SYS | INTERNAL | Optional | Makes the line, shared and approved at the proposal's price; opens its enquiry |
+| `contract_id` (FK) | a contract of the same wedding, with the line's own side; one at a time |  | Whoever may change the contract | RESTRICTED-FINANCE | Optional | Signing the contract commits the line; ending it frees it (D-324) |
+| `side` | hotel or vendor | hotel, vendor | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | INTERNAL | Optional | Decides whether HT or VC works on the line; neither can move it out of their own reach |
+| `approval_id` (FK) | references approvals; nullable, unique; the approval whose yes set approved_amount |  | SYS | CLIENT when client_visible | Optional | — |
+| `client_visible` | true or false |  | PM (a); FA; SA | CLIENT when client_visible | Optional | Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary |
 | `internal_notes` | text, up to 10,000 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+
+### `budget_line_versions`
+
+Created at stage: **Planning** · Default editor: SYS · Default visibility: CLIENT · Assumptions: A-5 (Q5), SPEC §12 version lock · Written when the family is asked about a line; never changed after
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
+| `budget_line_id` (FK) | references budget_lines |  | SYS | CLIENT | At creation | — |
+| `version_number` | integer from 1; unique within the line |  | SYS | CLIENT | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `title` | string, up to 255 characters; as it was asked |  | SYS | CLIENT | At creation | — |
+| `description` | text, up to 10,000 characters; as it was asked |  | SYS | CLIENT | Optional | — |
+| `amount` | 0 or more; the line's planned amount as it then stood |  | SYS | CLIENT | At creation | Becomes budget_lines.approved_amount with the family's yes |
+| `approval_id` (FK) | references approvals; nullable, unique; set as the version is written |  | SYS | CLIENT | Optional | — |
 
 ### `cost_entries`
 
-Created at stage: **Execution / closure** · Default editor: FA; SA; PM (a); VC (a); HT · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4)
+Created at stage: **Planning onwards** · Default editor: FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `budget_line_id` (FK) | references budget_lines |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
-| `description` | text, up to 10,000 characters; whole table |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `amount` | numeric(14,2), 0 or more |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | Summed into budget_lines.internal_cost_actual and final accounts |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `incurred_at` | date |  | FA; PM (a); VC (a) | RESTRICTED-FINANCE | At creation | — |
-| `invoice_id` (FK) | references invoices; nullable, vendor invoice |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
-| `payment_id` (FK) | references payments; nullable, outbound payment |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `budget_line_id` (FK) | references budget_lines |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
+| `description` | text, up to 10,000 characters; whole table |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `amount` | numeric(14,2), above zero |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | Added up as what was spent on the line, and into the final accounts |
+| `incurred_at` | date; not ahead of today in India |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `invoice_id` (FK) | a received invoice of the same wedding; one standing cost each |  | SYS | RESTRICTED-FINANCE | Optional | Written, changed and taken off with that invoice, never alone (D-325) |
 
 ### `contracts`
 
-Created at stage: **Approvals** · Default editor: FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) · Default visibility: CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Approvals** · Default editor: SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts · Default visibility: CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts · Assumptions: A-4 (Q4), P-3 (Q4)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | System | — |
-| `project_id` (FK) | references wedding_projects; nullable for account-level client contracts |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `party_type` | one of the listed options | client, vendor, hotel | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `party_id` | references client_accounts, vendors or hotels per party_type |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `hotel_enquiry_id` (FK) | references hotel_enquiries; nullable |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `title` | string, up to 255 characters |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `amount` | numeric(14,2), 0 or more |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `start_date` | date |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `end_date` | date; not before start_date |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `status` | one of the listed options | draft, sent, signed, active, completed, terminated | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | signed moves linked budget lines to committed and vendor assignments to contracted; audited |
-| `signed_at` | timestamp (UTC) |  | FA; VC; HT | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
-| `document_id` (FK) | references see data model |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
-| `client_visible` | true only when party_type is client |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Sharing audited |
-| `internal_notes` | text, up to 10,000 characters |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `project_id` (FK) | references wedding_projects |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `party_type` | one of the listed options | client, vendor, hotel | Set as it is written, never changed | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `hotel_id` (FK) | one of the wedding's hotels; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a hotel contract | — |
+| `vendor_name` | string, up to 255 characters; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a vendor contract | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family chose; null for a hotel, and for a vendor named by hand |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Signing moves the vendor to contracted, and ending the last signed one back to selected (D-335) |
+| `hotel_enquiry_id` (FK) | the wedding's open enquiry with that hotel |  | SYS | INTERNAL | Optional | Its contract_signed step is done once this is signed (D-324) |
+| `title` | string, up to 255 characters |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `amount` | numeric(14,2), 0 or more; settled once signed |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `start_date` | date; nullable |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `end_date` | date; not before start_date |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `status` | one of the listed options | draft, sent, signed, active, completed, terminated | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | signed moves the budget lines it pays for to committed, each approved first, and vendor assignments to contracted; terminated frees them; audited |
+| `signed_at` | date; not ahead of today in India |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
+| `document_id` (FK) | references see data model; the paper; needed before it is signed |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | Each new paper is the next version of the document |
+| `end_reason` | text, up to 10,000 characters; ; why it was ended |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | RESTRICTED-FINANCE | Before status terminated | — |
+| `client_visible` | true only when party_type is client |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Sharing audited |
+| `internal_notes` | text, up to 10,000 characters |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `invoices`
 
-Created at stage: **Approvals / closure** · Default editor: FA; SA; VC (a) and HT for received invoices · Default visibility: CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise · Assumptions: A-16 (Q16), GP-17, GP-18
+Created at stage: **Planning onwards** · Default editor: FA; SA; VC (a) and HT write down received invoices of their own side · Default visibility: CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise · Assumptions: A-16 (Q16), GP-17, GP-18, D-325
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | System | — |
-| `account_id` (FK) | references client_accounts |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `project_id` (FK) | references wedding_projects; nullable |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `direction` | one of the listed options; (GP-17) | issued_to_client, received_from_vendor, received_from_hotel | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `counterparty_type` | string, up to 255 characters |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `counterparty_id` | references client_accounts, vendors or hotels per counterparty_type |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `invoice_number` (unique) | sequential per financial year; unique; assigned at issue |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | System at issue | — |
-| `issue_date` | date |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `due_date` | date; not before issue_date |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | Overdue by job; dashboards and client notice |
-| `subtotal_amount` | numeric(14,2), 0 or more |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `tax_rate` | percentage 0 to 100 with 2 decimals |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `tax_amount` | subtotal multiplied by tax_rate |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `total_amount` | subtotal plus tax |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | — |
-| `supplier_gstin` | 15-character GSTIN format |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | When GST invoicing is enabled (Q16) | — |
-| `recipient_gstin` | 15-character GSTIN format |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `place_of_supply` | Indian state code |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | When GST invoicing is enabled (Q16) | — |
-| `status` | one of the listed options | draft, issued, partially_paid, paid, overdue, cancelled, credited | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | At creation | issued notifies the client and sets the milestone invoiced; paid from payments; overdue by job |
-| `payment_milestone_id` (FK) | references payment_milestones; nullable |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | — |
-| `document_id` (FK) | references see data model |  | SYS | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Before status issued (generated PDF) | — |
-| `client_visible` | true only when direction is issued_to_client |  | FA; SA; VC (a) and HT for received invoices | CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise | Optional | Sharing change audited; switches the client serialiser |
-
-### `invoice_lines`
-
-Created at stage: **Approvals / closure** · Default editor: FA; SA · Default visibility: Same class as the invoice
-
-| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
-|---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | Same class as the invoice | System | — |
-| `invoice_id` (FK) | references invoices |  | FA; SA | Same class as the invoice | At creation | — |
-| `description` | text, up to 10,000 characters |  | FA; SA | Same class as the invoice | At creation | — |
-| `budget_line_id` (FK) | references budget_lines; nullable |  | FA; SA | Same class as the invoice | Optional | — |
-| `hsn_sac_code` | 4 to 8 digits |  | FA; SA | Same class as the invoice | When GST invoicing is enabled (Q16) | — |
-| `quantity` | numeric, more than 0 |  | FA; SA | Same class as the invoice | At creation | — |
-| `unit_amount` | numeric(14,2), 0 or more |  | FA; SA | Same class as the invoice | At creation | — |
-| `tax_rate` | percentage 0 to 100 |  | FA; SA | Same class as the invoice | Optional | — |
-| `line_total` | quantity multiplied by unit_amount plus tax |  | FA; SA | Same class as the invoice | At creation | — |
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | System | — |
+| `project_id` (FK) | references wedding_projects |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `direction` | one of the listed options; (GP-17) | issued_to_client, received_from_vendor, received_from_hotel | Set as it is written, never changed | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `payment_milestone_id` (FK) | a milestone of the same wedding with no other standing invoice; null for a received one |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For an invoice to the client | — |
+| `hotel_id` (FK) | one of the wedding's hotels; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a hotel's invoice | — |
+| `vendor_name` | string, up to 255 characters; null for any other |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | For a vendor's invoice | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family chose; null for any other, and for a vendor named by hand (D-335) |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | Optional | — |
+| `invoice_number` | from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `issue_date` | date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `due_date` | date; not before issue_date |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | Late is worked out from it, never stored |
+| `total_amount` | numeric(14,2), above zero, tax included |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | — |
+| `status` | one of the listed options; (late is worked out, D-325) | draft, issued, partially_paid, paid, cancelled | FA and SA send and cancel; SYS from what is paid | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | At creation | issued tells the client and sets the milestone invoiced; partially_paid and paid follow the money; cancelled lets the milestone go back |
+| `sent_at` | timestamp (UTC); when it went to the family; null on a received one |  | SYS | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | System | Written as it goes to the family; null on a received one |
+| `document_id` (FK) | references documents; a PDF, or a picture of a received one |  | FA; SA; VC (a) and HT write down received invoices of their own side | CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise | Before it goes to the family | Each new file is the next version of the document |
+| `cancel_reason` | text, up to 10,000 characters |  | FA; SA; VC (a) and HT write down received invoices of their own side | RESTRICTED-FINANCE | Before status cancelled | — |
+| `internal_notes` | text, up to 10,000 characters |  | FA; SA; VC (a) and HT write down received invoices of their own side | RESTRICTED-FINANCE | Optional | Never serialised to client, guest or demo principals |
 
 ### `project_final_accounts`
 
@@ -1451,10 +1466,10 @@ Created at stage: **Configuration** · Default editor: SA; VC · Default visibil
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `category_key` (unique) | lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other |  | SA; VC | CLIENT | At creation | — |
+| `category_key` (unique) | lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other |  | SYS | CLIENT | At creation | Made from the name when it is added; never changes |
 | `name` | string, up to 255 characters |  | SA; VC | CLIENT | At creation | — |
-| `parent_id` (FK) | references vendor_categories; no cycles |  | SA; VC | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA; VC | CLIENT | Optional | — |
+| `sort_order` | integer, 0 or more; unique within its parent; where it stands in the lists |  | SA; VC | CLIENT | Optional | — |
+| `is_active` | true or false |  | SA; VC | CLIENT | Optional | A retired one keeps its vendors and is offered to no other |
 
 ### `vendors`
 
@@ -1463,7 +1478,7 @@ Created at stage: **Vendor onboarding** · Default editor: VC; SA · Default vis
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `name` | string, up to 255 characters; when presented |  | VC; SA | CLIENT | At creation | — |
+| `name` | the only one of its name in its city, whatever the capitals |  | VC; SA | CLIENT | At creation | — |
 | `primary_category_id` (FK) | references vendor_categories |  | VC; SA | CLIENT | At creation | — |
 | `description_client` | text, up to 10,000 characters |  | VC; SA | CLIENT | Before the vendor is presented to a client | — |
 | `contact_name` | string, up to 255 characters |  | VC; SA | RESTRICTED-CONTACT | Optional | — |
@@ -1477,8 +1492,9 @@ Created at stage: **Vendor onboarding** · Default editor: VC; SA · Default vis
 | `internal_rating` | integer 1 to 5 |  | VC; SA | RESTRICTED-NOTES | Optional | — |
 | `internal_notes` | text, up to 10,000 characters |  | VC; SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 | `gstin` | 15-character GSTIN format |  | VC; SA | INTERNAL | Optional | — |
-| `bank_details_document_id` (FK) | references documents |  | VC; SA | RESTRICTED-BANK | Optional | — |
-| `onboarded_at` | timestamp (UTC) |  | VC | INTERNAL | Optional | — |
+| `bank_details_document_id` (FK) | references documents; a PDF or a picture |  | FA | RESTRICTED-BANK | Optional | Each new paper is the next version of the document |
+| `onboarded_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | Set the first time the vendor turns active or preferred |
+| `is_demo` | true or false; fixed at creation |  | SYS | INTERNAL | Optional | The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333) |
 
 ### `vendor_category_links`
 
@@ -1499,10 +1515,10 @@ Created at stage: **Vendor onboarding / planning** · Default editor: VC; SA · 
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `vendor_id` (FK) | references vendors |  | VC; SA | INTERNAL | At creation | — |
 | `date_from` | date |  | VC; SA | INTERNAL | At creation | — |
-| `date_to` | date; not before date_from |  | VC; SA | INTERNAL | At creation | — |
+| `date_to` | on or after date_from; not over yet when it is written down |  | VC; SA | INTERNAL | At creation | — |
 | `status` | one of the listed options; (GP-21) | available, tentative, booked, unavailable | VC; SA | INTERNAL | At creation | booked windows warn when the vendor is assigned to an overlapping function |
-| `verified_at` | timestamp (UTC) |  | VC | INTERNAL | Optional | Stale after the configured age (BIZ rule 6) |
-| `verified_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+| `verified_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | When the days or the answer were last heard or said to be still so; old after vendors.availability.maxAgeDays (D-328) |
+| `verified_by` (FK) | references users |  | SYS | INTERNAL | System | Whoever wrote it down or said it is still so |
 | `source` | string, up to 255 characters |  | VC; SA | INTERNAL | Optional | — |
 | `note` | text, up to 10,000 characters |  | VC; SA | INTERNAL | Optional | — |
 
@@ -1519,73 +1535,84 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 | `category_id` (FK) | references vendor_categories |  | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | At creation | — |
 | `scope_text` | text, up to 10,000 characters |  | VC; PM (a); SA; client decision by CO, CA | CLIENT | Before presented | — |
 | `status` | one of the listed options | option, shortlisted, selected, contracted, delivering, completed, cancelled, declined | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | At creation | Per §7; selected links the vendor to the project; completed needs every deliverable accepted |
-| `client_decision` | one of the listed options; (SPEC section 5) | none, interested, shortlisted, selected, declined | CO, CA; VC or PM (a) recording the decision | CLIENT once presented_at is set | At creation | selected moves status to selected; declined closes the option |
+| `client_decision` | one of the listed options; (SPEC section 5) | none, interested, shortlisted, selected, declined | CO, CA; VC, PM (a) or SA recording the decision, a yes by PM (a) or SA alone | CLIENT once presented_at is set | At creation | selected moves status to selected; declined closes the option |
 | `client_decision_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT once presented_at is set | System | — |
-| `client_decision_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
+| `client_decision_by` (FK) | references users; whose answer it is |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
+| `client_decision_comment` | Up to 2,000 characters: their words, or how the answer came |  | VC; PM (a); SA; client decision by CO, CA | CLIENT | Optional | — |
+| `client_decision_recorded_by` (FK) | references users; who at AMPM wrote it down; null when they answered themselves (P-9) |  | SYS | INTERNAL | System | — |
+| `client_decision_evidence_document_id` (FK) | A recorded decision has a comment or this (P-9) |  | VC; PM (a); SA; client decision by CO, CA | INTERNAL | Optional | — |
 | `presented_at` | timestamp (UTC); sees the option from here |  | SYS when the option is shared | CLIENT | System | Makes the option client-visible |
-| `contract_id` (FK) | references contracts; nullable |  | SYS | INTERNAL | Optional | — |
-| `completion_confirmed_at` | timestamp (UTC); vendor completion for closure |  | SYS | INTERNAL | System | Closure checklist vendor completion item |
-| `completion_confirmed_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
-| `share_contact` | true or false; true only in an AMPM-approved case (Q4) |  | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | Optional | — |
+| `presented_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `cancel_reason` | Up to 1,000 characters |  | VC; PM (a); SA | INTERNAL | When cancelled | — |
+| `is_pick` | One at most for the same work |  | VC; PM (a); SA | CLIENT | Optional | Marking one takes the mark off the other |
+| `reminded_at` | Only once presented |  | SYS | INTERNAL | System | Set on every option still to choose when the family is reminded; once a day at most (D-333) |
+| `completion_confirmed_at` | Everything the vendor was to bring is accepted, and a contract is signed |  | PM (a) | INTERNAL | System | Closure checklist vendor completion item (D-335) |
+| `completion_confirmed_by` (FK) | references users; INTERNAL |  | SYS | INTERNAL | System | — |
+| `share_contact` | Only for a vendor the family chose, with a phone or an email |  | VC; SA | INTERNAL | Optional | The family reads the vendor's contact on its page of that vendor; ends when the vendor comes off the wedding (D-335) |
 | `internal_notes` | text, up to 10,000 characters |  | VC; PM (a); SA; client decision by CO, CA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `vendor_quotes`
 
-Created at stage: **Planning** · Default editor: VC; SA · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Planning** · Default editor: VC; SA · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4), P-3 (Q4) · The latest of an option counts; one behind a price the family was shown never changes
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
-| `vendor_id` (FK) | references vendors |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
 | `project_id` (FK) | references wedding_projects |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | VC; SA | RESTRICTED-FINANCE | At creation | A new version supersedes earlier approvals (SPEC §12) |
-| `amount` | numeric(14,2), 0 or more; whole table, raw quote to AMPM |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `received_at` | timestamp (UTC) |  | VC | RESTRICTED-FINANCE | At creation | — |
-| `valid_until` | date |  | VC; SA | RESTRICTED-FINANCE | Optional | Expired quotes flagged |
-| `document_id` (FK) | references see data model |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
-| `status` | one of the listed options | received, shortlisted, selected, rejected, expired | VC; SA | RESTRICTED-FINANCE | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `vendor_assignment_id` (FK) | references vendor_assignments; of the same wedding; the vendor is that option's |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option |  | VC; SA | RESTRICTED-FINANCE | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `amount` | 0 or more |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `received_on` | Not a day to come |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `valid_until` | On or after received_on |  | VC; SA | RESTRICTED-FINANCE | Optional | Past it, the quote says it is no longer good |
+| `document_id` (FK) | references see data model; what the vendor sent |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
 | `internal_notes` | text, up to 10,000 characters |  | VC; SA | RESTRICTED-FINANCE | Optional | Never serialised to client, guest or demo principals |
 
 ### `vendor_proposals`
 
-Created at stage: **Planning** · Default editor: VC; PM (a); SA · Default visibility: CLIENT when shared · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Planning** · Default editor: VC; PM (a); SA · Default visibility: CLIENT when shared · Assumptions: A-4 (Q4), P-3 (Q4) · Changed only while a draft
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when shared | System | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
 | `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | VC; PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option |  | VC; PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `title` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | At creation | — |
-| `description_client` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `inclusions_text` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `client_visible_amount` | numeric(14,2), 0 or more; (A-4) |  | VC; PM (a); SA | CLIENT | Before status shared | Client budget and approval |
-| `internal_cost` | numeric(14,2), 0 or more; (A-4) |  | VC; PM (a); SA | RESTRICTED-FINANCE | Before status shared (margin check) | Margin report |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
-| `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded | VC; PM (a); SA | CLIENT when shared | At creation | shared notifies approvers; accepted locks the version and creates or updates the budget line; superseded on a new version |
-| `shared_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `decided_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT when shared | System | — |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
-| `document_id` (FK) | references see data model |  | VC; PM (a); SA | CLIENT when shared | Before status shared | — |
-| `supersedes_proposal_id` (FK) | references vendor_proposals |  | SYS | CLIENT when shared | Optional | — |
+| `description` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `inclusions` | At most 30, up to 300 characters each |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `client_amount` | 0 or more |  | VC; PM (a); SA | CLIENT | At creation | The budget line's approved amount with the family's yes |
+| `internal_cost` | 0 or more |  | VC; SA | RESTRICTED-FINANCE | Optional | The budget line's cost with the family's yes; the margin |
+| `quote_id` (FK) | A quote of the same option |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
+| `valid_until` | Not over when it is shared; no answer is asked for after it |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded, withdrawn | SYS | CLIENT when shared | At creation | shared asks the family; accepted locks the version, chooses the vendor and approves the budget line; superseded by a newer version, or by another vendor's price for the same line |
+| `document_id` (FK) | references see data model; optional |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `budget_line_id` (FK) | A line of the same wedding that no other vendor was agreed for; a new one is planned for it |  | VC; PM (a); SA | INTERNAL | When shared | — |
+| `shared_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | — |
+| `shared_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | references approvals; unique; the question it is to the family |  | SYS | CLIENT when shared | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | — |
+| `decided_by` (FK) | references users; whose answer it was |  | SYS | CLIENT when shared | System | — |
 
 ### `vendor_deliverables`
 
-Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks delivered · Default visibility: INTERNAL
+Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks delivered · Default visibility: INTERNAL · Only for a vendor the family chose; at most 100 on one
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; of the same wedding |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
+| `function_id` (FK) | references functions; nullable, of the same wedding |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
 | `title` | string, up to 255 characters |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | — |
-| `due_at` | timestamp (UTC) |  | VC; PM (a) | INTERNAL | Optional | Overdue items appear on dashboards (SPEC §8) |
-| `status` | one of the listed options | pending, in_progress, delivered, accepted, rejected | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | accepted by PM (a); when all are accepted, completion_confirmed_at is set on the assignment |
-| `accepted_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
+| `due_date` | date; may be a day that has gone |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | Late is worked out from it, never stored |
+| `due_time` | Only with a day; India's time |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `status` | one of the listed options | pending, in_progress, delivered, accepted, rejected | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | At creation | Per §7; accepted and sent back by PM (a) alone; the first under way moves a contracted vendor to delivering (D-335) |
 | `notes` | text, up to 10,000 characters |  | VC; PM (a); SA; HL (a) marks delivered | INTERNAL | Optional | — |
+| `delivered_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `delivered_by` (FK) | references users; who saw it come |  | SYS | INTERNAL | System | — |
+| `accepted_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `accepted_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `to_put_right` | Up to 2,000 characters |  | PM (a) | INTERNAL | When sent back | — |
 
 ### `artist_bookings`
 
@@ -1640,9 +1667,9 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default 
 | `category` | one of the listed options | concept, moodboard, render, invitation, save_the_date, stationery, signage, other | CD (a); PM (a); SA | CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | CD (a); PM (a); SA | CLIENT | At creation | — |
 | `brief_text` | text, up to 10,000 characters; design brief |  | CD (a); PM (a); SA | INTERNAL | Optional | — |
-| `status` | one of the listed options | briefing, in_progress, review, approved, archived | CD (a); PM (a); SA | CLIENT when client_visible | At creation | approved when the current version is approved |
+| `status` | one of the listed options | briefing, in_progress, review, approved, archived | System; CD (a), PM (a) and SA put it away and bring it back | CLIENT when client_visible | At creation | Worked out from its versions (D-336) |
 | `owner_user_id` (FK) | references users |  | PM (a); CD (a) | CLIENT when client_visible | At creation | — |
-| `client_visible` | true or false |  | CD (a); PM (a); SA | CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `client_visible` | true or false |  | SYS | CLIENT when client_visible | Optional | True while the family may see a version of it and it is not put away (D-336) |
 
 ### `design_versions`
 
@@ -1654,9 +1681,12 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default 
 | `design_item_id` (FK) | references design_items |  | CD (a); PM (a); SA | CLIENT when shared | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `summary` | text, up to 10,000 characters |  | CD (a); PM (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, shared, revision_requested, approved, rejected, superseded | CD (a); PM (a); SA | CLIENT when shared | At creation | shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version |
-| `shared_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
+| `status` | one of the listed options; (withdrawn added by D-336) | draft, shared, revision_requested, approved, rejected, superseded, withdrawn | CD (a); PM (a); SA | CLIENT when shared | At creation | shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336) |
+| `shared_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `shared_by` (FK) | set exactly with shared_at |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | one approval for each version |  | SYS | INTERNAL | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
+| `decided_by` (FK) | references users; whose answer settled it, whoever wrote it down |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
 ### `comments`
 
@@ -1665,37 +1695,38 @@ Created at stage: **Any** · Default editor: Author; SA may delete · Default vi
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT unless is_internal | System | — |
-| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal | Author; SA may delete | CLIENT unless is_internal | At creation | — |
+| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal, vendor_assignment | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `entity_id` | must exist and be reachable by the author |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `author_user_id` (FK) | references users |  | SYS (acting user) | CLIENT unless is_internal | At creation | — |
 | `body` | text, up to 10,000 characters |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `is_internal` | true or false; true is never client-visible |  | Author at creation; cannot be changed later | CLIENT unless is_internal | Optional | Internal comments never reach client serialisers |
 | `parent_comment_id` (FK) | references comments on the same entity |  | Author; SA may delete | CLIENT unless is_internal | Optional | — |
-| `annotation_json` | x and y between 0 and 1 of the image |  | Author; SA may delete | CLIENT unless is_internal | Optional | — |
+| `annotation_json` | pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337) |  | Author at creation; cannot be changed later | CLIENT unless is_internal | Optional | — |
 
 ### `client_requests`
 
-Created at stage: **Any (client)** · Default editor: CO, CA, CV create; assigned staff respond; PM (a) and SA decide · Default visibility: CLIENT · Assumptions: A-20 (Q20), A-21 (Q21), A-25 (Q25)
+Created at stage: **Any (client)** · Default editor: Either CR creates; assigned staff respond; PM (a) and SA decide · Default visibility: CLIENT · Assumptions: A-20 (Q20), A-21 (Q21)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `project_id` (FK) | references wedding_projects |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `account_id` (FK) | references client_accounts |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `request_type` | one of the listed options; (A-20, A-21) | question, change_request, support | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `requested_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
-| `entity_type` | string, up to 255 characters; nullable, the record the request is about |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | Optional | — |
-| `entity_id` | must be reachable by the requester |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | Optional | — |
-| `title` | string, up to 255 characters |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `description` | text, up to 10,000 characters |  | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
-| `status` | one of the listed options; (closed added by Q21) | submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn | CO, CA, CV create; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | Per §7; submitted notifies the project lead; accepted material changes raise impact flags (SPEC §8) |
-| `is_material` | true or false; A-25 |  | SYS | CLIENT | Optional | Set from configurable thresholds (A-25) |
-| `budget_impact_amount` | numeric(14,2), 0 or more |  | PM (a); FA | CLIENT | Optional | — |
-| `impact_flags_json` | valid JSON matching the registered schema; budget, contract, task, run_of_show (SPEC section 8) |  | SYS | CLIENT | Optional | Creates review tasks on budgets, contracts, tasks and run-of-show items |
-| `assigned_user_id` (FK) | references users |  | PM (a); SA | CLIENT | Optional | Assignee notified |
-| `responded_by` (FK) | references users |  | SYS (acting user) | CLIENT | System | — |
-| `responded_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
-| `response_text` | text, up to 10,000 characters |  | Assigned staff | CLIENT | Before status answered, accepted or rejected | — |
+| `project_id` (FK) | references wedding_projects |  | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
+| `number` | integer, 0 or more; its place among the wedding's requests, from 1 (D-320) |  | SYS | CLIENT | At creation | The next one of the wedding, given when it is sent |
+| `request_type` | support only once the wedding is over or called off | question, change_request, support | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | — |
+| `topic` | nothing when function_id is set |  | Requester; whoever has it, PM (a) and SA may put it right while it is open | CLIENT | Optional | hotel opens it to the Hotel team |
+| `function_id` (FK) | a function of the same wedding |  | Requester; as topic | CLIENT | Optional | — |
+| `title` | string, up to 255 characters |  | SYS; whoever has it, PM (a) and SA may put it right while it is open | CLIENT | At creation | Made from the description: its first sentence, cut at a word at 90 characters |
+| `description` | text, 1 to 5,000 characters; never changed afterwards |  | Requester; PM (a) and SA write one down for them | CLIENT | At creation | The message itself, when it comes from the chat |
+| `requested_by_user_id` (FK) | one of the wedding's family |  | SYS | CLIENT | At creation | The sender, when it comes from the chat |
+| `written_by` (FK) | references users; nullable; who at AMPM wrote it down for the family (D-321) |  | SYS | INTERNAL | System | Set when AMPM writes one down after a call or from the chat; the family reads only that AMPM did |
+| `assigned_user_id` (FK) | somebody who may answer this request |  | Staff who may answer it, by taking it; whoever has it, PM (a) and SA by giving it | CLIENT | Before status under_review | Set with the taking |
+| `status` | one of the listed options; (closed added by Q21) | submitted, under_review, clarification_requested, answered, accepted, rejected, implemented, closed, withdrawn | Either CR creates; assigned staff respond; PM (a) and SA decide | CLIENT | At creation | Per §7; submitted notifies the project lead; the family is told of every step AMPM takes; a family that writes back returns it to under_review |
+| `status_since` | timestamp (UTC); when it came to stand where it does |  | SYS | CLIENT | Optional | Set with every change of status |
+| `outcome` | string, up to 255 characters; nullable enum answered / accepted / rejected; kept once it is done or closed |  | SYS | CLIENT | Optional | Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed |
+| `responded_by` (FK) | references users; set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
+| `responded_at` | timestamp (UTC); set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
+| `budget_line_id` (FK) | a line of the same wedding; only on a change request |  | Whoever has it, PM (a) and SA, if they also work on the budget | INTERNAL | Optional | Set and cleared with cost_amount, until it is answered (D-327) |
+| `cost_amount` | numeric(14,2), not zero; below zero is less |  | As budget_line_id | INTERNAL | Optional | A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327) |
 
 ### `approvals`
 
@@ -1710,6 +1741,8 @@ Created at stage: **Approvals** · Default editor: Requester per permission-matr
 | `version_number` | integer; must equal the record's version at submission |  | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | Locks that exact version |
 | `requested_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
 | `requested_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `answer_by` | today or later; for a hotel proposal, not after its valid_until |  | Requester; PM (a); SA | CLIENT | At creation | Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes |
+| `reminded_at` | timestamp (UTC); nullable; when they were last reminded, by the daily job or by the team (D-318); cleared when answer_by moves |  | SYS | CLIENT | System | Set by the reminder job, or when the team reminds them (at most once a day, D-318); cleared when answer_by moves |
 | `required_decisions` | integer, 1 or more; default 1; configurable per record_type |  | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | Approval completes when approved decisions reach it |
 | `status` | one of the listed options | draft, submitted, revision_requested, approved, rejected, superseded | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified |
 | `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
@@ -1717,18 +1750,18 @@ Created at stage: **Approvals** · Default editor: Requester per permission-matr
 
 ### `approval_decisions`
 
-Created at stage: **Approvals** · Default editor: CO, CA with can_approve; PM (a) and SA on behalf with evidence · Default visibility: CLIENT · Assumptions: P-9 (Q5)
+Created at stage: **Approvals** · Default editor: CO, CA with can_approve; PM (a) and SA on behalf with a note or a document · Default visibility: CLIENT · Assumptions: P-9 (Q5)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `approval_id` (FK) | references approvals |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `approver_user_id` (FK) | references users |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `decision` | one of the listed options | approved, revision_requested, rejected | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `comment` | text, up to 10,000 characters |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | When decision is revision_requested or rejected | — |
+| `approval_id` (FK) | references approvals |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `approver_user_id` (FK) | references users |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `decision` | one of the listed options | approved, revision_requested, rejected | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `comment` | text, up to 10,000 characters |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | When decision is revision_requested or rejected; when recorded on behalf with no document | — |
 | `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | At creation | — |
 | `recorded_on_behalf_by` (FK) | references users; staff user when the decision was given offline |  | SYS (acting staff user) | CLIENT | System | Audit shows the decision was recorded by staff |
-| `evidence_document_id` (FK) | references documents; required when recorded on behalf |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | When recorded on behalf | — |
+| `evidence_document_id` (FK) | A document kept with this approval |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | When recorded on behalf with no comment (Q5: a note or a document) | — |
 
 ---
 
@@ -1744,25 +1777,32 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); RG (a); SA · 
 | `project_id` (FK) | references wedding_projects |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
 | `invitation_type` | one of the listed options | save_the_date, invitation, reminder, update | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
 | `title` | string, up to 255 characters |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
-| `design_item_id` (FK) | references design_items; nullable |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
-| `channels_json` | subset of email, whatsapp, sms, print |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, approved, scheduled, sending, sent, closed | CD (a); PM (a); RG (a); SA | CLIENT | At creation | approved requires an approved version; sending creates recipients and tokens |
-| `scheduled_at` | timestamp (UTC) |  | RG (a) | CLIENT | Optional | Send job at the scheduled time |
-| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `design_item_id` (FK) | A design of the same wedding (D-338) |  | CD (a); PM (a); RG (a); SA | CLIENT | Optional | — |
+| `channels` | At least one of whatsapp, email, sms, print |  | CD (a); PM (a); RG (a); SA | CLIENT | At creation | — |
+| `status` | one of the listed options; (review added by D-338); scheduled / sending / sent with the sending, Phase 3 | draft, review, approved, closed | System; CD (a), PM (a) and SA put it away and bring it back | CLIENT | At creation | Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3) |
+| `client_visible` | true or false; written with the status, never by hand |  | SYS | CLIENT | Optional | True while the family may see a version of it and it is not put away (D-338) |
+| `scheduled_at` | timestamp (UTC); Phase 3 |  | RG (a) | CLIENT | Optional | Send job at the scheduled time (Phase 3) |
+| `sent_at` | timestamp (UTC); Phase 3 |  | SYS (when the action happens) | CLIENT | System | — |
 
 ### `invitation_versions`
 
-Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default visibility: CLIENT when shared
+Created at stage: **Planning** · Default editor: CD (a); PM (a); RG (a), the words of a draft; SA · Default visibility: CLIENT when shared
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when shared | System | — |
-| `invitation_id` (FK) | references invitations |  | CD (a); PM (a); SA | CLIENT when shared | At creation | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
-| `content_media_id` (FK) | references media_assets |  | CD (a); PM (a); SA | CLIENT when shared | Before status approved | — |
-| `message_text` | text, up to 10,000 characters |  | CD (a); PM (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, shared, approved, superseded | CD (a); PM (a); SA | CLIENT when shared | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
+| `invitation_id` (FK) | references invitations |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | At creation | — |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `summary` | text, up to 10,000 characters; a line about it, which the guests don't read |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT when shared | Optional | — |
+| `message_text` | Never together with the words for a side (D-338) |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, unless each side has its own words | — |
+| `message_text_bride` | Together with the groom's side's |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, when each side has its own words | — |
+| `message_text_groom` | Together with the bride's side's |  | CD (a); PM (a); RG (a), the words of a draft; SA | CLIENT | Before it is shared, when each side has its own words | — |
+| `status` | one of the listed options; (as design_versions, D-338) | draft, shared, revision_requested, approved, rejected, superseded, withdrawn | SYS | CLIENT when shared | At creation | shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338) |
+| `shared_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `shared_by` (FK) | set exactly with shared_at |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | one approval for each version |  | SYS | INTERNAL | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
+| `decided_by` (FK) | references users; whose answer settled it, whoever wrote it down |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
 ### `invitation_recipients`
 
@@ -2126,26 +2166,36 @@ Created at stage: **System** · Default editor: SYS; guaranteed_count by PM (a) 
 
 ### `tasks`
 
-Created at stage: **Any** · Default editor: Creator; owner; PM (a); SA · Default visibility: CLIENT when client_visible; INTERNAL otherwise
+Created at stage: **Any** · Default editor: Creator; owner; PM (a); SA · Default visibility: INTERNAL
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible; INTERNAL otherwise | System | — |
-| `project_id` (FK) | references wedding_projects; nullable, global tasks allowed |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `function_id` (FK) | references functions; nullable |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `title` | string, up to 255 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | — |
-| `description` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `owner_user_id` (FK) | references users |  | Creator; PM (a) | CLIENT when client_visible; INTERNAL otherwise | At creation | Owner notified on assignment |
-| `due_at` | timestamp (UTC) |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Overdue items appear on dashboards (SPEC §8) |
-| `priority` | one of the listed options | low, normal, high, urgent | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | — |
-| `status` | one of the listed options | not_started, in_progress, blocked, completed, cancelled | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | Per §7; blocked requires blocked_reason; overdue on dashboards |
-| `is_milestone` | true or false; shown on the client dashboard milestones |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Shown on the client dashboard |
-| `client_visible` | true or false; pending decisions the client must act on |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Pending decisions list for the client |
-| `blocked_reason` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Before status blocked | — |
-| `completed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when client_visible; INTERNAL otherwise | System | — |
-| `entity_type` | string, up to 255 characters; nullable, related record |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `entity_id` | optional link to any record in the same project |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `checklist_item_id` (FK) | references checklist_items; nullable |  | SYS | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | a wedding the creator may read, still open; never changed afterwards |  | Creator; owner; PM (a); SA | INTERNAL | Optional | Null for AMPM's own work |
+| `function_id` (FK) | a function of the same wedding |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `title` | string, 1 to 255 characters |  | Creator; owner; PM (a); SA | INTERNAL | At creation | — |
+| `description` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `owner_user_id` (FK) | active staff who can reach the task |  | Creator; PM (a); SA | INTERNAL | At creation | Owner told of it, unless they gave it to themselves |
+| `due_date` | today or later when set or moved |  | Creator; owner; PM (a); SA | INTERNAL | Optional | Late from the next day in India; counted on the home page and the menu |
+| `due_time` | only with due_date |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `priority` | one of the listed options | low, normal, high, urgent | Creator; owner; PM (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | not_started, in_progress, blocked, completed, cancelled | Creator; owner; PM (a); SA | INTERNAL | At creation | Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting |
+| `blocked_reason` | string, up to 1,000 characters |  | Creator; owner; PM (a); SA | INTERNAL | Before status blocked | Cleared when it moves again; the giver and the wedding's PM are told |
+| `closed_at` | timestamp (UTC); set exactly while the task is completed or cancelled |  | SYS | INTERNAL | System | Set on completed or cancelled; cleared when it is opened again |
+| `change_id` (FK) | a large change of the same wedding |  | SYS | INTERNAL | Optional | Set on the tasks a large change gives out; the change is open while one of them is (D-327) |
+
+### `task_steps`
+
+Created at stage: **Any** · Default editor: Whoever may edit the task · Default visibility: INTERNAL
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `task_id` (FK) | references tasks |  | Whoever may edit the task | INTERNAL | At creation | — |
+| `title` | string, 1 to 255 characters; at most 50 steps on a task |  | Whoever may edit the task | INTERNAL | At creation | — |
+| `due_date` | today or later when set or moved |  | Whoever may edit the task | INTERNAL | Optional | Overdue items appear on dashboards (SPEC §8) |
+| `done_at` | timestamp (UTC); nullable; set when the step is ticked |  | SYS (when the action happens) | INTERNAL | System | Set when ticked, cleared when the tick is taken off |
+| `sort_order` | integer, 0 or more; unique within its parent |  | SYS | INTERNAL | At creation | In the order they were added |
 
 ### `task_dependencies`
 
@@ -2156,7 +2206,6 @@ Created at stage: **Any** · Default editor: PM (a); SA; task creator · Default
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `task_id` (FK) | references tasks |  | PM (a); SA; task creator | INTERNAL | At creation | — |
 | `depends_on_task_id` (FK) | references tasks in the same project; no cycles |  | PM (a); SA; task creator | INTERNAL | At creation | Dependent task cannot start before the prerequisite completes |
-| `dependency_type` | string, up to 255 characters; finish_to_start |  | PM (a); SA; task creator | INTERNAL | At creation | — |
 
 ### `staff_assignments`
 
@@ -2211,17 +2260,17 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `id` (PK) | UUID v7, generated |  | SYS | Per the visibility field | System | — |
 | `project_id` (FK) | references wedding_projects; nullable |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
 | `account_id` (FK) | references client_accounts; nullable |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
-| `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `owner_id` | must exist; access follows the owning record |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `owner_id` | must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `document_type` | one of the listed options; menu is the food menu (D-187) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters; private object storage |  | SYS | SECRET | At creation | — |
 | `mime_type` | the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload |  | SYS | Per the visibility field | At creation | — |
 | `size_bytes` | integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB) |  | SYS | Per the visibility field | At creation | — |
 | `checksum` | SHA-256 hex |  | SYS | Per the visibility field | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | SYS | Per the visibility field | At creation | A new upload with previous_version_id increments it |
 | `previous_version_id` (FK) | references documents |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
-| `visibility` | one of the listed options | internal, client, guest, public | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | Sharing audited; guest and public need explicit permission |
+| `visibility` | one of the listed options | internal, client, guest, public | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | Sharing audited; guest and public need explicit permission; a wedding's own file starts internal, and one the family sent is client from the start (D-339) |
 | `uploaded_by` (FK) | references users; null for a hotel form upload, which intake_file_id names |  | SYS (acting user) | Per the visibility field | At creation | — |
 | `intake_file_id` | UUID; the hotel form file it was kept for (D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
 | `retention_class` | string, up to 255 characters; A-17 |  | SYS from document_type; SA override | Per the visibility field | At creation | — |
@@ -2400,7 +2449,7 @@ Created at stage: **Any (client or staff opens a chat)** · Default editor: CR o
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `account_id` (FK) | references client_accounts |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | — |
-| `project_id` (FK) | references wedding_projects; nullable, subscriber conversations have no project |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | Optional | — |
+| `project_id` (FK) | references wedding_projects; nullable, the wedding it is about; none for a client on no wedding |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | Optional | — |
 | `subject` | string, up to 255 characters |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | — |
 | `status` | one of the listed options | open, waiting_on_client, closed | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | open and waiting_on_client surface on the team dashboard; closed after inactivity per configuration |
 | `assigned_user_id` (FK) | references users; nullable |  | SA; the handling team | CLIENT | Optional | Assignee notified in real time |
@@ -2419,6 +2468,6 @@ Created at stage: **Any** · Default editor: Sender · Default visibility: CLIEN
 | `sender_id` | references users or the client representative per sender_type |  | SYS (acting user) | CLIENT | System | — |
 | `body` | text, up to 4,000 characters |  | Sender | CLIENT | At creation | — |
 | `attachment_document_id` (FK) | references documents; nullable |  | Sender | CLIENT | Optional | — |
-| `client_request_id` (FK) | references see data model; nullable; set when a message is turned into a tracked request |  | Staff, when a message is turned into a tracked request | CLIENT | Optional | Creates the request with this message as its description |
+| `client_request_id` (FK) | only on a client's message; unique |  | Staff who may change the conversation, once | CLIENT | Optional | Creates the request with this message as its description, and a system line in the thread |
 | `read_at` | timestamp (UTC) |  | SYS | CLIENT | System | Read receipts per side |
 

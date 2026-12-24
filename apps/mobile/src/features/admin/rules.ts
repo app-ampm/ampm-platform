@@ -4,13 +4,14 @@ import { asRecord } from "./rules.values";
 import {
   HOTEL_RULES,
   MESSAGE_RULES,
-  MONEY_RULES,
   SERVER_RULES,
   SIGN_IN_RULES,
+  VENDOR_RULES,
   WHOLE,
   type RuleGroupKey,
   type RuleWords,
 } from "./rules.words";
+import { MONEY_RULES } from "./rules-money.words";
 
 /*
  * The rules page (Admin-Rules): each value AMPM works by as one line with a name, a note and the value in
@@ -30,6 +31,7 @@ export interface RuleLine {
 
 const RULES: readonly RuleWords[] = [
   ...HOTEL_RULES,
+  ...VENDOR_RULES,
   ...SIGN_IN_RULES,
   ...MESSAGE_RULES,
   ...SERVER_RULES,
@@ -39,6 +41,7 @@ const RULES: readonly RuleWords[] = [
 
 const GROUP_TITLE: Readonly<Record<RuleGroupKey, string>> = {
   hotels: "Hotels",
+  vendors: "Vendors",
   "signing-in": "Signing in",
   messages: "Messages and chat",
   server: "The server",
@@ -86,7 +89,15 @@ export function ruleGroups(entries: readonly ConfigEntry[]): RuleGroup[] {
     RULES.filter((rule) => rule.group === group && values.has(rule.setting)).map((rule) =>
       lineFor(rule, values.get(rule.setting)),
     );
-  const keys: RuleGroupKey[] = ["hotels", "signing-in", "messages", "server", "money", "form"];
+  const keys: RuleGroupKey[] = [
+    "hotels",
+    "vendors",
+    "signing-in",
+    "messages",
+    "server",
+    "money",
+    "form",
+  ];
   return [
     ...keys.map((key) => ({ key, title: GROUP_TITLE[key], lines: known(key) })),
     { key: "other" as const, title: GROUP_TITLE.other, lines: entries.flatMap(otherLines) },

@@ -1,5 +1,6 @@
 import { CONFIG_REGISTRY } from "@ampm/core";
 
+import { validateConfigDraft } from "./configuration.edit";
 import { ruleGroups, ruleName } from "./rules";
 import { channelsOn, duration, megabytes, switchesOn } from "./rules.values";
 
@@ -57,6 +58,59 @@ describe("ruleGroups", () => {
     expect(said("visitReminderDays")).toBe("Never");
     expect(said("stepReminderDays")).toBe("3 days before");
     expect(said("stepsTogetherMinutes")).toBe("1 hour");
+  });
+
+  it("says when a wedding's family is reminded to pay (D-325)", () => {
+    const setting = "finance.payment_reminders";
+    const value = { remindDaysBefore: 3, remindLateEveryDays: 7, remindLateTimes: 0 };
+    expect(valueOf(setting, value, "remindDaysBefore")).toBe("3 days before");
+    expect(valueOf(setting, value, "remindLateEveryDays")).toBe("7 days");
+    expect(valueOf(setting, value, "remindLateTimes")).toBe("Never");
+  });
+
+  it("says which account families pay into by its last digits (D-326)", () => {
+    const account = { accountName: "AMPM Sample", accountNumber: "000000001234" };
+    const said = (value: object, path: string) => valueOf("finance.bank_details", value, path);
+    expect(said(account, "accountName")).toBe("AMPM Sample");
+    expect(said(account, "accountNumber")).toBe("The account ending 1234");
+    expect(said({ accountNumber: null }, "accountNumber")).toBe("Not set");
+    expect(valueOf("budget.family_view", { showsPlanned: false }, "showsPlanned")).toBe("No");
+  });
+
+  it("says what AMPM means to keep of a wedding, once somebody set it (D-342)", () => {
+    const said = (percent: number) => valueOf("finance.margin_target", { percent }, "percent");
+    expect(said(18)).toBe("18%");
+    expect(said(0)).toBe("Not set");
+  });
+
+  it("says how far a change goes before others look again (D-327)", () => {
+    const value = CONFIG_REGISTRY["weddings.large_changes"].default;
+    const said = (path: string) => valueOf("weddings.large_changes", value, path);
+    const paths = ["linePercent", "totalPercent", "seniorPercent", "reviewDays"];
+    expect(paths.map(said)).toEqual(["10%", "5%", "15%", "3 days"]);
+  });
+
+  it("says how long a vendor's word about its dates counts (D-328)", () => {
+    const value = CONFIG_REGISTRY["vendors.availability"].default;
+    expect(valueOf("vendors.availability", value, "maxAgeDays")).toBe("30 days");
+  });
+
+  it("says how early a vendor should have signed (D-340)", () => {
+    const value = CONFIG_REGISTRY["vendors.confirmation"].default;
+    expect(valueOf("vendors.confirmation", value, "daysBefore")).toBe("30 days before");
+    const draft = (daysBefore: string) =>
+      validateConfigDraft("vendors.confirmation", { daysBefore });
+    expect(draft("45").value).toEqual({ daysBefore: 45 });
+    expect(draft("0").value).toBeUndefined();
+    expect(draft("366").value).toBeUndefined();
+  });
+
+  it("says who of a family answers about a vendor's price (D-332)", () => {
+    const value = CONFIG_REGISTRY["approvals.policy"].default;
+    expect(valueOf("approvals.policy", value, "vendorProposalDecisions")).toBe("1 person");
+    expect(ruleName("approvals.policy", "vendorProposalDecisions")).toBe(
+      "Who must say yes to a vendor’s price",
+    );
   });
 
   it("names a field as the page does", () => {

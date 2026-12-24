@@ -2,11 +2,12 @@ import { fromFile, refuse } from "./refusal.js";
 
 /*
  * Families by the first bytes (D-187 §2): PDF, ZIP (an Office package candidate), compound file (the
- * older .ppt and .xls), JPEG and PNG for documents, and WebP, GIF and the ISO media box (`ftyp`) for media.
+ * older .ppt and .xls), JPEG and PNG for documents, WebP, GIF and the ISO media box (`ftyp`) for media, and the
+ * calendar files AMPM writes itself (D-339), which no upload takes.
  * The family only says which reader decides the kind; the readers check the rest.
  */
 
-export type Family = "pdf" | "zip" | "cfb" | "jpeg" | "png" | "webp" | "gif" | "ftyp";
+export type Family = "pdf" | "zip" | "cfb" | "jpeg" | "png" | "webp" | "gif" | "ftyp" | "ics";
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 export const CFB_SIGNATURE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
@@ -27,6 +28,7 @@ const FAMILIES: ReadonlyArray<{ family: Family; match: (b: Buffer) => boolean }>
   { family: "webp", match: (b) => ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP" },
   { family: "gif", match: (b) => ["GIF87a", "GIF89a"].includes(ascii(b, 0, 6)) },
   { family: "ftyp", match: (b) => b.length >= 16 && ascii(b, 4, 8) === "ftyp" },
+  { family: "ics", match: (b) => ascii(b, 0, 15) === "BEGIN:VCALENDAR" },
 ];
 
 /** The family the first bytes name, or null for a file no reader takes. */

@@ -83,3 +83,23 @@ export function formatShortAmount(amount: ClientAmount, amountMax?: ClientAmount
   const lowSuffix = low.suffix === high.suffix ? "" : low.suffix;
   return `₹${low.digits}${lowSuffix}–${high.digits}${high.suffix}`;
 }
+
+/** The words of the two large steps, for a headline that is read as a sentence. */
+const LONG_STEPS = [
+  { rupees: 1_00_00_000, word: " crore" },
+  { rupees: 1_00_000, word: " lakh" },
+] as const;
+
+/**
+ * A client amount as it is said: "₹1.34 crore", "₹50 lakh", and in full below a lakh. It is rounded to two decimals,
+ * so the full figure (`formatAmount`) must be on the same page or spoken.
+ *
+ *   formatLongAmount(clientAmount(1_34_00_000_00)) // "₹1.34 crore"
+ */
+export function formatLongAmount(value: ClientAmount): string {
+  const rupees = value.minor / 100;
+  const step = LONG_STEPS.find((candidate) => rupees >= candidate.rupees);
+  if (!step) return formatAmount(value);
+  const digits = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+  return `₹${digits.format(rupees / step.rupees)}${step.word}`;
+}

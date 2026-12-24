@@ -5,7 +5,8 @@ import { cursorQuery, isoDateTime, page, uuid } from "./common.js";
 /*
  * The comment thread on a hotel proposal (CP-10, W5 slice 5d, D-228): the client and AMPM's Hotel team
  * talk about one version. Every comment here is client-visible (`comments.is_internal` false); the
- * team's private notes stay on the enquiry. Kept in the Module I `comments` table.
+ * team's private notes stay on the enquiry. Kept in the Module I `comments` table. The conversation on a
+ * vendor of a wedding (CP-27, D-333) is carried by the same models.
  */
 
 /** The longest comment either side may write. */

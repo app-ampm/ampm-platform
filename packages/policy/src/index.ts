@@ -22,8 +22,18 @@ export {
 export type { RecordVisibility, VisibilityClass } from "./classes";
 export { principalReadableClasses, staffReadableClasses } from "./visibility";
 export type { ClassContext } from "./visibility";
-export { exportShape, exportableClasses, reportExclusions } from "./exports";
+export { exportClassesOf, exportShape, exportableClasses, reportExclusions } from "./exports";
 export type { ExportShape } from "./exports";
+export {
+  BOOKS_KEY,
+  canExportReport,
+  canRunReport,
+  canTakeBooks,
+  reportKey,
+  reportRow,
+  WEDDING_REPORTS,
+} from "./reports";
+export type { WeddingReport } from "./reports";
 export { CHECKS, FIELD_GROUPS, SIDES, SUBJECTS, VIEWS, unmetConditions } from "./conditions";
 export type {
   Check,
@@ -84,9 +94,33 @@ export {
   canRecordSubscriptionPayment,
 } from "./subscription-payments";
 export type { TransitionContext } from "./transitions";
+export {
+  CORRECT_APPROVED_AMOUNT_ROLES,
+  DECIDE_VERY_LARGE_CHANGE_ROLES,
+  budgetReach,
+  canCorrectApprovedAmount,
+  canDecideVeryLargeChange,
+  costReach,
+  reachesLine,
+} from "./budget";
+export type { BudgetAction, BudgetReach } from "./budget";
+export { canMoveContract, contractReach, costEntryReach } from "./contracts";
+export type { ContractAction, CostEntryAction } from "./contracts";
+export {
+  billReach,
+  billsAcross,
+  canMilestones,
+  canPayOut,
+  milestonesAcross,
+} from "./wedding-payments";
+export type { AcrossWeddings, BillAction, MilestoneAction } from "./wedding-payments";
+export { canMoveRequest, canRequest, looksAfterRequest, requestReach } from "./client-requests";
+export type { RequestAction, RequestFacts, RequestPeople, RequestReach } from "./client-requests";
+export { canMoveTask, canTask, taskReach } from "./tasks";
+export type { TaskAction, TaskPeople, TaskReach } from "./tasks";
 export { STATUS_MACHINES } from "./statuses";
 export type { ActorPrincipal, StatusMachine } from "./statuses";
-export { resolveClientEntitlements } from "./entitlements";
+export { resolveClientEntitlements, weddingRequestTypes } from "./entitlements";
 export type {
   ClientAccountState,
   Entitlements,
@@ -95,3 +129,26 @@ export type {
   RequestType,
   RequestTypes,
 } from "./entitlements";
+export { canDecideVendor, vendorDecisionsFrom } from "./vendor-options";
+export { canBringDesignBack, canPutDesignAway, designStanding } from "./designs";
+export type { DesignStanding } from "./designs";
+export { canCloseInvitation, canReopenInvitation, invitationStanding } from "./invitations";
+export type { InvitationStanding } from "./invitations";
+export { canWeddingFile, weddingFileTypesFor } from "./wedding-files";
+export type { WeddingFileAction } from "./wedding-files";
+export {
+  currentVersionOf,
+  isVersionSeen,
+  lastSeenVersionOf,
+  versionsStanding,
+} from "./shown-versions";
+export type { AnyVersion, VersionsStanding } from "./shown-versions";
+export {
+  canFinishVendor,
+  canReadDeliverables,
+  canReadVendorWork,
+  deliverableMoves,
+  isDeliverableMove,
+  vendorNextStanding,
+  type VendorDeliveryFacts,
+} from "./vendor-delivery";

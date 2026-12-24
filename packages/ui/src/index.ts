@@ -62,6 +62,7 @@ export * from "./components/checkbox";
 export * from "./components/select";
 export * from "./components/calendar";
 export * from "./components/date-input";
+export * from "./components/time-input";
 export * from "./components/date-range-field";
 
 // Status and progress.
@@ -87,6 +88,8 @@ export * from "./components/arch-image";
 export * from "./components/fact-list";
 export * from "./components/function-mark";
 export * from "./components/image";
+export * from "./components/pinned-picture";
+export * from "./components/picture-viewer";
 export * from "./components/video";
 
 // Feedback: notices, loading, full-area states, overlays.
@@ -100,6 +103,7 @@ export * from "./components/offline-state";
 export * from "./components/query-error-state";
 export * from "./components/section-error";
 export * from "./components/scroll-row";
+export * from "./components/share-bar";
 export * from "./components/sheet";
 export * from "./components/drawer";
 export * from "./components/confirm-sheet";

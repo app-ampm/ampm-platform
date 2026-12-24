@@ -2,12 +2,14 @@ import { Controller, Get, HttpCode, Patch, Post } from "@nestjs/common";
 import {
   hotelProposalCreateRequest,
   hotelProposalListQuery,
+  hotelProposalShareRequest,
   hotelProposalUpdateRequest,
   uuid,
   type HotelProposalCreateRequest,
   type HotelProposalInternalPage,
   type HotelProposalInternalView,
   type HotelProposalListQuery,
+  type HotelProposalShareRequest,
   type HotelProposalUpdateRequest,
 } from "@ampm/core";
 import { z } from "zod";
@@ -85,10 +87,11 @@ export class ProposalsController {
   @SelfAudited()
   share(
     @ZodParams(proposalParam) params: { proposalId: string },
+    @ZodBody(hotelProposalShareRequest) body: HotelProposalShareRequest,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
   ): Promise<HotelProposalInternalView> {
-    return this.proposals.share(principal, access, params.proposalId);
+    return this.proposals.share(principal, access, params.proposalId, body);
   }
 
   @Post("proposals/:proposalId/revise")

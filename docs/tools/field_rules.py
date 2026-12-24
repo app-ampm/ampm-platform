@@ -68,12 +68,14 @@ TABLES["project_members"] = T(
     project_role=F(automation="Drives project-scoped permissions; change audited"),
     can_view_finance=F(automation="Gates the client finance serialisers (P-2)"),
     can_approve=F(automation="Gates approval decisions and vendor selections"),
-    status=F(automation="removed revokes access at once; set by the retention job after client_access_until (A-23)"),
+    status=F(automation="removed revokes access at once, and ends a representative's sign-in unless it is the client's own "
+                        "or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)"),
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",
-    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 10 minutes", required="System"),
-    used_at=F(automation="Single use; a used token is refused"),
+    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 10 minutes; "
+                                         "calendar link 90 days after it was last asked for (D-341)", required="System"),
+    used_at=F(automation="Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341)"),
 )
 TABLES["user_recovery_codes"] = T(
     "System", SYS, required=["user_id", "code_hash"], assumptions="A-13 (Q13), D-142",
@@ -270,11 +272,17 @@ TABLES["service_agreements"] = T(
     hotel_enquiry_id=F(automation="Unblocks paid consultancy work on that enquiry (GP-5)"),
 )
 TABLES["payment_milestones"] = T(
-    "Engagement", "FA; SA", "CLIENT",
-    required=["service_agreement_id", "name", "due_date", "amount", "currency", "status"], assumptions="GP-6",
-    due_date=F(automation="Unpaid milestones appear on dashboards and notify the client (SPEC §8)"),
-    status=F(automation="invoiced when an invoice is issued; paid when its payment succeeds; overdue by job"),
-    invoice_id=F(editor=SYS),
+    "Engagement", "FA; SA", "CLIENT", required=["project_id", "name", "status"], assumptions="GP-6, D-325",
+    amount=F(required="Before its invoice goes out", validation="numeric(14,2), above zero; null while it is only the rest",
+             automation="Settled by its invoice as that goes out, and locked while it stands"),
+    due_date=F(required="Before its invoice goes out", validation="date",
+               automation="Settled by its invoice; late is worked out from it in India's day; the family is reminded before and after (SPEC §8)"),
+    status=F(editor="SYS from its invoice and what is paid; FA and SA let it go or take that back",
+             automation="invoiced when its invoice goes out; paid when what came in covers it"),
+    waive_reason=F(visibility="INTERNAL", required="Before status waived"),
+    reminded_at=F(editor=SYS, visibility="INTERNAL", automation="Written by each reminder; one by hand a day at most"),
+    said_paid_at=F(editor="CR, on an invoice that waits", automation="Tells Finance and stops the reminders; no payment. Cleared by a payment and by the next reminder (D-326)"),
+    said_paid_by=F(editor=SYS, visibility="INTERNAL", automation="Whoever of the family said it (D-326)"),
 )
 TABLES["payments"] = T(
     "Subscription / engagement / vendor payment", "FA; SA; SYS (gateway webhooks)",
@@ -287,10 +295,10 @@ TABLES["payments"] = T(
     provider_ref=F(editor=SYS, validation="gateway transaction id; unique", required="When method is gateway"),
     reference=F(editor="FA; SA; SM", visibility="RESTRICTED-FINANCE", required="When recorded by hand",
                 validation="the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262)"),
-    status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id"),
+    status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325)"),
     paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded",
               validation="never a day still to come in India on a manual record (D-262)"),
-    refund_of_payment_id=F(validation="references payments; must be a succeeded payment; refund total never exceeds it"),
+    refund_of_payment_id=F(validation="references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325)"),
     client_visible=F(automation="true only for inbound client payments (A-4)"),
 )
 TABLES["webhook_events"] = T(
@@ -838,7 +846,10 @@ TABLES["booking_milestones"] = T(
     client_reminded_at=F(editor=SYS, visibility="INTERNAL", required="System", automation="Set when the reminder is sent; cleared when the due date moves (D-265)"),
     amount=F(visibility="CLIENT when the client pays the hotel directly; confirm (Q4)"),
     status=F(automation="done on the confirmed milestone enables enquiry status confirmed"),
-    contract_id=F(required="Before the confirmed milestone is done"),
+    contract_id=F(editor=SYS, visibility="INTERNAL", required="Before the confirmed milestone is done, on a wedding's enquiry",
+                  validation="references contracts; written only as the wedding's contract with that hotel is signed or ended",
+                  automation="Marks the contract_signed step done; ending the contract takes it back (D-324)"),
+    document_id=F(validation="references documents; the signed copy of an enquiry on no wedding (D-132)"),
 )
 
 # ---------------------------------------------------------------- Module E — wedding project
@@ -855,25 +866,54 @@ TABLES["wedding_projects"] = T(
     primary_service_agreement_id=F(visibility="INTERNAL"),
     project_lead_user_id=F(editor="SA; SM; PM (a)", required="At creation", automation="Lead receives all project notifications"),
     is_demo=F(visibility="INTERNAL", validation="true or false; fixed at creation"),
-    on_hold_reason=F(visibility="INTERNAL", required="Before status on_hold"),
+    on_hold_reason=F(visibility="INTERNAL", required="Before status on_hold", automation="Cleared when the wedding is resumed"),
+    on_hold_client_message=F(visibility="CLIENT", validation="Only while status is on_hold", automation="Shown on the family's pages; cleared when the wedding is resumed"),
+    status_before_hold=F(editor=SYS, visibility="INTERNAL", required="System", validation="Never on_hold or closed", automation="Set by a hold; the status a resume goes back to, then cleared"),
     archived_at=F(editor=SYS, visibility="INTERNAL"),
     client_access_until=F(editor="SYS at closure (closed_at plus the configured window); SA override", required="System",
                           automation="Client memberships removed after this date (A-23)"),
     status=F(automation="closed requires the closure checklist complete and final accounts approved (permission-matrix §7)"),
 )
 TABLES["project_hotels"] = T("Project setup", "PM (a); HT; SA", "CLIENT", required=["project_id", "hotel_id", "hotel_role"],
-                             assumptions="A-18 (Q18)", note="unique on project_id and hotel_id")
-TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", required=["project_id", "name"], assumptions="A-18 (Q18)")
+                             assumptions="A-18 (Q18)", note="unique on project_id and hotel_id; one live primary hotel for a wedding (D-311)",
+    hotel_role=F(automation="A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311)"),
+    notes=F(visibility="INTERNAL", automation="The team's own: left out of the family's page (CP-21, D-311)"),
+)
+TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", required=["project_id", "name"], assumptions="A-18 (Q18)",
+    note="added and taken off by PM (a) and SA; HT too (permission-matrix §5.5)",
+    capacity=F(validation="whole number, 1 to 100,000"),
+    notes=F(visibility="INTERNAL", automation="The team's own: left out of the family's page (CP-21, D-311)"),
+)
+TABLES["wedding_changes"] = T("Planning", SYS, "INTERNAL", required=["project_id", "kind", "facts_json", "changed_by_user_id"],
+    assumptions="A-25 (Q25), R18, D-327", note="written in the transaction that makes the change; no family route reads it",
+    kind=F(automation="Decides which records it reaches, and so whose tasks it makes"),
+    function_id=F(validation="a function of the same wedding"),
+    budget_line_id=F(validation="a line of the same wedding"),
+    client_request_id=F(validation="a request of the same wedding"),
+    facts_json=F(validation="by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs", automation="Takes in an earlier change of the same thing nobody had begun to look at"),
+    changed_by_user_id=F(automation="Asked to look again only at their own records"),
+    given_out_at=F(automation="Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays"),
+    withdrawn_at=F(automation="Set when it is put back or taken into a later one, or its wedding is closed"),
+    agreed_at=F(automation="Set when the family agrees to an amount on the line; the line's page then stops saying what was promised"),
+)
 
 # ---------------------------------------------------------------- Module F — functions, programme, run-of-show
-TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"])
+TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"],
+    type_key=F(automation="Made from the name when a type is added, and never changes (D-313)"),
+    is_active=F(automation="A retired type stays on the functions that have it and is offered for no new one (D-313)"),
+)
 TABLES["functions"] = T(
     "Planning", "PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics", "CLIENT",
     required=["project_id", "function_type_id", "name", "function_date", "venue_kind", "status", "readiness_status"],
     assumptions="A-26 (AM-3), AM-2, P-8 (Q10)",
     function_date=F(validation="date within the project range unless dates_tentative", automation="Countdown, programme, attendance invites, capacity checks"),
-    end_time=F(validation="time; after start_time"),
+    end_time=F(validation="time; needs start_time; earlier than it is the next morning, up to 16 hours after (D-313)"),
     venue_kind=F(validation="hotel_venue requires hotel_venue_id; external_venue requires external_venue_id"),
+    hotel_venue_id=F(validation="a venue in one of the wedding's hotels (D-313)", automation="That hotel stays on the wedding while the function stands"),
+    external_venue_id=F(validation="a venue on the wedding's own list (D-313)", automation="That venue stays on the wedding while the function stands"),
+    status=F(editor="PM (a) confirms; PM (a) and SA cancel", automation="Cancelled is final and keeps the record, its date and its programme (AC-07.4)"),
+    cancelled_at=F(editor=SYS, required="System", automation="Set when it is cancelled; the family sees it (D-313)"),
+    logistics_notes=F(visibility="INTERNAL", editor="PM (a); SA; HL (a)", automation="How it is run: left out of the family's page (CP-23, D-313)"),
     guest_estimate=F(automation="Compared with venue capacity; replaced by confirmed attendance"),
     readiness_status=F(editor="SYS from the readiness checklist; live and completed by PM (a)", required="System",
                        automation="ready needs every required item done or excepted (A-26)"),
@@ -882,8 +922,8 @@ TABLES["functions"] = T(
 )
 TABLES["function_programme_items"] = T(
     "Planning", "PM (a); SA; HL (a)", "CLIENT when client_visible", required=["function_id", "start_time", "title"],
-    client_visible=F(validation="true or false; default true", automation="Shared programme for the client and guests"),
-    end_time=F(validation="time; after start_time"),
+    client_visible=F(editor="PM (a); SA (the share right)", validation="true or false; default true for one who may share, false for HL (a) (D-313)", automation="Shared programme for the client and guests; sharing is audited"),
+    end_time=F(validation="time; earlier than start_time is past midnight, up to 16 hours after (D-313)"),
 )
 TABLES["run_of_show_items"] = T(
     "Pre-production", "PM (a); HL (a); SA; VC (a) for vendor cues", "INTERNAL",
@@ -896,60 +936,78 @@ TABLES["run_of_show_items"] = T(
 )
 
 # ---------------------------------------------------------------- Module G — budget and finance
-TABLES["budget_categories"] = T("Configuration", "SA; FA", "CLIENT", required=["category_key", "name"],
-                                parent_id=F(validation="references budget_categories; no cycles"))
+TABLES["budget_categories"] = T("Configuration", "SA; FA", "CLIENT", required=["category_key", "name", "sort_order"],
+                                category_key=F(editor=SYS, validation="unique; made from the name and never changed"),
+                                is_active=F(automation="A retired category stays on the lines that have it; no other line can take it"))
 TABLES["budget_lines"] = T(
     "Planning", "PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines", "CLIENT when client_visible",
-    required=["project_id", "category_id", "title", "currency", "status"], assumptions="A-4 (Q4), P-3 (Q4), A-25 (Q25)",
-    estimate_amount=F(required="Before status proposed", automation="Client budget summary; estimate change beyond the threshold sets a material flag (A-25)"),
-    approved_amount=F(editor="SYS from the approval that locked it; FA override is audited", required="Before status approved",
-                      automation="Locked by approval; later changes go through a change request"),
+    required=["project_id", "category_id", "title", "status"], assumptions="A-4 (Q4), P-3 (Q4), A-25 (Q25)",
+    function_id=F(validation="a function of the same wedding"),
+    estimate_amount=F(required="Before status proposed", validation="0 or more; fixed while the family decides on it", automation="Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327)"),
+    approved_amount=F(editor="SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override", required="Before status approved",
+                      automation="Locked by approval; a new amount goes to the family again, and this one stands until they agree"),
     actual_amount=F(editor="FA; SA", automation="Client variance = actual minus approved (SPEC §9)"),
-    internal_cost_estimate=F(editor="PM (a); VC (a); HT; FA", automation="Internal variance and margin"),
-    internal_cost_actual=F(editor="FA; SYS from cost entries", automation="Internal variance and margin"),
-    status=F(automation="approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments"),
+    reviewed_amount=F(editor=SYS, visibility="INTERNAL", automation="The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327)"),
+    internal_cost_estimate=F(editor="PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA", validation="0 or more", automation="Internal variance and margin"),
+    side=F(visibility="INTERNAL", validation="hotel or vendor", automation="Decides whether HT or VC works on the line; neither can move it out of their own reach"),
+    status=F(editor=SYS, automation="proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments"),
     approval_id=F(editor=SYS),
-    client_visible=F(automation="Sharing audited; hidden lines are excluded from the client summary"),
+    vendor_assignment_id=F(editor=SYS, visibility="INTERNAL", automation="The vendor whose price the family agreed to for the line (D-332)"),
+    contract_id=F(editor="Whoever may change the contract", visibility="RESTRICTED-FINANCE", validation="a contract of the same wedding, with the line's own side; one at a time",
+                  automation="Signing the contract commits the line; ending it frees it (D-324)"),
+    hotel_proposal_id=F(editor=SYS, visibility="INTERNAL", validation="an accepted proposal on the same wedding; one line for each", automation="Makes the line, shared and approved at the proposal's price; opens its enquiry"),
+    client_visible=F(editor="PM (a); FA; SA", automation="Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary"),
+)
+TABLES["budget_line_versions"] = T(
+    "Planning", SYS, "CLIENT", required=["budget_line_id", "version_number", "title", "amount"],
+    assumptions="A-5 (Q5), SPEC §12 version lock", note="Written when the family is asked about a line; never changed after",
+    version_number=F(validation="integer from 1; unique within the line"),
+    amount=F(validation="0 or more; the line's planned amount as it then stood", automation="Becomes budget_lines.approved_amount with the family's yes"),
 )
 TABLES["cost_entries"] = T(
-    "Execution / closure", "FA; SA; PM (a); VC (a); HT", table_class="RESTRICTED-FINANCE",
-    required=["project_id", "budget_line_id", "description", "amount", "currency", "incurred_at"], assumptions="A-4 (Q4)",
-    amount=F(automation="Summed into budget_lines.internal_cost_actual and final accounts"),
-    incurred_at=F(editor="FA; PM (a); VC (a)", required="At creation"),
+    "Planning onwards", "FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none", table_class="RESTRICTED-FINANCE",
+    required=["project_id", "budget_line_id", "description", "amount", "incurred_at"], assumptions="A-4 (Q4)",
+    amount=F(validation="numeric(14,2), above zero", automation="Added up as what was spent on the line, and into the final accounts"),
+    incurred_at=F(required="At creation", validation="date; not ahead of today in India"),
+    invoice_id=F(editor=SYS, validation="a received invoice of the same wedding; one standing cost each",
+                 automation="Written, changed and taken off with that invoice, never alone (D-325)"),
 )
 TABLES["contracts"] = T(
-    "Approvals", "FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a)",
+    "Approvals", "SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts",
     "CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts",
-    required=["party_type", "party_id", "title", "amount", "currency", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
-    party_id=F(validation="references client_accounts, vendors or hotels per party_type"),
-    document_id=F(required="Before status signed"),
-    signed_at=F(editor="FA; VC; HT", required="Before status signed"),
-    status=F(automation="signed moves linked budget lines to committed and vendor assignments to contracted; audited"),
+    required=["project_id", "party_type", "title", "amount", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
+    party_type=F(editor="Set as it is written, never changed"),
+    hotel_id=F(required="For a hotel contract", validation="one of the wedding's hotels; null for any other contract"),
+    vendor_name=F(required="For a vendor contract", validation="string, up to 255 characters; null for any other contract"),
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family chose; null for a hotel, and for a vendor named by hand", automation="Signing moves the vendor to contracted, and ending the last signed one back to selected (D-335)"),
+    hotel_enquiry_id=F(editor=SYS, visibility="INTERNAL", validation="the wedding's open enquiry with that hotel", automation="Its contract_signed step is done once this is signed (D-324)"),
+    amount=F(validation="numeric(14,2), 0 or more; settled once signed"),
+    end_date=F(validation="date; not before start_date"),
+    document_id=F(required="Before status signed", automation="Each new paper is the next version of the document"),
+    signed_at=F(required="Before status signed", validation="date; not ahead of today in India"),
+    end_reason=F(visibility="RESTRICTED-FINANCE", required="Before status terminated"),
+    status=F(automation="signed moves the budget lines it pays for to committed, each approved first, and vendor assignments to contracted; terminated frees them; audited"),
     client_visible=F(validation="true only when party_type is client", automation="Sharing audited"),
 )
 TABLES["invoices"] = T(
-    "Approvals / closure", "FA; SA; VC (a) and HT for received invoices",
-    "CLIENT when direction is issued_to_client; RESTRICTED-FINANCE otherwise",
-    required=["account_id", "direction", "counterparty_type", "counterparty_id", "issue_date", "due_date", "subtotal_amount", "total_amount", "currency", "status"],
-    assumptions="A-16 (Q16), GP-17, GP-18",
-    invoice_number=F(editor=SYS, validation="sequential per financial year; unique; assigned at issue", required="System at issue"),
-    counterparty_id=F(validation="references client_accounts, vendors or hotels per counterparty_type"),
-    due_date=F(validation="date; not before issue_date", automation="Overdue by job; dashboards and client notice"),
-    tax_rate=F(validation="percentage 0 to 100 with 2 decimals"),
-    tax_amount=F(editor=SYS, validation="subtotal multiplied by tax_rate"),
-    total_amount=F(validation="subtotal plus tax"),
-    supplier_gstin=F(validation="15-character GSTIN format", required="When GST invoicing is enabled (Q16)"),
-    recipient_gstin=F(validation="15-character GSTIN format"),
-    place_of_supply=F(validation="Indian state code", required="When GST invoicing is enabled (Q16)"),
-    status=F(automation="issued notifies the client and sets the milestone invoiced; paid from payments; overdue by job"),
-    document_id=F(editor=SYS, required="Before status issued (generated PDF)"),
-    client_visible=F(validation="true only when direction is issued_to_client"),
-)
-TABLES["invoice_lines"] = T(
-    "Approvals / closure", "FA; SA", "Same class as the invoice", required=["invoice_id", "description", "quantity", "unit_amount", "line_total"],
-    hsn_sac_code=F(validation="4 to 8 digits", required="When GST invoicing is enabled (Q16)"),
-    quantity=F(validation="numeric, more than 0"), tax_rate=F(validation="percentage 0 to 100"),
-    line_total=F(validation="quantity multiplied by unit_amount plus tax"),
+    "Planning onwards", "FA; SA; VC (a) and HT write down received invoices of their own side",
+    "CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise",
+    required=["project_id", "direction", "invoice_number", "issue_date", "due_date", "total_amount", "status"],
+    assumptions="A-16 (Q16), GP-17, GP-18, D-325",
+    direction=F(editor="Set as it is written, never changed"),
+    payment_milestone_id=F(required="For an invoice to the client", validation="a milestone of the same wedding with no other standing invoice; null for a received one"),
+    hotel_id=F(required="For a hotel's invoice", validation="one of the wedding's hotels; null for any other"),
+    vendor_name=F(required="For a vendor's invoice", validation="string, up to 255 characters; null for any other"),
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family chose; null for any other, and for a vendor named by hand (D-335)"),
+    invoice_number=F(validation="from AMPM's accounts software, or the supplier's own; AMPM's are each used once, a supplier's once on a wedding; a cancelled one leaves its number"),
+    due_date=F(validation="date; not before issue_date", automation="Late is worked out from it, never stored"),
+    total_amount=F(validation="numeric(14,2), above zero, tax included"),
+    status=F(editor="FA and SA send and cancel; SYS from what is paid",
+             automation="issued tells the client and sets the milestone invoiced; partially_paid and paid follow the money; cancelled lets the milestone go back"),
+    sent_at=F(editor=SYS, automation="Written as it goes to the family; null on a received one"),
+    document_id=F(required="Before it goes to the family", validation="references documents; a PDF, or a picture of a received one", automation="Each new file is the next version of the document"),
+    cancel_reason=F(visibility="RESTRICTED-FINANCE", required="Before status cancelled"),
+    internal_notes=F(visibility="RESTRICTED-FINANCE"),
 )
 TABLES["project_final_accounts"] = T(
     "Closure", "FA; SA; PM (a) compiles", "INTERNAL", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
@@ -964,7 +1022,8 @@ TABLES["project_final_accounts"] = T(
 
 # ---------------------------------------------------------------- Module H — vendors, artists, production
 TABLES["vendor_categories"] = T("Configuration", "SA; VC", "CLIENT", required=["category_key", "name"],
-                                parent_id=F(validation="references vendor_categories; no cycles"))
+                                category_key=F(editor=SYS, automation="Made from the name when it is added; never changes"),
+                                is_active=F(automation="A retired one keeps its vendors and is offered to no other"))
 TABLES["vendors"] = T(
     "Vendor onboarding", "VC; SA", "CLIENT", required=["name", "primary_category_id", "status"],
     assumptions="A-22 (Q22), P-11 (Q22), P-3 contact tier",
@@ -972,13 +1031,19 @@ TABLES["vendors"] = T(
     status=F(visibility="INTERNAL", automation="blacklisted and inactive vendors cannot be assigned"),
     internal_rating=F(validation="integer 1 to 5"),
     gstin=F(visibility="INTERNAL", validation="15-character GSTIN format"),
-    onboarded_at=F(editor="VC", visibility="INTERNAL"),
+    onboarded_at=F(editor=SYS, visibility="INTERNAL", automation="Set the first time the vendor turns active or preferred"),
+    name=F(validation="the only one of its name in its city, whatever the capitals"),
+    bank_details_document_id=F(editor="FA", visibility="RESTRICTED-BANK", validation="references documents; a PDF or a picture",
+                               automation="Each new paper is the next version of the document"),
     website=F(validation="valid URL"), instagram_handle=F(validation="handle without the at sign"),
+    is_demo=F(editor=SYS, visibility="INTERNAL", validation="true or false; fixed at creation", automation="The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333)"),
 )
 TABLES["vendor_category_links"] = T("Vendor onboarding", "VC; SA", "CLIENT", required=["vendor_id", "category_id"], note="unique pair")
 TABLES["vendor_availability"] = T(
     "Vendor onboarding / planning", "VC; SA", "INTERNAL", required=["vendor_id", "date_from", "date_to", "status"], assumptions="GP-21",
-    verified_at=F(editor="VC", automation="Stale after the configured age (BIZ rule 6)"),
+    verified_at=F(editor=SYS, automation="When the days or the answer were last heard or said to be still so; old after vendors.availability.maxAgeDays (D-328)"),
+    verified_by=F(editor=SYS, automation="Whoever wrote it down or said it is still so"),
+    date_to=F(validation="on or after date_from; not over yet when it is written down"),
     status=F(automation="booked windows warn when the vendor is assigned to an overlapping function"),
 )
 TABLES["vendor_assignments"] = T(
@@ -986,30 +1051,47 @@ TABLES["vendor_assignments"] = T(
     required=["project_id", "vendor_id", "category_id", "status", "client_decision"], assumptions="A-4 (Q4), SPEC §5 vendor decision",
     scope_text=F(required="Before presented"),
     status=F(automation="Per §7; selected links the vendor to the project; completed needs every deliverable accepted"),
-    client_decision=F(editor="CO, CA; VC or PM (a) recording the decision", automation="selected moves status to selected; declined closes the option"),
+    client_decision=F(editor="CO, CA; VC, PM (a) or SA recording the decision, a yes by PM (a) or SA alone", automation="selected moves status to selected; declined closes the option"),
+    client_decision_recorded_by=F(editor=SYS, visibility="INTERNAL"),
+    client_decision_evidence_document_id=F(visibility="INTERNAL", validation="A recorded decision has a comment or this (P-9)"),
+    client_decision_comment=F(validation="Up to 2,000 characters: their words, or how the answer came"),
+    presented_by=F(editor=SYS, visibility="INTERNAL"),
+    cancel_reason=F(editor="VC; PM (a); SA", visibility="INTERNAL", required="When cancelled", validation="Up to 1,000 characters"),
     presented_at=F(editor="SYS when the option is shared", automation="Makes the option client-visible"),
-    contract_id=F(editor=SYS, visibility="INTERNAL"),
-    completion_confirmed_at=F(editor=SYS, visibility="INTERNAL", automation="Closure checklist vendor completion item"),
+    is_pick=F(editor="VC; PM (a); SA", validation="One at most for the same work", automation="Marking one takes the mark off the other"),
+    reminded_at=F(editor=SYS, visibility="INTERNAL", validation="Only once presented", automation="Set on every option still to choose when the family is reminded; once a day at most (D-333)"),
+    completion_confirmed_at=F(editor="PM (a)", visibility="INTERNAL", validation="Everything the vendor was to bring is accepted, and a contract is signed", automation="Closure checklist vendor completion item (D-335)"),
+    completion_confirmed_by=F(editor=SYS, visibility="INTERNAL"),
+    share_contact=F(editor="VC; SA", visibility="INTERNAL", validation="Only for a vendor the family chose, with a phone or an email", automation="The family reads the vendor's contact on its page of that vendor; ends when the vendor comes off the wedding (D-335)"),
 )
 TABLES["vendor_quotes"] = T(
     "Planning", "VC; SA", table_class="RESTRICTED-FINANCE",
-    required=["vendor_id", "project_id", "version_number", "amount", "currency", "received_at", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
-    received_at=F(editor="VC", required="At creation"),
-    valid_until=F(automation="Expired quotes flagged"),
+    required=["project_id", "vendor_assignment_id", "version_number", "amount", "received_on"], assumptions="A-4 (Q4), P-3 (Q4)",
+    note="The latest of an option counts; one behind a price the family was shown never changes",
+    amount=F(validation="0 or more"),
+    received_on=F(required="At creation", validation="Not a day to come"),
+    valid_until=F(validation="On or after received_on", automation="Past it, the quote says it is no longer good"),
 )
 TABLES["vendor_proposals"] = T(
-    "Planning", "VC; PM (a); SA", "CLIENT when shared", required=["vendor_assignment_id", "version_number", "title", "currency", "status"],
-    assumptions="A-4 (Q4), P-3 (Q4)",
-    client_visible_amount=F(required="Before status shared", automation="Client budget and approval"),
-    internal_cost=F(required="Before status shared (margin check)", automation="Margin report"),
-    status=F(automation="shared notifies approvers; accepted locks the version and creates or updates the budget line; superseded on a new version"),
-    document_id=F(required="Before status shared"),
-    approval_id=F(editor=SYS), supersedes_proposal_id=F(editor=SYS),
+    "Planning", "VC; PM (a); SA", "CLIENT when shared", required=["project_id", "vendor_assignment_id", "version_number", "title", "client_amount", "status"],
+    assumptions="A-4 (Q4), P-3 (Q4)", note="Changed only while a draft",
+    inclusions=F(validation="At most 30, up to 300 characters each"),
+    client_amount=F(validation="0 or more", automation="The budget line's approved amount with the family's yes"),
+    internal_cost=F(editor="VC; SA", validation="0 or more", automation="The budget line's cost with the family's yes; the margin"),
+    quote_id=F(editor="VC; SA", visibility="RESTRICTED-FINANCE", validation="A quote of the same option"),
+    valid_until=F(validation="Not over when it is shared; no answer is asked for after it"),
+    status=F(editor=SYS, automation="shared asks the family; accepted locks the version, chooses the vendor and approves the budget line; superseded by a newer version, or by another vendor's price for the same line"),
+    budget_line_id=F(editor="VC; PM (a); SA", required="When shared", visibility="INTERNAL", validation="A line of the same wedding that no other vendor was agreed for; a new one is planned for it"),
+    approval_id=F(editor=SYS), shared_by=F(editor=SYS, visibility="INTERNAL"), shared_at=F(editor=SYS), decided_at=F(editor=SYS), decided_by=F(editor=SYS),
 )
 TABLES["vendor_deliverables"] = T(
     "Approvals", "VC; PM (a); SA; HL (a) marks delivered", "INTERNAL", required=["vendor_assignment_id", "title", "status"],
-    due_at=F(editor="VC; PM (a)"),
-    status=F(automation="accepted by PM (a); when all are accepted, completion_confirmed_at is set on the assignment"),
+    note="Only for a vendor the family chose; at most 100 on one",
+    due_date=F(validation="date; may be a day that has gone", automation="Late is worked out from it, never stored"),
+    due_time=F(validation="Only with a day; India's time"),
+    status=F(automation="Per §7; accepted and sent back by PM (a) alone; the first under way moves a contracted vendor to delivering (D-335)"),
+    delivered_at=F(editor=SYS), delivered_by=F(editor=SYS), accepted_at=F(editor=SYS), accepted_by=F(editor=SYS),
+    to_put_right=F(editor="PM (a)", required="When sent back", validation="Up to 2,000 characters"),
 )
 TABLES["artist_bookings"] = T(
     "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["vendor_assignment_id", "function_id", "artist_name", "status"],
@@ -1033,60 +1115,85 @@ TABLES["design_items"] = T(
     "Planning", "CD (a); PM (a); SA", "CLIENT when client_visible", required=["project_id", "category", "title", "status", "owner_user_id"],
     brief_text=F(visibility="INTERNAL"),
     owner_user_id=F(editor="PM (a); CD (a)", required="At creation"),
-    status=F(automation="approved when the current version is approved"),
+    status=F(editor="System; CD (a), PM (a) and SA put it away and bring it back", automation="Worked out from its versions (D-336)"),
+    client_visible=F(editor=SYS, automation="True while the family may see a version of it and it is not put away (D-336)"),
 )
 TABLES["design_versions"] = T(
     "Planning", "CD (a); PM (a); SA", "CLIENT when shared", required=["design_item_id", "version_number", "status"], assumptions="SPEC §12 version lock",
-    status=F(automation="shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version"),
-    approval_id=F(editor=SYS),
+    status=F(automation="shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336)"),
+    shared_at=F(editor=SYS, visibility="INTERNAL"),
+    shared_by=F(editor=SYS, visibility="INTERNAL", validation="set exactly with shared_at"),
+    approval_id=F(editor=SYS, visibility="INTERNAL", validation="one approval for each version"),
+    decided_at=F(editor=SYS, automation="Set with the family's answer"),
+    decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
 TABLES["comments"] = T(
     "Any", "Author; SA may delete", "CLIENT unless is_internal", required=["entity_type", "entity_id", "author_user_id", "body"],
     is_internal=F(editor="Author at creation; cannot be changed later", automation="Internal comments never reach client serialisers"),
-    annotation_json=F(validation="x and y between 0 and 1 of the image"),
+    annotation_json=F(editor="Author at creation; cannot be changed later", validation="pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337)"),
     parent_comment_id=F(validation="references comments on the same entity"),
     entity_id=F(validation="must exist and be reachable by the author"),
 )
 TABLES["client_requests"] = T(
-    "Any (client)", "CO, CA, CV create; assigned staff respond; PM (a) and SA decide", "CLIENT",
-    required=["project_id", "account_id", "request_type", "requested_by_user_id", "title", "description", "status"],
-    assumptions="A-20 (Q20), A-21 (Q21), A-25 (Q25)",
-    status=F(automation="Per §7; submitted notifies the project lead; accepted material changes raise impact flags (SPEC §8)"),
-    is_material=F(editor=SYS, automation="Set from configurable thresholds (A-25)"),
-    budget_impact_amount=F(editor="PM (a); FA"),
-    impact_flags_json=F(editor=SYS, automation="Creates review tasks on budgets, contracts, tasks and run-of-show items"),
-    assigned_user_id=F(editor="PM (a); SA", automation="Assignee notified"),
-    response_text=F(editor="Assigned staff", required="Before status answered, accepted or rejected"),
-    entity_id=F(validation="must be reachable by the requester"),
+    "Any (client)", "Either CR creates; assigned staff respond; PM (a) and SA decide", "CLIENT",
+    required=["project_id", "number", "request_type", "requested_by_user_id", "title", "description", "status"],
+    assumptions="A-20 (Q20), A-21 (Q21)",
+    number=F(editor=SYS, automation="The next one of the wedding, given when it is sent"),
+    request_type=F(validation="support only once the wedding is over or called off"),
+    topic=F(editor="Requester; whoever has it, PM (a) and SA may put it right while it is open", validation="nothing when function_id is set", automation="hotel opens it to the Hotel team"),
+    function_id=F(editor="Requester; as topic", validation="a function of the same wedding"),
+    title=F(editor="SYS; whoever has it, PM (a) and SA may put it right while it is open", validation="string, up to 255 characters", automation="Made from the description: its first sentence, cut at a word at 90 characters"),
+    description=F(editor="Requester; PM (a) and SA write one down for them", validation="text, 1 to 5,000 characters; never changed afterwards", automation="The message itself, when it comes from the chat"),
+    requested_by_user_id=F(editor=SYS, validation="one of the wedding's family", automation="The sender, when it comes from the chat"),
+    written_by=F(editor=SYS, visibility="INTERNAL", automation="Set when AMPM writes one down after a call or from the chat; the family reads only that AMPM did"),
+    assigned_user_id=F(editor="Staff who may answer it, by taking it; whoever has it, PM (a) and SA by giving it", validation="somebody who may answer this request", required="Before status under_review", automation="Set with the taking"),
+    status=F(automation="Per §7; submitted notifies the project lead; the family is told of every step AMPM takes; a family that writes back returns it to under_review"),
+    status_since=F(editor=SYS, automation="Set with every change of status"),
+    outcome=F(editor=SYS, automation="Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed"),
+    responded_by=F(editor=SYS, automation="Set and cleared with outcome"),
+    responded_at=F(editor=SYS, automation="Set and cleared with outcome"),
+    budget_line_id=F(editor="Whoever has it, PM (a) and SA, if they also work on the budget", visibility="INTERNAL", validation="a line of the same wedding; only on a change request", automation="Set and cleared with cost_amount, until it is answered (D-327)"),
+    cost_amount=F(editor="As budget_line_id", visibility="INTERNAL", validation="numeric(14,2), not zero; below zero is less", automation="A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327)"),
 )
 TABLES["approvals"] = T(
     "Approvals", "Requester per permission-matrix §5.9; SYS supersedes", "CLIENT",
-    required=["project_id", "record_type", "record_id", "version_number", "requested_by_user_id", "required_decisions", "status"],
+    required=["project_id", "record_type", "record_id", "version_number", "requested_by_user_id", "answer_by", "required_decisions", "status"],
     assumptions="A-5 (Q5), AM-7, SPEC §12 version lock",
+    answer_by=F(editor="Requester; PM (a); SA", validation="today or later; for a hotel proposal, not after its valid_until", automation="Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes"),
+    reminded_at=F(editor=SYS, automation="Set by the reminder job, or when the team reminds them (at most once a day, D-318); cleared when answer_by moves"),
     version_number=F(validation="integer; must equal the record's version at submission", automation="Locks that exact version"),
     required_decisions=F(validation="integer, 1 or more; default 1; configurable per record_type", automation="Approval completes when approved decisions reach it"),
     status=F(automation="approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified"),
     superseded_by_approval_id=F(editor=SYS),
 )
 TABLES["approval_decisions"] = T(
-    "Approvals", "CO, CA with can_approve; PM (a) and SA on behalf with evidence", "CLIENT",
+    "Approvals", "CO, CA with can_approve; PM (a) and SA on behalf with a note or a document", "CLIENT",
     required=["approval_id", "approver_user_id", "decision", "decided_at"], assumptions="P-9 (Q5)",
-    comment=F(required="When decision is revision_requested or rejected"),
+    comment=F(required="When decision is revision_requested or rejected; when recorded on behalf with no document"),
     recorded_on_behalf_by=F(editor="SYS (acting staff user)", automation="Audit shows the decision was recorded by staff"),
-    evidence_document_id=F(required="When recorded on behalf"),
+    evidence_document_id=F(required="When recorded on behalf with no comment (Q5: a note or a document)", validation="A document kept with this approval"),
 )
 
 # ---------------------------------------------------------------- Module J — invitations, guests, RSVP
 TABLES["invitations"] = T(
-    "Planning", "CD (a); PM (a); RG (a); SA", "CLIENT", required=["project_id", "invitation_type", "title", "status"], assumptions="AM-12",
-    channels_json=F(validation="subset of email, whatsapp, sms, print"),
-    scheduled_at=F(editor="RG (a)", automation="Send job at the scheduled time"),
-    status=F(automation="approved requires an approved version; sending creates recipients and tokens"),
+    "Planning", "CD (a); PM (a); RG (a); SA", "CLIENT", required=["project_id", "invitation_type", "title", "channels", "status"], assumptions="AM-12",
+    channels=F(validation="At least one of whatsapp, email, sms, print"),
+    design_item_id=F(validation="A design of the same wedding (D-338)"),
+    scheduled_at=F(editor="RG (a)", automation="Send job at the scheduled time (Phase 3)"),
+    status=F(editor="System; CD (a), PM (a) and SA put it away and bring it back", automation="Worked out from its versions; approved sends nothing (AC-09.7, D-338); sending creates recipients and tokens (Phase 3)"),
+    client_visible=F(editor=SYS, automation="True while the family may see a version of it and it is not put away (D-338)"),
 )
 TABLES["invitation_versions"] = T(
-    "Planning", "CD (a); PM (a); SA", "CLIENT when shared", required=["invitation_id", "version_number", "status"],
-    content_media_id=F(required="Before status approved"),
-    approval_id=F(editor=SYS),
+    "Planning", "CD (a); PM (a); RG (a), the words of a draft; SA", "CLIENT when shared", required=["invitation_id", "version_number", "status"],
+    message_text=F(required="Before it is shared, unless each side has its own words", validation="Never together with the words for a side (D-338)"),
+    message_text_bride=F(required="Before it is shared, when each side has its own words", validation="Together with the groom's side's"),
+    message_text_groom=F(required="Before it is shared, when each side has its own words", validation="Together with the bride's side's"),
+    status=F(editor=SYS, automation="shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-338)"),
+    shared_at=F(editor=SYS, visibility="INTERNAL"),
+    shared_by=F(editor=SYS, visibility="INTERNAL", validation="set exactly with shared_at"),
+    approval_id=F(editor=SYS, visibility="INTERNAL", validation="one approval for each version"),
+    decided_at=F(editor=SYS, automation="Set with the family's answer"),
+    decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
 TABLES["invitation_recipients"] = T(
     "Guest operations", "RG (a); SA; SYS for delivery status", "INTERNAL",
@@ -1233,17 +1340,28 @@ TABLES["menu_headcounts"] = T(
 
 # ---------------------------------------------------------------- Module M — tasks, staffing, incidents
 TABLES["tasks"] = T(
-    "Any", "Creator; owner; PM (a); SA", "CLIENT when client_visible; INTERNAL otherwise", required=["title", "owner_user_id", "status", "priority"],
-    owner_user_id=F(editor="Creator; PM (a)", required="At creation", automation="Owner notified on assignment"),
-    status=F(automation="Per §7; blocked requires blocked_reason; overdue on dashboards"),
-    is_milestone=F(automation="Shown on the client dashboard"),
-    client_visible=F(automation="Pending decisions list for the client"),
-    blocked_reason=F(required="Before status blocked"),
-    entity_id=F(validation="optional link to any record in the same project"),
-    checklist_item_id=F(editor=SYS),
+    "Any", "Creator; owner; PM (a); SA", "INTERNAL", required=["title", "owner_user_id", "status", "priority"],
+    project_id=F(validation="a wedding the creator may read, still open; never changed afterwards", automation="Null for AMPM's own work"),
+    function_id=F(validation="a function of the same wedding"),
+    title=F(validation="string, 1 to 255 characters"),
+    description=F(validation="text, up to 10,000 characters"),
+    owner_user_id=F(editor="Creator; PM (a); SA", required="At creation", validation="active staff who can reach the task", automation="Owner told of it, unless they gave it to themselves"),
+    due_date=F(validation="today or later when set or moved", automation="Late from the next day in India; counted on the home page and the menu"),
+    due_time=F(validation="only with due_date"),
+    status=F(automation="Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting"),
+    blocked_reason=F(required="Before status blocked", validation="string, up to 1,000 characters", automation="Cleared when it moves again; the giver and the wedding's PM are told"),
+    closed_at=F(editor=SYS, automation="Set on completed or cancelled; cleared when it is opened again"),
+    change_id=F(editor=SYS, validation="a large change of the same wedding", automation="Set on the tasks a large change gives out; the change is open while one of them is (D-327)"),
+)
+TABLES["task_steps"] = T(
+    "Any", "Whoever may edit the task", "INTERNAL", required=["task_id", "title", "sort_order"],
+    title=F(validation="string, 1 to 255 characters; at most 50 steps on a task"),
+    due_date=F(validation="today or later when set or moved"),
+    done_at=F(automation="Set when ticked, cleared when the tick is taken off"),
+    sort_order=F(editor=SYS, automation="In the order they were added"),
 )
 TABLES["task_dependencies"] = T(
-    "Any", "PM (a); SA; task creator", "INTERNAL", required=["task_id", "depends_on_task_id", "dependency_type"],
+    "Any", "PM (a); SA; task creator", "INTERNAL", required=["task_id", "depends_on_task_id"],
     depends_on_task_id=F(validation="references tasks in the same project; no cycles", automation="Dependent task cannot start before the prerequisite completes"),
 )
 TABLES["staff_assignments"] = T(
@@ -1268,12 +1386,12 @@ TABLES["documents"] = T(
     "Any", "Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)", "Per the visibility field",
     required=["owner_type", "owner_id", "title", "document_type", "storage_key", "mime_type", "size_bytes", "checksum", "version_number", "visibility", "uploaded_by", "retention_class"],
     assumptions="A-17 (Q17), A-14 (Q14)",
-    owner_id=F(validation="must exist; access follows the owning record"),
+    owner_id=F(validation="must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339)"),
     mime_type=F(editor=SYS, validation="the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload"),
     size_bytes=F(editor=SYS, validation="integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB)"),
     checksum=F(editor=SYS, validation="SHA-256 hex"),
     version_number=F(editor=SYS, automation="A new upload with previous_version_id increments it"),
-    visibility=F(automation="Sharing audited; guest and public need explicit permission"),
+    visibility=F(automation="Sharing audited; guest and public need explicit permission; a wedding's own file starts internal, and one the family sent is client from the start (D-339)"),
     retention_class=F(editor="SYS from document_type; SA override"),
     retention_until=F(editor=SYS, automation="Retention job deletes the file after this date (A-17)"),
 )
@@ -1358,6 +1476,6 @@ TABLES["messages"] = T(
     "Any", "Sender", "CLIENT", required=["conversation_id", "sender_type", "sender_id", "body"], assumptions="A-20 changed (Q20)",
     sender_id=F(validation="references users or the client representative per sender_type", editor="SYS (acting user)", required="System"),
     body=F(validation="text, up to 4,000 characters"),
-    client_request_id=F(editor="Staff, when a message is turned into a tracked request", automation="Creates the request with this message as its description"),
+    client_request_id=F(editor="Staff who may change the conversation, once", validation="only on a client's message; unique", automation="Creates the request with this message as its description, and a system line in the thread"),
     read_at=F(editor=SYS, automation="Read receipts per side"),
 )

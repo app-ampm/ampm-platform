@@ -24,7 +24,7 @@ import { YourHotelsArches } from "../portal/your-hotels-arches";
 import { YourHotelsCard } from "../portal/your-hotels-card";
 import { DemoContactSheet } from "./demo-contact-sheet";
 import { DemoHotelCard } from "./demo-hotel-card";
-import { DemoPriceCard } from "./demo-price-card";
+import { DemoOffer } from "./demo-offer";
 import { demoTitle } from "./demo.format";
 
 export interface DemoHomeProps {
@@ -113,7 +113,7 @@ function YourDemoHotels({ isWide }: { readonly isWide: boolean }) {
 
 /**
  * The demo prospect's home (DM-01, App-Demo and Portal-Demo): the real hotels AMPM chose, one to a card,
- * what they kept, what the real thing costs and the call to talk it over. A prospect cannot buy the plan
+ * what they kept, a sample wedding to look around, what the real thing costs and the call to talk it over. A prospect cannot buy the plan
  * themselves: AMPM converts them when they are ready (Flow 1), so the payment page never shows here.
  *
  *   <DemoHome me={me} tabBar={tabBar} />
@@ -137,7 +137,7 @@ export function DemoHome({ me, tabBar }: DemoHomeProps) {
     <Screen width="wide" tabBar={tabBar} header={header} testID="demo-home">
       <HotelsSection />
       <YourDemoHotels isWide={isWide} />
-      <DemoPriceCard />
+      <DemoOffer />
       <PushOfferCard />
       {isWide ? null : talk}
       <DemoContactSheet kind={asking} onClose={() => setAsking(null)} />

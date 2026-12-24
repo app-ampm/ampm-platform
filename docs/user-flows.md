@@ -377,7 +377,7 @@ Actors: client (CO, CA, CV), assigned staff, Project Manager (PM), the system. E
 ```mermaid
 flowchart TD
     subgraph client ["Client (CP-36, CP-37)"]
-        c1["New request: type, related record, description"]
+        c1["New request: type, what it is about, description"]
         c2("client_requests: submitted")
         c3["Answer clarification in the thread"]
         c4["Sees response or implemented change"]
@@ -399,7 +399,7 @@ flowchart TD
     subgraph sys ["System"]
         y1["Notify project lead"]
         y2{"Material? thresholds (U-11)"}
-        y3["Set impact flags, create review tasks on budget, contracts, tasks, run-of-show"]
+        y3["Give each person it touches one task to look again (D-327)"]
         y4["Notify client"]
     end
     c1 --> c2 --> y1 --> s1 --> s2 --> s3
@@ -416,7 +416,13 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| client_requests: submitted → under_review → clarification_requested → answered, accepted, rejected → implemented, or withdrawn | Request submitted (project lead); assigned (assignee); clarification (client); response (client); material flags (owners of affected records) | A Viewer may submit questions only (permission-matrix §6). Change requests that alter an approved version lead to a new version and a new approval (flow 5). Requests after project closure are support type only. The client can withdraw at any time before implementation. | CP-36, CP-37, TW-42, TW-32 |
+| client_requests: submitted → under_review → clarification_requested → under_review → answered, accepted, rejected → implemented → closed, or withdrawn | Request submitted (project lead); assigned (assignee); clarification (client); response (client); a line from either side (the other); material flags (owners of affected records) | A Viewer may submit questions only (permission-matrix §6). Change requests that alter an approved version lead to a new version and a new approval (flow 5). Requests after project closure are support type only. The client can withdraw at any time before implementation. A client who writes back on an answered request puts it back under review. | CP-36, CP-37, TW-42, TW-32 |
+
+**As built (D-320).** Whoever may answer a request takes it, which is what puts it under review; nobody hands it out first. A question to the client, an answer, a yes and a no each come with words, in the thread. A client with no wedding yet asks in the chat instead.
+
+**The team's side (D-321).** Whoever has a request, the Project Manager or a Super Admin can hand it to somebody else who may answer it; handing on one that nobody took starts it. Whoever has it can put right its title, its kind and what it is about, and write to the family without moving it. Notes among the team never reach the family. A request also starts at AMPM: from one of the client's chat messages, or written down after a call by the Project Manager or a Super Admin. It is still the client's own, and they are told.
+
+**What a change costs, and who looks again (D-327).** Before a yes, the team says on which line of the budget the change falls and how much more or less it is; the page then says how far that goes. A yes beyond the limits (10 percent of the line, 5 percent of the whole budget) gives one task to each person whose work it touches. Above 15 percent of the whole budget only a Super Admin says yes. The yes itself moves no amount: the team plans the new one into the line and asks the family there, and until they agree the line's page says what was promised. Other days or another hotel for the wedding, and another day or place for a function, are large changes whatever they cost. The wedding's page and its budget list what is still to be looked at, and by whom.
 
 ---
 

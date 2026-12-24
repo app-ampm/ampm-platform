@@ -15,7 +15,7 @@ async function noticeEmail(
   webAppUrl: string,
 ): Promise<QueueNotification | null> {
   if (input.channel !== "in_app" || input.recipientType !== "user") return null;
-  const path = noticeEmailPath(input.templateKey, input.entityId ?? null);
+  const path = noticeEmailPath(input.templateKey, input.entityId ?? null, input.entityType ?? null);
   if (path === null) return null;
   const [email, name] = await Promise.all([
     repository.recipientEmail(input.recipientId),

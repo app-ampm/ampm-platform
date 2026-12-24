@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { type DemoTableRestore, upsertDemoUser } from "./demo-baseline.js";
+import { restoreSampleWedding } from "./sample-wedding.js";
 
 /**
  * Restores demo data to the baseline (feature 5.5). Two safety rails are baked in here so no caller can
@@ -16,9 +17,13 @@ export class DemoBaselineRepository {
 
   /** Wipes every demo-scoped row and re-seeds the baseline in one transaction; returns per-table counts. */
   async restore(): Promise<DemoTableRestore[]> {
-    // One entry per demo-scoped table. A future table (projects/guests `is_demo`, hotels `demo_visible`)
-    // adds one more line here and one more row to the scoping-safety test, so the guard cannot regress.
-    return this.prisma.$transaction(async (tx) => [await this.restoreUsers(tx)]);
+    // One entry per demo-scoped table. A future table (guests `is_demo`, hotels `demo_visible`) adds one
+    // more line here and one more row to the scoping-safety test, so the guard cannot regress. The sample
+    // wedding is led by the demo user, so it comes after them.
+    return this.prisma.$transaction(async (tx) => [
+      await this.restoreUsers(tx),
+      await restoreSampleWedding(tx, new Date()),
+    ]);
   }
 
   /**

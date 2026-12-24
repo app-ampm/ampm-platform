@@ -2,15 +2,20 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import { useChatMessages } from "@ampm/api-client";
+import type { ChatMessageView } from "@ampm/core";
 import { Callout, Card, ChatComposer, ConfirmSheet, QueryErrorState, Screen } from "@ampm/ui";
 
+import { chatRequestStanding, requestHref } from "@/features/requests/requests.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { composerPlaceholder, MESSAGE_MAX_LENGTH } from "./chat.format";
+import { ChatRequestLink } from "./chat-request-link";
 import { ChatSide } from "./chat-side";
 import { ChatThreadHeader } from "./chat-thread-header";
 import { ThreadMessages } from "./thread-messages";
+import { useChatRequestLinks } from "./use-chat-request-links";
 import { useChatThread } from "./use-chat-thread";
 
 type Thread = ReturnType<typeof useChatThread>;
@@ -96,6 +101,29 @@ function DeskThread({ conversationId, header, footer, children }: FrameProps) {
   );
 }
 
+/** The words, and under one of the family's the request it became. */
+function Words({
+  conversationId,
+  thread,
+}: Pick<FrameProps, "conversationId"> & Pick<CloseSheetProps, "thread">) {
+  const messages = useChatMessages(conversationId);
+  const requestOf = useChatRequestLinks(conversationId);
+  const link = usePageLink();
+  const under = ({ id, mine }: ChatMessageView) => {
+    const request = requestOf(id);
+    if (!request) return null;
+    const standing = chatRequestStanding(request.status);
+    return (
+      <ChatRequestLink
+        {...{ request, standing }}
+        link={link(requestHref(request.id))}
+        isAtEnd={mine}
+      />
+    );
+  };
+  return <ThreadMessages messages={messages} typing={thread.typing} under={under} />;
+}
+
 /**
  * CP-42's thread (App-Chat, Portal-Chat): the messages oldest first by day, AMPM's typing, and the field
  * at the foot. AMPM's replies are marked read as they show; new ones, typing and read receipts arrive
@@ -105,7 +133,6 @@ export function ChatThreadScreen({ conversationId }: { readonly conversationId: 
   const goToSignIn = useGoToSignIn();
   const { isWide } = useWindowClass();
   const thread = useChatThread(conversationId);
-  const messages = useChatMessages(conversationId);
   const [isClosing, setIsClosing] = useState(false);
   const failed = thread.conversation.isError ? thread.conversation.error : null;
   const Frame = isWide ? DeskThread : PhoneThread;
@@ -127,7 +154,7 @@ export function ChatThreadScreen({ conversationId }: { readonly conversationId: 
           onSignIn={goToSignIn}
         />
       ) : (
-        <ThreadMessages messages={messages} typing={thread.typing} />
+        <Words conversationId={conversationId} thread={thread} />
       )}
       <CloseSheet thread={thread} open={isClosing} onDone={() => setIsClosing(false)} />
     </Frame>

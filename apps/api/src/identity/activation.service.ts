@@ -6,6 +6,7 @@ import { ENV, type Env } from "../env.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { AuditService } from "../policy/audit.service.js";
 import { AuthTokenService } from "./auth-token.service.js";
+import { ClientUserService } from "./client-user.service.js";
 import { assertDevBuild } from "./dev-gate.js";
 import { IDENTITY_ADAPTER, type IdentityAdapter } from "./identity.types.js";
 
@@ -26,6 +27,7 @@ export class ActivationService {
     @Inject(ENV) private readonly env: Env,
     @Inject(IDENTITY_ADAPTER) private readonly identity: IdentityAdapter,
     private readonly tokens: AuthTokenService,
+    private readonly clientUsers: ClientUserService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
@@ -79,14 +81,8 @@ export class ActivationService {
           where: { id: userId },
           data: { identitySubject: subject, status: "active" },
         });
-        // A client activating accepts their wedding: flip their invited membership(s) to active with
-        // accepted_at, or the activated client reaches no project — the principal loads active
-        // memberships only, so recordScope would yield `projectId in []` on every project query (B1).
-        // Staff have no such membership yet (module E), so this is a no-op for them.
-        await tx.projectMember.updateMany({
-          where: { userId, status: "invited", deletedAt: null },
-          data: { status: "active", acceptedAt: new Date() },
-        });
+        // Staff have no wedding to accept, so this does nothing for them.
+        await this.clientUsers.acceptWeddings(userId, tx);
         await this.audit.record(
           {
             action: "update",

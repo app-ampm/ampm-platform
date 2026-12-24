@@ -5,6 +5,7 @@ import type { Env } from "../env.js";
 import type { AuditService } from "../policy/audit.service.js";
 import { ActivationService } from "./activation.service.js";
 import type { AuthTokenService } from "./auth-token.service.js";
+import type { ClientUserService } from "./client-user.service.js";
 import type { IdentityAdapter, VerifiedIdentity } from "./identity.types.js";
 import { AMPM_ISSUER, LocalIdentityAdapter } from "./local.adapter.js";
 
@@ -39,7 +40,7 @@ function build(cfg: Config = {}) {
   const markUsedIfLive = vi.fn(async () => cfg.claimed ?? true);
   const record = vi.fn(async () => undefined);
   const txUserUpdate = vi.fn(async () => undefined);
-  const txMemberUpdateMany = vi.fn(async () => ({ count: 1 }));
+  const acceptWeddings = vi.fn(async () => undefined);
   const userFindFirst = vi
     .fn()
     .mockResolvedValueOnce(
@@ -51,11 +52,11 @@ function build(cfg: Config = {}) {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
         user: { update: txUserUpdate },
-        projectMember: { updateMany: txMemberUpdateMany },
       }),
   } as unknown as PrismaService;
   const identity = { verifyAccessToken } as unknown as IdentityAdapter;
   const tokens = { findValidInvite, markUsedIfLive } as unknown as AuthTokenService;
+  const clientUsers = { acceptWeddings } as unknown as ClientUserService;
   const audit = { record } as unknown as AuditService;
   const env = {
     IDENTITY_PROVIDER: "local",
@@ -64,11 +65,11 @@ function build(cfg: Config = {}) {
     ...cfg.env,
   } as unknown as Env;
   return {
-    service: new ActivationService(env, identity, tokens, prisma, audit),
+    service: new ActivationService(env, identity, tokens, clientUsers, prisma, audit),
     verifyAccessToken,
     findValidInvite,
     txUserUpdate,
-    txMemberUpdateMany,
+    acceptWeddings,
     markUsedIfLive,
     record,
   };
@@ -92,15 +93,10 @@ describe("ActivationService", () => {
     );
   });
 
-  it("flips the user's invited memberships to active on activation (B1)", async () => {
-    const { service, txMemberUpdateMany } = build({ verifiedEmail: "u@x.com" });
+  it("joins the weddings the person was invited to, in the same transaction (B1)", async () => {
+    const { service, acceptWeddings } = build({ verifiedEmail: "u@x.com" });
     await service.activate("raw", "access");
-    expect(txMemberUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId: "u1", status: "invited", deletedAt: null },
-        data: expect.objectContaining({ status: "active" }),
-      }),
-    );
+    expect(acceptWeddings).toHaveBeenCalledWith("u1", expect.anything());
   });
 
   it("matches the email case-insensitively", async () => {

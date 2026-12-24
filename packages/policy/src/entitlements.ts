@@ -182,11 +182,25 @@ function subscriptionSource(state: ClientAccountState): Source[] {
   return LAPSED.has(state.subscription) ? [LAPSED_SUBSCRIPTION] : [];
 }
 
-function projectSource(state: ClientAccountState): Source[] {
+function projectSource(state: Pick<ClientAccountState, "project">): Source[] {
   if (state.project === "active") return [ACTIVE_PROJECT];
   if (state.project === "on_hold") return [ON_HOLD_PROJECT];
   // §3 line 102: after the window the membership is removed; documents are asked for outside.
   return state.project === "closed_in_window" ? [CLOSED_PROJECT] : [];
+}
+
+/**
+ * What a family may ask of one wedding (§3 lines 99 to 102): anything while it is planned or on hold, help
+ * alone once it is over, nothing after that. `Entitlements.requestTypes` says it for all their weddings
+ * together; a request is held to its own.
+ *
+ * @example
+ * weddingRequestTypes("closed_in_window"); // ["support"]
+ */
+export function weddingRequestTypes(
+  project: ClientAccountState["project"],
+): readonly RequestType[] {
+  return requestsOf(projectSource({ project }));
 }
 
 /** The §3 rows that apply, by what they reach: the account, or the wedding. The demo is both. */

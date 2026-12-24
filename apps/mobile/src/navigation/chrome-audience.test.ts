@@ -5,7 +5,7 @@ describe("chromeAudience", () => {
     expect(chromeAudience("/leads", "staff")).toBe("staff");
     expect(chromeAudience("/leads/018f0000-0000-7000-8000-0000000000a1", "staff")).toBe("staff");
     expect(chromeAudience("/enquiries/abc", "staff")).toBe("staff");
-    expect(chromeAudience("/field-notes", "staff")).toBe("staff");
+    expect(chromeAudience("/tasks", "staff")).toBe("staff");
     expect(chromeAudience("/account", "staff")).toBe("staff");
   });
 
@@ -20,7 +20,7 @@ describe("chromeAudience", () => {
   it("draws nothing on the other audience's routes", () => {
     expect(chromeAudience("/portal", "staff")).toBeNull();
     expect(chromeAudience("/leads", "client")).toBeNull();
-    expect(chromeAudience("/field-notes", "client")).toBeNull();
+    expect(chromeAudience("/tasks", "client")).toBeNull();
   });
 
   it("draws nothing on sign-in, activation, the gallery or the entry redirect", () => {
@@ -40,7 +40,15 @@ describe("homeInstead (D-266)", () => {
   });
 
   it("takes a demo home from the pages only an account has", () => {
-    for (const path of ["/portal/plan", "/portal/chat/new", "/portal/wedding/details"])
+    for (const path of [
+      "/portal/plan",
+      "/portal/chat/new",
+      "/portal/wedding/details",
+      "/portal/approvals",
+      "/portal/wedding/requests/new",
+      "/portal/wedding/budget/line-1",
+      "/portal/wedding/payments/milestone-1",
+    ])
       expect(homeInstead(path, "demo")).toBe("/portal");
     expect(homeInstead("/portal/plan", "client")).toBeNull();
   });
@@ -59,13 +67,7 @@ describe("homeInstead (D-266)", () => {
 
 describe("isAudienceRoute", () => {
   it("holds for the workspace's and the portal's routes and the screens under them", () => {
-    const routes = [
-      "/leads",
-      "/enquiries/abc",
-      "/field-notes",
-      "/portal/requests/new",
-      "/hotels/saved",
-    ];
+    const routes = ["/leads", "/enquiries/abc", "/tasks", "/portal/requests/new", "/hotels/saved"];
     for (const path of [...routes, "/account"]) expect(isAudienceRoute(path)).toBe(true);
   });
 

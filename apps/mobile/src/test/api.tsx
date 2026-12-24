@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { ApiProvider } from "@ampm/api-client";
+import type { ErrorDetail } from "@ampm/core";
 
 import { renderWithProviders } from "./render";
 
@@ -74,9 +75,14 @@ export function ok(data: unknown): Response {
   return jsonResponse({ data });
 }
 
-/** A failure in the API's envelope, its code doubling as the message. */
-export function failure(code: string, status: number, message = code): Response {
-  return jsonResponse({ error: { code, message } }, status);
+/** A failure in the API's envelope, its code doubling as the message, with what is wrong with each field. */
+export function failure(
+  code: string,
+  status: number,
+  message = code,
+  details?: readonly ErrorDetail[],
+): Response {
+  return jsonResponse({ error: { code, message, details } }, status);
 }
 
 /** A fetch that never answers: the screen stays loading. */

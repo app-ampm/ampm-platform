@@ -1,29 +1,12 @@
 import type { NotificationTemplate } from "./notification-templates";
+import { PAYMENT_STAFF_NOTICES } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
+import { REQUEST_NOTICES } from "./request-notices";
+import { say, type StaffNotice, type StaffNoticeSubject } from "./staff-notice";
+import { TASK_NOTICES } from "./task-notices";
+import { WEDDING_STAFF_NOTICES } from "./wedding-staff-notices";
 
-/** What a staff notice is about, which decides the screen it opens. */
-export type StaffNoticeSubject =
-  "enquiry" | "enquiries" | "lead" | "account" | "finance" | "rates" | "forms" | "nothing";
-
-/**
- * How a staff notice also goes by email: `beside` the in-app notice with these same words, `own` when its
- * sender queues an email of its own with more in it, or `none` for one that is read in the app alone.
- */
-type StaffNoticeEmail = "beside" | "own" | "none";
-
-export interface StaffNotice {
-  readonly title: string;
-  readonly body: string;
-  readonly subject: StaffNoticeSubject;
-  readonly email: StaffNoticeEmail;
-}
-
-const say = (
-  title: string,
-  body: string,
-  subject: StaffNoticeSubject,
-  email: StaffNoticeEmail,
-): StaffNotice => ({ title, body, subject, email });
+export type { StaffNotice, StaffNoticeSubject } from "./staff-notice";
 
 /**
  * Every notice the team is sent, by template key: the words the app shows (D-250) and the email beside it
@@ -66,6 +49,10 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "enquiry",
     "beside",
   ),
+  ...WEDDING_STAFF_NOTICES,
+  ...PAYMENT_STAFF_NOTICES,
+  ...REQUEST_NOTICES,
+  ...TASK_NOTICES,
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",
@@ -236,6 +223,15 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
 const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>> = {
   enquiry: (id) => (id ? `/enquiries/${id}` : "/enquiries"),
   enquiries: () => "/enquiries",
+  wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
+  budget: (id) => (id ? `/weddings/${id}/budget` : "/weddings"),
+  vendors: (id) => (id ? `/weddings/${id}/vendors` : "/weddings"),
+  designs: (id) => (id ? `/weddings/${id}/designs` : "/weddings"),
+  invitations: (id) => (id ? `/weddings/${id}/invitations` : "/weddings"),
+  files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
+  payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
+  request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
+  task: (id) => (id ? `/tasks/${id}` : "/tasks"),
   lead: (id) => (id ? `/leads/${id}` : "/leads"),
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",

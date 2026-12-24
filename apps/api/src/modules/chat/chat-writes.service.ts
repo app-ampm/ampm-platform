@@ -30,7 +30,7 @@ const STATUS_AFTER: Record<ChatSide, ConversationStatus> = {
 };
 
 /**
- * Live chat, the writes (Q20, D-220): open a conversation with its first message, send (a message to
+ * Live chat, the writes (Q20, D-220): open a conversation, on its wedding, with its first message, send (a message to
  * a closed conversation reopens it, CP-42), close, and assign to a member of staff whose grants reach
  * it. Opening, closing and assigning are audited with the change; a message is its own append-only
  * record (sender, time, body), so it is not copied into the audit log.
@@ -52,11 +52,8 @@ export class ChatWriteService {
   async open(principal: Principal, request: ConversationCreate): Promise<ConversationView> {
     const { side, userId } = this.access.actor(principal);
     const accountId = await this.accountFor(principal, request);
-    const about = await this.subjects.about(accountId, request);
-    if (
-      side === "staff" &&
-      !staffCan(principal, "create", { projectId: null, topic: about.topic })
-    ) {
+    const about = await this.subjects.about(principal, accountId, request);
+    if (side === "staff" && !staffCan(principal, "create", about)) {
       throw errors.forbidden("You cannot open this kind of conversation");
     }
     const id = await this.prisma.$transaction(async (tx) => {
@@ -70,7 +67,7 @@ export class ChatWriteService {
       );
       return conversationId;
     });
-    await this.events.changed({ id, accountId, projectId: null, topic: about.topic });
+    await this.events.changed({ id, accountId, projectId: about.projectId, topic: about.topic });
     return this.reads.get(principal, id);
   }
 

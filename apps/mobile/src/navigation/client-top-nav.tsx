@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { hasOwnWedding } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import {
   Avatar,
@@ -69,14 +70,17 @@ function NavItem({ area, active, link, waiting, hasIcon }: NavItemProps) {
 interface AccountLinkProps {
   readonly name: string;
   readonly link: PageLink;
+  /** The notices they have not seen, where no More pill counts them. */
+  readonly unread: number;
 }
 
-/** The person's avatar, opening their account; the More pill is the one marked current there. */
-function AccountLink({ name, link }: AccountLinkProps) {
+/** The person's avatar, opening their account; the More pill, where there is one, is marked current there. */
+function AccountLink({ name, link, unread }: AccountLinkProps) {
+  const waiting = unread > 0 ? `, ${uiCopy.tabBar.badge(unread)}` : "";
   return (
     <Pressable
       {...pagePress(link)}
-      accessibilityLabel={`Account, ${name}`}
+      accessibilityLabel={`Account, ${name}${waiting}`}
       className={cn("rounded-full border border-transparent", focusRingStyles)}
       testID="client-top-nav-account"
     >
@@ -88,6 +92,8 @@ function AccountLink({ name, link }: AccountLinkProps) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
+      {/* Over the avatar's shoulder, where a phone's tab has its count; the avatar is gold, so it is not. */}
+      <Badge count={unread} size="md" tone="active" className="absolute -right-3 -top-2" />
     </Pressable>
   );
 }
@@ -131,14 +137,17 @@ function ChatLink({ active, unread, hasWords, link }: ChatLinkProps) {
 
 interface AreaPillsProps extends ClientTopNavProps {
   readonly isOnChat: boolean;
+  readonly waiting: ReturnType<typeof useClientWaiting>;
 }
 
 /** The person's areas on one night pill. */
-function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
+function AreaPills({ me, pathname, isOnChat, waiting }: AreaPillsProps) {
   const { link } = useAreaNavigation();
-  const { isDesktop } = useWindowClass();
-  const waiting = useClientWaiting();
-  const active = isOnChat ? undefined : activeClientArea(pathname)?.key;
+  const { isDesktop, isRailExpanded } = useWindowClass();
+  const place = { hasAvatar: isDesktop };
+  // Three of a family's areas may each have a count, which a tablet on its side has room for without icons.
+  const hasIcon = isDesktop && (isRailExpanded || !hasOwnWedding(me));
+  const active = isOnChat ? undefined : activeClientArea(pathname, me, place)?.key;
   return (
     <Row
       gap={1}
@@ -146,14 +155,14 @@ function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
       accessibilityLabel="Portal navigation"
       className="on-night rounded-full bg-surface-elevated p-1.25"
     >
-      {clientAreasFor(me).map((area) => (
+      {clientAreasFor(me, place).map((area) => (
         <NavItem
           key={area.key}
           area={area}
           active={area.key === active}
           link={link(area.href)}
           waiting={waiting[area.key] ?? 0}
-          hasIcon={isDesktop}
+          hasIcon={hasIcon}
         />
       ))}
     </Row>
@@ -168,9 +177,10 @@ export interface ClientTopNavProps {
 
 /**
  * The client portal's navigation on windows 768 and wider: the wordmark, the five areas on a night
- * pill (Wedding muted until AMPM is appointed, opening the page that explains it),
- * Chat with the conversations AMPM answered, for a client (D-222), and the person's avatar opening their
- * account. It stays above the screens, clear of the status bar and the notch.
+ * pill (Wedding muted until AMPM is appointed, opening the page that explains it; Requests in place of More
+ * at a desk once the wedding is theirs, D-320), Chat with the conversations AMPM answered, for a client
+ * (D-222), and the person's avatar opening their account. It stays above the screens, clear of the status bar
+ * and the notch.
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const insets = useSafeAreaInsets();
@@ -179,6 +189,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const isChatClient = useIsChatClient();
   const chatUnread = useClientChatUnread();
   const isOnChat = isOnRoute(pathname, CHAT_AREA.href);
+  const waiting = useClientWaiting();
   return (
     <View
       className="bg-surface"
@@ -188,7 +199,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
       <View className="w-full max-w-frame flex-row items-center gap-3 self-center px-8 py-5 lg:gap-6 lg:px-10">
         <Text variant="wordmark">AMPM</Text>
         <View className="flex-1 items-center">
-          <AreaPills me={me} pathname={pathname} isOnChat={isOnChat} />
+          <AreaPills {...{ me, pathname, isOnChat, waiting }} />
         </View>
         {isChatClient ? (
           <ChatLink
@@ -199,7 +210,14 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
           />
         ) : null}
         {/* Below 1024 the five areas fill the bar, and More already opens the account. */}
-        {isDesktop && me ? <AccountLink name={me.principal.name} link={link("/account")} /> : null}
+        {isDesktop && me ? (
+          <AccountLink
+            name={me.principal.name}
+            link={link("/account")}
+            // The areas of a family's own wedding have no More to count them on.
+            unread={hasOwnWedding(me) ? (waiting.more ?? 0) : 0}
+          />
+        ) : null}
         {isDesktop && !me ? <View className="h-12 w-12" /> : null}
       </View>
     </View>

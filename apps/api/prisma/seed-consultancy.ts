@@ -1,7 +1,7 @@
 /*
  * A populated hotel-consultancy journey for the client demo (Flow-2, features 10.1-10.5). Rhea
  * (local:client) gets a client account, an active Hotel Discovery subscription (so she reaches the
- * catalogue — project_hotels reach is still empty, hotels.repository) and one enquiry on The Lake
+ * whole catalogue, not her wedding's hotels alone) and one enquiry on The Lake
  * Pavilion carried to the client-decision step: a sent agreement to accept, a completed site visit to
  * give feedback on, a shared proposal to decide, and its booking milestones. Internal-only events, a
  * non-client-visible proposal line and the internal total are seeded too, so the client views are proven

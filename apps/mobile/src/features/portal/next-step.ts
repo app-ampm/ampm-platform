@@ -27,6 +27,10 @@ export const isWaitingOnClient = (enquiry: HotelEnquiryClientView): boolean =>
 export const isAnswerDue = (enquiry: HotelEnquiryClientView, now: Date): boolean =>
   isWaitingOnClient(enquiry) && !isProposalExpired(enquiry.answerBy, now);
 
+/** Whether the step is a proposal they can still answer, which comes before anything else on a home. */
+export const needsAnswer = (step: NextStep | null, now: Date): boolean =>
+  step?.kind === "proposal" && isAnswerDue(step.enquiry, now);
+
 /** Where an offer with no last day stands among those that have one: after them all. */
 const NO_LAST_DAY = "9999-12-31";
 
@@ -49,7 +53,7 @@ export function answerFirst(
 /**
  * What the client can do now, the most pressing first: read the proposal they must answer soonest, ask
  * AMPM about the saved hotels nobody has asked yet, or save a hotel to begin with. Null when AMPM or the
- * hotel has the next move.
+ * hotel has the next move. A proposal on a wedding on hold (`isStopped`) waits for AMPM, not for them.
  *
  *   nextStep(saved, enquiries, true, new Date())
  *   // { kind: "proposal", enquiry, hotelName: "Raj Niwas Palace", others: 0 }
@@ -59,11 +63,13 @@ export function nextStep(
   enquiries: readonly HotelEnquiryClientView[],
   canAsk: boolean,
   now: Date,
+  isStopped: (enquiry: HotelEnquiryClientView) => boolean = () => false,
 ): NextStep | null {
-  const waiting = answerFirst(enquiries, now).find(isWaitingOnClient);
+  const open = enquiries.filter((enquiry) => !isStopped(enquiry));
+  const waiting = answerFirst(open, now).find(isWaitingOnClient);
   if (waiting) {
     const entry = saved.find(({ hotel }) => hotel.id === waiting.hotelId);
-    const due = enquiries.filter((enquiry) => enquiry !== waiting && isAnswerDue(enquiry, now));
+    const due = open.filter((enquiry) => enquiry !== waiting && isAnswerDue(enquiry, now));
     return {
       kind: "proposal",
       enquiry: waiting,

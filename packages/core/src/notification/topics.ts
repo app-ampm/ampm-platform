@@ -1,4 +1,5 @@
 import type { NotificationChannel } from "../schemas/notification";
+import { WEDDINGS_FEATURE } from "../schemas/wedding-projects";
 
 /** Who a topic is offered to: the client portal (clients and demo prospects), the team, or both. */
 export type NotificationAudience = "client" | "staff";
@@ -20,6 +21,8 @@ export interface NotificationTopic {
    * stored preference never silences one, except its push, which is an extra (`isLockedOn`).
    */
   readonly mandatory: boolean;
+  /** The `feature.flags` switch that must be on before the topic is offered to anyone (D-306). */
+  readonly feature?: string | undefined;
 }
 
 /**
@@ -122,6 +125,41 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     mandatory: false,
   },
   {
+    key: "wedding",
+    audiences: ["client"],
+    label: "Your wedding",
+    description:
+      "When AMPM needs your family’s answer, sends you vendors to choose from, shares a file or writes to you, when an invoice comes, is due or is paid, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
+    eventTypes: [
+      "vendor.sent",
+      "vendor.reminder",
+      "vendor.message",
+      "design.message",
+      "file.shared",
+      "request.question",
+      "request.answered",
+      "request.done",
+      "request.message",
+      "request.written_down",
+      "approval.requested",
+      "approval.reminder",
+      "approval.asked_again",
+      "approval.recorded",
+      "approval.settled",
+      "payment.invoice_sent",
+      "payment.due_soon",
+      "payment.late",
+      "payment.received",
+      "wedding.family_joined",
+      "wedding.planning_started",
+      "wedding.on_hold",
+      "wedding.resumed",
+    ],
+    channels: CLIENT_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
+  },
+  {
     key: "enquiries",
     audiences: ["staff"],
     label: "Hotel enquiries",
@@ -136,6 +174,54 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     ],
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,
+  },
+  {
+    key: "weddings",
+    audiences: ["staff"],
+    label: "Weddings",
+    description:
+      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget, a vendor, a design or an invitation, when a design is yours to work on or a colleague leaves a note on one, when they write about a vendor or a design or send a file, when a vendor’s contract is signed, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
+    eventTypes: [
+      "wedding.team_joined",
+      "wedding.lead_given",
+      "wedding.planning_started.team",
+      "wedding.on_hold.team",
+      "wedding.resumed.team",
+      "wedding.approvals_started.team",
+      "wedding.getting_ready.team",
+      "approval.sent",
+      "budget.answered",
+      "vendor.answered",
+      "vendor.written",
+      "vendor.contract_signed",
+      "design.given",
+      "design.note",
+      "design.answered",
+      "design.written",
+      "invitation.answered",
+      "file.added",
+      "payment.milestone_paid",
+      "payment.said_paid",
+      "request.sent",
+      "request.replied",
+      "request.withdrawn",
+      "request.given",
+      "request.note",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
+  },
+  {
+    key: "tasks",
+    audiences: ["staff"],
+    label: "Tasks",
+    description:
+      "When you are given a task or one of yours can start, when one you gave out is stuck, and when someone writes on one.",
+    eventTypes: ["task.given", "task.ready", "task.stuck", "task.comment"],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
   },
   {
     key: "leads",
@@ -214,13 +300,20 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
 ];
 
 /**
- * The topics a principal's preferences list, in order: a client's or demo prospect's, or the team's.
+ * The topics a principal's preferences list, in order: a client's or demo prospect's, or the team's. One
+ * that belongs to a switched part of AMPM is listed only while `features` names it.
  *
  * @example
  * topicsFor("client").map((topic) => topic.key); // ["account", "plan", "requests", "agreements"]
  */
-export function topicsFor(audience: NotificationAudience): readonly NotificationTopic[] {
-  return NOTIFICATION_TOPICS.filter((topic) => topic.audiences.includes(audience));
+export function topicsFor(
+  audience: NotificationAudience,
+  features: readonly string[] = [],
+): readonly NotificationTopic[] {
+  return NOTIFICATION_TOPICS.filter(
+    ({ audiences, feature }) =>
+      audiences.includes(audience) && (feature === undefined || features.includes(feature)),
+  );
 }
 
 /** The topic an event type belongs to, or undefined for one no person chooses (an external notice). */

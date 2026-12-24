@@ -2,6 +2,7 @@ import { fireEvent, screen } from "../../test/render";
 import { ME_DEMO, jsonResponse, portalApi, renderPortal } from "../portal/portal.fixtures";
 import { JAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
 import type * as RouterStub from "../portal/portal.test-router";
+import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { buildDemoContact } from "./demo-contact.form";
 import { demoTitle } from "./demo.format";
 
@@ -12,6 +13,12 @@ jest.mock("expo-router", () =>
     .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
 );
 
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
+
 const HOTELS = [
   hotelFixture({ id: "018f0000-0000-7000-8000-000000000021", name: "Raj Niwas Palace" }),
   hotelFixture({
@@ -21,13 +28,19 @@ const HOTELS = [
   }),
 ];
 
-beforeEach(() => mockPush.mockClear());
+beforeEach(() => {
+  mockWindow.width = 390;
+  mockPush.mockClear();
+});
 
 /** The portal's fake API for a demo prospect, recording every Talk to AMPM body it receives. */
-function demoApi(hotels: readonly unknown[] = HOTELS) {
+function demoApi(hotels: readonly unknown[] = HOTELS, weddings?: readonly unknown[]) {
   const sent: unknown[] = [];
-  const base = portalApi(ME_DEMO, {
+  const base = portalApi(weddings ? onWedding(ME_DEMO) : ME_DEMO, {
     "GET /hotels": () => jsonResponse({ data: { items: hotels, nextCursor: null } }),
+    ...(weddings
+      ? { "GET /projects/weddings": () => jsonResponse({ data: { items: weddings } }) }
+      : {}),
   });
   const fetchImpl: typeof fetch = async (input, init) => {
     if (init?.method === "POST" && String(input).endsWith("/crm/demo/contact")) {
@@ -113,5 +126,27 @@ describe("buildDemoContact", () => {
       ok: false,
       error: "Write your question",
     });
+  });
+
+  it.each([390, 1440])("opens the sample wedding from the home, at %i wide", async (width) => {
+    mockWindow.width = width;
+    await renderPortal(demoApi(HOTELS, [OWN_WEDDING]).fetchImpl);
+    await fireEvent.press(await screen.findByTestId("demo-sample-wedding"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/wedding",
+      params: { wedding: OWN_WEDDING.id },
+    });
+    expect(screen.getByText(/Ananya & Kabir, Udaipur/)).toBeOnTheScreen();
+    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+  });
+
+  it("offers no sample while weddings are off, nor before there is one", async () => {
+    await renderPortal(demoApi().fetchImpl);
+    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(screen.queryByTestId("demo-sample-wedding")).toBeNull();
+    await screen.unmount();
+    await renderPortal(demoApi(HOTELS, []).fetchImpl);
+    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(screen.queryByTestId("demo-sample-wedding")).toBeNull();
   });
 });

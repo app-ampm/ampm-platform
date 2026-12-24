@@ -1,0 +1,177 @@
+import { Injectable } from "@nestjs/common";
+
+import type { DaySpan } from "../../calendar/calendar-ask.js";
+import { PrismaService } from "../../db/prisma.service.js";
+import { storedDay } from "../../db/stored-times.js";
+import type { FunctionStatus, Prisma } from "../../generated/prisma/client.js";
+
+/**
+ * A function with the words for its kind and its place, which come through its own relations (D-063). A
+ * place that was since taken off its hotel, or a kind since retired, is still named.
+ */
+const FUNCTION_SELECT = {
+  id: true,
+  functionType: { select: { id: true, typeKey: true, name: true } },
+  name: true,
+  functionDate: true,
+  startTime: true,
+  endTime: true,
+  venueKind: true,
+  hotelVenueId: true,
+  hotelVenue: {
+    select: {
+      id: true,
+      name: true,
+      capacityBanquet: true,
+      capacityReception: true,
+      hotel: { select: { name: true } },
+    },
+  },
+  externalVenueId: true,
+  externalVenue: { select: { id: true, name: true, capacity: true, address: true } },
+  guestEstimate: true,
+  theme: true,
+  dressCode: true,
+  status: true,
+  cancelledAt: true,
+  readinessStatus: true,
+  logisticsNotes: true,
+  internalNotes: true,
+  updatedAt: true,
+  // How many lines of its programme the family reads.
+  _count: {
+    select: { programme: { where: { clientVisible: true, deletedAt: null } } },
+  },
+} as const satisfies Prisma.WeddingFunctionSelect;
+
+export type WeddingFunctionRow = Prisma.WeddingFunctionGetPayload<{
+  select: typeof FUNCTION_SELECT;
+}>;
+
+/** One on the team's calendar. */
+const DAY_SELECT = {
+  id: true,
+  projectId: true,
+  functionType: { select: { typeKey: true } },
+  name: true,
+  functionDate: true,
+  startTime: true,
+  endTime: true,
+  status: true,
+} as const satisfies Prisma.WeddingFunctionSelect;
+
+type FunctionDayRow = Prisma.WeddingFunctionGetPayload<{ select: typeof DAY_SELECT }>;
+
+/** What the team writes of a function, as it is stored. */
+export type FunctionData = Pick<
+  Prisma.WeddingFunctionUncheckedCreateInput,
+  | "functionTypeId"
+  | "name"
+  | "functionDate"
+  | "startTime"
+  | "endTime"
+  | "venueKind"
+  | "hotelVenueId"
+  | "externalVenueId"
+  | "guestEstimate"
+  | "theme"
+  | "dressCode"
+  | "logisticsNotes"
+  | "internalNotes"
+>;
+
+/** A change of a function: what the team edits, or where it stands. */
+type FunctionPatch = Partial<FunctionData> & {
+  readonly status?: FunctionStatus;
+  readonly cancelledAt?: Date | null;
+  readonly deletedAt?: Date;
+};
+
+/** Queries on `functions`. The caller has shown that it reaches the wedding they belong to. */
+@Injectable()
+export class WeddingFunctionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** The wedding's functions by day, then by the time they start; those with no time yet come last. */
+  list(projectId: string): Promise<WeddingFunctionRow[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: { projectId, deletedAt: null },
+      orderBy: [
+        { functionDate: "asc" },
+        { startTime: { sort: "asc", nulls: "last" } },
+        { functionType: { sortOrder: "asc" } },
+        { id: "asc" },
+      ],
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  /** Those that stand on some days of these weddings, by day and time, for the team's calendar (D-341). */
+  between(projectIds: readonly string[], { from, to }: DaySpan): Promise<FunctionDayRow[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        functionDate: { gte: storedDay(from), lte: storedDay(to) },
+        status: { not: "cancelled" },
+        deletedAt: null,
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: DAY_SELECT,
+    });
+  }
+
+  find(
+    projectId: string,
+    id: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<WeddingFunctionRow | null> {
+    return tx.weddingFunction.findFirst({
+      where: { id, projectId, deletedAt: null },
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  /** The names of those that still stand, in the order of the wedding: only what is held at `hotelId` when given. */
+  async standing(
+    projectId: string,
+    hotelId: string | null,
+    tx: Prisma.TransactionClient,
+  ): Promise<string[]> {
+    const rows = await tx.weddingFunction.findMany({
+      where: {
+        projectId,
+        status: { not: "cancelled" },
+        deletedAt: null,
+        ...(hotelId && { hotelVenue: { hotelId } }),
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: { name: true },
+    });
+    return rows.map(({ name }) => name);
+  }
+
+  create(
+    projectId: string,
+    data: FunctionData,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<WeddingFunctionRow> {
+    return tx.weddingFunction.create({
+      data: { ...data, projectId, createdBy: actorId },
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  update(
+    id: string,
+    patch: FunctionPatch,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<WeddingFunctionRow> {
+    return tx.weddingFunction.update({
+      where: { id },
+      data: { ...patch, updatedBy: actorId },
+      select: FUNCTION_SELECT,
+    });
+  }
+}

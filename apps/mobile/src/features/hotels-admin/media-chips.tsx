@@ -1,4 +1,3 @@
-import type { MediaAssetView } from "@ampm/core";
 import { Row, StatusChip } from "@ampm/ui";
 
 import {
@@ -8,6 +7,7 @@ import {
   scanStatusTone,
   visibilityLabel,
   visibilityTone,
+  type MediaItem,
 } from "./media.format";
 
 /**
@@ -16,7 +16,7 @@ import {
  *
  *   <MediaChips media={media} />
  */
-export function MediaChips({ media }: { readonly media: MediaAssetView }) {
+export function MediaChips({ media }: { readonly media: MediaItem }) {
   return (
     <Row gap={1.5} wrap>
       {media.scanStatus === "clean" ? null : (

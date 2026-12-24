@@ -10,7 +10,6 @@ import {
   type HotelDetailView,
   type HotelListQuery,
   type HotelPage,
-  type HotelReach,
   type SavedHotelListQuery,
   type SavedHotelIdsResponse,
   type SavedHotelNoteUpdateRequest,
@@ -23,6 +22,7 @@ import type { Entitlements } from "@ampm/policy";
 import { MediaService } from "../media/media.service.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
+import type { ClientReach } from "./hotel-list-where.js";
 import { HotelReferencesService } from "./hotel-references.service.js";
 import { HotelSearchIndex } from "./hotel-search-index.service.js";
 import { HotelsRepository } from "./hotels.repository.js";
@@ -66,16 +66,16 @@ export class HotelsService {
   ) {}
 
   async list(principal: Principal, query: HotelListQuery): Promise<HotelPage> {
-    const { ent, userId } = this.gate(principal, "hotel_discovery", false);
+    const { ent, userId, reach } = this.gate(principal, "hotel_discovery", false);
     const savedAccountId = query.savedOnly ? await this.shortlistAccount(ent, userId) : null;
-    const { rows, nextCursor } = await this.catalogue(ent.hotelReach, query, savedAccountId);
+    const { rows, nextCursor } = await this.catalogue(reach, query, savedAccountId);
     const hotelIds = rows.map((row) => row.id);
     // Two batched reads for the whole page (no N+1): a client-visible cover thumbnail via Module N, and the
     // card summaries (freshness, price range, capacity) via one rate/venue read. A hotel with no eligible
     // image shows the placeholder; one with no client-visible rates shows the "on request" summary.
     const [covers, summaries] = await Promise.all([
       this.media.clientCovers("hotel", hotelIds, audienceFor(principal)),
-      this.cardSummaries(ent.hotelReach, hotelIds),
+      this.cardSummaries(reach, hotelIds),
     ]);
     return {
       items: rows.map((row) =>
@@ -90,8 +90,8 @@ export class HotelsService {
    * the browse would not list (not active, or no hotel in reach) is a 404.
    */
   async destination(principal: Principal, destinationId: string): Promise<DestinationDetailView> {
-    const { ent } = this.gate(principal, "hotel_discovery", false);
-    const row = await this.hotels.findDestinationInReach(ent.hotelReach, destinationId);
+    const { reach } = this.gate(principal, "hotel_discovery", false);
+    const row = await this.hotels.findDestinationInReach(reach, destinationId);
     if (!row) throw errors.notFound();
     return toDestinationDetailView(row);
   }
@@ -101,14 +101,14 @@ export class HotelsService {
    * in reach, each with that in-reach count (AC-04.5). Same entitlement gate and reach as the hotel list.
    */
   async browseDestinations(principal: Principal): Promise<DestinationBrowseResponse> {
-    const { ent } = this.gate(principal, "hotel_discovery", false);
-    const rows = await this.hotels.listDestinations(ent.hotelReach);
+    const { reach } = this.gate(principal, "hotel_discovery", false);
+    const rows = await this.hotels.listDestinations(reach);
     return { items: rows.map(toDestinationBrowseItem) };
   }
 
   async get(principal: Principal, hotelId: string): Promise<HotelDetailView> {
-    const { ent } = this.gate(principal, "hotel_discovery", false);
-    const hotel = await this.hotels.findDetailInReach(ent.hotelReach, hotelId);
+    const { reach } = this.gate(principal, "hotel_discovery", false);
+    const hotel = await this.hotels.findDetailInReach(reach, hotelId);
     if (!hotel) throw errors.notFound(); // outside reach or truly absent — the same 404
     // The gallery shows only media at or below the caller's visibility level (AC-24.4): a demo prospect
     // sees demo/public, a real client sees client/demo/public. Read through Module N, never its table.
@@ -130,11 +130,11 @@ export class HotelsService {
    * gallery or references, so this never touches Module N — a light read that reuses the detail rate rows.
    */
   async compare(principal: Principal, query: HotelCompareQuery): Promise<HotelCompareResponse> {
-    const { ent, userId } = this.gate(principal, "hotel_discovery", false);
+    const { reach, userId } = this.gate(principal, "hotel_discovery", false);
     const accountId = await this.accountIdOrThrow(userId);
     const saved = await this.hotels.savedHotelIds(accountId, query.ids);
     const rows = await this.hotels.findDetailsInReach(
-      ent.hotelReach,
+      reach,
       query.ids.filter((id) => saved.has(id)),
     );
     const byId = new Map(rows.map((row) => [row.id, row]));
@@ -149,7 +149,7 @@ export class HotelsService {
    * 10.1 (Module D → C through this service): confirm a hotel is in the client's reach before an enquiry
    * targets it; an out-of-reach or absent hotel is the same 404 (denial equals absence, security.md).
    */
-  async requireHotelInReach(reach: readonly HotelReach[], hotelId: string): Promise<void> {
+  async requireHotelInReach(reach: ClientReach, hotelId: string): Promise<void> {
     const hotel = await this.hotels.findInReach(reach, hotelId);
     if (!hotel) throw errors.notFound();
   }
@@ -158,13 +158,13 @@ export class HotelsService {
     // Entitlements (not just the user id): the saved-card summary's rates follow the caller's reach, so a
     // lapsed-discovery client who keeps only the shortlist sees the names, never a price (an empty reach
     // yields no summary row → "on request", matching compare, which also gates rates on hotel_discovery).
-    const { ent, userId } = this.gate(principal, "saved_hotels", false);
+    const { reach, userId } = this.gate(principal, "saved_hotels", false);
     const accountId = await this.accountIdOrThrow(userId);
     const { rows, nextCursor } = await this.hotels.listSaved(accountId, query);
     const hotelIds = rows.map((row) => row.hotel.id);
     const [covers, summaries] = await Promise.all([
       this.media.clientCovers("hotel", hotelIds, audienceFor(principal)),
-      this.cardSummaries(ent.hotelReach, hotelIds),
+      this.cardSummaries(reach, hotelIds),
     ]);
     return {
       items: rows.map((row) =>
@@ -191,14 +191,14 @@ export class HotelsService {
   }
 
   async save(principal: Principal, hotelId: string): Promise<SavedHotelView> {
-    const { ent, userId } = this.gate(principal, "saved_hotels", true);
-    const hotel = await this.hotels.findInReach(ent.hotelReach, hotelId);
+    const { reach, userId } = this.gate(principal, "saved_hotels", true);
+    const hotel = await this.hotels.findInReach(reach, hotelId);
     if (!hotel) throw errors.notFound(); // cannot save what you cannot see
     const accountId = await this.accountIdOrThrow(userId);
     const saved = await this.hotels.save(accountId, hotelId, userId);
     const [covers, summaries] = await Promise.all([
       this.media.clientCovers("hotel", [saved.hotel.id], audienceFor(principal)),
-      this.cardSummaries(ent.hotelReach, [saved.hotel.id]),
+      this.cardSummaries(reach, [saved.hotel.id]),
     ]);
     return toSavedHotelView(
       saved,
@@ -226,14 +226,14 @@ export class HotelsService {
     hotelId: string,
     body: SavedHotelNoteUpdateRequest,
   ): Promise<SavedHotelView> {
-    const { ent, userId } = this.gate(principal, "saved_hotels", true);
+    const { reach, userId } = this.gate(principal, "saved_hotels", true);
     const accountId = await this.accountIdOrThrow(userId);
     const note = body.note?.trim() ? body.note.trim() : null;
     const saved = await this.hotels.updateSavedNote(accountId, hotelId, note, userId);
     if (!saved) throw errors.notFound(); // not on the shortlist — nothing to annotate
     const [covers, summaries] = await Promise.all([
       this.media.clientCovers("hotel", [saved.hotel.id], audienceFor(principal)),
-      this.cardSummaries(ent.hotelReach, [saved.hotel.id]),
+      this.cardSummaries(reach, [saved.hotel.id]),
     ]);
     return toSavedHotelView(
       saved,
@@ -244,15 +244,16 @@ export class HotelsService {
 
   /**
    * Only a client or the demo carries entitlements; anyone else, a missing module, or (for a write) a
-   * read-only module is absence (404). Returns the entitlements and the caller's user id so the caller
-   * need not re-narrow the principal.
+   * read-only module is absence (404). Returns the entitlements, the caller's user id and the hotels they
+   * reach, so the caller need not re-narrow the principal.
    */
   private gate(
     principal: Principal,
     module: EntitlementModule,
     needWrite: boolean,
-  ): { ent: Entitlements; userId: string } {
-    return entitlementGate(principal, module, needWrite);
+  ): { ent: Entitlements; userId: string; reach: ClientReach } {
+    const { ent, userId } = entitlementGate(principal, module, needWrite);
+    return { ent, userId, reach: { hotelReach: ent.hotelReach, userId } };
   }
 
   /**
@@ -261,7 +262,7 @@ export class HotelsService {
    * its card falls back to ON_REQUEST_SUMMARY — the name without a price it must not see.
    */
   private async cardSummaries(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     hotelIds: readonly string[],
   ): Promise<Map<string, HotelCardSummary>> {
     const rows = await this.hotels.cardSummaryRows(reach, hotelIds);
@@ -274,11 +275,7 @@ export class HotelsService {
    * (W5 slice 5a, D-224); sorted another way, its matches are kept and ordered like a browse. A browse has
    * no text to rank, so relevance falls back to name.
    */
-  private async catalogue(
-    reach: readonly HotelReach[],
-    query: HotelListQuery,
-    saved: string | null,
-  ) {
+  private async catalogue(reach: ClientReach, query: HotelListQuery, saved: string | null) {
     const sort = query.sort ?? (query.q ? "relevance" : "name");
     if (!query.q) {
       const order = sort === "relevance" ? "name" : sort;

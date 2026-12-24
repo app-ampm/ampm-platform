@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { Linking } from "react-native";
 
-import type { MeResponse } from "@ampm/core";
+import { WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { getAccessToken, setAccessToken } from "@/lib/session";
@@ -18,6 +18,7 @@ import {
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
+import { onWedding } from "../own-weddings/own-weddings.fixtures";
 import { NO_PLAN, TERM } from "../portal/portal.fixtures";
 import { CLIENT, CREATIVE, DEMO, STAFF } from "./account.fixtures";
 import { AccountScreen } from "./account-screen";
@@ -106,12 +107,21 @@ describe("AccountScreen", () => {
     expect(screen.queryByTestId("weddings")).toBeNull();
   });
 
+  it("puts what a family asked for first, and counts what waits for them (D-320)", async () => {
+    const counts = () => ok({ open: 3, needReply: 1 });
+    await renderScreen(
+      serves(onWedding(CLIENT), { ...WAITING, "/client-requests/counts": counts }),
+    );
+    await fireEvent.press(await screen.findByRole("link", { name: "Your requests, 1 to answer" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/wedding/requests");
+  });
+
   it("offers a demo only what a demo has", async () => {
     await renderScreen(serves(DEMO));
     const person = within(await screen.findByTestId("person"));
     expect(person.getByText("Demo account")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Notifications" })).toBeOnTheScreen();
-    for (const name of [/^My enquiries/, /^Chat with AMPM/, /^Your plan/])
+    for (const name of [/^My enquiries/, /^Your requests/, /^Chat with AMPM/, /^Your plan/])
       expect(screen.queryByRole("link", { name })).toBeNull();
   });
 
@@ -133,6 +143,19 @@ describe("AccountScreen", () => {
     await fireEvent.press(screen.getByRole("link", { name: "Component gallery" }));
     expect(mockPush.mock.calls).toEqual([["/finance"], ["/gallery"]]);
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+  });
+
+  it("says how many tasks are due beside the area the tabs have no room for", async () => {
+    const counts = { late: 1, today: 2, week: 3, later: 0, undated: 0 };
+    await renderScreen(
+      serves(
+        { ...STAFF, roles: ["SA"], features: [WEDDINGS_FEATURE] },
+        { "/tasks/overview": () => ok({ counts, weddings: [] }) },
+      ),
+    );
+    const area = await screen.findByRole("link", { name: "Tasks and operations, 3 due" });
+    await fireEvent.press(area);
+    expect(mockPush).toHaveBeenCalledWith("/tasks");
   });
 
   it("says which areas aren't part of a role", async () => {

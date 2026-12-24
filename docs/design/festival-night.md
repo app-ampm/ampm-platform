@@ -161,20 +161,21 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
 | `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row. A press anywhere on the field, its icon and label included, starts typing |
 | `DateInput` | A date is chosen from the calendar its button opens, or typed the way anyone writes one ("12 Feb 2027", "12/2/2027"), and reads back as "12 Feb 2027" (D-273). `earliest` and `latest` are the days it offers |
+| `TimeInput` | A time of day, typed the way anyone writes one ("7.30 pm", "1930") and read back on the 24-hour clock as "19:30" (D-314) |
 | `Calendar` | A month of days, 44 tall, with the months either side: the chosen one deep peacock, today ringed, a day that can't be chosen struck through |
 | Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
 | Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
-| `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong` |
+| `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong`. `hideLabel` for a row that prints the words itself; `strikesWhenTicked` for a line of a list to work through (D-319) |
 | `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
 | `SegmentedControl` | `variant` is `pill` (default, a track), `tabs` (no track, the active one pearl) or `nav` (the pages of an area, where only the one you are on has a fill). On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text. `scrollable`: a long strip scrolls sideways, keeps the open tab centred and shows a round arrow at each end that hides tabs (D-263) |
 | `ScrollRow` | A row of chips or tiles longer than the window, with the same round arrow at each end that hides some. From 768 a row of chips wraps instead |
-| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick, and `of` gives a function's filter its own colour |
-| `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned |
-| `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table, each internal figure sits in its own small dashed box |
+| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick. `of` gives a function's chip its own colour while it is on, and a view shows the function's mark while it is off |
+| `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned. A cell with a button of its own says so (`holdsControl`), and stands beside the row's press, never in it. In the apps the lines take the card's measured width, so a name that wraps makes its row taller (D-321) |
+| `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table or a list, each internal figure sits in its own small dashed box: `InternalFigure`, in a `DataTable` column marked `internal`, whose heading carries the closed eye. Where there is no heading, as in a phone's list, the box says what it is: "Our cost ₹8,20,000, 18% margin" (D-323) |
 | `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs. In the phone app there is one bar over all the pages, and it stays still while they move (§7) |
 | `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it. Folded it is 80 wide: each icon with a short name under it and its count, and a button that opens the whole menu over the page. Longer than the window, it shows an arrow at each end that hides rows |
 | `Drawer` | The whole menu over the page from the left, on a scrim; it closes on a choice, the cross, the scrim or Escape |
-| Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right |
+| Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right. With a wedding, Requests is its last place, the avatar opens the account and counts the notices, and between 1024 and 1199 the names stand without icons (D-320) |
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
@@ -185,15 +186,18 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
 | **New: `Garland`** | Section 4 |
-| **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name |
+| **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name. `other`, for a function without a colour of its own, is the deep peacock (D-314) |
+| **New: `FunctionArch`** | The same arch large, 81 by 120 on a phone, filled with the function's colour and holding its day and its name (D-315) |
 | **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
+| **New: `PinnedPicture`** | A picture whole, with a numbered mark on each place somebody wrote about; the chosen mark is peacock. Pressing the picture gives the place, as parts of its width and height (D-337) |
+| **New: `PictureViewer`** | A picture by itself over the page, whole at first; one press draws it 2.5 times as large, to look at a part of it (D-337) |
 | **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
 | **New: `ChoiceRow`** | One answer among a few, as a row to tap |
-| `Screen` | `edges="bleed"` lets a page open on a picture; `footerTone` is `night`, `cream` or `paper` (a card to write on) |
-| `ChatComposer` | `look`: `bar` (client chat), `pill` (inside a card), `paper` (the team on a phone), `desk` (the team at a desk, two lines with tools and a named Send) |
+| `Screen` | `edges="bleed"` lets a page open on a picture; `followKey` keeps the last line in sight for somebody writing at the page's foot, over the keyboard too (D-320); `footerTone` is `night`, `cream` or `paper` (a card to write on) |
+| `ChatComposer` | `look`: `bar` (client chat), `pill` (inside a card), `paper` (the team on a phone), `desk` (the team at a desk, two lines with tools and a named Send). `label` names the field where it writes something else, as a note for the team (D-321) |
 | `ListItem` | `tone`: `night` or `paper` for a card of its own, `flat` or `plain` inside one |
 
-Parts the apps' screens share, in `apps/mobile/src/components`: `Panel` (a card with its heading and one thing at the right), `FactRows` (label and fact, `isStacked` in a narrow column), `ActionBanner` (the gold card with its one button), `ArchLinkCard`, `SearchField`, `ContactButtons`, `BackLink`, `PicturePage` (a page beside a drawing), `HotelPhoto`. `useWindowClass()` says which layout a screen takes, and `KeepState` (`src/lib/kept-state.tsx`) keeps what is half typed when a phone turns.
+Parts the apps' screens share, in `apps/mobile/src/components`: `Panel` (a card with its heading and one thing at the right), `FactRows` (label and fact, `isStacked` in a narrow column), `ActionBanner` (the gold card with its one button), `ArchLinkCard`, `SearchField`, `ContactButtons`, `BackLink`, `PicturePage` (a phone page that opens on a drawing, its words on a sheet of paper, night or a function's own colour, which runs on under the tab bar), `HotelPhoto`. `useWindowClass()` says which layout a screen takes, and `KeepState` (`src/lib/kept-state.tsx`) keeps what is half typed when a phone turns.
 
 The website uses the same recipes through `@ampm/ui/styles`, so every recipe stays plain classes.
 
@@ -269,7 +273,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), or AMPM on the client (a proposal to answer, notices, answered chats), plain muted figures otherwise. The chats count where the chat opens: on its own pill from 768, on Home on a phone.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
 - **The rail between 768 and 1199** folds to icons with their names. Its button opens the whole menu, with each area's pages, so every page is a press or two away at any width (D-276).
-- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
+- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens (D-318), and Enquiries moves under More; in a browser Requests takes More's own place then (D-320), and what was under More is behind the avatar; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
 - **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
@@ -323,8 +327,13 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |
 | Avatars and "Quiet for 6 days" in a light peacock, `#5CC2B4` | `bg-highlight` for the avatar, `text-alert` for the words | No token for it, and a quiet lead needs someone |
 | Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/70` | The nearest token; at 45 the name was 3.4:1, too faint to read |
-| Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
+| Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276, built in D-318) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
 | The bell for the team's Enquiries (Admin-Home) | A clipboard, as in the client's own menu | A bell says notifications, which are somewhere else |
+| A red count beside Late (Admin-Tasks) | The gold count, and the late day itself in `text-alert` | Red is for words, never a fill |
+| "Add a photo" on a request, and what a change costs and moves (App-NewRequest, Portal-Requests, App-Request, Portal-Request) | Left out until files (5d) and budgets (3) | Nothing can take a client's photo yet, and no figure stands behind the rows |
+| Requests in the client's browser menu, and nothing leading to the account (Portal-Home) | The avatar opens it, with the notices counted on it | The account, notices and sign out were under More, whose place Requests takes |
+| "Touches" and what a change costs, and new and closed requests in one list (Admin-Requests) | What it is about, under its title; five views with their counts (D-321) | Nothing works out yet what a change touches (budgets, module 3), and finished ones would bury the new |
+| Whose tasks and which wedding, in two rows on a phone (Team-Tasks) | One row of chips: Mine, Everyone’s, then each wedding | Two rows, a search and the views left room for a single task |
 | The folded rail as icons alone | Each icon with its name | Nine icons without names have to be learned |
 | "Hotel discovery is yours already" on the locked Wedding tab (App-WeddingLocked) | "Finding the hotel comes first" | Someone without a plan, or in a demo, reads this page too |
 | Names, hotels, prices, dates, counts | From the API | All sample data. The quote slot on Web-Home is a marked gap for a real family's words |

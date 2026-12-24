@@ -6,6 +6,7 @@ import {
 } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
+import { familyWeddingsWhere } from "../../policy/wedding-state.js";
 
 /*
  * The client catalogue's WHERE and ORDER (CP-04; feature 9.4, AC-04.6; W5 slice 5b): the reach scope,
@@ -13,15 +14,30 @@ import type { Prisma } from "../../generated/prisma/client.js";
  * apart from Prisma's I/O.
  */
 
+/** Whose hotels are read: what their access opens, and who they are, to know their weddings. */
+export interface ClientReach {
+  readonly hotelReach: readonly HotelReach[];
+  readonly userId: string;
+}
+
 /**
- * The hotels a principal's reach opens: active and not deleted; a demo reach only `demo_visible` ones; an
- * empty reach none at all. Compose it with AND, never a spread: its `id: { in: [] }` guard would be
- * overwritten by a sibling `id` (last key wins), reopening the catalogue to an empty reach.
+ * The hotels a principal's reach opens: active and not deleted; a demo reach only `demo_visible` ones; a
+ * wedding's own hotels, in any role, for one with no plan who is on that wedding (permission-matrix §3,
+ * AC-06.7, D-311); an empty reach none at all. Compose it with AND, never a spread: its
+ * `id: { in: [] }` guard would be overwritten by a sibling `id` (last key wins), reopening the catalogue to
+ * an empty reach.
+ *
+ * @example
+ * prisma.hotel.findFirst({ where: { AND: [reachWhere({ hotelReach, userId }), { id: hotelId }] } });
  */
-export function reachWhere(reach: readonly HotelReach[]): Prisma.HotelWhereInput {
+export function reachWhere({ hotelReach, userId }: ClientReach): Prisma.HotelWhereInput {
   const base: Prisma.HotelWhereInput = { status: "active", deletedAt: null };
-  if (reach.includes("all_hotels")) return base;
-  if (reach.includes("demo_hotels")) return { ...base, demoVisible: true };
+  if (hotelReach.includes("all_hotels")) return base;
+  if (hotelReach.includes("demo_hotels")) return { ...base, demoVisible: true };
+  if (hotelReach.includes("project_hotels")) {
+    const project = familyWeddingsWhere(userId, new Date());
+    return { ...base, weddings: { some: { deletedAt: null, project } } };
+  }
   return { ...base, id: { in: [] } };
 }
 
@@ -78,11 +94,11 @@ function savedWhere(accountId: string | null): Prisma.HotelWhereInput {
  * `savedAccountId` is the caller's account, looked up by the service, and read only with `savedOnly`.
  *
  * @example
- * catalogueWhere(["all_hotels"], { limit: 20, venueSetting: "outdoor" }, null).venues;
+ * catalogueWhere(reach, { limit: 20, venueSetting: "outdoor" }, null).venues;
  * // { some: { deletedAt: null, isIndoor: false } }
  */
 export function catalogueWhere(
-  reach: readonly HotelReach[],
+  reach: ClientReach,
   query: HotelListQuery,
   savedAccountId: string | null,
 ): Prisma.HotelWhereInput {

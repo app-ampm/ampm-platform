@@ -4,6 +4,8 @@
  * entry still reads, from its own words.
  */
 
+import { WEDDING_MESSAGES, type MessageMeta } from "./wedding-message-names";
+
 /** The groups the page sorts the messages into, in the order it shows them. */
 export const MESSAGE_AREAS = [
   { area: "accounts", label: "Signing in" },
@@ -14,11 +16,6 @@ export const MESSAGE_AREAS = [
   { area: "system", label: "To the team" },
 ] as const;
 export type MessageArea = (typeof MESSAGE_AREAS)[number]["area"];
-
-interface MessageMeta {
-  readonly name: string;
-  readonly when: string;
-}
 
 const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "auth.client_otp": { name: "Sign-in code", when: "When a client signs in with their phone" },
@@ -54,6 +51,7 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   },
   "enquiry.submitted": { name: "New hotel enquiry", when: "When a client sends an enquiry" },
   "enquiry.assigned": { name: "Enquiry given to you", when: "When an enquiry is given to someone" },
+  ...WEDDING_MESSAGES,
   "enquiry.opened_for_you": {
     name: "Enquiry opened for a client",
     when: "When you open an enquiry for a client",
@@ -164,11 +162,14 @@ const AREA_OF_PREFIX: Readonly<Record<string, MessageArea>> = {
   client: "accounts",
   client_account: "accounts",
   subscription: "plans",
+  payment: "plans",
   enquiry: "enquiries",
   proposal: "enquiries",
   consultancy: "enquiries",
   agreement: "enquiries",
   chat: "enquiries",
+  approval: "enquiries",
+  request: "enquiries",
   crm: "leads",
   hotel_form: "hotels",
 };

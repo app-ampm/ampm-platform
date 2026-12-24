@@ -1,4 +1,5 @@
 import { defineStories } from "../../stories/define";
+import { Button } from "../button";
 import { StatusChip } from "../status-chip";
 import { Text } from "../text";
 import { DataTable, type DataTableColumn } from "./data-table";
@@ -53,6 +54,32 @@ export const stories = defineStories({
       render: () => (
         <DataTable
           columns={COLUMNS}
+          rows={EVENTS}
+          keyExtractor={(event) => event.id}
+          onRowPress={() => undefined}
+          rowAccessibilityLabel={(event) => `${event.action} ${event.entity}`}
+        />
+      ),
+    },
+    {
+      name: "A button of its own in the last column",
+      render: () => (
+        <DataTable
+          columns={[
+            ...COLUMNS,
+            {
+              key: "undo",
+              header: "Undo",
+              width: 130,
+              holdsControl: ({ action }) => action === "Delete",
+              render: ({ action }) =>
+                action === "Delete" ? (
+                  <Button variant="secondary" size="sm" onPress={() => undefined}>
+                    Undo it
+                  </Button>
+                ) : null,
+            },
+          ]}
           rows={EVENTS}
           keyExtractor={(event) => event.id}
           onRowPress={() => undefined}

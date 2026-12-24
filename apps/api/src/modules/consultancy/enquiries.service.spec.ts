@@ -12,6 +12,7 @@ import { ServiceAgreementsService } from "../crm/service-agreements/service-agre
 import { EnquiryEventsRepository, type EnquiryEventRow } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository, NO_EXTRAS } from "./enquiry-insights.repository.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { makeEnquiryRow } from "./enquiry.fixtures.js";
 import { EnquiriesService } from "./enquiries.service.js";
@@ -87,7 +88,12 @@ function build(row: EnquiryRow = makeRow(), events: EnquiryEventRow[] = []) {
   // One set of mocks backs the service and the real writer, so the assertions see every write.
   const shared = [repo, eventsRepo, prisma, audit] as unknown as SharedDeps;
   const notifier = notifications as unknown as NotificationService;
-  const writer = new EnquiryTransitionWriter(...shared, notifier);
+  const approvals = { enquiryClosed: vi.fn(async () => undefined) };
+  const writer = new EnquiryTransitionWriter(
+    ...shared,
+    notifier,
+    approvals as unknown as ProposalApprovals,
+  );
   const service = new EnquiriesService(
     ...shared,
     writer,
@@ -110,6 +116,7 @@ function build(row: EnquiryRow = makeRow(), events: EnquiryEventRow[] = []) {
     config,
     agreements,
     milestones,
+    approvals,
   };
 }
 
@@ -182,7 +189,7 @@ describe("EnquiriesService.transition", () => {
   });
 
   it("closes with an outcome and notifies the client (AC-05.3)", async () => {
-    const { service, repo, notifications } = build(makeRow({ status: "submitted" }));
+    const { service, repo, notifications, approvals } = build(makeRow({ status: "submitted" }));
     await service.transition(staff(["SA"]), access, "enq-1", {
       status: "closed",
       outcome: "declined",
@@ -195,6 +202,8 @@ describe("EnquiriesService.transition", () => {
       expect.anything(),
     );
     expect(notifications.queue).toHaveBeenCalledTimes(1); // one client user, closed is client-visible
+    // Nobody waits for a family's answer to it any more (D-317).
+    expect(approvals.enquiryClosed).toHaveBeenCalledWith("enq-1", expect.any(String), {});
   });
 
   it("blocks confirmed when no done 'confirmed' milestone exists (AC-05.6)", async () => {

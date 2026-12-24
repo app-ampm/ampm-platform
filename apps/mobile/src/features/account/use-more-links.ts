@@ -1,13 +1,15 @@
-import { usePortalPlan } from "@ampm/api-client";
+import { hasOwnWedding, usePortalPlan } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 
 import { hasHotelAssistance } from "@/features/portal/portal.format";
 import { untilLabel } from "@/features/portal/plan-status.format";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useClientChatUnread } from "@/navigation/client-chat";
-import { ADMIN_CONSOLE, hasAdminConsole, phoneAreasFor } from "@/navigation/staff-areas";
+import { ADMIN_CONSOLE } from "@/navigation/staff-area-list";
+import { hasAdminConsole, phoneAreasFor } from "@/navigation/staff-areas";
 import { showsTrialScreens } from "@/navigation/trial-screens";
-import { useEnquiriesToAnswer } from "@/navigation/use-client-waiting";
+import { useEnquiriesToAnswer, useRequestsToAnswer } from "@/navigation/use-client-waiting";
+import { useStaffWaiting } from "@/navigation/use-staff-waiting";
 import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 
 import type { MoreLink } from "./more-links";
@@ -39,8 +41,20 @@ export function accountLinks(): readonly MoreLink[] {
   return [PREFERENCES, ...LEGAL, ...(showsTrialScreens() ? [GALLERY] : [])];
 }
 
-/** What a client keeps coming back for (App-More's first card): the enquiries, the chat, the notices. */
+/** What a family asked of AMPM for their wedding; nothing before there is one. */
+function useRequestsLink(me: MeResponse): readonly MoreLink[] {
+  const asked = useRequestsToAnswer();
+  if (!hasOwnWedding(me)) return [];
+  const waiting = asked > 0 ? `${asked} to answer` : undefined;
+  return [{ title: "Your requests", href: "/portal/wedding/requests", icon: "inbox", waiting }];
+}
+
+/**
+ * What a client keeps coming back for (App-More's first card): what they asked for their wedding, the enquiries,
+ * the chat, the notices.
+ */
 export function useClientLinks(me: MeResponse): readonly MoreLink[] {
+  const requests = useRequestsLink(me);
   const isClient = me.principal.type === "client";
   // A demo may ask too, but what it asks goes to Sales, so it never has an enquiry to come back to.
   const hasEnquiries = isClient && hasHotelAssistance(me);
@@ -48,6 +62,7 @@ export function useClientLinks(me: MeResponse): readonly MoreLink[] {
   const replies = useClientChatUnread();
   const notices = useNoticesLink();
   return [
+    ...requests,
     ...(hasEnquiries
       ? [
           {
@@ -90,10 +105,12 @@ export function usePlanLink(me: MeResponse): readonly MoreLink[] {
 /** The team's areas a phone's tabs have no room for, the admin pages, and the notices (Team-More). */
 export function useStaffLinks(me: MeResponse): readonly MoreLink[] {
   const notices = useNoticesLink();
-  const areas = phoneAreasFor(me).inMore.map(({ label, href, icon }) => ({
+  const { tasks: due = 0 } = useStaffWaiting(me);
+  const areas = phoneAreasFor(me).inMore.map(({ key, label, href, icon }) => ({
     title: label,
     href,
     icon,
+    waiting: key === "tasks" && due > 0 ? `${due} due` : undefined,
   }));
   const settings: readonly MoreLink[] = hasAdminConsole(me)
     ? [{ title: "Settings", href: ADMIN_CONSOLE, icon: "settings" }]

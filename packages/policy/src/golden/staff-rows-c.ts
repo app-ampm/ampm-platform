@@ -134,8 +134,8 @@ export const STAFF_ROWS_5_11_TO_5_15: readonly GoldenRow[] = [
     SA: "CRUD",
     SM: all("RU", { fields: ["rights", "showcase"] }),
     HT: all("CRUD", { subjects: ["hotel"] }),
-    PM: "R",
-    CD: assigned("CRUD", { subjects: ["design"] }),
+    PM: [all("R"), assigned("CUD", { subjects: ["design", "invitation"] })],
+    CD: assigned("CRUD", { subjects: ["design", "invitation"] }),
     VC: all("CRUD", { subjects: ["vendor"] }),
   }),
   row(311, "5.14", "Expiring access links", {

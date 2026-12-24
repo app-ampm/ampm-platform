@@ -20,6 +20,7 @@ import {
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
 import { useKeptText } from "@/lib/kept-state";
 
 import {
@@ -61,13 +62,18 @@ interface VisitProps {
 /** What the client thought of a visit: the text in hand, and its save, whose result a toast says. */
 function useVisitFeedback({ visit, enquiryId }: VisitProps) {
   const toast = useToast();
+  const refusalWords = useRefusalWords();
   const feedback = useUpdateSiteVisitFeedback(visit.id, enquiryId);
   const [text, setText] = useKeptText(`visit-${visit.id}`, visit.clientFeedback ?? "");
   const save = (): void =>
     feedback.mutate(
       { clientFeedback: text.trim().length > 0 ? text : null },
       {
-        onError: () => toast.show({ title: "We couldn’t save that. Try again.", tone: "danger" }),
+        onError: (error) =>
+          toast.show({
+            title: refusalWords(error, "We couldn’t save that. Try again."),
+            tone: "danger",
+          }),
         onSuccess: () => toast.show({ title: "Saved. We’ve got it.", tone: "success" }),
       },
     );
