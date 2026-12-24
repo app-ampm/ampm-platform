@@ -93,11 +93,21 @@ export function placeOf(key: PlaceKey): VendorProposalPlace {
 }
 
 /** What sharing it there means for the family's choice, under the field; undefined for a line of its own. */
-export function placeHelp(places: VendorProposalPlaces, key: PlaceKey | null): string | undefined {
+export function placeHelp(
+  places: VendorProposalPlaces,
+  key: PlaceKey | null,
+  { option, versions }: Pick<PlaceFor, "option" | "versions">,
+): string | undefined {
   if (key === null) return undefined;
   const line = places.lines.find(({ id }) => key === `${LINE}${id}`);
   if (!line) return "The family sees the new line once they say yes";
-  return line.isDeciding
+  const waiting = versions.filter(
+    ({ status, budgetLine }) => status === "shared" && budgetLine?.id === line.id,
+  );
+  // This vendor's own price before gives way to the new one, which leaves nobody else to choose between.
+  const isOnlyTheirs =
+    waiting.length > 0 && waiting.every(({ optionId }) => optionId === option.id);
+  return line.isDeciding && !isOnlyTheirs
     ? "They’re deciding on another vendor for it, so they choose one of them"
     : "Their yes writes this price on it";
 }

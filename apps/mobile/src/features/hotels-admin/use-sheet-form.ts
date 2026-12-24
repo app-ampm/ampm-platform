@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { isAppError } from "@ampm/core";
 import { useToast } from "@ampm/ui";
@@ -67,6 +67,27 @@ export function useSaveOutcome(messages: SaveMessages, isEdit: boolean, onClose:
   };
 }
 
+/**
+ * Says which field to put right first. The toast goes with the form: whoever leaves its page has nothing on it left to
+ * put right.
+ *
+ *   const sayBlocked = useBlockedSaveToast();
+ *   sayBlocked(LABELS[first], errors[first] ?? "");
+ */
+export function useBlockedSaveToast(): (label: string, message: string) => void {
+  const { show, dismiss } = useToast();
+  const shownId = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (shownId.current !== null) dismiss(shownId.current);
+    },
+    [dismiss],
+  );
+  return (label, message) => {
+    shownId.current = show(blockedSaveToastFor(label, message));
+  };
+}
+
 export interface BlockedSave<K extends string> extends Pick<FieldFocus<K>, "fieldRef"> {
   /** Names the first field with an error in a toast and focuses it; true when the save is blocked. */
   readonly blocked: (errors: Readonly<Record<K, string | undefined>>) => boolean;
@@ -82,12 +103,12 @@ export function useBlockedSave<K extends string>(
   labels: Readonly<Record<K, string>>,
   order: readonly K[],
 ): BlockedSave<K> {
-  const toast = useToast();
+  const sayBlocked = useBlockedSaveToast();
   const focus = useFieldFocus<K>();
   const blocked = (errors: Readonly<Record<K, string | undefined>>): boolean => {
     const first = order.find((key) => errors[key] !== undefined);
     if (first === undefined) return false;
-    toast.show(blockedSaveToastFor(labels[first], errors[first] ?? ""));
+    sayBlocked(labels[first], errors[first] ?? "");
     focus.focusField(first);
     return true;
   };

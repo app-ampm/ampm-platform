@@ -132,3 +132,22 @@ export function standingsHeadline(
   ].filter((words) => words !== null);
   return parts.length > 0 ? capitalised(listInWords(parts)) : whenNone;
 }
+
+/**
+ * The question asked once more before a yes to a version. `settles` is what the last yes does; where somebody else of
+ * the family must say yes too, that is what comes next instead.
+ *
+ * @example
+ * sureOfVersion({ versionNumber: 3 }, "That settles the design.", null).title; // "Say yes to version 3?"
+ */
+export function sureOfVersion(
+  { versionNumber }: Pick<Version, "versionNumber">,
+  settles: string,
+  needed: string | null,
+): { readonly title: string; readonly description: string } {
+  const then = needed ? `It’s settled once ${needed} says yes too.` : settles;
+  return {
+    title: `Say yes to version ${versionNumber}?`,
+    description: `${then} You can’t change your answer here afterwards.`,
+  };
+}

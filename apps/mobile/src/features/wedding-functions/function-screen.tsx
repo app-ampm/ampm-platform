@@ -89,7 +89,7 @@ function FunctionBody({ wedding, fn }: Pick<FunctionPageProps, "wedding" | "fn">
   const rights = rightsOn(fn);
   const projectId = wedding.id;
   const standing = <FunctionStanding projectId={projectId} fn={fn} moves={rights.moves} />;
-  const details = <FunctionDetails projectId={projectId} fn={fn} rights={rights} />;
+  const details = <FunctionDetails wedding={wedding} fn={fn} rights={rights} />;
   const programme = canReadProgramme ? (
     <FunctionProgramme
       projectId={projectId}

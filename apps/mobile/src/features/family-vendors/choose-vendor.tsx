@@ -3,10 +3,10 @@ import { Button, Text } from "@ampm/ui";
 
 import { othersTurn } from "@/features/approvals/approvals.format";
 import { useReaderId } from "@/features/approvals/use-reader-id";
-import { useKeptFlag } from "@/lib/kept-state";
 
 import { ChooseSheet } from "./choose-sheet";
 import { hasPriceEnded, waitingPrice, type Offer } from "./family-works";
+import { useAskingToChoose } from "./use-asking-to-choose";
 
 export interface ChooseVendorProps {
   readonly projectId: string;
@@ -37,7 +37,7 @@ function useHeldUp(offer: Offer): string | null {
  */
 export function ChooseVendor({ projectId, offer, isMain }: ChooseVendorProps) {
   const { option } = offer;
-  const [isAsking, setAsking] = useKeptFlag(`choose-${option.id}`);
+  const [isAsking, setAsking] = useAskingToChoose(offer);
   const heldUp = useHeldUp(offer);
   if (!option.canDecide) return null;
   if (heldUp)

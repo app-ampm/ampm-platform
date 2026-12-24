@@ -7,6 +7,7 @@ export function OwnWeddingLoading() {
       gap={4}
       testID="own-wedding-loading"
       accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Loading your wedding"
     >
       <Skeleton shape="text" className="w-56" />

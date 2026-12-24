@@ -42,7 +42,7 @@ function PickerDay({ day, entries, today, isChosen, isOutside, onDay }: PickerDa
         accessibilityElementsHidden
         aria-hidden
       >
-        <Text variant="data" tone="disabled">
+        <Text variant="data" tone="muted">
           {number}
         </Text>
       </View>

@@ -108,6 +108,7 @@ describe("their answer (AC-09.7)", () => {
   it("is one yes to all of it", async () => {
     const { sent } = await show(SUITE);
     await press("invitation-accept");
+    await press("invitation-yes-confirm");
     expect(await screen.findByText("You said yes. It’s settled.")).toBeOnTheScreen();
     expect(sent).toEqual([{ path: DECISION, body: { decision: "approved" } }]);
   });

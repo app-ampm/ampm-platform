@@ -1,5 +1,7 @@
 import type { VendorOptionItem } from "@ampm/core";
 import { InternalFigure, ListItem, StatusChip, Text } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
 import { View } from "react-native";
 
 import {
@@ -44,7 +46,7 @@ export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
   const link = usePageLink();
   const now = new Date();
   return (
-    <View accessibilityRole="list">
+    <RowList>
       {options.map((option, index) => {
         const figures = figuresOf?.(option.id);
         const spoken = [optionSummary(option, now), figures && figuresSummary(figures)];
@@ -75,6 +77,6 @@ export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
           />
         );
       })}
-    </View>
+    </RowList>
   );
 }

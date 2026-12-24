@@ -132,7 +132,7 @@ function Sharing({ canShare, line, draft, patch }: SharingProps) {
         value={draft.isShared}
         onValueChange={(isShared) => patch({ isShared })}
         label="The family sees it"
-        description="Off, only the team reads this line"
+        description="When this is off, only the team reads the line"
         testID="line-shared"
       />
     );

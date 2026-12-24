@@ -15,12 +15,20 @@ export interface ToastWindows {
 /** Given by `ToastProvider`, read by `ToastLayer`; apart from `useToast()`, whose callers draw nothing. */
 export const ToastWindowsContext = createContext<ToastWindows | null>(null);
 
-/** The windows open now, in the order they opened. */
-export function useWindowStack(): Pick<ToastWindows, "top" | "enter"> {
+/** The windows open now, in the order they opened; `onClosed` hears of each as it closes. */
+export function useWindowStack(
+  onClosed: (id: string) => void,
+): Pick<ToastWindows, "top" | "enter"> {
   const [open, setOpen] = useState<readonly string[]>([]);
-  const enter = useCallback((id: string) => {
-    setOpen((current) => [...current, id]);
-    return () => setOpen((current) => current.filter((other) => other !== id));
-  }, []);
+  const enter = useCallback(
+    (id: string) => {
+      setOpen((current) => [...current, id]);
+      return () => {
+        setOpen((current) => current.filter((other) => other !== id));
+        onClosed(id);
+      };
+    },
+    [onClosed],
+  );
   return { top: open.at(-1) ?? null, enter };
 }

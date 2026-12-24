@@ -83,6 +83,19 @@ describe("Vendor proposals (e2e)", () => {
     expect((await prices.answer(kiara, offered.approvalId, YES)).status).toBe(409);
   });
 
+  it("says which function a price is for, unless its title does: a vendor may do two", async () => {
+    const functionId = await prices.options.event(id, "Sangeet");
+    const option = await prices.options.sent(id, "Two Evenings", { functionId });
+    const titleOf = async (title: string) => {
+      const { id: proposalId } = await prices.draft(id, option.id, { title });
+      const { approvalId } = await prices.share(id, proposalId);
+      return (await prices.familyReads(kiara, approvalId)).title;
+    };
+    const vendorName = prices.options.vendors.named("Two Evenings");
+    expect(await titleOf("Décor")).toBe(`${vendorName}: Décor, Sangeet`);
+    expect(await titleOf("The sangeet stage")).toBe(`${vendorName}: The sangeet stage`);
+  });
+
   it("AC-07.1: a yes to a price puts it on the line it was for", async () => {
     const lineId = await prices.planned(id, "Films");
     const offered = await prices.offered(id, "Film Makers", { lineId });

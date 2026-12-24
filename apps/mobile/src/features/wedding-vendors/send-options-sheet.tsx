@@ -63,6 +63,8 @@ function Choices({ options, choice: { ticked, tick, isAll, tickAll } }: ChoicesP
           checked={ticked.has(option.id)}
           onCheckedChange={(isOn) => tick(option.id, isOn)}
           label={option.vendor.name}
+          // One vendor may be offered for two functions: the name alone would be heard twice.
+          accessibilityLabel={`${option.vendor.name}, ${option.category.name}, ${whatFor(option, now)}`}
           description={[option.category.name, whatFor(option, now), daysChip(option)]
             .filter(Boolean)
             .join(". ")}

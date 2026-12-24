@@ -154,7 +154,9 @@ export function requestNews(request: ClientRequest, who: string, readerId: strin
         ? `${who} has answered. Ask again whenever you need to.`
         : `${who} has answered. If something is still open, write back here.`;
     case "accepted":
-      return `${who} said yes, and is seeing to it now.`;
+      return request.requestType === "change_request"
+        ? `${who} said yes, and is seeing to it now. If a price goes up, we ask for your yes to it first.`
+        : `${who} said yes, and is seeing to it now.`;
     case "implemented":
       return "It’s done.";
     case "rejected":

@@ -15,8 +15,8 @@ import {
 } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
-import { blockedSaveToastFor } from "@/features/hotels-admin/hotel-form-fields";
 import { useFieldFocus, type FieldFocus } from "@/features/hotels-admin/use-field-focus";
+import { useBlockedSaveToast } from "@/features/hotels-admin/use-sheet-form";
 
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import {
@@ -113,7 +113,7 @@ function failedToast(error: unknown): ToastOptions {
 
 /** The errors on show, each under its field; showing some names the first in a toast and focuses it. */
 function useFormErrors() {
-  const toast = useToast();
+  const sayBlocked = useBlockedSaveToast();
   const [errors, setErrors] = useState<WeddingFieldErrors>({});
   const focus = useFieldFocus<WeddingField>();
   return {
@@ -126,7 +126,7 @@ function useFormErrors() {
       const first = firstFault(found);
       setErrors(found);
       if (!first) return false;
-      toast.show(blockedSaveToastFor(weddingFieldLabel(first), found[first] ?? ""));
+      sayBlocked(weddingFieldLabel(first), found[first] ?? "");
       focus.focusField(first);
       return true;
     },

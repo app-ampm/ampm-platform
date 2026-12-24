@@ -68,6 +68,9 @@ describe("at a desk (Portal-Invites)", () => {
     const paper = within(await screen.findByTestId("invitation-paper"));
     expect(paper.getByText(BRIDE_WORDS)).toBeOnTheScreen();
     await fireEvent.press(paper.getByRole("button", { name: "Approve the suite" }));
+    expect(await screen.findByText(/nothing goes to your guests yet/)).toBeOnTheScreen();
+    expect(sent).toEqual([]);
+    await fireEvent.press(screen.getByTestId("invitation-yes-confirm"));
     await waitFor(() => expect(sent.map(({ body }) => body)).toEqual([{ decision: "approved" }]));
   });
 

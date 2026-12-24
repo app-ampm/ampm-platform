@@ -36,6 +36,8 @@ describe("hotel-profile.errors", () => {
       title: "Check the highlighted fields",
       description: "Fewest nights: Fewest nights is a whole number, from 1 to 60",
       tone: "danger",
+      // It goes once the next save works (D-346).
+      isCorrection: true,
     });
   });
 });

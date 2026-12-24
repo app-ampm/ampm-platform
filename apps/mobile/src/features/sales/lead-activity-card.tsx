@@ -15,6 +15,7 @@ function ActivitySkeleton() {
       gap={3}
       testID="lead-activity-loading"
       accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Loading what has happened"
     >
       <Skeleton shape="text" className="w-40" />

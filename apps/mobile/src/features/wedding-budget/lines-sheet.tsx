@@ -48,6 +48,7 @@ function Choices({ lines, choice: { ticked, tick, isAll, tickAll } }: ChoicesPro
           checked={ticked.has(line.id)}
           onCheckedChange={(isOn) => tick(line.id, isOn)}
           label={line.title}
+          accessibilityLabel={[line.title, lineDetail(line, "function")].filter(Boolean).join(", ")}
           description={[lineDetail(line, "function"), line.estimate && priceText(line.estimate)]
             .filter(Boolean)
             .join(". ")}

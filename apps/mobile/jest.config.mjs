@@ -42,7 +42,7 @@ export default {
     "^@/assets/(.*)$": "<rootDir>/assets/$1",
     "^@/(.*)$": "<rootDir>/src/$1",
     // Lucide's `react-native` export condition points at its ESM build; Jest takes the CommonJS one.
-    "^lucide-react-native$":
-      "<rootDir>/../../node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
+    "^lucide-react-native/icons/(.*)$":
+      "<rootDir>/../../node_modules/lucide-react-native/dist/cjs/icons/$1.js",
   },
 };

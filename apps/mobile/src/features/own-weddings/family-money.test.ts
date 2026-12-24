@@ -54,6 +54,13 @@ describe("the bar in four parts", () => {
     ]);
   });
 
+  it("says approved only of all they approved: once an invoice is out the rest is to pay later", () => {
+    const labels = (payments: Parameters<typeof moneyParts>[1]) =>
+      moneyParts(BUDGET, payments).map(({ label }) => label);
+    expect(labels(NOTHING)[2]).toBe("Approved, ₹38.5 lakh");
+    expect(labels(PAYMENTS)[2]).toBe("To pay later, ₹23.5 lakh");
+  });
+
   it("speaks each amount in full", () => {
     expect(moneyParts(BUDGET, PAYMENTS)[1]).toMatchObject({
       label: "Due now, ₹6.5 lakh",

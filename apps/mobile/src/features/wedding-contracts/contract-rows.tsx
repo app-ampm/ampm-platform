@@ -1,6 +1,7 @@
 import type { WeddingContract } from "@ampm/core";
 import { ListItem } from "@ampm/ui";
-import { View } from "react-native";
+
+import { RowList } from "@/components/row-list";
 
 import { weddingContractHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -17,7 +18,7 @@ export interface ContractRowsProps {
 export function ContractRows({ projectId, contracts }: ContractRowsProps) {
   const link = usePageLink();
   return (
-    <View accessibilityRole="list">
+    <RowList>
       {contracts.map((contract) => (
         <ListItem
           key={contract.id}
@@ -32,6 +33,6 @@ export function ContractRows({ projectId, contracts }: ContractRowsProps) {
           testID={`contract-${contract.id}`}
         />
       ))}
-    </View>
+    </RowList>
   );
 }

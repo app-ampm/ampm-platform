@@ -3,6 +3,8 @@ import { View } from "react-native";
 import type { WeddingBill } from "@ampm/core";
 import { InternalFigure, ListItem, Row, StatusChip } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
+
 import { costText } from "@/features/wedding-budget/budget.format";
 import { weddingBillHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -29,7 +31,7 @@ export interface BillRowsProps {
 export function BillRows({ projectId, bills }: BillRowsProps) {
   const link = usePageLink();
   return (
-    <View accessibilityRole="list">
+    <RowList>
       {bills.map((bill) => (
         <ListItem
           key={bill.id}
@@ -44,6 +46,6 @@ export function BillRows({ projectId, bills }: BillRowsProps) {
           testID={`bill-${bill.id}`}
         />
       ))}
-    </View>
+    </RowList>
   );
 }

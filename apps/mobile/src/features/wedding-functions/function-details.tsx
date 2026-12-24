@@ -1,14 +1,20 @@
-import { endsNextDay, dayOfWeek, type WeddingFunction } from "@ampm/core";
+import {
+  endsNextDay,
+  dayOfWeek,
+  type WeddingFunction,
+  type WeddingProjectStaffView,
+} from "@ampm/core";
 import { InternalPanel, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
 import { ChangeLogistics, ChangeLook, type FunctionPartProps } from "./function-parts";
-import { clockSpan, roomWords } from "./functions.format";
+import { clockSpan, outsideWords, roomWords } from "./functions.format";
 import type { FunctionRights } from "./use-function-permissions";
 
-export interface FunctionDetailsProps extends FunctionPartProps {
+export interface FunctionDetailsProps extends Omit<FunctionPartProps, "projectId"> {
+  readonly wedding: WeddingProjectStaffView;
   readonly rights: Pick<FunctionRights, "canEditLook" | "canEditLogistics">;
 }
 
@@ -22,10 +28,15 @@ function venueFact({ venue, guestEstimate }: WeddingFunction): Pick<FactRow, "va
   return { value: venue.name, detail: lines.length > 0 ? lines.join(". ") : undefined };
 }
 
-function factsOf(fn: WeddingFunction): readonly FactRow[] {
+function factsOf(fn: WeddingFunction, wedding: WeddingProjectStaffView): readonly FactRow[] {
   return [
     { key: "kind", label: "What it is", value: fn.type.name },
-    { key: "day", label: "Day", value: dayOfWeek(fn.functionDate) },
+    {
+      key: "day",
+      label: "Day",
+      value: dayOfWeek(fn.functionDate),
+      detail: outsideWords(fn.functionDate, wedding),
+    },
     {
       key: "times",
       label: "Time",
@@ -62,18 +73,18 @@ function TeamNote({ title, text }: TeamNoteProps) {
  * What is known of a function (TW-35): its facts, then what only the team reads. Creative changes its look
  * here and Hospitality its logistics; everyone else who may edit does so from the page's heading.
  *
- *   <FunctionDetails projectId={wedding.id} fn={fn} rights={rights} />
+ *   <FunctionDetails wedding={wedding} fn={fn} rights={rights} />
  */
-export function FunctionDetails({ projectId, fn, rights }: FunctionDetailsProps) {
+export function FunctionDetails({ wedding, fn, rights }: FunctionDetailsProps) {
   return (
     <>
       <Panel title="The details" testID="function-details">
-        <FactRows items={factsOf(fn)} />
-        {rights.canEditLook ? <ChangeLook projectId={projectId} fn={fn} /> : null}
+        <FactRows items={factsOf(fn, wedding)} />
+        {rights.canEditLook ? <ChangeLook projectId={wedding.id} fn={fn} /> : null}
       </Panel>
       <InternalPanel testID="function-team-notes">
         <TeamNote title="Logistics" text={fn.logisticsNotes} />
-        {rights.canEditLogistics ? <ChangeLogistics projectId={projectId} fn={fn} /> : null}
+        {rights.canEditLogistics ? <ChangeLogistics projectId={wedding.id} fn={fn} /> : null}
         <TeamNote title="Notes" text={fn.internalNotes} />
       </InternalPanel>
     </>

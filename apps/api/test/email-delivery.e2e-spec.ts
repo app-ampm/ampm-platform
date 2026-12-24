@@ -86,7 +86,7 @@ describe("Resend delivery reports (e2e)", () => {
     expect(await prisma.webhookEvent.count({ where: { eventId: { startsWith: TAG } } })).toBe(0);
   });
 
-  it("suppresses a permanently bounced address once and fails its email, whatever the redeliveries", async () => {
+  it("AC-29.6: suppresses a permanently bounced address once and fails its email, whatever the redeliveries", async () => {
     const messageId = `${TAG}-m1@ampmverse.com`;
     const rowId = await sentRow(messageId);
     const body = event("email.bounced", messageId, BOUNCED.toUpperCase(), {
@@ -105,7 +105,7 @@ describe("Resend delivery reports (e2e)", () => {
     ).resolves.toBe(true);
   });
 
-  it("marks a delivered email, suppresses a complaint, and ignores a transient bounce or an open", async () => {
+  it("AC-29.6: marks a delivered email, suppresses a complaint, and ignores a transient bounce or an open", async () => {
     const delivered = `${TAG}-m2@ampmverse.com`;
     const rowId = await sentRow(delivered);
     await report(`${TAG}-2`, event("email.delivered", delivered, `${TAG}-ok@example.com`)).expect(

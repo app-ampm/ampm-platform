@@ -9,6 +9,7 @@ import {
   withKind,
   type FunctionDraft,
 } from "./function-form";
+import { outsideWords } from "./functions.format";
 import { TimesFields } from "./times-fields";
 import type { FunctionForm } from "./use-function-form";
 
@@ -72,6 +73,7 @@ export function WhenFields({
         earliest={datesTentative ? undefined : dateFrom}
         latest={datesTentative ? undefined : dateTo}
         opensAt={dateFrom}
+        helpText={outsideWords(draft.day, { dateFrom, dateTo })}
         errorText={errors.day}
         ref={fieldRef("day")}
         testID="function-day"

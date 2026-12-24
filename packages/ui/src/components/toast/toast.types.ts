@@ -13,10 +13,17 @@ export interface ToastOptions {
    */
   readonly durationMs?: number | undefined;
   readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
+  /**
+   * It asks for something in a form to be put right, as "Check the highlighted fields" does: the next toast takes
+   * its place, whatever the next try came to, and it goes with the pop-up it was about.
+   */
+  readonly isCorrection?: boolean | undefined;
 }
 
 export interface ToastItem extends ToastOptions {
   readonly id: number;
+  /** The pop-up that was over the page as it was shown; null for the page itself. */
+  readonly window: string | null;
 }
 
 export interface ToastViewportProps {

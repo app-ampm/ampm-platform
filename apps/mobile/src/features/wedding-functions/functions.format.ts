@@ -3,9 +3,12 @@ import {
   countWord,
   dayOfWeek,
   formatDay,
+  formatDayRange,
+  isIsoDate,
   type FunctionStatus,
   type FunctionVenue,
   type WeddingFunction,
+  type WeddingProjectStaffView,
 } from "@ampm/core";
 import type { IconName, StatusTone } from "@ampm/ui";
 
@@ -110,6 +113,21 @@ export function roomWords({ capacity }: Room, guests: number | null): string | u
   if (capacity === null) return undefined;
   const holds = holdsWords(capacity);
   return guests !== null && guests > capacity ? `${holds}, fewer than the guests expected` : holds;
+}
+
+/**
+ * That a day isn't one of the wedding's: allowed while its dates are rough, and worth a second look. Undefined for a
+ * day of the wedding, or none.
+ *
+ * @example
+ * outsideWords("2027-04-14", wedding); // "Outside the wedding’s days, 10–12 Apr 2027"
+ */
+export function outsideWords(
+  day: string,
+  { dateFrom, dateTo }: Pick<WeddingProjectStaffView, "dateFrom" | "dateTo">,
+): string | undefined {
+  if (!isIsoDate(day) || (day >= dateFrom && day <= dateTo)) return undefined;
+  return `Outside the wedding’s days, ${formatDayRange(dateFrom, dateTo)}`;
 }
 
 /** "Cancelled on 3 Nov 2026" */

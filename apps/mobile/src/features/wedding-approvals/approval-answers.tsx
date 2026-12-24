@@ -1,8 +1,8 @@
-import { View } from "react-native";
-
 import { useApprovalEvidenceLink } from "@ampm/api-client";
 import type { StaffApproval } from "@ampm/core";
 import { Avatar, ListItem, Stack, Text } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
 
 import { EvidenceButton } from "./evidence-button";
 import { answerLine } from "./tracker.format";
@@ -51,7 +51,7 @@ export function ApprovalAnswers({ approval }: { readonly approval: StaffApproval
     return <Text tone="muted">Nobody answered this version.</Text>;
   }
   return (
-    <View accessibilityRole="list">
+    <RowList>
       {answers.map((answer, index) => (
         <AnswerRow key={answer.id} approvalId={id} answer={answer} isFirst={index === 0} />
       ))}
@@ -66,6 +66,6 @@ export function ApprovalAnswers({ approval }: { readonly approval: StaffApproval
           testID={`answer-${person.id}`}
         />
       ))}
-    </View>
+    </RowList>
   );
 }

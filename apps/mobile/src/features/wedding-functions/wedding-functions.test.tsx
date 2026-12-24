@@ -91,6 +91,14 @@ describe("the Functions tab (TW-34, D-314)", () => {
     expect(screen.queryByTestId("function-add")).toBeNull();
   });
 
+  it("says of a day that isn't one of the wedding's, while its dates are rough", async () => {
+    const late = { ...SANGEET, functionDate: "2027-02-20" };
+    await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), functionRoutes([HALDI, late])).fetch);
+    const day = within(await screen.findByTestId("function-day-2027-02-20"));
+    expect(day.getByText(/^Outside the wedding’s days, /)).toBeOnTheScreen();
+    expect(screen.getAllByText(/^Outside the wedding’s days, /)).toHaveLength(1);
+  });
+
   it("says when they did not load, and when there are none", async () => {
     const down = { ...functionRoutes(), [FUNCTIONS]: () => failure("internal_error", 500) };
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), down).fetch);

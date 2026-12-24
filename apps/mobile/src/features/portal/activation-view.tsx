@@ -2,16 +2,21 @@ import type { ReactNode } from "react";
 
 import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
-import { Card, Screen, ScreenHeader } from "@ampm/ui";
+import { Screen, ScreenHeader } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ActivationGarland } from "./activation-garland";
+import { AppointedView } from "./appointed-view";
 import { EndedView } from "./ended-view";
-import { EnquiriesLink } from "./home-links";
+import { OwnEnquiries } from "./home-links";
+import { StepCard } from "./next-step-card";
 import { PlanCheckout } from "./plan-checkout";
 import { PlanList, PlansOnSale } from "./plan-list";
-import { hasHotelAssistance, termWords } from "./portal.format";
+import { PortalLoading } from "./portal-loading";
+import { termWords } from "./portal.format";
+import { useAgreementStep } from "./use-agreement-step";
+import { useAppointment } from "./use-appointment";
 import { coupleNames } from "./wedding-summary";
 import { WeddingStep } from "./wedding-step";
 
@@ -27,32 +32,41 @@ function useOfferTitle(): string {
   return days ? `Open every hotel for ${termWords(days)}` : "Open every hotel";
 }
 
-/** A client who already holds enquiries without the plan (an agreement, a project). */
-function OwnEnquiries({ me }: { readonly me: MeResponse }) {
-  if (!hasHotelAssistance(me)) return null;
-  return (
-    <Card padding="none" className="px-4 py-1">
-      <EnquiriesLink />
-    </Card>
-  );
+/**
+ * Before hotel discovery is active (CP-11, App-Activate and Portal-Activate). One who said yes to full management is
+ * sold nothing while AMPM sets their wedding up. A client whose plan ended, was paused or cancelled gets the page that
+ * says so and renews it (`EndedView`, D-217).
+ */
+export function ActivationView({ me, tabBar }: ActivationViewProps) {
+  const plan = usePortalPlan().data;
+  const { isPending, isAppointed } = useAppointment();
+  if (plan?.current) return <EndedView me={me} plan={plan} tabBar={tabBar} />;
+  if (isPending) {
+    return (
+      <Screen width="wide" tabBar={tabBar}>
+        <PortalLoading />
+      </Screen>
+    );
+  }
+  if (isAppointed) return <AppointedView me={me} tabBar={tabBar} />;
+  return <PlanOffer me={me} tabBar={tabBar} />;
 }
 
 /**
- * Before hotel discovery is active (CP-11, App-Activate and Portal-Activate): what a month opens, the
- * wedding's details to check (Q2, D-218), then the payment. What AMPM opened to them already, the hotels
- * of a wedding it runs, stands before it (D-311). A client whose plan ended, was paused or
- * cancelled gets the page that says so and renews it (`EndedView`, D-217).
+ * What a month opens, the wedding's details to check (Q2, D-218), then the payment. What AMPM opened to them already,
+ * the hotels of a wedding it runs, stands before it (D-311), and an agreement that waits for their yes comes first.
  */
-export function ActivationView({ me, tabBar }: ActivationViewProps) {
+function PlanOffer({ me, tabBar }: ActivationViewProps) {
   const { isWide } = useWindowClass();
-  const plan = usePortalPlan().data;
   const wedding = useWeddingDetails().data;
   const title = useOfferTitle();
-  if (plan?.current) return <EndedView me={me} plan={plan} tabBar={tabBar} />;
+  const agreement = useAgreementStep();
   const isConfirmed = wedding?.confirmedAt != null;
+  const offered = agreement ? <StepCard {...agreement} /> : null;
   if (!isWide) {
     return (
       <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
+        {offered}
         <ScreenHeader title={title} />
         <WeddingStep />
         {isConfirmed ? <PlanList /> : null}
@@ -67,6 +81,7 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
       width="split"
       header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
     >
+      {offered}
       <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
       <OwnEnquiries me={me} />
     </Screen>
