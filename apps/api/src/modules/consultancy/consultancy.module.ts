@@ -8,6 +8,7 @@ import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { MediaModule } from "../media/media.module.js";
+import { WeddingAboutModule } from "../projects/wedding-about.module.js";
 import { AcceptedProposalsRepository } from "./accepted-proposals.repository.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
@@ -15,6 +16,7 @@ import { EnquiryRaise } from "./enquiry-raise.service.js";
 import { EnquiryReportRepository } from "./enquiry-report.repository.js";
 import { EnquiryReports } from "./enquiry-report.service.js";
 import { EnquiryStaffCreate } from "./enquiry-staff-create.service.js";
+import { EnquiryWedding } from "./enquiry-wedding.service.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import { EnquiriesController } from "./enquiries.controller.js";
@@ -78,6 +80,7 @@ import { VisitDays } from "./visit-days.service.js";
  * events; account resolution reads the CRM `account_contacts` table directly (the recorded D-063 shortcut).
  * A wedding's family approves its proposals through Module I's approvals, which this one registers with
  * and asks (D-317), its hotel's picture beside each through Module N's MediaService (D-318).
+ * A new enquiry joins the wedding it is for, which the projects module's leaf says (WeddingAboutModule, D-347).
  * Who may hold an enquiry comes from the policy kernel (PolicyModule's PrincipalService.staffHolding).
  * PrismaService, the EventBus, ConfigService and the policy/audit kernel are @Global.
  */
@@ -91,6 +94,7 @@ import { VisitDays } from "./visit-days.service.js";
     ServiceAgreementsModule,
     DocumentsModule,
     PolicyModule,
+    WeddingAboutModule,
   ],
   controllers: [
     AssistanceRequestsController,
@@ -113,6 +117,7 @@ import { VisitDays } from "./visit-days.service.js";
     EnquiryCreator,
     EnquiryRaise,
     EnquiryStaffCreate,
+    EnquiryWedding,
     EnquiryWithdrawal,
     EnquiriesRepository,
     EnquiryAssignmentService,

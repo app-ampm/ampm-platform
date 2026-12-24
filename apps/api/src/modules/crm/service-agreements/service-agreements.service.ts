@@ -11,6 +11,7 @@ import {
 } from "@ampm/core";
 
 import { EnquiryLookupService } from "../../consultancy/enquiry-lookup.service.js";
+import { WeddingAbout } from "../../projects/wedding-about.service.js";
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
@@ -51,6 +52,7 @@ export class ServiceAgreementsService {
     private readonly principals: PrincipalService,
     private readonly enquiryLookup: EnquiryLookupService,
     private readonly notices: AgreementNotices,
+    private readonly weddings: WeddingAbout,
   ) {}
 
   async list(
@@ -84,19 +86,21 @@ export class ServiceAgreementsService {
         { path: "serviceTypeId", message: "Unknown or inactive service type" },
       ]);
     }
-    await this.validateCreateReferences(request, category);
-    return toAgreementStaffView(await this.insertAgreement(request, actorId));
+    const projectId = await this.weddingOfNew(request, category);
+    return toAgreementStaffView(await this.insertAgreement(request, projectId, actorId));
   }
 
   /** Insert the draft and its audit row in one transaction (the referential checks have already run). */
   private async insertAgreement(
     request: ServiceAgreementCreateRequest,
+    projectId: string | null,
     actorId: string,
   ): Promise<AgreementRow> {
     return this.prisma.$transaction(async (tx) => {
       const created = await this.agreements.create(
         {
           accountId: request.accountId,
+          projectId,
           serviceTypeId: request.serviceTypeId,
           hotelEnquiryId: request.hotelEnquiryId,
           scopeText: request.scopeText,
@@ -113,6 +117,7 @@ export class ServiceAgreementsService {
           action: "create",
           entityType: "service_agreement",
           entityId: created.id,
+          projectId: created.projectId ?? undefined,
           after: {
             accountId: created.accountId,
             status: created.status,
@@ -136,15 +141,18 @@ export class ServiceAgreementsService {
    * advance another account's enquiry on this agreement, and would leak that enquiry id into this
    * account's CLIENT view. A hotel-assistance agreement with no enquiry stays valid: an active one
    * grants `hotel_assistance` on its own (feature 10.2 e2e, entitlement wiring).
+   *
+   * Answers the wedding the agreement is for (D-347): its enquiry's, even when that is none, and without an
+   * enquiry the client's only one that is not finished.
    */
-  private async validateCreateReferences(
+  private async weddingOfNew(
     request: ServiceAgreementCreateRequest,
     category: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     if (!(await this.agreements.accountExists(request.accountId))) {
       throw errors.validation([{ path: "accountId", message: "Unknown account" }]);
     }
-    if (request.hotelEnquiryId === null) return;
+    if (request.hotelEnquiryId === null) return this.weddings.joinedBy(request.accountId);
     if (category !== "hotel_assistance") {
       throw errors.validation([
         {
@@ -153,15 +161,16 @@ export class ServiceAgreementsService {
         },
       ]);
     }
-    const enquiryAccountId = await this.enquiryLookup.accountIdForEnquiry(request.hotelEnquiryId);
-    if (enquiryAccountId === null) {
+    const enquiry = await this.enquiryLookup.ownerOf(request.hotelEnquiryId);
+    if (enquiry === null) {
       throw errors.validation([{ path: "hotelEnquiryId", message: "Unknown enquiry" }]);
     }
-    if (enquiryAccountId !== request.accountId) {
+    if (enquiry.accountId !== request.accountId) {
       throw errors.validation([
         { path: "hotelEnquiryId", message: "The enquiry belongs to a different account" },
       ]);
     }
+    return enquiry.projectId;
   }
 
   async updateTerms(

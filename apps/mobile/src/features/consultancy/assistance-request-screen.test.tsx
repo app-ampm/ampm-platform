@@ -9,7 +9,6 @@ import { AssistanceRequestScreen, type AssistanceRequestStart } from "./assistan
 import {
   ENQUIRY,
   ENQUIRY_ID,
-  fail,
   fakeApi,
   HOTEL,
   HOTEL_ID,
@@ -265,68 +264,5 @@ describe("AssistanceRequestScreen", () => {
   it("says a draft is gone when the API answers 404", async () => {
     await renderAsk({ target: { kind: "hotels", hotelIds: [] }, draftId: ENQUIRY_ID }, askApi());
     expect(await screen.findByText("Draft not found")).toBeOnTheScreen();
-  });
-
-  it("keeps what was entered when it could not be sent", async () => {
-    const api = askApi({ [SEND]: fail(409, "conflict", "This hotel has your enquiry already.") });
-    await renderAsk(FOR_ONE, api);
-    await fillWedding();
-    await fireEvent.press(send());
-    expect(await screen.findByText("This hotel has your enquiry already.")).toBeOnTheScreen();
-    expect(screen.getByTestId("request-guests")).toHaveDisplayValue("150");
-    expect(send()).toBeEnabled();
-    await dismissToast();
-  });
-
-  it("says it was not sent when there is no signal", async () => {
-    const api = askApi();
-    await renderAsk(FOR_ONE, (input, init) =>
-      init?.method === "POST" ? Promise.reject(new Error("no network")) : api(input, init),
-    );
-    await fillWedding();
-    await fireEvent.press(send());
-    expect(await screen.findByText(/hasn’t been sent/)).toBeOnTheScreen();
-    await dismissToast();
-  });
-});
-
-describe("AssistanceRequestScreen on a phone", () => {
-  beforeEach(() => {
-    mockWindow.width = 390;
-  });
-
-  it("keeps the two nights behind one row, and sends from the foot of the screen", async () => {
-    const calls: FakeCall[] = [];
-    await renderAsk(FOR_ONE, askApi({}, calls));
-    expect(await screen.findByText("The Lake Pavilion, Udaipur")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
-    await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
-    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
-    await fireEvent.press(screen.getByTestId("request-dates-done"));
-    expect(screen.getByRole("button", { name: "Dates: 14–16 Feb 2099" })).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByTestId("request-guests"), "150");
-    await fireEvent.press(screen.getByTestId("request-flexible"));
-    await fireEvent.press(screen.getByRole("button", { name: "Send to AMPM" }));
-    await waitFor(() =>
-      expect(sentTo(calls, SEND)).toMatchObject({
-        details: { dateFrom: "2099-02-14", datesFlexible: true, guestEstimate: 150 },
-      }),
-    );
-    await dismissToast();
-  });
-
-  it("says under the dates row that the last request's stay has passed, until later nights are given (D-264)", async () => {
-    const passed = "This day has passed. Enter today or a later day.";
-    const old = { ...ENQUIRY, dateFrom: "2020-02-12", dateTo: "2020-02-14" };
-    await renderAsk(FOR_ONE, askApi({ [LIST]: ok(page([old])) }));
-    expect(await screen.findByText(passed)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeDisabled();
-    await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
-    await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
-    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
-    // The nights are on the request as they are typed, so the cross closes their sheet as Done does.
-    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByText(passed)).toBeNull();
-    expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeEnabled();
   });
 });

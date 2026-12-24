@@ -22,6 +22,7 @@ import type { Entitlements } from "@ampm/policy";
 import { MediaService } from "../media/media.service.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { WeddingAbout } from "../projects/wedding-about.service.js";
 import type { ClientReach } from "./hotel-list-where.js";
 import { HotelReferencesService } from "./hotel-references.service.js";
 import { HotelSearchIndex } from "./hotel-search-index.service.js";
@@ -63,6 +64,7 @@ export class HotelsService {
     private readonly media: MediaService,
     private readonly references: HotelReferencesService,
     private readonly searchIndex: HotelSearchIndex,
+    private readonly weddings: WeddingAbout,
   ) {}
 
   async list(principal: Principal, query: HotelListQuery): Promise<HotelPage> {
@@ -195,7 +197,8 @@ export class HotelsService {
     const hotel = await this.hotels.findInReach(reach, hotelId);
     if (!hotel) throw errors.notFound(); // cannot save what you cannot see
     const accountId = await this.accountIdOrThrow(userId);
-    const saved = await this.hotels.save(accountId, hotelId, userId);
+    const projectId = await this.weddings.joinedBy(accountId);
+    const saved = await this.hotels.save(accountId, hotelId, userId, projectId);
     const [covers, summaries] = await Promise.all([
       this.media.clientCovers("hotel", [saved.hotel.id], audienceFor(principal)),
       this.cardSummaries(reach, [saved.hotel.id]),

@@ -47,7 +47,7 @@ export class ChatAccess {
     return accountId;
   }
 
-  /** The conversations the action reaches, as a filter; the 404 when none. */
+  /** The conversations the action reaches, as a filter that may match none; the 404 without the right. */
   async reach(principal: Principal, action: ChatAction): Promise<Prisma.ConversationWhereInput> {
     if (principal.type === "client")
       return { accountId: await this.clientAccount(principal, action) };

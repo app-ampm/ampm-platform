@@ -4,7 +4,7 @@ import type { HotelRoomClientView, HotelVenueClientView } from "@ampm/core";
 
 import { Prisma } from "../../generated/prisma/client.js";
 import { hotelFacilities, toCardSummary } from "./hotels.view.js";
-import type { HotelDetailRow } from "./hotels.repository.js";
+import type { HotelDetailRow } from "./hotels.select.js";
 
 type Card = HotelDetailRow["rateCards"][number];
 type Item = Card["items"][number];

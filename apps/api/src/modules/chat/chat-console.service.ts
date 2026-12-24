@@ -10,7 +10,7 @@ const day = (date: Date): string => date.toISOString().slice(0, 10);
 
 /**
  * The staff chat console's reads (TW-98, W4 slice 4d, D-223): its configuration, and the client panel
- * beside a thread. Staff only, and only those whose grants reach live chat; anyone else gets the 404
+ * beside a thread. Staff only, and only those whose role reads live chat; anyone else gets the 404
  * of a route that is not there for them.
  */
 @Injectable()

@@ -1,11 +1,10 @@
-import { useStaffAccess, useStaffEnquiries } from "@ampm/api-client";
+import { useStaffAccess } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button, Columns, InternalPanel, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
-import { EnquiryList } from "@/features/accounts/account-enquiries";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
@@ -18,6 +17,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { stillToSettle, type StillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
+import { WeddingEnquiries } from "./wedding-enquiries";
 import { HoldPanel, OnHoldBanner } from "./wedding-hold";
 import type { WeddingVerb } from "./wedding-moves";
 import { weddingDays, weddingEditHref, weddingHotelsHref } from "./weddings.format";
@@ -114,38 +114,6 @@ function Facts({ wedding }: WeddingProps) {
   );
 }
 
-/** The hotels asked for this wedding, each opening its enquiry; hidden from a role that reads none. */
-function Enquiries({ wedding }: WeddingProps) {
-  const link = usePageLink();
-  const canRead = useStaffAccess().holds("consultancy.enquiries.read");
-  const enquiries = useStaffEnquiries({ projectId: wedding.id }, { enabled: canRead });
-  if (!canRead) return null;
-  const title = "Hotel enquiries";
-  if (enquiries.isError) {
-    return (
-      <SectionError
-        title={title}
-        error={enquiries.error}
-        onRetry={() => void enquiries.refetch()}
-      />
-    );
-  }
-  return (
-    <Panel title={title} testID="wedding-enquiries">
-      {enquiries.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : (
-        <EnquiryList
-          items={enquiries.data.items}
-          hasMore={Boolean(enquiries.data.nextCursor)}
-          linkTo={(enquiryId) => link(`/enquiries/${enquiryId}`)}
-          none="None for this wedding."
-        />
-      )}
-    </Panel>
-  );
-}
-
 /** The team's notes; the server leaves them out for a role that may not read them. */
 function Notes({ wedding }: WeddingProps) {
   if (wedding.internalNotes === undefined) return null;
@@ -187,7 +155,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
           <WeddingTasks wedding={wedding} />
           <WeddingMoney wedding={wedding} />
           <PaidPanel wedding={wedding} />
-          <Enquiries wedding={wedding} />
+          <WeddingEnquiries wedding={wedding} />
           <Notes wedding={wedding} />
         </Stack>
       </Columns>

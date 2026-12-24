@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { EnquiryLookupModule } from "../../consultancy/enquiry-lookup.module.js";
 import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { DocumentsModule } from "../../documents/documents.module.js";
+import { WeddingAboutModule } from "../../projects/wedding-about.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
 import { AgreementLinks } from "./agreement-links.service.js";
 import { AgreementNotices } from "./agreement-notices.js";
@@ -26,10 +27,17 @@ import { ServiceTypesService } from "./service-types.service.js";
  * (hasActiveForEnquiry) through a service call, never by reading this module's tables. The reciprocal
  * read — resolving a `hotel_enquiry`'s owning account when staff draft an agreement against it — comes
  * through EnquiryLookupModule's service, a dependency-light leaf so the two modules do not form a cycle.
+ * Which wedding a new agreement is for comes from another such leaf (WeddingAboutModule, D-347).
  * An agreement signed outside the app keeps its signed copy through Module N's DocumentsService (B→N).
  */
 @Module({
-  imports: [PolicyModule, EnquiryLookupModule, DocumentsModule, NotificationModule],
+  imports: [
+    PolicyModule,
+    EnquiryLookupModule,
+    DocumentsModule,
+    NotificationModule,
+    WeddingAboutModule,
+  ],
   controllers: [
     ServiceAgreementsController,
     ServiceAgreementsClientController,

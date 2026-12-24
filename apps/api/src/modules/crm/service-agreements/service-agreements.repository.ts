@@ -51,6 +51,8 @@ export type AgreementRow = Prisma.ServiceAgreementGetPayload<{ select: typeof AG
 
 export interface AgreementWriteData {
   readonly accountId: string;
+  /** The wedding it is for, or null. */
+  readonly projectId: string | null;
   readonly serviceTypeId: string;
   readonly hotelEnquiryId: string | null;
   readonly scopeText: string;

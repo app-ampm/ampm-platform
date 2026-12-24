@@ -27,12 +27,8 @@ import {
 import type { DestinationDetailRow } from "./hotel-list-where.js";
 import { toStringList } from "./hotel-string-lists.js";
 import { decimalToMoney } from "./hotel-rates.money.js";
-import type {
-  DestinationBrowseRow,
-  HotelDetailRow,
-  HotelRow,
-  SavedHotelRow,
-} from "./hotels.repository.js";
+import type { DestinationBrowseRow } from "./hotels.repository.js";
+import type { HotelDetailRow, HotelRow, SavedHotelRow } from "./hotels.select.js";
 
 /** Venue rows carry only seating columns here (the summary select); the detail passes its richer rows too. */
 type VenueCapacity = { capacityBanquet: number | null; capacityReception: number | null };

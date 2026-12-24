@@ -45,6 +45,20 @@ export class WeddingAbout {
     return this.pick(() => this.weddings.ofAccount(accountId), named);
   }
 
+  /**
+   * The wedding a new record of this client's joins by itself (D-347): the one it is `about` when that is
+   * known, else their only one, of those not finished. A finished wedding takes nothing new, and of several
+   * none is guessed: null, and the team adds the record by hand.
+   */
+  async joinedBy(accountId: string, about?: string | null): Promise<string | null> {
+    if (!(await this.isOn())) return null;
+    const ahead = (await this.weddings.ofAccount(accountId)).filter(
+      ({ status, archivedAt }) => status !== "closed" && archivedAt === null,
+    );
+    const [first, ...others] = about ? ahead.filter(({ id }) => id === about) : ahead;
+    return first && others.length === 0 ? first.id : null;
+  }
+
   /** The weddings of that account its family still reads, by name, for staff to say which one is meant. */
   async choicesOf(accountId: string): Promise<{ readonly id: string; readonly name: string }[]> {
     if (!(await this.isOn())) return [];

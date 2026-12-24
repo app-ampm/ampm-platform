@@ -257,7 +257,7 @@ export const SERVER_RULES: readonly RuleWords[] = [
     group: "server",
     setting: "feature.flags",
     path: WHOLE,
-    name: "Features on trial",
+    name: "Parts of AMPM",
     show: switchesOn,
   },
 ];

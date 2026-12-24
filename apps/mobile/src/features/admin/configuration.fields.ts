@@ -94,7 +94,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "feature.flags": [
     {
       path: FLAG_MAP_PATH,
-      label: "Features on trial",
+      label: "Parts of AMPM",
       kind: "flagMap",
       options: [WEDDINGS_FEATURE],
       optionHelp: {

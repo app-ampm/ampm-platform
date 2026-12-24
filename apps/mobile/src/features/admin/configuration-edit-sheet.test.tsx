@@ -62,7 +62,7 @@ describe("ConfigurationEditSheet", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("switches one feature on trial off, adds another, and saves them all", async () => {
+  it("switches one part of AMPM off, adds another, and saves them all", async () => {
     const captured: Captured = {};
     await renderSheet(
       routedFetch({

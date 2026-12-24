@@ -9,47 +9,18 @@ import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
 import type { PrincipalRepository } from "../../policy/principal.repository.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import type { WeddingAbout } from "../projects/wedding-about.service.js";
+import { makeEnquiryRow } from "./enquiry.fixtures.js";
 import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import { NO_CLIENT_EXTRAS, type EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
+import { EnquiryWedding } from "./enquiry-wedding.service.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { ProposalApprovals } from "./proposal-approvals.service.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
-
-function makeRow(over: Partial<EnquiryRow> = {}): EnquiryRow {
-  return {
-    id: "enq-1",
-    accountId: "acc-1",
-    projectId: null,
-    hotelId: "hot-1",
-    requestedByUserId: "usr-1",
-    assignedUserId: null,
-    serviceAgreementId: null,
-    status: "submitted",
-    dateFrom: new Date("2027-02-14"),
-    dateTo: new Date("2027-02-16"),
-    datesFlexible: false,
-    guestEstimate: 120,
-    roomsRequired: 40,
-    budgetAmountMin: null,
-    budgetAmountMax: null,
-    budgetCurrency: "INR",
-    functionsSummary: null,
-    contactPreference: null,
-    notesClient: null,
-    requestedServices: [],
-    notesInternal: null,
-    submittedAt: new Date(),
-    closedAt: null,
-    outcome: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    ...over,
-  };
-}
 
 function entitlements(over: Partial<Entitlements> = {}): Entitlements {
   return {
@@ -101,8 +72,8 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const enquiries = {
     accountIdForUser: vi.fn(async () => "acc-1"),
     findOpenForAccountHotel: vi.fn(async () => null as EnquiryRow | null),
-    create: vi.fn(async () => makeRow()),
-    findByIdForAccount: vi.fn(async () => makeRow()),
+    create: vi.fn(async () => makeEnquiryRow()),
+    findByIdForAccount: vi.fn(async () => makeEnquiryRow()),
     updateNotesClient: vi.fn(async () => undefined),
     updateStatusFrom: vi.fn(async () => 1),
     listForAccount: vi.fn(async () => ({ rows: [], nextCursor: null })),
@@ -123,6 +94,8 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   };
   const audit = { record: vi.fn(async () => undefined) };
   const weddings = { weddingStates: async () => [] } as unknown as PrincipalRepository;
+  const gate = new ClientWeddingGate(weddings);
+  const about = { joinedBy: async () => "wed-1" } as unknown as WeddingAbout;
   const service = new EnquiriesClientService(
     enquiries as unknown as EnquiriesRepository,
     events as unknown as EnquiryEventsRepository,
@@ -138,6 +111,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       prisma as unknown as PrismaService,
       {} as unknown as EnquiryDraftsRepository,
     ),
+    new EnquiryWedding(about, gate),
     new EnquiryWithdrawal(
       enquiries as unknown as EnquiriesRepository,
       events as unknown as EnquiryEventsRepository,
@@ -146,7 +120,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       { enquiryClosed: vi.fn(async () => undefined) } as unknown as ProposalApprovals,
     ),
     insights as unknown as EnquiryInsightsRepository,
-    new ClientWeddingGate(weddings),
+    gate,
   );
   return { service, enquiries, hotels, bus, events, notices, audit };
 }
@@ -205,14 +179,14 @@ describe("EnquiriesClientService.requestAssistance", () => {
   it("tells the Hotel team about a new enquiry, and only a new one (Flow 2, D-203)", async () => {
     const fresh = build();
     await fresh.service.requestAssistance(client("client", entitlements()), request);
-    expect(fresh.notices.submitted).toHaveBeenCalledWith(makeRow().id);
-    const again = build({ findOpenForAccountHotel: vi.fn(async () => makeRow()) });
+    expect(fresh.notices.submitted).toHaveBeenCalledWith(makeEnquiryRow().id);
+    const again = build({ findOpenForAccountHotel: vi.fn(async () => makeEnquiryRow()) });
     await again.service.requestAssistance(client("client", entitlements()), request);
     expect(again.notices.submitted).not.toHaveBeenCalled();
   });
 
   it("is idempotent: an existing open enquiry for the hotel is returned, not duplicated (AC-26)", async () => {
-    const existing = makeRow({ id: "enq-existing" });
+    const existing = makeEnquiryRow({ id: "enq-existing" });
     const { service, enquiries } = build({
       findOpenForAccountHotel: vi.fn(async () => existing),
     });
@@ -239,7 +213,7 @@ describe("EnquiriesClientService.requestAssistance", () => {
 describe("EnquiriesClientService.withdrawOwn (CP-09)", () => {
   it("closes an active enquiry withdrawn and records a client-visible status event", async () => {
     const { service, enquiries, events, audit } = build({
-      findByIdForAccount: vi.fn(async () => makeRow({ status: "negotiating" })),
+      findByIdForAccount: vi.fn(async () => makeEnquiryRow({ status: "negotiating" })),
     });
     const result = await service.withdrawOwn(client("client", entitlements()), "enq-1");
     // §7 "any → closed", the client's clause (D-229): audited like every §7 move.
@@ -274,7 +248,7 @@ describe("EnquiriesClientService.withdrawOwn (CP-09)", () => {
 
   it("is a 409 with no event when the guarded write moves 0 rows (a lost race)", async () => {
     const { service, events } = build({
-      findByIdForAccount: vi.fn(async () => makeRow({ status: "negotiating" })),
+      findByIdForAccount: vi.fn(async () => makeEnquiryRow({ status: "negotiating" })),
       updateStatusFrom: vi.fn(async () => 0),
     });
     await expect(
@@ -285,14 +259,16 @@ describe("EnquiriesClientService.withdrawOwn (CP-09)", () => {
 
   it("refuses a closed enquiry (409) and a confirmed booking (409), writing nothing", async () => {
     const closed = build({
-      findByIdForAccount: vi.fn(async () => makeRow({ status: "closed", outcome: "declined" })),
+      findByIdForAccount: vi.fn(async () =>
+        makeEnquiryRow({ status: "closed", outcome: "declined" }),
+      ),
     });
     await expect(
       closed.service.withdrawOwn(client("client", entitlements()), "enq-1"),
     ).rejects.toMatchObject({ code: "conflict" });
 
     const confirmed = build({
-      findByIdForAccount: vi.fn(async () => makeRow({ status: "confirmed" })),
+      findByIdForAccount: vi.fn(async () => makeEnquiryRow({ status: "confirmed" })),
     });
     await expect(
       confirmed.service.withdrawOwn(client("client", entitlements()), "enq-1"),

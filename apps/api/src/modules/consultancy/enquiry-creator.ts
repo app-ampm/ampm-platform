@@ -16,6 +16,8 @@ import {
 /** Who an enquiry is for and who raised it: the client themself (CP-07), or staff for them (D-225). */
 export interface EnquirySubmission {
   readonly accountId: string;
+  /** The wedding it is for (D-347), null for none; a draft joins it only as it is sent. */
+  readonly projectId: string | null;
   /** The client user the enquiry is for (`requested_by_user_id`). */
   readonly requesterId: string;
   /** Who submitted it: the requester, or the member of staff raising it on their behalf. */
@@ -89,9 +91,10 @@ export class EnquiryCreator {
    */
   private async rewriteDraft(draft: EnquiryRow, submission: EnquirySubmission) {
     const send = !submission.asDraft;
+    const sent = send ? { projectId: submission.projectId } : null;
     const details = detailsWrite(submission, draft.requestedServices);
     const moved = await this.prisma.$transaction(async (tx) => {
-      const count = await this.drafts.rewrite(draft.id, details, send, submission.actorId, tx);
+      const count = await this.drafts.rewrite(draft.id, details, sent, submission.actorId, tx);
       if (count > 0 && send) await this.recordSubmitted(draft.id, submission, tx);
       return count;
     });
@@ -147,9 +150,10 @@ function detailsWrite(
 }
 
 function buildEnquiryWrite(submission: EnquirySubmission): EnquiryWriteData {
-  const { accountId, requesterId, request, asDraft } = submission;
+  const { accountId, projectId, requesterId, request, asDraft } = submission;
   return {
     accountId,
+    projectId: asDraft ? null : projectId,
     hotelId: request.hotelId,
     requestedByUserId: requesterId,
     status: asDraft ? "draft" : "submitted",

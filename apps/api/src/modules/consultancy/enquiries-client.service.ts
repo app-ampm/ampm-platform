@@ -26,6 +26,7 @@ import { HotelsService } from "../hotels/hotels.service.js";
 import { demoRequestNote } from "./demo-request-note.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
+import { EnquiryWedding } from "./enquiry-wedding.service.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository, NO_CLIENT_EXTRAS } from "./enquiry-insights.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
@@ -53,6 +54,7 @@ export class EnquiriesClientService {
     private readonly logger: AppLogger,
     private readonly notices: EnquiryNotices,
     private readonly creator: EnquiryCreator,
+    private readonly wedding: EnquiryWedding,
     private readonly withdrawal: EnquiryWithdrawal,
     private readonly insights: EnquiryInsightsRepository,
     private readonly weddingGate: ClientWeddingGate,
@@ -89,6 +91,7 @@ export class EnquiriesClientService {
     // One open enquiry per account and hotel (AC-26): an open one comes back rather than a second.
     const { row } = await this.creator.submit({
       accountId,
+      projectId: await this.wedding.forClient(accountId),
       requesterId: userId,
       actorId: userId,
       request,
