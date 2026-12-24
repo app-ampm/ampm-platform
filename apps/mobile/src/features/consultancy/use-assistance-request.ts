@@ -185,8 +185,7 @@ export function useAssistanceRequest(
     if (!body || request.isPending) return;
     request.mutate(body, {
       onSuccess: (result) => after(result, asDraft),
-      onError: () =>
-        toast.show({ title: "We couldn’t send your enquiry. Try again.", tone: "danger" }),
+      onError: (error) => toast.show({ title: notSentTitle(error), tone: "danger" }),
     });
   };
   const isChoosing = state.target.kind === "choose";
@@ -205,6 +204,12 @@ export function useAssistanceRequest(
     isSaving: request.isPending && request.variables?.asDraft === true,
   };
 }
+
+/** Another try helps unless AMPM refused it, such as on a wedding on hold: the page says why (D-347). */
+const notSentTitle = (error: Error): string =>
+  isAppError(error) && error.code === "conflict"
+    ? "We couldn’t send your enquiry"
+    : "We couldn’t send your enquiry. Try again.";
 
 /** Why the last send failed: no connection, or the API's own words. */
 function failureOf(error: Error | null): Pick<AssistanceRequestForm, "isOffline" | "errorText"> {

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../db/prisma.service.js";
-import { DETAIL_HOTEL_SELECT, type HotelDetailRow } from "./hotels.repository.js";
+import { DETAIL_HOTEL_SELECT, type HotelDetailRow } from "./hotels.select.js";
 
 /** The client detail's own columns, plus the status the preview's banner reads. */
 const PREVIEW_SELECT = { ...DETAIL_HOTEL_SELECT, status: true } as const;

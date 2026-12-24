@@ -63,4 +63,16 @@ describe("WeddingAbout (D-315)", () => {
     await expect(about.forAccount("acc", "a")).rejects.toMatchObject({ code: "not_found" });
     expect(read).not.toHaveBeenCalled();
   });
+
+  it("has a new record join the only wedding ahead, one on hold too, and never a finished one (D-347)", async () => {
+    const joined = (rows: readonly Row[], about?: string) =>
+      build(rows).about.joinedBy("acc", about);
+    expect(await joined([finished("last"), wedding("next")])).toBe("next");
+    expect(await joined([wedding("held", { status: "on_hold" })])).toBe("held");
+    expect(await joined([finished("last")])).toBeNull();
+    expect(await joined([wedding("a"), wedding("b")])).toBeNull();
+    expect(await joined([wedding("a"), wedding("b")], "b")).toBe("b");
+    expect(await joined([wedding("a"), finished("last")], "last")).toBeNull();
+    expect(await build([wedding("a")], false).about.joinedBy("acc")).toBeNull();
+  });
 });

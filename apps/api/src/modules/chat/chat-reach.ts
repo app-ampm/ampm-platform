@@ -1,6 +1,7 @@
 import type { ConversationTopic } from "@ampm/core";
-import { decide, decideReach, type Subject } from "@ampm/policy";
+import { decide, decideReach, holdsKeyFor, type Subject } from "@ampm/policy";
 
+import { anyOf } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 
@@ -43,10 +44,12 @@ export function staffCan(
 }
 
 /**
- * The conversations a member of staff reaches for the action, as a filter; null when none. Decided by
- * the engine on each kind of fact the grants can name: every conversation (SA, SM, FA), a topic
- * (Hotel's hotel conversations), the weddings they are a member of (PM, HL, CD, VC), and a topic
- * within them (Guest Relations' guest conversations), so the matrix stays the only source.
+ * The conversations a member of staff reaches for the action, as a filter; null when no role of theirs
+ * holds it. Decided by the engine on each kind of fact the grants can name: every conversation (SA, SM,
+ * FA), a topic (Hotel's hotel conversations), the weddings they are a member of (PM, HL, CD, VC), and a
+ * topic within them (Guest Relations' guest conversations), so the matrix stays the only source. Someone
+ * whose role holds it for its weddings only, on no wedding yet, gets the filter that matches none: their inbox
+ * is empty, and any one conversation is absent.
  */
 export function staffReach(
   principal: Principal,
@@ -71,7 +74,10 @@ export function staffReach(
       }
     }
   }
-  return reach.length > 0 ? { OR: reach } : null;
+  const isHeld = Object.values(TOPIC_SUBJECTS).some((subjects) =>
+    holdsKeyFor(caller, key, { subjects }),
+  );
+  return isHeld ? anyOf(reach) : null;
 }
 
 /** Whether the principal is a client whose §6 row grants the action on their own conversations. */

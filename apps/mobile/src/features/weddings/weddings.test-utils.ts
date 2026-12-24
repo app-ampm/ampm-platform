@@ -1,5 +1,6 @@
 import type {
   MeResponse,
+  WeddingClientRecords,
   WeddingAccountSetup,
   WeddingProjectCounts,
   WeddingProjectStaffView,
@@ -99,6 +100,13 @@ export function setupFixture(overrides: Partial<WeddingAccountSetup> = {}): Wedd
   };
 }
 
+/** Nothing the client has with AMPM is waiting for a wedding. */
+export const NO_RECORDS: WeddingClientRecords = {
+  savedHotels: [],
+  enquiries: [],
+  serviceAgreements: [],
+};
+
 export const COUNTS: WeddingProjectCounts = { comingUp: 1, mine: 0, closing: 0, finished: 0 };
 
 /** A staff `/me` while weddings are switched on, unless `features` says otherwise. */
@@ -149,6 +157,7 @@ export function weddingsApi(
     [`${LIST}/counts`]: () => ok(COUNTS),
     [`${LIST}/${WEDDING_ID}`]: () => ok(weddingFixture()),
     [`${LIST}/${WEDDING_ID}/changes`]: () => ok({ items: [] }),
+    [`${LIST}/${WEDDING_ID}/records`]: () => ok(NO_RECORDS),
     [`${LIST}/${WEDDING_ID}/late`]: () => ok({ tasks: null, payments: null, vendors: null }),
     [`${LIST}/setup/leads`]: () =>
       ok({ items: [{ id: me.principal.userId, name: me.principal.name }, PRIYA] }),

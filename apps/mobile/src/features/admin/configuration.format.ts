@@ -35,8 +35,9 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description: "What is on for everyone to begin with, until they choose for themselves.",
   },
   "feature.flags": {
-    label: "Features on trial",
-    description: "Switches for parts of AMPM still on trial. One that isn’t here is off.",
+    label: "Parts of AMPM",
+    description:
+      "Switches a whole part of AMPM on or off for everyone. One that isn’t here is off.",
   },
   "subscription.policy": {
     label: "When a plan ends",

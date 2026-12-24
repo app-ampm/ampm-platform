@@ -11,7 +11,7 @@ interface FlagRowProps {
   readonly onRemove: (name: string) => void;
 }
 
-/** One feature on trial: its name, a switch, and a button that takes it off the list. */
+/** One part of AMPM: its name, a switch, and a button that takes it off the list. */
 function FlagRow({ row, onToggle, onRemove }: FlagRowProps) {
   return (
     <View className="flex-row items-center justify-between gap-3">

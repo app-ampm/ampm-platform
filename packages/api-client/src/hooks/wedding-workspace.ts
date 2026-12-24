@@ -4,6 +4,7 @@ export * from "./use-weddings"; // wedding projects (D-304)
 export * from "./use-wedding-status"; // start planning, hold, resume (D-307)
 export * from "./use-wedding-people"; // its team, the family's representatives (D-309)
 export * from "./use-wedding-places"; // its hotels, and the venues outside them (D-311)
+export { useAddWeddingRecords, useWeddingOpenRecords } from "./use-wedding-records"; // the client's other records (D-347)
 export * from "./use-wedding-functions"; // its functions, day by day
 export * from "./use-function-programme"; // what happens at one, line by line
 export * from "./use-function-types"; // the kinds of function (TW-93)

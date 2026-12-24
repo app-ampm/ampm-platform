@@ -17,13 +17,27 @@ describe("staffReach", () => {
   it("gives Hotel the hotel conversations, Finance no reply, and Guest Relations only their weddings' guest ones", () => {
     expect(staffReach(staffPrincipal(["HT"]), "create")).toEqual({ OR: [{ topic: "hotel" }] });
     expect(staffReach(staffPrincipal(["FA"]), "create")).toBeNull();
-    expect(staffReach(staffPrincipal(["RG"]), "read")).toBeNull();
     expect(staffReach(staffPrincipal(["RG"], [], [WEDDING]), "read")).toEqual({
       OR: [{ projectId: WEDDING, topic: "guest" }],
     });
     expect(staffReach(staffPrincipal(["PM"], [], [WEDDING]), "update")).toEqual({
       OR: [{ projectId: WEDDING }],
     });
+  });
+});
+
+describe("staffReach on no wedding", () => {
+  it("gives a role that reads its weddings' chats a filter that matches nothing", () => {
+    for (const role of ["PM", "CD", "VC", "RG", "HL"] as const) {
+      expect(staffReach(staffPrincipal([role]), "read")).toEqual({ id: { in: [] } });
+    }
+  });
+
+  it("gives null for an action the role does not hold, and to a role with no chat permission", () => {
+    expect(staffReach(staffPrincipal(["VC"]), "create")).toBeNull();
+    expect(staffReach(staffPrincipal(["VC"], [], [WEDDING]), "create")).toBeNull();
+    const noChat = staffPrincipal([], ["admin.configurations.update:all"], [WEDDING]);
+    expect(staffReach(noChat, "read")).toBeNull();
   });
 });
 

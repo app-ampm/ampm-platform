@@ -5,6 +5,7 @@ import { fireEvent, screen, waitFor } from "../../test/render";
 import { CONVERSATION_ID } from "../chat/chat.fixtures";
 import { weddingFixture } from "../weddings/weddings.test-utils";
 import {
+  BASE,
   consoleApi,
   CONTEXT,
   ME_ID,
@@ -86,6 +87,21 @@ describe("ChatConsoleScreen (TW-98)", () => {
     );
     expect(await screen.findByText("Everyone has an answer")).toBeOnTheScreen();
     expect(screen.getByText("Nobody’s waiting")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["waiting", "Everyone has an answer"],
+    ["mine", "You have no open chats"],
+    ["unassigned", "Every chat has someone"],
+    ["active", "No open chats"],
+    ["closed", "Nothing closed yet"],
+  ] as const)("shows a role on no wedding the ordinary empty %s view", async (view, title) => {
+    const none = () => ok({ items: [], nextCursor: null });
+    const nothing = { [`GET ${BASE}`]: none, [`GET ${WAITING_ONLY}`]: none };
+    const api = consoleApi(staff(["VC"]), [], "ok", nothing);
+    await renderWithApi(<ChatConsoleScreen view={view} />, api);
+    expect(await screen.findByText(title)).toBeOnTheScreen();
+    expect(await screen.findByText("Nobody’s waiting")).toBeOnTheScreen();
   });
 
   it("asks for a choice beside the queue at a desk, and opens it in place of the page", async () => {

@@ -124,6 +124,7 @@ export * from "./design-comments"; // what the two say of one version, some of i
 export * from "./wedding-changes"; // a wedding's large changes and who still has to look (AC-25.2, AC-29.2, D-327)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)
 export * from "./wedding-people"; // the people on a wedding: the team and the two representatives (TW-33, D-309)
+export * from "./wedding-client-records"; // what a client has with AMPM on no wedding yet (TW-31, TW-32, D-347)
 export * from "./wedding-projects"; // wedding projects: list, create, one wedding (TW-30 to TW-32, D-304)
 // W5 slice 5c: the full CP-07 request, several hotels, services, drafts (assistance-requests.ts, D-227).
 export * from "./assistance-requests";

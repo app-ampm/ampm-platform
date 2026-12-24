@@ -41,6 +41,7 @@ export class EnquiryStaffCreate {
         action: "create",
         entityType: "hotel_enquiry",
         entityId: row.id,
+        projectId: row.projectId ?? undefined,
         after,
       });
       await this.notices.openedFor(row.id, requesterId);

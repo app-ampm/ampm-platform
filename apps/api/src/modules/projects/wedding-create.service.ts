@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
-  type ErrorDetail,
   type WeddingProjectCreateRequest,
   type WeddingProjectCreateResponse,
 } from "@ampm/core";
@@ -12,33 +11,19 @@ import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
-import { EnquiryLinks } from "../consultancy/enquiry-links.service.js";
-import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
+import {
+  ClientRecords,
+  linkedCounts,
+  linkFaults,
+  type LinkedRecords,
+} from "./client-records.service.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { nextWeddingCode } from "./wedding-code.js";
 import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
 import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
-
-/** The ids of the account's records a new wedding took with it, by kind. */
-interface LinkedRecords {
-  readonly savedHotelIds: string[];
-  readonly enquiryIds: string[];
-  readonly serviceAgreementIds: string[];
-  readonly bookingMilestones: number;
-}
-
-/** The fault of a ticked record the wedding could not take, or null when it took every one. */
-function untaken(
-  path: string,
-  asked: readonly string[] | undefined,
-  taken: readonly string[],
-): ErrorDetail | null {
-  if ((asked ?? []).every((id) => taken.includes(id))) return null;
-  return { path, message: "One of these is on another wedding or is no longer there. Look again." };
-}
 
 /**
  * Creates a wedding (TW-31, AC-06.1) in one transaction: its code, its record in `setup`, its main hotel
@@ -53,9 +38,8 @@ export class WeddingCreate {
     private readonly weddings: WeddingProjectsRepository,
     private readonly hotels: WeddingHotelsRepository,
     private readonly team: WeddingTeamRepository,
-    private readonly savedHotels: SavedHotelLinks,
-    private readonly enquiries: EnquiryLinks,
-    private readonly agreements: AgreementLinks,
+    private readonly catalogue: SavedHotelLinks,
+    private readonly records: ClientRecords,
     private readonly audit: AuditService,
     private readonly notices: WeddingNotices,
   ) {}
@@ -77,7 +61,7 @@ export class WeddingCreate {
     request: WeddingProjectCreateRequest,
   ): Promise<WeddingProjectCreateRequest> {
     if (request.destinationId || !request.primaryHotelId) return request;
-    const hotel = await this.savedHotels.findHotel(request.primaryHotelId);
+    const hotel = await this.catalogue.findHotel(request.primaryHotelId);
     return { ...request, destinationId: hotel?.destinationId ?? null };
   }
 
@@ -107,12 +91,7 @@ export class WeddingCreate {
       return {
         projectId,
         code,
-        linked: {
-          savedHotels: linked.savedHotelIds.length,
-          enquiries: linked.enquiryIds.length,
-          serviceAgreements: linked.serviceAgreementIds.length,
-          bookingMilestones: linked.bookingMilestones,
-        },
+        linked: linkedCounts(linked),
       };
     });
   }
@@ -161,30 +140,27 @@ export class WeddingCreate {
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<LinkedRecords> {
-    const to = { accountId, projectId, actorId };
     // The main agreement comes along whether or not it was ticked with the rest.
-    const agreementIds = link && [
-      ...link.serviceAgreementIds,
-      ...(primaryServiceAgreementId ? [primaryServiceAgreementId] : []),
-    ];
-    const savedHotelIds = await this.savedHotels.link({ ...to, ids: link?.savedHotelIds }, tx);
-    const { enquiryIds, bookingMilestones } = await this.enquiries.link(
-      { ...to, ids: link?.enquiryIds },
-      tx,
-    );
-    const serviceAgreementIds = await this.agreements.link({ ...to, ids: agreementIds }, tx);
-    const faults = [
-      untaken("link.savedHotelIds", link?.savedHotelIds, savedHotelIds),
-      untaken("link.enquiryIds", link?.enquiryIds, enquiryIds),
-      untaken("link.serviceAgreementIds", link?.serviceAgreementIds, serviceAgreementIds),
-      primaryServiceAgreementId && !serviceAgreementIds.includes(primaryServiceAgreementId)
-        ? { path: "primaryServiceAgreementId", message: "Choose one of this client's agreements" }
-        : null,
-    ].filter((fault) => fault !== null);
+    const choice = link && {
+      ...link,
+      serviceAgreementIds: [
+        ...link.serviceAgreementIds,
+        ...(primaryServiceAgreementId ? [primaryServiceAgreementId] : []),
+      ],
+    };
+    const linked = await this.records.take({ accountId, projectId, actorId }, choice, tx);
+    const faults = linkFaults(link, linked, "link.");
+    if (
+      primaryServiceAgreementId &&
+      !linked.serviceAgreementIds.includes(primaryServiceAgreementId)
+    ) {
+      const message = "Choose one of this client's agreements";
+      faults.push({ path: "primaryServiceAgreementId", message });
+    }
     if (faults.length > 0) throw errors.validation(faults);
     if (primaryServiceAgreementId) {
       await this.weddings.update(projectId, { primaryServiceAgreementId }, actorId, tx);
     }
-    return { savedHotelIds, enquiryIds, serviceAgreementIds, bookingMilestones };
+    return linked;
   }
 }

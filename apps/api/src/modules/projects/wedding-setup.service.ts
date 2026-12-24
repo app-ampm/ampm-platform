@@ -8,9 +8,7 @@ import {
 
 import { isoDay } from "../../db/stored-times.js";
 import { PrincipalService } from "../../policy/principal.service.js";
-import { EnquiryLinks } from "../consultancy/enquiry-links.service.js";
-import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
-import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
+import { ClientRecords } from "./client-records.service.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { LEAD_KEY } from "./wedding-checks.service.js";
 
@@ -23,9 +21,7 @@ import { LEAD_KEY } from "./wedding-checks.service.js";
 export class WeddingSetupService {
   constructor(
     private readonly accounts: WeddingAccountsRepository,
-    private readonly savedHotels: SavedHotelLinks,
-    private readonly enquiries: EnquiryLinks,
-    private readonly agreements: AgreementLinks,
+    private readonly records: ClientRecords,
     private readonly principals: PrincipalService,
   ) {}
 
@@ -41,19 +37,12 @@ export class WeddingSetupService {
   async forAccount(accountId: string): Promise<WeddingAccountSetup> {
     const account = await this.accounts.find(accountId);
     if (!account) throw errors.notFound();
-    const [savedHotels, enquiries, serviceAgreements] = await Promise.all([
-      this.savedHotels.unlinked(accountId),
-      this.enquiries.unlinked(accountId),
-      this.agreements.unlinked(accountId),
-    ]);
     const { id, name, tentativeDateFrom, tentativeDateTo } = account;
     return {
       account: { id, name },
       tentativeDateFrom: tentativeDateFrom ? isoDay(tentativeDateFrom) : null,
       tentativeDateTo: tentativeDateTo ? isoDay(tentativeDateTo) : null,
-      savedHotels,
-      enquiries,
-      serviceAgreements,
+      ...(await this.records.unlinked(accountId)),
     };
   }
 }

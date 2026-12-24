@@ -8,9 +8,12 @@ import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { CrmModule } from "../crm/crm.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
+import { ClientRecords } from "./client-records.service.js";
 import { ClientWeddingsController } from "./client-weddings.controller.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
-import { WeddingAbout } from "./wedding-about.service.js";
+import { LaterRecordsController } from "./later-records.controller.js";
+import { LaterRecords } from "./later-records.service.js";
+import { WeddingAboutModule } from "./wedding-about.module.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingCreate } from "./wedding-create.service.js";
@@ -40,7 +43,8 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
  * feature switch. Creating a wedding links the client's saved hotels, enquiries and agreements through
  * the module that owns each (`SavedHotelLinks`, `EnquiryLinks`, `AgreementLinks`), never by writing their
  * tables; the family's representatives get their sign-in from the client's module the same way
- * (`ClientSignIns`, D-309). Those modules import nothing from this one; the functions module stands on it,
+ * (`ClientSignIns`, D-309). Those modules import nothing from this one but the
+ * leaf that says which wedding a new record joins (`WeddingAboutModule`, D-347); the functions module stands on it,
  * through `WeddingRecords` and `ClientWeddingsService`, and live chat asks `WeddingAbout` which wedding a new
  * conversation is about (D-315). PrismaService, ConfigService and the audit kernel
  * are @Global; ApprovalsModule says whether its key approvals are in, before it gets ready (D-318); PolicyModule gives the staff who may lead a wedding, NotificationModule tells the one who does.
@@ -56,11 +60,13 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     ConsultancyModule,
     CrmModule,
     ServiceAgreementsModule,
+    WeddingAboutModule,
   ],
   controllers: [
     WeddingProjectsController,
     WeddingPeopleController,
     WeddingPlacesController,
+    LaterRecordsController,
     ClientWeddingsController,
   ],
   providers: [
@@ -70,6 +76,8 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingListsRepository,
     WeddingStatusService,
     ClientWeddingsService,
+    ClientRecords,
+    LaterRecords,
     WeddingCreate,
     WeddingSetupService,
     WeddingChecks,
@@ -80,13 +88,12 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingFamilyService,
     WeddingAccountsRepository,
     WeddingRecords,
-    WeddingAbout,
     WeddingPlacesService,
     WeddingHotelsRepository,
     WeddingHotelsService,
     WeddingVenuesRepository,
     WeddingVenuesService,
   ],
-  exports: [ClientWeddingsService, WeddingRecords, WeddingAbout],
+  exports: [ClientWeddingsService, WeddingRecords, WeddingAboutModule],
 })
 export class ProjectsModule {}

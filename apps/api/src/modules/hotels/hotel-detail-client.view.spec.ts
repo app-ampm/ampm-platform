@@ -9,7 +9,7 @@ import {
   toRoomClientView,
   toVenueClientView,
 } from "./hotel-detail-client.view.js";
-import type { HotelDetailRow } from "./hotels.repository.js";
+import type { HotelDetailRow } from "./hotels.select.js";
 
 /* The client detail's rooms, venues, access and food (CP-05; Slice 12). Synthetic data only. */
 

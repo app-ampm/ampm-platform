@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 import { errors } from "../errors";
-import { hotelEnquiryStatus } from "./consultancy";
 import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
-import { serviceAgreementStatus } from "./service-agreements";
 
 /*
  * Contracts for wedding projects as staff work them (Module E, phase 2 slice 1a, D-304): the list
@@ -89,8 +87,9 @@ const DATES_IN_ORDER = {
 };
 
 /**
- * The account's records a new wedding takes with it, by id. Leaving `link` out of the create request
- * takes every one that belongs to no wedding yet; an empty list takes none of that kind.
+ * The account's records a wedding takes, by id: a new one as it is made, or one already there later (D-347).
+ * Leaving `link` out of the create request takes every one that belongs to no wedding yet; an empty list
+ * takes none of that kind.
  */
 export const weddingProjectLinkChoice = z
   .object({
@@ -124,7 +123,7 @@ export type WeddingProjectCreateRequest = z.infer<typeof weddingProjectCreateReq
 /** The same as a form sends it: what has a default may be left out. */
 export type WeddingProjectCreateInput = z.input<typeof weddingProjectCreateRequest>;
 
-/** How many of the account's records the new wedding took with it. */
+/** How many of the account's records the wedding took. */
 export const weddingProjectLinkedCounts = z.object({
   savedHotels: z.number().int().nonnegative(),
   enquiries: z.number().int().nonnegative(),
@@ -294,24 +293,3 @@ export type WeddingAccountOptionList = z.infer<typeof weddingAccountOptionList>;
 /** The staff who may lead a wedding, by name. */
 export const weddingLeadOptionList = z.object({ items: z.array(named) });
 export type WeddingLeadOptionList = z.infer<typeof weddingLeadOptionList>;
-
-/** One account's rough wedding dates, and its records that belong to no wedding yet. */
-export const weddingAccountSetup = z.object({
-  account: named,
-  tentativeDateFrom: isoDate.nullable(),
-  tentativeDateTo: isoDate.nullable(),
-  savedHotels: z.array(z.object({ id: uuid, hotel: named, destinationName: z.string() })),
-  enquiries: z.array(
-    z.object({
-      id: uuid,
-      hotel: named,
-      status: hotelEnquiryStatus,
-      dateFrom: isoDate,
-      dateTo: isoDate,
-    }),
-  ),
-  serviceAgreements: z.array(
-    z.object({ id: uuid, serviceName: z.string(), status: serviceAgreementStatus }),
-  ),
-});
-export type WeddingAccountSetup = z.infer<typeof weddingAccountSetup>;

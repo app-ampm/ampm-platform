@@ -8,6 +8,7 @@ import {
 import { PrismaService } from "../../db/prisma.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
+import type { EnquiryRow } from "../consultancy/enquiries.repository.js";
 import { EnquiryRaise } from "../consultancy/enquiry-raise.service.js";
 import { ChatAccess } from "./chat-access.js";
 import { ChatContextRepository } from "./chat-context.repository.js";
@@ -65,7 +66,7 @@ export class ChatEnquiryService {
   private async link(
     actorId: string,
     row: ConversationRow,
-    enquiry: { readonly id: string; readonly hotelId: string },
+    enquiry: Pick<EnquiryRow, "id" | "hotelId" | "projectId">,
     existing: boolean,
   ): Promise<MessageRow> {
     const id = row.id;
@@ -84,7 +85,13 @@ export class ChatEnquiryService {
       if (!existing) {
         const after = { accountId: row.accountId, hotelId: enquiry.hotelId, status: "submitted" };
         await this.audit.record(
-          { action: "create", entityType: "hotel_enquiry", entityId: enquiry.id, after },
+          {
+            action: "create",
+            entityType: "hotel_enquiry",
+            entityId: enquiry.id,
+            projectId: enquiry.projectId ?? undefined,
+            after,
+          },
           tx,
         );
       }

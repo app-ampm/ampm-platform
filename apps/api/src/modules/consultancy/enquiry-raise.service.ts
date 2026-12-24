@@ -5,6 +5,7 @@ import { canTransition, decide } from "@ampm/policy";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { WeddingAbout } from "../projects/wedding-about.service.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator, type SubmittedEnquiry } from "./enquiry-creator.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
@@ -14,6 +15,7 @@ const CREATE_KEY = "consultancy.enquiries.create";
 /** A client's request, raised by staff for them; `field` names where a refusal points in the caller's form. */
 export interface RaiseForClient {
   readonly accountId: string;
+  /** The wedding the conversation it comes from is about; null when nothing says. */
   readonly projectId: string | null;
   readonly requesterId: string;
   readonly request: HotelEnquiryCreateRequest;
@@ -30,7 +32,7 @@ export interface RaiseForClient {
  * client what the client could open themself: the requester must be an active client of the account
  * holding `hotel_assistance` to write, and the hotel must be in that client's reach, as CP-07 decides for
  * their own request. Then it is submitted exactly as theirs would be (EnquiryCreator), the event naming
- * the member of staff.
+ * the member of staff, on the wedding it is for (D-347).
  */
 @Injectable()
 export class EnquiryRaise {
@@ -39,6 +41,7 @@ export class EnquiryRaise {
     private readonly enquiries: EnquiriesRepository,
     private readonly principals: PrincipalService,
     private readonly hotels: HotelsService,
+    private readonly weddings: WeddingAbout,
   ) {}
 
   async forClient(principal: Principal, raise: RaiseForClient): Promise<SubmittedEnquiry> {
@@ -53,6 +56,7 @@ export class EnquiryRaise {
     });
     return this.creator.submit({
       accountId: raise.accountId,
+      projectId: await this.weddings.joinedBy(raise.accountId, raise.projectId),
       requesterId: raise.requesterId,
       actorId,
       request: raise.request,

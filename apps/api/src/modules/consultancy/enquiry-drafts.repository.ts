@@ -7,11 +7,12 @@ import type { EnquiryWriteData } from "./enquiries.repository.js";
 /** What a draft's rewrite sets: the request's details and services, never whose or which hotel it is. */
 export type EnquiryDetailsWrite = Omit<
   EnquiryWriteData,
-  "accountId" | "hotelId" | "requestedByUserId" | "status" | "submittedAt"
+  "accountId" | "projectId" | "hotelId" | "requestedByUserId" | "status" | "submittedAt"
 >;
 
 /**
- * The writes on a client's draft enquiry (W5 slice 5c, D-227): rewrite it (and send it), or discard it.
+ * The writes on a client's draft enquiry (W5 slice 5c, D-227): rewrite it (and send it, on the wedding
+ * it is for), or discard it.
  * Each is guarded to a live draft in its own WHERE, so a write that raced a send or a discard moves no
  * row (the caller reads 0 as "it moved on") rather than reopening or overwriting a sent enquiry.
  */
@@ -22,7 +23,7 @@ export class EnquiryDraftsRepository {
   async rewrite(
     id: string,
     details: EnquiryDetailsWrite,
-    send: boolean,
+    sent: Pick<EnquiryWriteData, "projectId"> | null,
     actorId: string,
     client: Prisma.TransactionClient | PrismaService = this.prisma,
   ): Promise<number> {
@@ -31,7 +32,7 @@ export class EnquiryDraftsRepository {
       data: {
         ...details,
         requestedServices: [...details.requestedServices],
-        ...(send ? { status: "submitted", submittedAt: new Date() } : {}),
+        ...(sent ? { ...sent, status: "submitted", submittedAt: new Date() } : {}),
         updatedBy: actorId,
       },
     });

@@ -24,6 +24,7 @@ import { HotelsService } from "../hotels/hotels.service.js";
 import { demoRequestNote } from "./demo-request-note.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
+import { EnquiryWedding } from "./enquiry-wedding.service.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
@@ -44,6 +45,7 @@ export class AssistanceRequestsService {
     private readonly enquiries: EnquiriesRepository,
     private readonly drafts: EnquiryDraftsRepository,
     private readonly creator: EnquiryCreator,
+    private readonly wedding: EnquiryWedding,
     private readonly hotels: HotelsService,
     private readonly serviceTypes: ServiceTypesService,
     private readonly config: ConfigService,
@@ -70,10 +72,13 @@ export class AssistanceRequestsService {
     for (const hotelId of body.hotelIds) {
       await this.hotels.requireHotelInReach(reach, hotelId);
     }
+    // A draft is for no wedding yet: it joins theirs as it is sent.
+    const projectId = body.asDraft ? null : await this.wedding.forClient(accountId);
     const items: AssistanceRequestItem[] = [];
     for (const hotelId of body.hotelIds) {
       const { row, existing } = await this.creator.submit({
         accountId,
+        projectId,
         requesterId: userId,
         actorId: userId,
         request: { ...body.details, hotelId },

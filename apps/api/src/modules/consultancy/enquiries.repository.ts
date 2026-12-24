@@ -47,6 +47,8 @@ export type EnquiryRow = Prisma.HotelEnquiryGetPayload<{ select: typeof ENQUIRY_
 
 export interface EnquiryWriteData {
   readonly accountId: string;
+  /** The wedding it is for, or null. */
+  readonly projectId: string | null;
   readonly hotelId: string;
   readonly requestedByUserId: string;
   readonly status: HotelEnquiryStatus;
@@ -110,6 +112,7 @@ export class EnquiriesRepository {
     return client.hotelEnquiry.create({
       data: {
         accountId: data.accountId,
+        projectId: data.projectId,
         hotelId: data.hotelId,
         requestedByUserId: data.requestedByUserId,
         status: data.status,

@@ -10,6 +10,7 @@ import { makeEnquiryRow } from "./enquiry.fixtures.js";
 
 const SUBMISSION: EnquirySubmission = {
   accountId: "acc-1",
+  projectId: "wed-1",
   requesterId: "usr-1",
   actorId: "usr-1",
   summary: null,
@@ -60,6 +61,8 @@ describe("EnquiryCreator drafts (W5 slice 5c)", () => {
     expect(result.existing).toBe(false);
     expect(enquiries.create).toHaveBeenCalledWith(
       expect.objectContaining({
+        // A draft is its client's alone, so it is on no wedding until it is sent (D-347).
+        projectId: null,
         status: "draft",
         submittedAt: null,
         requestedServices: ["negotiation"],
@@ -81,7 +84,7 @@ describe("EnquiryCreator drafts (W5 slice 5c)", () => {
     expect(drafts.rewrite).toHaveBeenCalledWith(
       "draft-1",
       expect.objectContaining({ requestedServices: ["negotiation"] }),
-      true,
+      { projectId: "wed-1" },
       "usr-1",
       expect.anything(),
     );
@@ -101,7 +104,7 @@ describe("EnquiryCreator drafts (W5 slice 5c)", () => {
     expect(drafts.rewrite).toHaveBeenCalledWith(
       "draft-1",
       expect.objectContaining({ requestedServices: ["site_visit"] }),
-      false,
+      null,
       "usr-1",
       expect.anything(),
     );

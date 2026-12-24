@@ -9,7 +9,7 @@ import {
 import type { Prisma } from "../../generated/prisma/client.js";
 import { toStringList } from "./hotel-string-lists.js";
 import { toVenueLayouts } from "./hotel-venue-layouts.js";
-import type { HotelDetailRow } from "./hotels.repository.js";
+import type { HotelDetailRow } from "./hotels.select.js";
 
 /*
  * The client hotel detail's rooms, venues, access and food (CP-05; Slice 12). Each return type is the
