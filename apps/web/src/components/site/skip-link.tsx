@@ -18,9 +18,7 @@ export function SkipLink({ words = SITE_COPY.skipToContent }: { readonly words?:
         "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:px-5 focus:py-2",
       )}
     >
-      <span className={buttonLabelStyles({ variant: "night", size: "sm" })}>
-        {words}
-      </span>
+      <span className={buttonLabelStyles({ variant: "night", size: "sm" })}>{words}</span>
     </a>
   );
 }
