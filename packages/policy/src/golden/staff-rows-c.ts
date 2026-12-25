@@ -68,8 +68,8 @@ export const STAFF_ROWS_5_11_TO_5_15: readonly GoldenRow[] = [
     HL: assigned("R"),
   }),
   row(293, "5.12", "Headcounts", {
-    SA: "R",
-    PM: assigned("R"),
+    SA: "CR",
+    PM: assigned("CR"),
     VC: assigned("R"),
     RG: assigned("R"),
     HL: assigned("R"),

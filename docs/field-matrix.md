@@ -31,15 +31,15 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
-| L — Menus and food service | 4 | 35 | 17 | 22 | 0 |
+| L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **136** | **1491** | **579** | **628** | **156** |
+| **Total** | **136** | **1501** | **589** | **628** | **156** |
 
-Fields by visibility class: INTERNAL 643, CLIENT 595, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 653, CLIENT 595, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2230,14 +2230,24 @@ Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default 
 
 ### `menu_headcounts`
 
-Created at stage: **Planning (given to the hotel, slice 4d)** · Default editor: PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-24 · what was told, as it was told; the expected numbers are counted from the guests' answers and stored nowhere (D-378)
+Created at stage: **Planning** · Default editor: PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-24 · what was told, as it was told, and never changed; new numbers are a new row (D-381). The expected numbers are counted from the guests' answers and stored nowhere (D-378)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `function_id` (FK) | references functions |  | PM (a); SA | INTERNAL | At creation | — |
-| `dietary_category` | string, up to 255 characters |  | PM (a); SA | INTERNAL | At creation | — |
-| `guaranteed_count` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | Never moved by an answer; the difference since is reported |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding; for one that is off only zeros, and only when it had numbers |  | PM (a); SA | INTERNAL | At creation | — |
+| `guaranteed_count` | the sum of what they eat |  | SYS | INTERNAL | At creation | Never moved by an answer; the difference since is worked out at each read |
+| `veg` | integer, 0 or more; without the Jain and the vegan |  | PM (a); SA | INTERNAL | At creation | — |
+| `non_veg` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `jain` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `vegan` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `eggetarian` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `other_food` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `food_unknown` | integer, 0 or more: nobody has asked what they eat |  | PM (a); SA | INTERNAL | At creation | — |
+| `children` | integer, 0 or more; with the infants no more than the guests |  | PM (a); SA | INTERNAL | At creation | — |
+| `infants` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | — |
+| `given_to` | string, 1 to 120 characters: who was told |  | PM (a); SA | INTERNAL | At creation | — |
 | `given_at` | timestamp (UTC) |  | SYS | INTERNAL | At creation | — |
 | `given_by` (FK) | references users |  | SYS | INTERNAL | At creation | — |
 

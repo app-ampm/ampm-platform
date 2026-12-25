@@ -7590,6 +7590,34 @@
     ]
   },
   {
+    "id": "menus.headcounts.create:all",
+    "module": "menus",
+    "resource": "headcounts",
+    "action": "create",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Headcounts",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "menus.headcounts.create:assigned",
+    "module": "menus",
+    "resource": "headcounts",
+    "action": "create",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Headcounts (assigned)",
+    "sourceRoles": [
+      "PM"
+    ]
+  },
+  {
     "id": "menus.headcounts.read:all",
     "module": "menus",
     "resource": "headcounts",

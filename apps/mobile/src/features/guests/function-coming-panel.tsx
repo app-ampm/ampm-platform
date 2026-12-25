@@ -3,6 +3,7 @@ import { Button } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { FunctionGiven } from "@/features/given-numbers/function-given";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { guestsHref } from "./guests.format";
@@ -54,6 +55,7 @@ export function FunctionComingPanel({ projectId, functionId }: FunctionComingPan
           { key: "no-reply", label: "To answer", value: String(fn.noReply) },
         ]}
       />
+      <FunctionGiven projectId={projectId} functionId={functionId} />
     </Panel>
   );
 }

@@ -364,7 +364,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| design_items: briefing → in_progress → review → approved; design_versions, menu_versions, invitation_versions: draft → shared → approved, revision_requested, superseded; approvals as in flow 4 | Version shared (approvers); comment added (author or client, per is_internal); decision (author, PM) | Internal comments are never shown to the client (A-20). Menu approval also freezes the guaranteed headcount sent to the caterer (data-model §14). Approving an invitation version does not send it; distribution is a separate, RSVP-team action (flow 7). | TW-40, TW-35, TW-41, CP-28, CP-29, CP-34, CP-30, CP-35 |
+| design_items: briefing → in_progress → review → approved; design_versions, menu_versions, invitation_versions: draft → shared → approved, revision_requested, superseded; approvals as in flow 4 | Version shared (approvers); comment added (author or client, per is_internal); decision (author, PM) | Internal comments are never shown to the client (A-20). The numbers given to the hotel or the caterer are fixed when a person gives them, whether the menu is approved or not (data-model §14, D-381). Approving an invitation version does not send it; distribution is a separate, RSVP-team action (flow 7). | TW-40, TW-35, TW-41, CP-28, CP-29, CP-34, CP-30, CP-35 |
 
 Acceptance mapping: SPEC §12 "approval refers to exact design or menu version; revisions do not overwrite it".
 

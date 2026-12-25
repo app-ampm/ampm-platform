@@ -16,6 +16,7 @@ import { keepSampleFiles } from "../src/modules/demo/sample-files.js";
 import { restoreSampleWedding } from "../src/modules/demo/sample-wedding.js";
 import { LocalStorageAdapter } from "../src/storage/local.adapter.js";
 import { seedConsultancyDemo } from "./seed-consultancy.js";
+import { seedGivenNumbers } from "./seed-given-numbers.js";
 import { seedHotels } from "./seed-hotels.js";
 import { seedHotelSubresources } from "./seed-hotel-subresources.js";
 import { seedLeads } from "./seed-leads.js";
@@ -217,6 +218,7 @@ async function main(): Promise<void> {
   await seedWeddingInvitations(prisma, wedding);
   await seedWeddingGuests(prisma, wedding);
   await seedWeddingMenus(prisma, wedding);
+  await seedGivenNumbers(prisma, wedding);
   await seedWeddingPapers(prisma, wedding);
   await seedWeddingTasks(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).

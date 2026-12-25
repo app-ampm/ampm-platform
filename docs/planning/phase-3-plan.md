@@ -122,7 +122,7 @@ Tables: `menus`, `menu_versions`, `menu_items`, `menu_headcounts`.
 | 4a, built | Menus in the API: versions, dishes, sharing and approval, and expected numbers by food choice for each function. Also who cooks, what a plate costs for those with a part in the budget, and the menus among the work a large change touches. (TW-35; D-378) | AC-11.1 for menus |
 | 4b, built | The team's pages for menus: a wedding's menus, each of them course by course with its versions, and the menus on a function's own page. New and changed dishes are marked in gold, and guests with nothing marked for them are warned of. It has no board, so it follows the family's (App-Menu, Portal-Menu). (TW-35; D-379) | AC-08.1 and AC-09.1 for menus, on screen |
 | 4c, built | The family's menus: every dish of the versions they were shown, with what changed in gold, and their yes, changes or no. A menu stands on its function's page and in Approvals too, and a demo's sample wedding has three. No comments: the permission matrix gives none for menus, so "Ask for changes" carries their words. (CP-34; D-380) | AC-09.1 for menus, as the family reads it |
-| 4d | Numbers given to the hotel: fixed on the day they are given, with what has changed since, and a file to send. | AC-09.6; AC-11.1, the guaranteed count |
+| 4d, built | Numbers given to the hotel: fixed on the day they are given, with what has changed since, and an Excel file to send. The Project Manager and the Super Admin give them; everybody who reads headcounts sees them. (TW-35, TW-52; D-381) | AC-09.6; AC-11.1, the guaranteed count |
 
 ### Module 5 · Rooms
 
@@ -218,6 +218,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4a | Headcounts belong to a menu version. | They belong to the function. A menu shows its function's numbers. |
 | 4a | The menu has no price for a plate. | Add one, for the team only, that can link to a budget line. |
 | 4c | The board shows Jain and nut-free counts; the wireframe keeps counts for the team. | The family sees dishes and their food marks, not the counts. |
+| 4d | The tests say that approving a menu fixes its headcount. | A person gives the numbers, when they tell the hotel. A yes to a menu moves no number. |
 | 5b | The board shows wing, floor and "kept for the couple"; the table has none of them. | Wing and floor as text, and a mark for a room kept back. The room number stays optional. |
 | 5c | The board has a "Fill the rest for me" button; AMPM said allocation is not automatic (Q19). | Leave the button out. |
 | 5d | "Send to hotel" has no channel. | Download the file, then mark it as given, with who and when. |

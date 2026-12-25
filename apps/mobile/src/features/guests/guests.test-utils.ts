@@ -11,6 +11,7 @@ import type {
 } from "@ampm/core";
 
 import { ok, type Route } from "../../test/api";
+import { numbersFixture } from "../given-numbers/given-numbers.fixtures";
 import {
   OTHER_WEDDING_ID,
   WEDDING_ID,
@@ -260,6 +261,7 @@ const THE_LIST: Readonly<Record<string, Route>> = {
   [`${HOUSEHOLDS}/options`]: () => ok(optionsFixture()),
   [`${WEDDING}/guests/functions`]: () => ok({ changed: 2 }),
   [`${WEDDING}/guests/headcount`]: () => ok(headcountFixture()),
+  [`${WEDDING}/given-numbers`]: () => ok({ functions: [numbersFixture({ id: HALDI_ID })] }),
   [`${WEDDING}/guests/headcount/needs`]: () =>
     ok({
       guests: [

@@ -4,6 +4,7 @@ import { useGuestHeadcount, useMe } from "@ampm/api-client";
 import type { FunctionHeadcount, GuestHeadcount } from "@ampm/core";
 import { EmptyState, Grid, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
+import { GivenNumbersPanel } from "@/features/given-numbers/given-numbers-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -49,7 +50,7 @@ interface FunctionsProps {
   readonly functions: readonly FunctionHeadcount[];
 }
 
-/** A card for each function, then what those who come need, for the few who may read it. */
+/** A card for each function, what the hotel was told of each, then what those who come need, for the few who may read it. */
 function Functions({ projectId, functions }: FunctionsProps) {
   const { needs } = useGuestPermissions();
   if (functions.length === 0) {
@@ -69,6 +70,7 @@ function Functions({ projectId, functions }: FunctionsProps) {
           <FunctionHeadcountCard key={fn.id} projectId={projectId} fn={fn} />
         ))}
       </Grid>
+      <GivenNumbersPanel key={projectId} projectId={projectId} />
       {needs.canRead ? <HeadcountNeedsPanel projectId={projectId} functions={functions} /> : null}
     </Stack>
   );

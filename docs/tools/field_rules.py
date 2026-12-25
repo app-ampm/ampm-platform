@@ -1416,10 +1416,23 @@ TABLES["menu_items"] = T(
     marks=F(validation="subset of jain, vegan, gluten_free, contains_nuts, each once; no jain or vegan on a dish that is not vegetarian"),
 )
 TABLES["menu_headcounts"] = T(
-    "Planning (given to the hotel, slice 4d)", "PM (a); SA", "INTERNAL", required=["function_id", "dietary_category", "guaranteed_count", "given_at", "given_by"],
+    "Planning", "PM (a); SA", "INTERNAL",
+    required=["project_id", "function_id", "guaranteed_count", "veg", "non_veg", "jain", "vegan", "eggetarian", "other_food", "food_unknown", "children", "infants", "given_to", "given_at", "given_by"],
     assumptions="A-7 (Q7), GP-24",
-    note="what was told, as it was told; the expected numbers are counted from the guests' answers and stored nowhere (D-378)",
-    guaranteed_count=F(validation="integer, 0 or more", automation="Never moved by an answer; the difference since is reported"),
+    note="what was told, as it was told, and never changed; new numbers are a new row (D-381). The expected numbers are counted from the guests' answers and stored nowhere (D-378)",
+    project_id=F(editor=SYS),
+    function_id=F(validation="a function of the same wedding; for one that is off only zeros, and only when it had numbers"),
+    guaranteed_count=F(editor=SYS, validation="the sum of what they eat", automation="Never moved by an answer; the difference since is worked out at each read"),
+    veg=F(validation="integer, 0 or more; without the Jain and the vegan"),
+    non_veg=F(validation="integer, 0 or more"),
+    jain=F(validation="integer, 0 or more"),
+    vegan=F(validation="integer, 0 or more"),
+    eggetarian=F(validation="integer, 0 or more"),
+    other_food=F(validation="integer, 0 or more"),
+    food_unknown=F(validation="integer, 0 or more: nobody has asked what they eat"),
+    children=F(validation="integer, 0 or more; with the infants no more than the guests"),
+    infants=F(validation="integer, 0 or more"),
+    given_to=F(validation="string, 1 to 120 characters: who was told"),
     given_at=F(editor=SYS), given_by=F(editor=SYS),
 )
 

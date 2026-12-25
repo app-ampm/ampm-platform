@@ -62,6 +62,8 @@ export { isVendorWordStale, vendorDayWarnings, vendorOverDays } from "./vendor-d
 export type { VendorDays } from "./vendor-days";
 export { compareMenus } from "./menu-changes";
 export type { ComparedCourse, ComparedDish, ComparedMenu, DishChange } from "./menu-changes";
+export { eating, platesSince } from "./plate-changes";
+export type { PlateChange } from "./plate-changes";
 export {
   unconfirmedWorks,
   vendorsToRemindOf,
