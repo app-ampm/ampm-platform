@@ -1,3 +1,5 @@
+import { formRound } from "@ampm/ui/testing";
+
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
@@ -105,6 +107,13 @@ describe("one request, for the team (TW-42, D-321)", () => {
       ["POST", "status", { status: "answered", message: "Yes, at the west gate." }],
     ]);
     expect(screen.getByTestId("request-answer-words")).toHaveProp("value", "");
+  });
+
+  it("keeps all its buttons with the box, for a phone's keyboard", async () => {
+    await open();
+    const form = within(formRound(await screen.findByTestId("request-answer-words")));
+    expect(form.getAllByRole("button").length).toBeGreaterThan(1);
+    expect(form.getByTestId("request-answer-answered")).toBeOnTheScreen();
   });
 
   it("writes to the family without moving it", async () => {

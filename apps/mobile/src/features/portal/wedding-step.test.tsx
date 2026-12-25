@@ -1,5 +1,7 @@
+import { formRound } from "@ampm/ui/testing";
+
 import { renderWithApi } from "../../test/api";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ME_LOCKED, WEDDING, jsonResponse, portalApi, renderPortal } from "./portal.fixtures";
 import type * as RouterStub from "./portal.test-router";
 import { WeddingDetailsScreen } from "./wedding-details-screen";
@@ -58,6 +60,8 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     // What the enquiry said is already filled in.
     expect(screen.getByDisplayValue("Udaipur")).toBeOnTheScreen();
     expect(screen.getByTestId("wedding-submit")).toBeDisabled();
+    const form = within(formRound(screen.getByTestId("wedding-bride")));
+    expect(form.getByTestId("wedding-submit")).toBeOnTheScreen();
     expect(screen.getByTestId("wedding-needed")).toHaveTextContent(
       /the bride’s name, the groom’s name/,
     );

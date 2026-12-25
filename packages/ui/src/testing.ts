@@ -8,3 +8,4 @@
  *   await renderWithProviders(<LeadsStageTiles … />);
  */
 export { DEEP_PEACOCK, drawSurfaces, GOLD, MIDNIGHT } from "./test/surfaces";
+export { formRound } from "./test/form-round";

@@ -5,6 +5,7 @@ import {
   Button,
   DateInput,
   FilterChip,
+  FormArea,
   Input,
   Row,
   SegmentedControl,
@@ -55,10 +56,10 @@ export function FormCard({ title, description, children, testID, ...actions }: F
   return (
     <Panel title={title} testID={testID}>
       {description ? <Text tone="muted">{description}</Text> : null}
-      <Stack gap={4}>
+      <FormArea gap={4}>
         {children}
         <FormActions {...actions} />
-      </Stack>
+      </FormArea>
     </Panel>
   );
 }

@@ -1,9 +1,10 @@
-import { useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
+import type { ReactNode } from "react";
 import { useWindowDimensions, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { spacingPx } from "@ampm/tokens";
 
+import { FormArea } from "../form-area";
 import { Stack } from "../layout";
 import { Screen } from "../screen";
 import { Text } from "../text";
@@ -62,22 +63,20 @@ function SignInHeading({ title, subtitle, steps, audience }: HeadingProps) {
 }
 
 interface SignInColumnProps extends HeadingProps, Pick<SignInLayoutProps, "children" | "aside"> {
-  /** Round the form, for the page to keep its button above the keyboard. */
-  readonly formRef: RefObject<ComponentRef<typeof View> | null>;
   /** A part's test ID, after the page's own. */
   readonly part: (name: string) => string | undefined;
 }
 
 /** The heading, the form and what follows it. */
-function SignInColumn({ children, aside, formRef, part, ...heading }: SignInColumnProps) {
+function SignInColumn({ children, aside, part, ...heading }: SignInColumnProps) {
   const mode = useSignInLayoutMode();
   return (
     <View className={signInColumnStyles({ mode })} testID={part("column")}>
       <SignInHeading {...heading} />
       {children ? (
-        <View ref={formRef} className={signInFieldsStyles} testID={part("fields")}>
+        <FormArea showsFromTop className={signInFieldsStyles} testID={part("fields")}>
           {children}
-        </View>
+        </FormArea>
       ) : null}
       {aside ? (
         <Stack gap={3} testID={part("aside")}>
@@ -95,7 +94,7 @@ function SignInColumn({ children, aside, formRef, part, ...heading }: SignInColu
  * 1024 it stands beside the form. The tree is the same at every width, so the form keeps what was typed
  * when a tablet turns or a window is resized. Content that changes with the arrangement (a code's cells)
  * reads `useSignInLayoutMode`. While somebody types in the form, a phone shows it down to its button above
- * the keyboard (`Screen`'s `formRef`).
+ * the keyboard (`FormArea`).
  *
  *   <SignInLayout
  *     audience="client"
@@ -119,10 +118,9 @@ export function SignInLayout({
   const mode = useSignInLayoutMode();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const form = useRef<ComponentRef<typeof View>>(null);
   const part = (name: string) => (screen.testID ? `${screen.testID}-${name}` : undefined);
   return (
-    <Screen edges="bleed" contentClassName={signInContentStyles} formRef={form} {...screen}>
+    <Screen edges="bleed" contentClassName={signInContentStyles} {...screen}>
       <View
         className={signInFrameStyles({ mode })}
         // Beside each other, both sides fill at least the window: a measured height, so a style.
@@ -135,7 +133,7 @@ export function SignInLayout({
           style={{ paddingBottom: insets.bottom + spacingPx[mode === "split" ? "12" : "8"] }}
           testID={part("form")}
         >
-          <SignInColumn {...heading} audience={audience} aside={aside} formRef={form} part={part}>
+          <SignInColumn {...heading} audience={audience} aside={aside} part={part}>
             {children}
           </SignInColumn>
         </View>

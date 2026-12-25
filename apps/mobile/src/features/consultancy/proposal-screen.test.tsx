@@ -140,7 +140,8 @@ describe("ProposalScreen (CP-10)", () => {
     mockWindow.width = 1440;
     await renderProposal(proposalApi(SHARED_PROPOSAL));
     const paper = within(await screen.findByTestId(`proposal-${PROPOSAL_ID}`));
-    expect(paper.getByRole("link", { name: "Accept this proposal" })).toBeOnTheScreen();
+    // Offered once the plan has answered too.
+    expect(await paper.findByRole("link", { name: "Accept this proposal" })).toBeOnTheScreen();
     expect(paper.getByText("If you say yes")).toBeOnTheScreen();
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-comment-field")).toBeOnTheScreen();

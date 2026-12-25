@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from "react";
 import { View, type ViewProps } from "react-native";
 
 import { cn } from "../../lib/cn";
@@ -15,6 +16,7 @@ export interface StackProps extends ViewProps {
   readonly align?: Align | undefined;
   readonly justify?: Justify | undefined;
   readonly className?: string;
+  readonly ref?: Ref<ComponentRef<typeof View>> | undefined;
 }
 
 /** Vertical flow with a spacing step between children: `<Stack gap={4}>`. */

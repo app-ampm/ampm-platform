@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, type ComponentRef, type RefObject } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useRef,
+  type ComponentRef,
+  type RefObject,
+} from "react";
 import {
   Keyboard,
   Platform,
@@ -12,99 +19,41 @@ import {
   type View as NativeView,
 } from "react-native";
 
+import {
+  scrollToKeep,
+  scrollToShow,
+  type FormBox,
+  type Typing,
+  type View,
+} from "./typed-field-scroll";
 import { useReducedMotion } from "./use-reduced-motion";
 
-/** A box in a scrolling list: how far down the content it starts, and how tall it is. */
-interface Box {
-  readonly y: number;
-  readonly height: number;
-}
-
-/** How far the list is scrolled, and how much of it shows. */
-interface View {
-  readonly offset: number;
-  readonly viewport: number;
-  /** How much of that something hides at the top: the strip behind the phone's clock. */
-  readonly above?: number;
-}
-
-/** The box being typed in, and the form it is in when the page names one (`TypedFieldInViewOptions`). */
-interface Typing {
-  readonly field: Box;
-  readonly form: Box | null;
-}
-
-/** Kept clear between the box and the fold, so its edge shows. */
-const CLEAR = 16;
-
-/** Less of a box than this past the fold is only the space under its last line: that line still shows. */
-const UNDER_LAST_LINE = 16;
-
-const holds = (form: Box, { y, height }: Box): boolean =>
-  y >= form.y && y + height <= form.y + form.height;
-
-/** How far past the fold a box reaches; nothing, or less, when it shows to its foot. */
-const pastFold = (box: Box, { offset, viewport }: View): number =>
-  box.y + box.height - (offset + viewport);
-
-/**
- * How far to scroll so a box below the fold shows whole, or from its top when it is taller than the
- * room; null when it shows already, or before the list is measured. The scroll view itself stops at the
- * end of its content.
- */
-export function scrollToReveal(box: Box, view: View): number | null {
-  if (view.viewport <= 0) return null;
-  const top = view.offset + (view.above ?? 0);
-  const down = Math.min(pastFold(box, view) + CLEAR, box.y - CLEAR - top);
-  return down > 0 ? view.offset + down : null;
-}
-
-/**
- * How far to scroll after the content changed, so a box that showed to its last line still does: whoever
- * writes at its end sees the line they are on. Null for a box that went on out of view already, as it does
- * for someone writing higher up in a long one.
- */
-export function scrollToFollow(box: Box, before: Box | null, view: View): number | null {
-  const wasShown = before !== null && pastFold(before, view) < UNDER_LAST_LINE;
-  const down = pastFold(box, view) + CLEAR;
-  return wasShown && down > 0 ? view.offset + down : null;
-}
-
-/** The further of two scrolls down, either of which may not be needed. */
-const further = (one: number | null, other: number | null): number | null =>
-  one === null || other === null ? (one ?? other) : Math.max(one, other);
-
-/**
- * How far to scroll so a form shows down to its button while one of its boxes is being typed in. Where the
- * keyboard leaves too little room for that, the form shows from its top, and never without the box itself.
- */
-export const scrollToShow = ({ field, form }: Typing, view: View): number | null =>
-  further(scrollToReveal(field, view), form && scrollToReveal(form, view));
-
-/** The same after the content changed: a line under the box, say, that pushes the button down. */
-export function scrollToKeep(now: Typing, before: Typing | null, view: View): number | null {
-  const showed = Boolean(before?.form && pastFold(before.form, view) < UNDER_LAST_LINE);
-  return further(
-    scrollToFollow(now.field, before?.field ?? null, view),
-    showed && now.form ? scrollToReveal(now.form, view) : null,
-  );
-}
-
-/** Android and a browser bring the box being typed in into view themselves. */
+/** Android brings the box being typed in into view itself, though not the button under it. */
 const isOurs = (): boolean => Platform.OS === "ios";
 
-/** Whether a list needs this hook's help here: for the button under the box, Android does as well. */
-export const needsHelp = (hasForm: boolean): boolean =>
-  isOurs() || (hasForm && Platform.OS === "android");
+/** Whether a list needs this hook's help here: a browser does all of it. */
+export const needsHelp = (): boolean => Platform.OS !== "web";
 
 type List = ComponentRef<typeof ScrollView>;
-export type FormRef = RefObject<ComponentRef<typeof NativeView> | null>;
+
+/** A form that has one of its boxes typed in (`FormArea`). */
+export interface TypedForm extends Pick<FormBox, "showsFromTop"> {
+  readonly view: RefObject<ComponentRef<typeof NativeView> | null>;
+}
+
+/**
+ * Where a form says that it is being typed in, for the page or the pop-up round it: the form hears of the
+ * focus first. Null outside of any.
+ */
+export const TypedFormContext = createContext<RefObject<TypedForm | null> | null>(null);
+
 type Field = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
 
 /** What the list says of itself, and what the keyboard covers of it when it does not make it shorter. */
 interface Standing {
   readonly offset: number;
   readonly height: number;
+  readonly content: number;
   readonly covered: number;
   readonly above: number;
 }
@@ -154,45 +103,61 @@ export function useKeyboardAtRest(isOff: boolean, look: () => void) {
 }
 
 /**
- * The list's own box being typed in. A pop-up opened from a page is a child of it, so the page hears of the
- * pop-up's boxes and would measure them as if they were in it. The innermost list takes the box, and what
- * stands behind it hears nothing.
+ * The list's own box being typed in, and the form it is in. A pop-up opened from a page is a child of it, so
+ * the page hears of the pop-up's boxes and would measure them as if they were in it. The innermost list takes
+ * the box, and what stands behind it hears nothing.
  */
-function useOwnField(scroll: RefObject<List | null>, form: FormRef | undefined) {
+function useOwnField(
+  scroll: RefObject<List | null>,
+  standing: RefObject<Standing>,
+  endsWithButton: boolean,
+) {
   const own = useRef<Field>(null);
+  const form = useRef<TypedForm | null>(null);
+  const typedForm = useRef<TypedForm | null>(null);
   const take = useCallback((event: FocusEvent) => {
     event.stopPropagation();
     own.current = TextInput.State.currentlyFocusedInput();
+    form.current = typedForm.current;
+    typedForm.current = null;
   }, []);
-  /** Measures it against the list's content, while it has the focus, and the form when it is in that. */
+  /** Measures the form against the list's content; one that is not named is all of it, when it ends in a button. */
+  const measureForm = useCallback(
+    (content: ComponentRef<typeof NativeView>, done: (form: FormBox | null) => void) => {
+      const named = form.current;
+      const whole = { y: 0, height: standing.current.content, showsFromTop: false };
+      if (!named?.view.current) return done(endsWithButton ? whole : null);
+      const { showsFromTop } = named;
+      named.view.current.measureLayout(content, (_x, y, _width, height) =>
+        done({ y, height, showsFromTop }),
+      );
+    },
+    [endsWithButton, standing],
+  );
+  /** Measures the box, while it has the focus, and its form. */
   const measure = useCallback(
     (done: (typing: Typing) => void) => {
       // A pop-up's list comes here in a browser too, whose TextInput has no such function to ask.
-      if (!needsHelp(form !== undefined)) return;
+      if (!needsHelp() || !(isOurs() || endsWithButton || form.current)) return;
       const content = scroll.current?.getInnerViewRef();
       const input = TextInput.State.currentlyFocusedInput();
       if (!content || !input || input !== own.current) return;
-      input.measureLayout(content, (_x, y, _width, height) => {
-        const field = { y, height };
-        if (!form?.current) return done({ field, form: null });
-        form.current.measureLayout(content, (_formX, formY, _formWidth, formHeight) => {
-          const whole = { y: formY, height: formHeight };
-          done({ field, form: holds(whole, field) ? whole : null });
-        });
-      });
+      input.measureLayout(content, (_x, y, _width, height) =>
+        measureForm(content, (whole) => done({ field: { y, height }, form: whole })),
+      );
     },
-    [form, scroll],
+    [endsWithButton, measureForm, scroll],
   );
-  return { take, measure };
+  return { typedForm, take, measure };
 }
 
 /** Scrolls the list to its box, and along with it as it grows. */
 function useScrollToField(
   scroll: RefObject<List | null>,
   standing: RefObject<Standing>,
-  form: FormRef | undefined,
+  endsWithButton: boolean,
 ) {
-  const { take, measure } = useOwnField(scroll, form);
+  const { typedForm, take, measure } = useOwnField(scroll, standing, endsWithButton);
   const known = useRef<Typing | null>(null);
   const slides = !useReducedMotion();
 
@@ -215,7 +180,7 @@ function useScrollToField(
       }),
     [measure, scroll, standing],
   );
-  return { take, reveal, follow };
+  return { typedForm, take, reveal, follow };
 }
 
 /**
@@ -234,7 +199,7 @@ function useNextFrame(act: () => void) {
 
 /** Keeps count of where the list stands, `above` being hidden at its top. */
 function useStanding(above: number) {
-  const standing = useRef<Standing>({ offset: 0, height: 0, covered: 0, above });
+  const standing = useRef<Standing>({ offset: 0, height: 0, content: 0, covered: 0, above });
   useEffect(() => {
     standing.current = { ...standing.current, above };
   }, [above]);
@@ -260,45 +225,54 @@ export interface TypedFieldInViewOptions {
    */
   readonly isInset?: boolean;
   /**
-   * The form on the page, its button at its foot. While one of its boxes is being typed in, the button shows
-   * above the keyboard too, wherever there is room for it.
+   * The last thing in the list is its button, as in a pop-up without a foot: a box in no form of its own is
+   * typed in down to that.
    */
-  readonly form?: FormRef | undefined;
+  readonly endsWithButton?: boolean;
   /** How much of the list something hides at its top: the strip behind the phone's clock. */
   readonly above?: number;
 }
 
 /**
- * Keeps the box being typed in above the keyboard in a scroll view. iOS does that for a box of one line
- * and forgets one of several: it stays under the keyboard, and so does the line being written as the box
- * grows.
+ * Keeps the box being typed in above the keyboard in a scroll view, and the button of the form it is in
+ * (`FormArea`) wherever there is room for both. iOS does the first for a box of one line and forgets one of
+ * several: it stays under the keyboard, and so does the line being written as the box grows.
  *
- *   const { scroll, ...list } = useTypedFieldInView();
- *   <ScrollView ref={scroll} {...list}>…</ScrollView>
+ *   const { scroll, typedForm, ...list } = useTypedFieldInView();
+ *   <ScrollView ref={scroll} {...list}>
+ *     <TypedFormContext value={typedForm}>…</TypedFormContext>
+ *   </ScrollView>
  */
 export function useTypedFieldInView({
   isInset = false,
-  form,
+  endsWithButton = false,
   above = 0,
 }: TypedFieldInViewOptions = {}) {
   const scroll = useRef<List>(null);
   const { standing, change, ...tracking } = useStanding(above);
-  const { take, reveal, follow } = useScrollToField(scroll, standing, form);
+  const { typedForm, take, reveal, follow } = useScrollToField(scroll, standing, endsWithButton);
   const bringUp = useNextFrame(reveal);
 
   const onFocus = useCallback(
     (event: FocusEvent) => {
-      if (!needsHelp(form !== undefined)) return;
+      if (!needsHelp()) return;
       take(event);
       bringUp();
     },
-    [bringUp, form, take],
+    [bringUp, take],
   );
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
       if (change({ height: event.nativeEvent.layout.height })) bringUp();
     },
     [bringUp, change],
+  );
+  const onContentSizeChange = useCallback(
+    (_width: number, content: number) => {
+      change({ content });
+      follow();
+    },
+    [change, follow],
   );
   const onCover = useCallback(
     (covered: number) => {
@@ -308,5 +282,5 @@ export function useTypedFieldInView({
   );
   useKeyboardCover(scroll, isInset, onCover);
   useKeyboardAtRest(isInset, bringUp);
-  return { scroll, onFocus, onLayout, onContentSizeChange: follow, ...tracking };
+  return { scroll, typedForm, onFocus, onLayout, onContentSizeChange, ...tracking };
 }

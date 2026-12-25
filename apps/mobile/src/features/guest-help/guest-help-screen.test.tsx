@@ -1,3 +1,5 @@
+import { formRound } from "@ampm/ui/testing";
+
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -196,7 +198,10 @@ describe("what a household asks (AC-10.13)", () => {
       params: { projectId: WEDDING_ID, householdId: KAPOOR_ID },
     });
     await press("help-sort-add-note");
-    await fireEvent.changeText(screen.getByTestId("help-sort-note"), " Took Meera off Haldi ");
+    const note = screen.getByTestId("help-sort-note");
+    // Together above a phone's keyboard.
+    expect(within(formRound(note)).getByTestId("help-sort")).toBeOnTheScreen();
+    await fireEvent.changeText(note, " Took Meera off Haldi ");
     await press("help-sort");
     await waitFor(() =>
       expect(written(api)).toMatchObject([

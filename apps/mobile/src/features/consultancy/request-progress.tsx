@@ -7,11 +7,11 @@ import {
 } from "@ampm/core";
 import {
   Button,
+  FormArea,
   Input,
   MoneyText,
   Row,
   SectionError,
-  Stack,
   StatusChip,
   Stepper,
   Text,
@@ -114,7 +114,7 @@ function VisitCard({
 function VisitFeedback(props: VisitProps) {
   const { text, setText, save, isSaving } = useVisitFeedback(props);
   return (
-    <Stack gap={3.5}>
+    <FormArea gap={3.5}>
       <Input
         label="What did you think of it?"
         value={text}
@@ -125,7 +125,7 @@ function VisitFeedback(props: VisitProps) {
       <Button variant="secondary" size="sm" loading={isSaving} onPress={save} testID="visit-save">
         Save
       </Button>
-    </Stack>
+    </FormArea>
   );
 }
 

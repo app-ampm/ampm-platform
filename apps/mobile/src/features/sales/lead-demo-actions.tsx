@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useGrantLeadDemo, useRevokeLeadDemo } from "@ampm/api-client";
 import { indianPhone, isAppError, type LeadDemoView } from "@ampm/core";
-import { Button, ConfirmSheet, Input, Stack, Text, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, FormArea, Input, Text, useToast } from "@ampm/ui";
 
 /** Shows a refusal's own message (a live demo, a mobile in use) or a plain fallback. */
 function useFailureToast() {
@@ -61,7 +61,7 @@ interface LeadDemoGrantProps {
 export function LeadDemoGrant({ leadId, initialPhone, hasEmail, isRegrant }: LeadDemoGrantProps) {
   const form = useGrantForm(leadId, initialPhone);
   return (
-    <Stack gap={3.5}>
+    <FormArea gap={3.5}>
       <Text tone="muted" className="text-md">
         They sign in to it with a code sent to this mobile, and it has no end date.{" "}
         {hasEmail
@@ -88,7 +88,7 @@ export function LeadDemoGrant({ leadId, initialPhone, hasEmail, isRegrant }: Lea
       >
         {isRegrant ? "Open the demo again" : "Open a demo"}
       </Button>
-    </Stack>
+    </FormArea>
   );
 }
 
