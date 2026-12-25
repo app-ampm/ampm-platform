@@ -1,7 +1,11 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import type { HotelIntakeContributor } from "@ampm/core";
 import { DataTable, StatusChip, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { TableCard } from "../admin/table-card";
 
@@ -12,7 +16,9 @@ import {
   contributorStateTone,
   contributorSummary,
   requestName,
+  type ContributorState,
 } from "./contributors.format";
+import { ContributorsPhoneList } from "./contributors-phone-list";
 
 interface TwoLinesProps {
   readonly first: string;
@@ -32,6 +38,13 @@ function TwoLines({ first, second }: TwoLinesProps) {
       ) : null}
     </View>
   );
+}
+
+/** Where they stand: words on the page in the team's new look, a chip on the card before it. */
+function Standing({ state }: { readonly state: ContributorState }) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const mark = { label: contributorStateLabel(state), tone: contributorStateTone(state) };
+  return isNewLook ? <StatusMark {...mark} /> : <StatusChip {...mark} size="sm" icon={null} />;
 }
 
 // The widths add up to 600, inside the card at 768 beside the folded menu, with room for the longest state.
@@ -61,17 +74,7 @@ function columnsAt(isDesktop: boolean): DataTableColumn<HotelIntakeContributor>[
       key: "state",
       header: "Now",
       width: 174,
-      render: (row) => {
-        const state = contributorState(row);
-        return (
-          <StatusChip
-            label={contributorStateLabel(state)}
-            tone={contributorStateTone(state)}
-            size="sm"
-            icon={null}
-          />
-        );
-      },
+      render: (row) => <Standing state={contributorState(row)} />,
     },
   ];
 }
@@ -88,7 +91,10 @@ export interface ContributorsTableProps {
  *   <ContributorsTable rows={found.data.items} onOpen={open} />
  */
 export function ContributorsTable({ rows, onOpen }: ContributorsTableProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
   const isDesktop = useLayoutAt("lg");
+  if (isNewLook && !isWide) return <ContributorsPhoneList rows={rows} onOpen={onOpen} />;
   return (
     <TableCard testID="contributors-table">
       <DataTable

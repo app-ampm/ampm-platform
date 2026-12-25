@@ -1,3 +1,4 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import type { DocumentAdminView } from "@ampm/core";
@@ -11,6 +12,8 @@ import {
   type DataTableColumn,
 } from "@ampm/ui";
 
+import { TeamLookContext } from "@/navigation/team-look";
+
 import {
   documentOwnerLabel,
   documentSummary,
@@ -20,6 +23,7 @@ import {
   visibilityLabel,
   visibilityTone,
 } from "./documents-admin.format";
+import { DocumentsPhoneList } from "./documents-phone-list";
 import { TableCard } from "./table-card";
 import { whenLabel } from "./when.format";
 
@@ -49,6 +53,14 @@ function FileCell({ document, hasTile }: FileCellProps) {
   );
 }
 
+/** Who can open it: words on the page in the team's new look, a chip on the card before it. */
+function OpenTo({ visibility }: Pick<DocumentAdminView, "visibility">) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const label = visibilityLabel(visibility);
+  if (isNewLook) return <Text>{label}</Text>;
+  return <StatusChip label={label} tone={visibilityTone(visibility)} icon={null} size="sm" />;
+}
+
 // The widths add up to 600, inside the card at 768 beside the folded menu.
 function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<DocumentAdminView>[] {
   return [
@@ -75,14 +87,7 @@ function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<DocumentAdmin
       key: "visibility",
       header: "Who can open it",
       width: 140,
-      render: (document) => (
-        <StatusChip
-          label={visibilityLabel(document.visibility)}
-          tone={visibilityTone(document.visibility)}
-          icon={null}
-          size="sm"
-        />
-      ),
+      render: ({ visibility }) => <OpenTo visibility={visibility} />,
     },
     {
       key: "links",
@@ -105,7 +110,10 @@ export interface DocumentsTableProps {
  *   <DocumentsTable documents={documents.items} onOpen={setSelected} />
  */
 export function DocumentsTable({ documents, onOpen }: DocumentsTableProps) {
+  const isNewLook = use(TeamLookContext) !== null;
   const isDesktop = useLayoutAt("lg");
+  // Five columns have no room beside the menu before 1024.
+  if (isNewLook && !isDesktop) return <DocumentsPhoneList documents={documents} onOpen={onOpen} />;
   return (
     <TableCard testID="documents-table">
       <DataTable

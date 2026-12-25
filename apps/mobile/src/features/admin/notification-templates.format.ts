@@ -115,3 +115,16 @@ export function templateEntries(
 export function templateSummary(key: string, template: NotificationTemplate): string {
   return `${messageName(key)}, ${templateLine({ key, template })}`;
 }
+
+/** The messages with every one of these words in their name, how they go out or when; all of them for no words. */
+export function messagesWith(
+  entries: readonly TemplateEntry[],
+  words: string,
+): readonly TemplateEntry[] {
+  const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
+  if (wanted.length === 0) return entries;
+  return entries.filter((entry) => {
+    const said = `${messageName(entry.key)} ${templateLine(entry)}`.toLowerCase();
+    return wanted.every((word) => said.includes(word));
+  });
+}

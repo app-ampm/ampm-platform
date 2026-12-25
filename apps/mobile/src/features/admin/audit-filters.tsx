@@ -26,6 +26,8 @@ export interface AuditFiltersProps {
   readonly onChange: (patch: Partial<AuditNarrowing>) => void;
 }
 
+const VIEW_OPTIONS = AUDIT_VIEWS.map(({ view, label }) => ({ value: view, label }));
+
 function ViewChips({ value, onChange }: Pick<AuditFiltersProps, "value" | "onChange">) {
   return (
     <Row gap={2} wrap className="min-w-0 xl:flex-1" testID="audit-action">
@@ -73,5 +75,46 @@ export function AuditFilters({ value, people, onChange }: AuditFiltersProps) {
         />
       </View>
     </View>
+  );
+}
+
+/**
+ * The same in the team's new look, as pills in the row under the title: what they did, who and when.
+ *
+ *   <AuditPicks value={narrowing} people={people} onChange={patch} />
+ */
+export function AuditPicks({ value, people, onChange }: AuditFiltersProps) {
+  return (
+    <>
+      <Select
+        look="pill"
+        label="Show"
+        value={value.view}
+        isOn={value.view !== WHOLE_HISTORY.view}
+        options={VIEW_OPTIONS}
+        onChange={(view) => onChange({ view })}
+        sheetTitle="What they did"
+        testID="audit-action"
+      />
+      <Select
+        look="pill"
+        label="Who"
+        value={value.person ?? ANYONE}
+        isOn={value.person !== null}
+        options={auditPersonOptions(people, value.person)}
+        onChange={(person) => onChange({ person: person === ANYONE ? null : person })}
+        searchable
+        searchLabel="Search your team"
+        noMatchesLabel="Nobody by that name."
+        testID="audit-person"
+      />
+      <DateRangeField
+        look="pill"
+        label="Dates"
+        value={value.range}
+        onChange={(range) => onChange({ range })}
+        testID="audit-range"
+      />
+    </>
   );
 }

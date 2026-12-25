@@ -21,6 +21,8 @@ export interface ListSearch {
   /** What is searched now. */
   readonly words: string;
   readonly onSearch: (words: string) => void;
+  /** The page shows nothing until something is searched, so a phone has the field open from the start. */
+  readonly isWholePage?: boolean | undefined;
   readonly testID: string;
 }
 
@@ -67,7 +69,9 @@ function SearchToggle({ label, testID, isOpen, onPress }: SearchToggleProps) {
 }
 
 function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamListHeaderProps) {
-  const [isSearching, setSearching] = useState(Boolean(search?.words));
+  const isAlwaysOpen = search?.isWholePage === true;
+  const [isAsked, setSearching] = useState(Boolean(search?.words));
+  const isSearching = isAlwaysOpen || isAsked;
   const toggle = (): void => {
     if (isSearching) search?.onSearch("");
     setSearching(!isSearching);
@@ -80,7 +84,7 @@ function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamList
         onBack={onBack}
         trailing={
           <Row gap={2.5}>
-            {search ? (
+            {search && !isAlwaysOpen ? (
               <SearchToggle
                 label={search.label}
                 testID={search.testID}
@@ -107,7 +111,7 @@ function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamList
           hint={search.hint}
           onSearch={search.onSearch}
           initialWords={search.words}
-          autoFocus={search.words === ""}
+          autoFocus={!isAlwaysOpen && search.words === ""}
           testID={search.testID}
         />
       ) : null}

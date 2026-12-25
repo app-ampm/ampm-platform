@@ -1,5 +1,9 @@
+import { use } from "react";
+
 import type { AuditEventView } from "@ampm/core";
 import { Avatar, DataTable, Row, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+
+import { TeamLookContext } from "@/navigation/team-look";
 
 import {
   auditChanged,
@@ -8,6 +12,7 @@ import {
   auditWho,
   type AuditPeople,
 } from "./audit-log.format";
+import { AuditPhoneList } from "./audit-phone-list";
 import { TableCard } from "./table-card";
 import { whenLabel } from "./when.format";
 
@@ -90,7 +95,11 @@ export interface AuditEventsTableProps {
  *   <AuditEventsTable events={page.items} people={people} onOpen={setSelected} />
  */
 export function AuditEventsTable({ events, people, onOpen }: AuditEventsTableProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
   const isDesktop = useLayoutAt("lg");
+  if (isNewLook && !isWide)
+    return <AuditPhoneList events={events} people={people} onOpen={onOpen} />;
   return (
     <TableCard testID="audit-table">
       <DataTable

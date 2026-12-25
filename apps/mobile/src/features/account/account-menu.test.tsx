@@ -77,6 +77,18 @@ describe("the phone's Menu", () => {
     expect(screen.queryByTestId("menu-settings")).toBeNull();
   });
 
+  it("has no list of roles for the weddings, which the menu names", async () => {
+    const membership = {
+      projectId: "018f0000-0000-7000-8000-00000000d001",
+      projectRole: "project_lead",
+      clientSide: null,
+      canViewFinance: false,
+      canApprove: false,
+    } as const;
+    await renderMenu({ ...withTeamLook({ roles: ["PM"] }), memberships: [membership] });
+    expect(screen.queryByTestId("weddings")).toBeNull();
+  });
+
   it("has no tiles for someone whose tabs hold every place", async () => {
     await renderMenu(withTeamLook({ roles: ["CD"] }, { hasWeddings: false }));
     expect(screen.queryByTestId("menu-places")).toBeNull();
