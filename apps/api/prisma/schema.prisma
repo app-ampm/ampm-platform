@@ -430,6 +430,7 @@ model User {
   invitationVersionsShared  InvitationVersion[]      @relation("InvitationVersionSender")
   invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
+  guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
 
   @@index([userType, status])
@@ -4875,11 +4876,14 @@ model Invitation {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project  WeddingProject      @relation(fields: [projectId], references: [id])
+  project             WeddingProject         @relation(fields: [projectId], references: [id])
   /// The pair, so that an invitation is drawn as one of its own wedding's designs.
-  design   DesignItem?         @relation(fields: [designItemId, projectId], references: [id, projectId], onDelete: Restrict)
-  versions InvitationVersion[]
-  batches  InvitationBatch[]
+  design              DesignItem?            @relation(fields: [designItemId, projectId], references: [id, projectId], onDelete: Restrict)
+  versions            InvitationVersion[]
+  batches             InvitationBatch[]
+  /// Weddings whose guests it reminds by itself.
+  remindsEverybody    WeddingGuestSettings[] @relation("RemindsEverybody")
+  remindsHindiReaders WeddingGuestSettings[] @relation("RemindsHindiReaders")
 
   // Raw SQL (20270128000000): one that was put away is not the family's to see; it goes out some way.
   @@index([projectId, status])
@@ -5033,6 +5037,7 @@ model FamilyGroup {
   sessions  GuestSession[]
   asked     GuestSupportRequest[]
   messages  InvitationRecipient[]
+  calls     GuestCall[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
   // The pair a guest names to show that their household is one of their own wedding's.
@@ -5159,6 +5164,7 @@ model RsvpResponse {
   household  FamilyGroup @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   capturedBy User?       @relation("RsvpResponseCapturer", fields: [capturedByUserId], references: [id], onDelete: Restrict)
   link       RsvpToken?  @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
+  call       GuestCall?
 
   // Raw SQL (20270202000000): one from a link was written down by nobody, and every other by somebody.
   // Raw SQL (20270204000000): one from a link has the link, its mark and the notice, and each household one of them.
@@ -5450,15 +5456,20 @@ model InvitationRecipient {
 
 /// How a wedding asks its guests; a wedding with no row asks for nothing but an answer.
 model WeddingGuestSettings {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  projectId  String    @unique @map("project_id") @db.Uuid
+  id                        String     @id @default(uuid(7)) @db.Uuid
+  projectId                 String     @unique @map("project_id") @db.Uuid
   /// The last day to answer.
-  replyBy    DateTime? @map("reply_by") @db.Date
+  replyBy                   DateTime?  @map("reply_by") @db.Date
   /// Whom a guest rings, and when somebody answers.
-  rsvpPhone  String?   @map("rsvp_phone") @db.VarChar(32)
-  rsvpHours  String?   @map("rsvp_hours") @db.VarChar(255)
-  asksTravel Boolean   @default(false) @map("asks_travel")
-  asksRooms  Boolean   @default(false) @map("asks_rooms")
+  rsvpPhone                 String?    @map("rsvp_phone") @db.VarChar(32)
+  rsvpHours                 String?    @map("rsvp_hours") @db.VarChar(255)
+  asksTravel                Boolean    @default(false) @map("asks_travel")
+  asksRooms                 Boolean    @default(false) @map("asks_rooms")
+  /// The reminder that goes out by itself (D-375), and the one for homes that read Hindi; none goes while it is null.
+  reminderInvitationId      String?    @map("reminder_invitation_id") @db.Uuid
+  reminderHindiInvitationId String?    @map("reminder_hindi_invitation_id") @db.Uuid
+  /// Whose words a household of both sides, or of neither, reads in it.
+  reminderOthersRead        GuestSide? @map("reminder_others_read")
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -5466,8 +5477,57 @@ model WeddingGuestSettings {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project WeddingProject @relation(fields: [projectId], references: [id])
+  project       WeddingProject @relation(fields: [projectId], references: [id])
+  reminder      Invitation?    @relation("RemindsEverybody", fields: [reminderInvitationId], references: [id], onDelete: Restrict)
+  reminderHindi Invitation?    @relation("RemindsHindiReaders", fields: [reminderHindiInvitationId], references: [id], onDelete: Restrict)
 
+  // Raw SQL (20270207000000): Hindi readers have a reminder of their own only beside everybody's, and the others read
+  // the bride's words or the groom's.
+  @@index([reminderInvitationId])
+  @@index([reminderHindiInvitationId])
   @@index([deletedAt])
   @@map("wedding_guest_settings")
+}
+
+/// What came of a call to a household (TW-53, D-375).
+enum GuestCallOutcome {
+  answered
+  no_answer
+  call_back
+  wrong_number
+
+  @@map("guest_call_outcome")
+}
+
+/// One call to a household that had not answered. Who is to be called is worked out from the last one, never kept.
+model GuestCall {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  projectId      String           @map("project_id") @db.Uuid
+  familyGroupId  String           @map("family_group_id") @db.Uuid
+  outcome        GuestCallOutcome
+  /// RESTRICTED-NOTES: what they told whoever called.
+  note           String?          @db.Text
+  /// The day they want to be called again.
+  callAgainOn    DateTime?        @map("call_again_on") @db.Date
+  calledAt       DateTime         @map("called_at") @db.Timestamptz(6)
+  calledBy       String           @map("called_by") @db.Uuid
+  /// What they said of who comes, when they said it.
+  rsvpResponseId String?          @unique @map("rsvp_response_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  household FamilyGroup   @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  caller    User          @relation("GuestCallCaller", fields: [calledBy], references: [id], onDelete: Restrict)
+  reply     RsvpResponse? @relation(fields: [rsvpResponseId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270207000000): a day exactly when they asked for one, none for a wrong number, and a reply only from
+  // somebody who answered.
+  @@index([familyGroupId, projectId, calledAt])
+  @@index([calledBy])
+  @@index([deletedAt])
+  @@map("guest_calls")
 }

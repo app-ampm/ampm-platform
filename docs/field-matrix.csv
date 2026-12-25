@@ -1132,6 +1132,18 @@ J,wedding_guest_settings,Guest operations,rsvp_phone,string,,,"E.164 format, def
 J,wedding_guest_settings,Guest operations,rsvp_hours,string,,,"string, up to 255 characters; when somebody answers",RG (a); PM (a); SA,INTERNAL,Optional,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,asks_travel,bool,,,true or false; default false,RG (a); PM (a); SA,INTERNAL,Optional,Shows the guest the travel page,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,asks_rooms,bool,,,true or false; default false,RG (a); PM (a); SA,INTERNAL,Optional,Asks the guest about a room,A-7 (Q7)
+J,wedding_guest_settings,Guest operations,reminder_invitation_id,uuid,FK,,A reminder the family agreed to; empty while no reminder goes by itself (D-375),RG (a); SA,INTERNAL,Optional,"Sent to the homes that have not answered, on the days of configuration guests.reminders",A-7 (Q7)
+J,wedding_guest_settings,Guest operations,reminder_hindi_invitation_id,uuid,FK,,Only beside a reminder for everybody,RG (a); SA,INTERNAL,Optional,—,A-7 (Q7)
+J,wedding_guest_settings,Guest operations,reminder_others_read,string,,,bride or groom,RG (a); SA,INTERNAL,When the reminder has words for each side and a household is of both or of neither,—,A-7 (Q7)
+J,guest_calls,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the household's, so a call is only of their own wedding",RG (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,family_group_id,uuid,FK,,references family_groups,RG (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,outcome,string,,"answered, no_answer, call_back, wrong_number",one of the listed options,RG (a); PM (a); SA,INTERNAL,At creation,Decides why and when the household is on the list to call again,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,note,text,,,up to 500 characters,RG (a); PM (a); SA,RESTRICTED-NOTES,Optional,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,call_again_on,date,,,today or later; none for a wrong number,RG (a); PM (a); SA,INTERNAL,When they asked for a call,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,called_at,datetime,,,timestamp (UTC),SYS,INTERNAL,At creation,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,called_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), U-5"
+J,guest_calls,Guest operations,rsvp_response_id,uuid,FK,,"references see data model; nullable, unique, the answers they gave in it",SYS,INTERNAL,Optional,"The answers they gave, kept as a phone reply in the same transaction","A-7 (Q7), U-5"
 J,rsvp_tokens,Guest operations (on send),id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), P-4 (Q7)"
 J,rsvp_tokens,Guest operations (on send),project_id,uuid,FK,,references wedding_projects,RG (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), P-4 (Q7)"
 J,rsvp_tokens,Guest operations (on send),link_scope,string,,"household, side, wedding",one of the listed options; (Q7: per side or one combined link),RG (a); PM (a); SA,INTERNAL,At creation,A household's link opens its household; the others ask the guest who they are,"A-7 (Q7), P-4 (Q7)"

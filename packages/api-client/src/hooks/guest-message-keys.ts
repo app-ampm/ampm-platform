@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 
+import { guestCallsKey } from "./guest-keys";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /* Where a wedding's batches and messages stand, and what is read again after a change (TW-41, TW-54, D-372). */
@@ -26,11 +27,15 @@ export interface GuestBatchOf {
 export const guestBatchKey = ({ projectId, batchId }: GuestBatchOf) =>
   [...guestSendingKey(projectId), "batch", batchId] as const;
 
-/** After any write, a refused one too: a message counts in its batch, and a batch gives its households links. */
+/**
+ * After any write, a refused one too: a message counts in its batch, a batch gives its households links, and one that
+ * did not arrive puts its household on the list of calls.
+ */
 export function useReadSendingAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
-    for (const queryKey of [guestSendingKey(projectId), guestLinksKey(projectId)]) {
+    const read = [guestSendingKey(projectId), guestLinksKey(projectId), guestCallsKey(projectId)];
+    for (const queryKey of read) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };

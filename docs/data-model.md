@@ -1868,6 +1868,9 @@ erDiagram
     wedding_projects ||--o| wedding_guest_settings : asks_by
     account_contacts |o--o{ family_groups : asked_for
     family_groups ||--o{ invitation_recipients : receives
+    invitations |o--o{ wedding_guest_settings : reminds_with
+    family_groups ||--o{ guest_calls : called
+    rsvp_responses |o--o| guest_calls : said_in
     family_groups ||--o{ guests : includes
     family_groups |o--o{ rsvp_tokens : accessed_via
     rsvp_tokens ||--o{ guest_sessions : opens
@@ -1993,6 +1996,20 @@ erDiagram
         string rsvp_hours "when somebody answers"
         bool asks_travel "default false"
         bool asks_rooms "default false"
+        uuid reminder_invitation_id FK "nullable, the reminder that goes by itself; none goes while it is empty"
+        uuid reminder_hindi_invitation_id FK "nullable, the one for homes that read Hindi"
+        string reminder_others_read "nullable, enum bride / groom, whose words a household of both sides reads"
+    }
+    guest_calls {
+        uuid id PK
+        uuid project_id FK "with the household's, so a call is only of their own wedding"
+        uuid family_group_id FK
+        string outcome "enum answered / no_answer / call_back / wrong_number"
+        text note "RESTRICTED, what they told whoever called"
+        date call_again_on "nullable, the day they asked for"
+        datetime called_at
+        uuid called_by FK
+        uuid rsvp_response_id FK "nullable, unique, the answers they gave in it"
     }
     rsvp_tokens {
         uuid id PK
@@ -2060,6 +2077,7 @@ Notes:
 - **The guest's own reply, built as (phase 3 slice 2b, D-365).** A household replies once from its link: everybody who is asked to something answers for each function they are asked to, yes or no, and whoever comes has their food. A reply that leaves something out, or names what the household is not asked to any more, is refused whole. It is written in one transaction that holds the wedding: the same `guest_function_attendance` rows the team writes, with `response_source` `self_service` and no user; the food; allergies and needs beside what AMPM knew already; whoever the household brings, with an answer for each function it is asked to; and one `rsvp_responses` row of channel `web`. That row has ids alone (`answers`, `food`, `added`, `needs`), the link, the page's mark of the sending and the version of the privacy notice. A partial unique index lets a household have one of them, which is what locks its page: there is no `locked` column. What the team writes down after or before it is a row of its own and locks nothing. The network address is in the history and not in the row. What a household asks afterwards, or before, is a `guest_support_requests` row of type `correction` or `question` with the household known, a message and how to answer it, which the team marks as sorted.
 - **Who looks after a guest who needs help, built as (phase 3 slice 2e, D-370).** `guest_support_requests.assigned_user_id` names one person who may write guest help on that wedding, or nobody. It changes only while the request is open, and stays afterwards, so the settled ones say who had them. The history has the change by the person's id alone.
 - **Messages to guests, built as (phase 3 slice 3a, D-372).** `invitation_batches` is one sending of an approved version: whom it is for, how it is meant to go and when. `invitation_recipients` has one row for each household in it, unique on the two; `project_id` is part of its foreign keys, so a message, its household, its guest and its link are always of one wedding. The rows are written when the team sends, and each household is looked at again when its time comes: only then is it settled whom it is written to, how it really goes, and with which link, which is made there and then. A row has no words and no address. The words are the version's, and the address stands on the `notifications` row, which names this one (`entity_type` `invitation_recipient`) and tells it what the mail server or the provider said, in the same transaction. That a guest opened it is not stored: it is the link's `last_accessed_at` after `sent_at`. CHECKs hold a reason to a message that failed or was called off, and a time to one that was sent or arrived. The history has a batch with its counts, and a message with its status, by ids alone.
+- **Reminders and calls, built as (phase 3 slice 3c, D-375).** The reminders of a wedding are three columns of `wedding_guest_settings`: a reminder the family agreed to, another one for homes that read Hindi, and whose words a household of both sides reads. No row stands for a reminder still to come: each morning the job works out, from when a household was last asked and how often it was reminded, whose day it is (configuration `guests.reminders`), and writes an ordinary batch that nobody asked for (`asked_by` is empty). Who is to be called is not kept either. It is worked out each time from the answers, the messages and the last row of `guest_calls`, so a household leaves the list the moment it answers. A call is written once and never changed; the answers given in it are a phone reply (`rsvp_responses`) written in the same transaction, and the call names it. CHECKs hold a day to a household that asked for one, none to a wrong number, and a reply to a call that was answered. The history has a call's outcome and its day, never the note.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
 - **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.
@@ -2672,6 +2690,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | guests | J | 3 | One row per person | allergies_text, accessibility_needs, internal_notes |
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
 | wedding_guest_settings | J | 3 | How one wedding asks its guests | — |
+| guest_calls | J | 3 | One call to a household that had not answered | note |
 | rsvp_tokens, rsvp_responses | J | 3 | Tokenised links and submission log | token_hash |
 | guest_sessions | J | 3 | A guest's short session on a link | session_token_hash |
 | guest_support_requests | J | 3 | Guests who need the team | — |
@@ -2694,7 +2713,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 125 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 126 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 

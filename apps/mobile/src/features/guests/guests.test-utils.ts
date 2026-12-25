@@ -244,6 +244,7 @@ const ONE_HOUSEHOLD: Readonly<Record<string, Route>> = {
           ],
         })
       : ok(householdFixture()),
+  [`${KAPOOR}/calls`]: () => ok({ items: [] }),
   [`${WEDDING}/guests/${ROHAN_ID}`]: () => ok(householdFixture()),
   [`${WEDDING}/guests/${MEERA_ID}`]: () => ok(householdFixture()),
   [`${WEDDING}/guests/${MEERA_ID}/needs`]: () =>

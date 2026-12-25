@@ -246,7 +246,11 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         href: "/guests/help",
         permission: "guests.guest_support_requests.read",
       },
-      { label: "Links", href: "/guests/links", permission: "guests.rsvp_tokens.read" },
+      {
+        label: "Calls and links",
+        href: "/guests/links",
+        permission: "guests.rsvp_tokens.read",
+      },
       {
         label: "Add a household",
         href: "/guests/new",

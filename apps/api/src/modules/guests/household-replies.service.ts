@@ -70,12 +70,19 @@ export class HouseholdRepliesService {
     return this.households.read(principal, ref);
   }
 
-  private async keep(
+  /**
+   * Writes a reply down in a transaction that holds the wedding, for a change that has one in it (a call). Answers the
+   * reply's id.
+   *
+   * @example
+   * const replyId = await replies.keep(ref, { channel: "phone", answers }, userId, tx);
+   */
+  async keep(
     { projectId, householdId }: HouseholdRef,
     { channel, answers }: HouseholdReplyRequest,
     actorId: string,
     tx: Prisma.TransactionClient,
-  ): Promise<void> {
+  ): Promise<string> {
     if (!(await this.replies.isThere(projectId, householdId, tx))) throw errors.notFound();
     const places = await this.replies.places(projectId, householdId, tx);
     const faults = withoutPlace(answers, places);
@@ -91,5 +98,6 @@ export class HouseholdRepliesService {
     const guestIds = [...new Set(changes.map(({ guestId }) => guestId))];
     const event = { action: "update", entityType: "family_group", entityId: householdId } as const;
     await this.audit.record({ ...event, projectId, after: { replyId, channel, guestIds } }, tx);
+    return replyId;
   }
 }

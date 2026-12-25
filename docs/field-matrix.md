@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-25 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-26 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 12 | 143 | 52 | 19 | 6 |
+| J — Invitations, guests and RSVP | 13 | 155 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **135** | **1474** | **572** | **631** | **155** |
+| **Total** | **136** | **1486** | **577** | **631** | **156** |
 
-Fields by visibility class: INTERNAL 624, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 38, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 635, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1920,6 +1920,25 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · 
 | `rsvp_hours` | string, up to 255 characters; when somebody answers |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
 | `asks_travel` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Shows the guest the travel page |
 | `asks_rooms` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Asks the guest about a room |
+| `reminder_invitation_id` (FK) | A reminder the family agreed to; empty while no reminder goes by itself (D-375) |  | RG (a); SA | INTERNAL | Optional | Sent to the homes that have not answered, on the days of configuration guests.reminders |
+| `reminder_hindi_invitation_id` (FK) | Only beside a reminder for everybody |  | RG (a); SA | INTERNAL | Optional | — |
+| `reminder_others_read` | bride or groom |  | RG (a); SA | INTERNAL | When the reminder has words for each side and a household is of both or of neither | — |
+
+### `guest_calls`
+
+Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), U-5 · one call to a household, written down once and never changed (D-375)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with the household's, so a call is only of their own wedding |  | RG (a); PM (a); SA | INTERNAL | At creation | — |
+| `family_group_id` (FK) | references family_groups |  | RG (a); PM (a); SA | INTERNAL | At creation | — |
+| `outcome` | one of the listed options | answered, no_answer, call_back, wrong_number | RG (a); PM (a); SA | INTERNAL | At creation | Decides why and when the household is on the list to call again |
+| `note` | up to 500 characters |  | RG (a); PM (a); SA | RESTRICTED-NOTES | Optional | — |
+| `call_again_on` | today or later; none for a wrong number |  | RG (a); PM (a); SA | INTERNAL | When they asked for a call | — |
+| `called_at` | timestamp (UTC) |  | SYS | INTERNAL | At creation | — |
+| `called_by` (FK) | references users |  | SYS | INTERNAL | At creation | — |
+| `rsvp_response_id` (FK) | references see data model; nullable, unique, the answers they gave in it |  | SYS | INTERNAL | Optional | The answers they gave, kept as a phone reply in the same transaction |
 
 ### `rsvp_tokens`
 

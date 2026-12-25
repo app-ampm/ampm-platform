@@ -11,6 +11,12 @@ export const GUESTS_QUERY_KEY = ["guests-admin", "guests"] as const;
 export const householdsKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "households"] as const;
 
+/**
+ * Whom to call hangs under the households: any change of one, an answer above all, may take it off the list (D-375).
+ */
+export const guestCallsKey = (projectId: string) =>
+  [...householdsKey(projectId), "guest-calls"] as const;
+
 export const householdsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/households`;
 export const weddingGuestsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/guests`;
 

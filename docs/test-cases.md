@@ -863,7 +863,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** SYS.
 - **Steps.** Configure two reminders at 7 and 14 days; seed households with no response, one with WhatsApp opt-in and one without; advance the clock and run the job at days 7, 8 and 14.
 - **Expected.** Day 7: one reminder per no-response household, WhatsApp for the opted-in household and email for the other; day 8: nothing; day 14: second reminder; responded households receive none; the call list on TW-53 lists households after the last reminder.
-- **References.** Flow 7; TW-53; U-5, U-10 (Q7, Q11); V-2.
+- **References.** Flow 7; TW-41, TW-53; U-5, U-10 (Q7, Q11); V-2; D-375. Automated in `apps/api/test/guest-reminders.e2e-spec.ts` and `apps/api/test/guest-calls.e2e-spec.ts`; the pages in `apps/mobile/src/features/guest-messages/reminders-panel.test.tsx` and `apps/mobile/src/features/guest-calls/calls-queue.test.tsx`. Until AMPM has a provider, the reminder of the opted-in household waits for the team to send by hand (D-372).
 
 ### AC-11 Attendance changes update totals and flag downstream planning impacts
 

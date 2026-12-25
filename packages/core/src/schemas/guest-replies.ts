@@ -23,22 +23,21 @@ export const guestAnswer = z
   .strict();
 export type GuestAnswer = z.infer<typeof guestAnswer>;
 
-/** What a household said: only the answers they gave. The others stay as they are. */
-export const householdReplyRequest = z
-  .object({
-    channel: toldChannel,
-    answers: z
-      .array(guestAnswer)
-      .min(1)
-      .max(HOUSEHOLD_GUESTS_MAX * GUEST_FUNCTIONS_MAX),
-  })
-  .strict()
+/** The answers of one household, each place once. */
+export const guestAnswers = z
+  .array(guestAnswer)
+  .max(HOUSEHOLD_GUESTS_MAX * GUEST_FUNCTIONS_MAX)
   .refine(
-    ({ answers }) =>
+    (answers) =>
       new Set(answers.map(({ guestId, functionId }) => `${guestId} ${functionId}`)).size ===
       answers.length,
-    { path: ["answers"], message: "Give one answer for each guest and function" },
+    "Give one answer for each guest and function",
   );
+
+/** What a household said: only the answers they gave. The others stay as they are. */
+export const householdReplyRequest = z
+  .object({ channel: toldChannel, answers: guestAnswers.min(1) })
+  .strict();
 export type HouseholdReplyRequest = z.infer<typeof householdReplyRequest>;
 
 /** One time a household answered: when, how, and who wrote it down. */

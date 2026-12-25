@@ -254,6 +254,7 @@ export async function removeTestGuests(
   await removeTestMessages(prisma, project);
   await prisma.guestSupportRequest.deleteMany({ where: { project } });
   await prisma.guestSession.deleteMany({ where: { household: { project } } });
+  await prisma.guestCall.deleteMany({ where: { household: { project } } });
   await prisma.rsvpResponse.deleteMany({ where: { household: { project } } });
   await prisma.rsvpToken.deleteMany({ where: { project } });
   await prisma.guestFunctionAttendance.deleteMany({ where: { guest: { project } } });

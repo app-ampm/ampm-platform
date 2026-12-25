@@ -7,6 +7,7 @@ import { Button, EmptyState, Grid, SectionError, Skeleton, Stack } from "@ampm/u
 
 import { sendInvitationHref } from "@/features/guest-messages/guest-messages.format";
 import { isSendable } from "@/features/guest-messages/next-batch";
+import { RemindersPanel } from "@/features/guest-messages/reminders-panel";
 import { SentSoFar } from "@/features/guest-messages/sent-so-far";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { OnHoldNote } from "@/features/shown-versions/on-hold-note";
@@ -132,6 +133,7 @@ function OpenInvitations({ wedding }: WeddingInvitationsProps) {
         <NoInvitations onAdd={onAdd} />
       )}
       {hasSome ? <SentSoFar projectId={wedding.id} /> : null}
+      {hasSome ? <RemindersPanel projectId={wedding.id} invitations={items} /> : null}
       {canAdd ? (
         <InvitationSheet
           wedding={wedding}
@@ -147,8 +149,8 @@ function OpenInvitations({ wedding }: WeddingInvitationsProps) {
 
 /**
  * TW-41, what a wedding's guests will be sent (Admin-Invitations, D-338): a card for each, those with the family first,
- * with its pictures and where its version stands, and under them what went to the guests so far (D-373). The family
- * sees one from the day a version of it is shared.
+ * with its pictures and where its version stands, and under them what went to the guests so far (D-373) and the reminders
+ * that go by themselves (D-375). The family sees one from the day a version of it is shared.
  *
  *   <WeddingInvitations wedding={wedding} />
  */

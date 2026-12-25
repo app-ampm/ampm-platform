@@ -4,6 +4,7 @@ import { useHouseholdOptions } from "@ampm/api-client";
 import type { Household } from "@ampm/core";
 import { Button, Columns, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { HouseholdCallsPanel } from "@/features/guest-calls/household-calls-panel";
 import { HouseholdSendingPanel } from "@/features/guest-links/household-sending-panel";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -50,7 +51,7 @@ function HouseholdHeader({ household }: PageProps) {
 
 /** The page's parts, those its reader may have: what few people read is not even asked for otherwise. */
 function HouseholdParts({ household }: PageProps) {
-  const { canEdit, needs, notes, canReadReplyLog } = useGuestPermissions();
+  const { canEdit, needs, notes, canReadReplyLog, calls } = useGuestPermissions();
   const options = useHouseholdOptions(household.projectId, { enabled: canEdit });
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start">
@@ -64,6 +65,7 @@ function HouseholdParts({ household }: PageProps) {
         <HouseholdContactPanel household={household} />
         <HouseholdSendingPanel household={household} />
         {canReadReplyLog ? <HouseholdRepliesPanel household={household} /> : null}
+        {calls.canRead ? <HouseholdCallsPanel household={household} /> : null}
         {notes.canRead ? (
           <HouseholdNotesPanel household={household} canWrite={notes.canWrite} />
         ) : null}

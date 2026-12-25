@@ -191,7 +191,11 @@ describe("what is sent", () => {
     const sent = expect.objectContaining({ method: "POST", body });
     expect(seen.request).toHaveBeenCalledWith(path, sent);
     onSettled();
-    expect(seen.again).toEqual([SENDING, [...KEY, "guest-links"]]);
+    expect(seen.again).toEqual([
+      SENDING,
+      [...KEY, "guest-links"],
+      [...KEY, "households", "guest-calls"],
+    ]);
   });
 
   it("counts a batch without sending it, and sends one to whoever asks", async () => {

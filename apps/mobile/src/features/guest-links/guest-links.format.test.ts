@@ -38,10 +38,10 @@ describe("a link in words (D-373)", () => {
     expect(lastDayWords({ lastDay: opensUntil, opensUntil })).toBe("1 Dec 2026");
   });
 
-  it("opens the page on what its address asks for, and on the shared links else", () => {
+  it("opens the page on what its address asks for, and on whom to call else", () => {
     expect(linksViewOf("failed")).toBe("failed");
-    expect(linksViewOf("nothing")).toBe("shared");
-    expect(linksViewOf(undefined)).toBe("shared");
+    expect(linksViewOf("nothing")).toBe("calls");
+    expect(linksViewOf(undefined)).toBe("calls");
     expect(guestLinksHref("w-1")).toEqual({
       pathname: "/guests/links",
       params: { wedding: "w-1" },

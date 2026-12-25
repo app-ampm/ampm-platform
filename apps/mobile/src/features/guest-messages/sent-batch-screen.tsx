@@ -224,7 +224,7 @@ function BatchPage({ of, batch }: ActionsProps) {
             {batchName(batch)}
           </Text>
           <Text tone="muted">
-            {[batchWhen(batch, now), batch.askedBy && `by ${batch.askedBy.name}`]
+            {[batchWhen(batch, now), batch.askedBy ? `by ${batch.askedBy.name}` : "by itself"]
               .filter(Boolean)
               .join(", ")}
           </Text>
