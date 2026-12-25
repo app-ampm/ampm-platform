@@ -16,7 +16,7 @@ export const CLIENT_SECTIONS: { readonly [Name in keyof typeof screens]: ClientS
   ChatListScreen: "talks",
   ChatThreadScreen: "talks",
   NewConversationScreen: "talks",
-  AssistanceRequestScreen: "talks",
+  AssistanceRequestFromAddress: "talks",
   ProposalAcceptScreen: "talks",
   ProposalScreen: "talks",
   RequestDetailScreen: "talks",

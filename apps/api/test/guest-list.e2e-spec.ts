@@ -201,7 +201,7 @@ describe("The guest list (e2e)", () => {
       const { guests: people } = await guests.household(projectId);
       await guests.answer(projectId, people[0]?.id ?? "", sangeet.id, "attending");
       expect((await list({ projectId })).items[0]?.invitedTo).toEqual([
-        { functionId: sangeet.id, name: "Sangeet", status: "attending" },
+        { functionId: sangeet.id, name: "Sangeet", kind: sangeet.type.key, status: "attending" },
       ]);
       await guests.at("local:pm", "post", projectId, `/${sangeet.id}/cancel`);
       expect((await list({ projectId })).items[0]?.invitedTo).toEqual([]);

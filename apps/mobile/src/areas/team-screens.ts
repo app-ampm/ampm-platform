@@ -3,4 +3,5 @@ export * from "./team/today";
 export * from "./team/clients";
 export * from "./team/hotels";
 export * from "./team/weddings";
+export * from "./team/guests";
 export * from "./team/office";

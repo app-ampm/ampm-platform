@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 
-import type { Household, HouseholdCreateInput } from "@ampm/core";
+import type { GuestInvitesInput, Household, HouseholdCreateInput } from "@ampm/core";
 
 import type { AttendanceStatus } from "../src/generated/prisma/client.js";
 import { startFunctions, type FunctionsSuite } from "./functions-suite.js";
@@ -30,6 +30,8 @@ export interface GuestsSuite extends FunctionsSuite {
     functionId: string,
     status: AttendanceStatus,
   ): Promise<void>;
+  /** Asks guests to functions and takes them off, as the RSVP team unless told otherwise. */
+  invite(projectId: string, body: GuestInvitesInput, subject?: string): Response;
 }
 
 /**
@@ -53,6 +55,8 @@ export async function startGuests(tag: string): Promise<GuestsSuite> {
 
   return {
     ...functions,
+    invite: (projectId, body, subject = rsvp.subject) =>
+      on(subject, "post", projectId, "/guests/functions", body),
     rsvp,
     guestList,
     on,

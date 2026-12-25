@@ -1307,7 +1307,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Select 800 guests and set invited functions; select 200 vendors and set status inactive.
 - **Expected.** Completed as one job with progress; one audit event per changed row; under 30 seconds for 800 rows.
-- **References.** TW-50, TW-60; SPEC §10; D-329. The vendors are automated in `apps/api/test/vendor-status.e2e-spec.ts` (one request, all or none, so no job is needed for 200); the guests join in Phase 3.
+- **References.** TW-50, TW-60; SPEC §10; D-329. The vendors are automated in `apps/api/test/vendor-status.e2e-spec.ts` (one request, all or none, so no job is needed for 200); the guests in `apps/api/test/guest-invites.e2e-spec.ts` (D-357: 800 at once by the filters that leave them, in one request, all or none, so no job is needed either).
 
 #### AC-23.4 Hotel search relevance
 - **Type and priority.** API integration, P2, Phase 1, automated.

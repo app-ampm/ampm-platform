@@ -16,6 +16,7 @@ import { staffId, type Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { GuestAudit } from "./guest-audit.service.js";
+import { GuestInvites } from "./guest-invites.service.js";
 import { answersInReach } from "./guest-reach.js";
 import { toHousehold } from "./guests.view.js";
 import { HouseholdsRepository } from "./households.repository.js";
@@ -37,6 +38,7 @@ export class Households {
     private readonly records: WeddingRecords,
     private readonly households: HouseholdsRepository,
     private readonly config: ConfigService,
+    private readonly invites: GuestInvites,
     private readonly audit: GuestAudit,
   ) {}
 
@@ -47,11 +49,12 @@ export class Households {
     projectId: string,
   ): Promise<HouseholdOptions> {
     await this.records.require(principal, access, projectId);
-    const [{ options }, invitedBy] = await Promise.all([
+    const [{ options }, invitedBy, functions] = await Promise.all([
       this.config.get("guests.tiers"),
       this.households.contacts(projectId),
+      this.invites.offered(principal, projectId),
     ]);
-    return { tiers: options, invitedBy };
+    return { tiers: options, invitedBy, functions };
   }
 
   async get(principal: Principal, access: Access, ref: HouseholdRef): Promise<Household> {
@@ -66,12 +69,18 @@ export class Households {
     { guests, ...household }: HouseholdCreateRequest,
   ): Promise<Household> {
     await this.records.requireOpen(principal, access, projectId);
+    this.invites.assertMayAsk(principal, projectId, guests);
     await this.assertOffered(projectId, household);
     const householdId = await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
       const actorId = staffId(principal);
       const made = await this.households.create(projectId, household, guests, actorId, tx);
       const { id: entityId, guestIds } = made;
+      const places = guestIds.map((guestId, at) => ({
+        guestId,
+        functionIds: guests[at]?.functionIds ?? [],
+      }));
+      await this.invites.welcome(projectId, places, actorId, tx);
       const event = { action: "create", entityType: "family_group", entityId, projectId } as const;
       await this.audit.record({ ...event, after: { guestIds } }, tx);
       return entityId;

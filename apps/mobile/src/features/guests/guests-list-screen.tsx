@@ -1,0 +1,165 @@
+import type { ReactNode } from "react";
+
+import {
+  useGuestCounts,
+  useGuests,
+  useHouseholdOptions,
+  useMe,
+  type CursorListResult,
+} from "@ampm/api-client";
+import type { GuestListItem, HouseholdOptions } from "@ampm/core";
+import { EmptyState, LoadMore, QueryErrorState, Screen, Stack, useLayoutAt } from "@ampm/ui";
+
+import { TableLoading } from "@/features/hotels-admin/table-card";
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
+
+import { guestFilterCount, guestsMatchingOf, NO_GUEST_FILTERS } from "./guest-filters";
+import { GuestsHeader } from "./guests-header";
+import { GuestsRows } from "./guests-rows";
+import { GuestsTable } from "./guests-table";
+import { GuestsToolbar } from "./guests-toolbar";
+import { GUESTS_OFF, householdHref, newHouseholdHref, NOT_THEIR_GUESTS } from "./guests.format";
+import { useGuestPermissions } from "./use-guest-permissions";
+import { useGuestWeddings, type GuestWeddings } from "./use-guest-weddings";
+import { useGuestsState, type GuestsState } from "./use-guests-state";
+
+interface BodyProps {
+  readonly guests: CursorListResult<GuestListItem>;
+  readonly state: GuestsState;
+  readonly weddings: GuestWeddings;
+  readonly options: HouseholdOptions | undefined;
+}
+
+/** Nothing to list: nobody matches, or nobody on the list yet, with the way to the first. */
+function GuestsEmpty({ state }: Pick<BodyProps, "state">) {
+  const link = usePageLink();
+  const { canCreate } = useGuestPermissions();
+  const hasFilters = guestFilterCount(state.filters) > 0;
+  if (state.search !== "" || state.side !== null || hasFilters) {
+    return (
+      <EmptyState
+        reason="noMatch"
+        title="No guests match"
+        description="Try part of a name or a mobile number, or fewer filters."
+        action={
+          hasFilters
+            ? { label: "Clear filters", onPress: () => state.setFilters(NO_GUEST_FILTERS) }
+            : undefined
+        }
+        testID="guests-none-match"
+      />
+    );
+  }
+  const add = { label: "Add a household", variant: "primary" } as const;
+  return (
+    <EmptyState
+      icon="users"
+      title="Nobody on the list yet"
+      description={
+        canCreate
+          ? "Add the first household: the people who are invited, and answer, together."
+          : "Guests show here once the RSVP team adds them."
+      }
+      action={
+        canCreate ? { ...add, ...link(newHouseholdHref(state.projectId ?? null)) } : undefined
+      }
+      testID="guests-none-yet"
+    />
+  );
+}
+
+function GuestsBody({ guests, state, weddings, options }: BodyProps) {
+  const isTable = useLayoutAt("md");
+  const link = usePageLink();
+  const goToSignIn = useGoToSignIn();
+  if (guests.isPending) return <TableLoading testID="guests-loading" />;
+  if (guests.isError) {
+    return (
+      <QueryErrorState
+        error={guests.error}
+        onRetry={guests.refetch}
+        onSignIn={goToSignIn}
+        signIn={{ title: "Sign in to view the guests" }}
+      />
+    );
+  }
+  if (guests.items.length === 0) return <GuestsEmpty state={state} />;
+  const List = isTable ? GuestsTable : GuestsRows;
+  const { picked, togglePicked } = state;
+  return (
+    <Stack gap={4.5}>
+      <List
+        guests={guests.items}
+        linkTo={({ projectId, household }) => link(householdHref(projectId, household.id))}
+        functions={options?.functions}
+        weddingOf={state.projectId === null ? weddings.nameOf : undefined}
+        picking={picked ? { picked, onToggle: togglePicked } : undefined}
+      />
+      <LoadMore
+        hasMore={guests.hasMore}
+        loading={guests.isLoadingMore}
+        failed={guests.loadMoreError}
+        onLoadMore={guests.loadMore}
+        testID="guests-load-more"
+      />
+    </Stack>
+  );
+}
+
+/** What the page shows of the wedding it is on, asked for once that is known. */
+function useShownGuests(state: GuestsState) {
+  const { canOpen, canEdit } = useGuestPermissions();
+  const { projectId, filters, search, side, sort } = state;
+  const isKnown = canOpen && projectId !== undefined;
+  const asked = {
+    ...(projectId ? { projectId } : {}),
+    // A list over many weddings has the filters every wedding can be asked.
+    ...guestsMatchingOf(filters, search),
+  };
+  const counts = useGuestCounts(asked, { enabled: isKnown }).data;
+  const guests = useGuests(
+    { ...asked, ...(side ? { side } : {}), sort },
+    { keepPreviousData: true, enabled: isKnown },
+  );
+  const options = useHouseholdOptions(projectId ?? "", { enabled: Boolean(projectId) && canEdit });
+  return { counts, guests, options: projectId ? options.data : undefined };
+}
+
+export interface GuestsListScreenProps {
+  /** The wedding the address names; else the page opens on the soonest. */
+  readonly weddingId?: string | undefined;
+  readonly tabBar?: ReactNode;
+}
+
+/**
+ * TW-50, the guests of the weddings somebody is on (Admin-Guests, D-357): a table from 768 and rows on a phone, by
+ * wedding, by side and by what they eat or are asked to. The RSVP team, the Project Manager and the Super Admin add
+ * households, and ask many guests to functions at once. The server answers that there is nothing here while the guest
+ * list is switched off.
+ *
+ *   <GuestsListScreen weddingId={wedding} tabBar={<AppTabBar />} />
+ */
+export function GuestsListScreen({ weddingId, tabBar }: GuestsListScreenProps) {
+  const { isOff, canOpen } = useGuestPermissions();
+  const isMeKnown = useMe().data !== undefined;
+  const weddings = useGuestWeddings();
+  const state = useGuestsState(weddings, weddingId);
+  const { counts, guests, options } = useShownGuests(state);
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<GuestsHeader state={state} weddings={weddings} counts={counts} />}
+    >
+      {isMeKnown && !canOpen ? (
+        <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />
+      ) : (
+        <Stack gap={4.5}>
+          <GuestsToolbar state={state} counts={counts} options={options} shown={guests.items} />
+          <GuestsBody guests={guests} state={state} weddings={weddings} options={options} />
+        </Stack>
+      )}
+    </Screen>
+  );
+}

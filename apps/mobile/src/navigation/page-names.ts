@@ -32,6 +32,8 @@ const UNLISTED = {
   // The menu calls it Today, beside the calendar it is listed with.
   "/home": "Home",
   [INBOX]: "Inbox",
+  "/guests/[projectId]/[householdId]": "Household",
+  "/guests/[projectId]/[householdId]/edit": "Edit household",
   "/hotels/[id]": "Hotel",
   "/hotels/compare": "Compare hotels",
   "/hotels/destinations": "Places",

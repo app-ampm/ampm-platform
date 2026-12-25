@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { WEDDINGS_FEATURE } from "@ampm/core";
+import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
 import { BOOKS_KEY, reportKey, WEDDING_REPORTS, type Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
@@ -15,6 +15,7 @@ export type StaffAreaKey =
   | "leads"
   | "hotels"
   | "weddings"
+  | "guests"
   | "vendors"
   | "tasks"
   | "finance"
@@ -28,6 +29,7 @@ export type StaffAreaPath =
   | "/leads"
   | "/hotels-admin"
   | "/weddings"
+  | "/guests"
   | "/vendors"
   | "/tasks"
   | "/finance"
@@ -110,8 +112,8 @@ const SETTINGS_PAGES: readonly StaffPage[] = [
 
 /**
  * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
- * what is waiting on AMPM first, then the rest. Weddings and Vendors show once the weddings' switch is on;
- * Guests joins with its module.
+ * what is waiting on AMPM first, then the rest. Weddings and Vendors show once the weddings' switch is on, and
+ * Guests once its own is on as well.
  * Hiding an area is a convenience: the server still refuses what a role may not read.
  */
 export const STAFF_AREAS: readonly StaffArea[] = [
@@ -224,6 +226,24 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         permission: "creative.client_requests.read",
         // The Hotel team reaches those about a hotel (§5.9, D-321).
         about: ["hotel"],
+      },
+    ],
+  },
+  {
+    key: "guests",
+    label: "Guests",
+    tabLabel: "Guests",
+    icon: "users-round",
+    href: "/guests",
+    // On their own weddings, for all but the Super Admin (TW-50, D-354).
+    permission: "guests.family_groups_guests_standard.read",
+    feature: GUESTS_FEATURE,
+    pages: [
+      { label: "Guest list", href: "/guests", permission: null },
+      {
+        label: "Add a household",
+        href: "/guests/new",
+        permission: "guests.family_groups_guests_standard.create",
       },
     ],
   },
