@@ -53,6 +53,8 @@ export interface MenusSuite {
     path?: string,
     body?: object,
   ): ReturnType<Call>;
+  /** One request of the family's to its wedding's menus. */
+  own({ subject }: Login, projectId: string, path?: string): ReturnType<Call>;
   /** What a request that must succeed answers with. */
   ok(sent: ReturnType<Call>): Promise<Answer>;
   /** A menu of the Vendor Coordinator's for a function, with nothing in it yet. */
@@ -99,6 +101,8 @@ export async function startMenus(tag: string): Promise<MenusSuite> {
   };
   const at: MenusSuite["at"] = (subject, method, projectId, path = "", body) =>
     call(subject, method, `${WEDDINGS}/${projectId}/menus${path}`, body);
+  const own: MenusSuite["own"] = ({ subject }, projectId, path = "") =>
+    call(subject, "get", `/projects/weddings/${projectId}/menus${path}`);
   const mine = (method: Method, projectId: string, path?: string, body?: object) =>
     ok(at(vc.subject, method, projectId, path, body));
 
@@ -118,6 +122,7 @@ export async function startMenus(tag: string): Promise<MenusSuite> {
     suite,
     vc,
     at,
+    own,
     ok,
     begin,
     version,

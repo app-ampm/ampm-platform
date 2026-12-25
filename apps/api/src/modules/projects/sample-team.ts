@@ -12,6 +12,9 @@ const person = (last: number, name: string, roleKey: string, isLead = false): Te
  */
 export const SAMPLE_DECIDER = { id: "0192f3a0-7d3e-7b1a-9c2f-000000000541", name: "Riya" } as const;
 
+/** Who runs the sample wedding, and shows its family the menus (D-380). */
+export const SAMPLE_LEAD = person(1, "Ritu Kapoor", "project_manager", true);
+
 /** Who shows the sample wedding's family its designs (D-337). */
 export const SAMPLE_DESIGNER = person(2, "Ishaan Sethi", "creative");
 
@@ -20,7 +23,7 @@ export const SAMPLE_DESIGNER = person(2, "Ishaan Sethi", "creative");
  * written here and are not users, so nobody can sign in as one, be given their work, or find them in a list.
  */
 export const SAMPLE_TEAM: readonly TeamMemberRow[] = [
-  person(1, "Ritu Kapoor", "project_manager", true),
+  SAMPLE_LEAD,
   SAMPLE_DESIGNER,
   person(3, "Dev Rao", "vendor_coordinator"),
   person(4, "Zoya Khan", "hospitality"),

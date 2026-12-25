@@ -9,6 +9,7 @@ import {
   webKeyOf,
 } from "../media/media-content.js";
 import { DEMO_USER } from "./demo-baseline.js";
+import { askSample, type SampleShown } from "./sample-asks.js";
 import { board, card, stage, swing } from "./sample-design-art.js";
 
 /*
@@ -22,22 +23,13 @@ const id = (last: string): string => `0192f3a0-7d3e-7b1a-9c2f-0000000007${last}`
 const ART = { board, card, stage, swing } as const;
 type Art = keyof typeof ART;
 
-type Answer = readonly [
-  decision: "approved" | "revision_requested",
-  daysAgo: number,
-  comment: string,
-];
 type Pin = readonly [x: number, y: number, body: string];
 
-interface SampleVersion {
+interface SampleVersion extends SampleShown {
   /** The last two digits of its id; of its approval, its first picture and its first comment, those after it. */
   readonly last: number;
   readonly summary: string;
-  readonly status: "shared" | "approved" | "revision_requested" | "superseded";
   readonly pictures: readonly (readonly [art: Art, caption: string])[];
-  /** How many days ago the family was shown it. */
-  readonly shared: number;
-  readonly said?: Answer;
   /** What they wrote on its first picture. */
   readonly pins?: readonly Pin[];
 }
@@ -125,8 +117,6 @@ export type SampleDesignWriter = Pick<
   "approval" | "approvalDecision" | "comment" | "designItem" | "designVersion" | "mediaAsset"
 >;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const ago = (now: Date, days: number): Date => new Date(now.getTime() - days * DAY_MS);
 const by = { createdBy: DEMO_USER.id };
 
 const artKey = (art: string): string => `sample/designs/${art}`;
@@ -163,47 +153,6 @@ export async function clearSampleDesigns(
   await db.approvalDecision.deleteMany({ where: { approval: { project } } });
   await db.approval.deleteMany({ where: { project } });
   return (await db.designItem.deleteMany({ where: { project } })).count;
-}
-
-/** The question the version was, and what they answered; the id of the approval. */
-async function ask(
-  db: SampleDesignWriter,
-  projectId: string,
-  version: SampleVersion,
-  number: number,
-  now: Date,
-): Promise<string> {
-  const [decision, daysAgo = 0, comment] = version.said ?? [];
-  const decidedAt = decision ? ago(now, daysAgo) : null;
-  const approvalId = id(String(version.last + 1));
-  await db.approval.create({
-    data: {
-      id: approvalId,
-      projectId,
-      recordType: "design_version",
-      recordId: versionId(version),
-      versionNumber: number,
-      requestedByUserId: DEMO_USER.id,
-      requestedAt: ago(now, version.shared),
-      answerBy: ago(now, version.shared - 7),
-      status: version.status === "shared" ? "submitted" : version.status,
-      decidedAt,
-      ...by,
-      ...(decision &&
-        decidedAt && {
-          decisions: {
-            create: {
-              approverUserId: DEMO_USER.id,
-              decision,
-              comment: comment ?? null,
-              decidedAt,
-              ...by,
-            },
-          },
-        }),
-    },
-  });
-  return approvalId;
 }
 
 /** Its pictures, and what the family wrote on the first of them. */
@@ -258,13 +207,12 @@ export async function writeSampleDesigns(
     const owner = { ownerUserId: DEMO_USER.id, clientVisible: true, ...by };
     await db.designItem.create({ data: { ...design, ...owner } });
     for (const [index, version] of versions.entries()) {
-      const versionNumber = index + 1;
-      const approvalId = await ask(db, projectId, version, versionNumber, now);
-      const { summary, status: stands, shared, said } = version;
-      const answered = said && { decidedAt: ago(now, said[1]), decidedBy: DEMO_USER.id };
-      const asked = { sharedAt: ago(now, shared), sharedBy: DEMO_USER.id, approvalId };
-      const made = { id: versionId(version), designItemId, versionNumber, summary, ...by };
-      await db.designVersion.create({ data: { ...made, status: stands, ...asked, ...answered } });
+      const [recordId, versionNumber] = [versionId(version), index + 1];
+      const about = { recordType: "design_version", recordId, versionNumber } as const;
+      const question = { id: id(String(version.last + 1)), projectId, ...about };
+      const asked = await askSample(db, question, version, now);
+      const made = { id: recordId, designItemId, versionNumber, summary: version.summary };
+      await db.designVersion.create({ data: { ...made, ...asked, ...by } });
       await writePictures(db, version);
     }
   }

@@ -121,7 +121,7 @@ Tables: `menus`, `menu_versions`, `menu_items`, `menu_headcounts`.
 |---|---|---|
 | 4a, built | Menus in the API: versions, dishes, sharing and approval, and expected numbers by food choice for each function. Also who cooks, what a plate costs for those with a part in the budget, and the menus among the work a large change touches. (TW-35; D-378) | AC-11.1 for menus |
 | 4b, built | The team's pages for menus: a wedding's menus, each of them course by course with its versions, and the menus on a function's own page. New and changed dishes are marked in gold, and guests with nothing marked for them are warned of. It has no board, so it follows the family's (App-Menu, Portal-Menu). (TW-35; D-379) | AC-08.1 and AC-09.1 for menus, on screen |
-| 4c | The family reads a menu, comments and approves it. (CP-34) | |
+| 4c, built | The family's menus: every dish of the versions they were shown, with what changed in gold, and their yes, changes or no. A menu stands on its function's page and in Approvals too, and a demo's sample wedding has three. No comments: the permission matrix gives none for menus, so "Ask for changes" carries their words. (CP-34; D-380) | AC-09.1 for menus, as the family reads it |
 | 4d | Numbers given to the hotel: fixed on the day they are given, with what has changed since, and a file to send. | AC-09.6; AC-11.1, the guaranteed count |
 
 ### Module 5 · Rooms

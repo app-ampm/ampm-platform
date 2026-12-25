@@ -6,6 +6,7 @@ import { currentVersionOf } from "@ampm/policy";
 import { Callout, cn, Columns, Stack, useLayoutAt } from "@ampm/ui";
 import { View } from "react-native";
 
+import { comparedVersion } from "@/features/menus/compared-version";
 import { ShareVersionSheet } from "@/features/shown-versions/share-version-sheet";
 import { VersionMoveSheet } from "@/features/shown-versions/version-move-sheet";
 import { isVersionMove } from "@/features/shown-versions/version-moves";
@@ -19,7 +20,7 @@ import { MenuFacts } from "./menu-facts";
 import { MenuNumbers } from "./menu-numbers";
 import { MenuSheet } from "./menu-sheet";
 import { MenuWords } from "./menu-words";
-import { asksFor, comparedVersion, MENU_NOUN, shareBlocker } from "./menus.format";
+import { asksFor, MENU_NOUN, shareBlocker } from "./menus.format";
 import { PutAwayNote } from "./put-away-note";
 import { useMenuPermissions, type MenuRights } from "./use-menu-permissions";
 import { useMenuMoves } from "./use-menu-writes";

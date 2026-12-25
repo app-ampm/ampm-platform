@@ -103,8 +103,17 @@ export class MenusRepository {
     });
   }
 
+  /** Those of a wedding that its family can look at. */
+  shown(projectId: string): Promise<ListedMenuRow[]> {
+    return this.prisma.menu.findMany({
+      where: { projectId, clientVisible: true, deletedAt: null },
+      orderBy: { id: "asc" },
+      select: LISTED_SELECT,
+    });
+  }
+
   find(
-    where: { readonly id: string; readonly projectId: string },
+    where: { readonly id: string; readonly projectId: string; readonly clientVisible?: true },
     tx: Tx = this.prisma,
   ): Promise<MenuRow | null> {
     return tx.menu.findFirst({ where: { ...where, deletedAt: null }, select: MENU_SELECT });

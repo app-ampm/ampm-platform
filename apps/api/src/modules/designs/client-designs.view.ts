@@ -1,13 +1,7 @@
-import type {
-  ClientApproval,
-  ClientDesignDetail,
-  ClientDesignItem,
-  ClientDesignVersion,
-} from "@ampm/core";
+import type { ClientApproval, ClientDesignDetail, ClientDesignItem } from "@ampm/core";
 import { lastSeenVersionOf } from "@ampm/policy";
 
 import type { ShownRecordPicture } from "../media/record-pictures.service.js";
-import { SAMPLE_DECIDER, SAMPLE_DESIGNER } from "../projects/sample-team.js";
 import {
   shownPicturesIn,
   toShownCurrent,
@@ -73,18 +67,5 @@ export function toClientDesign(
       canComment: mayComment && row === talked,
     })),
     approval,
-  };
-}
-
-type Said = Pick<ClientDesignVersion, "shared" | "answer">;
-
-/** The sample wedding is written by the demo's own login; its reader is told of the invented people instead. */
-export function inTheSample<V extends Said>(version: V): V {
-  const { shared, answer } = version;
-  const { id, name } = SAMPLE_DESIGNER;
-  return {
-    ...version,
-    shared: { ...shared, by: { id, name } },
-    answer: answer && { ...answer, by: SAMPLE_DECIDER },
   };
 }

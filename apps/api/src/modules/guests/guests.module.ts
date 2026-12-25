@@ -92,6 +92,7 @@ import { Households } from "./households.service.js";
     GuestPrivateRepository,
     GuestSettingsRepository,
     GuestStandings,
+    ClientGuestsService,
   ],
 })
 export class GuestsModule {}

@@ -3,14 +3,14 @@ import { Button, Row } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
-import { styleName } from "@/features/menus/menu-look";
+import { functionWords, styleName } from "@/features/menus/menu-look";
 import { wasShown } from "@/features/shown-versions/version.format";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { weddingBudgetLineHref, weddingFunctionHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import type { MenuButtonsProps } from "./menu-buttons";
-import { functionWords, plateSum, plateWords } from "./menus.format";
+import { plateSum, plateWords } from "./menus.format";
 
 type PlaceProps = Pick<MenuButtonsProps, "menu" | "rights" | "onAsk">;
 

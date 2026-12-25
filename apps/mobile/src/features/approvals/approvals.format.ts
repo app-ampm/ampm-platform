@@ -17,6 +17,7 @@ import {
   budgetLineHref,
   familyDesignHref,
   familyInvitationHref,
+  familyMenuHref,
   familyVendorHref,
 } from "@/features/own-weddings/own-wedding.format";
 
@@ -173,6 +174,7 @@ const PAGES: Readonly<Partial<Record<ApprovalRecordType, (approval: ClientApprov
   budget_line: ({ wedding, opens }) => budgetLineHref(wedding.id, opens.entityId),
   vendor_proposal: ({ wedding, opens }) => familyVendorHref(wedding.id, opens.entityId),
   design_version: ({ wedding, opens }) => familyDesignHref(wedding.id, opens.entityId),
+  menu_version: ({ wedding, opens }) => familyMenuHref(wedding.id, opens.entityId),
   invitation_version: ({ wedding, opens }) => familyInvitationHref(wedding.id, opens.entityId),
 };
 

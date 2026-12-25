@@ -2,7 +2,6 @@ import type {
   ClientGuests,
   ClientHouseholdDetail,
   ClientHouseholdPage,
-  GuestSettings,
   Household,
 } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -25,11 +24,8 @@ describe("A wedding's guests, as its family reads them (e2e)", () => {
   const numbers = async () => (await read(riya.subject)).body.data as ClientGuests;
   const households = async (query = "") =>
     (await read(riya.subject, `/households${query}`)).body.data as ClientHouseholdPage;
-  const show = async (isShownToFamily: boolean, subject = rsvp()) => {
-    const { data } = (await guests.on(subject, "get", projectId, "/guest-settings")).body;
-    const next = { ...(data as GuestSettings), isShownToFamily };
-    expect((await guests.on(subject, "put", projectId, "/guest-settings", next)).status).toBe(200);
-  };
+  const show = (isShown: boolean, subject?: string) =>
+    guests.showFamily(projectId, isShown, subject);
   const says = async (
     home: Household,
     answers: readonly (readonly [number, string, string])[],

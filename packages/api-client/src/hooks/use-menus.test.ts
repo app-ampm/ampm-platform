@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useClientMenu, useClientMenus } from "./use-client-menus";
 import {
   useDeleteMenuVersion,
   useShareMenuVersion,
@@ -27,6 +28,8 @@ const LIST = `/projects-admin/weddings/${PROJECT}/menus`;
 const ONE = `${LIST}/${MENU}`;
 const V = `${ONE}/versions/${VERSION}`;
 const KEY = ["projects-admin", "weddings", PROJECT, "menus"];
+const THEIRS = `/projects/weddings/${PROJECT}/menus`;
+const THEIR_KEY = ["projects", "weddings", PROJECT, "menus"];
 
 interface Options {
   readonly mutationFn: (given?: unknown) => Promise<unknown>;
@@ -85,6 +88,8 @@ describe("what is read", () => {
   it.each([
     ["the list", () => useMenus(PROJECT), LIST, KEY],
     ["one of them", () => useMenu(OF), ONE, [...KEY, MENU]],
+    ["the family's list", () => useClientMenus(PROJECT), THEIRS, THEIR_KEY],
+    ["one of theirs", () => useClientMenu(OF), `${THEIRS}/${MENU}`, [...THEIR_KEY, MENU]],
   ])("asks for %s at its own address, under the wedding's", async (_what, useHook, path, key) => {
     const { queryKey, queryFn } = useOptionsOf(useHook);
     await queryFn({});
@@ -95,6 +100,8 @@ describe("what is read", () => {
   it("asks for nothing its reader may not have", () => {
     expect(useOptionsOf(() => useMenus(PROJECT, { enabled: false })).enabled).toBe(false);
     expect(useOptionsOf(() => useMenu(OF, { enabled: false })).enabled).toBe(false);
+    expect(useOptionsOf(() => useClientMenus(PROJECT, { enabled: false })).enabled).toBe(false);
+    expect(useOptionsOf(() => useClientMenu({ ...OF, projectId: "" })).enabled).toBe(false);
   });
 });
 

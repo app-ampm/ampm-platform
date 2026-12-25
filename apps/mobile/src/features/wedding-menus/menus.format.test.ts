@@ -1,10 +1,11 @@
 import type { MenuCourses } from "@ampm/core";
 
+import { comparedVersion } from "@/features/menus/compared-version";
+import { functionWords } from "@/features/menus/menu-look";
+
 import {
   asksFor,
   changesLine,
-  comparedVersion,
-  functionWords,
   leftOut,
   menuChip,
   menuLine,

@@ -6,8 +6,9 @@ import { weddingAccess } from "../../policy/wedding-state.js";
 import { ClientApprovalsService } from "../approvals/client-approvals.service.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
-import { forTheFamily } from "../shown-versions/shown-version.view.js";
-import { inTheSample, toClientDesign, toClientDesignItem, toShown } from "./client-designs.view.js";
+import { SAMPLE_DESIGNER } from "../projects/sample-team.js";
+import { forTheFamily, inTheSample } from "../shown-versions/shown-version.view.js";
+import { toClientDesign, toClientDesignItem, toShown } from "./client-designs.view.js";
 import type { DesignAt } from "./design-writes.service.js";
 import { DesignsRepository } from "./designs.repository.js";
 
@@ -62,11 +63,14 @@ export class ClientDesigns {
     const mayComment = principal.type === "client" && isUnderWay;
     const design = toClientDesign(shown, { pictures, approval, mayComment });
     if (principal.type !== "demo") return design;
-    return { ...design, versions: design.versions.map(inTheSample) };
+    return {
+      ...design,
+      versions: design.versions.map((version) => inTheSample(version, SAMPLE_DESIGNER)),
+    };
   }
 }
 
 const sampleItem = (item: ClientDesignList["items"][number]) => ({
   ...item,
-  current: inTheSample(item.current),
+  current: inTheSample(item.current, SAMPLE_DESIGNER),
 });

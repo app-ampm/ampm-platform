@@ -11,6 +11,7 @@ import {
   familyFilesHref,
   familyGuestsHref,
   familyInvitationsHref,
+  familyMenusHref,
   familyVendorsHref,
   ownWeddingHref,
   weddingBudgetHref,
@@ -18,7 +19,15 @@ import {
 
 /** The parts of the family's wedding, each a page of its own. */
 export type OwnWeddingSection =
-  "programme" | "designs" | "vendors" | "budget" | "guests" | "invitations" | "files" | "about";
+  | "programme"
+  | "designs"
+  | "vendors"
+  | "budget"
+  | "guests"
+  | "menus"
+  | "invitations"
+  | "files"
+  | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
@@ -26,6 +35,7 @@ const TABS = [
   { value: "vendors", label: "Vendors" },
   { value: "budget", label: "Budget" },
   { value: "guests", label: "Guests" },
+  { value: "menus", label: "Menus" },
   { value: "invitations", label: "Invitations" },
   { value: "files", label: "Files" },
   { value: "about", label: "Details" },
@@ -37,6 +47,7 @@ const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   vendors: familyVendorsHref,
   budget: weddingBudgetHref,
   guests: familyGuestsHref,
+  menus: familyMenusHref,
   invitations: familyInvitationsHref,
   files: familyFilesHref,
   about: aboutWeddingHref,
@@ -45,13 +56,17 @@ const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
 /** The parts a demo's sample wedding hasn't: they would be refused there (permission-matrix §6). */
 const NOT_IN_THE_SAMPLE: readonly OwnWeddingSection[] = ["budget", "invitations"];
 
-/** The parts there are for whoever is signed in: no guests until AMPM has them switched on (D-353). */
+/** What comes with the guests, and isn't there until AMPM has them switched on (D-353). */
+const WITH_GUESTS: readonly OwnWeddingSection[] = ["guests", "menus"];
+
+/** The parts there are for whoever is signed in. */
 function tabsFor(me: MeResponse | undefined) {
   const isSample = hasSampleWedding(me);
   const hasGuests = me !== undefined && isFeatureOn(me, GUESTS_FEATURE);
   return TABS.filter(
     ({ value }) =>
-      (value !== "guests" || hasGuests) && !(isSample && NOT_IN_THE_SAMPLE.includes(value)),
+      (hasGuests || !WITH_GUESTS.includes(value)) &&
+      !(isSample && NOT_IN_THE_SAMPLE.includes(value)),
   );
 }
 
@@ -83,7 +98,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   return (
     <SegmentedControl
       variant={isWide ? "tabs" : "pill"}
-      // Eight of them are wider than a phone, and than a tablet held upright.
+      // Nine of them are wider than a phone, and than a tablet held upright.
       scrollable
       accessibilityLabel="Parts of your wedding"
       options={tabs}

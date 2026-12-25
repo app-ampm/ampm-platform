@@ -1,19 +1,14 @@
 import type { MenuVersion } from "@ampm/core";
 import { Artwork, Card, cn, Stack, StatusChip, Text } from "@ampm/ui";
 
-import { dishesWords } from "@/features/menus/menu-look";
+import type { ComparedVersion } from "@/features/menus/compared-version";
+import { dishCount, dishesWords, functionWords } from "@/features/menus/menu-look";
 import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { VersionTabs } from "@/features/shown-versions/version-tabs";
 import { fixedNote, versionChip, versionStanding } from "@/features/shown-versions/version.format";
 
 import { MenuButtons, type MenuButtonsProps } from "./menu-buttons";
-import {
-  changesLine,
-  dishCount,
-  functionWords,
-  menuChip,
-  type ComparedVersion,
-} from "./menus.format";
+import { changesLine, menuChip } from "./menus.format";
 
 export interface MenuWordsProps extends MenuButtonsProps {
   /** The version's dishes beside those of the one before it; null while there is no version. */

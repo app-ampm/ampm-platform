@@ -1,19 +1,15 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
 
 import type { ComparedCourse } from "@ampm/core";
 
 import { Panel } from "@/components/panel";
 
-import { DishRow } from "./dish-row";
+import { CourseDishes, type CourseDishesProps } from "./course-dishes";
 
-export interface CourseCardProps {
+export interface CourseCardProps extends Pick<CourseDishesProps, "onDish" | "testID"> {
   readonly course: ComparedCourse;
-  /** Opens the dish at this place to change it; left out where the menu is only read. */
-  readonly onDish?: ((place: number) => void) | undefined;
   /** Under the course's name: what can be done with it. */
   readonly actions?: ReactNode;
-  readonly testID?: string | undefined;
 }
 
 /**
@@ -24,17 +20,7 @@ export interface CourseCardProps {
 export function CourseCard({ course, onDish, actions, testID }: CourseCardProps) {
   return (
     <Panel title={course.name} trailing={actions} className="grow" testID={testID}>
-      <View role="list">
-        {course.dishes.map((compared, place) => (
-          <DishRow
-            // A menu can serve one dish twice, so its place is part of what it is.
-            key={`${compared.dish.name}-${place}`}
-            compared={compared}
-            onChange={onDish ? () => onDish(place) : undefined}
-            testID={testID ? `${testID}-dish-${place}` : undefined}
-          />
-        ))}
-      </View>
+      <CourseDishes dishes={course.dishes} onDish={onDish} testID={testID} />
     </Panel>
   );
 }

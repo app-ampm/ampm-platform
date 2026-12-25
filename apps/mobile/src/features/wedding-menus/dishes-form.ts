@@ -9,10 +9,9 @@ import {
 import type { SelectOption } from "@ampm/ui";
 
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
-import { dishesWords } from "@/features/menus/menu-look";
+import { dishCount, dishesWords } from "@/features/menus/menu-look";
 
 import { courseNamed, withDish, type DishPlace } from "./courses";
-import { dishCount } from "./menus.format";
 
 /* What the forms for a menu's courses and dishes hold and send (TW-35, D-379). No fetching, no rendering. */
 

@@ -4,13 +4,13 @@ import type { MenuVersionOf } from "@ampm/api-client";
 import type { ComparedCourse, MenuVersion } from "@ampm/core";
 import { Button, EmptyState, Grid, Row } from "@ampm/ui";
 
+import type { ComparedVersion } from "@/features/menus/compared-version";
 import { CourseCard } from "@/features/menus/course-card";
 
 import { AddDishesSheet } from "./add-dishes-sheet";
 import { CourseSheet } from "./course-sheet";
 import type { DishPlace } from "./courses";
 import { DishSheet } from "./dish-sheet";
-import type { ComparedVersion } from "./menus.format";
 
 /** What is open over the courses: dishes added to one, one of them, or one dish. */
 type Target =
