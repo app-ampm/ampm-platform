@@ -22,7 +22,7 @@ import { GuestsToolbar } from "./guests-toolbar";
 import { GUESTS_OFF, householdHref, newHouseholdHref, NOT_THEIR_GUESTS } from "./guests.format";
 import { useGuestPermissions } from "./use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "./use-guest-weddings";
-import { useGuestsState, type GuestsState } from "./use-guests-state";
+import { useGuestsState, type GuestsOpenAt, type GuestsState } from "./use-guests-state";
 
 interface BodyProps {
   readonly guests: CursorListResult<GuestListItem>;
@@ -126,25 +126,24 @@ function useShownGuests(state: GuestsState) {
   return { counts, guests, options: projectId ? options.data : undefined };
 }
 
-export interface GuestsListScreenProps {
-  /** The wedding the address names; else the page opens on the soonest. */
-  readonly weddingId?: string | undefined;
+/** The wedding its address names (else the page opens on the soonest), and what the list is narrowed to. */
+export interface GuestsListScreenProps extends GuestsOpenAt {
   readonly tabBar?: ReactNode;
 }
 
 /**
  * TW-50, the guests of the weddings somebody is on (Admin-Guests, D-357): a table from 768 and rows on a phone, by
- * wedding, by side and by what they eat or are asked to. The RSVP team, the Project Manager and the Super Admin add
+ * wedding, by side and by what they eat, are asked to or answered. The RSVP team, the Project Manager and the Super Admin add
  * households, and ask many guests to functions at once. The server answers that there is nothing here while the guest
  * list is switched off.
  *
  *   <GuestsListScreen weddingId={wedding} tabBar={<AppTabBar />} />
  */
-export function GuestsListScreen({ weddingId, tabBar }: GuestsListScreenProps) {
+export function GuestsListScreen({ tabBar, ...opensAt }: GuestsListScreenProps) {
   const { isOff, canOpen } = useGuestPermissions();
   const isMeKnown = useMe().data !== undefined;
   const weddings = useGuestWeddings();
-  const state = useGuestsState(weddings, weddingId);
+  const state = useGuestsState(weddings, opensAt);
   const { counts, guests, options } = useShownGuests(state);
   return (
     <Screen

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 
 import type { GuestListItem } from "@ampm/core";
-import { DataTable, Row, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
 import { TableCard } from "@/features/hotels-admin/table-card";
@@ -10,6 +10,7 @@ import { TableCard } from "@/features/hotels-admin/table-card";
 import { GuestFunctionsMarks } from "./guest-functions-marks";
 import { guestRowLabel, isPicked, type GuestsListProps } from "./guest-picking";
 import { foodWords, guestName, householdLine, SIDE_WORDS } from "./guests.format";
+import { replyLook } from "./replies.format";
 
 type Column = DataTableColumn<GuestListItem>;
 
@@ -55,6 +56,13 @@ const FOOD: Column = {
   render: (guest) => <Text>{foodWords(guest) ?? "—"}</Text>,
 };
 
+const REPLY: Column = {
+  key: "reply",
+  header: "Reply",
+  width: 170,
+  render: ({ invitedTo = [] }) => <StatusChip size="sm" {...replyLook(invitedTo)} />,
+};
+
 const functionsColumn = (functions: GuestsListProps["functions"]): Column => ({
   key: "functions",
   header: "Functions",
@@ -71,8 +79,9 @@ const weddingColumn = (weddingOf: NonNullable<GuestsListProps["weddingOf"]>): Co
   render: ({ projectId }) => <Text numberOfLines={2}>{weddingOf(projectId) ?? "—"}</Text>,
 });
 
-/** The columns its reader gets: what somebody is asked to, only from a list that says so. */
+/** The columns its reader gets: what somebody is asked to and answered, only from a list that says so. */
 function columnsFor({ guests, picking, functions, weddingOf }: GuestsListProps): Column[] {
+  const saysAsked = guests.some(({ invitedTo }) => invitedTo !== undefined);
   const columns: (Column | false)[] = [
     {
       key: "guest",
@@ -84,7 +93,8 @@ function columnsFor({ guests, picking, functions, weddingOf }: GuestsListProps):
     weddingOf !== undefined && weddingColumn(weddingOf),
     SIDE,
     GROUP,
-    guests.some(({ invitedTo }) => invitedTo !== undefined) && functionsColumn(functions),
+    saysAsked && functionsColumn(functions),
+    saysAsked && REPLY,
     FOOD,
   ];
   return columns.filter((column) => column !== false);
@@ -92,7 +102,7 @@ function columnsFor({ guests, picking, functions, weddingOf }: GuestsListProps):
 
 /**
  * The guests as a table on one paper card, from 768 (Admin-Guests): who they came with, their side and group, what they
- * are asked to and what they eat. A row opens the household or, while guests are being picked, picks them.
+ * are asked to, where their reply stands and what they eat. A row opens the household or, while guests are being picked, picks them.
  *
  *   <GuestsTable guests={page.items} linkTo={linkTo} functions={options.functions} />
  */

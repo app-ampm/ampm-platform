@@ -11,7 +11,9 @@ import { GuestFunctionChips } from "./guest-function-chips";
 import { GuestFunctionsMarks } from "./guest-functions-marks";
 import { GuestSheet } from "./guest-sheet";
 import { FOOD_WORDS, guestName, guestRoleWords } from "./guests.format";
+import { answersWords } from "./replies.format";
 import { useGuestPermissions } from "./use-guest-permissions";
+import { WriteReplySheet } from "./write-reply-sheet";
 
 export interface HouseholdPeopleProps {
   readonly household: Household;
@@ -35,6 +37,13 @@ function AskedTo({ household, guest, functions }: Omit<PersonProps, "isFirst" | 
     );
   }
   return guest.invitedTo ? <GuestFunctionsMarks invitedTo={guest.invitedTo} /> : null;
+}
+
+/** What they said, once they have said anything. */
+function Answered({ invitedTo = [] }: Pick<Guest, "invitedTo">) {
+  const hasAnswered = invitedTo.some(({ status }) => status !== "no_response");
+  if (!hasAnswered) return null;
+  return <Text className="text-md">{answersWords(invitedTo)}</Text>;
 }
 
 /** One person: who they are, what they eat, what they are asked to, and the way to change them. */
@@ -73,6 +82,7 @@ function Person({ household, guest, functions, isFirst, onChange }: PersonProps)
         ) : null}
       </Row>
       <AskedTo household={household} guest={guest} functions={functions} />
+      <Answered invitedTo={guest.invitedTo} />
     </View>
   );
 }
@@ -82,6 +92,22 @@ function AddPersonButton({ onPress }: { readonly onPress: () => void }) {
     <Button variant="secondary" size="sm" icon="plus" onPress={onPress} testID="person-add">
       Add a person
     </Button>
+  );
+}
+
+/** For what a household says on a call or in a message; nothing until somebody is asked to something. */
+function WriteReply({ household }: Pick<HouseholdPeopleProps, "household">) {
+  const [isWriting, setWriting] = useState(false);
+  const { replies } = useGuestPermissions();
+  const isAsked = household.guests.some(({ invitedTo = [] }) => invitedTo.length > 0);
+  if (!replies.canWrite || !isAsked) return null;
+  return (
+    <>
+      <Button icon="edit" onPress={() => setWriting(true)} testID="reply-write">
+        Write down their reply
+      </Button>
+      <WriteReplySheet household={household} isOpen={isWriting} onClose={() => setWriting(false)} />
+    </>
   );
 }
 
@@ -117,6 +143,7 @@ export function HouseholdPeople({ household, functions }: HouseholdPeopleProps) 
           />
         ))}
       </Stack>
+      <WriteReply household={household} />
       <GuestSheet
         household={household}
         guest={shown === "new" ? null : shown}

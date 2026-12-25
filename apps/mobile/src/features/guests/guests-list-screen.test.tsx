@@ -1,6 +1,6 @@
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
-import { GuestsListScreen } from "./guests-list-screen";
+import { GuestsListScreen, type GuestsListScreenProps } from "./guests-list-screen";
 import {
   failure,
   GUESTS,
@@ -44,8 +44,12 @@ const asked = ({ sent }: WeddingsApi, path: string): string =>
     .at(-1)
     ?.query.toString() ?? "";
 
-const show = async (api: WeddingsApi, weddingId?: string) => {
-  await renderWithApi(<GuestsListScreen weddingId={weddingId} />, api.fetch);
+const show = async (
+  api: WeddingsApi,
+  weddingId?: string,
+  narrowed: Pick<GuestsListScreenProps, "functionId" | "answer"> = {},
+) => {
+  await renderWithApi(<GuestsListScreen weddingId={weddingId} {...narrowed} />, api.fetch);
   return api;
 };
 
@@ -65,6 +69,8 @@ describe("the list (TW-50)", () => {
     // Both of the wedding's functions beside the one asked to both; words for the one asked to none.
     expect(table.getByLabelText("Haldi, Sangeet")).toBeOnTheScreen();
     expect(table.getByText("None yet")).toBeOnTheScreen();
+    expect(table.getByText("Not replied")).toBeOnTheScreen();
+    expect(table.getByText("Not asked")).toBeOnTheScreen();
     expect(await screen.findByRole("header", { name: "340 guests" })).toBeOnTheScreen();
     expect(screen.getByText("Ananya & Kabir, 118 households")).toBeOnTheScreen();
     expect(asked(api, GUESTS)).toBe(`projectId=${WEDDING_ID}&sort=name&limit=50`);
@@ -128,6 +134,25 @@ describe("narrowing it", () => {
         expect(query).toContain(part);
       }
     });
+  });
+
+  it("opens on who gave one answer for one function, where the headcount leads", async () => {
+    const narrowed = { functionId: HALDI_ID, answer: "attending" };
+    const api = await show(guestsApi(guestsMe(["HL"])), WEDDING_ID, narrowed);
+    await screen.findByTestId("guests-table");
+    const query = asked(api, GUESTS);
+    expect(query).toContain(`functionId=${HALDI_ID}`);
+    expect(query).toContain("attendance=attending");
+    // The filters are out, so what the list is narrowed to is on the page.
+    await press("guests-filter-answer");
+    await press("guests-filter-answer-option-tentative");
+    await waitFor(() => expect(asked(api, GUESTS)).toContain("attendance=tentative"));
+  });
+
+  it("asks for no answer there is none of", async () => {
+    const api = await show(guestsApi(guestsMe(["RG"])), WEDDING_ID, { answer: "perhaps" });
+    await screen.findByTestId("guests-table");
+    expect(asked(api, GUESTS)).not.toContain("attendance");
   });
 
   it("says when none match, and takes the filters off", async () => {

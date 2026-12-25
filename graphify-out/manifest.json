@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1798200294.317201,
-    "seen": 1798201769.450015,
-    "ast_hash": "4bd49afe66e855a5699cfbf32a1f5733",
+    "mtime": 1798202437.6345656,
+    "seen": 1798203111.882219,
+    "ast_hash": "854fb8e58d2fa154f4c510ca549197c7",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "docs/permission-matrix.md": {
-    "mtime": 1798200294.3167663,
-    "seen": 1798201769.450028,
-    "ast_hash": "ef974dff62fb149a30173e1678cb3d84",
+    "mtime": 1798202437.6348863,
+    "seen": 1798203111.8824582,
+    "ast_hash": "e6f5b1a83bd59d829adb2217494beaab",
     "semantic_hash": ""
   },
   "docs/requirements-audit.md": {
@@ -150,9 +150,9 @@
     "semantic_hash": "1cbed98c3458e24892414c2295bd9673"
   },
   "docs/test-cases.md": {
-    "mtime": 1798200294.3160717,
-    "seen": 1798201769.45005,
-    "ast_hash": "96b960f7d35ef51733767a033db852fe",
+    "mtime": 1798202571.4352653,
+    "seen": 1798203111.88286,
+    "ast_hash": "6e38b9740b61b1921b084b499661d81a",
     "semantic_hash": ""
   },
   "docs/user-flows.md": {
@@ -810,8 +810,8 @@
     "semantic_hash": "75113c44bc3af9bc6b901d0e92856a03"
   },
   "apps/mobile/src/navigation/app-stack.tsx": {
-    "mtime": 1798201704.4945264,
-    "seen": 1798201769.4487062,
+    "mtime": 1798202039.2192585,
+    "seen": 1798203111.8493629,
     "ast_hash": "c5284517dad5893cfdc64e16031b33c3",
     "semantic_hash": ""
   },
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1798201703.0619814,
-    "seen": 1798201769.449445,
-    "ast_hash": "e621d82209a8b97a0866766fa94d6733",
+    "mtime": 1798202437.6175513,
+    "seen": 1798203111.8686972,
+    "ast_hash": "de20f4e5b4b72bdc4fb2f9c628bc57ff",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -23292,8 +23292,8 @@
     "semantic_hash": ""
   },
   "docs/design/festival-night.md": {
-    "mtime": 1798201704.4962945,
-    "seen": 1798201769.450017,
+    "mtime": 1798202039.2584052,
+    "seen": 1798203111.88225,
     "ast_hash": "efa2e7b2b308f3b1f733ddb4fe7b0708",
     "semantic_hash": ""
   },
@@ -28452,9 +28452,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/wedding-fixtures.ts": {
-    "mtime": 1798201703.0574386,
-    "seen": 1798201769.4469519,
-    "ast_hash": "86923665c622acb1eea45fba354dfb6d",
+    "mtime": 1798202040.1707356,
+    "seen": 1798203111.805104,
+    "ast_hash": "059515e2ced03e6b4e27849cf3bdcf5a",
     "semantic_hash": ""
   },
   "apps/api/test/wedding-late.e2e-spec.ts": {
@@ -33012,9 +33012,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/wedding-functions/function-screen.tsx": {
-    "mtime": 1798201703.0605547,
-    "seen": 1798201769.448468,
-    "ast_hash": "8c0836f3b17d813f6b792ada9dddcac3",
+    "mtime": 1798202040.192056,
+    "seen": 1798203111.844248,
+    "ast_hash": "4a92029dd76265cac9c9ea612bd2cb93",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/wedding-functions/function-sheet.tsx": {
@@ -34302,8 +34302,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-frame.tsx": {
-    "mtime": 1798201704.4917195,
-    "seen": 1798201769.448647,
+    "mtime": 1798202039.1979933,
+    "seen": 1798203111.848149,
     "ast_hash": "56987d8b55e3884cc028476b8c19e49c",
     "semantic_hash": ""
   },
@@ -34338,14 +34338,14 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-overview.tsx": {
-    "mtime": 1798201711.8608396,
-    "seen": 1798201769.448653,
-    "ast_hash": "38d124be4353132d2f2cb7a42cebc16e",
+    "mtime": 1798202040.1929858,
+    "seen": 1798203111.8482409,
+    "ast_hash": "d89d8d7b07657b342e7283c6c74a7a9a",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-part-screen.tsx": {
-    "mtime": 1798201704.4933627,
-    "seen": 1798201769.4486568,
+    "mtime": 1798202039.202861,
+    "seen": 1798203111.848245,
     "ast_hash": "df0c4d3a984ae202e1b4c86b4645622c",
     "semantic_hash": ""
   },
@@ -34410,8 +34410,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-screen.tsx": {
-    "mtime": 1798201704.49385,
-    "seen": 1798201769.448664,
+    "mtime": 1798202039.2100658,
+    "seen": 1798203111.848423,
     "ast_hash": "52f9e1791e14dd685814c58816cde550",
     "semantic_hash": ""
   },
@@ -34428,8 +34428,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-tabs.tsx": {
-    "mtime": 1798201704.4943554,
-    "seen": 1798201769.448666,
+    "mtime": 1798202039.2183003,
+    "seen": 1798203111.84846,
     "ast_hash": "bcecf0bcfd0fe019158b3d8ecdcb6b9a",
     "semantic_hash": ""
   },
@@ -34494,9 +34494,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-area-list.ts": {
-    "mtime": 1798201703.0610392,
-    "seen": 1798201769.44874,
-    "ast_hash": "a1df47cebd1015000f4ce9e93934037d",
+    "mtime": 1798202040.1939843,
+    "seen": 1798203111.8501859,
+    "ast_hash": "7f079dab3d55c61a161b95b8caa6e3fc",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-areas-finance.test.ts": {
@@ -35070,9 +35070,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/wedding-workspace.ts": {
-    "mtime": 1798201703.0617406,
-    "seen": 1798201769.449247,
-    "ast_hash": "17e5c9cbd0a682862f97139c825280bb",
+    "mtime": 1798202040.19913,
+    "seen": 1798203111.863907,
+    "ast_hash": "45783153b30d4f0150949ce4a62487ac",
     "semantic_hash": ""
   },
   "packages/core/src/budget-sums.test.ts": {
@@ -36432,8 +36432,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-tabs-record.test.tsx": {
-    "mtime": 1798201704.4941351,
-    "seen": 1798201769.4486651,
+    "mtime": 1798202039.215343,
+    "seen": 1798203111.8484411,
     "ast_hash": "3aa1765d1c5e44e6f7a85487a2f6a720",
     "semantic_hash": ""
   },
@@ -36444,8 +36444,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/pages-frame.tsx": {
-    "mtime": 1798201704.4946866,
-    "seen": 1798201769.448732,
+    "mtime": 1798202039.2214897,
+    "seen": 1798203111.8500469,
     "ast_hash": "d78112b1a092a56fdb2424a26f200b6d",
     "semantic_hash": ""
   },
@@ -36462,9 +36462,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-place-list.ts": {
-    "mtime": 1798201703.0612607,
-    "seen": 1798201769.448746,
-    "ast_hash": "39f17408118da0fb0c7307d7b7d56543",
+    "mtime": 1798202040.1943944,
+    "seen": 1798203111.850304,
+    "ast_hash": "490d65fa1e12e631324c127ab540ed22",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-places.test.ts": {
@@ -36498,20 +36498,20 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/team-menu.test.ts": {
-    "mtime": 1798201704.49535,
-    "seen": 1798201769.448756,
+    "mtime": 1798202039.2445133,
+    "seen": 1798203111.8505359,
     "ast_hash": "f3bc8158e32f9fdf7a17ed961c6b6d33",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/team-menu.ts": {
-    "mtime": 1798201704.4956727,
-    "seen": 1798201769.448757,
+    "mtime": 1798202039.2512517,
+    "seen": 1798203111.850537,
     "ast_hash": "42616d5cd76c4e1329b254e63de01c21",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/team-nav.tsx": {
-    "mtime": 1798201704.49585,
-    "seen": 1798201769.4487581,
+    "mtime": 1798202039.2516901,
+    "seen": 1798203111.850538,
     "ast_hash": "eb4d8ead9c936658abe69d2e25956aec",
     "semantic_hash": ""
   },
@@ -36540,20 +36540,20 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/index.ts": {
-    "mtime": 1798201704.5970895,
-    "seen": 1798201769.4497569,
+    "mtime": 1798202039.9933138,
+    "seen": 1798203111.876849,
     "ast_hash": "5cbaabe52cf68a54619238837e815dff",
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/page-chips.tsx": {
-    "mtime": 1798201704.5973427,
-    "seen": 1798201769.4497569,
+    "mtime": 1798202039.9964938,
+    "seen": 1798203111.87685,
     "ast_hash": "9f227fa01a907af4eb890675cb72cb96",
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/page-list.tsx": {
-    "mtime": 1798201704.5975912,
-    "seen": 1798201769.449758,
+    "mtime": 1798202039.9985826,
+    "seen": 1798203111.87685,
     "ast_hash": "935a8528ac5d4792c0f21a556fa7fd37",
     "semantic_hash": ""
   },
@@ -36564,20 +36564,20 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/page-menu.stories.tsx": {
-    "mtime": 1798201704.5978255,
-    "seen": 1798201769.449759,
+    "mtime": 1798202040.0005398,
+    "seen": 1798203111.8768692,
     "ast_hash": "83bd28177fe6aca6aa8229faba2f69ff",
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/page-menu.styles.ts": {
-    "mtime": 1798201704.5980694,
-    "seen": 1798201769.44976,
+    "mtime": 1798202040.0011373,
+    "seen": 1798203111.87687,
     "ast_hash": "eafce8126b7f936e0cb4e6f20f1f6661",
     "semantic_hash": ""
   },
   "packages/ui/src/components/page-menu/page-menu.test.tsx": {
-    "mtime": 1798201704.5983713,
-    "seen": 1798201769.44976,
+    "mtime": 1798202040.0036929,
+    "seen": 1798203111.87687,
     "ast_hash": "53a6a9f916ecafa9b1e37924f3b9ec76",
     "semantic_hash": ""
   },
@@ -36594,8 +36594,8 @@
     "semantic_hash": ""
   },
   "docs/planning/team-dashboard-plan.md": {
-    "mtime": 1798201704.4965665,
-    "seen": 1798201769.450041,
+    "mtime": 1798202039.259943,
+    "seen": 1798203111.882699,
     "ast_hash": "ff6c8018f58323a68cd6ab8bd628a754",
     "semantic_hash": ""
   },
@@ -36792,9 +36792,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team-sections.ts": {
-    "mtime": 1798201703.057941,
-    "seen": 1798201769.447092,
-    "ast_hash": "3549a1b69153376eb96bdd5cabd54be4",
+    "mtime": 1798202040.1752415,
+    "seen": 1798203111.808919,
+    "ast_hash": "a6946dcd2184a81f0a39564b46fe3980",
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team/base.ts": {
@@ -36834,8 +36834,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team/weddings.ts": {
-    "mtime": 1798201704.4905338,
-    "seen": 1798201769.447099,
+    "mtime": 1798202039.1827674,
+    "seen": 1798203111.809062,
     "ast_hash": "61c18de8cddd1ff0302e696dacc7ac3e",
     "semantic_hash": ""
   },
@@ -36900,8 +36900,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/pages-row.tsx": {
-    "mtime": 1798201704.4948628,
-    "seen": 1798201769.4487329,
+    "mtime": 1798202039.2270668,
+    "seen": 1798203111.850048,
     "ast_hash": "9501ba1f7b50e11ac33b70abcb93289d",
     "semantic_hash": ""
   },
@@ -37206,9 +37206,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guest-reach.ts": {
-    "mtime": 1798201703.0571604,
-    "seen": 1798201769.446368,
-    "ast_hash": "c6c979fe1754290b8ae3458a68a66cbf",
+    "mtime": 1798202040.1638346,
+    "seen": 1798203111.788736,
+    "ast_hash": "d9c331d6fcf292c2fa2206bd0839b02a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guest-rows.ts": {
@@ -37236,9 +37236,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guests.module.ts": {
-    "mtime": 1798201703.0572946,
-    "seen": 1798201769.446371,
-    "ast_hash": "a17d2666ec1410006f90d7eff4ad9222",
+    "mtime": 1798202040.165085,
+    "seen": 1798203111.78881,
+    "ast_hash": "9b5ed623fa56361c209769eca8381f7e",
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guests.view.ts": {
@@ -37362,104 +37362,104 @@
     "semantic_hash": ""
   },
   "docs/planning/phase-3-plan.md": {
-    "mtime": 1798200294.31638,
-    "seen": 1798201769.450034,
-    "ast_hash": "eb80fb81851aa34ef1d09c34dad641ef",
+    "mtime": 1798202437.6352618,
+    "seen": 1798203111.8825622,
+    "ast_hash": "2e6be6adabb4dba02e79ec79aaaf60af",
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team/wedding-menu.ts": {
-    "mtime": 1798201704.4901395,
-    "seen": 1798201769.447099,
+    "mtime": 1798202039.1824572,
+    "seen": 1798203111.809061,
     "ast_hash": "1d7a7c1e1e10a131af9c760581a01147",
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/wedding-menu.ts": {
-    "mtime": 1798201704.4907415,
-    "seen": 1798201769.4471009,
+    "mtime": 1798202039.1829507,
+    "seen": 1798203111.8090959,
     "ast_hash": "00d8b69b9b694208d0c64147c8e09e83",
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/wedding-menu.web.ts": {
-    "mtime": 1798201704.4908998,
-    "seen": 1798201769.447102,
+    "mtime": 1798202039.183105,
+    "seen": 1798203111.809097,
     "ast_hash": "aaefada084a24881a7fd4eac10064c82",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/use-open-wedding-page.ts": {
-    "mtime": 1798201704.491102,
-    "seen": 1798201769.448628,
+    "mtime": 1798202039.1954143,
+    "seen": 1798203111.847765,
     "ast_hash": "f3975e9ec11a372e442ea153252cf8b4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/use-wedding-page-items.ts": {
-    "mtime": 1798201704.4912522,
-    "seen": 1798201769.448632,
+    "mtime": 1798202039.1956651,
+    "seen": 1798203111.847872,
     "ast_hash": "9128daf20c1471915517860bfae1f054",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/use-wedding-pages.ts": {
-    "mtime": 1798201704.4913957,
-    "seen": 1798201769.4486332,
+    "mtime": 1798202039.1966884,
+    "seen": 1798203111.847872,
     "ast_hash": "66e5a86973da4f734b3a0f4ea1b229a2",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-here.test.ts": {
-    "mtime": 1798201704.491873,
-    "seen": 1798201769.448648,
+    "mtime": 1798202039.198232,
+    "seen": 1798203111.84815,
     "ast_hash": "2b440000f60345fe7d23a3ff3c0dcf99",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-here.ts": {
-    "mtime": 1798201704.4920444,
-    "seen": 1798201769.448648,
+    "mtime": 1798202039.1983807,
+    "seen": 1798203111.848151,
     "ast_hash": "8b361a8fe94c913c0a1cc4ebc3ffb3fe",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-menu.test.tsx": {
-    "mtime": 1798201704.49226,
-    "seen": 1798201769.44865,
+    "mtime": 1798202039.1985924,
+    "seen": 1798203111.84817,
     "ast_hash": "568075eba220bc77808e5eea5ce5da50",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-page-chips.tsx": {
-    "mtime": 1798201704.4925945,
-    "seen": 1798201769.4486542,
+    "mtime": 1798202039.2006447,
+    "seen": 1798203111.8482418,
     "ast_hash": "91c06b5c64b9c3db974b5467f01f9231",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-page-list.tsx": {
-    "mtime": 1798201704.4927657,
-    "seen": 1798201769.4486551,
+    "mtime": 1798202039.2009077,
+    "seen": 1798203111.848243,
     "ast_hash": "df0544beff3f0f64993cdf64b7e09ba1",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-page-tiles.tsx": {
-    "mtime": 1798201704.492979,
-    "seen": 1798201769.4486551,
+    "mtime": 1798202039.2011237,
+    "seen": 1798203111.848244,
     "ast_hash": "50a0f62126194cf0ab515b7963d97c3c",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-pages.ts": {
-    "mtime": 1798201704.4931366,
-    "seen": 1798201769.4486558,
+    "mtime": 1798202039.2013185,
+    "seen": 1798203111.848244,
     "ast_hash": "cb76c8957071dc4348d57be6052bc32e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/weddings/wedding-parts.fixtures.ts": {
-    "mtime": 1798201704.493499,
-    "seen": 1798201769.4486568,
+    "mtime": 1798202039.2091644,
+    "seen": 1798203111.848246,
     "ast_hash": "618ac22cf094e497b0322c508ace04a8",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/route-path.test.ts": {
-    "mtime": 1798201704.4950144,
-    "seen": 1798201769.448734,
+    "mtime": 1798202039.2286386,
+    "seen": 1798203111.850065,
     "ast_hash": "1d9f9069821ef170095d8e05221fca8e",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/route-path.ts": {
-    "mtime": 1798201704.495179,
-    "seen": 1798201769.448735,
+    "mtime": 1798202039.2309713,
+    "seen": 1798203111.850066,
     "ast_hash": "219dcbda13abefaea63f02d1174248cc",
     "semantic_hash": ""
   },
@@ -37470,9 +37470,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guest-invites.repository.ts": {
-    "mtime": 1798201703.0570097,
-    "seen": 1798201769.4463592,
-    "ast_hash": "bb29ee6d83944c47116d8675be2b255b",
+    "mtime": 1798202040.160989,
+    "seen": 1798203111.78855,
+    "ast_hash": "0080eb580ee5691481284059461a042c",
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guest-invites.service.ts": {
@@ -37512,9 +37512,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/guests/index.tsx": {
-    "mtime": 1798201703.0577002,
-    "seen": 1798201769.447006,
-    "ast_hash": "09921a2724a99413d01b7e26d83ea6ff",
+    "mtime": 1798202040.1732743,
+    "seen": 1798203111.8064818,
+    "ast_hash": "7bc51337ae80cbb6a0ee58dc8a310263",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/guests/new.tsx": {
@@ -37524,9 +37524,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team/guests.ts": {
-    "mtime": 1798201703.0581727,
-    "seen": 1798201769.4470952,
-    "ast_hash": "0281428dd2765a61288771cc370c5f78",
+    "mtime": 1798202040.175908,
+    "seen": 1798203111.80899,
+    "ast_hash": "9f934b090b66e0f0624fee3192e47295",
     "semantic_hash": ""
   },
   "apps/mobile/src/components/part-gate.tsx": {
@@ -37578,9 +37578,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guest-filters.ts": {
-    "mtime": 1798201703.058404,
-    "seen": 1798201769.4476988,
-    "ast_hash": "66b6ad877aac39863355d6f361bcc579",
+    "mtime": 1798202040.1771357,
+    "seen": 1798203111.823097,
+    "ast_hash": "c55796730cf7c35e135bc4f1a0252df6",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guest-form.test.ts": {
@@ -37638,9 +37638,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-filter-row.tsx": {
-    "mtime": 1798201703.0586324,
-    "seen": 1798201769.447705,
-    "ast_hash": "cf925a11b682fafb5a49053fa271ee30",
+    "mtime": 1798202040.179146,
+    "seen": 1798203111.8232691,
+    "ast_hash": "b85f969c6cf3b73056eefe74681a0683",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-header.tsx": {
@@ -37650,27 +37650,27 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-list-screen.test.tsx": {
-    "mtime": 1798199944.1052132,
-    "seen": 1798201769.4477062,
-    "ast_hash": "72d56475b9e59405aee5c25ff575c012",
+    "mtime": 1798202111.6683288,
+    "seen": 1798203111.823288,
+    "ast_hash": "c25a3a53d4f56e4c3e171410235079c0",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-list-screen.tsx": {
-    "mtime": 1798201703.0588398,
-    "seen": 1798201769.447707,
-    "ast_hash": "5abbe91604290e28794be86c6411c29d",
+    "mtime": 1798202040.179857,
+    "seen": 1798203111.8232892,
+    "ast_hash": "b79fe1dc16217692b8faffa1cf0c4969",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-rows.tsx": {
-    "mtime": 1798201703.0590413,
-    "seen": 1798201769.447708,
-    "ast_hash": "548bd1003f32f7096771b87f4987b3c5",
+    "mtime": 1798202040.180454,
+    "seen": 1798203111.82329,
+    "ast_hash": "68bf1137cb67ae74c6dadfcf72062453",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-table.tsx": {
-    "mtime": 1798201703.0592482,
-    "seen": 1798201769.447708,
-    "ast_hash": "734541566f9f15e3dda13ced31167e64",
+    "mtime": 1798202040.1810565,
+    "seen": 1798203111.8232908,
+    "ast_hash": "0beeedd2d1b7975d1bd3d7ae18a1f709",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests-toolbar.tsx": {
@@ -37680,15 +37680,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests.format.ts": {
-    "mtime": 1798201703.059435,
-    "seen": 1798201769.4477088,
-    "ast_hash": "60623d947a202f4c0a3c42e30d333f20",
+    "mtime": 1798202040.1818392,
+    "seen": 1798203111.8233101,
+    "ast_hash": "ef5412c5ce20676b22d21897488632c3",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/guests.test-utils.ts": {
-    "mtime": 1798200282.098317,
-    "seen": 1798201769.44771,
-    "ast_hash": "08c1f39ec7cda0e29c51382e476de077",
+    "mtime": 1798202111.659531,
+    "seen": 1798203111.823311,
+    "ast_hash": "0c15bbc96d8ac537665a9cd548a84f9d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-contact-panel.tsx": {
@@ -37728,9 +37728,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-needs-panel.tsx": {
-    "mtime": 1798201703.0596454,
-    "seen": 1798201769.447714,
-    "ast_hash": "618589c723f688696f2dff4b22265b46",
+    "mtime": 1798202040.183336,
+    "seen": 1798203111.823427,
+    "ast_hash": "91954bdff0f2dbb5bf4dc24cd0288bbd",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-notes-panel.tsx": {
@@ -37746,21 +37746,21 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-people.tsx": {
-    "mtime": 1798201703.0598488,
-    "seen": 1798201769.447716,
-    "ast_hash": "d927330eadfeb8cd9bf5e012ca9d185c",
+    "mtime": 1798202040.1840346,
+    "seen": 1798203111.823464,
+    "ast_hash": "f00131d11d0a6e3ba489392895449bf1",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-screen.test.tsx": {
-    "mtime": 1798199974.0834165,
-    "seen": 1798201769.4477172,
-    "ast_hash": "ba1f618695c7c1b7d8ccba4057abfe89",
+    "mtime": 1798202236.0968494,
+    "seen": 1798203111.823466,
+    "ast_hash": "e55dc101f93e40571968dceb7e5bcd88",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/household-screen.tsx": {
-    "mtime": 1798201703.0600514,
-    "seen": 1798201769.4477172,
-    "ast_hash": "f041df08bed6ecf4d6a1f5a5917aae1d",
+    "mtime": 1798202437.6141946,
+    "seen": 1798203111.823467,
+    "ast_hash": "f1e920daf21e19d1e3e50754f32af924",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/open-guests-button.tsx": {
@@ -37782,9 +37782,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/use-guest-permissions.ts": {
-    "mtime": 1798201703.0602539,
-    "seen": 1798201769.4477189,
-    "ast_hash": "9c0600cba9491f150a4aba5fab6b4027",
+    "mtime": 1798202040.1866336,
+    "seen": 1798203111.823524,
+    "ast_hash": "fb627f7449dc73ce213ef4bf098e1726",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/use-guest-weddings.ts": {
@@ -37794,9 +37794,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/use-guests-state.ts": {
-    "mtime": 1798201703.0604198,
-    "seen": 1798201769.44772,
-    "ast_hash": "8c34c3abfff222ce68bbac1fa90ae4c5",
+    "mtime": 1798202040.1882637,
+    "seen": 1798203111.823543,
+    "ast_hash": "6e4b530fc4df4b85595e1a21c4f9721b",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/guests/use-household-form.ts": {
@@ -37812,9 +37812,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-areas-guests.test.ts": {
-    "mtime": 1798200282.099931,
-    "seen": 1798201769.4487412,
-    "ast_hash": "d860dd5f92ce418fa4784777c95b215a",
+    "mtime": 1798202111.6688519,
+    "seen": 1798203111.850204,
+    "ast_hash": "e3d56675aea87c0810d98f32229f3234",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/guest-keys.ts": {
@@ -37830,9 +37830,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-guests.test.ts": {
-    "mtime": 1798201703.0615053,
-    "seen": 1798201769.449138,
-    "ast_hash": "679a1ced04252561e34627adbe1ced45",
+    "mtime": 1798202040.1977415,
+    "seen": 1798203111.86104,
+    "ast_hash": "d6dfbaa1215e9755d02ce699bd558c05",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-guests.ts": {
@@ -37857,6 +37857,204 @@
     "mtime": 1798198860.1412632,
     "seen": 1798201769.4493902,
     "ast_hash": "4ef2fc5b8e470b1c5a3f9fec826627b4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/guest-headcount.controller.ts": {
+    "mtime": 1798202437.615929,
+    "seen": 1798203111.788523,
+    "ast_hash": "bf4085867e29448d0fc451618b17b953",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/guest-headcount.repository.ts": {
+    "mtime": 1798202040.1558397,
+    "seen": 1798203111.788525,
+    "ast_hash": "9e2a371fa7bcb046153221aaf913457c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/guest-headcount.service.ts": {
+    "mtime": 1798202437.6167126,
+    "seen": 1798203111.788525,
+    "ast_hash": "60670e1f4c28a48bc7e7d9cc1a50092e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/guest-headcount.spec.ts": {
+    "mtime": 1798202437.6163518,
+    "seen": 1798203111.788526,
+    "ast_hash": "67c3fbe25adb689af340f44bed6ca4f4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/guest-headcount.ts": {
+    "mtime": 1798202040.1572962,
+    "seen": 1798203111.788527,
+    "ast_hash": "de91de1d6580e56d1fdd3be7548bc733",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/household-replies.controller.ts": {
+    "mtime": 1798202437.616548,
+    "seen": 1798203111.788865,
+    "ast_hash": "2bb00f1402b81f20214930206821d76d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/household-replies.repository.ts": {
+    "mtime": 1798202040.1666768,
+    "seen": 1798203111.788866,
+    "ast_hash": "5836e2ad19976a1b45110016f925a4f1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/household-replies.service.ts": {
+    "mtime": 1798202437.6161447,
+    "seen": 1798203111.788867,
+    "ast_hash": "d548e97751e73f7f3a8632ddabfbc6cb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/household-replies.spec.ts": {
+    "mtime": 1798202437.6157033,
+    "seen": 1798203111.7888682,
+    "ast_hash": "e95fa4186f801faedd84eb1d01e80150",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/guests/household-replies.ts": {
+    "mtime": 1798202040.1698675,
+    "seen": 1798203111.7888682,
+    "ast_hash": "d298faaab51f5a123116f18387a04849",
+    "semantic_hash": ""
+  },
+  "apps/api/test/guest-replies.e2e-spec.ts": {
+    "mtime": 1798202437.6152778,
+    "seen": 1798203111.802285,
+    "ast_hash": "6e2c83a93c982e8e201bca7f2cb130af",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/guests/headcount.tsx": {
+    "mtime": 1798202040.172067,
+    "seen": 1798203111.806481,
+    "ast_hash": "fa8d0a3d9c2b4a28c637ccb0c8d768d6",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/function-coming-panel.tsx": {
+    "mtime": 1798202040.1761858,
+    "seen": 1798203111.823023,
+    "ast_hash": "c15744cbbab3ceb789e5c8639ba69bf1",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/function-headcount-card.tsx": {
+    "mtime": 1798202040.1768022,
+    "seen": 1798203111.823024,
+    "ast_hash": "67e4de927b900829d9fdb49463ad4d30",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount-elsewhere.test.tsx": {
+    "mtime": 1798202236.1215405,
+    "seen": 1798203111.8233118,
+    "ast_hash": "558ff76b98a8893dc5e8476e0957f66d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount-needs-panel.tsx": {
+    "mtime": 1798202040.1821654,
+    "seen": 1798203111.8233118,
+    "ast_hash": "9ddf352ff4f7fe3f6d4c36ed225054d0",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount-screen.test.tsx": {
+    "mtime": 1798202115.6244495,
+    "seen": 1798203111.823313,
+    "ast_hash": "582972e92fdb86ccd44a65e91862f917",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount-screen.tsx": {
+    "mtime": 1798202437.6148336,
+    "seen": 1798203111.823314,
+    "ast_hash": "ff7f231407ff9f0fe91f815831c3e2b8",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount.format.test.ts": {
+    "mtime": 1798202437.6143806,
+    "seen": 1798203111.823314,
+    "ast_hash": "3c0c94f88d23c2e90ca1312796cbd2f6",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/headcount.format.ts": {
+    "mtime": 1798202437.613985,
+    "seen": 1798203111.823315,
+    "ast_hash": "1db8fa976f7f9e5d6c9a7ace44090de8",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/household-replies-panel.tsx": {
+    "mtime": 1798202437.6137736,
+    "seen": 1798203111.8234649,
+    "ast_hash": "5046929ea72b70a9fffe863ea4457753",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/household-replies.test.tsx": {
+    "mtime": 1798202373.1567822,
+    "seen": 1798203111.823466,
+    "ast_hash": "b4895cbd9d528e130a6d85c4438f6c34",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/replies.format.test.ts": {
+    "mtime": 1798202361.486268,
+    "seen": 1798203111.823504,
+    "ast_hash": "9b4f617ce920703226449d65aabde83f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/replies.format.ts": {
+    "mtime": 1798202437.6145926,
+    "seen": 1798203111.823504,
+    "ast_hash": "b12506f4772aba564aaa8d4a1e0aa340",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/reply-form.test.ts": {
+    "mtime": 1798202437.6134923,
+    "seen": 1798203111.823505,
+    "ast_hash": "6d680be37e85daa6ecb34ea210d0d1e3",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/reply-form.ts": {
+    "mtime": 1798202437.6150331,
+    "seen": 1798203111.823505,
+    "ast_hash": "36481793d329296f863034205a2c47fc",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/use-headcount-fact.tsx": {
+    "mtime": 1798202040.188751,
+    "seen": 1798203111.823543,
+    "ast_hash": "76ce0189a7f9217ce3a0dcd99475c725",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/use-shown-wedding.ts": {
+    "mtime": 1798202040.189117,
+    "seen": 1798203111.823562,
+    "ast_hash": "5ddc10fe3f73fc18e979eb0cd638760c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/guests/write-reply-sheet.tsx": {
+    "mtime": 1798202040.1902568,
+    "seen": 1798203111.823563,
+    "ast_hash": "3d24ce6327988eab1fd92eb5c0db779d",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-guest-replies.ts": {
+    "mtime": 1798202437.6177516,
+    "seen": 1798203111.8610392,
+    "ast_hash": "755f53a3086d120a1899fb5b036c7fbd",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/guest-headcount.ts": {
+    "mtime": 1798202437.6170654,
+    "seen": 1798203111.86721,
+    "ast_hash": "89e9d7b1fd057e8c6f0f9df9c3f772e8",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/guest-replies.test.ts": {
+    "mtime": 1798202437.6173098,
+    "seen": 1798203111.86726,
+    "ast_hash": "88b8dd588bc8e54b8dbf8b54b0b59d10",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/guest-replies.ts": {
+    "mtime": 1798202437.6179233,
+    "seen": 1798203111.867261,
+    "ast_hash": "96d9889abca15b608a97227d069cb5f3",
     "semantic_hash": ""
   }
 }

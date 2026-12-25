@@ -21,6 +21,7 @@ import {
 } from "@ampm/ui";
 
 import { PicturePage } from "@/components/picture-page";
+import { FunctionComingPanel } from "@/features/guests/function-coming-panel";
 import { WideWeddingFrame } from "@/features/weddings/wedding-frame";
 import { weddingFunctionsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -30,7 +31,7 @@ import { FunctionDetails } from "./function-details";
 import { functionLook } from "./function-look";
 import { FunctionProgramme } from "./function-programme";
 import { FunctionSheet } from "./function-sheet";
-import { FunctionStanding } from "./function-standing";
+import { FunctionStanding, type FunctionStandingProps } from "./function-standing";
 import { FunctionStrip } from "./function-strip";
 import {
   cancelledWords,
@@ -82,13 +83,23 @@ function Cancelled({ fn }: { readonly fn: WeddingFunction }) {
   );
 }
 
+/** Whether it is going ahead, and how many come. */
+function Standing(props: FunctionStandingProps) {
+  return (
+    <>
+      <FunctionStanding {...props} />
+      <FunctionComingPanel projectId={props.projectId} functionId={props.fn.id} />
+    </>
+  );
+}
+
 /** Everything under the heading; a phone asks whether it is going ahead before the programme. */
 function FunctionBody({ wedding, fn }: Pick<FunctionPageProps, "wedding" | "fn">) {
   const isWide = useLayoutAt("lg");
   const { canReadProgramme, canShare, rightsOn } = useFunctionPermissions(wedding);
   const rights = rightsOn(fn);
   const projectId = wedding.id;
-  const standing = <FunctionStanding projectId={projectId} fn={fn} moves={rights.moves} />;
+  const standing = <Standing projectId={projectId} fn={fn} moves={rights.moves} />;
   const details = <FunctionDetails wedding={wedding} fn={fn} rights={rights} />;
   const programme = canReadProgramme ? (
     <FunctionProgramme
