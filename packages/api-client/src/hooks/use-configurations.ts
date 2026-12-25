@@ -6,6 +6,7 @@ import { REFERENCE_DATA_QUERY_KEY } from "./reference-data-keys";
 import { ASSISTANCE_SERVICES_QUERY_KEY } from "./use-assistance-requests";
 import { HOTEL_CUISINE_OPTIONS_QUERY_KEY } from "./use-hotel-cuisine-options";
 import { LEAD_QUESTIONNAIRE_QUERY_KEY } from "./use-lead-workspace";
+import { ME_QUERY_KEY } from "./use-me";
 
 export const CONFIGURATIONS_QUERY_KEY = ["configurations"] as const;
 
@@ -17,6 +18,8 @@ const QUERIES_READING: Readonly<Record<string, readonly (readonly string[])[]>> 
   "hotel.cuisine_options": [HOTEL_CUISINE_OPTIONS_QUERY_KEY],
   "crm.lead_questionnaire": [LEAD_QUESTIONNAIRE_QUERY_KEY],
   "consultancy.chargeable_services": [REFERENCE_DATA_QUERY_KEY, ASSISTANCE_SERVICES_QUERY_KEY],
+  // A part of AMPM switched on or off changes the menu of whoever switched it.
+  "feature.flags": [ME_QUERY_KEY],
 };
 
 /** The body of a configuration write: the key to set and its new value (validated on the server). */

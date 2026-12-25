@@ -1,4 +1,4 @@
-import { CONFIG_REGISTRY, isConfigKey } from "@ampm/core";
+import { CONFIG_REGISTRY, isConfigKey, TEAM_LOOK_FEATURE, TEAM_LOOK_TRIAL } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
 import { CONFIG_EDIT_FIELDS } from "./configuration.fields";
@@ -47,9 +47,16 @@ export function configEditFields(key: string): readonly ConfigEditField[] {
   return CONFIG_EDIT_FIELDS[key] ?? [];
 }
 
+/** The options whose stored name says too little. */
+const OPTION_WORDS: Readonly<Record<string, string>> = {
+  test_only: "Only in tests",
+  [TEAM_LOOK_TRIAL]: "New menu for Super Admins",
+  [TEAM_LOOK_FEATURE]: "New menu for the whole team",
+};
+
 /** An option in words: `site_visit` is "Site visit", `test_only` is "Only in tests". */
 export function configOptionLabel(option: string): string {
-  return option === "test_only" ? "Only in tests" : prettifyIdentifier(option);
+  return OPTION_WORDS[option] ?? prettifyIdentifier(option);
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

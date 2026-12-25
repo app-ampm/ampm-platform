@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ASSISTANCE_SERVICES_QUERY_KEY } from "./use-assistance-requests";
 import { CONFIGURATIONS_QUERY_KEY, useUpdateConfiguration } from "./use-configurations";
 import { LEAD_QUESTIONNAIRE_QUERY_KEY, LEAD_SOURCES_QUERY_KEY } from "./use-lead-workspace";
+import { ME_QUERY_KEY } from "./use-me";
 import {
   REFERENCE_DATA_QUERY_KEY,
   useCreateLeadSource,
@@ -96,16 +97,19 @@ describe("reference data hooks (D-237)", () => {
     ]);
   });
 
-  it("refreshes the questionnaire and the chargeable readers after their configuration writes", () => {
+  it("refreshes the questionnaire, the chargeable readers and the menu after their configuration writes", () => {
     useUpdateConfiguration();
     seen.onSuccess?.(null, { key: "crm.lead_questionnaire" });
     seen.onSuccess?.(null, { key: "consultancy.chargeable_services" });
+    seen.onSuccess?.(null, { key: "feature.flags" });
     expect(seen.invalidated).toEqual([
       CONFIGURATIONS_QUERY_KEY,
       LEAD_QUESTIONNAIRE_QUERY_KEY,
       CONFIGURATIONS_QUERY_KEY,
       REFERENCE_DATA_QUERY_KEY,
       ASSISTANCE_SERVICES_QUERY_KEY,
+      CONFIGURATIONS_QUERY_KEY,
+      ME_QUERY_KEY,
     ]);
   });
 });
