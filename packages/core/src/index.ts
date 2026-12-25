@@ -63,8 +63,8 @@ export type { VendorDays } from "./vendor-days";
 export { compareMenus } from "./menu-changes";
 export type { ComparedCourse, ComparedDish, ComparedMenu, DishChange } from "./menu-changes";
 export { eating, platesSince } from "./plate-changes";
-export { fullestNight, nightsOf, roomsKept } from "./room-nights";
-export type { CountedRooms, FullestNight, Stay } from "./room-nights";
+export * from "./room-nights";
+export * from "./room-cover";
 export type { PlateChange } from "./plate-changes";
 export {
   unconfirmedWorks,

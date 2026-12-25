@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 9 | 92 | 44 | 43 | 3 |
+| K — Rooms, travel and transport | 10 | 103 | 48 | 53 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **136** | **1500** | **588** | **627** | **156** |
+| **Total** | **137** | **1511** | **592** | **637** | **156** |
 
-Fields by visibility class: INTERNAL 653, CLIENT 594, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 654, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2041,33 +2041,51 @@ Created at stage: **Planning** · Default editor: HT; PM (a); SA · Default visi
 
 ### `room_allocations`
 
-Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a); SA · Default visibility: CLIENT for the client's own guests · Assumptions: A-19 (Q19)
+Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a); SA · Default visibility: CLIENT for the client's own guests · Assumptions: A-19 (Q19), GP-11, D-383
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT for the client's own guests | System | — |
 | `project_id` (FK) | references wedding_projects |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
-| `room_block_id` (FK) | references room_blocks; dates within the block; count within availability |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
-| `hotel_id` (FK) | references hotels |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
-| `room_category_id` (FK) | references hotel_room_categories |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
-| `room_number` | string, up to 255 characters |  | HL (a) at check-in | CLIENT for the client's own guests | Optional | — |
-| `check_in_date` | date |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
-| `check_out_date` | date; after check_in_date |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
-| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); confirmed notifies hospitality; checked_out feeds departures |
-| `allocated_by` (FK) | references users |  | SYS (acting user) | CLIENT for the client's own guests | At creation | — |
-| `special_requests` | text, up to 10,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
-| `notes` | text, up to 10,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `hotel_id` (FK) | references hotels; with project_id, one of the wedding's hotels |  | System | CLIENT for the client's own guests | At creation | The hotel its category is of, one of the wedding's |
+| `room_category_id` (FK) | a live category of one of the wedding's hotels; no more rooms on a night than are held, unless is_apart |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
+| `wing` | string, up to 60 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `floor` | string, up to 60 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `room_number` | string, up to 20 characters; once in its wing of the hotel for the same nights |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `check_in_date` | date; the first night |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
+| `check_out_date` | date; after check_in_date, 60 nights at most |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
+| `extra_beds` | integer, 0 to 4 |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `is_step_free` | true or false |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `is_apart` | true or false; not one of those the hotel holds |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Not counted against the rooms held; the rooming list says so |
+| `kept_for` | string, up to 100 characters; none while somebody is in the room |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Nobody is put in it while it is set |
+| `notes` | string, up to 1,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
+| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
+| `allocated_by` (FK) | references users |  | System | CLIENT for the client's own guests | At creation | Who changed it last; they look again when the wedding's day or place changes |
 
 ### `room_allocation_occupants`
 
-Created at stage: **Guest operations** · Default editor: HL (a); RG (a); SA · Default visibility: CLIENT for the client's own guests · occupants never exceed the category max_occupancy
+Created at stage: **Guest operations** · Default editor: HL (a); RG (a); SA · Default visibility: CLIENT for the client's own guests · a bed for everybody but an infant: the category's max_occupancy and the extra beds (D-383)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT for the client's own guests | System | — |
+| `project_id` (FK) | references wedding_projects; with the room's and the guest's, so both are of one wedding |  | HL (a); RG (a); SA | CLIENT for the client's own guests | At creation | — |
 | `room_allocation_id` (FK) | references room_allocations |  | HL (a); RG (a); SA | CLIENT for the client's own guests | At creation | — |
-| `guest_id` (FK) | references guests |  | HL (a); RG (a); SA | CLIENT for the client's own guests | At creation | — |
-| `is_primary_occupant` | exactly one per room |  | HL (a); RG (a); SA | CLIENT for the client's own guests | Optional | — |
+| `guest_id` (FK) | a guest of the same wedding, in one room a night |  | HL (a); RG (a); SA | CLIENT for the client's own guests | At creation | — |
+| `is_primary_occupant` | one per room at most |  | HL (a); RG (a); SA | CLIENT for the client's own guests | Optional | The first of those put in it |
+| `dropped_told_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When hospitality was told that they no longer come; emptied when they do |
+
+### `household_stays`
+
+Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a); SA · Default visibility: CLIENT for the client's own guests · Assumptions: A-19 (Q19), D-383 · one row a household
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT for the client's own guests | System | — |
+| `project_id` (FK) | references wedding_projects |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
+| `family_group_id` (FK) | references family_groups; one row a household |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
+| `needs_room` | unknown, yes or no | unknown, yes, no | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | No takes the household off the list of those without a room |
+| `wishes` | string, up to 500 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
 
 ### `travel_segments`
 

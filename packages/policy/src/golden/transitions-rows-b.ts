@@ -197,37 +197,37 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
   {
     line: 490,
     entity: "room_allocation",
-    from: ["requested"],
+    from: ["requested", "confirmed"],
     to: ["proposed"],
-    movers: ["HL (a)", "RG (a)"],
+    movers: ["HL (a)", "RG (a)", "PM (a)", "SA"],
   },
   {
     line: 491,
     entity: "room_allocation",
     from: ["proposed"],
     to: ["confirmed"],
-    movers: ["HL (a)"],
+    movers: ["HL (a)", "SA"],
   },
   {
     line: 492,
     entity: "room_allocation",
     from: ["confirmed"],
     to: ["checked_in"],
-    movers: ["HL (a)"],
+    movers: ["HL (a)", "SA"],
   },
   {
     line: 493,
     entity: "room_allocation",
     from: ["checked_in"],
     to: ["checked_out"],
-    movers: ["HL (a)"],
+    movers: ["HL (a)", "SA"],
   },
   {
     line: 494,
     entity: "room_allocation",
     from: ["requested", "proposed", "confirmed", "checked_in"],
     to: ["cancelled"],
-    movers: ["HL (a)", "PM (a)"],
+    movers: ["HL (a)", "PM (a)", "SA"],
   },
   // Client request
   {

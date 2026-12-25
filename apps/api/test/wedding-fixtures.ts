@@ -254,6 +254,7 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await removeTestGuests(prisma, project);
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });
+  await prisma.roomAllocation.deleteMany({ where: { project } });
   await prisma.roomBlock.deleteMany({ where: { project } });
   await prisma.projectHotel.deleteMany({ where: { project } });
   await prisma.externalVenue.deleteMany({ where: { project } });
@@ -272,6 +273,8 @@ export async function removeTestGuests(
   await prisma.rsvpResponse.deleteMany({ where: { household: { project } } });
   await prisma.rsvpToken.deleteMany({ where: { project } });
   await prisma.guestFunctionAttendance.deleteMany({ where: { guest: { project } } });
+  await prisma.roomAllocationOccupant.deleteMany({ where: { room: { project } } });
+  await prisma.householdStay.deleteMany({ where: { project } });
   await prisma.guest.deleteMany({ where: { project } });
   await prisma.familyGroup.deleteMany({ where: { project } });
   await prisma.weddingGuestSettings.deleteMany({ where: { project } });

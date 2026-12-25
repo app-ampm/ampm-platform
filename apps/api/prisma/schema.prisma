@@ -715,6 +715,8 @@ model WeddingProject {
   invitations       Invitation[]
   menus             Menu[]
   menuHeadcounts    MenuHeadcount[]
+  roomAllocations   RoomAllocation[]
+  householdStays    HouseholdStay[]
   roomBlocks        RoomBlock[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -762,8 +764,9 @@ model ProjectHotel {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project    WeddingProject @relation(fields: [projectId], references: [id])
-  hotel      Hotel          @relation(fields: [hotelId], references: [id])
+  project    WeddingProject   @relation(fields: [projectId], references: [id])
+  hotel      Hotel            @relation(fields: [hotelId], references: [id])
+  rooms      RoomAllocation[]
   roomBlocks RoomBlock[]
 
   @@unique([projectId, hotelId])
@@ -2012,8 +2015,9 @@ model HotelRoomCategory {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel      Hotel           @relation(fields: [hotelId], references: [id])
+  hotel      Hotel            @relation(fields: [hotelId], references: [id])
   rateItems  HotelRateItem[]
+  allocated  RoomAllocation[]
   roomBlocks RoomBlock[]
 
   @@index([hotelId])
@@ -5052,6 +5056,7 @@ model FamilyGroup {
   sessions  GuestSession[]
   asked     GuestSupportRequest[]
   messages  InvitationRecipient[]
+  stay      HouseholdStay?
   calls     GuestCall[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
@@ -5101,6 +5106,7 @@ model Guest {
   project    WeddingProject            @relation(fields: [projectId], references: [id])
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   attendance GuestFunctionAttendance[]
+  sleepsIn   RoomAllocationOccupant[]
   messages   InvitationRecipient[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
@@ -5779,4 +5785,125 @@ model RoomBlock {
   @@index([releaseDeadline])
   @@index([deletedAt])
   @@map("room_blocks")
+}
+
+/// Where a room stands (permission-matrix §7). Keep in step with core `roomAllocationStatus` and policy `room_allocation`.
+enum RoomAllocationStatus {
+  requested
+  proposed
+  confirmed
+  checked_in
+  checked_out
+  cancelled
+
+  @@map("room_allocation_status")
+}
+
+/// A room of a wedding's guests for some nights: which it is and who sleeps in it (phase 3 slice 5b, D-383). How many of a
+/// kind there may be is what the hotel holds (`RoomBlock`), night by night, unless it was booked apart. One that was
+/// taken off the board is `cancelled` and keeps who slept in it.
+model RoomAllocation {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  projectId      String               @map("project_id") @db.Uuid
+  hotelId        String               @map("hotel_id") @db.Uuid
+  roomCategoryId String               @map("room_category_id") @db.Uuid
+  wing           String?              @db.VarChar(60)
+  floor          String?              @db.VarChar(60)
+  /// The hotel's own, which it often gives only days before.
+  roomNumber     String?              @map("room_number") @db.VarChar(20)
+  /// The first night, and the morning they leave.
+  checkInDate    DateTime             @map("check_in_date") @db.Date
+  checkOutDate   DateTime             @map("check_out_date") @db.Date
+  extraBeds      Int                  @default(0) @map("extra_beds")
+  isStepFree     Boolean              @default(false) @map("is_step_free")
+  /// Not one of those the hotel holds for the wedding.
+  isApart        Boolean              @default(false) @map("is_apart")
+  /// Whom it is kept back for; nobody is put in it while it is.
+  keptFor        String?              @map("kept_for") @db.VarChar(100)
+  notes          String?              @db.Text
+  status         RoomAllocationStatus @default(proposed)
+  /// Who gave it out last.
+  allocatedBy    String?              @map("allocated_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject           @relation(fields: [projectId], references: [id])
+  /// The pair, so that a room is only at a hotel of its own wedding.
+  projectHotel ProjectHotel             @relation(fields: [projectId, hotelId], references: [projectId, hotelId], onDelete: Restrict)
+  category     HotelRoomCategory        @relation(fields: [roomCategoryId], references: [id], onDelete: Restrict)
+  occupants    RoomAllocationOccupant[]
+
+  // Raw SQL (20270212000000): one night at least, no negative number of extra beds, and a name for whoever it is kept for.
+  // The pair somebody in it names to show that both are of one wedding.
+  @@unique([id, projectId])
+  @@index([projectId, status])
+  @@index([projectId, hotelId])
+  @@index([roomCategoryId])
+  @@index([deletedAt])
+  @@map("room_allocations")
+}
+
+/// Somebody who sleeps in a room. Taken out, the row goes: the audit log keeps who was in which.
+model RoomAllocationOccupant {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  projectId         String    @map("project_id") @db.Uuid
+  roomAllocationId  String    @map("room_allocation_id") @db.Uuid
+  guestId           String    @map("guest_id") @db.Uuid
+  /// The one the room is booked under.
+  isPrimaryOccupant Boolean   @default(false) @map("is_primary_occupant")
+  /// When the hospitality team was told that they no longer come; null again once they do.
+  droppedToldAt     DateTime? @map("dropped_told_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so that a guest only ever sleeps in a room of their own wedding.
+  room  RoomAllocation @relation(fields: [roomAllocationId, projectId], references: [id, projectId], onDelete: Restrict)
+  guest Guest          @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // Raw SQL (20270212000000): a room is booked under one person at most (partial unique).
+  @@unique([roomAllocationId, guestId])
+  @@index([roomAllocationId, projectId])
+  @@index([guestId, projectId])
+  @@index([deletedAt])
+  @@map("room_allocation_occupants")
+}
+
+/// Whether a household wants a room of the wedding's. Keep in step with core `roomNeed`.
+enum RoomNeed {
+  unknown
+  yes
+  no
+
+  @@map("room_need")
+}
+
+/// What a household said of where it stays (D-383); no row is a household that said nothing.
+model HouseholdStay {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  projectId     String   @map("project_id") @db.Uuid
+  familyGroupId String   @map("family_group_id") @db.Uuid
+  needsRoom     RoomNeed @default(unknown) @map("needs_room")
+  wishes        String?  @db.VarChar(500)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject @relation(fields: [projectId], references: [id])
+  household FamilyGroup    @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  @@unique([familyGroupId, projectId])
+  @@index([projectId])
+  @@index([deletedAt])
+  @@map("household_stays")
 }

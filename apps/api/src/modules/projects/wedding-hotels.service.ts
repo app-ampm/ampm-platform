@@ -9,7 +9,7 @@ import {
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { functionsHeldAt } from "../../db/wedding-functions.js";
-import { roomsHeldAt } from "../../db/wedding-rooms.js";
+import { roomsHeldAt, roomsOnBoardAt } from "../../db/wedding-rooms.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
@@ -21,7 +21,7 @@ import {
   type WeddingHotelRow,
 } from "./wedding-hotels.repository.js";
 import { WeddingPlacesService } from "./wedding-places.service.js";
-import { roomsStillHeldAt, stillHeldAt } from "./wedding-places.view.js";
+import { roomsStillHeldAt, roomsStillOnBoard, stillHeldAt } from "./wedding-places.view.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingRecords } from "./wedding-records.service.js";
 
@@ -126,6 +126,8 @@ export class WeddingHotelsService {
       const row = await this.require(change, id);
       const held = await functionsHeldAt(change.tx, projectId, { hotelId: row.hotel.id });
       if (held.length > 0) throw errors.conflict(stillHeldAt(row.hotel.name, held));
+      const onBoard = await roomsOnBoardAt(change.tx, projectId, row.hotel.id);
+      if (onBoard > 0) throw errors.conflict(roomsStillOnBoard(row.hotel.name, onBoard));
       const rooms = await roomsHeldAt(change.tx, projectId, row.hotel.id);
       if (rooms > 0) throw errors.conflict(roomsStillHeldAt(row.hotel.name, rooms));
       if (isMain(row)) {

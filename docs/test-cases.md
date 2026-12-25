@@ -877,7 +877,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 3, automated.
 - **Steps.** A guest with a confirmed room allocation marks not attending.
 - **Expected.** The allocation is flagged for review on TW-55; HL members of the project notified once.
-- **References.** Flow 8; TW-55; permission-matrix §8.
+- **References.** Flow 8; TW-55; permission-matrix §8; D-383. As built the room is flagged at the next read, and `rooms.people_dropped` tells within five minutes; one who comes after all and then not is told of again. Automated in `apps/api/test/room-people.e2e-spec.ts` (AC-11.2).
 
 #### AC-11.3 A transfer change is flagged
 - **Type and priority.** Job test, P2, Phase 3, automated.

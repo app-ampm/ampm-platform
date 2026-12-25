@@ -12526,14 +12526,15 @@
     {
       "entity": "room_allocation",
       "from": [
-        "requested"
+        "requested",
+        "confirmed"
       ],
       "to": [
         "proposed"
       ],
       "restore": false,
       "kind": null,
-      "who": "HL (a), RG (a)",
+      "who": "HL (a), RG (a), PM (a), SA",
       "roles": [
         {
           "role": "HL",
@@ -12542,6 +12543,14 @@
         {
           "role": "RG",
           "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12559,11 +12568,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "HL (a)",
+      "who": "HL (a), SA",
       "roles": [
         {
           "role": "HL",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12581,11 +12594,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "HL (a)",
+      "who": "HL (a), SA",
       "roles": [
         {
           "role": "HL",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12603,11 +12620,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "HL (a)",
+      "who": "HL (a), SA",
       "roles": [
         {
           "role": "HL",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12628,7 +12649,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "HL (a), PM (a)",
+      "who": "HL (a), PM (a), SA",
       "roles": [
         {
           "role": "HL",
@@ -12637,6 +12658,10 @@
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,

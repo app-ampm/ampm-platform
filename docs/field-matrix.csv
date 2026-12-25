@@ -1204,22 +1204,33 @@ K,room_blocks,Planning,internal_rate_amount,decimal,,,"rupees, 0 or more; read a
 K,room_blocks,Planning,client_rate_amount,decimal,,,"rupees a room a night, 0 or more",HT; PM (a); SA,CLIENT,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
 K,room_blocks,Planning,status,string,,"requested, held, contracted",one of the listed options,HT; PM (a); SA,CLIENT,At creation,Per §7; what went back is read from the numbers,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
 K,room_blocks,Planning,internal_notes,text,,,"string, up to 2,000 characters",HT; PM (a); SA,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-19 (Q19), GP-11, A-4 (Q4), D-382"
-K,room_allocations,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,A-19 (Q19)
-K,room_allocations,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,room_block_id,uuid,FK,,references room_blocks; dates within the block; count within availability,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,A-19 (Q19)
-K,room_allocations,Guest operations,hotel_id,uuid,FK,,references hotels,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,room_category_id,uuid,FK,,references hotel_room_categories,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,room_number,string,,,"string, up to 255 characters",HL (a) at check-in,CLIENT for the client's own guests,Optional,—,A-19 (Q19)
-K,room_allocations,Guest operations,check_in_date,date,,,date,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,check_out_date,date,,,date; after check_in_date,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,status,string,,"requested, proposed, confirmed, checked_in, checked_out, cancelled",one of the listed options,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,Per §7; every change audited (SPEC §7); confirmed notifies hospitality; checked_out feeds departures,A-19 (Q19)
-K,room_allocations,Guest operations,allocated_by,uuid,FK,,references users,SYS (acting user),CLIENT for the client's own guests,At creation,—,A-19 (Q19)
-K,room_allocations,Guest operations,special_requests,text,,,"text, up to 10,000 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,A-19 (Q19)
-K,room_allocations,Guest operations,notes,text,,,"text, up to 10,000 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,A-19 (Q19)
+K,room_allocations,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,hotel_id,uuid,FK,,"references hotels; with project_id, one of the wedding's hotels",System,CLIENT for the client's own guests,At creation,"The hotel its category is of, one of the wedding's","A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,room_category_id,uuid,FK,,"a live category of one of the wedding's hotels; no more rooms on a night than are held, unless is_apart",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,wing,string,,,"string, up to 60 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,floor,string,,,"string, up to 60 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,room_number,string,,,"string, up to 20 characters; once in its wing of the hotel for the same nights",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,check_in_date,date,,,date; the first night,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,check_out_date,date,,,"date; after check_in_date, 60 nights at most",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,extra_beds,int,,,"integer, 0 to 4",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,is_step_free,bool,,,true or false,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,is_apart,bool,,,true or false; not one of those the hotel holds,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Not counted against the rooms held; the rooming list says so,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,kept_for,string,,,"string, up to 100 characters; none while somebody is in the room",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Nobody is put in it while it is set,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,notes,text,,,"string, up to 1,000 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,status,string,,"requested, proposed, confirmed, checked_in, checked_out, cancelled",one of the listed options,"HL (a) confirms; HL (a), PM (a), SA take off",CLIENT for the client's own guests,At creation,Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,allocated_by,uuid,FK,,references users,System,CLIENT for the client's own guests,At creation,Who changed it last; they look again when the wedding's day or place changes,"A-19 (Q19), GP-11, D-383"
 K,room_allocation_occupants,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,
+K,room_allocation_occupants,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the room's and the guest's, so both are of one wedding",HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
 K,room_allocation_occupants,Guest operations,room_allocation_id,uuid,FK,,references room_allocations,HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
-K,room_allocation_occupants,Guest operations,guest_id,uuid,FK,,references guests,HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
-K,room_allocation_occupants,Guest operations,is_primary_occupant,bool,,,exactly one per room,HL (a); RG (a); SA,CLIENT for the client's own guests,Optional,—,
+K,room_allocation_occupants,Guest operations,guest_id,uuid,FK,,"a guest of the same wedding, in one room a night",HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
+K,room_allocation_occupants,Guest operations,is_primary_occupant,bool,,,one per room at most,HL (a); RG (a); SA,CLIENT for the client's own guests,Optional,The first of those put in it,
+K,room_allocation_occupants,Guest operations,dropped_told_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When hospitality was told that they no longer come; emptied when they do,
+K,household_stays,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,"A-19 (Q19), D-383"
+K,household_stays,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), D-383"
+K,household_stays,Guest operations,family_group_id,uuid,FK,,references family_groups; one row a household,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), D-383"
+K,household_stays,Guest operations,needs_room,string,,"unknown, yes, no","unknown, yes or no",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,No takes the household off the list of those without a room,"A-19 (Q19), D-383"
+K,household_stays,Guest operations,wishes,string,,,"string, up to 500 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), D-383"
 K,travel_segments,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,
 K,travel_segments,Guest operations,project_id,uuid,FK,,references wedding_projects,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,
 K,travel_segments,Guest operations,guest_id,uuid,FK,,references guests,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,

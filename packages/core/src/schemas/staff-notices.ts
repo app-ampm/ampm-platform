@@ -232,6 +232,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   invitations: (id) => (id ? `/weddings/${id}/invitations` : "/weddings"),
   menus: (id) => (id ? `/weddings/${id}/menus` : "/weddings"),
   rooms: (id) => (id ? `/weddings/${id}/rooms` : "/weddings"),
+  rooming: (id) => (id ? `/weddings/${id}/rooms` : "/weddings"),
   files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
   guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),
   guest_help: (id) => (id ? `/guests/help?wedding=${id}` : "/guests/help"),

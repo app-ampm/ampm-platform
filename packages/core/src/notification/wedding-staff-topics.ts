@@ -46,13 +46,14 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Guests",
     description:
-      "When a guest of one of your weddings needs you: we could not find their invitation, their link has stopped working, their reply has to change, or it came after the last day. Also when one of them is given to you, when a family answers about a menu you showed them, and when rooms go back to a hotel soon.",
+      "When a guest of one of your weddings needs you: we could not find their invitation, their link has stopped working, their reply has to change, or it came after the last day. Also when one of them is given to you, when a family answers about a menu you showed them, when rooms go back to a hotel soon, and when somebody with a room no longer comes.",
     eventTypes: [
       "guest.asked",
       "guest.given",
       "guest.replied_late",
       "menu.answered",
       "rooms.release_near",
+      "rooms.look_again",
     ],
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,

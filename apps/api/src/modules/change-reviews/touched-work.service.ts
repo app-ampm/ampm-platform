@@ -9,6 +9,7 @@ import { WeddingFunctionsRepository } from "../functions/wedding-functions.repos
 import { GuestListRepository } from "../guests/guest-list.repository.js";
 import { InvitationsRepository } from "../invitations/invitations.repository.js";
 import { MenusRepository } from "../menus/menus.repository.js";
+import { RoomingRepository } from "../rooms/board/rooming.repository.js";
 import { RoomBlocksRepository } from "../rooms/room-blocks.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
@@ -48,6 +49,7 @@ export class TouchedWorkFinder {
     private readonly guests: GuestListRepository,
     private readonly menus: MenusRepository,
     private readonly rooms: RoomBlocksRepository,
+    private readonly rooming: RoomingRepository,
   ) {}
 
   async of(
@@ -105,6 +107,7 @@ export class TouchedWorkFinder {
       ...(await this.invitedGuests(wedding, tx)),
       ...(await this.standingMenus(wedding, tx)),
       ...(await this.heldRooms(projectId, tx)),
+      ...(await this.roomsGivenOut(projectId, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -198,6 +201,18 @@ export class TouchedWorkFinder {
     return rows.map(({ rooms, hotelName, createdBy }) => ({
       ownerId: createdBy,
       title: `Rooms: ${rooms} at ${hotelName}`,
+    }));
+  }
+
+  /** Whoever gave the rooms out looks at who sleeps where, and for which nights. */
+  private async roomsGivenOut(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.rooming.standing(projectId, tx);
+    return rows.map(({ rooms, allocatedBy }) => ({
+      ownerId: allocatedBy,
+      title: `Rooming: ${rooms} ${rooms === 1 ? "room" : "rooms"} given out`,
     }));
   }
 

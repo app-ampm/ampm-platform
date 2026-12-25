@@ -1343,16 +1343,33 @@ TABLES["room_blocks"] = T(
 TABLES["room_allocations"] = T(
     "Guest operations", "HL (a); RG (a); PM (a); SA", "CLIENT for the client's own guests",
     required=["project_id", "hotel_id", "room_category_id", "check_in_date", "check_out_date", "status", "allocated_by"],
-    assumptions="A-19 (Q19)",
-    check_out_date=F(validation="date; after check_in_date"),
-    room_block_id=F(validation="references room_blocks; dates within the block; count within availability"),
-    room_number=F(editor="HL (a) at check-in"),
-    status=F(automation="Per §7; every change audited (SPEC §7); confirmed notifies hospitality; checked_out feeds departures"),
+    assumptions="A-19 (Q19), GP-11, D-383",
+    hotel_id=F(editor="System", automation="The hotel its category is of, one of the wedding's"),
+    room_category_id=F(validation="a live category of one of the wedding's hotels; no more rooms on a night than are held, unless is_apart"),
+    wing=F(validation="string, up to 60 characters"),
+    floor=F(validation="string, up to 60 characters"),
+    room_number=F(validation="string, up to 20 characters; once in its wing of the hotel for the same nights"),
+    check_in_date=F(validation="date; the first night"),
+    check_out_date=F(validation="date; after check_in_date, 60 nights at most"),
+    extra_beds=F(validation="integer, 0 to 4"),
+    is_apart=F(automation="Not counted against the rooms held; the rooming list says so"),
+    kept_for=F(validation="string, up to 100 characters; none while somebody is in the room", automation="Nobody is put in it while it is set"),
+    notes=F(validation="string, up to 1,000 characters"),
+    allocated_by=F(editor="System", automation="Who changed it last; they look again when the wedding's day or place changes"),
+    status=F(editor="HL (a) confirms; HL (a), PM (a), SA take off", automation="Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality"),
 )
 TABLES["room_allocation_occupants"] = T(
-    "Guest operations", "HL (a); RG (a); SA", "CLIENT for the client's own guests", required=["room_allocation_id", "guest_id"],
-    note="occupants never exceed the category max_occupancy",
-    is_primary_occupant=F(validation="exactly one per room"),
+    "Guest operations", "HL (a); RG (a); SA", "CLIENT for the client's own guests", required=["project_id", "room_allocation_id", "guest_id"],
+    note="a bed for everybody but an infant: the category's max_occupancy and the extra beds (D-383)",
+    guest_id=F(validation="a guest of the same wedding, in one room a night"),
+    is_primary_occupant=F(validation="one per room at most", automation="The first of those put in it"),
+    dropped_told_at=F(editor="System", visibility="INTERNAL", automation="When hospitality was told that they no longer come; emptied when they do"),
+)
+TABLES["household_stays"] = T(
+    "Guest operations", "HL (a); RG (a); PM (a); SA", "CLIENT for the client's own guests", required=["project_id", "family_group_id", "needs_room"],
+    assumptions="A-19 (Q19), D-383", note="one row a household",
+    needs_room=F(validation="unknown, yes or no", automation="No takes the household off the list of those without a room"),
+    wishes=F(validation="string, up to 500 characters"),
 )
 TABLES["travel_segments"] = T(
     "Guest operations", "RG (a); HL (a); GU for the own group; SA", "CLIENT for the client's own guests",

@@ -123,6 +123,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Rooms go back soon",
     when: "A few days before rooms go back to a hotel, to whoever runs the wedding and the Hotel team",
   },
+  "rooms.look_again": {
+    name: "Rooms need another look",
+    when: "When somebody with a room no longer comes, or somebody else changes a confirmed room, to the wedding’s hospitality team",
+  },
   "guest.replied_late": {
     name: "Reply after the last day",
     when: "When a guest replies after the wedding’s last day to answer, to its RSVP team, at most once an hour",

@@ -121,7 +121,7 @@ erDiagram
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
     wedding_projects ||--o{ room_blocks : holds
-    room_blocks ||--o{ room_allocations : fills
+    wedding_projects ||--o{ room_allocations : houses
     guests ||--o{ travel_segments : travels
     functions ||--o{ menus : serves
     wedding_projects ||--o{ tasks : tracks
@@ -2095,7 +2095,8 @@ erDiagram
     wedding_projects ||--o{ room_blocks : holds
     hotels ||--o{ room_blocks : at
     hotel_room_categories ||--o{ room_blocks : of_category
-    room_blocks ||--o{ room_allocations : fills
+    hotel_room_categories ||--o{ room_allocations : of_category
+    family_groups ||--o| household_stays : says
     room_allocations ||--o{ room_allocation_occupants : houses
     guests ||--o{ room_allocation_occupants : stays_in
     guests ||--o{ travel_segments : travels
@@ -2127,22 +2128,35 @@ erDiagram
     room_allocations {
         uuid id PK
         uuid project_id FK
-        uuid room_block_id FK "nullable for ad hoc rooms"
-        uuid hotel_id FK
+        uuid hotel_id FK "with project_id, one of the wedding's hotels"
         uuid room_category_id FK
-        string room_number
-        date check_in_date
-        date check_out_date
+        string wing "nullable"
+        string floor "nullable"
+        string room_number "nullable, the hotel gives it late"
+        date check_in_date "the first night"
+        date check_out_date "the morning they leave"
+        int extra_beds "0 to 4"
+        bool is_step_free
+        bool is_apart "not one of those the hotel holds"
+        string kept_for "nullable, whom it is kept back for"
+        text notes "nullable"
         string status "enum requested / proposed / confirmed / checked_in / checked_out / cancelled"
         uuid allocated_by FK
-        text special_requests
-        text notes
     }
     room_allocation_occupants {
         uuid id PK
+        uuid project_id FK "with the room's and the guest's, so both are of one wedding"
         uuid room_allocation_id FK
         uuid guest_id FK
-        bool is_primary_occupant
+        bool is_primary_occupant "whom it is booked under"
+        datetime dropped_told_at "nullable"
+    }
+    household_stays {
+        uuid id PK
+        uuid project_id FK
+        uuid family_group_id FK "one row a household"
+        string needs_room "enum unknown / yes / no"
+        string wishes "nullable"
     }
     travel_segments {
         uuid id PK
@@ -2223,8 +2237,11 @@ erDiagram
 Notes:
 
 - **Rooms held, built as (phase 3 slice 5a, D-382).** `room_blocks`, migration `20270211000000_room_blocks` (expand only). A row is so many rooms of one kind at one hotel of the wedding, which the database checks with a key on `project_hotels`; the hotel is always the one its category is of. `status` says how far the hotel has gone. That some or all of them went back is read from `rooms_blocked` and `rooms_released`, and that they are over from the dates, so neither is a status of its own. Changed from the draft: no currency (AMPM works in rupees), and no contract, which the wedding's own contracts have. `release_reminded_at` is when the team was told that the deadline is near, and is emptied when the deadline changes. The database refuses no nights at all, more given back than held, a deadline after the first night and a rate below zero. A row is never deleted: giving all of them back leaves the record. Rooms are counted by night (`fullestNight` in core), since two rows for other nights are not twice as many rooms.
-- **Blocks before allocations** (GP-11). A `room_allocations` row that references a block is validated against `rooms_blocked - rooms_released` for its dates. Ad hoc rooms (no block) are allowed but flagged in the rooming report.
-- **Change history** for room allocations (SPEC §7) comes from `audit_events`; no separate history table.
+- **Rooms people sleep in, built as (phase 3 slice 5b, D-383).** `room_allocations`, `room_allocation_occupants` and `household_stays`, migration `20270212000000_rooming` (expand only). Changed from the draft: a room names no block. Rooms of one kind are held for overlapping nights in several rows, and which of them a room is taken from says nothing; what holds is the count (next point). Wing and floor are the hotel's words, a number is optional, and `kept_for` keeps a room back, with nobody in it. The requests of a household are its own (`household_stays.wishes`), not those of a room, so that they are known before there is one. A room taken off the board is `cancelled` and keeps its row; somebody who leaves a room leaves no row, and `audit_events` says who was in it.
+- **No more rooms than are held** (GP-11, D-383). On every night the rooms of one kind on the board are at most `rooms_blocked - rooms_released` of the rows held for that night. It is checked in the wedding's lock on both sides: when a room comes, changes its nights or kind, and when rooms held are changed or given back. A room with `is_apart` was booked beside those and is not counted; the rooming list says so.
+- **Beds.** Everybody but an infant needs one. A room has as many as its category sleeps (`max_occupancy`), and its extra beds; more people than that are refused. Nobody has two rooms on one night.
+- **Whether somebody in a room still comes** is worked out from their answers at each read and stored nowhere. `dropped_told_at` is when the hospitality team was told that they do not, and is emptied when they come after all.
+- **Change history** for room allocations (SPEC §7) comes from `audit_events`; no separate history table. It keeps ids, nights and statuses, and that there are notes, a wish or somebody a room is kept for, never the words.
 - **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments` joined to `transfer_passengers` and `room_allocation_occupants`.
 - `guest_departures` is the closure evidence that every staying guest has checked out and left; the closure checklist item "departures" reads it (module O).
 
@@ -2715,6 +2732,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | guest_support_requests | J | 3 | Guests who need the team | — |
 | room_blocks | K | 3 | Rooms held per hotel, category, dates | internal_rate_amount |
 | room_allocations, room_allocation_occupants | K | 3 | Rooming list | — |
+| household_stays | K | 3 | Whether a household needs a room, and what it wishes | — |
 | travel_segments | K | 3 | Arrivals and departures | — |
 | vehicles, transfers, transfer_passengers | K | 3 | Transport planning and manifests | driver_phone |
 | guest_departures | K | 4 | Closure evidence of departures | — |
