@@ -1288,6 +1288,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** RG (a), PM (a), SA. **Template.** T1.
 **Regions.** Household, token status, expiry, last access, access count, delivery status per channel, resend, revoke and reissue, extend expiry; bulk resend failed.
 **Fields.** `rsvp_tokens`, `invitation_recipients`.
+**As decided (2a, D-364; the API is built, the page comes with 2e).** One link at a time for each household, each side and the whole wedding, made once the RSVP team's phone number is in the guest settings. A link shows its address to copy, where it stands, the day it opens until and how often it was opened. It can be stopped, replaced by a new one in the same press, or given another last day, the wedding's own at most. Delivery comes with the sending of invitations (3c).
 **Phase and references.** 3 · P-4.
 
 ### TW-55 Rooming
@@ -1311,6 +1312,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** RG (a), HL (a), PM (a), SA. **Template.** T1 with T7 detail.
 **Regions.** Queue (type with sensitive types badged, guest, household, status, assignee, age); detail with thread, assign, resolve with text.
 **Fields.** `guest_support_requests`, `comments`.
+**As decided (2a, D-364; the API is built, the page comes with 2e).** First the guests nobody found and those who need a new link: the name and number they gave, how often they asked, from which link, and the households it could be. The team says whose household it is, and the same name and number then opens it, or closes the request with a reason. Other kinds of request, assigning and comments come with the pages that send them.
 **Phase and references.** 3.
 
 ### TW-58 Guest import
@@ -1539,6 +1541,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue (records consent and notice version); Not you? (GR-08 variant explaining how to get the right link).
 **States.** Expired, revoked or unknown token → GR-08. Already submitted → the wizard opens at GR-06 with "Update your response" until expiry.
 **Rules.** Nothing is shown before the token is validated; no other household is ever named.
+**As decided (2a, D-364; the API is built, the page comes with 2c).** The page shows the wedding's name, dates, place and hotel, and the household's name only after the link, or the guest's name and number, has led to it. A guest on a side's or the wedding's link gives their name and phone number here. Anybody not found reads that AMPM will confirm the invitation, in the same words whatever the reason.
 **Phase and references.** 3 · A-7, P-4, W-6, W-13 (Q7, Q17).
 
 ```text
@@ -1572,6 +1575,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue; Add member.
 **States.** Allowance exhausted: the add button is absent (not disabled) and a line says to contact the family.
 **Rules.** Other households never appear; added members are capped server-side (A-7).
+**As decided (2a, D-364).** Before anything else of the household is shown, the guest says "Yes, that's us" or "That's not us"; the second ends the session and asks the team.
 **Phase and references.** 3 · A-7 (Q7).
 
 ### GR-03 Attendance
@@ -1646,6 +1650,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Regions.** Message by state: expired ("Responses closed on <date>, contact the family or AMPM"), revoked ("This link was replaced"), unknown ("We could not find this invitation"); a small form (name, phone) that creates a task for the RSVP team to reissue; hospitality contact.
 **Fields.** `tasks` for the RSVP team.
 **Rules.** No wedding, household or guest data is shown for an invalid token beyond the project name for expired links.
+**As decided (2a, D-364).** A link that no longer opens says whom to ring and names no wedding, also when it has expired; the form for a new link leaves a request on TW-57.
 **Phase and references.** 3 · P-4.
 
 ### GR-09 Support request

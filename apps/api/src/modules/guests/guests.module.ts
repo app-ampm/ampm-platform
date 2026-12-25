@@ -38,7 +38,8 @@ import { Households } from "./households.service.js";
  * `wedding_guest_settings`, and stands on the projects module, which answers whose wedding it is and holds it still for a write. What the guests are sent
  * is the invitations module's.
  *
- * Only the review of large changes stands on it, to count whom one touches.
+ * The review of large changes stands on it, to count whom one touches, and so do the links guests answer from
+ * (`GuestLinksModule`).
  */
 @Module({
   imports: [PolicyModule, ConfigModule, ProjectsModule],
@@ -74,6 +75,6 @@ import { Households } from "./households.service.js";
     GuestSettingsRepository,
     GuestSettingsService,
   ],
-  exports: [GuestListRepository],
+  exports: [GuestListRepository, GuestAudit, HouseholdsRepository, GuestSettingsRepository],
 })
 export class GuestsModule {}

@@ -607,6 +607,21 @@ An invitation stands where its versions put it, as a design does (D-338). A yes 
 
 The family says yes to a version as a whole: its pictures, and its words for both sides. After it was shown nothing of it changes; a draft may be deleted by whoever may delete invitations (§5.10).
 
+### Guest link
+| From | To | Who |
+|---|---|---|
+| open | stopped | RG (a), PM (a), SA; System, when its household is taken off the list |
+
+A stopped link never opens again: a new one is a new row. Stopping one ends every session on it at its next request. Whether a link has run out is worked out from its last day and the wedding's, never stored as a status, and whoever may change it can give it a later day (D-364).
+
+### Guest help request
+| From | To | Who |
+|---|---|---|
+| open | resolved | RG (a), HL (a), PM (a), SA, by saying whose household it is |
+| open or resolved | closed | RG (a), HL (a), PM (a), SA, with a reason |
+
+A guest opens one from the side's or the wedding's link when the list does not know them, or from a link that no longer opens; it changes nobody's place on the list. Once it is resolved, the same name and number open that household. Closing one that was resolved says that it was the wrong household: they open it no more, and the pages opened by a shared link end (D-364).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -646,7 +661,7 @@ Every row below writes an `audit_events` row with before and after values. This 
 - Every read of RESTRICTED-IDENTITY data, every read of RESTRICTED-FINANCE data by a Super Admin outside Finance, and every break-glass read.
 - Every export, with the report name, filters and row count.
 - Every change to `room_allocations` and `room_allocation_occupants` (SPEC §7 "keep change history").
-- Every RSVP token issue, revocation and use.
+- Every RSVP token issue, revocation and use: its issue, change and stop by who did it, and its use when a guest says that the household is theirs, by the link and the session and never by a name (D-364).
 - Every deletion by a retention job.
 - Every change to a household, a guest, their needs or a note on them, by the names of the fields alone: what was written is never in the history, so erasing a guest leaves nothing of them there (Q8, D-354). A family's file that is brought in is one row more, with the fields its columns were and the counts, never its name or its cells (D-360).
 

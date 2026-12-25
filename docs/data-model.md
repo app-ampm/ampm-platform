@@ -1868,12 +1868,15 @@ erDiagram
     account_contacts |o--o{ family_groups : asked_for
     family_groups ||--o{ invitation_recipients : receives
     family_groups ||--o{ guests : includes
-    family_groups ||--o{ rsvp_tokens : accessed_via
+    family_groups |o--o{ rsvp_tokens : accessed_via
+    rsvp_tokens ||--o{ guest_sessions : opens
+    family_groups ||--o{ guest_sessions : answered_in
+    rsvp_tokens ||--o{ guest_support_requests : asked_on
+    family_groups |o--o{ guest_support_requests : settled_as
     rsvp_tokens ||--o{ rsvp_responses : submitted_with
     family_groups ||--o{ rsvp_responses : responds
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
-    guests ||--o{ guest_support_requests : asks
     guests ||--o{ identity_documents : verified_by
 
     invitations {
@@ -1950,7 +1953,6 @@ erDiagram
         text special_requests
         string status "enum draft / invited / confirmed / removed"
         string source "enum client_list / ampm_entry / self_added / import"
-        string identification_status "enum not_needed / pending / matched / review (self-identification on side or wedding links, Q7); with the links, slice 2a"
         text internal_notes "RESTRICTED"
     }
     guest_function_attendance {
@@ -1977,15 +1979,25 @@ erDiagram
         uuid id PK
         uuid project_id FK
         string link_scope "enum household / side / wedding (Q7: per side or one combined link)"
-        string side "enum bride / groom / both"
-        uuid family_group_id FK "nullable for side or wedding links"
+        string side "enum bride / groom; exactly on a side's link"
+        uuid family_group_id FK "exactly on a household's link, with project_id"
         string token_hash UK "RESTRICTED"
-        datetime expires_at
-        string status "enum active / revoked / expired"
-        datetime last_accessed_at
+        date last_day "the last day it opens; null for the wedding's last day"
         int access_count
-        datetime revoked_at
+        datetime last_accessed_at
+        datetime revoked_at "stopped by the team; where a link stands is worked out"
         uuid revoked_by FK
+    }
+    guest_sessions {
+        uuid id PK
+        uuid project_id FK "with both ids, so a session is only of its own wedding"
+        uuid rsvp_token_id FK
+        uuid family_group_id FK "the one household it reads and answers for"
+        string session_token_hash UK "RESTRICTED"
+        datetime started_at "over twelve hours after"
+        datetime last_seen_at "over two hours after"
+        datetime confirmed_at "when they said the household is theirs; nothing is read before"
+        datetime ended_at
     }
     rsvp_responses {
         uuid id PK
@@ -2002,14 +2014,16 @@ erDiagram
     guest_support_requests {
         uuid id PK
         uuid project_id FK
-        uuid guest_id FK
-        uuid family_group_id FK
-        string request_type "enum travel / room / dietary / accessibility / correction / general / complaint (correction added by Q7)"
-        text description
-        string status "enum open / assigned / in_progress / resolved / closed"
-        uuid assigned_user_id FK
+        string request_type "enum match / new_link; travel, room, dietary, accessibility, correction, general and complaint with their pages"
+        string status "enum open / resolved / closed"
+        uuid rsvp_token_id FK "the link it was asked on"
+        string claimed_name "as the person gave it"
+        string claimed_phone
+        int times_asked "the same name and number again is one request"
+        uuid family_group_id FK "whose household it is, exactly once resolved"
         datetime resolved_at
-        text resolution_text
+        uuid resolved_by FK
+        text resolution_text "why it was closed, exactly once closed"
     }
 ```
 
@@ -2018,8 +2032,9 @@ Notes:
 - **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. `invitation_recipients` and `rsvp_tokens` come with the sending (Phase 3).
 - **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a. A guest taken off a function keeps the row of `guest_function_attendance` with `is_invited` false and what they answered, and is counted nowhere (D-357).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
-- **One token per family group** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
+- **A reply from the group's own link** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
 - **Guests from a family's own file, built as (phase 3 slice 1d, D-360).** An `import_jobs` row of type `guests` in status `validating` keeps the rows of the file for 24 hours, for the one who read it and nobody else. Columns of identity numbers are dropped as the file is read, by their header or by their numbers, and are never in the row, an answer or the history; the file itself is not kept. What the columns are, the side, what was put right and who is added although they look alike are sent with each check and with the adding, and are not stored. Adding reads the list again under the wedding's lock, writes the households, guests, invitations and needs in one transaction with `source` `import`, clears the rows and marks the job `applied`. The history has the job with its counts and the fields used, and each household with its guests by their ids alone.
+- **The guests' links, built as (phase 3 slice 2a, D-364).** A link is for a household, for a side or for the whole wedding (Q7), one at a time that is not stopped for each, held by partial unique indexes. Its secret is worked out from its id with a key of AMPM's own, so the team can copy it again and the table holds only its hash; it stands after the `#` of `/rsvp#k=…`, which no browser sends and no server log holds. Whether a link is open, expired, stopped or over is worked out when it is asked for, from `last_day`, the wedding's own last day and status, and `revoked_at`. A household's link leads to that household. On a side's or the wedding's, a guest gives a name and a phone number: when exactly one household of that side has both, or the team has already said whose they are, it opens; anything else has one and the same answer and waits in `guest_support_requests`. No household and no guest is made from what a stranger types, so nothing of it is ever counted. A `guest_sessions` row is of one household and one link: it reads nothing until the guest says that the household is theirs, and ends two hours after the last press, twelve hours after it began, when it is left, or at the next request after its link stops, expires or its household is taken off. The history has the guest as `guest_token` with `actor_ref` `rsvp:<link>/session:<session>`, and never the name or number that was typed.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
 - **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.
@@ -2633,7 +2648,8 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
 | wedding_guest_settings | J | 3 | How one wedding asks its guests | — |
 | rsvp_tokens, rsvp_responses | J | 3 | Tokenised links and submission log | token_hash |
-| guest_support_requests | J | 3 | Guest tickets | — |
+| guest_sessions | J | 3 | A guest's short session on a link | session_token_hash |
+| guest_support_requests | J | 3 | Guests who need the team | — |
 | room_blocks | K | 3 | Rooms held per hotel, category, dates | internal_rate_amount |
 | room_allocations, room_allocation_occupants | K | 3 | Rooming list | — |
 | travel_segments | K | 3 | Arrivals and departures | — |

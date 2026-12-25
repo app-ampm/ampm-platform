@@ -107,6 +107,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family’s answer on an invitation",
     when: "When a family answers about an invitation, to whoever showed it and whoever runs the wedding",
   },
+  "guest.asked": {
+    name: "Guest needs the RSVP team",
+    when: "When we can’t find a guest’s invitation or their link has stopped, to the wedding’s RSVP team, at most once an hour",
+  },
   "vendor.sent": {
     name: "Vendors sent to the family",
     when: "When you send a family vendors to choose from, however many at once",

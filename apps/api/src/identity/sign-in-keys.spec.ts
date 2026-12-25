@@ -32,6 +32,7 @@ function hmacKeys(keys: SignInKeys): Record<string, Buffer> {
     otpKey: keys.otpKey,
     hotelFormCode: keys.hotelFormCode,
     hotelFormAddress: keys.hotelFormAddress,
+    guestLinks: keys.guestLinks,
   };
 }
 
@@ -50,6 +51,11 @@ describe("signInKeysFor: the hotel form's keys (D-189 §2)", () => {
     expect(keys.hotelFormAddress.equals(deriveKey(LOCAL_SECRET, "ampm/hotel-form-address"))).toBe(
       true,
     );
+  });
+
+  it("derives the guests' links' key under a label of its own, in both (D-364)", () => {
+    expect(ampm().guestLinks.equals(deriveKey(ENCRYPTION_KEY, "ampm/guest-links"))).toBe(true);
+    expect(local().guestLinks.equals(deriveKey(LOCAL_SECRET, "ampm/guest-links"))).toBe(true);
   });
 
   it.each([

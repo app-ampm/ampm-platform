@@ -72,7 +72,7 @@ export class HouseholdsRepository {
     await tx.familyGroup.update({ where: { id }, data: { ...patch, updatedBy: actorId } });
   }
 
-  /** Takes a household off the list with everyone in it; the rows stay. Answers who they were. */
+  /** Takes a household off the list with everyone in it, and stops its link; the rows stay. Answers who they were. */
   async remove(id: string, actorId: string, tx: Tx): Promise<string[]> {
     const deletedAt = new Date();
     const guests = await tx.guest.updateManyAndReturn({
@@ -81,6 +81,10 @@ export class HouseholdsRepository {
       select: { id: true },
     });
     await tx.familyGroup.update({ where: { id }, data: { deletedAt, updatedBy: actorId } });
+    await tx.rsvpToken.updateMany({
+      where: { familyGroupId: id, revokedAt: null, deletedAt: null },
+      data: { revokedAt: deletedAt, revokedBy: actorId, updatedBy: actorId },
+    });
     return guests.map((guest) => guest.id);
   }
 

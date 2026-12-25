@@ -709,6 +709,8 @@ model WeddingProject {
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
+  guestLinks        RsvpToken[]
+  guestHelp         GuestSupportRequest[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -5015,10 +5017,13 @@ model FamilyGroup {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project   WeddingProject  @relation(fields: [projectId], references: [id])
-  invitedBy AccountContact? @relation(fields: [invitedByContactId], references: [id], onDelete: Restrict)
+  project   WeddingProject        @relation(fields: [projectId], references: [id])
+  invitedBy AccountContact?       @relation(fields: [invitedByContactId], references: [id], onDelete: Restrict)
   guests    Guest[]
   replies   RsvpResponse[]
+  links     RsvpToken[]
+  sessions  GuestSession[]
+  asked     GuestSupportRequest[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
   // The pair a guest names to show that their household is one of their own wedding's.
@@ -5144,6 +5149,140 @@ model RsvpResponse {
   @@index([capturedByUserId])
   @@index([deletedAt])
   @@map("rsvp_responses")
+}
+
+/// Whom a guest's link is for (slice 2a, D-364).
+enum GuestLinkScope {
+  household
+  side
+  wedding
+
+  @@map("guest_link_scope")
+}
+
+/// A link guests answer from. Where it stands is worked out (`guest-link-state.ts`), never stored: its last day, or
+/// the wedding's own, passes by itself.
+model RsvpToken {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  projectId      String         @map("project_id") @db.Uuid
+  linkScope      GuestLinkScope @map("link_scope")
+  /// Bride's or groom's, for a side's link alone.
+  side           GuestSide?
+  /// For a household's link alone.
+  familyGroupId  String?        @map("family_group_id") @db.Uuid
+  /// The SHA-256 of its secret, which is worked out from the row's id with a key of AMPM's and stored nowhere.
+  tokenHash      String         @unique @map("token_hash") @db.VarChar(64)
+  /// The last day it opens; null follows the wedding's last day, wherever that moves.
+  lastDay        DateTime?      @map("last_day") @db.Date
+  accessCount    Int            @default(0) @map("access_count")
+  lastAccessedAt DateTime?      @map("last_accessed_at") @db.Timestamptz(6)
+  revokedAt      DateTime?      @map("revoked_at") @db.Timestamptz(6)
+  revokedBy      String?        @map("revoked_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject        @relation(fields: [projectId], references: [id])
+  household FamilyGroup?          @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  sessions  GuestSession[]
+  asked     GuestSupportRequest[]
+
+  // Raw SQL (20270203000000): a household exactly on a household's link and a side exactly on a side's; and one at a
+  // time that is not stopped for each household, each side and the wedding (partial unique).
+  // The pair a session and a call for help name to show that their link is one of their own wedding's.
+  @@unique([id, projectId])
+  @@index([projectId, linkScope])
+  @@index([familyGroupId, projectId])
+  @@index([deletedAt])
+  @@map("rsvp_tokens")
+}
+
+/// A guest at work on their household's page (D-364). It holds nothing of who they are or where they called from.
+model GuestSession {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  projectId        String    @map("project_id") @db.Uuid
+  rsvpTokenId      String    @map("rsvp_token_id") @db.Uuid
+  familyGroupId    String    @map("family_group_id") @db.Uuid
+  /// The SHA-256 of the session's token.
+  sessionTokenHash String    @unique @map("session_token_hash") @db.VarChar(64)
+  startedAt        DateTime  @map("started_at") @db.Timestamptz(6)
+  lastSeenAt       DateTime  @map("last_seen_at") @db.Timestamptz(6)
+  /// When they said that the household is theirs; until then it reads nothing.
+  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  link      RsvpToken   @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
+  household FamilyGroup @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  @@index([rsvpTokenId, projectId])
+  @@index([familyGroupId, projectId])
+  @@index([deletedAt])
+  @@map("guest_sessions")
+}
+
+/// What a guest needs the RSVP team for.
+enum GuestHelpKind {
+  match
+  new_link
+
+  @@map("guest_help_kind")
+}
+
+enum GuestHelpStatus {
+  open
+  resolved
+  closed
+
+  @@map("guest_help_status")
+}
+
+/// A guest the list does not know, or whose link has stopped, waiting for the RSVP team (D-364). Nobody here is on the
+/// list, or counted, until the team says which household they are.
+model GuestSupportRequest {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  projectId      String          @map("project_id") @db.Uuid
+  requestType    GuestHelpKind   @map("request_type")
+  status         GuestHelpStatus @default(open)
+  /// The link they came from.
+  rsvpTokenId    String          @map("rsvp_token_id") @db.Uuid
+  /// What they wrote; RESTRICTED-CONTACT.
+  claimedName    String          @map("claimed_name") @db.VarChar(120)
+  claimedPhone   String          @map("claimed_phone") @db.VarChar(32)
+  timesAsked     Int             @default(1) @map("times_asked")
+  /// Who they are, once the team said so: from then on this name and number open it.
+  familyGroupId  String?         @map("family_group_id") @db.Uuid
+  resolvedAt     DateTime?       @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy     String?         @map("resolved_by") @db.Uuid
+  /// Why it was closed without a household.
+  resolutionText String?         @map("resolution_text") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject @relation(fields: [projectId], references: [id])
+  link      RsvpToken      @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
+  household FamilyGroup?   @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // Raw SQL (20270203000000): a day it was settled exactly when it is not open, a household exactly when it is
+  // resolved, and why exactly when it is closed.
+  @@index([projectId, status, createdAt])
+  @@index([projectId, claimedPhone])
+  @@index([rsvpTokenId, projectId])
+  @@index([familyGroupId, projectId])
+  @@index([deletedAt])
+  @@map("guest_support_requests")
 }
 
 /// How a wedding asks its guests; a wedding with no row asks for nothing but an answer.

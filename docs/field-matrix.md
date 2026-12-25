@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 10 | 115 | 45 | 19 | 5 |
+| J — Invitations, guests and RSVP | 11 | 124 | 49 | 19 | 6 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **133** | **1446** | **565** | **631** | **154** |
+| **Total** | **134** | **1455** | **569** | **631** | **155** |
 
-Fields by visibility class: CLIENT 598, INTERNAL 597, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 605, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 38, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1866,7 +1866,6 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `special_requests` | text, up to 10,000 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
 | `status` | one of the listed options | draft, invited, confirmed, removed | SYS | INTERNAL | At creation | removed keeps the row, in no list and no count |
 | `source` | self_added only through a token within the group allowance | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
-| `identification_status` | one of the listed options; (self-identification on side or wedding links, Q7); with the links, slice 2a | not_needed, pending, matched, review | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
 | `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `guest_function_attendance`
@@ -1901,22 +1900,37 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · 
 
 ### `rsvp_tokens`
 
-Created at stage: **Guest operations (on send)** · Default editor: RG (a); PM (a); SA; SYS · Default visibility: INTERNAL · Assumptions: A-7 (Q7), P-4 (Q7)
+Created at stage: **Guest operations (on send)** · Default editor: RG (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), P-4 (Q7) · one at a time that is not stopped for each household, side and wedding (D-364)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); SA; SYS | INTERNAL | At creation | — |
-| `link_scope` | one of the listed options; (Q7: per side or one combined link) | household, side, wedding | RG (a); PM (a); SA; SYS | INTERNAL | Optional | — |
-| `side` | one of the listed options | bride, groom, both | RG (a); PM (a); SA; SYS | INTERNAL | Optional | — |
-| `family_group_id` (FK) | references family_groups; nullable for side or wedding links |  | RG (a); PM (a); SA; SYS | INTERNAL | At creation | — |
+| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); SA | INTERNAL | At creation | — |
+| `link_scope` | one of the listed options; (Q7: per side or one combined link) | household, side, wedding | RG (a); PM (a); SA | INTERNAL | At creation | A household's link opens its household; the others ask the guest who they are |
+| `side` | one of the listed options | bride / groom; exactly on a side's link | RG (a); PM (a); SA | INTERNAL | On a side's link | — |
+| `family_group_id` (FK) | references family_groups; exactly on a household's link, with project_id |  | RG (a); PM (a); SA | INTERNAL | On a household's link | — |
 | `token_hash` (unique) | string, up to 255 characters |  | SYS | SECRET | At creation | — |
-| `expires_at` | timestamp (UTC) |  | RG (a); default the first function date | INTERNAL | At creation | Link refused after expiry |
-| `status` | one of the listed options | active, revoked, expired | RG (a); PM (a); SA; SYS | INTERNAL | At creation | revoked refuses the link immediately; a new token is issued |
-| `last_accessed_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `last_day` | from today to the wedding's last day |  | RG (a); PM (a); SA | INTERNAL | Optional | Link refused after it; without one, after the wedding's last day |
 | `access_count` | system counter |  | SYS | INTERNAL | Optional | — |
-| `revoked_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
+| `last_accessed_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `revoked_at` | timestamp (UTC); stopped by the team; where a link stands is worked out |  | SYS (when the action happens) | INTERNAL | System | Link refused at once, and every session on it at its next request; a new link is another row |
 | `revoked_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+
+### `guest_sessions`
+
+Created at stage: **RSVP** · Default editor: SYS on a guest's link · Default visibility: INTERNAL · Assumptions: A-7 (Q7), P-4 (Q7) · of one household and one link (D-364)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with both ids, so a session is only of its own wedding |  | SYS on a guest's link | INTERNAL | At creation | — |
+| `rsvp_token_id` (FK) | references rsvp_tokens |  | SYS on a guest's link | INTERNAL | At creation | — |
+| `family_group_id` (FK) | references family_groups; the one household it reads and answers for |  | SYS on a guest's link | INTERNAL | At creation | — |
+| `session_token_hash` (unique) | string, up to 255 characters |  | SYS on a guest's link | RESTRICTED-NOTES | At creation | — |
+| `started_at` | timestamp (UTC); over twelve hours after |  | SYS (when the action happens) | INTERNAL | At creation | — |
+| `last_seen_at` | timestamp (UTC); over two hours after |  | SYS | INTERNAL | At creation | Over two hours later |
+| `confirmed_at` | timestamp (UTC); when they said the household is theirs; nothing is read before |  | GU | INTERNAL | System | Nothing of the household is read before it |
+| `ended_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 
 ### `rsvp_responses`
 
@@ -1937,20 +1951,22 @@ Created at stage: **RSVP** · Default editor: SYS for self-service; RG (a) for a
 
 ### `guest_support_requests`
 
-Created at stage: **RSVP / live** · Default editor: GU creates; RG (a); HL (a); PM (a); SA · Default visibility: INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types
+Created at stage: **RSVP / live** · Default editor: GU asks; RG (a); HL (a); PM (a); SA settle · Default visibility: INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types · Assumptions: A-7 (Q7) · whom the list does not know, and who needs a new link (D-364)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | System | — |
-| `project_id` (FK) | references wedding_projects |  | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
-| `guest_id` (FK) | references guests |  | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
-| `family_group_id` (FK) | references family_groups |  | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
-| `request_type` | one of the listed options; (correction added by Q7) | travel, room, dietary, accessibility, correction, general, complaint | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
-| `description` | text, up to 10,000 characters |  | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
-| `status` | one of the listed options | open, assigned, in_progress, resolved, closed | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | assigned notifies the assignee; open requests on the hospitality dashboard |
-| `assigned_user_id` (FK) | references users |  | RG (a); HL (a); PM (a) | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
+| `request_type` | one of the listed options | match / new_link; travel, room, dietary, accessibility, correction, general and complaint with their pages | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
+| `status` | one of the listed options | open, resolved, closed | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | open notifies the RSVP team, at most once an hour for a wedding |
+| `rsvp_token_id` (FK) | references rsvp_tokens; the link it was asked on |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
+| `claimed_name` | up to 120 characters |  | GU | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
+| `claimed_phone` | E.164 format, default +91 |  | GU | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | At creation | — |
+| `times_asked` | system counter |  | SYS | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | Optional | — |
+| `family_group_id` (FK) | references family_groups; whose household it is, exactly once resolved |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | When resolved | The same name and number then opens it |
 | `resolved_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | System | — |
-| `resolution_text` | text, up to 10,000 characters |  | GU creates; RG (a); HL (a); PM (a); SA | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | Before status resolved | — |
+| `resolved_by` (FK) | references users |  | SYS (acting user) | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | System | — |
+| `resolution_text` | up to 2,000 characters |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | When closed | — |
 
 ---
 

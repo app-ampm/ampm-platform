@@ -22,6 +22,15 @@ export type HotelFormActor =
   | { readonly requestId: string; readonly personId: string }
   | { readonly requestId: string; readonly challengeId: string };
 
+/**
+ * A guest acting from a wedding's link (D-364), whom no AMPM user stands for: the link they opened and, once their
+ * household was found, their session. Ids only.
+ */
+export interface GuestLinkActor {
+  readonly linkId: string;
+  readonly sessionId?: string | undefined;
+}
+
 /** What every log line, audit event and error response can reach without being passed around. */
 export interface RequestContext {
   readonly requestId: string;
@@ -41,6 +50,8 @@ export interface RequestContext {
    * `requestContext.setHotelFormActor`, never by a header. AuditService then records guest_token.
    */
   hotelFormActor?: HotelFormActor;
+  /** The guest acting on `/rsvp`, set by its services and session guard alone (`requestContext.setGuestActor`). */
+  guestActor?: GuestLinkActor;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,6 +90,19 @@ export function hotelFormActorRef(actor: HotelFormActor): string {
     : `hir:${actor.requestId}/challenge:${actor.challengeId}`;
 }
 
+const guestActorShape = z.strictObject({ linkId: recordId, sessionId: recordId.optional() });
+
+/**
+ * The audit's `actor_ref` of a guest (D-364): `rsvp:<linkId>/session:<sessionId>`, or `rsvp:<linkId>` before their
+ * household is found.
+ *
+ * @example
+ * guestActorRef({ linkId, sessionId }); // "rsvp:0196…/session:0196…"
+ */
+export function guestActorRef({ linkId, sessionId }: GuestLinkActor): string {
+  return sessionId === undefined ? `rsvp:${linkId}` : `rsvp:${linkId}/session:${sessionId}`;
+}
+
 const storage = new AsyncLocalStorage<RequestContext>();
 
 export const requestContext = {
@@ -113,5 +137,21 @@ export const requestContext = {
     const store = storage.getStore();
     if (!store) throw new Error("A hotel-form actor can be set only inside a request");
     store.hotelFormActor = checkedActor(actor);
+  },
+  /** The guest acting in this request, or null when none does. */
+  guestActor(): GuestLinkActor | null {
+    return storage.getStore()?.guestActor ?? null;
+  },
+  /**
+   * Makes a guest this request's actor (D-364): from then on its audits record `guest_token` and the link and session
+   * they came by. Throws outside a request, and for anything but ids.
+   *
+   * @example
+   * requestContext.setGuestActor({ linkId: link.id });
+   */
+  setGuestActor(actor: GuestLinkActor): void {
+    const store = storage.getStore();
+    if (!store) throw new Error("A guest can be the actor only inside a request");
+    store.guestActor = guestActorShape.parse(actor);
   },
 };

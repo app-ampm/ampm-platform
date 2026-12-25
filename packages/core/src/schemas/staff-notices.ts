@@ -1,4 +1,5 @@
 import type { NotificationTemplate } from "./notification-templates";
+import { GUEST_STAFF_NOTICES } from "./guest-notices";
 import { PAYMENT_STAFF_NOTICES } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
 import { REQUEST_NOTICES } from "./request-notices";
@@ -50,6 +51,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "beside",
   ),
   ...WEDDING_STAFF_NOTICES,
+  ...GUEST_STAFF_NOTICES,
   ...PAYMENT_STAFF_NOTICES,
   ...REQUEST_NOTICES,
   ...TASK_NOTICES,
@@ -229,6 +231,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   designs: (id) => (id ? `/weddings/${id}/designs` : "/weddings"),
   invitations: (id) => (id ? `/weddings/${id}/invitations` : "/weddings"),
   files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
+  guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),
   payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
   request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
   task: (id) => (id ? `/tasks/${id}` : "/tasks"),

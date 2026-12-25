@@ -87,6 +87,10 @@ const HOTEL_FORM_ROUTES = [
 /** The one hotel form route that fails open: D-149 keeps sign-out open. */
 const HOTEL_FORM_FAILS_OPEN = "signOut";
 
+/** The guests' own public routes (D-364), which fail closed too, but for the one that leaves. */
+const RSVP_ROUTES = ["open", "start", "find", "newLink", "confirm", "notUs", "household", "leave"];
+const RSVP_FAILS_OPEN = "leave";
+
 /** Metadata on the handler, else on its controller: the order the guards read it in. */
 function metadata<T>(route: ControllerRoute, key: string): T | undefined {
   return reflector.getAllAndOverride<T | undefined>(key, [handlerOf(route), route.cls]);
@@ -125,14 +129,17 @@ describe("rate-limit coverage: every route a non-staff caller reaches is limited
     });
   }
 
-  const form = routes.filter((route) => route.cls.name === "HotelFormController");
+  const routesOf = (controller: string) => routes.filter(({ cls }) => cls.name === controller);
+  const form = routesOf("HotelFormController");
+  const guests = routesOf("RsvpController");
 
-  it("discovers the hotel form's public routes", () => {
+  it("discovers the hotel form's and the guests' public routes", () => {
     expect(form.map((route) => route.handler).sort()).toEqual([...HOTEL_FORM_ROUTES].sort());
+    expect(guests.map((route) => route.handler).sort()).toEqual([...RSVP_ROUTES].sort());
   });
 
-  for (const route of form) {
-    const failsOpen = route.handler === HOTEL_FORM_FAILS_OPEN;
+  for (const route of [...form, ...guests]) {
+    const failsOpen = [HOTEL_FORM_FAILS_OPEN, RSVP_FAILS_OPEN].includes(route.handler);
     it(`${nameOf(route)} ${failsOpen ? "fails open (sign-out, D-149)" : "fails closed"}`, () => {
       expect(isPublic(route)).toBe(true);
       expect(metadata<RateLimitOptions>(route, RATE_LIMIT)?.failClosed).toBe(!failsOpen);

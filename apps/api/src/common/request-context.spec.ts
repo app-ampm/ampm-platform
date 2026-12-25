@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  guestActorRef,
   hotelFormActorRef,
   requestContext,
   type HotelFormActor,
@@ -82,5 +83,29 @@ describe("the hotel-form actor", () => {
     expect(hotelFormActorRef({ requestId: REQUEST_ID, challengeId: CHALLENGE_ID })).toBe(
       `hir:${REQUEST_ID}/challenge:${CHALLENGE_ID}`,
     );
+  });
+});
+
+describe("the guest acting from a link (D-364)", () => {
+  const actor = { linkId: REQUEST_ID, sessionId: PERSON_ID };
+
+  it("is the request's own once set, and is written as rsvp:<link>, with /session:<session> after", () => {
+    inRequest(() => {
+      expect(requestContext.guestActor()).toBeNull();
+      requestContext.setGuestActor(actor);
+      expect(requestContext.guestActor()).toEqual(actor);
+    });
+    expect(guestActorRef(actor)).toBe(`rsvp:${REQUEST_ID}/session:${PERSON_ID}`);
+    expect(guestActorRef({ linkId: REQUEST_ID })).toBe(`rsvp:${REQUEST_ID}`);
+  });
+
+  it("holds ids only, and only inside a request", () => {
+    expect(() => requestContext.setGuestActor(actor)).toThrow(/request/);
+    inRequest(() => {
+      expect(() => requestContext.setGuestActor({ linkId: "+919000000001" })).toThrow();
+      const typed = { ...actor, name: "Synthetic Guest" };
+      expect(() => requestContext.setGuestActor(typed)).toThrow();
+      expect(requestContext.guestActor()).toBeNull();
+    });
   });
 });

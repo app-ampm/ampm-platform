@@ -1,0 +1,66 @@
+import { randomBytes } from "node:crypto";
+
+import { createMemoryLogger, RSVP_ERRORS } from "@ampm/core";
+import { describe, expect, it } from "vitest";
+
+import type { AppLogger } from "../../../common/logger.service.js";
+import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
+import type { SignInKeys } from "../../../identity/sign-in-keys.js";
+import { RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
+
+/* What stops somebody trying names and numbers on a wedding's link (D-364). */
+
+class CountingStore extends RateLimitStore {
+  readonly counts = new Map<string, number>();
+
+  async hit(key: string): Promise<RateLimitHit> {
+    const count = (this.counts.get(key) ?? 0) + 1;
+    this.counts.set(key, count);
+    return { count, resetMs: 90_500 };
+  }
+}
+
+class BrokenStore extends RateLimitStore {
+  hit(): Promise<RateLimitHit> {
+    return Promise.reject(new Error("connect ECONNREFUSED"));
+  }
+}
+
+const keys = { guestLinks: randomBytes(32) } as unknown as SignInKeys;
+const limitsOn = (store: RateLimitStore) =>
+  new RsvpLimits(store, createMemoryLogger().logger as unknown as AppLogger, keys);
+const PHONE = "+919876500001";
+const ask = { ip: "203.0.113.7", linkId: "link-1", phone: PHONE };
+
+describe("looking for a household", () => {
+  it("lets one number try ten times an hour, and says when to come back", async () => {
+    const limits = limitsOn(new CountingStore());
+    for (let at = 0; at < RSVP_FIND_LIMITS.phonePerHour; at += 1) await limits.allowFind(ask);
+    await expect(limits.allowFind(ask)).rejects.toMatchObject({
+      code: "rate_limited",
+      message: RSVP_ERRORS.tooMany,
+      retryAfterSeconds: 91,
+    });
+    await expect(limits.allowFind({ ...ask, phone: "+919876500002" })).resolves.toBeUndefined();
+    await expect(limits.allowFind({ ...ask, linkId: "link-2" })).resolves.toBeUndefined();
+  });
+
+  it("counts by network, number and link, and spends no later window once one is full", async () => {
+    const store = new CountingStore();
+    const limits = limitsOn(store);
+    for (let at = 0; at < 12; at += 1) await limits.allowFind(ask).catch(() => undefined);
+    expect([...store.counts.values()]).toEqual([12, 12, 10, 10]);
+  });
+
+  it("keeps no number in a key", async () => {
+    const store = new CountingStore();
+    await limitsOn(store).allowFind(ask);
+    expect([...store.counts.keys()].join(" ")).not.toContain("98765");
+  });
+
+  it("finds nobody while it cannot count", async () => {
+    await expect(limitsOn(new BrokenStore()).allowFind(ask)).rejects.toMatchObject({
+      message: RSVP_ERRORS.unavailable,
+    });
+  });
+});

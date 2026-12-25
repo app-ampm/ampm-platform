@@ -5,7 +5,7 @@ import { deriveKey, keyFromBase64, SecretBox } from "./secret-box.js";
 /**
  * What AMPM's own sign-in (D-142) signs and seals with: the token signer whose tokens the identity
  * adapter accepts, the box that encrypts authenticator secrets at rest, and the keys that HMAC the
- * recovery codes, the clients' codes and the hotel form's codes and mobiles (each derived from the
+ * recovery codes, the clients' codes, the hotel form's codes and mobiles and the guests' links (each derived from the
  * encryption key under its own label, so it needs no secret of its own). Production (`ampm`) uses
  * its two dedicated secrets; the development provider derives both from its local secret, so the real
  * flow also runs on the test stack and in the tests. env.ts refuses either provider without its secrets,
@@ -29,11 +29,17 @@ export interface SignInKeys {
    * lookups: `hashDestination(e164, keys.hotelFormAddress)`. HKDF label `ampm/hotel-form-address`.
    */
   readonly hotelFormAddress: Buffer;
+  /**
+   * Works out a guest link's secret from its id, so the team can be shown a link again while only its hash is stored
+   * (D-364): `guestLinkSecret(id, keys.guestLinks)`. HKDF label `ampm/guest-links`.
+   */
+  readonly guestLinks: Buffer;
 }
 
 /** The hotel form's HKDF labels (D-189 §2), one per purpose. */
 const HOTEL_FORM_CODE_LABEL = "ampm/hotel-form-code";
 const HOTEL_FORM_ADDRESS_LABEL = "ampm/hotel-form-address";
+const GUEST_LINKS_LABEL = "ampm/guest-links";
 
 export const SIGN_IN_KEYS = Symbol("SIGN_IN_KEYS");
 
@@ -57,6 +63,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
       otpKey: deriveKey(env.AUTH_ENCRYPTION_KEY, "ampm/client-otp"),
       hotelFormCode: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_CODE_LABEL),
       hotelFormAddress: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_ADDRESS_LABEL),
+      guestLinks: deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_LINKS_LABEL),
     };
   }
   if (!env.IDENTITY_LOCAL_SECRET) {
@@ -69,5 +76,6 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
     otpKey: deriveKey(env.IDENTITY_LOCAL_SECRET, "ampm/client-otp"),
     hotelFormCode: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_CODE_LABEL),
     hotelFormAddress: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_ADDRESS_LABEL),
+    guestLinks: deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_LINKS_LABEL),
   };
 }
