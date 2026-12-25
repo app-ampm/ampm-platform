@@ -62,6 +62,7 @@ export * from "./use-menu-versions"; // each version of a menu, and showing it t
 export * from "./use-client-menus"; // the family's own view of them (CP-34, D-380)
 export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6, D-381)
 export * from "./use-room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
+export * from "./use-rooming"; // who sleeps where (TW-55, D-383)
 export type { WeddingOf } from "./use-wedding-of"; // which of a family's weddings one of these is for
 export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's
 export * from "./use-wedding-files"; // its files, whatever each hangs on (TW-44, D-339)

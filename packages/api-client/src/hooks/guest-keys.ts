@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
+import { roomingKey, WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /* Where the guests of the weddings stand, and what is read of them hangs under. */
 
@@ -20,11 +20,11 @@ export const guestCallsKey = (projectId: string) =>
 export const householdsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/households`;
 export const weddingGuestsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/guests`;
 
-/** After any write, a refused one too: the lists and their counts, and the wedding's households. */
+/** After any write, a refused one too: the lists and their counts, the wedding's households, and who needs a room. */
 export function useReadGuestsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
-    for (const queryKey of [householdsKey(projectId), GUESTS_QUERY_KEY]) {
+    for (const queryKey of [householdsKey(projectId), GUESTS_QUERY_KEY, roomingKey(projectId)]) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };

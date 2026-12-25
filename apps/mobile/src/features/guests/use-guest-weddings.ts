@@ -17,13 +17,15 @@ export interface GuestWeddings {
 }
 
 /**
- * The weddings whose guests can be shown, for the picker over every guest page.
+ * The weddings whose guests can be shown, for the picker over every guest page. A page that others open too says when to
+ * read them.
  *
  *   const weddings = useGuestWeddings();
  *   weddings.items[0]; // the soonest, where the list opens
  */
-export function useGuestWeddings(): GuestWeddings {
-  const enabled = useGuestPermissions().canOpen;
+export function useGuestWeddings(options: { readonly enabled?: boolean } = {}): GuestWeddings {
+  const { canOpen } = useGuestPermissions();
+  const { enabled = canOpen } = options;
   const comingUp = useWeddings({ view: "coming_up", ...PAGE }, { enabled });
   const closing = useWeddings({ view: "closing", ...PAGE }, { enabled });
   const items = useMemo(

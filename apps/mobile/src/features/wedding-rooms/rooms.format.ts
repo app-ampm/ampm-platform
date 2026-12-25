@@ -12,6 +12,7 @@ import {
   type RoomBlockStatus,
   type RoomKind,
   type RoomRelease,
+  type Stay,
 } from "@ampm/core";
 import type { SelectOption, StatusTone } from "@ampm/ui";
 
@@ -43,8 +44,8 @@ export const statusLook = (block: RoomBlock): Look =>
   roomsKept(block) === 0 ? { label: "Given back", tone: "neutral" } : STATUS_LOOK[block.status];
 
 /** Which nights: "11–14 Feb 2027, 3 nights", from the day they arrive to the one they leave. */
-export const stayLine = (block: RoomBlock): string =>
-  `${formatDayRange(block.checkIn, block.checkOut)}, ${nightsWords(nightsOf(block))}`;
+export const stayLine = (stay: Stay): string =>
+  `${formatDayRange(stay.checkIn, stay.checkOut)}, ${nightsWords(nightsOf(stay))}`;
 
 /**
  * How many there still are, and how many went back.

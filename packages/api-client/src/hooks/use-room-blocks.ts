@@ -10,7 +10,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { roomBlocksKey, WEDDINGS_PATH } from "./wedding-keys";
+import { roomBlocksKey, roomingKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * The rooms a wedding's hotels hold for it (TW-55, D-382). Each write answers with all of them. What AMPM pays for one is
@@ -50,7 +50,11 @@ function useBlockWrite<Given>(projectId: string, write: (given: Given) => BlockW
       const { path, ...sent } = write(given);
       return api.request(`${blocksPath(projectId)}${path}`, { ...sent, schema: weddingRoomBlocks });
     },
-    onSuccess: (blocks) => void queryClient.setQueryData(queryKey, blocks),
+    onSuccess: (blocks) => {
+      queryClient.setQueryData(queryKey, blocks);
+      // The rooming board says how many there may be.
+      void queryClient.invalidateQueries({ queryKey: roomingKey(projectId) });
+    },
     onError: () => void queryClient.invalidateQueries({ queryKey }),
   });
 }

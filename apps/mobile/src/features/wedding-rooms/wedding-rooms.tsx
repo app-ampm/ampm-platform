@@ -2,8 +2,10 @@ import { useState } from "react";
 
 import { useMe, useRoomBlocks, useRoomRates } from "@ampm/api-client";
 import type { Money, RoomBlock, WeddingProjectStaffView, WeddingRoomBlocks } from "@ampm/core";
-import { EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
+import { Button, EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { roomingHref } from "@/features/rooming/rooming.format";
 import { PartHeading } from "@/features/shown-versions/part-heading";
 import { weddingHotelsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -139,6 +141,18 @@ function useRowActions(wedding: WeddingProjectStaffView, open: (sheet: Open) => 
   return { rates, actionsOn };
 }
 
+/** The way to the rooming board, for whoever may read who sleeps where. */
+function BoardLink({ projectId }: { readonly projectId: string }) {
+  const { rooms } = useGuestPermissions();
+  const link = usePageLink();
+  if (!rooms.canRead) return null;
+  return (
+    <Button variant="secondary" {...link(roomingHref(projectId))} testID="rooms-board">
+      Who sleeps where
+    </Button>
+  );
+}
+
 function OpenRooms({ wedding }: WeddingRoomsProps) {
   const { canHold } = useRoomPermissions(wedding);
   const { data, isError, error, refetch } = useRoomBlocks(wedding.id);
@@ -155,7 +169,12 @@ function OpenRooms({ wedding }: WeddingRoomsProps) {
   const isEmpty = blocks.length === 0;
   return (
     <Stack gap={4.5} testID="wedding-rooms">
-      <PartHeading title={TITLE} standing={heldStanding(blocks)} add={isEmpty ? undefined : add} />
+      <PartHeading
+        title={TITLE}
+        standing={heldStanding(blocks)}
+        beside={isEmpty ? undefined : <BoardLink projectId={wedding.id} />}
+        add={isEmpty ? undefined : add}
+      />
       {isEmpty ? (
         <NoRooms wedding={wedding} hotels={hotels} onHold={onHold} />
       ) : (
