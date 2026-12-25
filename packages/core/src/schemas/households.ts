@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTime, optionalText, storableText, uuid } from "./common";
-import { guest, guestCreateRequest, guestSide, guestSource } from "./guests";
+import { guest, guestCreateRequest, guestFunction, guestSide, guestSource } from "./guests";
 
 /*
  * A household: the people of a wedding who are invited, written to and answer together (module J, TW-51, D-354).
@@ -42,7 +42,12 @@ export type Household = z.infer<typeof household>;
 
 /** What the household's form offers. */
 export const householdOptions = z
-  .object({ tiers: z.array(z.string()), invitedBy: z.array(householdInvitedBy) })
+  .object({
+    tiers: z.array(z.string()),
+    invitedBy: z.array(householdInvitedBy),
+    /** The functions guests can be asked to, the soonest first; none for whoever may not see who is asked. */
+    functions: z.array(guestFunction),
+  })
   .strict();
 export type HouseholdOptions = z.infer<typeof householdOptions>;
 

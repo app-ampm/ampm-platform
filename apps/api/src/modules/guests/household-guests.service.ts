@@ -16,6 +16,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { GuestAudit } from "./guest-audit.service.js";
+import { GuestInvites } from "./guest-invites.service.js";
 import {
   HouseholdGuestsRepository,
   type EditedGuest,
@@ -45,6 +46,7 @@ export class HouseholdGuests {
     private readonly households: Households,
     private readonly groups: HouseholdsRepository,
     private readonly guests: HouseholdGuestsRepository,
+    private readonly invites: GuestInvites,
     private readonly audit: GuestAudit,
   ) {}
 
@@ -55,6 +57,7 @@ export class HouseholdGuests {
     guest: GuestCreateRequest,
   ): Promise<Household> {
     const { projectId, householdId } = ref;
+    this.invites.assertMayAsk(principal, projectId, [guest]);
     await this.write(principal, access, projectId, async (tx) => {
       if (!(await this.groups.edited(projectId, householdId, tx))) throw errors.notFound();
       if ((await this.guests.count(householdId, tx)) >= HOUSEHOLD_GUESTS_MAX) {
@@ -62,6 +65,8 @@ export class HouseholdGuests {
       }
       const actorId = staffId(principal);
       const entityId = await this.guests.add(projectId, householdId, guest, actorId, tx);
+      const { functionIds } = guest;
+      await this.invites.welcome(projectId, [{ guestId: entityId, functionIds }], actorId, tx);
       const of = { entityType: "guest", entityId, projectId } as const;
       await this.audit.record({ action: "create", ...of, after: { householdId } }, tx);
     });

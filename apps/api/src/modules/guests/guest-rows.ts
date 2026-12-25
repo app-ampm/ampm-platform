@@ -29,7 +29,11 @@ const common = (answers: Answers) =>
         { weddingFunction: { startTime: { sort: "asc", nulls: "last" } } },
         { functionId: "asc" },
       ],
-      select: { functionId: true, status: true, weddingFunction: { select: { name: true } } },
+      select: {
+        functionId: true,
+        status: true,
+        weddingFunction: { select: { name: true, functionType: { select: { typeKey: true } } } },
+      },
     },
   }) as const satisfies Prisma.GuestSelect;
 
@@ -38,7 +42,15 @@ export const listedGuest = (answers: Answers) =>
   ({
     ...common(answers),
     projectId: true,
-    household: { select: { id: true, name: true, side: true, tier: true } },
+    household: {
+      select: {
+        id: true,
+        name: true,
+        side: true,
+        tier: true,
+        _count: { select: { guests: { where: { deletedAt: null } } } },
+      },
+    },
   }) as const satisfies Prisma.GuestSelect;
 
 /** A household with its people, the main contact first. */
