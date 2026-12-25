@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAssignableRoles } from "@ampm/api-client";
 import type { RoleView } from "@ampm/core";
-import { Button, ConfirmSheet, EmptyState, QueryErrorState, Screen } from "@ampm/ui";
+import { ConfirmSheet, EmptyState, QueryErrorState, Screen } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -78,12 +78,9 @@ export function RolesScreen({ tabBar }: RolesScreenProps) {
   const header = (
     <SettingsHeader
       title="What each role can open"
+      newTitle="Roles"
       subtitle="What someone can’t open, they don’t see at all"
-      actions={
-        <Button icon="plus" onPress={editor.startCreate} testID="role-new">
-          Add a role
-        </Button>
-      }
+      add={{ label: "Add a role", onPress: editor.startCreate, testID: "role-new" }}
     />
   );
   return (

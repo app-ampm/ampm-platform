@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { usePlanAdminList, useStaffAccess } from "@ampm/api-client";
 import type { PlanAdminList, PlanAdminView } from "@ampm/core";
-import { Button, EmptyState, Grid, QueryErrorState, Screen, Stack } from "@ampm/ui";
+import { EmptyState, Grid, QueryErrorState, Screen, Stack } from "@ampm/ui";
 
 import { RowsLoading } from "@/features/admin/rows-loading";
 import { SettingsHeader } from "@/features/admin/settings-header";
@@ -86,12 +86,10 @@ export function PlansScreen({ tabBar }: PlansScreenProps) {
         <SettingsHeader
           title="Plans and demo"
           subtitle="What clients pay for, and what a demo shows before they do"
-          actions={
-            canWrite ? (
-              <Button icon="plus" onPress={() => setForm({ kind: "new" })} testID="plan-new">
-                Add a plan
-              </Button>
-            ) : null
+          add={
+            canWrite
+              ? { label: "Add a plan", onPress: () => setForm({ kind: "new" }), testID: "plan-new" }
+              : undefined
           }
         />
       }

@@ -3,75 +3,14 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useNotifications } from "@ampm/api-client";
 import type { NotificationPage, NotificationView } from "@ampm/core";
-import {
-  DataTable,
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  Stack,
-  StatusChip,
-  Text,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { messageName } from "./message-names";
 import { NotificationDetailSheet } from "./notification-detail-sheet";
-import {
-  notificationChannelLabel,
-  notificationStatusLabel,
-  notificationStatusTone,
-  notificationSummary,
-} from "./notifications.format";
+import { NotificationsTable } from "./notifications-table";
 import { RowsLoading } from "./rows-loading";
 import { SettingsHeader } from "./settings-header";
-import { TableCard } from "./table-card";
-import { whenLabel } from "./when.format";
-
-function columnsAt(now: Date): DataTableColumn<NotificationView>[] {
-  return [
-    {
-      key: "when",
-      header: "When",
-      width: 150,
-      render: (notification) => (
-        <Text tone="muted" weight="bold" className="text-md">
-          {whenLabel(notification.createdAt, now)}
-        </Text>
-      ),
-    },
-    {
-      key: "message",
-      header: "Message",
-      width: 180,
-      grow: true,
-      render: (notification) => (
-        <Text weight="bold" numberOfLines={2}>
-          {messageName(notification.templateKey)}
-        </Text>
-      ),
-    },
-    {
-      key: "channel",
-      header: "How",
-      width: 130,
-      render: (notification) => <Text>{notificationChannelLabel(notification.channel)}</Text>,
-    },
-    {
-      key: "status",
-      header: "Where it is",
-      width: 130,
-      render: (notification) => (
-        <StatusChip
-          label={notificationStatusLabel(notification.status)}
-          tone={notificationStatusTone(notification.status)}
-          size="sm"
-        />
-      ),
-    },
-  ];
-}
 
 interface BodyProps {
   readonly notifications: UseQueryResult<NotificationPage>;
@@ -102,15 +41,7 @@ function NotificationsBody({ notifications, onOpen }: BodyProps) {
   }
   return (
     <Stack gap={4.5}>
-      <TableCard testID="notifications-table">
-        <DataTable
-          columns={columnsAt(new Date())}
-          rows={items}
-          keyExtractor={(notification) => notification.id}
-          onRowPress={onOpen}
-          rowAccessibilityLabel={notificationSummary}
-        />
-      </TableCard>
+      <NotificationsTable items={items} onOpen={onOpen} />
       {nextCursor ? <Text tone="muted">{`These are the newest ${items.length}.`}</Text> : null}
     </Stack>
   );

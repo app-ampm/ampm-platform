@@ -1,8 +1,10 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import type { RoleView } from "@ampm/core";
 import {
   DataTable,
+  Icon,
   ListItem,
   Row,
   Stack,
@@ -11,6 +13,10 @@ import {
   useIsClient,
   type DataTableColumn,
 } from "@ampm/ui";
+
+import { PhoneRow } from "@/components/phone-row";
+import { RowList } from "@/components/row-list";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { RoleReachChip } from "./role-reach-chip";
 import { roleSummary, roleTypeLabel } from "./roles.format";
@@ -76,6 +82,28 @@ export interface RolesTableProps {
   readonly onOpen: (role: RoleView) => void;
 }
 
+/** The roles in words on the page, in the team's new look. */
+function RoleRows({ roles, onOpen }: RolesTableProps) {
+  return (
+    <View testID="roles-table">
+      <RowList>
+        {roles.map((role, index) => (
+          <PhoneRow
+            key={role.id}
+            title={role.name}
+            detail={reachInWords(role)}
+            trailing={<Icon name="chevron-right" size="sm" tone="muted" />}
+            press={{ onPress: () => onOpen(role) }}
+            label={roleSummary(role)}
+            isFirst={index === 0}
+            testID={`role-row-${role.roleKey}`}
+          />
+        ))}
+      </RowList>
+    </View>
+  );
+}
+
 /**
  * Every role against the eight things people ask about, from 1280 (Admin-Roles); below it a row for each
  * role with the same answer in words. A row opens everything the role can do.
@@ -86,6 +114,8 @@ export function RolesTable({ roles, onOpen }: RolesTableProps) {
   const { atLeast } = useBreakpoint();
   const isClient = useIsClient();
   const isTable = isClient && atLeast("xl");
+  const isNewLook = use(TeamLookContext) !== null;
+  if (!isTable && isNewLook) return <RoleRows roles={roles} onOpen={onOpen} />;
   if (!isTable) {
     return (
       <TableCard testID="roles-table">

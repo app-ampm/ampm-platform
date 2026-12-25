@@ -1,13 +1,14 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { use, useMemo, useState, type ReactNode } from "react";
 
-import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 import { useDocumentsAdmin, type DocumentsAdminFilters as Filters } from "@ampm/api-client";
 import type { DocumentAdminView } from "@ampm/core";
 import { EmptyState, LoadMore, QueryErrorState, Screen, Stack } from "@ampm/ui";
 
 import { DocumentLinksSheet } from "./document-links-sheet";
 import {
+  DocumentPicks,
   DocumentsAdminFilters,
   NO_DOCUMENT_FILTERS,
   type DocumentFilterValues,
@@ -77,6 +78,7 @@ export interface DocumentsAdminScreenProps {
  *   <DocumentsAdminScreen tabBar={<AppTabBar />} />
  */
 export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
+  const isNewLook = use(TeamLookContext) !== null;
   const [values, setValues] = useState<DocumentFilterValues>(NO_DOCUMENT_FILTERS);
   const [words, setWords] = useState("");
   const filters = useMemo(() => queryOf(values, words), [values, words]);
@@ -85,21 +87,16 @@ export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
   const header = (
     <SettingsHeader
       title="Files"
+      newTitle="All files"
       subtitle="Every file AMPM keeps. A link to one works for 15 minutes."
-      actions={
-        <SearchField
-          label="Name of a file"
-          onSearch={setWords}
-          className="w-full md:w-56 xl:w-80"
-          testID="documents-search"
-        />
-      }
+      search={{ label: "Name of a file", words, onSearch: setWords, testID: "documents-search" }}
+      picks={<DocumentPicks value={values} onChange={setValues} />}
     />
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
       <Stack gap={4.5}>
-        <DocumentsAdminFilters value={values} onChange={setValues} />
+        {isNewLook ? null : <DocumentsAdminFilters value={values} onChange={setValues} />}
         <DocumentsBody
           documents={documents}
           isFiltered={Object.keys(filters).length > 0}
