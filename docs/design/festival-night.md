@@ -91,6 +91,17 @@ Every page stands on night, but for the team's own once they have the new look: 
 - The offline strip is a paper pill with midnight all round it, at every width: the team's menu is paper too.
 - The device remembers which ground the person had last, and only that, so the next visit opens on it before AMPM says who is signed in. Signing out forgets it.
 
+### The team's Home
+
+In the new look Home shows each person their own work and nothing empty (`features/dashboard/team-home.tsx`, D-355). Top to bottom:
+
+- **What comes first**: up to three things that want doing now, the first in gold with the page's one midnight button, the others on paper. Side by side from 1024, lines on one card below that. With nothing to do, a peacock card says everyone has an answer, and only when every list could be read.
+- **The figures** of the lists they look after, each a number in Rozha with a label and one plain note: one line between two hairlines from 1024, small cards in even rows below that. They stay at nought, so the line keeps its shape. A late one turns its note red.
+- **The parts**, each only while it holds something: the next 14 days, what is late, money due, their own tasks, who else waits. Two columns from 1024; if one side is empty the other has the page.
+- Whoever works on their own weddings has their tasks first, before who waits.
+
+A read that failed says so in its place and keeps saying so while it is asked again (`lib/use-failure.ts`): React Query forgets the error at each try, and the page would blink.
+
 **A part that takes a scope when it is chosen names one when it isn't, too**: `isOn ? "on-peacock bg-surface" : "on-paper bg-surface-inset"`, with the surface it already stands on. On a phone NativeWind throws a view away and makes it again when its first scope arrives later. VoiceOver loses its place on it, and a development build stops on a red screen ("Couldn't find a LinkingContext context"). A part that stands on cards of several colours names none in any state, and takes the card's: the count's `Badge` does, or it would be gold on a gold card.
 
 Where a part takes a scope in some states and must keep the card's colours in the others, give it `scope-ready` in every state: `cn("scope-ready", isOn && "on-paper bg-surface")`. The class sets a variable that no colour reads, so the view is ready for its first scope and nothing looks different. `Button`, `Card` and the sign-in form carry it already, so a `variant` or a `tone` may change while the part is on the screen. Naming `on-night` instead changes colours: a gold button on a gold card would turn gold on gold.

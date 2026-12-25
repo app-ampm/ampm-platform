@@ -13,6 +13,7 @@ import { viewQuery } from "@/features/chat-console/console.format";
 import { queueQuery } from "@/features/consultancy-admin/queue-filter";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
+import { useFailure } from "@/lib/use-failure";
 import { hasStaffArea, staffPagesFor } from "@/navigation/staff-areas";
 
 import {
@@ -51,7 +52,9 @@ export interface Inbox {
   readonly isPending: boolean;
   /** The lists that could not be read. */
   readonly failed: readonly Source[];
-  /** More waits than was read. */
+  /** The lists of which more waits than was read. */
+  readonly more: readonly InboxKind[];
+  /** More waits than was read, whichever list it is on. */
   readonly isFloor: boolean;
 }
 
@@ -69,11 +72,15 @@ function useChats(isTheirs: boolean, { readerId, now }: Reader): Source {
   });
   const alertMinutes = useChatConsole({ enabled: isTheirs }).data?.unassignedAlertMinutes ?? 15;
   const reading = { now, readerId, alertMinutes };
+  const failure = useFailure({
+    hasAnswer: !chats.isPending && !chats.isError,
+    error: chats.isError ? chats.error : null,
+  });
   return {
     kind: "chat",
     items: chats.items.map((chat) => chatItem(chat, reading)),
-    isPending: chats.isPending,
-    error: chats.isError ? chats.error : null,
+    isPending: chats.isPending && failure === null,
+    error: failure,
     hasMore: chats.hasMore,
     retry: chats.refetch,
   };
@@ -86,11 +93,12 @@ function useEnquiries(isTheirs: boolean, { readerId }: Reader): Source {
     refetchInterval: REFRESH_MS,
   });
   const page = enquiries.data;
+  const failure = useFailure({ hasAnswer: page !== undefined, error: enquiries.error });
   return {
     kind: "enquiry",
     items: page?.items.map((enquiry) => enquiryItem(enquiry, { readerId })) ?? [],
-    isPending: enquiries.isPending,
-    error: page ? null : enquiries.error,
+    isPending: enquiries.isPending && failure === null,
+    error: failure,
     hasMore: page ? page.nextCursor !== null : false,
     retry: () => void enquiries.refetch(),
   };
@@ -122,12 +130,17 @@ function useRequests(isTheirs: boolean, { readerId }: Reader): Source {
     ...open.items.filter(mayTake),
     ...own.items.filter(({ status }) => status === "under_review"),
   ];
+  const isPending = open.isPending || own.isPending;
   const failed = [open, own].find(({ isError }) => isError);
+  const failure = useFailure({
+    hasAnswer: !isPending && failed === undefined,
+    error: failed?.error ?? null,
+  });
   return {
     kind: "request",
     items: waiting.map((request) => requestItem(request, { readerId })),
-    isPending: open.isPending || own.isPending,
-    error: failed?.error ?? null,
+    isPending: isPending && failure === null,
+    error: failure,
     hasMore: (open.hasMore || own.hasMore) && (counts.data?.forYou ?? 0) > waiting.length,
     retry: () => {
       open.refetch();
@@ -158,11 +171,13 @@ export function useInbox(now: Date): Inbox {
     ...(hasEnquiries ? [enquiries] : []),
     ...(hasRequests ? [requests] : []),
   ];
+  const more = sources.filter(({ hasMore }) => hasMore).map(({ kind }) => kind);
   return {
     kinds: sources.map(({ kind }) => kind),
     items: longestFirst(sources.flatMap(({ items }) => items)),
     isPending: sources.some(({ isPending }) => isPending),
     failed: sources.filter(({ error }) => error !== null),
-    isFloor: sources.some(({ hasMore }) => hasMore),
+    more,
+    isFloor: more.length > 0,
   };
 }

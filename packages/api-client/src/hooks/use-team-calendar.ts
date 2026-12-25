@@ -31,7 +31,10 @@ const LINK_QUERY_KEY = ["calendar-link"] as const;
  *
  *   const calendar = useTeamCalendar({ from: "2027-04-01", to: "2027-04-30" });
  */
-export function useTeamCalendar({ from, to }: TeamCalendarQuery) {
+export function useTeamCalendar(
+  { from, to }: TeamCalendarQuery,
+  { enabled = true }: { readonly enabled?: boolean } = {},
+) {
   const api = useApiClient();
   return useQuery<TeamCalendar>({
     queryKey: [...CALENDAR_QUERY_KEY, from, to],
@@ -40,6 +43,7 @@ export function useTeamCalendar({ from, to }: TeamCalendarQuery) {
     placeholderData: keepPreviousData,
     staleTime: 0,
     refetchInterval: TEAM_CALENDAR_REFRESH_MS,
+    enabled,
   });
 }
 

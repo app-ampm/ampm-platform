@@ -1,5 +1,6 @@
 import { useTaskOverview } from "@ampm/api-client";
 import { capitalised, countWord } from "@ampm/core";
+import { cn } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -27,7 +28,7 @@ export function useYoursToday(enabled: boolean): string | undefined {
  *
  *   <YoursToday />
  */
-export function YoursToday() {
+export function YoursToday({ className }: { readonly className?: string | undefined }) {
   const link = usePageLink();
   return (
     <NextTasks
@@ -35,7 +36,7 @@ export function YoursToday() {
       asked={{ who: "mine", when: "due", limit: SHOWN }}
       none="Nothing of yours is late or due today."
       more={{ label: "All your tasks", ...link(MY_TASKS_HREF) }}
-      className="gap-1"
+      className={cn("gap-1", className)}
       testID="dashboard-tasks"
     />
   );
