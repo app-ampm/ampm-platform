@@ -432,6 +432,8 @@ model User {
   menuVersionsShared        MenuVersion[]            @relation("MenuVersionSender")
   menuVersionsDecided       MenuVersion[]            @relation("MenuVersionDecider")
   menuHeadcountsGiven       MenuHeadcount[]          @relation("MenuHeadcountGiver")
+  roomingListsTaken         RoomingList[]            @relation("RoomingListTaker")
+  roomingListsGiven         RoomingList[]            @relation("RoomingListGiver")
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
@@ -716,6 +718,7 @@ model WeddingProject {
   menus             Menu[]
   menuHeadcounts    MenuHeadcount[]
   roomAllocations   RoomAllocation[]
+  roomingLists      RoomingList[]
   householdStays    HouseholdStay[]
   roomBlocks        RoomBlock[]
   households        FamilyGroup[]
@@ -768,6 +771,7 @@ model ProjectHotel {
   hotel      Hotel            @relation(fields: [hotelId], references: [id])
   rooms      RoomAllocation[]
   roomBlocks RoomBlock[]
+  lists      RoomingList[]
 
   @@unique([projectId, hotelId])
   @@index([hotelId])
@@ -5874,6 +5878,41 @@ model RoomAllocationOccupant {
   @@index([guestId, projectId])
   @@index([deletedAt])
   @@map("room_allocation_occupants")
+}
+
+/// A rooming list as it was taken for a hotel, and who gave it to whom (D-385). Never changed; the next is a new row.
+model RoomingList {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  projectId  String    @map("project_id") @db.Uuid
+  hotelId    String    @map("hotel_id") @db.Uuid
+  /// Which guest is in which room, by their ids and without a name: `storedRooms` of the list.
+  rooms      Json      @map("rooms_json") @db.JsonB
+  roomCount  Int       @map("room_count")
+  guestCount Int       @map("guest_count")
+  takenAt    DateTime  @map("taken_at") @db.Timestamptz(6)
+  takenBy    String    @map("taken_by") @db.Uuid
+  /// Who has it, in the team's words. Empty with the next two until somebody writes down that the hotel does.
+  givenTo    String?   @map("given_to") @db.VarChar(120)
+  givenAt    DateTime? @map("given_at") @db.Timestamptz(6)
+  givenBy    String?   @map("given_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject @relation(fields: [projectId], references: [id])
+  projectHotel ProjectHotel   @relation(fields: [projectId, hotelId], references: [projectId, hotelId], onDelete: Restrict)
+  taker        User           @relation("RoomingListTaker", fields: [takenBy], references: [id], onDelete: Restrict)
+  giver        User?          @relation("RoomingListGiver", fields: [givenBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270213000000): somebody in every room, and who, when and by whom it was given together or not at all.
+  @@index([projectId, hotelId, takenAt])
+  @@index([takenBy])
+  @@index([givenBy])
+  @@index([deletedAt])
+  @@map("rooming_lists")
 }
 
 /// Whether a household wants a room of the wedding's. Keep in step with core `roomNeed`.

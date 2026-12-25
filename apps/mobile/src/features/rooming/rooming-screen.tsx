@@ -7,6 +7,7 @@ import {
   Columns,
   EmptyState,
   QueryErrorState,
+  Row,
   Screen,
   ScreenHeader,
   Skeleton,
@@ -33,9 +34,29 @@ interface HeaderProps {
   readonly onWedding: (projectId: string | null) => void;
   /** Left out for whoever may not, and where the page itself asks for the first rooms. */
   readonly onAdd: (() => void) | undefined;
+  /** Left out for whoever may not read what the hotel was given, and while there is no room. */
+  readonly onLists: (() => void) | undefined;
 }
 
-function RoomingHeader({ weddings, projectId, standing, onWedding, onAdd }: HeaderProps) {
+function HeaderActions({ onAdd, onLists }: Pick<HeaderProps, "onAdd" | "onLists">) {
+  return (
+    <Row gap={2} wrap>
+      {onLists ? (
+        <Button variant="secondary" size="sm" onPress={onLists} testID="rooming-lists">
+          List for the hotel
+        </Button>
+      ) : null}
+      {onAdd ? (
+        <Button variant="secondary" size="sm" icon="plus" onPress={onAdd} testID="rooming-add">
+          Add rooms
+        </Button>
+      ) : null}
+    </Row>
+  );
+}
+
+function RoomingHeader(props: HeaderProps) {
+  const { weddings, projectId, standing, onWedding, onAdd, onLists } = props;
   const { isWide } = useWindowClass();
   const name = weddings.items.length === 1 ? weddings.items[0]?.name : undefined;
   return (
@@ -43,13 +64,7 @@ function RoomingHeader({ weddings, projectId, standing, onWedding, onAdd }: Head
       <ScreenHeader
         title="Rooms"
         subtitle={[name, standing].filter(Boolean).join(". ") || undefined}
-        actions={
-          onAdd ? (
-            <Button variant="secondary" size="sm" icon="plus" onPress={onAdd} testID="rooming-add">
-              Add rooms
-            </Button>
-          ) : undefined
-        }
+        actions={onAdd || onLists ? <HeaderActions {...{ onAdd, onLists }} /> : undefined}
       />
       <GuestWeddingPick
         weddings={weddings}
@@ -162,7 +177,8 @@ export function RoomingScreen({ weddingId, tabBar }: RoomingScreenProps) {
   const page = useRoomingPage(projectId, wedding);
   const none = useNoBoard(projectId);
   const board = page.rooming.data;
-  const canAdd = page.rights.canAdd && board !== undefined && board.rooms.length > 0;
+  const hasRooms = board !== undefined && board.rooms.length > 0;
+  const { rights, setOpen } = page;
   return (
     <Screen
       width="wide"
@@ -173,7 +189,10 @@ export function RoomingScreen({ weddingId, tabBar }: RoomingScreenProps) {
           projectId={projectId ?? undefined}
           standing={board && boardStanding(board, page.counts)}
           onWedding={choose}
-          onAdd={canAdd ? () => page.setOpen({ sheet: "form", target: "new" }) : undefined}
+          onAdd={
+            hasRooms && rights.canAdd ? () => setOpen({ sheet: "form", target: "new" }) : undefined
+          }
+          onLists={hasRooms && rights.canReadLists ? () => setOpen({ sheet: "lists" }) : undefined}
         />
       }
     >

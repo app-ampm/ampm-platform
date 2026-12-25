@@ -63,6 +63,7 @@ export * from "./use-client-menus"; // the family's own view of them (CP-34, D-3
 export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6, D-381)
 export * from "./use-room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./use-rooming"; // who sleeps where (TW-55, D-383)
+export * from "./use-rooming-lists"; // the list each hotel gets of it (AC-30.4, D-385)
 export type { WeddingOf } from "./use-wedding-of"; // which of a family's weddings one of these is for
 export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's
 export * from "./use-wedding-files"; // its files, whatever each hangs on (TW-44, D-339)
@@ -78,4 +79,5 @@ export * from "./use-guest-batches"; // an invitation on its way to them (TW-41,
 export * from "./use-guest-messages"; // what each household was sent, and the messages sent by hand
 export * from "./use-guest-reminders"; // the reminders that go out by themselves (TW-41, D-375)
 export * from "./use-client-guests"; // the family's own view of who comes (CP-31 to CP-33, D-377)
+export * from "./use-client-rooms"; // and of where they sleep (CP-31, CP-32, D-385)
 export * from "./use-guest-calls"; // whom to call, and what came of each call (TW-53, D-375)

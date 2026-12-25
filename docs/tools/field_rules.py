@@ -1352,7 +1352,7 @@ TABLES["room_allocations"] = T(
     check_in_date=F(validation="date; the first night"),
     check_out_date=F(validation="date; after check_in_date, 60 nights at most"),
     extra_beds=F(validation="integer, 0 to 4"),
-    is_apart=F(automation="Not counted against the rooms held; the rooming list says so"),
+    is_apart=F(automation="Not counted against the rooms held; the page of the hotel's list says how many"),
     kept_for=F(validation="string, up to 100 characters; none while somebody is in the room", automation="Nobody is put in it while it is set"),
     notes=F(validation="string, up to 1,000 characters"),
     allocated_by=F(editor="System", automation="Who changed it last; they look again when the wedding's day or place changes"),
@@ -1364,6 +1364,18 @@ TABLES["room_allocation_occupants"] = T(
     guest_id=F(validation="a guest of the same wedding, in one room a night"),
     is_primary_occupant=F(validation="one per room at most", automation="The first of those put in it"),
     dropped_told_at=F(editor="System", visibility="INTERNAL", automation="When hospitality was told that they no longer come; emptied when they do"),
+)
+TABLES["rooming_lists"] = T(
+    "Guest operations", "HL (a); SA", "INTERNAL", required=["project_id", "hotel_id", "rooms_json", "room_count", "guest_count", "taken_at", "taken_by"],
+    assumptions="SPEC §9, D-385", note="made by the download itself, never changed but for who has it; one row a download",
+    rooms_json=F(editor="System", automation="The confirmed rooms with somebody in them: kind, nights and the ids of the guests who may still come, never a name"),
+    room_count=F(editor="System", validation="integer, 1 or more"),
+    guest_count=F(editor="System", validation="integer, room_count or more"),
+    taken_at=F(editor="System"),
+    taken_by=F(editor="System", automation="Who downloaded it; audited with how many rows it had"),
+    given_to=F(validation="string, 1 to 120 characters; written once", automation="With given_at and given_by, all or none"),
+    given_at=F(editor="System"),
+    given_by=F(editor="System"),
 )
 TABLES["household_stays"] = T(
     "Guest operations", "HL (a); RG (a); PM (a); SA", "CLIENT for the client's own guests", required=["project_id", "family_group_id", "needs_room"],

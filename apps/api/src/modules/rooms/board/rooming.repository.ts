@@ -3,11 +3,19 @@ import { uuidv7, type RoomAllocationStatus } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import { STANDING } from "../../guests/guest-reach.js";
 import type { Answers } from "../../guests/guest-rows.js";
 
 type Tx = Prisma.TransactionClient;
 
 const NO_ANSWERS = { id: { in: [] } } satisfies Prisma.GuestFunctionAttendanceWhereInput;
+
+/** What guests said of every function that stands, for what is the same whoever asks: a list for the hotel. */
+export const EVERY_ANSWER = {
+  isInvited: true,
+  deletedAt: null,
+  weddingFunction: STANDING,
+} as const satisfies Prisma.GuestFunctionAttendanceWhereInput;
 
 /** A room as this reader sees it: whether its people still come is a right of its own (`answersInReach`). */
 const seen = (answers: Answers) =>

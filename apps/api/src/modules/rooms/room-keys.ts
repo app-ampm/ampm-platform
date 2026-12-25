@@ -9,3 +9,8 @@ export const ROOMING = "rooms.room_allocations_occupants";
 
 /** Where a room on the board stands: its machine in the policy, and its name in the audit log. */
 export const ROOM = "room_allocation";
+
+/** The report the hotel's rooming list is of (§5.16), and the shape a hotel gets of it: names, dates, kind of room. */
+export const LIST_REPORT = "rooming_list_arrival_or";
+export const HOTEL_LIST = "hotel_rooming_list";
+export const ROOMING_LIST = `reports.${LIST_REPORT}` as const;

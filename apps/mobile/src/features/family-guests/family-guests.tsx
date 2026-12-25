@@ -9,6 +9,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AskRsvpTeam } from "./ask-rsvp-team";
 import { invitedLine, replyParts } from "./family-guests.format";
+import { FamilyRooms } from "./family-rooms";
 import { FunctionBars } from "./function-bars";
 import { GuestTiles } from "./guest-tiles";
 import { HouseholdsCard } from "./households-card";
@@ -34,13 +35,19 @@ interface ShownProps {
   readonly numbers: ClientGuestNumbers;
 }
 
+interface NumbersProps extends ShownProps {
+  /** Their own wedding; the sample one has no rooms to read. */
+  readonly isTheirs: boolean;
+}
+
 /** The numbers, with the way to ask under them on a phone; at a desk it stands beside the title. */
-function Numbers({ projectId, numbers }: ShownProps) {
+function Numbers({ projectId, numbers, isTheirs }: NumbersProps) {
   const { isWide } = useWindowClass();
   return (
     <Stack gap={4.5} className="min-w-0 flex-1">
       <FunctionBars functions={numbers.functions} />
       <GuestTiles numbers={numbers} />
+      {isTheirs ? <FamilyRooms projectId={projectId} /> : null}
       {isWide ? null : <AskRsvpTeam projectId={projectId} fullWidth />}
       <Text tone="muted" align={isWide ? "left" : "center"}>
         Only our RSVP team can change the list.
@@ -59,7 +66,7 @@ function ShownGuests({ projectId, numbers }: ShownProps) {
         <Text>{invitedLine(numbers.people)}</Text>
       </Stack>
       <View className="gap-4.5 lg:flex-row lg:items-start lg:gap-7">
-        <Numbers projectId={projectId} numbers={numbers} />
+        <Numbers {...{ projectId, numbers, isTheirs }} />
         {isTheirs ? (
           <View className="lg:w-2/5 xl:w-1/3">
             <HouseholdsCard projectId={projectId} />
@@ -71,8 +78,8 @@ function ShownGuests({ projectId, numbers }: ShownProps) {
 }
 
 /**
- * Who comes to the family's wedding (CP-31, CP-33, App-Guests and Portal-Guests, D-377): how many, to which function, and
- * what each household said. Only to read, and there once AMPM shows it.
+ * Who comes to the family's wedding (CP-31, CP-33, App-Guests and Portal-Guests, D-377): how many, to which function,
+ * what each household said, and how many rooms are given out. Only to read, and there once AMPM shows it.
  *
  *   <FamilyGuests projectId={wedding.id} />
  */

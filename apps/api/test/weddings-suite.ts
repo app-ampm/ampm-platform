@@ -84,6 +84,9 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     await prisma.authToken.deleteMany({ where: { userId } });
     await prisma.comment.deleteMany({ where: { authorUserId: userId } });
     await prisma.session.deleteMany({ where: { userId } });
+    await prisma.roomingList.deleteMany({
+      where: { OR: [{ takenBy: userId }, { givenBy: userId }] },
+    });
     await prisma.userRole.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
   }

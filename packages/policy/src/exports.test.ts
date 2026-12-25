@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { documentTableRows } from "./authz/document";
 import { NEVER_EXPORTED, type VisibilityClass } from "./classes";
-import { exportShape, exportableClasses, reportExclusions } from "./exports";
+import { exportShape, exportableClasses, reportExclusions, variantFields } from "./exports";
 import { RESOURCES, slugify } from "./resources";
 import { STAFF_ROLE_CODES, type StaffRole } from "./roles";
 
@@ -117,6 +117,16 @@ describe("export shape", () => {
     const manifest = exportShape(["HL"], ROOMING);
     expect(manifest.onlyFields).toBeNull();
     expect(manifest.classes.has("RESTRICTED-IDENTITY")).toBe(false);
+  });
+
+  it("§5.16 line 338: its fields are the same for whoever makes the file", () => {
+    expect(variantFields(ROOMING, "hotel_rooming_list")).toEqual([
+      "names",
+      "dates",
+      "room_category",
+    ]);
+    expect(() => variantFields(ROOMING, "spreadsheet")).toThrow(/spreadsheet/);
+    expect(() => variantFields("no_such_report", "hotel_rooming_list")).toThrow();
   });
 
   it("§5.16 line 338: PM may run the rooming list but not export it; a variant must be the report's", () => {
