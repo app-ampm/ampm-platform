@@ -1,6 +1,7 @@
 import type { LeadStatus } from "@ampm/core";
 import { Button, DateRangeField, FilterChip, Row, Select } from "@ampm/ui";
 
+import { FiltersButton } from "@/components/filters-button";
 import { ListTools } from "@/components/list-tools";
 import type { ListSearch } from "@/components/team-list-header";
 
@@ -140,21 +141,15 @@ function hiddenCount({ filters, showClosed }: PipelineState, isPhone: boolean): 
 }
 
 /** Opens the rest of what narrows the list; it says how many of them are on. */
-export function FiltersButton({ state, isPhone }: StateProps & { readonly isPhone: boolean }) {
-  const count = hiddenCount(state, isPhone);
-  const label = count === 0 ? "Filters" : `Filters, ${count} on`;
+export function LeadsFiltersButton({ state, isPhone }: StateProps & { readonly isPhone: boolean }) {
   return (
-    <Button
-      variant={count > 0 ? "ink" : "night"}
-      size={isPhone ? "sm" : "md"}
-      icon="sliders"
-      accessibilityLabel={label}
-      aria-expanded={state.filtersOpen}
+    <FiltersButton
+      count={hiddenCount(state, isPhone)}
+      isPhone={isPhone}
+      isOpen={state.filtersOpen}
       onPress={state.toggleFilters}
       testID="leads-filters-toggle"
-    >
-      {isPhone ? undefined : label}
-    </Button>
+    />
   );
 }
 
@@ -245,7 +240,7 @@ export function LeadsTools({ state, ...picker }: StateProps & StagePickerProps) 
     >
       <StagePicker {...picker} />
       <OwnerPicker state={state} />
-      <FiltersButton state={state} isPhone={false} />
+      <LeadsFiltersButton state={state} isPhone={false} />
     </ListTools>
   );
 }

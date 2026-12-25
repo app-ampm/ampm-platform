@@ -19,7 +19,7 @@ import { LeadsList, type LeadSelection } from "./leads-list";
 import { LeadsPhonePage } from "./leads-phone-page";
 import { LeadsStates, type EmptyReason } from "./leads-states";
 import { LeadsTable } from "./leads-table";
-import { FiltersButton, LeadsFilters, leadSearch, LeadsTools } from "./leads-tools";
+import { LeadsFiltersButton, LeadsFilters, leadSearch, LeadsTools } from "./leads-tools";
 import { NewLeadSheet } from "./new-lead-sheet";
 import { usePipelineState, type PipelineState } from "./use-pipeline-state";
 
@@ -87,7 +87,7 @@ function LeadsTop({
             }
           : undefined
       }
-      actions={isWide ? undefined : <FiltersButton state={state} isPhone />}
+      actions={isWide ? undefined : <LeadsFiltersButton state={state} isPhone />}
     />
   );
 }

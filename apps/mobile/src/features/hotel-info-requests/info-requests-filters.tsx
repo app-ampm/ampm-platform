@@ -41,8 +41,14 @@ export function isFiltered(filters: RequestFilters): boolean {
 
 type View = Pick<RequestFilters, "status" | "chase">;
 
+interface RequestView {
+  readonly key: string;
+  readonly label: string;
+  readonly view: View;
+}
+
 /** The board's quick views, each one status or one chase bucket the list already filters by. */
-const VIEWS: readonly { readonly key: string; readonly label: string; readonly view: View }[] = [
+export const REQUEST_VIEWS: readonly RequestView[] = [
   { key: "all", label: "All", view: { status: null, chase: null } },
   { key: "to-read", label: "To read", view: { status: "submitted", chase: null } },
   { key: "with-hotel", label: "With the hotel", view: { status: "open", chase: null } },
@@ -53,10 +59,13 @@ const VIEWS: readonly { readonly key: string; readonly label: string; readonly v
 const isView = (filters: RequestFilters, view: View): boolean =>
   filters.status === view.status && filters.chase === view.chase;
 
+/** The quick view the filters show, whatever else is on; undefined when they show something else. */
+export const quickViewOf = (filters: RequestFilters): RequestView | undefined =>
+  REQUEST_VIEWS.find(({ view }) => isView(filters, view));
+
 /** How many filters are on that no quick view shows. */
-function hiddenFilters(filters: RequestFilters): number {
-  const isQuick = VIEWS.some(({ view }) => isView(filters, view));
-  const outside = isQuick ? [] : [filters.status, filters.chase];
+export function hiddenFilters(filters: RequestFilters): number {
+  const outside = quickViewOf(filters) ? [] : [filters.status, filters.chase];
   return [...outside, filters.kind, filters.includeTests || null].filter((value) => value !== null)
     .length;
 }
@@ -78,7 +87,7 @@ export function InfoRequestFilters({ filters, onChange, onMore }: InfoRequestFil
   const hidden = hiddenFilters(filters);
   return (
     <Row gap={2} wrap testID="requests-filters">
-      {VIEWS.map(({ key, label, view }) => (
+      {REQUEST_VIEWS.map(({ key, label, view }) => (
         <FilterChip
           key={key}
           kind="view"

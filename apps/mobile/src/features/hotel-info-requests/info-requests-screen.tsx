@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import { useHotelInfoRequests, type CursorListResult } from "@ampm/api-client";
@@ -13,11 +13,14 @@ import {
   Screen,
   ScreenHeader,
   Stack,
+  useLayoutAt,
   type PressTarget,
 } from "@ampm/ui";
 
+import { useGapBesideTable } from "@/components/table-panel";
+import { TeamListHeader } from "@/components/team-list-header";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useIsListed } from "@/navigation/team-look";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -29,12 +32,15 @@ import {
   InfoRequestFilterSheet,
   isFiltered,
   NO_REQUEST_FILTERS,
+  type InfoRequestFiltersProps,
   type RequestFilters,
 } from "./info-requests-filters";
 import { useRequestColumns } from "./info-requests-table.columns";
+import { RequestsChips, RequestsFiltersButton, RequestsTools } from "./info-requests-tools";
 import { requestRowSummary } from "./info-requests.format";
 import { InviteHotelSheet } from "./invite-hotel-sheet";
 import { RequestDetailSheet } from "./request-detail-sheet";
+import { RequestsPhoneList } from "./requests-phone-list";
 import { RequestSidePanel } from "./request-side-panel";
 import { hasSubmission } from "./review-moves";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
@@ -53,18 +59,24 @@ interface TableProps {
 /** The forms on the paper card, and their next-page footer. */
 function RequestsTable({ requests, chosen, pressOf }: TableProps) {
   const columns = useRequestColumns();
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
   return (
     <Stack gap={4}>
-      <TableCard testID="requests-table">
-        <DataTable
-          columns={columns}
-          rows={requests.items}
-          keyExtractor={(request) => request.id}
-          rowLink={pressOf}
-          selectedKey={chosen?.id}
-          rowAccessibilityLabel={requestRowSummary}
-        />
-      </TableCard>
+      {isNewLook && !isWide ? (
+        <RequestsPhoneList requests={requests.items} pressOf={pressOf} />
+      ) : (
+        <TableCard testID="requests-table">
+          <DataTable
+            columns={columns}
+            rows={requests.items}
+            keyExtractor={(request) => request.id}
+            rowLink={pressOf}
+            selectedKey={chosen?.id}
+            rowAccessibilityLabel={requestRowSummary}
+          />
+        </TableCard>
+      )}
       <LoadMore
         hasMore={requests.hasMore}
         loading={requests.isLoadingMore}
@@ -91,11 +103,12 @@ function LoadedRequests({
   canUpdate,
 }: Omit<BodyProps, "filtered" | "onClearFilters">) {
   const { isDesktop } = useWindowClass();
+  const gap = useGapBesideTable();
   const [chosenId, setChosenId] = useState<string | null>(null);
   if (!isDesktop) return <RequestsTable requests={requests} chosen={undefined} pressOf={pressOf} />;
   const chosen = requests.items.find(({ id }) => id === chosenId) ?? requests.items[0];
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="requests-split">
+    <Columns ratios={[2, 1]} gap={gap} align="start" testID="requests-split">
       <RequestsTable
         key="list"
         requests={requests}
@@ -141,13 +154,46 @@ function RequestsBody({ requests, filtered, onClearFilters, ...loaded }: BodyPro
   );
 }
 
-function RequestsHeader({ onSend }: { readonly onSend: (() => void) | undefined }) {
+const TITLE = {
+  title: "Hotel forms",
+  subtitle:
+    "Hotels fill in their own details from a private link. You check before anything shows.",
+};
+
+interface HeaderProps extends InfoRequestFiltersProps {
+  readonly onSend: (() => void) | undefined;
+}
+
+/** The top of the page in the team's new look; a phone has its filters there too. */
+function RequestsTop({ onSend, ...filters }: HeaderProps) {
+  const isWide = useLayoutAt("md");
+  return (
+    <Stack gap={4}>
+      <TeamListHeader
+        {...TITLE}
+        add={
+          onSend
+            ? {
+                label: "Send a form",
+                icon: "send",
+                press: { onPress: onSend },
+                testID: "requests-send",
+              }
+            : undefined
+        }
+        actions={isWide ? undefined : <RequestsFiltersButton {...filters} isPhone />}
+      />
+      {isWide ? null : <RequestsChips {...filters} />}
+    </Stack>
+  );
+}
+
+function RequestsHeader({ onSend }: Pick<HeaderProps, "onSend">) {
   const goBack = useBackTo("/hotels-admin");
   const isListed = useIsListed(useWindowClass().isRailExpanded);
   return (
     <ScreenHeader
-      title="Hotel forms"
-      subtitle="Hotels fill in their own details from a private link. You check before anything shows."
+      {...TITLE}
       // The full menu lists the hotels above this page, so only narrower windows need the way back.
       onBack={isListed ? undefined : goBack}
       backLabel="Back to hotels"
@@ -229,18 +275,25 @@ export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
   });
   const pressOf = useRequestPress(setOpened);
   const closeSheet = (): void => setSheet(null);
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
+  const onSend = canCreate ? () => setSheet("send") : undefined;
+  const narrowing = { filters, onChange: setFilters, onMore: () => setSheet("filters") };
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={<RequestsHeader onSend={canCreate ? () => setSheet("send") : undefined} />}
+      header={
+        isNewLook ? (
+          <RequestsTop onSend={onSend} {...narrowing} />
+        ) : (
+          <RequestsHeader onSend={onSend} />
+        )
+      }
     >
       <Stack gap={5}>
-        <InfoRequestFilters
-          filters={filters}
-          onChange={setFilters}
-          onMore={() => setSheet("filters")}
-        />
+        {isNewLook ? null : <InfoRequestFilters {...narrowing} />}
+        {isNewLook && isWide ? <RequestsTools {...narrowing} /> : null}
         <RequestsBody
           requests={requests}
           filtered={isFiltered(filters)}

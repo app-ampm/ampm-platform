@@ -5,6 +5,9 @@ import { Card } from "@ampm/ui";
 
 import { TeamLookContext } from "@/navigation/team-look";
 
+/** How far a card stands from a table beside it: further in the new look, where a row reaches a little past its words. */
+export const useGapBesideTable = (): 4.5 | 8 => (use(TeamLookContext) === null ? 4.5 : 8);
+
 export interface TablePanelProps {
   /** A `DataTable`. */
   readonly children: ReactNode;

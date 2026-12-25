@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import {
@@ -17,14 +17,17 @@ import {
   Screen,
   ScreenHeader,
   Stack,
+  useLayoutAt,
 } from "@ampm/ui";
 
+import { useGapBesideTable } from "@/components/table-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useIsListed } from "@/navigation/team-look";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { QueueFirstCard } from "./queue-first-card";
+import { QueuePhoneList } from "./queue-phone-list";
 import { RecordVerificationsSheet, type RecordTarget } from "./record-verifications-sheet";
 import { TableCard, TableLoading } from "./table-card";
 import { VerificationQueueFilterRow } from "./verification-queue-filters";
@@ -73,6 +76,9 @@ interface BodyProps {
 /** The rows, with the hotel to start with beside them for the roles that record checks. */
 function QueueBody({ queue, isAll, canRecord, onPress }: BodyProps) {
   const columns = useQueueColumns();
+  const gap = useGapBesideTable();
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
   const goToSignIn = useGoToSignIn();
   if (queue.isPending) return <TableLoading testID="queue-loading" />;
   if (queue.isError) {
@@ -81,17 +87,21 @@ function QueueBody({ queue, isAll, canRecord, onPress }: BodyProps) {
   const [first] = queue.items;
   if (!first) return <QueueEmpty isAll={isAll} dueSoonDays={queue.dueSoonDays} />;
   return (
-    <Columns ratios={[2.3, 1]} gap={4.5} align="start">
+    <Columns ratios={[2.3, 1]} gap={gap} align="start">
       <Stack key="main" gap={4}>
-        <TableCard testID="queue-table">
-          <DataTable
-            columns={columns}
-            rows={queue.items}
-            keyExtractor={(item) => item.id}
-            onRowPress={onPress}
-            rowAccessibilityLabel={queueRowSummary}
-          />
-        </TableCard>
+        {isNewLook && !isWide ? (
+          <QueuePhoneList items={queue.items} onPress={onPress} />
+        ) : (
+          <TableCard testID="queue-table">
+            <DataTable
+              columns={columns}
+              rows={queue.items}
+              keyExtractor={(item) => item.id}
+              onRowPress={onPress}
+              rowAccessibilityLabel={queueRowSummary}
+            />
+          </TableCard>
+        )}
         <LoadMore
           hasMore={queue.hasMore}
           loading={queue.isLoadingMore}

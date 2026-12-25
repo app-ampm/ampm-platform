@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useStaffDestinations } from "@ampm/api-client";
@@ -12,11 +12,14 @@ import {
   ScreenHeader,
   Skeleton,
   Stack,
+  useLayoutAt,
 } from "@ampm/ui";
 
+import { ListTools } from "@/components/list-tools";
 import { SearchField } from "@/components/search-field";
+import { TeamListHeader } from "@/components/team-list-header";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useIsListed } from "@/navigation/team-look";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -138,12 +141,36 @@ function DestinationsBody({ destinations, words, onAdd, onOpen }: BodyProps) {
 
 interface HeaderProps {
   readonly destinations: readonly Row[] | undefined;
+  readonly words: string;
   readonly onSearch: (words: string) => void;
   readonly onAdd: (() => void) | undefined;
 }
 
+/** The same in the team's new look: the search under the title at a desk, behind a round button on a phone. */
+function DestinationsTop({ destinations, words, onSearch, onAdd }: HeaderProps) {
+  const isWide = useLayoutAt("md");
+  const search = { label: "Search places", words, onSearch, testID: "destinations-search" };
+  // With no place yet, the empty page's one button adds the first.
+  const canAdd = onAdd && destinations?.length !== 0;
+  return (
+    <Stack gap={4}>
+      <TeamListHeader
+        title={destinationsTitle(destinations)}
+        subtitle={onWebsiteNote(destinations)}
+        search={search}
+        add={
+          canAdd
+            ? { label: "Add a place", press: { onPress: onAdd }, testID: "destination-new" }
+            : undefined
+        }
+      />
+      {isWide ? <ListTools search={search} /> : null}
+    </Stack>
+  );
+}
+
 /** The count, how many the website lists, the search, and the gold Add a place for a role that may. */
-function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
+function DestinationsHeader({ destinations, onSearch, onAdd }: Omit<HeaderProps, "words">) {
   const goBack = useBackTo("/hotels-admin");
   const { isDesktop, isRailExpanded } = useWindowClass();
   const isListed = useIsListed(isRailExpanded);
@@ -195,6 +222,7 @@ export function DestinationsScreen({ tabBar }: DestinationsScreenProps) {
   const destinations = useStaffDestinations();
   const { canCreate, canUpdate } = useDestinationPermissions();
   const [words, setWords] = useState("");
+  const isNewLook = use(TeamLookContext) !== null;
   const [editing, setEditing] = useState<Editing>({ open: false });
   const add = canCreate ? () => setEditing({ open: true, destination: null }) : undefined;
   const open = canUpdate
@@ -205,7 +233,16 @@ export function DestinationsScreen({ tabBar }: DestinationsScreenProps) {
       width="wide"
       tabBar={tabBar}
       header={
-        <DestinationsHeader destinations={destinations.data} onSearch={setWords} onAdd={add} />
+        isNewLook ? (
+          <DestinationsTop
+            destinations={destinations.data}
+            words={words}
+            onSearch={setWords}
+            onAdd={add}
+          />
+        ) : (
+          <DestinationsHeader destinations={destinations.data} onSearch={setWords} onAdd={add} />
+        )
       }
     >
       <DestinationsBody destinations={destinations} words={words} onAdd={add} onOpen={open} />
