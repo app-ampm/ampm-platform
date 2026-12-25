@@ -37,7 +37,8 @@ export const MAX_BUDGET_LINES_AT_ONCE = 100;
 
 /** The largest amount a line holds, in paise: what its numeric(14,2) columns do. */
 export const MAX_BUDGET_AMOUNT = 99_999_999_999_999;
-const budgetAmount = money.refine(
+/** An amount of the budget as a request sends it. */
+export const budgetAmount = money.refine(
   ({ minor }) => minor >= 0 && minor <= MAX_BUDGET_AMOUNT,
   "Enter an amount of zero or more",
 );

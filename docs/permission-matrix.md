@@ -639,6 +639,30 @@ A stopped link never opens again: a new one is a new row. Stopping one ends ever
 
 A guest opens one from the side's or the wedding's link when the list does not know them, or from a link that no longer opens; it changes nobody's place on the list. Once it is resolved, the same name and number open that household. Closing one that was resolved says that it was the wrong household: they open it no more, and the pages opened by a shared link end (D-364). A household that is known opens one from its own page, a correction once its reply is sent and a question before; its answers are then changed by the team alone, and it is settled once (D-365).
 
+### Menu
+| From | To | Who |
+|---|---|---|
+| draft | review | System, when a version is shown to the family |
+| draft | approved | System, when the version being worked on is deleted |
+| review | approved | System, when the family says yes, or a newer version than the one they agreed to is taken back |
+| review | draft | System, when the family says no or asks for a change, or the version is taken back |
+| approved | draft or review | System, when a newer version is started or shown |
+| draft, review or approved | closed | PM (a), SA, which takes back a version the family is deciding on |
+| closed | draft or approved | PM (a), SA |
+
+A menu stands where its versions put it, as a design does (D-378). Its function's guests never move it: how many come is counted from their answers, and what the hotel or the caterer was told is a record of its own.
+
+### Menu version
+| From | To | Who |
+|---|---|---|
+| draft | shared | PM (a), SA, with a dish on it, for a function that goes ahead |
+| shared | withdrawn | PM (a), SA, which ends the question |
+| shared | approved, revision_requested or rejected | System, when the family's answer is settled (the Approval table above) |
+| shared, revision_requested or rejected | superseded | System, when a newer version is shared |
+| approved | superseded | System, when the family says yes to a newer version |
+
+The family says yes to a version as a whole: every dish of it. After it was shown nothing of it changes; a draft may be deleted by whoever may delete menus (§5.12).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -652,7 +676,7 @@ Mapped from SPEC §8. The system acts without a user but every change is still w
 | Every 15 minutes, when the server's free disk space is below `warnGiB`, or below `floorGiB`, in configuration `storage.disk_guard` (D-177) | Notify the active Super Admin and Hotel team staff in-app and by email, on a move to a worse level and then at most once a day per level; one in-app notice when the space is back above `warnGiB` |
 | Approval submitted | Notify the client approvers of that wedding and the requesting staff member |
 | Material client request accepted, or a budget line, date or venue changes beyond the configured threshold | Note the change (`wedding_changes`) and give each person whose work it touches one task to look again, with a step for each affected function, task, contract, hotel enquiry and unpaid milestone (D-327). Vendor assignments and run-of-show items join when they are built |
-| Attendance changes | Recalculate function totals and `menu_headcounts`; flag room allocations and transfers for the affected guests |
+| Attendance changes | Recalculate function totals and the numbers beside a menu, both counted at the next read (D-359, D-378); flag room allocations and transfers for the affected guests |
 | Room allocation or transfer changes | Notify the Hospitality and RSVP members of that wedding |
 | Whenever a dashboard is read | Surface overdue tasks, unpaid milestones and unconfirmed vendors on the team's home and on the wedding, worked out as they are read, with no job (D-340, note 24). Incomplete readiness checks join when they are built |
 | Critical incident unassigned beyond the configured minutes | Escalate per the configured chain and notify |
@@ -743,3 +767,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 26. **The reports over AMPM's weddings** (D-342). The right to run a report (§5.16) covers all that report says: whoever has it needs no right to the tasks, the bills or the vendors it counts, and a Project Manager's reports hold their own weddings alone. "Wedding progress, deadlines, approval tracker" is two reports, one of the weddings and one of what the families were asked. A demo's wedding is in none of them, and one on hold or over has nothing late. What families pay is told in the client's amounts alone; costs and margins are a report of their own, which a Project Manager reads and does not take away. The vendors' report says whether a bill is late and gives no amount. A file holds only the classes its row allows, whatever the page shows, and who took it, with which filters and how many rows, is in the history. AMPM's row lets Sales read the weddings' progress and the hotel requests, and take neither. The lead funnel may be exported by this table and has no file yet. No client runs a report.
 27. **AMPM's books for its accountant** (D-343). The Excel file of every invoice, payment and cost in some days is for Finance and the Super Admin. It needs the right to export "Budget: internal cost, margin" and the right to read the payment ledger, both over every wedding, and a role AMPM makes itself does not get it by having them (P-10). It holds clients', hotels' and vendors' names and the banks' references for payments, and no account number, contact or internal note. Plans that clients bought are in it, and an archived client's payments stay in it; a demo's are not. Each look at the sums and each file is in the history, with its days and how many rows it had.
 28. **The guests of a wedding** (D-354). They stand behind a switch of their own inside the weddings' (`guests` in `feature.flags`), and every route answers 404 while either is off. The team reads and changes them as §5.10 says, on its own weddings; a list over several weddings holds those weddings' guests alone, and a demo's never. What a guest is allergic to or needs, and the team's notes, are each read and written on their own, by the holders of their own rows of §5.10; no list, no household and no history has them. The functions a guest is asked to and what they answered follow "Function attendance": who may not read them gets the guest without them, and may not sort guests by them either. How a wedding asks its guests (until when, whom they ring, whether travel and rooms are asked) is read by whoever reads the guests, and set by whoever may add them: the RSVP team and the Project Manager on the wedding, and the Super Admin. Whoever may change replies asks guests to functions and takes them off (D-357), one by one or many at once; an answer already given is kept. They also write down what a household told them on a call or in a message (D-359); each reply, with who wrote it down, is read by the holders of "RSVP responses" alone. How many come to each function, and the list of those who come with what they need, follow "Function attendance" and the needs' own row. Hospitality corrects a guest who is there, and adds and takes off nobody. A household's last guest, and its main contact while others are in it, are not taken off alone. A family reads its own wedding's guests once whoever sets the guest settings shows them (D-377): how many come, and for each guest the name, the functions and the answer. It never reads a phone number, an address, food, an allergy, a need or a note, reads "maybe" as not answered yet, and changes nothing. A demo reads the numbers of the sample wedding and no household. The guests' report (§5.16) is numbers alone. To confirm.
+29. **Menus** (D-378). They stand behind the `guests` switch, like the guests whose numbers they show. The Project Manager and the Vendor Coordinator on the wedding, and the Super Admin, write a menu in versions; the Project Manager and the Super Admin show one to the family, take it back, put a menu away and bring it back. The Super Admin alone deletes one, and only what the family never saw. The other teams on the wedding read. Beside the dishes stand three things with rights of their own: what a plate costs and the line of the budget it is paid from, for whoever has a part in the wedding's budget (§5.7), so not the RSVP team; which vendor cooks, for whoever reads the wedding's vendors (§5.8); and how many come and what they eat, for whoever reads headcounts (§5.12), so not the Creative team. What a guest is allergic to stands on no menu. To confirm.

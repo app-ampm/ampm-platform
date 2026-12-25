@@ -785,8 +785,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P2, Phase 3, automated.
 - **Principal.** PM (a); CO; SYS.
 - **Steps.** Compute headcounts; set guaranteed counts; approve the menu version; change two guests' attendance; recompute.
-- **Expected.** `expected_count` changes; `guaranteed_count` does not; the difference appears on the TW-35 menu tab.
-- **References.** Flow 5; TW-35, CP-34; data-model §14.
+- **Expected.** The expected number changes; `guaranteed_count` does not; the difference appears on the TW-35 menu tab.
+- **References.** Flow 5; TW-35, CP-34; data-model §14; D-378 (the expected number is counted, not stored).
 
 #### AC-09.7 Approving an invitation does not send it
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -869,9 +869,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-11.1 Totals and expected headcounts recalculate
 - **Type and priority.** Job test, P1, Phase 3, automated.
-- **Steps.** Change three guests from attending to not attending for Reception; run the recalculation event handler.
-- **Expected.** Function totals on TW-32, TW-52 and CP-33 decrease by three; `menu_headcounts.expected_count` for the affected dietary categories decreases accordingly; `guaranteed_count` unchanged.
-- **References.** Flow 7; TW-52, CP-33, TW-35; SPEC §8.
+- **Steps.** Change three guests from attending to not attending for Reception; read the function, its headcount and its menu again.
+- **Expected.** Function totals on TW-32, TW-52 and CP-33 decrease by three; the numbers beside the function's menu decrease by the same, in the food categories of those guests; `menu_headcounts.guaranteed_count` unchanged.
+- **References.** Flow 7; TW-52, CP-33, TW-35; SPEC §8; D-359, D-378. As built there is no job: the numbers are counted from the answers at each read, and belong to the function. Automated for the menu in `apps/api/test/menus-facts.e2e-spec.ts` (AC-11.1), for the headcount in `apps/api/test/guest-replies.e2e-spec.ts`; the number given to the hotel comes with slice 4d.
 
 #### AC-11.2 A rooming change is flagged and hospitality notified
 - **Type and priority.** Job test, P1, Phase 3, automated.

@@ -8,6 +8,7 @@ import { DesignsRepository } from "../designs/designs.repository.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { GuestListRepository } from "../guests/guest-list.repository.js";
 import { InvitationsRepository } from "../invitations/invitations.repository.js";
+import { MenusRepository } from "../menus/menus.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
 import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
@@ -29,8 +30,8 @@ interface About {
  * What a large change of a wedding touches, record by record (permission-matrix §8, D-327): each module says
  * what is open of its own, and this one only which of them a kind of change reaches. New days reach everything;
  * another main hotel all but the payments, and of the functions those held at the old one; a function its own
- * tasks, its vendors, the contracts that pay for it, what is designed for it, the wedding's invitations and the guests
- * asked to it; money the contract of its line and what the family has still to pay.
+ * tasks, its vendors, the contracts that pay for it, what is designed for it, the wedding's invitations, the guests
+ * asked to it and what they are served; money the contract of its line and what the family has still to pay.
  */
 @Injectable()
 export class TouchedWorkFinder {
@@ -44,6 +45,7 @@ export class TouchedWorkFinder {
     private readonly designs: DesignsRepository,
     private readonly invitations: InvitationsRepository,
     private readonly guests: GuestListRepository,
+    private readonly menus: MenusRepository,
   ) {}
 
   async of(
@@ -73,6 +75,7 @@ export class TouchedWorkFinder {
           ...(await this.standingDesigns(about, tx)),
           ...(await this.standingInvitations(projectId, tx)),
           ...(await this.invitedGuests(about, tx)),
+          ...(await this.standingMenus(about, tx)),
         ];
       }
       case "budget_line":
@@ -98,6 +101,7 @@ export class TouchedWorkFinder {
       ...(await this.standingDesigns(wedding, tx)),
       ...(await this.standingInvitations(projectId, tx)),
       ...(await this.invitedGuests(wedding, tx)),
+      ...(await this.standingMenus(wedding, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -174,6 +178,15 @@ export class TouchedWorkFinder {
     return [
       { ownerId: addedBy, title: `Guest list: ${guests} ${guests === 1 ? "person" : "people"}` },
     ];
+  }
+
+  /** Another day or place may be another kitchen, or another number of plates. */
+  private async standingMenus(
+    { projectId, functionId }: About,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.menus.standing(projectId, functionId ?? null, tx);
+    return rows.map(({ createdBy, title }) => ({ ownerId: createdBy, title: `Menu: ${title}` }));
   }
 
   private async openEnquiries(

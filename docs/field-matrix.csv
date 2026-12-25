@@ -1109,7 +1109,7 @@ J,guests,Guest operations,whatsapp_number,string,,,"E.164 format, default +91",R
 J,guests,Guest operations,city,string,,,"string, up to 255 characters",RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,—,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
 J,guests,Guest operations,country,string,,,"string, up to 255 characters",RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,—,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
 J,guests,Guest operations,is_group_primary,bool,,,"exactly one per household; passed on, never only taken away",RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,—,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
-J,guests,Guest operations,dietary_preference,string,,"veg, non_veg, jain, vegan, eggetarian, other",one of the listed options; (GP-24),RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,Feeds menu headcounts,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
+J,guests,Guest operations,dietary_preference,string,,"veg, non_veg, jain, vegan, eggetarian, other",one of the listed options; (GP-24),RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,"Counted into the numbers of each function the guest comes to (D-359, D-378)","A-7 (Q7), A-17 (Q17), GP-24, GP-25"
 J,guests,Guest operations,allergies_text,text,,,"up to 2,000 characters from the team; a guest adds up to 500",RG (a); GU for the own row,SENSITIVE-GUEST,Optional,"Hospitality dietary request; never exported, never in the history","A-7 (Q7), A-17 (Q17), GP-24, GP-25"
 J,guests,Guest operations,accessibility_needs,text,,,"up to 2,000 characters from the team; a guest adds up to 500",RG (a); GU for the own row,SENSITIVE-GUEST,Optional,"Hospitality support request; never exported, never in the history","A-7 (Q7), A-17 (Q17), GP-24, GP-25"
 J,guests,Guest operations,special_requests,text,,,"text, up to 10,000 characters",RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import,INTERNAL,Optional,—,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
@@ -1121,7 +1121,7 @@ J,guest_function_attendance,Guest operations (on invite),project_id,uuid,FK,,"re
 J,guest_function_attendance,Guest operations (on invite),guest_id,uuid,FK,,references guests,RG (a); PM (a); GU for the own group; SA; SYS for imports,INTERNAL,At creation,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),function_id,uuid,FK,,references functions,RG (a); PM (a); GU for the own group; SA; SYS for imports,INTERNAL,At creation,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),is_invited,bool,,,true or false,RG (a); PM (a); GU for the own group; SA; SYS for imports,INTERNAL,At creation,Only invited functions appear in the RSVP portal,"A-7 (Q7), GP-13"
-J,guest_function_attendance,Guest operations (on invite),status,string,,"no_response, attending, not_attending, tentative",one of the listed options,RG (a); PM (a); GU for the own group; SA; SYS for imports,INTERNAL,At creation,Recalculates function totals and menu headcounts; flags room allocations and transfers for the guest (SPEC §8),"A-7 (Q7), GP-13"
+J,guest_function_attendance,Guest operations (on invite),status,string,,"no_response, attending, not_attending, tentative",one of the listed options,RG (a); PM (a); GU for the own group; SA; SYS for imports,INTERNAL,At creation,"Moves the function's numbers, and its menu's, at the next read; flags room allocations and transfers for the guest (SPEC §8)","A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),responded_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),response_source,string,,"self_service, ampm_call, client, import",one of the listed options,SYS,INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),updated_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-7 (Q7), GP-13"
@@ -1285,35 +1285,39 @@ K,lost_and_found_items,Live,claimed_by_guest_id,uuid,FK,,references guests,HL (a
 K,lost_and_found_items,Live,returned_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,Before status returned,—,
 L,menus,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 L,menus,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
-L,menus,Planning,function_id,uuid,FK,,references functions,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
-L,menus,Planning,title,string,,,"string, up to 255 characters",PM (a); VC (a); SA,CLIENT,At creation,—,
-L,menus,Planning,caterer_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); VC (a); SA,CLIENT when client_visible,Optional,—,
+L,menus,Planning,function_id,uuid,FK,,a function of the same wedding that goes ahead; fixed once the family was shown the menu,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
+L,menus,Planning,title,string,,,up to 255 characters,PM (a); VC (a); SA,CLIENT,At creation,—,
 L,menus,Planning,service_style,string,,"buffet, plated, live_counters, mixed",one of the listed options,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
-L,menus,Planning,status,string,,"draft, shared, approved, final",one of the listed options,PM (a); VC (a); SA,CLIENT when client_visible,At creation,approved when the current version is approved; final freezes the guaranteed headcount,
-L,menus,Planning,client_visible,bool,,,true or false,PM (a); VC (a); SA,CLIENT when client_visible,Optional,Sharing change audited; switches the client serialiser,
+L,menus,Planning,caterer_assignment_id,uuid,FK,,a vendor of the same wedding who was neither declined nor taken off,PM (a); VC (a); SA,INTERNAL,Optional,Empty when the hotel cooks,
+L,menus,Planning,plate_price,decimal,,,"numeric(14,2), not below zero",Whoever changes the wedding's budget,INTERNAL,Optional,—,
+L,menus,Planning,budget_line_id,uuid,FK,,a line of the same wedding that the editor may read,Whoever changes the wedding's budget,INTERNAL,Optional,—,
+L,menus,Planning,status,string,,"draft, review, approved, closed",one of the listed options,System; PM (a) and SA put it away and bring it back,CLIENT when client_visible,At creation,Worked out from its versions (D-378),
+L,menus,Planning,client_visible,bool,,,true or false,SYS,CLIENT when client_visible,Optional,True while the family may see a version of it and it is not put away,
 L,menu_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,
 L,menu_versions,Planning,menu_id,uuid,FK,,references menus,PM (a); VC (a); SA,CLIENT when shared,At creation,—,
 L,menu_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",PM (a); VC (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),
-L,menu_versions,Planning,status,string,,"draft, shared, revision_requested, approved, superseded",one of the listed options,PM (a); VC (a); SA,CLIENT when shared,At creation,shared notifies approvers; approved locks the version; superseded on the next version,
-L,menu_versions,Planning,submitted_by,uuid,FK,,references users,SYS (acting user),CLIENT when shared,At creation,—,
-L,menu_versions,Planning,submitted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,
-L,menu_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,
-L,menu_versions,Planning,document_id,uuid,FK,,references see data model,PM (a); VC (a); SA,CLIENT when shared,Optional,—,
-L,menu_versions,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); VC (a); SA,CLIENT when shared,Optional,—,
+L,menu_versions,Planning,summary,text,,,"up to 2,000 characters",PM (a); VC (a); SA,CLIENT,Optional,—,
+L,menu_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded, withdrawn",one of the listed options,SYS,CLIENT when shared,At creation,"shared asks the approvers, until the function's own day at the latest; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-378)",
+L,menu_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
+L,menu_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS,INTERNAL,System,—,
+L,menu_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,
+L,menu_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,
+L,menu_versions,Planning,decided_by,uuid,FK,,references users,SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",
 L,menu_items,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 L,menu_items,Planning,menu_version_id,uuid,FK,,references menu_versions,PM (a); VC (a); SA,CLIENT,At creation,—,
-L,menu_items,Planning,course,string,,,"string, up to 255 characters",PM (a); VC (a); SA,CLIENT,At creation,—,
-L,menu_items,Planning,name,string,,,"string, up to 255 characters",PM (a); VC (a); SA,CLIENT,At creation,—,
-L,menu_items,Planning,description,text,,,"text, up to 10,000 characters",PM (a); VC (a); SA,CLIENT,Optional,—,
-L,menu_items,Planning,dietary_tags_json,json,,,"subset of veg, jain, vegan, gluten_free, contains_nuts",PM (a); VC (a); SA,CLIENT,Optional,Headcount categories,
+L,menu_items,Planning,sort_order,int,,,"integer, 0 or more; unique within its parent",SYS,CLIENT,Optional,"The place in the menu as it was sent, through all its courses",
+L,menu_items,Planning,course,string,,,up to 80 characters; each course once,PM (a); VC (a); SA,CLIENT,At creation,—,
+L,menu_items,Planning,name,string,,,up to 120 characters,PM (a); VC (a); SA,CLIENT,At creation,—,
+L,menu_items,Planning,description,string,,,up to 200 characters,PM (a); VC (a); SA,CLIENT,Optional,—,
+L,menu_items,Planning,food,string,,"veg, non_veg",veg or non_veg; a dish with egg in it is non_veg,PM (a); VC (a); SA,CLIENT,At creation,—,
+L,menu_items,Planning,marks,string,,,"subset of jain, vegan, gluten_free, contains_nuts, each once; no jain or vegan on a dish that is not vegetarian",PM (a); VC (a); SA,CLIENT,Optional,—,
 L,menu_items,Planning,is_live_counter,bool,,,true or false,PM (a); VC (a); SA,CLIENT,Optional,—,
-L,menu_items,Planning,sort_order,int,,,"integer, 0 or more; unique within its parent",PM (a); VC (a); SA,CLIENT,Optional,—,
-L,menu_headcounts,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,System,menu_version_id,uuid,FK,,references menu_versions,SYS; guaranteed_count by PM (a),INTERNAL,At creation,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,System,dietary_category,string,,,"string, up to 255 characters",SYS; guaranteed_count by PM (a),INTERNAL,At creation,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,System,expected_count,int,,,"integer, 0 or more; from attendance and dietary preference (A-7)",SYS,INTERNAL,At creation,Recalculated on attendance or dietary change,"A-7 (Q7), GP-24"
-L,menu_headcounts,System,guaranteed_count,int,,,"integer, 0 or more; the number given to the caterer",PM (a),INTERNAL,Optional,Frozen when sent to the caterer; difference reported,"A-7 (Q7), GP-24"
-L,menu_headcounts,System,calculated_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",function_id,uuid,FK,,references functions,PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",dietary_category,string,,,"string, up to 255 characters",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",guaranteed_count,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,Never moved by an answer; the difference since is reported,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",given_at,datetime,,,timestamp (UTC),SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,"Planning (given to the hotel, slice 4d)",given_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
 M,tasks,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 M,tasks,Any,project_id,uuid,FK,,"a wedding the creator may read, still open; never changed afterwards",Creator; owner; PM (a); SA,INTERNAL,Optional,Null for AMPM's own work,
 M,tasks,Any,function_id,uuid,FK,,a function of the same wedding,Creator; owner; PM (a); SA,INTERNAL,Optional,—,

@@ -429,6 +429,8 @@ model User {
   designVersionsDecided     DesignVersion[]          @relation("DesignVersionDecider")
   invitationVersionsShared  InvitationVersion[]      @relation("InvitationVersionSender")
   invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
+  menuVersionsShared        MenuVersion[]            @relation("MenuVersionSender")
+  menuVersionsDecided       MenuVersion[]            @relation("MenuVersionDecider")
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
@@ -710,6 +712,7 @@ model WeddingProject {
   vendorAssignments VendorAssignment[]
   designs           DesignItem[]
   invitations       Invitation[]
+  menus             Menu[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
@@ -886,6 +889,7 @@ model WeddingFunction {
   deliverables   VendorDeliverable[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
+  menus          Menu[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -3729,6 +3733,7 @@ model Approval {
   vendorProposal    VendorProposal?
   designVersion     DesignVersion?
   invitationVersion InvitationVersion?
+  menuVersion       MenuVersion?
 
   // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
   // question at a time about a record, at least one answer needed, and an answered one has its date.
@@ -4035,6 +4040,8 @@ model BudgetLine {
   /// The pair, so that a line's vendor is one of its own wedding's.
   vendorAssignment VendorAssignment?   @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
   vendorProposals  VendorProposal[]
+  /// The menus whose plates it pays for.
+  menus            Menu[]
 
   // CHECKs in raw SQL (20270116000000, 20270117000000, 20270118000000): no amount below zero; a line the family
   // is asked about has its amount; an approved amount comes with its approval or the proposal they accepted; what
@@ -4520,6 +4527,8 @@ model VendorAssignment {
   deliverables    VendorDeliverable[]
   proposals       VendorProposal[]
   budgetLines     BudgetLine[]
+  /// The menus it cooks.
+  menus           Menu[]
 
   // Raw SQL (20270123000000): CHECKs that what the family sees says what they would do, that an answer has its day
   // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
@@ -5532,4 +5541,142 @@ model GuestCall {
   @@index([calledBy])
   @@index([deletedAt])
   @@map("guest_calls")
+}
+
+// --- Module L: what is served at a wedding's functions (docs/data-model.md §14, D-378). ---
+
+enum MenuServiceStyle {
+  buffet
+  plated
+  live_counters
+  mixed
+
+  @@map("menu_service_style")
+}
+
+/// Its versions decide where a menu stands; `closed` was put away.
+enum MenuStatus {
+  draft
+  review
+  approved
+  closed
+
+  @@map("menu_status")
+}
+
+enum MenuVersionStatus {
+  draft
+  shared
+  revision_requested
+  approved
+  rejected
+  superseded
+  withdrawn
+
+  @@map("menu_version_status")
+}
+
+enum DishFood {
+  veg
+  non_veg
+
+  @@map("dish_food")
+}
+
+enum DishMark {
+  jain
+  vegan
+  gluten_free
+  contains_nuts
+
+  @@map("dish_mark")
+}
+
+model Menu {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  projectId           String           @map("project_id") @db.Uuid
+  functionId          String           @map("function_id") @db.Uuid
+  title               String           @db.VarChar(255)
+  serviceStyle        MenuServiceStyle @map("service_style")
+  /// The vendor of the wedding who cooks; null when the hotel does.
+  catererAssignmentId String?          @map("caterer_assignment_id") @db.Uuid
+  /// INTERNAL: what one plate costs the family, and the line of their budget it is paid from.
+  platePrice          Decimal?         @map("plate_price") @db.Decimal(14, 2)
+  budgetLineId        String?          @map("budget_line_id") @db.Uuid
+  status              MenuStatus       @default(draft)
+  /// The family can see a version of it. Written with the status, never by hand.
+  clientVisible       Boolean          @default(false) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pairs, so that its function, its caterer and its line are its own wedding's.
+  weddingFunction WeddingFunction   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  caterer         VendorAssignment? @relation(fields: [catererAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  budgetLine      BudgetLine?       @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  versions        MenuVersion[]
+
+  // Raw SQL (20270209000000): one that was put away is not the family's to see; no price below zero.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([catererAssignmentId, projectId])
+  @@index([budgetLineId, projectId])
+  @@index([deletedAt])
+  @@map("menus")
+}
+
+model MenuVersion {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  menuId        String            @map("menu_id") @db.Uuid
+  versionNumber Int               @map("version_number")
+  summary       String?           @db.Text
+  status        MenuVersionStatus @default(draft)
+  sharedAt      DateTime?         @map("shared_at") @db.Timestamptz(6)
+  sharedBy      String?           @map("shared_by") @db.Uuid
+  approvalId    String?           @unique @map("approval_id") @db.Uuid
+  decidedAt     DateTime?         @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy     String?           @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  menu     Menu       @relation(fields: [menuId], references: [id], onDelete: Restrict)
+  approval Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender   User?      @relation("MenuVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider  User?      @relation("MenuVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  dishes   MenuItem[]
+
+  // Raw SQL (20270209000000): the CHECKs and partial unique indexes of `design_versions`.
+  @@index([menuId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("menu_versions")
+}
+
+/// One dish of one version. A draft's dishes are written anew each time it changes; a shown version's never.
+model MenuItem {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  menuVersionId String     @map("menu_version_id") @db.Uuid
+  sortOrder     Int        @map("sort_order")
+  course        String     @db.VarChar(80)
+  name          String     @db.VarChar(120)
+  description   String?    @db.VarChar(200)
+  food          DishFood
+  marks         DishMark[] @default([])
+  isLiveCounter Boolean    @default(false) @map("is_live_counter")
+
+  version MenuVersion @relation(fields: [menuVersionId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270209000000): a dish with meat is neither Jain nor vegan.
+  @@unique([menuVersionId, sortOrder])
+  @@map("menu_items")
 }

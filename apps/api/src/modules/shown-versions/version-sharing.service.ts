@@ -30,7 +30,7 @@ interface Showing {
 
 /**
  * Showing the family a version of something, taking it back, and what their answer does to it (AC-09.1): a design's
- * (D-336) and an invitation's (D-338) alike. Sharing fixes the version and its pictures and asks for the family's
+ * (D-336), an invitation's (D-338) and a menu's (D-378) alike. Sharing fixes the version and its pictures and asks for the family's
  * answer. The version that waited before it is asked about no more; one they said yes to stands until they say yes to
  * this one. The module that owns the record holds it, checks what is its own, and then says where the record stands.
  */
@@ -50,9 +50,15 @@ export class VersionSharing {
     { terms, actorId, pictures }: Showing,
   ): Promise<void> {
     const { projectId, tx } = held;
-    const { recordType } = table;
-    const owner = { ownerType: recordType, ownerId: version.id };
-    const pictureIds = await this.pictures.show(owner, actorId, tx, pictures);
+    const { recordType, picturesAs } = table;
+    const shown = picturesAs && {
+      pictureIds: await this.pictures.show(
+        { ownerType: picturesAs, ownerId: version.id },
+        actorId,
+        tx,
+        pictures,
+      ),
+    };
     const replaces = await this.replaceEarlier(table, held, actorId);
     const approvalId = await this.requests.open(
       {
@@ -68,7 +74,7 @@ export class VersionSharing {
       tx,
     );
     const shared = { sharedAt: new Date(), sharedBy: actorId, approvalId };
-    await this.move(table, held, version, { status: "shared", ...shared }, actorId, { pictureIds });
+    await this.move(table, held, version, { status: "shared", ...shared }, actorId, shown ?? {});
   }
 
   /** Takes back a version the family hasn't answered: they are asked no more, and see it no more. */
@@ -81,11 +87,10 @@ export class VersionSharing {
     if (version.approvalId !== null) {
       await this.requests.end([version.approvalId], "closed", actorId, held.tx);
     }
-    await this.pictures.hide(
-      { ownerType: table.recordType, ownerId: version.id },
-      actorId,
-      held.tx,
-    );
+    if (table.picturesAs) {
+      const owner = { ownerType: table.picturesAs, ownerId: version.id };
+      await this.pictures.hide(owner, actorId, held.tx);
+    }
     await this.move(table, held, version, { status: "withdrawn" }, actorId);
   }
 

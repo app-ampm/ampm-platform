@@ -41,6 +41,20 @@ describe("chosenDay", () => {
   });
 });
 
+describe("chosenDay for a record that is no offer", () => {
+  const late = { ended: "It was held already", after: "It is held before that day" };
+
+  it.each([
+    ["2027-02-21", late.after],
+    ["2027-02-02", late.ended],
+  ])("says %s in the record's own words", (chosen, message) => {
+    const lastDay = day(message === late.after ? "2027-02-20" : "2027-01-31");
+    expect(refusal(() => chosenDay(chosen, lastDay, NOW, late))).toMatchObject({
+      details: [{ path: "answerBy", message }],
+    });
+  });
+});
+
 describe("usualDay", () => {
   it("is so many days from today in India", () => {
     expect(usualDay(7, null, NOW)).toEqual(day("2027-02-08"));

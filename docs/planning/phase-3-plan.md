@@ -119,7 +119,7 @@ Tables: `menus`, `menu_versions`, `menu_items`, `menu_headcounts`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| 4a | Menus in the API: versions, dishes, sharing and approval, and expected numbers by food choice for each function. | AC-11.1 |
+| 4a, built | Menus in the API: versions, dishes, sharing and approval, and expected numbers by food choice for each function. Also who cooks, what a plate costs for those with a part in the budget, and the menus among the work a large change touches. (TW-35; D-378) | AC-11.1 for menus |
 | 4b | The team's menu page for a function. It has no board, so it follows the design page's layout. | |
 | 4c | The family reads a menu, comments and approves it. (CP-34) | |
 | 4d | Numbers given to the hotel: fixed on the day they are given, with what has changed since, and a file to send. | AC-09.6; AC-11.1, the guaranteed count |

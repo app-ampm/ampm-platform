@@ -28,6 +28,7 @@ import { GuestLinksModule } from "./modules/guests/guest-links.module.js";
 import { GuestMessagesModule } from "./modules/guests/guest-messages.module.js";
 import { GuestsModule } from "./modules/guests/guests.module.js";
 import { InvitationsModule } from "./modules/invitations/invitations.module.js";
+import { MenusModule } from "./modules/menus/menus.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
 import { HotelFormModule } from "./modules/hotels/hotel-form/hotel-form.module.js";
 import { HotelsModule } from "./modules/hotels/hotels.module.js";
@@ -95,6 +96,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     DesignsModule,
     InvitationsModule,
     GuestsModule,
+    MenusModule,
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,

@@ -10,6 +10,7 @@ type Tx = Prisma.TransactionClient;
 @Injectable()
 export class DesignVersionsRepository implements VersionTable {
   readonly recordType = "design_version";
+  readonly picturesAs = "design_version";
 
   async create(
     data: {

@@ -16,6 +16,7 @@ interface VersionData extends StoredWords {
 @Injectable()
 export class InvitationVersionsRepository implements VersionTable {
   readonly recordType = "invitation_version";
+  readonly picturesAs = "invitation_version";
 
   async create(
     data: VersionData & { readonly invitationId: string; readonly versionNumber: number },

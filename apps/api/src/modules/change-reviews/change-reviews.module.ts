@@ -8,6 +8,7 @@ import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { DesignsModule } from "../designs/designs.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
 import { InvitationsModule } from "../invitations/invitations.module.js";
+import { MenusModule } from "../menus/menus.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
@@ -39,6 +40,7 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     DesignsModule,
     InvitationsModule,
     GuestsModule,
+    MenusModule,
   ],
   controllers: [ChangesController],
   providers: [WeddingsFeatureGuard, TouchedWorkFinder, ChangeReviews, LeftOverChanges, ChangeReads],

@@ -6,8 +6,8 @@ import { startChanges, type ChangesSuite } from "./changes-suite.js";
 import { WEDDINGS, YEAR, type Login } from "./weddings-suite.js";
 
 /**
- * What a wedding's new day or place asks of whoever keeps its guests (D-327, D-354): one look at all of them, or at
- * those asked to the function that moved.
+ * What a wedding's new day or place asks of whoever keeps its guests or its menus (D-327, D-354, D-378): one look at
+ * all of them, or at those of the function that moved.
  */
 describe("Guests in a large change (e2e)", () => {
   let changes: ChangesSuite;
@@ -74,5 +74,31 @@ describe("Guests in a large change (e2e)", () => {
     await move(`${YEAR}-11-24`);
     const again = await changes.look(projectId, await newest(), rsvp.userId);
     expect(again.steps.map(({ title }) => title)).toEqual(["Guest list: 1 person"]);
+  });
+
+  it("asks whoever wrote a menu to look at it again, unless it was put away", async () => {
+    const { suite } = changes;
+    const caterer = await suite.staff("menus", "vendor_coordinator", projectId);
+    const brunch = await changes.budget.event(projectId, "Brunch");
+    const menu = async (title: string, functionId: string): Promise<string> => {
+      const body = { title, functionId, serviceStyle: "buffet" };
+      const path = `${WEDDINGS}/${projectId}/menus`;
+      const res = await suite.call(caterer.subject, "post", path, body);
+      expect(res.status).toBe(201);
+      return res.body.data.id;
+    };
+    await menu("Sangeet dinner", sangeet);
+    await menu("Brunch buffet", brunch);
+    const away = `${WEDDINGS}/${projectId}/menus/${await menu("Put away", sangeet)}/close`;
+    expect((await suite.call(PM, "post", away)).status).toBe(200);
+
+    const looks = async (): Promise<string[]> => {
+      const { steps } = await changes.look(projectId, await newest(), caterer.userId);
+      return steps.map(({ title }) => title);
+    };
+    await changes.edit(projectId, { functionDate: `${YEAR}-11-22` }, `/functions/${sangeet}`);
+    expect(await looks()).toEqual(["Menu: Sangeet dinner"]);
+    await changes.edit(projectId, { dateTo: `${YEAR}-11-26` }, "", SA);
+    expect(await looks()).toEqual(["Menu: Sangeet dinner", "Menu: Brunch buffet"]);
   });
 });

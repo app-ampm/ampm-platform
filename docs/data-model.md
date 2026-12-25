@@ -2081,7 +2081,7 @@ Notes:
 - **Reminders and calls, built as (phase 3 slice 3c, D-375).** The reminders of a wedding are three columns of `wedding_guest_settings`: a reminder the family agreed to, another one for homes that read Hindi, and whose words a household of both sides reads. No row stands for a reminder still to come: each morning the job works out, from when a household was last asked and how often it was reminded, whose day it is (configuration `guests.reminders`), and writes an ordinary batch that nobody asked for (`asked_by` is empty). Who is to be called is not kept either. It is worked out each time from the answers, the messages and the last row of `guest_calls`, so a household leaves the list the moment it answers. A call is written once and never changed; the answers given in it are a phone reply (`rsvp_responses`) written in the same transaction, and the call names it. CHECKs hold a day to a household that asked for one, none to a wrong number, and a reply to a call that was answered. The history has a call's outcome and its day, never the note.
 - **What the family reads, built as (phase 3 slice 3d, D-377).** One column, `wedding_guest_settings.shown_to_family_at`: empty until the team shows the family who is coming, then the moment it did, kept while it stays shown. No number is stored for them. What they read is counted from the same answers as the team's headcount, so the two agree; a "maybe" counts among those still to answer. Of a guest they read the name, the functions and the answer, and no other column. The report "How guests answered" counts the same rows over many weddings.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
-- **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
+- **Dietary data** (GP-24). `dietary_preference` feeds the headcount of each function, which a menu shows (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.
 
 ---
@@ -2233,15 +2233,16 @@ Notes:
 
 ## 14. Module L — Menus and food service
 
-Covers the menu version record of SPEC §3 "Food/entertainment/production" and resolves audit GP-24 (headcounts by dietary category).
+Covers the menu version record of SPEC §3 "Food/entertainment/production" and resolves audit GP-24 (headcounts by dietary category). `menus`, `menu_versions` and `menu_items` are as built (D-378); `menu_headcounts` comes with phase 3 slice 4d.
 
 ```mermaid
 erDiagram
     functions ||--o{ menus : serves
+    functions ||--o{ menu_headcounts : counts
     vendor_assignments |o--o{ menus : catered_by
+    budget_lines |o--o{ menus : paid_from
     menus ||--o{ menu_versions : versions
     menu_versions ||--o{ menu_items : lists
-    menu_versions ||--o{ menu_headcounts : counts
     approvals |o--o| menu_versions : locks
 
     menus {
@@ -2249,46 +2250,52 @@ erDiagram
         uuid project_id FK
         uuid function_id FK
         string title "CLIENT"
-        uuid caterer_assignment_id FK "nullable"
         string service_style "enum buffet / plated / live_counters / mixed"
-        string status "enum draft / shared / approved / final"
+        uuid caterer_assignment_id FK "nullable: the hotel cooks"
+        decimal plate_price "INTERNAL, nullable"
+        uuid budget_line_id FK "INTERNAL, nullable"
+        string status "enum draft / review / approved / closed"
         bool client_visible
     }
     menu_versions {
         uuid id PK
         uuid menu_id FK
         int version_number
-        string status "enum draft / shared / revision_requested / approved / superseded"
-        uuid submitted_by FK
-        datetime submitted_at
+        text summary "CLIENT when shared"
+        string status "enum draft / shared / revision_requested / approved / rejected / superseded / withdrawn"
+        datetime shared_at
+        uuid shared_by FK
         uuid approval_id FK
-        uuid document_id FK
-        text notes
+        datetime decided_at
+        uuid decided_by FK
     }
     menu_items {
         uuid id PK
         uuid menu_version_id FK
-        string course
-        string name "CLIENT"
-        text description "CLIENT"
-        json dietary_tags_json "veg, jain, vegan, gluten_free, contains_nuts"
-        bool is_live_counter
         int sort_order
+        string course "CLIENT"
+        string name "CLIENT"
+        string description "CLIENT"
+        string food "enum veg / non_veg"
+        string marks "list of jain / vegan / gluten_free / contains_nuts"
+        bool is_live_counter
     }
     menu_headcounts {
         uuid id PK
-        uuid menu_version_id FK
+        uuid function_id FK
         string dietary_category
-        int expected_count "from attendance and dietary preference (A-7)"
-        int guaranteed_count "the number given to the caterer"
-        datetime calculated_at
+        int guaranteed_count "the number given to the hotel or the caterer"
+        datetime given_at
+        uuid given_by FK
     }
 ```
 
 Notes:
 
-- `menu_headcounts` is a snapshot, recalculated when attendance changes and frozen when the guaranteed number is sent to the caterer. The guaranteed count is the commercial commitment; the expected count keeps moving.
-- Allergies are never listed per guest to a caterer; the hospitality team handles them through `guest_support_requests` of type `dietary`.
+- **Menus, built as (phase 3 slice 4a, D-378).** Three tables, migration `20270209000000_menus` (expand only). A menu is for one function of its wedding; its function, its caterer and its line of the budget are of the same wedding by their foreign keys, which carry `project_id`. Its versions are those of a design: a partial unique index each for one draft, one with the family and one agreed to, and CHECKs that hold a shared version to who shared it, when, and the approval that asked. `menus.status` is worked out from them and is never written by a request. A dish is a row of its version, numbered through the courses; a draft's rows are written anew when it changes, and a version the family was shown is never written to. A CHECK keeps Jain and vegan off a dish that is not vegetarian.
+- **How many come is stored nowhere here.** The expected numbers, with what the guests eat, are counted from their answers whenever a menu is read, by the same count as TW-52, and belong to the function: a function without a menu has them too. `menu_headcounts` keeps only what the hotel or the caterer was told, as it was told: the commercial commitment. The expected count keeps moving beside it.
+- **What a plate costs** stands on the menu, not on a version, since the family's yes is to the dishes. It is INTERNAL: no client view has it, and of the team only whoever has a part in the wedding's budget reads it (permission-matrix §5.7).
+- Allergies are never listed per guest to a caterer, and stand on no menu; the hospitality team handles them through `guest_support_requests` of type `dietary`.
 
 ---
 
@@ -2702,8 +2709,8 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | vehicles, transfers, transfer_passengers | K | 3 | Transport planning and manifests | driver_phone |
 | guest_departures | K | 4 | Closure evidence of departures | — |
 | lost_and_found_items | K | 4 | Items logged on site | — |
-| menus, menu_versions, menu_items | L | 3 | Versioned menus | — |
-| menu_headcounts | L | 3 | Dietary headcounts for caterers | — |
+| menus, menu_versions, menu_items | L | 3 | Versioned menus | plate_price, budget_line_id |
+| menu_headcounts | L | 3 | The numbers of a function given to the hotel or a caterer | — |
 | tasks, task_dependencies | M | 2 | Accountability and milestones | — |
 | staff_assignments | M | 4 | On-site rosters | — |
 | incidents | M | 4 | Event-day issues and escalation | whole table by default |

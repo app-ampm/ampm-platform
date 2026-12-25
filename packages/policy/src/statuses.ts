@@ -310,4 +310,25 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: ["closed"],
     statuses: ["open", "resolved", "closed"],
   },
+  // Its versions decide where a menu stands too (D-378).
+  menu: {
+    ...PLAIN,
+    heading: "Menu",
+    terminal: [],
+    statuses: ["draft", "review", "approved", "closed"],
+  },
+  menu_version: {
+    ...PLAIN,
+    heading: "Menu version",
+    terminal: ["superseded", "withdrawn"],
+    statuses: [
+      "draft",
+      "shared",
+      "revision_requested",
+      "approved",
+      "rejected",
+      "superseded",
+      "withdrawn",
+    ],
+  },
 };

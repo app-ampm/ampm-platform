@@ -4,31 +4,26 @@ import { errors, type GuestHeadcount, type HeadcountNeeds } from "@ampm/core";
 import type { Access } from "../../common/request-context.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { functionHeadcountOf, toCountedFunction } from "./guest-headcount.js";
 import { GuestHeadcountRepository } from "./guest-headcount.repository.js";
-import { GuestInvitesRepository } from "./guest-invites.repository.js";
 import { answersInReach } from "./guest-reach.js";
+import { GuestStandings } from "./guest-standings.service.js";
 
 /** How many people come to each function of a wedding, and what they need (TW-52, D-359). */
 @Injectable()
 export class GuestHeadcounts {
   constructor(
     private readonly records: WeddingRecords,
-    private readonly functions: GuestInvitesRepository,
+    private readonly standings: GuestStandings,
     private readonly counts: GuestHeadcountRepository,
   ) {}
 
   async get(principal: Principal, access: Access, projectId: string): Promise<GuestHeadcount> {
     await this.records.require(principal, access, projectId);
-    const [functions, answers, totals] = await Promise.all([
-      this.functions.functions(projectId),
-      this.counts.answers([projectId]),
+    const [functions, totals] = await Promise.all([
+      this.standings.onWedding(projectId),
       this.counts.totals([projectId]),
     ]);
-    return {
-      functions: functions.map((fn) => functionHeadcountOf(toCountedFunction(fn), answers)),
-      ...totals,
-    };
+    return { functions, ...totals };
   }
 
   /** Whoever may read what guests need still has to read who comes: it says both. */

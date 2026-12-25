@@ -12,7 +12,7 @@ import { PrincipalRepository } from "../../policy/principal.repository.js";
 import { WeddingApprovers } from "../../policy/wedding-approvers.js";
 import { weddingAccess } from "../../policy/wedding-state.js";
 import { ConfigService } from "../admin/config/config.service.js";
-import { chosenDay, usualDay } from "./approval-days.js";
+import { chosenDay, usualDay, type LateWords } from "./approval-days.js";
 import { ApprovalsRepository } from "./approvals.repository.js";
 
 /** What the family is asked, for one exact version of a record. */
@@ -36,6 +36,8 @@ export interface ApprovalTerms {
 interface AskDays {
   readonly answerBy?: string | undefined;
   readonly lastDay: Date | null;
+  /** What is said of a day after it, for a record that is no offer. */
+  readonly late?: LateWords;
 }
 
 /** What ends an approval, and the ones it ends. */
@@ -98,7 +100,7 @@ export class ApprovalRequests {
   async terms(
     projectId: string,
     recordType: ApprovalRecordType,
-    { answerBy, lastDay }: AskDays,
+    { answerBy, lastDay, late }: AskDays,
     now: Date = new Date(),
   ): Promise<ApprovalTerms> {
     const usual = await this.usualTerms(recordType, lastDay, now);
@@ -110,7 +112,7 @@ export class ApprovalRequests {
       throw errors.conflict(approvers === 0 ? NOBODY_YET : TOO_FEW);
     }
     if (answerBy === undefined) return usual;
-    return { ...usual, answerBy: chosenDay(answerBy, lastDay, now) };
+    return { ...usual, answerBy: chosenDay(answerBy, lastDay, now, late) };
   }
 
   /** The settings' own terms, for a question the family already had before the wedding was made. */

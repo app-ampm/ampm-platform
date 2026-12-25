@@ -10,13 +10,22 @@ export interface FunctionStanding {
   readonly headcount: FunctionHeadcount;
 }
 
-/** How the guests of several weddings answered, for a report over them (§5.16, D-377). */
+/** How the guests of a wedding, or of several, answered: for the headcount, a menu and a report (§5.16, D-377). */
 @Injectable()
 export class GuestStandings {
   constructor(
     private readonly invites: GuestInvitesRepository,
     private readonly counts: GuestHeadcountRepository,
   ) {}
+
+  /** Every function of a wedding that goes ahead with its numbers, the soonest first. */
+  async onWedding(projectId: string): Promise<FunctionHeadcount[]> {
+    const [functions, answers] = await Promise.all([
+      this.invites.functions(projectId),
+      this.counts.answers([projectId]),
+    ]);
+    return functions.map((fn) => functionHeadcountOf(toCountedFunction(fn), answers));
+  }
 
   /** The first `most` functions of these weddings, one wedding after the other, each with its numbers. */
   async functions(projectIds: readonly string[], most: number): Promise<FunctionStanding[]> {

@@ -31,15 +31,15 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
-| L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
+| L — Menus and food service | 4 | 35 | 17 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **136** | **1487** | **577** | **631** | **156** |
+| **Total** | **136** | **1491** | **579** | **628** | **156** |
 
-Fields by visibility class: INTERNAL 636, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 643, CLIENT 595, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1883,7 +1883,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `city` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
 | `country` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
 | `is_group_primary` | exactly one per household; passed on, never only taken away |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
-| `dietary_preference` | one of the listed options; (GP-24) | veg, non_veg, jain, vegan, eggetarian, other | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | Feeds menu headcounts |
+| `dietary_preference` | one of the listed options; (GP-24) | veg, non_veg, jain, vegan, eggetarian, other | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | Counted into the numbers of each function the guest comes to (D-359, D-378) |
 | `allergies_text` | up to 2,000 characters from the team; a guest adds up to 500 |  | RG (a); GU for the own row | SENSITIVE-GUEST | Optional | Hospitality dietary request; never exported, never in the history |
 | `accessibility_needs` | up to 2,000 characters from the team; a guest adds up to 500 |  | RG (a); GU for the own row | SENSITIVE-GUEST | Optional | Hospitality support request; never exported, never in the history |
 | `special_requests` | text, up to 10,000 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
@@ -1902,7 +1902,7 @@ Created at stage: **Guest operations (on invite)** · Default editor: RG (a); PM
 | `guest_id` (FK) | references guests |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | — |
 | `function_id` (FK) | references functions |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | — |
 | `is_invited` | true or false |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | Only invited functions appear in the RSVP portal |
-| `status` | one of the listed options | no_response, attending, not_attending, tentative | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | Recalculates function totals and menu headcounts; flags room allocations and transfers for the guest (SPEC §8) |
+| `status` | one of the listed options | no_response, attending, not_attending, tentative | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | Moves the function's numbers, and its menu's, at the next read; flags room allocations and transfers for the guest (SPEC §8) |
 | `responded_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `response_source` | one of the listed options | self_service, ampm_call, client, import | SYS | INTERNAL | System | — |
 | `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
@@ -2180,18 +2180,20 @@ Created at stage: **Live** · Default editor: HL (a); PM (a); SA · Default visi
 
 ### `menus`
 
-Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default visibility: CLIENT when client_visible
+Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default visibility: CLIENT when client_visible · one menu of one function; a wedding keeps 60 at most (D-378)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); VC (a); SA | CLIENT when client_visible | At creation | — |
-| `function_id` (FK) | references functions |  | PM (a); VC (a); SA | CLIENT when client_visible | At creation | — |
-| `title` | string, up to 255 characters |  | PM (a); VC (a); SA | CLIENT | At creation | — |
-| `caterer_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); VC (a); SA | CLIENT when client_visible | Optional | — |
+| `function_id` (FK) | a function of the same wedding that goes ahead; fixed once the family was shown the menu |  | PM (a); VC (a); SA | CLIENT when client_visible | At creation | — |
+| `title` | up to 255 characters |  | PM (a); VC (a); SA | CLIENT | At creation | — |
 | `service_style` | one of the listed options | buffet, plated, live_counters, mixed | PM (a); VC (a); SA | CLIENT when client_visible | At creation | — |
-| `status` | one of the listed options | draft, shared, approved, final | PM (a); VC (a); SA | CLIENT when client_visible | At creation | approved when the current version is approved; final freezes the guaranteed headcount |
-| `client_visible` | true or false |  | PM (a); VC (a); SA | CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `caterer_assignment_id` (FK) | a vendor of the same wedding who was neither declined nor taken off |  | PM (a); VC (a); SA | INTERNAL | Optional | Empty when the hotel cooks |
+| `plate_price` | numeric(14,2), not below zero |  | Whoever changes the wedding's budget | INTERNAL | Optional | — |
+| `budget_line_id` (FK) | a line of the same wedding that the editor may read |  | Whoever changes the wedding's budget | INTERNAL | Optional | — |
+| `status` | one of the listed options | draft, review, approved, closed | System; PM (a) and SA put it away and bring it back | CLIENT when client_visible | At creation | Worked out from its versions (D-378) |
+| `client_visible` | true or false |  | SYS | CLIENT when client_visible | Optional | True while the family may see a version of it and it is not put away |
 
 ### `menu_versions`
 
@@ -2202,40 +2204,42 @@ Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default 
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when shared | System | — |
 | `menu_id` (FK) | references menus |  | PM (a); VC (a); SA | CLIENT when shared | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | PM (a); VC (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
-| `status` | one of the listed options | draft, shared, revision_requested, approved, superseded | PM (a); VC (a); SA | CLIENT when shared | At creation | shared notifies approvers; approved locks the version; superseded on the next version |
-| `submitted_by` (FK) | references users |  | SYS (acting user) | CLIENT when shared | At creation | — |
-| `submitted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
-| `document_id` (FK) | references see data model |  | PM (a); VC (a); SA | CLIENT when shared | Optional | — |
-| `notes` | text, up to 10,000 characters |  | PM (a); VC (a); SA | CLIENT when shared | Optional | — |
+| `summary` | up to 2,000 characters |  | PM (a); VC (a); SA | CLIENT | Optional | — |
+| `status` | one of the listed options | draft, shared, revision_requested, approved, rejected, superseded, withdrawn | SYS | CLIENT when shared | At creation | shared asks the approvers, until the function's own day at the latest; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-378) |
+| `shared_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `shared_by` (FK) | set exactly with shared_at |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | one approval for each version |  | SYS | INTERNAL | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
+| `decided_by` (FK) | references users |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
 ### `menu_items`
 
-Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default visibility: CLIENT
+Created at stage: **Planning** · Default editor: PM (a); VC (a); SA · Default visibility: CLIENT · one dish; a draft's are written anew when it changes, 150 at most over 20 courses
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `menu_version_id` (FK) | references menu_versions |  | PM (a); VC (a); SA | CLIENT | At creation | — |
-| `course` | string, up to 255 characters |  | PM (a); VC (a); SA | CLIENT | At creation | — |
-| `name` | string, up to 255 characters |  | PM (a); VC (a); SA | CLIENT | At creation | — |
-| `description` | text, up to 10,000 characters |  | PM (a); VC (a); SA | CLIENT | Optional | — |
-| `dietary_tags_json` | subset of veg, jain, vegan, gluten_free, contains_nuts |  | PM (a); VC (a); SA | CLIENT | Optional | Headcount categories |
+| `sort_order` | integer, 0 or more; unique within its parent |  | SYS | CLIENT | Optional | The place in the menu as it was sent, through all its courses |
+| `course` | up to 80 characters; each course once |  | PM (a); VC (a); SA | CLIENT | At creation | — |
+| `name` | up to 120 characters |  | PM (a); VC (a); SA | CLIENT | At creation | — |
+| `description` | up to 200 characters |  | PM (a); VC (a); SA | CLIENT | Optional | — |
+| `food` | veg or non_veg; a dish with egg in it is non_veg | veg, non_veg | PM (a); VC (a); SA | CLIENT | At creation | — |
+| `marks` | subset of jain, vegan, gluten_free, contains_nuts, each once; no jain or vegan on a dish that is not vegetarian |  | PM (a); VC (a); SA | CLIENT | Optional | — |
 | `is_live_counter` | true or false |  | PM (a); VC (a); SA | CLIENT | Optional | — |
-| `sort_order` | integer, 0 or more; unique within its parent |  | PM (a); VC (a); SA | CLIENT | Optional | — |
 
 ### `menu_headcounts`
 
-Created at stage: **System** · Default editor: SYS; guaranteed_count by PM (a) · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-24
+Created at stage: **Planning (given to the hotel, slice 4d)** · Default editor: PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-24 · what was told, as it was told; the expected numbers are counted from the guests' answers and stored nowhere (D-378)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `menu_version_id` (FK) | references menu_versions |  | SYS; guaranteed_count by PM (a) | INTERNAL | At creation | — |
-| `dietary_category` | string, up to 255 characters |  | SYS; guaranteed_count by PM (a) | INTERNAL | At creation | — |
-| `expected_count` | integer, 0 or more; from attendance and dietary preference (A-7) |  | SYS | INTERNAL | At creation | Recalculated on attendance or dietary change |
-| `guaranteed_count` | integer, 0 or more; the number given to the caterer |  | PM (a) | INTERNAL | Optional | Frozen when sent to the caterer; difference reported |
-| `calculated_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `function_id` (FK) | references functions |  | PM (a); SA | INTERNAL | At creation | — |
+| `dietary_category` | string, up to 255 characters |  | PM (a); SA | INTERNAL | At creation | — |
+| `guaranteed_count` | integer, 0 or more |  | PM (a); SA | INTERNAL | At creation | Never moved by an answer; the difference since is reported |
+| `given_at` | timestamp (UTC) |  | SYS | INTERNAL | At creation | — |
+| `given_by` (FK) | references users |  | SYS | INTERNAL | At creation | — |
 
 ---
 
