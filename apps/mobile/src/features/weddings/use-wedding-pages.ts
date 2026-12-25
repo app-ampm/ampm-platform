@@ -1,0 +1,42 @@
+import type { WeddingProjectStaffView } from "@ampm/core";
+
+import { useApprovalPermissions } from "@/features/wedding-approvals/use-approval-permissions";
+import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
+import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
+import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
+import { useFilePermissions } from "@/features/wedding-files/use-file-permissions";
+import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
+import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
+import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
+import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
+import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
+
+import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
+import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
+import type { WeddingSection } from "./wedding-here";
+import { WEDDING_PAGES, type WeddingPage } from "./wedding-pages";
+
+/**
+ * The pages of a wedding this person may open, in the menu's order (Admin-Members). However they are drawn, a list,
+ * chips, tiles or tabs, they are these.
+ *
+ *   useWeddingPages(wedding).map(({ label }) => label); // ["Overview", "Functions", "People", …]
+ */
+export function useWeddingPages(wedding: WeddingProjectStaffView): readonly WeddingPage[] {
+  const canOpen: Readonly<Record<WeddingSection, boolean>> = {
+    overview: true,
+    functions: useFunctionPermissions(wedding).canOpen,
+    designs: useDesignPermissions(wedding).canOpen,
+    vendors: useVendorOptionPermissions(wedding).canOpen,
+    budget: useBudgetPermissions(wedding).canOpen,
+    invitations: useInvitationPermissions(wedding).canOpen,
+    contracts: useContractPermissions(wedding).canOpen,
+    payments: usePaymentPermissions(wedding).canOpen,
+    requests: useWeddingRequestPermissions(wedding).canOpen,
+    approvals: useApprovalPermissions(wedding).canOpen,
+    files: useFilePermissions(wedding).canOpen,
+    people: useWeddingPeoplePermissions(wedding).canOpen,
+    hotels: useWeddingPlacesPermissions(wedding).canOpen,
+  };
+  return WEDDING_PAGES.filter(({ value }) => canOpen[value]);
+}

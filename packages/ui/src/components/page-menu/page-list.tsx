@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View, type LayoutChangeEvent } from "react-nativ
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
-import { pagePress } from "../link/page-press";
+import { pagePress, type PressTarget } from "../link/page-press";
 import { NavRailMore } from "../nav-rail/nav-rail-more";
 import { useRailScroll, type RailSlot } from "../nav-rail/use-rail-scroll";
 import { SCROLL_THROTTLE_MS } from "../segmented-control/use-scroll-strip";
@@ -13,12 +13,20 @@ import { PageCounts, spokenPage } from "./page-menu-counts";
 import {
   pageListGroupStyles,
   pageListHeaderStyles,
+  pageListNameStyles,
   pageListRowStyles,
   pageListStyles,
 } from "./page-menu.styles";
 import type { PageMenuItem, PageMenuProps } from "./page-menu.types";
 
+/** The list one step up: "All weddings", over the pages of one of them. */
+export interface PageListParent extends PressTarget {
+  readonly label: string;
+}
+
 export interface PageListProps extends PageMenuProps {
+  /** For the pages of one record: the way back to them all, over its name. */
+  readonly parent?: PageListParent | undefined;
   /** Shows the button that hides the list, for a page that wants the room; called when pressed. */
   readonly onHide?: (() => void) | undefined;
 }
@@ -108,11 +116,60 @@ function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
   );
 }
 
+function PlaceName({ children }: { readonly children: string }) {
+  return (
+    <Text weight="extrabold" numberOfLines={2} className="shrink text-lg">
+      {children}
+    </Text>
+  );
+}
+
+/** The place's name, or the way back to all of its records over the name of the one that is open. */
+function ListHeader({
+  place,
+  parent,
+  onHide,
+  testID,
+}: Pick<PageListProps, "place" | "parent" | "onHide" | "testID">) {
+  const hide = onHide ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="panel-close"
+      accessibilityLabel={uiCopy.pageMenu.hide}
+      onPress={onHide}
+      testID={part(testID, "hide")}
+    />
+  ) : null;
+  if (!parent) {
+    return (
+      <View className={pageListHeaderStyles}>
+        <PlaceName>{place}</PlaceName>
+        {hide}
+      </View>
+    );
+  }
+  const { label, ...up } = parent;
+  return (
+    <>
+      <View className={pageListHeaderStyles}>
+        <Button variant="link" size="sm" icon="arrow-left" {...up} testID={part(testID, "parent")}>
+          {label}
+        </Button>
+        {hide}
+      </View>
+      <View className={pageListNameStyles}>
+        <PlaceName>{place}</PlaceName>
+      </View>
+    </>
+  );
+}
+
 /**
  * The second step of the team's menu on a wide window: the pages of the place that is open, beside the narrow
  * rail of places. Presentational: the app passes the pages the person's role opens and navigates in
  * `onSelect`. Longer than the window, it opens with the page that shows in view and has an arrow at each end that
- * hides some, as the rail has.
+ * hides some, as the rail has. For one record's pages, `parent` is the way back to all of them.
  *
  *   <PageList
  *     place="Clients"
@@ -122,7 +179,7 @@ function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
  *     onHide={() => setHidden(true)}
  *   />
  */
-export function PageList({ place, onHide, className, testID, ...rows }: PageListProps) {
+export function PageList({ place, parent, onHide, className, testID, ...rows }: PageListProps) {
   return (
     <View
       role="navigation"
@@ -130,21 +187,7 @@ export function PageList({ place, onHide, className, testID, ...rows }: PageList
       className={cn(pageListStyles, className)}
       testID={testID}
     >
-      <View className={pageListHeaderStyles}>
-        <Text weight="extrabold" numberOfLines={1} className="shrink text-lg">
-          {place}
-        </Text>
-        {onHide ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="panel-close"
-            accessibilityLabel={uiCopy.pageMenu.hide}
-            onPress={onHide}
-            testID={part(testID, "hide")}
-          />
-        ) : null}
-      </View>
+      <ListHeader place={place} parent={parent} onHide={onHide} testID={testID} />
       <PageRows {...rows} testID={testID} />
     </View>
   );

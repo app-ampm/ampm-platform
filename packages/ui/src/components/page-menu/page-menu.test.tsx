@@ -50,6 +50,20 @@ describe("PageList", () => {
   });
 });
 
+describe("PageList of one record", () => {
+  it("has the way back to them all over its name", async () => {
+    const onPress = jest.fn();
+    const list = { place: "Ananya and Kabir", pages: PAGES, activeKey: "/users" };
+    await renderWithProviders(
+      <PageList {...list} onSelect={jest.fn()} parent={{ label: "All weddings", onPress }} />,
+    );
+    expect(screen.getByLabelText("Pages of Ananya and Kabir")).toBeOnTheScreen();
+    expect(screen.getByText("Ananya and Kabir")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "All weddings" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("PageChips", () => {
   const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo");
   beforeEach(() => scrollTo.mockReset().mockImplementation(() => undefined));
@@ -82,5 +96,14 @@ describe("PageChips", () => {
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ x: 250 }));
     await rerender(chips("/account"));
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ x: 0 }));
+  });
+
+  it("keeps the open page in view when a count makes the row longer", async () => {
+    await renderWithProviders(chips("/users"));
+    await fireEvent(screen.getByTestId("p-row"), "layout", layout(0, 0, 200, 52));
+    await fireEvent(screen.getByTestId("p-/users"), "layout", layout(300, 4, 100, 44));
+    scrollTo.mockClear();
+    await fireEvent(screen.getByTestId("p-row"), "contentSizeChange", 400, 52);
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ x: 250 }));
   });
 });

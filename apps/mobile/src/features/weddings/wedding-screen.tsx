@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 
-import { useWedding } from "@ampm/api-client";
+import { useMe, useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import {
   Button,
@@ -28,6 +28,7 @@ import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
 import { WeddingRequests } from "@/features/wedding-requests/wedding-requests";
 import { WeddingVendors } from "@/features/wedding-vendors/wedding-vendors";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -38,9 +39,10 @@ import { WeddingMoveSheet } from "./wedding-move-sheet";
 import type { WeddingVerb } from "./wedding-moves";
 import { WeddingOverview } from "./wedding-overview";
 import { WeddingPeople } from "./wedding-people";
+import type { WeddingSection } from "./wedding-here";
 import { WeddingPlaces } from "./wedding-places";
-import { WeddingTabs, type WeddingSection } from "./wedding-tabs";
-import { WEDDING_NOT_FOUND, weddingEditHref } from "./weddings.format";
+import { WeddingTabs } from "./wedding-tabs";
+import { WEDDING_NOT_FOUND, weddingEditHref, weddingHref } from "./weddings.format";
 
 const BACK_LABEL = "Back to weddings";
 /** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
@@ -53,7 +55,7 @@ interface WeddingPageProps {
   readonly onMove: (verb: WeddingVerb) => void;
 }
 
-/** What the open tab holds. */
+/** What the open page holds. */
 function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBar">) {
   if (section === "people") return <WeddingPeople wedding={wedding} />;
   if (section === "functions") return <WeddingFunctions wedding={wedding} />;
@@ -111,8 +113,34 @@ function PhoneHeading({ wedding, onMove }: Omit<WeddingPageProps, "tabBar" | "se
   );
 }
 
-/** A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). */
-function PhoneWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
+/** Another of the wedding's pages on a phone with the team's new menu, which has them all in the row over it. */
+function PhonePart({ wedding, section, tabBar, onMove }: WeddingPageProps) {
+  const back = useBackTo(weddingHref(wedding.id));
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        <ScreenHeader
+          title={wedding.name}
+          onBack={back}
+          backLabel="Back to the wedding"
+          badge={<WeddingChip wedding={wedding} />}
+        />
+      }
+      testID="wedding"
+    >
+      <WeddingBody wedding={wedding} section={section} onMove={onMove} />
+    </Screen>
+  );
+}
+
+/**
+ * A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). The old menu's
+ * tabs are on every page of it; the new one has the other pages as tiles, among what the Overview holds.
+ */
+function PhonePicture({ wedding, section, tabBar, onMove }: WeddingPageProps) {
+  const hasTabs = use(TeamLookContext) === null;
   const back = useBackTo("/weddings");
   return (
     <PicturePage
@@ -140,10 +168,15 @@ function PhoneWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
       testID="wedding"
     >
       <PhoneHeading wedding={wedding} onMove={onMove} />
-      <WeddingTabs wedding={wedding} section={section} />
+      {hasTabs ? <WeddingTabs wedding={wedding} section={section} /> : null}
       <WeddingBody wedding={wedding} section={section} onMove={onMove} />
     </PicturePage>
   );
+}
+
+function PhoneWedding(props: WeddingPageProps) {
+  const isPart = use(TeamLookContext) !== null && props.section !== "overview";
+  return isPart ? <PhonePart {...props} /> : <PhonePicture {...props} />;
 }
 
 function WideWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
@@ -179,14 +212,14 @@ function WeddingLoading() {
 
 export interface WeddingScreenProps {
   readonly projectId: string;
-  /** The tab this page is: Overview unless it says otherwise. */
+  /** The page of it this is: Overview unless it says otherwise. */
   readonly section?: WeddingSection | undefined;
   readonly tabBar?: ReactNode;
 }
 
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
- * where it stands, with what can be done about that (D-307), then its parts as tabs: what is known of it,
+ * where it stands, with what can be done about that (D-307), then its parts, a page each: what is known of it,
  * its functions (TW-34), its designs (TW-40), its vendors (TW-38), its budget (TW-36), its invitations (TW-41),
  * its contracts (D-324), its payments (TW-82), what the family asks (TW-42) and is asked to decide (TW-43), its files
  * (TW-44), the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
@@ -195,12 +228,14 @@ export interface WeddingScreenProps {
  */
 export function WeddingScreen({ projectId, section = "overview", tabBar }: WeddingScreenProps) {
   const wedding = useWedding(projectId);
+  // How the page is laid out depends on who is signed in, so it waits for both.
+  const isKnown = !useMe().isPending;
   const back = useBackTo("/weddings");
   const goToSignIn = useGoToSignIn();
   const isWide = useLayoutAt("md");
   // Asked here, over either page, so turning a phone on its side keeps what is typed.
   const [verb, setVerb] = useState<WeddingVerb | null>(null);
-  if (wedding.data) {
+  if (wedding.data && isKnown) {
     const Page = isWide ? WideWedding : PhoneWedding;
     return (
       <>
