@@ -74,6 +74,15 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries?assignee=me");
   });
 
+  it("goes back to the Inbox's list of everyone when it was opened there", async () => {
+    await renderWithApi(
+      <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} stage="waiting" isFromInbox />,
+      () => new Promise<Response>(() => {}),
+    );
+    await fireEvent.press(screen.getByLabelText("Back to the inbox"));
+    expect(mockDismissTo).toHaveBeenCalledWith("/inbox");
+  });
+
   it("heads the page with the hotel, who it is for and when, who holds it and where it stands", async () => {
     setToday("2026-11-06T09:12:00.000Z");
     await renderDetail(enquiryFetch(detailFixture()));

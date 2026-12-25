@@ -104,8 +104,12 @@ describe("the Inbox's list of everyone who waits", () => {
   });
 
   it.each([
-    ["chat", /^inbox-chat-/, { pathname: "/chat/[id]", params: { id: LATE_CHAT.id } }],
-    ["enquiry", /^inbox-enquiry-/, `/enquiries/${ENQUIRY_ID}?stage=waiting`],
+    [
+      "chat",
+      /^inbox-chat-/,
+      { pathname: "/chat/[id]", params: { id: LATE_CHAT.id, from: "inbox" } },
+    ],
+    ["enquiry", /^inbox-enquiry-/, `/enquiries/${ENQUIRY_ID}?stage=waiting&from=inbox`],
     [
       "request",
       `inbox-request-${PARKING.id}`,

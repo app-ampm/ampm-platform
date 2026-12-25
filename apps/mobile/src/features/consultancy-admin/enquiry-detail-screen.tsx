@@ -5,8 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { Screen, useLayoutAt } from "@ampm/ui";
 
+import { BACK_TO_INBOX } from "@/navigation/from-inbox";
+import { INBOX } from "@/navigation/staff-area-list";
+
 import { EnquiriesHeader } from "./enquiries-header";
 import { EnquiriesSplit } from "./enquiries-split";
+import type { WayBack } from "./enquiry-frame";
+import { BACK_TO_QUEUE } from "./enquiry-heading";
 import { EnquiryPane } from "./enquiry-pane";
 import { EnquiryQueuePanel } from "./enquiry-queue-panel";
 import { queueHref, type QueueFilter, type QueueStage } from "./queue-filter";
@@ -17,6 +22,8 @@ export interface StaffEnquiryDetailScreenProps {
   readonly stage?: QueueStage | null;
   /** The queue's owner filter, carried the same way. */
   readonly assignee?: HotelEnquiryAssigneeFilter | null;
+  /** Opened from the Inbox's Everything, where the arrow goes back to. */
+  readonly isFromInbox?: boolean | undefined;
 }
 
 /**
@@ -31,12 +38,15 @@ export function StaffEnquiryDetailScreen({
   enquiryId,
   stage = null,
   assignee = null,
+  isFromInbox = false,
 }: StaffEnquiryDetailScreenProps) {
   const isSplit = useLayoutAt("lg");
   const isPhone = !useLayoutAt("md");
   const router = useRouter();
   const filter: QueueFilter = { stage, assignee };
-  const onBack = (): void => router.dismissTo(queueHref(stage, assignee));
+  const back: WayBack = isFromInbox
+    ? { onPress: () => router.dismissTo(INBOX), label: BACK_TO_INBOX }
+    : { onPress: () => router.dismissTo(queueHref(stage, assignee)), label: BACK_TO_QUEUE };
   return (
     <Screen
       width="wide"
@@ -47,7 +57,7 @@ export function StaffEnquiryDetailScreen({
       <EnquiriesSplit queue={isSplit ? <EnquiryQueuePanel openId={enquiryId} {...filter} /> : null}>
         {/* Keyed: choosing another enquiry beside the list starts its page afresh (no draft carried
             over); crossing 1024 changes no key, so a draft stays. */}
-        <EnquiryPane key={enquiryId} enquiryId={enquiryId} onBack={isSplit ? undefined : onBack} />
+        <EnquiryPane key={enquiryId} enquiryId={enquiryId} back={isSplit ? undefined : back} />
       </EnquiriesSplit>
       <PhoneFoot isPhone={isPhone} />
     </Screen>

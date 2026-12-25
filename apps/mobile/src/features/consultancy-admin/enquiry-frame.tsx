@@ -4,13 +4,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Row } from "@ampm/ui";
 
-import { BACK_TO_QUEUE } from "./enquiry-heading";
+/** The round button back to the list the enquiry was opened from, and what a screen reader calls it. */
+export interface WayBack {
+  readonly onPress: () => void;
+  readonly label: string;
+}
 
 export interface EnquiryFrameProps {
   /** Fills the space behind the controls: give it `absolute inset-0`. */
   readonly picture: ReactNode;
   /** The round back button over the picture; none beside the list at a desk. */
-  readonly onBack?: (() => void) | undefined;
+  readonly back?: WayBack | undefined;
   /** On a phone, over the picture at the right: where the enquiry stands. */
   readonly chip?: ReactNode;
   readonly children: ReactNode;
@@ -23,20 +27,20 @@ export interface EnquiryFrameProps {
  * sheet that laps over its foot (Team-Enquiry). One tree at every width, so what is open or half typed
  * inside it stays when the window crosses 768 or 1024.
  */
-export function EnquiryFrame({ picture, onBack, chip, children, testID }: EnquiryFrameProps) {
+export function EnquiryFrame({ picture, back, chip, children, testID }: EnquiryFrameProps) {
   const insets = useSafeAreaInsets();
   return (
     <View className="md:overflow-hidden md:rounded-3xl md:bg-surface-elevated" testID={testID}>
-      <View className="overflow-hidden" style={{ paddingTop: onBack ? insets.top : 0 }}>
+      <View className="overflow-hidden" style={{ paddingTop: back ? insets.top : 0 }}>
         {picture}
         <Row justify="between" align="start" className="h-48 px-4.5 pt-2 md:h-40 md:px-7 md:pt-5">
-          {onBack ? (
+          {back ? (
             <Button
               variant="paper"
               size="sm"
               icon="arrow-left"
-              accessibilityLabel={BACK_TO_QUEUE}
-              onPress={onBack}
+              accessibilityLabel={back.label}
+              onPress={back.onPress}
             />
           ) : null}
           {chip}

@@ -9,19 +9,14 @@ import {
 } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
 
-import {
-  consoleHref,
-  isOverdue,
-  rowMessage,
-  waitLabel,
-} from "@/features/chat-console/console.format";
+import { isOverdue, rowMessage, waitLabel } from "@/features/chat-console/console.format";
 import {
   enquiryClientTitle,
   holderName,
 } from "@/features/consultancy-admin/consultancy-admin.format";
 import { stayLine } from "@/features/consultancy-admin/enquiry-signal";
-import { enquiryHref } from "@/features/consultancy-admin/queue-filter";
 import { firstNameOf, teamRequestHref } from "@/features/wedding-requests/queue.format";
+import { FROM_INBOX } from "@/navigation/from-inbox";
 
 /*
  * What waits for AMPM, of every kind, as one row each (docs/planning/team-dashboard-plan.md §4). Pure: the clock and
@@ -88,7 +83,7 @@ export function chatItem(
     holder: heldBy(chat.assignee?.id, chat.assignee?.name, readerId),
     since: chat.lastMessageAt,
     isLate: isOverdue(chat, now, alertMinutes),
-    href: consoleHref("waiting", chat.id),
+    href: { pathname: "/chat/[id]", params: { id: chat.id, from: FROM_INBOX } },
   };
 }
 
@@ -107,7 +102,7 @@ export function enquiryItem(
     holder: heldBy(enquiry.assignedUserId, holderName(enquiry), readerId),
     since: enquiry.submittedAt ?? enquiry.createdAt,
     isLate: false,
-    href: enquiryHref(enquiry.id, "waiting"),
+    href: `/enquiries/${enquiry.id}?stage=waiting&from=${FROM_INBOX}`,
   };
 }
 

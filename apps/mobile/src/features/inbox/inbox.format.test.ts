@@ -37,7 +37,7 @@ describe("a row of the inbox", () => {
       line: "Is March free?",
       holder: null,
       isLate: true,
-      href: { pathname: "/chat/[id]", params: { id: waiting.id } },
+      href: { pathname: "/chat/[id]", params: { id: waiting.id, from: "inbox" } },
     });
     expect(chatItem(chat(12), reading).isLate).toBe(false);
     expect(chatItem(chat(41, PRIYA), reading)).toMatchObject({ holder: "Priya", isLate: false });
@@ -53,7 +53,7 @@ describe("a row of the inbox", () => {
     const item = enquiryItem(enquiry, reading);
     expect(item).toMatchObject({ kind: "enquiry", holder: null, isLate: false });
     expect(item.line).toMatch(new RegExp(`^${HOTEL_NAME}, .*guests$`));
-    expect(item.href).toBe(`/enquiries/${enquiry.id}?stage=waiting`);
+    expect(item.href).toBe(`/enquiries/${enquiry.id}?stage=waiting&from=inbox`);
     expect(waitedFor(item, NOW)).toBe("1 d");
   });
 
