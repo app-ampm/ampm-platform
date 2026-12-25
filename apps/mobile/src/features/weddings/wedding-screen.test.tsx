@@ -76,6 +76,20 @@ describe("WeddingScreen", () => {
     });
   });
 
+  it("leads to its guests once the guest list is on, for whoever reads them (D-357)", async () => {
+    const features = ["weddings", "guests"];
+    await renderWithApi(page, weddingsApi(weddingsMe(["RG"], { features })).fetch);
+    await fireEvent.press(await screen.findByTestId("wedding-guests-link"));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: "/guests",
+      params: { wedding: WEDDING_ID },
+    });
+    await screen.unmount();
+    await renderWithApi(page, weddingsApi(weddingsMe(["RG"])).fetch);
+    await screen.findByTestId("wedding-facts");
+    expect(screen.queryByTestId("wedding-guests-link")).toBeNull();
+  });
+
   it("says what is still to settle while it is being set up", async () => {
     const wedding = weddingFixture({ status: "setup", datesTentative: true, primaryHotel: null });
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), answering(wedding)).fetch);

@@ -11,12 +11,32 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { guestOrder, guestsAfter, PLACE } from "./guest-order.js";
 import { listedGuest, type Answers, type ListedGuestRow } from "./guest-rows.js";
 
-/** Every word is in the guest's name, or in their household's. */
+/** Fewer digits than this are in too many numbers to find anybody by. */
+const DIGITS_MIN = 3;
+
+/** Every word is in the guest's name or their household's, or is digits of one of the guest's numbers. */
 function named(search: string): Prisma.GuestWhereInput[] {
   return search.split(/\s+/).map((word) => {
     const like = { contains: word, mode: "insensitive" } as const;
-    return { OR: [{ firstName: like }, { lastName: like }, { household: { name: like } }] };
+    const digits = /^[+\d()-]+$/.test(word) ? word.replace(/\D/g, "") : "";
+    const inNumber = { contains: digits };
+    return {
+      OR: [
+        { firstName: like },
+        { lastName: like },
+        { household: { name: like } },
+        ...(digits.length < DIGITS_MIN ? [] : [{ phone: inNumber }, { whatsappNumber: inNumber }]),
+      ],
+    };
   });
+}
+
+/** The guests a list's filters leave, by what this reader may ask of their answers. */
+export function guestsLeftBy(
+  { side, ...filters }: GuestCountsQuery & Pick<GuestListQuery, "side">,
+  answers: Answers,
+): Prisma.GuestWhereInput {
+  return { AND: [matching(filters, answers), side ? { household: { side } } : {}] };
 }
 
 function matching(filters: GuestCountsQuery, answers: Answers): Prisma.GuestWhereInput {
@@ -44,9 +64,9 @@ export class GuestListRepository {
   async list(
     scope: Prisma.GuestWhereInput,
     answers: Answers,
-    { cursor, limit, side, sort, ...filters }: GuestListQuery,
+    { cursor, limit, sort, ...filters }: GuestListQuery,
   ): Promise<{ rows: ListedGuestRow[]; nextCursor: string | null }> {
-    const and = [scope, matching(filters, answers), side ? { household: { side } } : {}];
+    const and = [scope, guestsLeftBy(filters, answers)];
     if (cursor) {
       const { deletedAt: _standing, ...reached } = scope;
       const place = await this.prisma.guest.findFirst({

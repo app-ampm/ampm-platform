@@ -42,7 +42,7 @@ export class HouseholdsRepository {
     return tx.familyGroup.findFirst({ where: { id, projectId, deletedAt: null }, select: EDITED });
   }
 
-  /** The household with its people, the first of them its main contact. */
+  /** The household with its people, the first of them its main contact; answers them in the order given. */
   async create(
     projectId: string,
     data: HouseholdData,
@@ -55,15 +55,16 @@ export class HouseholdsRepository {
     const now = Date.now();
     const rows = await tx.guest.createManyAndReturn({
       // A moment apart, so they are read back in the order they were typed.
-      data: guests.map((guest, index) => ({
+      data: guests.map(({ functionIds: _askedTo, ...guest }, index) => ({
         ...guest,
         ...by,
         familyGroupId: id,
         isGroupPrimary: index === 0,
         createdAt: new Date(now + index),
       })),
-      select: { id: true },
+      select: { id: true, createdAt: true },
     });
+    rows.sort((one, other) => one.createdAt.getTime() - other.createdAt.getTime());
     return { id, guestIds: rows.map((row) => row.id) };
   }
 

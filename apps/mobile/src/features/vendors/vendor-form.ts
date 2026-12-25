@@ -10,7 +10,7 @@ import {
 
 import { changedEntries, textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 
-import { faultsOf } from "./vendor-faults";
+import { faultsOf } from "@/lib/faults-of";
 
 /*
  * What the form for a vendor holds, checks and sends (TW-61, D-329): the profile every reader has. Who to ring, the

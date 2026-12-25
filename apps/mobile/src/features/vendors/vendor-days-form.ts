@@ -8,7 +8,7 @@ import {
 
 import { changedEntries, textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 
-import { faultsOf } from "./vendor-faults";
+import { faultsOf } from "@/lib/faults-of";
 
 /* What the sheet for a vendor's days holds, checks and sends (TW-61, D-329). No fetching, no rendering. */
 

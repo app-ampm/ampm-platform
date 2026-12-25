@@ -44,7 +44,7 @@ export class HouseholdGuestsRepository {
   async add(
     projectId: string,
     familyGroupId: string,
-    guest: GuestCreateRequest,
+    { functionIds: _askedTo, ...guest }: GuestCreateRequest,
     actorId: string,
     tx: Tx,
   ): Promise<string> {

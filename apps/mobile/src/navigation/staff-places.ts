@@ -80,6 +80,7 @@ const PHONE_TABS = 4;
 
 const READ_WEDDINGS = "projects.wedding_projects.read";
 const KEEPS_VENDORS = "vendors.vendor_profiles_client_fields.update";
+const KEEPS_GUESTS = "guests.family_groups_guests_standard.delete";
 const ADDS_LEADS = "crm.leads.create";
 
 /** Whether someone's work is the weddings they are on, and their tasks: they open those weddings and no others. */
@@ -89,14 +90,16 @@ export function isOnOwnWeddings(me: StaffAccessSource): boolean {
 
 /**
  * What a person's tabs are taken from, the most needed first. Whoever works only on their own weddings
- * has those and their tasks beside Home, and the vendors if they keep them. Anyone else has the inbox, the
+ * has those and their tasks beside Home, and the vendors or the guests if they keep them. Anyone else has the inbox, the
  * desk that is theirs (the clients they bring in, else the hotels, else the money), then the weddings.
  */
 function tabOrder(me: StaffAccessSource): readonly PhoneTab["key"][] {
   const access = staffAccessFor(me);
   if (isOnOwnWeddings(me)) {
     const vendors = access.can(KEEPS_VENDORS) ? (["vendors"] as const) : [];
-    return ["home", "weddings", ...vendors, "tasks", "inbox", "clients", "hotels", "money"];
+    const guests = access.holds(KEEPS_GUESTS) ? (["guests"] as const) : [];
+    const kept = [...guests, ...vendors];
+    return ["home", "weddings", ...kept, "tasks", "inbox", "clients", "hotels", "money"];
   }
   const desks = access.holds(ADDS_LEADS)
     ? (["clients", "hotels", "money"] as const)

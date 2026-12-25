@@ -5,7 +5,7 @@ import { Button, Input, Sheet, Stack } from "@ampm/ui";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { faultsOf } from "./vendor-faults";
+import { faultsOf } from "@/lib/faults-of";
 
 export interface VendorContactSheetProps {
   readonly vendorId: string;

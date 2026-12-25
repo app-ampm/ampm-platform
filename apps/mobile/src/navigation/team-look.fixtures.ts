@@ -1,4 +1,4 @@
-import { TEAM_LOOK_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
+import { GUESTS_FEATURE, TEAM_LOOK_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 
 import { ADMIN } from "./app-chrome.fixtures";
 import type { RecordedRole } from "./staff-menu-record.fixtures";
@@ -16,15 +16,22 @@ export const WINDOWS = {
   desktop: { isWide: true, isDesktop: true, isRailExpanded: true, hasPageList: true },
 } as const satisfies Readonly<Record<string, WindowClass>>;
 
-/** Someone of these roles with the new menu switched on, and weddings too unless they are off. */
+/** Someone of these roles with the new menu switched on, and weddings too unless they are off; guests when asked. */
 export function withTeamLook(
   { roles, customCapabilities = [] }: Pick<RecordedRole, "roles" | "customCapabilities">,
-  { hasWeddings = true }: { readonly hasWeddings?: boolean } = {},
+  {
+    hasWeddings = true,
+    hasGuests = false,
+  }: { readonly hasWeddings?: boolean; readonly hasGuests?: boolean } = {},
 ): MeResponse {
   return {
     ...ADMIN,
     roles: [...roles],
     customCapabilities: [...customCapabilities],
-    features: hasWeddings ? [WEDDINGS_FEATURE, TEAM_LOOK_FEATURE] : [TEAM_LOOK_FEATURE],
+    features: [
+      ...(hasWeddings ? [WEDDINGS_FEATURE] : []),
+      ...(hasGuests ? [GUESTS_FEATURE] : []),
+      TEAM_LOOK_FEATURE,
+    ],
   };
 }

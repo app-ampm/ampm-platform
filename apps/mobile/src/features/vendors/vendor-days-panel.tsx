@@ -9,7 +9,7 @@ import { Panel } from "@/components/panel";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { VendorDaysSheet, type DaysTarget } from "./vendor-days-sheet";
-import { VendorPart } from "./vendor-part";
+import { PartGate } from "@/components/part-gate";
 import { heardLine, vendorDaysWords } from "./vendors.format";
 
 export interface VendorDaysPanelProps {
@@ -103,7 +103,7 @@ export function VendorDaysPanel({ vendorId, canWrite }: VendorDaysPanelProps) {
   const [target, setTarget] = useState<DaysTarget | null>(null);
   const days = useVendorAvailability(vendorId);
   return (
-    <VendorPart title="When they’re free" query={days} testID="vendor-days">
+    <PartGate title="When they’re free" query={days} testID="vendor-days">
       {({ items }) => (
         <Panel
           title="When they’re free"
@@ -129,6 +129,6 @@ export function VendorDaysPanel({ vendorId, canWrite }: VendorDaysPanelProps) {
           <VendorDaysSheet vendorId={vendorId} target={target} onClose={() => setTarget(null)} />
         </Panel>
       )}
-    </VendorPart>
+    </PartGate>
   );
 }

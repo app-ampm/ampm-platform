@@ -11,7 +11,7 @@ import type {
 import { Button, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
-import { VendorPart } from "@/features/vendors/vendor-part";
+import { PartGate } from "@/components/part-gate";
 
 import type { DeliverableTarget } from "./deliverable-form";
 import { DeliverableRow, type DeliverableRowProps } from "./deliverable-row";
@@ -112,8 +112,8 @@ export function DeliveryPanel({ wedding, option }: DeliveryPanelProps) {
   const delivery = useVendorDelivery(wedding.id, option.id, { enabled: canRead });
   if (!canRead) return null;
   return (
-    <VendorPart title={TITLE} query={delivery} testID="vendor-delivery">
+    <PartGate title={TITLE} query={delivery} testID="vendor-delivery">
       {(it) => <LoadedDelivery {...{ wedding, option }} delivery={it} />}
-    </VendorPart>
+    </PartGate>
   );
 }

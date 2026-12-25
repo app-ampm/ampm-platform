@@ -5,9 +5,10 @@ import type { HouseholdGuestRow, HouseholdRow, ListedGuestRow } from "./guest-ro
 /** What the list and the household's page both say of a guest; their answers only to who may read them. */
 function shared(row: ListedGuestRow | HouseholdGuestRow, readsAnswers: boolean) {
   const { isGroupPrimary, attendance } = row;
-  const invitedTo = attendance.map(({ functionId, status, weddingFunction: { name } }) => ({
+  const invitedTo = attendance.map(({ functionId, status, weddingFunction }) => ({
     functionId,
-    name,
+    name: weddingFunction.name,
+    kind: weddingFunction.functionType.typeKey,
     status,
   }));
   return {
@@ -29,7 +30,12 @@ function shared(row: ListedGuestRow | HouseholdGuestRow, readsAnswers: boolean) 
 }
 
 export function toListedGuest(row: ListedGuestRow, readsAnswers: boolean): GuestListItem {
-  return { ...shared(row, readsAnswers), projectId: row.projectId, household: row.household };
+  const { _count, ...household } = row.household;
+  return {
+    ...shared(row, readsAnswers),
+    projectId: row.projectId,
+    household: { ...household, guests: _count.guests },
+  };
 }
 
 function toGuest(row: HouseholdGuestRow, readsAnswers: boolean): Guest {

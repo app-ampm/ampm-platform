@@ -19,7 +19,7 @@ const messages = (parsed: { error?: { issues: { path: PropertyKey[]; message: st
   parsed.error?.issues.map(({ path, message }) => [path.join("."), message]);
 
 describe("a guest, as requests carry one (D-354)", () => {
-  it("needs a first name alone, and is an adult AMPM knows nothing else of", () => {
+  it("needs a first name alone, and is an adult asked to nothing, whom AMPM knows nothing else of", () => {
     expect(guestCreateRequest.parse({ firstName: " Asha " })).toEqual({
       salutation: null,
       firstName: "Asha",
@@ -34,6 +34,7 @@ describe("a guest, as requests carry one (D-354)", () => {
       country: null,
       dietaryPreference: null,
       specialRequests: null,
+      functionIds: [],
     });
     expect(guestCreateRequest.safeParse({ firstName: " " }).success).toBe(false);
   });

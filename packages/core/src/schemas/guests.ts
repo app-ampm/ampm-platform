@@ -38,11 +38,22 @@ export const GUEST_PHONE_REFUSAL = "Enter a full phone number, such as +91 98765
 export const GUEST_EMAIL_REFUSAL = "Enter an email address, such as name@example.com.";
 export const CHILD_AGE_REFUSAL = "Only a child has an age here";
 
+/** A function guests can be asked to: its name, and its kind's key (`mehendi`), which its colour follows. */
+const functionNamed = { name: z.string(), kind: z.string() };
+
 /** A function the guest is invited to, and what they answered. */
 export const guestInvited = z
-  .object({ functionId: uuid, name: z.string(), status: attendanceStatus })
+  .object({ functionId: uuid, ...functionNamed, status: attendanceStatus })
   .strict();
 export type GuestInvited = z.infer<typeof guestInvited>;
+
+/** One of the wedding's functions, for a form that asks who comes to what. */
+export const guestFunction = z.object({ id: uuid, ...functionNamed, date: z.iso.date() }).strict();
+export type GuestFunction = z.infer<typeof guestFunction>;
+
+/** The most functions a guest is asked to in one change. */
+export const GUEST_FUNCTIONS_MAX = 50;
+export const guestFunctionIds = z.array(uuid).max(GUEST_FUNCTIONS_MAX);
 
 const guestFields = {
   id: uuid,
@@ -84,7 +95,14 @@ export const guestListItem = z
     ...guestFields,
     projectId: uuid,
     household: z
-      .object({ id: uuid, name: z.string(), side: guestSide, tier: z.string().nullable() })
+      .object({
+        id: uuid,
+        name: z.string(),
+        side: guestSide,
+        tier: z.string().nullable(),
+        /** How many people are in it. */
+        guests: z.number().int(),
+      })
       .strict(),
   })
   .strict();
@@ -95,7 +113,7 @@ export type GuestPage = z.infer<typeof guestPage>;
 
 const filterFields = {
   projectId: uuid.optional(),
-  /** Words in the guest's name or the household's; every one of them must be there. */
+  /** Words in the guest's name, the household's, or digits of the guest's numbers; every one of them must be there. */
   search: storableText().min(1).max(100).optional(),
   tier: storableText().min(1).max(60).optional(),
   dietaryPreference: dietaryPreference.optional(),
@@ -114,6 +132,13 @@ export const guestListQuery = cursorQuery.extend({
   sort: z.enum(["name", "household"]).default("name"),
 });
 export type GuestListQuery = z.infer<typeof guestListQuery>;
+
+/** Everyone the list's filters leave on one wedding, for a change to all of them at once. */
+export const guestsMatching = z
+  .object({ ...filterFields, side: guestSide.optional() })
+  .omit({ projectId: true })
+  .strict();
+export type GuestsMatching = z.infer<typeof guestsMatching>;
 
 /** The same filters without the side, whose own numbers the counts give. */
 export const guestCountsQuery = z.object(filterFields);
@@ -169,6 +194,8 @@ export const guestCreateRequest = z
     country: writeFields.country.default(null),
     dietaryPreference: writeFields.dietaryPreference.default(null),
     specialRequests: writeFields.specialRequests.default(null),
+    /** What they are asked to from the start; whoever may not ask guests to functions leaves it out. */
+    functionIds: guestFunctionIds.default([]),
   })
   .strict()
   .refine(({ ageBand, age }) => isAgeOfBand(ageBand, age), {

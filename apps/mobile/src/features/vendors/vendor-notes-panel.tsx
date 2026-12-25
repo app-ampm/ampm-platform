@@ -5,7 +5,7 @@ import { Button, InternalPanel, Row, Stack } from "@ampm/ui";
 
 import { VendorNotesFacts } from "./vendor-notes-facts";
 import { VendorNotesSheet } from "./vendor-notes-sheet";
-import { VendorPart } from "./vendor-part";
+import { PartGate } from "@/components/part-gate";
 
 export interface VendorNotesPanelProps {
   readonly vendorId: string;
@@ -22,7 +22,7 @@ export function VendorNotesPanel({ vendorId, canWrite }: VendorNotesPanelProps) 
   const [isEditing, setEditing] = useState(false);
   const notes = useVendorNotes(vendorId);
   return (
-    <VendorPart title="Our notes" query={notes} testID="vendor-notes">
+    <PartGate title="Our notes" query={notes} testID="vendor-notes">
       {(it) => (
         <InternalPanel testID="vendor-notes">
           <Stack gap={3.5}>
@@ -49,6 +49,6 @@ export function VendorNotesPanel({ vendorId, canWrite }: VendorNotesPanelProps) 
           />
         </InternalPanel>
       )}
-    </VendorPart>
+    </PartGate>
   );
 }

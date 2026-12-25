@@ -60,3 +60,6 @@ export * from "./use-client-invitations"; // the family's own view of them (CP-3
 export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's
 export * from "./use-wedding-files"; // its files, whatever each hangs on (TW-44, D-339)
 export * from "./use-client-files"; // what the family opens of them, and its programme as a file (CP-38)
+export * from "./use-guests"; // its guests, in lists, and who is asked to what (phase 3, TW-50)
+export * from "./use-households"; // each household and its people (TW-51)
+export * from "./use-guest-private"; // what few people read of them, and how the wedding asks them

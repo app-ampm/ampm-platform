@@ -1,3 +1,4 @@
+import { errors, type GuestCountsQuery } from "@ampm/core";
 import type { Scope } from "@ampm/policy";
 
 import { recordScope } from "../../db/scoping.js";
@@ -12,10 +13,11 @@ export const GUESTS = "guests.family_groups_guests_standard";
 export const GUEST_NEEDS = "guests.guest_sensitive_fields";
 /** RESTRICTED-NOTES: what only the team reads of a household or a guest. */
 export const GUEST_NOTES = "guests.guest_internal_notes";
-const ATTENDANCE = "guests.attendance";
+/** What a guest is asked to, and what they answered. */
+export const ATTENDANCE = "guests.attendance";
 
 /** A function guests can still come to. */
-const STANDING = { deletedAt: null, status: { not: "cancelled" } } as const;
+export const STANDING = { deletedAt: null, status: { not: "cancelled" } } as const;
 
 /**
  * The guests a grant reaches: those of every wedding, or of the weddings the person is on, and never a demo's.
@@ -45,4 +47,19 @@ export function answersInReach(
   const scope = listReach(principal, `${ATTENDANCE}.read`);
   if (!scope) return null;
   return { ...recordScope(principal, scope).where, isInvited: true, weddingFunction: STANDING };
+}
+
+/**
+ * The answers this person reads, for a list narrowed by them. Asking about answers they may not read would tell them
+ * those answers, so it is refused.
+ */
+export function answersFor(
+  principal: Principal,
+  { functionId, attendance }: Pick<GuestCountsQuery, "functionId" | "attendance">,
+): ReturnType<typeof answersInReach> {
+  const answers = answersInReach(principal);
+  if (answers === null && (functionId !== undefined || attendance !== undefined)) {
+    throw errors.forbidden("You cannot see what guests answered");
+  }
+  return answers;
 }

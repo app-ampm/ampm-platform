@@ -30,6 +30,11 @@ describe("no page out of reach", () => {
   const people = RECORDED_ROLES.flatMap((recorded) => [
     { who: recorded.who, weddings: "on", me: withTeamLook(recorded) },
     { who: recorded.who, weddings: "off", me: withTeamLook(recorded, { hasWeddings: false }) },
+    {
+      who: recorded.who,
+      weddings: "and guests on",
+      me: withTeamLook(recorded, { hasGuests: true }),
+    },
   ]);
 
   it.each(people)("leaves $who two presses from each page, weddings $weddings", ({ me }) => {

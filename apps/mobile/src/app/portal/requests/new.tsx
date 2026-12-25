@@ -1,22 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { clientScreen } from "@/areas/client";
-import { hotelIdsFrom, initialTarget } from "@/features/consultancy/assistance-request.form";
+import type { AssistanceRequestAddress } from "@/features/consultancy/assistance-request-from-address";
 
-const AssistanceRequestScreen = clientScreen("AssistanceRequestScreen");
+const AssistanceRequestFromAddress = clientScreen("AssistanceRequestFromAddress");
 
 /** CP-07: `?hotelId=` (one hotel), `?hotelIds=a,b` (the compare table), `?destinationId=` (help me choose), `?draftId=` (finish a draft). */
 export default function NewRequestRoute() {
-  const params = useLocalSearchParams<{
-    hotelId?: string;
-    hotelIds?: string;
-    destinationId?: string;
-    draftId?: string;
-  }>();
-  const hotelIds = hotelIdsFrom(params.hotelIds, params.hotelId);
-  return (
-    <AssistanceRequestScreen
-      start={{ target: initialTarget(hotelIds, params.destinationId), draftId: params.draftId }}
-    />
-  );
+  const address = useLocalSearchParams<AssistanceRequestAddress>();
+  return <AssistanceRequestFromAddress address={address} />;
 }

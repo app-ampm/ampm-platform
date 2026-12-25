@@ -1,17 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import {
-  errors,
-  type GuestCounts,
-  type GuestCountsQuery,
-  type GuestListQuery,
-  type GuestPage,
-} from "@ampm/core";
+import type { GuestCounts, GuestCountsQuery, GuestListQuery, GuestPage } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { GuestListRepository } from "./guest-list.repository.js";
-import { answersInReach, guestsInScope } from "./guest-reach.js";
-import type { Answers } from "./guest-rows.js";
+import { answersFor, guestsInScope } from "./guest-reach.js";
 import { toListedGuest } from "./guests.view.js";
 
 /**
@@ -39,16 +32,4 @@ export class GuestLists {
   ): Promise<GuestCounts> {
     return this.guests.counts(guestsInScope(principal, scope), answersFor(principal, query), query);
   }
-}
-
-/** The answers the caller reads. Asking the list about answers they may not read would tell them those answers. */
-function answersFor(
-  principal: Principal,
-  { functionId, attendance }: Pick<GuestCountsQuery, "functionId" | "attendance">,
-): Answers {
-  const answers = answersInReach(principal);
-  if (answers === null && (functionId !== undefined || attendance !== undefined)) {
-    throw errors.forbidden("You cannot see what guests answered");
-  }
-  return answers;
 }
