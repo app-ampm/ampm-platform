@@ -6,24 +6,7 @@ import { Button, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { errorMessage } from "./consultancy-admin.form";
 import { staffEnquiryBadge, statusWords } from "./consultancy-admin.format";
-
-/**
- * The legal forward targets per status (the policy matrix §7 graph, role aside — the API still enforces
- * the per-role rule and the data guards, so e.g. →confirmed 409s until the milestones are done). `closed`
- * is split out because it needs an outcome. The first target is the pipeline's next step.
- */
-const NEXT: Record<HotelEnquiryStatus, readonly HotelEnquiryStatus[]> = {
-  draft: ["submitted", "closed"],
-  submitted: ["awaiting_hotel", "proposal_received", "closed"],
-  awaiting_hotel: ["response_received", "proposal_received", "closed"],
-  response_received: ["negotiating", "visit_scheduled", "proposal_received", "closed"],
-  negotiating: ["visit_scheduled", "proposal_received", "closed"],
-  visit_scheduled: ["proposal_received", "closed"],
-  proposal_received: ["client_decision", "closed"],
-  client_decision: ["confirmed", "proposal_received", "closed"],
-  confirmed: ["closed"],
-  closed: [],
-};
+import { useEnquiryMoves } from "./use-can-work-enquiry";
 
 const OUTCOMES: readonly HotelEnquiryOutcome[] = [
   "booked",
@@ -49,50 +32,53 @@ function useEnquiryMove(enquiryId: string): { readonly move: Move; readonly pend
   return { move, pending: transition.isPending };
 }
 
-type Enquiry = Pick<HotelEnquiryStaffView, "id" | "status" | "latestProposal">;
+type Enquiry = Pick<HotelEnquiryStaffView, "id" | "projectId" | "status" | "latestProposal">;
 
 /** Whether the proposal asks more of the team now: its button is then the page's gold one. */
-function isProposalNext({ latestProposal }: Enquiry): boolean {
+function isProposalNext({ latestProposal }: Pick<Enquiry, "latestProposal">): boolean {
   return latestProposal?.status === "draft" || latestProposal?.status === "revision_requested";
 }
 
 /**
- * The buttons that move an enquiry on: the legal moves, the next one first, and a close that asks how it
- * ended. The next move is the page's one gold button unless there is a proposal to send or revise.
- * Nothing once the enquiry is closed.
+ * The buttons that move an enquiry on: the moves open to the reader, the next one first, and a close that
+ * asks how it ended. The next move is the page's one gold button unless there is a proposal to send or
+ * revise. Nothing once the enquiry is closed, or for a role that only reads it.
  */
 export function EnquiryStatusActions({ enquiry }: { readonly enquiry: Enquiry }) {
   const { move, pending } = useEnquiryMove(enquiry.id);
   const [closing, setClosing] = useState(false);
-  const nexts = NEXT[enquiry.status];
+  const nexts = useEnquiryMoves(enquiry);
   if (nexts.length === 0) return null;
+  const onward = nexts.filter((to) => to !== "closed");
   return (
     <Stack gap={3} className="border-t border-subtle pt-3.5">
-      <Text weight="semibold" tone="muted" className="text-sm">
-        Move the enquiry to
-      </Text>
+      {onward.length > 0 ? (
+        <Text weight="semibold" tone="muted" className="text-sm">
+          Move the enquiry to
+        </Text>
+      ) : null}
       <Row gap={2} wrap>
-        {nexts
-          .filter((to) => to !== "closed")
-          .map((to, index) => (
-            <Button
-              key={to}
-              variant={index === 0 && !isProposalNext(enquiry) ? "primary" : "secondary"}
-              size="sm"
-              loading={pending}
-              onPress={() => move(to)}
-            >
-              {staffEnquiryBadge[to].label}
-            </Button>
-          ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={closing}
-          onPress={() => setClosing((open) => !open)}
-        >
-          Close…
-        </Button>
+        {onward.map((to, index) => (
+          <Button
+            key={to}
+            variant={index === 0 && !isProposalNext(enquiry) ? "primary" : "secondary"}
+            size="sm"
+            loading={pending}
+            onPress={() => move(to)}
+          >
+            {staffEnquiryBadge[to].label}
+          </Button>
+        ))}
+        {nexts.includes("closed") ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={closing}
+            onPress={() => setClosing((open) => !open)}
+          >
+            Close…
+          </Button>
+        ) : null}
       </Row>
       {closing ? <CloseOutcomes pending={pending} onClose={move} /> : null}
     </Stack>

@@ -5,16 +5,18 @@ import type { RateCardView } from "@ampm/core";
 
 import { openingSeason } from "./rate-lines.format";
 import type { RateSheet } from "./rate-sheets";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 /**
- * What the Rates tab holds: the hotel's seasons and checks, which season is on the page, and what is open
- * over it. A season that has gone gives way to the opening one.
+ * What the Rates tab holds: the hotel's seasons and checks, which season is on the page, what the person may
+ * do with it, and what is open over it. A season that has gone gives way to the opening one.
  *
  *   const page = useRatesPage(hotelId);
  */
 export function useRatesPage(hotelId: string) {
   const cards = useHotelRateCards(hotelId);
   const checks = useHotelVerifications(hotelId);
+  const { rates, canCheckRates } = useHotelRecordPermissions();
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<RateSheet | null>(null);
   const all = cards.data ?? [];
@@ -23,8 +25,9 @@ export function useRatesPage(hotelId: string) {
     cards,
     checks,
     card,
+    can: rates,
     /** A season still to check, or one that turned old, may be marked as checked. */
-    canCheck: card?.status === "draft" || card?.status === "stale",
+    canCheck: canCheckRates && (card?.status === "draft" || card?.status === "stale"),
     choose: setChosenId,
     show: ({ id }: RateCardView): void => setChosenId(id),
     sheet,

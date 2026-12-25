@@ -14,6 +14,7 @@ import { ProposalThread } from "../consultancy/proposal-thread";
 import { isThreadOpen } from "../consultancy/proposal.format";
 import { OpenLinkButton } from "../hotels-admin/open-link-button";
 import { errorMessage } from "./consultancy-admin.form";
+import { useProposalAccess } from "./use-record-access";
 
 const LIMIT_MB = MAX_DOCUMENT_UPLOAD_BYTES / (1024 * 1024);
 /** The staff row of client-visible comments; Hotel holds it for hotel threads (permission matrix §5.9). */
@@ -76,17 +77,17 @@ function AttachButton({ proposal }: ProposalProps) {
 
 /**
  * The proposal document AMPM prepares for a version (CP-10, D-228): attached or replaced while the
- * version is a draft (a PDF or an image), then opened by anyone who reads proposals through a
+ * version is a draft (a PDF or an image) by who may correct it, then opened by anyone who reads proposals through a
  * 15-minute link. A shared version's document never changes.
  */
 export function ProposalDocumentControls({ proposal }: ProposalProps) {
   const link = useProposalDocumentLink("staff");
-  const isDraft = proposal.status === "draft";
+  const canAttach = useProposalAccess().canUpdate && proposal.status === "draft";
   const hasDocument = proposal.documentId !== null;
-  if (!isDraft && !hasDocument) return null;
+  if (!canAttach && !hasDocument) return null;
   return (
     <Stack gap={2}>
-      {isDraft && !hasDocument ? (
+      {canAttach && !hasDocument ? (
         <Text variant="bodySmall" tone="body">
           Attach the proposal document (PDF, JPEG or PNG) before you send it.
         </Text>
@@ -95,7 +96,7 @@ export function ProposalDocumentControls({ proposal }: ProposalProps) {
         {hasDocument ? (
           <OpenLinkButton link={link} id={proposal.id} inBrowser name="the proposal document" />
         ) : null}
-        {isDraft ? <AttachButton proposal={proposal} /> : null}
+        {canAttach ? <AttachButton proposal={proposal} /> : null}
       </Row>
     </Stack>
   );

@@ -23,6 +23,7 @@ import { HotelsSheets, useHotelsSheets } from "./hotels-sheets";
 import { hotelSearch, HotelsPhoneFilters, HotelsTools } from "./hotels-tools";
 import { useCatalogueFilters, type CatalogueFilterControls } from "./use-catalogue-filters";
 import { useHotelPages, type HotelPages } from "./use-hotel-pages";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 type HotelCounts = StaffDashboard["hotels"] | undefined;
 
@@ -60,6 +61,7 @@ function HotelsTop({ filters, counts, pages, onMore }: TopProps) {
   const isWide = useLayoutAt("md");
   const destinations = useStaffDestinations().data;
   const { canRead } = useInfoRequestPermissions();
+  const { canAddHotel, canImport } = useHotelRecordPermissions();
   const toReview = useHotelInfoRequestsToReview({ enabled: canRead }).data;
   return (
     <Stack gap={4}>
@@ -67,11 +69,13 @@ function HotelsTop({ filters, counts, pages, onMore }: TopProps) {
         title={hotelsTitle(destinations)}
         subtitle={hotelsNote(destinations, counts, toReview)}
         search={hotelSearch(filters)}
-        add={{ label: "Add hotel", press: pages.create, testID: "hotel-new" }}
+        add={
+          canAddHotel ? { label: "Add hotel", press: pages.create, testID: "hotel-new" } : undefined
+        }
         actions={
           <>
             <MoreButton onMore={onMore} isWide={isWide} />
-            {isWide ? <ImportButton /> : null}
+            {isWide && canImport ? <ImportButton /> : null}
           </>
         }
       />

@@ -22,6 +22,7 @@ import { HotelSavedByClients } from "./hotel-saved-by-clients";
 import { HotelTeamPanel } from "./hotel-team-panel";
 import { HotelVenues } from "./hotel-venues";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 function DetailsLoading() {
   return (
@@ -81,19 +82,22 @@ function OpenPhotosButton({ hotelId }: { readonly hotelId: string }) {
 }
 
 /**
- * How the hotel stands with AMPM: its rates and photos, what only the team sees, its form, and the clients
- * who saved it (for a role that may read them).
+ * How the hotel stands with AMPM: its rates, its photos, what only the team sees, its form, and the clients
+ * who saved it, each for a role that may read it.
  */
 function AboutTheWork({ hotelId, hotel }: PartProps) {
   const { canReadSavedHotels, canOpenClient } = useClientInterestPermissions();
+  const { canReadPhotos } = useHotelRecordPermissions();
   return (
     <>
       <HotelRatesCard hotelId={hotelId} />
-      <HotelPhotosCard
-        hotelId={hotelId}
-        hotel={hotel}
-        action={<OpenPhotosButton hotelId={hotelId} />}
-      />
+      {canReadPhotos ? (
+        <HotelPhotosCard
+          hotelId={hotelId}
+          hotel={hotel}
+          action={<OpenPhotosButton hotelId={hotelId} />}
+        />
+      ) : null}
       <HotelTeamPanel hotelId={hotelId} hotel={hotel} />
       <HotelRequestPanel hotelId={hotelId} hotel={hotel} />
       <HotelSavedByClients

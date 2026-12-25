@@ -2,6 +2,7 @@ import type * as ReactModule from "react";
 
 import type { VerificationView } from "@ampm/core";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { HotelRatesScreen } from "./hotel-rates-screen";
 import {
@@ -11,7 +12,6 @@ import {
   ok,
   RATE_CARD_ID,
   rateCardViewFixture,
-  renderWithApi,
   routedFetch,
   verificationViewFixture,
 } from "./hotels-admin.test-utils";
@@ -58,7 +58,7 @@ async function renderRates({ verifications = [] }: Data = {}) {
     [`/hotels-admin/hotels/${HOTEL_ID}/verifications`]: () => ok({ items: verifications }),
     "/media": () => ok({ items: [], nextCursor: null }),
   });
-  await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, fetchImpl);
+  await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, fetchImpl);
   await screen.findByTestId(`rate-card-panel-${RATE_CARD_ID}`);
 }
 

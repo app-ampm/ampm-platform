@@ -14,6 +14,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
 import { formsToRead } from "./hotels-list.format";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 /** One thing to do or page to open from the sheet. */
 interface MoreItem extends PressTarget {
@@ -49,11 +50,12 @@ function usePageItems(
   const { canRead: canReadForms } = useInfoRequestPermissions();
   const { canReadSavedHotels } = useClientInterestPermissions();
   const canCheck = useStaffAccess().can("hotels.verifications.create");
+  const { canImport } = useHotelRecordPermissions();
   const { isDesktop, isWide } = useWindowClass();
   // The team's new menu lists the pages itself, beside or over this one.
-  if (useIsNewLook()) return [isWide ? null : importItem(linkTo)];
+  if (useIsNewLook()) return [isWide || !canImport ? null : importItem(linkTo)];
   return [
-    isDesktop ? null : importItem(linkTo),
+    isDesktop || !canImport ? null : importItem(linkTo),
     canReadForms
       ? {
           testID: "hotel-requests-link",

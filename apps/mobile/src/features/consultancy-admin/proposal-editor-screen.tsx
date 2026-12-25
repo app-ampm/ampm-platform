@@ -7,12 +7,14 @@ import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } fr
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { useIsMeKnown } from "@/navigation/use-is-new-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { isLiveProposal, ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
 import { ProposalEditor } from "./proposal-editor";
 import { clientPreviewHref, enquiryHref, proposalEditorHref } from "./queue-filter";
 import { useEnquiryClient } from "./use-enquiry-client";
+import { useProposalAccess } from "./use-record-access";
 
 export interface ProposalEditorScreenProps {
   readonly enquiryId: string;
@@ -47,9 +49,32 @@ function EditorLoading() {
   );
 }
 
+/** Whether the reader may write a new proposal, or change this draft; null until it is known who they are. */
+function useMayWrite(proposalId: string | undefined): boolean | null {
+  const isMeKnown = useIsMeKnown();
+  const { canCreate, canUpdate } = useProposalAccess();
+  if (!isMeKnown) return null;
+  return proposalId ? canUpdate : canCreate;
+}
+
+/** The page as a role that only reads proposals finds it, by an address someone sent them. */
+function ForReaders({ onLeave }: { readonly onLeave: () => void }) {
+  return (
+    <EditorFrame onBack={onLeave}>
+      <EmptyState
+        icon="lock"
+        title="Proposals are the hotel team’s to write"
+        description="You can read them on the enquiry."
+        action={{ label: "Back to the enquiry", onPress: onLeave }}
+      />
+    </EditorFrame>
+  );
+}
+
 /**
  * Writes a proposal on its own page (Admin-Proposal): a new one, or a draft already saved. A version the
- * client has can't change, and a second proposal can't stand beside a live one, so each says so instead.
+ * client has can't change, and a second proposal can't stand beside a live one, so each says so instead, as
+ * it does for a role that only reads proposals.
  *
  *   <ProposalEditorScreen enquiryId={id} proposalId={version} />
  */
@@ -58,6 +83,7 @@ export function ProposalEditorScreen({ enquiryId, proposalId }: ProposalEditorSc
   const proposals = useStaffProposals(enquiryId);
   const goToSignIn = useGoToSignIn();
   const leave = useBackTo(enquiryHref(enquiryId, null));
+  const mayWrite = useMayWrite(proposalId);
   const failed = [enquiry, proposals].find((query) => query.isError);
   if (failed)
     return (
@@ -77,12 +103,13 @@ export function ProposalEditorScreen({ enquiryId, proposalId }: ProposalEditorSc
     proposals.isFetching &&
     proposalId !== undefined &&
     !versions?.some((version) => version.id === proposalId);
-  if (!enquiry.data || !versions || isArriving)
+  if (!enquiry.data || !versions || isArriving || mayWrite === null)
     return (
       <EditorFrame onBack={leave}>
         <EditorLoading />
       </EditorFrame>
     );
+  if (!mayWrite) return <ForReaders onLeave={leave} />;
   return (
     <LoadedEditor
       enquiry={enquiry.data}
