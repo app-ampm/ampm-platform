@@ -1541,7 +1541,8 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue (records consent and notice version); Not you? (GR-08 variant explaining how to get the right link).
 **States.** Expired, revoked or unknown token → GR-08. Already submitted → the wizard opens at GR-06 with "Update your response" until expiry.
 **Rules.** Nothing is shown before the token is validated; no other household is ever named.
-**As decided (2a, D-364; the API is built, the page comes with 2c).** The page shows the wedding's name, dates, place and hotel, and the household's name only after the link, or the guest's name and number, has led to it. A guest on a side's or the wedding's link gives their name and phone number here. Anybody not found reads that AMPM will confirm the invitation, in the same words whatever the reason.
+**As decided (2a, D-364).** The page shows the wedding's name, dates, place and hotel, and the household's name only after the link, or the guest's name and number, has led to it. A guest on a side's or the wedding's link gives their name and phone number here. Anybody not found reads that AMPM will confirm the invitation, in the same words whatever the reason.
+**As built (2c, D-367).** `/rsvp`, from the board Rsvp-1-Welcome: the greeting, the couple's name, which side invites, the place and the days, the last day to answer, one button, the privacy notice to open before anything is given, and the RSVP team's number. The secret leaves the address bar at once and stays with the tab. The notice's line says who sees the reply (AMPM's team, and the family who is coming), not the board's "Only the RSVP team sees your answers", which isn't so. Whoever said already that the household is theirs goes on where they were. Hindi comes with 2f.
 **Phase and references.** 3 · A-7, P-4, W-6, W-13 (Q7, Q17).
 
 ```text
@@ -1576,6 +1577,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **States.** Allowance exhausted: the add button is absent (not disabled) and a line says to contact the family.
 **Rules.** Other households never appear; added members are capped server-side (A-7).
 **As decided (2a, D-364).** Before anything else of the household is shown, the guest says "Yes, that's us" or "That's not us"; the second ends the session and asks the team.
+**As built (2c, D-367).** `/rsvp/household`, from the board Rsvp-2-Household. A household's own link asks only "Is this you?"; a link that many hold asks for a name and a number first, and changing either lets go of the household found. The card shows the household's name and how many it is, without the board's initials: nobody is named before the yes. Not found and "That's not us" end on one and the same page (AC-10.12). Six steps are counted, as the journey comes with 6b; WhatsApp's opt-in and adding somebody are not here.
 **Phase and references.** 3 · A-7 (Q7).
 
 ### GR-03 Attendance
@@ -1586,6 +1588,8 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue (requires an answer for every invited member and function, Maybe allowed).
 **States.** A member not invited to a function has no row for it.
 **Rules.** Tentative is stored as tentative, never as attending (data-model §12).
+**As decided (2b, D-365).** A guest answers yes or no. "Maybe" is the team's own note, and to the guest it is a question not answered yet.
+**As built (2c, D-367).** `/rsvp/coming`, from the boards Rsvp-3-Coming and Rsvp-Laptop: on a phone a card for each person with an arch for each function they are asked to, at a desk a table. Everybody starts as coming but for what AMPM was told already, and a press changes one answer; the check before sending (GR-06) shows them all again. The phone also says when each function is, which the board does not. A household whose reply is sent sees that, with the RSVP team's number.
 **Phase and references.** 3 · A-7.
 
 ```text
@@ -1615,6 +1619,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `guests.dietary_preference`, `allergies_text` (SENSITIVE-GUEST), `accessibility_needs` (SENSITIVE-GUEST), `special_requests`.
 **Actions.** Continue (dietary preference required for attending members; the rest optional, BIZ rule 7).
 **Rules.** Sensitive fields are never shown back to anyone outside the permitted classes (permission-matrix §4).
+**As decided (2b, D-365).** Food, allergies and needs, without special requests. What AMPM knows of an allergy is not shown on the page; what the guest writes is added to it and never replaces it.
 **Phase and references.** 3 · GP-24 (Q7).
 
 ### GR-05 Travel and accommodation
@@ -1634,6 +1639,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** Writes `guest_function_attendance`, `guests`, `travel_segments`, `rsvp_responses.payload_json` in one transaction (flow 7).
 **Actions.** Submit.
 **Rules.** Submission is atomic; a failure keeps the draft.
+**As decided (2b, D-365).** A household sends its reply once. When the invitation has changed since the page was opened, nothing is written and the page shows it again.
 **Phase and references.** 3.
 
 ### GR-07 Confirmation
@@ -1642,6 +1648,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Regions.** Thank-you with the household's attendance summary; "You can update your response until <expiry>" (same link); hospitality contact (phone, WhatsApp); add the invited functions to your calendar (ICS); Need help (GR-09).
 **Fields.** `rsvp_tokens.expires_at`, project contact configuration, `functions`.
 **Actions.** Update response (reopens the wizard); Add to calendar; Need help.
+**As decided (2b, D-365).** There is no "Update response" (Q7): the page shows what was sent, and a change is asked for on GR-09.
 **Phase and references.** 3.
 
 ### GR-08 Link unavailable
@@ -1651,6 +1658,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `tasks` for the RSVP team.
 **Rules.** No wedding, household or guest data is shown for an invalid token beyond the project name for expired links.
 **As decided (2a, D-364).** A link that no longer opens says whom to ring and names no wedding, also when it has expired; the form for a new link leaves a request on TW-57.
+**As built (2c, D-367).** From the board Rsvp-Problem, on `/rsvp` and wherever a link stops while a page is open. A link that was replaced or is too old offers "Get a new link", which asks for a name and a number and tells the RSVP team; the team sends it, so the button does not name WhatsApp. A wedding that is over, and a link AMPM knows nothing of, show only whom to ring.
 **Phase and references.** 3 · P-4.
 
 ### GR-09 Support request
@@ -1659,6 +1667,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Regions.** Type (travel, room, dietary, accessibility, general); description; the household's contact for a reply; Submit; confirmation with the expected response time.
 **Fields.** `guest_support_requests`.
 **Rules.** Dietary, accessibility and complaint types are treated as sensitive on the staff side (permission-matrix §4).
+**As decided (2b, D-365).** One message and how to hear back (WhatsApp, a call or email), on the main contact's own number or address. After the reply it is a correction, before it a question.
 **Phase and references.** 3.
 
 ---

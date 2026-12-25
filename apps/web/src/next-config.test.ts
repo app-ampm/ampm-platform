@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import nextConfig from "../next.config";
 
-/* The static headers next.config sends (HF-G10): none of the site's is doubled on /hotel-form. */
+/* The static headers next.config sends (HF-G10): none of the site's is doubled behind a private link. */
 
 interface HeaderRule {
   readonly source: string;
@@ -23,10 +23,16 @@ async function valuesFor(path: string, key: string): Promise<string[]> {
 }
 
 describe("next.config headers", () => {
-  it("send the site's referrer policy everywhere but the hotel form, which sends its own", async () => {
-    for (const path of ["/", "/contact", "/hotel-forms", "/_next/static/chunks/main.js"])
+  it("send the site's referrer policy everywhere but behind a private link, whose pages send their own", async () => {
+    for (const path of ["/", "/contact", "/hotel-forms", "/rsvps", "/_next/static/chunks/main.js"])
       expect(await valuesFor(path, "Referrer-Policy")).toEqual(["strict-origin-when-cross-origin"]);
-    for (const path of ["/hotel-form", "/hotel-form/", "/hotel-form/overview"])
+    for (const path of [
+      "/hotel-form",
+      "/hotel-form/",
+      "/hotel-form/overview",
+      "/rsvp",
+      "/rsvp/coming",
+    ])
       expect(await valuesFor(path, "Referrer-Policy")).toEqual([]);
   });
 

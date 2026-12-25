@@ -75,6 +75,13 @@ import { Households } from "./households.service.js";
     GuestSettingsRepository,
     GuestSettingsService,
   ],
-  exports: [GuestListRepository, GuestAudit, HouseholdsRepository, GuestSettingsRepository],
+  exports: [
+    GuestListRepository,
+    GuestAudit,
+    HouseholdsRepository,
+    HouseholdRepliesRepository,
+    GuestPrivateRepository,
+    GuestSettingsRepository,
+  ],
 })
 export class GuestsModule {}

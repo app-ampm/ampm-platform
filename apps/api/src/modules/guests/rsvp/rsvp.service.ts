@@ -5,7 +5,6 @@ import {
   RSVP_FIND_ACTION,
   RSVP_NEW_LINK_ACTION,
   rsvpSessionError,
-  type GuestHelpKind,
   type GuestLinkSide,
   type RsvpFindAnswer,
   type RsvpFindRequest,
@@ -21,7 +20,7 @@ import {
 } from "../../../common/bot-check/bot-check.adapter.js";
 import { requestContext } from "../../../common/request-context.js";
 import { ENV, type Env } from "../../../env.js";
-import { GuestHelpClaims } from "../help/guest-help-claims.service.js";
+import { GuestHelpClaims, type NewClaim } from "../help/guest-help-claims.service.js";
 import { RsvpLimits } from "./rsvp-limits.js";
 import { rsvpContactOf, rsvpLinkState, rsvpWeddingOf, type OpenedLink } from "./rsvp-link-state.js";
 import { comparable, isNamed } from "./rsvp-names.js";
@@ -153,14 +152,14 @@ export class Rsvp {
     return named && others.length === 0 ? named.id : null;
   }
 
-  private hold(link: OpenedLink, kind: GuestHelpKind, claim: Claim): Promise<RsvpFindAnswer> {
+  private hold(link: OpenedLink, kind: NewClaim["kind"], claim: Claim): Promise<RsvpFindAnswer> {
     requestContext.setGuestActor({ linkId: link.id });
     return this.claimed(link, kind, claim);
   }
 
   private async claimed(
     { id: linkId, projectId }: OpenedLink,
-    kind: GuestHelpKind,
+    kind: NewClaim["kind"],
     claim: Claim,
   ): Promise<RsvpFindAnswer> {
     await this.claims.keep({ projectId, linkId, kind, ...claim });

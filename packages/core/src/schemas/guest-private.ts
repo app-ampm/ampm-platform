@@ -17,10 +17,22 @@ export type GuestNeeds = z.infer<typeof guestNeeds>;
 export const householdNeeds = z.object({ guests: z.array(guestNeeds) }).strict();
 export type HouseholdNeeds = z.infer<typeof householdNeeds>;
 
-/** The whole of one guest's, as the form sends it: what is left empty is cleared. */
-export const guestNeedsRequest = z
-  .object({ allergiesText: optionalText(2_000), accessibilityNeeds: optionalText(2_000) })
+/** The most the team's form takes of each. */
+export const GUEST_NEEDS_MAX = 2_000;
+/** What a guest writes from their page is added below what the team wrote (D-365), and the whole is saved again. */
+const keptNeed = optionalText(3_000);
+
+/** The whole of one guest's; what is left empty is cleared. */
+export const guestNeedsWords = z
+  .object({ allergiesText: keptNeed, accessibilityNeeds: keptNeed })
   .strict();
+export type GuestNeedsWords = z.infer<typeof guestNeedsWords>;
+
+/**
+ * What the team's form sends: the whole, and what it opened with. A guest can write of a need while the form is open,
+ * so one that opened with other words is refused (409) and never takes the guest's away.
+ */
+export const guestNeedsRequest = guestNeedsWords.extend({ was: z.object(needs).strict() }).strict();
 export type GuestNeedsRequest = z.infer<typeof guestNeedsRequest>;
 
 /** What only the team reads. RESTRICTED-NOTES: `guests.guest_internal_notes`. */

@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
 
+import { createHousehold, removeHousehold, type GuestHousehold } from "./guests-api";
 import { createTestLink, revokeTestLink, type TestLink } from "./local-api";
 
 /*
- * The hotel form's test fixtures: a fresh test request per test (revoked afterwards), Cloudflare
+ * The site's test fixtures: a fresh test request of the hotel form per test (revoked afterwards), a fresh household of
+ * guests for the guest pages' tests (removed afterwards), Cloudflare
  * Turnstile stood in for by a script that passes at once and records what each widget was drawn with,
  * and an axe check of the page as it stands.
  */
@@ -113,7 +115,7 @@ export async function expectAccessible(page: Page): Promise<void> {
   expect(found).toEqual([]);
 }
 
-export const test = base.extend<{ formLink: TestLink }>({
+export const test = base.extend<{ formLink: TestLink; household: GuestHousehold }>({
   page: async ({ page }, provide) => {
     await standInTurnstile(page);
     await provide(page);
@@ -124,6 +126,12 @@ export const test = base.extend<{ formLink: TestLink }>({
     const link = await createTestLink();
     await provide(link);
     await revokeTestLink(link.id);
+  },
+  // eslint-disable-next-line no-empty-pattern
+  household: async ({}, provide) => {
+    const household = await createHousehold();
+    await provide(household);
+    await removeHousehold(household);
   },
 });
 

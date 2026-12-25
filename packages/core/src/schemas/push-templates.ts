@@ -137,6 +137,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Open the invitations to see it.",
   ),
   "guest.asked": push("A guest needs the RSVP team", "Open the guests to see who it is."),
+  "guest.replied_late": push("A guest replied after the last day", "Open the guests to see who."),
   "vendor.sent": push("AMPM has vendors for you to look at", "Open it to see their work."),
   "vendor.reminder": push("AMPM is waiting to hear who you like", "Open it to choose."),
   "vendor.message": push("AMPM wrote to you about a vendor", "Open it to read it and write back."),

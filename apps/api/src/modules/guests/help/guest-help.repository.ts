@@ -12,12 +12,30 @@ const HELP_ROW = {
   status: true,
   claimedName: true,
   claimedPhone: true,
+  message: true,
+  answerBy: true,
   timesAsked: true,
   resolvedAt: true,
   resolutionText: true,
   createdAt: true,
   link: { select: { linkScope: true, side: true } },
-  household: { select: { id: true, name: true } },
+  household: {
+    select: {
+      id: true,
+      name: true,
+      // Its main contact, who is the one to answer.
+      guests: {
+        where: { isGroupPrimary: true, deletedAt: null },
+        select: {
+          firstName: true,
+          lastName: true,
+          phone: true,
+          whatsappNumber: true,
+          email: true,
+        },
+      },
+    },
+  },
 } as const satisfies Prisma.GuestSupportRequestSelect;
 
 export type HelpRow = Prisma.GuestSupportRequestGetPayload<{ select: typeof HELP_ROW }>;
@@ -31,6 +49,16 @@ const LIKE_ROW = {
 } as const satisfies Prisma.GuestSelect;
 
 export type LikeRow = Prisma.GuestGetPayload<{ select: typeof LIKE_ROW }>;
+
+/** How one is settled. A claim loses its household when it is closed, and what a household asks keeps it. */
+export type Settlement =
+  | { readonly status: "resolved"; readonly familyGroupId: string }
+  | { readonly status: "resolved"; readonly resolutionText: string | null }
+  | {
+      readonly status: "closed";
+      readonly resolutionText: string;
+      readonly familyGroupId?: null;
+    };
 
 /** Enough for a page of calls; the team looks further in the list itself. */
 const LIKE_MAX = 500;
@@ -96,16 +124,9 @@ export class GuestHelpRepository {
     });
   }
 
-  async settle(
-    id: string,
-    how:
-      | { readonly status: "resolved"; readonly familyGroupId: string }
-      | { readonly status: "closed"; readonly resolutionText: string },
-    actorId: string,
-    tx: Tx,
-  ): Promise<HelpRow> {
+  async settle(id: string, how: Settlement, actorId: string, tx: Tx): Promise<HelpRow> {
     const by = { resolvedAt: new Date(), resolvedBy: actorId, updatedBy: actorId };
-    const data = { familyGroupId: null, ...how, ...by };
+    const data = { ...how, ...by };
     return tx.guestSupportRequest.update({ where: { id }, data, select: HELP_ROW });
   }
 }

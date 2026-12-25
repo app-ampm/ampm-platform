@@ -17,6 +17,12 @@ export interface ReplyRow {
   readonly payload: Prisma.JsonValue;
 }
 
+/** Who wrote an answer: somebody of the team after a call, or the guest, who is no user. */
+export interface AnsweredBy {
+  readonly actorId: string | null;
+  readonly source: "ampm_call" | "self_service";
+}
+
 export interface NewReply {
   readonly projectId: string;
   readonly familyGroupId: string;
@@ -52,13 +58,18 @@ export class HouseholdRepliesRepository {
   }
 
   /** Writes the answers in the rows they have: a reply never makes a second one (AC-10.2). */
-  async answer(changes: readonly AnswerPlace[], actorId: string, at: Date, tx: Tx): Promise<void> {
+  async answer(
+    changes: readonly AnswerPlace[],
+    { actorId, source }: AnsweredBy,
+    at: Date,
+    tx: Tx,
+  ): Promise<void> {
     for (const status of attendanceStatus.options) {
       const ids = changes.filter((change) => change.status === status).map(({ id }) => id);
       if (ids.length === 0) continue;
       await tx.guestFunctionAttendance.updateMany({
         where: { id: { in: ids } },
-        data: { status, ...toldAt(status, at), updatedBy: actorId },
+        data: { status, ...toldAt(status, source, at), updatedBy: actorId },
       });
     }
   }
@@ -90,7 +101,7 @@ export class HouseholdRepliesRepository {
 }
 
 /** An answer has its day and where it came from; one taken back has neither. */
-const toldAt = (status: AttendanceStatus, at: Date) =>
+const toldAt = (status: AttendanceStatus, responseSource: AnsweredBy["source"], at: Date) =>
   status === "no_response"
     ? { respondedAt: null, responseSource: null }
-    : ({ respondedAt: at, responseSource: "ampm_call" } as const);
+    : { respondedAt: at, responseSource };

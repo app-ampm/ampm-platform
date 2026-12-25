@@ -139,6 +139,7 @@ export * from "./hooks/use-hotel-demo-set"; // the demo set and its limits (TW-2
 export * from "./hotel-info-requests";
 // The hotel form's public routes, the website's side (D-189 §4, §5): listed in their own barrel.
 export * from "./hotel-form";
+export * from "./hooks/use-rsvp"; // a wedding guest's own page (D-364)
 export {
   hotelImportApplyPath,
   hotelImportPreviewPath,

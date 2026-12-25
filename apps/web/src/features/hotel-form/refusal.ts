@@ -1,12 +1,13 @@
 import { isUnwordedFailure } from "@ampm/api-client";
 import {
   HOTEL_FORM_ERRORS,
-  errors,
   hotelFormSessionRefusalOf,
   isAppError,
   type AppError,
   type HotelFormSessionRefusal,
 } from "@ampm/core";
+
+import { callRefusalOf, type CallRefusal } from "@/lib/call-refusal";
 
 import { HOTEL_FORM_COPY as COPY } from "./hotel-form-copy";
 
@@ -26,14 +27,10 @@ export type Refusal =
   | { readonly kind: "gone"; readonly message: string | null; readonly isClosed?: boolean }
   /** The session ended, timed out or is unknown: ask for a new code in place, keeping what was typed. */
   | { readonly kind: "new_code"; readonly message: string }
-  /** Wait, then try again: a 429 or a 503 that said how long (Retry-After). */
-  | { readonly kind: "wait"; readonly message: string; readonly seconds: number }
   /** The privacy notice changed under the page: reload it. */
   | { readonly kind: "reload"; readonly message: string }
-  /** One field was refused (`botToken`, `mobile`, `oneTimeCode`…): its message goes on that field. */
-  | { readonly kind: "field"; readonly field: string; readonly message: string }
-  /** Anything else, shown as a notice. */
-  | { readonly kind: "message"; readonly message: string };
+  /** What any call can be refused with: a wait, one field, or a notice. */
+  | CallRefusal;
 
 /** The field a refused code belongs to (verify's body names it so). */
 export const CODE_FIELD = "oneTimeCode";
@@ -78,20 +75,6 @@ const GONE_REASONS: ReadonlySet<HotelFormSessionRefusal> = new Set([
 /** HF-08 for a request AMPM closed, in the page's own words. */
 const CLOSED: Refusal = { kind: "gone", message: null, isClosed: true };
 
-/** The words core's error helpers fall back to when the API has nothing more specific to say. */
-const BARE_MESSAGES: ReadonlySet<string> = new Set([
-  errors.rateLimited().message,
-  errors.unavailable().message,
-  errors.validation([]).message,
-  errors.internal().message,
-]);
-
-/** The API's words, or the page's when the API's are bare. */
-function wordsOf(error: AppError): string {
-  if (!BARE_MESSAGES.has(error.message)) return error.message;
-  return error.code === "rate_limited" ? COPY.errors.tooMany : COPY.errors.unexpected;
-}
-
 /** A refusal with a reason the form's routes alone give: the session's, or the link's. */
 function linkRefusalOf(error: AppError): Refusal | null {
   const reason = hotelFormSessionRefusalOf(error);
@@ -120,17 +103,6 @@ function linkRefusalOf(error: AppError): Refusal | null {
  * if (refusal.kind === "new_code") askForNewCode(refusal.message);
  */
 export function refusalOf(error: unknown): Refusal {
-  if (!isAppError(error) || isUnwordedFailure(error))
-    return { kind: "message", message: COPY.errors.unexpected };
-  const linkRefusal = linkRefusalOf(error);
-  if (linkRefusal !== null) return linkRefusal;
-  if (error.code === "network_error") return { kind: "message", message: COPY.errors.network };
-  if (error.code === "internal") return { kind: "message", message: COPY.errors.unexpected };
-  const isWait = error.code === "rate_limited" || error.code === "unavailable";
-  if (isWait && error.retryAfterSeconds !== undefined)
-    return { kind: "wait", message: wordsOf(error), seconds: error.retryAfterSeconds };
-  const field = error.details?.find((detail) => detail.path !== undefined && detail.path !== "");
-  if (error.code === "validation_failed" && field?.path !== undefined)
-    return { kind: "field", field: field.path, message: field.message };
-  return { kind: "message", message: wordsOf(error) };
+  const linkRefusal = isAppError(error) && !isUnwordedFailure(error) ? linkRefusalOf(error) : null;
+  return linkRefusal ?? callRefusalOf(error, COPY.errors);
 }

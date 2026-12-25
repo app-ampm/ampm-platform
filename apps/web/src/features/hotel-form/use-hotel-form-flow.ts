@@ -7,6 +7,8 @@ import {
 } from "@ampm/api-client";
 import { hotelFormLinkToken, type HotelFormMeUpdateRequest } from "@ampm/core";
 
+import { useLinkArrival } from "@/lib/use-link-arrival";
+
 import { codeStep } from "./code.form";
 import { detailsStep, type DetailsFields } from "./details.form";
 import {
@@ -22,7 +24,6 @@ import {
   browserLinkHost,
   forgetSession,
   keepSession,
-  linkFromHash,
   storedSession,
   takeLink,
   type SessionStore,
@@ -73,21 +74,6 @@ export interface HotelFormFlow {
 export function identityOf(state: FlowState): IdentityStep | null {
   if (state.phase.kind === "identity") return state.phase.identity;
   return state.phase.kind === "signed_in" ? state.phase.reverify : null;
-}
-
-/**
- * Opens the form afresh when a link arrives in the address bar of a page already open (pasted into the
- * same tab, or followed from a page there): only the fragment changes then, so the page is not loaded
- * again. Taking the link out with replaceState fires no hashchange, so this runs once per link.
- */
-function useLinkArrival(dispatch: (event: FlowEvent) => void) {
-  useEffect(() => {
-    const onHashChange = () => {
-      if (linkFromHash(window.location.hash) !== null) dispatch({ type: "reopen" });
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, [dispatch]);
 }
 
 /**
@@ -215,7 +201,7 @@ export function useHotelFormFlow(): HotelFormFlow {
   const storage = useRef<SessionStore | null>(null);
   const onSessionRefused = useSessionRefused(dispatch, storage);
   useOpening(state, dispatch, storage);
-  useLinkArrival(dispatch);
+  useLinkArrival(useCallback(() => dispatch({ type: "reopen" }), []));
   const { me, draft } = useSessionViews(state, onSessionRefused);
   const person = me.data?.person;
   const { sendCode, isSendingCode, reset: forgetCodeRequest } = useSendCode(state, dispatch);

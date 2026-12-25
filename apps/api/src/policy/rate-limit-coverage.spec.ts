@@ -88,7 +88,18 @@ const HOTEL_FORM_ROUTES = [
 const HOTEL_FORM_FAILS_OPEN = "signOut";
 
 /** The guests' own public routes (D-364), which fail closed too, but for the one that leaves. */
-const RSVP_ROUTES = ["open", "start", "find", "newLink", "confirm", "notUs", "household", "leave"];
+const RSVP_ROUTES = [
+  "open",
+  "start",
+  "find",
+  "newLink",
+  "confirm",
+  "notUs",
+  "household",
+  "reply",
+  "ask",
+  "leave",
+];
 const RSVP_FAILS_OPEN = "leave";
 
 /** Metadata on the handler, else on its controller: the order the guards read it in. */

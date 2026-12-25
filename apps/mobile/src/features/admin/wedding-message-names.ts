@@ -109,7 +109,11 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
   },
   "guest.asked": {
     name: "Guest needs the RSVP team",
-    when: "When we can’t find a guest’s invitation or their link has stopped, to the wedding’s RSVP team, at most once an hour",
+    when: "When we can’t find a guest’s invitation, their link has stopped or they write to us, to the wedding’s RSVP team, at most once an hour",
+  },
+  "guest.replied_late": {
+    name: "Reply after the last day",
+    when: "When a guest replies after the wedding’s last day to answer, to its RSVP team, at most once an hour",
   },
   "vendor.sent": {
     name: "Vendors sent to the family",

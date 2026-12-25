@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useHouseholdNeeds, useWriteGuestNeeds } from "@ampm/api-client";
-import type { Guest, GuestNeeds, Household } from "@ampm/core";
+import { GUEST_NEEDS_MAX, type Guest, type GuestNeeds, type Household } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
@@ -13,8 +13,6 @@ import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { guestName, needsWords } from "./guests.format";
-
-const TEXT_MAX = 2_000;
 
 /** One person, with what they have told AMPM; nothing for whoever told it nothing. */
 interface PersonsNeeds {
@@ -43,6 +41,10 @@ function useNeedsForm({ projectId, person, isOpen, onClose }: NeedsSheetProps) {
     const body = {
       allergiesText: textOrNull(withoutNul(draft.allergiesText)),
       accessibilityNeeds: textOrNull(withoutNul(draft.accessibilityNeeds)),
+      was: {
+        allergiesText: person.needs?.allergiesText ?? null,
+        accessibilityNeeds: person.needs?.accessibilityNeeds ?? null,
+      },
     };
     send(write, { guestId: person.guest.id, body }, () => ({ title: "Saved", tone: "success" }));
   };
@@ -52,7 +54,7 @@ function useNeedsForm({ projectId, person, isOpen, onClose }: NeedsSheetProps) {
 function NeedsSheet(props: NeedsSheetProps) {
   const { person, isOpen, onClose } = props;
   const { draft, patch, submit, isPending } = useNeedsForm(props);
-  const field = { maxLength: TEXT_MAX, multiline: true } as const;
+  const field = { maxLength: GUEST_NEEDS_MAX, multiline: true } as const;
   return (
     <Sheet
       open={isOpen}

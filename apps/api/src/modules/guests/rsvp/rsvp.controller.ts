@@ -1,11 +1,14 @@
 import { Controller, Get, Header, HttpCode, Post, UseGuards } from "@nestjs/common";
 import {
+  rsvpAskRequest,
   rsvpFindRequest,
   rsvpNewLinkRequest,
   rsvpNotUsRequest,
   rsvpOpenRequest,
+  rsvpReplyRequest,
   rsvpStartRequest,
   type Acknowledged,
+  type RsvpAskRequest,
   type RsvpFindAnswer,
   type RsvpFindRequest,
   type RsvpFound,
@@ -13,13 +16,16 @@ import {
   type RsvpNotUsRequest,
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
+  type RsvpReplyRequest,
 } from "@ampm/core";
 
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../../common/zod.js";
 import { AuditExempt, Public, SelfAudited } from "../../../policy/decorators.js";
 import { GuestsFeatureGuard } from "../../../policy/guests-feature.guard.js";
+import { RsvpAsks } from "./rsvp-asks.service.js";
 import { RsvpHouseholds } from "./rsvp-household.service.js";
+import { RsvpReplies } from "./rsvp-replies.service.js";
 import {
   RSVP_FIND,
   RSVP_LEAVE,
@@ -35,7 +41,7 @@ import { Rsvp } from "./rsvp.service.js";
 const NO_STORE = ["Cache-Control", "no-store"] as const;
 
 /**
- * The guests' own pages (GR-01, GR-02, GR-08, D-364), which the website calls. All are `@Public`: the link's secret,
+ * The guests' own pages (GR-01 to GR-09, D-364, D-365), which the website calls. All are `@Public`: the link's secret,
  * sent in a body only, and then a session (`Authorization: Bearer rvs_…`) are the keys, never a user. While the guest
  * list is switched off every route here is the 404 of one that does not exist, whatever was sent. No route takes the
  * id of a household or a guest: a session is of one household, and that is the one it reads (AC-10.6).
@@ -48,6 +54,8 @@ export class RsvpController {
     private readonly rsvp: Rsvp,
     private readonly sessions: RsvpSessions,
     private readonly households: RsvpHouseholds,
+    private readonly replies: RsvpReplies,
+    private readonly asks: RsvpAsks,
   ) {}
 
   @Post("open")
@@ -115,6 +123,31 @@ export class RsvpController {
   @UseGuards(ConfirmedGuestGuard)
   household(@CurrentGuest() guest: GuestAtWork): Promise<RsvpHousehold> {
     return this.households.read(guest);
+  }
+
+  @Post("reply")
+  @HttpCode(200)
+  @Header(...NO_STORE)
+  @RateLimit(RSVP_WRITES)
+  @UseGuards(ConfirmedGuestGuard)
+  @SelfAudited()
+  reply(
+    @ZodBody(rsvpReplyRequest) body: RsvpReplyRequest,
+    @CurrentGuest() guest: GuestAtWork,
+  ): Promise<RsvpHousehold> {
+    return this.replies.send(guest, body);
+  }
+
+  @Post("ask")
+  @HttpCode(200)
+  @RateLimit(RSVP_WRITES)
+  @UseGuards(ConfirmedGuestGuard)
+  @SelfAudited()
+  ask(
+    @ZodBody(rsvpAskRequest) body: RsvpAskRequest,
+    @CurrentGuest() guest: GuestAtWork,
+  ): Promise<Acknowledged> {
+    return this.asks.ask(guest, body);
   }
 
   @Post("leave")

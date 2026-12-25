@@ -179,7 +179,11 @@ describe("what few people read", () => {
     expect(written(api)).toEqual([
       expect.objectContaining({
         path: `${WEDDING}/guests/${MEERA_ID}/needs`,
-        body: { allergiesText: "Peanuts", accessibilityNeeds: "No stairs" },
+        body: {
+          allergiesText: "Peanuts",
+          accessibilityNeeds: "No stairs",
+          was: { allergiesText: "Peanuts", accessibilityNeeds: null },
+        },
       }),
     ]);
   });

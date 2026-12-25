@@ -1,16 +1,26 @@
 import { z } from "zod";
 
-import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
+import { cursorQuery, isoDateTime, optionalText, page, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
 
 /*
- * What guests need the RSVP team for (module J, TW-57, D-364): somebody whose name and number did not match the list,
- * and somebody whose link no longer opens. Nobody here is on the list, or counted, until the team says who they are.
+ * What guests need the RSVP team for (module J, TW-57, D-364, D-365): somebody whose name and number did not match the
+ * list, and somebody whose link no longer opens, who are not counted until the team says who they are; and a household
+ * that wants its reply changed, or asks something.
  */
 
-/** `match`: we could not find them. `new_link`: their link has stopped working. */
-export const guestHelpKind = z.enum(["match", "new_link"]);
+/**
+ * `match`: we could not find them. `new_link`: their link has stopped working. `correction`: their reply is sent and
+ * something has changed. `question`: they ask something before they reply.
+ */
+export const guestHelpKind = z.enum(["match", "new_link", "correction", "question"]);
 export type GuestHelpKind = z.infer<typeof guestHelpKind>;
+
+/** How a household would like to hear back. */
+export const guestAnswerBy = z.enum(["whatsapp", "call", "email"]);
+export type GuestAnswerBy = z.infer<typeof guestAnswerBy>;
+
+export const GUEST_MESSAGE_MAX = 1_000;
 
 export const guestHelpStatus = z.enum(["open", "resolved", "closed"]);
 export type GuestHelpStatus = z.infer<typeof guestHelpStatus>;
@@ -22,15 +32,20 @@ export const guestHelpItem = z
     id: uuid,
     kind: guestHelpKind,
     status: guestHelpStatus,
-    /** What they wrote, and the link they came from. */
+    /** Who they say they are; of a household that is known, its main contact as the list has them. */
     name: z.string(),
-    phone: z.string(),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+    /** What a household that is known wrote, and how it would like to hear back. */
+    message: z.string().nullable(),
+    answerBy: guestAnswerBy.nullable(),
+    /** The link they came from. */
     link: z.object({ scope: guestLinkScope, side: guestLinkSide.nullable() }).strict(),
     /** Households with this number, or with somebody of this name, for the team to look at. */
     maybe: z.array(householdNamed),
-    /** Who they are, once the team said so. */
+    /** Whose it is: of somebody we could not find, once the team said so. */
     household: householdNamed.nullable(),
-    /** What the team wrote when it closed this without a household. */
+    /** What the team wrote when it settled this. */
     note: z.string().nullable(),
     resolvedAt: isoDateTime.nullable(),
     /** How often they asked, the first time included. */
@@ -55,6 +70,12 @@ export const guestHelpMatchRequest = z.object({ householdId: uuid }).strict();
 export type GuestHelpMatchRequest = z.infer<typeof guestHelpMatchRequest>;
 
 export const GUEST_HELP_NOTE_MAX = 1000;
+/** What a household asked is done, with a note for the team if there is anything to say. */
+export const guestHelpSortRequest = z
+  .object({ note: optionalText(GUEST_HELP_NOTE_MAX).default(null) })
+  .strict();
+export type GuestHelpSortRequest = z.output<typeof guestHelpSortRequest>;
+
 /** Nobody on the list: closed, with why. */
 export const guestHelpCloseRequest = z
   .object({ note: storableText().min(1, "Write why").max(GUEST_HELP_NOTE_MAX) })

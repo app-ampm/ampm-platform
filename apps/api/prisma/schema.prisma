@@ -5132,8 +5132,13 @@ model RsvpResponse {
   /// Who of the team wrote it down.
   capturedByUserId String?      @map("captured_by_user_id") @db.Uuid
   submittedAt      DateTime     @map("submitted_at") @db.Timestamptz(6)
-  /// `{ answers: [{ guestId, functionId, status }] }`: ids alone, so nobody's name outlives them here.
+  /// `{ answers: [{ guestId, functionId, status }] }`: ids alone, so nobody's name outlives them here. One from a link
+  /// has `food`, `added` and `needs` too.
   payload          Json         @map("payload_json")
+  /// The link it was sent from, the page's own mark of this sending, and the privacy notice shown; one from a link only.
+  rsvpTokenId      String?      @map("rsvp_token_id") @db.Uuid
+  sendId           String?      @map("send_id") @db.Uuid
+  noticeVersion    String?      @map("notice_version") @db.VarChar(40)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -5143,8 +5148,11 @@ model RsvpResponse {
 
   household  FamilyGroup @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   capturedBy User?       @relation("RsvpResponseCapturer", fields: [capturedByUserId], references: [id], onDelete: Restrict)
+  link       RsvpToken?  @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
 
   // Raw SQL (20270202000000): one from a link was written down by nobody, and every other by somebody.
+  // Raw SQL (20270204000000): one from a link has the link, its mark and the notice, and each household one of them.
+  @@index([rsvpTokenId, projectId])
   @@index([familyGroupId, projectId, submittedAt])
   @@index([capturedByUserId])
   @@index([deletedAt])
@@ -5189,6 +5197,7 @@ model RsvpToken {
   household FamilyGroup?          @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   sessions  GuestSession[]
   asked     GuestSupportRequest[]
+  replies   RsvpResponse[]
 
   // Raw SQL (20270203000000): a household exactly on a household's link and a side exactly on a side's; and one at a
   // time that is not stopped for each household, each side and the wedding (partial unique).
@@ -5233,8 +5242,19 @@ model GuestSession {
 enum GuestHelpKind {
   match
   new_link
+  correction
+  question
 
   @@map("guest_help_kind")
+}
+
+/// How a household would like to hear back (slice 2b, D-365).
+enum GuestAnswerBy {
+  whatsapp
+  call
+  email
+
+  @@map("guest_answer_by")
 }
 
 enum GuestHelpStatus {
@@ -5254,15 +5274,18 @@ model GuestSupportRequest {
   status         GuestHelpStatus @default(open)
   /// The link they came from.
   rsvpTokenId    String          @map("rsvp_token_id") @db.Uuid
-  /// What they wrote; RESTRICTED-CONTACT.
-  claimedName    String          @map("claimed_name") @db.VarChar(120)
-  claimedPhone   String          @map("claimed_phone") @db.VarChar(32)
+  /// Who somebody says they are, when the list does not know them; RESTRICTED-CONTACT.
+  claimedName    String?         @map("claimed_name") @db.VarChar(120)
+  claimedPhone   String?         @map("claimed_phone") @db.VarChar(32)
+  /// What a household that is known wants, and how to answer it. It may say what somebody is allergic to.
+  message        String?         @db.Text
+  answerBy       GuestAnswerBy?  @map("answer_by")
   timesAsked     Int             @default(1) @map("times_asked")
-  /// Who they are, once the team said so: from then on this name and number open it.
+  /// Whose it is: of a claim, once the team said so, and from then on this name and number open it.
   familyGroupId  String?         @map("family_group_id") @db.Uuid
   resolvedAt     DateTime?       @map("resolved_at") @db.Timestamptz(6)
   resolvedBy     String?         @map("resolved_by") @db.Uuid
-  /// Why it was closed without a household.
+  /// Why it was closed, or what was done.
   resolutionText String?         @map("resolution_text") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -5275,8 +5298,9 @@ model GuestSupportRequest {
   link      RsvpToken      @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
   household FamilyGroup?   @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
 
-  // Raw SQL (20270203000000): a day it was settled exactly when it is not open, a household exactly when it is
-  // resolved, and why exactly when it is closed.
+  // Raw SQL (20270203000000, 20270204000000): a day it was settled exactly when it is not open; a name and a number on
+  // a claim, and a message and a way to answer on what a known household asks; a household on a claim exactly once it
+  // is resolved, and on the others always; and why, when it is closed.
   @@index([projectId, status, createdAt])
   @@index([projectId, claimedPhone])
   @@index([rsvpTokenId, projectId])
