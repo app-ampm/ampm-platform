@@ -60,6 +60,13 @@ describe("MeService", () => {
     expect((await serviceWith(flags).view(demo)).features).toEqual(["weddings"]);
   });
 
+  it("D-353: tells of the guest list only while weddings are on too", async () => {
+    const both = serviceWith({ weddings: true, guests: true });
+    expect((await both.view(staff)).features).toEqual(["weddings", "guests"]);
+    expect((await serviceWith({ guests: true }).view(staff)).features).toEqual([]);
+    expect((await serviceWith({ weddings: true }).view(staff)).features).toEqual(["weddings"]);
+  });
+
   it("tells the team alone of its new look, and only Super Admins while they try it", async () => {
     const admin: StaffPrincipal = { ...staff, roles: ["SA", "SM"] };
     const sales: StaffPrincipal = { ...staff, roles: ["SM"] };

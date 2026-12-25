@@ -16,7 +16,15 @@ import {
  */
 
 export type RuleGroupKey =
-  "hotels" | "vendors" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
+  | "hotels"
+  | "vendors"
+  | "guests"
+  | "signing-in"
+  | "messages"
+  | "server"
+  | "money"
+  | "form"
+  | "other";
 
 /** One value of a stored setting, and how the page says it. */
 export interface RuleWords {
@@ -88,6 +96,17 @@ export const VENDOR_RULES: readonly RuleWords[] = [
     name: "A vendor should have signed",
     note: "After that, the wedding says it is late",
     show: daysBefore,
+  },
+];
+
+export const GUEST_RULES: readonly RuleWords[] = [
+  {
+    group: "guests",
+    setting: "guests.tiers",
+    path: "options",
+    name: "Groups of guests",
+    note: "What a wedding’s households are sorted into",
+    show: howMany("group", "groups"),
   },
 ];
 

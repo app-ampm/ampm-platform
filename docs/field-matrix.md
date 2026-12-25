@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-24 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-25 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 9 | 107 | 42 | 55 | 5 |
+| J — Invitations, guests and RSVP | 10 | 116 | 45 | 19 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1438** | **562** | **667** | **154** |
+| **Total** | **133** | **1447** | **565** | **631** | **154** |
 
-Fields by visibility class: CLIENT 634, INTERNAL 553, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 598, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -560,7 +560,7 @@ Created at stage: **Subscription / engagement / vendor payment** · Default edit
 | `provider` | string, up to 255 characters |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `provider_ref` | gateway transaction id; unique |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `reference` | the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262) |  | FA; SA; SM | RESTRICTED-FINANCE | When recorded by hand | — |
-| `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325) |
+| `status` | one of the listed options | initiated / pending / succeeded / failed / refunded / cancelled; a plan has one open attempt, initiated or pending, and the rest are cancelled (D-305) | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and settles the milestone or invoice it is for (D-325) |
 | `paid_at` | never a day still to come in India on a manual record (D-262) |  | SYS from the gateway; FA for manual records | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Before status succeeded | — |
 | `recorded_by` (FK) | references users |  | SYS (acting user) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | System | — |
 | `refund_of_payment_id` (FK) | references payments; a succeeded payment of a milestone; goes out; refunds together never exceed it (D-325) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
@@ -1824,64 +1824,80 @@ Created at stage: **Guest operations** · Default editor: RG (a); SA; SYS for de
 
 ### `family_groups`
 
-Created at stage: **Guest operations** · Default editor: RG (a); PM (a); CO; SA; import · Default visibility: CLIENT · Assumptions: A-7 (Q7), GP-13
+Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a) to correct; SA; import · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-13
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); CO; SA; import | CLIENT | At creation | — |
-| `name` | string, up to 255 characters; e.g. Mehta family, Mumbai |  | RG (a); PM (a); CO; SA; import | CLIENT | At creation | — |
-| `side` | one of the listed options | partner_a, partner_b, both, other | RG (a); PM (a); CO; SA; import | CLIENT | At creation | — |
-| `tier` | one of the configured tiers |  | RG (a); PM (a); CO; SA; import | CLIENT | Optional | — |
-| `primary_guest_id` (FK) | references guests |  | SYS (first guest); RG (a) | CLIENT | Optional | — |
-| `invited_by_contact_id` (FK) | references account_contacts; the account contact who added them |  | RG (a); PM (a); CO; SA; import | CLIENT | Optional | Shown on the client guest list |
-| `max_additional_guests` | integer, 0 or more; default 0 |  | RG (a); CO | CLIENT | Optional | Caps self-added members through the RSVP portal |
-| `source` | one of the listed options | client_list, ampm_entry, import | SYS | CLIENT | At creation | — |
-| `internal_notes` | text, up to 10,000 characters |  | RG (a); PM (a); CO; SA; import | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | — |
+| `name` | string, up to 255 characters; e.g. Mehta family, Mumbai |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | — |
+| `side` | one of the listed options | bride, groom, both, other | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | — |
+| `tier` | one of configuration guests.tiers when it is chosen; kept when AMPM drops that group |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | Optional | — |
+| `language` | en or hi; default en | en, hi | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | What AMPM writes to the household in |
+| `invited_by_contact_id` (FK) | a contact of the wedding's own client |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | Optional | — |
+| `max_additional_guests` | integer, 0 to 20; default 0 |  | RG (a); PM (a); SA | INTERNAL | Optional | Caps self-added members through the RSVP portal |
+| `source` | one of the listed options | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
+| `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `guests`
 
-Created at stage: **Guest operations** · Default editor: RG (a); PM (a); CO; GU for the own row; SA; import · Default visibility: CLIENT · Assumptions: A-7 (Q7), A-17 (Q17), GP-24, GP-25
+Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import · Default visibility: INTERNAL · Assumptions: A-7 (Q7), A-17 (Q17), GP-24, GP-25
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At creation | — |
-| `family_group_id` (FK) | references family_groups |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At creation | — |
-| `salutation` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `first_name` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At creation | — |
-| `last_name` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `relation_to_couple` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `age_band` | one of the listed options | adult, child, infant | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At creation | Child and infant counts for menus and rooming |
-| `email` | valid email address |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At least one contact for the group primary | — |
-| `phone` | E.164 format, default +91 |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At least one contact for the group primary | — |
-| `whatsapp_number` | E.164 format, default +91 |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `city` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `country` | string, up to 255 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `is_group_primary` | exactly one per family group |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `dietary_preference` | one of the listed options; (GP-24) | veg, non_veg, jain, vegan, eggetarian, other | RG (a); CO; GU for the own row | CLIENT | Optional | Feeds menu headcounts |
-| `allergies_text` | text, up to 10,000 characters |  | RG (a); CO; GU for the own row | SENSITIVE-GUEST | Optional | Hospitality dietary request; never exported |
-| `accessibility_needs` | text, up to 10,000 characters |  | RG (a); CO; GU for the own row | SENSITIVE-GUEST | Optional | Hospitality support request; never exported |
-| `special_requests` | text, up to 10,000 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, invited, confirmed, removed | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | At creation | removed keeps the row for audit and sets attendance to not_attending |
-| `source` | self_added only through a token within the group allowance | client_list, ampm_entry, self_added, import | SYS | CLIENT | At creation | — |
-| `identification_status` | one of the listed options; (self-identification on side or wedding links, Q7) | not_needed, pending, matched, review | RG (a); PM (a); CO; GU for the own row; SA; import | CLIENT | Optional | — |
-| `internal_notes` | text, up to 10,000 characters |  | RG (a); PM (a); CO; GU for the own row; SA; import | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At creation | — |
+| `family_group_id` (FK) | references family_groups |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At creation | — |
+| `salutation` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `first_name` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At creation | — |
+| `last_name` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `relation_to_couple` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `age_band` | one of the listed options | adult, child, infant | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At creation | Child and infant counts for menus and rooming |
+| `age` | 1 to 17, and only when age_band is child |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | Cleared when the guest is no longer a child |
+| `email` | valid email address |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At least one way to reach the main contact, before anything is sent | — |
+| `phone` | E.164 format, default +91 |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | At least one way to reach the main contact, before anything is sent | — |
+| `whatsapp_number` | E.164 format, default +91 |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `city` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `country` | string, up to 255 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `is_group_primary` | exactly one per household; passed on, never only taken away |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `dietary_preference` | one of the listed options; (GP-24) | veg, non_veg, jain, vegan, eggetarian, other | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | Feeds menu headcounts |
+| `allergies_text` | up to 2,000 characters |  | RG (a); GU for the own row | SENSITIVE-GUEST | Optional | Hospitality dietary request; never exported, never in the history |
+| `accessibility_needs` | up to 2,000 characters |  | RG (a); GU for the own row | SENSITIVE-GUEST | Optional | Hospitality support request; never exported, never in the history |
+| `special_requests` | text, up to 10,000 characters |  | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `status` | one of the listed options | draft, invited, confirmed, removed | SYS | INTERNAL | At creation | removed keeps the row, in no list and no count |
+| `source` | self_added only through a token within the group allowance | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
+| `identification_status` | one of the listed options; (self-identification on side or wedding links, Q7); with the links, slice 2a | not_needed, pending, matched, review | RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import | INTERNAL | Optional | — |
+| `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `guest_function_attendance`
 
-Created at stage: **Guest operations (on invite)** · Default editor: RG (a); PM (a); GU for the own group; CO; SYS for imports · Default visibility: CLIENT · Assumptions: A-7 (Q7), GP-13 · unique on guest_id and function_id
+Created at stage: **Guest operations (on invite)** · Default editor: RG (a); PM (a); GU for the own group; SA; SYS for imports · Default visibility: INTERNAL · Assumptions: A-7 (Q7), GP-13 · unique on guest_id and function_id
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `guest_id` (FK) | references guests |  | RG (a); PM (a); GU for the own group; CO; SYS for imports | CLIENT | At creation | — |
-| `function_id` (FK) | references functions |  | RG (a); PM (a); GU for the own group; CO; SYS for imports | CLIENT | At creation | — |
-| `is_invited` | true or false |  | RG (a); PM (a); GU for the own group; CO; SYS for imports | CLIENT | At creation | Only invited functions appear in the RSVP portal |
-| `status` | one of the listed options | no_response, attending, not_attending, tentative | RG (a); PM (a); GU for the own group; CO; SYS for imports | CLIENT | At creation | Recalculates function totals and menu headcounts; flags room allocations and transfers for the guest (SPEC §8) |
-| `responded_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
-| `response_source` | one of the listed options | self_service, ampm_call, client, import | SYS | CLIENT | System | — |
-| `updated_by` (FK) | references users |  | SYS (acting user) | CLIENT | System | — |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with both ids, so a guest is asked only to their own wedding's functions |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | — |
+| `guest_id` (FK) | references guests |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | — |
+| `function_id` (FK) | references functions |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | — |
+| `is_invited` | true or false |  | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | Only invited functions appear in the RSVP portal |
+| `status` | one of the listed options | no_response, attending, not_attending, tentative | RG (a); PM (a); GU for the own group; SA; SYS for imports | INTERNAL | At creation | Recalculates function totals and menu headcounts; flags room allocations and transfers for the guest (SPEC §8) |
+| `responded_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
+| `response_source` | one of the listed options | self_service, ampm_call, client, import | SYS | INTERNAL | System | — |
+| `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+
+### `wedding_guest_settings`
+
+Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7) · one for each wedding that has set anything
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; unique |  | RG (a); PM (a); SA | INTERNAL | At creation | — |
+| `reply_by` | no later than the wedding's first day |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
+| `rsvp_phone` | E.164 format, default +91 |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
+| `rsvp_hours` | string, up to 255 characters; when somebody answers |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
+| `asks_travel` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Shows the guest the travel page |
+| `asks_rooms` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Asks the guest about a room |
 
 ### `rsvp_tokens`
 

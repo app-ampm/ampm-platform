@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
+  GUESTS_FEATURE,
+  isGuestListOn,
   meResponse,
   TEAM_LOOK_FEATURE,
   TEAM_LOOK_TRIAL,
@@ -12,7 +14,12 @@ import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "./config/config.service.js";
 
 /** The switches the app draws something for; any other name in `feature.flags` stays on the server. */
-const APP_FEATURES: readonly string[] = [WEDDINGS_FEATURE];
+function partsOn(flags: FeatureFlags): string[] {
+  return [
+    ...(flags[WEDDINGS_FEATURE] === true ? [WEDDINGS_FEATURE] : []),
+    ...(isGuestListOn(flags) ? [GUESTS_FEATURE] : []),
+  ];
+}
 
 /** The team's new menu and look: for the whole team, or for its Super Admins alone while they try it. */
 function hasTeamLook(principal: Principal, flags: FeatureFlags): boolean {
@@ -73,7 +80,7 @@ export class MeService {
 
   private async featuresOn(principal: Principal): Promise<string[]> {
     const flags = await this.config.get("feature.flags");
-    const parts = APP_FEATURES.filter((name) => flags[name] === true);
+    const parts = partsOn(flags);
     return hasTeamLook(principal, flags) ? [...parts, TEAM_LOOK_FEATURE] : parts;
   }
 }

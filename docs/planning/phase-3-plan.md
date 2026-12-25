@@ -1,6 +1,6 @@
 # Phase 3 plan: guests, replies, rooms and travel
 
-**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** a plan. Nothing here is built.
+**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started 25 December. Slice 1a is built; nothing is switched on.
 
 Phase 3 takes a wedding from "the family has approved the plan" to "AMPM knows who is coming, what they eat, where they sleep and when they land". Guests reply from a private link, without an account or a password.
 
@@ -33,7 +33,7 @@ The audit was taken on `main` at `08f9ffe4`, and the plan was brought up to date
 | # | Found | Fixed in |
 |---|---|---|
 | 1 | Weddings have one switch. Turned on before this phase is finished, it would show half-built guest tools. | 1a |
-| 2 | A wedding has nowhere to keep its reply deadline, the RSVP team's phone and hours, or whether it asks about travel, rooms or identity documents. | 1a |
+| 2 | A wedding has nowhere to keep its reply deadline, the RSVP team's phone and hours, or whether it asks about travel, rooms or identity documents. | 1a; identity documents in 7a |
 | 3 | The server cannot read an Excel file, and families' guest lists arrive as Excel. The reader in the code is for tests only. | 1d |
 | 4 | The audit log can name a hotel-form visitor but not a guest. | 2a |
 | 5 | A guest may not correct their own phone or email. The rule allows them attendance and food only, though the second guest page asks them to check their contact details. | 2b |
@@ -81,8 +81,8 @@ Tables: `family_groups`, `guests`, `guest_function_attendance`, and a new one fo
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| 1a | Households and guests in the API, with the wedding's guest settings and a switch of their own, off by default. Lists show only the weddings a person is on. | AC-23.1, AC-23.2 |
-| 1b | A Guests area with a wedding picker, the guest list and the household page. Invite many people to functions at once. (TW-50, TW-51) | AC-23.3 |
+| 1a, built | Households and guests in the API, with the wedding's guest settings and a switch of their own, off by default. Lists show only the weddings a person is on. (D-353, D-354) | AC-23.1, AC-23.2, the team's half of AC-10.7 |
+| 1b | The app's side of 1a: its hooks, and a Guests area with a wedding picker, the guest list and the household page. Invite many people to functions at once. (TW-50, TW-51) | AC-23.3 |
 | 1c | Headcount per function, and replies the team writes down after a call. The same numbers on the function, the wedding and the overview. (TW-52) | AC-10.2, AC-11.5, AC-11.6 |
 | 1d | Import from Excel or CSV: match the columns, check, then add. Possible duplicates are flagged, never merged. Aadhaar and other identity columns are left out. (TW-58) | AC-35.2 (rewritten), AC-35.3, AC-35.4 |
 
@@ -171,8 +171,8 @@ Table: `identity_documents`.
 ## 4. Running beside the live app
 
 - **What held weddings back is fixed.** A later hotel enquiry, saved hotel or agreement joins the wedding, and staff on no wedding can open the Inbox (D-347). Guests belong to a wedding, so they build on that.
-- **The team's new dashboard changes the same menu.** Its plan (`docs/planning/team-dashboard-plan.md`, on its own branch, not yet passed) wants to come before the Guests pages. Slice 1a has no pages, so it can start either way. From 1b on, the order of the two matters.
-- **Two halves of the app.** Since D-349 a browser fetches only the clients' or the team's screens, so each new page is added to `client-screens.ts` or `team-screens.ts` in its slice.
+- **The team's new dashboard changes the same menu.** Its [plan](team-dashboard-plan.md) was passed on 25 December, and its new menu and light look are in the code behind their own switch (D-350, D-352). Until its last step a new team page goes on both menus' lists, `staff-area-list.ts` and `staff-place-list.ts`; Guests stands after Weddings. Slice 1a has no pages. From 1b on, pages are drawn in the light look.
+- **Two halves of the app.** Since D-349 a browser fetches only the clients' or the team's screens, and each section of them by itself (D-351), so each new page is added to its section's file under `apps/mobile/src/areas/` in its slice.
 - **Two switches.** Weddings keep theirs. Guest tools get their own, off by default, and it does nothing while weddings are off. AMPM can start using weddings before this phase is finished.
 - **The public page is the new risk.** Everything until now sits behind a sign-in, except the hotel form. The guest pages take that form's protections, and slices 2a, 2b and 7a each get a security review of their own.
 - **Real guests wait for the gate.** Only made-up people are used until G3 passes and AMPM approves the privacy wording.
@@ -244,8 +244,8 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 
 **From you**
 
-1. The order in section 2. *Default: as written.*
-2. A separate switch for guest tools. *Default: yes.*
+1. The order in section 2. *Agreed 25 December, as written (D-353).*
+2. A separate switch for guest tools. *Agreed 25 December (D-353).*
 3. Module 7: build it now, or leave identity documents until a wedding needs them? *Default: build it last, switched off. Slice 7c is needed either way.*
 
 ## 8. Done means

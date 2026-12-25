@@ -12,6 +12,7 @@ import {
   type FamilyBudgetPolicy,
   type LargeChangesPolicy,
   type FeatureFlags,
+  type GuestTiers,
   type HotelCuisineOptions,
   type HotelFormPolicy,
   type LeadQuestionnaireTemplate,
@@ -86,6 +87,7 @@ export class ConfigService {
   get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
   get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
   get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
+  get(key: "guests.tiers"): Promise<GuestTiers>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

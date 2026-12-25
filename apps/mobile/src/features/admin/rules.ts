@@ -2,6 +2,7 @@ import { formatConfigScalar, prettifyIdentifier, type ConfigEntry } from "./conf
 import { FORM_RULES } from "./rules.form-words";
 import { asRecord } from "./rules.values";
 import {
+  GUEST_RULES,
   HOTEL_RULES,
   MESSAGE_RULES,
   SERVER_RULES,
@@ -32,6 +33,7 @@ export interface RuleLine {
 const RULES: readonly RuleWords[] = [
   ...HOTEL_RULES,
   ...VENDOR_RULES,
+  ...GUEST_RULES,
   ...SIGN_IN_RULES,
   ...MESSAGE_RULES,
   ...SERVER_RULES,
@@ -42,6 +44,7 @@ const RULES: readonly RuleWords[] = [
 const GROUP_TITLE: Readonly<Record<RuleGroupKey, string>> = {
   hotels: "Hotels",
   vendors: "Vendors",
+  guests: "Guests",
   "signing-in": "Signing in",
   messages: "Messages and chat",
   server: "The server",
@@ -92,6 +95,7 @@ export function ruleGroups(entries: readonly ConfigEntry[]): RuleGroup[] {
   const keys: RuleGroupKey[] = [
     "hotels",
     "vendors",
+    "guests",
     "signing-in",
     "messages",
     "server",

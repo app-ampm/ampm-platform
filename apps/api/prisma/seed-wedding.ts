@@ -1,7 +1,7 @@
 /*
  * Rhea's wedding (module E, D-304), as the team would have created it from her account: in planning, at the
- * Lake Pavilion with one venue outside it, led by the project manager with the creative, the vendor coordinator and the
- * hotel team beside them, and Rhea as the bride's representative. Synthetic throughout (data.md); keyed by its fixed id, so re-seeding never makes a second.
+ * Lake Pavilion with one venue outside it, led by the project manager with the creative, the vendor coordinator, the
+ * hotel team, the RSVP team and hospitality beside them, and Rhea as the bride's representative. Synthetic throughout (data.md); keyed by its fixed id, so re-seeding never makes a second.
  */
 import type { PrismaClient, Prisma } from "../src/generated/prisma/client.js";
 import { nextWeddingCode } from "../src/modules/projects/wedding-code.js";
@@ -18,6 +18,8 @@ export interface SeedWedding {
   /** Whoever looks after its vendors, and its hotel. */
   readonly vendorsUserId: string;
   readonly hotelUserId: string;
+  /** Its RSVP team and Hospitality. */
+  readonly guestsUserIds: readonly string[];
   readonly clientUserId: string;
 }
 
@@ -84,7 +86,8 @@ export async function seedWedding(prisma: PrismaClient, wedding: SeedWedding): P
       create: { ...role, projectId, userId, status: "active", acceptedAt: new Date() },
     });
   await join(leadUserId, { projectRole: "project_lead" });
-  for (const staff of [wedding.staffUserId, wedding.vendorsUserId, wedding.hotelUserId]) {
+  const { staffUserId, vendorsUserId, hotelUserId, guestsUserIds } = wedding;
+  for (const staff of [staffUserId, vendorsUserId, hotelUserId, ...guestsUserIds]) {
     await join(staff, { projectRole: "staff" });
   }
   await join(clientUserId, {

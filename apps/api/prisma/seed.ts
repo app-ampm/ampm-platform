@@ -27,6 +27,7 @@ import { seedWeddingContracts } from "./seed-wedding-contracts.js";
 import { seedWeddingPapers } from "./seed-wedding-papers.js";
 import { seedWeddingPayments } from "./seed-wedding-payments.js";
 import { seedWeddingDesigns } from "./seed-wedding-designs.js";
+import { seedWeddingGuests } from "./seed-wedding-guests.js";
 import { seedWeddingInvitations } from "./seed-wedding-invitations.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
 import { seedWeddingRequests } from "./seed-wedding-requests.js";
@@ -63,6 +64,9 @@ export const SEED = {
   finance: { email: "finance@example.com", name: "Farah Finance", subject: "local:fa" },
   // Vendor Coordinator: keeps AMPM's vendors, their contacts, ratings and photos (permission-matrix §5.8).
   vendorCoordinator: { email: "vendors@example.com", name: "Vinay Vendors", subject: "local:vc" },
+  // RSVP / Guest Team and Hospitality: the guests of the weddings they are on (permission-matrix §5.10).
+  rsvp: { email: "rsvp@example.com", name: "Ritu Replies", subject: "local:rg" },
+  hospitality: { email: "hospitality@example.com", name: "Harish Host", subject: "local:hl" },
   client: { email: "client@example.com", name: "Rhea Client", subject: "local:client" },
   disabled: { email: "disabled@example.com", name: "Dev Disabled", subject: "local:disabled" },
   projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
@@ -108,8 +112,8 @@ async function assignRole(userId: string, roleId: string): Promise<void> {
 }
 
 /**
- * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, the Vendor Coordinator, and
- * a disabled account; answers those who are on the seeded wedding's team.
+ * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, the Vendor Coordinator, the
+ * RSVP team, Hospitality, and a disabled account; answers those who are on the seeded wedding's team.
  */
 async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   const member = async (
@@ -132,7 +136,11 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   await member(SEED.finance, "FA", { mfaEnabled: true });
   const vendorsUserId = await member(SEED.vendorCoordinator, "VC", { mfaEnabled: true });
   await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
-  return { leadUserId, staffUserId, vendorsUserId, hotelUserId };
+  const guestsUserIds = [
+    await member(SEED.rsvp, "RG", { mfaEnabled: true }),
+    await member(SEED.hospitality, "HL", { mfaEnabled: true }),
+  ];
+  return { leadUserId, staffUserId, vendorsUserId, hotelUserId, guestsUserIds };
 }
 
 /**
@@ -206,6 +214,7 @@ async function main(): Promise<void> {
   await seedWeddingVendorDelivery(prisma, wedding);
   await seedWeddingDesigns(prisma, wedding);
   await seedWeddingInvitations(prisma, wedding);
+  await seedWeddingGuests(prisma, wedding);
   await seedWeddingPapers(prisma, wedding);
   await seedWeddingTasks(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
@@ -214,7 +223,7 @@ async function main(): Promise<void> {
   await keepSampleArt(storage);
   await keepSampleFiles(storage);
   console.log(
-    "seeded roles, permissions, nine synthetic accounts, four synthetic hotels, Rhea's hotel " +
+    "seeded roles, permissions, eleven synthetic accounts, four synthetic hotels, Rhea's hotel " +
       `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
   );
 }

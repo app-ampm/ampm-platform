@@ -696,7 +696,7 @@ model WeddingProject {
   costEntries       CostEntry[]
   paymentMilestones PaymentMilestone[]
   invoices          Invoice[]
-  serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
+  serviceAgreements ServiceAgreement[]    @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
   bookingMilestones BookingMilestone[]
@@ -705,6 +705,9 @@ model WeddingProject {
   vendorAssignments VendorAssignment[]
   designs           DesignItem[]
   invitations       Invitation[]
+  households        FamilyGroup[]
+  guests            Guest[]
+  guestSettings     WeddingGuestSettings?
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -862,10 +865,10 @@ model WeddingFunction {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project        WeddingProject          @relation(fields: [projectId], references: [id])
-  functionType   FunctionType            @relation(fields: [functionTypeId], references: [id])
-  hotelVenue     HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
-  externalVenue  ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
+  project        WeddingProject            @relation(fields: [projectId], references: [id])
+  functionType   FunctionType              @relation(fields: [functionTypeId], references: [id])
+  hotelVenue     HotelVenue?               @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
+  externalVenue  ExternalVenue?            @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
   programme      FunctionProgrammeItem[]
   tasks          Task[]
   clientRequests ClientRequest[]
@@ -874,6 +877,7 @@ model WeddingFunction {
   vendorOptions  VendorAssignment[]
   deliverables   VendorDeliverable[]
   designs        DesignItem[]
+  attendance     GuestFunctionAttendance[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -1422,8 +1426,9 @@ model AccountContact {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account ClientAccount @relation(fields: [accountId], references: [id])
-  user    User?         @relation(fields: [userId], references: [id])
+  account           ClientAccount @relation(fields: [accountId], references: [id])
+  user              User?         @relation(fields: [userId], references: [id])
+  invitedHouseholds FamilyGroup[]
 
   @@index([accountId])
   @@index([userId])
@@ -4912,4 +4917,214 @@ model InvitationVersion {
   @@index([decidedBy])
   @@index([deletedAt])
   @@map("invitation_versions")
+}
+
+/// Module J, the guest list (data-model §12, phase 3 slice 1a, D-354). Keep each enum in step with its namesake in core.
+enum GuestSide {
+  bride
+  groom
+  both
+  other
+
+  @@map("guest_side")
+}
+
+enum GuestSource {
+  client_list
+  ampm_entry
+  self_added
+  import
+
+  @@map("guest_source")
+}
+
+/// What AMPM writes to a household in.
+enum HouseholdLanguage {
+  en
+  hi
+
+  @@map("household_language")
+}
+
+enum GuestAgeBand {
+  adult
+  child
+  infant
+
+  @@map("guest_age_band")
+}
+
+enum DietaryPreference {
+  veg
+  non_veg
+  jain
+  vegan
+  eggetarian
+  other
+
+  @@map("dietary_preference")
+}
+
+enum GuestStatus {
+  draft
+  invited
+  confirmed
+  removed
+
+  @@map("guest_status")
+}
+
+enum AttendanceStatus {
+  no_response
+  attending
+  not_attending
+  tentative
+
+  @@map("attendance_status")
+}
+
+enum AttendanceSource {
+  self_service
+  ampm_call
+  client
+  import
+
+  @@map("attendance_source")
+}
+
+/// The people of a wedding who are invited, written to and answer together: a household.
+model FamilyGroup {
+  id                  String            @id @default(uuid(7)) @db.Uuid
+  projectId           String            @map("project_id") @db.Uuid
+  name                String            @db.VarChar(255)
+  side                GuestSide
+  /// One of `guests.tiers`, by its name on the day it was chosen.
+  tier                String?           @db.VarChar(60)
+  language            HouseholdLanguage @default(en)
+  invitedByContactId  String?           @map("invited_by_contact_id") @db.Uuid
+  /// How many people the household may add by itself when it answers.
+  maxAdditionalGuests Int               @default(0) @map("max_additional_guests")
+  source              GuestSource
+  /// RESTRICTED-NOTES: read and written on a route of its own.
+  internalNotes       String?           @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project   WeddingProject  @relation(fields: [projectId], references: [id])
+  invitedBy AccountContact? @relation(fields: [invitedByContactId], references: [id], onDelete: Restrict)
+  guests    Guest[]
+
+  // Raw SQL (20270201000000): the allowance is never negative.
+  // The pair a guest names to show that their household is one of their own wedding's.
+  @@unique([id, projectId])
+  @@index([projectId, side, tier])
+  @@index([invitedByContactId])
+  @@index([deletedAt])
+  @@map("family_groups")
+}
+
+/// One person a wedding invites, a child too.
+model Guest {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  projectId          String             @map("project_id") @db.Uuid
+  familyGroupId      String             @map("family_group_id") @db.Uuid
+  salutation         String?            @db.VarChar(32)
+  firstName          String             @map("first_name") @db.VarChar(100)
+  lastName           String?            @map("last_name") @db.VarChar(100)
+  relationToCouple   String?            @map("relation_to_couple") @db.VarChar(255)
+  ageBand            GuestAgeBand       @default(adult) @map("age_band")
+  /// A child's, in full years.
+  age                Int?               @db.SmallInt
+  /// The one AMPM writes to for the household.
+  isGroupPrimary     Boolean            @default(false) @map("is_group_primary")
+  email              String?            @db.VarChar(255)
+  phone              String?            @db.VarChar(32)
+  whatsappNumber     String?            @map("whatsapp_number") @db.VarChar(32)
+  city               String?            @db.VarChar(100)
+  country            String?            @db.VarChar(100)
+  dietaryPreference  DietaryPreference? @map("dietary_preference")
+  /// SENSITIVE-GUEST, as is the next: read and written on a route of their own, never in a list or a file.
+  allergiesText      String?            @map("allergies_text") @db.Text
+  accessibilityNeeds String?            @map("accessibility_needs") @db.Text
+  specialRequests    String?            @map("special_requests") @db.Text
+  status             GuestStatus        @default(draft)
+  source             GuestSource
+  /// RESTRICTED-NOTES: read and written on a route of its own.
+  internalNotes      String?            @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project    WeddingProject            @relation(fields: [projectId], references: [id])
+  household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  attendance GuestFunctionAttendance[]
+
+  // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
+  // for each household (partial unique), and the list's own order (partial index).
+  // The pair an answer names to show that its guest is one of its function's wedding.
+  @@unique([id, projectId])
+  @@index([projectId, status])
+  @@index([familyGroupId, projectId])
+  @@index([deletedAt])
+  @@map("guests")
+}
+
+/// Whether a guest is invited to a function, and what they answered. Heads are counted from these rows.
+model GuestFunctionAttendance {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  projectId      String            @map("project_id") @db.Uuid
+  guestId        String            @map("guest_id") @db.Uuid
+  functionId     String            @map("function_id") @db.Uuid
+  isInvited      Boolean           @default(true) @map("is_invited")
+  status         AttendanceStatus  @default(no_response)
+  respondedAt    DateTime?         @map("responded_at") @db.Timestamptz(6)
+  responseSource AttendanceSource? @map("response_source")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so a guest is only ever asked to a function of their own wedding.
+  guest           Guest           @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // Raw SQL (20270201000000): an answer has its day and where it came from, and no answer has neither.
+  @@unique([guestId, functionId])
+  @@index([guestId, projectId])
+  @@index([functionId, projectId, status])
+  @@index([deletedAt])
+  @@map("guest_function_attendance")
+}
+
+/// How a wedding asks its guests; a wedding with no row asks for nothing but an answer.
+model WeddingGuestSettings {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  projectId  String    @unique @map("project_id") @db.Uuid
+  /// The last day to answer.
+  replyBy    DateTime? @map("reply_by") @db.Date
+  /// Whom a guest rings, and when somebody answers.
+  rsvpPhone  String?   @map("rsvp_phone") @db.VarChar(32)
+  rsvpHours  String?   @map("rsvp_hours") @db.VarChar(255)
+  asksTravel Boolean   @default(false) @map("asks_travel")
+  asksRooms  Boolean   @default(false) @map("asks_rooms")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+
+  @@index([deletedAt])
+  @@map("wedding_guest_settings")
 }
