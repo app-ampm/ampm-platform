@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ScrollView, View, type LayoutChangeEvent } from "react-native";
 
+import { cn } from "../../lib/cn";
 import { SCROLL_THROTTLE_MS } from "../segmented-control/use-scroll-strip";
 import { NavRailEntry, NavRailPageLink, type NavRailItem, type NavRailPage } from "./nav-rail-item";
 import { NavRailMore } from "./nav-rail-more";
-import { navRailDividerStyles } from "./nav-rail.styles";
+import { navRailDividerStyles, type NavRailTone } from "./nav-rail.styles";
 import { useRailScroll, type RailSlot } from "./use-rail-scroll";
 
 function part(testID: string | undefined, name: string): string | undefined {
@@ -75,10 +76,11 @@ export interface NavRailListProps {
   readonly onSelectPage: ((key: string) => void) | undefined;
   readonly collapsed: boolean;
   readonly badgeLabel: (count: number) => string;
+  readonly tone: NavRailTone | undefined;
   readonly testID: string | undefined;
 }
 
-interface AreaProps extends Omit<NavRailListProps, "items" | "activeKey"> {
+interface AreaProps extends Omit<NavRailListProps, "items" | "activeKey" | "tone"> {
   readonly item: NavRailItem;
   readonly active: boolean;
   readonly onOpenPage: (slot: RailSlot) => void;
@@ -112,13 +114,20 @@ function Area({ item, active, collapsed, badgeLabel, testID, onOpenPage, ...on }
 }
 
 /**
+ * Room for a row's focus ring, which a scrolling list would cut: the margins and the padding within cancel out. Only
+ * in the team's new menu: a list moved so draws its icons a hair differently, and today's menu stays as it is.
+ */
+const RING_ROOM = { around: "-mx-2 -mt-1.5", within: "px-2 pt-1.5" } as const;
+
+/**
  * The areas. The list grows to push the footer down in a full-height rail, shrinks and scrolls when
  * space runs out, and takes its content's height when the parent has none (flex-1 would collapse it).
  * Longer than the window, it opens with the page you are on in view, and an arrow stands at each end
  * that hides some, as on a strip of tabs.
  */
-export function NavRailList({ items, activeKey, testID, ...area }: NavRailListProps) {
+export function NavRailList({ items, activeKey, tone, testID, ...area }: NavRailListProps) {
   const { scroll, edges, page, onOpenPage, ...list } = useRailScroll();
+  const hasRingRoom = tone === "surface";
   return (
     <View className="relative shrink grow">
       <ScrollView
@@ -126,8 +135,8 @@ export function NavRailList({ items, activeKey, testID, ...area }: NavRailListPr
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={SCROLL_THROTTLE_MS}
         // Scroll padding: a row the Tab key moves to stops clear of the arrows.
-        className="shrink grow web:scroll-py-11"
-        contentContainerClassName="gap-0.5"
+        className={cn("shrink grow web:scroll-py-11", hasRingRoom && RING_ROOM.around)}
+        contentContainerClassName={cn("gap-0.5", hasRingRoom && RING_ROOM.within)}
         testID={part(testID, "list")}
         {...list}
       >
@@ -144,7 +153,7 @@ export function NavRailList({ items, activeKey, testID, ...area }: NavRailListPr
             />
           ))}
       </ScrollView>
-      <NavRailMore edges={edges} onPage={page} testID={testID} />
+      <NavRailMore edges={edges} onPage={page} tone={tone} testID={testID} />
     </View>
   );
 }
@@ -157,7 +166,7 @@ export function NavRailFoot({
   collapsed,
   badgeLabel,
   testID,
-}: NavRailListProps) {
+}: Omit<NavRailListProps, "tone">) {
   return items
     .filter(({ isAtFoot }) => isAtFoot)
     .map((item) => (

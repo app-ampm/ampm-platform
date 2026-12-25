@@ -1,22 +1,24 @@
 import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
 
+/** `card` beside night pages; `surface`, midnight itself, beside the team's light ones. */
+const RAIL_TONE = { card: "bg-surface-elevated", surface: "bg-surface" } as const;
+
 /**
  * The admin workspace's menu (docs/design/festival-night.md §5): a night card 268 wide from the top of
  * the window to the bottom, with no gap round it. Collapsed (768 to 1199) it is 80 wide: each icon
  * with its short name under it.
  */
-export const navRailStyles = variants(
-  "on-night flex flex-col self-stretch bg-surface-elevated pb-5 pt-6",
-  {
-    variants: {
-      collapsed: { true: "w-20 px-2", false: "w-rail px-3.5" },
-    },
-    defaultVariants: { collapsed: false },
+export const navRailStyles = variants("on-night flex flex-col self-stretch pb-5 pt-6", {
+  variants: {
+    collapsed: { true: "w-20 px-2", false: "w-rail px-3.5" },
+    tone: RAIL_TONE,
   },
-);
+  defaultVariants: { collapsed: false, tone: "card" },
+});
 
 export type NavRailStyleProps = VariantProps<typeof navRailStyles>;
+export type NavRailTone = NonNullable<NavRailStyleProps["tone"]>;
 
 /** The wordmark with the button that opens or closes the whole menu: under it folded, beside it open. */
 export const navRailHeaderStyles = variants("min-h-touch pb-3", {
@@ -107,6 +109,9 @@ export const navRailCollapsedBadgeStyles = "absolute -top-1 right-0.5";
  * no half a row shows beside it. Absolute, over the list, which scrolls under it.
  */
 export const navRailMoreStyles = variants(
-  "absolute inset-x-0 h-touch items-center justify-center bg-surface-elevated",
-  { variants: { side: { start: "top-0", end: "bottom-0" } } },
+  "absolute inset-x-0 h-touch items-center justify-center",
+  {
+    variants: { side: { start: "top-0", end: "bottom-0" }, tone: RAIL_TONE },
+    defaultVariants: { tone: "card" },
+  },
 );

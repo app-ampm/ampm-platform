@@ -2,9 +2,11 @@ import { use, useMemo, type ReactNode } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { sizes, spacingPx } from "@ampm/tokens";
+import { PageGround } from "@ampm/ui";
 
 import { PagesRow } from "@/areas/menus";
 
+import { useGroundAt } from "./page-ground";
 import { IsListedContext, TeamLookContext } from "./team-look";
 import { TopStripFrame } from "./top-strip-frame";
 
@@ -24,7 +26,8 @@ export interface PagesFrameProps {
  * The second step of the team's menu, over the pages, where it is a row. In a browser it lies over the whole
  * stack, so it keeps the keyboard's place from page to page. On a phone each page of the stack has its own, which
  * moves with it, so a page that opens over another never pushes the one beneath. The pages keep clear of it by
- * their top inset. Whoever has the old menu has nothing here.
+ * their top inset. Whoever has the old menu has nothing here. The pages and the row stand on the ground of their
+ * address, the team's own on day; the menu beside them and the phone's bar stay on night.
  *
  *   <PagesFrame pathname={usePathname()}><Stack /></PagesFrame>
  */
@@ -34,16 +37,18 @@ export function PagesFrame({ pathname, children }: PagesFrameProps) {
   const menu = useMemo(() => look && look.menuAt(pathname), [look, pathname]);
   const strip = look && menu?.shape === "row" ? <PagesRow look={look} menu={menu} /> : null;
   return (
-    <IsListedContext value={menu ? menu.isListed : null}>
-      <TopStripFrame
-        strip={strip}
-        room={top + rowRoom(look?.window.isWide ?? false)}
-        isBesideMenu
-        testID="pages-row"
-      >
-        {children}
-      </TopStripFrame>
-    </IsListedContext>
+    <PageGround ground={useGroundAt()(pathname)}>
+      <IsListedContext value={menu ? menu.isListed : null}>
+        <TopStripFrame
+          strip={strip}
+          room={top + rowRoom(look?.window.isWide ?? false)}
+          isBesideMenu
+          testID="pages-row"
+        >
+          {children}
+        </TopStripFrame>
+      </IsListedContext>
+    </PageGround>
   );
 }
 

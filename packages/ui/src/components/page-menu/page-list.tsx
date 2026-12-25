@@ -83,9 +83,10 @@ function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
         ref={scroll}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={SCROLL_THROTTLE_MS}
-        // Scroll padding: a row the Tab key moves to stops clear of the arrows.
-        className="shrink grow web:scroll-py-11"
-        contentContainerClassName="px-3"
+        // Scroll padding: a row the Tab key moves to stops clear of the arrows. The margin and the padding at the top
+        // cancel out: room for the first row's focus ring.
+        className="-mt-1.5 shrink grow web:scroll-py-11"
+        contentContainerClassName="px-3 pt-1.5"
         testID={part(testID, "list")}
         {...list}
       >
@@ -102,7 +103,7 @@ function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
           </Fragment>
         ))}
       </ScrollView>
-      <NavRailMore edges={edges} onPage={turn} className="bg-surface" testID={testID} />
+      <NavRailMore edges={edges} onPage={turn} tone="surface" testID={testID} />
     </View>
   );
 }

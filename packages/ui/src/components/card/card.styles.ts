@@ -1,6 +1,7 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
 import { flatTintStyles, internalPanelStyles } from "../../lib/surface-styles";
+import type { Ground } from "../../theme/ground.types";
 
 /** Any card is 24 round on a phone; at a desk a night card is 28 and a coloured one 32. */
 const NIGHT_SHAPE = "rounded-xl md:rounded-2xl";
@@ -8,13 +9,9 @@ const COLOUR_SHAPE = "rounded-xl md:rounded-3xl";
 /** An inner card or a row: 16. */
 const NESTED_SHAPE = "rounded";
 
-/**
- * A coloured card sits on night, so its focus ring is the night one (`shadow-halo-night`), not its own
- * scope's: a midnight ring round a paper card would vanish into the background.
- */
 const PRESSABLE = [
   "web:cursor-pointer web:transition-colors web:duration-base web:motion-reduce:transition-none",
-  "web:focus-visible:shadow-halo-night web:focus-visible:outline-none",
+  "web:focus-visible:outline-none",
 ].join(" ");
 
 /**
@@ -22,7 +19,7 @@ const PRESSABLE = [
  * shadow (docs/design/festival-night.md §3 and §5). The words, chips and fields inside keep their usual
  * classes on every tone; never write a second set for paper.
  *
- *   night     what you pass through (the default)
+ *   night     what you pass through (the default): on the team's light pages a quiet light card
  *   paper     what you read or decide on
  *   gold      the one thing that needs you
  *   peacock   what is settled
@@ -38,7 +35,7 @@ const PRESSABLE = [
 export const cardFrameStyles = variants("scope-ready flex flex-col overflow-hidden", {
   variants: {
     tone: {
-      night: `${NIGHT_SHAPE} on-night bg-surface-elevated`,
+      night: `${NIGHT_SHAPE} bg-surface-elevated`,
       paper: `${COLOUR_SHAPE} on-paper bg-surface`,
       gold: `${COLOUR_SHAPE} on-gold bg-surface`,
       peacock: `${COLOUR_SHAPE} on-peacock bg-surface`,
@@ -52,8 +49,19 @@ export const cardFrameStyles = variants("scope-ready flex flex-col overflow-hidd
     // A row, a phone card, a desk card. Callers add more by class where a board does (`md:p-9`).
     padding: { none: "p-0", sm: "px-3.5 py-3 md:px-4", md: "p-4.5 md:p-5.5", lg: "p-5 md:p-7" },
     pressable: { true: PRESSABLE, false: "" },
+    /** What the page around the card stands on (`useGround`). */
+    ground: { night: "", day: "" } satisfies Record<Ground, string>,
+    /** The one of a list that is open. On night its paper tells it from the others; two light cards need a line. */
+    selected: { true: "", false: "" },
   },
   compoundVariants: [
+    { tone: "night", ground: "night", class: "on-night" },
+    { tone: "night", ground: "day", class: "on-day" },
+    { selected: true, ground: "day", class: "border-2 border-accent" },
+    // A card's ring falls on the page around it, so it is the page's, not its own scope's: a midnight ring
+    // round a paper card would vanish into the night.
+    { pressable: true, ground: "night", class: "web:focus-visible:shadow-halo-night" },
+    { pressable: true, ground: "day", class: "web:focus-visible:shadow-halo-day" },
     { pressable: true, tone: "night", class: "web:hover:bg-surface-inset" },
     { pressable: true, tone: "paper", class: "web:hover:bg-surface-elevated" },
     { pressable: true, tone: "flat", class: "web:hover:bg-surface-inset/80" },
@@ -63,7 +71,13 @@ export const cardFrameStyles = variants("scope-ready flex flex-col overflow-hidd
       class: "web:hover:bg-surface/90",
     },
   ],
-  defaultVariants: { tone: "night", padding: "md", pressable: false },
+  defaultVariants: {
+    tone: "night",
+    padding: "md",
+    pressable: false,
+    ground: "night",
+    selected: false,
+  },
 });
 
 export type CardFrameStyleProps = VariantProps<typeof cardFrameStyles>;

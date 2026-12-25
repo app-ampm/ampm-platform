@@ -61,7 +61,8 @@ function Window(props: PictureViewerProps) {
   const { zoomIn, zoomOut } = uiCopy.pictureViewer;
   return (
     <View
-      className="flex-1 bg-surface"
+      // A picture is looked at on night, whatever the page stands on.
+      className="on-night flex-1 bg-surface"
       // Run-time numbers: what the phone keeps for its clock and its home bar.
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
       accessibilityViewIsModal

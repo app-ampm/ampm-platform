@@ -65,8 +65,31 @@ Components keep writing `text-primary` and `text-muted`. They never ask which ca
 | `on-mehendi`, `on-haldi`, `on-wedding` | The function's colour | Midnight | Midnight, pearl text |
 | `on-sangeet` | Sangeet | Pearl | Pearl, midnight text |
 | `on-night` | A night card inside any of these | Back to pearl | Gold, midnight text |
+| `on-day` | None: it is the ground under the team's pages, below | Midnight, muted `#565A72` | Gold, midnight text |
 
 Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](../../reference_docs/design/festival-night/code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
+
+### The team's light ground
+
+Every page stands on night, but for the team's own once they have the new look: those stand on **day** (D-352). It is on behind the same switch as the team's new menu (D-350). Clients, families, demo visitors and hotels keep midnight everywhere, and so does "What clients see", which shows the team the client's own page.
+
+| On day | Hex | Class |
+|---|---|---|
+| The page | `#FFFDF8` | `bg-surface` |
+| A card of the page (night's own card) | `#F6F1E6` | `bg-surface-elevated` |
+| A track, a chip, a row inside a card | `#E9E1CF` | `bg-surface-inset`, `bg-track` |
+| A field, a search box, the page's own button | `#FFFFFF`, with a line | `bg-field` |
+| A paper card, gold, peacock, the functions | As on night | As on night |
+| Links, today's ring, the focus ring | `#0B5F63` | `text-accent`, `border-accent`, `focusRingStyles` |
+
+- A screen changes nothing for it. `PageGround` puts the scope under the page (`navigation/pages-frame.tsx`), `useGroundAt()` says which address has it, and the classes inside follow.
+- A part asks `useGround()` only where a class cannot follow: a card of the page's own set by hand takes `groundScope[useGround()]`, never `on-night`. `on-night` on such a page is a midnight card, which only a toast, the picture viewer, the strip behind the phone's clock and the offline strip are.
+- **The chosen card in a list has a line on day** (`<Card selected>`): paper beside a card of the page is one light tone beside another.
+- A toast is midnight there, since paper would be lost. The narrow menu and the phone's bar are midnight; the page list and the row of chips are paper.
+- The phone's clock is midnight on day and white over a picture (`ClockOverPicture`) or the offline strip.
+- The iPhone's keyboard is light on day (`Input`, `ChatComposer`); the app's own is dark.
+- The offline strip is a paper pill with midnight all round it, at every width: the team's menu is paper too.
+- The device remembers which ground the person had last, and only that, so the next visit opens on it before AMPM says who is signed in. Signing out forgets it.
 
 **A part that takes a scope when it is chosen names one when it isn't, too**: `isOn ? "on-peacock bg-surface" : "on-paper bg-surface-inset"`, with the surface it already stands on. On a phone NativeWind throws a view away and makes it again when its first scope arrives later. VoiceOver loses its place on it, and a development build stops on a red screen ("Couldn't find a LinkingContext context"). A part that stands on cards of several colours names none in any state, and takes the card's: the count's `Badge` does, or it would be gold on a gold card.
 
@@ -173,8 +196,8 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned. A cell with a button of its own says so (`holdsControl`), and stands beside the row's press, never in it. In the apps the lines take the card's measured width, so a name that wraps makes its row taller (D-321) |
 | `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table or a list, each internal figure sits in its own small dashed box: `InternalFigure`, in a `DataTable` column marked `internal`, whose heading carries the closed eye. Where there is no heading, as in a phone's list, the box says what it is: "Our cost ₹8,20,000, 18% margin" (D-323) |
 | `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs. In the phone app there is one bar over all the pages, and it stays still while they move (§7) |
-| `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it. Folded it is 80 wide: each icon with a short name under it and its count, and a button that opens the whole menu over the page. Longer than the window, it shows an arrow at each end that hides rows |
-| `PageList`, `PageChips` | A place's pages in the team's new menu: a column beside the places, with their groups and a button that hides it, or a row of chips over the page. The open page is on night edge in the column and on peacock in the row; counts are gold (D-350) |
+| `NavRail` | 268 wide, night card (midnight itself beside the team's light pages, `tone="surface"`), edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it. Folded it is 80 wide: each icon with a short name under it and its count, and a button that opens the whole menu over the page. Longer than the window, it shows an arrow at each end that hides rows |
+| `PageList`, `PageChips` | A place's pages in the team's new menu: a column beside the places, with their groups and a button that hides it, or a row of chips over the page. Both are paper. The open page is on the lighter field in the column and on peacock in the row; counts are gold (D-350, D-352) |
 | `Drawer` | The whole menu over the page from the left, on a scrim; it closes on a choice, the cross, the scrim or Escape |
 | Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right. With a wedding, Requests is its last place, the avatar opens the account and counts the notices, and between 1024 and 1199 the names stand without icons (D-320) |
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
@@ -182,7 +205,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
 | `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone". While AMPM can't be reached, one line of it stands above every screen ("No signal. What's open stays open."), a thin bar from 768 up; a page with nothing to show says so with `OfflineState`, and one already open stays as it was |
 | `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
-| `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners. A toast is never drawn on a sheet: a tall one stops 8 below it |
+| `Sheet`, `Toast` | Paper; a toast over the team's light pages is midnight. Sheet radius 32 on its top corners. A toast is never drawn on a sheet: a tall one stops 8 below it |
 | `PhotoPlaceholder` | Draws an illustration by `scene` |
 | `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
@@ -317,7 +340,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this. However tall, a pop-up stops below the clock: up there iOS keeps every touch to itself, and its cross could not be pressed. `Sheet` does that.
 - The phone's keyboard never covers the box being typed in, nor the button under it, on a page or in a pop-up, on iOS and on Android. `Screen` and `Sheet` do that through one rule, `keyboardAvoidance`. iOS leaves a box of several lines where it is, so `Sheet` and `Screen` scroll to it and along with it as it grows (`useTypedFieldInView`). With a footer the keyboard makes the list shorter. Without one iOS makes the room inside the page, which stays as tall as it was, so the page works out what the keyboard covers: the room is never made twice.
 - A pop-up has one view with `accessibilityViewIsModal`, round all but its scrim. iOS reads only the innermost one in a window: a second, on the panel alone, hid the toast beside it from VoiceOver. The iPhone simulator shows this and component tests don't.
-- Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
+- Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope, on night and on day. On the light grounds the five strengths of text are 5.1:1 or better, and a card's focus ring and what must be seen are 3:1.
 
 ## 9. Where a board and this document differ
 

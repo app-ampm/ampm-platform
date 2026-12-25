@@ -25,14 +25,14 @@ function Dots({ count, isChosen }: { readonly count: number; readonly isChosen: 
       {Array.from({ length: Math.min(count, MOST_DOTS) }, (_, index) => (
         <View
           key={index}
-          className={cn("size-1.5 rounded-full", isChosen ? "bg-highlight-ink" : "bg-brand")}
+          className={cn("size-1.5 rounded-full", isChosen ? "bg-highlight-ink" : "bg-accent")}
         />
       ))}
     </Row>
   );
 }
 
-/** One day: peacock once chosen, ringed in gold when it is today. */
+/** One day: peacock once chosen, ringed when it is today. */
 function PickerDay({ day, entries, today, isChosen, isOutside, onDay }: PickerDayProps) {
   const number = String(Number(day.slice(8)));
   if (isOutside) {
@@ -57,7 +57,7 @@ function PickerDay({ day, entries, today, isChosen, isOutside, onDay }: PickerDa
       aria-pressed={isChosen}
       className={cn(
         "min-h-12 flex-1 items-center justify-center gap-1 rounded border-2",
-        day === today ? "border-brand" : "border-transparent",
+        day === today ? "border-accent" : "border-transparent",
         isChosen && "bg-highlight",
         focusRingStyles,
       )}

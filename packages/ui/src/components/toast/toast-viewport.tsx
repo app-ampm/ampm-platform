@@ -7,6 +7,7 @@ import { uiCopy } from "../../copy";
 import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use-announce";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { AnimatedView } from "../../lib/animated-view";
+import type { Ground } from "../../theme/ground.types";
 import { Button } from "../button";
 import { TextAction } from "../callout/text-action";
 import { Icon, type IconName, type IconTone } from "../icon";
@@ -39,6 +40,7 @@ export const toastIcons: Record<ToastTone, { readonly name: IconName; readonly t
  */
 export function ToastViewport({
   items,
+  ground,
   onDismiss,
   dismissLabel = uiCopy.dismiss,
   topInset,
@@ -58,7 +60,7 @@ export function ToastViewport({
       testID="toast-viewport"
     >
       {items.map((item) => (
-        <ToastCard key={item.id} {...{ item, onDismiss, dismissLabel, arrived }} />
+        <ToastCard key={item.id} {...{ item, ground, onDismiss, dismissLabel, arrived }} />
       ))}
     </View>
   );
@@ -91,6 +93,7 @@ function ToastBody({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
 
 interface ToastCardProps {
   readonly item: ToastItem;
+  readonly ground: Ground;
   readonly onDismiss: (id: number) => void;
   readonly dismissLabel: string;
   readonly arrived: Set<number>;
@@ -121,7 +124,7 @@ function useEnterProgress(isArriving: boolean): Animated.Value {
 }
 
 /** One toast: the card drops 8 as it arrives while its contents fade in. */
-function ToastCard({ item, onDismiss, dismissLabel, arrived }: ToastCardProps) {
+function ToastCard({ item, ground, onDismiss, dismissLabel, arrived }: ToastCardProps) {
   const icon = toastIcons[item.tone ?? "neutral"];
   const panel = useRef(null);
   const isArriving = useIsArriving(item.id, arrived);
@@ -139,7 +142,7 @@ function ToastCard({ item, onDismiss, dismissLabel, arrived }: ToastCardProps) {
       style={{ transform: [{ translateY: rise }] }}
       testID={`toast-${item.id}`}
     >
-      <View ref={panel} className={toastStyles} testID={`toast-${item.id}-panel`}>
+      <View ref={panel} className={toastStyles({ ground })} testID={`toast-${item.id}-panel`}>
         <AnimatedView
           className={toastRowStyles}
           style={{ opacity: progress }}

@@ -4,6 +4,8 @@ import { Text } from "react-native";
 
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
+import { SilentApi } from "@/test/api";
+
 import { AppStack } from "./app-stack";
 import { CRASH_COPY } from "./screen-crash";
 
@@ -16,7 +18,9 @@ jest.mock("./crash-log", () => ({ logCrash: jest.fn() }));
 function Providers({ children }: { readonly children: ReactNode }) {
   return (
     <ThemeProvider initialPreference="dark">
-      <ToastProvider>{children}</ToastProvider>
+      <SilentApi>
+        <ToastProvider>{children}</ToastProvider>
+      </SilentApi>
     </ThemeProvider>
   );
 }

@@ -5,6 +5,7 @@ import { useMergedRef } from "../../hooks/use-merged-ref";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
+import { useGround } from "../../theme/ground";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import { FieldLabel, FieldMessage, requiredLabel, useFocused } from "./input.parts";
@@ -110,8 +111,10 @@ function FieldTextInput({
   accessibilityLabel,
   ...rest
 }: TextFieldProps) {
+  const ground = useGround();
   return (
     <TextInput
+      keyboardAppearance={ground === "day" ? "light" : undefined} // an iPhone's is dark, as the app is
       className={fieldTextStyles({ look, disabled, multiline: multiline === true })}
       multiline={multiline}
       editable={!disabled}
@@ -214,6 +217,7 @@ function FieldControl({
 }: ControlProps) {
   const field = useMergedRef(ref);
   const focus = useFocused(onFocus, onBlur);
+  const ground = useGround();
   const isMultiline = input.multiline === true;
   const state = fieldState(input.disabled, input.hasError, focus.focused);
   return (
@@ -222,7 +226,7 @@ function FieldControl({
       tabIndex={-1}
       onPress={input.disabled ? undefined : () => field.own.current?.focus()}
       className={cn(
-        fieldStyles({ look, state, size, multiline: isMultiline }),
+        fieldStyles({ look, state, size, multiline: isMultiline, ground }),
         "web:cursor-text",
         trailing ? "gap-1 pr-1" : undefined,
       )}

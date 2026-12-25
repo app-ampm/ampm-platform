@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ApiProvider } from "@ampm/api-client";
-import { ThemeProvider, ToastProvider } from "@ampm/ui";
+import { ThemeProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
@@ -22,6 +22,7 @@ import { reportUncaughtErrors } from "@/lib/uncaught-errors";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
 import { OfflineFrame } from "@/navigation/offline-frame";
+import { PageToasts } from "@/navigation/page-toasts";
 
 SplashScreen.preventAutoHideAsync();
 reportUncaughtErrors();
@@ -54,11 +55,11 @@ export default function RootLayout() {
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
     >
-      {/* Festival Night is dark only: light status-bar content over the midnight canvas. */}
+      {/* White for the phone's clock over the midnight canvas; the team's light pages say otherwise (AppStack). */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <OfflineFrame>
-          <ToastProvider>
+          <PageToasts>
             <View className="flex-1">
               <FirstPageAhead />
               <DemoBanner />
@@ -71,7 +72,7 @@ export default function RootLayout() {
               {/* Over everything, from the splash screen's picture to the first screen. */}
               <Opening />
             </View>
-          </ToastProvider>
+          </PageToasts>
         </OfflineFrame>
       </ThemeProvider>
     </ApiProvider>

@@ -25,7 +25,7 @@ function waitingInMenu(places: readonly StaffPlace[], waiting: TeamWaiting): num
 
 /**
  * The phone's tabs with the team's new menu: the places the person works in most, then Menu with the rest. Gold
- * counts say what waits for them.
+ * counts say what waits for them. The bar is midnight itself, under the team's light pages.
  *
  *   <TeamTabBar me={me} pathname="/leads" />
  */
@@ -45,6 +45,7 @@ export function TeamTabBar({ me, pathname }: PersonTabBarProps) {
       items={items}
       activeKey={activePhoneTab(pathname, tabs)}
       onSelect={(key) => open(tabs.find((tab) => tab.key === key)?.href ?? MENU.href)}
+      className="bg-surface"
       testID={TAB_BAR_TEST_ID}
     />
   );

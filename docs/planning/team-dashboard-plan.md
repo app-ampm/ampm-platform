@@ -1,6 +1,6 @@
 # The team's new dashboard: audit and plan
 
-**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 6 are built on `feat/team-look`, behind the switch; steps 7 to 16 are to come.
+**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 6 are live behind the switch, which is off (PR #342). Step 7 is built on `feat/team-light-look`, behind the same switch (D-352); steps 8 to 16 are to come.
 
 It puts sample B into the real app for every role, without anyone losing a page. Sample B is a menu in two steps: a few places on the left, then the pages of the place you are in. The pages are light.
 
@@ -220,7 +220,7 @@ Three places need the most care:
 
 1. **The frame around the pages** (`app-chrome.tsx`). It measures the menu and keeps the pages clear of it. The narrow menu keeps the 80 it has when folded today, so from 768 to 1199 the pages do not move. From 1200 to 1279 they get wider.
 2. **The phone's tab bar** (`tab-bar-dock.tsx`). One bar lies over all the pages. It keeps its place; only its tabs change.
-3. **The first moment of a page,** before the app knows who is signed in. The background follows the address, and the account pages wait for the answer, so nobody sees dark turn to light.
+3. **The first moment of a page,** before the app knows who is signed in. The background follows the address and what the person had last time on this device, so nobody sees dark turn to light but once, on their first visit after the switch (D-352).
 
 ## 7. If something is wrong
 
@@ -234,7 +234,7 @@ Three places need the most care:
 |---|---|---|
 | 1 | Build it before Phase 3? Phase 3 adds a Guests place and nine team pages on top of the menu. | Recommended: yes |
 | 2 | Within how many hours does AMPM answer an enquiry, and a family's request? | The time waited is shown, and nothing is called late |
-| 3 | The team's pages turn light, while clients keep the midnight look. The design guide says "dark only" today. | Recommended: yes, as in sample B; recorded as a decision when step 7 starts |
+| 3 | The team's pages turn light, while clients keep the midnight look. The design guide says "dark only" today. | Decided: yes, as in sample B (D-352) |
 
 ## 9. Not in this plan
 

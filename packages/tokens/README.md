@@ -21,12 +21,13 @@ runs it before any task that needs it):
 
 Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step
 (`bg-overlay/70`, `text-primary/45`). The steps in `opacity.ts` are the whole tint vocabulary. Festival
-Night sits on night only: both schemes hold the same values.
+Night follows no light or dark setting: both schemes hold the same values. Pages stand on night, and the team's own
+on the light `on-day` (D-352), which is a scope like a card's.
 
 A coloured card re-points the variables for everything inside it. `surfaceScopes` in `colors.ts` holds one
 set of overrides for each card (`on-paper`, `on-gold`, `on-peacock`, one for each function, and `on-night`
 to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
-pair in `contrastPairs` is under 4.5:1 on night or inside any scope.
+pair in `contrastPairs` (`contrast-pairs.ts`) is under 4.5:1 on night, on day or inside any scope.
 
 A part that takes one of these only in some states also carries `scope-ready` (`scopeReady` in `colors.ts`)
 in every state. It changes no colour; without it NativeWind makes the view again when the first scope arrives.

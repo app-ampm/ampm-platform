@@ -8,6 +8,7 @@ import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { AnimatedView } from "../../lib/animated-view";
 import { cn } from "../../lib/cn";
 import { garland } from "../../lib/shapes";
+import { useGround } from "../../theme/ground";
 import { Artwork } from "../artwork";
 import { ProgressBar } from "../progress-bar";
 import { GarlandString } from "./garland-string";
@@ -31,7 +32,7 @@ export interface GarlandProps extends Omit<ViewProps, "children"> {
   readonly size?: number | undefined;
   /** How far the middle hangs below the ends. */
   readonly sag?: number | undefined;
-  /** What it hangs on: the flowers still to come are dim in that card's own shade. */
+  /** What it hangs on: the flowers still to come are dim in that card's own shade. A light page is paper to it. */
   readonly on?: "night" | "paper" | undefined;
   readonly className?: string;
   readonly testID?: string | undefined;
@@ -41,11 +42,12 @@ interface FlowerProps {
   readonly done: boolean;
   readonly size: number;
   readonly drop: number;
-  readonly dim: "marigold-dim" | "marigold-dim-light";
+  readonly on: "night" | "paper";
 }
 
 /** One marigold. When its step is done while you watch, the flower drops onto the string. */
-function Flower({ done, size, drop, dim }: FlowerProps) {
+function Flower({ done, size, drop, on }: FlowerProps) {
+  const dim = useGround() === "day" || on === "paper" ? "marigold-dim-light" : "marigold-dim";
   const reducedMotion = useReducedMotion();
   const fall = useRef(new Animated.Value(0)).current;
   const wasDone = useRef(done);
@@ -108,13 +110,7 @@ export function Garland({
     >
       {steps > 1 ? <GarlandString size={size} sag={sag} /> : null}
       {flowers.map((flower, index) => (
-        <Flower
-          key={index}
-          done={flower.done}
-          size={size}
-          drop={flower.y}
-          dim={on === "paper" ? "marigold-dim-light" : "marigold-dim"}
-        />
+        <Flower key={index} done={flower.done} size={size} drop={flower.y} on={on} />
       ))}
     </View>
   );

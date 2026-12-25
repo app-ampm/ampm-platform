@@ -7,6 +7,7 @@ import {
 import { Pressable, View, type ViewProps } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { cardFrameStyles, type CardPadding, type CardTone } from "./card.styles";
 
@@ -23,6 +24,8 @@ export interface CardProps extends ViewProps {
   readonly onPress?: (() => void) | undefined;
   /** The page a press opens: with it the card is a link, a real one in a browser. */
   readonly href?: PageHref | undefined;
+  /** The one of a list that is open: a line round it on a light page. Say it in words too (`aria-current`). */
+  readonly selected?: boolean | undefined;
   readonly className?: string;
 }
 
@@ -38,10 +41,11 @@ export interface CardProps extends ViewProps {
  */
 export const Card: ForwardRefExoticComponent<CardProps & RefAttributes<ComponentRef<typeof View>>> =
   forwardRef<ComponentRef<typeof View>, CardProps>(function Card(
-    { padding = "md", tone = "night", onPress, href, className, children, ...rest },
+    { padding = "md", tone = "night", onPress, href, selected, className, children, ...rest },
     ref,
   ) {
-    const classes = cn(cardFrameStyles({ tone, padding, pressable: Boolean(onPress) }), className);
+    const look = { tone, padding, pressable: Boolean(onPress), selected, ground: useGround() };
+    const classes = cn(cardFrameStyles(look), className);
     if (!onPress) {
       return (
         <View ref={ref} className={classes} {...rest}>

@@ -5,6 +5,8 @@ import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import type { PageHref } from "../link/page-press";
 import type { SceneName } from "../../lib/scenes";
+import { useGround } from "../../theme/ground";
+import type { Ground } from "../../theme/ground.types";
 import { ArchImage } from "../arch-image";
 import { Button, type ButtonVariant } from "../button";
 import { Card, type CardTone } from "../card";
@@ -59,19 +61,22 @@ function announceProps(announce: boolean): AnnounceProps {
 }
 
 /** What the card's own main button is: solid midnight on paper, an outline inside another card. */
-function plainVariant(tone: StateViewProps["tone"]): ButtonVariant {
-  return tone === "paper" ? "night" : "secondary";
+function plainVariant(tone: StateViewProps["tone"], ground: Ground): ButtonVariant {
+  if (tone !== "paper") return "secondary";
+  // On a light page the night button is a light one.
+  return ground === "day" ? "ink" : "night";
 }
 
 type StateActionsProps = Pick<StateViewProps, "action" | "secondaryAction" | "tone">;
 
 function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
+  const ground = useGround();
   if (!action && !secondaryAction) return null;
   return (
     <Row gap={2.5} wrap className="mt-1">
       {action ? (
         <Button
-          variant={action.variant === "primary" ? "primary" : plainVariant(tone)}
+          variant={action.variant === "primary" ? "primary" : plainVariant(tone, ground)}
           onPress={action.onPress}
           href={action.href}
           loading={action.loading ?? false}

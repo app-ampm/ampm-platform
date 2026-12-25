@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import type { ShownVersion } from "@ampm/core";
-import { cn, focusRingStyles, Grid, SegmentedControl, Text } from "@ampm/ui";
+import { cn, focusRingStyles, Grid, SegmentedControl, Text, useGround } from "@ampm/ui";
 
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -29,9 +29,10 @@ interface VersionCardProps {
   readonly onPress: () => void;
 }
 
-/** One version with its first picture and what happened with it; paper for the one on the page. */
+/** One version with its first picture and what happened with it; paper for the one on the page, ringed on day. */
 function VersionCard({ version, cover, isNewest, isOn, onPress }: VersionCardProps) {
   const line = versionLine(version, useReaderId(), new Date());
+  const isRinged = useGround() === "day" && isOn;
   return (
     <Pressable
       role="radio"
@@ -41,6 +42,7 @@ function VersionCard({ version, cover, isNewest, isOn, onPress }: VersionCardPro
       className={cn(
         "scope-ready grow flex-row items-center gap-3.5 rounded-xl p-2.5",
         isOn ? "on-paper bg-surface" : "bg-surface-elevated",
+        isRinged ? "border-2 border-accent" : "",
         focusRingStyles,
       )}
       testID={`version-${version.id}`}

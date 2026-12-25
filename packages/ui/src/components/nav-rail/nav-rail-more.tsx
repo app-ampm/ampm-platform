@@ -1,18 +1,17 @@
 import { View } from "react-native";
 
 import { uiCopy } from "../../copy";
-import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import type { StripEdges } from "../segmented-control/use-scroll-strip";
-import { navRailMoreStyles } from "./nav-rail.styles";
+import { navRailMoreStyles, type NavRailTone } from "./nav-rail.styles";
 
 export interface NavRailMoreProps {
   /** The ends of the list that hide rows: an arrow stands at each. */
   readonly edges: StripEdges;
   /** Moves the list most of its own height along: 1 down, -1 back up. */
   readonly onPage: (direction: 1 | -1) => void;
-  /** The colour of the list it stands on, where that is not the rail's. */
-  readonly className?: string | undefined;
+  /** What the list it stands on is filled with. */
+  readonly tone?: NavRailTone | undefined;
   readonly testID: string | undefined;
 }
 
@@ -23,12 +22,12 @@ const DIRECTION = { start: -1, end: 1 } as const;
  * with no wheel. Hidden from screen readers and skipped by the keyboard, which reach every row
  * themselves and bring it into view. Internal to the NavRail and the list of a place's pages.
  */
-export function NavRailMore({ edges, onPage, className, testID }: NavRailMoreProps) {
+export function NavRailMore({ edges, onPage, tone, testID }: NavRailMoreProps) {
   return (["start", "end"] as const).map((side) =>
     edges[side] ? (
       <View
         key={side}
-        className={cn(navRailMoreStyles({ side }), className)}
+        className={navRailMoreStyles({ side, tone })}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         aria-hidden
