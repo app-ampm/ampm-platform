@@ -129,6 +129,20 @@ const IN_A_LINE: Readonly<Record<keyof typeof PAPER, string>> = {
 export const nextContractWords = ({ next }: VendorWorkSummary): Words | null =>
   next === null ? null : PAPER[next.contract];
 
+/** The same in the team's new look, where red is for what somebody has to see to: a contract that is there, unsigned. */
+export function nextContractMark({ next }: VendorWorkSummary): Words | null {
+  if (next === null) return null;
+  if (next.contract === "none") return { label: "No contract yet", tone: "neutral" };
+  return next.contract === "unsigned" ? { ...PAPER.unsigned, tone: "danger" } : PAPER.signed;
+}
+
+/** What a next job's papers wait for: "Contract not signed, next job 12 Feb"; null once they are signed. */
+export function papersWords(work: VendorWorkSummary): string | null {
+  if (work.next === null || work.next.contract === "signed") return null;
+  const contract = work.next.contract === "none" ? "No contract yet" : "Contract not signed";
+  return `${contract}, next job ${formatShortDay(work.next.date, new Date())}`;
+}
+
 /** "Next 12 Feb": the day they next work for AMPM; null with no wedding ahead. */
 export const nextJobWords = ({ next }: VendorWorkSummary, now: Date): string | null =>
   next === null ? null : formatShortDay(next.date, now);

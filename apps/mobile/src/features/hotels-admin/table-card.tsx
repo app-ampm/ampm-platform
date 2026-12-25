@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 
 import { Card, Skeleton, Stack } from "@ampm/ui";
+
+import { TeamLookContext } from "@/navigation/team-look";
 
 export interface TableCardProps {
   readonly children: ReactNode;
@@ -27,18 +29,23 @@ export function TableCard({ children, testID }: TableCardProps) {
 }
 
 /**
- * The same card while its rows load.
+ * The same card while its rows load; in the team's new look its rows alone, on the page.
  *
  *   <TableLoading testID="hotels-loading" />
  */
 export function TableLoading({ testID }: { readonly testID?: string | undefined }) {
+  const isOnPage = use(TeamLookContext) !== null;
+  const rows = (
+    <Stack gap={4} testID={isOnPage ? testID : undefined}>
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+    </Stack>
+  );
+  if (isOnPage) return rows;
   return (
     <Card tone="paper" padding="lg" className="md:rounded-3xl" testID={testID}>
-      <Stack gap={4}>
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </Stack>
+      {rows}
     </Card>
   );
 }

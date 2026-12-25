@@ -29,17 +29,20 @@ function Countdown({ wedding }: Pick<WeddingCardProps, "wedding">) {
 }
 
 /** What stands out about it, under when and where: days that are not fixed, large changes still to look at. */
-function Marks({ wedding }: Pick<WeddingCardProps, "wedding">) {
+export function WeddingMarks({
+  wedding,
+  className = "text-md",
+}: Pick<WeddingCardProps, "wedding"> & { readonly className?: string | undefined }) {
   const changes = changesMark(wedding);
   return (
     <>
       {wedding.datesTentative ? (
-        <Text tone="muted" className="text-md">
+        <Text tone="muted" className={className}>
           Dates not fixed
         </Text>
       ) : null}
       {changes ? (
-        <Text weight="bold" className="text-md">
+        <Text weight="bold" className={cn(className, "text-alert")}>
           {changes}
         </Text>
       ) : null}
@@ -54,7 +57,8 @@ interface WeddingCardProps {
   readonly link: PageLink;
 }
 
-function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
+/** One wedding with the drawing of its place along the top. */
+export function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
   const now = new Date();
   return (
     <Card
@@ -78,7 +82,7 @@ function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
           <Text tone="muted" className="text-md">
             {whenAndWhere(wedding, now)}
           </Text>
-          <Marks wedding={wedding} />
+          <WeddingMarks wedding={wedding} />
         </View>
         <Countdown wedding={wedding} />
       </View>

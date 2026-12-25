@@ -188,10 +188,11 @@ export function useWeddingAccountSetup(accountId: string | null) {
 }
 
 /** Who can be given a wedding to lead, by name. */
-export function useWeddingLeads() {
+export function useWeddingLeads(options: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<WeddingLeadOptionList>({
     queryKey: [...WEDDING_SETUP_QUERY_KEY, "leads"],
     queryFn: ({ signal }) => api.get(`${WEDDINGS_PATH}/setup/leads`, weddingLeadOptionList, signal),
+    enabled: options.enabled ?? true,
   });
 }

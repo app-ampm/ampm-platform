@@ -2,17 +2,18 @@ import { View } from "react-native";
 
 import type { WeddingProjectSummary } from "@ampm/core";
 import {
-  Card,
   DataTable,
   PhotoPlaceholder,
   Row,
   sceneFor,
   Stack,
-  StatusChip,
   Text,
   type DataTableColumn,
   type PageLink,
 } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
+import { TablePanel } from "@/components/table-panel";
 
 import {
   changesMark,
@@ -64,9 +65,9 @@ function StatusCell({ wedding }: CellProps) {
   const changes = changesMark(wedding);
   return (
     <Stack gap={1} align="start">
-      <StatusChip label={label} tone={tone} size="sm" />
+      <StatusMark label={label} tone={tone} />
       {changes ? (
-        <Text weight="bold" className="text-sm">
+        <Text weight="bold" className="text-sm text-alert">
           {changes}
         </Text>
       ) : null}
@@ -75,7 +76,7 @@ function StatusCell({ wedding }: CellProps) {
 }
 
 // The widths add up to 600, inside the card at 768 beside the folded menu; all but the status share the
-// spare width, so a name keeps to one line on a computer. "Ready" and "Waiting for" (Admin-Weddings) join with what they count.
+// spare width, so a name keeps to one line on a computer.
 const COLUMNS: DataTableColumn<WeddingProjectSummary>[] = [
   {
     key: "wedding",
@@ -113,18 +114,13 @@ export interface WeddingsTableProps {
 }
 
 /**
- * The weddings as a table on one paper card, from 768 (Admin-Weddings): the place's drawing with whose
+ * The weddings as a table, from 768 (Admin-Weddings): the place's drawing with whose
  * wedding it is, how far off it is, where it stands with any large change still to look at, and who runs it. A
  * row opens the wedding.
  */
 export function WeddingsTable({ weddings, linkTo }: WeddingsTableProps) {
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="px-4 pb-3 pt-4 md:rounded-3xl"
-      testID="weddings-table"
-    >
+    <TablePanel testID="weddings-table">
       <DataTable
         columns={COLUMNS}
         rows={weddings}
@@ -132,6 +128,6 @@ export function WeddingsTable({ weddings, linkTo }: WeddingsTableProps) {
         rowLink={(wedding) => linkTo(wedding.id)}
         rowAccessibilityLabel={(wedding) => weddingRowSummary(wedding, new Date())}
       />
-    </Card>
+    </TablePanel>
   );
 }
