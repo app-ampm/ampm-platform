@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { ApiProvider } from "@ampm/api-client";
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
+import { FirstPageAhead } from "@/areas/first-page-ahead";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
@@ -16,6 +17,7 @@ import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
+import { useStartPictureGoes } from "@/lib/start-picture";
 import { reportUncaughtErrors } from "@/lib/uncaught-errors";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
@@ -42,6 +44,8 @@ export default function RootLayout() {
     if (hasFonts && restored) void SplashScreen.hideAsync();
   }, [hasFonts, restored]);
 
+  useStartPictureGoes(hasFonts && restored);
+
   if (!hasFonts || !restored) return null;
 
   return (
@@ -56,6 +60,7 @@ export default function RootLayout() {
         <OfflineFrame>
           <ToastProvider>
             <View className="flex-1">
+              <FirstPageAhead />
               <DemoBanner />
               <LegalConsentGate>
                 <DemoAccountFrame>

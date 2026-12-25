@@ -1,5 +1,6 @@
-import { Gallery, Link, Row } from "@ampm/ui";
+import { Link, Row } from "@ampm/ui";
 
+import { Gallery } from "@/areas/shared";
 import { NotFoundScreen } from "@/navigation/not-found-screen";
 import { showsTrialScreens } from "@/navigation/trial-screens";
 

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { teamScreen } from "@/areas/team";
-import { parseFinanceTab } from "@/features/finance/finance.format";
+import { parseFinanceTab } from "@/features/finance/finance-tab";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 
 const FinanceScreen = teamScreen("FinanceScreen");

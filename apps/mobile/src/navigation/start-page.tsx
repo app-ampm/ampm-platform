@@ -1,4 +1,4 @@
-import { Redirect } from "expo-router";
+import { Redirect, type Href } from "expo-router";
 
 import { isUnanswered, useMe } from "@ampm/api-client";
 import { QueryErrorState, Screen } from "@ampm/ui";
@@ -7,16 +7,26 @@ import { StartLoading } from "@/components/start-loading";
 import { useIsSignedIn } from "@/lib/session";
 
 import { SignOutButton } from "./sign-out-button";
-import { STAFF_HOME } from "./staff-areas";
+import { STAFF_HOME } from "./staff-routes";
+
+/** On to a page. The wait stays on screen until that page is: a browser's opening picture goes with it. */
+function GoTo({ href }: { readonly href: Href }) {
+  return (
+    <>
+      <StartLoading />
+      <Redirect href={href} />
+    </>
+  );
+}
 
 /** Reads `/me` (always, once signed in) and goes on by principal type and roles. */
 function SignedInStart() {
   const me = useMe();
   if (me.isPending) return <StartLoading />;
   if (!me.isError) {
-    return <Redirect href={me.data.principal.type === "staff" ? STAFF_HOME : "/portal"} />;
+    return <GoTo href={me.data.principal.type === "staff" ? STAFF_HOME : "/portal"} />;
   }
-  if (!isUnanswered(me.error)) return <Redirect href="/sign-in" />;
+  if (!isUnanswered(me.error)) return <GoTo href="/sign-in" />;
   return (
     <Screen width="wide">
       <QueryErrorState
@@ -34,5 +44,5 @@ function SignedInStart() {
  * is signed in is never asked to sign in for want of a connection.
  */
 export function StartPage() {
-  return useIsSignedIn() ? <SignedInStart /> : <Redirect href="/sign-in" />;
+  return useIsSignedIn() ? <SignedInStart /> : <GoTo href="/sign-in" />;
 }

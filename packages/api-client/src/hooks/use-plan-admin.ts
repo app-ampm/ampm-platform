@@ -12,7 +12,6 @@ import { useApiClient } from "../provider";
 import { PLANS_QUERY_KEY } from "./use-plans";
 
 // The public catalogue hook shares this module's barrel line in index.ts.
-export * from "./use-plans";
 
 export const PLAN_ADMIN_QUERY_KEY = ["crm", "admin", "plans"] as const;
 

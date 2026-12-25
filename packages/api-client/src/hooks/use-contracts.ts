@@ -17,7 +17,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { budgetKey } from "./use-budget";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 import { useReadWeddingVendorsAgain } from "./vendor-keys";
 
 /*

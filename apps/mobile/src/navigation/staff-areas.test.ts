@@ -1,15 +1,8 @@
 import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 import { STAFF_ROLE_CODES } from "@ampm/policy";
 
-import {
-  activeStaffArea,
-  activeStaffPage,
-  hasStaffArea,
-  otherStaffAreas,
-  phoneAreasFor,
-  STAFF_HOME,
-  staffAreasFor,
-} from "./staff-areas";
+import { hasStaffArea, otherStaffAreas, phoneAreasFor, staffAreasFor } from "./staff-areas";
+import { activeStaffArea, activeStaffPage, STAFF_HOME } from "./staff-routes";
 
 type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities" | "features">;
 

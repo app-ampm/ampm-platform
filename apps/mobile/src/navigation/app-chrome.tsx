@@ -11,14 +11,12 @@ import { useMe } from "@ampm/api-client";
 import { sizes, spacingPx } from "@ampm/tokens";
 import { ScreenFrameProvider, type ScreenFrame } from "@ampm/ui";
 
+import { ClientChatPresence, ClientTopNav, StaffRail } from "@/areas/menus";
 import { useIsSignedIn } from "@/lib/session";
 
 import { chromeAudience, isAudienceRoute, routeAudience } from "./chrome-audience";
-import { ClientChatPresence } from "./client-chat";
-import { ClientTopNav } from "./client-top-nav";
 import { OwnSideGuard } from "./own-side-guard";
 import type { Audience } from "./routes";
-import { StaffRail } from "./staff-rail";
 import { useWindowClass } from "./use-window-class";
 
 const remPx = (rem: string) => Number.parseFloat(rem) * 16;
@@ -80,7 +78,9 @@ function useNavRoom(audience: Audience | null, collapsed: boolean) {
     (event: LayoutChangeEvent) => {
       if (!audience) return;
       const { width, height } = event.nativeEvent.layout;
-      setMeasured({ audience, room: audience === "staff" ? width : height });
+      const room = audience === "staff" ? width : height;
+      // Nothing to measure while a browser still fetches the menu: its room stays the estimate.
+      if (room > 0) setMeasured({ audience, room });
     },
     [audience],
   );

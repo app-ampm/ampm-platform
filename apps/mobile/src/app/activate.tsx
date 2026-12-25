@@ -1,7 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { ActivateScreen } from "@/features/auth/activate-screen";
-import { AmpmActivateScreen } from "@/features/auth/ampm-activate-screen";
+import { ActivateScreen, AmpmActivateScreen } from "@/areas/shared";
 import { useLinkToken } from "@/features/auth/use-link-token";
 import { env } from "@/lib/env";
 

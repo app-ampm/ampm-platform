@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import { LATE_QUERY_KEY } from "./use-wedding-late";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /* Where AMPM's vendors stand, and what is read of each of them, or of a wedding's, hangs under. */
 

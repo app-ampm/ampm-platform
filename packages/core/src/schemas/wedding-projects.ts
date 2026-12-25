@@ -10,12 +10,6 @@ import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
  * The family's own views are a separate, narrower contract (`client-weddings.ts`, CP-20 and CP-21).
  */
 
-/**
- * The feature switch (`feature.flags`) that opens the wedding workspace. Absent or false, every wedding
- * route answers 404, so the code can be live before AMPM starts using it.
- */
-export const WEDDINGS_FEATURE = "weddings";
-
 /** Where a wedding stands (permission-matrix §7, "Wedding project"). */
 export const weddingProjectStatus = z.enum([
   "setup",

@@ -71,6 +71,30 @@ describe("a part of the app that is fetched by itself", () => {
     expect(screen.getByText("Priya and Dev")).toBeOnTheScreen();
   });
 
+  it("leaves the place of a menu empty until it comes, and draws it there", async () => {
+    const { area, arrive } = areaOnItsWay();
+    const Menu = area.piece("Leads");
+    jest.useFakeTimers();
+    await render(<Menu view="menu" />);
+    await act(async () => jest.advanceTimersByTime(5000));
+    jest.useRealTimers();
+    expect(screen.toJSON()).toBeNull();
+    await arrive();
+    expect(screen.getByText("Leads, menu")).toBeOnTheScreen();
+  });
+
+  it("is asked for again by its page when fetching it ahead went wrong", async () => {
+    const { area, load, arrive, fail } = areaOnItsWay();
+    void area.preload();
+    await fail();
+    const LeadsScreen = area.screen("Leads");
+    await render(<LeadsScreen view="mine" />);
+    expect(screen.queryByText("This page didn’t load")).toBeNull();
+    expect(load).toHaveBeenCalledTimes(2);
+    await arrive();
+    expect(screen.getByText("Leads, mine")).toBeOnTheScreen();
+  });
+
   it("says so when it can't be had, and opens the page again with a fresh copy", async () => {
     const reload = jest.fn();
     jest.replaceProperty(globalThis, "window", { location: { reload } } as never);

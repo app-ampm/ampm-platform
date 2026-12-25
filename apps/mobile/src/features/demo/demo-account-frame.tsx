@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { DemoContactKind } from "@ampm/core";
 import { Button, Text } from "@ampm/ui";
 
+import { DemoContactSheet } from "@/areas/demo";
 import { TopStripFrame } from "@/navigation/top-strip-frame";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { DemoContactSheet } from "./demo-contact-sheet";
 import { useIsDemoProspect } from "./use-is-demo-prospect";
 
 /** DM-01's persistent strip: this is a demo, and AMPM is one press away on every portal screen. */

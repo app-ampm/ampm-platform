@@ -4,8 +4,12 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { sectionAt } from "../src/areas/address-sections.ts";
+import { CLIENT_SECTIONS } from "../src/areas/client-sections.ts";
+import { TEAM_SECTIONS } from "../src/areas/team-sections.ts";
+
 /*
- * Which screens a browser fetches when (D-349). A route file that names a screen itself puts it, and all it needs, in
+ * Which screens a browser fetches when (D-349, D-351). A route file that names a screen itself puts it, and all it needs, in
  * everybody's first visit; one that takes it from its side's area leaves it to the people who open it.
  */
 
@@ -24,15 +28,19 @@ const isClients = ({ file }) => /^(portal|hotels)\//.test(file);
 const theirs = routes.filter(({ file }) => !EVERYBODYS.test(file) && !TRIALS.test(file));
 const opened = ({ source }, side) =>
   [...source.matchAll(new RegExp(`\\b${side}Screen\\("(\\w+)"\\)`, "g"))].map(([, name]) => name);
-const held = (side) =>
-  [
-    ...readFileSync(join(SRC, `areas/${side}-screens.ts`), "utf8").matchAll(/export \{([^}]*)\}/g),
-  ].flatMap(([, names]) =>
+const SECTIONS = { team: TEAM_SECTIONS, client: CLIENT_SECTIONS };
+const sectionFile = (side, section) =>
+  readFileSync(join(SRC, `areas/${side}/${section}.ts`), "utf8");
+/** The screens one of a side's files holds. */
+const held = (side, section) =>
+  [...sectionFile(side, section).matchAll(/export \{([^}]*)\}/g)].flatMap(([, names]) =>
     names
       .split(",")
       .map((name) => name.trim())
       .filter(Boolean),
   );
+/** A route file as an address: "leads/[id]/index.tsx" is "/leads/id". */
+const addressOf = (file) => `/${file.replace(/(\/?index)?\.tsx$/, "").replace(/\[(\w+)\]/g, "$1")}`;
 
 describe("the screens a browser fetches by themselves", () => {
   it("are taken by every route of the team and of the clients from their own side", () => {
@@ -55,12 +63,52 @@ describe("the screens a browser fetches by themselves", () => {
       [],
     );
   });
+});
 
-  for (const side of ["team", "client"]) {
+describe("the sections of a side", () => {
+  for (const [side, sections] of Object.entries(SECTIONS)) {
+    const files = [...new Set(Object.values(sections))];
+
     it(`are each opened by a route: the ${side}'s`, () => {
       const own = theirs.filter((route) => isClients(route) === (side === "client"));
       const used = new Set(own.flatMap((route) => opened(route, side)));
-      assert.deepEqual(held(side).sort(), [...used].sort());
+      assert.deepEqual(Object.keys(sections).sort(), [...used].sort());
+    });
+
+    it(`are in the file the list says: the ${side}'s`, () => {
+      const found = files.flatMap((section) => held(side, section).map((name) => [name, section]));
+      assert.deepEqual(Object.fromEntries(found), { ...sections });
+      const all = readFileSync(join(SRC, `areas/${side}-screens.ts`), "utf8");
+      for (const section of files) assert.ok(all.includes(`"./${side}/${section}"`), section);
+    });
+
+    it(`share what is on every page through one file: the ${side}'s`, () => {
+      assert.match(sectionFile(side, "base"), /export \* from "\.\/home"/);
+      for (const section of files.filter((name) => name !== "home")) {
+        assert.match(sectionFile(side, section), /^import "\.\/base";$/m, section);
+      }
     });
   }
+});
+
+describe("the screens at an address", () => {
+  it("are asked for by their address, before the page asks itself", () => {
+    const wrong = theirs.flatMap((route) => {
+      const side = isClients(route) ? "client" : "team";
+      const ahead = sectionAt(addressOf(route.file));
+      const [screen] = opened(route, side);
+      const isRight =
+        ahead?.section === SECTIONS[side][screen] && (ahead.side === "client") === isClients(route);
+      return isRight
+        ? []
+        : [`${addressOf(route.file)}: ${SECTIONS[side][screen]}, not ${ahead?.section}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
+
+  it("are not asked for by a page of neither side", () => {
+    for (const address of ["/", "/sign-in", "/account", "/account/notifications", "/homestead"]) {
+      assert.equal(sectionAt(address), undefined, address);
+    }
+  });
 });

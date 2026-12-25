@@ -30,7 +30,8 @@ import { RowsLoading } from "../admin/rows-loading";
 import { FinanceActions } from "./finance-actions";
 import { FinancePayments } from "./finance-payments";
 import { FinanceSubscriptions } from "./finance-subscriptions";
-import { financeTabStatus, recordingSubject, type FinanceTab } from "./finance.format";
+import type { FinanceTab } from "./finance-tab";
+import { financeTabStatus, recordingSubject } from "./finance.format";
 import { useReportExport } from "./use-report-export";
 
 const REPORT_PERMISSION = "reports.subscription_status_payment_history.read";

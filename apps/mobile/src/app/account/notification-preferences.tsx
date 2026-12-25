@@ -1,4 +1,4 @@
-import { NotificationPreferencesScreen } from "@/features/notifications/notification-preferences-screen";
+import { NotificationPreferencesScreen } from "@/areas/shared";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 
 export default function NotificationPreferencesRoute() {

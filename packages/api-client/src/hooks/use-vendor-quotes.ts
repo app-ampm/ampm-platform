@@ -14,7 +14,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
-import { WEDDINGS_PATH } from "./use-weddings";
+import { WEDDINGS_PATH } from "./wedding-keys";
 import {
   useReadWeddingVendorsAgain,
   VENDORS_PATH,

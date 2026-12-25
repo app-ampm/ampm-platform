@@ -6,7 +6,6 @@ import {
   staffApproval,
   staffApprovalList,
   type ApprovalEvidence,
-  type ApprovalListInput,
   type ApprovalOnBehalfInput,
   type ApprovalUpdateRequest,
   type DocumentLinkView,
@@ -17,11 +16,12 @@ import {
 import { useApiClient } from "../provider";
 import { APPROVALS_QUERY_KEY, approvalStandingKey } from "./approval-keys";
 import { countsAfter, moveInLists } from "./approval-lists";
+import { approvalsSearch, type ApprovalsQuery } from "./approvals-search";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { proposalCommentsQueryKey } from "./use-proposal-thread";
 import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
 import { STAFF_PROPOSALS_QUERY_KEY } from "./use-staff-proposals";
-import { WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * What AMPM asked its families to decide, as the team reads it (TW-43, D-317): who may answer, how far each
@@ -30,23 +30,6 @@ import { WEDDINGS_QUERY_KEY } from "./use-weddings";
  */
 
 const APPROVALS_PATH = "/approvals-admin/approvals";
-
-/** Which approvals to list; the pages are the list's own. */
-export type ApprovalsQuery = Omit<ApprovalListInput, "cursor" | "limit">;
-
-/**
- * The query string of a list of approvals, naming only what was asked for.
- *
- * @example
- * approvalsSearch({ state: "waiting", projectId }); // "?state=waiting&projectId=…"
- */
-export function approvalsSearch(query: ApprovalsQuery, cursor?: string): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries({ ...query, cursor }))
-    if (value) params.set(key, value);
-  const search = params.toString();
-  return search ? `?${search}` : "";
-}
 
 /**
  * Approvals the reader may see: what waits, soonest day first; what is settled, newest first.
