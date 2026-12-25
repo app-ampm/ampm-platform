@@ -10,6 +10,7 @@ describe("what a report is asked for (D-342)", () => {
     const ask = { ...ALL_ASKED, projectId: WEDDING_ID, state: "late", days: "last_30" } as const;
     expect(filtersFor("weddings", ask, NOW)).toEqual({ weddings: "current" });
     expect(filtersFor("vendors", ask, NOW)).toEqual({ weddings: "current", projectId: WEDDING_ID });
+    expect(filtersFor("guests", ask, NOW)).toEqual({ weddings: "current", projectId: WEDDING_ID });
     expect(filtersFor("answers", ask, NOW)).toEqual({
       weddings: "current",
       state: "late",

@@ -282,6 +282,7 @@ const THE_LIST: Readonly<Record<string, Route>> = {
       rsvpHours: "10 am to 7 pm",
       asksTravel: true,
       asksRooms: false,
+      isShownToFamily: false,
     }),
 };
 

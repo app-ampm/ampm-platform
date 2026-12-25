@@ -168,6 +168,7 @@ describe("a guest's private parts and how a wedding asks (AC-10.7, D-354)", () =
       rsvpHours: " 10 am to 7 pm ",
       asksTravel: true,
       asksRooms: false,
+      isShownToFamily: true,
     };
     expect(guestSettingsRequest.parse(settings)).toEqual({
       ...settings,

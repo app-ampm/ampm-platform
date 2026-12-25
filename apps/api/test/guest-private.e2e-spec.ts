@@ -148,6 +148,7 @@ describe("A guest's private parts (e2e)", () => {
       rsvpHours: null,
       asksTravel: false,
       asksRooms: false,
+      isShownToFamily: false,
     };
 
     it("asks nothing but the answer until somebody sets more", async () => {

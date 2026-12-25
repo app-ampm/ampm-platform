@@ -3,6 +3,7 @@ import {
   type AnswerReportRow,
   type BudgetReport,
   type BudgetReportRow,
+  type GuestReportRow,
   type HotelRequestReportRow,
   type MarginReport,
   type MarginReportRow,
@@ -70,6 +71,34 @@ export const ANSWERS = {
   declined: 0,
   inTime: 3,
   usualDays: 3,
+};
+
+/** 22 come of the 40 asked, a "maybe" among those still waited for. */
+export const GUEST_ROW: GuestReportRow = {
+  id: id("0021"),
+  name: "Sangeet",
+  kind: "sangeet",
+  date: "2027-02-13",
+  startTime: "19:30",
+  wedding: { id: WEDDING_ID, name: "Ananya & Kabir" },
+  invited: 40,
+  coming: 22,
+  notComing: 9,
+  maybe: 1,
+  noReply: 8,
+  diets: [
+    { diet: "veg", guests: 12 },
+    { diet: "jain", guests: 3 },
+    { diet: "non_veg", guests: 5 },
+    { diet: "eggetarian", guests: 1 },
+    { diet: null, guests: 1 },
+  ],
+  children: 4,
+  infants: 1,
+};
+export const GUESTS = {
+  people: { invited: 40, coming: 22, waiting: 9 },
+  households: { invited: 12, waiting: 3 },
 };
 
 export const BUDGET_FIGURES = {
@@ -157,6 +186,7 @@ export const reportsApi = (me: MeResponse, routes: Readonly<Record<string, Route
       [PROGRESS_ROW, { ...PROGRESS_ROW, wedding: OTHER_REPORTED, next: null }],
     ),
     [`${REPORTS}/answers`]: page(ANSWERS, [ANSWER_ROW]),
+    [`${REPORTS}/guests`]: page(GUESTS, [GUEST_ROW]),
     [`${REPORTS}/budgets`]: page(BUDGETS, [BUDGET_ROW]),
     [`${REPORTS}/margins`]: page(MARGINS, [OTHER_MARGIN_ROW, MARGIN_ROW]),
     [`${REPORTS}/vendors`]: page(

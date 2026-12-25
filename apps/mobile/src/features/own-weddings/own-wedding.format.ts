@@ -80,6 +80,12 @@ export const familyDesignHref = (projectId: string, designId: string): Href => (
   params: { designId, wedding: projectId },
 });
 
+/** Who comes to it (CP-31). */
+export const familyGuestsHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/guests",
+  params: { wedding: projectId },
+});
+
 /** What their guests will be sent (CP-30). */
 export const familyInvitationsHref = (projectId: string): Href => ({
   pathname: "/portal/wedding/invitations",

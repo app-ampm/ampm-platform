@@ -1132,6 +1132,7 @@ J,wedding_guest_settings,Guest operations,rsvp_phone,string,,,"E.164 format, def
 J,wedding_guest_settings,Guest operations,rsvp_hours,string,,,"string, up to 255 characters; when somebody answers",RG (a); PM (a); SA,INTERNAL,Optional,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,asks_travel,bool,,,true or false; default false,RG (a); PM (a); SA,INTERNAL,Optional,Shows the guest the travel page,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,asks_rooms,bool,,,true or false; default false,RG (a); PM (a); SA,INTERNAL,Optional,Asks the guest about a room,A-7 (Q7)
+J,wedding_guest_settings,Guest operations,shown_to_family_at,datetime,,,"timestamp (UTC); nullable, since when the family reads who comes; nothing before",SYS (when the action happens),INTERNAL,System,Set the first time the team shows the family who is coming; the family reads its guests only while it is set (D-377),A-7 (Q7)
 J,wedding_guest_settings,Guest operations,reminder_invitation_id,uuid,FK,,A reminder the family agreed to; empty while no reminder goes by itself (D-375),RG (a); SA,INTERNAL,Optional,"Sent to the homes that have not answered, on the days of configuration guests.reminders",A-7 (Q7)
 J,wedding_guest_settings,Guest operations,reminder_hindi_invitation_id,uuid,FK,,Only beside a reminder for everybody,RG (a); SA,INTERNAL,Optional,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,reminder_others_read,string,,,bride or groom,RG (a); SA,INTERNAL,When the reminder has words for each side and a household is of both or of neither,—,A-7 (Q7)

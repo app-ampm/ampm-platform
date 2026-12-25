@@ -5470,6 +5470,8 @@ model WeddingGuestSettings {
   reminderHindiInvitationId String?    @map("reminder_hindi_invitation_id") @db.Uuid
   /// Whose words a household of both sides, or of neither, reads in it.
   reminderOthersRead        GuestSide? @map("reminder_others_read")
+  /// Since when the family reads who comes (D-377); null while it reads nothing of its guests.
+  shownToFamilyAt           DateTime?  @map("shown_to_family_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

@@ -1,4 +1,5 @@
-import { hasSampleWedding, useMe } from "@ampm/api-client";
+import { hasSampleWedding, isFeatureOn, useMe } from "@ampm/api-client";
+import { GUESTS_FEATURE, type MeResponse } from "@ampm/core";
 import { SegmentedControl } from "@ampm/ui";
 import { useRouter, type Href } from "expo-router";
 
@@ -8,21 +9,23 @@ import {
   aboutWeddingHref,
   familyDesignsHref,
   familyFilesHref,
+  familyGuestsHref,
   familyInvitationsHref,
   familyVendorsHref,
   ownWeddingHref,
   weddingBudgetHref,
 } from "./own-wedding.format";
 
-/** The parts of the family's wedding, each a page of its own. Guests join theirs later. */
+/** The parts of the family's wedding, each a page of its own. */
 export type OwnWeddingSection =
-  "programme" | "designs" | "vendors" | "budget" | "invitations" | "files" | "about";
+  "programme" | "designs" | "vendors" | "budget" | "guests" | "invitations" | "files" | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
   { value: "designs", label: "Designs" },
   { value: "vendors", label: "Vendors" },
   { value: "budget", label: "Budget" },
+  { value: "guests", label: "Guests" },
   { value: "invitations", label: "Invitations" },
   { value: "files", label: "Files" },
   { value: "about", label: "Details" },
@@ -33,6 +36,7 @@ const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   designs: familyDesignsHref,
   vendors: familyVendorsHref,
   budget: weddingBudgetHref,
+  guests: familyGuestsHref,
   invitations: familyInvitationsHref,
   files: familyFilesHref,
   about: aboutWeddingHref,
@@ -40,6 +44,16 @@ const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
 
 /** The parts a demo's sample wedding hasn't: they would be refused there (permission-matrix §6). */
 const NOT_IN_THE_SAMPLE: readonly OwnWeddingSection[] = ["budget", "invitations"];
+
+/** The parts there are for whoever is signed in: no guests until AMPM has them switched on (D-353). */
+function tabsFor(me: MeResponse | undefined) {
+  const isSample = hasSampleWedding(me);
+  const hasGuests = me !== undefined && isFeatureOn(me, GUESTS_FEATURE);
+  return TABS.filter(
+    ({ value }) =>
+      (value !== "guests" || hasGuests) && !(isSample && NOT_IN_THE_SAMPLE.includes(value)),
+  );
+}
 
 /** The page of one part of one of their weddings. */
 export const sectionHref = (section: OwnWeddingSection, projectId: string): Href =>
@@ -61,8 +75,7 @@ export interface OwnWeddingTabsProps {
 export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   const router = useRouter();
   const { isWide } = useWindowClass();
-  const isSample = hasSampleWedding(useMe().data);
-  const tabs = isSample ? TABS.filter(({ value }) => !NOT_IN_THE_SAMPLE.includes(value)) : TABS;
+  const tabs = tabsFor(useMe().data);
   const open = (value: string): void => {
     const tab = TABS.find((each) => each.value === value);
     if (tab && tab.value !== section) router.replace(sectionHref(tab.value, projectId));
@@ -70,7 +83,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   return (
     <SegmentedControl
       variant={isWide ? "tabs" : "pill"}
-      // Seven of them are wider than a phone, and than a tablet held upright.
+      // Eight of them are wider than a phone, and than a tablet held upright.
       scrollable
       accessibilityLabel="Parts of your wedding"
       options={tabs}

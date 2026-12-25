@@ -5,6 +5,7 @@ import {
   formatLongAmount,
   type AnswerReport,
   type BudgetReport,
+  type GuestReport,
   type HotelRequestReport,
   type MarginReport,
   type ProgressReport,
@@ -18,6 +19,7 @@ import {
 
 type Progress = ProgressReport["summary"];
 type Answers = AnswerReport["summary"];
+type Guests = GuestReport["summary"];
 type Budgets = BudgetReport["summary"];
 type Margins = MarginReport["summary"];
 type Vendors = VendorReport["summary"];
@@ -69,6 +71,21 @@ export function answersNote(summary: Answers): string | null {
   const came = `${inTime} of ${given} ${given === 1 ? "answer" : "answers"} came in time.`;
   return sentences(given > 0 ? came : null, late > 0 ? `${late} ${isAre(late)} late now.` : null);
 }
+
+/**
+ * How many households are still to be heard from: whoever runs the replies calls households, not guests.
+ *
+ * @example
+ * guestsFinding(summary); // "Nine of 48 households have still to answer"
+ */
+export function guestsFinding({ households: { invited, waiting } }: Guests): string {
+  if (waiting === 0) return "Everybody has answered";
+  const some = someOf(waiting, invited, "household", "households");
+  return capitalised(`${some} ${waiting === 1 ? "has" : "have"} still to answer`);
+}
+
+export const guestsNote = ({ people: { invited, coming } }: Guests): string =>
+  `${coming} of ${invited} ${invited === 1 ? "guest is" : "guests are"} coming to something.`;
 
 /**
  * How much of what they approved the families have paid.

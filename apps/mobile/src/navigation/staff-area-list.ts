@@ -46,6 +46,8 @@ export interface StaffPage {
   readonly isAboutEveryone?: boolean | undefined;
   /** The switch that must be on for the page to be there, in an area that is there without it (D-325). */
   readonly feature?: string | undefined;
+  /** One more key that opens it, for as long as a second switch is on: the guests' report among the reports (D-377). */
+  readonly alsoWith?: { readonly feature: string; readonly permission: string } | undefined;
 }
 
 export interface StaffArea {
@@ -95,7 +97,15 @@ const READ_WEDDINGS = "projects.wedding_projects.read";
 const READ_SUBSCRIPTIONS = "reports.subscription_status_payment_history.read";
 
 /** What runs a report over the weddings: each has a right of its own, and any of them opens the page (TW-83). */
-const RUN_REPORTS = [...new Set(WEDDING_REPORTS.map((report) => reportKey(report, "read")))];
+const RUN_REPORTS = [
+  ...new Set(
+    WEDDING_REPORTS.filter((report) => report !== "guests").map((report) =>
+      reportKey(report, "read"),
+    ),
+  ),
+];
+/** The report of the guests, which is there while their switch is on. */
+const RUN_GUEST_REPORT = reportKey("guests", "read");
 
 /** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
 export const ADMIN_CONSOLE = "/admin";
@@ -320,6 +330,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         href: "/finance/reports",
         permission: RUN_REPORTS,
         feature: WEDDINGS_FEATURE,
+        alsoWith: { feature: GUESTS_FEATURE, permission: RUN_GUEST_REPORT },
       },
       {
         // Every invoice, payment and cost of some days, as an Excel file (D-343).

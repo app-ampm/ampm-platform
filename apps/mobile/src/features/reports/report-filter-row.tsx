@@ -6,7 +6,7 @@ import { Row } from "@ampm/ui";
 import { TeamLookContext } from "@/navigation/team-look";
 
 import { ChoiceSwitch } from "./choice-switch";
-import type { ReportAsk } from "./report-ask";
+import { canBeAboutOne, type ReportAsk } from "./report-ask";
 import { DAYS, STATES, WEDDINGS } from "./report-choices";
 import { ReportPicks } from "./report-picks";
 import { WeddingPick } from "./wedding-pick";
@@ -55,7 +55,7 @@ export function ReportFilterRow({ report, ask, onAsk }: ReportFilterRowProps) {
           testID="report-state"
         />
       ) : null}
-      {report === "answers" || report === "vendors" ? (
+      {canBeAboutOne(report) ? (
         <WeddingPick
           of={ask.weddings}
           value={ask.projectId}

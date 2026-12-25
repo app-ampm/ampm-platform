@@ -10,6 +10,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 
 import { AnswersReport } from "./answers-report";
 import { BudgetsReport } from "./budgets-report";
+import { GuestsReport } from "./guests-report";
 import { HotelRequestsReport } from "./hotel-requests-report";
 import { MarginsReport } from "./margins-report";
 import { ALL_ASKED, filtersFor } from "./report-ask";
@@ -25,6 +26,7 @@ const BODIES: Readonly<Record<WeddingReport, ComponentType<{ readonly filters: R
   {
     weddings: WeddingsReport,
     answers: AnswersReport,
+    guests: GuestsReport,
     budgets: BudgetsReport,
     margins: MarginsReport,
     vendors: VendorsReport,

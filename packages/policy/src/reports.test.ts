@@ -12,6 +12,7 @@ const who = (may: (role: StaffRole) => boolean) => STAFF_ROLE_CODES.filter(may).
 const RIGHTS: Record<WeddingReport, { readonly run: StaffRole[]; readonly keep: StaffRole[] }> = {
   weddings: { run: ["PM", "SA", "SM"], keep: ["PM", "SA"] },
   answers: { run: ["PM", "SA", "SM"], keep: ["PM", "SA"] },
+  guests: { run: ["HL", "PM", "RG", "SA"], keep: ["PM", "RG", "SA"] },
   budgets: { run: ["FA", "PM", "SA"], keep: ["FA", "PM", "SA"] },
   margins: { run: ["FA", "PM", "SA"], keep: ["FA", "SA"] },
   vendors: { run: ["FA", "PM", "SA", "VC"], keep: ["FA", "SA", "VC"] },

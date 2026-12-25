@@ -16,6 +16,19 @@ export interface StandingFunction {
   readonly functionType: { readonly typeKey: string };
 }
 
+const SOONEST_FIRST = [
+  { functionDate: "asc" },
+  { startTime: { sort: "asc", nulls: "last" } },
+  { id: "asc" },
+] as const satisfies Prisma.WeddingFunctionOrderByWithRelationInput[];
+const NAMED = {
+  id: true,
+  name: true,
+  functionDate: true,
+  startTime: true,
+  functionType: { select: { typeKey: true } },
+} as const satisfies Prisma.WeddingFunctionSelect;
+
 /** Far below the most values one statement takes. */
 const ROWS_AT_ONCE = 1_000;
 
@@ -35,18 +48,21 @@ export class GuestInvitesRepository {
   functions(projectId: string, tx: Tx = this.prisma): Promise<StandingFunction[]> {
     return tx.weddingFunction.findMany({
       where: { projectId, ...STANDING },
-      orderBy: [
-        { functionDate: "asc" },
-        { startTime: { sort: "asc", nulls: "last" } },
-        { id: "asc" },
-      ],
-      select: {
-        id: true,
-        name: true,
-        functionDate: true,
-        startTime: true,
-        functionType: { select: { typeKey: true } },
-      },
+      orderBy: [...SOONEST_FIRST],
+      select: NAMED,
+    });
+  }
+
+  /** The same over several weddings, one wedding after the other, those that begin first before the others. */
+  onWeddings(
+    projectIds: readonly string[],
+    most: number,
+  ): Promise<(StandingFunction & { readonly projectId: string })[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: { projectId: { in: [...projectIds] }, ...STANDING },
+      orderBy: [{ project: { dateFrom: "asc" } }, { projectId: "asc" }, ...SOONEST_FIRST],
+      take: most,
+      select: { ...NAMED, projectId: true },
     });
   }
 

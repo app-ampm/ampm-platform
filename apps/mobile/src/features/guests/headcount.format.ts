@@ -1,5 +1,6 @@
 import {
   shortDayOfWeek,
+  VEG_DIETS,
   type ComingGuestNeeds,
   type DietaryPreference,
   type FunctionHeadcount,
@@ -18,9 +19,6 @@ export interface PlateRow {
   readonly guests: number;
 }
 
-/** What a cook makes a veg plate for: a Jain and a vegan guest are among them, and said again below. */
-const VEG_PLATES: readonly (DietaryPreference | null)[] = ["veg", "jain", "vegan"];
-
 /**
  * What those who come will eat, as a kitchen counts plates: the veg ones whole, then who among them needs more care.
  * Veg, non-veg and children always; the others only when there are any.
@@ -37,7 +35,7 @@ export function plateRows({
   const eating = (wanted: readonly (DietaryPreference | null)[]): number =>
     diets.filter(({ diet }) => wanted.includes(diet)).reduce((sum, { guests }) => sum + guests, 0);
   const always: PlateRow[] = [
-    { key: "veg", label: FOOD_WORDS.veg, guests: eating(VEG_PLATES) },
+    { key: "veg", label: FOOD_WORDS.veg, guests: eating(VEG_DIETS) },
     { key: "non_veg", label: FOOD_WORDS.non_veg, guests: eating(["non_veg"]) },
   ];
   const some: PlateRow[] = [

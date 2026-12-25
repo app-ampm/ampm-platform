@@ -2,7 +2,7 @@ import { ScrollRow, Select, useLayoutAt } from "@ampm/ui";
 
 import { ListTools } from "@/components/list-tools";
 
-import { ALL_ASKED } from "./report-ask";
+import { ALL_ASKED, canBeAboutOne } from "./report-ask";
 import { DAYS, STATES, WEDDINGS } from "./report-choices";
 import type { ReportFilterRowProps } from "./report-filter-row";
 import { WeddingPick } from "./wedding-pick";
@@ -48,7 +48,7 @@ function Picks({ report, ask, onAsk }: ReportFilterRowProps) {
           testID="report-state"
         />
       ) : null}
-      {report === "answers" || report === "vendors" ? (
+      {canBeAboutOne(report) ? (
         <WeddingPick
           look="pill"
           of={ask.weddings}

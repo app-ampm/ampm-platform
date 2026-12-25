@@ -30,6 +30,12 @@ function firstDay(days: FunnelWindow, now: Date): string | undefined {
   return indiaDay(indiaDate(now, days === "last_30" ? -30 : -90));
 }
 
+/** The reports that can be about one wedding alone. */
+const ABOUT_ONE: readonly WeddingReport[] = ["answers", "guests", "vendors"];
+
+/** Whether a report can be narrowed to one wedding, which its page then offers. */
+export const canBeAboutOne = (report: WeddingReport): boolean => ABOUT_ONE.includes(report);
+
 /**
  * The filters one report knows, and no other: the server refuses one it doesn't.
  *
@@ -42,8 +48,6 @@ export function filtersFor(report: WeddingReport, ask: ReportAsk, now: Date): Re
     const from = firstDay(days, now);
     return from ? { from } : {};
   }
-  const projectId = ask.projectId ?? undefined;
-  if (report === "answers") return { weddings, state, ...(projectId ? { projectId } : {}) };
-  if (report === "vendors") return { weddings, ...(projectId ? { projectId } : {}) };
-  return { weddings };
+  const one = canBeAboutOne(report) && ask.projectId ? { projectId: ask.projectId } : {};
+  return { weddings, ...(report === "answers" ? { state } : {}), ...one };
 }

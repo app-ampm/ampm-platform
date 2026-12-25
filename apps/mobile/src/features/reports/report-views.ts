@@ -4,6 +4,7 @@ import {
   formatShortAmount,
   type AnswerReport,
   type BudgetReport,
+  type GuestReport,
   type HotelRequestReport,
   type MarginReport,
   type MarginReportRow,
@@ -20,6 +21,8 @@ import {
   answersNote,
   budgetFinding,
   budgetNote,
+  guestsFinding,
+  guestsNote,
   hotelRequestsFinding,
   hotelRequestsNote,
   progressFinding,
@@ -88,6 +91,18 @@ export const ANSWERS_VIEW: ReportView<AnswerReport["summary"]> = {
       ["changes", "Asked for changes", changesAsked],
       ["declined", "Said no", declined],
       ["waiting", "Still waiting", waiting],
+    ]),
+};
+
+export const GUESTS_VIEW: ReportView<GuestReport["summary"]> = {
+  total: ({ people }) => people.invited,
+  finding: guestsFinding,
+  note: guestsNote,
+  bars: ({ people }) =>
+    countBars([
+      ["invited", "Asked", people.invited],
+      ["coming", "Coming", people.coming],
+      ["waiting", "To answer", people.waiting],
     ]),
 };
 

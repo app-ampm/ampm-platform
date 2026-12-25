@@ -3,6 +3,7 @@ import { Card } from "../card";
 import { Row, Stack } from "../layout";
 import { Text } from "../text";
 import { FunctionArch } from "./function-arch";
+import { FunctionBar } from "./function-bar";
 import { FunctionMark } from "./function-mark";
 
 const FUNCTIONS = [
@@ -60,6 +61,21 @@ export const stories = defineStories({
             </FunctionArch>
           ))}
         </Row>
+      ),
+    },
+    {
+      name: "Bars as long as how many come",
+      render: () => (
+        <Stack gap={2}>
+          {FUNCTIONS.map(([key, name], index) => (
+            <FunctionBar key={key} of={key} share={(index + 1) / FUNCTIONS.length}>
+              <Text variant="heading" accessibilityRole="none">
+                {(index + 1) * 40}
+              </Text>
+              <Text weight="bold">{name}</Text>
+            </FunctionBar>
+          ))}
+        </Stack>
       ),
     },
   ],

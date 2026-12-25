@@ -18,6 +18,7 @@ const draftFrom = (settings: GuestSettings | undefined) => ({
   rsvpHours: settings?.rsvpHours ?? "",
   asksTravel: settings?.asksTravel ?? false,
   asksRooms: settings?.asksRooms ?? false,
+  isShownToFamily: settings?.isShownToFamily ?? false,
 });
 
 function useAskingForm({ projectId, isOpen, onClose }: GuestAskingSheetProps) {
@@ -95,6 +96,13 @@ function AskingFields(form: Form) {
         value={draft.asksRooms}
         onValueChange={(asksRooms) => patch({ asksRooms })}
         testID="asking-rooms"
+      />
+      <Toggle
+        label="Show the family who is coming"
+        description="Names, functions and replies. Never a phone, or what somebody told us about their food or health."
+        value={draft.isShownToFamily}
+        onValueChange={(isShownToFamily) => patch({ isShownToFamily })}
+        testID="asking-shown"
       />
     </Stack>
   );

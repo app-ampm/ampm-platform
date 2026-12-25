@@ -1,15 +1,18 @@
 import {
   answerRowChip,
   bringsText,
+  comingText,
   nextText,
   offerText,
   openText,
+  platesText,
   replyText,
   requestRowChip,
+  toAnswerText,
   tookText,
   vendorRowChip,
 } from "./report-rows";
-import { ANSWER_ROW, PROGRESS_ROW, REQUEST_ROW, VENDOR_ROW } from "./reports.test-utils";
+import { ANSWER_ROW, GUEST_ROW, PROGRESS_ROW, REQUEST_ROW, VENDOR_ROW } from "./reports.test-utils";
 
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 
@@ -39,6 +42,17 @@ describe("what a row of a report says (D-342)", () => {
     [4, "4 days"],
   ])("says how long a family took: %s", (daysTaken, text) => {
     expect(tookText({ ...ANSWER_ROW, daysTaken })).toBe(text);
+  });
+
+  it("says how many come to a function, who is waited for, and what they eat", () => {
+    expect(comingText(GUEST_ROW)).toBe("22 of 40");
+    // The one who isn't sure is still to be heard from.
+    expect(toAnswerText(GUEST_ROW)).toBe("9");
+    expect(toAnswerText({ ...GUEST_ROW, noReply: 0, maybe: 0 })).toBe("Nobody");
+    // Jain food is veg; an eggetarian is neither, as on the headcount; nobody has asked one of them.
+    expect(platesText(GUEST_ROW)).toBe("15 veg, 5 non-veg, 1 other, 1 not asked");
+    expect(platesText({ ...GUEST_ROW, diets: [{ diet: "veg", guests: 22 }] })).toBe("22 veg");
+    expect(platesText({ ...GUEST_ROW, coming: 0, diets: [] })).toBe("—");
   });
 
   it("says a vendor is chosen, and that nobody signed", () => {

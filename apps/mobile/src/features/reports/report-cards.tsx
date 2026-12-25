@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import {
   useAnswerReport,
   useBudgetReport,
+  useGuestReport,
   useHotelRequestReport,
   useMarginReport,
   useProgressReport,
@@ -19,6 +20,7 @@ import { ReportSummary } from "./report-summary";
 import {
   ANSWERS_VIEW,
   BUDGETS_VIEW,
+  GUESTS_VIEW,
   HOTEL_REQUESTS_VIEW,
   PROGRESS_VIEW,
   VENDORS_VIEW,
@@ -48,6 +50,7 @@ const Progress = () => (
 const Answers = () => (
   <SummaryCard report="answers" result={useAnswerReport()} view={ANSWERS_VIEW} />
 );
+const Guests = () => <SummaryCard report="guests" result={useGuestReport()} view={GUESTS_VIEW} />;
 const Budgets = () => (
   <SummaryCard report="budgets" result={useBudgetReport()} view={BUDGETS_VIEW} />
 );
@@ -73,6 +76,7 @@ function Margins() {
 const CARDS: Readonly<Record<WeddingReport, ComponentType>> = {
   weddings: Progress,
   answers: Answers,
+  guests: Guests,
   budgets: Budgets,
   margins: Margins,
   vendors: Vendors,

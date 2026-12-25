@@ -7,8 +7,26 @@ import {
   type GuestFunction,
 } from "@ampm/core";
 
+import { clockTime, isoDay } from "../../db/stored-times.js";
+import type { StandingFunction } from "./guest-invites.repository.js";
+
 /** A wedding's function, before anybody is counted. */
 export type CountedFunction = GuestFunction & Pick<FunctionHeadcount, "startTime">;
+
+/** A function of a wedding as its numbers name it: its day, and its time once somebody has set one. */
+export const toCountedFunction = ({
+  id,
+  name,
+  functionDate,
+  startTime,
+  functionType,
+}: StandingFunction): CountedFunction => ({
+  id,
+  name,
+  kind: functionType.typeKey,
+  date: isoDay(functionDate),
+  startTime: startTime && clockTime(startTime),
+});
 
 /** How many of a function's guests answered alike, eat alike and are of one age. */
 export interface AnswerCount {

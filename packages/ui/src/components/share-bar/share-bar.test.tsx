@@ -1,4 +1,4 @@
-import { renderWithProviders, screen } from "../../test/render";
+import { classes, renderWithProviders, screen } from "../../test/render";
 import { ShareBar, type SharePart } from "./share-bar";
 
 const PAID: SharePart = {
@@ -25,6 +25,14 @@ describe("ShareBar", () => {
     expect(screen.getByText("Paid, ₹50 L")).toBeOnTheScreen();
     expect(screen.getByLabelText("Paid, ₹50,00,000")).toBeOnTheScreen();
     expect(screen.getByLabelText("Not decided, ₹25 L")).toBeOnTheScreen();
+  });
+
+  it("gives each part half a phone's line, unless their words are short", async () => {
+    await renderWithProviders(<ShareBar parts={[PAID]} />);
+    const inHalves = () => classes(screen.getByLabelText("Paid, ₹50,00,000").props.className);
+    expect(inHalves()).toContain("w-1/2");
+    await screen.rerender(<ShareBar hasShortWords parts={[PAID]} />);
+    expect(inHalves()).not.toContain("w-1/2");
   });
 
   it("leaves out a part there is none of, and all of itself with no part", async () => {

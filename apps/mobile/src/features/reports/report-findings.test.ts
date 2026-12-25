@@ -3,6 +3,8 @@ import {
   answersNote,
   budgetFinding,
   budgetNote,
+  guestsFinding,
+  guestsNote,
   hotelRequestsFinding,
   hotelRequestsNote,
   marginFinding,
@@ -12,7 +14,7 @@ import {
   vendorsFinding,
   vendorsNote,
 } from "./report-findings";
-import { ANSWERS, BUDGETS, MARGINS } from "./reports.test-utils";
+import { ANSWERS, BUDGETS, GUESTS, MARGINS } from "./reports.test-utils";
 import { rupees } from "../wedding-budget/wedding-budget.test-utils";
 
 describe("what a report's numbers say (D-342)", () => {
@@ -36,6 +38,21 @@ describe("what a report's numbers say (D-342)", () => {
       "Families usually answer the same day",
     );
     expect(answersNote(ANSWERS)).toBe("3 of 4 answers came in time. 1 is late now.");
+  });
+
+  it.each([
+    [12, 3, "Three of 12 households have still to answer"],
+    [12, 1, "One of 12 households has still to answer"],
+    [1, 1, "The household has still to answer"],
+    [12, 0, "Everybody has answered"],
+  ])("say of %i households, %i of them silent: %s", (invited, waiting, finding) => {
+    expect(guestsFinding({ ...GUESTS, households: { invited, waiting } })).toBe(finding);
+  });
+
+  it("say how many guests come to something", () => {
+    expect(guestsNote(GUESTS)).toBe("22 of 40 guests are coming to something.");
+    const one = { invited: 1, coming: 1, waiting: 0 };
+    expect(guestsNote({ ...GUESTS, people: one })).toBe("1 of 1 guest is coming to something.");
   });
 
   it("say what is waited for before the first answer", () => {

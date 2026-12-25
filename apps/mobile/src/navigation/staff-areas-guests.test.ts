@@ -45,6 +45,20 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
     expect(keys[keys.indexOf("weddings") + 1]).toBe("guests");
   });
 
+  it("brings Reports to whoever may read how guests answered, once the switch is on (D-377)", () => {
+    const reports = (role: StaffRoleCode, features?: string[]) =>
+      staffAreasFor(signedIn(role, features))
+        .find((area) => area.key === "finance")
+        ?.pages?.map((page) => page.href);
+    for (const role of ["RG", "HL"] as const) {
+      expect(reports(role)).toEqual(["/finance/reports"]);
+      expect(reports(role, ["weddings"])).toBeUndefined();
+    }
+    // Without a wedding to be on there is no guest to count.
+    expect(reports("RG", ["guests"])).toBeUndefined();
+    expect(reports("CD")).toBeUndefined();
+  });
+
   it("is a tab on the RSVP team's phone alone, whose work it is", () => {
     const tabs = (role: StaffRoleCode) =>
       phoneAreasFor(signedIn(role)).tabs.map((area) => area.key);

@@ -18,6 +18,8 @@ export const guestSettings = z
     rsvpHours: z.string().nullable(),
     asksTravel: z.boolean(),
     asksRooms: z.boolean(),
+    /** The family reads how many come and what each household said (CP-31, D-377). */
+    isShownToFamily: z.boolean(),
   })
   .strict();
 export type GuestSettings = z.infer<typeof guestSettings>;
@@ -30,6 +32,7 @@ export const guestSettingsRequest = z
     rsvpHours: optionalText(255),
     asksTravel: z.boolean(),
     asksRooms: z.boolean(),
+    isShownToFamily: z.boolean(),
   })
   .strict();
 export type GuestSettingsRequest = z.infer<typeof guestSettingsRequest>;
