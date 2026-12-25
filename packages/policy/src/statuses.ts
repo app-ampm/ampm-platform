@@ -290,4 +290,17 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "withdrawn",
     ],
   },
+  // Whether it has run out is worked out from its last day, never a status (D-364).
+  guest_link: {
+    ...PLAIN,
+    heading: "Guest link",
+    terminal: ["stopped"],
+    statuses: ["open", "stopped"],
+  },
+  guest_support_request: {
+    ...PLAIN,
+    heading: "Guest help request",
+    terminal: ["closed"],
+    statuses: ["open", "resolved", "closed"],
+  },
 };

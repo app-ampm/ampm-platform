@@ -61,15 +61,15 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 #### AC-10.11 Side link: a guest identifies their household
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** GU.
-- **Steps.** Open the bride-side link; enter the household name and phone; proceed.
-- **Expected.** An exact match opens the household's RSVP; a near match is held with "we will confirm your invitation" and a review item for the RSVP team; no household data is shown before a confirmed match; a groom-side household cannot be found through the bride-side link.
-- **References.** Flow 7 revised; GR-01, GR-02; P-4 changed (Q7).
+- **Steps.** Open the bride-side link; enter a name and phone; proceed. Then with a name that is nearly right, a number that is nobody's, a household of the groom's side, and a name and number that two households have.
+- **Expected.** The name of a guest or of the household, with the number of one of its guests, opens the household when exactly one of that side has both; capitals, accents, stops and spaces do not matter. Anything else has one and the same answer, "we will confirm your invitation", and a request for the RSVP team; a groom-side household is not found through the bride-side link. Only the household's name and how many it is are shown before the guest says that it is theirs. Ten tries an hour for a number, and a check that a person is trying.
+- **References.** Flow 7 revised; GR-01, GR-02; P-4 changed (Q7); D-364. Automated in `apps/api/test/rsvp.e2e-spec.ts`.
 
 #### AC-10.12 Unmatched guests are held for review
 - **Type and priority.** API integration, P1, Phase 3, automated.
-- **Steps.** Submit a response from a name and phone not on the list.
-- **Expected.** A pending household with `identification_status` review; nothing is counted until the RSVP team approves; the team is notified.
-- **References.** TW-53, TW-57 (Q7).
+- **Steps.** Give a name and phone not on the list, twice; as the team, say whose household it is, and close another with a reason.
+- **Expected.** One request for the team with how often it was asked and the households it could be; no household and no guest is made of it, so nothing is counted. A match that was wrong can be taken back: the name and number open the household no more, and pages opened with them end. The RSVP team on the wedding is told, at most once an hour. Once the team has said whose household it is, the same name and number opens it, and another name with that number does not.
+- **References.** TW-57 (Q7); D-364. Automated in `apps/api/test/guest-help.e2e-spec.ts`.
 
 #### AC-10.13 Submitted responses are locked; corrections go through the team
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -827,16 +827,16 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-10.5 Expired or revoked token
 - **Type and priority.** API integration, P1, Phase 3, automated.
-- **Steps.** Expire a token by clock; revoke another on TW-54; open both links; submit the reissue form.
-- **Expected.** GR-08 with the matching message and no household data; the reissue form creates an RG task; the new token works and the old one still fails.
-- **References.** GR-08, TW-54; P-4.
+- **Steps.** Let a link's last day pass; stop another on TW-54; open both; ask for a new link; replace one.
+- **Expected.** GR-08 with the matching message, the RSVP team's number and no wedding, household or guest; asking leaves a request for the team; the new link works and the old one still fails. A link whose day has passed opens again when the team gives it a later one; a stopped link never does.
+- **References.** GR-08, TW-54; P-4; D-364. Automated in `apps/api/test/guest-links.e2e-spec.ts`.
 
 #### AC-10.6 A token cannot reach another household
 - **Type and priority.** Generated authorisation suite, P1, Phase 3, automated.
 - **Principal.** GU of household A.
-- **Steps.** Request household B's members, attendance and travel by id; post attendance for a guest in B.
-- **Expected.** 404 for reads; 404 for the write; no row changed.
-- **References.** P-4; architecture §6.
+- **Steps.** Ask for household B by its id in the address and in the query; ask the team's routes with the guest's session.
+- **Expected.** No route takes the id of a household or a guest: 404 for the address, and household A whatever the query says; 401 on the team's routes; no row changed. The answer has no allergies, notes, phone numbers or other household.
+- **References.** P-4; architecture §6; D-364. Automated in `apps/api/test/rsvp.e2e-spec.ts`; the write with the reply (slice 2b).
 
 #### AC-10.7 Dietary required, allergies optional and sensitive
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -1157,9 +1157,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-17.7 Guest sessions are bound to the household and expire with the token
 - **Type and priority.** Security, P1, Phase 3, automated.
-- **Steps.** Exchange a token; revoke the token; continue using the session.
-- **Expected.** Next request refused; session cookie scoped to the guest portal path.
-- **References.** GR-01; P-4.
+- **Steps.** Open a session; stop the link, take the household off, wait two hours, or leave; go on with the session.
+- **Expected.** The next request is refused with why. The session is kept by the page for its tab alone and sent as a Bearer, never a cookie; AMPM keeps only its hash.
+- **References.** GR-01; P-4; D-364. Automated in `apps/api/test/rsvp.e2e-spec.ts` and `apps/api/src/modules/guests/rsvp/rsvp-rules.spec.ts`.
 
 #### AC-17.8 New-device sign-in notice
 - **Type and priority.** API integration, P3, Phase 1, automated.
