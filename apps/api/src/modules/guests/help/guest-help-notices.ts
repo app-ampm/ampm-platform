@@ -26,6 +26,12 @@ export class GuestHelpNotices {
     return this.tell(projectId, "guest.replied_late");
   }
 
+  /** Somebody of the team was given one (D-370). */
+  async given(projectId: string, userId: string): Promise<void> {
+    const wedding = { entityType: "wedding_project", entityId: projectId };
+    await this.sender.tell(() => Promise.resolve([userId]), "guest.given", wedding, FAILURE);
+  }
+
   /**
    * The RSVP team of the wedding hears, or whoever runs it when it has none, at most once an hour of each however many
    * there are: on the day the links go out, many are.

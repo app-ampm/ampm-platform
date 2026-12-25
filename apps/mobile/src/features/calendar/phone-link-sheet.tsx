@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking } from "react-native";
 
 import {
   useCalendarLink,
@@ -11,7 +11,6 @@ import { formatDay } from "@ampm/core";
 import {
   Button,
   Callout,
-  copyText,
   politeLiveRegion,
   SectionError,
   Sheet,
@@ -21,34 +20,11 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { LinkToCopy } from "@/components/link-to-copy";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 /** The scheme by which a phone or a computer opens an address in its calendar, to keep it up to date. */
 const calendarScheme = (url: string): string => url.replace(/^https?:/, "webcal:");
-
-function Copy({ url }: { readonly url: string }) {
-  const [copied, setCopied] = useState<boolean | null>(null);
-  const copy = copyText;
-  if (!copy) return null;
-  return (
-    <Stack gap={2}>
-      <Button
-        variant="secondary"
-        icon="copy"
-        fullWidth
-        onPress={() => void copy(url).then(setCopied)}
-        testID="calendar-link-copy"
-      >
-        Copy the link
-      </Button>
-      {copied === null ? null : (
-        <Text variant="bodySmall" tone={copied ? "body" : "alert"} {...politeLiveRegion()}>
-          {copied ? "Link copied." : "Could not copy it. Select the link above and copy it."}
-        </Text>
-      )}
-    </Stack>
-  );
-}
 
 /** The link while it can still be seen: opened in the calendar at once, or taken to another. */
 function NewLink({ url }: { readonly url: string }) {
@@ -70,12 +46,7 @@ function NewLink({ url }: { readonly url: string }) {
         That works on an iPhone and a Mac. For Google Calendar, copy the link, and on a computer
         choose Other calendars, then From URL.
       </Text>
-      <View className="rounded bg-surface-inset px-3.5 py-3">
-        <Text variant="data" selectable testID="calendar-link-url">
-          {url}
-        </Text>
-      </View>
-      <Copy url={url} />
+      <LinkToCopy url={url} testID="calendar-link" />
     </Stack>
   );
 }

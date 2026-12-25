@@ -69,14 +69,14 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Give a name and phone not on the list, twice; as the team, say whose household it is, and close another with a reason.
 - **Expected.** One request for the team with how often it was asked and the households it could be; no household and no guest is made of it, so nothing is counted. A match that was wrong can be taken back: the name and number open the household no more, and pages opened with them end. The RSVP team on the wedding is told, at most once an hour. Once the team has said whose household it is, the same name and number opens it, and another name with that number does not.
-- **References.** TW-57 (Q7); D-364. Automated in `apps/api/test/guest-help.e2e-spec.ts`; the guest's page in `apps/web/e2e/rsvp.spec.ts`.
+- **References.** TW-57 (Q7); D-364, D-370. Automated in `apps/api/test/guest-help.e2e-spec.ts`; the guest's page in `apps/web/e2e/rsvp.spec.ts`, the team's in `apps/mobile/src/features/guest-help/guest-help-screen.test.tsx`.
 
 #### AC-10.13 Submitted responses are locked; corrections go through the team
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** GU; RG (a).
 - **Steps.** Submit a response; reopen the link and attempt to change it; submit a correction request; RG applies the correction.
 - **Expected.** The reopened link shows the submitted summary and no editable fields, and a second reply is refused (409); the correction request creates a `guest_support_requests` row of type correction with the household known, which the team marks as sorted; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
-- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, and the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369).
+- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369), and who looks after a request in `apps/api/test/guest-help-owner.e2e-spec.ts` (D-370).
 
 #### AC-17.9 Mobile OTP sign-in for prospects and clients
 - **Type and priority.** End to end, P1, Phase 1, automated.
