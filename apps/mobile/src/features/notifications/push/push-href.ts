@@ -19,6 +19,7 @@ function staffHref({ templateKey, entityType, entityId }: PushData): Href | null
   if (templateKey.startsWith("design.")) return `/weddings/${entityId}/designs`;
   if (templateKey === "invitation.answered") return `/weddings/${entityId}/invitations`;
   if (templateKey === "menu.answered") return `/weddings/${entityId}/menus`;
+  if (templateKey === "rooms.release_near") return `/weddings/${entityId}/rooms`;
   if (templateKey === "guest.replied_late") return `/guests?wedding=${entityId}`;
   if (templateKey.startsWith("guest.")) return `/guests/help?wedding=${entityId}`;
   if (templateKey === "file.added") return `/weddings/${entityId}/files`;

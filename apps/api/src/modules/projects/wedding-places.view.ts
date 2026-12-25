@@ -69,3 +69,7 @@ export function stillHeldAt(place: string, functions: readonly string[]): string
   const one = functions.length === 1;
   return `${listInWords(functions)} ${one ? "is" : "are"} at ${place}. Move or cancel ${one ? "it" : "them"} first.`;
 }
+
+/** The same for the rooms a hotel holds for the guests (D-382). */
+export const roomsStillHeldAt = (hotel: string, rooms: number): string =>
+  `${hotel} holds ${rooms === 1 ? "a room" : `${rooms} rooms`} for this wedding. Give ${rooms === 1 ? "it" : "them"} back first.`;

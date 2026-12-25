@@ -1,13 +1,16 @@
-import type { Guest, WeddingChange } from "@ampm/core";
+import type { Guest, WeddingChange, WeddingRoomBlocks } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PM, SA } from "./budget-suite.js";
 import { startChanges, type ChangesSuite } from "./changes-suite.js";
+import { LAKE } from "./functions-suite.js";
 import { WEDDINGS, YEAR, type Login } from "./weddings-suite.js";
 
+const HT = "local:ht";
+
 /**
- * What a wedding's new day or place asks of whoever keeps its guests or its menus (D-327, D-354, D-378): one look at
- * all of them, or at those of the function that moved.
+ * What a wedding's new day or place asks of whoever keeps its guests, its menus or its rooms (D-327, D-354, D-378,
+ * D-382): one look at all of them, or at those of the function that moved.
  */
 describe("Guests in a large change (e2e)", () => {
   let changes: ChangesSuite;
@@ -100,5 +103,38 @@ describe("Guests in a large change (e2e)", () => {
     expect(await looks()).toEqual(["Menu: Sangeet dinner"]);
     await changes.edit(projectId, { dateTo: `${YEAR}-11-26` }, "", SA);
     expect(await looks()).toEqual(["Menu: Sangeet dinner", "Menu: Brunch buffet"]);
+  });
+
+  it("asks whoever held rooms to look at those the hotel still keeps", async () => {
+    const { suite } = changes;
+    const { id: hotelId, name } = await suite.prisma.hotel.findUniqueOrThrow({
+      where: { slug: LAKE },
+      select: { id: true, name: true },
+    });
+    const at = `${WEDDINGS}/${projectId}`;
+    const placed = await suite.call(PM, "post", `${at}/hotels`, { hotelId, role: "overflow" });
+    expect(placed.status).toBe(201);
+    const { id: categoryId } = await suite.prisma.hotelRoomCategory.findFirstOrThrow({
+      where: { hotelId, deletedAt: null },
+      select: { id: true },
+    });
+    const nights = { checkIn: `${YEAR}-11-20`, checkOut: `${YEAR}-11-23` };
+    const hold = async (rooms: number): Promise<string> => {
+      const before = await suite.prisma.roomBlock.findMany({ where: { projectId } });
+      const known = before.map((block) => block.id);
+      const nothing = { releaseBy: null, familyRate: null, notes: null };
+      const held = { categoryId, ...nights, ...nothing, rooms, status: "held" };
+      const res = await suite.call(HT, "post", `${at}/room-blocks`, held);
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      const { blocks } = res.body.data as WeddingRoomBlocks;
+      return blocks.find((block) => !known.includes(block.id))?.id ?? "";
+    };
+    await hold(12);
+    const back = await hold(4);
+    await suite.call(HT, "patch", `${at}/room-blocks/${back}`, { roomsGivenBack: 4 });
+
+    await changes.edit(projectId, { dateTo: `${YEAR}-11-27` }, "", SA);
+    const look = await changes.look(projectId, await newest(), await suite.userId(HT));
+    expect(look.steps.map((step) => step.title)).toEqual([`Rooms: 12 at ${name}`]);
   });
 });

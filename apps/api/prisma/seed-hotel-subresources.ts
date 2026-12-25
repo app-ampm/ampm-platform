@@ -16,16 +16,15 @@ import {
  * cites, due again after the configured freshness window, and the hotel's last_verified_at is set from its
  * newest verification, as recording one through the API does. Runs after seedHotels (needs their ids) and
  * before the consultancy demo. Data lives in the sibling file; this is the (re-run safe) upsert logic: each
- * hotel's rates and rooms are cleared and rebuilt every run, and its venues are kept, as a wedding's
- * functions are held in them.
+ * hotel's rates are cleared and rebuilt every run, and its venues and kinds of room are kept, as a wedding's
+ * functions are held in the first and its guests sleep in the second.
  */
 
-/** Clears a hotel's seeded children in FK order (items → cards → verifications → rooms) so the seed re-runs clean. */
+/** Clears a hotel's seeded children in FK order (items → cards → verifications) so the seed re-runs clean. */
 async function clearChildren(prisma: PrismaClient, hotelId: string): Promise<void> {
   await prisma.hotelRateItem.deleteMany({ where: { rateCard: { hotelId } } });
   await prisma.hotelRateCard.deleteMany({ where: { hotelId } });
   await prisma.hotelVerification.deleteMany({ where: { hotelId } });
-  await prisma.hotelRoomCategory.deleteMany({ where: { hotelId } });
 }
 
 /**
@@ -49,15 +48,22 @@ async function restoreVenues(
   }
 }
 
-/** Creates one hotel's room categories, the rest of its profile data. */
-async function createRooms(
+/** Brings its kinds of room back likewise; one that holds rooms for a wedding stays. */
+async function restoreRooms(
   prisma: PrismaClient,
   hotelId: string,
   sub: HotelSubresources,
 ): Promise<void> {
-  await prisma.hotelRoomCategory.createMany({
-    data: sub.rooms.map((room) => ({ ...room, hotelId })),
+  const names = sub.rooms.map(({ name }) => name);
+  await prisma.hotelRoomCategory.deleteMany({
+    where: { hotelId, name: { notIn: names }, roomBlocks: { none: {} } },
   });
+  for (const room of sub.rooms) {
+    const data = { ...room, hotelId, deletedAt: null };
+    const where = { hotelId, name: room.name };
+    const kept = await prisma.hotelRoomCategory.updateMany({ where, data });
+    if (kept.count === 0) await prisma.hotelRoomCategory.create({ data });
+  }
 }
 
 /** Creates the rates verification and the verified, client-visible rate card that cites it (AC-04). */
@@ -130,7 +136,7 @@ export async function seedHotelSubresources(prisma: PrismaClient): Promise<void>
     if (!hotelId) throw new Error(`hotel ${sub.slug} was not seeded`);
     await clearChildren(prisma, hotelId);
     await restoreVenues(prisma, hotelId, sub);
-    await createRooms(prisma, hotelId, sub);
+    await restoreRooms(prisma, hotelId, sub);
     await createRateCard(prisma, hotelId, sub);
     await refreshLastVerifiedAt(prisma, hotelId);
   }

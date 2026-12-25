@@ -154,9 +154,9 @@ function expectNarrowing(rule: Transition, from: string, to: string): void {
 describe("generated transition suite: §7", () => {
   it("covers every §7 row, as the document's text counts them, one rule per mover clause", () => {
     const rows = documentRows("## 7. Status transitions", "## 8. Automation");
-    expect(rows).toBe(146);
+    expect(rows).toBe(149);
     expect(transitionRows(MATRIX.transitions)).toBe(rows);
-    expect(MATRIX.transitions).toHaveLength(158);
+    expect(MATRIX.transitions).toHaveLength(161);
   });
 
   for (const rule of MATRIX.transitions) {

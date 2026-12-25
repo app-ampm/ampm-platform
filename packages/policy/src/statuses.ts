@@ -331,4 +331,11 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "withdrawn",
     ],
   },
+  // That rooms went back is read from their numbers, never a status (D-382).
+  room_block: {
+    ...PLAIN,
+    heading: "Room block",
+    terminal: [],
+    statuses: ["requested", "held", "contracted"],
+  },
 };

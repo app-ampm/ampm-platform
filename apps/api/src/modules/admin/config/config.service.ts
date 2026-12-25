@@ -29,6 +29,7 @@ import {
   type NotificationTemplates,
   type PaymentRemindersPolicy,
   type ReconciliationPolicy,
+  type RoomReleasePolicy,
   type SessionIdleTimeouts,
   type StorageDiskGuard,
   type SubscriptionPolicy,
@@ -90,6 +91,7 @@ export class ConfigService {
   get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
   get(key: "guests.tiers"): Promise<GuestTiers>;
   get(key: "guests.reminders"): Promise<GuestRemindersPolicy>;
+  get(key: "rooms.release"): Promise<RoomReleasePolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }
