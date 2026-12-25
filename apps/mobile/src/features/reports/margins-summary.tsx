@@ -1,3 +1,5 @@
+import { use } from "react";
+
 import type { MarginReport } from "@ampm/core";
 import { InternalPanel } from "@ampm/ui";
 
@@ -5,6 +7,7 @@ import { FactRows } from "@/components/fact-rows";
 import { NumbersNote } from "@/components/numbers-note";
 import { Panel } from "@/components/panel";
 import { costText, percentText, priceText } from "@/features/wedding-budget/budget.format";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { marginFinding, marginNote } from "./report-findings";
 
@@ -15,11 +18,12 @@ import { marginFinding, marginNote } from "./report-findings";
  */
 export function MarginsSummary({ summary }: { readonly summary: MarginReport["summary"] }) {
   const { approved, cost, spent, overspent, margin, marginPercent } = summary;
+  const isNewLook = use(TeamLookContext) !== null;
   const note = marginNote(summary);
   const share = marginPercent === null ? "" : `, ${percentText(marginPercent)}`;
   return (
     <Panel title={marginFinding(summary)} testID="report-summary">
-      <InternalPanel>
+      <InternalPanel look={isNewLook ? "page" : "box"}>
         <FactRows
           items={[
             { key: "approved", label: "They approved", value: priceText(approved) },

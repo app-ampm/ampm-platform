@@ -1,5 +1,11 @@
+import { use } from "react";
+
 import { useReconciliationSummary } from "@ampm/api-client";
+import type { ReconciliationSummary as Summary } from "@ampm/core";
 import { Card, Grid, SectionError, Skeleton, Stack, Stat, Text } from "@ampm/ui";
+
+import { PageFigures } from "@/components/page-figures";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import {
   kindCaption,
@@ -11,8 +17,36 @@ import {
 
 const KINDS = ["not_in_ampm", "differs", "not_settled"] as const;
 
+/** How many payments still need a look, by what is wrong with them. */
+function OpenCounts({ open }: Pick<Summary, "open">) {
+  const isNewLook = use(TeamLookContext) !== null;
+  if (isNewLook) {
+    const figures = KINDS.map((kind) => ({
+      key: kind,
+      label: kindLabel(kind),
+      value: String(open[kind]),
+      note: kindCaption(kind),
+    }));
+    return <PageFigures figures={figures} testID="recon-open" />;
+  }
+  return (
+    <Grid columns={{ md: 3 }} gap={3.5}>
+      {KINDS.map((kind) => (
+        <Card key={kind} tone="night" padding="none" className="grow rounded-2xl px-6 py-5">
+          <Stat
+            label={kindLabel(kind)}
+            value={open[kind]}
+            caption={kindCaption(kind)}
+            testID={`recon-open-${kind}`}
+          />
+        </Card>
+      ))}
+    </Grid>
+  );
+}
+
 /**
- * Where the checking stands, as the page's three night cards (Admin-Payments): how many payments still
+ * Where the checking stands, as three figures (Admin-Payments): how many payments still
  * need a look, by what is wrong with them; then how many matched, the latest report, and how often AMPM
  * checks (TW-80, D-239).
  *
@@ -33,18 +67,7 @@ export function ReconciliationSummary() {
   const data = summary.data;
   return (
     <Stack gap={3.5} testID="recon-summary">
-      <Grid columns={{ md: 3 }} gap={3.5}>
-        {KINDS.map((kind) => (
-          <Card key={kind} tone="night" padding="none" className="grow rounded-2xl px-6 py-5">
-            <Stat
-              label={kindLabel(kind)}
-              value={data.open[kind]}
-              caption={kindCaption(kind)}
-              testID={`recon-open-${kind}`}
-            />
-          </Card>
-        ))}
-      </Grid>
+      <OpenCounts open={data.open} />
       <Stack gap={1}>
         <Text weight="semibold" testID="recon-matched">
           {`${matchedCaption(data)} ${latestReportLabel(data)}`}

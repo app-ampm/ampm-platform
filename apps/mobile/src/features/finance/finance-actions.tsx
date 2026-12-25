@@ -17,8 +17,15 @@ export interface FinanceActionsProps {
   readonly onRecord: (row: SubscriptionReportRow) => void;
 }
 
-/** The gold Record a payment, acting on the unpaid plan picked in the table. */
-function RecordAction({ selected, onRecord }: Pick<FinanceActionsProps, "selected" | "onRecord">) {
+/**
+ * The gold Record a payment, acting on the unpaid plan picked in the table.
+ *
+ *   <RecordAction selected={row} onRecord={openSheet} />
+ */
+export function RecordAction({
+  selected,
+  onRecord,
+}: Pick<FinanceActionsProps, "selected" | "onRecord">) {
   return (
     <Button
       icon="plus"

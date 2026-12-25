@@ -1,9 +1,11 @@
-import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { use, useMemo, useState, type ComponentType, type ReactNode } from "react";
 
 import type { ReportFilters } from "@ampm/api-client";
 import type { WeddingReport } from "@ampm/policy";
-import { Button, EmptyState, Screen, ScreenHeader, Stack } from "@ampm/ui";
+import { Button, EmptyState, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
 
+import { TeamListHeader } from "@/components/team-list-header";
+import { TeamLookContext } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { AnswersReport } from "./answers-report";
@@ -34,17 +36,22 @@ interface KeepButtonProps {
   readonly filters: ReportFilters;
 }
 
+/** A phone in the team's new look has it round, beside the title. */
 function KeepButton({ report, filters }: KeepButtonProps) {
   const { keep, isKeeping } = useKeepReport();
+  const isPhone = !useLayoutAt("md");
+  const isRound = use(TeamLookContext) !== null && isPhone;
   return (
     <Button
-      variant="secondary"
+      variant={isRound ? "night" : "secondary"}
+      size={isRound ? "sm" : "md"}
       icon="download"
+      accessibilityLabel={isRound ? "Download" : undefined}
       loading={isKeeping}
       onPress={() => keep(report, filters)}
       testID="report-download"
     >
-      Download
+      {isRound ? undefined : "Download"}
     </Button>
   );
 }
@@ -69,12 +76,13 @@ export function ReportScreen({ report, tabBar }: ReportScreenProps) {
   const filters = useMemo(() => (report ? filtersFor(report, ask, new Date()) : {}), [report, ask]);
   const isKept = report !== null && keeps.includes(report);
   const Body = report ? BODIES[report] : null;
+  const Header = use(TeamLookContext) === null ? ScreenHeader : TeamListHeader;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
+        <Header
           title={report ? REPORT_NAMES[report].title : "Report"}
           subtitle={report ? REPORT_NAMES[report].line : undefined}
           onBack={back}

@@ -1,8 +1,13 @@
+import { use } from "react";
+
 import { useDueBillViews, useDueMilestoneViews } from "@ampm/api-client";
+import type { PaymentsViews } from "@ampm/core";
 import { InternalPanel, Row, Skeleton, Text } from "@ampm/ui";
 
 import { AmountCard, FIGURE_CARD, FIGURE_SIZE } from "@/components/amount-card";
-import { costText } from "@/features/wedding-budget/budget.format";
+import { PageFigures, type PageFigure } from "@/components/page-figures";
+import { costText, priceText } from "@/features/wedding-budget/budget.format";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { owedSums } from "./owed.format";
 
@@ -12,7 +17,7 @@ export interface OwedFiguresProps {
 }
 
 /** What AMPM has to pay soon, in the panel that says no client sees it. */
-function ToPay({ views }: { readonly views: Parameters<typeof owedSums>[0] }) {
+function ToPay({ views }: { readonly views: PaymentsViews }) {
   const { both, late } = owedSums(views);
   return (
     <InternalPanel className={`${FIGURE_CARD} rounded-xl md:rounded-3xl`} testID="owed-to-pay">
@@ -27,6 +32,34 @@ function ToPay({ views }: { readonly views: Parameters<typeof owedSums>[0] }) {
   );
 }
 
+/** The same figures in one line on the page, in the team's new look: what is late is said under what it is part of. */
+function pageFigures(
+  clients: PaymentsViews | undefined,
+  suppliers: PaymentsViews | undefined,
+): readonly PageFigure[] {
+  const figureOf = (views: PaymentsViews, textOf: typeof priceText) => {
+    const { both, late } = owedSums(views);
+    const isLate = late.minor > 0;
+    const lateNote =
+      late.minor === both.minor ? "All of it is late" : `${textOf(late)} of it is late`;
+    const note = isLate ? lateNote : "In the next 30 days";
+    return { value: textOf(both), note, isLate };
+  };
+  return [
+    ...(clients ? [{ key: "in", label: "Coming in", ...figureOf(clients, priceText) }] : []),
+    ...(suppliers
+      ? [
+          {
+            key: "out",
+            label: "Going out",
+            ...figureOf(suppliers, costText),
+            isInternal: true,
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
  * What is coming in and what is to be paid over every wedding (Admin-Payments): each figure for those who read
  * the list under it. One that can't be read is left out, since its list says so.
@@ -36,8 +69,14 @@ function ToPay({ views }: { readonly views: Parameters<typeof owedSums>[0] }) {
 export function OwedFigures({ readsClients, readsSuppliers }: OwedFiguresProps) {
   const clients = useDueMilestoneViews({ enabled: readsClients });
   const suppliers = useDueBillViews({ enabled: readsSuppliers });
+  const isNewLook = use(TeamLookContext) !== null;
   if (clients.isLoading || suppliers.isLoading) {
     return <Skeleton className="h-28 w-full rounded-3xl" testID="owed-figures-loading" />;
+  }
+  if (isNewLook) {
+    return (
+      <PageFigures figures={pageFigures(clients.data, suppliers.data)} testID="owed-figures" />
+    );
   }
   const { data } = clients;
   return (

@@ -1,131 +1,46 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import {
-  useMe,
-  useReconciliationItems,
-  useRunReconciliation,
-  useStaffAccess,
-} from "@ampm/api-client";
-import { isAppError, type ReconciliationItemStatus, type ReconciliationItemView } from "@ampm/core";
+import { useMe, useRunReconciliation, useStaffAccess } from "@ampm/api-client";
+import { isAppError, type ReconciliationItemView } from "@ampm/core";
 import {
   Button,
   EmptyState,
-  FilterChip,
   InternalPanel,
-  LoadMore,
   QueryErrorState,
-  Row,
   Screen,
   ScreenHeader,
-  Select,
-  Skeleton,
   Stack,
+  useLayoutAt,
   useToast,
 } from "@ampm/ui";
 
+import { TeamListHeader } from "@/components/team-list-header";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useIsListed } from "@/navigation/team-look";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { RowsLoading } from "../admin/rows-loading";
-import { ReconciliationItemRow } from "./reconciliation-item-row";
+import { ReconciliationFilters, TO_LOOK_AT } from "./reconciliation-filters";
+import { ReconciliationItems } from "./reconciliation-items";
 import { ReconciliationSheet } from "./reconciliation-sheet";
 import { ReconciliationSummary } from "./reconciliation-summary";
-import { KIND_OPTIONS, runToast, STATUS_OPTIONS, type KindFilter } from "./reconciliation.format";
+import { runToast } from "./reconciliation.format";
 
 const READ_PERMISSION = "crm.payments.read";
 const RESOLVE_PERMISSION = "crm.payments_inbound.update";
 
-const EMPTY_COPY: Record<ReconciliationItemStatus, { title: string; description: string }> = {
-  open: {
-    title: "Everything matches",
-    description: "Every payment that reached the bank is in AMPM.",
-  },
-  resolved: { title: "Nothing sorted yet", description: "What you mark as sorted shows here." },
-  cleared: {
-    title: "Nothing has cleared yet",
-    description: "A payment that reaches the bank late shows here once it does.",
-  },
-};
-
-interface Filters {
-  readonly status: ReconciliationItemStatus;
-  readonly kind: KindFilter;
-}
-
-function ItemsFilters({ value, onChange }: { value: Filters; onChange: (next: Filters) => void }) {
-  return (
-    <Row gap={3} align="end" justify="between" wrap>
-      <Row gap={2} wrap testID="recon-status">
-        {STATUS_OPTIONS.map(({ value: status, label }) => (
-          <FilterChip
-            key={status}
-            label={label}
-            selected={value.status === status}
-            onPress={() => onChange({ ...value, status })}
-            testID={`recon-status-${status}`}
-          />
-        ))}
-      </Row>
-      <Select
-        label="What’s wrong"
-        value={value.kind}
-        options={KIND_OPTIONS}
-        onChange={(kind) => onChange({ ...value, kind })}
-        className="w-full md:w-56"
-        testID="recon-kind"
-      />
-    </Row>
-  );
-}
-
-function ItemsList({
-  filters,
-  onOpen,
-}: {
-  filters: Filters;
-  onOpen: (item: ReconciliationItemView) => void;
-}) {
-  const goToSignIn = useGoToSignIn();
-  const kind = filters.kind === "all" ? undefined : filters.kind;
-  const items = useReconciliationItems({ status: filters.status, kind });
-  if (items.isPending) return <Skeleton className="h-40 w-full" testID="recon-items-loading" />;
-  if (items.isError) {
-    return (
-      <QueryErrorState
-        error={items.error}
-        onRetry={items.refetch}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to check the payments" }}
-      />
-    );
-  }
-  if (items.items.length === 0) {
-    return <EmptyState {...EMPTY_COPY[filters.status]} testID="recon-empty" />;
-  }
-  return (
-    <Stack gap={2}>
-      {items.items.map((item) => (
-        <ReconciliationItemRow key={item.id} item={item} onOpen={onOpen} />
-      ))}
-      <LoadMore
-        hasMore={items.hasMore}
-        loading={items.isLoadingMore}
-        failed={items.loadMoreError}
-        onLoadMore={items.loadMore}
-        testID="recon-load-more"
-      />
-    </Stack>
-  );
-}
-
+/** The page's one gold button; a phone in the team's new look has it round, beside the title. */
 function RunNow() {
   const toast = useToast();
+  const isPhone = !useLayoutAt("md");
+  const isRound = use(TeamLookContext) !== null && isPhone;
   const run = useRunReconciliation();
   return (
     <Button
       icon="refresh"
+      size={isRound ? "sm" : "md"}
+      accessibilityLabel={isRound ? "Check now" : undefined}
       loading={run.isPending}
       onPress={() =>
         run.mutate(undefined, {
@@ -139,21 +54,22 @@ function RunNow() {
       }
       testID="recon-run"
     >
-      Check now
+      {isRound ? undefined : "Check now"}
     </Button>
   );
 }
 
 function ReconciliationBody({ canResolve }: { readonly canResolve: boolean }) {
-  const [filters, setFilters] = useState<Filters>({ status: "open", kind: "all" });
+  const isNewLook = use(TeamLookContext) !== null;
+  const [ask, setAsk] = useState(TO_LOOK_AT);
   const [opened, setOpened] = useState<ReconciliationItemView | null>(null);
   return (
-    <Stack gap={5}>
+    <Stack gap={isNewLook ? 8 : 5}>
       <ReconciliationSummary />
       <Stack gap={4}>
-        <ItemsFilters value={filters} onChange={setFilters} />
-        <InternalPanel testID="recon-items">
-          <ItemsList filters={filters} onOpen={setOpened} />
+        <ReconciliationFilters value={ask} onChange={setAsk} />
+        <InternalPanel look={isNewLook ? "page" : "box"} testID="recon-items">
+          <ReconciliationItems ask={ask} onOpen={setOpened} />
         </InternalPanel>
       </Stack>
       <ReconciliationSheet item={opened} canResolve={canResolve} onClose={() => setOpened(null)} />
@@ -212,19 +128,23 @@ export function ReconciliationScreen({ tabBar }: ReconciliationScreenProps) {
   const access = useStaffAccess();
   const canRead = access.holds(READ_PERMISSION);
   const canResolve = access.holds(RESOLVE_PERMISSION);
+  const isNewLook = use(TeamLookContext) !== null;
+  const top = {
+    title: "Check against the bank",
+    subtitle: "What the payment company sent to the bank, beside what AMPM has",
+    onBack: isListed ? undefined : () => router.navigate("/finance"),
+    actions: canRead && canResolve ? <RunNow /> : null,
+  };
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          title="Check against the bank"
-          subtitle="What the payment company sent to the bank, beside what AMPM has"
-          onBack={isListed ? undefined : () => router.navigate("/finance")}
-          backLabel="Payments"
-          actions={canRead && canResolve ? <RunNow /> : null}
-          testID="recon-header"
-        />
+        isNewLook ? (
+          <TeamListHeader {...top} />
+        ) : (
+          <ScreenHeader {...top} backLabel="Payments" testID="recon-header" />
+        )
       }
     >
       <Gate canRead={canRead} canResolve={canResolve} />

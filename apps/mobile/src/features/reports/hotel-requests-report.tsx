@@ -1,7 +1,8 @@
 import { useHotelRequestReport, type ReportFilters } from "@ampm/api-client";
 import { formatShortDay, indiaDay, type HotelRequestReportRow } from "@ampm/core";
-import { StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { enquiryHref } from "@/features/consultancy-admin/queue-filter";
 
 import { ReportBody } from "./report-body";
@@ -32,7 +33,7 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
     key: "status",
     header: "Now",
     width: 170,
-    render: (row) => <StatusChip {...requestRowChip(row)} size="sm" />,
+    render: (row) => <StatusMark {...requestRowChip(row)} />,
   },
   {
     key: "holder",

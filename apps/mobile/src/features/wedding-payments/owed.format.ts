@@ -1,5 +1,6 @@
 import {
   formatDay,
+  formatShortDay,
   isPaymentLate,
   stillOwed,
   type DueBill,
@@ -60,6 +61,16 @@ export const countIn = (
 export const openingView = (views: PaymentsViews | undefined): PaymentsView =>
   (["late", "soon", "later"] as const).find((view) => (views?.[view].count ?? 0) > 0) ?? "late";
 
+/**
+ * The view a phone's list opens on. The family that is late the longest stands on the page's gold card, so when no
+ * other is late the list goes on to what is due next.
+ */
+export const phoneOpeningView = (views: PaymentsViews | undefined): PaymentsView => {
+  const view = openingView(views);
+  if (!views || view !== "late" || views.late.count > 1) return view;
+  return openingView({ ...views, late: { ...views.late, count: 0 } });
+};
+
 /** The figures over the lists: what is late, and that with what is due within 30 days. */
 export function owedSums({ late, soon }: PaymentsViews): { late: Money; soon: Money; both: Money } {
   return {
@@ -115,6 +126,10 @@ export const milestoneFor = ({ name, invoiceNumber }: DueMilestone): string =>
 
 const dueWords = (dueDate: string | null): string =>
   dueDate ? `due ${formatDay(dueDate)}` : "no day yet";
+
+/** Under a name in a phone's row: what it is for and when. */
+export const owedDetail = (what: string, dueDate: string | null, now: Date): string =>
+  `${what}, ${dueDate ? `due ${formatShortDay(dueDate, now)}` : "no day yet"}`;
 
 /** What a screen reader hears for one row of what clients owe. */
 export function dueMilestoneSummary(milestone: DueMilestone, now: Date): string {

@@ -11,6 +11,11 @@ import { internalPanelBoxStyles } from "./internal-panel.styles";
 export interface InternalPanelProps extends ViewProps {
   /** The header; defaults to "Only the team sees this". */
   readonly label?: string | undefined;
+  /**
+   * `box` (default) is the dashed panel. `page` leaves the content on the page under the same header, for a
+   * staff page whose list or figures are internal as a whole.
+   */
+  readonly look?: "box" | "page" | undefined;
   readonly children?: ReactNode;
   readonly className?: string;
   readonly testID?: string | undefined;
@@ -30,12 +35,13 @@ export interface InternalPanelProps extends ViewProps {
  */
 export function InternalPanel({
   label = uiCopy.internalPanel.label,
+  look,
   children,
   className,
   ...rest
 }: InternalPanelProps) {
   return (
-    <View className={cn(internalPanelBoxStyles(), className)} {...rest}>
+    <View className={cn(internalPanelBoxStyles({ look }), className)} {...rest}>
       <Row gap={2}>
         <Icon name="eye-off" tone="inherit" size="sm" className="text-internal-ink" />
         <Text variant="label" tone="inherit" className="shrink text-internal-ink">

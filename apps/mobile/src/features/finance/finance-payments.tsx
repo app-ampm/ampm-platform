@@ -1,3 +1,4 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import { usePayments } from "@ampm/api-client";
@@ -9,18 +10,23 @@ import {
   SectionError,
   Skeleton,
   Stack,
-  StatusChip,
   Text,
   useLayoutAt,
   type DataTableColumn,
 } from "@ampm/ui";
 
+import { ListPart } from "@/components/list-part";
+import { PhoneRow } from "@/components/phone-row";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
+import { TablePanel } from "@/components/table-panel";
+import { TeamLookContext } from "@/navigation/team-look";
+
 import { paymentAmountLabel, paymentStatusTone } from "../accounts/payments.format";
 import {
   bankReference,
   financeDay,
-  paidWithLabel,
-  paymentForLabel,
+  paymentForWords,
   paymentStateLabel,
   paymentSummary,
 } from "./finance.format";
@@ -30,15 +36,21 @@ function ForCell({ payment }: { readonly payment: PaymentFinanceView }) {
   const reference = bankReference(payment);
   return (
     <View className="min-w-0">
-      <Text numberOfLines={2}>
-        {`${paymentForLabel(payment.purpose)}, ${paidWithLabel(payment.method)}`}
-      </Text>
+      <Text numberOfLines={2}>{paymentForWords(payment)}</Text>
       {reference ? (
         <Text tone="muted" className="text-md" numberOfLines={2}>
           {reference}
         </Text>
       ) : null}
     </View>
+  );
+}
+
+function AmountText({ payment }: { readonly payment: PaymentFinanceView }) {
+  return (
+    <Text weight="extrabold" className="tabular-nums">
+      {paymentAmountLabel(payment.amount)}
+    </Text>
   );
 }
 
@@ -76,29 +88,66 @@ function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<PaymentFinanc
       header: "Amount",
       width: 110,
       align: "end",
-      render: (payment) => (
-        <Text weight="extrabold" className="tabular-nums">
-          {paymentAmountLabel(payment.amount)}
-        </Text>
-      ),
+      render: (payment) => <AmountText payment={payment} />,
     },
     {
       key: "state",
       header: "Now",
       width: isDesktop ? 170 : 160,
       render: (payment) => (
-        <StatusChip
+        <StatusMark
           label={paymentStateLabel(payment.status)}
           tone={paymentStatusTone(payment.status)}
-          size="sm"
         />
       ),
     },
   ];
 }
 
-function PaymentsBody({ payments }: { readonly payments: ReturnType<typeof usePayments> }) {
+interface RowsProps {
+  readonly items: readonly PaymentFinanceView[];
+}
+
+function PaymentsTable({ items }: RowsProps) {
   const isDesktop = useLayoutAt("lg");
+  const isNewLook = use(TeamLookContext) !== null;
+  const table = (
+    <DataTable
+      className={isNewLook ? undefined : "md:-mx-3"}
+      columns={columnsAt(new Date(), isDesktop)}
+      rows={items}
+      keyExtractor={(payment) => payment.id}
+      rowAccessibilityLabel={paymentSummary}
+    />
+  );
+  return isNewLook ? <TablePanel>{table}</TablePanel> : table;
+}
+
+/** A phone's rows, in the team's new look. */
+function PaymentsRows({ items }: RowsProps) {
+  const now = new Date();
+  return (
+    <RowList>
+      {items.map((payment, index) => (
+        <PhoneRow
+          key={payment.id}
+          title={payment.accountName}
+          detail={[paymentForWords(payment), bankReference(payment)].filter(Boolean).join(". ")}
+          standing={`${paymentStateLabel(payment.status)}, ${financeDay(payment.paidAt ?? payment.createdAt, now)}`}
+          isAlert={paymentStatusTone(payment.status) === "danger"}
+          trailing={<AmountText payment={payment} />}
+          label={paymentSummary(payment)}
+          isFirst={index === 0}
+          testID={`recent-row-${payment.id}`}
+        />
+      ))}
+    </RowList>
+  );
+}
+
+function PaymentsBody({ payments }: { readonly payments: ReturnType<typeof usePayments> }) {
+  const isWide = useLayoutAt("md");
+  const isNewLook = use(TeamLookContext) !== null;
   if (payments.isPending) return <Skeleton className="h-24 w-full" testID="recent-loading" />;
   if (payments.items.length === 0) {
     return (
@@ -109,13 +158,11 @@ function PaymentsBody({ payments }: { readonly payments: ReturnType<typeof usePa
   }
   return (
     <Stack gap={4}>
-      <DataTable
-        className="md:-mx-3"
-        columns={columnsAt(new Date(), isDesktop)}
-        rows={payments.items}
-        keyExtractor={(payment) => payment.id}
-        rowAccessibilityLabel={paymentSummary}
-      />
+      {isNewLook && !isWide ? (
+        <PaymentsRows items={payments.items} />
+      ) : (
+        <PaymentsTable items={payments.items} />
+      )}
       <LoadMore
         hasMore={payments.hasMore}
         loading={payments.isLoadingMore}
@@ -136,6 +183,7 @@ function PaymentsBody({ payments }: { readonly payments: ReturnType<typeof usePa
  *   {canReadLedger ? <FinancePayments /> : null}
  */
 export function FinancePayments() {
+  const isNewLook = use(TeamLookContext) !== null;
   const payments = usePayments({ direction: "inbound" });
   if (payments.isError) {
     return (
@@ -144,6 +192,15 @@ export function FinancePayments() {
         error={payments.error}
         onRetry={() => void payments.refetch()}
       />
+    );
+  }
+  if (isNewLook) {
+    return (
+      <ListPart title="What has come in" testID="finance-payments">
+        <InternalPanel look="page" label="Only Finance and the Super Admin see this">
+          <PaymentsBody payments={payments} />
+        </InternalPanel>
+      </ListPart>
     );
   }
   return (

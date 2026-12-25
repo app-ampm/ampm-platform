@@ -1,27 +1,15 @@
-import type { AnswerReportState, ReportWeddings } from "@ampm/core";
+import { use } from "react";
+
 import type { WeddingReport } from "@ampm/policy";
 import { Row } from "@ampm/ui";
 
-import { FUNNEL_WINDOWS, funnelWindowLabel } from "@/features/sales/lead-funnel";
+import { TeamLookContext } from "@/navigation/team-look";
 
-import { ChoiceSwitch, type Choice } from "./choice-switch";
+import { ChoiceSwitch } from "./choice-switch";
 import type { ReportAsk } from "./report-ask";
+import { DAYS, STATES, WEDDINGS } from "./report-choices";
+import { ReportPicks } from "./report-picks";
 import { WeddingPick } from "./wedding-pick";
-
-const WEDDINGS: readonly Choice<ReportWeddings>[] = [
-  { value: "current", label: "Under way" },
-  { value: "finished", label: "Finished" },
-  { value: "all", label: "All" },
-];
-
-const STATES: readonly Choice<AnswerReportState>[] = [
-  { value: "all", label: "All" },
-  { value: "waiting", label: "Waiting" },
-  { value: "late", label: "Late" },
-  { value: "answered", label: "Answered" },
-];
-
-const DAYS = FUNNEL_WINDOWS.map((value) => ({ value, label: funnelWindowLabel(value) }));
 
 export interface ReportFilterRowProps {
   readonly report: WeddingReport;
@@ -35,6 +23,8 @@ export interface ReportFilterRowProps {
  *   <ReportFilterRow report="answers" ask={ask} onAsk={setAsk} />
  */
 export function ReportFilterRow({ report, ask, onAsk }: ReportFilterRowProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  if (isNewLook) return <ReportPicks report={report} ask={ask} onAsk={onAsk} />;
   if (report === "hotel-requests") {
     return (
       <ChoiceSwitch

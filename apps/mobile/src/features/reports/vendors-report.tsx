@@ -1,7 +1,8 @@
 import { useVendorReport, type ReportFilters } from "@ampm/api-client";
 import type { VendorReportRow } from "@ampm/core";
-import { StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { vendorHref } from "@/features/vendors/vendors.format";
 import { WHOLE_WEDDING } from "@/features/wedding-budget/budget.format";
 
@@ -31,7 +32,7 @@ const COLUMNS: readonly DataTableColumn<VendorReportRow>[] = [
     key: "status",
     header: "Now",
     width: 190,
-    render: (row) => <StatusChip {...vendorRowChip(row)} size="sm" />,
+    render: (row) => <StatusMark {...vendorRowChip(row)} />,
   },
   { key: "brings", header: "Brought", width: 140, render: (row) => <Text>{bringsText(row)}</Text> },
   {

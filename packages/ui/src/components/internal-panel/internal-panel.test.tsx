@@ -35,6 +35,16 @@ describe("InternalPanel", () => {
     expect(panel.props.className).toContain("mt-2");
     expect(internalPanelBoxStyles()).toContain("gap-2");
   });
+
+  it("stands on the page without the box, and still says who sees it", async () => {
+    await renderWithProviders(<InternalPanel testID="internal" look="page" />);
+    expect(screen.getByText("Only the team sees this")).toBeOnTheScreen();
+    const { className } = screen.getByTestId("internal").props;
+    expect(className).toContain("gap-2");
+    expect(className).not.toContain("border-dashed");
+    expect(className).not.toContain("bg-internal");
+    expect(className).not.toContain("px-4");
+  });
 });
 
 describe("InternalFigure", () => {

@@ -1,7 +1,10 @@
 import type { MeResponse, ReconciliationItemView, ReconciliationSummary } from "@ampm/core";
 
 import { failure, ok, TEST_API_BASE } from "../../test/api";
+import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, within } from "../../test/render";
+import { openAt } from "../../test/sized-window";
+import type * as SizedWindow from "../../test/sized-window";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { ReconciliationScreen } from "./reconciliation-screen";
 import { renderWithApi } from "./finance.test-utils";
@@ -15,6 +18,11 @@ jest.mock("expo-router", () => ({
     replace: jest.fn(),
     back: jest.fn(),
   }),
+}));
+
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: jest.requireActual<typeof SizedWindow>("../../test/sized-window").useSizedWindow,
 }));
 
 const ITEM_ID = "018f0000-0000-7000-8000-0000000e0001";
@@ -97,6 +105,7 @@ function fakeReconciliationApi(roles: MeResponse["roles"]) {
 
 describe("ReconciliationScreen (TW-80, D-239)", () => {
   beforeEach(() => {
+    openAt(1440);
     mockPush.mockClear();
     mockNavigate.mockClear();
   });
@@ -138,6 +147,55 @@ describe("ReconciliationScreen (TW-80, D-239)", () => {
   it("keeps Sales out, with nothing to run", async () => {
     const api = fakeReconciliationApi(["SM"]);
     await renderWithApi(<ReconciliationScreen />, api.fetch);
+    expect(await screen.findByTestId("recon-forbidden")).toBeOnTheScreen();
+    expect(screen.queryByTestId("recon-run")).toBeNull();
+  });
+});
+
+describe("the bank check in the team's new look (D-363)", () => {
+  const show = async (width: number, roles: MeResponse["roles"] = ["FA"]) => {
+    openAt(width);
+    const api = fakeReconciliationApi(roles);
+    await renderWithApi(
+      <InNewLook me={staffMeFixture(roles)}>
+        <ReconciliationScreen />
+      </InNewLook>,
+      api.fetch,
+    );
+    return api;
+  };
+
+  it("puts both amounts beside each other at a desk, and a row opens the sheet that sorts it", async () => {
+    await show(1440);
+    const table = within(await screen.findByTestId("recon-table"));
+    expect(table.getByText("₹4,500")).toBeOnTheScreen();
+    expect(table.getByText("₹4,999, paid")).toBeOnTheScreen();
+    expect(screen.getByText("Only the team sees this")).toBeOnTheScreen();
+    const wrong = within(screen.getByTestId("recon-open-differs"));
+    expect(wrong.getByText("1")).toBeOnTheScreen();
+    await fireEvent.press(table.getByRole("button", { name: /^Doesn’t match: Kapoor wedding/ }));
+    expect(await screen.findByTestId("recon-note")).toBeOnTheScreen();
+  });
+
+  it("gives a phone short rows, the picks in one row and the check beside the title", async () => {
+    const api = await show(390);
+    await fireEvent.press(await screen.findByTestId(`recon-item-${ITEM_ID}`));
+    expect(await screen.findByTestId("recon-note")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Check now" }));
+    expect(await screen.findByText("2 new payments read, 0 to look at")).toBeOnTheScreen();
+    expect(api.server.runs).toBe(1);
+  });
+
+  it("shows what is sorted by the pick", async () => {
+    await show(390);
+    await screen.findByTestId(`recon-item-${ITEM_ID}`);
+    await fireEvent.press(screen.getByTestId("recon-status"));
+    await fireEvent.press(await screen.findByText("Sorted"));
+    expect(await screen.findByText("Nothing sorted yet")).toBeOnTheScreen();
+  });
+
+  it("keeps Sales out, with nothing to run", async () => {
+    await show(390, ["SM"]);
     expect(await screen.findByTestId("recon-forbidden")).toBeOnTheScreen();
     expect(screen.queryByTestId("recon-run")).toBeNull();
   });

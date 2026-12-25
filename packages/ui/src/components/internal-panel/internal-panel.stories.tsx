@@ -51,6 +51,15 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "On the page, without the box",
+      render: () => (
+        <InternalPanel look="page">
+          <Text variant="title">{SAMPLE_AMOUNTS.lawnHire}</Text>
+          <Text variant="caption">In the next 30 days</Text>
+        </InternalPanel>
+      ),
+    },
+    {
       name: "One figure, in a table's cell",
       render: () => (
         <Row gap={3}>
