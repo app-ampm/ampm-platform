@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { defineStories } from "../../stories/define";
 import { PageChips } from "./page-chips";
-import { PageList } from "./page-list";
+import { PageList, type PageListProps } from "./page-list";
 import type { PageMenuItem } from "./page-menu.types";
 
 const INBOX: PageMenuItem[] = [
@@ -22,11 +22,23 @@ const SETTINGS: PageMenuItem[] = [
   { key: "lists", label: "Lists", group: "How AMPM works" },
 ];
 
-function OpenList({ place, pages }: { place: string; pages: readonly PageMenuItem[] }) {
+const WEDDING: PageMenuItem[] = [
+  { key: "overview", label: "Overview" },
+  { key: "functions", label: "Functions" },
+  { key: "budget", label: "Budget", group: "Money" },
+  { key: "payments", label: "Payments", group: "Money" },
+  { key: "approvals", label: "Approvals", group: "With the family", count: 6 },
+  { key: "requests", label: "Requests", group: "With the family", badge: 2 },
+];
+
+type OpenListProps = Pick<PageListProps, "place" | "pages" | "parent">;
+
+function OpenList({ place, pages, parent }: OpenListProps) {
   const [open, setOpen] = useState(pages[0]?.key ?? "");
   return (
     <PageList
       place={place}
+      parent={parent}
       pages={pages}
       activeKey={open}
       onSelect={setOpen}
@@ -48,6 +60,16 @@ export const stories = defineStories({
       render: () => <OpenList place="Inbox" pages={INBOX} />,
     },
     { name: "In groups", render: () => <OpenList place="Settings" pages={SETTINGS} /> },
+    {
+      name: "The pages of one record, with the way back to them all",
+      render: () => (
+        <OpenList
+          place="Ananya and Kabir"
+          pages={WEDDING}
+          parent={{ label: "All weddings", onPress: () => undefined }}
+        />
+      ),
+    },
     {
       name: "Longer than the window: an arrow at the end that hides some",
       render: () => (

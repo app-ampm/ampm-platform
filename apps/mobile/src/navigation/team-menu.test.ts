@@ -79,7 +79,6 @@ describe("the list of pages, from 1280", () => {
       ["/leads", "/leads"],
       ["/leads/7", "/leads"],
       ["/weddings", "/weddings"],
-      ["/weddings/7/budget", "/weddings"],
       ["/admin/users", "/admin/users"],
     ] as const) {
       const [away, out] = [true, false].map((isAway) => at(ADMIN, path, WINDOWS.desktop, isAway));
@@ -128,6 +127,60 @@ describe("the row of pages, narrower", () => {
       "Calendar",
       "Tasks",
     ]);
+  });
+});
+
+describe("a wedding's own pages", () => {
+  const BUDGET = { projectId: "7", section: "budget", on: "page" };
+
+  it("take the list from 1280, and the row once it is put away", () => {
+    expect(at(ADMIN, "/weddings/7/budget", WINDOWS.desktop)).toMatchObject({
+      shape: "list",
+      wedding: BUDGET,
+      isListed: true,
+    });
+    // The row has no way back to all the weddings, so the page keeps its arrow.
+    expect(at(ADMIN, "/weddings/7/budget", WINDOWS.desktop, true)).toMatchObject({
+      shape: "row",
+      wedding: BUDGET,
+      isListed: false,
+    });
+  });
+
+  it.each(RECORDED_ROLES.filter(({ on }) => on.menu.weddings))(
+    "are there for $who, who may have one page of the weddings",
+    (recorded) => {
+      const me = withTeamLook(recorded);
+      expect(at(me, "/weddings/7", WINDOWS.desktop).shape).toBe("list");
+      expect(at(me, "/weddings/7", WINDOWS.tablet).shape).toBe("row");
+      expect(at(me, "/weddings/7/files", WINDOWS.phone).shape).toBe("row");
+    },
+  );
+
+  it.each([
+    ["/weddings/7", "row", "none"],
+    ["/weddings/7/designs", "row", "row"],
+    ["/weddings/7/designs/9", "row", "none"],
+    ["/weddings/7/bills/9", "row", "none"],
+    ["/weddings/7/edit", "none", "none"],
+  ] as const)("on %s are %s on a tablet and %s on a phone", (path, tablet, phone) => {
+    expect(at(ADMIN, path, WINDOWS.tablet).shape).toBe(tablet);
+    expect(at(ADMIN, path, WINDOWS.laptop).shape).toBe(tablet);
+    expect(at(ADMIN, path, WINDOWS.phone).shape).toBe(phone);
+  });
+
+  it("keep the arrow back on what is under a page", () => {
+    for (const path of ["/weddings/7/contracts/9", "/weddings/7/edit"]) {
+      expect(at(ADMIN, path, WINDOWS.desktop)).toMatchObject({ shape: "list", isListed: false });
+    }
+  });
+
+  it("are nowhere else, nor for anyone who has no weddings", () => {
+    for (const path of ["/weddings", "/weddings/new", "/weddings/requests", "/leads"]) {
+      expect(at(ADMIN, path, WINDOWS.desktop).wedding).toBeNull();
+    }
+    const off = withTeamLook({ roles: ["SA"] }, { hasWeddings: false });
+    expect(at(off, "/weddings/7", WINDOWS.desktop)).toMatchObject({ shape: "none", wedding: null });
   });
 });
 

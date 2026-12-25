@@ -9,7 +9,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { WideWeddingFrame } from "./wedding-frame";
-import type { WeddingSection } from "./wedding-tabs";
+import type { WeddingSection } from "./wedding-here";
 
 /** What stands in for a page like this while it loads. */
 export function PartLoading({ testID }: { readonly testID: string }) {

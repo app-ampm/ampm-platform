@@ -10,6 +10,9 @@ export const pageListStyles = "on-paper flex w-pages flex-col self-stretch bg-su
 export const pageListHeaderStyles =
   "min-h-touch flex-row items-center justify-between gap-2 pb-2 pl-6 pr-3";
 
+/** The name of the record that is open, under the way back to them all. */
+export const pageListNameStyles = "pb-2 pl-6 pr-3";
+
 /** The name over a group of pages: Your team, Records. */
 export const pageListGroupStyles = "px-3 pb-1 pt-3";
 

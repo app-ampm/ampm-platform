@@ -1,5 +1,7 @@
 /** The weddings AMPM plans, and the vendors for them. */
 import "./base";
+// What the menu draws of a wedding, which is asked for by itself too: once for both.
+import "./wedding-menu";
 
 export { VendorCategoriesScreen } from "@/features/vendors/vendor-categories-screen";
 export { VendorFormScreen } from "@/features/vendors/vendor-form-screen";
