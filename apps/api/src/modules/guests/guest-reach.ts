@@ -15,6 +15,8 @@ export const GUEST_NEEDS = "guests.guest_sensitive_fields";
 export const GUEST_NOTES = "guests.guest_internal_notes";
 /** What a guest is asked to, and what they answered. */
 export const ATTENDANCE = "guests.attendance";
+/** Each reply as it was told, with who wrote it down. */
+export const REPLIES = "guests.rsvp_responses";
 
 /** A function guests can still come to. */
 export const STANDING = { deletedAt: null, status: { not: "cancelled" } } as const;

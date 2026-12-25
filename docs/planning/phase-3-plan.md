@@ -83,7 +83,7 @@ Tables: `family_groups`, `guests`, `guest_function_attendance`, and a new one fo
 |---|---|---|
 | 1a, built | Households and guests in the API, with the wedding's guest settings and a switch of their own, off by default. Lists show only the weddings a person is on. (D-353, D-354) | AC-23.1, AC-23.2, the team's half of AC-10.7 |
 | 1b, built | The app's side of 1a: its hooks, and a Guests area with a wedding picker, the guest list and the household page. Invite many people to functions at once. (TW-50, TW-51, D-357) | AC-23.3 |
-| 1c | Headcount per function, and replies the team writes down after a call. The same numbers on the function, the wedding and the overview. (TW-52) | AC-10.2, AC-11.5, AC-11.6 |
+| 1c, built | Headcount per function, and replies the team writes down after a call. The same numbers on the function, the wedding and the overview. (TW-52, D-359) | AC-10.2, AC-11.5, AC-11.6 |
 | 1d | Import from Excel or CSV: match the columns, check, then add. Possible duplicates are flagged, never merged. Aadhaar and other identity columns are left out. (TW-58) | AC-35.2 (rewritten), AC-35.3, AC-35.4 |
 
 ### Module 2 · Replying from a link

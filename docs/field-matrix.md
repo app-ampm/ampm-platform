@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 10 | 116 | 45 | 19 | 5 |
+| J — Invitations, guests and RSVP | 10 | 115 | 45 | 19 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **133** | **1447** | **565** | **631** | **154** |
+| **Total** | **133** | **1446** | **565** | **631** | **154** |
 
-Fields by visibility class: INTERNAL 598, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 598, INTERNAL 597, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1925,15 +1925,14 @@ Created at stage: **RSVP** · Default editor: SYS for self-service; RG (a) for a
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | At creation | — |
+| `project_id` (FK) | references wedding_projects; with the household's, so a reply is only of their own wedding |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | At creation | — |
 | `family_group_id` (FK) | references family_groups |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | At creation | — |
-| `guest_id` (FK) | references guests; nullable |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | Optional | — |
 | `channel` | one of the listed options | web, phone, whatsapp, email, in_person | SYS for self-service; RG (a) for assisted responses | INTERNAL | At creation | — |
-| `token_id` (FK) | references rsvp_tokens; nullable, set for self-service |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | Optional | — |
-| `captured_by_user_id` (FK) | references users; nullable, set for AMPM-assisted |  | SYS (acting user) | INTERNAL | System | — |
+| `captured_by_user_id` (FK) | references users; who of the team wrote it down; null exactly when the channel is web |  | SYS (acting user) | INTERNAL | System | — |
 | `submitted_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
 | `payload_json` | valid JSON; immutable after insert |  | SYS | INTERNAL | At creation | Audit of what was submitted |
-| `locked` | true or false; true after submission; corrections go through the RSVP team (Q7) |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | Optional | — |
+| `token_id` (FK) | references rsvp_tokens; with the guests' links (slice 2a); set for self-service |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | Optional | — |
+| `locked` | true or false; with the guests' links; true after submission, corrections go through the RSVP team (Q7) |  | SYS for self-service; RG (a) for assisted responses | INTERNAL | Optional | — |
 | `ip_address` | IPv4 or IPv6 |  | SYS | INTERNAL | Optional | — |
 
 ### `guest_support_requests`
