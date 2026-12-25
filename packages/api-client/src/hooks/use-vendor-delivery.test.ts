@@ -30,7 +30,9 @@ interface Query {
 }
 interface Queries {
   readonly queries: readonly Query[];
-  readonly combine: (results: readonly { readonly data?: unknown }[]) => unknown;
+  readonly combine: (
+    results: readonly { readonly data?: unknown; readonly isLoading: boolean }[],
+  ) => unknown;
 }
 
 const seen = vi.hoisted(() => ({
@@ -95,7 +97,9 @@ describe("what is read", () => {
       "/vendors-admin/work?ids=v50",
     ]);
     const work = { vendorId: "v50", weddings: 2, next: null };
-    expect(combine([{}, { data: { items: [work] } }])).toEqual(new Map([["v50", work]]));
+    const answers = [{ isLoading: true }, { data: { items: [work] }, isLoading: false }];
+    expect(combine(answers)).toEqual({ work: new Map([["v50", work]]), isPending: true });
+    expect(combine(answers.slice(1))).toMatchObject({ isPending: false });
     expect(useWorkOf([]).queries).toEqual([]);
   });
 });

@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { Input, useDebouncedValue } from "@ampm/ui";
 
 export interface SearchFieldProps {
-  /** What it searches, as its placeholder and its spoken name: "Search leads". */
+  /** What it searches, as its spoken name: "Search leads". */
   readonly label: string;
+  /** What may be typed, inside the empty field: "Couple, place or code". Default the label. */
+  readonly hint?: string | undefined;
   /** Called with the words once typing pauses; "" clears the search. */
   readonly onSearch: (words: string) => void;
   /** What was searched before this field was there: the window crossed from a phone's page to a desk's. */
@@ -23,6 +25,7 @@ export interface SearchFieldProps {
  */
 export function SearchField({
   label,
+  hint = label,
   onSearch,
   initialWords = "",
   autoFocus,
@@ -35,7 +38,7 @@ export function SearchField({
   return (
     <Input
       label={label}
-      placeholder={label}
+      placeholder={hint}
       value={words}
       onChangeText={setWords}
       leadingIcon="search"

@@ -148,18 +148,24 @@ export function useShareVendorContact(projectId: string, optionId: string) {
 /** As many as a page of the list has, so another page is one more read and never the first ones again. */
 const ASKED_AT_ONCE = 50;
 
+export interface VendorWorkRead {
+  readonly work: ReadonlyMap<string, VendorWorkSummary>;
+  /** Whether some of it is still on its way. */
+  readonly isPending: boolean;
+}
+
 /**
  * What each of these vendors does for AMPM, by the vendor's id: how many weddings, and which comes next. Only for who
  * reads every wedding's vendors and AMPM's contracts with them; one that is not here yet, or could not be read, is
  * not in the answer.
  *
- *   const work = useVendorWork(vendors.map(({ id }) => id), { enabled: canReadWork });
+ *   const { work } = useVendorWork(vendors.map(({ id }) => id), { enabled: canReadWork });
  *   work.get(vendor.id)?.weddings;
  */
 export function useVendorWork(
   vendorIds: readonly string[],
   { enabled = true }: ReadOptions = {},
-): ReadonlyMap<string, VendorWorkSummary> {
+): VendorWorkRead {
   const api = useApiClient();
   const pages = Array.from({ length: Math.ceil(vendorIds.length / ASKED_AT_ONCE) }, (_, at) =>
     vendorIds.slice(at * ASKED_AT_ONCE, (at + 1) * ASKED_AT_ONCE),
@@ -171,9 +177,11 @@ export function useVendorWork(
         api.get(`/vendors-admin/work?ids=${ids.join(",")}`, vendorWorkList, signal),
       enabled,
     })),
-    combine: (results) =>
-      new Map(
+    combine: (results) => ({
+      work: new Map(
         results.flatMap(({ data }) => data?.items ?? []).map((work) => [work.vendorId, work]),
       ),
+      isPending: results.some(({ isLoading }) => isLoading),
+    }),
   });
 }

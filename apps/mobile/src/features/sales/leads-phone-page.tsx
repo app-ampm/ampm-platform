@@ -1,8 +1,7 @@
-import type { ReactNode } from "react";
-
 import type { LeadStatus, LeadView } from "@ampm/core";
-import { Button, Card, Row, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
+import { Button, Card, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
 
+import { ListPart } from "@/components/list-part";
 import { RowList } from "@/components/row-list";
 
 import { inOrderOfNeed, leadsToCallFirst } from "./lead-order";
@@ -12,27 +11,6 @@ import { isCallDue } from "./lead-signals";
 import type { StageCount } from "./lead-stage";
 import { LeadsStageTiles } from "./leads-stage-tiles";
 import { statusLabel } from "./sales.format";
-
-interface PartProps {
-  readonly title: string;
-  readonly trailing?: ReactNode;
-  readonly children: ReactNode;
-  readonly testID: string;
-}
-
-function Part({ title, trailing, children, testID }: PartProps) {
-  return (
-    <Stack gap={2.5} testID={testID}>
-      <Row gap={3} justify="between" className="min-h-9">
-        <Text variant="heading" accessibilityRole="header" className="min-w-36 flex-1 text-xl">
-          {title}
-        </Text>
-        {trailing}
-      </Row>
-      {children}
-    </Stack>
-  );
-}
 
 interface LeadsProps {
   readonly leads: readonly LeadView[];
@@ -44,7 +22,7 @@ interface LeadsProps {
 function CallFirst({ leads: [first, ...rest], now, linkTo }: LeadsProps) {
   if (!first) return null;
   return (
-    <Part
+    <ListPart
       title={isCallDue(first, now) ? "Call these first" : "Look at these first"}
       testID="leads-call-first"
     >
@@ -61,7 +39,7 @@ function CallFirst({ leads: [first, ...rest], now, linkTo }: LeadsProps) {
           />
         ))}
       </Card>
-    </Part>
+    </ListPart>
   );
 }
 
@@ -84,7 +62,7 @@ type RestProps = Pick<LeadsPhonePageProps, "isPending" | "stage" | "onStage"> &
 function Rest({ leads, now, linkTo, title, isPending, stage, onStage }: RestProps) {
   if (!stage && leads.length === 0) return null;
   return (
-    <Part
+    <ListPart
       title={title}
       trailing={
         stage ? (
@@ -114,7 +92,7 @@ function Rest({ leads, now, linkTo, title, isPending, stage, onStage }: RestProp
           />
         ))}
       </RowList>
-    </Part>
+    </ListPart>
   );
 }
 
@@ -132,14 +110,14 @@ export function LeadsPhonePage(props: LeadsPhonePageProps) {
   return (
     <Stack gap={5} testID="leads-phone">
       <CallFirst leads={first} now={now} linkTo={linkTo} />
-      <Part title="How far they are" testID="leads-how-far">
+      <ListPart title="How far they are" testID="leads-how-far">
         <LeadsStageTiles
           stages={props.stages}
           isPartial={props.hasMore}
           selected={stage}
           onSelect={(status) => onStage(status === stage ? undefined : status)}
         />
-      </Part>
+      </ListPart>
       <Rest
         leads={leads.filter((lead) => !first.includes(lead))}
         now={now}

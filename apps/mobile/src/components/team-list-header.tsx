@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { Button, Row, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
+import { Button, Row, ScreenHeader, Stack, useLayoutAt, type PageLink } from "@ampm/ui";
 
 import { SearchField } from "./search-field";
 
@@ -8,6 +8,8 @@ import { SearchField } from "./search-field";
 export interface ListSearch {
   /** What it searches: "Search leads". */
   readonly label: string;
+  /** What may be typed: "Couple, place or code". Default the label. */
+  readonly hint?: string | undefined;
   /** What is searched now. */
   readonly words: string;
   readonly onSearch: (words: string) => void;
@@ -18,7 +20,7 @@ interface AddOf {
   /** What it adds: "New lead". */
   readonly label: string;
   readonly testID: string;
-  readonly press: { readonly onPress: () => void };
+  readonly press: PageLink | { readonly onPress: () => void };
 }
 
 export interface TeamListHeaderProps {
@@ -92,6 +94,7 @@ function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamList
       {search && isSearching ? (
         <SearchField
           label={search.label}
+          hint={search.hint}
           onSearch={search.onSearch}
           initialWords={search.words}
           autoFocus={search.words === ""}
