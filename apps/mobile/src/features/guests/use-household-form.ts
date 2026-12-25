@@ -36,6 +36,7 @@ export const HOUSEHOLD_LABELS = {
   language: "Write to them in",
   invitedByContactId: "Invited by",
   maxAdditionalGuests: "They may add",
+  takesWhatsapp: "They want messages on WhatsApp",
 } as const;
 
 /** The name of the field a fault is in: "guests.0.phone" is a guest's Mobile. */

@@ -1858,7 +1858,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `language` | en or hi; default en | en, hi | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | What AMPM writes to the household in |
 | `invited_by_contact_id` (FK) | a contact of the wedding's own client |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | Optional | — |
 | `max_additional_guests` | integer, 0 to 20; default 0 |  | RG (a); PM (a); SA | INTERNAL | Optional | Caps self-added members through the RSVP portal |
-| `whatsapp_opt_in_at` | timestamp (UTC); nullable, when it said yes to WhatsApp (U-10) |  | SYS (when the action happens) | INTERNAL | Before a provider writes to it on WhatsApp | Set when the household says yes, cleared when it says no (U-10) |
+| `whatsapp_opt_in_at` | timestamp (UTC); nullable, when it said yes to WhatsApp (U-10) |  | SYS (when the action happens) | INTERNAL | Before a provider writes to it on WhatsApp | Set when the household says yes with its reply, or the RSVP team writes a yes down; cleared when it says no (U-10, D-373) |
 | `source` | one of the listed options | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
 | `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 

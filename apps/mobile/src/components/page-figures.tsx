@@ -21,7 +21,7 @@ export interface PageFiguresProps {
 
 const BOX = "min-w-36 flex-1 gap-0.5";
 
-function ValueAndNote({ value, note, isLate }: PageFigure) {
+function ValueAndNote({ figure: { value, note, isLate } }: { readonly figure: PageFigure }) {
   return (
     <>
       <Text variant="title" className="text-2xl tabular-nums">
@@ -52,14 +52,14 @@ export function PageFigures({ figures, testID }: PageFiguresProps) {
             className={BOX}
             testID={`${testID}-${figure.key}`}
           >
-            <ValueAndNote {...figure} />
+            <ValueAndNote figure={figure} />
           </InternalPanel>
         ) : (
           <View key={figure.key} className={BOX} testID={`${testID}-${figure.key}`}>
             <Text variant="label" tone="muted">
               {figure.label}
             </Text>
-            <ValueAndNote {...figure} />
+            <ValueAndNote figure={figure} />
           </View>
         ),
       )}

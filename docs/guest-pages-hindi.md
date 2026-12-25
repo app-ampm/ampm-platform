@@ -232,6 +232,8 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - सब क्या खाते हैं
 - Edit
   - बदलें
+- Send us news of this wedding on WhatsApp, to the number the family gave us
+  - इस शादी की जानकारी हमें WhatsApp पर भेजें, उस नंबर पर जो परिवार ने दिया है
 - Once sent, only the RSVP team can change it.
   - भेजने के बाद इसे सिर्फ़ RSVP टीम बदल सकती है।
 - Send our reply
@@ -471,3 +473,5 @@ Both are a draft until AMPM’s counsel has read them.
   - **आपके अधिकार**
 - You can ask to see, correct or delete what we keep about you. Call the RSVP team, or ask on this page.
   - आप कह सकते हैं कि हम आपके बारे में जो रखते हैं वह आपको दिखाएँ, ठीक करें या मिटा दें। RSVP टीम को फ़ोन करें, या इसी पेज पर पूछें।
+- Messages on WhatsApp come only when you say yes to them, and stop when you tell the RSVP team.
+  - WhatsApp पर संदेश तभी आते हैं जब आप हाँ कहें, और RSVP टीम को बताते ही बंद हो जाते हैं।

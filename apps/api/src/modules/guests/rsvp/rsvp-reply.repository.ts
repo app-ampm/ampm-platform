@@ -62,6 +62,19 @@ export class RsvpReplyRepository {
     return { people, mayBring: maxAdditionalGuests - brought };
   }
 
+  /** Writes down their yes or no to messages on WhatsApp. A yes they gave before keeps its day. */
+  async takesWhatsapp(
+    { householdId: id }: GuestAtWork,
+    takesIt: boolean,
+    at: Date,
+    tx: Tx,
+  ): Promise<void> {
+    await tx.familyGroup.updateMany({
+      where: { id, ...(takesIt ? { whatsappOptInAt: null } : {}) },
+      data: { whatsappOptInAt: takesIt ? at : null },
+    });
+  }
+
   /** Puts whoever the household brings on the list, asked to whatever they answered for. */
   async bring(
     { projectId, householdId: familyGroupId }: GuestAtWork,

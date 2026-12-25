@@ -75,6 +75,10 @@ describe("a household's form", () => {
       tier: null,
       maxAdditionalGuests: 0,
     });
+    // A yes to WhatsApp is written down by itself, and never sent when nobody touched it.
+    expect(householdChanges({ ...opened, takesWhatsapp: true }, opened)).toEqual({
+      takesWhatsapp: true,
+    });
     expect(checkHousehold(opened, false)).toEqual({});
   });
 });

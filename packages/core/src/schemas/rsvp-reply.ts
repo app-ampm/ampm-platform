@@ -95,6 +95,8 @@ export const rsvpReplyRequest = z
         message: "Send each person once",
       }),
     added: z.array(rsvpAddedGuest).max(HOUSEHOLD_ALLOWANCE_MAX).default([]),
+    /** Yes or no to messages on WhatsApp; null when they were not asked, which changes nothing. */
+    takesWhatsapp: z.boolean().nullable().default(null),
   })
   .strict();
 export type RsvpReplyRequest = z.output<typeof rsvpReplyRequest>;

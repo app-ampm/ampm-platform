@@ -1229,7 +1229,7 @@ TABLES["family_groups"] = T(
     tier=F(validation="one of configuration guests.tiers when it is chosen; kept when AMPM drops that group"),
     language=F(validation="en or hi; default en", automation="What AMPM writes to the household in"),
     invited_by_contact_id=F(validation="a contact of the wedding's own client"),
-    whatsapp_opt_in_at=F(required="Before a provider writes to it on WhatsApp", automation="Set when the household says yes, cleared when it says no (U-10)"),
+    whatsapp_opt_in_at=F(required="Before a provider writes to it on WhatsApp", automation="Set when the household says yes with its reply, or the RSVP team writes a yes down; cleared when it says no (U-10, D-373)"),
     internal_notes=F(editor="RG (a); SA", visibility="RESTRICTED-NOTES", validation="up to 10,000 characters"),
     source=F(editor=SYS),
 )

@@ -4,6 +4,7 @@ import { useHouseholdOptions } from "@ampm/api-client";
 import type { Household } from "@ampm/core";
 import { Button, Columns, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { HouseholdSendingPanel } from "@/features/guest-links/household-sending-panel";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -61,6 +62,7 @@ function HouseholdParts({ household }: PageProps) {
       </Stack>
       <Stack key="side" gap={4.5}>
         <HouseholdContactPanel household={household} />
+        <HouseholdSendingPanel household={household} />
         {canReadReplyLog ? <HouseholdRepliesPanel household={household} /> : null}
         {notes.canRead ? (
           <HouseholdNotesPanel household={household} canWrite={notes.canWrite} />

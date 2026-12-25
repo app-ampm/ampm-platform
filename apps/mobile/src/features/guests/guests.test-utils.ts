@@ -118,6 +118,7 @@ export const householdFixture = (overrides: Partial<Household> = {}): Household 
   tier: "Family",
   language: "hi",
   maxAdditionalGuests: 2,
+  takesWhatsapp: false,
   invitedBy: { id: AUNT_ID, name: "Neelam Sharma" },
   source: "ampm_entry",
   guests: [

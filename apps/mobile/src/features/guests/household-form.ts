@@ -30,6 +30,8 @@ export interface HouseholdDraft {
   readonly invitedByContactId: string;
   /** How many people they may add by themselves, as the picker's choice. */
   readonly allowance: string;
+  /** Somebody of them said yes to messages on WhatsApp. */
+  readonly takesWhatsapp: boolean;
   /** What everyone in a new household is asked to; one person can be changed on the household's page. */
   readonly functionIds: readonly string[];
   /** The first is the main contact. None in the form of one that is there already. */
@@ -50,6 +52,7 @@ export function draftFromHousehold(household: Household | null): HouseholdDraft 
     language: household?.language ?? "en",
     invitedByContactId: household?.invitedBy?.id ?? NONE,
     allowance: String(household?.maxAdditionalGuests ?? 0),
+    takesWhatsapp: household?.takesWhatsapp ?? false,
     functionIds: [],
     people: household ? [] : [blankGuest("0")],
   };
@@ -97,6 +100,7 @@ const requestFrom = (draft: HouseholdDraft) => ({
   language: draft.language,
   maxAdditionalGuests: Number(draft.allowance),
   invitedByContactId: orNull(draft.invitedByContactId),
+  takesWhatsapp: draft.takesWhatsapp,
 });
 
 const wholeRequest = (draft: HouseholdDraft) => ({

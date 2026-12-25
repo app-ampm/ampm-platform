@@ -89,6 +89,7 @@ export const HOUSEHOLD: RsvpHousehold = {
   ],
   mayAdd: 0,
   canEmail: false,
+  takesWhatsapp: false,
   sentAt: null,
   wedding: WEDDING,
   contact: CONTACT,

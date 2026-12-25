@@ -60,7 +60,7 @@ export class RsvpReplies {
 
   private async write(guest: GuestAtWork, request: RsvpReplyRequest, tx: Tx): Promise<void> {
     const { projectId, householdId } = guest;
-    const { guests, added, sendId, noticeVersion } = request;
+    const { guests, added, sendId, noticeVersion, takesWhatsapp } = request;
     const places = await this.answers.places(projectId, householdId, tx);
     if (!isWhole(request, places)) throw rsvpReplyError("changed");
     await this.assertRoom(guest, added.length, tx);
@@ -69,6 +69,7 @@ export class RsvpReplies {
     await this.answers.answer(answered, { actorId: null, source: "self_service" }, at, tx);
     await this.replies.lookAfter(guest, guests, tx);
     const brought = await this.replies.bring(guest, added, at, tx);
+    if (takesWhatsapp !== null) await this.replies.takesWhatsapp(guest, takesWhatsapp, at, tx);
     const people = [...guests, ...brought];
     const payload = keptWebReply(people, brought);
     const replyId = await this.replies.keep(guest, { sendId, noticeVersion, at, payload }, tx);
@@ -77,6 +78,7 @@ export class RsvpReplies {
       guestIds: people.map(({ id }) => id),
       addedIds: payload.added,
       needsIds: payload.needs,
+      ...(takesWhatsapp === null ? {} : { takesWhatsapp }),
     };
     const of = { entityType: "family_group", entityId: householdId, projectId } as const;
     await this.audit.record({ action: "update", ...of, after }, tx);

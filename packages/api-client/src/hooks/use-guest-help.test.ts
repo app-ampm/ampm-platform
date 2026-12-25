@@ -10,17 +10,14 @@ import {
   useMatchGuestHelp,
   useSortGuestHelp,
 } from "./use-guest-help";
-import { useHouseholdLink, useMakeHouseholdLink } from "./use-guest-links";
 
-/* The guests who need the team, and the link a household answers from (D-370): where each is asked for and kept. */
+/* The guests who need the team (D-370): where each is asked for and kept. */
 
 const WEDDING = "0192f1a0-0000-7000-8000-0000000d0001";
 const HOME = "0192f1a0-0000-7000-8000-0000000d0002";
 const CALL = "0192f1a0-0000-7000-8000-0000000d0003";
-const LINK = { id: "0192f1a0-0000-7000-8000-0000000d0004" };
 const AT = `/projects-admin/weddings/${WEDDING}`;
 const HELP = `${AT}/guest-help`;
-const LINKS = `${AT}/guest-links`;
 const KEY = ["projects-admin", "weddings", WEDDING];
 
 interface Mutation {
@@ -101,15 +98,6 @@ describe("what is read", () => {
     expect(useOptionsOf<Query>(() => useGuestHelpCounts(WEDDING, off)).enabled).toBe(false);
     expect(useOptionsOf<Query>(() => useGuestHelpPeople(WEDDING, off)).enabled).toBe(false);
   });
-
-  it("knows the link a household has now, whatever was stopped before it", async () => {
-    const { queryFn } = useOptionsOf<Query>(() => useHouseholdLink(WEDDING, HOME));
-    expect(await queryFn({})).toBeNull();
-    expect(seen.asked).toEqual([`${LINKS}?householdId=${HOME}`]);
-    const expired = { ...LINK, state: "expired" };
-    seen.page = { items: [{ id: "old", state: "stopped" }, expired], nextCursor: null };
-    expect(await queryFn({})).toEqual(expired);
-  });
 });
 
 describe("what is changed", () => {
@@ -125,19 +113,5 @@ describe("what is changed", () => {
     expect(seen.request).toHaveBeenCalledWith(`${HELP}/${CALL}/${how}`, sent);
     onSettled();
     expect(seen.again).toEqual([[...KEY, "guest-help"]]);
-  });
-
-  it("makes a household its first link, or one in place of the link it has", async () => {
-    const { mutationFn, onSettled } = useOptionsOf<Mutation>(() =>
-      useMakeHouseholdLink(WEDDING, HOME),
-    );
-    await mutationFn(null);
-    await mutationFn(LINK);
-    const first = expect.objectContaining({ body: { scope: "household", householdId: HOME } });
-    expect(seen.request).toHaveBeenNthCalledWith(1, LINKS, first);
-    const next = expect.objectContaining({ method: "POST" });
-    expect(seen.request).toHaveBeenNthCalledWith(2, `${LINKS}/${LINK.id}/replace`, next);
-    onSettled();
-    expect(seen.again).toEqual([[...KEY, "guest-links"]]);
   });
 });

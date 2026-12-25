@@ -63,6 +63,7 @@ export const wholeHousehold = (answers: Answers) =>
     tier: true,
     language: true,
     maxAdditionalGuests: true,
+    whatsappOptInAt: true,
     invitedBy: { select: { id: true, name: true } },
     source: true,
     updatedAt: true,

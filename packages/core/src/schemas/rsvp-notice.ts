@@ -57,6 +57,7 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
     heading: "Your choices",
     paragraphs: [
       "You can ask to see, correct or delete what we keep about you. Call the RSVP team, or ask on this page.",
+      "Messages on WhatsApp come only when you say yes to them, and stop when you tell the RSVP team.",
     ],
   },
 ];

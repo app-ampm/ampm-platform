@@ -248,6 +248,23 @@ describe("A guest's reply (e2e)", () => {
     expect(await heard()).toBe(1);
   });
 
+  it("says yes or no to WhatsApp for the household, where AMPM has a number of it (U-10)", async () => {
+    const [asha, kabir] = [
+      { firstName: "Asha", phone: "+919800000001", functionIds: [haldi, sangeet] },
+      { firstName: "Kabir", functionIds: [sangeet] },
+    ];
+    const { household, session } = await on.opened({ guests: [asha, kabir] });
+    const yes = on.replyOf(household, { takesWhatsapp: true });
+    expect((await on.send(session, yes)).body.data).toMatchObject({ takesWhatsapp: true });
+    const where = { id: household.id };
+    const { whatsappOptInAt } = await rsvp.suite.prisma.familyGroup.findUniqueOrThrow({ where });
+    expect(whatsappOptInAt).toEqual(expect.any(Date));
+
+    const quiet = await on.opened();
+    const unasked = await on.send(quiet.session, on.replyOf(quiet.household));
+    expect(unasked.body.data).toMatchObject({ takesWhatsapp: null });
+  });
+
   it("needs somebody who said that the household is theirs, on a link that opens", async () => {
     const { household, link } = await on.opened();
     const { sessionToken } = await rsvp.start(link.secret);

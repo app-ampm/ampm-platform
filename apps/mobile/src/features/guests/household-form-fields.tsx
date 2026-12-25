@@ -1,6 +1,6 @@
 import { useHouseholdOptions } from "@ampm/api-client";
 import type { HouseholdOptions } from "@ampm/core";
-import { Columns, Input, Select, Stack, Text } from "@ampm/ui";
+import { Columns, Input, Select, Stack, Text, Toggle } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -105,6 +105,13 @@ function HowTheyAreAsked({ form, options }: CardProps) {
           onChange={(allowance) => patch({ allowance })}
           helpText="People they can bring without asking AMPM, when they answer."
           testID="household-allowance"
+        />
+        <Toggle
+          label={HOUSEHOLD_LABELS.takesWhatsapp}
+          description="Only when somebody of the household said yes."
+          value={draft.takesWhatsapp}
+          onValueChange={(takesWhatsapp) => patch({ takesWhatsapp })}
+          testID="household-whatsapp"
         />
       </Stack>
     </Panel>

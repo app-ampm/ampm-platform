@@ -164,6 +164,7 @@ export const EN = {
     coming: "Who’s coming to what",
     meals: "What everyone eats",
     edit: "Edit",
+    whatsapp: "Send us news of this wedding on WhatsApp, to the number the family gave us",
     once: "Once sent, only the RSVP team can change it.",
     send: "Send our reply",
     sending: "Sending…",

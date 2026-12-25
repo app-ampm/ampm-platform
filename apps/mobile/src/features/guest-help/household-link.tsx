@@ -1,4 +1,4 @@
-import { useHouseholdLink, useMakeHouseholdLink } from "@ampm/api-client";
+import { useChangeGuestLink, useHouseholdLink, type GuestLinkChange } from "@ampm/api-client";
 import { formatDay, type GuestLink } from "@ampm/core";
 import { Button, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
@@ -15,11 +15,14 @@ interface MakeProps {
 }
 
 function MakeButton({ projectId, householdId, now }: MakeProps) {
-  const make = useMakeHouseholdLink(projectId, householdId);
+  const make = useChangeGuestLink(projectId);
   const change = useSheetChange(() => undefined);
+  const wanted: GuestLinkChange = now
+    ? { what: "replace", id: now.id }
+    : { what: "make", link: { scope: "household", householdId } };
   const press = (): void => {
-    if (!make.isPending)
-      change(make, now, () => ({ title: "Their link is ready", tone: "success" }));
+    if (make.isPending) return;
+    change(make, wanted, () => ({ title: "Their link is ready", tone: "success" }));
   };
   return (
     <Button
@@ -36,7 +39,7 @@ function MakeButton({ projectId, householdId, now }: MakeProps) {
 
 export interface HouseholdLinkProps {
   readonly projectId: string;
-  readonly household: HouseholdChoice;
+  readonly household: Pick<HouseholdChoice, "id" | "name">;
 }
 
 /**

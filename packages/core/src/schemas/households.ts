@@ -31,6 +31,8 @@ export const household = z
     language: householdLanguage,
     /** How many people the household may add by itself when it answers. */
     maxAdditionalGuests: z.number().int(),
+    /** Whether it said yes to messages on WhatsApp (U-10); by email otherwise, or by hand. */
+    takesWhatsapp: z.boolean(),
     invitedBy: householdInvitedBy.nullable(),
     source: guestSource,
     /** The main contact first, then in the order they were added. */
@@ -58,6 +60,8 @@ const writeFields = {
   language: householdLanguage,
   maxAdditionalGuests: z.number().int().min(0).max(HOUSEHOLD_ALLOWANCE_MAX),
   invitedByContactId: uuid.nullable(),
+  /** Only when somebody of the household said yes, or took it back. */
+  takesWhatsapp: z.boolean(),
 };
 
 /** A household with its people. The first of them is its main contact. */
@@ -68,6 +72,7 @@ export const householdCreateRequest = z
     language: writeFields.language.default("en"),
     maxAdditionalGuests: writeFields.maxAdditionalGuests.default(0),
     invitedByContactId: writeFields.invitedByContactId.default(null),
+    takesWhatsapp: writeFields.takesWhatsapp.default(false),
     guests: z.array(guestCreateRequest).min(1).max(HOUSEHOLD_GUESTS_MAX),
   })
   .strict();
