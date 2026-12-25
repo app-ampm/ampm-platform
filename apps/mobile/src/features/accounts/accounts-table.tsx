@@ -1,7 +1,6 @@
 import { coupleSubtitle, type AccountView } from "@ampm/core";
 import {
   Avatar,
-  Card,
   DataTable,
   Row,
   StatusChip,
@@ -10,6 +9,8 @@ import {
   type PageLink,
 } from "@ampm/ui";
 import { View } from "react-native";
+
+import { TablePanel } from "@/components/table-panel";
 
 import {
   accountDay,
@@ -86,12 +87,7 @@ export interface AccountsTableProps {
  */
 export function AccountsTable({ accounts, linkTo }: AccountsTableProps) {
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="px-4 pb-3 pt-4 md:rounded-3xl"
-      testID="accounts-table"
-    >
+    <TablePanel testID="accounts-table">
       <DataTable
         columns={COLUMNS}
         rows={accounts}
@@ -99,6 +95,6 @@ export function AccountsTable({ accounts, linkTo }: AccountsTableProps) {
         rowLink={(account) => linkTo(account.id)}
         rowAccessibilityLabel={(account) => accountRowSummary(account.name, account.status)}
       />
-    </Card>
+    </TablePanel>
   );
 }

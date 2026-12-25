@@ -27,6 +27,8 @@ export interface LeadPhoneCardProps {
   readonly isFirst: boolean;
   /** Call and WhatsApp under the lead; off for the next stage's, which only show who comes after. */
   readonly hasButtons?: boolean | undefined;
+  /** Inside a card that holds others too, so it draws none of its own; its Call is midnight then. */
+  readonly isBare?: boolean | undefined;
   /** The lead's page, which its words open. */
   readonly link: PageLink;
 }
@@ -60,9 +62,16 @@ function Summary({ lead, now, isFirst }: Pick<LeadPhoneCardProps, "lead" | "now"
  *
  *   <LeadPhoneCard lead={lead} now={Date.now()} isFirst link={linkTo(lead.id)} />
  */
-export function LeadPhoneCard({ lead, now, isFirst, hasButtons = true, link }: LeadPhoneCardProps) {
-  return (
-    <Card tone={isFirst ? "paper" : "night"} padding="none" className="gap-3 p-3.5">
+export function LeadPhoneCard({
+  lead,
+  now,
+  isFirst,
+  hasButtons = true,
+  isBare = false,
+  link,
+}: LeadPhoneCardProps) {
+  const content = (
+    <>
       <Pressable
         accessibilityLabel={leadCardLabel(lead, now)}
         {...pagePress(link)}
@@ -77,13 +86,19 @@ export function LeadPhoneCard({ lead, now, isFirst, hasButtons = true, link }: L
             name={lead.name}
             phone={lead.phone}
             email={lead.email}
-            variants={[isFirst ? "primary" : "secondary", "secondary"]}
+            variants={[isBare ? "ink" : isFirst ? "primary" : "secondary", "secondary"]}
             size="sm"
             isShared
             testID={`lead-${lead.id}`}
           />
         </Row>
       ) : null}
+    </>
+  );
+  if (isBare) return <View className="gap-3 py-3.5">{content}</View>;
+  return (
+    <Card tone={isFirst ? "paper" : "night"} padding="none" className="gap-3 p-3.5">
+      {content}
     </Card>
   );
 }

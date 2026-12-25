@@ -20,7 +20,7 @@ export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSecti
   ProposalEditorScreen: "clients",
   LeadDetailScreen: "clients",
   LeadFunnelScreen: "clients",
-  LeadsListScreen: "clients",
+  LeadsScreen: "clients",
   SubscriptionDetailScreen: "clients",
   InfoRequestsScreen: "hotels",
   RequestReviewScreen: "hotels",

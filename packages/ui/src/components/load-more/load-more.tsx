@@ -12,6 +12,8 @@ export interface LoadMoreProps {
   readonly onLoadMore: () => void;
   /** Defaults to `uiCopy.loadMore` (or `uiCopy.loadMoreRetry` after a failed attempt). */
   readonly label?: string | undefined;
+  /** Across the list (default), or as wide as its words, under a table. */
+  readonly fullWidth?: boolean | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -29,6 +31,7 @@ export function LoadMore({
   failed = false,
   onLoadMore,
   label,
+  fullWidth = true,
   className,
   testID,
 }: LoadMoreProps) {
@@ -36,7 +39,7 @@ export function LoadMore({
   return (
     <Button
       variant="secondary"
-      fullWidth
+      fullWidth={fullWidth}
       loading={loading}
       onPress={onLoadMore}
       className={cn(className)}

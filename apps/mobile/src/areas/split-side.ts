@@ -26,7 +26,7 @@ export interface Side<Props, Section extends string> {
  * for its whole side.
  *
  *   const team = splitSide<ScreensOf<typeof screens>, TeamSection>(TEAM_SECTIONS, { today: () => import("./team/today"), … });
- *   const LeadsListScreen = team.screen("LeadsListScreen");
+ *   const LeadsScreen = team.screen("LeadsScreen");
  */
 export function splitSide<Props, Section extends string>(
   sectionOf: { readonly [Name in keyof Props]: Section },

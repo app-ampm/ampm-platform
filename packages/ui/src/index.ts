@@ -93,6 +93,7 @@ export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/pinned-picture";
 export * from "./components/picture-viewer";
+export * from "./components/value-pill";
 export * from "./components/video";
 
 // Feedback: notices, loading, full-area states, overlays.

@@ -7,20 +7,13 @@ import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { ChoiceRow, type ChoiceRowLook } from "../choice-row";
 import { Icon, type IconName } from "../icon";
-import { Input } from "../input";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
 import { fieldStyles, type FieldState, type InputSize } from "../input/input.styles";
-import { Sheet } from "../sheet";
 import { Text } from "../text";
-import { OptionRow } from "./option-row";
+import { ValuePill } from "../value-pill";
+import { SelectSheet, type SelectOption } from "./select-sheet";
 
-export interface SelectOption<T extends string> {
-  readonly value: T;
-  readonly label: string;
-  /** A second line under the label (a hint, a code), optional. */
-  readonly description?: string | undefined;
-  readonly disabled?: boolean | undefined;
-}
+export type { SelectOption } from "./select-sheet";
 
 export interface SelectProps<T extends string> {
   readonly label: string;
@@ -46,9 +39,11 @@ export interface SelectProps<T extends string> {
   readonly leadingIcon?: IconName | undefined;
   /**
    * `field` (default): a form's labelled field. `row` and `bar`: a search's choice, as `ChoiceRow` draws
-   * it, with the label over the value and no message.
+   * it, with the label over the value and no message. `pill`: a choice over a list, as `ValuePill` draws it.
    */
-  readonly look?: "field" | ChoiceRowLook | undefined;
+  readonly look?: "field" | "pill" | ChoiceRowLook | undefined;
+  /** A `pill`: whether the value narrows the list, which gives it an edge. */
+  readonly isOn?: boolean | undefined;
   readonly testID?: string | undefined;
   /** Classes for the whole field block (label, trigger, message). */
   readonly className?: string | undefined;
@@ -113,110 +108,6 @@ function SelectTrigger(props: SelectTriggerProps) {
   );
 }
 
-/** The radio group of options, or the empty line when there are none to show. */
-function SelectOptions<T extends string>({
-  shown,
-  value,
-  onChoose,
-  title,
-  empty,
-  testID,
-}: {
-  readonly shown: readonly SelectOption<T>[];
-  readonly value: T | null;
-  readonly onChoose: (value: T) => void;
-  readonly title: string;
-  readonly empty: string | null;
-  readonly testID: string | undefined;
-}) {
-  if (empty) {
-    return (
-      <Text variant="bodySmall" tone="muted" testID={testID ? `${testID}-empty` : undefined}>
-        {empty}
-      </Text>
-    );
-  }
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={title} className="gap-2">
-      {shown.map((option) => (
-        <OptionRow
-          key={option.value}
-          label={option.label}
-          description={option.description}
-          disabled={option.disabled}
-          selected={option.value === value}
-          onPress={() => onChoose(option.value)}
-          testID={testID ? `${testID}-option-${option.value}` : undefined}
-        />
-      ))}
-    </View>
-  );
-}
-
-interface SelectSheetProps<T extends string> {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly title: string;
-  readonly options: readonly SelectOption<T>[];
-  readonly value: T | null;
-  readonly onChoose: (value: T) => void;
-  readonly searchable: boolean;
-  readonly searchLabel: string;
-  readonly searchPlaceholder: string;
-  readonly emptyLabel: string;
-  readonly noMatchesLabel: string;
-  readonly testID: string | undefined;
-}
-
-/** The option list on a sheet: an optional search box, then the options; the search resets on close. */
-function SelectSheet<T extends string>(props: SelectSheetProps<T>) {
-  const { open, title, options, value, searchable, testID } = props;
-  const [query, setQuery] = useState("");
-  const close = (): void => {
-    setQuery("");
-    props.onClose();
-  };
-  const choose = (next: T): void => {
-    setQuery("");
-    props.onChoose(next);
-  };
-  const trimmed = query.trim().toLowerCase();
-  const shown = trimmed
-    ? options.filter((option) => option.label.toLowerCase().includes(trimmed))
-    : options;
-  const empty =
-    options.length === 0 ? props.emptyLabel : shown.length === 0 ? props.noMatchesLabel : null;
-  return (
-    <Sheet
-      open={open}
-      onClose={close}
-      title={title}
-      testID={testID ? `${testID}-sheet` : undefined}
-    >
-      {searchable ? (
-        <Input
-          label={props.searchLabel}
-          leadingIcon="search"
-          placeholder={props.searchPlaceholder}
-          value={query}
-          onChangeText={setQuery}
-          autoCorrect={false}
-          autoCapitalize="none"
-          testID={testID ? `${testID}-search` : undefined}
-        />
-      ) : null}
-      <SelectOptions
-        shown={shown}
-        value={value}
-        onChoose={choose}
-        title={title}
-        empty={empty}
-        testID={testID}
-      />
-    </Sheet>
-  );
-}
-
 interface SelectPartProps<T extends string> {
   readonly select: SelectProps<T>;
   readonly text: string;
@@ -225,8 +116,22 @@ interface SelectPartProps<T extends string> {
   readonly onOpen: () => void;
 }
 
-/** A search's choice: `ChoiceRow` opening the options. */
+/** A choice over a list, or a search's: `ValuePill` or `ChoiceRow` opening the options. */
 function SelectChoice<T extends string>({ select, text, open, onOpen }: SelectPartProps<T>) {
+  if (select.look === "pill") {
+    return (
+      <ValuePill
+        ref={select.ref}
+        label={select.label}
+        value={text}
+        isOn={select.isOn}
+        expanded={open}
+        onPress={onOpen}
+        className={select.className}
+        testID={select.testID}
+      />
+    );
+  }
   return (
     <ChoiceRow
       ref={select.ref}
@@ -289,11 +194,12 @@ function SelectField<T extends string>({
  * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
  * shares the Input field frame (the focus ring, the alert edge, the dashed disabled edge) and takes its
  * label, help and error exactly like Input, so it drops in beside the other form fields. In a search card
- * or bar it takes `look="row"` or `look="bar"` instead (`ChoiceRow`). For a small fixed set shown inline,
+ * or bar it takes `look="row"` or `look="bar"` instead (`ChoiceRow`), over a list `look="pill"`. For a small fixed set shown inline,
  * reach for a segmented control or chips instead. Strings are props.
  *
  *   <Select label="Destination" value={id} options={options} onChange={setId} errorText={error} />
  *   <Select look="row" label="Place" leadingIcon="map-pin" value={id} options={places} onChange={setId} />
+ *   <Select look="pill" label="Stage" value={stage} isOn={stage !== "all"} options={stages} onChange={setStage} />
  */
 export function Select<T extends string>(props: SelectProps<T>) {
   const { label, value, options, look = "field" } = props;

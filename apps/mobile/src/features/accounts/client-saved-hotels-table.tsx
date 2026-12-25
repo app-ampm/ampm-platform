@@ -3,7 +3,6 @@ import { View } from "react-native";
 import type { SavedHotelStaffView } from "@ampm/core";
 import {
   Avatar,
-  Card,
   DataTable,
   Row,
   StatusChip,
@@ -11,6 +10,8 @@ import {
   type DataTableColumn,
   type PageLink,
 } from "@ampm/ui";
+
+import { TablePanel } from "@/components/table-panel";
 
 import {
   savedHotelDay,
@@ -90,12 +91,7 @@ export interface ClientSavedHotelsTableProps {
  */
 export function ClientSavedHotelsTable({ items, linkTo }: ClientSavedHotelsTableProps) {
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="px-4 pb-3 pt-4 md:rounded-3xl"
-      testID="client-saved-hotels-table"
-    >
+    <TablePanel testID="client-saved-hotels-table">
       <DataTable
         columns={COLUMNS}
         rows={items}
@@ -103,6 +99,6 @@ export function ClientSavedHotelsTable({ items, linkTo }: ClientSavedHotelsTable
         rowLink={(item) => linkTo(item.account.id)}
         rowAccessibilityLabel={(item) => savedHotelSummary(item, true)}
       />
-    </Card>
+    </TablePanel>
   );
 }
