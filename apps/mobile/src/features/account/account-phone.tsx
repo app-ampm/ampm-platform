@@ -55,7 +55,8 @@ function StaffPages({ me }: { readonly me: MeResponse }) {
     <>
       {hasTeamLook(me) ? <PlaceLinks me={me} /> : <AreaLinks me={me} />}
       <MoreLinks links={accountLinks()} />
-      <WeddingsCard memberships={me.memberships} />
+      {/* The new menu lists the weddings by name; the card has only the role in each. */}
+      {hasTeamLook(me) ? null : <WeddingsCard memberships={me.memberships} />}
       {missing ? (
         <Text variant="bodySmall" tone="muted">
           {missing}

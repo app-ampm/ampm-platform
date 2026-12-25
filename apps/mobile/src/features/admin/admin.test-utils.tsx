@@ -1,12 +1,14 @@
-import type {
-  AuditEventView,
-  CapabilityView,
-  ConfigListView,
-  ConfigView,
-  MeResponse,
-  NotificationView,
-  RoleView,
-  StaffUserView,
+import {
+  CONFIG_REGISTRY,
+  type AuditEventView,
+  type CapabilityView,
+  type ConfigKey,
+  type ConfigListView,
+  type ConfigView,
+  type MeResponse,
+  type NotificationView,
+  type RoleView,
+  type StaffUserView,
 } from "@ampm/core";
 
 export { failure, ok, renderWithApi, routedFetch, type FetchFn } from "../../test/api";
@@ -167,6 +169,24 @@ export function configurationsList(): ConfigListView {
         key: "notification.templates",
         value: { "staff.invite": { email: { subject: "x", html: "y", text: "z" } } },
       },
+    ],
+  };
+}
+
+/** The same settings whole, as the server sends them: nothing without a value but what `policy` takes away. */
+export function wholeConfigurationsList(
+  policy: Readonly<Record<string, unknown>> = {},
+): ConfigListView {
+  const whole = (key: ConfigKey, over: Readonly<Record<string, unknown>> = {}): ConfigView => {
+    const value = CONFIG_REGISTRY[key].default;
+    return { key, value: { ...(value as Record<string, unknown>), ...over } };
+  };
+  const answered = { replyTo: "forms@example.com", helpContact: "+911234567890" };
+  return {
+    entries: [
+      whole("session.idle_timeouts"),
+      whole("hotel.verification_policy"),
+      whole("hotel_form.policy", { ...answered, ...policy }),
     ],
   };
 }

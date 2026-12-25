@@ -20,6 +20,7 @@ import { Panel } from "@/components/panel";
 import { channelsLine, topicCopy } from "@/features/notifications/preferences.format";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
+import { hasTeamLook } from "@/navigation/team-look";
 import { showsTrialScreens } from "@/navigation/trial-screens";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -124,12 +125,14 @@ function SmallPrint({ isClient }: { readonly isClient: boolean }) {
 /** The account from 768 (Portal-Account): the person and their weddings beside what they are told and pay for. */
 export function AccountDesk({ me }: { readonly me: MeResponse }) {
   const isClient = me.principal.type === "client";
+  // The team's new menu lists the weddings by name; the card has only the role in each.
+  const hasWeddingsCard = me.principal.type === "staff" && !hasTeamLook(me);
   return (
     <Columns ratios={[1, 1]} gap={5.5} align="start" testID="account-columns">
       <Stack gap={5.5}>
         <You me={me} />
         {isClient ? <PlanSection me={me} /> : null}
-        {me.principal.type === "staff" ? <WeddingsCard memberships={me.memberships} /> : null}
+        {hasWeddingsCard ? <WeddingsCard memberships={me.memberships} /> : null}
       </Stack>
       <Stack gap={5.5}>
         <TellMeAbout />

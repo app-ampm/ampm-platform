@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 
 import { Card } from "@ampm/ui";
+
+import { TablePanel } from "@/components/table-panel";
+import { TeamLookContext } from "@/navigation/team-look";
 
 export interface TableCardProps {
   /** A `DataTable`, or the rows of a phone's list. */
@@ -10,11 +13,13 @@ export interface TableCardProps {
 
 /**
  * The paper card a team table stands on (Admin-People, Admin-History): close to the table's own cells, so
- * the columns start where the page's other cards start their words.
+ * the columns start where the page's other cards start their words. In the team's new look the page itself.
  *
  *   <TableCard testID="audit-table"><DataTable … /></TableCard>
  */
 export function TableCard({ children, testID }: TableCardProps) {
+  const isOnPage = use(TeamLookContext) !== null;
+  if (isOnPage) return <TablePanel testID={testID}>{children}</TablePanel>;
   return (
     <Card
       tone="paper"

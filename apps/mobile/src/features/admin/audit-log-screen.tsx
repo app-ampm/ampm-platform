@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { use, useMemo, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAuditEvents } from "@ampm/api-client";
@@ -8,13 +8,14 @@ import {
   type AuditEventView,
   type AuditExportQuery,
 } from "@ampm/core";
-import { Button, EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
+import { Button, EmptyState, QueryErrorState, Screen, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { AuditEventDetailSheet } from "./audit-event-detail-sheet";
 import { AuditEventsTable } from "./audit-events-table";
-import { AuditFilters, WHOLE_HISTORY, type AuditNarrowing } from "./audit-filters";
+import { AuditFilters, AuditPicks, WHOLE_HISTORY, type AuditNarrowing } from "./audit-filters";
 import { auditViewFilter, type AuditPeople } from "./audit-log.format";
 import { RowsLoading } from "./rows-loading";
 import { SettingsHeader } from "./settings-header";
@@ -83,6 +84,26 @@ function AuditBody({ events, isNarrowed, people, onOpen }: BodyProps) {
   );
 }
 
+interface DownloadButtonProps {
+  readonly isPending: boolean;
+  readonly onPress: () => void;
+}
+
+/** The history as a file, as it is narrowed: a round button beside the title on a phone in the team's new look. */
+function DownloadButton({ isPending, onPress }: DownloadButtonProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
+  const shared = { icon: "download", loading: isPending, onPress, testID: "audit-export" } as const;
+  if (isNewLook && !isWide) {
+    return <Button {...shared} variant="night" size="sm" accessibilityLabel="Download" />;
+  }
+  return (
+    <Button {...shared} variant="secondary">
+      Download
+    </Button>
+  );
+}
+
 export interface AuditLogScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
@@ -97,6 +118,7 @@ export interface AuditLogScreenProps {
  *   <AuditLogScreen tabBar={<AppTabBar />} />
  */
 export function AuditLogScreen({ tabBar }: AuditLogScreenProps) {
+  const isNewLook = use(TeamLookContext) !== null;
   const [narrowing, setNarrowing] = useState<AuditNarrowing>(WHOLE_HISTORY);
   const narrow = (patch: Partial<AuditNarrowing>): void =>
     setNarrowing((prev) => ({ ...prev, ...patch }));
@@ -109,23 +131,14 @@ export function AuditLogScreen({ tabBar }: AuditLogScreenProps) {
     <SettingsHeader
       title="History"
       subtitle="Everything anyone changed, opened or downloaded. Nobody can edit it."
-      actions={
-        <Button
-          variant="secondary"
-          icon="download"
-          loading={csv.pending}
-          onPress={csv.run}
-          testID="audit-export"
-        >
-          Download
-        </Button>
-      }
+      actions={<DownloadButton isPending={csv.pending} onPress={csv.run} />}
+      picks={<AuditPicks value={narrowing} people={people} onChange={narrow} />}
     />
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
       <Stack gap={4.5}>
-        <AuditFilters value={narrowing} people={people} onChange={narrow} />
+        {isNewLook ? null : <AuditFilters value={narrowing} people={people} onChange={narrow} />}
         <AuditBody
           events={events}
           isNarrowed={Object.values(filters).some((filter) => filter !== undefined)}

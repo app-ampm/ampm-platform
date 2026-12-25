@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import type { Href } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
@@ -9,7 +9,6 @@ import {
   ListItem,
   Screen,
   ScreenHeader,
-  Stack,
   Text,
   uiCopy,
   useLayoutAt,
@@ -17,9 +16,11 @@ import {
 } from "@ampm/ui";
 
 import { hasAdminConsole } from "@/navigation/staff-areas";
+import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { settingsGroups, type SettingsGroup, type SettingsPage } from "./settings-groups";
+import { settingsGroups, type SettingsPage } from "./settings-groups";
+import { SettingsList, type SettingsListProps } from "./settings-list";
 
 export interface AdminConsoleScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
@@ -83,40 +84,29 @@ function SectionGrid({ linkTo, pages, testID }: SectionsProps) {
   );
 }
 
-/** A group of settings pages under its name; the one list there was has neither a name nor a second. */
-function Sections({
-  group,
-  linkTo,
-}: { readonly group: SettingsGroup } & Pick<SectionsProps, "linkTo">) {
+/** The pages: in the menu's groups in the team's new look, one list before it. */
+function SettingsPages({ groups }: SettingsListProps) {
+  const linkTo = usePageLink();
   const isTablet = useLayoutAt("md");
-  const { label, pages } = group;
-  const suffix = label === undefined ? "" : `-${label}`;
-  const list = isTablet ? (
-    <SectionGrid linkTo={linkTo} pages={pages} testID={`admin-sections-grid${suffix}`} />
+  const isNewLook = use(TeamLookContext) !== null;
+  if (isNewLook) return <SettingsList groups={groups} />;
+  const pages = groups.flatMap((group) => group.pages);
+  return isTablet ? (
+    <SectionGrid linkTo={linkTo} pages={pages} testID="admin-sections-grid" />
   ) : (
-    <SectionList linkTo={linkTo} pages={pages} testID={`admin-sections${suffix}`} />
-  );
-  if (label === undefined) return list;
-  return (
-    <Stack gap={2.5}>
-      <Text variant="subheading" accessibilityRole="header">
-        {label}
-      </Text>
-      {list}
-    </Stack>
+    <SectionList linkTo={linkTo} pages={pages} testID="admin-sections" />
   );
 }
 
 /**
  * The settings of whoever runs the platform (TW-90 to TW-96), as a list of pages. The open staff menu
  * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
- * rows on a phone, a grid of cards from 768. With the team's new menu they stand in its groups. Anyone else who reaches it is told it isn't open to them,
- * rather than shown twelve pages that each refuse.
+ * rows on a phone, a grid of cards from 768. With the team's new menu they stand in its groups
+ * (`SettingsList`). Anyone else who reaches it is told it isn't open to them, rather than shown twelve pages that each refuse.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */
 export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
-  const linkTo = usePageLink();
   const isTablet = useLayoutAt("md");
   const me = useMe().data;
   const isClosed = me !== undefined && !hasAdminConsole(me);
@@ -129,9 +119,7 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
       {isClosed ? (
         <EmptyState icon="lock" {...uiCopy.queryError.notOpen} testID="admin-closed" />
       ) : (
-        settingsGroups(me, isTablet).map((group) => (
-          <Sections key={group.label ?? "all"} group={group} linkTo={linkTo} />
-        ))
+        <SettingsPages groups={settingsGroups(me, isTablet)} />
       )}
     </Screen>
   );

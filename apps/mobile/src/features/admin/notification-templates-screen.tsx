@@ -1,32 +1,20 @@
-import { useState, type ReactNode } from "react";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { use, useState, type ReactNode } from "react";
 
-import { useMe, useNotificationTemplates, useStaffAccess } from "@ampm/api-client";
+import { useMe, useNotificationTemplates } from "@ampm/api-client";
 import type { NotificationTemplates } from "@ampm/core";
-import {
-  Columns,
-  EmptyState,
-  FilterChip,
-  QueryErrorState,
-  Row,
-  Screen,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { Columns, FilterChip, Row, Screen, Stack, useLayoutAt } from "@ampm/ui";
 
-import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { MessageList } from "./message-list";
 import { MESSAGE_AREAS, type MessageArea } from "./message-names";
 import { MessagePanel } from "./message-panel";
+import { MessageTextsPage } from "./message-texts-page";
 import { NotificationTemplateDetailSheet } from "./notification-template-detail-sheet";
 import { NotificationTemplateEditSheet } from "./notification-template-edit-sheet";
 import { templateEntries, type TemplateEntry } from "./notification-templates.format";
-import { RowsLoading } from "./rows-loading";
 import { SettingsHeader } from "./settings-header";
-
-/** The capability a Super Admin needs to change a message; Finance may read them but not write. */
-const CONFIG_UPDATE_PERMISSION = "admin.configurations.update";
+import { TemplatesGate } from "./templates-gate";
 
 type AreaChoice = MessageArea | "all";
 
@@ -109,48 +97,14 @@ function Messages({ templates, canEdit }: MessagesProps) {
   );
 }
 
-function TemplatesBody({ query }: { readonly query: UseQueryResult<NotificationTemplates> }) {
-  const goToSignIn = useGoToSignIn();
-  const canEdit = useStaffAccess().holds(CONFIG_UPDATE_PERMISSION);
-  if (query.isPending) return <RowsLoading testID="notification-templates-loading" />;
-  if (query.isError) {
-    return (
-      <QueryErrorState
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{
-          title: "Sign in to see the messages",
-          description: "Your session has ended. Sign in again to continue.",
-        }}
-      />
-    );
-  }
-  if (Object.keys(query.data).length === 0) {
-    return (
-      <EmptyState
-        title="No messages yet"
-        description="The words of every message AMPM sends show here."
-      />
-    );
-  }
-  return <Messages templates={query.data} canEdit={canEdit} />;
-}
-
 export interface NotificationTemplatesScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
-/**
- * The messages AMPM sends (Admin-Messages, TW-94): each one's words, how it goes out and when. At a desk
- * the open message stands beside the list; below it opens in a sheet. The Super Admin changes the words;
- * Finance reads them (the server decides, by `admin.configurations.read` and `.update`).
- *
- *   <NotificationTemplatesScreen tabBar={<AppTabBar />} />
- */
-export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScreenProps) {
-  const templates = useNotificationTemplates();
+/** The page before the team's new look: the groups as chips over two cards. It goes when the old menu does. */
+function OldPage({ tabBar }: NotificationTemplatesScreenProps) {
+  const query = useNotificationTemplates();
   return (
     <Screen
       width="wide"
@@ -162,7 +116,21 @@ export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScr
         />
       }
     >
-      <TemplatesBody query={templates} />
+      <TemplatesGate query={query}>
+        {(templates, canEdit) => <Messages templates={templates} canEdit={canEdit} />}
+      </TemplatesGate>
     </Screen>
   );
+}
+
+/**
+ * The messages AMPM sends (Admin-Messages, TW-94): each one's words, how it goes out and when. At a desk
+ * the open message stands beside the list; below it opens in a sheet. The Super Admin changes the words;
+ * Finance reads them (the server decides, by `admin.configurations.read` and `.update`).
+ *
+ *   <NotificationTemplatesScreen tabBar={<AppTabBar />} />
+ */
+export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScreenProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  return isNewLook ? <MessageTextsPage tabBar={tabBar} /> : <OldPage tabBar={tabBar} />;
 }

@@ -1,3 +1,6 @@
+import { withTeamLook } from "@/navigation/team-look.fixtures";
+
+import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ContributorsScreen } from "./contributors-screen";
 import {
@@ -119,5 +122,23 @@ describe("ContributorsScreen", () => {
     expect(await screen.findByRole("header", { name: "Details cleared" })).toBeOnTheScreen();
     expect(screen.getByTestId("contributor-export")).toBeOnTheScreen();
     expect(screen.queryByTestId("contributor-mask")).toBeNull();
+  });
+});
+
+describe("the contributors on a phone in the team's new look (D-366)", () => {
+  it("has the search open from the start, and a short row for each person", async () => {
+    const me = withTeamLook({ roles: ["SA"] });
+    await renderWithApi(
+      <InNewLook me={me} window="phone">
+        <ContributorsScreen />
+      </InNewLook>,
+      contributorsApi([]),
+    );
+    expect(screen.queryByTestId("contributors-search-toggle")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("contributors-search"), "As");
+    const row = await screen.findByTestId(`contributor-row-${CONTRIBUTOR_ID}`);
+    expect(within(row).getByText("On the form")).toBeOnTheScreen();
+    await fireEvent.press(row);
+    expect(await screen.findByTestId("contributor-detail-content")).toBeOnTheScreen();
   });
 });

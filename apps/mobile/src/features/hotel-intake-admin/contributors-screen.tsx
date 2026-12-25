@@ -4,7 +4,6 @@ import { useHotelIntakeContributors } from "@ampm/api-client";
 import { HOTEL_INTAKE_SEARCH_MIN, type HotelIntakeContributor } from "@ampm/core";
 import { EmptyState, QueryErrorState, Screen } from "@ampm/ui";
 
-import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { RowsLoading } from "../admin/rows-loading";
@@ -123,14 +122,13 @@ export function ContributorsScreen({ tabBar }: ContributorsScreenProps) {
         <SettingsHeader
           title="Hotel contributors"
           subtitle="The people who filled in a hotel’s form, and what we hold about them"
-          actions={
-            <SearchField
-              label="Name or mobile"
-              onSearch={setSearch}
-              className="w-full md:w-56 xl:w-80"
-              testID="contributors-search"
-            />
-          }
+          search={{
+            label: "Name or mobile",
+            words: search,
+            onSearch: setSearch,
+            isWholePage: true,
+            testID: "contributors-search",
+          }}
         />
       }
     >

@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useStaffAccess, useStaffUsers } from "@ampm/api-client";
 import type { StaffUserPage, StaffUserView } from "@ampm/core";
 import {
-  Button,
   Columns,
   EmptyState,
   QueryErrorState,
@@ -16,8 +15,8 @@ import {
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
-import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { peopleMatching, peopleTitle } from "./admin.format";
@@ -26,6 +25,7 @@ import { RowsLoading } from "./rows-loading";
 import { SettingsHeader } from "./settings-header";
 import { StaffInvitesPanel } from "./staff-invites-panel";
 import { StaffUsersList } from "./staff-users-list";
+import { StaffUsersPhoneList } from "./staff-users-phone-list";
 import { StaffUsersTable } from "./staff-users-table";
 
 export interface StaffUsersScreenProps {
@@ -67,7 +67,9 @@ interface LoadedProps {
 /** The team as a table, or as rows on a phone, narrowed to the search. */
 function StaffUsersLoaded({ page, words, canChange, linkTo }: LoadedProps) {
   const isTable = useLayoutAt("md");
-  const Directory = isTable ? StaffUsersTable : StaffUsersList;
+  const isNewLook = use(TeamLookContext) !== null;
+  const PhoneList = isNewLook ? StaffUsersPhoneList : StaffUsersList;
+  const Directory = isTable ? StaffUsersTable : PhoneList;
   const found = peopleMatching(page.items, words);
   if (page.items.length === 0) {
     return (
@@ -115,30 +117,6 @@ function StaffUsersBody({ users, ...loaded }: BodyProps) {
   return <StaffUsersLoaded page={users.data} {...loaded} />;
 }
 
-interface HeaderActionsProps {
-  readonly onSearch: (words: string) => void;
-  /** Opens the invite; undefined for a reader who may not invite, who is not offered it. */
-  readonly onInvite: (() => void) | undefined;
-}
-
-function HeaderActions({ onSearch, onInvite }: HeaderActionsProps) {
-  return (
-    <>
-      <SearchField
-        label="Name or email"
-        onSearch={onSearch}
-        className="w-full md:w-56 xl:w-80"
-        testID="staff-users-search"
-      />
-      {onInvite ? (
-        <Button icon="plus" onPress={onInvite} testID="invite-staff-open">
-          Invite someone
-        </Button>
-      ) : null}
-    </>
-  );
-}
-
 /**
  * The team (Admin-People, TW-90): everyone with a staff account, what they do, when they were last here
  * and whether they sign in with a code; then whoever has not taken up their invite, and what to do when
@@ -160,11 +138,15 @@ export function StaffUsersScreen({ tabBar }: StaffUsersScreenProps) {
       title={peopleTitle(users.data)}
       subtitle="Your team, and what each of them can open"
       testID="staff-users-header"
-      actions={
-        <HeaderActions
-          onSearch={setWords}
-          onInvite={access.can("admin.staff_users.create") ? () => setInviteOpen(true) : undefined}
-        />
+      search={{ label: "Name or email", words, onSearch: setWords, testID: "staff-users-search" }}
+      add={
+        access.can("admin.staff_users.create")
+          ? {
+              label: "Invite someone",
+              onPress: () => setInviteOpen(true),
+              testID: "invite-staff-open",
+            }
+          : undefined
       }
     />
   );

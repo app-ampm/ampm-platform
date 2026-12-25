@@ -5,12 +5,13 @@ import {
   Avatar,
   DataTable,
   Row,
-  StatusChip,
   Text,
   useLayoutAt,
   type DataTableColumn,
   type PageLink,
 } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import {
   lastHereLabel,
@@ -42,7 +43,7 @@ function PersonCell({ user }: { readonly user: StaffUserView }) {
 /** When they were last here, or why they can't be: an invite not taken up, an account turned off. */
 function LastHereCell({ user, now }: { readonly user: StaffUserView; readonly now: Date }) {
   if (user.status !== "active") {
-    return <StatusChip label={userStatusLabel(user)} tone={userStatusTone(user)} size="sm" />;
+    return <StatusMark label={userStatusLabel(user)} tone={userStatusTone(user)} />;
   }
   return <Text>{lastHereLabel(user.lastLoginAt, now)}</Text>;
 }
@@ -74,9 +75,7 @@ function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<StaffUserView
       key: "code",
       header: "Sign-in code",
       width: isDesktop ? 180 : 118,
-      render: (user) => (
-        <StatusChip label={signInCodeLabel(user)} tone={signInCodeTone(user)} size="sm" />
-      ),
+      render: (user) => <StatusMark label={signInCodeLabel(user)} tone={signInCodeTone(user)} />,
     },
   ];
 }

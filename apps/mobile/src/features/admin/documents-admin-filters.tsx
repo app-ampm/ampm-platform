@@ -64,3 +64,43 @@ export function DocumentsAdminFilters({ value, onChange }: DocumentsAdminFilters
     </View>
   );
 }
+
+/**
+ * The same three in the team's new look, as pills in the row under the title.
+ *
+ *   <DocumentPicks value={values} onChange={setValues} />
+ */
+export function DocumentPicks({ value, onChange }: DocumentsAdminFiltersProps) {
+  return (
+    <>
+      <Select
+        look="pill"
+        label="Belongs to"
+        value={value.owner}
+        isOn={value.owner !== NO_DOCUMENT_FILTERS.owner}
+        options={OWNER_OPTIONS}
+        onChange={(owner) => onChange({ ...value, owner })}
+        testID="documents-owner"
+      />
+      <Select
+        look="pill"
+        label="What it is"
+        value={value.type}
+        isOn={value.type !== NO_DOCUMENT_FILTERS.type}
+        options={TYPE_OPTIONS}
+        onChange={(type) => onChange({ ...value, type })}
+        testID="documents-type"
+      />
+      <Select
+        look="pill"
+        label="Open to"
+        value={value.visibility}
+        isOn={value.visibility !== NO_DOCUMENT_FILTERS.visibility}
+        options={VISIBILITY_OPTIONS}
+        onChange={(visibility) => onChange({ ...value, visibility })}
+        sheetTitle="Who can open it"
+        testID="documents-visibility"
+      />
+    </>
+  );
+}
