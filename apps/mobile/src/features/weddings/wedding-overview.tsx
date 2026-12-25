@@ -8,6 +8,7 @@ import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { OpenGuestsButton } from "@/features/guests/open-guests-button";
+import { useHeadcountFact } from "@/features/guests/use-headcount-fact";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
@@ -93,6 +94,7 @@ function OpenClient({ accountId }: { readonly accountId: string }) {
 }
 
 function Facts({ wedding }: WeddingProps) {
+  const headcount = useHeadcountFact(wedding.id);
   const facts: readonly FactRow[] = [
     {
       key: "dates",
@@ -108,6 +110,7 @@ function Facts({ wedding }: WeddingProps) {
       ...guestFact(wedding),
       trailing: <OpenGuestsButton projectId={wedding.id} />,
     },
+    ...(headcount ? [headcount] : []),
     { key: "lead", label: "Run by", value: wedding.projectLead.name },
     {
       key: "client",

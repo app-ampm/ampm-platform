@@ -1,5 +1,11 @@
 import type { GuestsQuery } from "@ampm/api-client";
-import type { DietaryPreference, GuestSource, GuestsMatching } from "@ampm/core";
+import {
+  attendanceStatus,
+  type AttendanceStatus,
+  type DietaryPreference,
+  type GuestSource,
+  type GuestsMatching,
+} from "@ampm/core";
 
 /* What the list of guests is narrowed to (TW-50), and what of it the server is asked. */
 
@@ -13,6 +19,8 @@ export interface GuestFilters {
   readonly source: GuestSource | typeof ANY;
   /** Asked to this function. */
   readonly functionId: string;
+  /** What they answered: for that function, or for any when none is chosen. */
+  readonly attendance: AttendanceStatus | typeof ANY;
 }
 
 export const NO_GUEST_FILTERS: GuestFilters = {
@@ -20,6 +28,7 @@ export const NO_GUEST_FILTERS: GuestFilters = {
   food: ANY,
   source: ANY,
   functionId: ANY,
+  attendance: ANY,
 };
 
 export type GuestSort = NonNullable<GuestsQuery["sort"]>;
@@ -30,6 +39,22 @@ export const guestFilterCount = (filters: GuestFilters): number =>
 
 const chosen = <Value extends string>(value: Value | typeof ANY): Value | undefined =>
   value === ANY ? undefined : (value as Value);
+
+/** What an address may narrow the list to: a function, and what was answered for it. */
+export interface GuestsNarrowed {
+  readonly functionId?: string | undefined;
+  readonly answer?: string | undefined;
+}
+
+/** The filters a page opens with, from its address; an answer there is none of leaves them as they were. */
+export function filtersFrom({ functionId, answer }: GuestsNarrowed): GuestFilters {
+  const attendance = attendanceStatus.safeParse(answer).data;
+  return {
+    ...NO_GUEST_FILTERS,
+    ...(functionId ? { functionId } : {}),
+    ...(attendance ? { attendance } : {}),
+  };
+}
 
 /**
  * What the server is asked for: only what is on.
@@ -42,11 +67,13 @@ export function guestsMatchingOf(filters: GuestFilters, search: string): GuestsM
   const dietaryPreference = chosen(filters.food);
   const source = chosen(filters.source);
   const functionId = chosen(filters.functionId);
+  const attendance = chosen(filters.attendance);
   return {
     ...(search ? { search } : {}),
     ...(tier ? { tier } : {}),
     ...(dietaryPreference ? { dietaryPreference } : {}),
     ...(source ? { source } : {}),
     ...(functionId ? { functionId } : {}),
+    ...(attendance ? { attendance } : {}),
   };
 }

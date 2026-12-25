@@ -11,6 +11,8 @@ import {
   type GuestSort,
 } from "./guest-filters";
 import { FOOD_WORDS, optionsOf, SOURCE_WORDS } from "./guests.format";
+import { ANSWER_WORDS } from "./replies.format";
+import { useGuestPermissions } from "./use-guest-permissions";
 import type { GuestsState } from "./use-guests-state";
 
 const SORTS: readonly SelectOption<GuestSort>[] = [
@@ -77,6 +79,21 @@ function OneWeddingFilters({ state, options, change }: PartProps) {
   );
 }
 
+/** What they answered: for the function chosen, or for any of them. */
+function AnswerFilter({ state, change }: Omit<PartProps, "options">) {
+  const { replies } = useGuestPermissions();
+  if (!replies.canRead) return null;
+  return (
+    <FilterSelect
+      label="Answer"
+      value={state.filters.attendance}
+      options={withAny(optionsOf(ANSWER_WORDS))}
+      onChange={(attendance) => change({ attendance })}
+      testID="guests-filter-answer"
+    />
+  );
+}
+
 function ClearFilters({ state }: Pick<GuestsFilterRowProps, "state">) {
   if (guestFilterCount(state.filters) === 0) return null;
   return (
@@ -93,7 +110,7 @@ function ClearFilters({ state }: Pick<GuestsFilterRowProps, "state">) {
 }
 
 /**
- * The list's filters (TW-50): the group, a function, the food, where the guest came from; and the order they are in.
+ * The list's filters (TW-50): the group, a function, what they answered, the food, where the guest came from; and the order they are in.
  * They wrap on a phone.
  *
  *   <GuestsFilterRow state={state} options={options} />
@@ -104,6 +121,7 @@ export function GuestsFilterRow({ state, options }: GuestsFilterRowProps) {
   return (
     <Row gap={3} wrap align="end" testID="guests-filter-row">
       <OneWeddingFilters state={state} options={options} change={change} />
+      <AnswerFilter state={state} change={change} />
       <FilterSelect
         label="Food"
         value={filters.food}

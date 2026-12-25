@@ -12,6 +12,7 @@ export interface StandingFunction {
   readonly id: string;
   readonly name: string;
   readonly functionDate: Date;
+  readonly startTime: Date | null;
   readonly functionType: { readonly typeKey: string };
 }
 
@@ -43,6 +44,7 @@ export class GuestInvitesRepository {
         id: true,
         name: true,
         functionDate: true,
+        startTime: true,
         functionType: { select: { typeKey: true } },
       },
     });

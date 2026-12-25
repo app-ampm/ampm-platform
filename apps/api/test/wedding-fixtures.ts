@@ -236,6 +236,7 @@ export async function removeTestGuests(
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
   await prisma.guestFunctionAttendance.deleteMany({ where: { guest: { project } } });
+  await prisma.rsvpResponse.deleteMany({ where: { household: { project } } });
   await prisma.guest.deleteMany({ where: { project } });
   await prisma.familyGroup.deleteMany({ where: { project } });
   await prisma.weddingGuestSettings.deleteMany({ where: { project } });

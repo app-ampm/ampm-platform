@@ -1,6 +1,8 @@
 import type {
+  FunctionHeadcount,
   Guest,
   GuestFunction,
+  GuestHeadcount,
   GuestInvited,
   GuestListItem,
   Household,
@@ -166,6 +168,30 @@ export const COUNTS = {
   diets: [{ diet: "veg", guests: 340 }],
 };
 
+const countedAt = (fn: GuestFunction, startTime: string | null): FunctionHeadcount => ({
+  ...fn,
+  startTime,
+  invited: 30,
+  coming: 22,
+  notComing: 3,
+  maybe: 1,
+  noReply: 4,
+  diets: [
+    { diet: "veg", guests: 14 },
+    { diet: "non_veg", guests: 8 },
+  ],
+  children: 5,
+  infants: 0,
+});
+
+/** How many come to each of the two functions. */
+export const headcountFixture = (overrides: Partial<GuestHeadcount> = {}): GuestHeadcount => ({
+  functions: [countedAt(HALDI, "10:00"), countedAt(SANGEET, null)],
+  people: { invited: 40, coming: 25, waiting: 5 },
+  households: { invited: 14, waiting: 3 },
+  ...overrides,
+});
+
 /** A staff `/me` once both switches are on. */
 export const guestsMe = (
   roles: MeResponse["roles"],
@@ -202,6 +228,21 @@ const ONE_HOUSEHOLD: Readonly<Record<string, Route>> = {
           guests: [{ guestId: MEERA_ID, internalNotes: "Rings after six." }],
         })
       : ok({ internalNotes: null }),
+  [`${KAPOOR}/replies`]: (init) =>
+    isRead(init)
+      ? ok({
+          items: [
+            {
+              id: id("0041"),
+              channel: "phone",
+              submittedAt: "2026-11-01T06:30:00.000Z",
+              writtenBy: "Zoya Khan",
+              people: 2,
+              coming: 1,
+            },
+          ],
+        })
+      : ok(householdFixture()),
   [`${WEDDING}/guests/${ROHAN_ID}`]: () => ok(householdFixture()),
   [`${WEDDING}/guests/${MEERA_ID}`]: () => ok(householdFixture()),
   [`${WEDDING}/guests/${MEERA_ID}/needs`]: () =>
@@ -216,6 +257,22 @@ const THE_LIST: Readonly<Record<string, Route>> = {
   [HOUSEHOLDS]: () => ok(householdFixture({ id: NEW_HOUSEHOLD_ID, name: "Bose" })),
   [`${HOUSEHOLDS}/options`]: () => ok(optionsFixture()),
   [`${WEDDING}/guests/functions`]: () => ok({ changed: 2 }),
+  [`${WEDDING}/guests/headcount`]: () => ok(headcountFixture()),
+  [`${WEDDING}/guests/headcount/needs`]: () =>
+    ok({
+      guests: [
+        {
+          guestId: MEERA_ID,
+          allergiesText: "Peanuts",
+          accessibilityNeeds: null,
+          salutation: null,
+          firstName: "Meera",
+          lastName: "Kapoor",
+          household: { id: KAPOOR_ID, name: "Kapoor" },
+          comingTo: [HALDI_ID],
+        },
+      ],
+    }),
   [`${WEDDING}/guest-settings`]: () =>
     ok({
       replyBy: "2027-01-10",

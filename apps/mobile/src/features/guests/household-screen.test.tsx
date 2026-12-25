@@ -210,7 +210,9 @@ describe("for each role", () => {
   it("lets Hospitality correct people and read replies, adding and asking nobody", async () => {
     await open(guestsApi(guestsMe(["HL"])));
     expect(await screen.findByTestId(`person-${ROHAN_ID}-change`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("person-add")).toBeNull();
+    for (const testID of ["person-add", "reply-write", "household-replies"]) {
+      expect(screen.queryByTestId(testID)).toBeNull();
+    }
   });
 
   it("asks for no private part of somebody who may not read it", async () => {
@@ -226,7 +228,7 @@ describe("for each role", () => {
     for (const testID of ["household-needs", "household-notes", "household-edit-link"]) {
       expect(screen.queryByTestId(testID)).toBeNull();
     }
-    expect(api.sent.filter(({ path }) => /needs|notes|options/.test(path))).toEqual([]);
+    expect(api.sent.filter(({ path }) => /needs|notes|options|replies/.test(path))).toEqual([]);
   });
 });
 
