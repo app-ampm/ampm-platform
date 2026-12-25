@@ -73,3 +73,10 @@ export function answersFor(
   }
   return answers;
 }
+
+/** Refuses (403) a list of guests by whether they come to someone who may not read both the guests and their answers. */
+export function assertReadsWhoComes(principal: Principal): void {
+  if (listReach(principal, `${GUESTS}.read`) === null || answersInReach(principal) === null) {
+    throw errors.forbidden("You cannot see this wedding’s guests");
+  }
+}

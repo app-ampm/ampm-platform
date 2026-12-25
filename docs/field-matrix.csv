@@ -1242,22 +1242,23 @@ K,household_stays,Guest operations,project_id,uuid,FK,,references wedding_projec
 K,household_stays,Guest operations,family_group_id,uuid,FK,,references family_groups; one row a household,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), D-383"
 K,household_stays,Guest operations,needs_room,string,,"unknown, yes, no","unknown, yes or no",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,No takes the household off the list of those without a room,"A-19 (Q19), D-383"
 K,household_stays,Guest operations,wishes,string,,,"string, up to 500 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), D-383"
-K,travel_segments,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,
-K,travel_segments,Guest operations,project_id,uuid,FK,,references wedding_projects,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,
-K,travel_segments,Guest operations,guest_id,uuid,FK,,references guests,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,
-K,travel_segments,Guest operations,family_group_id,uuid,FK,,"references family_groups; nullable, set when entered for the whole group",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,direction,string,,"arrival, departure, internal",one of the listed options,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,
-K,travel_segments,Guest operations,mode,string,,"flight, train, car, bus, other",one of the listed options,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,—,
-K,travel_segments,Guest operations,carrier,string,,,"string, up to 255 characters",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,reference_number,string,,,"string, up to 255 characters",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,from_location,string,,,"string, up to 255 characters",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,to_location,string,,,"string, up to 255 characters",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,scheduled_at,datetime,,,timestamp (UTC),RG (a); GU,CLIENT for the client's own guests,At creation,Arrival and departure manifests; transfer planning,
-K,travel_segments,Guest operations,actual_at,datetime,,,timestamp (UTC),HL (a),CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,status,string,,"planned, confirmed, arrived, delayed, cancelled",one of the listed options,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,At creation,delayed flags the linked transfer,
-K,travel_segments,Guest operations,booked_by,string,,"guest, client, ampm",one of the listed options,RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,ticket_document_id,uuid,FK,,references documents,GU; RG (a),CLIENT for the client's own guests,Optional,—,
-K,travel_segments,Guest operations,notes,text,,,"text, up to 10,000 characters",RG (a); HL (a); GU for the own group; SA,CLIENT for the client's own guests,Optional,—,
+K,travel_segments,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,D-386
+K,travel_segments,Guest operations,project_id,uuid,FK,,references wedding_projects,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,D-386
+K,travel_segments,Guest operations,family_group_id,uuid,FK,,a household of the same wedding,System,CLIENT for the client's own guests,At creation,Whose journey it is; fixed once it is written down,D-386
+K,travel_segments,Guest operations,direction,string,,"arrival, departure",arrival or departure,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,Fixed once it is written down,D-386
+K,travel_segments,Guest operations,mode,string,,"flight, train, road","flight, train or road",RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,D-386
+K,travel_segments,Guest operations,number,string,,,"string, up to 20 characters; the form asks for none by road",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,"Kept in capitals; households with one number, day and time are on one flight",D-386
+K,travel_segments,Guest operations,from_place,string,,,"string, up to 80 characters",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,—,D-386
+K,travel_segments,Guest operations,to_place,string,,,"string, up to 80 characters",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,—,D-386
+K,travel_segments,Guest operations,travel_date,date,,,date,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,The day it stands under on the travel page,D-386
+K,travel_segments,Guest operations,travel_time,time,,,"a time of the day, HH:MM, on the wedding's clock",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,—,D-386
+K,travel_segments,Guest operations,needs_pickup,bool,,,true or false,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,"How many seats to plan for, once there are pickups",D-386
+K,travel_segments,Guest operations,notes,text,,,"string, up to 500 characters",RG (a); HL (a); SA,INTERNAL,Optional,—,D-386
+K,travel_segments,Guest operations,status,string,,"planned, cancelled",one of the listed options,System,CLIENT for the client's own guests,At creation,"cancelled when somebody calls it off, or nobody is on it any more; never deleted",D-386
+K,travel_segment_guests,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,
+K,travel_segment_guests,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the journey's and the guest's, so both are of one wedding",RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
+K,travel_segment_guests,Guest operations,travel_segment_id,uuid,FK,,references travel_segments,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
+K,travel_segment_guests,Guest operations,guest_id,uuid,FK,,"a guest of the same household, not taken off the list",RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
 K,vehicles,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 K,vehicles,Pre-production,project_id,uuid,FK,,references wedding_projects,HL (a); SA,INTERNAL,At creation,—,
 K,vehicles,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,HL (a); SA,INTERNAL,Optional,—,

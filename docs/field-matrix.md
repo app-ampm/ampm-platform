@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 11 | 114 | 55 | 53 | 3 |
+| K — Rooms, travel and transport | 12 | 115 | 59 | 53 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **138** | **1522** | **599** | **637** | **156** |
+| **Total** | **139** | **1523** | **603** | **637** | **156** |
 
-Fields by visibility class: INTERNAL 665, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 666, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2107,26 +2107,34 @@ Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a)
 
 ### `travel_segments`
 
-Created at stage: **Guest operations** · Default editor: RG (a); HL (a); GU for the own group; SA · Default visibility: CLIENT for the client's own guests
+Created at stage: **Guest operations** · Default editor: RG (a); HL (a); SA · Default visibility: CLIENT for the client's own guests · Assumptions: D-386 · one journey of one household, with those of it who are on it
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT for the client's own guests | System | — |
-| `project_id` (FK) | references wedding_projects |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | At creation | — |
-| `guest_id` (FK) | references guests |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | At creation | — |
-| `family_group_id` (FK) | references family_groups; nullable, set when entered for the whole group |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `direction` | one of the listed options | arrival, departure, internal | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | At creation | — |
-| `mode` | one of the listed options | flight, train, car, bus, other | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | At creation | — |
-| `carrier` | string, up to 255 characters |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `reference_number` | string, up to 255 characters |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `from_location` | string, up to 255 characters |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `to_location` | string, up to 255 characters |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `scheduled_at` | timestamp (UTC) |  | RG (a); GU | CLIENT for the client's own guests | At creation | Arrival and departure manifests; transfer planning |
-| `actual_at` | timestamp (UTC) |  | HL (a) | CLIENT for the client's own guests | Optional | — |
-| `status` | one of the listed options | planned, confirmed, arrived, delayed, cancelled | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | At creation | delayed flags the linked transfer |
-| `booked_by` | one of the listed options | guest, client, ampm | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
-| `ticket_document_id` (FK) | references documents |  | GU; RG (a) | CLIENT for the client's own guests | Optional | — |
-| `notes` | text, up to 10,000 characters |  | RG (a); HL (a); GU for the own group; SA | CLIENT for the client's own guests | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | — |
+| `family_group_id` (FK) | a household of the same wedding |  | System | CLIENT for the client's own guests | At creation | Whose journey it is; fixed once it is written down |
+| `direction` | arrival or departure | arrival, departure | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | Fixed once it is written down |
+| `mode` | flight, train or road | flight, train, road | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | — |
+| `number` | string, up to 20 characters; the form asks for none by road |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | Kept in capitals; households with one number, day and time are on one flight |
+| `from_place` | string, up to 80 characters |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | — |
+| `to_place` | string, up to 80 characters |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | — |
+| `travel_date` | date |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | The day it stands under on the travel page |
+| `travel_time` | a time of the day, HH:MM, on the wedding's clock |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | — |
+| `needs_pickup` | true or false |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | How many seats to plan for, once there are pickups |
+| `notes` | string, up to 500 characters |  | RG (a); HL (a); SA | INTERNAL | Optional | — |
+| `status` | one of the listed options | planned, cancelled | System | CLIENT for the client's own guests | At creation | cancelled when somebody calls it off, or nobody is on it any more; never deleted |
+
+### `travel_segment_guests`
+
+Created at stage: **Guest operations** · Default editor: RG (a); HL (a); SA · Default visibility: CLIENT for the client's own guests · a guest is on one arrival and one departure that stand; put on another, they leave the first (D-386)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT for the client's own guests | System | — |
+| `project_id` (FK) | references wedding_projects; with the journey's and the guest's, so both are of one wedding |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | — |
+| `travel_segment_id` (FK) | references travel_segments |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | — |
+| `guest_id` (FK) | a guest of the same household, not taken off the list |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | — |
 
 ### `vehicles`
 

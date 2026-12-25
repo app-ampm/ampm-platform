@@ -720,6 +720,7 @@ model WeddingProject {
   roomAllocations   RoomAllocation[]
   roomingLists      RoomingList[]
   householdStays    HouseholdStay[]
+  travelSegments    TravelSegment[]
   roomBlocks        RoomBlock[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -5061,6 +5062,7 @@ model FamilyGroup {
   asked     GuestSupportRequest[]
   messages  InvitationRecipient[]
   stay      HouseholdStay?
+  travel    TravelSegment[]
   calls     GuestCall[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
@@ -5111,6 +5113,7 @@ model Guest {
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   attendance GuestFunctionAttendance[]
   sleepsIn   RoomAllocationOccupant[]
+  travels    TravelSegmentGuest[]
   messages   InvitationRecipient[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
@@ -5945,4 +5948,89 @@ model HouseholdStay {
   @@index([projectId])
   @@index([deletedAt])
   @@map("household_stays")
+}
+
+/// Whether they come to the wedding or go home. Keep in step with core `travelDirection`.
+enum TravelDirection {
+  arrival
+  departure
+
+  @@map("travel_direction")
+}
+
+/// Keep in step with core `travelMode`.
+enum TravelMode {
+  flight
+  train
+  road
+
+  @@map("travel_mode")
+}
+
+/// Keep in step with core `travelStatus`.
+enum TravelStatus {
+  planned
+  cancelled
+
+  @@map("travel_status")
+}
+
+/// One flight, train or drive of a household to the wedding or home, for whoever of it goes together (D-386).
+model TravelSegment {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  projectId     String          @map("project_id") @db.Uuid
+  familyGroupId String          @map("family_group_id") @db.Uuid
+  direction     TravelDirection
+  mode          TravelMode
+  /// The flight's or the train's: "6E 2131".
+  number        String?         @db.VarChar(20)
+  fromPlace     String?         @map("from_place") @db.VarChar(80)
+  toPlace       String?         @map("to_place") @db.VarChar(80)
+  /// When they land or leave, on the clock where the wedding is; no time while nobody has said it.
+  travelDate    DateTime        @map("travel_date") @db.Date
+  travelTime    DateTime?       @map("travel_time") @db.Time(0)
+  needsPickup   Boolean         @default(false) @map("needs_pickup")
+  notes         String?         @db.VarChar(500)
+  status        TravelStatus    @default(planned)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project    WeddingProject       @relation(fields: [projectId], references: [id])
+  household  FamilyGroup          @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  travellers TravelSegmentGuest[]
+
+  // The pair somebody on it names to show that both are of one wedding.
+  @@unique([id, projectId])
+  @@index([projectId, status])
+  @@index([familyGroupId, projectId])
+  @@index([deletedAt])
+  @@map("travel_segments")
+}
+
+/// Somebody on a journey. That nobody is on two that go the same way is kept by the service, which holds the wedding.
+model TravelSegmentGuest {
+  id              String @id @default(uuid(7)) @db.Uuid
+  projectId       String @map("project_id") @db.Uuid
+  travelSegmentId String @map("travel_segment_id") @db.Uuid
+  guestId         String @map("guest_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so that a guest is only ever on a journey of their own wedding.
+  segment TravelSegment @relation(fields: [travelSegmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  guest   Guest         @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  @@unique([travelSegmentId, guestId])
+  @@index([travelSegmentId, projectId])
+  @@index([guestId, projectId])
+  @@index([deletedAt])
+  @@map("travel_segment_guests")
 }

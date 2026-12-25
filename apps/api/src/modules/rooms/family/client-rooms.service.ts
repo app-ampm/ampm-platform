@@ -4,13 +4,14 @@ import { errors, type ClientHouseholdRooms, type ClientRooms, type RoomOnBoard }
 import type { Principal } from "../../../policy/principal.types.js";
 import { ClientGuestsService } from "../../guests/family/client-guests.service.js";
 import { GuestSettingsRepository } from "../../guests/guest-settings.repository.js";
+import { EVERY_ANSWER } from "../../guests/who-comes.js";
 import { ClientWeddingsService } from "../../projects/client-weddings.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { HouseholdRoomsRepository } from "../board/household-rooms.repository.js";
 import type { HomeAt } from "../board/household-rooms.service.js";
-import { EVERY_ANSWER, RoomingRepository } from "../board/rooming.repository.js";
+import { RoomingRepository } from "../board/rooming.repository.js";
 import { toRoomOnBoard } from "../board/rooming.view.js";
-import { homesOf } from "../board/roomless-homes.js";
+import { roomlessHomes } from "../board/roomless-homes.js";
 import { RoomBlocksRepository } from "../room-blocks.repository.js";
 import { toClientHouseholdRooms, toClientRoomNumbers } from "./client-rooms.view.js";
 
@@ -42,7 +43,7 @@ export class ClientRoomsService {
       this.homes.roomless(projectId),
     ]);
     return {
-      numbers: toClientRoomNumbers({ hotels, blocks, rooms, roomless: homesOf(roomless) }),
+      numbers: toClientRoomNumbers({ hotels, blocks, rooms, roomless: roomlessHomes(roomless) }),
     };
   }
 

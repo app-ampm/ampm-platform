@@ -2,6 +2,7 @@ import {
   bedsIn,
   bedsNeeded,
   fullestNight,
+  hasLeft,
   type HomesWithoutRoomPage,
   type HomeWithoutRoom,
   type RoomOnBoard,
@@ -81,7 +82,7 @@ export function roomLine(room: RoomOnBoard): string {
 
 /** Those in a room who do not come any more. */
 export const leaversOf = ({ people }: Pick<RoomOnBoard, "people">): readonly RoomPerson[] =>
-  people.filter(({ standing }) => standing === "not_coming" || standing === "gone");
+  people.filter(hasLeft);
 
 const LEFT = { not_coming: "is not coming", gone: "is off the guest list" } as const;
 

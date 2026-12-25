@@ -1276,6 +1276,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Edit; Record assisted response (writes attendance and an `rsvp_responses` snapshot with captured_by); Add member; Resend or revoke token; Upload identity document (gated).
 **Rules.** The identity panel is absent without the grant; viewing writes an audit event and alerts (P-5).
 **Rooms, as built (5c, D-384).** "Where they sleep": each room with who of the household is in it, its nights and whether it is confirmed; whether they need a room, and what they asked for, which whoever gives out rooms changes here. It leads to the rooming board (TW-55).
+**Travel, as built (6a, D-386).** "How they travel": how the household comes and goes home, with who is on each, the day and the time, and a button for each way somebody of it has not told yet. The way to everybody's travel is under it.
 **Phase and references.** 3 · A-7, A-8, P-5 (Q7, Q8).
 
 ### TW-52 Attendance board
@@ -1321,7 +1322,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Tabs: Travel (segments: guest, direction, mode, carrier, reference, scheduled, actual, status, booked by, ticket; import from guest submissions); Vehicles (type, registration, seats, driver, driver phone RESTRICTED-CONTACT, status); Transfers (type, pickup, drop, scheduled, vehicle, passengers assigned from segments, status, coordinator; seat validation); Manifests (arrivals and departures by time window, per vehicle; export audited, no identity data).
 **Fields.** `travel_segments`, `vehicles`, `transfers`, `transfer_passengers`.
 **Actions.** Add, edit, assign, mark boarded or no-show, export.
-**Phase and references.** 3.
+**As built (6a, D-386).** /guests/travel, "Travel" under Guests, one wedding at a time, from the board Admin-Travel. The title says how many have said how they come and how many have not. A day at a time, the first being today or the next on which somebody travels: "Arriving", and on the days people leave "Going home", each a table in the order of the clock. A line is one flight, train or drive with everybody on it, however many households: its number, where it comes from or goes to, whose it is or how many, how many of them want a car, and in red whoever does not come any more. Pressed, it opens with each household on it, what was noted, and a way to change that household's part or take them off. Beside it, "Haven't said yet", the homes with somebody who comes and has not said how, or how they go home: pressed, one opens the form with those people ticked. On a phone the two halves are a press apart. The form says who travels, on what, from where, which day (the wedding's first, or the day after its last, until somebody changes it), at what time if they know, and whether to meet them with a car. By road there is neither a number nor a station. Left out of the board: the car of each line and "Print for the drivers", which come with vehicles and pickups (6c), and "Ask them on WhatsApp", which waits for the guest's own page (6b).
+**Phase and references.** 3 · D-386.
 
 ### TW-57 Guest support requests
 **Purpose.** Tickets from guests (SPEC §3 "request/ticket").

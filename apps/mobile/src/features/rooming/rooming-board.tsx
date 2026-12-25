@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 
 import type {
   HomesWithoutRoomPage,
@@ -6,9 +6,10 @@ import type {
   RoomOnBoard,
   WeddingRooming,
 } from "@ampm/core";
-import { Button, Columns, EmptyState, SegmentedControl, Stack, useLayoutAt } from "@ampm/ui";
+import { Button, EmptyState, Stack } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
+import { Halves } from "@/features/guests/halves";
 import { weddingRoomsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -87,38 +88,6 @@ function NoRooms({ projectId, board, rights, onOpen }: RoomingBoardProps) {
   );
 }
 
-const HALVES = [
-  { value: "waiting", label: "No room yet" },
-  { value: "rooms", label: "Rooms" },
-] as const;
-
-/** Side by side at a desk; below that one of them, chosen over it, for a long list would hide the rooms. */
-function Halves({ waiting, rooms }: { readonly waiting: ReactNode; readonly rooms: ReactNode }) {
-  const isDesk = useLayoutAt("lg");
-  const [half, setHalf] = useState<string>("waiting");
-  if (isDesk) {
-    return (
-      <Columns ratios={[1, 2]} gap={4.5} align="start">
-        <Stack key="waiting">{waiting}</Stack>
-        <Stack key="rooms">{rooms}</Stack>
-      </Columns>
-    );
-  }
-  return (
-    <Stack gap={4.5}>
-      <SegmentedControl
-        accessibilityLabel="What to show"
-        options={HALVES}
-        value={half}
-        onChange={setHalf}
-        fullWidth
-        testID="rooming-half"
-      />
-      {half === "waiting" ? waiting : rooms}
-    </Stack>
-  );
-}
-
 /**
  * What the mouse carries, and what letting it go on a room does: the home goes in when the room has a bed for each of
  * them, else the sheet opens where some can go in another.
@@ -139,6 +108,30 @@ function useCarriedHome({ projectId, onOpen }: Pick<RoomingBoardProps, "projectI
   return { carry, letGo };
 }
 
+interface RoomsHalfProps extends RoomingBoardProps {
+  /** A home the mouse let go on a room. */
+  readonly onDropHome: (room: RoomOnBoard) => void;
+}
+
+/** The rooms by wing and floor, or how the first of them come here. */
+function RoomsHalf({ onDropHome, ...props }: RoomsHalfProps) {
+  const { projectId, board, rights, onOpen } = props;
+  const { confirm, isConfirming } = useRoomChanges(projectId);
+  const [wing, setWing] = useState<string | null>(null);
+  if (board.rooms.length === 0) return <NoRooms {...props} />;
+  return (
+    <RoomFloors
+      board={board}
+      wingKey={wing}
+      onWing={setWing}
+      onOpen={({ id }) => onOpen({ sheet: "room", roomId: id })}
+      onDropHome={rights.canChange ? onDropHome : undefined}
+      onConfirm={rights.canConfirm ? confirm : undefined}
+      isConfirming={isConfirming}
+    />
+  );
+}
+
 /**
  * The rooming board itself (Admin-Rooms, TW-55, D-383): what needs a look on top, then who has no room yet beside the
  * rooms by wing and floor.
@@ -147,25 +140,9 @@ function useCarriedHome({ projectId, onOpen }: Pick<RoomingBoardProps, "projectI
  */
 export function RoomingBoard(props: RoomingBoardProps) {
   const { projectId, board, counts, rights, onOpen } = props;
-  const { confirm, isConfirming } = useRoomChanges(projectId);
   const { carry, letGo } = useCarriedHome(props);
-  const [wing, setWing] = useState<string | null>(null);
-  const openRoom = (roomId: string): void => onOpen({ sheet: "room", roomId });
   const pick = (home: HomeWithoutRoom): void => onOpen({ sheet: "place", placing: { home } });
-  const rooms =
-    board.rooms.length === 0 ? (
-      <NoRooms {...props} />
-    ) : (
-      <RoomFloors
-        board={board}
-        wingKey={wing}
-        onWing={setWing}
-        onOpen={({ id }) => openRoom(id)}
-        onDropHome={rights.canChange ? letGo : undefined}
-        onConfirm={rights.canConfirm ? confirm : undefined}
-        isConfirming={isConfirming}
-      />
-    );
+  const rooms = <RoomsHalf {...props} onDropHome={letGo} />;
   if (!rights.canReadWaiting) return rooms;
   const waiting = (
     <RoomlessPanel
@@ -178,8 +155,16 @@ export function RoomingBoard(props: RoomingBoardProps) {
   );
   return (
     <Stack gap={4.5}>
-      {rights.canChange ? <LookAgain rooms={board.rooms} onFix={openRoom} /> : null}
-      <Halves waiting={waiting} rooms={rooms} />
+      {rights.canChange ? (
+        <LookAgain rooms={board.rooms} onFix={(roomId) => onOpen({ sheet: "room", roomId })} />
+      ) : null}
+      <Halves
+        halves={[
+          { value: "waiting", label: "No room yet", ratio: 1, content: waiting },
+          { value: "rooms", label: "Rooms", ratio: 2, content: rooms },
+        ]}
+        testID="rooming-half"
+      />
     </Stack>
   );
 }

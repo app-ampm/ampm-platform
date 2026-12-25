@@ -104,6 +104,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
       { label: "Guest list", href: "/guests" },
       { label: "Headcount", href: "/guests/headcount" },
       { label: "Rooms", href: "/guests/rooms" },
+      { label: "Travel", href: "/guests/travel" },
       { label: "Guest help", href: "/guests/help" },
       { label: "Calls and links", href: "/guests/links" },
       { label: "Add a household", href: "/guests/new", isAction: true },

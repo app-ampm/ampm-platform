@@ -13,6 +13,7 @@ import { RoomsModule } from "../rooms/rooms.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
+import { TravelModule } from "../travel/travel.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
 import { ChangeReads } from "./change-reads.service.js";
@@ -43,6 +44,7 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     GuestsModule,
     MenusModule,
     RoomsModule,
+    TravelModule,
   ],
   controllers: [ChangesController],
   providers: [WeddingsFeatureGuard, TouchedWorkFinder, ChangeReviews, LeftOverChanges, ChangeReads],
