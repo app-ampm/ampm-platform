@@ -1,3 +1,5 @@
+import { formRound } from "@ampm/ui/testing";
+
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { onIt, sendingApi } from "../guest-messages/guest-messages.test-utils";
@@ -31,7 +33,10 @@ describe("the calls to one home (TW-51, D-375)", () => {
     const { sent } = await open();
     expect(await screen.findByText("Nobody called them yet.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("household-call-write"));
-    await fireEvent.press(await screen.findByTestId("call-no-answer"));
+    // Together above a phone's keyboard, though the calls before stand under them.
+    const form = within(formRound(await screen.findByTestId("call-note")));
+    expect(form.getByTestId("call-save")).toBeOnTheScreen();
+    await fireEvent.press(form.getByTestId("call-no-answer"));
     await waitFor(() =>
       expect(sent.filter(({ method }) => method === "POST").map(({ path }) => path)).toEqual([
         KAPOOR_CALLS,
