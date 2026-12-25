@@ -4,16 +4,19 @@ import type {
   ClientFunctionDetail,
   ClientFunctionList,
   ClientGuests,
+  ClientMenuDetail,
+  ClientMenuList,
   ClientVendorOptionList,
   ClientWeddingDetail,
   DesignCommentPage,
   DocumentLinkView,
   FamilyFileList,
 } from "@ampm/core";
+import { compareMenus } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { restoreSampleWedding, SAMPLE_WEDDING } from "../src/modules/demo/sample-wedding.js";
-import { SAMPLE_DECIDER } from "../src/modules/projects/sample-team.js";
+import { SAMPLE_DECIDER, SAMPLE_LEAD } from "../src/modules/projects/sample-team.js";
 import { startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
 
 const TAG = "E2E-Sample";
@@ -43,6 +46,13 @@ describe("The demo's sample wedding (e2e)", () => {
     const res = await suite.call(DEMO, "get", path);
     expect(res.status, path).toBe(200);
     return res.body.data as T;
+  };
+
+  /** Switches the guests on beside the weddings; `switchTo(true)` leaves the weddings alone again. */
+  const withGuests = async () => {
+    const value = { weddings: true, guests: true };
+    const path = "/admin/configurations/feature.flags";
+    expect((await suite.call("local:admin", "put", path, { value })).status).toBe(200);
   };
 
   it("is the only wedding a prospect has, and says that weddings are on", async () => {
@@ -164,8 +174,7 @@ describe("The demo's sample wedding (e2e)", () => {
   it("has 200 of its 264 guests coming, and no household to open (D-377, permission-matrix §6)", async () => {
     const guests = `${SAMPLE}/guests`;
     expect((await suite.call(DEMO, "get", guests)).status).toBe(404);
-    const flags = "/admin/configurations/feature.flags";
-    await suite.call("local:admin", "put", flags, { value: { weddings: true, guests: true } });
+    await withGuests();
     const { numbers } = await read<ClientGuests>(guests);
     expect(numbers).toMatchObject({
       people: { invited: 264, coming: 200, notComing: 16, waiting: 48 },
@@ -183,6 +192,34 @@ describe("The demo's sample wedding (e2e)", () => {
     // Nor does the team meet one of them.
     const met = await suite.call("local:admin", "get", "/guests-admin/guests?search=Sample");
     expect(met.body.data.items).toEqual([]);
+    await suite.switchTo(true);
+  });
+
+  it("was shown three menus, and what they changed (D-380, permission-matrix §6)", async () => {
+    const menus = `${SAMPLE}/menus`;
+    expect((await suite.call(DEMO, "get", menus)).status).toBe(404);
+    await withGuests();
+    const { items } = await read<ClientMenuList>(menus);
+    expect(items.map(({ title, standing, function: on }) => [title, standing, on.name])).toEqual([
+      ["Wedding dinner", "waiting", "Wedding"],
+      ["Chaat at the mehendi", "in_progress", "Mehendi"],
+      ["Haldi brunch", "approved", "Haldi"],
+    ]);
+    const { name } = SAMPLE_LEAD;
+    const dinner = await read<ClientMenuDetail>(`${menus}/${items[0]?.id}`);
+    expect(dinner).toMatchObject({ approval: null, coming: 200 });
+    expect(dinner.versions).toMatchObject([
+      { versionNumber: 2, status: "shared", shared: { by: { name } }, answer: null },
+      { versionNumber: 1, shared: { by: { name } }, answer: { by: SAMPLE_DECIDER } },
+    ]);
+    const [now, before] = dinner.versions;
+    expect(compareMenus(before?.courses ?? [], now?.courses ?? [])).toMatchObject({
+      count: 3,
+      gone: [{ name: "Jalebi" }],
+    });
+    // Nobody at AMPM meets them.
+    const staffs = `${WEDDINGS}/${SAMPLE_WEDDING.id}/menus`;
+    expect((await suite.call("local:admin", "get", staffs)).status).toBe(404);
     await suite.switchTo(true);
   });
 

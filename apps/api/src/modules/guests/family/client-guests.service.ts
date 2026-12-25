@@ -14,11 +14,9 @@ import {
 
 import type { Principal } from "../../../policy/principal.types.js";
 import { ClientWeddingsService } from "../../projects/client-weddings.service.js";
-import { functionHeadcountOf, toCountedFunction } from "../guest-headcount.js";
-import { GuestHeadcountRepository } from "../guest-headcount.repository.js";
-import { GuestInvitesRepository } from "../guest-invites.repository.js";
 import { fullName } from "../guest-name.js";
 import { GuestSettingsRepository } from "../guest-settings.repository.js";
+import { GuestStandings } from "../guest-standings.service.js";
 import type { HouseholdRef } from "../households.service.js";
 import { ClientGuestsRepository } from "./client-guests.repository.js";
 
@@ -51,21 +49,25 @@ export class ClientGuestsService {
   constructor(
     private readonly weddings: ClientWeddingsService,
     private readonly settings: GuestSettingsRepository,
-    private readonly functions: GuestInvitesRepository,
-    private readonly counts: GuestHeadcountRepository,
+    private readonly standings: GuestStandings,
     private readonly guests: ClientGuestsRepository,
   ) {}
 
   async numbers(principal: Principal, projectId: string): Promise<ClientGuests> {
     await this.weddings.requireOwn(principal, projectId);
     if (!(await this.settings.isShownToFamily(projectId))) return { numbers: null };
-    const [functions, answers, people] = await Promise.all([
-      this.functions.functions(projectId),
-      this.counts.answers([projectId]),
+    const [counted, people] = await Promise.all([
+      this.standings.onWedding(projectId),
       this.guests.people(projectId),
     ]);
-    const counted = functions.map((fn) => functionHeadcountOf(toCountedFunction(fn), answers));
     return { numbers: { ...people, functions: counted.map(toFamilyFunction) } };
+  }
+
+  /** How many have said they come to a function; null until AMPM shows the family who comes, and for one that is off. */
+  async comingTo(projectId: string, functionId: string): Promise<number | null> {
+    if (!(await this.settings.isShownToFamily(projectId))) return null;
+    const counted = await this.standings.onWedding(projectId);
+    return counted.find(({ id }) => id === functionId)?.coming ?? null;
   }
 
   async households(

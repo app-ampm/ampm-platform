@@ -1,6 +1,6 @@
 /*
- * What the sample designs (D-336) and invitations (D-338) of Rhea's wedding have in common: a version with its
- * pictures, kept as uploaded ones are, and the question it is to the family with their answer.
+ * What the sample designs (D-336), invitations (D-338) and menus (D-378) of Rhea's wedding have in common: a version
+ * with its pictures, kept as uploaded ones are, and the question it is to the family with their answer.
  */
 import { randomUUID } from "node:crypto";
 
@@ -77,7 +77,7 @@ export async function seedPicture(
 
 /** The version a family is asked about. */
 interface AskedAbout {
-  readonly recordType: "design_version" | "invitation_version";
+  readonly recordType: "design_version" | "invitation_version" | "menu_version";
   readonly recordId: string;
   readonly versionNumber: number;
 }

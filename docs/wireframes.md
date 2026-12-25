@@ -722,6 +722,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `menus` with `client_visible`, `menu_versions` shared or later, `menu_items`, attendance totals.
 **Actions.** Approve; Request revision; Ask about the menu.
 **Rules.** Per-category headcounts and caterer guarantees are internal (data-model §14).
+**As built (4c, D-380).** A tab of the wedding, there while guests are switched on, with a card for each menu they were shown, those that wait first; and one menu on a page of its own, as App-Menu and Portal-Menu draw it. No function selector: each card names its function, and a function's page has its menus. New and changed dishes are gold against the version they were shown before. The boards' plate price, tasting day and Jain and nut-free counts are left out (plan §4), and there is no thread: what they want changed goes with "Ask for changes". The number who come shows once AMPM shows the family who comes.
 **Phase and references.** 3.
 
 ### CP-35 Approvals inbox

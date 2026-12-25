@@ -15,8 +15,8 @@ import { toCourses } from "./menu-dishes.js";
 import type { ListedMenuRow, MenuRow } from "./menus.repository.js";
 
 /*
- * A wedding's menus as the team reads them (TW-35, D-378). Nothing here is sent to a client: what a plate costs and
- * how many come are the team's alone.
+ * A wedding's menus as the team reads them (TW-35, D-378). Nothing here is sent to a client but the function a menu is
+ * for: what a plate costs and how many eat what are the team's alone. What a family reads is `client-menus.view.ts`.
  */
 
 /** What a reader reads beside the dishes, and the numbers of each function that goes ahead. */
@@ -52,16 +52,19 @@ function toPrice({ platePrice, budgetLine }: MenuBase, budget: BudgetReach) {
 export const isFunctionOff = ({ weddingFunction: fn }: Pick<MenuBase, "weddingFunction">) =>
   fn.deletedAt !== null || fn.status === "cancelled";
 
+/** The function a menu is for, as the team and the family alike read it. */
+export const functionOf = (row: Pick<MenuBase, "weddingFunction">) => ({
+  id: row.weddingFunction.id,
+  name: row.weddingFunction.name,
+  typeKey: row.weddingFunction.functionType.typeKey,
+  date: isoDay(row.weddingFunction.functionDate),
+  isOff: isFunctionOff(row),
+});
+
 const menuFields = (row: MenuBase, { extras, budget, numbers }: Beside) => ({
   id: row.id,
   title: row.title,
-  function: {
-    id: row.weddingFunction.id,
-    name: row.weddingFunction.name,
-    typeKey: row.weddingFunction.functionType.typeKey,
-    date: isoDay(row.weddingFunction.functionDate),
-    isOff: isFunctionOff(row),
-  },
+  function: functionOf(row),
   serviceStyle: row.serviceStyle,
   cook: toCook(row, extras),
   price: extras.price ? toPrice(row, budget) : null,

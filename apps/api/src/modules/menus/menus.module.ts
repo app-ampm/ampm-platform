@@ -11,6 +11,8 @@ import { GuestsModule } from "../guests/guests.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ShownVersionsModule } from "../shown-versions/shown-versions.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
+import { ClientMenusController } from "./client-menus.controller.js";
+import { ClientMenus } from "./client-menus.service.js";
 import { MenuApprovalSubject } from "./menu-approval-subject.js";
 import { MenuChecks } from "./menu-checks.service.js";
 import { MenuNotices } from "./menu-notices.js";
@@ -44,7 +46,7 @@ import { Menus } from "./menus.service.js";
     BudgetModule,
     GuestsModule,
   ],
-  controllers: [MenusController, MenuVersionsController],
+  controllers: [MenusController, MenuVersionsController, ClientMenusController],
   providers: [
     GuestsFeatureGuard,
     MenusRepository,
@@ -56,6 +58,7 @@ import { Menus } from "./menus.service.js";
     MenuVersions,
     MenuSharing,
     MenuApprovalSubject,
+    ClientMenus,
   ],
   exports: [MenusRepository],
 })

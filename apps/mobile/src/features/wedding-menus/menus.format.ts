@@ -1,10 +1,7 @@
 import {
   clientAmount,
-  compareMenus,
   formatAmount,
   formatShortDay,
-  shortDayOfWeek,
-  type ComparedMenu,
   type DishMark,
   type MenuCourses,
   type MenuDetail,
@@ -12,7 +9,8 @@ import {
   type MenuVersion,
 } from "@ampm/core";
 
-import { dishesWords, markName } from "@/features/menus/menu-look";
+import { goneLine, type ComparedVersion } from "@/features/menus/compared-version";
+import { dishCount, dishesWords, functionWords, markName } from "@/features/menus/menu-look";
 import type { ShareBlocker } from "@/features/shown-versions/share-blocker";
 import {
   PUT_AWAY,
@@ -37,10 +35,6 @@ export function menuChip(
   if (status === "closed") return PUT_AWAY;
   return current ? versionChip(current, now) : TEAM_ONLY;
 }
-
-/** "Sangeet, Sat 13 Feb"; one that is off says so instead of its day. */
-export const functionWords = ({ name, date, isOff }: MenuListItem["function"]): string =>
-  isOff ? `${name}, which is off` : `${name}, ${shortDayOfWeek(date)}`;
 
 const given = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
@@ -98,44 +92,20 @@ export function menusStanding(menus: readonly Pick<MenuListItem, "status">[]): s
   return parts.filter(Boolean).join(", ");
 }
 
-export const dishCount = (courses: MenuCourses): number =>
-  courses.reduce((sum, { dishes }) => sum + dishes.length, 0);
-
-/** The version made before this one, whose dishes it is read against; undefined for the first. */
-const versionBefore = (
-  versions: readonly MenuVersion[],
-  { versionNumber }: MenuVersion,
-): MenuVersion | undefined => versions.find((each) => each.versionNumber < versionNumber);
-
-/** A version as its page shows it: dish by dish, beside the version before it. */
-export interface ComparedVersion extends ComparedMenu {
-  /** The number of the version it is read against; null for the first, which changes nothing. */
-  readonly since: number | null;
-}
-
-/** A version's dishes, each new or changed one marked; the first version of a menu marks none. */
-export function comparedVersion(
-  versions: readonly MenuVersion[],
-  version: MenuVersion,
-): ComparedVersion {
-  const before = versionBefore(versions, version);
-  const compared = compareMenus(before?.courses ?? version.courses, version.courses);
-  return { ...compared, since: before?.versionNumber ?? null };
-}
-
 /**
  * What a version changes about the one before it; null for a first one.
  *
  * @example
  * changesLine(compared); // "3 changes since version 1, marked in gold. No longer on it: Cut fruit."
  */
-export function changesLine({ since, count, gone }: ComparedVersion): string | null {
+export function changesLine(compared: ComparedVersion): string | null {
+  const { since, count } = compared;
   if (since === null) return null;
   const words = [
     count > 0
       ? `${count} ${count === 1 ? "change" : "changes"} since version ${since}, marked in gold.`
       : null,
-    gone.length > 0 ? `No longer on it: ${gone.map(({ name }) => name).join(", ")}.` : null,
+    goneLine(compared),
   ].filter(Boolean);
   return words.length > 0 ? words.join(" ") : `The same dishes as version ${since}.`;
 }

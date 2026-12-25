@@ -9,6 +9,7 @@ import { answered, APPROVAL, KABIR } from "../approvals/approvals.fixtures";
 import { ISHAAN, pictureOf } from "../family-designs/family-designs.fixtures";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { jsonResponse, ME_SUBSCRIBER, portalApi, type Handler } from "../portal/portal.fixtures";
+import { writingDown, type Sent } from "../portal/sent.fixtures";
 
 /*
  * Test fixtures for what a family's guests will be sent (CP-30): a suite at its second version, with words for each side,
@@ -137,11 +138,6 @@ export interface InvitationsShown {
   readonly invitations?: readonly ClientInvitationDetail[];
   readonly extra?: Readonly<Record<string, Handler>>;
 }
-export interface Sent {
-  readonly path: string;
-  readonly body: unknown;
-}
-
 const data =
   (value: unknown): Handler =>
   () =>
@@ -155,26 +151,17 @@ const ofInvitation = (invitation: ClientInvitationDetail): [string, Handler][] =
 };
 
 /** The API of a family with invitations to read, and everything the screen sent to it. */
-export function familyInvitationsApi({
+export const familyInvitationsApi = ({
   me = onWedding(ME_SUBSCRIBER),
   invitations = EVERY_INVITATION,
   extra = {},
-}: InvitationsShown = {}): { readonly fetch: typeof fetch; readonly sent: readonly Sent[] } {
-  const sent: Sent[] = [];
-  const api = portalApi(me, {
-    "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
-    "GET /approvals": data({ items: [], nextCursor: null }),
-    [`GET ${INVITATIONS_PATH}`]: data({ items: invitations.map(listedInvitation) }),
-    ...Object.fromEntries(invitations.flatMap(ofInvitation)),
-    ...extra,
-  });
-  const writingDown: typeof fetch = (input, init) => {
-    if (init?.method === "POST") {
-      const url = input instanceof Request ? input.url : String(input);
-      const body: unknown = typeof init.body === "string" ? JSON.parse(init.body) : null;
-      sent.push({ path: new URL(url).pathname, body });
-    }
-    return api(input, init);
-  };
-  return { sent, fetch: writingDown };
-}
+}: InvitationsShown = {}): { readonly fetch: typeof fetch; readonly sent: readonly Sent[] } =>
+  writingDown(
+    portalApi(me, {
+      "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
+      "GET /approvals": data({ items: [], nextCursor: null }),
+      [`GET ${INVITATIONS_PATH}`]: data({ items: invitations.map(listedInvitation) }),
+      ...Object.fromEntries(invitations.flatMap(ofInvitation)),
+      ...extra,
+    }),
+  );

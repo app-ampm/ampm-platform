@@ -86,6 +86,18 @@ export const familyGuestsHref = (projectId: string): Href => ({
   params: { wedding: projectId },
 });
 
+/** What is served at its functions (CP-34). */
+export const familyMenusHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/menus",
+  params: { wedding: projectId },
+});
+
+/** One menu: every dish of its versions, and their answer. */
+export const familyMenuHref = (projectId: string, menuId: string): Href => ({
+  pathname: "/portal/wedding/menus/[menuId]",
+  params: { menuId, wedding: projectId },
+});
+
 /** What their guests will be sent (CP-30). */
 export const familyInvitationsHref = (projectId: string): Href => ({
   pathname: "/portal/wedding/invitations",

@@ -3,11 +3,13 @@ import { currentVersionOf, versionsStanding, type VersionsStanding } from "@ampm
 
 import { isoDay } from "../../db/stored-times.js";
 import type { ShownRecordPicture } from "../media/record-pictures.service.js";
+import { SAMPLE_DECIDER } from "../projects/sample-team.js";
+import type { TeamMemberRow } from "../projects/wedding-team.repository.js";
 import { answerTo } from "./team-version.view.js";
 import type { VersionRow } from "./version.types.js";
 
 /*
- * What a family reads of the versions it was shown, a design's or an invitation's. Only what they were shown goes in:
+ * What a family reads of the versions it was shown, a design's, an invitation's or a menu's. Only what they were shown goes in:
  * whether AMPM is making a next version is not said, here or by where the record stands.
  */
 
@@ -64,14 +66,18 @@ export const shownPicturesIn = (
   versionId: string,
 ): ShownPicture[] => pictures.filter(({ ownerId }) => ownerId === versionId).map(toPicture);
 
-/** The version a record stands at, as a card shows it; null while the question about it can't be read. */
+/** The version a record stands at with the day they were asked to answer by; null while that can't be read. */
+export const toAsked = ({ row, fields }: Seen): (ShownVersion & { answerBy: string }) | null =>
+  row.approval && { ...fields, answerBy: isoDay(row.approval.answerBy) };
+
+/** The same for a card that shows its first picture. */
 export function toShownCurrent(
-  { row, fields }: Seen,
+  seen: Seen,
   covers: readonly ShownRecordPicture[],
 ): (ShownVersion & { answerBy: string; cover: ShownPicture | null }) | null {
-  if (!row.approval) return null;
-  const [cover = null] = shownPicturesIn(covers, row.id);
-  return { ...fields, answerBy: isoDay(row.approval.answerBy), cover };
+  const asked = toAsked(seen);
+  const [cover = null] = shownPicturesIn(covers, seen.row.id);
+  return asked && { ...asked, cover };
 }
 
 /** A card, as far as its place among the others goes. */
@@ -90,4 +96,20 @@ export function forTheFamily<Item extends Card>(items: readonly Item[]): Item[] 
     ...waiting.sort((a, b) => a.current.answerBy.localeCompare(b.current.answerBy)),
     ...others.sort((a, b) => b.changedAt.localeCompare(a.changedAt)),
   ];
+}
+
+/**
+ * The sample wedding is written by the demo's own login; its reader is told of the invented people instead: `who` of
+ * AMPM showed it, and who of the family answered.
+ */
+export function inTheSample<V extends Pick<ShownVersion, "shared" | "answer">>(
+  version: V,
+  { id, name }: Pick<TeamMemberRow, "id" | "name">,
+): V {
+  const { shared, answer } = version;
+  return {
+    ...version,
+    shared: { ...shared, by: { id, name } },
+    answer: answer && { ...answer, by: SAMPLE_DECIDER },
+  };
 }

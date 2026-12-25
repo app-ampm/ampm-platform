@@ -29,6 +29,7 @@ export const CLIENT_SECTIONS: { readonly [Name in keyof typeof screens]: ClientS
   WeddingDetailsScreen: "wedding",
   WeddingFunctionScreen: "wedding",
   WeddingInvitationScreen: "wedding",
+  WeddingMenuScreen: "wedding",
   WeddingPaymentScreen: "wedding",
   WeddingScreen: "wedding",
   WeddingVendorChoiceScreen: "wedding",

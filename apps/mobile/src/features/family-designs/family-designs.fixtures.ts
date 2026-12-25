@@ -10,6 +10,7 @@ import type {
 import { answered, APPROVAL, KABIR } from "../approvals/approvals.fixtures";
 import { onWedding, OWN_WEDDING, SANGEET } from "../own-weddings/own-weddings.fixtures";
 import { jsonResponse, ME_SUBSCRIBER, portalApi, type Handler } from "../portal/portal.fixtures";
+import { writingDown, type Sent } from "../portal/sent.fixtures";
 
 /*
  * Test fixtures for the designs a family was shown (CP-28, CP-29): a sangeet stage at its third version that waits for
@@ -168,10 +169,6 @@ export interface DesignsShown {
   readonly said?: readonly DesignComment[];
   readonly extra?: Readonly<Record<string, Handler>>;
 }
-export interface Sent {
-  readonly path: string;
-  readonly body: unknown;
-}
 
 const data =
   (value: unknown): Handler =>
@@ -199,27 +196,18 @@ const ofDesign = (
 ];
 
 /** The API of a family with designs to look at, and everything the screen sent to it. */
-export function familyDesignsApi({
+export const familyDesignsApi = ({
   me = onWedding(ME_SUBSCRIBER),
   designs = EVERY_DESIGN,
   said = SAID,
   extra = {},
-}: DesignsShown = {}): { readonly fetch: typeof fetch; readonly sent: readonly Sent[] } {
-  const sent: Sent[] = [];
-  const api = portalApi(me, {
-    "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
-    "GET /approvals": data({ items: [], nextCursor: null }),
-    [`GET ${DESIGNS_PATH}`]: data({ items: designs.map(listedDesign) }),
-    ...Object.fromEntries(designs.flatMap((design) => ofDesign(design, said))),
-    ...extra,
-  });
-  const writingDown: typeof fetch = (input, init) => {
-    if (init?.method === "POST") {
-      const url = input instanceof Request ? input.url : String(input);
-      const body: unknown = typeof init.body === "string" ? JSON.parse(init.body) : null;
-      sent.push({ path: new URL(url).pathname, body });
-    }
-    return api(input, init);
-  };
-  return { sent, fetch: writingDown };
-}
+}: DesignsShown = {}): { readonly fetch: typeof fetch; readonly sent: readonly Sent[] } =>
+  writingDown(
+    portalApi(me, {
+      "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
+      "GET /approvals": data({ items: [], nextCursor: null }),
+      [`GET ${DESIGNS_PATH}`]: data({ items: designs.map(listedDesign) }),
+      ...Object.fromEntries(designs.flatMap((design) => ofDesign(design, said))),
+      ...extra,
+    }),
+  );

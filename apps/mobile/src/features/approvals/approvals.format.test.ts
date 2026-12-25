@@ -4,6 +4,7 @@ import { FLOWERS_ASK, LINE_ID } from "../own-weddings/family-budget.fixtures";
 import { answered, APPROVAL, KABIR, LATER, SECOND_YES, YOU } from "./approvals.fixtures";
 import { STAGE } from "../family-designs/family-designs.fixtures";
 import { SUITE } from "../family-invitations/family-invitations.fixtures";
+import { familyMenuHref } from "../own-weddings/own-wedding.format";
 import { LUMEN, LUMEN_PRICE } from "../family-vendors/family-vendors.fixtures";
 import {
   alsoSeenBy,
@@ -152,8 +153,15 @@ describe("the tab and the home's card", () => {
       pathname: "/portal/proposals/[id]",
       params: { id: APPROVAL.recordId },
     });
-    const menu: ClientApproval = { ...APPROVAL, recordType: "menu_version" };
-    expect(approvalHref(menu)).toBeNull();
+    const contract: ClientApproval = { ...APPROVAL, recordType: "contract" };
+    expect(approvalHref(contract)).toBeNull();
+    expect(versionLine(contract)).toBe("Contract, version 3, from Ishaan");
+  });
+
+  it("opens a menu among the wedding's others (D-380)", () => {
+    const opens = { entityType: "menu", entityId: APPROVAL.recordId } as const;
+    const menu: ClientApproval = { ...APPROVAL, recordType: "menu_version", opens };
+    expect(approvalHref(menu)).toEqual(familyMenuHref(APPROVAL.wedding.id, APPROVAL.recordId));
     expect(versionLine(menu)).toBe("Menu, version 3, from Ishaan");
   });
 

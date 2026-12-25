@@ -10,6 +10,7 @@ export { WeddingDesignScreen } from "@/features/portal/wedding-design-screen";
 export { WeddingDetailsScreen } from "@/features/portal/wedding-details-screen";
 export { WeddingFunctionScreen } from "@/features/portal/wedding-function-screen";
 export { WeddingInvitationScreen } from "@/features/portal/wedding-invitation-screen";
+export { WeddingMenuScreen } from "@/features/portal/wedding-menu-screen";
 export { WeddingPaymentScreen } from "@/features/portal/wedding-payment-screen";
 export { WeddingScreen } from "@/features/portal/wedding-screen";
 export { WeddingVendorChoiceScreen } from "@/features/portal/wedding-vendor-choice-screen";

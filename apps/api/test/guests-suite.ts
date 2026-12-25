@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 
-import type { GuestInvitesInput, Household, HouseholdCreateInput } from "@ampm/core";
+import type { GuestInvitesInput, GuestSettings, Household, HouseholdCreateInput } from "@ampm/core";
 
 import type { AttendanceStatus } from "../src/generated/prisma/client.js";
 import { startFunctions, type FunctionsSuite } from "./functions-suite.js";
@@ -30,6 +30,8 @@ export interface GuestsSuite extends FunctionsSuite {
     functionId: string,
     status: AttendanceStatus,
   ): Promise<void>;
+  /** Lets the family read who comes to its wedding, or stops it (D-377), as the RSVP team unless told otherwise. */
+  showFamily(projectId: string, isShownToFamily?: boolean, subject?: string): Promise<void>;
   /** Asks guests to functions and takes them off, as the RSVP team unless told otherwise. */
   invite(projectId: string, body: GuestInvitesInput, subject?: string): Response;
 }
@@ -67,6 +69,11 @@ export async function startGuests(tag: string): Promise<GuestsSuite> {
         data: [rsvp, ...team].map(({ userId }) => ({ ...place, userId })),
       });
       return projectId;
+    },
+    showFamily: async (projectId, isShownToFamily = true, subject = rsvp.subject) => {
+      const { data } = (await on(subject, "get", projectId, "/guest-settings")).body;
+      const next = { ...(data as GuestSettings), isShownToFamily };
+      expect((await on(subject, "put", projectId, "/guest-settings", next)).status).toBe(200);
     },
     household: async (projectId, extra = {}) => {
       const body = { name: "Sen family", side: "bride", guests: [{ firstName: "Asha" }], ...extra };

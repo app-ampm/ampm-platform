@@ -35,6 +35,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { FunctionDesigns } from "../family-designs/function-designs";
+import { FunctionMenus } from "../family-menus/function-menus";
 import { AskForAChange } from "./ask-for-a-change";
 import { FamilyFunctionDetails } from "./family-function-details";
 import { FamilyProgramme } from "./family-programme";
@@ -129,6 +130,14 @@ const KeepIt = ({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "fn">) 
   />
 );
 
+/** What they were shown for it: its designs, and what is served. */
+const FunctionShown = (of: { readonly projectId: string; readonly functionId: string }) => (
+  <>
+    <FunctionDesigns {...of} />
+    <FunctionMenus {...of} />
+  </>
+);
+
 function DeskFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
   return (
     <Screen
@@ -149,7 +158,7 @@ function DeskFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
             <Panel title="Good to know">
               <FamilyFunctionDetails fn={fn} hasGuests />
             </Panel>
-            <FunctionDesigns projectId={projectId} functionId={fn.id} />
+            <FunctionShown projectId={projectId} functionId={fn.id} />
           </Stack>
         </Columns>
       )}
@@ -227,7 +236,7 @@ function PhoneFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
       ) : (
         <PhoneDetails {...{ projectId, fn }} />
       )}
-      {isOff(fn) ? null : <FunctionDesigns projectId={projectId} functionId={fn.id} />}
+      {isOff(fn) ? null : <FunctionShown projectId={projectId} functionId={fn.id} />}
       <AskForAChange projectId={projectId} fn={fn} className="self-stretch" />
     </PicturePage>
   );
@@ -242,8 +251,8 @@ export interface FamilyFunctionScreenProps {
 /**
  * One function of the family's wedding (CP-23, App-Function and Portal-Function, D-316): when and where, how it
  * goes hour by hour, what to wear, and the way to ask for a change. The team's notes and the lines not shared
- * yet are never sent. What is designed for it stands on it too (D-337), and it can be printed or kept in a calendar
- * (D-339); its menu and vendors join later.
+ * yet are never sent. What is designed for it (D-337) and served at it (D-380) stands on it too, and it can be printed
+ * or kept in a calendar (D-339); its vendors join later.
  *
  *   <FamilyFunctionScreen projectId={projectId} functionId={functionId} tabBar={<AppTabBar />} />
  */
