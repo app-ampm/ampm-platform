@@ -7,6 +7,11 @@ import type { IconShape } from "@ampm/ui/styles";
 export const formOutlines = {
   "chevron-right": [["path", { d: "m9 18 6-6-6-6" }]],
   circle: [["circle", { cx: "12", cy: "12", r: "10" }]],
+  download: [
+    ["path", { d: "M12 15V3" }],
+    ["path", { d: "m7 10 5 5 5-5" }],
+    ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
+  ],
   image: [
     ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }],
     ["circle", { cx: "9", cy: "9", r: "2" }],
@@ -24,6 +29,11 @@ export const formOutlines = {
   plus: [
     ["path", { d: "M5 12h14" }],
     ["path", { d: "M12 5v14" }],
+  ],
+  utensils: [
+    ["path", { d: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" }],
+    ["path", { d: "M7 2v20" }],
+    ["path", { d: "M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" }],
   ],
   upload: [
     ["path", { d: "M12 3v12" }],

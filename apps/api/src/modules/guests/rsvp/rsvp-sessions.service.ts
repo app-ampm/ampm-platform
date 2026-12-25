@@ -67,11 +67,26 @@ export class RsvpSessions {
     header: string | undefined,
     needs: { readonly needsYes: boolean },
   ): Promise<GuestAtWork> {
-    const now = new Date();
     const token = guestSessionTokenFrom(header);
     if (token === null) throw rsvpSessionError("no_session");
+    return this.admit({ sessionTokenHash: hashGuestSession(token) }, needs);
+  }
+
+  /**
+   * The guest of a session AMPM names itself, in the address of a file it signed (`RsvpFiles`): refused as their own
+   * requests are once the session, the link or the household is gone.
+   */
+  resume(id: string): Promise<GuestAtWork> {
+    return this.admit({ id }, { needsYes: true });
+  }
+
+  private async admit(
+    which: { readonly id: string } | { readonly sessionTokenHash: string },
+    needs: { readonly needsYes: boolean },
+  ): Promise<GuestAtWork> {
+    const now = new Date();
     const row = await this.prisma.guestSession.findUnique({
-      where: { sessionTokenHash: hashGuestSession(token), deletedAt: null },
+      where: { ...which, deletedAt: null },
       select: SESSION,
     });
     if (row === null) throw rsvpSessionError("no_session");

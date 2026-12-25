@@ -32,6 +32,8 @@ const OWN = {
       lastName: true,
       ageBand: true,
       dietaryPreference: true,
+      isGroupPrimary: true,
+      email: true,
       source: true,
       attendance: {
         where: { deletedAt: null, isInvited: true, weddingFunction: STANDING },
@@ -74,13 +76,15 @@ export class RsvpHouseholds {
     const added = row.guests.filter(({ source }) => source === "self_added").length;
     return {
       name: row.name,
-      guests: row.guests.map(({ attendance, source: _source, ...guest }) => ({
-        ...guest,
-        answers: attendance.map(({ status, weddingFunction }) => ({
-          functionId: weddingFunction.id,
-          isComing: COMING[status],
-        })),
-      })),
+      guests: row.guests.map(
+        ({ id, firstName, lastName, ageBand, dietaryPreference, attendance }) => ({
+          ...{ id, firstName, lastName, ageBand, dietaryPreference },
+          answers: attendance.map(({ status, weddingFunction }) => ({
+            functionId: weddingFunction.id,
+            isComing: COMING[status],
+          })),
+        }),
+      ),
       functions: functions
         .sort(bySoonest)
         .map(({ id, name, functionDate, startTime, functionType }) => ({
@@ -91,6 +95,7 @@ export class RsvpHouseholds {
           startTime: startTime && clockTime(startTime),
         })),
       mayAdd: Math.max(0, row.maxAdditionalGuests - added),
+      canEmail: row.guests.some(({ isGroupPrimary, email }) => isGroupPrimary && email !== null),
       sentAt: row.replies[0]?.submittedAt.toISOString() ?? null,
       wedding: rsvpWeddingOf(link),
       contact: rsvpContactOf(link),

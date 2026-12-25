@@ -1,16 +1,19 @@
-import { indiaDate, type ClientFunctionDetail } from "@ampm/core";
+import { indiaDate } from "@ampm/core";
 
 import { writeCalendar, type CalendarEvent } from "../../../calendar/calendar-file.js";
 import { calendarWhen } from "../../../calendar/calendar-when.js";
-import { aboutOf, lineTime, whereOf } from "./programme-words.js";
 import type { ProgrammeOf } from "./programme-sheet.js";
+import { aboutOf, lineTime, whereOf, type ProgrammeFunction } from "./programme-words.js";
 
-const toEvent = (fn: ClientFunctionDetail, wedding: string): CalendarEvent => ({
+const toEvent = (fn: ProgrammeFunction, wedding: string): CalendarEvent => ({
   id: `${fn.id}@ampm`,
   title: `${fn.name}, ${wedding}`,
   when: calendarWhen({ day: fn.functionDate, time: fn.startTime, until: fn.endTime }),
   place: whereOf(fn),
-  notes: [...aboutOf(fn), ...fn.programme.map((line) => `${lineTime(line)}: ${line.title}`)],
+  notes: [
+    ...aboutOf(fn),
+    ...(fn.programme ?? []).map((line) => `${lineTime(line)}: ${line.title}`),
+  ],
   isCertain: fn.status === "confirmed",
 });
 

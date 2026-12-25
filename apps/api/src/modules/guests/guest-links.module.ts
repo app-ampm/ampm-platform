@@ -25,11 +25,13 @@ import { RsvpStanding } from "./rsvp/rsvp-standing.service.js";
 import { ConfirmedGuestGuard, RsvpSessionGuard } from "./rsvp/rsvp-session.guard.js";
 import { RsvpSessions } from "./rsvp/rsvp-sessions.service.js";
 import { RsvpController } from "./rsvp/rsvp.controller.js";
+import { RsvpFilesController } from "./rsvp/rsvp-files.controller.js";
+import { RsvpFiles } from "./rsvp/rsvp-files.service.js";
 import { RsvpRepository } from "./rsvp/rsvp.repository.js";
 import { Rsvp } from "./rsvp/rsvp.service.js";
 
 /**
- * How guests answer for themselves (module J, phase 3 slices 2a and 2b, D-364, D-365), behind the guest list's switch: the links the
+ * How guests answer for themselves (module J, phase 3, D-364, D-365, D-369), behind the guest list's switch: the links the
  * team hands out, a guest's own pages, which are public, and whoever they leave for the RSVP team to look at. It owns
  * `rsvp_tokens`, `guest_sessions` and `guest_support_requests`; the people are the guests module's.
  */
@@ -43,7 +45,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     ProjectsModule,
     GuestsModule,
   ],
-  controllers: [GuestLinksController, GuestHelpController, RsvpController],
+  controllers: [GuestLinksController, GuestHelpController, RsvpController, RsvpFilesController],
   providers: [
     GuestsFeatureGuard,
     GuestLinksRepository,
@@ -62,6 +64,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     RsvpStanding,
     RsvpReplies,
     RsvpAsks,
+    RsvpFiles,
     Rsvp,
   ],
 })

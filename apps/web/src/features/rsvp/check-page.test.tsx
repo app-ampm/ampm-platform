@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import { RSVP_REPLY_REFUSAL_MESSAGES, type RsvpReplyRefusal } from "@ampm/core";
+import { buttonNamed, press, type Mounted } from "@ampm/web-forms/testing";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { RsvpCheckPage } from "./check-page";
+import { EMPTY_DRAFT, withAnswer, withFood, withNeeds, type RsvpDraft } from "./rsvp-draft";
+import {
+  answering,
+  HOUSEHOLD,
+  keptDraft,
+  MEHENDI,
+  open,
+  OPEN,
+  refusal,
+  ROHAN,
+  SESSION,
+  settle,
+  signedIn,
+} from "./rsvp.test-utils";
+
+/* GR-06, the whole reply and the one press that sends it (AC-10.1, AC-10.13, AC-26.1; D-369). */
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+let page: Mounted | null = null;
+const words = () => page?.host.textContent ?? "";
+const pressed = async (name: string) => {
+  if (page === null) throw new Error("No page");
+  await press(buttonNamed(page.host, name));
+  await settle();
+};
+
+afterEach(() => {
+  page?.unmount();
+  page = null;
+  window.sessionStorage.clear();
+  router.push.mockClear();
+  router.replace.mockClear();
+  vi.unstubAllGlobals();
+});
+
+const off = { guestId: ROHAN, functionId: MEHENDI, isComing: false };
+const ANSWERED = withNeeds(withFood(withAnswer(EMPTY_DRAFT, off), ROHAN, "jain"), ROHAN, {
+  allergies: "Peanuts",
+  help: "A wheelchair",
+});
+const SENT = { ...HOUSEHOLD, sentAt: "2027-01-12T10:00:00.000Z" };
+const API = { "/rsvp/open": OPEN, "/rsvp/household": HOUSEHOLD, "/rsvp/reply": SENT };
+const opened = async (draft: RsvpDraft = ANSWERED, api: object = API) => {
+  signedIn(true, draft);
+  const calls = answering({ ...api });
+  page = await open(RsvpCheckPage, "");
+  return calls;
+};
+const refusedAs = (reason: RsvpReplyRefusal) =>
+  refusal({
+    status: 409,
+    code: "conflict",
+    message: RSVP_REPLY_REFUSAL_MESSAGES[reason],
+    details: [{ path: "reason", message: reason }],
+  });
+
+describe("the reply before it is sent", () => {
+  it("says every answer in words, not by colour alone", async () => {
+    await opened();
+    expect(words()).toContain(
+      "RohanJainNot coming to MehendiAllergies: PeanutsNeeds: A wheelchair",
+    );
+    expect(words()).toContain("MeeraNot coming");
+    expect(words()).toContain("Once sent, only the RSVP team can change it.");
+    const edits = [...(page?.host.querySelectorAll("a") ?? [])].filter((link) =>
+      link.textContent?.endsWith("Edit"),
+    );
+    expect(edits.map((edit) => [edit.textContent, edit.getAttribute("href")])).toEqual([
+      ["Who’s coming to whatEdit", "/rsvp/coming"],
+      ["What everyone eatsEdit", "/rsvp/meals"],
+    ]);
+  });
+
+  it("goes back for whoever hasn’t said what they eat", async () => {
+    await opened(EMPTY_DRAFT);
+    expect(router.replace).toHaveBeenCalledWith("/rsvp/meals");
+  });
+});
+
+describe("sending it", () => {
+  it("sends it with the guest’s own session, empties the answers and leads to the thank you", async () => {
+    const calls = await opened();
+    await pressed("Send our reply");
+    const [reply] = calls.filter(({ path }) => path === "/rsvp/reply");
+    expect(reply?.bearer).toBe(`Bearer ${SESSION}`);
+    expect(reply?.body).toMatchObject({
+      sendId: expect.stringMatching(/^[0-9a-f-]{36}$/u),
+      guests: [{ id: ROHAN, dietaryPreference: "jain", allergiesText: "Peanuts" }, {}],
+      added: [],
+    });
+    expect(keptDraft()).toEqual(EMPTY_DRAFT);
+    expect(router.replace).toHaveBeenCalledWith("/rsvp/done");
+  });
+
+  it("is the same reply when it is sent again over a bad line (AC-26.1)", async () => {
+    const calls = await opened(ANSWERED, { ...API, "/rsvp/reply": "offline" });
+    await pressed("Send our reply");
+    expect(words()).toContain("You’re offline, or the line is bad. Try again.");
+    await pressed("Send our reply");
+    const ids = calls
+      .filter(({ path }) => path === "/rsvp/reply")
+      .map(({ body }) => (body as { sendId: string }).sendId);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(1);
+    expect(keptDraft()).toMatchObject({ food: { [ROHAN]: "jain" }, sendId: ids[0] });
+  });
+
+  it("reads the household again when the invitation has changed, and says so", async () => {
+    const calls = await opened(ANSWERED, { ...API, "/rsvp/reply": refusedAs("changed") });
+    await pressed("Send our reply");
+    expect(words()).toContain(RSVP_REPLY_REFUSAL_MESSAGES.changed);
+    expect(calls.filter(({ path }) => path === "/rsvp/household")).toHaveLength(2);
+    expect(keptDraft().food).toEqual({ [ROHAN]: "jain" });
+  });
+
+  it("offers to open the page again when AMPM’s words are newer", async () => {
+    await opened(ANSWERED, { ...API, "/rsvp/reply": refusedAs("notice") });
+    await pressed("Send our reply");
+    expect(words()).toContain(RSVP_REPLY_REFUSAL_MESSAGES.notice);
+    expect(buttonNamed(page?.host as HTMLElement, "Open the page again")).toBeTruthy();
+  });
+
+  it("waits as long as the API says, after too many tries", async () => {
+    const tooMany = { status: 429, code: "rate_limited", message: "Wait.", retryAfter: 42 };
+    await opened(ANSWERED, { ...API, "/rsvp/reply": refusal(tooMany) });
+    await pressed("Send our reply");
+    expect(words()).toMatch(/Try again in 0:4[12]/u);
+  });
+});

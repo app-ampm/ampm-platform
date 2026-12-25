@@ -1577,7 +1577,8 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **States.** Allowance exhausted: the add button is absent (not disabled) and a line says to contact the family.
 **Rules.** Other households never appear; added members are capped server-side (A-7).
 **As decided (2a, D-364).** Before anything else of the household is shown, the guest says "Yes, that's us" or "That's not us"; the second ends the session and asks the team.
-**As built (2c, D-367).** `/rsvp/household`, from the board Rsvp-2-Household. A household's own link asks only "Is this you?"; a link that many hold asks for a name and a number first, and changing either lets go of the household found. The card shows the household's name and how many it is, without the board's initials: nobody is named before the yes. Not found and "That's not us" end on one and the same page (AC-10.12). Six steps are counted, as the journey comes with 6b; WhatsApp's opt-in and adding somebody are not here.
+**As built (2c, D-367).** `/rsvp/household`, from the board Rsvp-2-Household. A household's own link asks only "Is this you?"; a link that many hold asks for a name and a number first, and changing either lets go of the household found. The card shows the household's name and how many it is, without the board's initials: nobody is named before the yes. Not found and "That's not us" end on one and the same page (AC-10.12). Six steps are counted, as the journey comes with 6b; WhatsApp's opt-in is not here.
+**As built (2d, D-369).** Somebody is added on GR-03, under who is coming, where they are answered for at once: a name, and adult, child or infant. A line says how many more the household can bring; one that can bring nobody sees nothing of it, and one that is full reads whom to call. They are asked to everything the household is asked to, and can be taken off again until the reply is sent.
 **Phase and references.** 3 · A-7 (Q7).
 
 ### GR-03 Attendance
@@ -1589,7 +1590,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **States.** A member not invited to a function has no row for it.
 **Rules.** Tentative is stored as tentative, never as attending (data-model §12).
 **As decided (2b, D-365).** A guest answers yes or no. "Maybe" is the team's own note, and to the guest it is a question not answered yet.
-**As built (2c, D-367).** `/rsvp/coming`, from the boards Rsvp-3-Coming and Rsvp-Laptop: on a phone a card for each person with an arch for each function they are asked to, at a desk a table. Everybody starts as coming but for what AMPM was told already, and a press changes one answer; the check before sending (GR-06) shows them all again. The phone also says when each function is, which the board does not. A household whose reply is sent sees that, with the RSVP team's number.
+**As built (2c, D-367).** `/rsvp/coming`, from the boards Rsvp-3-Coming and Rsvp-Laptop: on a phone a card for each person with an arch for each function they are asked to, at a desk a table. Everybody starts as coming but for what AMPM was told already, and a press changes one answer; the check before sending (GR-06) shows them all again. The phone also says when each function is, which the board does not. A household whose reply is sent goes to GR-07 instead.
 **Phase and references.** 3 · A-7.
 
 ```text
@@ -1620,6 +1621,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue (dietary preference required for attending members; the rest optional, BIZ rule 7).
 **Rules.** Sensitive fields are never shown back to anyone outside the permitted classes (permission-matrix §4).
 **As decided (2b, D-365).** Food, allergies and needs, without special requests. What AMPM knows of an allergy is not shown on the page; what the guest writes is added to it and never replaces it.
+**As built (2d, D-369).** `/rsvp/meals`, from the board Rsvp-4-Meals: a card for each person who comes to anything, with the six kinds of food the platform keeps (the board has three) and a way to add an allergy or need, which then stands on gold beside the name. "Other" opens those words. Everybody who comes needs a food; what is missing is said on the card, and focus goes to the first. A household where nobody comes skips the page. The foot says that the family never sees allergies or needs.
 **Phase and references.** 3 · GP-24 (Q7).
 
 ### GR-05 Travel and accommodation
@@ -1640,6 +1642,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Submit.
 **Rules.** Submission is atomic; a failure keeps the draft.
 **As decided (2b, D-365).** A household sends its reply once. When the invitation has changed since the page was opened, nothing is written and the page shows it again.
+**As built (2d, D-369).** `/rsvp/check`, from the board Rsvp-6-Review: a row for each person with their food, what they are not coming to and what they need in words, and an arch for each function, pale where they don't come; under it the ways back to both steps. The page says "Once sent, only the RSVP team can change it." and has a way to ask the team first. Sending the same answers again is the same reply, over a refresh too; a refusal keeps every answer.
 **Phase and references.** 3.
 
 ### GR-07 Confirmation
@@ -1649,6 +1652,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `rsvp_tokens.expires_at`, project contact configuration, `functions`.
 **Actions.** Update response (reopens the wizard); Add to calendar; Need help.
 **As decided (2b, D-365).** There is no "Update response" (Q7): the page shows what was sent, and a change is asked for on GR-09.
+**As built (2d, D-369).** `/rsvp/done`, from the board Rsvp-7-Done: the peacock, how many are on the list, an arch for each function somebody comes to with its day and time, those days for the phone's calendar or as a PDF, and what was sent. The files say when and where; how a function goes, line by line, is not in them. Allergies and needs are not shown again. The board's "We've sent a copy on WhatsApp" waits for a provider. A household where nobody comes is thanked, over the place's own scene and without the days. If the reply was sent from another device, the page says that what was changed on this one wasn't sent.
 **Phase and references.** 3.
 
 ### GR-08 Link unavailable
@@ -1668,6 +1672,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `guest_support_requests`.
 **Rules.** Dietary, accessibility and complaint types are treated as sensitive on the staff side (permission-matrix §4).
 **As decided (2b, D-365).** One message and how to hear back (WhatsApp, a call or email), on the main contact's own number or address. After the reply it is a correction, before it a question.
+**As built (2d, D-369).** `/rsvp/ask`, from the board Rsvp-Correction, reached from GR-06 and GR-07. Email is offered only where the family gave an address. The message stays in the tab until it is sent, and the page then says how the team will answer.
 **Phase and references.** 3.
 
 ---

@@ -30,6 +30,14 @@ export const longDay = (date: string, locale: string): string =>
     .format(day(date))
     .replaceAll(",", "");
 
+/** "Fri 12". */
+export const shortDay = (date: string, locale: string): string =>
+  `${formatter(locale, { weekday: "short" }).format(day(date))} ${day(date).getUTCDate()}`;
+
+/** "4 pm"; null while it is to come. */
+export const shortTime = (startTime: string | null): string | null =>
+  startTime === null ? null : spokenTime(startTime);
+
 /**
  * When a function starts, as short as a column's head: "Fri 12, 4 pm"; the day alone while its time is to come.
  *
@@ -40,11 +48,18 @@ export function dayAndTime(
   { date, startTime }: { readonly date: string; readonly startTime: string | null },
   locale: string,
 ): string {
-  const weekday = formatter(locale, { weekday: "short" }).format(day(date));
-  const short = `${weekday} ${day(date).getUTCDate()}`;
-  return startTime === null ? short : `${short}, ${spokenTime(startTime)}`;
+  return [shortDay(date, locale), shortTime(startTime)].filter((part) => part !== null).join(", ");
 }
 
 /** "Raj Niwas Palace, Udaipur", or as much of it as is known. */
 export const placeOf = ({ hotel, city }: Pick<RsvpWedding, "hotel" | "city">): string =>
   [hotel, city].filter((part) => part !== null).join(", ");
+
+/**
+ * Names in a sentence: "Mehendi, Haldi and Sangeet".
+ *
+ * @example
+ * listed(["Mehendi", "Haldi"], "en-IN"); // "Mehendi and Haldi"
+ */
+export const listed = (names: readonly string[], locale: string): string =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(names);

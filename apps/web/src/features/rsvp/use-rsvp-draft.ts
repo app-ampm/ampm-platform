@@ -17,6 +17,8 @@ export interface RsvpDrafting {
   readonly draft: RsvpDraft;
   /** Reads what the tab kept from before a refresh, once the link is taken. */
   readonly load: (storage: SessionStore | null) => void;
+  /** Changes it with one of the steps of `rsvp-draft.ts`: `edit((from) => withFood(from, id, "jain"))`. */
+  readonly edit: (step: (from: RsvpDraft) => RsvpDraft) => void;
   readonly setWho: (who: Who) => void;
   readonly answer: (answer: ComingAnswer) => void;
 }
@@ -35,8 +37,9 @@ export function useRsvpDraft(): RsvpDrafting {
     latest.current = next;
     setDraft(next);
   }, []);
-  const change = useCallback(
-    (next: RsvpDraft) => {
+  const edit = useCallback(
+    (step: (from: RsvpDraft) => RsvpDraft) => {
+      const next = step(latest.current);
       put(next);
       keepDraft(storage.current, next);
     },
@@ -49,10 +52,7 @@ export function useRsvpDraft(): RsvpDrafting {
     },
     [put],
   );
-  const setWho = useCallback((who: Who) => change({ ...latest.current, who }), [change]);
-  const answer = useCallback(
-    (one: ComingAnswer) => change(withAnswer(latest.current, one)),
-    [change],
-  );
-  return { draft, load, setWho, answer };
+  const setWho = useCallback((who: Who) => edit((from) => ({ ...from, who })), [edit]);
+  const answer = useCallback((one: ComingAnswer) => edit((from) => withAnswer(from, one)), [edit]);
+  return { draft, load, edit, setWho, answer };
 }

@@ -76,7 +76,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** GU; RG (a).
 - **Steps.** Submit a response; reopen the link and attempt to change it; submit a correction request; RG applies the correction.
 - **Expected.** The reopened link shows the submitted summary and no editable fields, and a second reply is refused (409); the correction request creates a `guest_support_requests` row of type correction with the household known, which the team marks as sorted; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
-- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`; the page with slice 2d.
+- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, and the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369).
 
 #### AC-17.9 Mobile OTP sign-in for prospects and clients
 - **Type and priority.** End to end, P1, Phase 1, automated.
@@ -802,7 +802,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Preconditions.** Household whose members are each invited to some of its functions; its link opened and confirmed.
 - **Steps.** Open the link; continue through GR-01 to GR-06; submit.
 - **Expected.** A guest session bound to the household; one `guest_function_attendance` row per member per invited function (upsert on the unique pair); one `rsvp_responses` snapshot with the answers as ids, the notice's version, the link and the page's mark of the sending; GR-07 shows the summary; audit event written with the guest as `guest_token`. A reply that leaves out a member or a function, or names one the page did not show, is refused whole.
-- **References.** Flow 7; GR-01 to GR-07; A-7, P-4 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`; the pages with slices 2c and 2d.
+- **References.** Flow 7; GR-01 to GR-07; A-7, P-4 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, and from the link to GR-07 in `apps/web/e2e/rsvp-reply.spec.ts` (D-369).
 
 #### AC-10.2 Assisted entry writes the same rows
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -823,7 +823,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** GU.
 - **Steps.** With `max_additional_guests` 1, add one member; attempt a second.
 - **Expected.** Two in one reply return 403 and write nothing, even if the control is hidden; one creates a guest with `source` self_added and an answer for every function the household is asked to; the client never sees other households.
-- **References.** GR-02; A-7; D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`.
+- **References.** GR-02, GR-03; A-7; D-365, D-369. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, `apps/web/e2e/rsvp-reply.spec.ts` and `apps/web/src/features/rsvp/coming-page.test.tsx`.
 
 #### AC-10.5 Expired or revoked token
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -1375,13 +1375,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 1 and 3, automated.
 - **Steps.** Double-click submit on PUB-06, CP-07 and GR-06; replay the same request with the same idempotency key.
 - **Expected.** One lead, one set of enquiries, one submission; the replay returns the original result.
-- **References.** PUB-06, CP-07, GR-06; wireframes §1 conventions; D-365 (GR-06: the page's own mark of the sending, in `apps/api/test/rsvp-reply-races.e2e-spec.ts`).
+- **References.** PUB-06, CP-07, GR-06; wireframes §1 conventions; D-365 (GR-06: the page's own mark of the sending, in `apps/api/test/rsvp-reply-races.e2e-spec.ts` and `apps/web/src/features/rsvp/check-page.test.tsx`).
 
 #### AC-26.2 Draft recovery after refresh
 - **Type and priority.** End to end, P2, Phase 1 and 3, automated.
 - **Steps.** Fill two steps of CP-07 and GR-03; refresh; return.
 - **Expected.** Entered values restored; the draft is cleared after submission.
-- **References.** T3 template autosave; GR-02, GR-03 (D-367). The guest's part is automated in `apps/web/e2e/rsvp.spec.ts` and `apps/web/src/features/rsvp/coming-page.test.tsx`; clearing it after the reply comes with slice 2d.
+- **References.** T3 template autosave; GR-02 to GR-04, GR-06 (D-367, D-369). The guest's part is automated in `apps/web/e2e/rsvp.spec.ts`, `apps/web/e2e/rsvp-reply.spec.ts` and `apps/web/src/features/rsvp/`: the answers go once the reply is sent.
 
 #### AC-26.3 Errors name the field and keep input
 - **Type and priority.** End to end, P1, Phase 1, automated.
