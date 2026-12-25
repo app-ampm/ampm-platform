@@ -2095,7 +2095,6 @@ erDiagram
     wedding_projects ||--o{ room_blocks : holds
     hotels ||--o{ room_blocks : at
     hotel_room_categories ||--o{ room_blocks : of_category
-    contracts |o--o{ room_blocks : under
     room_blocks ||--o{ room_allocations : fills
     room_allocations ||--o{ room_allocation_occupants : houses
     guests ||--o{ room_allocation_occupants : stays_in
@@ -2114,16 +2113,15 @@ erDiagram
         uuid project_id FK
         uuid hotel_id FK
         uuid room_category_id FK
-        date date_from
-        date date_to
+        date date_from "the first night"
+        date date_to "the morning they leave"
         int rooms_blocked
         int rooms_released
-        date release_deadline
-        decimal internal_rate_amount "RESTRICTED (A-4)"
+        date release_deadline "nullable"
+        datetime release_reminded_at "nullable"
+        decimal internal_rate_amount "RESTRICTED (A-4), nullable"
         decimal client_rate_amount "CLIENT, nullable"
-        string currency
-        string status "enum requested / held / contracted / partially_released / released / closed"
-        uuid contract_id FK
+        string status "enum requested / held / contracted"
         text internal_notes "RESTRICTED"
     }
     room_allocations {
@@ -2224,6 +2222,7 @@ erDiagram
 
 Notes:
 
+- **Rooms held, built as (phase 3 slice 5a, D-382).** `room_blocks`, migration `20270211000000_room_blocks` (expand only). A row is so many rooms of one kind at one hotel of the wedding, which the database checks with a key on `project_hotels`; the hotel is always the one its category is of. `status` says how far the hotel has gone. That some or all of them went back is read from `rooms_blocked` and `rooms_released`, and that they are over from the dates, so neither is a status of its own. Changed from the draft: no currency (AMPM works in rupees), and no contract, which the wedding's own contracts have. `release_reminded_at` is when the team was told that the deadline is near, and is emptied when the deadline changes. The database refuses no nights at all, more given back than held, a deadline after the first night and a rate below zero. A row is never deleted: giving all of them back leaves the record. Rooms are counted by night (`fullestNight` in core), since two rows for other nights are not twice as many rooms.
 - **Blocks before allocations** (GP-11). A `room_allocations` row that references a block is validated against `rooms_blocked - rooms_released` for its dates. Ad hoc rooms (no block) are allowed but flagged in the rooming report.
 - **Change history** for room allocations (SPEC §7) comes from `audit_events`; no separate history table.
 - **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments` joined to `transfer_passengers` and `room_allocation_occupants`.

@@ -115,6 +115,12 @@ export const weddingMenusHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** The rooms its hotels hold for a wedding: its tab of the page. */
+export const weddingRoomsHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/rooms",
+  params: { projectId },
+});
+
 /** One menu of a wedding, on a page of its own. */
 export const weddingMenuHref = (projectId: string, menuId: string): Href => ({
   pathname: "/weddings/[projectId]/menus/[menuId]",

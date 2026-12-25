@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
+| K — Rooms, travel and transport | 9 | 92 | 44 | 43 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **136** | **1501** | **589** | **628** | **156** |
+| **Total** | **136** | **1500** | **588** | **627** | **156** |
 
-Fields by visibility class: INTERNAL 653, CLIENT 595, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 653, CLIENT 594, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2020,25 +2020,24 @@ Created at stage: **RSVP / live** · Default editor: GU asks; RG (a); HL (a); PM
 
 ### `room_blocks`
 
-Created at stage: **Planning** · Default editor: HT; PM (a); SA · Default visibility: CLIENT · Assumptions: A-19 (Q19), GP-11, A-4 (Q4)
+Created at stage: **Planning** · Default editor: HT; PM (a); SA · Default visibility: CLIENT · Assumptions: A-19 (Q19), GP-11, A-4 (Q4), D-382
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `project_id` (FK) | references wedding_projects |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `hotel_id` (FK) | references hotels |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `room_category_id` (FK) | references hotel_room_categories |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `date_from` | date |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `date_to` | date; not before date_from |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `rooms_blocked` | integer, 1 or more; not more than the category room_count |  | HT; PM (a); SA | CLIENT | At creation | — |
+| `hotel_id` (FK) | references hotels |  | System | CLIENT | At creation | The hotel its category is of, one of the wedding's |
+| `room_category_id` (FK) | a live category of one of the wedding's hotels |  | HT; PM (a); SA | CLIENT | At creation | — |
+| `date_from` | date; the first night |  | HT; PM (a); SA | CLIENT | At creation | — |
+| `date_to` | date; after date_from, 60 nights at most |  | HT; PM (a); SA | CLIENT | At creation | — |
+| `rooms_blocked` | integer, 1 to 2,000; the page says how many the hotel has |  | HT; PM (a); SA | CLIENT | At creation | — |
 | `rooms_released` | integer, 0 or more; not more than rooms_blocked |  | HT; PM (a); SA | CLIENT | Optional | Allocations validated against blocked minus released |
-| `release_deadline` | date |  | HT; PM (a); SA | CLIENT | Optional | Reminder to HT and PM (a) before the deadline |
-| `internal_rate_amount` | numeric(14,2), 0 or more; (A-4) |  | HT; PM (a); SA | RESTRICTED-FINANCE | Optional | — |
-| `client_rate_amount` | numeric(14,2), 0 or more; nullable |  | HT; PM (a); SA | CLIENT | Optional | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | HT; PM (a); SA | CLIENT | At creation | — |
-| `status` | one of the listed options | requested, held, contracted, partially_released, released, closed | HT; PM (a); SA | CLIENT | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
-| `contract_id` (FK) | references contracts |  | HT; PM (a); SA | INTERNAL | Optional | — |
-| `internal_notes` | text, up to 10,000 characters |  | HT; PM (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `release_deadline` | date; not after date_from |  | HT; PM (a); SA | CLIENT | Optional | The lead of the wedding and HT are told once, rooms.release days before |
+| `release_reminded_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When they were told; emptied when the deadline changes |
+| `internal_rate_amount` | rupees, 0 or more; read and written on its own |  | HT; SA | RESTRICTED-FINANCE | Optional | — |
+| `client_rate_amount` | rupees a room a night, 0 or more |  | HT; PM (a); SA | CLIENT | Optional | — |
+| `status` | one of the listed options | requested, held, contracted | HT; PM (a); SA | CLIENT | At creation | Per §7; what went back is read from the numbers |
+| `internal_notes` | string, up to 2,000 characters |  | HT; PM (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `room_allocations`
 

@@ -14,6 +14,7 @@ import { reconciliationPolicy } from "./payment-reconciliation.js";
 import { paymentRemindersPolicy } from "./payment-reminders.js";
 import { marginTargetPolicy } from "./report-costs.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
+import { roomReleasePolicy } from "./room-blocks.js";
 import { serviceKey } from "./service-agreements.js";
 import { vendorAvailabilityPolicy } from "./vendor-availability.js";
 import { vendorConfirmationPolicy } from "./wedding-late.js";
@@ -279,6 +280,8 @@ export const CONFIG_REGISTRY = {
   "guests.tiers": entry(guestTiers, { options: ["VIP", "Family", "Friends"] }),
   // D-375 (U-5): when homes that have not answered are reminded, and when somebody calls them.
   "guests.reminders": entry(guestRemindersPolicy, guestRemindersPolicy.parse({})),
+  // D-382: how long before rooms go back to a hotel the wedding's team is told.
+  "rooms.release": entry(roomReleasePolicy, roomReleasePolicy.parse({})),
   // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
   "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
 };

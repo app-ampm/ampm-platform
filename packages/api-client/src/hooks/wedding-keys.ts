@@ -4,3 +4,6 @@ export const WEDDINGS_PATH = "/projects-admin/weddings";
 export const WEDDINGS_QUERY_KEY = ["projects-admin", "weddings"] as const;
 /** What the create screen asks; outside WEDDINGS_QUERY_KEY, since an edit to a wedding changes none of it. */
 export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as const;
+/** The rooms a wedding's hotels hold for it: read again too when those hotels change. */
+export const roomBlocksKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "room-blocks"] as const;

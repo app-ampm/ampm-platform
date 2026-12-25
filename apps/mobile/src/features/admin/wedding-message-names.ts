@@ -119,6 +119,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Guest given to someone",
     when: "When one of the team gives a guest who needs help to somebody else, to that person",
   },
+  "rooms.release_near": {
+    name: "Rooms go back soon",
+    when: "A few days before rooms go back to a hotel, to whoever runs the wedding and the Hotel team",
+  },
   "guest.replied_late": {
     name: "Reply after the last day",
     when: "When a guest replies after the wedding’s last day to answer, to its RSVP team, at most once an hour",

@@ -11,7 +11,7 @@ import {
 import { useApiClient } from "../provider";
 import { readTasksAgain } from "./use-tasks";
 import { functionsKey } from "./use-wedding-functions";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
+import { roomBlocksKey, WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * Where a wedding happens (TW-33, D-311): its hotels, and the venues outside them. Each write answers with
@@ -66,6 +66,8 @@ function usePlaceWrite<Given>(projectId: string, write: (given: Given) => PlaceW
       void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
       // And a function can be held at one of these places, and says its name.
       void queryClient.invalidateQueries({ queryKey: functionsKey(projectId) });
+      // As rooms are held at them, which lists their hotels.
+      void queryClient.invalidateQueries({ queryKey: roomBlocksKey(projectId) });
       // Another main hotel has those it touches look again (D-327).
       readTasksAgain(queryClient);
     },

@@ -1190,21 +1190,20 @@ J,guest_support_requests,RSVP / live,family_group_id,uuid,FK,,references family_
 J,guest_support_requests,RSVP / live,resolved_at,datetime,,,timestamp (UTC),SYS (when the action happens),"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",System,—,A-7 (Q7)
 J,guest_support_requests,RSVP / live,resolved_by,uuid,FK,,references users,SYS (acting user),"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",System,—,A-7 (Q7)
 J,guest_support_requests,RSVP / live,resolution_text,text,,,"up to 1,000 characters",GU asks; RG (a); HL (a); PM (a); SA settle,"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",When closed,—,A-7 (Q7)
-K,room_blocks,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,project_id,uuid,FK,,references wedding_projects,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,hotel_id,uuid,FK,,references hotels,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,room_category_id,uuid,FK,,references hotel_room_categories,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,date_from,date,,,date,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,date_to,date,,,date; not before date_from,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,rooms_blocked,int,,,"integer, 1 or more; not more than the category room_count",HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,rooms_released,int,,,"integer, 0 or more; not more than rooms_blocked",HT; PM (a); SA,CLIENT,Optional,Allocations validated against blocked minus released,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,release_deadline,date,,,date,HT; PM (a); SA,CLIENT,Optional,Reminder to HT and PM (a) before the deadline,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,internal_rate_amount,decimal,,,"numeric(14,2), 0 or more; (A-4)",HT; PM (a); SA,RESTRICTED-FINANCE,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,client_rate_amount,decimal,,,"numeric(14,2), 0 or more; nullable",HT; PM (a); SA,CLIENT,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,currency,string,,,"ISO 4217 code, default INR (A-16)",HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,status,string,,"requested, held, contracted, partially_released, released, closed",one of the listed options,HT; PM (a); SA,CLIENT,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,contract_id,uuid,FK,,references contracts,HT; PM (a); SA,INTERNAL,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4)"
-K,room_blocks,Planning,internal_notes,text,,,"text, up to 10,000 characters",HT; PM (a); SA,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-19 (Q19), GP-11, A-4 (Q4)"
+K,room_blocks,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,project_id,uuid,FK,,references wedding_projects,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,hotel_id,uuid,FK,,references hotels,System,CLIENT,At creation,"The hotel its category is of, one of the wedding's","A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,room_category_id,uuid,FK,,a live category of one of the wedding's hotels,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,date_from,date,,,date; the first night,HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,date_to,date,,,"date; after date_from, 60 nights at most",HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,rooms_blocked,int,,,"integer, 1 to 2,000; the page says how many the hotel has",HT; PM (a); SA,CLIENT,At creation,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,rooms_released,int,,,"integer, 0 or more; not more than rooms_blocked",HT; PM (a); SA,CLIENT,Optional,Allocations validated against blocked minus released,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,release_deadline,date,,,date; not after date_from,HT; PM (a); SA,CLIENT,Optional,"The lead of the wedding and HT are told once, rooms.release days before","A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,release_reminded_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When they were told; emptied when the deadline changes,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,internal_rate_amount,decimal,,,"rupees, 0 or more; read and written on its own",HT; SA,RESTRICTED-FINANCE,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,client_rate_amount,decimal,,,"rupees a room a night, 0 or more",HT; PM (a); SA,CLIENT,Optional,—,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,status,string,,"requested, held, contracted",one of the listed options,HT; PM (a); SA,CLIENT,At creation,Per §7; what went back is read from the numbers,"A-19 (Q19), GP-11, A-4 (Q4), D-382"
+K,room_blocks,Planning,internal_notes,text,,,"string, up to 2,000 characters",HT; PM (a); SA,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-19 (Q19), GP-11, A-4 (Q4), D-382"
 K,room_allocations,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,A-19 (Q19)
 K,room_allocations,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,A-19 (Q19)
 K,room_allocations,Guest operations,room_block_id,uuid,FK,,references room_blocks; dates within the block; count within availability,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,A-19 (Q19)

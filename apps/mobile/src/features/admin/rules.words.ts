@@ -132,6 +132,14 @@ export const GUEST_RULES: readonly RuleWords[] = [
     note: "Counted from its last reminder",
     show: days,
   },
+  {
+    group: "guests",
+    setting: "rooms.release",
+    path: "remindDaysBefore",
+    name: "We’re told that rooms go back to a hotel",
+    note: "Whoever runs the wedding and the Hotel team, once for each day they go back on",
+    show: daysBefore,
+  },
 ];
 
 export const SIGN_IN_RULES: readonly RuleWords[] = [

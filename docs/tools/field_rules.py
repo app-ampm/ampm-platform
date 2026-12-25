@@ -1325,12 +1325,20 @@ TABLES["guest_support_requests"] = T(
 # ---------------------------------------------------------------- Module K — rooms, travel, transport
 TABLES["room_blocks"] = T(
     "Planning", "HT; PM (a); SA", "CLIENT",
-    required=["project_id", "hotel_id", "room_category_id", "date_from", "date_to", "rooms_blocked", "currency", "status"],
-    assumptions="A-19 (Q19), GP-11, A-4 (Q4)",
-    rooms_blocked=F(validation="integer, 1 or more; not more than the category room_count"),
+    required=["project_id", "hotel_id", "room_category_id", "date_from", "date_to", "rooms_blocked", "status"],
+    assumptions="A-19 (Q19), GP-11, A-4 (Q4), D-382",
+    hotel_id=F(editor="System", automation="The hotel its category is of, one of the wedding's"),
+    room_category_id=F(validation="a live category of one of the wedding's hotels"),
+    date_from=F(validation="date; the first night"),
+    date_to=F(validation="date; after date_from, 60 nights at most"),
+    rooms_blocked=F(validation="integer, 1 to 2,000; the page says how many the hotel has"),
     rooms_released=F(validation="integer, 0 or more; not more than rooms_blocked", automation="Allocations validated against blocked minus released"),
-    release_deadline=F(automation="Reminder to HT and PM (a) before the deadline"),
-    contract_id=F(visibility="INTERNAL"),
+    release_deadline=F(validation="date; not after date_from", automation="The lead of the wedding and HT are told once, rooms.release days before"),
+    release_reminded_at=F(editor="System", visibility="INTERNAL", automation="When they were told; emptied when the deadline changes"),
+    internal_rate_amount=F(editor="HT; SA", validation="rupees, 0 or more; read and written on its own"),
+    client_rate_amount=F(validation="rupees a room a night, 0 or more"),
+    status=F(automation="Per §7; what went back is read from the numbers"),
+    internal_notes=F(validation="string, up to 2,000 characters"),
 )
 TABLES["room_allocations"] = T(
     "Guest operations", "HL (a); RG (a); PM (a); SA", "CLIENT for the client's own guests",

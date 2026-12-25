@@ -1,6 +1,7 @@
 import type { ConfigEditField } from "./configuration-field";
 
-/* The fields of the settings that are about a wedding's guests (D-375): how a home that stays quiet is asked again. */
+/* The fields of the settings that are about a wedding's guests (D-375): how a home that stays quiet is asked again, and the
+ * rooms held for them. */
 
 export const GUEST_REMINDERS: readonly ConfigEditField[] = [
   {
@@ -26,5 +27,17 @@ export const GUEST_REMINDERS: readonly ConfigEditField[] = [
     min: 0,
     max: 30,
     help: "Then the home is on the RSVP team’s list to call.",
+  },
+];
+
+/** How early the team hears that rooms go back to a hotel (D-382). */
+export const ROOM_RELEASE: readonly ConfigEditField[] = [
+  {
+    path: "remindDaysBefore",
+    label: "Tell us rooms go back, in days before",
+    kind: "int",
+    min: 1,
+    max: 60,
+    help: "Counted back from the day a hotel takes back rooms nobody needs.",
   },
 ];

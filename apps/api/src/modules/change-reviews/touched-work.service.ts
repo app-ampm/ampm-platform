@@ -9,6 +9,7 @@ import { WeddingFunctionsRepository } from "../functions/wedding-functions.repos
 import { GuestListRepository } from "../guests/guest-list.repository.js";
 import { InvitationsRepository } from "../invitations/invitations.repository.js";
 import { MenusRepository } from "../menus/menus.repository.js";
+import { RoomBlocksRepository } from "../rooms/room-blocks.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
 import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
@@ -46,6 +47,7 @@ export class TouchedWorkFinder {
     private readonly invitations: InvitationsRepository,
     private readonly guests: GuestListRepository,
     private readonly menus: MenusRepository,
+    private readonly rooms: RoomBlocksRepository,
   ) {}
 
   async of(
@@ -102,6 +104,7 @@ export class TouchedWorkFinder {
       ...(await this.standingInvitations(projectId, tx)),
       ...(await this.invitedGuests(wedding, tx)),
       ...(await this.standingMenus(wedding, tx)),
+      ...(await this.heldRooms(projectId, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -187,6 +190,15 @@ export class TouchedWorkFinder {
   ): Promise<TouchedWork[]> {
     const rows = await this.menus.standing(projectId, functionId ?? null, tx);
     return rows.map(({ createdBy, title }) => ({ ownerId: createdBy, title: `Menu: ${title}` }));
+  }
+
+  /** Rooms are held for days and at a hotel, so new days or another main hotel reach them all. */
+  private async heldRooms(projectId: string, tx: Prisma.TransactionClient): Promise<TouchedWork[]> {
+    const rows = await this.rooms.standing(projectId, tx);
+    return rows.map(({ rooms, hotelName, createdBy }) => ({
+      ownerId: createdBy,
+      title: `Rooms: ${rooms} at ${hotelName}`,
+    }));
   }
 
   private async openEnquiries(

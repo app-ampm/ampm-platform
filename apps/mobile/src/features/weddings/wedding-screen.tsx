@@ -27,6 +27,7 @@ import { WeddingInvitations } from "@/features/wedding-invitations/wedding-invit
 import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
 import { WeddingRequests } from "@/features/wedding-requests/wedding-requests";
+import { WeddingRooms } from "@/features/wedding-rooms/wedding-rooms";
 import { WeddingVendors } from "@/features/wedding-vendors/wedding-vendors";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { TeamLookContext } from "@/navigation/team-look";
@@ -72,6 +73,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "approvals") return <WeddingApprovals wedding={wedding} onMove={onMove} />;
   if (section === "files") return <WeddingFiles wedding={wedding} />;
   if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
+  if (section === "rooms") return <WeddingRooms wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;
 }
 

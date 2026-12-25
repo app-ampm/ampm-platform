@@ -105,6 +105,15 @@ describe("ruleGroups", () => {
     ]);
   });
 
+  it("says how early we hear that rooms go back to a hotel (D-382)", () => {
+    const value = CONFIG_REGISTRY["rooms.release"].default;
+    expect(valueOf("rooms.release", value, "remindDaysBefore")).toBe("7 days before");
+    const draft = (remindDaysBefore: string) =>
+      validateConfigDraft("rooms.release", { remindDaysBefore });
+    expect(draft("10").value).toEqual({ remindDaysBefore: 10 });
+    expect(draft("0").value).toBeUndefined();
+  });
+
   it("says how early a vendor should have signed (D-340)", () => {
     const value = CONFIG_REGISTRY["vendors.confirmation"].default;
     expect(valueOf("vendors.confirmation", value, "daysBefore")).toBe("30 days before");

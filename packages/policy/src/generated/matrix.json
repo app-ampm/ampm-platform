@@ -14723,6 +14723,99 @@
       "system": true,
       "actors": [],
       "condition": "when the family says yes to a newer version"
+    },
+    {
+      "entity": "room_block",
+      "from": [
+        "requested"
+      ],
+      "to": [
+        "held",
+        "contracted"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HT, PM (a), SA",
+      "roles": [
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "room_block",
+      "from": [
+        "held"
+      ],
+      "to": [
+        "requested",
+        "contracted"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HT, PM (a), SA",
+      "roles": [
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "room_block",
+      "from": [
+        "contracted"
+      ],
+      "to": [
+        "requested",
+        "held"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HT, PM (a), SA",
+      "roles": [
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
     }
   ]
 }

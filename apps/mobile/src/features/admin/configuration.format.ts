@@ -106,6 +106,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How long AMPM waits before it reminds a home that hasn’t answered, how often, and when somebody calls. A wedding’s own reminders are switched on under its invitations.",
   },
+  "rooms.release": {
+    label: "When rooms go back to a hotel",
+    description:
+      "How many days before a hotel takes rooms back AMPM tells whoever runs the wedding and the Hotel team.",
+  },
   "vendors.availability": {
     label: "When a vendor’s dates are old",
     description:

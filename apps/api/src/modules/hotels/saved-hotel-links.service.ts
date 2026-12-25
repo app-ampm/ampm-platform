@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { WeddingAccountSetup, WeddingHotelContact } from "@ampm/core";
+import type { RoomKind, WeddingAccountSetup, WeddingHotelContact } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { WeddingLink } from "../../db/wedding-link.js";
@@ -20,7 +20,7 @@ export interface HotelVenueChoice {
 /**
  * What a wedding needs of the hotels module (GP-27, D-304, D-311): the account's saved hotels that belong to
  * no wedding yet, linking them to a new one, whether the hotel and destination it names exist, its hotels'
- * contacts, and the venues its functions are held in. Reads and one write on this module's own tables, so the projects module never touches
+ * contacts, the venues its functions are held in, and the kinds of room its guests sleep in. Reads and one write on this module's own tables, so the projects module never touches
  * them.
  */
 @Injectable()
@@ -118,6 +118,27 @@ export class SavedHotelLinks {
   async hotelOfVenue(id: string): Promise<string | null> {
     const where = { id, deletedAt: null };
     const row = await this.prisma.hotelVenue.findFirst({ where, select: { hotelId: true } });
+    return row?.hotelId ?? null;
+  }
+
+  /** The live kinds of room of these hotels, by hotel and then by name. */
+  async roomKindsOf(hotelIds: readonly string[]): Promise<ReadonlyMap<string, RoomKind[]>> {
+    const rows = await this.prisma.hotelRoomCategory.findMany({
+      where: { hotelId: { in: [...hotelIds] }, deletedAt: null },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { id: true, hotelId: true, name: true, maxOccupancy: true, roomCount: true },
+    });
+    const byHotel = new Map<string, RoomKind[]>();
+    for (const { id, hotelId, name, maxOccupancy: sleeps, roomCount: rooms } of rows) {
+      byHotel.set(hotelId, [...(byHotel.get(hotelId) ?? []), { id, name, sleeps, rooms }]);
+    }
+    return byHotel;
+  }
+
+  /** The hotel a live kind of room is at, or null when there is no such kind. */
+  async hotelOfRoomKind(id: string): Promise<string | null> {
+    const where = { id, deletedAt: null };
+    const row = await this.prisma.hotelRoomCategory.findFirst({ where, select: { hotelId: true } });
     return row?.hotelId ?? null;
   }
 

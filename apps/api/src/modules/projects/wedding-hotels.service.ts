@@ -9,6 +9,7 @@ import {
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { functionsHeldAt } from "../../db/wedding-functions.js";
+import { roomsHeldAt } from "../../db/wedding-rooms.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
@@ -20,7 +21,7 @@ import {
   type WeddingHotelRow,
 } from "./wedding-hotels.repository.js";
 import { WeddingPlacesService } from "./wedding-places.service.js";
-import { stillHeldAt } from "./wedding-places.view.js";
+import { roomsStillHeldAt, stillHeldAt } from "./wedding-places.view.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingRecords } from "./wedding-records.service.js";
 
@@ -47,7 +48,7 @@ const placeOf = ({ hotel, hotelRole }: WeddingHotelRow) => ({ hotelId: hotel.id,
  * A wedding's hotels (TW-33, D-311). It has one main hotel at most: making another the main one leaves the
  * earlier there for more rooms, and `wedding_projects.primary_hotel_id` follows in the same transaction. The
  * wedding is held first and everything is read after, so two people changing it follow one another. One with
- * a function in it stays until the function is moved or cancelled.
+ * a function in it, or rooms it holds for the guests, stays until those are moved, cancelled or given back.
  */
 @Injectable()
 export class WeddingHotelsService {
@@ -125,6 +126,8 @@ export class WeddingHotelsService {
       const row = await this.require(change, id);
       const held = await functionsHeldAt(change.tx, projectId, { hotelId: row.hotel.id });
       if (held.length > 0) throw errors.conflict(stillHeldAt(row.hotel.name, held));
+      const rooms = await roomsHeldAt(change.tx, projectId, row.hotel.id);
+      if (rooms > 0) throw errors.conflict(roomsStillHeldAt(row.hotel.name, rooms));
       if (isMain(row)) {
         await this.point(change, { primaryHotelId: null });
         await this.noteMain(change, null);

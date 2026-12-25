@@ -715,6 +715,7 @@ model WeddingProject {
   invitations       Invitation[]
   menus             Menu[]
   menuHeadcounts    MenuHeadcount[]
+  roomBlocks        RoomBlock[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
@@ -761,8 +762,9 @@ model ProjectHotel {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project WeddingProject @relation(fields: [projectId], references: [id])
-  hotel   Hotel          @relation(fields: [hotelId], references: [id])
+  project    WeddingProject @relation(fields: [projectId], references: [id])
+  hotel      Hotel          @relation(fields: [hotelId], references: [id])
+  roomBlocks RoomBlock[]
 
   @@unique([projectId, hotelId])
   @@index([hotelId])
@@ -2010,8 +2012,9 @@ model HotelRoomCategory {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel     Hotel           @relation(fields: [hotelId], references: [id])
-  rateItems HotelRateItem[]
+  hotel      Hotel           @relation(fields: [hotelId], references: [id])
+  rateItems  HotelRateItem[]
+  roomBlocks RoomBlock[]
 
   @@index([hotelId])
   @@index([deletedAt])
@@ -5724,4 +5727,56 @@ model MenuItem {
   // Raw SQL (20270209000000): a dish with meat is neither Jain nor vegan.
   @@unique([menuVersionId, sortOrder])
   @@map("menu_items")
+}
+
+/// How far a hotel has gone with the rooms it is asked for. Keep in step with core `roomBlockStatus`.
+enum RoomBlockStatus {
+  requested
+  held
+  contracted
+
+  @@map("room_block_status")
+}
+
+/// Rooms a hotel holds for a wedding: so many of one kind for some nights (module K, data-model §13, D-382).
+/// `rooms_released` are those AMPM gave back; nothing says in words that all or some were, since the two numbers do.
+model RoomBlock {
+  id                 String          @id @default(uuid(7)) @db.Uuid
+  projectId          String          @map("project_id") @db.Uuid
+  hotelId            String          @map("hotel_id") @db.Uuid
+  roomCategoryId     String          @map("room_category_id") @db.Uuid
+  /// The first night, and the morning they leave.
+  dateFrom           DateTime        @map("date_from") @db.Date
+  dateTo             DateTime        @map("date_to") @db.Date
+  roomsBlocked       Int             @map("rooms_blocked")
+  roomsReleased      Int             @default(0) @map("rooms_released")
+  /// By when AMPM gives back what it will not fill, and when the team was told that it is near.
+  releaseDeadline    DateTime?       @map("release_deadline") @db.Date
+  releaseRemindedAt  DateTime?       @map("release_reminded_at") @db.Timestamptz(6)
+  /// RESTRICTED-FINANCE: what AMPM pays the hotel for a room a night.
+  internalRateAmount Decimal?        @map("internal_rate_amount") @db.Decimal(14, 2)
+  /// What the family pays for it.
+  clientRateAmount   Decimal?        @map("client_rate_amount") @db.Decimal(14, 2)
+  status             RoomBlockStatus @default(requested)
+  /// The team's own.
+  internalNotes      String?         @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pair, so that rooms are only at a hotel of their own wedding.
+  projectHotel ProjectHotel      @relation(fields: [projectId, hotelId], references: [projectId, hotelId], onDelete: Restrict)
+  category     HotelRoomCategory @relation(fields: [roomCategoryId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270211000000): one night at least, rooms at all and no more given back than held, nothing goes back
+  // after the first night, and no rate below zero.
+  @@index([projectId, hotelId])
+  @@index([roomCategoryId])
+  @@index([releaseDeadline])
+  @@index([deletedAt])
+  @@map("room_blocks")
 }
