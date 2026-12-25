@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useRemoveWeddingHotel, useUpdateWeddingHotel } from "@ampm/api-client";
 import type { WeddingHotel, WeddingProjectStaffView } from "@ampm/core";
-import { Button, Sheet, Stack } from "@ampm/ui";
+import { Button, FormArea, Sheet, Stack } from "@ampm/ui";
 
 import { changedEntries } from "@/features/hotels-admin/hotel-form-fields";
 
@@ -38,13 +38,13 @@ function HotelDetails({ wedding, hotels, place, onClose }: HotelPlaceProps) {
     }));
   };
   return (
-    <Stack gap={4}>
+    <FormArea gap={4}>
       <HotelRoleField role={role} onChange={setRole} note={roleNote(role, hotels, place)} />
       <PlaceNotesField value={notes} onChange={setNotes} />
       <Button fullWidth loading={update.isPending} onPress={save} testID="hotel-save">
         Save
       </Button>
-    </Stack>
+    </FormArea>
   );
 }
 

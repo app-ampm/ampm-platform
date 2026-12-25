@@ -19,6 +19,7 @@ import {
   type FieldState,
   type InputSize,
 } from "./input.styles";
+import { useExampleText } from "./use-example-text";
 
 export interface InputProps extends Omit<TextInputProps, "editable" | "className"> {
   readonly label: string;
@@ -112,6 +113,7 @@ function FieldTextInput({
   ...rest
 }: TextFieldProps) {
   const ground = useGround();
+  const example = useExampleText({ ...rest, multiline });
   return (
     <TextInput
       keyboardAppearance={ground === "day" ? "light" : undefined} // an iPhone's is dark, as the app is
@@ -126,6 +128,7 @@ function FieldTextInput({
       {...(messageId ? { "aria-describedby": messageId } : {})}
       {...(rest.keyboardType === "email-address" ? EMAIL_TYPING : {})}
       {...rest}
+      {...example}
     />
   );
 }

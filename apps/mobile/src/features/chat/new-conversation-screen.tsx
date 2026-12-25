@@ -4,7 +4,17 @@ import { useRouter } from "expo-router";
 
 import { useClientWeddings, useHotel, useOpenConversation } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, Callout, Card, Input, Screen, ScreenHeader, Select, Stack } from "@ampm/ui";
+import {
+  Button,
+  Callout,
+  Card,
+  FormArea,
+  Input,
+  Screen,
+  ScreenHeader,
+  Select,
+  Stack,
+} from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
@@ -115,36 +125,38 @@ function WhichWedding({ which }: { readonly which: ReturnType<typeof useWhichWed
 /** The API's refusal, then what it is about, the message, and Send. */
 function NewConversationFields({ form }: { readonly form: ReturnType<typeof useNewConversation> }) {
   return (
-    <Card tone="paper" className="gap-4 p-4.5 md:rounded-3xl md:px-7 md:py-6" testID="new-chat">
-      {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
-      <WhichWedding which={form.which} />
-      <Input
-        label="What is it about?"
-        value={form.shownSubject}
-        onChangeText={form.setSubject}
-        helpText="A few words, like “Visiting a hotel”"
-        maxLength={SUBJECT_MAX_LENGTH}
-        required
-        testID="new-chat-subject"
-      />
-      <Input
-        label="Your message"
-        value={form.body}
-        onChangeText={form.setBody}
-        multiline
-        maxLength={MESSAGE_MAX_LENGTH}
-        required
-        testID="new-chat-body"
-      />
-      <Button
-        fullWidth
-        onPress={form.send}
-        disabled={!form.canSend}
-        loading={form.isSending}
-        testID="new-chat-send"
-      >
-        Send to AMPM
-      </Button>
+    <Card tone="paper" className="p-4.5 md:rounded-3xl md:px-7 md:py-6" testID="new-chat">
+      <FormArea gap={4}>
+        {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
+        <WhichWedding which={form.which} />
+        <Input
+          label="What is it about?"
+          value={form.shownSubject}
+          onChangeText={form.setSubject}
+          helpText="A few words, like “Visiting a hotel”"
+          maxLength={SUBJECT_MAX_LENGTH}
+          required
+          testID="new-chat-subject"
+        />
+        <Input
+          label="Your message"
+          value={form.body}
+          onChangeText={form.setBody}
+          multiline
+          maxLength={MESSAGE_MAX_LENGTH}
+          required
+          testID="new-chat-body"
+        />
+        <Button
+          fullWidth
+          onPress={form.send}
+          disabled={!form.canSend}
+          loading={form.isSending}
+          testID="new-chat-send"
+        >
+          Send to AMPM
+        </Button>
+      </FormArea>
     </Card>
   );
 }

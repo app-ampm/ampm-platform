@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
+import { TypedFormContext, useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import { Text } from "../text";
@@ -69,8 +69,10 @@ function SheetHeader({
   );
 }
 
-function SheetBody({ children, footer }: Pick<SheetPanelProps, "children" | "footer">) {
-  const { scroll, ...list } = useTypedFieldInView();
+type SheetBodyProps = Pick<SheetPanelProps, "children" | "footer" | "testID">;
+
+function SheetBody({ children, footer, testID }: SheetBodyProps) {
+  const { scroll, typedForm, ...list } = useTypedFieldInView({ endsWithButton: !footer });
   return (
     <>
       <ScrollView
@@ -80,8 +82,9 @@ function SheetBody({ children, footer }: Pick<SheetPanelProps, "children" | "foo
         className="-mx-1.5 -mt-1.5 shrink"
         contentContainerClassName="gap-3 px-1.5 pb-2 pt-1.5"
         keyboardShouldPersistTaps="handled"
+        testID={testID ? `${testID}-scroll` : undefined}
       >
-        {children}
+        <TypedFormContext value={typedForm}>{children}</TypedFormContext>
       </ScrollView>
       {footer ? <View className="gap-2 pt-3">{footer}</View> : null}
     </>
@@ -128,7 +131,9 @@ export function SheetPanel({
         testID={testID ? `${testID}-content` : undefined}
       >
         <SheetHeader title={title} closeLabel={closeLabel} onClose={onClose} handle={!isDialog} />
-        <SheetBody footer={footer}>{children}</SheetBody>
+        <SheetBody footer={footer} testID={testID}>
+          {children}
+        </SheetBody>
       </View>
     </View>
   );

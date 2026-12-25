@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { CLIENT_REQUEST_TEXT_MAX, type StaffClientRequestDetail } from "@ampm/core";
-import { Button, ConfirmSheet, Input, Row, Stack, Text } from "@ampm/ui";
+import { Button, ConfirmSheet, FormArea, Input, Row, Stack, Text } from "@ampm/ui";
 
 import { answerActions, answerLabel, whoDecides, type AnswerAction } from "./answer-actions";
 import { TakeRequestButton } from "./take-request-button";
@@ -78,7 +78,7 @@ function AnswerBox({ request }: RequestOf) {
     <ActionButton key={action.key} {...{ action, form }} onPress={() => press(action)} />
   );
   return (
-    <Stack gap={3} testID="request-answer">
+    <FormArea gap={3} testID="request-answer">
       <Input
         label={answerLabel(main)}
         value={form.words}
@@ -105,7 +105,7 @@ function AnswerBox({ request }: RequestOf) {
           setClosing(null);
         }}
       />
-    </Stack>
+    </FormArea>
   );
 }
 

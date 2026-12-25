@@ -2,54 +2,7 @@ import { Platform, ScrollView, Text, TextInput } from "react-native";
 
 import { mockFrames, nextFrame } from "../test/keyboard";
 import { fireEvent, renderWithProviders, screen } from "../test/render";
-import {
-  coveredBy,
-  scrollToFollow,
-  scrollToReveal,
-  useTypedFieldInView,
-} from "./use-typed-field-in-view";
-
-describe("scrollToReveal", () => {
-  const view = { offset: 100, viewport: 300 };
-
-  it("leaves a box alone that shows, with 16 under it", () => {
-    expect(scrollToReveal({ y: 200, height: 96 }, view)).toBeNull();
-    expect(scrollToReveal({ y: 288, height: 96 }, view)).toBeNull();
-  });
-
-  it("brings a box from below the fold just above it, 16 clear", () => {
-    expect(scrollToReveal({ y: 500, height: 96 }, view)).toBe(500 + 96 + 16 - 300);
-  });
-
-  it("shows a box taller than the room from its top, and leaves one that is being read further down", () => {
-    expect(scrollToReveal({ y: 300, height: 900 }, view)).toBe(284);
-    expect(scrollToReveal({ y: 50, height: 900 }, view)).toBeNull();
-  });
-
-  it("does nothing before the list is measured", () => {
-    expect(scrollToReveal({ y: 500, height: 96 }, { offset: 0, viewport: 0 })).toBeNull();
-  });
-});
-
-describe("scrollToFollow", () => {
-  const view = { offset: 100, viewport: 300 };
-
-  it("follows a box that showed to its foot, even with nothing under it", () => {
-    const before = { y: 304, height: 96 };
-    expect(scrollToFollow({ y: 304, height: 120 }, before, view)).toBe(304 + 120 + 16 - 300);
-  });
-
-  it("follows a box whose last line showed, with only the space under that line out of view", () => {
-    const before = { y: 100, height: 312 };
-    expect(scrollToFollow({ y: 100, height: 336 }, before, view)).toBe(100 + 336 + 16 - 300);
-  });
-
-  it("stays where it is for a box that went on out of view, or that still fits", () => {
-    expect(scrollToFollow({ y: 200, height: 324 }, { y: 200, height: 300 }, view)).toBeNull();
-    expect(scrollToFollow({ y: 200, height: 120 }, { y: 200, height: 96 }, view)).toBeNull();
-    expect(scrollToFollow({ y: 304, height: 120 }, null, view)).toBeNull();
-  });
-});
+import { coveredBy, useTypedFieldInView } from "./use-typed-field-in-view";
 
 describe("coveredBy", () => {
   it("is what stands of the list below the keyboard's top", () => {
@@ -69,7 +22,7 @@ let box = { y: 400, height: 96 };
 const scrollTo = jest.fn();
 
 function Form() {
-  const { scroll, ...list } = useTypedFieldInView();
+  const { scroll, typedForm: _typedForm, ...list } = useTypedFieldInView();
   return (
     <ScrollView
       ref={(view) => {
@@ -185,8 +138,15 @@ describe("useTypedFieldInView", () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it.each(["android", "web"] as const)("leaves it to %s, which does it by itself", async (os) => {
-    jest.replaceProperty(Platform, "OS", os);
+  it("leaves it to Android, which does it by itself", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    await openForm();
+    await shorten();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("leaves it to a browser, whose own focus it never asks for", async () => {
+    jest.replaceProperty(Platform, "OS", "web");
     const askForBox = jest.spyOn(TextInput.State, "currentlyFocusedInput");
     await openForm();
     await shorten();

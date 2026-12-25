@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useCreateDestination, useStaffDestinations } from "@ampm/api-client";
 import type { HotelMergePreview, HotelReviewDraft } from "@ampm/core";
-import { Button, Input, Select, Stack, Text } from "@ampm/ui";
+import { Button, FormArea, Input, Select, Stack, Text } from "@ampm/ui";
 
 import { destinationOption } from "../hotels-admin/hotels-admin.format";
 import { useDestinationPermissions } from "../hotels-admin/use-destination-permissions";
@@ -35,7 +35,7 @@ function AddPlaceForm({ preview, saving, onAdded }: AddPlaceProps) {
   const add = (): void =>
     create.mutate(newPlaceBody(preview, name), { onSuccess: (added) => onAdded(added.id) });
   return (
-    <Stack gap={2} testID="merge-add-place-form">
+    <FormArea gap={2} testID="merge-add-place-form">
       <Input
         label={COPY.newPlaceLabel}
         helpText={COPY.newPlaceHelp}
@@ -54,7 +54,7 @@ function AddPlaceForm({ preview, saving, onAdded }: AddPlaceProps) {
       >
         {COPY.addPlaceSubmit}
       </Button>
-    </Stack>
+    </FormArea>
   );
 }
 

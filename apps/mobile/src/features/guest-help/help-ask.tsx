@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useSortGuestHelp } from "@ampm/api-client";
 import { GUEST_HELP_NOTE_MAX } from "@ampm/core";
-import { Button, Input, Stack, Text } from "@ampm/ui";
+import { Button, FormArea, Input, Text } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { useKeptText } from "@/lib/kept-state";
@@ -34,7 +34,7 @@ export function HelpAsk({ projectId, item }: HelpHolderProps) {
     change(sort, note.trim() || null, () => ({ title: "It’s sorted", tone: "success" }));
   };
   return (
-    <Stack gap={3}>
+    <FormArea gap={3}>
       {isNoting || note !== "" ? (
         <Input
           label="A note for the team"
@@ -60,6 +60,6 @@ export function HelpAsk({ projectId, item }: HelpHolderProps) {
       <Button fullWidth icon="check" loading={sort.isPending} onPress={submit} testID="help-sort">
         Mark as sorted
       </Button>
-    </Stack>
+    </FormArea>
   );
 }

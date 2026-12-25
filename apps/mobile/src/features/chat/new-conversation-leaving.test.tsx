@@ -1,4 +1,6 @@
-import { fireEvent, screen, waitFor } from "expo-router/testing-library";
+import { formRound } from "@ampm/ui/testing";
+
+import { fireEvent, screen, waitFor, within } from "expo-router/testing-library";
 import { Text } from "react-native";
 
 import NewChat from "@/app/portal/chat/new";
@@ -30,6 +32,12 @@ describe("NewConversationScreen: leaving", () => {
     await press("Send to AMPM");
     await waitFor(() => expect(app.getPathname()).toBe(`/portal/chat/${CONVERSATION_ID}`));
     expect(screen.queryByText("Leave without saving?")).toBeNull();
+  });
+
+  it("keeps Send with the message, for a phone's keyboard", async () => {
+    await open();
+    const form = within(formRound(screen.getByTestId("new-chat-body")));
+    expect(form.getByTestId("new-chat-send")).toBeOnTheScreen();
   });
 
   it("goes straight back while nothing is written", async () => {

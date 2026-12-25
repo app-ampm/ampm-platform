@@ -1,4 +1,5 @@
 import { uiCopy } from "@ampm/ui";
+import { formRound } from "@ampm/ui/testing";
 
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ENQUIRY_ID, ok, renderWithApi, VISIT_CREATED } from "./commercial.fixtures";
@@ -36,6 +37,13 @@ describe("VisitCreateForm", () => {
       },
     });
     expect(await screen.findByText("Site visit scheduled")).toBeOnTheScreen();
+  });
+
+  it("keeps its buttons with its boxes, for a phone's keyboard", async () => {
+    await renderForm();
+    const form = within(formRound(screen.getByTestId("visit-attendees")));
+    expect(form.getByRole("button", { name: "Schedule visit" })).toBeOnTheScreen();
+    expect(form.getByRole("button", { name: "Cancel" })).toBeOnTheScreen();
   });
 
   it("asks for the visit date once the field is left empty", async () => {

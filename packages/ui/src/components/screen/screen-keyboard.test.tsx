@@ -270,15 +270,17 @@ describe("Screen and a box of several lines", () => {
     ["android", {}],
     ["web", FOOTER],
     ["web", {}],
-  ] as const)("changes nothing on %s", async (os, props) => {
+  ] as const)("moves nothing on %s", async (os, props) => {
     jest.replaceProperty(Platform, "OS", os);
     await openPage(props);
+    if (os === "android") await tapBox();
     await keyboard.show();
     await layOut(364);
     await keyboard.settle();
     await nextFrame();
     expect(scrollTo).not.toHaveBeenCalled();
-    for (const listener of ["onFocus", "onLayout", "onContentSizeChange", "onScroll"])
-      expect(page()).not.toHaveProp(listener);
+    if (os === "web")
+      for (const listener of ["onFocus", "onLayout", "onContentSizeChange", "onScroll"])
+        expect(page()).not.toHaveProp(listener);
   });
 });

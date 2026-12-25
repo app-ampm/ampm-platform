@@ -1,5 +1,15 @@
 import { contactPreference, indiaDay, type WeddingDetailsView } from "@ampm/core";
-import { Button, Card, DateInput, Grid, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
+import {
+  Button,
+  Card,
+  DateInput,
+  FormArea,
+  Grid,
+  Input,
+  SegmentedControl,
+  Stack,
+  Text,
+} from "@ampm/ui";
 
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
@@ -110,7 +120,7 @@ export function WeddingDetailsForm({
   const page = useUnsavedPage(form.isChanged);
   return (
     <Card tone="paper" padding="lg" testID="wedding-form">
-      <Stack gap={4}>
+      <FormArea gap={4}>
         <Stack gap={1}>
           <Text variant="heading">{title}</Text>
           <Text tone="body">Tell us a little about it, so the right team can help.</Text>
@@ -132,7 +142,7 @@ export function WeddingDetailsForm({
         >
           {submitLabel}
         </Button>
-      </Stack>
+      </FormArea>
       <UnsavedSheet {...page} />
     </Card>
   );

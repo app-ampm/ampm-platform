@@ -1,5 +1,6 @@
 import { HOTEL_INFO_REQUEST_PASTED_LINK_REFUSAL } from "@ampm/core";
 import type * as UiModule from "@ampm/ui";
+import { formRound } from "@ampm/ui/testing";
 
 import { TEST_API_BASE } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
@@ -198,6 +199,9 @@ describe("a hotel form link pasted into a label or note", () => {
     await renderActions({}, sent);
     await fireEvent.press(screen.getByTestId("request-share"));
     await fireEvent.press(await screen.findByTestId("record-share-form-channel-whatsapp"));
+    // Together above a phone's keyboard, wherever the form stands.
+    const form = within(formRound(screen.getByTestId("record-share-form-note")));
+    expect(form.getByTestId("record-share-form-submit")).toBeOnTheScreen();
     await fireEvent.changeText(
       screen.getByTestId("record-share-form-note"),
       `To the GM: ${ISSUED_URL}`,

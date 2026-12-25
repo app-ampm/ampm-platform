@@ -1,3 +1,5 @@
+import { Platform, StyleSheet, type ViewStyle } from "react-native";
+
 import { spyOnAnnounce } from "../../test/announce";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Input } from "./input";
@@ -165,6 +167,42 @@ describe("Input", () => {
   it("has a taller minimum when multiline", async () => {
     await renderWithProviders(<Input label="Anything else?" multiline />);
     expect(classes(screen.getByLabelText("Anything else?").props.className)).toContain("min-h-24");
+  });
+
+  describe("an example in a box of several lines, on an iPhone that takes one that has gone for it", () => {
+    const LAYOUT = { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 96 } } };
+    const box = () => screen.getByLabelText("Your answer");
+    const roomBelow = () =>
+      (StyleSheet.flatten(box().props.style) as ViewStyle | undefined)?.paddingBottom;
+    const answer = (example?: string) => (
+      <Input label="Your answer" multiline placeholder={example} style={{ opacity: 1 }} />
+    );
+
+    it("starts a hair taller inside, so the phone finds room for it, and gives that back", async () => {
+      await renderWithProviders(answer("e.g. Yes, at the west gate"));
+      expect(roomBelow()).toBe(12 + StyleSheet.hairlineWidth);
+      await fireEvent(box(), "layout", LAYOUT);
+      expect(roomBelow()).toBeUndefined();
+      expect(box()).toHaveStyle({ opacity: 1 });
+    });
+
+    it("does so again for every other example, though the box stays as tall", async () => {
+      const app = await renderWithProviders(answer("e.g. Yes, at the west gate"));
+      await fireEvent(box(), "layout", LAYOUT);
+      await app.rerender(answer("e.g. No, the lawn is taken"));
+      expect(roomBelow()).toBe(12 + StyleSheet.hairlineWidth);
+      await app.rerender(answer("e.g. We are asking the hotel"));
+      expect(roomBelow()).toBeUndefined();
+    });
+
+    it("leaves a box without one, and other phones, as they are", async () => {
+      const app = await renderWithProviders(answer());
+      expect(roomBelow()).toBeUndefined();
+      jest.replaceProperty(Platform, "OS", "android");
+      await app.rerender(answer("e.g. Yes, at the west gate"));
+      expect(roomBelow()).toBeUndefined();
+      jest.restoreAllMocks();
+    });
   });
 
   it("colours the placeholder and the cursor by class, for the field's own cream", async () => {

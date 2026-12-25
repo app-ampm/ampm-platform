@@ -1,5 +1,5 @@
 import { GUEST_CALL_NOTE_MAX, type Household } from "@ampm/core";
-import { Button, DateInput, Input, Row, Stack } from "@ampm/ui";
+import { Button, DateInput, FormArea, Input, Row, Stack } from "@ampm/ui";
 
 import { ComingFields } from "./coming-fields";
 import { useCallForm, type CallForm } from "./use-call-form";
@@ -95,7 +95,7 @@ export function CallFields({ household, saveLabel, onSaved }: CallFieldsProps) {
   const { draft, patch } = form;
   const isLater = draft.again !== null;
   return (
-    <Stack gap={4.5}>
+    <FormArea gap={4.5}>
       {isLater ? null : <ComingFields household={household} form={form} />}
       <Input
         label="Anything they told you"
@@ -107,6 +107,6 @@ export function CallFields({ household, saveLabel, onSaved }: CallFieldsProps) {
         testID="call-note"
       />
       {isLater ? <LaterFields form={form} /> : <Outcomes form={form} saveLabel={saveLabel} />}
-    </Stack>
+    </FormArea>
   );
 }
