@@ -20,6 +20,9 @@ import { GuestPrivate } from "./guest-private.service.js";
 import { GuestSettingsController } from "./guest-settings.controller.js";
 import { GuestSettingsRepository } from "./guest-settings.repository.js";
 import { GuestSettingsService } from "./guest-settings.service.js";
+import { GuestImportController } from "./import/guest-import.controller.js";
+import { GuestImportRepository } from "./import/guest-import.repository.js";
+import { GuestImports } from "./import/guest-import.service.js";
 import { HouseholdGuestsRepository } from "./household-guests.repository.js";
 import { HouseholdGuests } from "./household-guests.service.js";
 import { HouseholdRepliesController } from "./household-replies.controller.js";
@@ -43,6 +46,7 @@ import { Households } from "./households.service.js";
     GuestListController,
     HouseholdsController,
     GuestInvitesController,
+    GuestImportController,
     GuestHeadcountController,
     HouseholdRepliesController,
     GuestPrivateController,
@@ -55,6 +59,8 @@ import { Households } from "./households.service.js";
     GuestLists,
     GuestInvitesRepository,
     GuestInvites,
+    GuestImportRepository,
+    GuestImports,
     HouseholdsRepository,
     Households,
     HouseholdGuestsRepository,

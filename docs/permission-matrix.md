@@ -648,7 +648,7 @@ Every row below writes an `audit_events` row with before and after values. This 
 - Every change to `room_allocations` and `room_allocation_occupants` (SPEC §7 "keep change history").
 - Every RSVP token issue, revocation and use.
 - Every deletion by a retention job.
-- Every change to a household, a guest, their needs or a note on them, by the names of the fields alone: what was written is never in the history, so erasing a guest leaves nothing of them there (Q8, D-354).
+- Every change to a household, a guest, their needs or a note on them, by the names of the fields alone: what was written is never in the history, so erasing a guest leaves nothing of them there (Q8, D-354). A family's file that is brought in is one row more, with the fields its columns were and the counts, never its name or its cells (D-360).
 
 ---
 

@@ -56,12 +56,12 @@ describe("HotelImportPlanSweepService", () => {
     expect(IMPORT_PLAN_SWEEP_CRON).toMatch(/^\d+ \d+ \* \* \*$/);
   });
 
-  it("clears the hotel imports' plans older than a preview's time limit, recording the run", async () => {
+  it("clears the imports' plans, a wedding's guests among them, older than a preview's time limit, recording the run", async () => {
     const api = build({ cleared: 3 });
     expect(await api.service.run(NOW)).toBe(3);
     const cutoff = new Date(NOW.getTime() - HOTEL_IMPORT_PREVIEW_TTL_HOURS * 60 * 60 * 1000);
     expect(api.clearExpiredPlans).toHaveBeenCalledWith(
-      ["hotels", "hotel_rooms", "hotel_venues", "hotel_rates"],
+      ["hotels", "hotel_rooms", "hotel_venues", "hotel_rates", "guests"],
       cutoff,
     );
     expect(api.create).toHaveBeenCalledWith({

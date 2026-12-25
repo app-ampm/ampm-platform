@@ -115,6 +115,7 @@ export * from "./client-vendor-proposals"; // and as the family reads it (CP-27,
 export * from "./guests"; // the people a wedding invites, one by one and in lists (TW-50, D-354)
 export * from "./households"; // and the households they come in (TW-51, D-354)
 export * from "./guest-headcount"; // how many come to each function (TW-52, D-359)
+export * from "./guest-import"; // guests from a family's own file (TW-58, AC-35.2, D-360)
 export * from "./guest-invites";
 export * from "./guest-private"; // a guest's allergies and needs, and the team's notes: each read alone (AC-10.7, D-354)
 export * from "./guest-replies"; // what a household answered, as the team writes it down (AC-10.2, D-359)

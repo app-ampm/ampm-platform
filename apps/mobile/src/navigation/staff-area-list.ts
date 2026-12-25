@@ -246,6 +246,11 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         href: "/guests/new",
         permission: "guests.family_groups_guests_standard.create",
       },
+      {
+        label: "Import guests",
+        href: "/guests/import",
+        permission: "guests.family_groups_guests_standard.create",
+      },
     ],
   },
   {

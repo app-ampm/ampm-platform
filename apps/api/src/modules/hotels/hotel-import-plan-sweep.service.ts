@@ -18,13 +18,17 @@ export const IMPORT_PLAN_SWEEP_CRON = "0 4 * * *";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** The job types whose previews keep a plan: the staff hotel imports, each kind's own. */
-const IMPORT_TYPES = [HOTELS_IMPORT, ROOMS_IMPORT, VENUES_IMPORT, RATES_IMPORT].map(
-  (kind) => kind.importType,
-);
+/**
+ * The job types that keep a file's rows: the staff hotel imports, each kind's own, and the guests of a wedding, whose
+ * file lasts as long (GUEST_IMPORT_TTL_HOURS, D-360).
+ */
+const IMPORT_TYPES = [
+  ...[HOTELS_IMPORT, ROOMS_IMPORT, VENUES_IMPORT, RATES_IMPORT].map((kind) => kind.importType),
+  "guests" as const,
+];
 
 /**
- * Clears the stored plan of every staff hotel import preview that can no longer be imported: older than
+ * Clears the stored plan of every import preview that can no longer be imported: older than
  * HOTEL_IMPORT_PREVIEW_TTL_HOURS, or left on a job no longer validating. A plan holds the file's values,
  * internal notes and rates included (RESTRICTED-NOTES), so it is kept no longer than it can be used
  * (security.md); an import that finds its preview expired clears that plan at once, and this catches

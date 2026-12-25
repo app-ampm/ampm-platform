@@ -113,6 +113,14 @@ describe("Select", () => {
     expect(screen.getByTestId("dest")).toHaveProp("aria-invalid", true);
   });
 
+  it("hides its label where a row names it, and still says it", async () => {
+    await renderWithProviders(
+      <Select label="Destination" hideLabel options={OPTIONS} value="goa" onChange={jest.fn()} />,
+    );
+    expect(classes(screen.getByText("Destination").props.className)).toContain("web:sr-only");
+    expect(screen.getByRole("button", { name: "Destination: Goa" })).toBeOnTheScreen();
+  });
+
   it("filters the options with the search box, and says when nothing matches", async () => {
     await renderWithProviders(<Harness searchable />);
     await fireEvent.press(screen.getByTestId("dest"));
