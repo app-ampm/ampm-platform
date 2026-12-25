@@ -13,10 +13,10 @@ import { pipelineSummary } from "./lead-signals";
 import { isOpenLead } from "./sales.format";
 
 /** Creating a lead (`crm.leads.create`), which only Sales and the Super Admin hold. */
-const CREATE_PERMISSION = "crm.leads.create";
+export const LEAD_CREATE = "crm.leads.create";
 
 /** "24 open leads", with a "+" while more pages wait beyond the loaded ones. */
-function openLeadsTitle(leads: CursorListResult<LeadView>, isWide: boolean): string {
+export function openLeadsTitle(leads: CursorListResult<LeadView>, isWide: boolean): string {
   if (leads.isPending || leads.isError) return "Leads";
   const count = leads.items.filter((lead) => isOpenLead(lead.status)).length;
   const noun = count === 1 && !leads.hasMore ? "lead" : "leads";
@@ -46,7 +46,7 @@ function ClientAccountsButton() {
 
 /** New lead as a round button, for the roles that create leads. */
 function PhoneNewLead({ onPress }: { readonly onPress: () => void }) {
-  if (!useStaffAccess().holds(CREATE_PERMISSION)) return null;
+  if (!useStaffAccess().holds(LEAD_CREATE)) return null;
   return (
     <Button
       variant="paper"
@@ -103,7 +103,7 @@ export function LeadsHeader(props: LeadsHeaderProps) {
   const { leads, onSearch, onNewLead } = props;
   const { isWide, isRailExpanded } = useWindowClass();
   const isListed = useIsListed(isRailExpanded);
-  const canCreate = useStaffAccess().holds(CREATE_PERMISSION);
+  const canCreate = useStaffAccess().holds(LEAD_CREATE);
   if (!isWide) return <PhoneHeader {...props} />;
   return (
     <ScreenHeader

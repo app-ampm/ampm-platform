@@ -10,5 +10,5 @@ export { StaffEnquiryDetailScreen } from "@/features/consultancy-admin/enquiry-d
 export { ProposalEditorScreen } from "@/features/consultancy-admin/proposal-editor-screen";
 export { LeadDetailScreen } from "@/features/sales/lead-detail-screen";
 export { LeadFunnelScreen } from "@/features/sales/lead-funnel-screen";
-export { LeadsListScreen } from "@/features/sales/leads-list-screen";
+export { LeadsScreen } from "@/features/sales/leads-screen";
 export { SubscriptionDetailScreen } from "@/features/subscriptions/subscription-detail-screen";

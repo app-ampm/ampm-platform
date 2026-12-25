@@ -21,6 +21,7 @@ import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
 import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
 import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
+import { stories as valuePill } from "../components/value-pill/value-pill.stories";
 import { stories as video } from "../components/video/video.stories";
 import { stories as input } from "../components/input/input.stories";
 import { stories as internalPanel } from "../components/internal-panel/internal-panel.stories";
@@ -107,6 +108,7 @@ export const allStories: readonly StoryModule[] = [
   image,
   pinnedPicture,
   pictureViewer,
+  valuePill,
   video,
   skeleton,
   states,

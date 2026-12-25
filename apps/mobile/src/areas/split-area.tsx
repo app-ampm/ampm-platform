@@ -46,7 +46,7 @@ const Nothing = (): null => null;
  * and blanked every first page (D-129): once the area has come, its screens draw in the same pass.
  *
  *   const area = splitArea(() => import("./team/clients"));
- *   const LeadsListScreen = area.screen("LeadsListScreen");
+ *   const LeadsScreen = area.screen("LeadsScreen");
  */
 export function splitArea<Props>(load: () => Promise<Partial<AreaParts<Props>>>): Area<Props> {
   const { getState, preload, subscribe } = fetchedFile(load);

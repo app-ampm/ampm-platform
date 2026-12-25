@@ -8,10 +8,10 @@ export type PipelineView = "board" | "list";
 /**
  * The leads' screen state (TW-10): board or list, whether closed leads show, the search, the filters
  * and whether they are open, "Needs a call", the New lead sheet, and the leads picked for bulk assign.
- * Held above every width, so a window crossing 768 or 1024 keeps it.
+ * Held above every width, so a window crossing 768 or 1024 keeps it. The new look opens on the list.
  */
-export function usePipelineState() {
-  const [view, setView] = useState<PipelineView>("board");
+export function usePipelineState(opensOn: PipelineView = "board") {
+  const [view, setView] = useState<PipelineView>(opensOn);
   const [showClosed, setShowClosed] = useState(false);
   const [filters, setFilters] = useState<LeadFilters>(NO_LEAD_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
