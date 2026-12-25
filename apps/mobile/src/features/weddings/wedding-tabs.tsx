@@ -14,6 +14,7 @@ const IN_ORDER: readonly WeddingSection[] = [
   "vendors",
   "budget",
   "invitations",
+  "menus",
   "contracts",
   "payments",
   "requests",

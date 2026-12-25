@@ -1,51 +1,29 @@
-import type { Href } from "expo-router";
-
-import { useStaffAccess } from "@ampm/api-client";
 import { formatShortDay, type StaffApproval, type WeddingProjectStaffView } from "@ampm/core";
 import { Button, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
-import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
-import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
-import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
-import {
-  weddingDesignHref,
-  weddingInvitationHref,
-  weddingVendorHref,
-} from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
+
+import { useRecordPages } from "./use-record-pages";
 
 interface AskedProps {
   readonly wedding: WeddingProjectStaffView;
   readonly approval: StaffApproval;
 }
 
-/** Where the next version is made: the hotel's enquiry, the vendor's page, the design's or the invitation's; undefined for who may not open it. */
-function useWritingPage({ wedding, approval: { opens } }: AskedProps): Href | undefined {
-  const readsEnquiries = useStaffAccess().holds("consultancy.enquiries.read");
-  const { canOpen: readsVendors } = useVendorOptionPermissions(wedding);
-  const { canOpen: readsDesigns } = useDesignPermissions(wedding);
-  const { canOpen: readsInvitations } = useInvitationPermissions(wedding);
-  if (opens.entityType === "hotel_enquiry" && readsEnquiries) return `/enquiries/${opens.entityId}`;
-  if (opens.entityType === "vendor_assignment" && readsVendors) {
-    return weddingVendorHref(wedding.id, opens.entityId);
-  }
-  if (opens.entityType === "design_item" && readsDesigns) {
-    return weddingDesignHref(wedding.id, opens.entityId);
-  }
-  if (opens.entityType === "invitation" && readsInvitations) {
-    return weddingInvitationHref(wedding.id, opens.entityId);
-  }
-  return undefined;
-}
-
 /** Those whose versions are added on a page of their own, not written afresh. */
-const ADDED: readonly StaffApproval["recordType"][] = ["design_version", "invitation_version"];
+const ADDED: readonly StaffApproval["recordType"][] = [
+  "design_version",
+  "invitation_version",
+  "menu_version",
+];
 
-function Asked(props: AskedProps) {
-  const { approval } = props;
+function Asked({ wedding, approval }: AskedProps) {
   const link = usePageLink();
-  const page = useWritingPage(props);
+  // An amount is asked for again from the approvals, not written on a page of its own.
+  const { opens } = approval;
+  const page = useRecordPages(wedding)(opens);
+  const isWritten = page !== null && opens.entityType !== "budget_line";
   const { title, answers, versionNumber, recordType } = approval;
   const last = answers.at(-1);
   if (!last) return null;
@@ -54,8 +32,8 @@ function Asked(props: AskedProps) {
     <Stack gap={2.5} testID={`changes-${approval.id}`}>
       {last.comment ? <Text className="text-lg">{`“${last.comment}”`}</Text> : null}
       <Text tone="muted">{`${last.approver.name}, ${on}, on ${title}`}</Text>
-      {page ? (
-        <Button variant="secondary" {...link(page)}>
+      {isWritten ? (
+        <Button variant="secondary" {...link(page.href)}>
           {`${ADDED.includes(recordType) ? "Add" : "Write"} version ${versionNumber + 1}`}
         </Button>
       ) : null}

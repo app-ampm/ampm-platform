@@ -15,6 +15,7 @@ import { stories as dateInput } from "../components/date-input/date-input.storie
 import { stories as dateRangeField } from "../components/date-range-field/date-range-field.stories";
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
 import { stories as factList } from "../components/fact-list/fact-list.stories";
+import { stories as foodMark } from "../components/food-mark/food-mark.stories";
 import { stories as functionMark } from "../components/function-mark/function-mark.stories";
 import { stories as garland } from "../components/garland/garland.stories";
 import { stories as icon } from "../components/icon/icon.stories";
@@ -104,6 +105,7 @@ export const allStories: readonly StoryModule[] = [
   photoPlaceholder,
   archImage,
   factList,
+  foodMark,
   functionMark,
   image,
   pinnedPicture,

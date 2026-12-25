@@ -24,6 +24,7 @@ import { WeddingDesigns } from "@/features/wedding-designs/wedding-designs";
 import { WeddingFiles } from "@/features/wedding-files/wedding-files";
 import { WeddingFunctions } from "@/features/wedding-functions/wedding-functions";
 import { WeddingInvitations } from "@/features/wedding-invitations/wedding-invitations";
+import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
 import { WeddingRequests } from "@/features/wedding-requests/wedding-requests";
 import { WeddingVendors } from "@/features/wedding-vendors/wedding-vendors";
@@ -64,6 +65,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "vendors") return <WeddingVendors wedding={wedding} />;
   if (section === "budget") return <WeddingBudget wedding={wedding} />;
   if (section === "invitations") return <WeddingInvitations wedding={wedding} />;
+  if (section === "menus") return <WeddingMenus wedding={wedding} />;
   if (section === "contracts") return <WeddingContracts wedding={wedding} />;
   if (section === "payments") return <WeddingPayments wedding={wedding} />;
   if (section === "requests") return <WeddingRequests wedding={wedding} />;
@@ -222,8 +224,8 @@ export interface WeddingScreenProps {
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
  * where it stands, with what can be done about that (D-307), then its parts, a page each: what is known of it,
  * its functions (TW-34), its designs (TW-40), its vendors (TW-38), its budget (TW-36), its invitations (TW-41),
- * its contracts (D-324), its payments (TW-82), what the family asks (TW-42) and is asked to decide (TW-43), its files
- * (TW-44), the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
+ * its menus (TW-35), its contracts (D-324), its payments (TW-82), what the family asks (TW-42) and is asked to decide
+ * (TW-43), its files (TW-44), the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
  */

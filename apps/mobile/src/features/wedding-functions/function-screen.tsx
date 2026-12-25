@@ -22,6 +22,7 @@ import {
 
 import { PicturePage } from "@/components/picture-page";
 import { FunctionComingPanel } from "@/features/guests/function-coming-panel";
+import { FunctionMenusPanel } from "@/features/wedding-menus/function-menus-panel";
 import { WideWeddingFrame } from "@/features/weddings/wedding-frame";
 import { weddingFunctionsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -83,12 +84,17 @@ function Cancelled({ fn }: { readonly fn: WeddingFunction }) {
   );
 }
 
-/** Whether it is going ahead, and how many come. */
-function Standing(props: FunctionStandingProps) {
+interface StandingProps extends FunctionStandingProps {
+  readonly wedding: WeddingProjectStaffView;
+}
+
+/** Whether it is going ahead, how many come, and what they eat. */
+function Standing({ wedding, ...props }: StandingProps) {
   return (
     <>
       <FunctionStanding {...props} />
       <FunctionComingPanel projectId={props.projectId} functionId={props.fn.id} />
+      <FunctionMenusPanel wedding={wedding} fn={props.fn} />
     </>
   );
 }
@@ -99,7 +105,7 @@ function FunctionBody({ wedding, fn }: Pick<FunctionPageProps, "wedding" | "fn">
   const { canReadProgramme, canShare, rightsOn } = useFunctionPermissions(wedding);
   const rights = rightsOn(fn);
   const projectId = wedding.id;
-  const standing = <Standing projectId={projectId} fn={fn} moves={rights.moves} />;
+  const standing = <Standing {...{ wedding, projectId, fn }} moves={rights.moves} />;
   const details = <FunctionDetails wedding={wedding} fn={fn} rights={rights} />;
   const programme = canReadProgramme ? (
     <FunctionProgramme
@@ -283,8 +289,8 @@ export interface FunctionScreenProps {
 
 /**
  * TW-35, one function of a wedding (Admin-Function, D-314): what it is, when and where, its programme, where
- * it stands and the team's notes. Its vendors, designs, menu, readiness and running order join with their own
- * parts of Phase 2. One that is not this person's, or that does not exist, reads the same.
+ * it stands and the team's notes. Its menus stand beside it (D-379); its vendors, designs, readiness and
+ * running order join with their own parts. One that is not this person's, or that does not exist, reads the same.
  *
  *   <FunctionScreen projectId={projectId} functionId={functionId} tabBar={<AppTabBar />} />
  */

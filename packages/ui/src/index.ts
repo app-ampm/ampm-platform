@@ -91,6 +91,7 @@ export * from "./components/artwork";
 export * from "./components/photo-placeholder";
 export * from "./components/arch-image";
 export * from "./components/fact-list";
+export * from "./components/food-mark";
 export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/pinned-picture";

@@ -16,6 +16,7 @@ export { ContractScreen } from "@/features/wedding-contracts/contract-screen";
 export { DesignScreen } from "@/features/wedding-designs/design-screen";
 export { FunctionScreen } from "@/features/wedding-functions/function-screen";
 export { InvitationScreen } from "@/features/wedding-invitations/invitation-screen";
+export { MenuScreen } from "@/features/wedding-menus/menu-screen";
 export { BillScreen } from "@/features/wedding-payments/bill-screen";
 export { MilestoneScreen } from "@/features/wedding-payments/milestone-screen";
 export { TeamRequestScreen } from "@/features/wedding-requests/team-request-screen";

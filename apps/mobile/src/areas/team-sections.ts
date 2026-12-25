@@ -49,6 +49,7 @@ export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSecti
   DesignScreen: "weddings",
   FunctionScreen: "weddings",
   InvitationScreen: "weddings",
+  MenuScreen: "weddings",
   BillScreen: "weddings",
   MilestoneScreen: "weddings",
   TeamRequestScreen: "weddings",

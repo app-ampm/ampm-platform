@@ -22,6 +22,7 @@ describe("where a path is in a wedding", () => {
     ["/weddings/018f/vendors/7", "vendors"],
     ["/weddings/018f/budget/7", "budget"],
     ["/weddings/018f/invitations/7", "invitations"],
+    ["/weddings/018f/menus/7", "menus"],
     ["/weddings/018f/contracts/7", "contracts"],
     ["/weddings/018f/payments/7", "payments"],
     ["/weddings/018f/bills/7", "payments"],

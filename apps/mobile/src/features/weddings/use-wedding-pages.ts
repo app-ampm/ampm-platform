@@ -7,6 +7,7 @@ import { useDesignPermissions } from "@/features/wedding-designs/use-design-perm
 import { useFilePermissions } from "@/features/wedding-files/use-file-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
 import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
+import { useMenuPermissions } from "@/features/wedding-menus/use-menu-permissions";
 import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
@@ -30,6 +31,7 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     vendors: useVendorOptionPermissions(wedding).canOpen,
     budget: useBudgetPermissions(wedding).canOpen,
     invitations: useInvitationPermissions(wedding).canOpen,
+    menus: useMenuPermissions(wedding).canOpen,
     contracts: useContractPermissions(wedding).canOpen,
     payments: usePaymentPermissions(wedding).canOpen,
     requests: useWeddingRequestPermissions(wedding).canOpen,

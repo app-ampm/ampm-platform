@@ -10,6 +10,7 @@ export const WEDDING_SECTIONS = [
   "people",
   "designs",
   "invitations",
+  "menus",
   "files",
   "hotels",
   "vendors",

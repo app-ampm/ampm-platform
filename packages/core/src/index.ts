@@ -60,6 +60,8 @@ export { GSTIN_REFUSAL, normaliseGstin } from "./gstin";
 export { INSTAGRAM_REFUSAL, normaliseInstagramHandle } from "./instagram";
 export { isVendorWordStale, vendorDayWarnings, vendorOverDays } from "./vendor-days";
 export type { VendorDays } from "./vendor-days";
+export { compareMenus } from "./menu-changes";
+export type { ComparedCourse, ComparedDish, ComparedMenu, DishChange } from "./menu-changes";
 export {
   unconfirmedWorks,
   vendorsToRemindOf,
