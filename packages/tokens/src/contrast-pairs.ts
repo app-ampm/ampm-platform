@@ -71,10 +71,14 @@ export interface ShapePair {
 }
 
 /** The shapes that must be told from what they are drawn on, in every neutral scope. */
-export const shapePairs: readonly ShapePair[] = surfaceColors.flatMap((on) => [
-  { shape: "focus", on, use: "the ring round what the keyboard is on" },
-  { shape: "strong", on, use: "the line of a button or an unticked box" },
-]);
+export const shapePairs: readonly ShapePair[] = [
+  ...surfaceColors.flatMap((on): ShapePair[] => [
+    { shape: "focus", on, use: "the ring round what the keyboard is on" },
+    { shape: "strong", on, use: "the line of a button or an unticked box" },
+  ]),
+  { shape: "food-veg", on: "field", use: "the mark beside a vegetarian dish" },
+  { shape: "food-non-veg", on: "field", use: "the mark beside a dish that is not" },
+];
 
 /** On a coloured card the card itself, its rows, buttons and chips are drawn, never a field. */
 export const colourScopeSurfaces: readonly ColorName[] = [

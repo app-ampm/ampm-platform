@@ -125,6 +125,7 @@ export const uiCopy = {
     capped: (max: number) => `${max}+`,
     cappedSpoken: (max: number) => `More than ${max}`,
   },
+  foodMark: { veg: "Veg", non_veg: "Non-veg" },
   filterChip: {
     spokenWithCount: (label: string, count: number) => `${label}, ${count}`,
   },

@@ -57,6 +57,8 @@ export * from "./use-design-conversation"; // and what it says with AMPM about e
 export * from "./use-invitations"; // what its guests will be sent (TW-41, D-338)
 export * from "./use-invitation-versions"; // each version of one, its pictures, and showing it to the family
 export * from "./use-client-invitations"; // the family's own view of them (CP-30)
+export * from "./use-menus"; // what is served at its functions (TW-35, D-378)
+export * from "./use-menu-versions"; // each version of a menu, and showing it to the family
 export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's
 export * from "./use-wedding-files"; // its files, whatever each hangs on (TW-44, D-339)
 export * from "./use-client-files"; // what the family opens of them, and its programme as a file (CP-38)

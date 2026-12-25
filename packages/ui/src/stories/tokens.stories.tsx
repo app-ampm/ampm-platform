@@ -32,6 +32,8 @@ const FUNCTIONS: readonly SwatchSpec[] = [
   { className: "bg-function-haldi", name: "Haldi", role: "only ever the haldi" },
   { className: "bg-function-sangeet", name: "Sangeet", role: "only ever the sangeet" },
   { className: "bg-function-wedding", name: "Wedding", role: "only ever the wedding" },
+  { className: "bg-food-veg", name: "Veg", role: "only ever a vegetarian dish" },
+  { className: "bg-food-non-veg", name: "Non-veg", role: "only ever a dish that isn’t" },
 ];
 
 const STRENGTHS: readonly { readonly tone: TextTone; readonly role: string }[] = [

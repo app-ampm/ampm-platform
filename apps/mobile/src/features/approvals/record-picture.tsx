@@ -18,12 +18,14 @@ export interface RecordPictureProps {
 
 /**
  * What is being decided, seen: the hotel's own photo for its proposal, or a drawing until AMPM has one,
- * the one its hotel has everywhere else, the cards of an invitation, or the one for what a vendor does. An amount of the budget has the drawing
- * of a wedding’s own things.
+ * the one its hotel has everywhere else, the cards of an invitation, or the one for what a vendor does. An amount of the
+ * budget, and a menu, have the thali: a wedding’s own things.
  */
 export function RecordPicture({ record, className }: RecordPictureProps) {
   const { recordType, recordId, pictureUrl, title, hotel } = record;
-  if (recordType === "budget_line") return <Artwork name="thali" className={className} />;
+  if (recordType === "budget_line" || recordType === "menu_version") {
+    return <Artwork name="thali" className={className} />;
+  }
   if (pictureUrl) {
     return (
       <MediaImage uri={pictureUrl} alt={`Photo of ${title}`} radius="none" className={className} />

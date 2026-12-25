@@ -44,6 +44,10 @@ Peacock was `#138A85`. The new value is slightly lighter, so midnight text on it
 - None of the four ever means an error, a warning or a status.
 - A function that isn't one of the four (a welcome dinner, a reception) uses deep peacock with pearl text.
 
+### The mark beside a dish
+
+`FoodMark` draws the mark food in India carries, in a square: a dot in `#3E6B2B` (`food-veg`) for a vegetarian dish, a triangle in `#A62B18` (`food-non-veg`) for one that is not, on cream so that it reads on any ground. The boards draw a dot for both; the triangle has been the mark since 2021, so that nobody needs to tell red from green. The two colours are used for nothing else, and a screen reader hears "Veg" or "Non-veg" (D-379).
+
 ### Paper and the other coloured cards
 
 This is the idea the rest depends on. A coloured card carries a **scope** class that re-points the colour variables for everything inside it:

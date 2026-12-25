@@ -1,13 +1,9 @@
-import Svg, { Path } from "react-native-svg";
-
+import { ShapeGlyph } from "../../lib/shape-glyph";
+import type { ShapeGlyphProps } from "../../lib/shape-glyph.types";
 import { archPath } from "../../lib/shapes";
-import type { ArchGlyphProps } from "./arch-glyph.types";
 
-/** On the web the arch is `currentColor`: it takes the colour class of the box around it. */
-export function ArchGlyph({ width, height }: ArchGlyphProps) {
-  return (
-    <Svg width={width} height={height}>
-      <Path d={archPath(width, height, { cusps: 3 })} fill="currentColor" />
-    </Svg>
-  );
+/** The arch of a wedding function, filled with its colour. */
+export function ArchGlyph(props: Omit<ShapeGlyphProps, "d">) {
+  const { width, height } = props;
+  return <ShapeGlyph d={archPath(width, height, { cusps: 3 })} {...props} />;
 }

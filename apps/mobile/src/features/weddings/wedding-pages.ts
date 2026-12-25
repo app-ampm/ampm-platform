@@ -12,6 +12,7 @@ import {
   weddingHotelsHref,
   weddingHref,
   weddingInvitationsHref,
+  weddingMenusHref,
   weddingPaymentsHref,
   weddingPeopleHref,
   weddingRequestsHref,
@@ -51,6 +52,7 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     group: DESIGN,
     hrefOf: weddingInvitationsHref,
   },
+  { value: "menus", label: "Menus", icon: "utensils", group: DESIGN, hrefOf: weddingMenusHref },
   { value: "files", label: "Files", icon: "folder", group: DESIGN, hrefOf: weddingFilesHref },
   { value: "hotels", label: "Hotels", icon: "hotel", group: BOOKINGS, hrefOf: weddingHotelsHref },
   {

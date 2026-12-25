@@ -113,6 +113,10 @@ export const colors = {
   "function-wedding": same(palette.wedding),
   "function-wedding-ink": same(palette.midnight),
 
+  // The mark beside a dish: a dot in a square on cream. Never an error, never a status.
+  "food-veg": same("#3E6B2B"),
+  "food-non-veg": same("#A62B18"),
+
   // Scrim behind sheets and dialogs, used with an opacity step (`bg-overlay/70`)
   overlay: same(palette.midnight),
 } as const satisfies Record<string, ColorToken>;
