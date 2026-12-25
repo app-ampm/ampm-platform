@@ -21,6 +21,8 @@ export interface LeadStage {
 export interface LeadsStageTilesProps {
   /** The stages that hold leads, in order. */
   readonly stages: readonly LeadStage[];
+  /** Whether more leads wait unloaded, so that a stage may hold more: its count then has a "+". */
+  readonly isPartial?: boolean | undefined;
   readonly selected: LeadStatus | undefined;
   readonly onSelect: (status: LeadStatus) => void;
 }
@@ -30,10 +32,12 @@ const leadCount = (count: number): string => (count === 1 ? "1 lead" : `${count}
 /** One stage: its count on a tile, gold when it is the one open, over its name. */
 function StageTile({
   stage,
+  isPartial,
   isOn,
   onPress,
 }: {
   readonly stage: LeadStage;
+  readonly isPartial: boolean;
   readonly isOn: boolean;
   readonly onPress: () => void;
 }) {
@@ -41,7 +45,7 @@ function StageTile({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${statusLabel(stage.status)}, ${leadCount(stage.count)}`}
+      accessibilityLabel={`${statusLabel(stage.status)}, ${isPartial ? "at least " : ""}${leadCount(stage.count)}`}
       accessibilityState={{ selected: isOn }}
       onPress={onPress}
       className={cn("min-w-16 flex-1 gap-1.5 rounded", pressableRowStyles, focusRingStyles)}
@@ -55,7 +59,7 @@ function StageTile({
         )}
       >
         <Text variant="heading" accessibilityRole="none" className="text-2xl">
-          {String(stage.count)}
+          {isPartial ? `${stage.count}+` : String(stage.count)}
         </Text>
       </View>
       <Text
@@ -76,7 +80,12 @@ function StageTile({
  *
  *   <LeadsStageTiles stages={stages} selected="demo_offered" onSelect={setStage} />
  */
-export function LeadsStageTiles({ stages, selected, onSelect }: LeadsStageTilesProps) {
+export function LeadsStageTiles({
+  stages,
+  isPartial = false,
+  selected,
+  onSelect,
+}: LeadsStageTilesProps) {
   return (
     <ScrollRow
       bleeds
@@ -88,6 +97,7 @@ export function LeadsStageTiles({ stages, selected, onSelect }: LeadsStageTilesP
         <StageTile
           key={stage.status}
           stage={stage}
+          isPartial={isPartial}
           isOn={stage.status === selected}
           onPress={() => onSelect(stage.status)}
         />

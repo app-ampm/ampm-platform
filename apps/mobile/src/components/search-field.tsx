@@ -7,6 +7,8 @@ export interface SearchFieldProps {
   readonly label: string;
   /** Called with the words once typing pauses; "" clears the search. */
   readonly onSearch: (words: string) => void;
+  /** What was searched before this field was there: the window crossed from a phone's page to a desk's. */
+  readonly initialWords?: string | undefined;
   /** Takes the cursor when it opens (a phone's search, behind its round button). */
   readonly autoFocus?: boolean | undefined;
   readonly className?: string | undefined;
@@ -19,8 +21,15 @@ export interface SearchFieldProps {
  *
  *   <SearchField label="Search leads" onSearch={setWords} />
  */
-export function SearchField({ label, onSearch, autoFocus, className, testID }: SearchFieldProps) {
-  const [words, setWords] = useState("");
+export function SearchField({
+  label,
+  onSearch,
+  initialWords = "",
+  autoFocus,
+  className,
+  testID,
+}: SearchFieldProps) {
+  const [words, setWords] = useState(initialWords);
   const settled = useDebouncedValue(words.trim());
   useEffect(() => onSearch(settled), [onSearch, settled]);
   return (

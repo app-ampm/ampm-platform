@@ -124,7 +124,9 @@ export function AccountsListScreen({ tabBar }: AccountsListScreenProps) {
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={<AccountsHeader status={status} onStatus={setStatus} onSearch={setWords} />}
+      header={
+        <AccountsHeader status={status} onStatus={setStatus} words={words} onSearch={setWords} />
+      }
     >
       <AccountsBody
         accounts={accounts}

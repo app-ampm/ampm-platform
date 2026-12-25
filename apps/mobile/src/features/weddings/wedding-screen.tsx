@@ -1,6 +1,6 @@
 import { use, useState, type ReactNode } from "react";
 
-import { useMe, useWedding } from "@ampm/api-client";
+import { useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import {
   Button,
@@ -30,6 +30,7 @@ import { WeddingVendors } from "@/features/wedding-vendors/wedding-vendors";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { TeamLookContext } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
+import { useIsMeKnown } from "@/navigation/use-is-new-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { useWeddingPermissions } from "./use-wedding-permissions";
@@ -229,7 +230,7 @@ export interface WeddingScreenProps {
 export function WeddingScreen({ projectId, section = "overview", tabBar }: WeddingScreenProps) {
   const wedding = useWedding(projectId);
   // How the page is laid out depends on who is signed in, so it waits for both.
-  const isKnown = !useMe().isPending;
+  const isKnown = useIsMeKnown();
   const back = useBackTo("/weddings");
   const goToSignIn = useGoToSignIn();
   const isWide = useLayoutAt("md");
