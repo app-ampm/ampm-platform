@@ -13,6 +13,7 @@ import {
 import { programmeFileRequest } from "./family-files";
 import { GUEST_MESSAGE_MAX, guestAnswerBy } from "./guest-help";
 import { HOUSEHOLD_ALLOWANCE_MAX, HOUSEHOLD_GUESTS_MAX } from "./households";
+import { rsvpTravel } from "./rsvp-travel";
 
 /*
  * What a household sends once from its own page (GR-03, GR-04 and GR-06, AC-10.1, D-365): who comes to what, what they
@@ -97,6 +98,8 @@ export const rsvpReplyRequest = z
     added: z.array(rsvpAddedGuest).max(HOUSEHOLD_ALLOWANCE_MAX).default([]),
     /** Yes or no to messages on WhatsApp; null when they were not asked, which changes nothing. */
     takesWhatsapp: z.boolean().nullable().default(null),
+    /** How they travel and whether they need a room, where the wedding asks; it may follow later. */
+    travel: rsvpTravel.nullable().default(null),
   })
   .strict();
 export type RsvpReplyRequest = z.output<typeof rsvpReplyRequest>;

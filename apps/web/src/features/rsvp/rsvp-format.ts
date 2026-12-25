@@ -19,11 +19,23 @@ const formatter = (locale: string, options: Intl.DateTimeFormatOptions) =>
  * @example
  * weddingDays({ dateFrom: "2027-02-12", dateTo: "2027-02-14" }, "en-IN"); // "12–14 February 2027"
  */
-export function weddingDays(
+export const weddingDays = (
   { dateFrom, dateTo }: Pick<RsvpWedding, "dateFrom" | "dateTo">,
   locale: string,
-): string {
-  const days = formatter(locale, { day: "numeric", month: "long", year: "numeric" });
+): string =>
+  between(dateFrom, dateTo, formatter(locale, { day: "numeric", month: "long", year: "numeric" }));
+
+const SHORT = { day: "numeric", month: "short" } as const;
+
+/** "12 Feb". */
+export const shortDate = (date: string, locale: string): string =>
+  formatter(locale, SHORT).format(day(date));
+
+/** The nights of a room: "12–15 Feb". */
+export const shortDates = (dateFrom: string, dateTo: string, locale: string): string =>
+  between(dateFrom, dateTo, formatter(locale, SHORT));
+
+function between(dateFrom: string, dateTo: string, days: Intl.DateTimeFormat): string {
   if (dateFrom === dateTo) return days.format(day(dateFrom));
   // Node and the browsers space the dash differently, by version: close between two days, open between two months.
   const dash = dateFrom.slice(0, 7) === dateTo.slice(0, 7) ? "–" : " – ";

@@ -57,7 +57,7 @@ export class HouseholdRoomsRepository {
     projectId: string,
     familyGroupId: string,
     stay: HouseholdStay,
-    actorId: string,
+    actorId: string | null,
     tx: Tx,
   ): Promise<void> {
     await tx.householdStay.upsert({

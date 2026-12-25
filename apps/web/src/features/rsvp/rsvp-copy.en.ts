@@ -8,6 +8,9 @@ import {
   type RsvpLinkState,
 } from "@ampm/core";
 
+import type { TravelAsked } from "./travel";
+import { TRAVEL_EN } from "./travel-copy.en";
+
 /*
  * Every word of the guest pages (GR-01 to GR-09) in English. The catalogue of any other language has its shape, so a
  * word added here and not there stops the build (AC-16.4). The pages read theirs with `useRsvpCopy`.
@@ -154,7 +157,10 @@ export const EN = {
     helpHelp: "A wheelchair, say, or a seat near the front.",
     private: "The family never sees allergies or needs.",
     next: "Next, check",
+    nextTravel: "Next, how you travel",
+    nextRoom: "Next, your room",
   },
+  ...TRAVEL_EN,
   check: {
     title: "Is this right?",
     notComing: "Not coming",
@@ -163,6 +169,12 @@ export const EN = {
     help: (text: string) => `Needs: ${text}`,
     coming: "Who’s coming to what",
     meals: "What everyone eats",
+    /** Nothing said yet of what the wedding asks. */
+    travelLater: {
+      both: "How you travel, or your room",
+      travel: "How you travel",
+      rooms: "If you need a room",
+    } satisfies Record<TravelAsked, string>,
     edit: "Edit",
     whatsapp: "Send us news of this wedding on WhatsApp, to the number the family gave us",
     once: "Once sent, only the RSVP team can change it.",
@@ -182,6 +194,13 @@ export const EN = {
     pdf: "Programme as PDF",
     opening: "One moment…",
     reply: "Your reply",
+    travel: {
+      both: "Your journey and room",
+      travel: "Your journey",
+      rooms: "Your room",
+    } satisfies Record<TravelAsked, string>,
+    tellTravel: "Tell us how you travel",
+    tellRoom: "Tell us if you need a room",
     changed: "Something changed?",
     correct: "Ask for a correction",
   },

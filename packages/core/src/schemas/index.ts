@@ -123,6 +123,7 @@ export * from "./guest-help"; // whom the list does not know, for the RSVP team 
 export * from "./rsvp"; // a guest's own page (GR-01, GR-02, GR-08, D-364)
 export * from "./rsvp-refusals"; // and what it is refused with
 export * from "./rsvp-notice"; // the privacy notice a guest is shown (AC-27.1, D-365)
+export * from "./rsvp-travel"; // how they come, go home and sleep, by their own word (GR-05, D-387)
 export * from "./rsvp-reply"; // what a household sends once (GR-03, GR-04, GR-06, GR-09, D-365)
 export * from "./guest-invites";
 export * from "./guest-private"; // a guest's allergies and needs, and the team's notes: each read alone (AC-10.7, D-354)

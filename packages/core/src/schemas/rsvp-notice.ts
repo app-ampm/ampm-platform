@@ -8,7 +8,7 @@ import { RSVP_NOTICE_HI } from "./rsvp-notice.hi";
  * that were on the page, and one that names another version is refused, so the words and the version change together.
  */
 
-export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-26";
+export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-27";
 
 /** One part of the notice: a heading and its paragraphs. */
 export interface RsvpNoticePart {
@@ -20,13 +20,13 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
   {
     heading: "Why AMPM asks",
     paragraphs: [
-      "The couple’s families asked AMPM to look after the guests of this wedding. We use your reply to know who is coming, and to plan the food, the seats and any help you need.",
+      "The couple’s families asked AMPM to look after the guests of this wedding. We use your reply to know who is coming, and to plan the food, the seats, the rooms, the cars and any help you need.",
     ],
   },
   {
     heading: "What we keep",
     paragraphs: [
-      "The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; and any allergy or need you tell us about. When you add somebody, we keep their name too.",
+      "The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; any allergy or need you tell us about; and, where we ask, how and when you travel and whether you need a room. When you add somebody, we keep their name too.",
       "We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.",
       "We also keep when you replied and the network address you used, to protect this page from abuse.",
     ],
@@ -34,7 +34,7 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
   {
     heading: "Who sees it",
     paragraphs: [
-      "The AMPM team that works on this wedding. The family can see who is coming, and never sees allergies or needs. The hotel and the caterers are told only what they need to look after you.",
+      "The AMPM team that works on this wedding. The family can see who is coming and which room you have, and never sees allergies or needs. The hotel, the caterers and the drivers are told only what they need to look after you.",
     ],
   },
   {

@@ -213,6 +213,118 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - परिवार एलर्जी या ज़रूरतें कभी नहीं देखता।
 - Next, check
   - आगे, जाँचें
+- Next, how you travel
+  - आगे, आपका सफ़र
+- Next, your room
+  - आगे, आपका कमरा
+
+## How they travel
+
+- How are you getting there?
+  - आप कैसे आ रहे हैं?
+- Where will you stay?
+  - आप कहाँ ठहरेंगे?
+- Not sure yet? Leave it open, and tell us later with the same link.
+  - अभी तय नहीं? इसे खाली छोड़ दें, और बाद में इसी लिंक से बता दें।
+- The way there
+  - आने का सफ़र
+- The way home
+  - वापसी का सफ़र
+- Flight
+  - फ़्लाइट
+- Train
+  - ट्रेन
+- By road
+  - सड़क से
+- We don’t know yet
+  - अभी पता नहीं
+- Flight number
+  - फ़्लाइट नंबर
+- Train number
+  - ट्रेन नंबर
+- if you have it
+  - अगर पता हो
+- Day you arrive
+  - पहुँचने का दिन
+- Day you leave
+  - वापस जाने का दिन
+- Time it lands
+  - उतरने का समय
+- Time it arrives
+  - पहुँचने का समय
+- About what time
+  - लगभग किस समय
+- Time it takes off
+  - उड़ने का समय
+- Time it leaves
+  - छूटने का समय
+- About what time
+  - लगभग किस समय
+- Pick us up at the airport
+  - हमें हवाई अड्डे से गाड़ी चाहिए
+- Pick us up at the station
+  - हमें स्टेशन से गाड़ी चाहिए
+- Take us to the airport
+  - हमें हवाई अड्डे तक गाड़ी चाहिए
+- Take us to the station
+  - हमें स्टेशन तक गाड़ी चाहिए
+- 6E 2131, lands 12 Feb, 13:05
+  - 6E 2131, 12 Feb को पहुँचेगी, 13:05 बजे
+- Train, arrives 12 Feb
+  - ट्रेन, 12 Feb को पहुँचेगी
+- By road, arriving 12 Feb, 16:00
+  - सड़क से, 12 Feb को पहुँचेंगे, 16:00 बजे
+- Flight, leaves 15 Feb, 09:10
+  - फ़्लाइट, 15 Feb को रवाना होगी, 09:10 बजे
+- Train 12952, leaves 15 Feb
+  - ट्रेन 12952, 15 Feb को रवाना होगी
+- By road, leaving 15 Feb
+  - सड़क से, 15 Feb को निकलेंगे
+- Choose the day
+  - दिन चुनें
+- Choose a day near the wedding
+  - शादी के आसपास का कोई दिन चुनें
+- This is before the day you arrive
+  - यह आपके पहुँचने के दिन से पहले है
+- Tell us how you travel, or whether you need a room
+  - बताएँ कि आप कैसे आ-जा रहे हैं, या आपको कमरा चाहिए या नहीं
+- The RSVP team has this.
+  - यह RSVP टीम के पास है।
+- Ask them to change it
+  - इसे बदलने के लिए उनसे कहें
+- Somebody travels apart?
+  - कोई अलग आ रहा है?
+- Tell the RSVP team
+  - RSVP टीम को बताएँ
+- Next, check it all
+  - आगे, सब जाँचें
+- Send to the RSVP team
+  - RSVP टीम को भेजें
+- Sending…
+  - भेज रहे हैं…
+
+## The room
+
+- Do you need a room?
+  - क्या आपको कमरा चाहिए?
+- Yes
+  - हाँ
+- No
+  - नहीं
+- Who shares, or anything you’d like
+  - कौन साथ रहेगा, या और कुछ जो आप चाहें
+- A room on the ground floor, say. The RSVP team does what it can.
+  - जैसे निचली मंज़िल पर कमरा। RSVP टीम पूरी कोशिश करेगी।
+- A room is kept for you
+  - आपके लिए एक कमरा रखा है
+- Two rooms are kept for you
+  - आपके लिए दो कमरे रखे हैं
+- 7 rooms are kept for you
+  - आपके लिए 7 कमरे रखे हैं
+- Change who shares
+  - साथ रहने वाले बदलें
+- Once a room is kept for you, you’ll see it here.
+  - कमरा तय होने पर आप उसे यहाँ देखेंगे।
 
 ## Before sending
 
@@ -230,6 +342,12 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - कौन किसमें आ रहा है
 - What everyone eats
   - सब क्या खाते हैं
+- How you travel, or your room
+  - आपका सफ़र, या आपका कमरा
+- How you travel
+  - आप कैसे आ रहे हैं
+- If you need a room
+  - आपको कमरा चाहिए या नहीं
 - Edit
   - बदलें
 - Send us news of this wedding on WhatsApp, to the number the family gave us
@@ -275,6 +393,16 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - एक पल रुकें…
 - Your reply
   - आपका जवाब
+- Your journey and room
+  - आपका सफ़र और कमरा
+- Your journey
+  - आपका सफ़र
+- Your room
+  - आपका कमरा
+- Tell us how you travel
+  - बताएँ कि आप कैसे आ-जा रहे हैं
+- Tell us if you need a room
+  - बताएँ कि आपको कमरा चाहिए या नहीं
 - Something changed?
   - कुछ बदल गया?
 - Ask for a correction
@@ -443,20 +571,20 @@ Both are a draft until AMPM’s counsel has read them.
 
 - **Why AMPM asks**
   - **AMPM यह क्यों पूछता है**
-- The couple’s families asked AMPM to look after the guests of this wedding. We use your reply to know who is coming, and to plan the food, the seats and any help you need.
-  - दोनों परिवारों ने इस शादी के मेहमानों की देखभाल AMPM को सौंपी है। आपके जवाब से हमें पता चलता है कि कौन आ रहा है, और हम खाने, बैठने और आपकी ज़रूरत की मदद का इंतज़ाम करते हैं।
+- The couple’s families asked AMPM to look after the guests of this wedding. We use your reply to know who is coming, and to plan the food, the seats, the rooms, the cars and any help you need.
+  - दोनों परिवारों ने इस शादी के मेहमानों की देखभाल AMPM को सौंपी है। आपके जवाब से हमें पता चलता है कि कौन आ रहा है, और हम खाने, बैठने, कमरों, गाड़ियों और आपकी ज़रूरत की मदद का इंतज़ाम करते हैं।
 - **What we keep**
   - **हम क्या रखते हैं**
-- The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; and any allergy or need you tell us about. When you add somebody, we keep their name too.
-  - परिवार से मिले नाम, फ़ोन नंबर और ईमेल पते; आप में से कौन किस कार्यक्रम में आ रहा है; हर व्यक्ति क्या खाता है; और कोई एलर्जी या ज़रूरत जो आप बताएँ। अगर आप किसी को जोड़ते हैं, तो हम उनका नाम भी रखते हैं।
+- The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; any allergy or need you tell us about; and, where we ask, how and when you travel and whether you need a room. When you add somebody, we keep their name too.
+  - परिवार से मिले नाम, फ़ोन नंबर और ईमेल पते; आप में से कौन किस कार्यक्रम में आ रहा है; हर व्यक्ति क्या खाता है; कोई एलर्जी या ज़रूरत जो आप बताएँ; और, जहाँ हम पूछें, आप कब और कैसे आते-जाते हैं और आपको कमरा चाहिए या नहीं। अगर आप किसी को जोड़ते हैं, तो हम उनका नाम भी रखते हैं।
 - We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.
   - हम यह रखते हैं कि हमने आपको कौन से संदेश भेजे और आपने अपना निमंत्रण कब खोला, ताकि किसी को ज़रूरत से ज़्यादा संदेश न जाएँ।
 - We also keep when you replied and the network address you used, to protect this page from abuse.
   - इस पेज को दुरुपयोग से बचाने के लिए हम यह भी रखते हैं कि आपने कब जवाब दिया और किस नेटवर्क पते से।
 - **Who sees it**
   - **इसे कौन देखता है**
-- The AMPM team that works on this wedding. The family can see who is coming, and never sees allergies or needs. The hotel and the caterers are told only what they need to look after you.
-  - इस शादी पर काम करने वाली AMPM की टीम। परिवार देख सकता है कि कौन आ रहा है, पर एलर्जी या ज़रूरतें कभी नहीं देखता। होटल और खाना बनाने वालों को सिर्फ़ उतना बताया जाता है जितना आपकी देखभाल के लिए ज़रूरी है।
+- The AMPM team that works on this wedding. The family can see who is coming and which room you have, and never sees allergies or needs. The hotel, the caterers and the drivers are told only what they need to look after you.
+  - इस शादी पर काम करने वाली AMPM की टीम। परिवार देख सकता है कि कौन आ रहा है और आपको कौन सा कमरा मिला है, पर एलर्जी या ज़रूरतें कभी नहीं देखता। होटल, खाना बनाने वालों और गाड़ी चलाने वालों को सिर्फ़ उतना बताया जाता है जितना आपकी देखभाल के लिए ज़रूरी है।
 - **Who handles it for AMPM**
   - **AMPM के लिए इसे कौन सँभालता है**
 - Cloudflare checks that a person is using this page. Resend delivers our emails to you. A hosting company runs AMPM’s server.

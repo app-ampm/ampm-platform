@@ -25,7 +25,15 @@ export const OPENED_LINK = {
       deletedAt: true,
       destination: { select: { name: true } },
       primaryHotel: { select: { name: true, city: true } },
-      guestSettings: { select: { replyBy: true, rsvpPhone: true, rsvpHours: true } },
+      guestSettings: {
+        select: {
+          replyBy: true,
+          rsvpPhone: true,
+          rsvpHours: true,
+          asksTravel: true,
+          asksRooms: true,
+        },
+      },
     },
   },
 } as const satisfies Prisma.RsvpTokenSelect;
@@ -58,6 +66,8 @@ export function rsvpWeddingOf({ project }: Pick<OpenedLink, "project">): RsvpWed
     hotel: primaryHotel?.name ?? null,
     city: primaryHotel?.city ?? destination?.name ?? null,
     replyBy: guestSettings?.replyBy ? isoDay(guestSettings.replyBy) : null,
+    asksTravel: guestSettings?.asksTravel ?? false,
+    asksRooms: guestSettings?.asksRooms ?? false,
   };
 }
 

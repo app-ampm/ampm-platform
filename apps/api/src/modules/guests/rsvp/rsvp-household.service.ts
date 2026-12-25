@@ -7,6 +7,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { STANDING } from "../guest-reach.js";
 import { rsvpContactOf, rsvpWeddingOf } from "./rsvp-link-state.js";
 import type { GuestAtWork } from "./rsvp-sessions.service.js";
+import { RsvpWay } from "./rsvp-way.service.js";
 
 const FUNCTION = {
   id: true,
@@ -16,6 +17,7 @@ const FUNCTION = {
   functionType: { select: { typeKey: true } },
 } as const satisfies Prisma.WeddingFunctionSelect;
 
+type HouseholdRow = Prisma.FamilyGroupGetPayload<{ select: typeof OWN }>;
 type FunctionRow = Prisma.WeddingFunctionGetPayload<{ select: typeof FUNCTION }>;
 
 /** What a guest's page shows of its own household: names and the functions they are asked to, and no more. */
@@ -55,10 +57,7 @@ const COMING: Readonly<Record<AttendanceStatus, boolean | null>> = {
 };
 
 /** Whether they said yes to WhatsApp; null when their main contact has no number to write to. */
-function takesWhatsapp({
-  whatsappOptInAt,
-  guests,
-}: Prisma.FamilyGroupGetPayload<{ select: typeof OWN }>): boolean | null {
+function takesWhatsapp({ whatsappOptInAt, guests }: HouseholdRow): boolean | null {
   const main = guests.find(({ isGroupPrimary }) => isGroupPrimary);
   const hasNumber = Boolean(main?.whatsappNumber ?? main?.phone);
   return hasNumber ? whatsappOptInAt !== null : null;
@@ -71,21 +70,37 @@ function bySoonest(one: FunctionRow, other: FunctionRow): number {
   return at(one).localeCompare(at(other));
 }
 
+/** What anybody of the household is asked to, each function once. */
+function functionsOf({ guests }: HouseholdRow): RsvpHousehold["functions"] {
+  const askedTo = guests.flatMap(({ attendance }) =>
+    attendance.map(({ weddingFunction }) => weddingFunction),
+  );
+  return [...new Map(askedTo.map((asked) => [asked.id, asked])).values()]
+    .sort(bySoonest)
+    .map(({ id, name, functionDate, startTime, functionType }) => ({
+      id,
+      name,
+      kind: functionType.typeKey,
+      date: isoDay(functionDate),
+      startTime: startTime && clockTime(startTime),
+    }));
+}
+
 /** A guest's own household (GR-02, GR-03, AC-10.6): the one their session was opened for, whatever they ask. */
 @Injectable()
 export class RsvpHouseholds {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly way: RsvpWay,
+  ) {}
 
-  async read({ householdId, projectId, link }: GuestAtWork): Promise<RsvpHousehold> {
+  async read(guest: GuestAtWork): Promise<RsvpHousehold> {
+    const { householdId, projectId, link } = guest;
     const row = await this.prisma.familyGroup.findFirst({
       where: { id: householdId, projectId, deletedAt: null },
       select: OWN,
     });
     if (row === null) throw rsvpSessionError("household_gone");
-    const askedTo = row.guests.flatMap(({ attendance }) =>
-      attendance.map(({ weddingFunction }) => weddingFunction),
-    );
-    const functions = [...new Map(askedTo.map((asked) => [asked.id, asked])).values()];
     const added = row.guests.filter(({ source }) => source === "self_added").length;
     return {
       name: row.name,
@@ -98,19 +113,12 @@ export class RsvpHouseholds {
           })),
         }),
       ),
-      functions: functions
-        .sort(bySoonest)
-        .map(({ id, name, functionDate, startTime, functionType }) => ({
-          id,
-          name,
-          kind: functionType.typeKey,
-          date: isoDay(functionDate),
-          startTime: startTime && clockTime(startTime),
-        })),
+      functions: functionsOf(row),
       mayAdd: Math.max(0, row.maxAdditionalGuests - added),
       canEmail: row.guests.some(({ isGroupPrimary, email }) => isGroupPrimary && email !== null),
       takesWhatsapp: takesWhatsapp(row),
       sentAt: row.replies[0]?.submittedAt.toISOString() ?? null,
+      ...(await this.way.read(guest)),
       wedding: rsvpWeddingOf(link),
       contact: rsvpContactOf(link),
     };

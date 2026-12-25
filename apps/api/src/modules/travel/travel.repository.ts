@@ -60,8 +60,13 @@ export class TravelRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** The journeys of a wedding that stand, or those of one household, the soonest first. */
-  list(projectId: string, answers: Answers, familyGroupId?: string): Promise<JourneyRow[]> {
-    return this.prisma.travelSegment.findMany({
+  list(
+    projectId: string,
+    answers: Answers,
+    familyGroupId?: string,
+    tx: Tx = this.prisma,
+  ): Promise<JourneyRow[]> {
+    return tx.travelSegment.findMany({
       where: { projectId, ...STANDS, ...(familyGroupId && { familyGroupId }) },
       orderBy: [
         { travelDate: "asc" },
@@ -116,7 +121,7 @@ export class TravelRepository {
     { projectId, householdId }: HomeAt,
     direction: TravelDirection,
     journey: JourneyData,
-    actorId: string,
+    actorId: string | null,
     tx: Tx,
   ): Promise<string> {
     const id = uuidv7();
@@ -138,7 +143,7 @@ export class TravelRepository {
   async setPeople(
     { projectId, journeyId }: { readonly projectId: string; readonly journeyId: string },
     guestIds: readonly string[],
-    actorId: string,
+    actorId: string | null,
     tx: Tx,
   ): Promise<void> {
     const here = { travelSegmentId: journeyId, projectId };

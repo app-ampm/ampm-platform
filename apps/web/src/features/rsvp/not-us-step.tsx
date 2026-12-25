@@ -7,7 +7,7 @@ import type { OpenInvitation } from "./flow";
 import { useRsvpCopy } from "./rsvp-copy";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import type { KeptSession } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
 import { useWhoForm } from "./use-who-form";
@@ -42,7 +42,7 @@ export function NotUsStep({ invitation, session, onHeld, onBack }: NotUsStepProp
   const send = { words: copy.who.notUs, busyWords: copy.gone.sending, isBusy };
   return (
     <RsvpShell
-      step={RSVP_STEPS.household}
+      step="household"
       backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-not-us"
       title={copy.who.title}

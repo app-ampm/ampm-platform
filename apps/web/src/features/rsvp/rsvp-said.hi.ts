@@ -6,9 +6,12 @@ import {
   RSVP_NAME_REFUSAL,
   RSVP_REPLY_REFUSAL_MESSAGES,
   RSVP_SESSION_REFUSAL_MESSAGES,
+  RSVP_TRAVEL_ERRORS,
 } from "@ampm/core";
 
 import { errorReporter } from "@/features/errors/error-reporter";
+
+import { TRAVEL_HI } from "./travel-copy.hi";
 
 /*
  * What the API and the forms' own checks say, in Hindi. Both word a refusal in English, for the guest to read as it
@@ -41,6 +44,9 @@ const SAID: ReadonlyMap<string, string> = new Map([
   [RSVP_NAME_REFUSAL, "अपना नाम लिखें"],
   [RSVP_LONG_NAME_REFUSAL, "छोटा नाम लिखें"],
   [RSVP_FOOD_REFUSAL, "चुनें कि वे क्या खाते हैं"],
+  [RSVP_TRAVEL_ERRORS.day, TRAVEL_HI.travel.dayFar],
+  [RSVP_TRAVEL_ERRORS.leavesFirst, TRAVEL_HI.travel.leavesFirst],
+  [RSVP_TRAVEL_ERRORS.nothing, TRAVEL_HI.travel.nothing],
   [GUEST_PHONE_REFUSAL, "पूरा फ़ोन नंबर लिखें, जैसे +91 98765 43210।"],
 ]);
 

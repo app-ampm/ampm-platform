@@ -66,6 +66,7 @@ describe("a reply", () => {
         },
       ],
       takesWhatsapp: false,
+      travel: null,
     });
   });
 

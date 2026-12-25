@@ -7,9 +7,11 @@ import type { RsvpFileRequest } from "@ampm/core";
 
 import { FormButton } from "@/components/form/form-button";
 import { StepHeading } from "@/components/form/step-heading";
+import { ButtonLink } from "@/components/site/button-link";
 
 import { DayArches } from "./day-arches";
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
+import { LineList } from "./line-list";
 import { comersOf, peopleOf, type Person, type RsvpFunction } from "./people";
 import { PictureSheet } from "./picture-sheet";
 import { ReplyCard } from "./reply-card";
@@ -19,6 +21,8 @@ import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import { TextLink } from "./text-link";
+import { askedOf, stillAsked, travels } from "./travel";
+import { travelLines } from "./travel-lines";
 import { useRefused } from "./use-refused";
 
 type As = RsvpFileRequest["as"];
@@ -65,6 +69,28 @@ const functionsOf = (people: readonly Person[]): readonly RsvpFunction[] => {
   return [...new Map(coming.map(({ fn }) => [fn.id, fn])).values()];
 };
 
+/** The journey and the room as AMPM has them, and the way to tell what is still asked (GR-05). */
+function JourneyPart({ household }: Pick<HouseholdPageProps, "household">) {
+  const copy = useRsvpCopy();
+  const { done } = copy;
+  if (!travels(household, EMPTY_DRAFT)) return null;
+  const lines = travelLines(household, EMPTY_DRAFT, copy);
+  const { ways, room } = stillAsked(household);
+  return (
+    <section aria-labelledby="rsvp-journey" className="flex w-full flex-col gap-3 text-left">
+      <h2 id="rsvp-journey" className={textStyles({ variant: "subheading" })}>
+        {done.travel[askedOf(household)]}
+      </h2>
+      {lines.length > 0 ? <LineList lines={lines} /> : null}
+      {ways.length > 0 || room ? (
+        <ButtonLink href={RSVP_ROUTES.travel} variant="secondary" className="w-full">
+          {ways.length > 0 ? done.tellTravel : done.tellRoom}
+        </ButtonLink>
+      ) : null}
+    </section>
+  );
+}
+
 /** What was sent, once: from here on only the RSVP team changes it (AC-10.13). */
 function Sent({ household, sessionToken }: HouseholdPageProps) {
   const { done } = useRsvpCopy();
@@ -87,6 +113,7 @@ function Sent({ household, sessionToken }: HouseholdPageProps) {
           <DayFiles sessionToken={sessionToken} />
         </>
       ) : null}
+      <JourneyPart household={household} />
       <TextLink before={done.changed} words={done.correct} href={RSVP_ROUTES.ask} />
       <section aria-labelledby="rsvp-sent-reply" className="flex w-full flex-col gap-2 text-left">
         <h2 id="rsvp-sent-reply" className={textStyles({ variant: "subheading" })}>

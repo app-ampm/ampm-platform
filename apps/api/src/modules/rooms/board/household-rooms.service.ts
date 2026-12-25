@@ -18,14 +18,13 @@ import { HouseholdRoomsRepository } from "./household-rooms.repository.js";
 import { roomlessHomes } from "./roomless-homes.js";
 import { RoomingRepository } from "./rooming.repository.js";
 import { inBoardOrder, toRoomOnBoard } from "./rooming.view.js";
+import { SAID_NOTHING, stayAsRecorded } from "./stay-record.js";
 
 /** Which household of which wedding. */
 export interface HomeAt {
   readonly projectId: string;
   readonly householdId: string;
 }
-
-const SAID_NOTHING: HouseholdStay = { needsRoom: "unknown", wishes: null };
 
 /**
  * Where a household sleeps (TW-51, TW-55, D-383): the rooms its people are in, whether it wants one and what it asked
@@ -83,7 +82,7 @@ export class HouseholdRoomsService {
       const before = (await this.homes.stay(projectId, householdId, tx)) ?? SAID_NOTHING;
       await this.homes.setStay(projectId, householdId, stay, staffId(principal), tx);
       const of = { entityType: "household_stay", entityId: householdId, projectId } as const;
-      const images = { before: asRecorded(before), after: asRecorded(stay) };
+      const images = { before: stayAsRecorded(before), after: stayAsRecorded(stay) };
       await this.audit.record({ action: "update", ...of, ...images }, tx);
     });
     return this.view(principal, at);
@@ -104,9 +103,3 @@ export class HouseholdRoomsService {
     return { ...(stay ?? SAID_NOTHING), hotels, rooms: inBoardOrder(rooms, order) };
   }
 }
-
-/** What a household asked for may say how somebody is, so the log keeps only that there is something. */
-const asRecorded = ({ needsRoom, wishes }: HouseholdStay) => ({
-  needsRoom,
-  hasWishes: wishes !== null,
-});

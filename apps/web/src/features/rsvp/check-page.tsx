@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { cn, focusRingStyles, linkLabelStyles, textStyles } from "@ampm/ui/styles";
-import { CheckboxField, SiteIcon, type SiteIconName } from "@ampm/web-forms";
+import { CheckboxField, type SiteIconName } from "@ampm/web-forms";
 
 import { FormButton } from "@/components/form/form-button";
 import { WaitButton } from "@/components/form/wait-button";
 
+import { EditRow } from "./edit-row";
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
+import { LineWords } from "./line-list";
 import { comersOf, peopleOf, unfedOf } from "./people";
 import { whatsappOf } from "./reply";
 import { ReplyCard } from "./reply-card";
@@ -15,40 +15,49 @@ import { useRsvpCopy } from "./rsvp-copy";
 import { withWhatsapp } from "./rsvp-draft";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
 import { FootNote, StepButtons } from "./step-buttons";
 import { TextLink } from "./text-link";
+import { askedOf, travelErrors, travels } from "./travel";
+import { travelLines, type TravelLine } from "./travel-lines";
 import { useSendReply, type SendingReply } from "./use-send-reply";
 import { useSendTo } from "./use-send-to";
 
-interface EditRowProps {
-  readonly icon: SiteIconName;
-  readonly words: string;
-  readonly href: string;
-}
+const line = (icon: SiteIconName, words: string): TravelLine => ({
+  key: words,
+  icon,
+  words,
+  people: [],
+});
 
-/** A step of the reply, and the way back to it. */
-function EditRow({ icon, words, href }: EditRowProps) {
-  const { check } = useRsvpCopy();
+/** Every part of the reply, each with the way back to it. */
+function Parts({ household }: Pick<HouseholdPageProps, "household">) {
+  const copy = useRsvpCopy();
+  const { check } = copy;
+  const { draft } = useRsvpSite();
+  const isSomebodyComing = comersOf(peopleOf(household, draft)).length > 0;
+  const isTravelling = travels(household, draft);
+  const said = travelLines(household, draft, copy);
+  const isLater = isTravelling && said.length === 0;
+  const parts = [
+    { href: RSVP_ROUTES.coming, lines: [line("list-checks", check.coming)] },
+    { href: RSVP_ROUTES.meals, lines: isSomebodyComing ? [line("utensils", check.meals)] : [] },
+    {
+      href: RSVP_ROUTES.travel,
+      lines: isLater ? [line("plane", check.travelLater[askedOf(household)])] : said,
+    },
+  ];
   return (
-    <li className="border-b border-subtle last:border-b-0">
-      <Link
-        href={href}
-        className={cn("flex min-h-14 items-center gap-3.5 rounded-sm", focusRingStyles)}
-      >
-        <SiteIcon name={icon} className="text-accent" />
-        <span className={cn(textStyles({ tone: "primary" }), "min-w-0")}>{words}</span>
-        <span
-          className={cn(
-            linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" }),
-            "ml-auto shrink-0",
-          )}
-        >
-          {check.edit}
-        </span>
-      </Link>
-    </li>
+    <ul className="rounded-xl bg-surface-elevated px-4">
+      {parts.flatMap(({ href, lines }) =>
+        lines.map((one) => (
+          <EditRow key={one.key} href={href}>
+            <LineWords line={one} />
+          </EditRow>
+        )),
+      )}
+    </ul>
   );
 }
 
@@ -102,11 +111,18 @@ function Check(props: HouseholdPageProps) {
   const sending = useSendReply(props);
   const people = peopleOf(household, draft);
   const isSomebodyComing = comersOf(people).length > 0;
-  useSendTo(unfedOf(people).length > 0 ? RSVP_ROUTES.meals : null);
-  const backTo = isSomebodyComing ? RSVP_ROUTES.meals : RSVP_ROUTES.coming;
+  const isMissingDay = Object.keys(travelErrors(household, draft)).length > 0;
+  useSendTo(
+    unfedOf(people).length > 0 ? RSVP_ROUTES.meals : isMissingDay ? RSVP_ROUTES.travel : null,
+  );
+  const backTo = travels(household, draft)
+    ? RSVP_ROUTES.travel
+    : isSomebodyComing
+      ? RSVP_ROUTES.meals
+      : RSVP_ROUTES.coming;
   return (
     <RsvpShell
-      step={RSVP_STEPS.check}
+      step="check"
       backTo={backTo}
       headingId="rsvp-check"
       title={check.title}
@@ -116,12 +132,7 @@ function Check(props: HouseholdPageProps) {
     >
       {sending.notice ? <NoticeCard notice={sending.notice} /> : null}
       <ReplyCard people={people} functions={household.functions} />
-      <ul className="rounded-xl bg-surface-elevated px-4">
-        <EditRow icon="list-checks" words={check.coming} href={RSVP_ROUTES.coming} />
-        {isSomebodyComing ? (
-          <EditRow icon="utensils" words={check.meals} href={RSVP_ROUTES.meals} />
-        ) : null}
-      </ul>
+      <Parts household={household} />
       <WhatsappTick household={household} />
       <TextLink before={check.question} words={check.ask} href={RSVP_ROUTES.ask} />
     </RsvpShell>

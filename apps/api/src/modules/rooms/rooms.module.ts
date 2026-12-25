@@ -7,6 +7,7 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { GuestsModule } from "../guests/guests.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { GuestStays } from "./board/guest-stays.service.js";
 import { HouseholdRoomsRepository } from "./board/household-rooms.repository.js";
 import { HouseholdRoomsService } from "./board/household-rooms.service.js";
 import { RoomChanges } from "./board/room-changes.service.js";
@@ -37,7 +38,8 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
  * given of them. `family/` is what the wedding's own family reads. The hotels and their kinds of room are the hotels
  * module's, and the guests the guests module's.
  *
- * Only the review of large changes stands on it, to find the rooms one touches.
+ * The review of large changes stands on it, to find the rooms one touches, and a household's own page, which says whether
+ * it needs one (D-387).
  */
 @Module({
   imports: [
@@ -69,12 +71,13 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
     RoomPeople,
     HouseholdRoomsRepository,
     HouseholdRoomsService,
+    GuestStays,
     RoomDropsRepository,
     RoomDrops,
     RoomingListsRepository,
     RoomingLists,
     ClientRoomsService,
   ],
-  exports: [RoomBlocksRepository, RoomingRepository],
+  exports: [RoomBlocksRepository, RoomingRepository, GuestStays],
 })
 export class RoomsModule {}

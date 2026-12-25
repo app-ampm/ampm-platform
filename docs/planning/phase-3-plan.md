@@ -144,9 +144,9 @@ Tables: `travel_segments`, `travel_segment_guests`, `vehicles`, `transfers`, `tr
 | Slice | Delivers | Proves |
 |---|---|---|
 | 6a, built | How each household comes and goes home, in the API and on the team's travel page: a day's flights, trains and drives in the order of the clock with who is on them, and the homes that have not said yet. Somebody on one who no longer comes is marked. A household's page has its own journeys. (TW-56, TW-51; D-386) | |
-| 6b | The guest's travel and room page, shown only when the wedding asks for it. (GR-05) | |
+| 6b, built | The guest's travel and room page, shown only when the wedding asks for it: with the reply, or later through the same link. Each part is told once, then the team changes it. The page shows a confirmed room with its hotel and nights. (GR-05; D-387) | |
 | 6c | Vehicles and pickups. A cancelled arrival flags the seat and tells the coordinator. | AC-11.3 |
-| 6d | Today's arrivals, finding a guest and the passenger list, on the phone. | |
+| 6d | Today's arrivals, finding a guest and the passenger list, on the phone. What the family reads of its guests' journeys. | |
 
 ### Module 7 · Identity documents and one person's data
 

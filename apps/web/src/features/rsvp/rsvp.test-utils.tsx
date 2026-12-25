@@ -28,6 +28,8 @@ export const WEDDING: RsvpWedding = {
   dateFrom: "2027-04-24",
   dateTo: "2027-04-26",
   replyBy: "2027-04-01",
+  asksTravel: false,
+  asksRooms: false,
 };
 export const CONTACT = { phone: "+919820011122", hours: "10 am to 7 pm" };
 
@@ -91,6 +93,8 @@ export const HOUSEHOLD: RsvpHousehold = {
   canEmail: false,
   takesWhatsapp: false,
   sentAt: null,
+  travel: null,
+  rooms: null,
   wedding: WEDDING,
   contact: CONTACT,
 };

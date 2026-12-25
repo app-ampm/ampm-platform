@@ -50,6 +50,7 @@ describe("rsvpCalls", () => {
     await calls.ask({ sessionToken: SESSION, body: { message: "A question", answerBy: "call" } });
     await calls.file({ sessionToken: SESSION, body: { as: "pdf" } });
     await calls.reply({ sessionToken: SESSION, body: REPLY });
+    await calls.travel({ sessionToken: SESSION, body: { stay: { needsRoom: "no" } } });
     await calls.household(SESSION);
     expect(request.mock.calls.map(([path]) => path)).toEqual([
       "/rsvp/confirm",
@@ -57,6 +58,7 @@ describe("rsvpCalls", () => {
       "/rsvp/ask",
       "/rsvp/files",
       "/rsvp/reply",
+      "/rsvp/travel",
       "/rsvp/household",
     ]);
     for (const [, options] of request.mock.calls) {

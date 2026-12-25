@@ -7,6 +7,8 @@ import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { RoomsModule } from "../rooms/rooms.module.js";
+import { TravelModule } from "../travel/travel.module.js";
 import { GuestsModule } from "./guests.module.js";
 import { GuestHelpClaims } from "./help/guest-help-claims.service.js";
 import { GuestHelpController } from "./help/guest-help.controller.js";
@@ -29,6 +31,7 @@ import { RsvpSessions } from "./rsvp/rsvp-sessions.service.js";
 import { RsvpController } from "./rsvp/rsvp.controller.js";
 import { RsvpFilesController } from "./rsvp/rsvp-files.controller.js";
 import { RsvpFiles } from "./rsvp/rsvp-files.service.js";
+import { RsvpWay } from "./rsvp/rsvp-way.service.js";
 import { RsvpRepository } from "./rsvp/rsvp.repository.js";
 import { Rsvp } from "./rsvp/rsvp.service.js";
 
@@ -47,6 +50,8 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     NotificationModule,
     ProjectsModule,
     GuestsModule,
+    RoomsModule,
+    TravelModule,
   ],
   controllers: [GuestLinksController, GuestHelpController, RsvpController, RsvpFilesController],
   providers: [
@@ -64,6 +69,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     RsvpSessions,
     RsvpSessionGuard,
     ConfirmedGuestGuard,
+    RsvpWay,
     RsvpHouseholds,
     RsvpReplyRepository,
     RsvpStanding,

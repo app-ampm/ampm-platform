@@ -1,0 +1,23 @@
+import { z } from "zod";
+
+import type { GuestHousehold } from "./guests-api";
+import { staffCall } from "./local-api";
+
+const settings = z.object({ data: z.record(z.string(), z.unknown()) });
+
+/**
+ * Has a household's wedding ask its guests how they travel and whether they need a room, or not (GR-05, D-387), and
+ * gives back how to put its settings as they were: they are the whole wedding's.
+ */
+export async function askTravel(
+  { wedding }: GuestHousehold,
+  isAsked: boolean,
+): Promise<() => Promise<void>> {
+  const path = `/projects-admin/weddings/${wedding.id}/guest-settings`;
+  const write = async (body: Record<string, unknown>) => {
+    await staffCall(path, settings, { method: "PUT", body });
+  };
+  const { data: before } = await staffCall(path, settings);
+  await write({ ...before, asksTravel: isAsked, asksRooms: isAsked });
+  return () => write(before);
+}

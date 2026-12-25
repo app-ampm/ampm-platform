@@ -58,8 +58,13 @@ for (const viewport of WIDTHS) {
       test.use({ viewport });
       const kept = `${language}-${viewport.width}`;
 
-      test("a whole reply", async ({ page, household }) => {
-        await walkReply({ page, household, language, look: looking(page, `${kept}-reply`) });
+      test("a whole reply", async ({ page, travelling }) => {
+        await walkReply({
+          page,
+          household: travelling,
+          language,
+          look: looking(page, `${kept}-reply`),
+        });
       });
 
       test("the pages beside a reply", async ({ page, household }) => {
