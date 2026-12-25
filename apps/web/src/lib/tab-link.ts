@@ -82,7 +82,7 @@ export function takeTabLink(
 }
 
 /** The tab's sessionStorage, or null where reading it throws (storage blocked for the site). */
-function tabStorage(): SessionStore | null {
+export function tabStorage(): SessionStore | null {
   try {
     return window.sessionStorage;
   } catch {

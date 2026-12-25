@@ -14,7 +14,7 @@ export const OPENED_LINK = {
   lastDay: true,
   revokedAt: true,
   deletedAt: true,
-  household: { select: { deletedAt: true } },
+  household: { select: { deletedAt: true, language: true } },
   project: {
     select: {
       name: true,

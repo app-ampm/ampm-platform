@@ -3,7 +3,8 @@ import {
   errors,
   HOUSEHOLD_GUESTS_MAX,
   indiaDay,
-  RSVP_NOTICE_VERSION,
+  isRsvpNoticeNow,
+  RSVP_ERRORS,
   rsvpReplyError,
   type RsvpHousehold,
   type RsvpReplyRequest,
@@ -22,8 +23,6 @@ import type { GuestAtWork } from "./rsvp-sessions.service.js";
 import { RsvpStanding } from "./rsvp-standing.service.js";
 
 type Tx = Prisma.TransactionClient;
-
-const NO_ROOM = "You can’t bring more people than your invitation says. Call the RSVP team.";
 
 /**
  * The reply a household sends from its own page (GR-06, AC-10.1, D-365): once, whole, and in one transaction that holds
@@ -48,7 +47,7 @@ export class RsvpReplies {
       const sent = await this.standing.hold(guest, tx);
       if (sent?.sendId === request.sendId) return false;
       if (sent !== null) throw rsvpReplyError("replied");
-      if (request.noticeVersion !== RSVP_NOTICE_VERSION) throw rsvpReplyError("notice");
+      if (!isRsvpNoticeNow(request.noticeVersion)) throw rsvpReplyError("notice");
       await this.write(guest, request, tx);
       return true;
     });
@@ -87,6 +86,7 @@ export class RsvpReplies {
   private async assertRoom(guest: GuestAtWork, more: number, tx: Tx): Promise<void> {
     if (more === 0) return;
     const { people, mayBring } = await this.replies.room(guest, tx);
-    if (more > mayBring || people + more > HOUSEHOLD_GUESTS_MAX) throw errors.forbidden(NO_ROOM);
+    if (more > mayBring || people + more > HOUSEHOLD_GUESTS_MAX)
+      throw errors.forbidden(RSVP_ERRORS.noRoom);
   }
 }

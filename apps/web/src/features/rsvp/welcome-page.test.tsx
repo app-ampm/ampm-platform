@@ -128,7 +128,7 @@ describe("a link that opens nothing", () => {
     answering({ "/rsvp/open": goneAs(state) });
     page = await open(RsvpWelcomePage);
     expect(words()).toContain(said);
-    expect(page.host.querySelector("button")).toBeNull();
+    expect(page.host.querySelector("button:not([lang])")).toBeNull();
     expect(words()).toContain("Call the RSVP team");
     expect(words()).not.toContain("Or call");
   });

@@ -10,7 +10,7 @@ import { dayAndTime } from "./rsvp-format";
 
 /** A function over its column: its drawing, its name and when it starts. */
 function FunctionHead({ fn }: { readonly fn: RsvpFunction }) {
-  const { locale } = useRsvpCopy();
+  const copy = useRsvpCopy();
   return (
     <th scope="col" className="min-w-32 px-2 pb-4 align-bottom font-normal">
       <span className="flex flex-col items-center gap-1.5">
@@ -23,8 +23,8 @@ function FunctionHead({ fn }: { readonly fn: RsvpFunction }) {
         <span className={cn(textStyles({ variant: "heading", align: "center" }), "text-xl")}>
           {fn.name}
         </span>
-        <span className={textStyles({ variant: "caption", tone: "muted" })}>
-          {dayAndTime(fn, locale)}
+        <span className={textStyles({ variant: "caption", tone: "muted", align: "center" })}>
+          {dayAndTime(fn, copy)}
         </span>
       </span>
     </th>

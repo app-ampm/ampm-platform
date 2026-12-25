@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useRsvpHousehold, useSendRsvpReply } from "@ampm/api-client";
-import { isAppError, rsvpReplyRefusalOf } from "@ampm/core";
+import { isAppError, RSVP_NOTICES, rsvpReplyRefusalOf } from "@ampm/core";
 
 import type { RsvpNotice } from "./flow";
 import type { HouseholdPageProps } from "./household-gate";
 import { replyOf } from "./reply";
+import { useRsvpCopy } from "./rsvp-copy";
 import { afterSending } from "./rsvp-draft";
+import { useRsvpLanguage } from "./rsvp-language";
 import { useRsvpSite } from "./rsvp-provider";
 import { useRefused } from "./use-refused";
 
@@ -26,6 +28,8 @@ export interface SendingReply {
  *   const { send, isSending, notice } = useSendReply(props);
  */
 export function useSendReply({ household, sessionToken }: HouseholdPageProps): SendingReply {
+  const { said } = useRsvpCopy();
+  const { language } = useRsvpLanguage();
   const { draft, edit } = useRsvpSite();
   const { mutateAsync, isPending } = useSendRsvpReply();
   const { refetch } = useRsvpHousehold(sessionToken);
@@ -36,7 +40,7 @@ export function useSendReply({ household, sessionToken }: HouseholdPageProps): S
     const reason = isAppError(error) ? rsvpReplyRefusalOf(error) : null;
     if (reason === null || !isAppError(error)) return onError(error);
     setStale({
-      notice: { message: error.message, retryAt: null },
+      notice: { message: said(error.message), retryAt: null },
       isOutdated: reason === "notice",
     });
     if (reason !== "notice") void refetch();
@@ -45,7 +49,8 @@ export function useSendReply({ household, sessionToken }: HouseholdPageProps): S
     const sendId = draft.sendId ?? crypto.randomUUID();
     edit((from) => ({ ...from, sendId }));
     setStale(null);
-    const body = replyOf(household, draft, sendId);
+    const noticeVersion = RSVP_NOTICES[language].version;
+    const body = replyOf(household, draft, { sendId, noticeVersion });
     // A promise, not the call's own handlers: the page is gone as soon as the household says it is sent.
     mutateAsync({ sessionToken, body }).then(() => edit(afterSending), fail);
   };

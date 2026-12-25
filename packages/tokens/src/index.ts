@@ -19,6 +19,7 @@ export {
   fontWeight,
   letterSpacing,
   webFontVariables,
+  webScriptFallback,
 } from "./typography";
 export { shadows } from "./shadows";
 export { opacity } from "./opacity";

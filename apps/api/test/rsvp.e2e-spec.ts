@@ -69,6 +69,18 @@ describe("A guest's link (e2e)", () => {
       expect([status, headers["cache-control"]]).toEqual([200, "no-store"]);
     });
 
+    it("AC-16.4: says what a household reads on its own link, and nothing of a language on a side's", async () => {
+      const { id: householdId } = await rsvp.household(projectId, {
+        name: "Verma family",
+        side: "bride",
+        language: "hi",
+        guests: [{ firstName: "Sunita", lastName: "Verma" }],
+      });
+      const own = await rsvp.link(projectId, { scope: "household", householdId });
+      expect((await rsvp.open(own.secret)).language).toBe("hi");
+      expect((await rsvp.open(bride.secret)).language).toBeNull();
+    });
+
     it("counts each opening for the team", async () => {
       const link = await rsvp.link(projectId, { scope: "side", side: "groom" });
       await rsvp.open(link.secret);
@@ -79,7 +91,8 @@ describe("A guest's link (e2e)", () => {
     });
 
     it("says nothing at all for a link nobody made", async () => {
-      const unknown = { state: "unknown", scope: null, side: null, wedding: null, contact: null };
+      const nothing = { scope: null, side: null, language: null, wedding: null, contact: null };
+      const unknown = { state: "unknown", ...nothing };
       expect(await rsvp.open(`rvl_${"A".repeat(43)}`)).toEqual(unknown);
       expect(await rsvp.open("something else")).toEqual(unknown);
     });

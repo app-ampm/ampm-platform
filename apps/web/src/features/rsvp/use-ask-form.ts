@@ -14,7 +14,7 @@ import { useRefused } from "./use-refused";
  *   const { form, asking, set, refused, isSending } = useAskForm(sessionToken, (by) => showSent(by));
  */
 export function useAskForm(sessionToken: string, onSent: (by: GuestAnswerBy) => void) {
-  const { ask: copy } = useRsvpCopy();
+  const { ask: copy, said } = useRsvpCopy();
   const { draft, edit } = useRsvpSite();
   const { mutate, isPending } = useAskRsvpTeam();
   const { refused, onError, setErrors } = useRefused(["message"]);
@@ -28,7 +28,7 @@ export function useAskForm(sessionToken: string, onSent: (by: GuestAnswerBy) => 
     if (!body.success) {
       const [issue] = body.error.issues;
       return setErrors({
-        message: asking.message.trim() === "" || !issue ? copy.messageMissing : issue.message,
+        message: asking.message.trim() === "" || !issue ? copy.messageMissing : said(issue.message),
       });
     }
     return mutate(

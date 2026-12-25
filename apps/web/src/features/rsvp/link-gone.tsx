@@ -8,6 +8,7 @@ import { StepHeading } from "@/components/form/step-heading";
 
 import { ContactCard } from "./contact-card";
 import type { RsvpPhase } from "./flow";
+import { ReadInOther } from "./language-switch";
 import { PictureSheet } from "./picture-sheet";
 import { useRsvpCopy } from "./rsvp-copy";
 import { NoticeCard } from "./rsvp-notice";
@@ -58,6 +59,7 @@ function Asked({ contact }: { readonly contact: RsvpContact | null }) {
       <StepHeading id="rsvp-asked" title={gone.askedTitle} />
       <p className={textStyles({ tone: "body" })}>{gone.asked}</p>
       <ContactCard contact={contact} />
+      <ReadInOther />
     </PictureSheet>
   );
 }
@@ -83,6 +85,7 @@ export function LinkGone({ secret, state, contact }: Gone) {
         <FormButton onClick={() => setStep("asking")}>{gone.ask}</FormButton>
       ) : null}
       <ContactCard contact={contact} isSecondWay={mayAsk} />
+      <ReadInOther />
     </PictureSheet>
   );
 }

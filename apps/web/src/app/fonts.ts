@@ -1,8 +1,8 @@
-import { Gilda_Display, Manrope, Rozha_One } from "next/font/google";
+import { Gilda_Display, Manrope, Noto_Sans_Devanagari, Rozha_One } from "next/font/google";
 
 /*
- * Festival Night's three typefaces (packages/tokens/src/typography.ts), self-hosted by next/font at build
- * time, so the site makes no request to Google and the CSP's `font-src 'self'` holds. Each loader
+ * Festival Night's three typefaces (packages/tokens/src/typography.ts), and one to read Hindi in, self-hosted by
+ * next/font at build time, so the site makes no request to Google and the CSP's `font-src 'self'` holds. Each loader
  * declares the CSS variable the tokens' web preset points its families at (`webFontVariables`);
  * next/font only accepts literal options, so the names are spelled out here and fonts.test.ts checks
  * them against the tokens. Manrope is a variable font: every weight from 200 to 800 comes in one file.
@@ -34,10 +34,20 @@ const devanagari = Rozha_One({
   variable: "--font-devanagari",
 });
 
-/** The classes that declare the four variables; the root layout puts them on <html>. */
+// Manrope draws no Devanagari. Only the guest pages are read in Hindi (D-371), so nothing fetches this before a page
+// shows some.
+const hindi = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  display: "swap",
+  preload: false,
+  variable: "--font-hindi",
+});
+
+/** The classes that declare the five variables; the root layout puts them on <html>. */
 export const fontVariables = [
   display.variable,
   quote.variable,
   sans.variable,
   devanagari.variable,
+  hindi.variable,
 ].join(" ");

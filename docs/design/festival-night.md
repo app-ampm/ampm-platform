@@ -129,6 +129,7 @@ Rough share of a screen: night 55%, paper 30%, colour 15%. If a screen is all ni
 |---|---|---|
 | **Rozha One** | `font-display` | Headlines, names of people and places, big numbers. 20px and up, one weight, never bolded |
 | **Manrope** | `font-sans-*` | Everything read or pressed |
+| **Noto Sans Devanagari** | none of its own: it follows Manrope in `font-sans-*` on the website | Hindi to read, on the guest pages alone (D-371). Headlines keep Rozha One, which draws Devanagari |
 | **Gilda Display** | `font-quote` | The AMPM wordmark and quotes, nothing else |
 
 | Text variant | Phone | Desktop | Face |

@@ -20,13 +20,12 @@ import { StepButtons } from "./step-buttons";
 
 /** When each function is, which a phone's arches have no room for. */
 function WhenLine({ functions }: Pick<RsvpHousehold, "functions">) {
-  const { locale } = useRsvpCopy();
+  const copy = useRsvpCopy();
   return (
     <ul className="flex flex-wrap gap-x-3.5 gap-y-0.5">
       {functions.map((fn) => (
         <li key={fn.id} className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          <span className={textStyles({ variant: "label" })}>{fn.name}</span>{" "}
-          {dayAndTime(fn, locale)}
+          <span className={textStyles({ variant: "label" })}>{fn.name}</span> {dayAndTime(fn, copy)}
         </li>
       ))}
     </ul>

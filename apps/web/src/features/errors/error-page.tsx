@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { ButtonLink } from "@/components/site/button-link";
 
 import { logPageError, type PageErrorScope } from "./error-log";
-import { ERROR_CONTENT as COPY } from "./errors-content";
+import { ERROR_CONTENT as COPY, type ErrorWords } from "./errors-content";
 import { RetryButton } from "./retry-button";
 import { StatusPage } from "./status-page";
 
@@ -13,6 +13,9 @@ export interface ErrorPageProps {
   /** Next's `retry`: fetch the failed page again and draw it. */
   readonly retry: () => void;
   readonly scope: PageErrorScope;
+  /** Words of its own for pages in another language, and the way out they name; the site's and its home without. */
+  readonly words?: ErrorWords;
+  readonly homeHref?: string;
 }
 
 /**
@@ -24,20 +27,21 @@ export interface ErrorPageProps {
  *
  *   <ErrorPage error={error} retry={retry} scope="page" />
  */
-export function ErrorPage({ error, retry, scope }: ErrorPageProps) {
+export function ErrorPage(props: ErrorPageProps) {
+  const { error, retry, scope, words = COPY, homeHref = "/" } = props;
   useEffect(() => logPageError(scope, error), [scope, error]);
   return (
     <>
-      <title>{COPY.metaTitle}</title>
+      <title>{words.metaTitle}</title>
       <StatusPage
         scene="hills"
-        title={COPY.title}
-        body={COPY.body}
+        title={words.title}
+        body={words.body}
         actions={
           <>
-            <RetryButton onRetry={retry}>{COPY.retry}</RetryButton>
-            <ButtonLink href="/" variant="secondary" size="xl" fullWidth>
-              {COPY.home}
+            <RetryButton onRetry={retry}>{words.retry}</RetryButton>
+            <ButtonLink href={homeHref} variant="secondary" size="xl" fullWidth>
+              {words.home}
             </ButtonLink>
           </>
         }

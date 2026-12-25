@@ -98,7 +98,7 @@ Tables: `rsvp_tokens`, `rsvp_responses`, `guest_support_requests`, and a new one
 | 2c, built | Guest pages: welcome, household, who is coming, and the page for a link that no longer works. A refresh keeps what was typed. (GR-01, GR-02, GR-03, GR-08; D-367) | AC-26.2 |
 | 2d, built | Guest pages: food, check and send, thank you with calendar and programme, bringing somebody along, and asking for a correction. (GR-04, GR-06, GR-07, GR-09; D-369) | AC-10.1, AC-10.4, AC-10.13, AC-26.1, AC-26.2 on screen |
 | 2e, built | Guest help for the team: corrections, near matches and questions, each with an owner. (TW-57; D-370) | AC-10.12, AC-10.13 on screen |
-| 2f | Hindi on the guest pages, and a full pass at three widths, with the keyboard and with a screen reader. | AC-16.1 to AC-16.4 for guests |
+| 2f, built | Hindi on the guest pages, and a full pass at three widths and with the keyboard. The walk with a screen reader on a phone, and AMPM's reading of the Hindi, are done by hand before a guest gets a link. (GR-01 to GR-09; D-371) | AC-16.1 to AC-16.4 for guests |
 
 ### Module 3 · Sending, reminders and calls
 
@@ -211,7 +211,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 2b | AC-10.3 and AC-11.4 have a guest changing a sent reply; AMPM's answer (Q7) forbids it. | Rewrite both. A second send is refused. A first reply after the deadline is accepted and the team is told. |
 | 2b | A guest's half-finished answers have nowhere to go. | Kept in the browser's tab until sent, never on the server. |
 | 2d | The guest page shows fewer food choices than the table holds. | Vegetarian, non-vegetarian and Jain for the guest; the full list for the team. |
-| 2f | The site's Hindi font is for greetings, not for reading. | Add a readable Hindi font on the guest pages only. |
+| 2f | The site's Hindi font is for greetings, not for reading. | Done (D-371): Noto Sans Devanagari, fetched only by who reads Hindi. |
 | 3d | "Approved guest updates" (AMPM's words) is not defined. | AMPM turns the family's view on for each wedding. From then on it is live. |
 | 3d | How much of a guest the family sees. | Household, side, names, functions and replies. No phone, food, allergies or notes. |
 | 3d | CP-32, one household for the family, has no board. | Opened from the guest list as a panel, not a page of its own. |
@@ -238,7 +238,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | The RSVP team's phone number and hours | Empty, and a wedding cannot send links until it is filled in | 2a |
 | What may the family see of each guest? | As in section 6, 3d | 3d |
 | Does any wedding need identity documents? | No. Off for each wedding | 7a |
-| Who checks the Hindi? | Someone at AMPM reads every line before a guest does | 2f |
+| Who checks the Hindi? | Someone at AMPM reads every line before a guest does, on [the sheet of both languages](../guest-pages-hindi.md) | 2f |
 
 **AMPM's material, by module:** a real guest list with its names changed, to test the import (1); the invitation and reminder words, and WhatsApp's approval of them, which takes time and can start now (3); sample menus (4); a hotel's own rooming-list form (5); the pilot wedding (8). Made-up data stands in until then.
 

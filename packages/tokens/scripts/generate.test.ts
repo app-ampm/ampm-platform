@@ -183,6 +183,11 @@ describe("generate", () => {
     expect(preset.theme.fontFamily["sans-semibold"]?.[0]).toBe(
       `var(${webFontVariables.sans}, Manrope)`,
     );
+    // Hindi, on the guest pages: Manrope draws no Devanagari, and Rozha One's is a file of its own.
+    expect(preset.theme.fontFamily.sans?.[1]).toBe(`var(${webFontVariables.hindi}, Manrope)`);
+    expect(preset.theme.fontFamily.display?.[1]).toBe(
+      `var(${webFontVariables.devanagari}, Rozha One)`,
+    );
     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
     expect(outputs.webPreset).toContain('addVariant("web", "&")');
     expect(preset.plugins).toHaveLength(4);

@@ -16,7 +16,7 @@ describe("site fonts", () => {
 
   it("loads the Festival Night typefaces", () => {
     expect(source).toMatch(
-      /import \{ Gilda_Display, Manrope, Rozha_One \} from "next\/font\/google"/,
+      /import \{ Gilda_Display, Manrope, Noto_Sans_Devanagari, Rozha_One \} from "next\/font\/google"/,
     );
   });
 });

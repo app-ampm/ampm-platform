@@ -13,6 +13,10 @@ export const RSVP_ERRORS = {
   unavailable: "We can’t look for your invitation just now. Try again in a few minutes.",
   /** 409: a household's link was sent to `find`, or a shared one to `start`. */
   otherKind: "Open your link again to go on.",
+  /** 403: more people than the household may bring. */
+  noRoom: "You can’t bring more people than your invitation says. Call the RSVP team.",
+  /** 404: the household comes to nothing that has a day. */
+  noDays: "There are no days to keep yet. Call the RSVP team.",
 } as const;
 
 /**

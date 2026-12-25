@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cn, textStyles } from "@ampm/ui/styles";
 import { ChoiceSegments } from "@ampm/web-forms";
-import { RSVP_FOOD_REFUSAL, type DietaryPreference } from "@ampm/core";
+import type { DietaryPreference } from "@ampm/core";
 
 import { NeedsButton, NeedsFields } from "./needs-fields";
 import type { Person } from "./people";
@@ -63,7 +63,7 @@ export function MealCard({ person, isMissing, onFood, onNeeds }: MealCardProps) 
           onFood(next);
           if (next === "other") setOpen(true);
         }}
-        error={isMissing ? RSVP_FOOD_REFUSAL : undefined}
+        error={isMissing ? meals.missing : undefined}
         required
       />
       {isOpen ? <NeedsFields id={fields} person={person} onChange={onNeeds} /> : null}
