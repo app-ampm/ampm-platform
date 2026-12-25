@@ -95,6 +95,16 @@ describe("ruleGroups", () => {
     expect(valueOf("vendors.availability", value, "maxAgeDays")).toBe("30 days");
   });
 
+  it("says when a quiet guest hears from us again (D-375)", () => {
+    const value = CONFIG_REGISTRY["guests.reminders"].default;
+    const said = (path: string) => valueOf("guests.reminders", value, path);
+    expect(["everyDays", "times", "callAfterDays"].map(said)).toEqual([
+      "7 days",
+      "2 reminders",
+      "2 days",
+    ]);
+  });
+
   it("says how early a vendor should have signed (D-340)", () => {
     const value = CONFIG_REGISTRY["vendors.confirmation"].default;
     expect(valueOf("vendors.confirmation", value, "daysBefore")).toBe("30 days before");

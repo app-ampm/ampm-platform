@@ -53,4 +53,18 @@ describe("configuration.edit, the weddings' rules", () => {
     expect(validateConfigDraft(key, { maxAgeDays: "14" }).value).toEqual({ maxAgeDays: 14 });
     expect(validateConfigDraft(key, { maxAgeDays: "0" }).value).toBeUndefined();
   });
+
+  it("keeps the reminders to guests within what a guest puts up with (D-375)", () => {
+    const key = "guests.reminders";
+    const value = CONFIG_REGISTRY[key].default;
+    const draft = configDraftFromValue(key, value);
+    expect(validateConfigDraft(key, draft).value).toEqual({
+      everyDays: 7,
+      times: 2,
+      callAfterDays: 2,
+    });
+    expect(validateConfigDraft(key, { ...draft, times: "0" }).value).toMatchObject({ times: 0 });
+    const never = validateConfigDraft(key, { ...draft, everyDays: "0", times: "6" });
+    expect(Object.keys(never.fieldErrors ?? {})).toEqual(["everyDays", "times"]);
+  });
 });

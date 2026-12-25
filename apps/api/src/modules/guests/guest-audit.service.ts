@@ -14,7 +14,8 @@ interface GuestEvent {
     | "guest_session"
     | "guest_support_request"
     | "invitation_batch"
-    | "invitation_recipient";
+    | "invitation_recipient"
+    | "guest_call";
   readonly entityId: string;
   readonly projectId: string;
   /** Which fields, how many people, or whose rows: never what was written. */

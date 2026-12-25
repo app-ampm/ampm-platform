@@ -157,4 +157,9 @@ describe("a message sent by hand (TW-54)", () => {
     await press("hand-undo");
     await waitFor(() => expect(posted(api, HAND)).toEqual([{ outcome: "by_hand" }]));
   });
+
+  it("says that a reminder went by itself (D-375)", async () => {
+    await open(sendingApi(onIt("RG"), { [BATCH]: () => ok(batchFixture({ askedBy: null })) }));
+    expect(await screen.findByText("WhatsApp, 6 Nov, by itself")).toBeOnTheScreen();
+  });
 });

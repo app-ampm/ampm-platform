@@ -51,7 +51,8 @@ export interface NewBatch extends Pick<
 > {
   readonly invitationId: string;
   readonly invitationVersionId: string;
-  readonly askedBy: string;
+  /** Null for one AMPM's own schedule sends. */
+  readonly askedBy: string | null;
   readonly householdIds: readonly string[];
 }
 

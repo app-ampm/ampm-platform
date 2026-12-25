@@ -83,7 +83,10 @@ function linksApi(
   };
 }
 
-const open = async (api: WeddingsApi, props: { weddingId?: string; show?: string } = {}) => {
+const open = async (
+  api: WeddingsApi,
+  props: { weddingId?: string; show?: string } = { show: "shared" },
+) => {
   await renderWithApi(<GuestLinksScreen {...props} />, api.fetch);
   return api;
 };

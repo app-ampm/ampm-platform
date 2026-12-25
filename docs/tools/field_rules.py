@@ -1264,7 +1264,22 @@ TABLES["wedding_guest_settings"] = T(
     rsvp_phone=F(validation="E.164 format, default +91"),
     asks_travel=F(automation="Shows the guest the travel page"),
     asks_rooms=F(automation="Asks the guest about a room"),
+    reminder_invitation_id=F(editor="RG (a); SA", validation="A reminder the family agreed to; empty while no reminder goes by itself (D-375)", automation="Sent to the homes that have not answered, on the days of configuration guests.reminders"),
+    reminder_hindi_invitation_id=F(editor="RG (a); SA", validation="Only beside a reminder for everybody"),
+    reminder_others_read=F(editor="RG (a); SA", required="When the reminder has words for each side and a household is of both or of neither", validation="bride or groom"),
 )
+TABLES["guest_calls"] = T(
+    "Guest operations", "RG (a); PM (a); SA", "INTERNAL",
+    required=["project_id", "family_group_id", "outcome", "called_at", "called_by"], assumptions="A-7 (Q7), U-5",
+    note="one call to a household, written down once and never changed (D-375)",
+    outcome=F(automation="Decides why and when the household is on the list to call again"),
+    call_again_on=F(required="When they asked for a call", validation="today or later; none for a wrong number"),
+    called_at=F(editor=SYS),
+    called_by=F(editor=SYS),
+    rsvp_response_id=F(editor=SYS, automation="The answers they gave, kept as a phone reply in the same transaction"),
+)
+# A column called note, as the table's own line is.
+TABLES["guest_calls"]["fields"]["note"] = F(visibility="RESTRICTED-NOTES", validation="up to 500 characters")
 TABLES["rsvp_tokens"] = T(
     "Guest operations (on send)", "RG (a); PM (a); SA", "INTERNAL",
     required=["project_id", "link_scope", "token_hash"], assumptions="A-7 (Q7), P-4 (Q7)",

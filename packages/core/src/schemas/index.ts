@@ -132,6 +132,8 @@ export * from "./designs"; // a wedding's designs, version by version, as the te
 export * from "./client-designs"; // and as its family reads them (CP-28, CP-29, D-337)
 export * from "./invitations"; // what its guests will be sent, as the team prepares it (TW-41, D-338)
 export * from "./guest-messages"; // and on its way to them, household by household (TW-41, TW-54, D-372)
+export * from "./guest-reminders"; // the reminders that go out by themselves, and when (D-375)
+export * from "./guest-calls"; // whom to call, and what came of each call (TW-53, D-375)
 export * from "./guest-message-templates"; // in these words, around the family's own (D-372)
 export * from "./client-invitations"; // and as its family reads it (CP-30, D-338)
 export * from "./wedding-files"; // every file of a wedding, as its team reads them (TW-44, D-339)
