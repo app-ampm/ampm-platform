@@ -87,6 +87,9 @@ describe("the first file of the portal", () => {
     assert.deepEqual(within("apps/mobile/src/areas/client/"), []);
     assert.deepEqual(within("apps/mobile/src/navigation/staff-menu"), []);
     assert.deepEqual(within("apps/mobile/src/navigation/client-menu"), []);
+    for (const file of ["team-menu", "team-nav", "team-tab-bar", "pages-row"]) {
+      assert.deepEqual(within(`apps/mobile/src/navigation/${file}`), []);
+    }
   });
 
   it("holds no package whole, and not the table of who may do what", () => {

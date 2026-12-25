@@ -12,13 +12,8 @@ import { EnquiryAgreementNotice } from "./enquiry-agreement-notice";
 import { AgreementSection } from "./enquiry-agreements";
 import { EnquiryAnswer } from "./enquiry-answer";
 import { EnquiryDetails } from "./enquiry-details";
-import { EnquiryFrame } from "./enquiry-frame";
-import {
-  BACK_TO_QUEUE,
-  ENQUIRY_FALLBACK_TITLE,
-  EnquiryChip,
-  EnquiryHeading,
-} from "./enquiry-heading";
+import { EnquiryFrame, type WayBack } from "./enquiry-frame";
+import { ENQUIRY_FALLBACK_TITLE, EnquiryChip, EnquiryHeading } from "./enquiry-heading";
 import type { EnquiryTab } from "./enquiry-next-step";
 import { EnquiryPaneLoading } from "./enquiry-pane-loading";
 import { EnquiryPicture } from "./enquiry-picture";
@@ -38,7 +33,7 @@ function isTab(value: string): value is EnquiryTab {
 export interface EnquiryPaneProps {
   readonly enquiryId: string;
   /** The way back to the list, below 1024; none where the list stands beside the enquiry. */
-  readonly onBack?: (() => void) | undefined;
+  readonly back?: WayBack | undefined;
 }
 
 /**
@@ -46,15 +41,19 @@ export interface EnquiryPaneProps {
  * what the client asked, the proposal and what to do next; "Booking" the agreements, site visits and
  * milestones; "Activity" what has happened, with the hotel's replies.
  */
-export function EnquiryPane({ enquiryId, onBack }: EnquiryPaneProps) {
+export function EnquiryPane({ enquiryId, back }: EnquiryPaneProps) {
   const enquiry = useStaffEnquiry(enquiryId);
   const goToSignIn = useGoToSignIn();
-  if (enquiry.isPending) return <EnquiryPaneLoading onBack={onBack} />;
+  if (enquiry.isPending) return <EnquiryPaneLoading back={back} />;
   if (enquiry.isError)
     return (
       <Stack gap={5} className="px-4.5 pt-4 md:px-0 md:pt-0">
-        {onBack ? (
-          <ScreenHeader title={ENQUIRY_FALLBACK_TITLE} onBack={onBack} backLabel={BACK_TO_QUEUE} />
+        {back ? (
+          <ScreenHeader
+            title={ENQUIRY_FALLBACK_TITLE}
+            onBack={back.onPress}
+            backLabel={back.label}
+          />
         ) : null}
         <QueryErrorState
           error={enquiry.error}
@@ -66,16 +65,16 @@ export function EnquiryPane({ enquiryId, onBack }: EnquiryPaneProps) {
         />
       </Stack>
     );
-  return <EnquiryWorkspace enquiry={enquiry.data} onBack={onBack} />;
+  return <EnquiryWorkspace enquiry={enquiry.data} back={back} />;
 }
 
 interface WorkspaceProps {
   readonly enquiry: HotelEnquiryStaffDetailView;
-  readonly onBack: (() => void) | undefined;
+  readonly back: WayBack | undefined;
 }
 
 /** The loaded enquiry: the card with its tabs, then what the open tab stands on the page below it. */
-function EnquiryWorkspace({ enquiry, onBack }: WorkspaceProps) {
+function EnquiryWorkspace({ enquiry, back }: WorkspaceProps) {
   const [tab, setTab] = useState<EnquiryTab>("enquiry");
   const isWide = useLayoutAt("md");
   const toBooking = tab === "booking" ? undefined : () => setTab("booking");
@@ -83,7 +82,7 @@ function EnquiryWorkspace({ enquiry, onBack }: WorkspaceProps) {
     <Stack gap={5} testID="enquiry-pane">
       <EnquiryFrame
         picture={<EnquiryPicture enquiry={enquiry} />}
-        onBack={onBack}
+        back={back}
         chip={isWide ? null : <EnquiryChip enquiry={enquiry} />}
       >
         <EnquiryHeading enquiry={enquiry} />

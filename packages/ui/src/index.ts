@@ -115,6 +115,7 @@ export * from "./components/screen-header";
 export * from "./components/sign-in-layout";
 export * from "./components/tab-bar";
 export * from "./components/nav-rail";
+export * from "./components/page-menu";
 
 export { allStories, defineStories } from "./stories";
 export type { Story, StoryModule } from "./stories";

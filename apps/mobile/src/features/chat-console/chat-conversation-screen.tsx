@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Screen, useBreakpoint, useLayoutAt, type PageLink } from "@ampm/ui";
 
 import { useChatThread } from "@/features/chat/use-chat-thread";
+import { INBOX } from "@/navigation/staff-area-list";
 
 import { ConsoleClientPanel, ConsoleClientSheet } from "./console-client-panel";
 import { ConsoleComposer } from "./console-composer";
@@ -14,6 +15,8 @@ import { consoleHref, type ConsoleView } from "./console.format";
 interface ScreenProps {
   readonly conversationId: string;
   readonly view: ConsoleView;
+  /** Opened from the Inbox's Everything, where the arrow goes back to. */
+  readonly isFromInbox?: boolean | undefined;
 }
 
 /** The open chat and who the client is: a column from 1280, a sheet behind a button below that. */
@@ -59,7 +62,7 @@ function DeskConsole({ conversationId, view }: ScreenProps) {
 }
 
 /** A phone or a tablet (Team-Chat): the chat has the page, the answer its paper footer. */
-function PhoneConsole({ conversationId, view }: ScreenProps) {
+function PhoneConsole({ conversationId, view, isFromInbox = false }: ScreenProps) {
   const router = useRouter();
   const thread = useChatThread(conversationId);
   const [showClient, setShowClient] = useState(false);
@@ -73,7 +76,7 @@ function PhoneConsole({ conversationId, view }: ScreenProps) {
       <PageConversation
         conversationId={conversationId}
         thread={thread}
-        onBack={() => router.dismissTo(consoleHref(view))}
+        onBack={() => router.dismissTo(isFromInbox ? INBOX : consoleHref(view))}
         onShowClient={() => setShowClient(true)}
       />
       <ConsoleClientSheet thread={thread} open={showClient} onClose={() => setShowClient(false)} />

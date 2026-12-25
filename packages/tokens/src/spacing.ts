@@ -58,13 +58,15 @@ export const spacing = {
 
 /**
  * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the team's
- * navigation rail (268px: `w-rail`), the list column beside a detail (432px: `w-list`) and the desktop
+ * navigation rail (268px: `w-rail`), the list of a place's pages beside the folded rail (236px: `w-pages`),
+ * the list column beside a detail (432px: `w-list`) and the desktop
  * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
  * portal's top navigation on wider windows.
  */
 export const sizes = {
   touch: "2.75rem",
   rail: "16.75rem",
+  pages: "14.75rem",
   list: "27rem",
   frame: "90rem",
 } as const;

@@ -1,13 +1,13 @@
 import { Skeleton, Stack } from "@ampm/ui";
 
-import { EnquiryFrame } from "./enquiry-frame";
+import { EnquiryFrame, type WayBack } from "./enquiry-frame";
 
 /** The shapes of the loaded enquiry while it arrives, so nothing jumps; the way back works already. */
-export function EnquiryPaneLoading({ onBack }: { readonly onBack?: (() => void) | undefined }) {
+export function EnquiryPaneLoading({ back }: { readonly back?: WayBack | undefined }) {
   return (
     <EnquiryFrame
       picture={<Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
-      onBack={onBack}
+      back={back}
       testID="staff-enquiry-loading"
     >
       <Stack gap={2}>

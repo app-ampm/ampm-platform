@@ -13,6 +13,7 @@ const ADDRESSES: Readonly<Record<string, SectionAhead>> = {
   "/home": team("home"),
   "/home/calendar": team("today"),
   "/tasks": team("today"),
+  "/inbox": team("today"),
   "/chat": team("today"),
   "/leads": team("clients"),
   "/enquiries": team("clients"),

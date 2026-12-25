@@ -60,6 +60,22 @@ describe("MeService", () => {
     expect((await serviceWith(flags).view(demo)).features).toEqual(["weddings"]);
   });
 
+  it("tells the team alone of its new look, and only Super Admins while they try it", async () => {
+    const admin: StaffPrincipal = { ...staff, roles: ["SA", "SM"] };
+    const sales: StaffPrincipal = { ...staff, roles: ["SM"] };
+    const trial = serviceWith({ team_look_trial: true });
+    expect((await trial.view(admin)).features).toEqual(["team_look"]);
+    expect((await trial.view(sales)).features).toEqual([]);
+    expect((await trial.view(staff)).features).toEqual([]);
+    const everyone = serviceWith({ team_look: true, team_look_trial: true, weddings: true });
+    expect((await everyone.view(admin)).features).toEqual(["weddings", "team_look"]);
+    expect((await everyone.view(sales)).features).toEqual(["weddings", "team_look"]);
+    expect((await everyone.view(client)).features).toEqual(["weddings"]);
+    expect((await everyone.view(demo)).features).toEqual(["weddings"]);
+    const off = serviceWith({ team_look: false, team_look_trial: false });
+    expect((await off.view(admin)).features).toEqual([]);
+  });
+
   it("D-164: hands a staff member's custom roles and capabilities to the app, so it gates as the server does", async () => {
     const me = await serviceWith().view(staff);
     expect(me.roles).toEqual([]);

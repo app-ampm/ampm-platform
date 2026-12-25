@@ -3,12 +3,13 @@ import { usePathname } from "expo-router";
 import { useMe } from "@ampm/api-client";
 import { TabBar, type TabBarItem } from "@ampm/ui";
 
-import { ClientTabBar, StaffTabBar } from "@/areas/menus";
+import { ClientTabBar, StaffTabBar, TeamTabBar } from "@/areas/menus";
 import { useIsSignedIn } from "@/lib/session";
 
 import { audienceOf, isOnRoute } from "./routes";
 import { DockedTabBar, useTabBarDock } from "./tab-bar-dock";
 import { TAB_BAR_TEST_ID } from "./tab-bar.types";
+import { hasTeamLook } from "./team-look";
 import { useAreaNavigation } from "./use-area-navigation";
 import { useWindowClass } from "./use-window-class";
 
@@ -50,18 +51,17 @@ function PersonTabBar() {
     return me.isError || !hasSession ? <FallbackTabBar pathname={pathname} /> : null;
   }
   if (isWide) return null;
-  return audienceOf(me.data.principal.type) === "staff" ? (
-    <StaffTabBar me={me.data} pathname={pathname} />
-  ) : (
-    <ClientTabBar me={me.data} pathname={pathname} />
-  );
+  const bar = { me: me.data, pathname };
+  if (audienceOf(me.data.principal.type) === "client") return <ClientTabBar {...bar} />;
+  return hasTeamLook(me.data) ? <TeamTabBar {...bar} /> : <StaffTabBar {...bar} />;
 }
 
 /**
  * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
  * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
  * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More, with Approvals in place of
- * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More. In the phone app the page only asks for the one bar that lies over all of them
+ * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More, or the tabs of
+ * the team's new menu (`TeamTabBar`). In the phone app the page only asks for the one bar that lies over all of them
  * (`TabBarDock`), so it stays still from page to page; in a browser, whose pages do not move, the page
  * draws it.
  */

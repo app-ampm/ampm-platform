@@ -5,6 +5,7 @@ import { Bars } from "@/components/bars";
 import { NumbersNote } from "@/components/numbers-note";
 import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 import { useLeadFunnel, useMe, useStaffAccess } from "@ampm/api-client";
@@ -148,6 +149,7 @@ function WindowSwitch({ value, onChange, isPhone }: WindowSwitchProps) {
 export function LeadFunnelScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const back = useBackTo("/leads");
   const { isWide, isDesktop, isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(isRailExpanded);
   const me = useMe();
   const canRun = useStaffAccess().holds(FUNNEL_PERMISSION);
   const [window, setWindow] = useState<FunnelWindow>("all");
@@ -162,7 +164,7 @@ export function LeadFunnelScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         <ScreenHeader
           title="Where leads come from"
           subtitle={rangeInWords(range)}
-          onBack={isRailExpanded ? undefined : back}
+          onBack={isListed ? undefined : back}
           actions={isDesktop ? windowSwitch : undefined}
           testID="funnel-header"
         />

@@ -131,18 +131,44 @@ export function NavRailList({ items, activeKey, testID, ...area }: NavRailListPr
         testID={part(testID, "list")}
         {...list}
       >
-        {items.map((item) => (
-          <Area
-            key={item.key}
-            item={item}
-            active={item.key === activeKey}
-            onOpenPage={onOpenPage}
-            testID={testID}
-            {...area}
-          />
-        ))}
+        {items
+          .filter(({ isAtFoot }) => !isAtFoot)
+          .map((item) => (
+            <Area
+              key={item.key}
+              item={item}
+              active={item.key === activeKey}
+              onOpenPage={onOpenPage}
+              testID={testID}
+              {...area}
+            />
+          ))}
       </ScrollView>
       <NavRailMore edges={edges} onPage={page} testID={testID} />
     </View>
   );
+}
+
+/** The areas under the list, which never scroll away: Settings, in the team's narrow menu. */
+export function NavRailFoot({
+  items,
+  activeKey,
+  onSelect,
+  collapsed,
+  badgeLabel,
+  testID,
+}: NavRailListProps) {
+  return items
+    .filter(({ isAtFoot }) => isAtFoot)
+    .map((item) => (
+      <NavRailEntry
+        key={item.key}
+        item={item}
+        active={item.key === activeKey}
+        collapsed={collapsed}
+        spoken={spokenLabel(item, badgeLabel)}
+        onSelect={onSelect}
+        testID={part(testID, item.key)}
+      />
+    ));
 }

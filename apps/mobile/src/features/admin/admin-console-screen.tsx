@@ -9,6 +9,7 @@ import {
   ListItem,
   Screen,
   ScreenHeader,
+  Stack,
   Text,
   uiCopy,
   useLayoutAt,
@@ -18,7 +19,7 @@ import {
 import { hasAdminConsole } from "@/navigation/staff-areas";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { ADMIN_SECTIONS, type AdminSection } from "./admin-sections";
+import { settingsGroups, type SettingsGroup, type SettingsPage } from "./settings-groups";
 
 export interface AdminConsoleScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
@@ -27,18 +28,20 @@ export interface AdminConsoleScreenProps {
 
 interface SectionsProps {
   readonly linkTo: (href: Href) => PageLink;
+  readonly pages: readonly SettingsPage[];
+  readonly testID: string;
 }
 
 /** What a page reads as for a screen reader: its name, then its one line. */
-function sectionLabel(section: AdminSection): string {
+function sectionLabel(section: SettingsPage): string {
   return `${section.label}: ${section.subtitle.charAt(0).toLowerCase()}${section.subtitle.slice(1)}`;
 }
 
 /** A phone's settings: the pages as rows on one night card, as More draws its links. */
-function SectionList({ linkTo }: SectionsProps) {
+function SectionList({ linkTo, pages, testID }: SectionsProps) {
   return (
-    <Card padding="none" className="px-4 py-1" testID="admin-sections">
-      {ADMIN_SECTIONS.map((section, index) => (
+    <Card padding="none" className="px-4 py-1" testID={testID}>
+      {pages.map((section, index) => (
         <ListItem
           key={section.key}
           tone="plain"
@@ -56,10 +59,10 @@ function SectionList({ linkTo }: SectionsProps) {
 }
 
 /** From 768: each page on its own night card, two across and three from 1024. */
-function SectionGrid({ linkTo }: SectionsProps) {
+function SectionGrid({ linkTo, pages, testID }: SectionsProps) {
   return (
-    <Grid columns={{ md: 2, lg: 3 }} testID="admin-sections-grid">
-      {ADMIN_SECTIONS.map((section) => (
+    <Grid columns={{ md: 2, lg: 3 }} testID={testID}>
+      {pages.map((section) => (
         <Card
           key={section.key}
           padding="lg"
@@ -80,10 +83,34 @@ function SectionGrid({ linkTo }: SectionsProps) {
   );
 }
 
+/** A group of settings pages under its name; the one list there was has neither a name nor a second. */
+function Sections({
+  group,
+  linkTo,
+}: { readonly group: SettingsGroup } & Pick<SectionsProps, "linkTo">) {
+  const isTablet = useLayoutAt("md");
+  const { label, pages } = group;
+  const suffix = label === undefined ? "" : `-${label}`;
+  const list = isTablet ? (
+    <SectionGrid linkTo={linkTo} pages={pages} testID={`admin-sections-grid${suffix}`} />
+  ) : (
+    <SectionList linkTo={linkTo} pages={pages} testID={`admin-sections${suffix}`} />
+  );
+  if (label === undefined) return list;
+  return (
+    <Stack gap={2.5}>
+      <Text variant="subheading" accessibilityRole="header">
+        {label}
+      </Text>
+      {list}
+    </Stack>
+  );
+}
+
 /**
  * The settings of whoever runs the platform (TW-90 to TW-96), as a list of pages. The open staff menu
  * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
- * rows on a phone, a grid of cards from 768. Anyone else who reaches it is told it isn't open to them,
+ * rows on a phone, a grid of cards from 768. With the team's new menu they stand in its groups. Anyone else who reaches it is told it isn't open to them,
  * rather than shown twelve pages that each refuse.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
@@ -101,10 +128,10 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
     >
       {isClosed ? (
         <EmptyState icon="lock" {...uiCopy.queryError.notOpen} testID="admin-closed" />
-      ) : isTablet ? (
-        <SectionGrid linkTo={linkTo} />
       ) : (
-        <SectionList linkTo={linkTo} />
+        settingsGroups(me, isTablet).map((group) => (
+          <Sections key={group.label ?? "all"} group={group} linkTo={linkTo} />
+        ))
       )}
     </Screen>
   );

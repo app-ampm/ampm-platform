@@ -32,6 +32,15 @@ describe("pageName", () => {
     expect(pageName(["home"])).toBe("Home");
   });
 
+  it("calls it what the team's new menu calls it, for whoever has that", () => {
+    expect(pageName(["finance", "weddings"], true)).toBe("Wedding payments");
+    expect(pageName(["admin", "notification-templates"], true)).toBe("Message texts");
+    expect(pageName(["home"], true)).toBe("Home");
+    // A page it does not list, and the portal's, keep their names.
+    expect(pageName(["leads", "[id]"], true)).toBe("Lead");
+    expect(pageName(["portal", "requests"], true)).toBe("Enquiries");
+  });
+
   it("says what kind of page a record's is, never whose", () => {
     expect(pageName(["leads", "accounts", "[accountId]"])).toBe("Client account");
     expect(pageName(["enquiries", "[id]"])).toBe("Enquiry");

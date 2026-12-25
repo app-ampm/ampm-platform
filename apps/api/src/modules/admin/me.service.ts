@@ -1,11 +1,25 @@
 import { Injectable } from "@nestjs/common";
-import { meResponse, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
+import {
+  meResponse,
+  TEAM_LOOK_FEATURE,
+  TEAM_LOOK_TRIAL,
+  WEDDINGS_FEATURE,
+  type FeatureFlags,
+  type MeResponse,
+} from "@ampm/core";
 
 import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "./config/config.service.js";
 
 /** The switches the app draws something for; any other name in `feature.flags` stays on the server. */
 const APP_FEATURES: readonly string[] = [WEDDINGS_FEATURE];
+
+/** The team's new menu and look: for the whole team, or for its Super Admins alone while they try it. */
+function hasTeamLook(principal: Principal, flags: FeatureFlags): boolean {
+  if (principal.type !== "staff") return false;
+  if (flags[TEAM_LOOK_FEATURE] === true) return true;
+  return flags[TEAM_LOOK_TRIAL] === true && principal.roles.includes("SA");
+}
 
 /** Staff reach modules through roles, not entitlements (permission-matrix §1 layer 4). */
 const NO_ENTITLEMENTS = {
@@ -21,7 +35,7 @@ const NO_ENTITLEMENTS = {
  * A client's entitlements go out whole (read-only modules and reaches included, §3), so the
  * portals show what the policy resolved rather than guessing it from the module list. Everyone also hears
  * which switched parts of AMPM are on, so the app asks only for those (D-306, D-307, the demo's sample
- * wedding D-316); each route still checks its own switch.
+ * wedding D-316); each route still checks its own switch. The team alone hears of its own new look.
  *
  * @example
  * return this.me.view(principal); // MeResponse, parsed through meResponse
@@ -34,7 +48,7 @@ export class MeService {
     if (principal.type === "system") {
       throw new Error("the system principal has no /me");
     }
-    const features = await this.featuresOn();
+    const features = await this.featuresOn(principal);
     return meResponse.parse({
       principal: {
         type: principal.type,
@@ -57,8 +71,9 @@ export class MeService {
     });
   }
 
-  private async featuresOn(): Promise<string[]> {
+  private async featuresOn(principal: Principal): Promise<string[]> {
     const flags = await this.config.get("feature.flags");
-    return APP_FEATURES.filter((name) => flags[name] === true);
+    const parts = APP_FEATURES.filter((name) => flags[name] === true);
+    return hasTeamLook(principal, flags) ? [...parts, TEAM_LOOK_FEATURE] : parts;
   }
 }

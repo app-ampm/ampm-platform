@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 
 import { ScreenHeader } from "@ampm/ui";
 
+import { useIsListed } from "@/navigation/team-look";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 export interface SettingsHeaderProps {
@@ -22,12 +23,12 @@ export interface SettingsHeaderProps {
  */
 export function SettingsHeader({ title, subtitle, actions, testID }: SettingsHeaderProps) {
   const router = useRouter();
-  const { isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
   return (
     <ScreenHeader
       title={title}
       subtitle={subtitle}
-      onBack={isRailExpanded ? undefined : () => router.dismissTo("/admin")}
+      onBack={isListed ? undefined : () => router.dismissTo("/admin")}
       backLabel="All settings"
       actions={actions}
       testID={testID}

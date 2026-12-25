@@ -15,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -90,6 +91,7 @@ export interface ClientSavedHotelsScreenProps {
 export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps) {
   const link = usePageLink();
   const back = useBackTo("/leads/accounts");
+  const isListed = useIsListed(false);
   const saved = useClientSavedHotels();
   const linkTo = (accountId: string): PageLink =>
     link({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
@@ -101,7 +103,7 @@ export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps
         <ScreenHeader
           title="Saved hotels"
           subtitle="What each client has kept while looking, newest first."
-          onBack={back}
+          onBack={isListed ? undefined : back}
         />
       }
     >

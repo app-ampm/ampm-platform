@@ -120,6 +120,25 @@ export function otherStaffAreas(me: StaffAccessSource): readonly StaffArea[] {
   return STAFF_AREAS.filter((area) => exists(me, area) && !mine.has(area.key));
 }
 
+/** The addresses of an area's pages, or its own where it lists none. */
+const pagesOf = ({ href, pages = [] }: StaffArea): readonly string[] =>
+  pages.length > 0 ? pages.map((page) => page.href) : [href];
+
+/** Every page of the menu this person's roles open, by its address. */
+export function staffPagesFor(me: StaffAccessSource): ReadonlySet<string> {
+  return new Set(staffAreasFor(me).flatMap(pagesOf));
+}
+
+/** Every page AMPM has today, for this person or not: never one that is switched off. */
+export function staffPagesThereAre(me: StaffAccessSource): ReadonlySet<string> {
+  const areas = STAFF_AREAS.filter((area) => exists(me, area));
+  return new Set(
+    areas.flatMap((area) =>
+      pagesOf({ ...area, pages: area.pages?.filter((page) => exists(me, page)) }),
+    ),
+  );
+}
+
 /** Whether the person's roles grant the area (`staffAreasFor`), so that nothing asks for it otherwise. */
 export function hasStaffArea(me: StaffAccessSource, key: StaffAreaKey): boolean {
   return staffAreasFor(me).some((area) => area.key === key);

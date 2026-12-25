@@ -117,6 +117,15 @@ describe("ChatConsoleScreen (TW-98)", () => {
 });
 
 describe("ChatConversationScreen (TW-98)", () => {
+  it("goes back to the Inbox's list of everyone when it was opened there", async () => {
+    await renderWithApi(
+      <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" isFromInbox />,
+      consoleApi(staff(["SM"]), []),
+    );
+    await fireEvent.press(await screen.findByLabelText("Back to the inbox"));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/inbox");
+  });
+
   it("takes the chat, fills a quick answer and sends it", async () => {
     const writes: string[] = [];
     await renderWithApi(

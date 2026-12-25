@@ -1,5 +1,6 @@
 import { Icon, ListItem } from "@ampm/ui";
 
+import { useIsListed } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -14,9 +15,10 @@ import { useCalendarPermissions } from "./use-calendar-permissions";
  */
 export function CalendarDoor() {
   const link = usePageLink();
-  const { isWide } = useWindowClass();
+  // The team's new menu has it over the page, on a phone too.
+  const isListed = useIsListed(useWindowClass().isWide);
   const { canOpen } = useCalendarPermissions();
-  if (isWide || !canOpen) return null;
+  if (isListed || !canOpen) return null;
   return (
     <ListItem
       tone="night"

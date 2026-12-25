@@ -10,7 +10,7 @@ import {
 import { useApiClient } from "../provider";
 import { contractsPath, useReadContractsAgain } from "./use-contracts";
 import { STAFF_MILESTONES_QUERY_KEY } from "./use-staff-booking-milestones";
-import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
+import { readEnquiriesAgain } from "./use-staff-enquiries";
 
 /* What is done with a contract that is written (D-324): its paper, and where it stands. */
 
@@ -40,9 +40,8 @@ export function useMoveContract(projectId: string, contract: OneContract) {
     onSettled: () => {
       readAgain();
       if (contract.party !== "hotel") return;
-      for (const queryKey of [STAFF_ENQUIRIES_QUERY_KEY, STAFF_MILESTONES_QUERY_KEY]) {
-        void queryClient.invalidateQueries({ queryKey });
-      }
+      readEnquiriesAgain(queryClient);
+      void queryClient.invalidateQueries({ queryKey: STAFF_MILESTONES_QUERY_KEY });
     },
   });
 }

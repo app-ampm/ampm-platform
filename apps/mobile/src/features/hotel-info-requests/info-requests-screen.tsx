@@ -17,6 +17,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -142,13 +143,13 @@ function RequestsBody({ requests, filtered, onClearFilters, ...loaded }: BodyPro
 
 function RequestsHeader({ onSend }: { readonly onSend: (() => void) | undefined }) {
   const goBack = useBackTo("/hotels-admin");
-  const { isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
   return (
     <ScreenHeader
       title="Hotel forms"
       subtitle="Hotels fill in their own details from a private link. You check before anything shows."
       // The full menu lists the hotels above this page, so only narrower windows need the way back.
-      onBack={isRailExpanded ? undefined : goBack}
+      onBack={isListed ? undefined : goBack}
       backLabel="Back to hotels"
       actions={
         onSend ? (

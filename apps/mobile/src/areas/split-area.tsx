@@ -4,6 +4,8 @@ import { ErrorState, Screen } from "@ampm/ui";
 
 import { StartLoading } from "@/components/start-loading";
 
+import { fetchedFile } from "./fetched-file";
+
 /** The components of an area by name, each with its own props. */
 type AreaParts<Props> = {
   readonly [Name in keyof Props]: FunctionComponent<Props[Name] & object>;
@@ -19,8 +21,6 @@ export interface Area<Props> {
   /** A piece round the pages, such as a menu: nothing in its place until the area is here. */
   readonly piece: <Name extends keyof Props>(name: Name) => AreaPart<Props, Name>;
 }
-
-type AreaState<Props> = Partial<AreaParts<Props>> | "waiting" | "failed";
 
 /** The area's file is asked for again with the page around it: after a release its old name is gone. */
 const openAgain = (): void => window.location.reload();
@@ -40,33 +40,6 @@ function AreaFailed() {
 
 const Nothing = (): null => null;
 
-/** What has come of an area's file, for every place that draws from it, and the one request for it. */
-function areaFile<Props>(load: () => Promise<Partial<AreaParts<Props>>>) {
-  let state: AreaState<Props> = "waiting";
-  let asked: Promise<void> | null = null;
-  const listeners = new Set<() => void>();
-  const settle = (next: AreaState<Props>): void => {
-    state = next;
-    for (const listener of listeners) listener();
-  };
-  /** A failure nobody is looking at is forgotten, so the page asks afresh once it is opened. */
-  function forget(): void {
-    asked = null;
-    if (listeners.size > 0) settle("failed");
-  }
-  return {
-    getState: (): AreaState<Props> => state,
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    preload(): Promise<void> {
-      asked ??= load().then(settle, forget);
-      return asked;
-    },
-  };
-}
-
 /**
  * A part of the app that a browser fetches by itself, the first time one of its pages is opened (D-349), so nobody
  * waits for screens that are not theirs. Not `React.lazy`, which suspends for a moment even when the code is here
@@ -76,7 +49,7 @@ function areaFile<Props>(load: () => Promise<Partial<AreaParts<Props>>>) {
  *   const LeadsListScreen = area.screen("LeadsListScreen");
  */
 export function splitArea<Props>(load: () => Promise<Partial<AreaParts<Props>>>): Area<Props> {
-  const { getState, preload, subscribe } = areaFile<Props>(load);
+  const { getState, preload, subscribe } = fetchedFile(load);
 
   function part<Name extends keyof Props>(
     name: Name,

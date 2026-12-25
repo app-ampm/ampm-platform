@@ -24,6 +24,7 @@ import {
 import { BackLink } from "@/components/back-link";
 import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -188,13 +189,14 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
     </Button>
   );
   const back = useBackTo("/account");
+  const isListed = useIsListed(false);
   return (
     <Screen
       width="content"
       tabBar={tabBar}
       header={
         <Stack gap={3}>
-          {isWide ? <BackLink label="Your account" onPress={back} /> : null}
+          {isWide && !isListed ? <BackLink label="Your account" onPress={back} /> : null}
           <ScreenHeader
             size={isWide ? "display" : "title"}
             title="What’s new"

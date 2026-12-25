@@ -15,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -157,7 +158,7 @@ export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
   const back = useBackTo("/hotels-admin");
   const access = useImportKinds();
   const form = useHotelImportForm(access.kinds);
-  const { isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
   return (
     <Screen
       width="wide"
@@ -167,7 +168,7 @@ export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
           title={importTitle(form.kind)}
           subtitle="Many at once, from a spreadsheet saved as CSV"
           // The full menu lists the hotels above this page, so only narrower windows need the way back.
-          onBack={isRailExpanded ? undefined : back}
+          onBack={isListed ? undefined : back}
           backLabel="Back to hotels"
         />
       }

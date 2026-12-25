@@ -16,6 +16,7 @@ import {
 
 import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -145,6 +146,7 @@ interface HeaderProps {
 function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
   const goBack = useBackTo("/hotels-admin");
   const { isDesktop, isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(isRailExpanded);
   const search = (
     <SearchField
       label="Search places"
@@ -159,7 +161,7 @@ function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
         title={destinationsTitle(destinations)}
         subtitle={onWebsiteNote(destinations)}
         // The full menu lists the hotels above this page, so only narrower windows need the way back.
-        onBack={isRailExpanded ? undefined : goBack}
+        onBack={isListed ? undefined : goBack}
         backLabel="Back to hotels"
         actions={
           <>

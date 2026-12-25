@@ -25,6 +25,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { RowsLoading } from "../admin/rows-loading";
@@ -207,7 +208,7 @@ export interface ReconciliationScreenProps {
  */
 export function ReconciliationScreen({ tabBar }: ReconciliationScreenProps) {
   const router = useRouter();
-  const { isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
   const access = useStaffAccess();
   const canRead = access.holds(READ_PERMISSION);
   const canResolve = access.holds(RESOLVE_PERMISSION);
@@ -219,7 +220,7 @@ export function ReconciliationScreen({ tabBar }: ReconciliationScreenProps) {
         <ScreenHeader
           title="Check against the bank"
           subtitle="What the payment company sent to the bank, beside what AMPM has"
-          onBack={isRailExpanded ? undefined : () => router.navigate("/finance")}
+          onBack={isListed ? undefined : () => router.navigate("/finance")}
           backLabel="Payments"
           actions={canRead && canResolve ? <RunNow /> : null}
           testID="recon-header"

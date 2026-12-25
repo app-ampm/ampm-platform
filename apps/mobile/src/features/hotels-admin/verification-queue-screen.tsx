@@ -20,6 +20,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -120,13 +121,13 @@ function QueueHeader({
   readonly isAll: boolean;
 }) {
   const goBack = useBackTo("/hotels-admin");
-  const { isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
   const count = queue.isPending || queue.isError ? null : queue.items.length;
   return (
     <ScreenHeader
       title={queueTitle({ count, hasMore: queue.hasMore, isAll })}
       subtitle={queueNote(isAll, queue.dueSoonDays)}
-      onBack={isRailExpanded ? undefined : goBack}
+      onBack={isListed ? undefined : goBack}
       backLabel="Back to hotels"
     />
   );

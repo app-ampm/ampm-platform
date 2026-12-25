@@ -6,7 +6,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
+import { readEnquiriesAgain } from "./use-staff-enquiries";
 
 /**
  * Add to an enquiry's timeline (`POST /consultancy-admin/enquiries/:id/events`, TW-27, D-261): a hotel's
@@ -35,7 +35,7 @@ export function useAddEnquiryEvent(enquiryId: string) {
         schema: hotelEnquiryEventView,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }

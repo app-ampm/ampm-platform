@@ -1,5 +1,12 @@
-import { isOnRoute } from "./routes";
-import { ADMIN_CONSOLE, STAFF_AREAS, type StaffArea, type StaffAreaPath } from "./staff-area-list";
+import { closestRoute } from "./routes";
+import {
+  ADMIN_CONSOLE,
+  INBOX,
+  STAFF_AREAS,
+  type StaffArea,
+  type StaffAreaKey,
+  type StaffAreaPath,
+} from "./staff-area-list";
 
 /*
  * Where the workspace's areas live. Every page of the app asks this, a client's too, so who may open an area is kept
@@ -12,20 +19,17 @@ import { ADMIN_CONSOLE, STAFF_AREAS, type StaffArea, type StaffAreaPath } from "
  */
 export const STAFF_HOME: StaffAreaPath = "/home";
 
-/** The routes an area answers for: its own, its pages', and the admin landing for Settings. */
+/** The pages of an area that its menu does not list: the admin landing, and the new menu's one list of who waits. */
+const UNLISTED: Readonly<Partial<Record<StaffAreaKey, string>>> = {
+  settings: ADMIN_CONSOLE,
+  chat: INBOX,
+};
+
+/** The routes an area answers for: its own, its pages', and the one its menu does not list. */
 function routesOf(area: StaffArea): readonly string[] {
   const pages = (area.pages ?? []).map((page) => page.href);
-  return [area.href, ...pages, ...(area.key === "settings" ? [ADMIN_CONSOLE] : [])];
-}
-
-/** The longest of the routes the path is on, or null: "/leads/funnel" is a page of Finance, not a lead. */
-function closestRoute(pathname: string, routes: readonly string[]): string | null {
-  return routes
-    .filter((route) => isOnRoute(pathname, route))
-    .reduce<string | null>(
-      (best, route) => (route.length > (best?.length ?? 0) ? route : best),
-      null,
-    );
+  const unlisted = UNLISTED[area.key];
+  return [area.href, ...pages, ...(unlisted === undefined ? [] : [unlisted])];
 }
 
 /** Every route of the workspace, for the chrome around it. */

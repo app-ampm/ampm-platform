@@ -81,6 +81,25 @@ describe("ConfigurationEditSheet", () => {
     expect(captured.put).toEqual({ value: { beta: false, gamma: true } });
   });
 
+  it("switches the team's new menu on for Super Admins alone, and says what each switch does", async () => {
+    const captured: Captured = {};
+    await renderSheet(
+      routedFetch({
+        "/admin/configurations/feature.flags": (init) => {
+          captured.put = JSON.parse(String(init?.body));
+          return ok({ key: "feature.flags", value: {} });
+        },
+      }),
+      { key: "feature.flags", value: { weddings: false } },
+    );
+    expect(await screen.findByText("Clients see no change.")).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "New menu for the whole team" })).not.toBeChecked();
+    await fireEvent.press(screen.getByRole("switch", { name: "New menu for Super Admins" }));
+    await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
+    expect(captured.put).toEqual({ value: { weddings: false, team_look_trial: true } });
+  });
+
   it("has the weddings switch in words, whether or not anybody has set it (D-344)", async () => {
     const captured: Captured = {};
     await renderSheet(

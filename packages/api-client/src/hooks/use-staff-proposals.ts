@@ -11,7 +11,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { APPROVALS_QUERY_KEY } from "./approval-keys";
-import { STAFF_ENQUIRIES_QUERY_KEY, staffEnquiryQueryKey } from "./use-staff-enquiries";
+import { readEnquiriesAgain, staffEnquiryQueryKey } from "./use-staff-enquiries";
 
 export const STAFF_PROPOSALS_QUERY_KEY = ["consultancy-admin", "proposals"] as const;
 
@@ -52,7 +52,7 @@ export function useCreateProposal(enquiryId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: staffProposalsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }
@@ -74,7 +74,7 @@ export function useUpdateProposal(proposalId: string, enquiryId: string) {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: staffProposalsQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }
@@ -115,7 +115,7 @@ function useProposalAction<Given extends object | void | undefined>(
       void queryClient.invalidateQueries({ queryKey: APPROVALS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: staffProposalsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }

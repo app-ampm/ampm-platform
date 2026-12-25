@@ -8,6 +8,7 @@ export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSecti
   CalendarScreen: "today",
   ChatConsoleScreen: "today",
   ChatConversationScreen: "today",
+  InboxScreen: "today",
   TaskScreen: "today",
   TasksScreen: "today",
   AccountDetailScreen: "clients",

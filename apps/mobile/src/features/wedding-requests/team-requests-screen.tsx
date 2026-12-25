@@ -8,6 +8,7 @@ import { SearchField } from "@/components/search-field";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { WEDDINGS_OFF } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -27,6 +28,7 @@ interface HeaderProps {
 /** How they stand, a search over what was asked and whose wedding it is, and the chips. */
 function Header({ view, onView, onSearch }: HeaderProps) {
   const { isWide } = useWindowClass();
+  const isListed = useIsListed(false);
   const back = useBackTo("/weddings");
   const { takesThemOn } = useTeamRequestPermissions();
   const counts = useTeamRequestCounts().data;
@@ -48,7 +50,7 @@ function Header({ view, onView, onSearch }: HeaderProps) {
           <ScreenHeader
             title={TITLE}
             subtitle={subtitle}
-            onBack={back}
+            onBack={isListed ? undefined : back}
             backLabel="Back to weddings"
           />
           {search("w-full")}

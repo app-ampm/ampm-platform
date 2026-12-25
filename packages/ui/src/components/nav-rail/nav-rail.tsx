@@ -4,7 +4,7 @@ import { View, type ViewProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
 import { NavRailToggle, type NavRailItem } from "./nav-rail-item";
-import { NavRailList } from "./nav-rail-list";
+import { NavRailFoot, NavRailList } from "./nav-rail-list";
 import { navRailFooterStyles, navRailHeaderStyles, navRailStyles } from "./nav-rail.styles";
 
 export interface NavRailProps extends Omit<ViewProps, "children"> {
@@ -82,7 +82,7 @@ export function NavRail({
   testID,
   ...rest
 }: NavRailProps) {
-  const list = { items, activeKey, onSelect, activePageKey, onSelectPage, collapsed, badgeLabel };
+  const list = { activeKey, onSelect, activePageKey, onSelectPage, collapsed, badgeLabel, testID };
   return (
     <View
       role="navigation"
@@ -104,7 +104,8 @@ export function NavRail({
           ) : null}
         </View>
       ) : null}
-      <NavRailList {...list} testID={testID} />
+      <NavRailList {...list} items={items} />
+      <NavRailFoot {...list} items={items} />
       {footer ? <View className={navRailFooterStyles({ collapsed })}>{footer}</View> : null}
     </View>
   );
