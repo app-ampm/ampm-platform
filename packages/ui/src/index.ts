@@ -31,6 +31,9 @@ export { ThemeProvider, useTheme } from "./theme/theme-provider";
 export type { ThemeProviderProps } from "./theme/theme-provider";
 export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/theme.types";
 
+export { GroundProvider, PageGround, groundScope, useGround } from "./theme/ground";
+export type { GroundProviderProps } from "./theme/ground";
+export type { Ground } from "./theme/ground.types";
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";

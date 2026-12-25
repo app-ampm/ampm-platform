@@ -5,7 +5,12 @@ import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
 import { NavRailToggle, type NavRailItem } from "./nav-rail-item";
 import { NavRailFoot, NavRailList } from "./nav-rail-list";
-import { navRailFooterStyles, navRailHeaderStyles, navRailStyles } from "./nav-rail.styles";
+import {
+  navRailFooterStyles,
+  navRailHeaderStyles,
+  navRailStyles,
+  type NavRailTone,
+} from "./nav-rail.styles";
 
 export interface NavRailProps extends Omit<ViewProps, "children"> {
   /** The areas the person's role grants (packages/policy decides; the server still refuses the rest). */
@@ -29,6 +34,8 @@ export interface NavRailProps extends Omit<ViewProps, "children"> {
   readonly collapsed?: boolean | undefined;
   /** Shows the button by the wordmark that opens the whole menu, or closes it; called when pressed. */
   readonly onToggleCollapsed?: (() => void) | undefined;
+  /** `card` (default) beside night pages, `surface` for midnight itself beside the team's light ones. */
+  readonly tone?: NavRailTone | undefined;
   /** Names the navigation landmark; defaults to "Workspace navigation". */
   readonly accessibilityLabel?: string | undefined;
   /** The toggle's spoken labels; default "Close the menu" and "Open the menu". */
@@ -74,6 +81,7 @@ export function NavRail({
   footer,
   collapsed = false,
   onToggleCollapsed,
+  tone,
   accessibilityLabel = uiCopy.navRail.label,
   collapseLabel = uiCopy.navRail.collapse,
   expandLabel = uiCopy.navRail.expand,
@@ -87,7 +95,7 @@ export function NavRail({
     <View
       role="navigation"
       accessibilityLabel={accessibilityLabel}
-      className={cn(navRailStyles({ collapsed }), className)}
+      className={cn(navRailStyles({ collapsed, tone }), className)}
       testID={testID}
       {...rest}
     >
@@ -104,7 +112,7 @@ export function NavRail({
           ) : null}
         </View>
       ) : null}
-      <NavRailList {...list} items={items} />
+      <NavRailList {...list} items={items} tone={tone} />
       <NavRailFoot {...list} items={items} />
       {footer ? <View className={navRailFooterStyles({ collapsed })}>{footer}</View> : null}
     </View>

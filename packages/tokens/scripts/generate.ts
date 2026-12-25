@@ -8,22 +8,11 @@
  *
  * Colours become CSS variables holding RGB channels (`--color-brand: 221 184 97`) and the presets map
  * them as `rgb(var(--color-brand) / <alpha-value>)`, so `bg-brand/14` works with any step in
- * opacity.ts. Festival Night is dark only: `:root` and `.dark:root` (the selector NativeWind's compiler
- * recognises for class dark mode) hold the same values, so the scheme switch changes nothing.
+ * opacity.ts. The system's scheme changes nothing: `:root` and `.dark:root` (the selector NativeWind's compiler
+ * recognises for class dark mode) hold the same values.
  */
 import { breakpoints } from "../src/breakpoints.ts";
-import {
-  MIN_TEXT_CONTRAST,
-  colors,
-  colourScopeSurfaces,
-  contrastPairs,
-  scopeReady,
-  surfaceScopes,
-  type ColorName,
-  type Hex,
-  type SurfaceScope,
-  type SurfaceScopeName,
-} from "../src/colors.ts";
+import { colors, scopeReady, surfaceScopes } from "../src/colors.ts";
 import { layers } from "../src/layers.ts";
 import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
@@ -38,11 +27,11 @@ import {
   webFontFamilyTypeface,
   webFontVariables,
 } from "../src/typography.ts";
-import { channels, contrast } from "./contrast.ts";
+import { checkContrast } from "./check-contrast.ts";
+import { channels } from "./contrast.ts";
 
 export const LIGHT_ROOT_SELECTOR = ":root";
 export const DARK_ROOT_SELECTOR = ".dark:root";
-export { MIN_TEXT_CONTRAST };
 
 type Scheme = "light" | "dark";
 type FamilyName = keyof typeof fontFamily;
@@ -55,69 +44,6 @@ export interface Outputs {
   /** The few plain values a PDF is printed with. */
   readonly print: string;
   readonly printTypes: string;
-}
-
-export interface MeasuredPair {
-  readonly scope: SurfaceScopeName;
-  readonly text: ColorName;
-  readonly on: ColorName;
-  readonly ratio: number;
-  readonly min: number;
-  readonly use: string;
-}
-
-/** Every pair each scope draws, measured with the scope's own values. */
-export function scopePairs(): MeasuredPair[] {
-  return (Object.entries(surfaceScopes) as [SurfaceScopeName, SurfaceScope][]).flatMap(
-    ([scope, overrides]) => {
-      const value = (name: ColorName): Hex => overrides[name] ?? colors[name].dark;
-      const isColour = scope !== "on-paper" && scope !== "on-night";
-      return contrastPairs
-        .filter((pair) => scope === "on-night" || !pair.nightOnly)
-        .filter((pair) => !isColour || colourScopeSurfaces.includes(pair.on))
-        .map((pair) => ({
-          scope,
-          text: pair.text,
-          on: pair.on,
-          ratio: contrast(value(pair.text), value(pair.on)),
-          min: pair.min ?? MIN_TEXT_CONTRAST,
-          use: pair.use,
-        }));
-    },
-  );
-}
-
-/**
- * Every pair in `contrastPairs`, in both schemes and inside each surface scope, against its own minimum
- * (4.5:1 unless it says otherwise).
- */
-export function contrastFailures(): string[] {
-  const failures: string[] = scopePairs()
-    .filter((pair) => pair.ratio < pair.min)
-    .map(
-      (pair) =>
-        `${pair.scope}: ${pair.text} on ${pair.on} is ${pair.ratio.toFixed(2)}:1, needs ${pair.min}:1 (${pair.use})`,
-    );
-  for (const scheme of ["light", "dark"] as const) {
-    for (const pair of contrastPairs) {
-      const min = pair.min ?? MIN_TEXT_CONTRAST;
-      const ratio = contrast(colors[pair.text][scheme], colors[pair.on][scheme]);
-      if (ratio < min)
-        failures.push(
-          `${scheme}: ${pair.text} on ${pair.on} is ${ratio.toFixed(2)}:1, needs ${min}:1 (${pair.use})`,
-        );
-    }
-  }
-  return failures;
-}
-
-export function checkContrast(): void {
-  const failures = contrastFailures();
-  if (failures.length > 0) {
-    throw new Error(
-      `tokens: colour pairs below their contrast minimum\n  ${failures.join("\n  ")}`,
-    );
-  }
 }
 
 function colorVariables(scheme: Scheme): Record<string, string> {

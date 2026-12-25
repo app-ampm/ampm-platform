@@ -1,6 +1,7 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
+import type { Ground } from "../../theme/ground.types";
 import type { IconSize, IconTone } from "../icon/icon.types";
 import { textStyles, type TextTone } from "../text/text.styles";
 
@@ -12,7 +13,8 @@ import { textStyles, type TextTone } from "../text/text.styles";
  *   highlight    deep peacock, pearl label, a tick                          Mark done, Approve
  *   here         peacock, midnight label                          a round button for what is on
  *   ink          a midnight pill on a paper card                         look inside, read it
- *   night        a night-card pill, whatever it sits on                     back, map, filters
+ *   night        a night-card pill, whatever it sits on; white with a
+ *                line on the team's light pages                             back, map, filters
  *   paper        a pearl pill, whatever it sits on                          the heart on a photo
  *   ghost        text only                                                  Not now
  *   link         underlined, in the accent, no padding            Change, Resend, See all
@@ -60,6 +62,8 @@ export const buttonStyles = variants(
       fullWidth: { true: "self-stretch", false: "self-start" },
       iconOnly: { true: "px-0", false: "" },
       disabled: { true: "border-2 border-dashed border-field-edge bg-transparent", false: "" },
+      /** What the page around the button stands on (`useGround`). */
+      ground: { night: "", day: "" } satisfies Record<Ground, string>,
     },
     compoundVariants: [
       {
@@ -87,11 +91,26 @@ export const buttonStyles = variants(
         disabled: false,
         className: "on-night bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
+      // Its own ring is gold, which a light page does not show.
+      {
+        variant: "ink",
+        disabled: false,
+        ground: "day",
+        className: "web:focus-visible:shadow-halo-day",
+      },
       {
         variant: "night",
         disabled: false,
+        ground: "night",
         className:
           "on-night bg-surface-elevated active:bg-surface-inset web:hover:bg-surface-inset",
+      },
+      {
+        variant: "night",
+        disabled: false,
+        ground: "day",
+        className:
+          "on-day border-subtle bg-field active:bg-surface-inset web:hover:bg-surface-elevated",
       },
       {
         variant: "paper",
@@ -118,6 +137,7 @@ export const buttonStyles = variants(
       fullWidth: false,
       iconOnly: false,
       disabled: false,
+      ground: "night",
     },
   },
 );

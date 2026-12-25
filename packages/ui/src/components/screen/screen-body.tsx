@@ -45,12 +45,12 @@ function useTypedFieldOnPage(isInset: boolean) {
   return { scrollRef: scroll, ...(Platform.OS === "ios" ? list : undefined) };
 }
 
-/** The night behind the phone's clock and battery, exactly as tall as their strip. */
+/** The night behind the phone's clock and battery, which are white over a picture, exactly as tall as their strip. */
 function ClockStrip({ height, testID }: { height: number; testID: string | undefined }) {
   return (
     // Absolute: over the page, which scrolls beneath it.
     <View
-      className="absolute inset-x-0 top-0 bg-surface"
+      className="on-night absolute inset-x-0 top-0 bg-surface"
       style={{ height }}
       pointerEvents="none"
       testID={testID}

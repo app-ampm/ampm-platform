@@ -40,7 +40,7 @@ function DayColumn({ day, entries, today }: DayColumnProps) {
         padding="none"
         className={cn(
           "min-h-96 flex-1 gap-1.5 rounded border-2 p-1.5 md:rounded",
-          isToday ? "border-brand" : "border-transparent",
+          isToday ? "border-accent" : "border-transparent",
         )}
       >
         {entries.map((entry) => (

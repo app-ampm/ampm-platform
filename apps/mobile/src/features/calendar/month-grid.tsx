@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import type { CalendarEntry } from "@ampm/core";
-import { cn, focusRingStyles, Row, Stack, Text } from "@ampm/ui";
+import { cn, focusRingStyles, groundScope, Row, Stack, Text, useGround } from "@ampm/ui";
 
 import { daySpoken } from "./calendar.format";
 import { isWithin, type CalendarPeriod } from "./calendar-period";
@@ -41,12 +41,13 @@ interface DayCellProps extends Pick<MonthGridProps, "today" | "onOpen"> {
   readonly entries: readonly CalendarEntry[];
 }
 
-const CELL = "on-night min-h-28 flex-1 gap-1.5 rounded border-2 bg-surface-elevated p-1.5";
+const CELL = "min-h-28 flex-1 gap-1.5 rounded border-2 bg-surface-elevated p-1.5";
 
-/** A day of the month on its card, ringed in gold when it is today; pressed, it lists all that is on. */
+/** A day of the month on its card, ringed when it is today; pressed, it lists all that is on. */
 function DayCell({ day, entries, today, onOpen }: DayCellProps) {
   const isToday = day === today;
-  const className = cn(CELL, isToday ? "border-brand" : "border-transparent");
+  const scope = groundScope[useGround()];
+  const className = cn(scope, CELL, isToday ? "border-accent" : "border-transparent");
   const more = entries.length - SHOWN;
   const inside = (
     <>

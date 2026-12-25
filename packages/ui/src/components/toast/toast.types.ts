@@ -1,3 +1,4 @@
+import type { Ground } from "../../theme/ground.types";
 import type { StatusTone } from "../status-chip/status-chip.styles";
 
 export type ToastTone = Exclude<StatusTone, "brand">;
@@ -28,6 +29,8 @@ export interface ToastItem extends ToastOptions {
 
 export interface ToastViewportProps {
   readonly items: readonly ToastItem[];
+  /** What the page they lie over stands on. */
+  readonly ground: Ground;
   readonly onDismiss: (id: number) => void;
   readonly dismissLabel?: string | undefined;
   /**

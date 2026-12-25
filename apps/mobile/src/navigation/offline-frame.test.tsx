@@ -1,13 +1,16 @@
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { TextInput } from "react-native";
 
-import { createQueryClient, useMe } from "@ampm/api-client";
+import { createQueryClient, ME_QUERY_KEY, useMe } from "@ampm/api-client";
 import { QueryErrorState, Text } from "@ampm/ui";
+
+import { setAccessToken } from "@/lib/session";
 
 import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
 import { offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
 import { act, fireEvent, screen, waitFor } from "../test/render";
 import { OfflineFrame } from "./offline-frame";
+import { withTeamLook } from "./team-look.fixtures";
 
 let mockPathname = "/portal";
 jest.mock("expo-router", () => ({ usePathname: () => mockPathname }));
@@ -82,6 +85,22 @@ describe("OfflineFrame", () => {
     await open(answering);
     await setOnline(false);
     expect(screen.getByTestId("offline-strip").props.className).toContain("bg-surface");
+  });
+
+  // Their menu is paper, as the pill is: with no night below it the two ran together.
+  it.each([
+    { path: "/home", below: ["py-2"] },
+    { path: "/portal", below: ["pt-2", "md:pt-0"] },
+  ])("keeps night round the pill over the team's light pages: $path", async ({ path, below }) => {
+    mockPathname = path;
+    setAccessToken("signed-in-token");
+    queryClient.setQueryData(ME_QUERY_KEY, withTeamLook({ roles: ["SA"] }));
+    await open(offlineFetch);
+    await setOnline(false);
+    const pill = screen.getByTestId("offline-strip").children.at(-1);
+    if (!pill || typeof pill === "string") throw new Error("The strip holds no pill.");
+    expect(String(pill.props.className).split(" ")).toEqual(expect.arrayContaining(below));
+    setAccessToken(null);
   });
 
   it("puts words where a page has nothing to show, and opens it once there is a signal", async () => {

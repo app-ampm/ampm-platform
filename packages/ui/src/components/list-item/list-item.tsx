@@ -9,6 +9,7 @@ import { Pressable, View, type ViewProps } from "react-native";
 
 import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
+import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { Icon } from "../icon";
 import { Text } from "../text";
@@ -158,7 +159,8 @@ export const ListItem: ForwardRefExoticComponent<
   },
   ref,
 ) {
-  const classes = cn(listItemStyles({ tone, pressable: Boolean(onPress) }), className);
+  const look = { tone, pressable: Boolean(onPress), ground: useGround() };
+  const classes = cn(listItemStyles(look), className);
   const isStacked = useLargeText();
   const under =
     isStacked && trailing ? (

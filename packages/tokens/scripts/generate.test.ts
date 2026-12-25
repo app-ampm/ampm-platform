@@ -3,17 +3,19 @@ import vm from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
-import { colors, contrastPairs, palette, surfaceScopes, type Hex } from "../src/colors.ts";
-import { opacity } from "../src/opacity.ts";
-import { webFontVariables } from "../src/typography.ts";
-import { contrast } from "./contrast.ts";
+import { colors, palette, surfaceScopes, type Hex } from "../src/colors.ts";
 import {
-  DARK_ROOT_SELECTOR,
   MIN_TEXT_CONTRAST,
-  contrastFailures,
-  generate,
-  scopePairs,
-} from "./generate.ts";
+  contrastPairs,
+  surfaceColors,
+  textColors,
+} from "../src/contrast-pairs.ts";
+import { opacity } from "../src/opacity.ts";
+import { shadows } from "../src/shadows.ts";
+import { webFontVariables } from "../src/typography.ts";
+import { contrastFailures, scopePairs } from "./check-contrast.ts";
+import { contrast } from "./contrast.ts";
+import { DARK_ROOT_SELECTOR, generate } from "./generate.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -34,6 +36,8 @@ function loadPreset(source: string): LoadedPreset {
   return module.exports as unknown as LoadedPreset;
 }
 
+const isOneOf = (names: readonly string[], name: string): boolean => names.includes(name);
+
 const PALETTE = new Set<string>(Object.values(palette));
 
 describe("contrast", () => {
@@ -49,8 +53,8 @@ describe("contrast", () => {
     expect(contrastPairs.filter((pair) => pair.min !== undefined)).toEqual([]);
   });
 
-  it("checks every text strength on all three surfaces, on night and on paper", () => {
-    for (const scope of ["on-night", "on-paper"] as const)
+  it("checks every text strength on all three surfaces, on night, on day and on paper", () => {
+    for (const scope of ["on-night", "on-day", "on-paper"] as const)
       for (const text of ["primary", "body", "muted", "accent", "alert"] as const)
         for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
           expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text, on }));
@@ -63,6 +67,22 @@ describe("contrast", () => {
     }
   });
 
+  it("checks a card on both of the pages it can stand on", () => {
+    for (const ground of ["on-night", "on-day"] as const)
+      for (const scope of ["on-paper", "on-gold", "on-sangeet"] as const)
+        expect(scopePairs()).toContainEqual(expect.objectContaining({ ground, scope }));
+  });
+
+  it("keeps the words of the team's light pages at 5.1:1 or better", () => {
+    const words = scopePairs().filter(
+      ({ scope, text, on }) =>
+        scope === "on-day" && isOneOf(textColors, text) && isOneOf(surfaceColors, on),
+    );
+    expect(words).toHaveLength(textColors.length * surfaceColors.length);
+    for (const { text, on, ratio } of words)
+      expect(ratio, `${text} on ${on}`).toBeGreaterThanOrEqual(5.1);
+  });
+
   it("would fail a colour that drops below the gate", () => {
     expect(contrast(colors["surface-inset"].dark, colors.surface.dark)).toBeLessThan(
       MIN_TEXT_CONTRAST,
@@ -71,7 +91,7 @@ describe("contrast", () => {
 });
 
 describe("Festival Night palette", () => {
-  it("is dark only: both schemes hold the same value", () => {
+  it("ignores the system's scheme: both hold the same value", () => {
     for (const token of Object.values(colors)) expect(token.light).toBe(token.dark);
   });
 
@@ -93,6 +113,18 @@ describe("Festival Night palette", () => {
       .filter(([name, token]) => !name.startsWith("function-") && functions.has(token.dark))
       .map(([name]) => name);
     expect(used).toEqual([]);
+  });
+
+  it("draws a card's keyboard ring in the page's own colours", () => {
+    const channels = (hex: Hex) =>
+      [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ");
+    for (const [ring, ground] of [
+      ["halo-night", "on-night"],
+      ["halo-day", "on-day"],
+    ] as const) {
+      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].surface ?? "#000000"));
+      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].focus ?? "#000000"));
+    }
   });
 
   it("undoes any scope with on-night", () => {

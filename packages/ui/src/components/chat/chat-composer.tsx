@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Platform, TextInput, View } from "react-native";
 
 import { uiCopy } from "../../copy";
+import { useGround } from "../../theme/ground";
 import { Button } from "../button";
 import { composerFieldStyles, composerStyles, type ComposerLook } from "./chat.styles";
 
@@ -100,6 +101,7 @@ export function ChatComposer({
   tools,
   testID = "chat-composer",
 }: ChatComposerProps) {
+  const ground = useGround();
   const text = value.trim();
   const canSend = text.length > 0 && !sending && !disabled;
   const send = (
@@ -115,6 +117,7 @@ export function ChatComposer({
   return (
     <View className={composerStyles({ look })} testID={testID}>
       <TextInput
+        keyboardAppearance={ground === "day" ? "light" : undefined} // an iPhone's is dark, as the app is
         className={composerFieldStyles({ look })}
         value={value}
         onChangeText={onChangeText}

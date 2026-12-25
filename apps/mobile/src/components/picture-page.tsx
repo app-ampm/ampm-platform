@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Screen, cn, type CardTone } from "@ampm/ui";
 
+import { ClockOverPicture } from "./clock-over-picture";
+
 /** How much of the picture shows above the sheet, which laps 32 over its foot. */
 const PICTURE_HEIGHT = { md: "h-72", lg: "h-80" } as const;
 type PictureHeight = keyof typeof PICTURE_HEIGHT | "own";
@@ -65,6 +67,7 @@ function PictureTop({ picture, height, controls }: PictureTopProps) {
   return (
     // The status bar's height is the device's own measure.
     <View className="overflow-hidden md:rounded-t-3xl" style={{ paddingTop: insets.top }}>
+      <ClockOverPicture />
       {picture}
       <View className={cn("px-4.5 pt-2", PICTURE_HEIGHT[height])}>{controls}</View>
     </View>

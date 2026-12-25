@@ -8,7 +8,8 @@ import { textStyles } from "../text/text.styles";
  * website's plain inputs get it from CSS alone. An error turns the edge the alert colour; disabled is
  * dashed with no fill.
  *
- * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night).
+ * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night), white with the
+ * field's line on day.
  * `bar` is a field of a desk's search bar, beside `ChoiceRow`'s: its label inside, over the text.
  * `row` is a line of a phone's card: its label at the left, what is typed at the right.
  *
@@ -43,13 +44,22 @@ export const fieldStyles = variants(
       },
       size: { md: "min-h-12.5", lg: "min-h-14" },
       multiline: { false: "", true: "items-start" },
+      ground: { night: "", day: "" },
     },
     compoundVariants: [
-      { look: ["search", "bar", "row"], state: "default", className: "border-transparent" },
+      { look: ["bar", "row"], state: "default", className: "border-transparent" },
+      { look: "search", ground: "night", state: "default", className: "border-transparent" },
+      { look: "search", ground: "day", className: "bg-field" },
       { look: "bar", size: "md", className: "min-h-16.5" },
       { look: "row", size: "md", className: "min-h-12" },
     ],
-    defaultVariants: { look: "field", state: "default", size: "md", multiline: false },
+    defaultVariants: {
+      look: "field",
+      state: "default",
+      size: "md",
+      multiline: false,
+      ground: "night",
+    },
   },
 );
 

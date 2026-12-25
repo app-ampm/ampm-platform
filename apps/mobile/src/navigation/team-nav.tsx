@@ -36,6 +36,7 @@ function Places({ look, menu, waiting }: TeamNavProps & { readonly waiting: Team
   return (
     <NavRail
       collapsed
+      tone="surface"
       items={menu.places.map((place) => ({
         key: place.key,
         label: place.label,
@@ -76,11 +77,11 @@ export function TeamNav({ look, menu }: TeamNavProps) {
   const clear = { paddingTop: top, paddingBottom: bottom };
   return (
     <View className="flex-1 flex-row">
-      <View className="on-night bg-surface-elevated" style={{ ...clear, paddingLeft: left }}>
+      <View className="on-night bg-surface" style={{ ...clear, paddingLeft: left }}>
         <Places look={look} menu={menu} waiting={waiting} />
       </View>
       {menu.place && menu.shape === "list" ? (
-        <View className="bg-surface" style={clear}>
+        <View className="on-paper bg-surface" style={clear}>
           <PageList
             place={menu.place.label}
             pages={pageItems(menu.pages, waiting)}

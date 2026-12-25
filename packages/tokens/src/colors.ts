@@ -8,12 +8,14 @@
  * Four function colours (`function-mehendi`…) mark a wedding function and nothing else: the
  * function's name is always printed beside them, and they never mean an error.
  *
- * Every screen sits on night. A card people read or decide on is paper: put `on-paper bg-surface` on it
- * and the same classes inside (`text-primary`, `text-muted`, `bg-highlight`…) take their paper values.
+ * Every screen sits on night, but for the team's own pages, which stand on day (`on-day`, D-352). A card people
+ * read or decide on is paper on both: put `on-paper bg-surface` on it and the same classes inside
+ * (`text-primary`, `text-muted`, `bg-highlight`…) take their paper values.
  * `surfaceScopes` holds those overrides, one scope per coloured surface; `tokens:build` writes them as
  * `.on-paper`, `.on-gold`, … and checks every text pair on each of them.
  *
- * Dark only: `light` and `dark` hold the same value on purpose, so the scheme switch has no effect.
+ * The phone's or the browser's own light and dark change nothing: `light` and `dark` hold the same value on
+ * purpose. What a page stands on is a scope, not a scheme.
  */
 
 export type Hex = `#${string}`;
@@ -34,6 +36,9 @@ export const palette = {
   deepPeacock: "#0B5F63",
   pearlShade: "#E3DAC5",
   field: "#FFF9EA",
+  day: "#FFFDF8",
+  dayCard: "#F6F1E6",
+  dayShade: "#E9E1CF",
   mehendi: "#8DB33F",
   haldi: "#F59E1B",
   sangeet: "#C81B62",
@@ -114,25 +119,6 @@ export const colors = {
 
 export type ColorName = keyof typeof colors;
 
-/** Text colours that must stay readable on every neutral surface. */
-export const textColors = ["primary", "body", "muted", "accent", "alert"] as const;
-
-/** Neutral surfaces text is placed on. */
-export const surfaceColors = ["surface", "surface-elevated", "surface-inset"] as const;
-
-/** WCAG AA for body text. */
-export const MIN_TEXT_CONTRAST = 4.5;
-
-export interface ContrastPair {
-  readonly text: ColorName;
-  readonly on: ColorName;
-  /** Defaults to MIN_TEXT_CONTRAST; anything lower is an exception and must say why. */
-  readonly min?: number;
-  readonly use: string;
-  /** Drawn on the night ground only: inside a coloured card this colour is a fill. */
-  readonly nightOnly?: true;
-}
-
 /** The overrides a coloured surface puts on the tokens inside it. */
 export type SurfaceScope = Readonly<Partial<Record<ColorName, Hex>>>;
 
@@ -158,6 +144,13 @@ function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
     "brand-ink": onInk,
   };
 }
+
+/** Figures only the team sees, on anything light. */
+const INTERNAL_ON_LIGHT = {
+  internal: "#FBF1D3",
+  "internal-edge": "#9A7420",
+  "internal-ink": "#7A5A12",
+} as const satisfies SurfaceScope;
 
 /**
  * One class per coloured surface: `.on-paper` and the rest. The class changes no property itself;
@@ -187,9 +180,33 @@ export const surfaceScopes = {
     track: palette.pearlShade,
     "track-active": palette.midnight,
     "track-active-ink": palette.pearl,
-    internal: "#FBF1D3",
-    "internal-edge": "#9A7420",
-    "internal-ink": "#7A5A12",
+    ...INTERNAL_ON_LIGHT,
+  },
+  // The team's pages, and a quiet card on one. Peacock stays where you are, as in the menu beside it.
+  "on-day": {
+    brand: palette.gold,
+    "brand-ink": palette.midnight,
+    surface: palette.day,
+    "surface-elevated": palette.dayCard,
+    "surface-inset": palette.dayShade,
+    field: "#FFFFFF",
+    "field-line": "#B9AB8B",
+    "field-edge": "#8F8A7C",
+    primary: palette.midnight,
+    body: palette.midnight,
+    muted: "#565A72",
+    accent: palette.deepPeacock,
+    alert: "#A62B18",
+    subtle: "#E8E1D1",
+    strong: palette.midnight,
+    // The peacock of the menu is 3.6:1 here, and less on a card; the deep one is seen everywhere.
+    focus: palette.deepPeacock,
+    highlight: palette.peacock,
+    "highlight-ink": palette.midnight,
+    track: palette.dayShade,
+    "track-active": palette.midnight,
+    "track-active-ink": palette.pearl,
+    ...INTERNAL_ON_LIGHT,
   },
   // Undoes the others: a night card or sheet drawn inside a paper one.
   "on-night": {
@@ -225,44 +242,3 @@ export type SurfaceScopeName = keyof typeof surfaceScopes;
 export const scopeReady = {
   "scope-ready": { "--scope-ready": "1", "--scope-ready-read": "var(--scope-ready)" },
 } as const;
-
-const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
-  surfaceColors.map((on) => ({ text, on, use: `${text} text on ${on}` })),
-);
-
-/**
- * Every text-on-fill pair the system uses, checked on night and again inside each scope that changes
- * either side; `tokens:build` fails if one drops below its minimum.
- */
-export const contrastPairs: readonly ContrastPair[] = [
-  ...neutralPairs,
-  { text: "field-ink", on: "field", use: "what was typed in a field" },
-  { text: "field-muted", on: "field", use: "a field's placeholder, icon and prefix" },
-  { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
-  { text: "brand", on: "surface", use: "gold text and the wordmark", nightOnly: true },
-  { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },
-  { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
-  { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
-  { text: "quiet-ink", on: "quiet", use: "old or closed chip: Old rate, 14 Jun" },
-  { text: "primary", on: "track", use: "a choice not made in a segmented control" },
-  { text: "track-active-ink", on: "track-active", use: "the choice made in a segmented control" },
-  { text: "surface", on: "primary", use: "a filter chip that is on" },
-  { text: "primary", on: "internal", use: "a figure only the team sees" },
-  { text: "internal-ink", on: "internal", use: "the internal panel's label" },
-  { text: "function-mehendi-ink", on: "function-mehendi", use: "text on Mehendi" },
-  { text: "function-haldi-ink", on: "function-haldi", use: "text on Haldi" },
-  { text: "function-sangeet-ink", on: "function-sangeet", use: "text on Sangeet" },
-  { text: "function-wedding-ink", on: "function-wedding", use: "text on Wedding" },
-];
-
-/** On a coloured card the card itself, its rows, buttons and chips are drawn, never a field. */
-export const colourScopeSurfaces: readonly ColorName[] = [
-  "surface",
-  "surface-inset",
-  "track",
-  "track-active",
-  "brand",
-  "highlight-deep",
-  "waiting",
-  "quiet",
-];

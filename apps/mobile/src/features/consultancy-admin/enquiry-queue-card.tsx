@@ -62,6 +62,7 @@ export function EnquiryQueueCard({
   return (
     <Card
       tone={selected ? "paper" : "night"}
+      selected={selected}
       padding="none"
       {...link}
       accessibilityLabel={queueCardLabel(enquiry, now)}

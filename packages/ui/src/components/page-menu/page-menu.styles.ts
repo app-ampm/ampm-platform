@@ -3,9 +3,8 @@ import { variants } from "../../lib/variants";
 
 const PRESSED = "web:transition-colors web:duration-base web:motion-reduce:transition-none";
 
-/** The list of a place's pages: 236 wide on the canvas, a hairline between it and the page. */
-export const pageListStyles =
-  "flex w-pages flex-col self-stretch border-r border-subtle bg-surface pb-5 pt-6";
+/** The list of a place's pages: 236 wide on paper, between the midnight places and the light page. */
+export const pageListStyles = "on-paper flex w-pages flex-col self-stretch bg-surface pb-5 pt-6";
 
 /** The place's name, with the button that hides the list. */
 export const pageListHeaderStyles =
@@ -14,7 +13,7 @@ export const pageListHeaderStyles =
 /** The name over a group of pages: Your team, Records. */
 export const pageListGroupStyles = "px-3 pb-1 pt-3";
 
-/** One page of the list: a 44 target; the open one stands on a card. */
+/** One page of the list: a 44 target; the open one is as light as the page it opens. */
 export const pageListRowStyles = variants(
   [
     "flex min-h-touch flex-row items-center gap-2 rounded border border-transparent px-3 py-1",
@@ -24,8 +23,8 @@ export const pageListRowStyles = variants(
   {
     variants: {
       active: {
-        true: "bg-surface-inset",
-        false: "active:bg-surface-elevated web:hover:bg-surface-elevated",
+        true: "bg-surface-elevated",
+        false: "active:bg-surface-inset web:hover:bg-surface-inset",
       },
     },
     defaultVariants: { active: false },

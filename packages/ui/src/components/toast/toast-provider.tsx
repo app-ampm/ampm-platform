@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { Ground } from "../../theme/ground.types";
 import { ToastViewport } from "./toast-viewport";
 import { ToastWindowsContext, useWindowStack, type ToastWindows } from "./toast-windows";
 import type { ToastContextValue, ToastOptions } from "./toast.types";
@@ -20,6 +21,8 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 export interface ToastProviderProps {
   readonly children: ReactNode;
   readonly dismissLabel?: string | undefined;
+  /** What the page in the window stands on: the provider is round the pages, so it is told. */
+  readonly ground?: Ground | undefined;
 }
 
 /**
@@ -43,15 +46,15 @@ function useToasts() {
  * or one with an action, stays until it is closed, and a problem that comes again takes the first one's
  * place; one that asks for a correction gives way to whatever the next try comes to. While a pop-up is open its own window draws them (`ToastLayer`), since it covers this one.
  */
-export function ToastProvider({ children, dismissLabel }: ToastProviderProps) {
+export function ToastProvider({ children, dismissLabel, ground = "night" }: ToastProviderProps) {
   const { items, top, enter, show, dismiss } = useToasts();
   const value = useMemo<ToastContextValue>(() => ({ show, dismiss }), [show, dismiss]);
   const { top: topInset } = useSafeAreaInsets();
   const [arrived] = useState(() => new Set<number>());
   const windows = useMemo<ToastWindows>(() => {
-    const viewport = { items, onDismiss: dismiss, dismissLabel, topInset, arrived };
+    const viewport = { items, ground, onDismiss: dismiss, dismissLabel, topInset, arrived };
     return { top, enter, viewport };
-  }, [top, enter, items, dismiss, dismissLabel, topInset, arrived]);
+  }, [top, enter, items, ground, dismiss, dismissLabel, topInset, arrived]);
 
   return (
     <ToastContext.Provider value={value}>

@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Row } from "@ampm/ui";
 
+import { ClockOverPicture } from "@/components/clock-over-picture";
+
 /** The round button back to the list the enquiry was opened from, and what a screen reader calls it. */
 export interface WayBack {
   readonly onPress: () => void;
@@ -32,6 +34,7 @@ export function EnquiryFrame({ picture, back, chip, children, testID }: EnquiryF
   return (
     <View className="md:overflow-hidden md:rounded-3xl md:bg-surface-elevated" testID={testID}>
       <View className="overflow-hidden" style={{ paddingTop: back ? insets.top : 0 }}>
+        {back ? <ClockOverPicture /> : null}
         {picture}
         <Row justify="between" align="start" className="h-48 px-4.5 pt-2 md:h-40 md:px-7 md:pt-5">
           {back ? (

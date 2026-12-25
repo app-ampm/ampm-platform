@@ -63,6 +63,7 @@ export function ConsoleQueueRow(props: ConsoleQueueRowProps) {
   return (
     <Card
       tone={isRaised ? "paper" : "night"}
+      selected={props.isOpen}
       padding="none"
       {...linkTo(conversation.id)}
       accessibilityLabel={spoken(props)}

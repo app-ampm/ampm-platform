@@ -9,6 +9,7 @@ import { ActivityIndicator, Platform, Pressable, View, type PressableProps } fro
 import { useLargeText } from "../../hooks/use-large-text";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
+import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { Icon, type IconName } from "../icon";
 import { Text, textStyles } from "../text";
@@ -154,6 +155,7 @@ export const Button: ForwardRefExoticComponent<
 ) {
   const inactive = disabled || loading;
   const look = { variant, size, disabled };
+  const ground = useGround();
   return (
     <Pressable
       ref={ref}
@@ -163,7 +165,7 @@ export const Button: ForwardRefExoticComponent<
       // react-native-web reads aria-*, not accessibilityState: the busy state reaches the browser too.
       aria-busy={loading}
       disabled={inactive}
-      className={cn(buttonStyles({ ...look, fullWidth, iconOnly: !children }), className)}
+      className={cn(buttonStyles({ ...look, ground, fullWidth, iconOnly: !children }), className)}
       {...rest}
     >
       <ButtonContent

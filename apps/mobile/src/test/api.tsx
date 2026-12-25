@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { ApiProvider } from "@ampm/api-client";
 import type { ErrorDetail } from "@ampm/core";
@@ -63,6 +63,16 @@ export async function renderWithApi(
     </ApiProvider>,
   );
   return queryClient;
+}
+
+/** An API that never answers, for a test about what stands round the pages and reads who is signed in. */
+export function SilentApi({ children }: { readonly children: ReactNode }) {
+  const [queryClient] = useState(() => createTestQueryClient());
+  return (
+    <ApiProvider baseUrl={TEST_API_BASE} fetch={pendingFetch} queryClient={queryClient}>
+      {children}
+    </ApiProvider>
+  );
 }
 
 /** A JSON response from the fake API. */

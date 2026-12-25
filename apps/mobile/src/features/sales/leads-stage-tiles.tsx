@@ -1,7 +1,15 @@
 import { Pressable, View } from "react-native";
 
 import type { LeadStatus } from "@ampm/core";
-import { cn, focusRingStyles, ScrollRow, Text, pressableRowStyles } from "@ampm/ui";
+import {
+  cn,
+  focusRingStyles,
+  groundScope,
+  pressableRowStyles,
+  ScrollRow,
+  Text,
+  useGround,
+} from "@ampm/ui";
 
 import { statusLabel } from "./sales.format";
 
@@ -29,6 +37,7 @@ function StageTile({
   readonly isOn: boolean;
   readonly onPress: () => void;
 }) {
+  const scope = groundScope[useGround()];
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,8 +50,8 @@ function StageTile({
       <View
         className={cn(
           "h-14 items-center justify-center rounded",
-          // The page is night already. Named here too, or NativeWind makes the tile again once it is on.
-          isOn ? "on-gold bg-surface" : "on-night bg-surface-inset",
+          // The page's own ground. Named here too, or NativeWind makes the tile again once it is on.
+          isOn ? "on-gold bg-surface" : cn(scope, "bg-surface-inset"),
         )}
       >
         <Text variant="heading" accessibilityRole="none" className="text-2xl">

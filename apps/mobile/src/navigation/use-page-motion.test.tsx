@@ -5,6 +5,8 @@ import { AccessibilityInfo, Pressable, Text } from "react-native";
 
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
+import { SilentApi } from "@/test/api";
+
 import { AppStack } from "./app-stack";
 import { arrivalsAfter, NO_ARRIVALS } from "./use-page-motion";
 
@@ -52,7 +54,9 @@ const openLeads = () =>
     initialUrl: "/leads",
     wrapper: ({ children }: { readonly children: ReactNode }) => (
       <ThemeProvider initialPreference="dark">
-        <ToastProvider>{children}</ToastProvider>
+        <SilentApi>
+          <ToastProvider>{children}</ToastProvider>
+        </SilentApi>
       </ThemeProvider>
     ),
   });

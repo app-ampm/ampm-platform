@@ -19,6 +19,7 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { ClockOverPicture } from "@/components/clock-over-picture";
 import { BackLink } from "@/components/back-link";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
@@ -119,6 +120,7 @@ function PhoneHead({ request, onBack }: Pick<PageProps, "request" | "onBack">) {
     <Card tone={requestLook(request).tone} padding="none" className="rounded-none rounded-b-3xl">
       {/* The clock's height is the device's own measure. */}
       <View className="gap-3.5 px-4.5 pb-14" style={{ paddingTop: insets.top }}>
+        <ClockOverPicture />
         <Row gap={3} align="center" className="pt-2">
           <Button
             variant="paper"
