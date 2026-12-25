@@ -10,12 +10,12 @@ import {
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import { listReach } from "../../../policy/list-reach.js";
 import { staffId, type Principal } from "../../../policy/principal.types.js";
-import { answersInReach, GUESTS } from "../../guests/guest-reach.js";
+import { answersInReach, assertReadsWhoComes } from "../../guests/guest-reach.js";
+import { pageOfHomes } from "../../guests/homes-by-name.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { HouseholdRoomsRepository } from "./household-rooms.repository.js";
-import { homeCursor, homesAfterCursor, homesOf, namedLike } from "./roomless-homes.js";
+import { roomlessHomes } from "./roomless-homes.js";
 import { RoomingRepository } from "./rooming.repository.js";
 import { inBoardOrder, toRoomOnBoard } from "./rooming.view.js";
 
@@ -45,21 +45,16 @@ export class HouseholdRoomsService {
     principal: Principal,
     access: Access,
     projectId: string,
-    { search, show, cursor, limit }: HomesWithoutRoomQuery,
+    { show, ...query }: HomesWithoutRoomQuery,
   ): Promise<HomesWithoutRoomPage> {
     await this.records.require(principal, access, projectId);
-    assertReadsGuests(principal);
-    const homes = homesOf(await this.homes.roomless(projectId));
+    assertReadsWhoComes(principal);
+    const homes = roomlessHomes(await this.homes.roomless(projectId));
     const notNeeded = homes.filter(({ needsRoom }) => needsRoom === "no");
     const waiting = homes.filter(({ needsRoom }) => needsRoom !== "no");
     const shown = { waiting, not_needed: notNeeded }[show];
-    const found = search ? shown.filter(namedLike(search)) : shown;
-    const after = homesAfterCursor(found, cursor);
-    const items = after.slice(0, limit);
-    const last = items.at(-1);
     return {
-      items,
-      nextCursor: last && after.length > limit ? homeCursor(last) : null,
+      ...pageOfHomes(shown, query),
       counts: {
         guests: waiting.reduce((sum, { people }) => sum + people.length, 0),
         notNeeded: notNeeded.length,
@@ -69,7 +64,7 @@ export class HouseholdRoomsService {
 
   async read(principal: Principal, access: Access, at: HomeAt): Promise<HouseholdRooms> {
     await this.records.require(principal, access, at.projectId);
-    assertReadsGuests(principal);
+    assertReadsWhoComes(principal);
     if (!(await this.homes.isThere(at.projectId, at.householdId))) throw errors.notFound();
     return this.view(principal, at);
   }
@@ -107,13 +102,6 @@ export class HouseholdRoomsService {
     const rooms = rows.map((row) => toRoomOnBoard(row, answers !== null));
     const order = hotels.map(({ id }) => id);
     return { ...(stay ?? SAID_NOTHING), hotels, rooms: inBoardOrder(rooms, order) };
-  }
-}
-
-/** The people behind these are guests, and the right to those is one of its own. */
-function assertReadsGuests(principal: Principal): void {
-  if (listReach(principal, `${GUESTS}.read`) === null || answersInReach(principal) === null) {
-    throw errors.forbidden("You cannot see this wedding’s guests");
   }
 }
 

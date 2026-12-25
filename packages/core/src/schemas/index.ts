@@ -144,6 +144,7 @@ export * from "./given-numbers"; // the numbers the hotel was given for each fun
 export * from "./room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./rooming"; // who sleeps in which (TW-55, D-383)
 export * from "./rooming-lists"; // the list each hotel gets of them, and who gave it (AC-30.4, D-385)
+export * from "./travel"; // who comes and leaves when, and by what (TW-56, D-386)
 export * from "./client-rooms"; // and what the wedding's own family reads of its rooms (CP-31, CP-32, D-385)
 export * from "./wedding-files"; // every file of a wedding, as its team reads them (TW-44, D-339)
 export * from "./family-files"; // and those its family may open (CP-38, D-339)

@@ -1384,12 +1384,25 @@ TABLES["household_stays"] = T(
     wishes=F(validation="string, up to 500 characters"),
 )
 TABLES["travel_segments"] = T(
-    "Guest operations", "RG (a); HL (a); GU for the own group; SA", "CLIENT for the client's own guests",
-    required=["project_id", "guest_id", "direction", "mode", "scheduled_at", "status"],
-    scheduled_at=F(editor="RG (a); GU", required="At creation", automation="Arrival and departure manifests; transfer planning"),
-    actual_at=F(editor="HL (a)"),
-    status=F(automation="delayed flags the linked transfer"),
-    ticket_document_id=F(editor="GU; RG (a)"),
+    "Guest operations", "RG (a); HL (a); SA", "CLIENT for the client's own guests",
+    required=["project_id", "family_group_id", "direction", "mode", "travel_date", "needs_pickup", "status"],
+    assumptions="D-386", note="one journey of one household, with those of it who are on it",
+    family_group_id=F(editor="System", validation="a household of the same wedding", automation="Whose journey it is; fixed once it is written down"),
+    direction=F(validation="arrival or departure", automation="Fixed once it is written down"),
+    mode=F(validation="flight, train or road"),
+    number=F(validation="string, up to 20 characters; the form asks for none by road", automation="Kept in capitals; households with one number, day and time are on one flight"),
+    from_place=F(validation="string, up to 80 characters"),
+    to_place=F(validation="string, up to 80 characters"),
+    travel_date=F(required="At creation", validation="date", automation="The day it stands under on the travel page"),
+    travel_time=F(validation="a time of the day, HH:MM, on the wedding's clock"),
+    needs_pickup=F(automation="How many seats to plan for, once there are pickups"),
+    notes=F(validation="string, up to 500 characters", visibility="INTERNAL"),
+    status=F(editor="System", automation="cancelled when somebody calls it off, or nobody is on it any more; never deleted"),
+)
+TABLES["travel_segment_guests"] = T(
+    "Guest operations", "RG (a); HL (a); SA", "CLIENT for the client's own guests", required=["project_id", "travel_segment_id", "guest_id"],
+    note="a guest is on one arrival and one departure that stand; put on another, they leave the first (D-386)",
+    guest_id=F(validation="a guest of the same household, not taken off the list"),
 )
 TABLES["vehicles"] = T(
     "Pre-production", "HL (a); SA", "INTERNAL", required=["project_id", "vehicle_type", "seat_capacity", "status"],

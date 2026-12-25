@@ -105,6 +105,29 @@ describe("Guests in a large change (e2e)", () => {
     expect(await looks()).toEqual(["Menu: Sangeet dinner", "Menu: Brunch buffet"]);
   });
 
+  it("asks whoever wrote down how guests travel to look at it, but not one they called off", async () => {
+    const { suite } = changes;
+    const { id: guestId, familyGroupId: householdId } = await suite.prisma.guest.findFirstOrThrow({
+      where: { projectId, deletedAt: null },
+      select: { id: true, familyGroupId: true },
+    });
+    const at = `${WEDDINGS}/${projectId}/travel`;
+    const travel = async (direction: string): Promise<string> => {
+      const nothing = { number: null, from: null, to: null, time: null, notes: null };
+      const way = { direction, mode: "road", date: `${YEAR}-11-19`, needsPickup: false };
+      const body = { householdId, guestIds: [guestId], ...way, ...nothing };
+      const res = await suite.call(SA, "post", at, body);
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      return res.body.data.journeys[0].id;
+    };
+    await travel("arrival");
+    const home = await travel("departure");
+    expect((await suite.call(SA, "post", `${at}/${home}/cancel`)).status).toBe(200);
+    await changes.edit(projectId, { dateTo: `${YEAR}-11-28` }, "", SA);
+    const { steps } = await changes.look(projectId, await newest(), await suite.userId(SA));
+    expect(steps.map(({ title }) => title)).toContain("Travel: 1 journey of guests");
+  });
+
   it("asks whoever held rooms to look at those the hotel still keeps, and whoever gave them out at those", async () => {
     const { suite } = changes;
     const { id: hotelId, name } = await suite.prisma.hotel.findUniqueOrThrow({

@@ -122,7 +122,9 @@ erDiagram
     functions ||--o{ guest_function_attendance : expects
     wedding_projects ||--o{ room_blocks : holds
     wedding_projects ||--o{ room_allocations : houses
-    guests ||--o{ travel_segments : travels
+    family_groups ||--o{ travel_segments : travels
+    travel_segments ||--o{ travel_segment_guests : carries
+    guests ||--o{ travel_segment_guests : "is on"
     functions ||--o{ menus : serves
     wedding_projects ||--o{ tasks : tracks
     wedding_projects ||--o{ incidents : logs
@@ -2100,7 +2102,9 @@ erDiagram
     room_allocations ||--o{ room_allocation_occupants : houses
     hotels ||--o{ rooming_lists : gets
     guests ||--o{ room_allocation_occupants : stays_in
-    guests ||--o{ travel_segments : travels
+    family_groups ||--o{ travel_segments : travels
+    travel_segments ||--o{ travel_segment_guests : carries
+    guests ||--o{ travel_segment_guests : "is on"
     wedding_projects ||--o{ vehicles : fleet
     vendor_assignments |o--o{ vehicles : supplied_by
     vehicles |o--o{ transfers : runs
@@ -2175,20 +2179,23 @@ erDiagram
     travel_segments {
         uuid id PK
         uuid project_id FK
+        uuid family_group_id FK "with project_id, a household of the same wedding"
+        string direction "enum arrival / departure"
+        string mode "enum flight / train / road"
+        string number "nullable, of the flight or train, in capitals"
+        string from_place "nullable"
+        string to_place "nullable"
+        date travel_date
+        time travel_time "nullable, on the wedding's clock"
+        bool needs_pickup
+        text notes "nullable"
+        string status "enum planned / cancelled"
+    }
+    travel_segment_guests {
+        uuid id PK
+        uuid project_id FK "with the journey's and the guest's, so both are of one wedding"
+        uuid travel_segment_id FK
         uuid guest_id FK
-        uuid family_group_id FK "nullable, set when entered for the whole group"
-        string direction "enum arrival / departure / internal"
-        string mode "enum flight / train / car / bus / other"
-        string carrier
-        string reference_number
-        string from_location
-        string to_location
-        datetime scheduled_at
-        datetime actual_at
-        string status "enum planned / confirmed / arrived / delayed / cancelled"
-        string booked_by "enum guest / client / ampm"
-        uuid ticket_document_id FK
-        text notes
     }
     vehicles {
         uuid id PK
@@ -2257,6 +2264,8 @@ Notes:
 - **Beds.** Everybody but an infant needs one. A room has as many as its category sleeps (`max_occupancy`), and its extra beds; more people than that are refused. Nobody has two rooms on one night.
 - **Whether somebody in a room still comes** is worked out from their answers at each read and stored nowhere. `dropped_told_at` is when the hospitality team was told that they do not, and is emptied when they come after all.
 - **Change history** for room allocations (SPEC §7) comes from `audit_events`; no separate history table. It keeps ids, nights and statuses, and that there are notes, a wish or somebody a room is kept for, never the words.
+- **How they come and go home, built as (phase 3 slice 6a, D-386).** `travel_segments` and `travel_segment_guests`, migration `20270214000000_travel` (expand only). A row is one journey of one household, with those of it who are on it, for a family travels together more often than apart; the draft had a row for each guest. A guest has one arrival and one departure that stand: put on another one, they leave the first, and a journey nobody is on any more is `cancelled` and keeps its row. Several households on one flight are several rows; which of them share a flight is read from its number, day and time (`tripsOf` in core), and stored nowhere. The day is always known, the time and the number often not. The time is the clock on the wall at the wedding, kept without a zone. Changed from the draft: a car, a bus and a drive of their own are all `road`; no airline beside the number; no booking and no ticket, which nobody asked for; no journeys between two places of the wedding, which are the transfers. Arrived and late come with the page for the day itself (6d).
+- **Whether somebody on a journey still comes** is worked out from their answers at each read, as in a room, and stored nowhere. A change of the wedding's days leaves every journey as it is and has them looked at again (D-347).
 - **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments` joined to `transfer_passengers` and `room_allocation_occupants`.
 - `guest_departures` is the closure evidence that every staying guest has checked out and left; the closure checklist item "departures" reads it (module O).
 
@@ -2749,7 +2758,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | room_allocations, room_allocation_occupants | K | 3 | Rooming list | — |
 | rooming_lists | K | 3 | The list of its rooms a hotel was given | — |
 | household_stays | K | 3 | Whether a household needs a room, and what it wishes | — |
-| travel_segments | K | 3 | Arrivals and departures | — |
+| travel_segments, travel_segment_guests | K | 3 | Arrivals and departures, and who is on each | — |
 | vehicles, transfers, transfer_passengers | K | 3 | Transport planning and manifests | driver_phone |
 | guest_departures | K | 4 | Closure evidence of departures | — |
 | lost_and_found_items | K | 4 | Items logged on site | — |

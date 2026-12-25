@@ -41,6 +41,10 @@ const WISHES_MAX = 500;
 export const roomPersonStanding = z.enum(["coming", "maybe", "not_coming", "gone"]);
 export type RoomPersonStanding = z.infer<typeof roomPersonStanding>;
 
+/** Whether somebody who has a room, or is on a journey, does not come after all. */
+export const hasLeft = ({ standing }: { readonly standing: RoomPersonStanding | null }): boolean =>
+  standing === "not_coming" || standing === "gone";
+
 const householdNamed = z.object({ id: uuid, name: z.string() }).strict();
 
 export const roomPerson = z

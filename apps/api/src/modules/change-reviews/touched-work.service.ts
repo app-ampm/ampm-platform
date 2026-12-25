@@ -12,6 +12,7 @@ import { MenusRepository } from "../menus/menus.repository.js";
 import { RoomingRepository } from "../rooms/board/rooming.repository.js";
 import { RoomBlocksRepository } from "../rooms/room-blocks.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
+import { TravelRepository } from "../travel/travel.repository.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
 import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
 
@@ -50,6 +51,7 @@ export class TouchedWorkFinder {
     private readonly menus: MenusRepository,
     private readonly rooms: RoomBlocksRepository,
     private readonly rooming: RoomingRepository,
+    private readonly travel: TravelRepository,
   ) {}
 
   async of(
@@ -108,6 +110,7 @@ export class TouchedWorkFinder {
       ...(await this.standingMenus(wedding, tx)),
       ...(await this.heldRooms(projectId, tx)),
       ...(await this.roomsGivenOut(projectId, tx)),
+      ...(await this.plannedTravel(projectId, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -213,6 +216,18 @@ export class TouchedWorkFinder {
     return rows.map(({ rooms, allocatedBy }) => ({
       ownerId: allocatedBy,
       title: `Rooming: ${rooms} ${rooms === 1 ? "room" : "rooms"} given out`,
+    }));
+  }
+
+  /** Guests booked their way for the old days, or to the old place. */
+  private async plannedTravel(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.travel.standing(projectId, tx);
+    return rows.map(({ journeys, createdBy }) => ({
+      ownerId: createdBy,
+      title: `Travel: ${journeys} ${journeys === 1 ? "journey" : "journeys"} of guests`,
     }));
   }
 

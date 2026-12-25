@@ -14,8 +14,8 @@ import {
   roomFault,
   roomName,
   roomStatus,
-  standingWords,
 } from "./rooming.format";
+import { StandingChip } from "./standing-chip";
 import { useRoomChanges } from "./use-room-changes";
 import type { RoomingPermissions } from "./use-rooming-permissions";
 
@@ -40,8 +40,6 @@ interface PersonProps {
 
 function Person({ person, onMove, onTakeOut }: PersonProps) {
   const { name, household, standing, guestId } = person;
-  const said = standingWords(person);
-  const isLeft = standing === "not_coming" || standing === "gone";
   return (
     <Row gap={3} align="center" wrap className="py-2" testID={`room-person-${guestId}`}>
       <Stack gap={0} className="min-w-36 flex-1">
@@ -50,9 +48,7 @@ function Person({ person, onMove, onTakeOut }: PersonProps) {
           {household.name}
         </Text>
       </Stack>
-      {said ? (
-        <StatusChip label={said} tone={isLeft ? "danger" : "neutral"} className="self-center" />
-      ) : null}
+      <StandingChip person={person} />
       {onMove && standing !== "gone" ? (
         <Button
           variant="link"

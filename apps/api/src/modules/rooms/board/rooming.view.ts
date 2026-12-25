@@ -1,15 +1,13 @@
 import {
   nightsMeet,
   type RoomOnBoard,
-  type RoomPerson,
-  type RoomPersonStanding,
   type RoomUpdateRequest,
   type ShortNight,
   type Stay,
 } from "@ampm/core";
 
 import { isoDay, storedDay } from "../../../db/stored-times.js";
-import { fullName } from "../../guests/guest-name.js";
+import { toPlacedPerson } from "../../guests/who-comes.js";
 import type { RoomData, RoomPlace, RoomRow } from "./rooming.repository.js";
 
 /** A room as a request says it, whole. */
@@ -42,26 +40,6 @@ export const roomToStore = (
   checkOutDate: storedDay(checkOut),
 });
 
-type GuestInRoom = RoomRow["occupants"][number]["guest"];
-
-/** Whether they still come, as far as the reader may know it. One who was asked to nothing yet may come. */
-function standingOf(guest: GuestInRoom, readsAnswers: boolean): RoomPersonStanding | null {
-  if (guest.deletedAt !== null) return "gone";
-  if (!readsAnswers) return null;
-  const answers = guest.attendance.map(({ status }) => status);
-  if (answers.includes("attending")) return "coming";
-  const isNo = answers.length > 0 && answers.every((status) => status === "not_attending");
-  return isNo ? "not_coming" : "maybe";
-}
-
-const toPerson = (guest: GuestInRoom, readsAnswers: boolean): RoomPerson => ({
-  guestId: guest.id,
-  name: fullName(guest),
-  ageBand: guest.ageBand,
-  household: guest.household,
-  standing: standingOf(guest, readsAnswers),
-});
-
 export function toRoomOnBoard(row: RoomRow, readsAnswers: boolean): RoomOnBoard {
   const { categoryId: _kind, ...sent } = roomAsSent(row);
   const { id, name, maxOccupancy: sleeps } = row.category;
@@ -71,7 +49,7 @@ export function toRoomOnBoard(row: RoomRow, readsAnswers: boolean): RoomOnBoard 
     category: { id, name, sleeps },
     ...sent,
     status: row.status,
-    people: row.occupants.map(({ guest }) => toPerson(guest, readsAnswers)),
+    people: row.occupants.map(({ guest }) => toPlacedPerson(guest, readsAnswers)),
   };
 }
 

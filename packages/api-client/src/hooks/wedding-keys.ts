@@ -10,3 +10,6 @@ export const roomBlocksKey = (projectId: string) =>
 /** The rooming board, who has no room yet and where each household sleeps hang under this (D-383). */
 export const roomingKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "rooms"] as const;
+/** The journeys of a wedding's guests, who has not said how they come, and each household's own hang under this (D-386). */
+export const travelKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "travel"] as const;

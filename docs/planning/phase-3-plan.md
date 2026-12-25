@@ -139,11 +139,11 @@ Tables: `room_blocks`, `room_allocations`, `room_allocation_occupants`, `househo
 ### Module 6 · Travel and pickups
 
 *Who lands when, and which car meets them.*
-Tables: `travel_segments`, `vehicles`, `transfers`, `transfer_passengers`.
+Tables: `travel_segments`, `travel_segment_guests`, `vehicles`, `transfers`, `transfer_passengers`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| 6a | Travel details in the API and on the team's travel page. (TW-56) | |
+| 6a, built | How each household comes and goes home, in the API and on the team's travel page: a day's flights, trains and drives in the order of the clock with who is on them, and the homes that have not said yet. Somebody on one who no longer comes is marked. A household's page has its own journeys. (TW-56, TW-51; D-386) | |
 | 6b | The guest's travel and room page, shown only when the wedding asks for it. (GR-05) | |
 | 6c | Vehicles and pickups. A cancelled arrival flags the seat and tells the coordinator. | AC-11.3 |
 | 6d | Today's arrivals, finding a guest and the passenger list, on the phone. | |
