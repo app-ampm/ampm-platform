@@ -29,9 +29,10 @@ export function ListTools({ search, children, trailing, testID }: ListToolsProps
       {search ? (
         <SearchField
           label={search.label}
+          hint={search.hint}
           onSearch={search.onSearch}
           initialWords={search.words}
-          className="min-w-52 max-w-72 flex-1"
+          className="min-w-40 max-w-72 flex-1"
           testID={search.testID}
         />
       ) : null}

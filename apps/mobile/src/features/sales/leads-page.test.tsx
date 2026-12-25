@@ -1,8 +1,9 @@
-import type * as ReactModule from "react";
 import type { ReactNode } from "react";
 
 import { failure, type FetchFn, type Route } from "../../test/api";
-import { act, fireEvent, screen, waitFor, within } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { openAt, resizeTo } from "../../test/sized-window";
+import type * as SizedWindow from "../../test/sized-window";
 import { GONE, id, LEADS, openLeads, shown } from "./leads-page.test-utils";
 import { LeadsScreen } from "./leads-screen";
 import { ok, renderWithApi, STAFF_USER_ID, staffMeFixture } from "./sales.test-utils";
@@ -16,34 +17,15 @@ jest.mock("expo-router", () => ({
   Link: ({ children }: { readonly children: ReactNode }) => children,
 }));
 
-/** The window as a store, so that a resize draws again exactly what reads the width. */
-const mockWindow = { width: 1440, listeners: new Set<() => void>() };
-jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
-  const react = jest.requireActual<typeof ReactModule>("react");
-  const subscribe = (listener: () => void) => {
-    mockWindow.listeners.add(listener);
-    return () => mockWindow.listeners.delete(listener);
-  };
-  return {
-    __esModule: true,
-    default: function useMockWindowDimensions() {
-      const width = react.useSyncExternalStore(subscribe, () => mockWindow.width);
-      return { width, height: 900, scale: 2, fontScale: 1 };
-    },
-  };
-});
-
-async function resizeTo(width: number): Promise<void> {
-  await act(() => {
-    mockWindow.width = width;
-    mockWindow.listeners.forEach((listener) => listener());
-  });
-}
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: jest.requireActual<typeof SizedWindow>("../../test/sized-window").useSizedWindow,
+}));
 
 const table = () => within(screen.getByTestId("leads-table"));
 
 beforeEach(() => {
-  mockWindow.width = 1440;
+  openAt(1440);
   Object.values(mockRouter).forEach((move) => move.mockClear());
 });
 
@@ -178,7 +160,7 @@ describe("at a desk", () => {
   });
 
   it("keeps a phone's search on a wider window, and clears it when shut", async () => {
-    mockWindow.width = PHONE;
+    openAt(PHONE);
     const { asked } = await openLeads({ window: "phone" });
     await fireEvent.press(await screen.findByRole("button", { name: "Search leads" }));
     await fireEvent.changeText(screen.getByTestId("leads-search"), "rohit");

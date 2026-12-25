@@ -1,6 +1,6 @@
 # The team's new dashboard: audit and plan
 
-**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 7 are live (PRs #342 and #343, D-352), and the switch has been on for the whole team since 25 December 2026. Steps 8 and 9 are on `main` and not live yet (PRs #345 and #346, D-355 and D-356). Step 10 is built (D-358); steps 11 to 16 are to come.
+**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 7 are live (PRs #342 and #343, D-352), and the switch has been on for the whole team since 25 December 2026. Steps 8 to 10 are on `main` and not live yet (PRs #345, #346 and #348; D-355, D-356 and D-358). Step 11 is built (D-361); steps 12 to 16 are to come.
 
 It puts sample B into the real app for every role, without anyone losing a page. Sample B is a menu in two steps: a few places on the left, then the pages of the place you are in. The pages are light.
 
