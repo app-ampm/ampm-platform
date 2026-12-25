@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 
+import type { FormRef } from "../../hooks/use-typed-field-in-view";
 import { cn } from "../../lib/cn";
 import { part, ScreenBody } from "./screen-body";
 import { useScreenFrame } from "./screen-frame";
@@ -56,6 +57,11 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
    * shows.
    */
   readonly followKey?: number | undefined;
+  /**
+   * The view round a form whose button stands on the page, not in the footer. While one of its boxes is being
+   * typed in, the page shows the form down to that button above the phone's keyboard, as far as there is room.
+   */
+  readonly formRef?: FormRef | undefined;
   readonly className?: string;
   readonly testID?: string | undefined;
 }
@@ -72,6 +78,7 @@ type StageProps = Pick<
   | "refreshControl"
   | "keyboardShouldPersistTaps"
   | "followKey"
+  | "formRef"
   | "testID"
 > & {
   readonly insets: EdgeInsets;
@@ -127,6 +134,7 @@ function ScreenStage({
   contentClassName,
   keyboardShouldPersistTaps = "handled",
   followKey,
+  formRef,
   testID,
   insets,
   hasFooter,
@@ -147,6 +155,7 @@ function ScreenStage({
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         automaticallyAdjustKeyboardInsets={adjustKeyboardInsets}
         followKey={followKey}
+        formRef={formRef}
       >
         <View
           className={cn(screenContentStyles({ width, frame, room, scroll }), contentClassName)}
@@ -218,8 +227,8 @@ function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
  * the top safe area, the 18px phone gutter (wider on a tablet and a desktop, by
  * `width` and the frame the app's chrome names), 16 between children, and room at the end for a
  * tab bar or a sticky footer. The keyboard never
- * covers the footer or the field being typed in (`keyboardAvoidance`). No navigation: the app passes
- * the header, the bar and the callbacks in.
+ * covers the footer or the field being typed in (`keyboardAvoidance`), nor the button of a form that is
+ * named (`formRef`). No navigation: the app passes the header, the bar and the callbacks in.
  *
  *   <Screen header={<ScreenHeader title="Find your venue" />} tabBar={<TabBar … />}>
  *     <Card>…</Card>
@@ -242,6 +251,7 @@ export function Screen({
   refreshControl,
   keyboardShouldPersistTaps,
   followKey,
+  formRef,
   className,
   testID,
   ...rest
@@ -268,6 +278,7 @@ export function Screen({
         refreshControl={refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         followKey={followKey}
+        formRef={formRef}
       >
         {children}
       </ScreenKeyboardArea>
