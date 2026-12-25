@@ -269,20 +269,21 @@ describe("The guest list (e2e)", () => {
       where: { capabilityKey: key },
       select: { id: true },
     });
-    const roleKey = "custom_guest_names_e2e";
+    const named = "custom_guest_names_e2e";
+    const role = { roleKey: named };
     const grants = { create: { grantableCapabilityId: id } };
-    await prisma.role.create({ data: { roleKey, name: "Names", isSystem: false, grants } });
+    await prisma.role.create({ data: { ...role, name: "Names", isSystem: false, grants } });
     try {
-      const reader = await staff("names", roleKey);
+      const reader = await staff("names", named);
       const [first] = (await list({ projectId }, reader.subject)).items;
       expect(first).toMatchObject({ firstName: "Asha" });
       expect(first).not.toHaveProperty("invitedTo");
       const refused = await ask(reader.subject, { projectId, attendance: "attending" });
       expect(refused.status).toBe(403);
     } finally {
-      await prisma.userRole.deleteMany({ where: { role: { roleKey } } });
-      await prisma.roleGrant.deleteMany({ where: { role: { roleKey } } });
-      await prisma.role.delete({ where: { roleKey } });
+      await prisma.userRole.deleteMany({ where: { role } });
+      await prisma.roleGrant.deleteMany({ where: { role } });
+      await prisma.role.delete({ where: role });
     }
   });
 
