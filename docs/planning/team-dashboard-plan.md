@@ -1,6 +1,6 @@
 # The team's new dashboard: audit and plan
 
-**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** a plan. No code is changed until the developer passes it.
+**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 6 are built on `feat/team-look`, behind the switch; steps 7 to 16 are to come.
 
 It puts sample B into the real app for every role, without anyone losing a page. Sample B is a menu in two steps: a few places on the left, then the pages of the place you are in. The pages are light.
 
