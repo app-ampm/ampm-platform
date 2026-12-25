@@ -92,6 +92,8 @@ const TEAM: Expected = {
   off: ["first", ""],
   on: ["yours first figures ahead late waiting", "tasks chat request"],
 };
+/** The same, for a role that only reads the chat that waits: it stands under what is theirs to answer. */
+const READING_CHATS: Expected = { ...TEAM, off: ["waiting", ""] };
 const MANAGER: Expected = {
   off: ["first figures", "chat leads"],
   on: ["yours first figures ahead late waiting money", "tasks chat enquiry request leads"],
@@ -110,9 +112,9 @@ const EXPECTED: Readonly<Record<string, Expected>> = {
     on: [NO_MONEY, "chat enquiry request leads hotels tasks"],
   },
   "a Project Manager": MANAGER,
-  Creative: TEAM,
-  "the Vendor Coordinator": TEAM,
-  RSVP: TEAM,
+  Creative: READING_CHATS,
+  "the Vendor Coordinator": READING_CHATS,
+  RSVP: READING_CHATS,
   Hospitality: TEAM,
   Finance: {
     off: ["first figures waiting", "chat enquiry subscriptions"],
@@ -125,8 +127,8 @@ const EXPECTED: Readonly<Record<string, Expected>> = {
   },
   "a Project Manager who also designs": MANAGER,
   "a role AMPM made itself, for leads and enquiries": {
-    off: ["first figures", "enquiry leads"],
-    on: ["first figures", "enquiry leads"],
+    off: ["first figures waiting", "enquiry leads"],
+    on: ["first figures waiting", "enquiry leads"],
   },
 };
 

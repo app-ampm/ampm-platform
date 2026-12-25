@@ -1,4 +1,3 @@
-import { useStaffAccess } from "@ampm/api-client";
 import { Callout, ChatComposer, Stack } from "@ampm/ui";
 
 import { MESSAGE_MAX_LENGTH } from "@/features/chat/chat.format";
@@ -7,20 +6,13 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { CannedReplies } from "./canned-replies";
 import { SavedReplies } from "./saved-replies";
+import { useMayReply } from "./use-may-reply";
 
 export type ConsoleThreadState = ReturnType<typeof useChatThread>;
 
-/** The reply grant of live chat (permission-matrix §5.9 row 259); read-only roles have none. */
-const REPLY_KEY = "creative.live_chat_conversations_messages.create";
-
 /** Whether this person may answer: Hotel and Guest Relations on their own topics only; the server decides. */
 export function useCanReply(thread: ConsoleThreadState): boolean {
-  const access = useStaffAccess();
-  const topic = thread.conversation.data?.topic ?? "general";
-  return (
-    access.holds(REPLY_KEY) ||
-    (topic !== "general" && access.holdsFor(REPLY_KEY, { subjects: [topic] }))
-  );
+  return useMayReply()(thread.conversation.data?.topic ?? "general");
 }
 
 /**

@@ -78,7 +78,9 @@ function QuestionnairePanel({ lead, template, saved }: QuestionnairePanelProps) 
           <SavedAnswers saved={saved} />
         ) : (
           <Text tone="muted" testID="questionnaire-empty">
-            Nothing yet. Ask the questions on the first call and keep the answers here.
+            {canEdit
+              ? "Nothing yet. Ask the questions on the first call and keep the answers here."
+              : "Nothing yet."}
           </Text>
         )}
       </Panel>

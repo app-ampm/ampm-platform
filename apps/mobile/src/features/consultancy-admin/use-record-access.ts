@@ -1,8 +1,11 @@
 import { useStaffAccess } from "@ampm/api-client";
 
-/** The records an enquiry keeps under Booking. */
+/** The records an enquiry keeps: its proposals, and those under Booking. */
 type RecordResource =
-  "crm.service_agreements" | "consultancy.site_visits" | "consultancy.booking_milestones";
+  | "consultancy.proposals"
+  | "crm.service_agreements"
+  | "consultancy.site_visits"
+  | "consultancy.booking_milestones";
 
 /** Whose records they are: a hotel's, on which the Hotel team works, or a service of another kind. */
 type RecordSubject = "hotel" | "service";
@@ -31,4 +34,24 @@ export function useRecordAccess(
     return subject === "hotel" ? access.holdsFor(key, { subjects: ["hotel"] }) : access.can(key);
   };
   return { canCreate: may("create"), canUpdate: may("update") };
+}
+
+export interface ProposalAccess extends RecordAccess {
+  /** Send one to the client. */
+  readonly canSend: boolean;
+}
+
+/**
+ * What the reader may do with an enquiry's proposals: the Hotel team writes and sends them, a Project
+ * Manager corrects a draft and sends it on their own weddings, and the rest read them. A new version of
+ * one already sent is written, so it needs `canCreate`.
+ *
+ *   const { canCreate, canUpdate, canSend } = useProposalAccess();
+ */
+export function useProposalAccess(): ProposalAccess {
+  const access = useStaffAccess();
+  return {
+    ...useRecordAccess("consultancy.proposals"),
+    canSend: access.holds("consultancy.proposals.share"),
+  };
 }

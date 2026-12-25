@@ -34,6 +34,7 @@ function PersonWaiting({ item, now, isFirst }: { item: InboxItem; now: Date; isF
 }
 
 export interface WaitingPeopleProps {
+  readonly title: string;
   /** Those who wait beside the one that comes first. */
   readonly items: readonly InboxItem[];
   /** The page with all of them: the inbox, or the one list the person has of it. */
@@ -42,14 +43,15 @@ export interface WaitingPeopleProps {
 }
 
 /**
- * "Also waiting for a reply": who comes after the one in gold, the longest wait first.
+ * Who else waits for a reply, after the one in gold, the longest wait first; everyone who does, for a reader who can
+ * answer none of them.
  *
- *   <WaitingPeople items={others} inboxHref="/inbox" now={now} />
+ *   <WaitingPeople title="Also waiting for a reply" items={others} inboxHref="/inbox" now={now} />
  */
-export function WaitingPeople({ items, inboxHref, now }: WaitingPeopleProps) {
+export function WaitingPeople({ title, items, inboxHref, now }: WaitingPeopleProps) {
   return (
     <Panel
-      title="Also waiting for a reply"
+      title={title}
       trailing={<HomeMore label="Inbox" href={inboxHref} testID="home-waiting-all" />}
       className="gap-1"
       testID="home-waiting"

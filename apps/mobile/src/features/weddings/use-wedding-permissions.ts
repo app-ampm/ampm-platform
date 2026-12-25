@@ -53,12 +53,17 @@ export function useMayOnWedding(): (key: string) => (wedding: Wedding) => boolea
  *
  *   const principal = useWeddingPrincipal()(wedding);
  *   principal !== null && can(principal, "functions.functions.update", { projectId: wedding.id });
+ *
+ * Null for a record on no wedding (a plain enquiry): the person as they are off every wedding.
  */
-export function useWeddingPrincipal(): (wedding: WeddingId) => PolicyPrincipal | null {
+export function useWeddingPrincipal(): (wedding: WeddingId | null) => PolicyPrincipal | null {
   const me = useMe().data;
   const principal = me ? staffPolicyPrincipal(me) : null;
   return (wedding) =>
-    principal && { ...principal, projectIds: isOnWedding(me, wedding) ? [wedding.id] : [] };
+    principal && {
+      ...principal,
+      projectIds: wedding && isOnWedding(me, wedding) ? [wedding.id] : [],
+    };
 }
 
 /**

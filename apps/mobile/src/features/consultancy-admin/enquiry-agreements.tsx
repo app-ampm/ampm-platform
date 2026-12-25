@@ -30,7 +30,9 @@ export function AgreementSection({ enquiryId, accountId }: AgreementSectionProps
         <>
           {items.length === 0 ? (
             <Text tone="muted">
-              No agreement yet. Draft one when the client asks for a service.
+              {canCreate
+                ? "No agreement yet. Draft one when the client asks for a service."
+                : "No agreement yet."}
             </Text>
           ) : null}
           {items.map((agreement) => (
