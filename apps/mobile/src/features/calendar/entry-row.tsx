@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 
-import type { CalendarEntry } from "@ampm/core";
+import { shortDayOfWeek, type CalendarEntry } from "@ampm/core";
 import {
   cn,
   focusRingStyles,
@@ -15,7 +15,7 @@ import {
 
 import { functionLook } from "@/features/wedding-functions/function-look";
 
-import { entryDetail, entrySpoken, isLate, whenWords } from "./calendar.format";
+import { dayTitle, entryDetail, entrySpoken, isLate, whenWords } from "./calendar.format";
 
 export interface EntryRowProps {
   readonly entry: CalendarEntry;
@@ -23,6 +23,8 @@ export interface EntryRowProps {
   /** Opens it. */
   readonly link: PageLink;
   readonly isFirst: boolean;
+  /** In a list of several days: the day stands over the time. */
+  readonly hasDay?: boolean | undefined;
 }
 
 /**
@@ -30,12 +32,13 @@ export interface EntryRowProps {
  *
  *   <EntryRow entry={entry} today={today} link={link(entryHref(entry))} isFirst={index === 0} />
  */
-export function EntryRow({ entry, today, link, isFirst }: EntryRowProps) {
+export function EntryRow({ entry, today, link, isFirst, hasDay = false }: EntryRowProps) {
   const late = isLate(entry, today);
+  const spoken = entrySpoken(entry, today);
   return (
     <Pressable
       {...pagePress(link)}
-      accessibilityLabel={entrySpoken(entry, today)}
+      accessibilityLabel={hasDay ? `${dayTitle(entry.day, today)}. ${spoken}` : spoken}
       className={cn(
         "min-h-touch flex-row items-start gap-3 border-t border-subtle py-3 md:gap-5",
         isFirst && "border-t-0",
@@ -44,7 +47,10 @@ export function EntryRow({ entry, today, link, isFirst }: EntryRowProps) {
       )}
       testID={`entry-${entry.id}`}
     >
-      <View className="w-14 md:w-18">
+      <View className={hasDay ? "w-24" : "w-14 md:w-18"}>
+        {hasDay ? (
+          <Text variant="data">{entry.day === today ? "Today" : shortDayOfWeek(entry.day)}</Text>
+        ) : null}
         <Text variant="data" tone={late ? "alert" : "muted"}>
           {late ? "Late" : whenWords(entry)}
         </Text>

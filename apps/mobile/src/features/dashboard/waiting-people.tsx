@@ -1,0 +1,64 @@
+import { View } from "react-native";
+import type { Href } from "expo-router";
+
+import { Avatar, ListItem, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { inboxSpoken, waitedFor, type InboxItem } from "@/features/inbox/inbox.format";
+import { usePageLink } from "@/navigation/use-page-link";
+
+import { HomeMore } from "./home-more";
+
+/** How many it names; the inbox has the rest. */
+const PEOPLE_SHOWN = 4;
+
+function PersonWaiting({ item, now, isFirst }: { item: InboxItem; now: Date; isFirst: boolean }) {
+  const link = usePageLink();
+  return (
+    <ListItem
+      tone="plain"
+      title={item.who}
+      subtitle={item.line}
+      leading={<Avatar name={item.who} tone="highlight" />}
+      trailing={
+        <Text weight="bold" tone={item.isLate ? "alert" : "muted"} className="text-md">
+          {waitedFor(item, now)}
+        </Text>
+      }
+      {...link(item.href)}
+      accessibilityLabel={inboxSpoken(item, now)}
+      className={isFirst ? "border-t-0" : ""}
+      testID={`home-waiting-${item.key}`}
+    />
+  );
+}
+
+export interface WaitingPeopleProps {
+  /** Those who wait beside the one that comes first. */
+  readonly items: readonly InboxItem[];
+  /** The page with all of them: the inbox, or the one list the person has of it. */
+  readonly inboxHref: Href;
+  readonly now: Date;
+}
+
+/**
+ * "Also waiting for a reply": who comes after the one in gold, the longest wait first.
+ *
+ *   <WaitingPeople items={others} inboxHref="/inbox" now={now} />
+ */
+export function WaitingPeople({ items, inboxHref, now }: WaitingPeopleProps) {
+  return (
+    <Panel
+      title="Also waiting for a reply"
+      trailing={<HomeMore label="Inbox" href={inboxHref} testID="home-waiting-all" />}
+      className="gap-1"
+      testID="home-waiting"
+    >
+      <View>
+        {items.slice(0, PEOPLE_SHOWN).map((item, index) => (
+          <PersonWaiting key={item.key} item={item} now={now} isFirst={index === 0} />
+        ))}
+      </View>
+    </Panel>
+  );
+}

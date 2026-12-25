@@ -73,6 +73,12 @@ describe("the team's calendar", () => {
     expect(options.queryKey).toEqual(["tasks", "late", "calendar", days.from, days.to]);
   });
 
+  it("asks for no days when told not to", () => {
+    const days = { from: "2026-11-01", to: "2026-11-30" };
+    expect(useOptionsOf(() => useTeamCalendar(days)).enabled).toBe(true);
+    expect(useOptionsOf(() => useTeamCalendar(days, { enabled: false })).enabled).toBe(false);
+  });
+
   it("asks whether there is a link only once somebody wants to know", () => {
     expect(useOptionsOf(() => useCalendarLink({ enabled: false })).enabled).toBe(false);
     expect(useOptionsOf(() => useCalendarLink()).enabled).toBe(true);

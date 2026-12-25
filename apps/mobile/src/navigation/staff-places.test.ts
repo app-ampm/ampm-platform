@@ -5,6 +5,7 @@ import { RECORDED_ROLES, type RecordedRole } from "./staff-menu-record.fixtures"
 import { STAFF_PLACES } from "./staff-place-list";
 import {
   activePhoneTab,
+  isOnOwnWeddings,
   otherStaffPlaces,
   phonePlacesFor,
   placeHere,
@@ -207,6 +208,20 @@ describe("each role's places and tabs, as the plan has them", () => {
     expect(missing(signedInAs({ roles: ["HT"] }, ON))).toEqual(["Vendors"]);
     expect(missing(signedInAs({ roles: ["SA"] }, ON))).toEqual([]);
   });
+});
+
+it("knows whose work is the weddings they are on", () => {
+  const theirOwn = RECORDED_ROLES.filter((role) => isOnOwnWeddings(signedInAs(role, ON)));
+  expect(theirOwn.map(({ roles }) => roles.join())).toEqual([
+    "PM",
+    "CD",
+    "VC",
+    "RG",
+    "HL",
+    "PM,CD",
+  ]);
+  // With the weddings switched off there are none to be on.
+  expect(isOnOwnWeddings(signedInAs({ roles: ["PM"] }, []))).toBe(false);
 });
 
 describe("where a path is", () => {
