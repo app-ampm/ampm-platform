@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type GuestHelpCloseRequest,
+  type GuestHelpCounts,
   type GuestHelpItem,
   type GuestHelpMatchRequest,
   type GuestHelpPage,
@@ -22,7 +23,7 @@ import { claimIn, nameWords, toGuestHelp } from "./guest-help.view.js";
 
 type Tx = Prisma.TransactionClient;
 
-const SETTLED = "Somebody has settled this already. Look at it again.";
+export const SETTLED = "Somebody has settled this already. Look at it again.";
 const ENTITY = "guest_support_request";
 const IS_KNOWN = "We know whose this is already. Mark it as sorted when it is done.";
 const IS_CLAIM = "Say whose household this is, or close it.";
@@ -56,8 +57,25 @@ export class GuestHelp {
     query: GuestHelpQuery,
   ): Promise<GuestHelpPage> {
     await this.records.require(principal, access, projectId);
-    const { rows, nextCursor } = await this.help.list(projectId, query);
+    const { rows, nextCursor } = await this.help.list(projectId, staffId(principal), query);
     return { items: await this.views(projectId, rows), nextCursor };
+  }
+
+  async counts(principal: Principal, access: Access, projectId: string): Promise<GuestHelpCounts> {
+    await this.records.require(principal, access, projectId);
+    return this.help.counts(projectId, staffId(principal));
+  }
+
+  async one(
+    principal: Principal,
+    access: Access,
+    { projectId, helpId }: GuestHelpRef,
+  ): Promise<GuestHelpItem> {
+    await this.records.require(principal, access, projectId);
+    const row = await this.help.find(projectId, helpId);
+    const [item] = row ? await this.views(projectId, [row]) : [];
+    if (!item) throw errors.notFound();
+    return item;
   }
 
   /** Says who somebody is whom we could not find. */

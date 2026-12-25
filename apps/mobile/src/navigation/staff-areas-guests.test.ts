@@ -31,11 +31,12 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
       expect(guestPages(role)).toEqual([
         "Guest list",
         "Headcount",
+        "Guest help",
         "Add a household",
         "Import guests",
       ]);
     }
-    expect(guestPages("HL")).toEqual(["Guest list", "Headcount"]);
+    expect(guestPages("HL")).toEqual(["Guest list", "Headcount", "Guest help"]);
     for (const role of ["SM", "HT", "CD", "VC", "FA"] as const) {
       expect(guestPages(role)).toBeUndefined();
     }
@@ -57,5 +58,6 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
     expect(activeStaffPage("/guests/new")).toBe("/guests/new");
     expect(activeStaffPage("/guests/import")).toBe("/guests/import");
     expect(activeStaffPage("/guests/headcount")).toBe("/guests/headcount");
+    expect(activeStaffPage("/guests/help/a/b")).toBe("/guests/help");
   });
 });

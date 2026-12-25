@@ -9,6 +9,7 @@ export type StaffNoticeSubject =
   | "designs"
   | "invitations"
   | "guests"
+  | "guest_help"
   | "files"
   | "request"
   | "task"

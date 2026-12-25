@@ -1,15 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { errors, type ClientRequestPeople } from "@ampm/core";
-import { can, type RequestFacts } from "@ampm/policy";
+import type { RequestFacts } from "@ampm/policy";
 
 import { PrincipalService } from "../../policy/principal.service.js";
-import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import type { Principal } from "../../policy/principal.types.js";
+import { WeddingHands } from "../projects/wedding-hands.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { peopleOf, type RequestRow } from "./client-requests.repository.js";
 
 const REQUESTS = "creative.client_requests";
-/** Who is on a wedding's team is itself something not everyone reads (permission-matrix §5.5). */
-const READ_TEAM = "projects.project_members_staff.read";
 
 const targetOf = ({ projectId, isAboutHotel }: RequestFacts) => ({
   projectId,
@@ -21,34 +20,15 @@ const targetOf = ({ projectId, isAboutHotel }: RequestFacts) => ({
 export class RequestTeam {
   constructor(
     private readonly records: WeddingRecords,
+    private readonly hands: WeddingHands,
     private readonly principals: PrincipalService,
   ) {}
 
-  /**
-   * Whom this person may give a request to: anyone who could answer it but whoever has it now, the wedding's team
-   * first. One who may not read the team is offered whoever runs the wedding, and none of the others on it.
-   */
+  /** Whom this person may give a request to: anyone who could answer it but whoever has it now. */
   async choices(principal: Principal, row: RequestRow): Promise<ClientRequestPeople["items"]> {
-    const facts = peopleOf(row);
-    const { projectId } = facts;
-    const seats = await this.records.teamsOf([projectId]);
-    const caller = toPolicyPrincipal(principal);
-    const readsTeam = can(caller, READ_TEAM, { projectId });
-    const able = await this.principals.staffReaching(
-      `${REQUESTS}.update`,
-      targetOf(facts),
-      seats.map(({ id }) => id),
-    );
-    const others = able.filter(({ id }) => id !== row.assignedUserId);
-    const seatOf = new Map(seats.map((seat) => [seat.id, seat]));
-    const isNamed = (id: string): boolean => {
-      const seat = seatOf.get(id);
-      return seat === undefined || readsTeam || seat.isLead || id === caller.userId;
-    };
-    const people = others
-      .filter(({ id }) => isNamed(id))
-      .map(({ id, name }) => ({ id, name, isOnTeam: seatOf.has(id) }));
-    return [...people.filter(({ isOnTeam }) => isOnTeam), ...people.filter((p) => !p.isOnTeam)];
+    const target = targetOf(peopleOf(row));
+    const people = await this.hands.choices(principal, `${REQUESTS}.update`, target);
+    return people.filter(({ id }) => id !== row.assignedUserId);
   }
 
   /** Refuses, on its field, somebody this person may not give the request to. */

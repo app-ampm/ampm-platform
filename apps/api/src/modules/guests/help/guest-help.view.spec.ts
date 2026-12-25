@@ -19,6 +19,7 @@ const row: HelpRow = {
   createdAt: new Date("2027-01-10T10:00:00Z"),
   link: { linkScope: "side", side: "bride" },
   household: null,
+  assignee: null,
 };
 const guest = (
   firstName: string,
@@ -29,7 +30,12 @@ const guest = (
   lastName,
   phone: null,
   whatsappNumber: null,
-  household: { id: `${firstName} ${lastName ?? ""}`, name: "A household" },
+  household: {
+    id: `${firstName} ${lastName ?? ""}`,
+    name: "A household",
+    side: "bride",
+    _count: { guests: 3 },
+  },
   ...extra,
 });
 const maybe = (guests: LikeRow[], change: Partial<HelpRow> = {}) =>
@@ -46,6 +52,26 @@ describe("whom a call for help could be", () => {
       guest("Kabir", "Sen"),
     ];
     expect(maybe(list)).toEqual(["Meera Rao", "Tara Rao", "ASHA Sen", "Asha"]);
+  });
+
+  it("is told apart by who is like them, the number before the name", () => {
+    const household = { ...guest("Asha", "Sen").household, id: "one" };
+    const list = [
+      guest("Asha", "Sen"),
+      guest("Asha", "Sen", { household }),
+      guest("Meera", "Rao", { household, phone: "+919876500001" }),
+    ];
+    expect(toGuestHelp(row, list).maybe).toEqual([
+      {
+        id: "one",
+        name: "A household",
+        side: "bride",
+        people: 3,
+        guest: "Meera Rao",
+        hasNumber: true,
+      },
+      expect.objectContaining({ id: "Asha Sen", guest: "Asha Sen", hasNumber: false }),
+    ]);
   });
 
   it("is anybody of that first name when they gave no other", () => {

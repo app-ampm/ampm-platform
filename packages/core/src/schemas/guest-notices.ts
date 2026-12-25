@@ -4,8 +4,14 @@ import { say, type StaffNotice } from "./staff-notice";
 export const GUEST_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   "guest.asked": say(
     "A guest needs the RSVP team",
-    "Open the wedding’s guests to see who it is.",
-    "guests",
+    "Open it to see who it is and what they need.",
+    "guest_help",
+    "beside",
+  ),
+  "guest.given": say(
+    "A guest is yours to help",
+    "Open it to see what they need.",
+    "guest_help",
     "beside",
   ),
   "guest.replied_late": say(

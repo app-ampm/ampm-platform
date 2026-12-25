@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { cursorQuery, isoDateTime, optionalText, page, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
+import { guestSide } from "./guests";
 
 /*
  * What guests need the RSVP team for (module J, TW-57, D-364, D-365): somebody whose name and number did not match the
@@ -25,7 +26,21 @@ export const GUEST_MESSAGE_MAX = 1_000;
 export const guestHelpStatus = z.enum(["open", "resolved", "closed"]);
 export type GuestHelpStatus = z.infer<typeof guestHelpStatus>;
 
-const householdNamed = z.object({ id: uuid, name: z.string() }).strict();
+/** `open`: waiting for the team. `yours`: those of them the reader has. `settled`: done, or closed. */
+export const guestHelpView = z.enum(["open", "yours", "settled"]);
+export type GuestHelpView = z.infer<typeof guestHelpView>;
+
+const named = z.object({ id: uuid, name: z.string() }).strict();
+
+/** A household somebody could be of: two families often have one name, so it says who of it is like them. */
+export const guestHelpMaybe = named.extend({
+  side: guestSide,
+  people: z.number().int(),
+  /** The one with the same number, or the same name. */
+  guest: z.string(),
+  hasNumber: z.boolean(),
+});
+export type GuestHelpMaybe = z.infer<typeof guestHelpMaybe>;
 
 export const guestHelpItem = z
   .object({
@@ -42,9 +57,11 @@ export const guestHelpItem = z
     /** The link they came from. */
     link: z.object({ scope: guestLinkScope, side: guestLinkSide.nullable() }).strict(),
     /** Households with this number, or with somebody of this name, for the team to look at. */
-    maybe: z.array(householdNamed),
+    maybe: z.array(guestHelpMaybe),
     /** Whose it is: of somebody we could not find, once the team said so. */
-    household: householdNamed.nullable(),
+    household: named.nullable(),
+    /** Who of the team has it; null while nobody does. */
+    takenBy: named.nullable(),
     /** What the team wrote when it settled this. */
     note: z.string().nullable(),
     resolvedAt: isoDateTime.nullable(),
@@ -60,10 +77,26 @@ export const guestHelpPage = page(guestHelpItem);
 export type GuestHelpPage = z.infer<typeof guestHelpPage>;
 
 export const guestHelpQuery = cursorQuery.extend({
-  status: guestHelpStatus.default("open"),
+  view: guestHelpView.default("open"),
   kind: guestHelpKind.optional(),
 });
 export type GuestHelpQuery = z.infer<typeof guestHelpQuery>;
+
+/** How many wait on one wedding, and how many of those the reader has. */
+export const guestHelpCounts = z
+  .object({ open: z.number().int(), yours: z.number().int() })
+  .strict();
+export type GuestHelpCounts = z.infer<typeof guestHelpCounts>;
+
+/** Whom one can be given to, those on the wedding first. */
+export const guestHelpPeople = z
+  .object({ items: z.array(named.extend({ isOnTeam: z.boolean() })) })
+  .strict();
+export type GuestHelpPeople = z.infer<typeof guestHelpPeople>;
+
+/** Whose it is from now on. */
+export const guestHelpGiveRequest = z.object({ userId: uuid }).strict();
+export type GuestHelpGiveRequest = z.infer<typeof guestHelpGiveRequest>;
 
 /** They are this household: from then on their name and number open it. */
 export const guestHelpMatchRequest = z.object({ householdId: uuid }).strict();

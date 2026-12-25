@@ -29,6 +29,7 @@ import { WeddingProjectsController } from "./wedding-projects.controller.js";
 import { WeddingListsRepository } from "./wedding-lists.repository.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
+import { WeddingHands } from "./wedding-hands.service.js";
 import { WeddingRecords } from "./wedding-records.service.js";
 import { WeddingSetupService } from "./wedding-setup.service.js";
 import { WeddingStatusService } from "./wedding-status.service.js";
@@ -88,12 +89,13 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingFamilyService,
     WeddingAccountsRepository,
     WeddingRecords,
+    WeddingHands,
     WeddingPlacesService,
     WeddingHotelsRepository,
     WeddingHotelsService,
     WeddingVenuesRepository,
     WeddingVenuesService,
   ],
-  exports: [ClientWeddingsService, WeddingRecords, WeddingAboutModule],
+  exports: [ClientWeddingsService, WeddingHands, WeddingRecords, WeddingAboutModule],
 })
 export class ProjectsModule {}
