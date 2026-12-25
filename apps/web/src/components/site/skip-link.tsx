@@ -7,9 +7,9 @@ export const MAIN_ID = "main";
 
 /**
  * "Skip to content": the first stop for the keyboard, hidden until it has focus, so a keyboard user
- * can pass the top bar. It shows as a pill in the top-left corner.
+ * can pass the top bar. It shows as a pill in the top-left corner. The guest pages give it their own words.
  */
-export function SkipLink() {
+export function SkipLink({ words = SITE_COPY.skipToContent }: { readonly words?: string }) {
   return (
     <a
       href={`#${MAIN_ID}`}
@@ -19,7 +19,7 @@ export function SkipLink() {
       )}
     >
       <span className={buttonLabelStyles({ variant: "night", size: "sm" })}>
-        {SITE_COPY.skipToContent}
+        {words}
       </span>
     </a>
   );

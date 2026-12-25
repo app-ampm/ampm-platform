@@ -35,6 +35,9 @@ interface Claim {
 
 const HELD = { result: "held" } as const;
 
+/** A link that does not open says nothing of whose it was. */
+const SHUT = { scope: null, side: null, language: null, wedding: null } as const;
+
 /** The side a link is kept to; null for the whole wedding's. */
 const sideOf = ({ side }: OpenedLink): GuestLinkSide | null =>
   side === "bride" || side === "groom" ? side : null;
@@ -60,16 +63,15 @@ export class Rsvp {
   async open(token: string): Promise<RsvpOpenAnswer> {
     const link = await this.rsvp.byToken(token);
     const state = rsvpLinkState(link, new Date());
-    if (link === null || state === "unknown") {
-      return { state: "unknown", scope: null, side: null, wedding: null, contact: null };
-    }
+    if (link === null || state === "unknown") return { ...SHUT, state: "unknown", contact: null };
     const contact = rsvpContactOf(link);
-    if (state !== "open") return { state, scope: null, side: null, wedding: null, contact };
+    if (state !== "open") return { ...SHUT, state, contact };
     await this.rsvp.opened(link.id);
     return {
       state,
       scope: link.linkScope,
       side: sideOf(link),
+      language: link.household?.language ?? null,
       wedding: rsvpWeddingOf(link),
       contact,
     };

@@ -1,4 +1,4 @@
-import { RSVP_NOTICE_VERSION, type RsvpHousehold, type RsvpReplyRequestInput } from "@ampm/core";
+import type { RsvpHousehold, RsvpReplyRequestInput } from "@ampm/core";
 
 import { peopleOf, type Person } from "./people";
 import type { RsvpDraft } from "./rsvp-draft";
@@ -29,17 +29,17 @@ function nameOf(name: string) {
  * The reply as it is sent (`POST /rsvp/reply`): everybody who is asked to something, and whom they bring.
  *
  * @example
- * send.mutate({ sessionToken, body: replyOf(household, draft, sendId) });
+ * send.mutate({ sessionToken, body: replyOf(household, draft, { sendId, noticeVersion }) });
  */
 export function replyOf(
   household: Pick<RsvpHousehold, "guests" | "functions">,
   draft: RsvpDraft,
-  sendId: string,
+  { sendId, noticeVersion }: Pick<RsvpReplyRequestInput, "sendId" | "noticeVersion">,
 ): RsvpReplyRequestInput {
   const people = peopleOf(household, draft);
   return {
     sendId,
-    noticeVersion: RSVP_NOTICE_VERSION,
+    noticeVersion,
     guests: people
       .filter(({ isBrought }) => !isBrought)
       .map((person) => ({ id: person.id, ...answersOf(person) })),

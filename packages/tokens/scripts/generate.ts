@@ -26,6 +26,7 @@ import {
   letterSpacing,
   webFontFamilyTypeface,
   webFontVariables,
+  webScriptFallback,
 } from "../src/typography.ts";
 import { checkContrast } from "./check-contrast.ts";
 import { channels } from "./contrast.ts";
@@ -35,6 +36,7 @@ export const DARK_ROOT_SELECTOR = ".dark:root";
 
 type Scheme = "light" | "dark";
 type FamilyName = keyof typeof fontFamily;
+type ScriptFace = keyof typeof webScriptFallback;
 
 export interface Outputs {
   readonly preset: string;
@@ -67,15 +69,21 @@ function fontVariables(): Record<string, string> {
 
 /**
  * The site's families: each typeface's next/font variable first (falling back to the family name, so
- * the declaration stays valid where the variable is missing), then the system fallbacks. The face names
- * the Expo app registers are dropped; next/font serves every weight of the one family.
+ * the declaration stays valid where the variable is missing), then the typeface that draws the letters it
+ * has none of, then the system fallbacks. The face names the Expo app registers are dropped; next/font
+ * serves every weight of the one family.
  */
 function webFontFamily(): Record<FamilyName, string[]> {
   const out = {} as Record<FamilyName, string[]>;
   for (const [name, stack] of Object.entries(fontFamily) as [FamilyName, readonly string[]][]) {
-    const variable = webFontVariables[webFontFamilyTypeface[name]];
+    const typeface = webFontFamilyTypeface[name];
     const [, family, ...fallback] = stack;
-    out[name] = [`var(${variable}, ${family})`, ...fallback];
+    const script = typeface in webScriptFallback ? webScriptFallback[typeface as ScriptFace] : null;
+    out[name] = [
+      `var(${webFontVariables[typeface]}, ${family})`,
+      ...(script === null ? [] : [`var(${webFontVariables[script]}, ${family})`]),
+      ...fallback,
+    ];
   }
   return out;
 }

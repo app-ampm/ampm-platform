@@ -1,0 +1,120 @@
+import { RSVP_NOTICES } from "@ampm/core";
+
+import { RSVP_COPY } from "./rsvp-copy";
+
+/*
+ * Every line of the guest pages in English and under it in Hindi, as docs/guest-pages-hindi.md: somebody at AMPM who
+ * reads Hindi goes over it before a guest does. Made by `rsvp-copy.test.ts`, which fails when the document is old.
+ */
+
+type Words = Readonly<Record<string, unknown>>;
+
+/** What the words with a gap in them are filled with here, by their place in the catalogue. */
+const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
+  "steps.count": [[3, 6]],
+  "steps.spoken": [[3, 6]],
+  "welcome.invites": [
+    [{ side: "bride", place: "Raj Niwas Palace, Udaipur", days: "12–14 February 2027" }],
+    [{ side: null, place: "", days: "12–14 February 2027" }],
+  ],
+  "welcome.replyBy": [["24 January"]],
+  "who.lead": [["groom"], [null]],
+  "household.invited": [[1], [4]],
+  "coming.all": [[1], [2], [4], [7]],
+  "coming.some": [[2, 4]],
+  "bring.left": [[1], [3]],
+  "bring.removeOf": [["Priya"]],
+  "meals.eats": [["Priya"]],
+  "meals.needsOf": [["Priya"]],
+  "check.notTo": [["Mehendi"]],
+  "check.allergies": [["Peanuts"]],
+  "check.help": [["Wheelchair"]],
+  "done.title": [["Udaipur"], [null]],
+  "done.onTheList": [
+    [1, 1],
+    [1, 3],
+    [4, 4],
+    [2, 4],
+  ],
+  "errors.retryIn": [["0:42"]],
+  time: [["11:00"], ["16:00"], ["19:30"]],
+};
+
+/** Not words to read: which language it is, and what the API says, which has a part of its own. */
+const LEFT_OUT = new Set(["locale", "said"]);
+
+type Pair = readonly [english: string, hindi: string];
+
+function filled(path: string, words: unknown): readonly string[] {
+  if (typeof words !== "function") return [String(words)];
+  const samples = SAMPLES[path];
+  if (samples === undefined) throw new Error(`Give ${path} an example in SAMPLES`);
+  return samples.map((sample) => String(words(...sample)));
+}
+
+/** Each line of a catalogue beside the other's, in the order of the pages. */
+function pairs(en: Words, hi: Words, under: readonly string[] = []): readonly Pair[] {
+  return Object.keys(en).flatMap((key): readonly Pair[] => {
+    if (LEFT_OUT.has(key)) return [];
+    const [english, hindi, path] = [en[key], hi[key], [...under, key]];
+    if (typeof english === "object" && english !== null)
+      return pairs(english as Words, hindi as Words, path);
+    const inHindi = filled(path.join("."), hindi);
+    return filled(path.join("."), english).map((line, index) => [line, inHindi[index] ?? ""]);
+  });
+}
+
+const lines = (all: readonly Pair[]): string =>
+  all.map(([english, hindi]) => `- ${english}\n  - ${hindi}`).join("\n");
+
+const noticePairs = (): readonly Pair[] =>
+  RSVP_NOTICES.en.parts.flatMap(({ heading, paragraphs }, index): readonly Pair[] => {
+    const inHindi = RSVP_NOTICES.hi.parts[index];
+    return [
+      [`**${heading}**`, `**${inHindi?.heading ?? ""}**`],
+      ...paragraphs.map((words, at): Pair => [words, inHindi?.paragraphs[at] ?? ""]),
+    ];
+  });
+
+const TITLES: Readonly<Record<string, string>> = {
+  steps: "On every page",
+  welcome: "The invitation",
+  help: "The RSVP team’s number",
+  who: "Who are you",
+  household: "Is this you",
+  held: "Not found",
+  coming: "Who comes to what",
+  bring: "Bringing somebody",
+  meals: "What everybody eats",
+  check: "Before sending",
+  done: "The thank you",
+  ask: "A message to the team",
+  gone: "A link that has stopped",
+  noLink: "No link",
+  unreachable: "The invitation cannot be opened",
+  broken: "A page that failed",
+  notFound: "A page that is not there",
+  errors: "When something goes wrong",
+  botCheck: "The check that a person is there",
+};
+
+/** The whole document, as Prettier leaves it. */
+export function reviewSheet(): string {
+  const { en, hi } = RSVP_COPY;
+  const isPart = (key: string) => typeof en[key as keyof typeof en] === "object";
+  const loose = Object.fromEntries(Object.entries(en).filter(([key]) => !isPart(key)));
+  const parts = Object.keys(en).filter(isPart);
+  const sections = parts.map((key) => {
+    const part = { [key]: en[key as keyof typeof en] };
+    return `## ${TITLES[key] ?? key}\n\n${lines(pairs(part, hi as unknown as Words))}`;
+  });
+  return [
+    "# The guest pages in Hindi",
+    "Somebody at AMPM who reads Hindi goes over every line here before a guest does. Each English line has the Hindi under it; names, days and places are examples. This file is made from the code, so write what to change beside it and not in it.",
+    `## Single words\n\n${lines(pairs(loose, hi as unknown as Words))}`,
+    ...sections,
+    `## The privacy notice\n\nBoth are a draft until AMPM’s counsel has read them.\n\n${lines(noticePairs())}`,
+  ]
+    .join("\n\n")
+    .concat("\n");
+}

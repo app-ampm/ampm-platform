@@ -1,3 +1,6 @@
+import type { HouseholdLanguage } from "./households";
+import { RSVP_NOTICE_HI } from "./rsvp-notice.hi";
+
 /*
  * DRAFT, for counsel's review and AMPM's approval before a real guest replies (R12, D-365).
  *
@@ -56,3 +59,24 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
     ],
   },
 ];
+
+interface RsvpNoticeText {
+  /** Kept with the reply, so it is known which words, and in which language, were on the page (AC-27.1). */
+  readonly version: string;
+  readonly parts: readonly RsvpNoticePart[];
+}
+
+/** The notice in each language of the guest pages. A change of the words is a new version of both. */
+export const RSVP_NOTICES: Readonly<Record<HouseholdLanguage, RsvpNoticeText>> = {
+  en: { version: RSVP_NOTICE_VERSION, parts: RSVP_NOTICE },
+  hi: { version: `${RSVP_NOTICE_VERSION}-hi`, parts: RSVP_NOTICE_HI },
+};
+
+/**
+ * Whether a reply names the notice as it stands, in any language.
+ *
+ * @example
+ * if (!isRsvpNoticeNow(request.noticeVersion)) throw rsvpReplyError("notice");
+ */
+export const isRsvpNoticeNow = (version: string): boolean =>
+  Object.values(RSVP_NOTICES).some((notice) => notice.version === version);

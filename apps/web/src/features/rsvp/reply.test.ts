@@ -19,6 +19,7 @@ import { HOUSEHOLD, MEERA, MEHENDI, ROHAN, SANGEET } from "./rsvp.test-utils";
 /* A reply from its answers to what is sent (AC-10.1, AC-10.4, AC-26.1; D-369). */
 
 const SEND = "0192f1a0-0000-7000-8000-0000000000aa";
+const SEND_AS = { sendId: SEND, noticeVersion: RSVP_NOTICE_VERSION };
 const PRIYA = { id: "priya", name: "Priya  Anand Nair", ageBand: "adult" } as const;
 
 /** Rohan eats, comes to the sangeet alone and is allergic to peanuts; Priya comes along. */
@@ -32,7 +33,7 @@ const answered: RsvpDraft = [
 
 describe("a reply", () => {
   it("answers for everybody the invitation names, and for whom they bring", () => {
-    const reply = replyOf(HOUSEHOLD, answered, SEND);
+    const reply = replyOf(HOUSEHOLD, answered, SEND_AS);
     expect(rsvpReplyRequest.safeParse(reply).success).toBe(true);
     expect(reply).toEqual({
       sendId: SEND,
@@ -72,7 +73,7 @@ describe("a reply", () => {
       (from, functionId) => withAnswer(from, { guestId: ROHAN, functionId, isComing: false }),
       answered,
     );
-    const [rohan] = replyOf(HOUSEHOLD, off, SEND).guests;
+    const [rohan] = replyOf(HOUSEHOLD, off, SEND_AS).guests;
     expect(Object.keys(rohan ?? {})).toEqual(["id", "answers"]);
   });
 

@@ -1,0 +1,176 @@
+import { expect, type Page } from "@playwright/test";
+
+import type { GuestHousehold } from "./guests-api";
+import { SITE_URL } from "./local-api";
+
+/*
+ * A guest's way through every page of a reply (GR-01 to GR-09), in either language, stopping at each for the test to look
+ * at it as it stands (AC-16.1, AC-16.2, AC-16.4; D-371). The words are written out here: they are what a guest reads.
+ */
+
+export type WalkLanguage = "en" | "hi";
+
+const EN = {
+  reply: "Reply to the invitation",
+  notice: "Privacy notice",
+  yes: "Yes, that’s us",
+  add: "Add somebody",
+  theirName: "Their name",
+  addThem: "Add them",
+  toMeals: "Next, meals",
+  toCheck: "Next, check",
+  eats: (name: string) => `What ${name} eats`,
+  veg: "Veg",
+  need: "Add an allergy or need, for Rohan",
+  allergies: "Allergies, or food to avoid",
+  ask: "Ask the RSVP team",
+  send: "Send our reply",
+  onTheList: "All three of you are on the list.",
+  correct: "Ask for a correction",
+  message: "Your message",
+  sendMessage: "Send to the RSVP team",
+  thanked: "The RSVP team has your message",
+  name: "Your name",
+  phone: "Mobile number",
+  find: "Find my invitation",
+  held: "We’ll confirm your invitation",
+  gone: "This link has stopped working",
+  newLink: "Get a new link",
+  noLink: "Open your invitation",
+};
+
+const HI: typeof EN = {
+  reply: "निमंत्रण का जवाब दें",
+  notice: "गोपनीयता की सूचना",
+  yes: "हाँ, यह हम हैं",
+  add: "किसी को जोड़ें",
+  theirName: "उनका नाम",
+  addThem: "जोड़ें",
+  toMeals: "आगे, खाना",
+  toCheck: "आगे, जाँचें",
+  eats: (name) => `${name} का खाना`,
+  veg: "शाकाहारी",
+  need: "एलर्जी या ज़रूरत बताएँ, Rohan के लिए",
+  allergies: "एलर्जी, या जो खाना नहीं देना है",
+  ask: "RSVP टीम से पूछें",
+  send: "हमारा जवाब भेजें",
+  onTheList: "आप तीनों के नाम सूची में हैं।",
+  correct: "RSVP टीम को बताएँ",
+  message: "आपका संदेश",
+  sendMessage: "RSVP टीम को भेजें",
+  thanked: "RSVP टीम को आपका संदेश मिल गया है",
+  name: "आपका नाम",
+  phone: "मोबाइल नंबर",
+  find: "मेरा निमंत्रण ढूँढें",
+  held: "हम आपके निमंत्रण की पुष्टि करेंगे",
+  gone: "यह लिंक अब काम नहीं करता",
+  newLink: "नया लिंक पाएँ",
+  noLink: "अपना निमंत्रण खोलें",
+};
+
+export const WALK_WORDS = { en: EN, hi: HI } as const;
+
+/** Looks at one page as it stands; `at` names it for whoever reads a failure. */
+export type LookAt = (at: string) => Promise<void>;
+
+export interface Walk {
+  readonly page: Page;
+  readonly household: GuestHousehold;
+  readonly language: WalkLanguage;
+  readonly look: LookAt;
+}
+
+const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+
+/** Opens a link, in Hindi by its switch. */
+async function opened(page: Page, url: string, language: WalkLanguage): Promise<void> {
+  await page.goto(url);
+  if (language === "hi") await press(page, "हिन्दी");
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+}
+
+/** From the invitation to what everybody eats, bringing Priya along. */
+async function toMeals({ page, household, language, look }: Walk): Promise<void> {
+  const words = WALK_WORDS[language];
+  await opened(page, household.own.url, language);
+  await look("the invitation");
+  await page.getByText(words.notice, { exact: true }).click();
+  await look("the privacy notice");
+  await press(page, words.reply);
+  await expect(page.getByText("The Kapoor household")).toBeVisible();
+  await look("is this you");
+  await press(page, words.yes);
+  await press(page, words.add);
+  await look("who comes to what");
+  await page.getByLabel(words.theirName).fill("Priya Nair");
+  await press(page, words.addThem);
+  await press(page, words.toMeals);
+}
+
+/** The meals, with what is missing and with a need, and the reply as it goes out. */
+async function toCheck({ page, language, look }: Walk): Promise<void> {
+  const words = WALK_WORDS[language];
+  await press(page, words.toCheck);
+  await look("the meals, not all said");
+  for (const name of ["Rohan", "Meera", "Priya Nair"]) {
+    const group = page.getByRole("group", { name: words.eats(name) });
+    await group.getByRole("radio", { name: words.veg, exact: true }).check();
+  }
+  await press(page, words.need);
+  await page.getByLabel(words.allergies).fill("Peanuts");
+  await look("an allergy");
+  await press(page, words.toCheck);
+  await expect(page.getByRole("button", { name: words.send })).toBeVisible();
+  await look("the check");
+}
+
+/** A whole reply, with a question before it and a correction after it. */
+export async function walkReply(walk: Walk): Promise<void> {
+  const { page, language, look } = walk;
+  const words = WALK_WORDS[language];
+  await toMeals(walk);
+  await toCheck(walk);
+  await page.getByRole("link", { name: words.ask }).click();
+  await expect(page.getByLabel(words.message)).toBeVisible();
+  await look("a question");
+  await page.goBack();
+  await press(page, words.send);
+  await expect(page.getByText(words.onTheList)).toBeVisible();
+  await look("the thank you");
+  await page.getByRole("link", { name: words.correct }).click();
+  await page.getByLabel(words.message).fill("Meera isn’t coming.");
+  await press(page, words.sendMessage);
+  await expect(heading(page, words.thanked)).toBeVisible();
+  await look("the message is with the team");
+}
+
+/** The pages beside a reply: finding an invitation, not finding it, a link that stopped, and no link. */
+export async function walkBeside(walk: Walk, stop: () => Promise<void>): Promise<void> {
+  const { page, household, language, look } = walk;
+  const words = WALK_WORDS[language];
+  await opened(page, household.shared.url, language);
+  await press(page, words.reply);
+  await press(page, words.find);
+  await look("who are you, nothing typed");
+  await page.getByLabel(words.name).fill("Someone Else");
+  await page.getByLabel(words.phone).fill(household.phone);
+  await press(page, words.find);
+  await expect(heading(page, words.held)).toBeVisible();
+  await look("not found");
+
+  await stop();
+  // A link is read from the address as a page loads, so another page comes between.
+  await page.goto(`${SITE_URL}/`);
+  await page.goto(household.own.url);
+  await expect(heading(page, words.gone)).toBeVisible();
+  await look("a link that stopped");
+  await press(page, words.newLink);
+  await expect(page.getByLabel(words.name)).toBeVisible();
+  await look("a new link");
+
+  await page.evaluate(() => window.sessionStorage.removeItem("ampm.rsvp.link"));
+  await page.goto(`${SITE_URL}/rsvp`);
+  await expect(heading(page, words.noLink)).toBeVisible();
+  await look("no link");
+}

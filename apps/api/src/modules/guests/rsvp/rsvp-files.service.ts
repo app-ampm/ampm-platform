@@ -1,5 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { errors, isAppError, type DocumentLinkView, type RsvpFileRequest } from "@ampm/core";
+import {
+  errors,
+  isAppError,
+  RSVP_ERRORS,
+  type DocumentLinkView,
+  type RsvpFileRequest,
+} from "@ampm/core";
 
 import type { ServedFile } from "../../../common/file-response.js";
 import { PrismaService } from "../../../db/prisma.service.js";
@@ -32,8 +38,6 @@ const DAY = {
 } as const satisfies Prisma.WeddingFunctionSelect;
 
 type DayRow = Prisma.WeddingFunctionGetPayload<{ select: typeof DAY }>;
-
-const NOTHING = "There are no days to keep yet. Call the RSVP team.";
 
 interface AsFile extends Pick<ServedFile, "mimeType" | "fileName"> {
   readonly make: (of: ProgrammeOf, now: Date) => Buffer | Promise<Buffer>;
@@ -76,7 +80,7 @@ export class RsvpFiles {
 
   /** An address that opens the file for 15 minutes, on whatever opens it. */
   async link(guest: GuestAtWork, { as }: RsvpFileRequest): Promise<DocumentLinkView> {
-    if ((await this.days(guest)).length === 0) throw errors.notFound(NOTHING);
+    if ((await this.days(guest)).length === 0) throw errors.notFound(RSVP_ERRORS.noDays);
     const until = new Date(Date.now() + RSVP_FILE_TTL_MS);
     const name = signRsvpFile({ sessionId: guest.sessionId, as, until }, this.keys.guestLinks);
     return { url: `/rsvp/files/${name}`, expiresAt: until.toISOString() };

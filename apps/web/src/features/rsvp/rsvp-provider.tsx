@@ -5,6 +5,8 @@ import { ApiProvider, createQueryClient } from "@ampm/api-client";
 
 import { env } from "@/env";
 
+import { RSVP_TITLES } from "./rsvp-copy";
+import { RsvpLanguageProvider } from "./rsvp-language";
 import { useRsvpDraft, type RsvpDrafting } from "./use-rsvp-draft";
 import { useRsvpFlow, type RsvpFlow } from "./use-rsvp-flow";
 
@@ -36,7 +38,9 @@ export function RsvpProvider({ children }: { readonly children: ReactNode }) {
   const [queryClient] = useState(() => createQueryClient({ retryRateLimited: false }));
   return (
     <ApiProvider baseUrl={env.NEXT_PUBLIC_API_URL} queryClient={queryClient}>
-      <SiteHost>{children}</SiteHost>
+      <RsvpLanguageProvider titles={RSVP_TITLES}>
+        <SiteHost>{children}</SiteHost>
+      </RsvpLanguageProvider>
     </ApiProvider>
   );
 }

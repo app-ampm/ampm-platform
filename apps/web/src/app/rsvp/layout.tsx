@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
-import { MAIN_ID, SkipLink } from "@/components/site/skip-link";
+import { MAIN_ID } from "@/components/site/skip-link";
+import { RsvpSkipLink } from "@/features/rsvp/language-switch";
 import { RSVP_META } from "@/features/rsvp/rsvp-copy";
 import { RsvpProvider } from "@/features/rsvp/rsvp-provider";
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 export default function RsvpLayout({ children }: { readonly children: ReactNode }) {
   return (
     <RsvpProvider>
-      <SkipLink />
+      <RsvpSkipLink />
       <div className="on-paper flex min-h-screen flex-col bg-surface text-primary">
         <main id={MAIN_ID} className="flex flex-1 flex-col">
           {children}

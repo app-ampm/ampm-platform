@@ -5,6 +5,7 @@ import { StepHeading } from "@/components/form/step-heading";
 import { WaitButton } from "@/components/form/wait-button";
 
 import type { OpenInvitation, RsvpNotice } from "./flow";
+import { ReadInOther } from "./language-switch";
 import { LinkGone } from "./link-gone";
 import { PictureSheet } from "./picture-sheet";
 import { useRsvpCopy } from "./rsvp-copy";
@@ -47,6 +48,7 @@ export function Unreachable({
         busyWords={errors.retry}
         waitWords={errors.retryIn}
       />
+      <ReadInOther />
     </PictureSheet>
   );
 }
@@ -58,6 +60,7 @@ function NoLink() {
     <PictureSheet city={undefined} headingId="rsvp-no-link" align="start">
       <StepHeading id="rsvp-no-link" title={noLink.title} />
       <p className={textStyles({ tone: "body" })}>{noLink.body}</p>
+      <ReadInOther />
     </PictureSheet>
   );
 }

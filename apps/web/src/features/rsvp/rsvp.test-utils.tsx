@@ -36,17 +36,19 @@ export const OPEN: RsvpOpenAnswer = {
   state: "open",
   scope: "household",
   side: null,
+  language: "en",
   wedding: WEDDING,
   contact: CONTACT,
 };
 /** An open link of the bride's side, which many hold. */
-export const SHARED: RsvpOpenAnswer = { ...OPEN, scope: "side", side: "bride" };
+export const SHARED: RsvpOpenAnswer = { ...OPEN, scope: "side", side: "bride", language: null };
 
 /** A link that opens nothing any more. */
 export const goneAs = (state: RsvpOpenAnswer["state"]): RsvpOpenAnswer => ({
   state,
   scope: null,
   side: null,
+  language: null,
   wedding: null,
   contact: CONTACT,
 });

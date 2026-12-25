@@ -164,7 +164,7 @@ Paper from edge to edge, no sign-in.
 
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
-| [Rsvp-1-Welcome](screens/pictures/Rsvp-1-Welcome.jpg) ([html](screens/html/Rsvp-1-Welcome.html)) | GR-01 | `rsvp` | Built in Phase 3, 2c: the website, /rsvp, `apps/web/src/features/rsvp/welcome-page.tsx`. |
+| [Rsvp-1-Welcome](screens/pictures/Rsvp-1-Welcome.jpg) ([html](screens/html/Rsvp-1-Welcome.html)) | GR-01 | `rsvp` | Built in Phase 3, 2c: the website, /rsvp, `apps/web/src/features/rsvp/welcome-page.tsx`; the language switch in 2f, `language-switch.tsx`. |
 | [Rsvp-2-Household](screens/pictures/Rsvp-2-Household.jpg) ([html](screens/html/Rsvp-2-Household.html)) | GR-02 | `rsvp` | Built in Phase 3, 2c: /rsvp/household, `apps/web/src/features/rsvp/household-page.tsx`. |
 | [Rsvp-3-Coming](screens/pictures/Rsvp-3-Coming.jpg) ([html](screens/html/Rsvp-3-Coming.html))<br>[Rsvp-Laptop](screens/pictures/Rsvp-Laptop.jpg) ([html](screens/html/Rsvp-Laptop.html)) | GR-03 | `rsvp` | Built in Phase 3, 2c: /rsvp/coming, `apps/web/src/features/rsvp/coming-page.tsx`. |
 | [Rsvp-4-Meals](screens/pictures/Rsvp-4-Meals.jpg) ([html](screens/html/Rsvp-4-Meals.html)) | GR-04 | `rsvp` | Built in Phase 3, 2d: /rsvp/meals, `apps/web/src/features/rsvp/meals-page.tsx`. |

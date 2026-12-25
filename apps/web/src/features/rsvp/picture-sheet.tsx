@@ -15,6 +15,8 @@ export interface PictureSheetProps {
   /** Another drawing than the place's: the peacock of the thank you (Rsvp-7-Done). */
   readonly picture?: ArtName | undefined;
   readonly headingId: string;
+  /** Over the picture, on the right: the language switch of the invitation. */
+  readonly corner?: ReactNode;
   /** centre: an invitation. start: something to read. */
   readonly align?: "center" | "start" | undefined;
   readonly children: ReactNode;
@@ -27,13 +29,14 @@ export interface PictureSheetProps {
  *   <PictureSheet city="Udaipur" headingId="rsvp-welcome">…</PictureSheet>
  */
 export function PictureSheet(props: PictureSheetProps) {
-  const { city, headingId, align = "center", children } = props;
+  const { city, headingId, corner, align = "center", children } = props;
   const { picture = city === undefined ? "lake-nomoon" : artOf(city) } = props;
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       <div className="on-night relative h-96 shrink-0 overflow-hidden bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-112">
         <Artwork name={picture} lazy={false} className="size-full lg:object-bottom" />
         <Artwork name="toran" lazy={false} className="absolute inset-x-0 top-0 h-18 w-full" />
+        {corner ? <div className="absolute right-4.5 top-20">{corner}</div> : null}
       </div>
       <section
         aria-labelledby={headingId}

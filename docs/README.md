@@ -36,6 +36,8 @@ The package has two parts. Part A is written for AMPM and needs no technical bac
 | B8 | [architecture.md](architecture.md) | Technology, hosting, security, backups, maintenance, integration plan |
 | B9 | [test-cases.md](test-cases.md) | 36 acceptance criteria, 208 tests, phase exit packs, test data |
 
+For AMPM to read before a guest does: [guest-pages-hindi.md](guest-pages-hindi.md), every line of the guest pages in English and Hindi, made from the code by the website's tests (D-371).
+
 The milestone schedule and cost estimate are Part A11, the build plan (version 0.1, 26 October 2026), drafted on the proposed defaults with a decision calendar; its capacity and commercial assumptions wait on the developer's planning inputs in [docs/planning/risk-questions.md](planning/risk-questions.md). The delivery model is one developer building with Claude Code (CLAUDE.md, decision D-012).
 
 ## How the identifiers work

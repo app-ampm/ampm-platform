@@ -20,6 +20,8 @@ export interface FailureWords {
   readonly network: string;
   readonly unexpected: string;
   readonly tooMany: string;
+  /** The API's words in the page's language; without it they are shown as they come. */
+  readonly said?: ((message: string) => string) | undefined;
 }
 
 /** The words core's error helpers fall back to when the API has nothing more specific to say. */
@@ -30,9 +32,12 @@ const BARE_MESSAGES: ReadonlySet<string> = new Set([
   errors.internal().message,
 ]);
 
+/** What the API said, in the page's language. */
+const saidBy = (message: string, { said }: FailureWords): string => said?.(message) ?? message;
+
 /** The API's words, or the page's when the API's are bare. */
 function wordsOf(error: AppError, words: FailureWords): string {
-  if (!BARE_MESSAGES.has(error.message)) return error.message;
+  if (!BARE_MESSAGES.has(error.message)) return saidBy(error.message, words);
   return error.code === "rate_limited" ? words.tooMany : words.unexpected;
 }
 
@@ -52,6 +57,6 @@ export function callRefusalOf(error: unknown, words: FailureWords): CallRefusal 
     return { kind: "wait", message: wordsOf(error, words), seconds: error.retryAfterSeconds };
   const field = error.details?.find((detail) => detail.path !== undefined && detail.path !== "");
   if (error.code === "validation_failed" && field?.path !== undefined)
-    return { kind: "field", field: field.path, message: field.message };
+    return { kind: "field", field: field.path, message: saidBy(field.message, words) };
   return { kind: "message", message: wordsOf(error, words) };
 }

@@ -1097,25 +1097,25 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end visual, P1, Phase 1 (public, portal) and 3 (guest), automated.
 - **Steps.** Render PUB-01, PUB-06, CP-01, CP-05, CP-20, CP-24, CP-31, TW-01, TW-32, TW-36, GR-01, GR-03 at 1280, 1024 and 375 pixels wide.
 - **Expected.** No horizontal scrolling; regions stack in the specified order; bottom tabs replace the rail below 768 pixels; tables become cards; touch targets at least 44 pixels.
-- **References.** W-3 (Q1); wireframes §1 conventions.
+- **References.** W-3 (Q1); wireframes §1 conventions. For the guest pages, in both languages, automated in `apps/web/e2e/rsvp-widths.spec.ts` (D-371); nothing scrolls sideways and nothing to press is under 44 pixels.
 
 #### AC-16.2 Automated accessibility checks
 - **Type and priority.** Accessibility, P1, Phase 1 and 3, automated (axe-core).
 - **Steps.** Run axe on every CP, GR and PUB screen in the seed.
 - **Expected.** No WCAG 2.1 AA violations; status chips carry text; images have alternatives; colour contrast passes.
-- **References.** T-12.
+- **References.** T-12. For the guest pages in both languages, at the three widths of AC-16.1, automated in `apps/web/e2e/rsvp-widths.spec.ts` (D-371).
 
 #### AC-16.3 Keyboard and screen-reader pass of the guest wizard
 - **Type and priority.** Accessibility, P1, Phase 3, manual.
 - **Steps.** Complete GR-01 to GR-07 with keyboard only, then with a screen reader on a phone.
 - **Expected.** Every control reachable and labelled; progress announced; errors announced with the field name.
-- **References.** W-6.
+- **References.** W-6. The keyboard is automated in `apps/web/e2e/rsvp-keyboard.spec.ts` (D-371); the walk with a screen reader on a phone is still to be done by hand.
 
 #### AC-16.4 Language switch
 - **Type and priority.** End to end, P3, Phase 3, automated.
 - **Steps.** Switch the guest portal to the second language.
 - **Expected.** All wizard strings come from the translation layer; untranslated keys fall back to English and are reported.
-- **References.** T-8 (Q16).
+- **References.** T-8 (Q16); D-371. Automated in `apps/web/src/features/rsvp/rsvp-copy.test.ts` and `language-switch.test.tsx`, and a whole reply in Hindi in `apps/web/e2e/rsvp-widths.spec.ts`. AMPM reads the Hindi on [guest-pages-hindi.md](guest-pages-hindi.md).
 
 ### AC-17 Secure authentication (SPEC §10; A-13; U-9)
 

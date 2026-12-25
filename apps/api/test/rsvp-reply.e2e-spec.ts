@@ -2,6 +2,7 @@ import {
   type GuestHelpItem,
   type HouseholdReplies,
   RSVP_NOTICE_VERSION,
+  RSVP_NOTICES,
   type RsvpHousehold,
 } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -213,6 +214,14 @@ describe("A guest's reply (e2e)", () => {
     const res = await on.send(mine.session, on.replyOf(theirs.household));
     expect([res.status, res.body.error.details[0].message]).toEqual([409, "changed"]);
     expect(await on.repliesOf(theirs.household)).toEqual([]);
+  });
+
+  it("AC-27.1: keeps that the notice was on the page in Hindi", async () => {
+    const { household, session } = await on.opened({ language: "hi" });
+    const { version } = RSVP_NOTICES.hi;
+    const res = await on.send(session, on.replyOf(household, { noticeVersion: version }));
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(await on.repliesOf(household)).toMatchObject([{ noticeVersion: version }]);
   });
 
   it("AC-27.1: is refused with an older privacy notice", async () => {

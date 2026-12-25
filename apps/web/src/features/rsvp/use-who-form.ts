@@ -4,6 +4,7 @@ import type { RsvpNotUsRequestInput } from "@ampm/core";
 
 import { useBotCheck } from "@/components/bot-check/use-bot-check";
 
+import { useRsvpCopy } from "./rsvp-copy";
 import { useRsvpSite } from "./rsvp-provider";
 import { useRefused } from "./use-refused";
 import { WHO_FIELDS, whoStep } from "./who.form";
@@ -21,6 +22,7 @@ export type SendWho = (claim: RsvpNotUsRequestInput, onError: (error: unknown) =
  *   const form = useWhoForm(RSVP_FIND_ACTION, (claim, onError) => find.mutate({ token, ...claim }, { onError }));
  */
 export function useWhoForm(action: string, send: SendWho) {
+  const { said } = useRsvpCopy();
   const { draft, siteKey } = useRsvpSite();
   const botCheck = useBotCheck(siteKey, { action, theme: "light" });
   const { refused, onError, setErrors } = useRefused(WHO_FIELDS);
@@ -30,8 +32,11 @@ export function useWhoForm(action: string, send: SendWho) {
     // Enter in a field, before the check has passed.
     if (botCheck.token === null) return;
     const step = whoStep(draft.who, botCheck.token);
-    setErrors(step.kind === "invalid" ? step.errors : {});
-    if (step.kind === "invalid") return;
+    if (step.kind === "invalid") {
+      const named = Object.entries(step.errors).map(([field, words]) => [field, said(words)]);
+      return setErrors(Object.fromEntries(named));
+    }
+    setErrors({});
     botCheck.reset();
     send(step.claim, onError);
   };

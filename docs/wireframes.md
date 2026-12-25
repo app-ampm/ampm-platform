@@ -1544,6 +1544,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Rules.** Nothing is shown before the token is validated; no other household is ever named.
 **As decided (2a, D-364).** The page shows the wedding's name, dates, place and hotel, and the household's name only after the link, or the guest's name and number, has led to it. A guest on a side's or the wedding's link gives their name and phone number here. Anybody not found reads that AMPM will confirm the invitation, in the same words whatever the reason.
 **As built (2c, D-367).** `/rsvp`, from the board Rsvp-1-Welcome: the greeting, the couple's name, which side invites, the place and the days, the last day to answer, one button, the privacy notice to open before anything is given, and the RSVP team's number. The secret leaves the address bar at once and stays with the tab. The notice's line says who sees the reply (AMPM's team, and the family who is coming), not the board's "Only the RSVP team sees your answers", which isn't so. Whoever said already that the household is theirs goes on where they were. Hindi comes with 2f.
+**As built (2f, D-371).** English and Hindi, by the switch the board has over the picture. The page starts in Hindi for a household the team knows to read it, on its own link, and in a browser set to Hindi; what the guest presses goes before both and stays in the tab. It holds for every page of the reply, the privacy notice, dates and times, and whatever is refused. The programme's PDF and the calendar file stay in English.
 **Phase and references.** 3 · A-7, P-4, W-6, W-13 (Q7, Q17).
 
 ```text
@@ -1664,6 +1665,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Rules.** No wedding, household or guest data is shown for an invalid token beyond the project name for expired links.
 **As decided (2a, D-364).** A link that no longer opens says whom to ring and names no wedding, also when it has expired; the form for a new link leaves a request on TW-57.
 **As built (2c, D-367).** From the board Rsvp-Problem, on `/rsvp` and wherever a link stops while a page is open. A link that was replaced or is too old offers "Get a new link", which asks for a name and a number and tells the RSVP team; the team sends it, so the button does not name WhatsApp. A wedding that is over, and a link AMPM knows nothing of, show only whom to ring.
+**As built (2f, D-371).** The other language is offered in its own words at the foot ("हिन्दी में पढ़ें"), here and where there is no link.
 **Phase and references.** 3 · P-4.
 
 ### GR-09 Support request

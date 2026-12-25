@@ -1,6 +1,12 @@
-import { spokenTime, type RsvpWedding } from "@ampm/core";
+import type { RsvpWedding } from "@ampm/core";
 
 /* Days and times as the guest pages say them. A day is a calendar day ("2027-02-12"), the same in every time zone. */
+
+/** How a language says a day and a time: `RsvpCopy` is one. */
+export interface DayWords {
+  readonly locale: string;
+  readonly time: (clock: string) => string;
+}
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`);
 
@@ -34,21 +40,23 @@ export const longDay = (date: string, locale: string): string =>
 export const shortDay = (date: string, locale: string): string =>
   `${formatter(locale, { weekday: "short" }).format(day(date))} ${day(date).getUTCDate()}`;
 
-/** "4 pm"; null while it is to come. */
-export const shortTime = (startTime: string | null): string | null =>
-  startTime === null ? null : spokenTime(startTime);
+/** "4 pm", or "शाम 4 बजे"; null while it is to come. */
+export const shortTime = (startTime: string | null, { time }: DayWords): string | null =>
+  startTime === null ? null : time(startTime);
 
 /**
  * When a function starts, as short as a column's head: "Fri 12, 4 pm"; the day alone while its time is to come.
  *
  * @example
- * dayAndTime({ date: "2027-02-12", startTime: "16:00" }, "en-IN"); // "Fri 12, 4 pm"
+ * dayAndTime({ date: "2027-02-12", startTime: "16:00" }, copy); // "Fri 12, 4 pm"
  */
 export function dayAndTime(
   { date, startTime }: { readonly date: string; readonly startTime: string | null },
-  locale: string,
+  words: DayWords,
 ): string {
-  return [shortDay(date, locale), shortTime(startTime)].filter((part) => part !== null).join(", ");
+  return [shortDay(date, words.locale), shortTime(startTime, words)]
+    .filter((part) => part !== null)
+    .join(", ");
 }
 
 /** "Raj Niwas Palace, Udaipur", or as much of it as is known. */

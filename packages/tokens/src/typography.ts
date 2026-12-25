@@ -53,6 +53,8 @@ export const webFontVariables = {
   quote: "--font-quote",
   sans: "--font-sans",
   devanagari: "--font-devanagari",
+  /** Noto Sans Devanagari, on the site alone: what Manrope cannot draw, on the guest pages in Hindi (D-371). */
+  hindi: "--font-hindi",
 } as const;
 
 /** Which typeface each family uses on the web (the weight comes from the `font-*` weight class). */
@@ -67,6 +69,15 @@ export const webFontFamilyTypeface = {
   devanagari: "devanagari",
   mono: "sans",
 } as const satisfies Record<keyof typeof fontFamily, keyof typeof webFontVariables>;
+
+/**
+ * What draws the letters a typeface has none of, on the web: Hindi beside Manrope in a sentence, and Rozha One's own
+ * Devanagari, which next/font serves as a file of its own, in a headline.
+ */
+export const webScriptFallback = {
+  sans: "hindi",
+  display: "devanagari",
+} as const satisfies Partial<Record<keyof typeof webFontVariables, keyof typeof webFontVariables>>;
 
 /**
  * `text-*`: font size with its line height, both in rem (Festival Night §2). From `2xl` up they are Rozha

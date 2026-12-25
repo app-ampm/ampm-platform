@@ -12,7 +12,7 @@ import { shortDay, shortTime } from "./rsvp-format";
  *   <DayArches functions={coming} />
  */
 export function DayArches({ functions }: { readonly functions: readonly RsvpFunction[] }) {
-  const { locale } = useRsvpCopy();
+  const copy = useRsvpCopy();
   return (
     <ul className="grid w-full grid-cols-4 gap-2">
       {functions.map((fn) => (
@@ -24,7 +24,7 @@ export function DayArches({ functions }: { readonly functions: readonly RsvpFunc
           )}
         >
           <ArchShape width={92} height={142} className="absolute inset-0 size-full fill-surface" />
-          {[shortDay(fn.date, locale), shortTime(fn.startTime)]
+          {[shortDay(fn.date, copy.locale), shortTime(fn.startTime, copy)]
             .filter((line) => line !== null)
             .map((line) => (
               <span

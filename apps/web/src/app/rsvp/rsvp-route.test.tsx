@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import RsvpMissing, * as missing from "./[...missing]/page";
 import * as coming from "./coming/page";
 import * as household from "./household/page";
+import RsvpError from "./error";
 import RsvpLayout, { metadata } from "./layout";
 import * as meals from "./meals/page";
 import NotFound from "./not-found";
@@ -42,5 +43,13 @@ describe("/rsvp routes", () => {
     const html = renderToStaticMarkup(<NotFound />);
     expect(html).toContain('href="/rsvp"');
     expect(html).toContain("That page isn’t here");
+  });
+
+  it("say what happened in their own words when one fails, and lead back to the invitation", () => {
+    const secret = new Error("connect ECONNREFUSED 10.0.0.3:5432");
+    const html = renderToStaticMarkup(<RsvpError error={secret} retry={() => undefined} />);
+    expect(html).toContain("Something went wrong on our side");
+    expect(html).toContain('href="/rsvp"');
+    expect(html).not.toContain("ECONNREFUSED");
   });
 });

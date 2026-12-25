@@ -4,6 +4,7 @@ import { normaliseHotelPhone } from "../hotel-phone";
 import { isoDateTime, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
 import { dietaryPreference, guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } from "./guests";
+import { householdLanguage } from "./households";
 
 /*
  * What a guest's page sends to `/rsvp` and gets back (GR-01, GR-02 and GR-08, D-364). A guest never signs in: the
@@ -59,6 +60,8 @@ export const rsvpOpenAnswer = z
     state: rsvpLinkState,
     scope: guestLinkScope.nullable(),
     side: guestLinkSide.nullable(),
+    /** What the household reads, on a link of its own; a link that many hold has none. */
+    language: householdLanguage.nullable(),
     wedding: rsvpWedding.nullable(),
     contact: rsvpContact.nullable(),
   })
@@ -76,12 +79,13 @@ const phone = z
     return z.NEVER;
   });
 
-const NAME_REFUSAL = "Enter your name";
+export const RSVP_NAME_REFUSAL = "Enter your name";
+export const RSVP_LONG_NAME_REFUSAL = "Use a shorter name";
 const whoTheyAre = {
   name: storableText()
-    .max(RSVP_NAME_MAX, "Use a shorter name")
+    .max(RSVP_NAME_MAX, RSVP_LONG_NAME_REFUSAL)
     // A name is compared by its letters, so one without any would be the same as every other such.
-    .regex(/\p{L}/u, NAME_REFUSAL),
+    .regex(/\p{L}/u, RSVP_NAME_REFUSAL),
   phone,
 };
 const botToken = z.string().max(4096).optional();

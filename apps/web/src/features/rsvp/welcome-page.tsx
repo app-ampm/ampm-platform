@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useStartRsvp } from "@ampm/api-client";
-import { RSVP_NOTICE } from "@ampm/core";
+import { RSVP_NOTICES } from "@ampm/core";
 import { cn, textStyles } from "@ampm/ui/styles";
 
 import { NoticeDisclosure } from "@/components/form/notice-disclosure";
@@ -11,10 +11,12 @@ import { WaitButton } from "@/components/form/wait-button";
 
 import { HelpLink } from "./contact-card";
 import type { OpenInvitation } from "./flow";
+import { LanguageSwitch } from "./language-switch";
 import { PictureSheet } from "./picture-sheet";
 import { useRsvpCopy } from "./rsvp-copy";
 import { longDay, placeOf, weddingDays } from "./rsvp-format";
 import { RsvpGate } from "./rsvp-gate";
+import { useRsvpLanguage } from "./rsvp-language";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES } from "./rsvp-routes";
@@ -79,12 +81,13 @@ function Invitation({ side, wedding }: OpenInvitation) {
 
 function Welcome({ invitation }: { readonly invitation: OpenInvitation }) {
   const { welcome, errors } = useRsvpCopy();
+  const { language } = useRsvpLanguage();
   const { state } = useRsvpSite().flow;
   const { reply, isOpening, notice } = useReply(invitation);
   // Why the guest is back here (their session ended), until something newer is said.
   const said = notice ?? (state.notice === null ? null : { message: state.notice, retryAt: null });
   return (
-    <PictureSheet city={invitation.wedding.city} headingId={HEADING}>
+    <PictureSheet city={invitation.wedding.city} headingId={HEADING} corner={<LanguageSwitch />}>
       <Invitation {...invitation} />
       {said ? <NoticeCard notice={said} /> : null}
       <WaitButton
@@ -99,7 +102,7 @@ function Welcome({ invitation }: { readonly invitation: OpenInvitation }) {
         {welcome.private}
       </p>
       <div className="w-full">
-        <NoticeDisclosure summary={welcome.notice} parts={RSVP_NOTICE} />
+        <NoticeDisclosure summary={welcome.notice} parts={RSVP_NOTICES[language].parts} />
       </div>
       <HelpLink contact={invitation.contact} />
     </PictureSheet>
