@@ -65,7 +65,7 @@ export type { ComparedCourse, ComparedDish, ComparedMenu, DishChange } from "./m
 export { eating, platesSince } from "./plate-changes";
 export * from "./room-nights";
 export * from "./room-cover";
-export * from "./trips";
+export * from "./guest-travel";
 export type { PlateChange } from "./plate-changes";
 export {
   unconfirmedWorks,

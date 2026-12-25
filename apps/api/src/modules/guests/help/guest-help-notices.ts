@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { NoticeSender } from "../../admin/notification/notice-sender.js";
 import { StaffAlertRecipients } from "../../admin/notification/staff-alert-recipients.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
+import { whoHears } from "../../projects/who-hears.js";
 
 const FAILURE = "guests.notice_failed";
 const HOUR_MS = 60 * 60 * 1000;
@@ -42,10 +43,8 @@ export class GuestHelpNotices {
         this.records.teamsOf([projectId]),
         this.staff.ids(["RG"]),
       ]);
-      const answering = seats.filter(({ id }) => rsvpTeam.includes(id));
-      const heard = answering.length > 0 ? answering : seats.filter(({ isLead }) => isLead);
-      const ids = [...new Set(heard.map(({ id }) => id))];
-      return this.sender.notToldSince(ids, key, projectId, new Date(Date.now() - HOUR_MS));
+      const heard = whoHears(seats, rsvpTeam);
+      return this.sender.notToldSince(heard, key, projectId, new Date(Date.now() - HOUR_MS));
     };
     const wedding = { entityType: "wedding_project", entityId: projectId };
     await this.sender.tell(who, key, wedding, FAILURE);

@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { NoticeSender } from "../../admin/notification/notice-sender.js";
 import { StaffAlertRecipients } from "../../admin/notification/staff-alert-recipients.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
+import { whoHears } from "../../projects/who-hears.js";
 
 const KEY = "rooms.look_again";
 const FAILURE = "rooms.notice_failed";
@@ -41,8 +42,6 @@ export class RoomingNotices {
       this.records.teamsOf([projectId]),
       this.staff.ids(["HL"]),
     ]);
-    const theirs = seats.filter(({ id }) => team.includes(id));
-    const heard = theirs.length > 0 ? theirs : seats.filter(({ isLead }) => isLead);
-    return [...new Set(heard.map(({ id }) => id))];
+    return whoHears(seats, team);
   }
 }

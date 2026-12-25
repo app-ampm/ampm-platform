@@ -276,6 +276,9 @@ export async function removeTestGuests(
   await prisma.guestFunctionAttendance.deleteMany({ where: { guest: { project } } });
   await prisma.roomAllocationOccupant.deleteMany({ where: { room: { project } } });
   await prisma.householdStay.deleteMany({ where: { project } });
+  await prisma.transferPassenger.deleteMany({ where: { ride: { project } } });
+  await prisma.transfer.deleteMany({ where: { project } });
+  await prisma.vehicle.deleteMany({ where: { project } });
   await prisma.travelSegmentGuest.deleteMany({ where: { segment: { project } } });
   await prisma.travelSegment.deleteMany({ where: { project } });
   await prisma.guest.deleteMany({ where: { project } });

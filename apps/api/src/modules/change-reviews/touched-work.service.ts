@@ -12,6 +12,7 @@ import { MenusRepository } from "../menus/menus.repository.js";
 import { RoomingRepository } from "../rooms/board/rooming.repository.js";
 import { RoomBlocksRepository } from "../rooms/room-blocks.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
+import { RidesRepository } from "../travel/cars/rides.repository.js";
 import { TravelRepository } from "../travel/travel.repository.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
 import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
@@ -52,6 +53,7 @@ export class TouchedWorkFinder {
     private readonly rooms: RoomBlocksRepository,
     private readonly rooming: RoomingRepository,
     private readonly travel: TravelRepository,
+    private readonly rides: RidesRepository,
   ) {}
 
   async of(
@@ -111,6 +113,7 @@ export class TouchedWorkFinder {
       ...(await this.heldRooms(projectId, tx)),
       ...(await this.roomsGivenOut(projectId, tx)),
       ...(await this.plannedTravel(projectId, tx)),
+      ...(await this.plannedRides(projectId, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -228,6 +231,18 @@ export class TouchedWorkFinder {
     return rows.map(({ journeys, createdBy }) => ({
       ownerId: createdBy,
       title: `Travel: ${journeys} ${journeys === 1 ? "journey" : "journeys"} of guests`,
+    }));
+  }
+
+  /** Its cars go out on the days and to the place there were. */
+  private async plannedRides(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.rides.standing(projectId, tx);
+    return rows.map(({ rides, createdBy }) => ({
+      ownerId: createdBy,
+      title: `Cars: ${rides} ${rides === 1 ? "ride" : "rides"} for guests`,
     }));
   }
 

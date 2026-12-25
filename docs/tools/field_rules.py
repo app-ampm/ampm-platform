@@ -1405,21 +1405,31 @@ TABLES["travel_segment_guests"] = T(
     guest_id=F(validation="a guest of the same household, not taken off the list"),
 )
 TABLES["vehicles"] = T(
-    "Pre-production", "HL (a); SA", "INTERNAL", required=["project_id", "vehicle_type", "seat_capacity", "status"],
-    seat_capacity=F(validation="integer, 1 or more", automation="Passenger count validated against it"),
-    driver_phone=F(visibility="RESTRICTED-CONTACT"),
-    registration_number=F(validation="vehicle registration format"),
+    "Guest operations", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "name", "seat_capacity"],
+    assumptions="D-388", note="marked deleted once it has no ride left",
+    name=F(validation="string, 1 to 40 characters, no other car of the wedding with that name"),
+    seat_capacity=F(validation="integer, 1 to 60, for guests; never fewer than the people of one of its rides"),
+    registration_number=F(validation="string, up to 20 characters", automation="Kept in capitals"),
+    driver_name=F(validation="string, up to 80 characters"),
+    driver_phone=F(validation="a full phone number, kept in E.164", visibility="RESTRICTED-CONTACT", automation="Sent only to those who may change the cars; the audit log keeps only that there is one"),
 )
 TABLES["transfers"] = T(
-    "Pre-production", "HL (a); SA", "INTERNAL", required=["project_id", "transfer_type", "pickup_location", "drop_location", "scheduled_at", "status"],
-    scheduled_at=F(editor="HL (a)", required="At creation"),
-    actual_departure_at=F(editor="HL (a) on the day"), actual_arrival_at=F(editor="HL (a) on the day"),
-    status=F(automation="Per §7; changes notify hospitality and RSVP staff (SPEC §8)"),
-    coordinator_user_id=F(editor="HL (a)"),
+    "Guest operations", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "vehicle_id", "direction", "transfer_date", "transfer_time", "duration_minutes"],
+    assumptions="D-388", note="one time a car goes out; called off, or with nobody in it any more, it is marked deleted",
+    vehicle_id=F(validation="a car of the same wedding, not out on another ride then"),
+    direction=F(validation="arrival or departure"),
+    transfer_date=F(validation="date"),
+    transfer_time=F(validation="a time of the day, HH:MM, on the wedding's clock", automation="When the car is there for its guests"),
+    duration_minutes=F(validation="integer, 15 to 720", automation="How long the car is away, so that it is not planned twice"),
+    notes=F(validation="string, up to 300 characters", automation="The audit log keeps only that there is one"),
 )
 TABLES["transfer_passengers"] = T(
-    "Pre-production", "HL (a); SA", "INTERNAL; the guest sees the own pickup time", required=["transfer_id", "guest_id", "status"],
-    note="passengers never exceed the vehicle seat_capacity",
+    "Guest operations", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "transfer_id", "guest_id"],
+    assumptions="D-388", note="never more than the car has seats, a baby taking none; a guest is in one car each way",
+    guest_id=F(validation="a guest of the same wedding, not taken off the list when the ride is saved"),
+    planned_date=F(editor="System", automation="The day of their journey when the ride was saved; another one now flags the seat"),
+    planned_time=F(editor="System", automation="The same for its time"),
+    change_told_at=F(editor="System", automation="When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled"),
 )
 TABLES["guest_departures"] = T(
     "Live / closure", "HL (a); RG (a); SA", "INTERNAL", required=["project_id", "guest_id", "departure_confirmed"],

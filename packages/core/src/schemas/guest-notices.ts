@@ -1,6 +1,6 @@
 import { say, type StaffNotice } from "./staff-notice";
 
-/** What the team is told of a wedding's guests (D-364) and of the rooms held for them (D-382), by template key. No guest is named: the app does that. */
+/** What the team is told of a wedding's guests (D-364), of the rooms held for them (D-382) and of the cars that meet them (D-388), by template key. No guest is named: the app does that. */
 export const GUEST_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   "guest.asked": say(
     "A guest needs the RSVP team",
@@ -30,6 +30,12 @@ export const GUEST_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "Rooms need another look",
     "Somebody with a room no longer comes, or a confirmed room was changed. Open the rooms to put it right.",
     "rooming",
+    "beside",
+  ),
+  "travel.look_again": say(
+    "A pickup needs another look",
+    "Somebody with a seat in a car no longer comes, or travels at another time. Open the travel page to put it right.",
+    "travel",
     "beside",
   ),
 };

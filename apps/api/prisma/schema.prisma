@@ -721,6 +721,8 @@ model WeddingProject {
   roomingLists      RoomingList[]
   householdStays    HouseholdStay[]
   travelSegments    TravelSegment[]
+  vehicles          Vehicle[]
+  transfers         Transfer[]
   roomBlocks        RoomBlock[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -5114,6 +5116,7 @@ model Guest {
   attendance GuestFunctionAttendance[]
   sleepsIn   RoomAllocationOccupant[]
   travels    TravelSegmentGuest[]
+  rides      TransferPassenger[]
   messages   InvitationRecipient[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
@@ -6033,4 +6036,95 @@ model TravelSegmentGuest {
   @@index([guestId, projectId])
   @@index([deletedAt])
   @@map("travel_segment_guests")
+}
+
+/// One of a wedding's cars, with the driver that comes with it.
+model Vehicle {
+  id                 String  @id @default(uuid(7)) @db.Uuid
+  projectId          String  @map("project_id") @db.Uuid
+  /// What the team calls it: "Van 3".
+  name               String  @db.VarChar(40)
+  /// For guests, without the driver's.
+  seatCapacity       Int     @map("seat_capacity") @db.SmallInt
+  registrationNumber String? @map("registration_number") @db.VarChar(20)
+  driverName         String? @map("driver_name") @db.VarChar(80)
+  /// RESTRICTED-CONTACT.
+  driverPhone        String? @map("driver_phone") @db.VarChar(20)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  rides   Transfer[]
+
+  // Raw SQL (20270215000000): one seat at least.
+  // The pair a ride names to show that both are of one wedding.
+  @@unique([id, projectId])
+  @@index([projectId])
+  @@index([deletedAt])
+  @@map("vehicles")
+}
+
+/// A ride of a car: when it is there for its guests, on the clock where the wedding is, and how long it is away.
+model Transfer {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  projectId       String          @map("project_id") @db.Uuid
+  vehicleId       String          @map("vehicle_id") @db.Uuid
+  /// `arrival` meets them, `departure` takes them there.
+  direction       TravelDirection
+  transferDate    DateTime        @map("transfer_date") @db.Date
+  transferTime    DateTime        @map("transfer_time") @db.Time(0)
+  durationMinutes Int             @map("duration_minutes") @db.SmallInt
+  notes           String?         @db.VarChar(300)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project    WeddingProject      @relation(fields: [projectId], references: [id])
+  /// The pair, so that a ride is only ever of a car of its own wedding.
+  car        Vehicle             @relation(fields: [vehicleId, projectId], references: [id, projectId], onDelete: Restrict)
+  passengers TransferPassenger[]
+
+  // Raw SQL (20270215000000): it is away for some time. That one car is not out twice at once is kept by the service,
+  // which holds the wedding.
+  @@unique([id, projectId])
+  @@index([projectId, transferDate])
+  @@index([vehicleId, projectId])
+  @@index([deletedAt])
+  @@map("transfers")
+}
+
+/// Somebody in a car. That nobody is in two that go the same way is kept by the service, which holds the wedding.
+model TransferPassenger {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @map("project_id") @db.Uuid
+  transferId   String    @map("transfer_id") @db.Uuid
+  guestId      String    @map("guest_id") @db.Uuid
+  /// The day and the time of their journey when the car was planned for it; null while they were on none.
+  plannedDate  DateTime? @map("planned_date") @db.Date
+  plannedTime  DateTime? @map("planned_time") @db.Time(0)
+  /// When the hospitality team was told that they no longer come, or travel otherwise; null again once that is settled.
+  changeToldAt DateTime? @map("change_told_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so that a guest only ever rides in a car of their own wedding.
+  ride  Transfer @relation(fields: [transferId, projectId], references: [id, projectId], onDelete: Restrict)
+  guest Guest    @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  @@unique([transferId, guestId])
+  @@index([transferId, projectId])
+  @@index([guestId, projectId])
+  @@index([deletedAt])
+  @@map("transfer_passengers")
 }

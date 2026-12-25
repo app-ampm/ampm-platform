@@ -883,7 +883,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P2, Phase 3, automated.
 - **Steps.** A guest assigned to a transfer cancels their arrival segment.
 - **Expected.** The transfer passenger row flagged; coordinator notified; manifest shows the change.
-- **References.** TW-56.
+- **References.** TW-56; permission-matrix note 35; data-model §13; D-388. As built the seat is flagged at the next read, also when the journey only moves to another day or time or the guest says no, and `travel.rides_changed` tells the hospitality team within five minutes, once until it is settled. Saving the ride settles it. Automated in `apps/api/test/cars.e2e-spec.ts` (AC-11.3).
 
 #### AC-11.4 A reply after the last day to answer reaches the RSVP team
 - **Type and priority.** API integration, P2, Phase 3, automated.

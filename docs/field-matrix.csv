@@ -1259,32 +1259,28 @@ K,travel_segment_guests,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CL
 K,travel_segment_guests,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the journey's and the guest's, so both are of one wedding",RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
 K,travel_segment_guests,Guest operations,travel_segment_id,uuid,FK,,references travel_segments,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
 K,travel_segment_guests,Guest operations,guest_id,uuid,FK,,"a guest of the same household, not taken off the list",RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,—,
-K,vehicles,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,vehicles,Pre-production,project_id,uuid,FK,,references wedding_projects,HL (a); SA,INTERNAL,At creation,—,
-K,vehicles,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,HL (a); SA,INTERNAL,Optional,—,
-K,vehicles,Pre-production,vehicle_type,string,,,"string, up to 255 characters",HL (a); SA,INTERNAL,At creation,—,
-K,vehicles,Pre-production,registration_number,string,,,vehicle registration format,HL (a); SA,INTERNAL,Optional,—,
-K,vehicles,Pre-production,seat_capacity,int,,,"integer, 1 or more",HL (a); SA,INTERNAL,At creation,Passenger count validated against it,
-K,vehicles,Pre-production,driver_name,string,,,"string, up to 255 characters",HL (a); SA,INTERNAL,Optional,—,
-K,vehicles,Pre-production,driver_phone,string,,,"E.164 format, default +91",HL (a); SA,RESTRICTED-CONTACT,Optional,—,
-K,vehicles,Pre-production,status,string,,"planned, available, in_service, released",one of the listed options,HL (a); SA,INTERNAL,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,
-K,transfers,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,transfers,Pre-production,project_id,uuid,FK,,references wedding_projects,HL (a); SA,INTERNAL,At creation,—,
-K,transfers,Pre-production,vehicle_id,uuid,FK,,references vehicles; nullable,HL (a); SA,INTERNAL,Optional,—,
-K,transfers,Pre-production,transfer_type,string,,"airport_pickup, airport_drop, venue_shuttle, other",one of the listed options,HL (a); SA,INTERNAL,At creation,—,
-K,transfers,Pre-production,pickup_location,string,,,"string, up to 255 characters",HL (a); SA,INTERNAL,At creation,—,
-K,transfers,Pre-production,drop_location,string,,,"string, up to 255 characters",HL (a); SA,INTERNAL,At creation,—,
-K,transfers,Pre-production,scheduled_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,At creation,—,
-K,transfers,Pre-production,actual_departure_at,datetime,,,timestamp (UTC),HL (a) on the day,INTERNAL,Optional,—,
-K,transfers,Pre-production,actual_arrival_at,datetime,,,timestamp (UTC),HL (a) on the day,INTERNAL,Optional,—,
-K,transfers,Pre-production,status,string,,"planned, assigned, en_route, completed, cancelled",one of the listed options,HL (a); SA,INTERNAL,At creation,Per §7; changes notify hospitality and RSVP staff (SPEC §8),
-K,transfers,Pre-production,coordinator_user_id,uuid,FK,,references users,HL (a),INTERNAL,Optional,—,
-K,transfers,Pre-production,notes,text,,,"text, up to 10,000 characters",HL (a); SA,INTERNAL,Optional,—,
-K,transfer_passengers,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL; the guest sees the own pickup time,System,—,
-K,transfer_passengers,Pre-production,transfer_id,uuid,FK,,references transfers,HL (a); SA,INTERNAL; the guest sees the own pickup time,At creation,—,
-K,transfer_passengers,Pre-production,guest_id,uuid,FK,,references guests,HL (a); SA,INTERNAL; the guest sees the own pickup time,At creation,—,
-K,transfer_passengers,Pre-production,travel_segment_id,uuid,FK,,references travel_segments; nullable,HL (a); SA,INTERNAL; the guest sees the own pickup time,Optional,—,
-K,transfer_passengers,Pre-production,status,string,,"assigned, boarded, no_show",one of the listed options,HL (a); SA,INTERNAL; the guest sees the own pickup time,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,
+K,vehicles,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-388
+K,vehicles,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,vehicles,Guest operations,name,string,,,"string, 1 to 40 characters, no other car of the wedding with that name",HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,vehicles,Guest operations,seat_capacity,int,,,"integer, 1 to 60, for guests; never fewer than the people of one of its rides",HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,vehicles,Guest operations,registration_number,string,,,"string, up to 20 characters",HL (a); PM (a); SA,INTERNAL,Optional,Kept in capitals,D-388
+K,vehicles,Guest operations,driver_name,string,,,"string, up to 80 characters",HL (a); PM (a); SA,INTERNAL,Optional,—,D-388
+K,vehicles,Guest operations,driver_phone,string,,,"a full phone number, kept in E.164",HL (a); PM (a); SA,RESTRICTED-CONTACT,Optional,Sent only to those who may change the cars; the audit log keeps only that there is one,D-388
+K,transfers,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-388
+K,transfers,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfers,Guest operations,vehicle_id,uuid,FK,,"a car of the same wedding, not out on another ride then",HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfers,Guest operations,direction,string,,"arrival, departure",arrival or departure,HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfers,Guest operations,transfer_date,date,,,date,HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfers,Guest operations,transfer_time,time,,,"a time of the day, HH:MM, on the wedding's clock",HL (a); PM (a); SA,INTERNAL,At creation,When the car is there for its guests,D-388
+K,transfers,Guest operations,duration_minutes,int,,,"integer, 15 to 720",HL (a); PM (a); SA,INTERNAL,At creation,"How long the car is away, so that it is not planned twice",D-388
+K,transfers,Guest operations,notes,string,,,"string, up to 300 characters",HL (a); PM (a); SA,INTERNAL,Optional,The audit log keeps only that there is one,D-388
+K,transfer_passengers,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-388
+K,transfer_passengers,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the ride's and the guest's, so both are of one wedding",HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfer_passengers,Guest operations,transfer_id,uuid,FK,,references transfers,HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfer_passengers,Guest operations,guest_id,uuid,FK,,"a guest of the same wedding, not taken off the list when the ride is saved",HL (a); PM (a); SA,INTERNAL,At creation,—,D-388
+K,transfer_passengers,Guest operations,planned_date,date,,,date; nullable; of their journey when the car was planned,System,INTERNAL,Optional,The day of their journey when the ride was saved; another one now flags the seat,D-388
+K,transfer_passengers,Guest operations,planned_time,time,,,time of day in the project time zone; nullable,System,INTERNAL,Optional,The same for its time,D-388
+K,transfer_passengers,Guest operations,change_told_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled,D-388
 K,guest_departures,Live / closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 K,guest_departures,Live / closure,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); SA,INTERNAL,At creation,—,
 K,guest_departures,Live / closure,guest_id,uuid,FK,,references guests,HL (a); RG (a); SA,INTERNAL,At creation,—,

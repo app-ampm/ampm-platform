@@ -7,6 +7,7 @@ import { ENV, type Env } from "../../../env.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
+import { tellByWedding } from "../../projects/tell-by-wedding.js";
 import { RoomDropsRepository } from "./room-drops.repository.js";
 import { RoomingNotices } from "./rooming-notices.js";
 
@@ -42,17 +43,12 @@ export class RoomDrops implements OnModuleInit {
   async run(now: Date = new Date()): Promise<number> {
     if (!isGuestListOn(await this.config.getFresh("feature.flags"))) return 0;
     await this.drops.forgetReturned();
-    const byWedding = new Map<string, string[]>();
-    for (const { id, projectId } of await this.drops.untold(indiaDate(now))) {
-      byWedding.set(projectId, [...(byWedding.get(projectId) ?? []), id]);
-    }
-    let told = 0;
-    for (const [projectId, ids] of byWedding) {
-      if (!(await this.drops.claim(ids, now))) continue;
-      await this.notices.dropped(projectId);
-      this.logger.info("rooms.people_dropped", { projectId, people: ids.length });
-      told += 1;
-    }
-    return told;
+    return tellByWedding(await this.drops.untold(indiaDate(now)), {
+      claim: (ids) => this.drops.claim(ids, now),
+      tell: async (projectId, people) => {
+        await this.notices.dropped(projectId);
+        this.logger.info("rooms.people_dropped", { projectId, people });
+      },
+    });
   }
 }
