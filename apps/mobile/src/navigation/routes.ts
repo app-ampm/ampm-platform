@@ -11,6 +11,16 @@ export function isOnRoute(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
+/** The longest of the routes the path is on, or null: "/leads/funnel" is a page of Finance, not a lead. */
+export function closestRoute(pathname: string, routes: readonly string[]): string | null {
+  return routes
+    .filter((route) => isOnRoute(pathname, route))
+    .reduce<string | null>(
+      (best, route) => (route.length > (best?.length ?? 0) ? route : best),
+      null,
+    );
+}
+
 /** Staff use the workspace; every other principal the app signs in (client, demo) uses the portal. */
 export function audienceOf(principalType: PrincipalType): Audience {
   return principalType === "staff" ? "staff" : "client";
