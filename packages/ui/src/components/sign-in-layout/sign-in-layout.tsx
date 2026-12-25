@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { useWindowDimensions, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,6 +10,7 @@ import { Text } from "../text";
 import {
   signInColumnStyles,
   signInContentStyles,
+  signInFieldsStyles,
   signInFormSideStyles,
   signInFrameStyles,
   signInTitleStyles,
@@ -60,13 +61,41 @@ function SignInHeading({ title, subtitle, steps, audience }: HeadingProps) {
   );
 }
 
+interface SignInColumnProps extends HeadingProps, Pick<SignInLayoutProps, "children" | "aside"> {
+  /** Round the form, for the page to keep its button above the keyboard. */
+  readonly formRef: RefObject<ComponentRef<typeof View> | null>;
+  /** A part's test ID, after the page's own. */
+  readonly part: (name: string) => string | undefined;
+}
+
+/** The heading, the form and what follows it. */
+function SignInColumn({ children, aside, formRef, part, ...heading }: SignInColumnProps) {
+  const mode = useSignInLayoutMode();
+  return (
+    <View className={signInColumnStyles({ mode })} testID={part("column")}>
+      <SignInHeading {...heading} />
+      {children ? (
+        <View ref={formRef} className={signInFieldsStyles} testID={part("fields")}>
+          {children}
+        </View>
+      ) : null}
+      {aside ? (
+        <Stack gap={3} testID={part("aside")}>
+          {aside}
+        </Stack>
+      ) : null}
+    </View>
+  );
+}
+
 /**
  * The page a person signs in on, laid out once for every sign-in, activation and password screen: a
  * picture, then the title, the form and other ways in. On a phone the form is a sheet rising over the
  * picture: paper for a client, night for the team. From 768 the picture runs across the top, and from
  * 1024 it stands beside the form. The tree is the same at every width, so the form keeps what was typed
  * when a tablet turns or a window is resized. Content that changes with the arrangement (a code's cells)
- * reads `useSignInLayoutMode`.
+ * reads `useSignInLayoutMode`. While somebody types in the form, a phone shows it down to its button above
+ * the keyboard (`Screen`'s `formRef`).
  *
  *   <SignInLayout
  *     audience="client"
@@ -86,12 +115,14 @@ export function SignInLayout({
   aside,
   ...screen
 }: SignInLayoutProps) {
+  const heading = { title, subtitle, steps };
   const mode = useSignInLayoutMode();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const form = useRef<ComponentRef<typeof View>>(null);
   const part = (name: string) => (screen.testID ? `${screen.testID}-${name}` : undefined);
   return (
-    <Screen edges="bleed" contentClassName={signInContentStyles} {...screen}>
+    <Screen edges="bleed" contentClassName={signInContentStyles} formRef={form} {...screen}>
       <View
         className={signInFrameStyles({ mode })}
         // Beside each other, both sides fill at least the window: a measured height, so a style.
@@ -104,15 +135,9 @@ export function SignInLayout({
           style={{ paddingBottom: insets.bottom + spacingPx[mode === "split" ? "12" : "8"] }}
           testID={part("form")}
         >
-          <View className={signInColumnStyles({ mode })} testID={part("column")}>
-            <SignInHeading title={title} subtitle={subtitle} steps={steps} audience={audience} />
+          <SignInColumn {...heading} audience={audience} aside={aside} formRef={form} part={part}>
             {children}
-            {aside ? (
-              <Stack gap={3} testID={part("aside")}>
-                {aside}
-              </Stack>
-            ) : null}
-          </View>
+          </SignInColumn>
         </View>
       </View>
     </Screen>

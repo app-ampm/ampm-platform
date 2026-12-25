@@ -58,6 +58,9 @@ export const signInColumnStyles = variants("w-full gap-5", {
   variants: { mode: { phone: "", band: "max-w-md", split: "max-w-md" } },
 });
 
+/** Round the form itself, which the keyboard leaves in sight down to its button: spaced as the column is. */
+export const signInFieldsStyles = "gap-5";
+
 /** The title: 36 on a phone, 52 for a client and 44 for the team beside the picture. */
 export const signInTitleStyles = variants("", {
   variants: {
