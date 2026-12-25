@@ -32,7 +32,7 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
         "Guest list",
         "Headcount",
         "Guest help",
-        "Links",
+        "Calls and links",
         "Add a household",
         "Import guests",
       ]);

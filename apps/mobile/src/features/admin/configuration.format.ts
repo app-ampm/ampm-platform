@@ -101,6 +101,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "The groups a wedding’s households are sorted into. A household keeps the one it was given.",
   },
+  "guests.reminders": {
+    label: "Reminders to guests",
+    description:
+      "How long AMPM waits before it reminds a home that hasn’t answered, how often, and when somebody calls. A wedding’s own reminders are switched on under its invitations.",
+  },
   "vendors.availability": {
     label: "When a vendor’s dates are old",
     description:

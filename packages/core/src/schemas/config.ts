@@ -5,6 +5,7 @@ import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
 import { familyBudgetPolicy } from "./family-budget-view.js";
+import { guestRemindersPolicy } from "./guest-reminders.js";
 import { guestTiers } from "./guest-settings.js";
 import { largeChangesPolicy } from "./large-changes.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
@@ -276,6 +277,8 @@ export const CONFIG_REGISTRY = {
   "vendors.confirmation": entry(vendorConfirmationPolicy, vendorConfirmationPolicy.parse({})),
   // D-354: the groups a wedding's households are sorted into; a household keeps the name it was given.
   "guests.tiers": entry(guestTiers, { options: ["VIP", "Family", "Friends"] }),
+  // D-375 (U-5): when homes that have not answered are reminded, and when somebody calls them.
+  "guests.reminders": entry(guestRemindersPolicy, guestRemindersPolicy.parse({})),
   // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
   "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
 };

@@ -6,23 +6,27 @@ import { SIDE_WORDS } from "@/features/guests/guests.format";
 
 /* What the team reads about the links guests answer from, and where they are (TW-54, D-364, D-373). */
 
-/** What the page shows: the links many share, those of the households, and the messages that need somebody. */
+/**
+ * What the page shows: whom to call, the links many share, those of the households, and the messages that need somebody;
+ * each with what somebody has to be allowed to read for it.
+ */
 export const LINKS_VIEWS = [
-  { view: "shared", label: "Shared links", isMessages: false },
-  { view: "homes", label: "Household links", isMessages: false },
-  { view: "by-hand", label: "To send by hand", isMessages: true },
-  { view: "failed", label: "Didn’t arrive", isMessages: true },
+  { view: "calls", label: "To call", needs: "calls" },
+  { view: "shared", label: "Shared links", needs: "links" },
+  { view: "homes", label: "Household links", needs: "links" },
+  { view: "by-hand", label: "To send by hand", needs: "messages" },
+  { view: "failed", label: "Didn’t arrive", needs: "messages" },
 ] as const;
 export type LinksView = (typeof LINKS_VIEWS)[number]["view"];
 
 /**
- * The view an address names; the shared links where it names none that is there.
+ * The view an address names; whom to call where it names none that is there.
  *
  * @example
  * linksViewOf("failed"); // "failed"
  */
 export const linksViewOf = (value: string | undefined): LinksView =>
-  LINKS_VIEWS.find(({ view }) => view === value)?.view ?? "shared";
+  LINKS_VIEWS.find(({ view }) => view === value)?.view ?? "calls";
 
 /** A link that more than one household answers from: one for each side, and one for everybody. */
 export interface SharedPlace {

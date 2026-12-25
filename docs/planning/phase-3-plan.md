@@ -109,7 +109,7 @@ Tables: `invitation_batches`, `invitation_recipients`, and a new one for calls.
 |---|---|---|
 | 3a, built | Messages to guests in the API. Email goes out for real. For WhatsApp the team opens the message with its words and link ready and sends it by hand, until AMPM's provider is connected. Nothing is sent between 21:00 and 09:00. (D-372) | AC-28.3, AC-34.4 |
 | 3b, built | Sending an approved invitation in batches, who got it and who did not, and the links page. A household says yes to WhatsApp with its reply, or the team writes it down. (TW-41's sending part, TW-54; D-373) | AC-09.7, the team's half; AC-10.5 on screen |
-| 3c | Reminders by schedule, and the call list with each attempt and its result. (TW-53) | AC-10.10, AC-11.4 (rewritten) |
+| 3c, built | Reminders by a schedule the team switches on, and the call list with each attempt and its result. A home is on the list for a reason worked out each time, and leaves it when it answers. (TW-41, TW-53; D-375) | AC-10.10; AC-11.4 (rewritten, with 2b) |
 | 3d | What the family sees: numbers and approved guest updates, read only. The RSVP report and its export. Guests in the sample wedding for the demo. (CP-31, CP-32, CP-33) | AC-30.1 to AC-30.3 for guests |
 
 ### Module 4 · Menus and the numbers for the hotel

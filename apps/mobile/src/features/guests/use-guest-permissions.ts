@@ -33,6 +33,8 @@ export interface GuestPermissions {
   readonly replies: GuestPartPermission;
   /** Each time a household answered, and who of the team wrote it down. */
   readonly canReadReplyLog: boolean;
+  /** Whom to call, and what came of it (D-375): for whoever reads the replies as they were told. */
+  readonly calls: GuestPartPermission;
   /** The guests who need the team (D-370). */
   readonly help: GuestPartPermission;
   /** The links guests answer from. */
@@ -79,6 +81,10 @@ export function useGuestPermissions(): GuestPermissions {
     notes: part(NOTES),
     replies: part(ATTENDANCE),
     canReadReplyLog: may(`${REPLIES}.read`),
+    calls: {
+      canRead: may(`${REPLIES}.read`),
+      canWrite: may(`${REPLIES}.read`) && may(`${ATTENDANCE}.update`),
+    },
     help: part(HELP),
     links: {
       canRead: may(`${LINKS}.read`),

@@ -1,4 +1,10 @@
-import type { GuestBatch, GuestBatchCheck, GuestMessage, MeResponse } from "@ampm/core";
+import type {
+  GuestBatch,
+  GuestBatchCheck,
+  GuestMessage,
+  GuestReminders,
+  MeResponse,
+} from "@ampm/core";
 
 import type { Route } from "../../test/api";
 import { LINKS } from "../guest-help/guest-help.test-utils";
@@ -118,6 +124,18 @@ export const checkFixture = (overrides: Partial<GuestBatchCheck> = {}): GuestBat
   ...overrides,
 });
 
+export const REMINDERS = `${WEDDING}/guest-reminders`;
+
+/** The reminders of a wedding: off, unless told otherwise. */
+export const remindersFixture = (overrides: Partial<GuestReminders> = {}): GuestReminders => ({
+  invitation: null,
+  hindiInvitation: null,
+  othersRead: null,
+  policy: { everyDays: 7, times: 2, callAfterDays: 2 },
+  next: null,
+  ...overrides,
+});
+
 export const page = (items: readonly unknown[]) => ok({ items, nextCursor: null });
 
 /** Somebody of the wedding's team, with both switches on. */
@@ -138,6 +156,7 @@ export function sendingApi(
     [`${BATCH}/retry`]: () => ok({ homes: 1 }),
     [MESSAGES]: () => page([AT_HAND, messageFixture(), FAILED]),
     [HAND]: (init) => (init?.method === "POST" ? ok(BY_AMAN) : ok(HAND_WORDS)),
+    [REMINDERS]: () => ok(remindersFixture()),
     [LINKS]: () => page([]),
     [KAPOOR]: () => ok(householdFixture()),
     ...routes,

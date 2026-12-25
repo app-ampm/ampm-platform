@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from "react";
 
-import { useMe } from "@ampm/api-client";
+import { useHomesToCall, useMe } from "@ampm/api-client";
+import type { HomesToCallPage } from "@ampm/core";
 import { EmptyState, FilterChip, Screen, ScreenHeader, ScrollRow, Skeleton, Stack } from "@ampm/ui";
 
+import { CallsQueue } from "@/features/guest-calls/calls-queue";
+import { callsTitle } from "@/features/guest-calls/guest-calls.format";
 import { GuestWeddingPick } from "@/features/guests/guest-wedding-pick";
 import { GUESTS_OFF } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
@@ -18,26 +21,29 @@ import { SharedLinks } from "./shared-links";
 const NOT_THEIRS = {
   icon: "lock",
   title: "Not available for your role",
-  description: "The RSVP team, the Project Manager and the Super Admin look after the links.",
+  description:
+    "The RSVP team, the Project Manager and the Super Admin look after the calls and the links.",
 } as const;
 
 interface HeaderProps {
   readonly weddings: GuestWeddings;
   readonly projectId: string | undefined;
   readonly view: LinksView;
+  /** How many homes wait for a call, on the page of those. */
+  readonly counts: HomesToCallPage["counts"] | undefined;
   readonly onView: (view: LinksView) => void;
   readonly onWedding: (projectId: string | null) => void;
 }
 
-/** Whose wedding, and which of its links or messages to look at. */
-function LinksHeader({ weddings, projectId, view, onView, onWedding }: HeaderProps) {
+/** Whose wedding, and what to look at: its calls, its links or its messages. */
+function LinksHeader({ weddings, projectId, view, counts, onView, onWedding }: HeaderProps) {
   const { isWide } = useWindowClass();
-  const { messages } = useGuestPermissions();
-  const views = LINKS_VIEWS.filter(({ isMessages }) => !isMessages || messages.canRead);
+  const may = useGuestPermissions();
+  const views = LINKS_VIEWS.filter(({ needs }) => may[needs].canRead);
   const only = weddings.items.length === 1 ? weddings.items[0]?.name : undefined;
   return (
     <Stack gap={4.5}>
-      <ScreenHeader title="Links" subtitle={only} />
+      <ScreenHeader title={callsTitle(counts)} subtitle={only} />
       <GuestWeddingPick
         weddings={weddings}
         value={projectId ?? null}
@@ -79,12 +85,13 @@ function LinksBody({ projectId, view }: BodyProps) {
       <EmptyState
         icon="heart"
         title="No wedding yet"
-        description="The links show here once you are on a wedding’s team."
+        description="Whom to call and the links show here once you are on a wedding’s team."
         testID="links-no-wedding"
       />
     );
   }
   if (!projectId) return <Skeleton className="h-96 w-full rounded-3xl" testID="links-loading" />;
+  if (view === "calls") return <CallsQueue key={projectId} projectId={projectId} />;
   if (view === "shared") return <SharedLinks key={projectId} projectId={projectId} />;
   if (view === "homes") return <HouseholdLinks key={projectId} projectId={projectId} />;
   const status = view === "failed" ? "failed" : "by_hand";
@@ -100,16 +107,21 @@ export interface GuestLinksScreenProps {
 }
 
 /**
- * TW-54, the links a wedding's guests answer from (Admin-Calls, D-373): those many share, each household's own, and the
- * messages that need somebody. The list of calls to make joins them with slice 3c.
+ * TW-53 and TW-54, a wedding's calls and links (Admin-Calls, D-373, D-375): the homes somebody has to call, the links
+ * many share, each household's own, and the messages that need somebody.
  *
  *   <GuestLinksScreen weddingId={wedding} show={show} tabBar={<AppTabBar />} />
  */
 export function GuestLinksScreen({ weddingId, show, tabBar }: GuestLinksScreenProps) {
   const [view, setView] = useState<LinksView>(() => linksViewOf(show));
-  const { links } = useGuestPermissions();
+  const { links, calls } = useGuestPermissions();
   const weddings = useGuestWeddings();
   const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const isCalls = view === "calls";
+  // The same list the page shows, for how many are on it.
+  const { first } = useHomesToCall(projectId ?? "", "now", {
+    enabled: Boolean(projectId) && calls.canRead && isCalls,
+  });
   return (
     <Screen
       width="wide"
@@ -119,6 +131,7 @@ export function GuestLinksScreen({ weddingId, show, tabBar }: GuestLinksScreenPr
           weddings={weddings}
           projectId={(links.canRead && projectId) || undefined}
           view={view}
+          counts={isCalls ? first?.counts : undefined}
           onView={setView}
           onWedding={choose}
         />

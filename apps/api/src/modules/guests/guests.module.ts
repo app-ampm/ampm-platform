@@ -80,6 +80,7 @@ import { Households } from "./households.service.js";
     GuestAudit,
     HouseholdsRepository,
     HouseholdRepliesRepository,
+    HouseholdRepliesService,
     GuestPrivateRepository,
     GuestSettingsRepository,
   ],
