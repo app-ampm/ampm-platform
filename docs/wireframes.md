@@ -1315,9 +1315,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 
 ### TW-58 Guest import
 **Purpose.** Load a family's spreadsheet into households and guests (GP-22).
-**Who.** RG (a), PM (a), SA; the client uses the same wizard in CP-31. **Template.** T3 wizard.
+**Who.** RG (a), PM (a), SA. The family sends the file and the team brings it in (Q7). **Template.** T3 wizard.
 **Regions.** Template download; upload; column mapping (household, names, side, tier, contacts, functions invited, dietary); validation (duplicates by phone or email within the project flagged, never auto-merged); apply; job status.
 **Fields.** `import_jobs`, `family_groups`, `guests`, `guest_function_attendance`.
+**As built (1d, D-360).** `/guests/import`, in four steps after the board Admin-GuestImport. Choose a file: the family's own Excel or CSV as it is, or an example to send them. Match columns: each column of their file with its first cells and what it is, suggested from its header; an identity column is never taken and has no choice; a column of allergies or of what helps a guest shows nothing and is taken only if the team says so. Whose guests they are is asked in place of the board's switch, because every guest has a side. Fix problems: the cells that cannot be read, put right there, and whoever may be on the list already, left out unless ticked. Add them: what will be added and left out, then one press. Everything is counted again by the server at each change, and nothing is on the list before the last press. A phone app has no file to choose yet, and says to use the website.
 **Phase and references.** 3 · A-7.
 
 ### Vendors

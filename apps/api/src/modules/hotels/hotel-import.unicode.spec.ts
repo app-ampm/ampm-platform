@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { decodeCsv } from "../../common/csv/read-csv.js";
 import { staffPrincipal } from "../../policy/testing/staff-principal.js";
-import { decodeCsv, slugify } from "./hotel-import.js";
+import { slugify } from "./hotel-import.js";
 import { buildImportService, csv, storedHotel } from "./testing/import-service-fixtures.js";
 import { roomRow } from "./testing/subresource-fixtures.js";
 
