@@ -1,3 +1,5 @@
+import { use } from "react";
+
 import { useStaffAccess } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
@@ -13,6 +15,7 @@ import { ChangesPanel } from "@/features/wedding-changes/changes-panel";
 import { WeddingLatePanel } from "@/features/wedding-late/wedding-late-panel";
 import { PaidPanel } from "@/features/wedding-payments/paid-panel";
 import { WeddingDays } from "@/features/wedding-functions/wedding-days";
+import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { stillToSettle, type StillToSettle } from "./still-to-settle";
@@ -21,6 +24,7 @@ import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import { WeddingEnquiries } from "./wedding-enquiries";
 import { HoldPanel, OnHoldBanner } from "./wedding-hold";
 import type { WeddingVerb } from "./wedding-moves";
+import { WeddingPageTiles } from "./wedding-page-tiles";
 import { weddingDays, weddingEditHref, weddingHotelsHref } from "./weddings.format";
 
 interface WeddingProps {
@@ -137,11 +141,17 @@ export interface WeddingOverviewProps extends WeddingProps {
   readonly onMove: (verb: WeddingVerb) => void;
 }
 
+/** The way to its other pages on a phone with the team's new menu, which has no room to list them beside it. */
+function OtherPages({ wedding }: WeddingProps) {
+  const isOnPhone = use(TeamLookContext)?.window.isWide === false;
+  return isOnPhone ? <WeddingPageTiles wedding={wedding} /> : null;
+}
+
 /**
  * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
- * what is with the family, what is late, the large changes somebody has still to look at, its days with their
- * functions, the wedding's facts, what is next to do, its money, its hotel enquiries and the team's notes. Its
- * guests are a list of their own, one press away.
+ * what is with the family, the way to its other pages on a phone, what is late, the large changes somebody has still to
+ * look at, its days with their functions, the wedding's facts, what is next to do, its money, its hotel enquiries and
+ * the team's notes. Its guests are a list of their own, one press away.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */
@@ -151,6 +161,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
       <ToSettle wedding={wedding} />
       <OnHoldBanner wedding={wedding} onMove={onMove} />
       <WithFamilyBand wedding={wedding} onMove={onMove} />
+      <OtherPages wedding={wedding} />
       <WeddingLatePanel wedding={wedding} />
       <ChangesPanel wedding={wedding} />
       <WeddingDays wedding={wedding} />

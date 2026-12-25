@@ -51,8 +51,3 @@ export function PagesFrame({ pathname, children }: PagesFrameProps) {
     </PageGround>
   );
 }
-
-/** The path of a page of the stack, by its route's name: "leads/accounts/index" is "/leads/accounts". */
-export function routePath(name: string): string {
-  return `/${name.replace(/(^|\/)index$/, "")}`;
-}

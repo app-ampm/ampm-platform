@@ -10,16 +10,17 @@ import { AppTabBar } from "./app-tab-bar";
 import { IsInFrontContext } from "./in-front";
 import { navigationTheme } from "./navigation-theme";
 import { useGroundAt } from "./page-ground";
-import { PagesFrame, routePath } from "./pages-frame";
+import { PagesFrame } from "./pages-frame";
+import { routePath } from "./route-path";
 import { ScreenCrash } from "./screen-crash";
 import { TabBarDock } from "./tab-bar-dock";
 import { usePageMotion } from "./use-page-motion";
 
 /** One page of the stack, with the row of its place's pages, told whether it is the one in front. */
-function StackPage({ name, children }: { readonly name: string; readonly children: ReactNode }) {
+function StackPage({ path, children }: { readonly path: string; readonly children: ReactNode }) {
   return (
     <IsInFrontContext value={useIsFocused()}>
-      <PagesFrame pathname={routePath(name)}>{children}</PagesFrame>
+      <PagesFrame pathname={path}>{children}</PagesFrame>
     </IsInFrontContext>
   );
 }
@@ -54,7 +55,7 @@ export function AppStack() {
               ...motionOf(route.key),
             })}
             screenLayout={({ route, children }) => (
-              <StackPage name={route.name}>{children}</StackPage>
+              <StackPage path={routePath(route.name, route.params)}>{children}</StackPage>
             )}
             unstable_screenErrorBoundary={ScreenCrash}
           />

@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
+import { PhotoPlaceholder, Row, sceneFor, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
 
-import { WeddingTabs, type WeddingSection } from "./wedding-tabs";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
+
+import type { WeddingSection } from "./wedding-here";
+import { WeddingTabs } from "./wedding-tabs";
 import { daysToGo, weddingDays, weddingStatus } from "./weddings.format";
 
 /** Where the wedding stands, as a chip. */
@@ -21,7 +24,7 @@ export function underName(wedding: WeddingProjectStaffView): string {
 
 export interface WideWeddingFrameProps {
   readonly wedding: WeddingProjectStaffView;
-  /** The tab that is on. */
+  /** The page that shows, or that what shows is under. */
   readonly section: WeddingSection;
   readonly tabBar: ReactNode;
   readonly onBack: () => void;
@@ -32,29 +35,52 @@ export interface WideWeddingFrameProps {
   readonly testID: string;
 }
 
+type HeadProps = Omit<WideWeddingFrameProps, "children" | "tabBar" | "testID">;
+
+/** The wedding's name with what goes with it; the drawing of its place where no arrow back stands before the name. */
+function WeddingHead({ wedding, onBack, backLabel, actions }: HeadProps) {
+  const isListed = useIsListed(false);
+  const header = (
+    <ScreenHeader
+      title={wedding.name}
+      subtitle={underName(wedding)}
+      onBack={isListed ? undefined : onBack}
+      backLabel={backLabel}
+      badge={<WeddingChip wedding={wedding} />}
+      actions={actions}
+      className="flex-1"
+    />
+  );
+  if (!isListed) return header;
+  return (
+    <Row gap={5} align="center">
+      <PhotoPlaceholder
+        scene={sceneFor(wedding.destination?.name)}
+        className="h-20 w-28 shrink-0 rounded-xl"
+      />
+      {header}
+    </Row>
+  );
+}
+
 /**
- * The head of every page of a wedding from 768 up (Admin-Wedding, Admin-Function): whose it is, how far off,
- * where it stands and its tabs, over what the page holds.
+ * The head of every page of a wedding from 768 up (Admin-Wedding, Admin-Function): whose it is, how far off and
+ * where it stands, over what the page holds. The old menu's tabs are under it; the team's new menu lists the
+ * wedding's pages itself.
  *
  *   <WideWeddingFrame wedding={wedding} section="people" onBack={back} backLabel="Back to weddings" …>
  */
 export function WideWeddingFrame(props: WideWeddingFrameProps) {
-  const { wedding, section, tabBar, onBack, backLabel, actions, children, testID } = props;
+  const { tabBar, children, testID, ...head } = props;
+  const hasTabs = use(TeamLookContext) === null;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
         <Stack gap={4}>
-          <ScreenHeader
-            title={wedding.name}
-            subtitle={underName(wedding)}
-            onBack={onBack}
-            backLabel={backLabel}
-            badge={<WeddingChip wedding={wedding} />}
-            actions={actions}
-          />
-          <WeddingTabs wedding={wedding} section={section} />
+          <WeddingHead {...head} />
+          {hasTabs ? <WeddingTabs wedding={head.wedding} section={head.section} /> : null}
         </Stack>
       }
       testID={testID}

@@ -37,7 +37,10 @@ function PageChip({ page, active, onSelect, onLayout, testID }: PageChipProps) {
   );
 }
 
-/** Keeps the chip of the page that shows in the middle of the row, when it is laid out and when it changes. */
+/**
+ * Keeps the chip of the page that shows in the middle of the row: when it is laid out, when it changes, and when the
+ * row gets longer, since a count that comes on one chip pushes the ones after it along.
+ */
 function useOpenChip(activeKey: string, centre: (slot: TabSlot) => void) {
   const [positions] = useState(createTabPositions);
   const slots = useRef(new Map<string, TabSlot>());
@@ -46,12 +49,13 @@ function useOpenChip(activeKey: string, centre: (slot: TabSlot) => void) {
     if (slot) centre(slot);
   }, [activeKey, centre, positions]);
   useEffect(show, [show]);
-  return (key: string, event: LayoutChangeEvent) => {
+  const onChipLayout = (key: string, event: LayoutChangeEvent) => {
     const { x, width } = event.nativeEvent.layout;
     positions.remember(key, event);
     slots.current.set(key, { x, width });
     if (key === activeKey) show();
   };
+  return { show, onChipLayout };
 }
 
 /**
@@ -68,7 +72,7 @@ function useOpenChip(activeKey: string, centre: (slot: TabSlot) => void) {
  */
 export function PageChips({ place, pages, activeKey, onSelect, className, testID }: PageMenuProps) {
   const { scroll, edges, page: turn, row, onViewportLayout, ...strip } = useScrollStrip();
-  const onChipLayout = useOpenChip(activeKey, row.onSelectedFrame);
+  const { show, onChipLayout } = useOpenChip(activeKey, row.onSelectedFrame);
   return (
     <View
       role="navigation"
@@ -89,6 +93,10 @@ export function PageChips({ place, pages, activeKey, onSelect, className, testID
         testID={testID ? `${testID}-row` : undefined}
         onLayout={onViewportLayout}
         {...strip}
+        onContentSizeChange={(length) => {
+          strip.onContentSizeChange(length);
+          show();
+        }}
       >
         {pages.map((page) => (
           <PageChip

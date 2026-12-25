@@ -1,6 +1,8 @@
 import type { StaffAccessSource } from "@ampm/api-client";
 import type { Href } from "expo-router";
 
+import { weddingHere, type WeddingHere } from "@/features/weddings/wedding-here";
+
 import { ADMIN_CONSOLE } from "./staff-area-list";
 import { hasAdminConsole } from "./staff-areas";
 import type { PlacePage, StaffPlace } from "./staff-place-list";
@@ -27,6 +29,8 @@ export interface TeamMenu {
   readonly shape: PagesShape;
   /** The pages that show, in that shape. */
   readonly pages: readonly PlacePage[];
+  /** The wedding the path is in, if it is in one: its own pages take the place of these, in the same shape. */
+  readonly wedding: WeddingHere | null;
   /** Whether the menu itself lists this page, so the page needs no way back to a list of its own. */
   readonly isListed: boolean;
 }
@@ -83,6 +87,19 @@ function shownPages(
 }
 
 /**
+ * How a wedding's own pages show. Where the list has no room they are in a row over each of them and over what is
+ * under them, but not over the form; a phone has the row over the pages alone, and tiles on the first.
+ */
+function shapeInWedding(
+  { section, on }: WeddingHere,
+  { window, isListHidden }: MenuWindow,
+): PagesShape {
+  if (window.hasPageList) return isListHidden ? "row" : "list";
+  if (window.isWide) return on === "form" ? "none" : "row";
+  return on === "page" && section !== "overview" ? "row" : "none";
+}
+
+/**
  * The team's menu on this path, for this person and window.
  *
  *   const { places, place, pages, shape } = teamMenuAt(me, "/leads/accounts", { window, isListHidden: false });
@@ -93,10 +110,18 @@ export function teamMenuAt(me: StaffAccessSource, pathname: string, at: MenuWind
   const here = placeHere(pathname);
   const place = places.find(({ key }) => key === here?.place);
   const page = here?.page ?? "";
+  const wedding = place?.key === "weddings" ? weddingHere(pathname) : null;
+  if (place && wedding) {
+    const shape = shapeInWedding(wedding, at);
+    // The row has no way back to all the weddings, as the list has.
+    const isListed = shape === "list" && wedding.on === "page";
+    return { places, place, page, shape, pages: place.pages, wedding, isListed };
+  }
   const shown = place ? shownPages(me, place, { pathname, page }, at) : NOT_SHOWN;
   // A place with one page is listed by its own name, down the left.
   const isAlone = at.window.isWide && place?.pages.length === 1;
-  return { places, place, page, ...shown, isListed: shown.shape !== "none" || isAlone };
+  const isListed = shown.shape !== "none" || isAlone;
+  return { places, place, page, ...shown, wedding: null, isListed };
 }
 
 /** Where a place's icon goes: its first page, or the page that lists the settings where the menu does not. */

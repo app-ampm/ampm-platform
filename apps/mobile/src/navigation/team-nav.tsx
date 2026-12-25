@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { NavRail, PageList, Text } from "@ampm/ui";
 
+import { WeddingPageList } from "@/areas/wedding-menu";
+
 import type { PlacePage } from "./staff-place-list";
 import { StaffRailPerson } from "./staff-rail-person";
 import type { TeamLook } from "./team-look";
@@ -62,9 +64,32 @@ function Places({ look, menu, waiting }: TeamNavProps & { readonly waiting: Team
   );
 }
 
+/** The pages of the open place beside the places, or those of the wedding that is open. */
+function Pages({ look, menu, waiting }: TeamNavProps & { readonly waiting: TeamWaiting }) {
+  const openPage = useOpenPage(menu.pages);
+  const hide = () => look.setListHidden(true);
+  const ofThePlace = (
+    <PageList
+      place={menu.place?.label ?? ""}
+      pages={pageItems(menu.pages, waiting)}
+      activeKey={menu.page}
+      onSelect={openPage}
+      onHide={hide}
+      className="flex-1"
+      testID="team-pages"
+    />
+  );
+  if (!menu.wedding) return ofThePlace;
+  return (
+    <WeddingPageList here={menu.wedding} onHide={hide}>
+      {ofThePlace}
+    </WeddingPageList>
+  );
+}
+
 /**
  * The team's menu on windows 768 and wider: the places down the left, and beside them, from 1280, the pages of the
- * one that is open. Narrower, and on a page with a list of its own, those pages are in a row on top instead
+ * one that is open, or of the wedding that is. Narrower, and on a page with a list of its own, those pages are in a row on top instead
  * (`PagesFrame`), so every page is a press or two away at any width. It runs the window's height, clear of the
  * status bar, the home indicator and a landscape notch.
  *
@@ -73,24 +98,16 @@ function Places({ look, menu, waiting }: TeamNavProps & { readonly waiting: Team
 export function TeamNav({ look, menu }: TeamNavProps) {
   const { top, bottom, left } = useSafeAreaInsets();
   const waiting = useTeamWaiting(look.me);
-  const openPage = useOpenPage(menu.pages);
   const clear = { paddingTop: top, paddingBottom: bottom };
   return (
     <View className="flex-1 flex-row">
       <View className="on-night bg-surface" style={{ ...clear, paddingLeft: left }}>
         <Places look={look} menu={menu} waiting={waiting} />
       </View>
-      {menu.place && menu.shape === "list" ? (
-        <View className="on-paper bg-surface" style={clear}>
-          <PageList
-            place={menu.place.label}
-            pages={pageItems(menu.pages, waiting)}
-            activeKey={menu.page}
-            onSelect={openPage}
-            onHide={() => look.setListHidden(true)}
-            className="flex-1"
-            testID="team-pages"
-          />
+      {menu.shape === "list" ? (
+        // As wide as the list, which a browser may still be fetching with the wedding's page.
+        <View className="on-paper w-pages bg-surface" style={clear}>
+          <Pages look={look} menu={menu} waiting={waiting} />
         </View>
       ) : null}
     </View>
