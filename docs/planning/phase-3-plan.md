@@ -1,6 +1,6 @@
 # Phase 3 plan: guests, replies, rooms and travel
 
-**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** a plan. Nothing here is built.
+**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** a plan. Nothing here is built.
 
 Phase 3 takes a wedding from "the family has approved the plan" to "AMPM knows who is coming, what they eat, where they sleep and when they land". Guests reply from a private link, without an account or a password.
 
@@ -13,7 +13,7 @@ Phase 3 takes a wedding from "the family has approved the plan" to "AMPM knows w
 | Flows | 7 (invitations and replies), 8 (rooms, travel and hospitality) |
 | Ends at | Gate G3: a sample wedding's guests invited, answered, housed, fed and met at the airport |
 
-The audit was taken on `main` at `08f9ffe4`. It read the design package, AMPM's own answers, the Festival Night boards and the code, and ran the real permission and status rules on guest cases. No tests were run and production was not looked at.
+The audit was taken on `main` at `08f9ffe4`, and the plan was brought up to date with `7b0e8496`. It read the design package, AMPM's own answers, the Festival Night boards and the code, and ran the real permission and status rules on guest cases. No tests were run and production was not looked at.
 
 ## 1. Where it stands
 
@@ -170,7 +170,9 @@ Table: `identity_documents`.
 
 ## 4. Running beside the live app
 
-- **Weddings first.** What still holds weddings back from real use (a hotel enquiry made after the wedding exists joins no wedding, and staff on no wedding cannot open the Inbox) is fixed before slice 1a merges. Guests belong to a wedding, so they build on that work.
+- **What held weddings back is fixed.** A later hotel enquiry, saved hotel or agreement joins the wedding, and staff on no wedding can open the Inbox (D-347). Guests belong to a wedding, so they build on that.
+- **The team's new dashboard changes the same menu.** Its plan (`docs/planning/team-dashboard-plan.md`, on its own branch, not yet passed) wants to come before the Guests pages. Slice 1a has no pages, so it can start either way. From 1b on, the order of the two matters.
+- **Two halves of the app.** Since D-349 a browser fetches only the clients' or the team's screens, so each new page is added to `client-screens.ts` or `team-screens.ts` in its slice.
 - **Two switches.** Weddings keep theirs. Guest tools get their own, off by default, and it does nothing while weddings are off. AMPM can start using weddings before this phase is finished.
 - **The public page is the new risk.** Everything until now sits behind a sign-in, except the hotel form. The guest pages take that form's protections, and slices 2a, 2b and 7a each get a security review of their own.
 - **Real guests wait for the gate.** Only made-up people are used until G3 passes and AMPM approves the privacy wording.

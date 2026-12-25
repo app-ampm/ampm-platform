@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** built. Modules 1 to 7 (slices 1a to 7a, D-304 to D-344) are on `main` and on production since 24 December 2026, with weddings switched off. Gate G2 (7b, D-346) was run the same day on a copy of its own; its fixes are on `test/weddings-gate-g2`.
+**Date:** 21 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** built. Modules 1 to 7 (slices 1a to 7a, D-304 to D-344) are on `main` and on production since 24 December 2026, with weddings switched off. Gate G2 (7b, D-346) was run the same day on a copy of its own. Its fixes, and those found after it (D-347, D-349), are on `main` and on production too.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -386,5 +386,7 @@ Run on a copy of its own on the developer's Mac, never on production. Every pers
 | WCAG 2.1 AA on 63 pages, by axe | One kind of finding left, on purpose: links whose spoken name says more than their text |
 
 To run the load test again, see the head of `apps/api/scripts/wedding-load.ts`. It refuses any database whose name does not end in `_load`.
+
+**Checked again on 25 December,** on `main` at `7b0e8496`, before Phase 3, with weddings on: 1,527 API tests and 4,737 app tests pass, and 422 page views as seven people and the demo showed no crash, no page too wide and only the refusals the matrix asks for. This was the first look at the split app (D-349) with weddings on. Nothing had to be fixed.
 
 **Not covered:** a real phone with a screen reader, and AMPM's own pilot wedding. AC-31.3 (renaming a status label) has no test, as labels are in the code and nobody can rename one.
