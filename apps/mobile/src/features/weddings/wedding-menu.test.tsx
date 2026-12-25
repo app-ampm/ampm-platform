@@ -15,7 +15,7 @@ import type { WindowClass } from "@/navigation/use-window-class";
 
 import type { Route } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { ON_IT } from "../wedding-functions/wedding-functions.test-utils";
 import type { WeddingSection } from "./wedding-here";
 import { WEDDING_PARTS } from "./wedding-parts.fixtures";
@@ -96,6 +96,8 @@ async function open({ window, section = "overview", under, me, routes = COUNTS }
     expect(screen.queryByTestId("wedding-loading")).toBeNull();
     expect(queryClient.isFetching()).toBe(0);
   });
+  // The last answers are drawn a turn after they came in.
+  await act(() => new Promise<void>((done) => setTimeout(done, 0)));
 }
 
 const menu = () => within(screen.getByTestId("wedding-pages"));
@@ -154,8 +156,8 @@ describe("the list, from 1280", () => {
       expect(pages.getAllByText(group)).toHaveLength(1);
     }
     expect(pages.getByRole("link", { name: "Budget" })).toBeSelected();
-    expect(pages.getByRole("link", { name: "Approvals, 6" })).toBeOnTheScreen();
-    expect(pages.getByRole("link", { name: "Requests, 2 waiting" })).toBeOnTheScreen();
+    expect(await pages.findByRole("link", { name: "Approvals, 6" })).toBeOnTheScreen();
+    expect(await pages.findByRole("link", { name: "Requests, 2 waiting" })).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-tabs")).toBeNull();
     expect(screen.queryByTestId("team-pages")).toBeNull();
   });
@@ -208,8 +210,8 @@ describe("on a phone", () => {
     const tiles = within(screen.getByTestId("wedding-page-tiles"));
     expect(screen.queryByTestId("pages-row")).toBeNull();
     expect(screen.queryByTestId("wedding-tabs")).toBeNull();
-    expect(tiles.getByRole("link", { name: "Requests, 2 waiting" })).toBeOnTheScreen();
-    expect(tiles.getByRole("link", { name: "Approvals, 6" })).toBeOnTheScreen();
+    expect(await tiles.findByRole("link", { name: "Requests, 2 waiting" })).toBeOnTheScreen();
+    expect(await tiles.findByRole("link", { name: "Approvals, 6" })).toBeOnTheScreen();
     await fireEvent.press(tiles.getByRole("link", { name: "Designs" }));
     expect(mockRouter.push).toHaveBeenLastCalledWith({
       pathname: "/weddings/[projectId]/designs",
