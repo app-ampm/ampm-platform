@@ -3,7 +3,9 @@ import type { RsvpHousehold, RsvpOpenAnswer, RsvpWedding } from "@ampm/core";
 import { mount, type Mounted } from "@ampm/web-forms/testing";
 import { vi } from "vitest";
 
+import { readDraft, type RsvpDraft } from "./rsvp-draft";
 import { RsvpProvider } from "./rsvp-provider";
+import { RSVP_DRAFT_KEY, RSVP_LINK_KEY, RSVP_SESSION_KEY } from "./rsvp-session";
 
 /*
  * The guest pages as a browser holds them: the real provider, the tab's own storage, and an API that answers what a
@@ -84,6 +86,7 @@ export const HOUSEHOLD: RsvpHousehold = {
     { id: SANGEET, name: "Sangeet", kind: "sangeet", date: "2027-04-25", startTime: null },
   ],
   mayAdd: 0,
+  canEmail: false,
   sentAt: null,
   wedding: WEDDING,
   contact: CONTACT,
@@ -149,6 +152,20 @@ export async function settle(): Promise<void> {
     });
 }
 
+/** A tab whose guest said the household is theirs, or has still to say so. */
+export function signedIn(isConfirmed = true, draft?: RsvpDraft): void {
+  const { sessionToken: token, household } = FOUND;
+  window.sessionStorage.setItem(RSVP_LINK_KEY, SECRET);
+  window.sessionStorage.setItem(
+    RSVP_SESSION_KEY,
+    JSON.stringify({ token, household, isConfirmed }),
+  );
+  if (draft) window.sessionStorage.setItem(RSVP_DRAFT_KEY, JSON.stringify(draft));
+}
+
+/** What the tab still holds of the reply. */
+export const keptDraft = (): RsvpDraft => readDraft(window.sessionStorage);
+
 /** A guest page under the pages' own layout, once its first calls have answered. */
 export async function open(Page: ComponentType, hash = `#k=${SECRET}`): Promise<Mounted> {
   window.history.replaceState(null, "", `/rsvp${hash}`);
@@ -163,9 +180,11 @@ export async function open(Page: ComponentType, hash = `#k=${SECRET}`): Promise<
 
 /** Types into a field as a person does: the input event React listens for. */
 export async function typeInto(element: HTMLElement, text: string): Promise<void> {
-  if (!(element instanceof HTMLInputElement)) throw new Error("Not a field");
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(element, text);
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value")?.set?.call(
+      element,
+      text,
+    );
     element.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }

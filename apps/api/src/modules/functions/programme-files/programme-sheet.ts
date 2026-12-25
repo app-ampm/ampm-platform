@@ -1,20 +1,20 @@
-import { formatDay, indiaDate, indiaDay, type ClientFunctionDetail } from "@ampm/core";
+import { formatDay, indiaDate, indiaDay } from "@ampm/core";
 
 import { PdfSheet } from "../../../pdf/pdf-sheet.js";
 import type { PdfTable } from "../../../pdf/pdf-table.js";
-import { aboutOf, lineTime, whenOf, whereOf } from "./programme-words.js";
+import { aboutOf, lineTime, whenOf, whereOf, type ProgrammeFunction } from "./programme-words.js";
 
 const KIND = "Programme";
 const NO_PLACE = "The venue is still to come";
 
-/** What a programme is printed from: what the family reads on its own pages, and nothing else. */
+/** What a programme is printed from: what its reader sees on their own pages, and nothing else. */
 export interface ProgrammeOf {
-  /** The wedding's name, as the family reads it. */
+  /** The wedding's name, as the family and its guests read it. */
   readonly wedding: string;
-  readonly functions: readonly ClientFunctionDetail[];
+  readonly functions: readonly ProgrammeFunction[];
 }
 
-const tableOf = ({ programme }: ClientFunctionDetail): PdfTable => ({
+const tableOf = (programme: NonNullable<ProgrammeFunction["programme"]>): PdfTable => ({
   columns: [
     { header: "When", share: 2 },
     { header: "What happens", share: 5 },
@@ -27,12 +27,13 @@ const tableOf = ({ programme }: ClientFunctionDetail): PdfTable => ({
 });
 
 /** When and where a function is, what to wear, and how it goes. */
-function body(sheet: PdfSheet, fn: ClientFunctionDetail): void {
+function body(sheet: PdfSheet, fn: ProgrammeFunction): void {
   sheet.paragraph(whenOf(fn));
   sheet.paragraph(whereOf(fn) ?? NO_PLACE);
   for (const words of aboutOf(fn)) sheet.note(words);
   sheet.y += 8;
-  if (fn.programme.length > 0) sheet.table(tableOf(fn));
+  if (fn.programme === null) return;
+  if (fn.programme.length > 0) sheet.table(tableOf(fn.programme));
   else sheet.note("How it goes is still to come.");
 }
 

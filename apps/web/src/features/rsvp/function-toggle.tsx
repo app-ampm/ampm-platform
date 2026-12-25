@@ -1,5 +1,4 @@
 import {
-  archPath,
   cn,
   functionLook,
   functionScopeStyles,
@@ -8,12 +7,12 @@ import {
 } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 
-import type { RsvpFunction } from "./coming";
+import { ArchShape } from "./arch-shape";
+import type { RsvpFunction } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 
 /** The arch of a phone's toggle, as Rsvp-3-Coming draws it; it takes the width its row leaves it. */
 const ARCH = { width: 79, height: 72 } as const;
-const ARCH_PATH = archPath(ARCH.width, ARCH.height, { cusps: 3 });
 
 export interface FunctionToggleProps {
   readonly fn: Pick<RsvpFunction, "name" | "kind">;
@@ -24,10 +23,11 @@ export interface FunctionToggleProps {
 }
 
 const MOVES = "transition-colors duration-base motion-reduce:transition-none";
+/** A function's own colour and the ink on it. */
+export const functionTone = ({ kind }: Pick<RsvpFunction, "kind">): string =>
+  cn(functionScopeStyles[functionLook({ key: kind }).colour], "text-primary");
 const toneOf = (fn: FunctionToggleProps["fn"], isComing: boolean): string =>
-  isComing
-    ? cn(functionScopeStyles[functionLook({ key: fn.kind }).colour], "bg-surface text-primary")
-    : "";
+  isComing ? cn(functionTone(fn), "bg-surface") : "";
 
 /**
  * One function for one person, as the arch a phone shows: in the function's colour with a tick while they come, pale
@@ -49,14 +49,10 @@ export function FunctionArch({ fn, person, isComing, onChange }: FunctionToggleP
         tone ? cn(tone, "bg-transparent") : "text-muted",
       )}
     >
-      <svg
-        aria-hidden
-        viewBox={`0 0 ${ARCH.width} ${ARCH.height}`}
-        preserveAspectRatio="none"
+      <ArchShape
+        {...ARCH}
         className={cn("absolute inset-0 size-full", MOVES, tone ? "fill-surface" : "fill-track")}
-      >
-        <path d={ARCH_PATH} />
-      </svg>
+      />
       <SiteIcon name={isComing ? "check" : "plus"} className="relative size-4.5" />
       <span
         className={cn(

@@ -9,17 +9,23 @@ import {
 } from "@tanstack/react-query";
 import {
   acknowledged,
+  documentLinkView,
   rsvpFindAnswer,
   rsvpFound,
   rsvpHousehold,
   rsvpOpenAnswer,
   type Acknowledged,
+  type DocumentLinkView,
+  type RsvpAskRequest,
+  type RsvpFileRequest,
   type RsvpFindAnswer,
   type RsvpFindRequestInput,
   type RsvpFound,
+  type RsvpHousehold,
   type RsvpNotUsRequestInput,
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
+  type RsvpReplyRequestInput,
 } from "@ampm/core";
 import type { ZodType } from "zod";
 
@@ -60,10 +66,10 @@ export function useForgetRsvp(): () => void {
   return useCallback(() => forgetRsvp(queryClient), [queryClient]);
 }
 
-/** "That's not us", from the session that waited for the yes. */
-export interface RsvpNotUsCall {
+/** A call of the guest's own session, once they said the household is theirs. */
+export interface RsvpCall<Body> {
   readonly sessionToken: string;
-  readonly body: RsvpNotUsRequestInput;
+  readonly body: Body;
 }
 
 /**
@@ -83,8 +89,14 @@ export function rsvpCalls(api: ApiClient) {
     newLink: (body: RsvpFindRequestInput) => post("/rsvp/new-link", body, rsvpFindAnswer),
     confirm: (accessToken: string) =>
       api.request("/rsvp/confirm", { method: "POST", schema: acknowledged, accessToken }),
-    notUs: ({ sessionToken: accessToken, body }: RsvpNotUsCall) =>
+    notUs: ({ sessionToken: accessToken, body }: RsvpCall<RsvpNotUsRequestInput>) =>
       api.request("/rsvp/not-us", { method: "POST", body, schema: rsvpFindAnswer, accessToken }),
+    reply: ({ sessionToken: accessToken, body }: RsvpCall<RsvpReplyRequestInput>) =>
+      api.request("/rsvp/reply", { method: "POST", body, schema: rsvpHousehold, accessToken }),
+    ask: ({ sessionToken: accessToken, body }: RsvpCall<RsvpAskRequest>) =>
+      api.request("/rsvp/ask", { method: "POST", body, schema: acknowledged, accessToken }),
+    file: ({ sessionToken: accessToken, body }: RsvpCall<RsvpFileRequest>) =>
+      api.request("/rsvp/files", { method: "POST", body, schema: documentLinkView, accessToken }),
     household: (accessToken: string, signal?: AbortSignal) =>
       api.request("/rsvp/household", { schema: rsvpHousehold, accessToken, signal }),
   };
@@ -150,7 +162,7 @@ export function useConfirmHousehold() {
 /** "That's not us", with who they are instead; it ends the session. */
 export function useNotOurHousehold() {
   const api = useApiClient();
-  return useMutation<RsvpFindAnswer, Error, RsvpNotUsCall>({
+  return useMutation<RsvpFindAnswer, Error, RsvpCall<RsvpNotUsRequestInput>>({
     mutationKey: callKey("not-us"),
     mutationFn: (variables) => rsvpCalls(api).notUs(variables),
   });
@@ -175,4 +187,47 @@ export function rsvpHouseholdQueryOptions(api: ApiClient, sessionToken: string |
  */
 export function useRsvpHousehold(sessionToken: string | null) {
   return useQuery(rsvpHouseholdQueryOptions(useApiClient(), sessionToken));
+}
+
+/**
+ * Sends the household's reply, once (GR-06). It answers with the household as it stands from then on, which every page
+ * reads at once.
+ *
+ *   send.mutate({ sessionToken, body: { sendId, noticeVersion, guests } }, { onSuccess: showThanks });
+ */
+export function useSendRsvpReply() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<RsvpHousehold, Error, RsvpCall<RsvpReplyRequestInput>>({
+    mutationKey: callKey("reply"),
+    mutationFn: (call) => rsvpCalls(api).reply(call),
+    onSuccess: (household) => {
+      queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, household);
+    },
+  });
+}
+
+/** Writes to the RSVP team (GR-09): a correction once the reply is sent, a question before. */
+export function useAskRsvpTeam() {
+  const api = useApiClient();
+  return useMutation<Acknowledged, Error, RsvpCall<RsvpAskRequest>>({
+    mutationKey: callKey("ask"),
+    mutationFn: (call) => rsvpCalls(api).ask(call),
+  });
+}
+
+/**
+ * The days the household comes to, as a file: an address that opens it for 15 minutes, whole and ready to go to.
+ *
+ *   file.mutate({ sessionToken, body: { as: "calendar" } }, { onSuccess: (url) => window.location.assign(url) });
+ */
+export function useRsvpFile() {
+  const api = useApiClient();
+  return useMutation<string, Error, RsvpCall<RsvpFileRequest>>({
+    mutationKey: callKey("file"),
+    mutationFn: async (call) => {
+      const { url }: DocumentLinkView = await rsvpCalls(api).file(call);
+      return api.mediaUrl(url) ?? url;
+    },
+  });
 }

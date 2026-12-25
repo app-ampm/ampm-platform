@@ -3,17 +3,17 @@ import { buttonNamed, press, type Mounted } from "@ampm/web-forms/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RsvpComingPage } from "./coming-page";
-import { RSVP_LINK_KEY, RSVP_SESSION_KEY } from "./rsvp-session";
 import {
   answering,
-  FOUND,
   HOUSEHOLD,
+  keptDraft,
   open,
   OPEN,
   refusal,
-  SECRET,
   SESSION,
   settle,
+  signedIn,
+  typeInto,
 } from "./rsvp.test-utils";
 
 /* GR-03, who comes to what (AC-10.2, AC-26.2; D-367). jsdom draws both widths, so a press is found by its label. */
@@ -46,14 +46,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function signedIn(isConfirmed = true): void {
-  window.sessionStorage.setItem(RSVP_LINK_KEY, SECRET);
-  const { sessionToken: token, household } = FOUND;
-  window.sessionStorage.setItem(
-    RSVP_SESSION_KEY,
-    JSON.stringify({ token, household, isConfirmed }),
-  );
-}
 const labelled = (label: string): HTMLButtonElement => {
   const found = page?.host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
   if (!found) throw new Error(`No button labelled ${label}`);
@@ -119,11 +111,11 @@ describe("who comes to what", () => {
     expect(calls.map(({ path }) => path)).toEqual(["/rsvp/open"]);
   });
 
-  it("shows no answers to change once the reply is sent (AC-10.13)", async () => {
+  it("leads to what was sent, once the reply is (AC-10.13)", async () => {
     signedIn();
     answering({ ...API, "/rsvp/household": { ...HOUSEHOLD, sentAt: "2027-01-12T10:00:00.000Z" } });
     page = await open(RsvpComingPage, "");
-    expect(words()).toContain("We have your reply");
+    expect(router.replace).toHaveBeenCalledWith("/rsvp/done");
     expect(page.host.querySelector("button[aria-pressed]")).toBeNull();
   });
 
@@ -136,5 +128,53 @@ describe("who comes to what", () => {
     answering(API);
     await pressed("Try again");
     expect(words()).toContain("Who’s coming to what?");
+  });
+});
+
+describe("whom the household brings (AC-10.4)", () => {
+  const field = () => page?.host.querySelector<HTMLInputElement>("#rsvp-bring-name") ?? null;
+  const opened = async (mayAdd: number) => {
+    signedIn();
+    answering({ ...API, "/rsvp/household": { ...HOUSEHOLD, mayAdd } });
+    page = await open(RsvpComingPage, "");
+  };
+
+  it("says nothing of it to a household that may bring nobody", async () => {
+    await opened(0);
+    expect(words()).not.toContain("bring");
+  });
+
+  it("adds somebody to every function, and stops where the invitation is full", async () => {
+    await opened(1);
+    expect(words()).toContain("You can bring one more person.");
+    await pressed("Add somebody");
+    expect(document.activeElement).toBe(field());
+    await pressed("Add them");
+    expect(words()).toContain("Enter their name");
+    await typeInto(field() as HTMLInputElement, "  Priya Nair ");
+    await pressed("Add them");
+    expect(words()).toContain("Priya NairAdultBoth");
+    expect(document.activeElement?.textContent).toContain("Your invitation has no more room.");
+    expect(() => buttonNamed(page?.host as HTMLElement, "Add somebody")).toThrow();
+    expect(keptDraft().brought).toMatchObject([{ name: "Priya Nair", ageBand: "adult" }]);
+  });
+
+  it("takes them off again, with every answer given for them", async () => {
+    await opened(2);
+    await pressed("Add somebody");
+    await typeInto(field() as HTMLInputElement, "Priya");
+    await pressed("Add them");
+    await press(labelled("Mehendi, Priya"));
+    await press(labelled("Remove Priya"));
+    expect(document.activeElement?.textContent).toBe("You can bring 2 more people.");
+    expect(keptDraft()).toMatchObject({ brought: [], coming: {} });
+  });
+
+  it("goes back to where it was on Cancel", async () => {
+    await opened(2);
+    await pressed("Add somebody");
+    await pressed("Cancel");
+    expect(field()).toBeNull();
+    expect(document.activeElement?.textContent).toBe("You can bring 2 more people.");
   });
 });

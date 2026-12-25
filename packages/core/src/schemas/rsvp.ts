@@ -144,6 +144,8 @@ export const rsvpHousehold = z
     functions: z.array(guestFunction.extend({ startTime: z.string().nullable() }).strict()),
     /** How many people the household may still add by itself. */
     mayAdd: z.number().int(),
+    /** Whether AMPM has an email address of its main contact, to answer to. */
+    canEmail: z.boolean(),
     /** When they sent their reply. From then on only the RSVP team changes it (AC-10.13). */
     sentAt: isoDateTime.nullable(),
     wedding: rsvpWedding,

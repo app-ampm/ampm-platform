@@ -11,7 +11,11 @@ import { useSendTo } from "./use-send-to";
 export type HouseholdView =
   | { readonly kind: "loading" }
   | { readonly kind: "failed"; readonly notice: RsvpNotice; readonly retry: () => void }
-  | { readonly kind: "ready"; readonly household: RsvpHousehold };
+  | {
+      readonly kind: "ready";
+      readonly household: RsvpHousehold;
+      readonly sessionToken: string;
+    };
 
 /**
  * The household whose reply this is, for every page after "Yes, that's us". Without that yes it leads back to it, and
@@ -29,7 +33,7 @@ export function useHousehold(): HouseholdView {
     if (error) onError(error);
   }, [error, onError]);
   if (!isTheirs) return { kind: "loading" };
-  if (data) return { kind: "ready", household: data };
+  if (data) return { kind: "ready", household: data, sessionToken: session.token };
   if (error && refused.notice)
     return { kind: "failed", notice: refused.notice, retry: () => void refetch() };
   return { kind: "loading" };

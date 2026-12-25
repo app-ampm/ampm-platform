@@ -83,7 +83,10 @@ async function sharedLink(wedding: string): Promise<GuestLink> {
   return linkOf((await staffCall(path, link, { method: "POST", body })).data);
 }
 
-/** Adds the Kapoors to the seeded wedding, Rohan and Meera, asked to every function, and issues their link. */
+/**
+ * Adds the Kapoors to the seeded wedding, Rohan and Meera, asked to every function and free to bring one more, and
+ * issues their link.
+ */
 export async function createHousehold(): Promise<GuestHousehold> {
   const { items } = (await staffCall(`${WEDDINGS}?limit=50`, weddings)).data;
   const wedding = items.find(({ status }) => status === "planning");
@@ -96,7 +99,12 @@ export async function createHousehold(): Promise<GuestHousehold> {
     { firstName: "Rohan", lastName: "Kapoor", phone, functionIds },
     { firstName: "Meera", lastName: "Kapoor", functionIds },
   ];
-  const household = { name: "The Kapoor household", side: "bride", guests };
+  const household = {
+    name: "The Kapoor household",
+    side: "bride",
+    maxAdditionalGuests: 1,
+    guests,
+  };
   const { id } = (await staffCall(`${base}/households`, made, { method: "POST", body: household }))
     .data;
   const body = { scope: "household", householdId: id };

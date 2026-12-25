@@ -1,17 +1,21 @@
 import { cn, textStyles } from "@ampm/ui/styles";
 
-import type { PersonComing } from "./coming";
+import { FormButton } from "@/components/form/form-button";
+
 import { FunctionArch } from "./function-toggle";
+import type { Person } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import type { ComingAnswer } from "./rsvp-draft";
 
 export interface ComingProps {
-  readonly people: readonly PersonComing[];
+  readonly people: readonly Person[];
   readonly onAnswer: (answer: ComingAnswer) => void;
+  /** Takes off somebody the household brings. */
+  readonly onRemove: (id: string) => void;
 }
 
 /** "All four", "3 of 4", "Not coming". */
-function Summary({ asked, coming }: Pick<PersonComing, "asked" | "coming">) {
+function Summary({ asked, coming }: Pick<Person, "asked" | "coming">) {
   const { coming: copy } = useRsvpCopy();
   const words =
     coming === asked ? copy.all(asked) : coming === 0 ? copy.none : copy.some(coming, asked);
@@ -22,12 +26,12 @@ function Summary({ asked, coming }: Pick<PersonComing, "asked" | "coming">) {
   );
 }
 
-interface PersonProps extends Pick<ComingProps, "onAnswer"> {
-  readonly person: PersonComing;
+interface PersonProps extends Omit<ComingProps, "people"> {
+  readonly person: Person;
 }
 
 /** An arch for each function they are asked to. */
-function Arches({ person: { guest, name, places }, onAnswer }: PersonProps) {
+function Arches({ person: { id, name, places }, onAnswer }: Omit<PersonProps, "onRemove">) {
   return (
     <div className="grid max-w-sm grid-cols-4 gap-x-1 gap-y-2.5">
       {places.map(({ fn, isComing }) =>
@@ -36,7 +40,7 @@ function Arches({ person: { guest, name, places }, onAnswer }: PersonProps) {
             key={fn.id}
             {...{ fn, isComing }}
             person={name}
-            onChange={(next) => onAnswer({ guestId: guest.id, functionId: fn.id, isComing: next })}
+            onChange={(next) => onAnswer({ guestId: id, functionId: fn.id, isComing: next })}
           />
         ),
       )}
@@ -44,10 +48,28 @@ function Arches({ person: { guest, name, places }, onAnswer }: PersonProps) {
   );
 }
 
-function PersonCard({ person, onAnswer }: PersonProps) {
+/** Takes off somebody the household brings, under their answers. */
+export function TakeOff({
+  name,
+  onPress,
+}: {
+  readonly name: string;
+  readonly onPress: () => void;
+}) {
+  const { bring } = useRsvpCopy();
+  return (
+    <span className="flex px-1">
+      <FormButton variant="link" size="sm" label={bring.removeOf(name)} onClick={onPress}>
+        {bring.remove}
+      </FormButton>
+    </span>
+  );
+}
+
+function PersonCard({ person, onAnswer, onRemove }: PersonProps) {
   const { coming: copy } = useRsvpCopy();
-  const { guest, name } = person;
-  const heading = `rsvp-person-${guest.id}`;
+  const { id, name, ageBand, isBrought } = person;
+  const heading = `rsvp-person-${id}`;
   return (
     <li
       aria-labelledby={heading}
@@ -60,12 +82,11 @@ function PersonCard({ person, onAnswer }: PersonProps) {
         >
           {name}
         </h2>
-        <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          {copy.ages[guest.ageBand]}
-        </p>
+        <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{copy.ages[ageBand]}</p>
         <Summary {...person} />
       </div>
       <Arches {...{ person, onAnswer }} />
+      {isBrought ? <TakeOff name={name} onPress={() => onRemove(id)} /> : null}
     </li>
   );
 }
@@ -73,13 +94,13 @@ function PersonCard({ person, onAnswer }: PersonProps) {
 /**
  * Who comes to what on a phone: a card for each person with an arch for each function (Rsvp-3-Coming).
  *
- *   <ComingCards people={people} onAnswer={answer} />
+ *   <ComingCards people={people} onAnswer={answer} onRemove={takeOff} />
  */
-export function ComingCards({ people, onAnswer }: ComingProps) {
+export function ComingCards({ people, ...presses }: ComingProps) {
   return (
     <ul className="flex flex-col gap-2.5">
       {people.map((person) => (
-        <PersonCard key={person.guest.id} {...{ person, onAnswer }} />
+        <PersonCard key={person.id} person={person} {...presses} />
       ))}
     </ul>
   );

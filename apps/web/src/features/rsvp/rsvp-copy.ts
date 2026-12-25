@@ -1,4 +1,10 @@
-import type { GuestAgeBand, GuestLinkSide, RsvpLinkState } from "@ampm/core";
+import type {
+  DietaryPreference,
+  GuestAgeBand,
+  GuestAnswerBy,
+  GuestLinkSide,
+  RsvpLinkState,
+} from "@ampm/core";
 
 /*
  * Every word of the guest pages (GR-01 to GR-09), in one catalogue for each language. English alone until Hindi comes
@@ -6,6 +12,8 @@ import type { GuestAgeBand, GuestLinkSide, RsvpLinkState } from "@ampm/core";
  */
 
 const NUMBERS = ["", "One", "Both", "All three", "All four", "All five", "All six"];
+
+const COUNTS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 
 const SIDES: Readonly<Record<GuestLinkSide, string>> = {
   bride: "The bride’s family",
@@ -20,6 +28,23 @@ const AGES: Readonly<Record<GuestAgeBand, string>> = {
   child: "Child",
   infant: "Infant",
 };
+
+const FOODS: Readonly<Record<DietaryPreference, string>> = {
+  veg: "Veg",
+  non_veg: "Non-veg",
+  jain: "Jain",
+  eggetarian: "Eggetarian",
+  vegan: "Vegan",
+  other: "Other",
+};
+
+/** "All four of you are on the list." */
+function onTheList(count: number, of: number): string {
+  if (of === 1) return "You’re on the list.";
+  if (count === 1) return "One of you is on the list.";
+  const who = count === of ? (NUMBERS[count] ?? `All ${count}`) : (COUNTS[count] ?? count);
+  return `${who} of you are on the list.`;
+}
 
 interface Invitation {
   readonly side: GuestLinkSide | null;
@@ -94,14 +119,85 @@ const EN = {
     no: "No",
     notAsked: "Not invited to this one",
     next: "Next, meals",
+    nextCheck: "Next",
   },
-  sent: {
-    title: "We have your reply",
-    body: "Ask the RSVP team if something has to change.",
+  bring: {
+    left: (count: number) =>
+      count === 1 ? "You can bring one more person." : `You can bring ${count} more people.`,
+    full: "Your invitation has no more room. Call the RSVP team to ask for more.",
+    open: "Add somebody",
+    name: "Their name",
+    nameMissing: "Enter their name",
+    age: "Age",
+    add: "Add them",
+    cancel: "Cancel",
+    remove: "Remove",
+    removeOf: (name: string) => `Remove ${name}`,
   },
   meals: {
-    title: "Your answers are kept",
-    body: "They stay on this device. Call the RSVP team to finish your reply.",
+    title: "What does everyone eat?",
+    eats: (name: string) => `What ${name} eats`,
+    foods: FOODS,
+    addNeeds: "Add an allergy or need",
+    needsOf: (name: string) => `for ${name}`,
+    allergies: "Allergies, or food to avoid",
+    allergiesHelp: "What you’ve told us before, we still have.",
+    help: "Anything else that helps",
+    helpHelp: "A wheelchair, say, or a seat near the front.",
+    private: "The family never sees allergies or needs.",
+    next: "Next, check",
+  },
+  check: {
+    title: "Is this right?",
+    notComing: "Not coming",
+    notTo: (functions: string) => `Not coming to ${functions}`,
+    allergies: (text: string) => `Allergies: ${text}`,
+    help: (text: string) => `Needs: ${text}`,
+    coming: "Who’s coming to what",
+    meals: "What everyone eats",
+    edit: "Edit",
+    once: "Once sent, only the RSVP team can change it.",
+    send: "Send our reply",
+    sending: "Sending…",
+    openAgain: "Open the page again",
+    question: "Something to ask first?",
+    ask: "Ask the RSVP team",
+  },
+  done: {
+    title: (city: string | null) => (city ? `See you in ${city}` : "See you at the wedding"),
+    nobodyTitle: "Thank you for telling us",
+    nobody: "The RSVP team has your reply.",
+    onTheList,
+    notSent: "Your household’s reply was sent before, so what you changed here wasn’t.",
+    calendar: "Add to my calendar",
+    pdf: "Programme as PDF",
+    opening: "One moment…",
+    reply: "Your reply",
+    changed: "Something changed?",
+    correct: "Ask for a correction",
+  },
+  ask: {
+    title: "Ask the RSVP team",
+    lead: "They’ll answer the way you choose.",
+    changedTitle: "What’s changed?",
+    changedLead: "Tell the RSVP team and they’ll update your reply.",
+    message: "Your message",
+    messageMissing: "Write your message",
+    answerBy: "How should we reply?",
+    ways: {
+      whatsapp: "WhatsApp",
+      call: "Call",
+      email: "Email",
+    } satisfies Record<GuestAnswerBy, string>,
+    send: "Send to the RSVP team",
+    sending: "Sending…",
+    sentTitle: "The RSVP team has your message",
+    sent: {
+      whatsapp: "They’ll answer on WhatsApp, on the number the family gave us.",
+      call: "They’ll call the number the family gave us.",
+      email: "They’ll answer to the email address the family gave us.",
+    } satisfies Record<GuestAnswerBy, string>,
+    back: "Back to your reply",
   },
   gone: {
     title: "This link has stopped working",

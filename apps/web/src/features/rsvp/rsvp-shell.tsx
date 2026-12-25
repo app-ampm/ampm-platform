@@ -1,6 +1,6 @@
 import type { FormEventHandler, ReactNode, RefObject } from "react";
 import Link from "next/link";
-import { cn, focusRingStyles, sceneFor, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, sceneFor, textStyles, type ArtName } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 import type { RsvpWedding } from "@ampm/core";
 
@@ -33,7 +33,8 @@ export function WeddingPanel({ wedding }: { readonly wedding: RsvpWedding }) {
 }
 
 interface TopProps {
-  readonly step: RsvpStep;
+  /** Its place among the steps; a page beside them has none. */
+  readonly step?: RsvpStep | undefined;
   readonly backTo: string;
   /** Whose reply it is, at a desk. */
   readonly household?: string | undefined;
@@ -55,15 +56,19 @@ function StepTop({ step, backTo, household }: TopProps) {
       >
         <SiteIcon name="arrow-right" className="size-6 rotate-180" />
       </Link>
-      <Garland
-        steps={RSVP_STEP_COUNT}
-        done={step}
-        label={steps.spoken(step, RSVP_STEP_COUNT)}
-        className="h-auto min-w-0 max-w-64 flex-1"
-      />
-      <p aria-hidden className={cn(place, "ml-auto lg:ml-0")}>
-        {steps.count(step, RSVP_STEP_COUNT)}
-      </p>
+      {step === undefined ? null : (
+        <>
+          <Garland
+            steps={RSVP_STEP_COUNT}
+            done={step}
+            label={steps.spoken(step, RSVP_STEP_COUNT)}
+            className="h-auto min-w-0 max-w-64 flex-1"
+          />
+          <p aria-hidden className={cn(place, "ml-auto lg:ml-0")}>
+            {steps.count(step, RSVP_STEP_COUNT)}
+          </p>
+        </>
+      )}
       {household ? <p className={cn(place, "ml-auto hidden lg:block")}>{household}</p> : null}
     </div>
   );
@@ -79,6 +84,8 @@ export interface RsvpShellProps extends TopProps {
   readonly headingId: string;
   readonly title: string;
   readonly lead?: string | undefined;
+  /** A drawing beside the heading (Rsvp-4-Meals). */
+  readonly picture?: ArtName | undefined;
   readonly wedding: RsvpWedding;
   readonly form?: StepForm | undefined;
   readonly children: ReactNode;
@@ -95,14 +102,19 @@ const PAGE = "flex min-w-0 flex-1 flex-col";
  *   <RsvpShell step={RSVP_STEPS.coming} backTo={RSVP_ROUTES.household} title="Who’s coming to what?" …>
  */
 export function RsvpShell(props: RsvpShellProps) {
-  const { headingId, title, lead, wedding, form, children, foot, ...top } = props;
+  const { headingId, title, lead, picture, wedding, form, children, foot, ...top } = props;
   const page = (
     <section aria-labelledby={headingId} className={PAGE}>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-5 pb-6 pt-5 lg:max-w-none lg:flex-none lg:gap-5.5 lg:px-14 lg:pt-12">
         <StepTop {...top} />
-        <div className="flex flex-col gap-2">
-          <StepHeading id={headingId} title={title} />
-          {lead ? <p className={textStyles({ tone: "muted" })}>{lead}</p> : null}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <StepHeading id={headingId} title={title} />
+            {lead ? <p className={textStyles({ tone: "muted" })}>{lead}</p> : null}
+          </div>
+          {picture ? (
+            <Artwork name={picture} lazy={false} className="size-24 shrink-0 rounded-full" />
+          ) : null}
         </div>
         {children}
       </div>
