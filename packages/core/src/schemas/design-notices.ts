@@ -2,8 +2,8 @@ import type { NoticeEmail } from "./client-notice-email";
 import { say, type StaffNotice } from "./staff-notice";
 
 /*
- * What is said of a wedding's designs and invitations (slices 5a to 5c, D-336 to D-338), by template key. None is named
- * in any of them: its name is read in the app, after sign-in.
+ * What is said of a wedding's designs, invitations (slices 5a to 5c, D-336 to D-338) and menus (D-378), by template
+ * key. None is named in any of them: its name is read in the app, after sign-in.
  */
 
 /** To the wedding's family. That a version waits for their answer they hear as they do of every approval. */
@@ -47,6 +47,12 @@ export const DESIGN_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "A family answered about an invitation",
     "Open the wedding’s invitations to see what they said.",
     "invitations",
+    "beside",
+  ),
+  "menu.answered": say(
+    "A family answered about a menu",
+    "Open the wedding’s menus to see what they said.",
+    "menus",
     "beside",
   ),
 };

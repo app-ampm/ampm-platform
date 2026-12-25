@@ -110,18 +110,30 @@ async function removeTestVendorPrices(
 }
 
 /**
- * Removes the budgets of the test weddings whose name starts so, with what was spent on them, the contracts
- * that pay for them, and what was invoiced and paid: before the approvals and functions they name.
+ * Removes the budgets of the test weddings whose name starts so, with the menus priced from them, what was spent on
+ * them, the contracts that pay for them, and what was invoiced and paid: before the approvals and functions they name.
  */
 export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestChanges(prisma, project);
+  await removeTestMenus(prisma, project);
   await removeTestVendorPrices(prisma, project);
   await prisma.costEntry.deleteMany({ where: { project } });
   await removeTestPayments(prisma, project);
   await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });
   await prisma.budgetLine.deleteMany({ where: { project } });
   await removeTestContracts(prisma, { project });
+}
+
+/** Removes what these weddings' guests were to be served: before the approvals, functions, vendors and lines it names. */
+async function removeTestMenus(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const menu = { project };
+  await prisma.menuItem.deleteMany({ where: { version: { menu } } });
+  await prisma.menuVersion.deleteMany({ where: { menu } });
+  await prisma.menu.deleteMany({ where: menu });
 }
 
 /** Removes what was designed for these weddings, with the pictures and the notes: before the approvals it names. */

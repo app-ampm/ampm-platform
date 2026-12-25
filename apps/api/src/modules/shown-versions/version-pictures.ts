@@ -29,7 +29,7 @@ type PictureAt<At> = At & { readonly mediaId: string };
  */
 export abstract class VersionPictures<At extends VersionAt> {
   protected constructor(
-    private readonly ownerType: VersionTable["recordType"],
+    private readonly ownerType: NonNullable<VersionTable["picturesAs"]>,
     protected readonly pictures: RecordPictures,
   ) {}
 

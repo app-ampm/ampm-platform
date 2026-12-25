@@ -3,6 +3,7 @@ import type { ApprovalDecision, ApprovalRecordType, ClientAmount } from "@ampm/c
 
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { NoticeSubject } from "../admin/notification/notice-sender.js";
+import type { LateWords } from "./approval-days.js";
 
 /** The family's settled answer, as the record it is about hears of it. */
 export interface ApprovalOutcome {
@@ -42,6 +43,8 @@ export interface ApprovalSubject {
   describe(recordIds: readonly string[]): Promise<ReadonlyMap<string, ApprovalRecord>>;
   /** The last day the record itself stands, which the day to answer by never passes; null for one that has none. */
   lastDay(recordId: string): Promise<Date | null>;
+  /** What is said of a day after it; an offer's own words when left out. */
+  readonly late?: LateWords;
   /** Refuses (409) an answer the record cannot take now, such as a yes to an offer that has ended. */
   assertAnswerable(recordId: string, decision: ApprovalDecision): Promise<void>;
   /**

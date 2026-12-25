@@ -14473,6 +14473,254 @@
       "system": false,
       "actors": [],
       "condition": "with a reason"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a version is shown to the family",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a version is shown to the family"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the version being worked on is deleted",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the version being worked on is deleted"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes, or a newer version than the one they agreed to is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes, or a newer version than the one they agreed to is taken back"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "draft"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says no or asks for a change, or the version is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says no or asks for a change, or the version is taken back"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "draft",
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is started or shown",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is started or shown"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "draft",
+        "review",
+        "approved"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, which takes back a version the family is deciding on",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which takes back a version the family is deciding on"
+    },
+    {
+      "entity": "menu",
+      "from": [
+        "closed"
+      ],
+      "to": [
+        "draft",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "menu_version",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "shared"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, with a dish on it, for a function that goes ahead",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a dish on it, for a function that goes ahead"
+    },
+    {
+      "entity": "menu_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "withdrawn"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, which ends the question",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which ends the question"
+    },
+    {
+      "entity": "menu_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "approved",
+        "revision_requested",
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family's answer is settled (the Approval table above)",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family's answer is settled (the Approval table above)"
+    },
+    {
+      "entity": "menu_version",
+      "from": [
+        "shared",
+        "revision_requested",
+        "rejected"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is shared",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is shared"
+    },
+    {
+      "entity": "menu_version",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes to a newer version",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes to a newer version"
     }
   ]
 }

@@ -84,8 +84,9 @@ export class ApprovalsService {
   ): Promise<StaffApproval> {
     const row = await this.requireWaiting(principal, access, id);
     const { projectId } = row;
-    const lastDay = await this.registry.of(row.recordType).lastDay(row.recordId);
-    const day = chosenDay(answerBy, lastDay, new Date());
+    const subject = this.registry.of(row.recordType);
+    const lastDay = await subject.lastDay(row.recordId);
+    const day = chosenDay(answerBy, lastDay, new Date(), subject.late);
     await this.prisma.$transaction(async (tx) => {
       if (!(await this.approvals.moveAnswerBy(id, day, staffId(principal), tx))) {
         throw errors.conflict("This was answered a moment ago. Look again");

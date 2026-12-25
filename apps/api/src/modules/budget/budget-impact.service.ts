@@ -24,12 +24,12 @@ export class BudgetImpact {
     private readonly changes: LargeChanges,
   ) {}
 
-  /** A line of this wedding's budget by its title; null when it has none such. */
+  /** A line of this wedding's budget by its title, and whom it is bought from; null when it has none such. */
   line(
     projectId: string,
     lineId: string,
     tx: Prisma.TransactionClient,
-  ): Promise<{ readonly id: string; readonly title: string } | null> {
+  ): ReturnType<BudgetAgreedRepository["line"]> {
     return this.agreed.line(projectId, lineId, tx);
   }
 

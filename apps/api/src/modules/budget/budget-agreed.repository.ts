@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { BudgetSide } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -41,10 +42,10 @@ export class BudgetAgreedRepository {
     projectId: string,
     id: string,
     tx: Prisma.TransactionClient,
-  ): Promise<{ id: string; title: string } | null> {
+  ): Promise<{ id: string; title: string; side: BudgetSide | null } | null> {
     return tx.budgetLine.findFirst({
       where: { id, projectId, deletedAt: null },
-      select: { id: true, title: true },
+      select: { id: true, title: true, side: true },
     });
   }
 

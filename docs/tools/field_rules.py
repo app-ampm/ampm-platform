@@ -1241,7 +1241,7 @@ TABLES["guests"] = T(
     phone=F(validation="E.164 format, default +91", required="At least one way to reach the main contact, before anything is sent"),
     whatsapp_number=F(validation="E.164 format, default +91"),
     age=F(validation="1 to 17, and only when age_band is child", automation="Cleared when the guest is no longer a child"),
-    dietary_preference=F(automation="Feeds menu headcounts"),
+    dietary_preference=F(automation="Counted into the numbers of each function the guest comes to (D-359, D-378)"),
     allergies_text=F(editor="RG (a); GU for the own row", visibility="SENSITIVE-GUEST", validation="up to 2,000 characters from the team; a guest adds up to 500", automation="Hospitality dietary request; never exported, never in the history"),
     accessibility_needs=F(editor="RG (a); GU for the own row", visibility="SENSITIVE-GUEST", validation="up to 2,000 characters from the team; a guest adds up to 500", automation="Hospitality support request; never exported, never in the history"),
     internal_notes=F(editor="RG (a); SA", visibility="RESTRICTED-NOTES", validation="up to 10,000 characters"),
@@ -1253,7 +1253,7 @@ TABLES["guests"] = T(
 TABLES["guest_function_attendance"] = T(
     "Guest operations (on invite)", "RG (a); PM (a); GU for the own group; SA; SYS for imports", "INTERNAL",
     required=["project_id", "guest_id", "function_id", "is_invited", "status"], assumptions="A-7 (Q7), GP-13", note="unique on guest_id and function_id",
-    status=F(automation="Recalculates function totals and menu headcounts; flags room allocations and transfers for the guest (SPEC §8)"),
+    status=F(automation="Moves the function's numbers, and its menu's, at the next read; flags room allocations and transfers for the guest (SPEC §8)"),
     is_invited=F(automation="Only invited functions appear in the RSVP portal"),
     response_source=F(editor=SYS, required="System"),
 )
@@ -1386,23 +1386,41 @@ TABLES["lost_and_found_items"] = T(
 # ---------------------------------------------------------------- Module L — menus
 TABLES["menus"] = T(
     "Planning", "PM (a); VC (a); SA", "CLIENT when client_visible", required=["project_id", "function_id", "title", "service_style", "status"],
-    status=F(automation="approved when the current version is approved; final freezes the guaranteed headcount"),
+    note="one menu of one function; a wedding keeps 60 at most (D-378)",
+    function_id=F(validation="a function of the same wedding that goes ahead; fixed once the family was shown the menu"),
+    title=F(validation="up to 255 characters"),
+    caterer_assignment_id=F(visibility="INTERNAL", validation="a vendor of the same wedding who was neither declined nor taken off", automation="Empty when the hotel cooks"),
+    plate_price=F(editor="Whoever changes the wedding's budget", visibility="INTERNAL", validation="numeric(14,2), not below zero"),
+    budget_line_id=F(editor="Whoever changes the wedding's budget", visibility="INTERNAL", validation="a line of the same wedding that the editor may read"),
+    status=F(editor="System; PM (a) and SA put it away and bring it back", automation="Worked out from its versions (D-378)"),
+    client_visible=F(editor=SYS, automation="True while the family may see a version of it and it is not put away"),
 )
 TABLES["menu_versions"] = T(
-    "Planning", "PM (a); VC (a); SA", "CLIENT when shared", required=["menu_id", "version_number", "status", "submitted_by"],
-    status=F(automation="shared notifies approvers; approved locks the version; superseded on the next version"),
-    approval_id=F(editor=SYS),
+    "Planning", "PM (a); VC (a); SA", "CLIENT when shared", required=["menu_id", "version_number", "status"],
+    summary=F(validation="up to 2,000 characters"),
+    status=F(editor=SYS, automation="shared asks the approvers, until the function's own day at the latest; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-378)"),
+    shared_at=F(editor=SYS, visibility="INTERNAL"),
+    shared_by=F(editor=SYS, visibility="INTERNAL", validation="set exactly with shared_at"),
+    approval_id=F(editor=SYS, visibility="INTERNAL", validation="one approval for each version"),
+    decided_at=F(editor=SYS, automation="Set with the family's answer"),
+    decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
 TABLES["menu_items"] = T(
-    "Planning", "PM (a); VC (a); SA", "CLIENT", required=["menu_version_id", "course", "name"],
-    dietary_tags_json=F(validation="subset of veg, jain, vegan, gluten_free, contains_nuts", automation="Headcount categories"),
+    "Planning", "PM (a); VC (a); SA", "CLIENT", required=["menu_version_id", "course", "name", "food"],
+    note="one dish; a draft's are written anew when it changes, 150 at most over 20 courses",
+    sort_order=F(editor=SYS, automation="The place in the menu as it was sent, through all its courses"),
+    course=F(validation="up to 80 characters; each course once"),
+    name=F(validation="up to 120 characters"),
+    description=F(validation="up to 200 characters"),
+    food=F(validation="veg or non_veg; a dish with egg in it is non_veg"),
+    marks=F(validation="subset of jain, vegan, gluten_free, contains_nuts, each once; no jain or vegan on a dish that is not vegetarian"),
 )
 TABLES["menu_headcounts"] = T(
-    "System", "SYS; guaranteed_count by PM (a)", "INTERNAL", required=["menu_version_id", "dietary_category", "expected_count", "calculated_at"],
+    "Planning (given to the hotel, slice 4d)", "PM (a); SA", "INTERNAL", required=["function_id", "dietary_category", "guaranteed_count", "given_at", "given_by"],
     assumptions="A-7 (Q7), GP-24",
-    expected_count=F(editor=SYS, automation="Recalculated on attendance or dietary change"),
-    guaranteed_count=F(editor="PM (a)", automation="Frozen when sent to the caterer; difference reported"),
-    calculated_at=F(editor=SYS, required="System"),
+    note="what was told, as it was told; the expected numbers are counted from the guests' answers and stored nowhere (D-378)",
+    guaranteed_count=F(validation="integer, 0 or more", automation="Never moved by an answer; the difference since is reported"),
+    given_at=F(editor=SYS), given_by=F(editor=SYS),
 )
 
 # ---------------------------------------------------------------- Module M — tasks, staffing, incidents

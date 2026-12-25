@@ -1136,6 +1136,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Tabs: Overview; Programme (client-visible items editor, publish); Run-of-show (→ TW-73); Vendors (assignments for this function → TW-38); Design (items → TW-40); Menu (menu, versions, items, headcount panel with expected and guaranteed counts, share and approval); Production (→ TW-64); Artists (→ TW-64); Readiness (checklist → TW-74); Guests (invited list and attendance counts); Staffing (shifts → TW-72); Incidents (→ TW-75).
 **Fields.** As the linked screens plus `function_programme_items`, `menus`, `menu_versions`, `menu_items`, `menu_headcounts`.
 **Actions.** Per tab.
+**The menu, as built (4a, D-378).** The API stands and the page comes with 4b. A menu is for one function and is worked on in versions as a design is (TW-40): courses, and in each its dishes with a green or a red mark, Jain, vegan, gluten free, contains nuts, and "live counter". The PM, the VC and the SA write; the PM and the SA show a version to the family, take it back, put a menu away. Beside the dishes stand the function's own numbers, counted from the guests' answers when the page is read; who cooks, the hotel or a vendor of the wedding; and, for whoever has a part in the budget, what a plate costs and the line it is paid from. The family is asked to answer by the function's day at the latest.
 **Phase and references.** 2 to 4.
 
 ### TW-36 Budget workbook

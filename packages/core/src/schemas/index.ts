@@ -138,6 +138,7 @@ export * from "./guest-reminders"; // the reminders that go out by themselves, a
 export * from "./guest-calls"; // whom to call, and what came of each call (TW-53, D-375)
 export * from "./guest-message-templates"; // in these words, around the family's own (D-372)
 export * from "./client-invitations"; // and as its family reads it (CP-30, D-338)
+export * from "./menus"; // what is served at its functions, as the team prepares it (TW-35, D-378)
 export * from "./wedding-files"; // every file of a wedding, as its team reads them (TW-44, D-339)
 export * from "./family-files"; // and those its family may open (CP-38, D-339)
 export * from "./design-comments"; // what the two say of one version, some of it pinned to a picture (D-337)

@@ -19,7 +19,9 @@ export const VERSION_SELECT = {
   decidedAt: true,
   decider: NAMED,
   updatedAt: true,
-} as const satisfies Prisma.DesignVersionSelect & Prisma.InvitationVersionSelect;
+} as const satisfies Prisma.DesignVersionSelect &
+  Prisma.InvitationVersionSelect &
+  Prisma.MenuVersionSelect;
 
 export type VersionRow = Prisma.DesignVersionGetPayload<{ select: typeof VERSION_SELECT }>;
 
@@ -35,7 +37,9 @@ export interface VersionMove {
 
 /** The module's own table of versions, as far as sharing one writes to it. */
 export interface VersionTable {
-  readonly recordType: "design_version" | "invitation_version";
+  readonly recordType: "design_version" | "invitation_version" | "menu_version";
+  /** Whose pictures are shown with a version; null for a record that has none, such as a menu. */
+  readonly picturesAs: "design_version" | "invitation_version" | null;
   /** Moves a version on from where the caller found it. False when it has moved since. */
   move(
     from: { readonly id: string; readonly status: VersionStatus },

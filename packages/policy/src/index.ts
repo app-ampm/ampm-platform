@@ -127,6 +127,8 @@ export { canBringDesignBack, canPutDesignAway, designStanding } from "./designs"
 export type { DesignStanding } from "./designs";
 export { canCloseInvitation, canReopenInvitation, invitationStanding } from "./invitations";
 export type { InvitationStanding } from "./invitations";
+export { canCloseMenu, canPricePlates, canReopenMenu, menuExtras, menuStanding } from "./menus";
+export type { MenuExtras, MenuStanding } from "./menus";
 export { canWeddingFile, weddingFileTypesFor } from "./wedding-files";
 export type { WeddingFileAction } from "./wedding-files";
 export {
