@@ -2,9 +2,9 @@ import { cn, functionLook, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
 import { ArchImage } from "@/components/site/arch-image";
 
-import type { PersonComing, RsvpFunction } from "./coming";
-import type { ComingProps } from "./coming-cards";
+import { TakeOff, type ComingProps } from "./coming-cards";
 import { FunctionPill } from "./function-toggle";
+import type { Person, RsvpFunction } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { dayAndTime } from "./rsvp-format";
 
@@ -34,16 +34,18 @@ function FunctionHead({ fn }: { readonly fn: RsvpFunction }) {
 function PersonRow({
   person,
   onAnswer,
-}: Pick<ComingProps, "onAnswer"> & { readonly person: PersonComing }) {
+  onRemove,
+}: Omit<ComingProps, "people"> & { readonly person: Person }) {
   const { coming: copy } = useRsvpCopy();
-  const { guest, name, places } = person;
+  const { id, name, ageBand, isBrought, places } = person;
   return (
     <tr className="border-t border-subtle">
       <th scope="row" className="py-3 pr-4 text-left font-normal">
         <span className={cn(textStyles({ variant: "subheading" }), "block text-lg")}>{name}</span>
         <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          {copy.ages[guest.ageBand]}
+          {copy.ages[ageBand]}
         </span>
+        {isBrought ? <TakeOff name={name} onPress={() => onRemove(id)} /> : null}
       </th>
       {places.map(({ fn, isComing }) => (
         <td key={fn.id} className="px-2 py-3 text-center">
@@ -56,9 +58,7 @@ function PersonRow({
             <FunctionPill
               {...{ fn, isComing }}
               person={name}
-              onChange={(next) =>
-                onAnswer({ guestId: guest.id, functionId: fn.id, isComing: next })
-              }
+              onChange={(next) => onAnswer({ guestId: id, functionId: fn.id, isComing: next })}
             />
           )}
         </td>
@@ -71,12 +71,12 @@ function PersonRow({
  * Who comes to what at a desk: a table with a row for each person and a column for each function (Rsvp-Laptop). More
  * functions than fit scroll sideways inside it.
  *
- *   <ComingTable people={people} functions={household.functions} onAnswer={answer} />
+ *   <ComingTable people={people} functions={household.functions} onAnswer={answer} onRemove={takeOff} />
  */
 export function ComingTable({
   people,
   functions,
-  onAnswer,
+  ...presses
 }: ComingProps & { readonly functions: readonly RsvpFunction[] }) {
   const { coming: copy } = useRsvpCopy();
   return (
@@ -102,7 +102,7 @@ export function ComingTable({
         </thead>
         <tbody>
           {people.map((person) => (
-            <PersonRow key={person.guest.id} {...{ person, onAnswer }} />
+            <PersonRow key={person.id} person={person} {...presses} />
           ))}
         </tbody>
       </table>

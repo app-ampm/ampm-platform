@@ -62,7 +62,14 @@ export function toWeddingFunction(row: WeddingFunctionRow): WeddingFunction {
   };
 }
 
-function toClientVenue({ hotelVenue, externalVenue }: WeddingFunctionRow): ClientFunction["venue"] {
+/** Where a function is held, as a row holds it. */
+interface VenueRow {
+  readonly hotelVenue: { readonly name: string; readonly hotel: { readonly name: string } } | null;
+  readonly externalVenue: { readonly name: string; readonly address: string | null } | null;
+}
+
+/** The place as the family and its guests read it: its name, the hotel's or the address, and no more. */
+export function toClientVenue({ hotelVenue, externalVenue }: VenueRow): ClientFunction["venue"] {
   if (hotelVenue) {
     return { name: hotelVenue.name, hotelName: hotelVenue.hotel.name, address: null };
   }

@@ -16,6 +16,8 @@ export interface FormButtonProps {
   readonly variant?: ButtonVariant | undefined;
   /** The kit's size: lg for the primary, md for the rest, unless a card needs it smaller. */
   readonly size?: ButtonSize | undefined;
+  /** As wide as what holds it: the primary always is, another where it stands under one. */
+  readonly isWide?: boolean | undefined;
   readonly isDisabled?: boolean | undefined;
   readonly isBusy?: boolean | undefined;
   readonly describedBy?: string | undefined;
@@ -35,6 +37,7 @@ export function FormButton({
   type = "button",
   variant = "primary",
   size: askedSize,
+  isWide = false,
   isDisabled = false,
   isBusy = false,
   describedBy,
@@ -51,7 +54,12 @@ export function FormButton({
       aria-busy={isBusy || undefined}
       aria-describedby={describedBy}
       aria-label={label}
-      className={buttonStyles({ variant, size, fullWidth: isPrimary, disabled: isDisabled })}
+      className={buttonStyles({
+        variant,
+        size,
+        fullWidth: isPrimary || isWide,
+        disabled: isDisabled,
+      })}
     >
       <span className={buttonLabelStyles({ variant, size, disabled: isDisabled })}>{children}</span>
     </button>

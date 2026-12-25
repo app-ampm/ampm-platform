@@ -96,7 +96,7 @@ Tables: `rsvp_tokens`, `rsvp_responses`, `guest_support_requests`, and a new one
 | 2a, built | Links for a household, a side or the whole wedding, and the guest's short session, in the API. An exact match opens; a near match waits for the RSVP team and shows nothing. Links can be stopped and replaced. (TW-54, TW-57, D-364) | AC-10.5, AC-10.6, AC-10.11, AC-10.12, AC-17.7 |
 | 2b, built | The reply itself, in the API: sent once, then locked, with a copy kept and the privacy wording's version. Extra people only within the household's allowance. Corrections become requests. (D-365) | AC-10.1, AC-10.4, AC-10.7, AC-10.8, AC-10.13, AC-26.1, AC-27.1; AC-10.3 rewritten |
 | 2c, built | Guest pages: welcome, household, who is coming, and the page for a link that no longer works. A refresh keeps what was typed. (GR-01, GR-02, GR-03, GR-08; D-367) | AC-26.2 |
-| 2d | Guest pages: food, check and send, thank you with calendar and programme, and asking for a correction. (GR-04, GR-06, GR-07, GR-09) | |
+| 2d, built | Guest pages: food, check and send, thank you with calendar and programme, bringing somebody along, and asking for a correction. (GR-04, GR-06, GR-07, GR-09; D-369) | AC-10.1, AC-10.4, AC-10.13, AC-26.1, AC-26.2 on screen |
 | 2e | Guest help for the team: corrections, near matches and questions, each with an owner. (TW-57) | AC-10.12, AC-10.13 on screen |
 | 2f | Hindi on the guest pages, and a full pass at three widths, with the keyboard and with a screen reader. | AC-16.1 to AC-16.4 for guests |
 

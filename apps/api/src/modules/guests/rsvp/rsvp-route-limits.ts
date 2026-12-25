@@ -21,5 +21,7 @@ export const RSVP_START = closed("start", 30);
 export const RSVP_FIND = closed("find", 20);
 export const RSVP_READS = closed("reads", 180);
 export const RSVP_WRITES = closed("writes", 60);
+/** Asking for the days as a file, and each opening of one. */
+export const RSVP_FILES = closed("files", 60);
 /** Leaving fails open, so a broken limiter never keeps a session alive. */
 export const RSVP_LEAVE: RateLimitOptions = { ...closed("leave", 60), failClosed: false };

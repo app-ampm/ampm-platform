@@ -1,47 +1,40 @@
 import type { ReactNode } from "react";
 import type { RsvpHousehold } from "@ampm/core";
-import { textStyles } from "@ampm/ui/styles";
 
-import { StepHeading } from "@/components/form/step-heading";
-
-import { ContactCard } from "./contact-card";
-import { PictureSheet } from "./picture-sheet";
-import { useRsvpCopy } from "./rsvp-copy";
 import { RsvpGate, RsvpLoading, Unreachable } from "./rsvp-gate";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import { useHousehold } from "./use-household";
+import { useSendTo } from "./use-send-to";
 
-/** A reply is sent once, and from then on the RSVP team changes it (AC-10.13). */
-function Sent({ household }: { readonly household: RsvpHousehold }) {
-  const { sent } = useRsvpCopy();
-  return (
-    <PictureSheet city={household.wedding.city} headingId="rsvp-sent" align="start">
-      <StepHeading id="rsvp-sent" title={sent.title} />
-      <p className={textStyles({ tone: "body" })}>{sent.body}</p>
-      <ContactCard contact={household.contact} />
-    </PictureSheet>
-  );
+/** What a page after "Yes, that's us" is given: the household, and the session its calls go with. */
+export interface HouseholdPageProps {
+  readonly household: RsvpHousehold;
+  readonly sessionToken: string;
 }
 
 interface HouseholdGateProps {
-  readonly children: (household: RsvpHousehold) => ReactNode;
+  /** Which household the page is for: one whose reply is still to send, one whose reply is sent, or either. */
+  readonly reply?: "open" | "sent" | "either" | undefined;
+  readonly children: (props: HouseholdPageProps) => ReactNode;
 }
 
-function Read({ children }: HouseholdGateProps) {
+function Read({ reply = "open", children }: HouseholdGateProps) {
   const view = useHousehold();
+  const isSent = view.kind === "ready" && view.household.sentAt !== null;
+  const isHere = view.kind === "ready" && (reply === "either" || (reply === "sent") === isSent);
+  const elsewhere = isSent ? RSVP_ROUTES.done : RSVP_ROUTES.coming;
+  useSendTo(view.kind === "ready" && !isHere ? elsewhere : null);
   if (view.kind === "failed") return <Unreachable notice={view.notice} onRetry={view.retry} />;
-  if (view.kind === "loading") return <RsvpLoading />;
-  return view.household.sentAt === null ? (
-    children(view.household)
-  ) : (
-    <Sent household={view.household} />
-  );
+  if (view.kind === "loading" || !isHere) return <RsvpLoading />;
+  return children(view);
 }
 
 /**
- * What every page after "Yes, that's us" starts with: the household, while its reply is still to send.
+ * What every page after "Yes, that's us" starts with: the household. A reply is sent once (AC-10.13), so from then on
+ * the pages that make one lead to what was sent, and before it that page leads to them.
  *
- *   <HouseholdGate>{(household) => <Coming household={household} />}</HouseholdGate>
+ *   <HouseholdGate>{(props) => <Coming {...props} />}</HouseholdGate>
  */
-export function HouseholdGate({ children }: HouseholdGateProps) {
-  return <RsvpGate>{() => <Read>{children}</Read>}</RsvpGate>;
+export function HouseholdGate(props: HouseholdGateProps) {
+  return <RsvpGate>{() => <Read {...props} />}</RsvpGate>;
 }

@@ -10,6 +10,7 @@ import {
   guestAgeBand,
   isAgeOfBand,
 } from "./guests";
+import { programmeFileRequest } from "./family-files";
 import { GUEST_MESSAGE_MAX, guestAnswerBy } from "./guest-help";
 import { HOUSEHOLD_ALLOWANCE_MAX, HOUSEHOLD_GUESTS_MAX } from "./households";
 
@@ -27,6 +28,9 @@ export const RSVP_FOOD_REFUSAL = "Choose what they eat";
 
 /** The most a guest writes of an allergy, or of what helps them. */
 export const RSVP_NEEDS_MAX = 500;
+
+/** The longest first or last name of somebody the household brings along. */
+export const RSVP_ADDED_NAME_MAX = 100;
 
 const person = {
   /** One for each function they are asked to. */
@@ -62,8 +66,8 @@ export type RsvpGuestReply = z.output<typeof rsvpGuestReply>;
 /** Somebody the household brings along, within its allowance; they are asked to whatever it is asked to. */
 export const rsvpAddedGuest = z
   .object({
-    firstName: storableText().min(1, "Enter their name").max(100),
-    lastName: optionalText(100).default(null),
+    firstName: storableText().min(1, "Enter their name").max(RSVP_ADDED_NAME_MAX),
+    lastName: optionalText(RSVP_ADDED_NAME_MAX).default(null),
     ageBand: guestAgeBand.default("adult"),
     age: z.number().int().min(1).max(CHILD_AGE_MAX).nullable().default(null),
     ...person,
@@ -104,6 +108,10 @@ export const rsvpAskRequest = z
   })
   .strict();
 export type RsvpAskRequest = z.infer<typeof rsvpAskRequest>;
+
+/** `POST /rsvp/files`: the days they come to, for a phone's calendar or as a PDF to print (GR-07, D-369). */
+export const rsvpFileRequest = programmeFileRequest.pick({ as: true });
+export type RsvpFileRequest = z.infer<typeof rsvpFileRequest>;
 
 /**
  * Why a reply was refused, a 409: `replied` (one was sent already, from this page or another), `changed` (the

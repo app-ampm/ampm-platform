@@ -2,20 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import type { RsvpHousehold } from "@ampm/core";
-import { cn, textStyles } from "@ampm/ui/styles";
+import { textStyles } from "@ampm/ui/styles";
 
-import { ButtonLink } from "@/components/site/button-link";
 import { FormButton } from "@/components/form/form-button";
 
-import { peopleOf } from "./coming";
+import { BringSomebody, useBringing } from "./bring-somebody";
 import { ComingCards } from "./coming-cards";
 import { ComingTable } from "./coming-table";
-import { HouseholdGate } from "./household-gate";
+import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
+import { comersOf, peopleOf } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { dayAndTime } from "./rsvp-format";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
+import { StepButtons } from "./step-buttons";
 
 /** When each function is, which a phone's arches have no room for. */
 function WhenLine({ functions }: Pick<RsvpHousehold, "functions">) {
@@ -32,65 +33,46 @@ function WhenLine({ functions }: Pick<RsvpHousehold, "functions">) {
   );
 }
 
-/** Back beside the action at a desk, where the arrow over the page is not drawn. */
-export function StepButtons({
-  backTo,
-  next,
-  onNext,
-}: {
-  readonly backTo: string;
-  readonly next: string;
-  readonly onNext: () => void;
-}) {
-  const { steps } = useRsvpCopy();
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <ButtonLink href={backTo} variant="secondary" className="hidden lg:inline-flex">
-        {steps.back}
-      </ButtonLink>
-      <div className="flex w-full flex-col lg:w-64">
-        <FormButton onClick={onNext}>{next}</FormButton>
-      </div>
-    </div>
-  );
-}
-
-function Coming({ household }: { readonly household: RsvpHousehold }) {
+function Coming({ household }: HouseholdPageProps) {
   const { coming: copy } = useRsvpCopy();
   const router = useRouter();
   const { draft, answer } = useRsvpSite();
-  const { functions, wedding, name } = household;
-  const people = peopleOf(household, draft.coming);
+  const { takeOff, ...bringing } = useBringing(household);
+  const people = peopleOf(household, draft);
+  const isSomebodyComing = comersOf(people).length > 0;
+  const next = isSomebodyComing ? RSVP_ROUTES.meals : RSVP_ROUTES.check;
+  const presses = { people, onAnswer: answer, onRemove: takeOff };
   return (
     <RsvpShell
       step={RSVP_STEPS.coming}
       backTo={RSVP_ROUTES.household}
       headingId="rsvp-coming"
       title={copy.title}
-      household={name}
-      wedding={wedding}
+      household={household.name}
+      wedding={household.wedding}
       foot={
-        <StepButtons
-          backTo={RSVP_ROUTES.household}
-          next={copy.next}
-          onNext={() => router.push(RSVP_ROUTES.meals)}
-        />
+        <StepButtons backTo={RSVP_ROUTES.household}>
+          <FormButton onClick={() => router.push(next)}>
+            {isSomebodyComing ? copy.next : copy.nextCheck}
+          </FormButton>
+        </StepButtons>
       }
     >
       <div className="flex flex-col gap-3 lg:hidden">
         <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{copy.lead}</p>
-        <WhenLine functions={functions} />
-        <ComingCards people={people} onAnswer={answer} />
+        <WhenLine functions={household.functions} />
+        <ComingCards {...presses} />
       </div>
-      <div className={cn("hidden flex-col gap-4 lg:flex")}>
+      <div className="hidden flex-col gap-4 lg:flex">
         <p className={textStyles({ tone: "muted" })}>{copy.leadTable}</p>
-        <ComingTable {...{ people, functions }} onAnswer={answer} />
+        <ComingTable functions={household.functions} {...presses} />
       </div>
+      <BringSomebody {...bringing} />
     </RsvpShell>
   );
 }
 
 /** GR-03, who comes to what (Rsvp-3-Coming, Rsvp-Laptop). */
 export function RsvpComingPage() {
-  return <HouseholdGate>{(household) => <Coming household={household} />}</HouseholdGate>;
+  return <HouseholdGate>{(props) => <Coming {...props} />}</HouseholdGate>;
 }

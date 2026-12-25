@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { peopleOf } from "./coming";
+import { peopleOf } from "./people";
 import { EMPTY_DRAFT, withAnswer } from "./rsvp-draft";
 import { HOUSEHOLD, MEERA, MEHENDI, ROHAN, SANGEET } from "./rsvp.test-utils";
 
 /* Who comes to what, from what AMPM knows and what was pressed (AC-10.2). */
 
-const line = (pressed = EMPTY_DRAFT.coming) =>
-  peopleOf(HOUSEHOLD, pressed).map(({ name, coming, asked }) => `${name} ${coming} of ${asked}`);
+const line = (draft = EMPTY_DRAFT) =>
+  peopleOf(HOUSEHOLD, draft).map(({ name, coming, asked }) => `${name} ${coming} of ${asked}`);
 
 describe("peopleOf", () => {
   it("counts an answer not given yet as coming, and one AMPM was told as it was told", () => {
@@ -17,14 +17,14 @@ describe("peopleOf", () => {
   it("puts what was pressed before both", () => {
     const off = { guestId: ROHAN, functionId: MEHENDI, isComing: false };
     const on = { guestId: MEERA, functionId: SANGEET, isComing: true };
-    expect(line(withAnswer(withAnswer(EMPTY_DRAFT, off), on).coming)).toEqual([
+    expect(line(withAnswer(withAnswer(EMPTY_DRAFT, off), on))).toEqual([
       "Rohan 1 of 2",
       "Meera 1 of 1",
     ]);
   });
 
   it("gives each person a place for every function, empty where they are not asked", () => {
-    const meera = peopleOf(HOUSEHOLD, {}).find(({ name }) => name === "Meera");
+    const meera = peopleOf(HOUSEHOLD, EMPTY_DRAFT).find(({ name }) => name === "Meera");
     expect(meera?.places.map(({ isComing }) => isComing)).toEqual([null, false]);
   });
 
@@ -32,6 +32,6 @@ describe("peopleOf", () => {
     const [rohan] = HOUSEHOLD.guests;
     if (rohan === undefined) throw new Error("No guest");
     const household = { ...HOUSEHOLD, guests: [{ ...rohan, answers: [] }] };
-    expect(peopleOf(household, {})).toEqual([]);
+    expect(peopleOf(household, EMPTY_DRAFT)).toEqual([]);
   });
 });

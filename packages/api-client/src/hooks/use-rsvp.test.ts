@@ -14,6 +14,7 @@ import {
 const LINK = `rvl_${"a".repeat(43)}`;
 const SESSION = `rvs_${"b".repeat(43)}`;
 const CLAIM = { name: "Rohan Kapoor", phone: "98200 14522", botToken: "pass" };
+const REPLY = { sendId: "0192f1a0-0000-7000-8000-0000000000aa", noticeVersion: "1", guests: [] };
 
 function client() {
   const request = vi.fn(async (_path: string, _options?: RequestOptions<unknown>) => ({}));
@@ -46,10 +47,16 @@ describe("rsvpCalls", () => {
     const calls = rsvpCalls(api);
     await calls.confirm(SESSION);
     await calls.notUs({ sessionToken: SESSION, body: CLAIM });
+    await calls.ask({ sessionToken: SESSION, body: { message: "A question", answerBy: "call" } });
+    await calls.file({ sessionToken: SESSION, body: { as: "pdf" } });
+    await calls.reply({ sessionToken: SESSION, body: REPLY });
     await calls.household(SESSION);
     expect(request.mock.calls.map(([path]) => path)).toEqual([
       "/rsvp/confirm",
       "/rsvp/not-us",
+      "/rsvp/ask",
+      "/rsvp/files",
+      "/rsvp/reply",
       "/rsvp/household",
     ]);
     for (const [, options] of request.mock.calls) {
