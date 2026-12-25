@@ -1586,6 +1586,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue (requires an answer for every invited member and function, Maybe allowed).
 **States.** A member not invited to a function has no row for it.
 **Rules.** Tentative is stored as tentative, never as attending (data-model §12).
+**As decided (2b, D-365).** A guest answers yes or no. "Maybe" is the team's own note, and to the guest it is a question not answered yet.
 **Phase and references.** 3 · A-7.
 
 ```text
@@ -1615,6 +1616,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `guests.dietary_preference`, `allergies_text` (SENSITIVE-GUEST), `accessibility_needs` (SENSITIVE-GUEST), `special_requests`.
 **Actions.** Continue (dietary preference required for attending members; the rest optional, BIZ rule 7).
 **Rules.** Sensitive fields are never shown back to anyone outside the permitted classes (permission-matrix §4).
+**As decided (2b, D-365).** Food, allergies and needs, without special requests. What AMPM knows of an allergy is not shown on the page; what the guest writes is added to it and never replaces it.
 **Phase and references.** 3 · GP-24 (Q7).
 
 ### GR-05 Travel and accommodation
@@ -1634,6 +1636,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** Writes `guest_function_attendance`, `guests`, `travel_segments`, `rsvp_responses.payload_json` in one transaction (flow 7).
 **Actions.** Submit.
 **Rules.** Submission is atomic; a failure keeps the draft.
+**As decided (2b, D-365).** A household sends its reply once. When the invitation has changed since the page was opened, nothing is written and the page shows it again.
 **Phase and references.** 3.
 
 ### GR-07 Confirmation
@@ -1642,6 +1645,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Regions.** Thank-you with the household's attendance summary; "You can update your response until <expiry>" (same link); hospitality contact (phone, WhatsApp); add the invited functions to your calendar (ICS); Need help (GR-09).
 **Fields.** `rsvp_tokens.expires_at`, project contact configuration, `functions`.
 **Actions.** Update response (reopens the wizard); Add to calendar; Need help.
+**As decided (2b, D-365).** There is no "Update response" (Q7): the page shows what was sent, and a change is asked for on GR-09.
 **Phase and references.** 3.
 
 ### GR-08 Link unavailable
@@ -1659,6 +1663,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Regions.** Type (travel, room, dietary, accessibility, general); description; the household's contact for a reply; Submit; confirmation with the expected response time.
 **Fields.** `guest_support_requests`.
 **Rules.** Dietary, accessibility and complaint types are treated as sensitive on the staff side (permission-matrix §4).
+**As decided (2b, D-365).** One message and how to hear back (WhatsApp, a call or email), on the main contact's own number or address. After the reply it is a correction, before it a question.
 **Phase and references.** 3.
 
 ---

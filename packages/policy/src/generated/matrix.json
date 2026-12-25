@@ -14160,7 +14160,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "RG (a), HL (a), PM (a), SA, by saying whose household it is",
+      "who": "RG (a), HL (a), PM (a), SA, by saying whose household it is, or that what a household asked is done",
       "roles": [
         {
           "role": "RG",
@@ -14182,7 +14182,7 @@
       "client": false,
       "system": false,
       "actors": [],
-      "condition": "by saying whose household it is"
+      "condition": "by saying whose household it is, or that what a household asked is done"
     },
     {
       "entity": "guest_support_request",

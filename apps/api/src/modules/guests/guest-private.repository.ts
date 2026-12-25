@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { GuestNeeds, GuestNeedsRequest, HouseholdNotes } from "@ampm/core";
+import type { GuestNeeds, GuestNeedsWords, HouseholdNotes } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -37,7 +37,7 @@ export class GuestPrivateRepository {
     return row && row.guests.map(({ id: guestId, ...needs }) => ({ guestId, ...needs }));
   }
 
-  needsOf(projectId: string, guestId: string, tx: Tx): Promise<GuestNeedsRequest | null> {
+  needsOf(projectId: string, guestId: string, tx: Tx): Promise<GuestNeedsWords | null> {
     return tx.guest.findFirst({
       where: live(projectId, guestId),
       select: { allergiesText: true, accessibilityNeeds: true },
@@ -81,8 +81,8 @@ export class GuestPrivateRepository {
 
   async updateGuest(
     id: string,
-    data: Note | GuestNeedsRequest,
-    updatedBy: string,
+    data: Note | GuestNeedsWords,
+    updatedBy: string | null,
     tx: Tx,
   ): Promise<void> {
     await tx.guest.update({ where: { id }, data: { ...data, updatedBy } });

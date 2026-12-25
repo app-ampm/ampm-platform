@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { AppLogger } from "../../../common/logger.service.js";
 import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
 import type { SignInKeys } from "../../../identity/sign-in-keys.js";
-import { RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
+import { RSVP_ASK_LIMITS, RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
 
 /* What stops somebody trying names and numbers on a wedding's link (D-364). */
 
@@ -61,6 +61,23 @@ describe("looking for a household", () => {
   it("finds nobody while it cannot count", async () => {
     await expect(limitsOn(new BrokenStore()).allowFind(ask)).rejects.toMatchObject({
       message: RSVP_ERRORS.unavailable,
+    });
+  });
+});
+
+describe("writing to the RSVP team", () => {
+  it("takes nothing of the network's allowance once the household has written too often", async () => {
+    const store = new CountingStore();
+    const limits = limitsOn(store);
+    const from = { ip: ask.ip, householdId: "household-1" };
+    const { householdPerHour } = RSVP_ASK_LIMITS;
+    for (let at = 0; at < householdPerHour + 5; at += 1) {
+      await limits.allowAsk(from).catch(() => undefined);
+    }
+    expect(Object.fromEntries(store.counts)).toEqual({
+      "rsvp:ask:household-1:hour": householdPerHour + 5,
+      "rsvp:ask:household-1:day": householdPerHour,
+      [`rsvp:ask:network:day:${ask.ip}`]: householdPerHour,
     });
   });
 });

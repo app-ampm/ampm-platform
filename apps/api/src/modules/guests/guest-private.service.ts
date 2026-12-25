@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type GuestNeedsRequest,
+  type GuestNeedsWords,
   type GuestNotesRequest,
   type HouseholdNeeds,
   type HouseholdNotes,
@@ -19,6 +20,8 @@ import type { GuestRef } from "./household-guests.service.js";
 import type { HouseholdRef } from "./households.service.js";
 
 type Tx = Prisma.TransactionClient;
+
+const CHANGED = "This changed since you opened it. Open it again to see what it says now.";
 
 /** One write of a private part: whose it is, what is stored now, and how the new one is kept. */
 interface PrivateWrite<T extends object> {
@@ -57,14 +60,18 @@ export class GuestPrivate {
     principal: Principal,
     access: Access,
     { projectId, guestId }: GuestRef,
-    next: GuestNeedsRequest,
-  ): Promise<GuestNeedsRequest> {
+    { was, ...next }: GuestNeedsRequest,
+  ): Promise<GuestNeedsWords> {
     return this.write(principal, access, {
       entityType: "guest",
       entityId: guestId,
       projectId,
       next,
-      read: (tx) => this.parts.needsOf(projectId, guestId, tx),
+      read: async (tx) => {
+        const kept = await this.parts.needsOf(projectId, guestId, tx);
+        if (kept && isChanged(changesOf<object>(was, kept))) throw errors.conflict(CHANGED);
+        return kept;
+      },
       keep: (actorId, tx) => this.parts.updateGuest(guestId, next, actorId, tx),
     });
   }

@@ -1,0 +1,58 @@
+/*
+ * DRAFT, for counsel's review and AMPM's approval before a real guest replies (R12, D-365).
+ *
+ * The privacy notice a guest can read before they reply (GR-01, AC-27.1, DPDP). A reply keeps the version of the words
+ * that were on the page, and one that names another version is refused, so the words and the version change together.
+ */
+
+export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-25";
+
+/** One part of the notice: a heading and its paragraphs. */
+export interface RsvpNoticePart {
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+}
+
+export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
+  {
+    heading: "Why AMPM asks",
+    paragraphs: [
+      "The couple’s families asked AMPM to look after the guests of this wedding. We use your reply to know who is coming, and to plan the food, the seats and any help you need.",
+    ],
+  },
+  {
+    heading: "What we keep",
+    paragraphs: [
+      "The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; and any allergy or need you tell us about. When you add somebody, we keep their name too.",
+      "We also keep when you replied and the network address you used, to protect this page from abuse.",
+    ],
+  },
+  {
+    heading: "Who sees it",
+    paragraphs: [
+      "The AMPM team that works on this wedding. The family can see who is coming, and never sees allergies or needs. The hotel and the caterers are told only what they need to look after you.",
+    ],
+  },
+  {
+    heading: "Who handles it for AMPM",
+    paragraphs: [
+      "Cloudflare checks that a person is using this page. A hosting company runs AMPM’s server.",
+    ],
+  },
+  {
+    heading: "How long we keep it",
+    paragraphs: ["Until 12 months after the wedding is over. Then we delete it."],
+  },
+  {
+    heading: "Replying for others",
+    paragraphs: [
+      "When you reply for your household, and for its children, you tell us that you may do so.",
+    ],
+  },
+  {
+    heading: "Your choices",
+    paragraphs: [
+      "You can ask to see, correct or delete what we keep about you. Call the RSVP team, or ask on this page.",
+    ],
+  },
+];

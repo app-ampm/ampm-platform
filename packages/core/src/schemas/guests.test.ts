@@ -142,13 +142,15 @@ describe("a household, as requests carry one (D-354)", () => {
 
 describe("a guest's private parts and how a wedding asks (AC-10.7, D-354)", () => {
   it("are whole: what is left empty is cleared, and nothing may be left out", () => {
-    expect(guestNeedsRequest.parse({ allergiesText: " Peanuts ", accessibilityNeeds: "" })).toEqual(
-      {
-        allergiesText: "Peanuts",
-        accessibilityNeeds: null,
-      },
-    );
-    expect(guestNeedsRequest.safeParse({ allergiesText: "Peanuts" }).success).toBe(false);
+    const was = { allergiesText: null, accessibilityNeeds: "A wheelchair" };
+    const needs = { allergiesText: " Peanuts ", accessibilityNeeds: "", was };
+    expect(guestNeedsRequest.parse(needs)).toEqual({
+      allergiesText: "Peanuts",
+      accessibilityNeeds: null,
+      was,
+    });
+    expect(guestNeedsRequest.safeParse({ allergiesText: "Peanuts", was }).success).toBe(false);
+    expect(guestNeedsRequest.safeParse({ ...needs, was: undefined }).success).toBe(false);
     expect(guestNotesRequest.safeParse({}).success).toBe(false);
   });
 

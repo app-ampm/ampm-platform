@@ -11,6 +11,8 @@ const row: HelpRow = {
   status: "open",
   claimedName: "Asha Sen",
   claimedPhone: "+919876500001",
+  message: null,
+  answerBy: null,
   timesAsked: 1,
   resolvedAt: null,
   resolutionText: null,

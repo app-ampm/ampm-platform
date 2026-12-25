@@ -8,4 +8,10 @@ export const GUEST_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "guests",
     "beside",
   ),
+  "guest.replied_late": say(
+    "A guest replied after the last day",
+    "Open the wedding’s guests to see whether a number has to change.",
+    "guests",
+    "beside",
+  ),
 };

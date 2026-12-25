@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import { normaliseHotelPhone } from "../hotel-phone";
-import { storableText, uuid } from "./common";
+import { isoDateTime, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
-import { guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } from "./guests";
+import { dietaryPreference, guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } from "./guests";
 
 /*
  * What a guest's page sends to `/rsvp` and gets back (GR-01, GR-02 and GR-08, D-364). A guest never signs in: the
@@ -126,8 +126,10 @@ export const rsvpGuest = z
     firstName: z.string(),
     lastName: z.string().nullable(),
     ageBand: guestAgeBand,
-    /** The functions they are asked to, of `functions`. */
-    functionIds: z.array(uuid),
+    /** What AMPM knows of their food; the page begins with it. */
+    dietaryPreference: dietaryPreference.nullable(),
+    /** The functions they are asked to, of `functions`; null is not answered yet. */
+    answers: z.array(z.object({ functionId: uuid, isComing: z.boolean().nullable() }).strict()),
   })
   .strict();
 export type RsvpGuest = z.infer<typeof rsvpGuest>;
@@ -142,6 +144,8 @@ export const rsvpHousehold = z
     functions: z.array(guestFunction.extend({ startTime: z.string().nullable() }).strict()),
     /** How many people the household may still add by itself. */
     mayAdd: z.number().int(),
+    /** When they sent their reply. From then on only the RSVP team changes it (AC-10.13). */
+    sentAt: isoDateTime.nullable(),
     wedding: rsvpWedding,
     contact: rsvpContact.nullable(),
   })

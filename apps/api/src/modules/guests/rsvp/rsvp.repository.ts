@@ -82,7 +82,9 @@ export class RsvpRepository {
       select: { claimedName: true, familyGroupId: true },
     });
     return rows.flatMap(({ claimedName, familyGroupId }) =>
-      familyGroupId === null ? [] : [{ claimedName, householdId: familyGroupId }],
+      claimedName === null || familyGroupId === null
+        ? []
+        : [{ claimedName, householdId: familyGroupId }],
     );
   }
 

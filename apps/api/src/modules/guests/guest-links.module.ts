@@ -16,8 +16,12 @@ import { GuestHelp } from "./help/guest-help.service.js";
 import { GuestLinksController } from "./links/guest-links.controller.js";
 import { GuestLinksRepository } from "./links/guest-links.repository.js";
 import { GuestLinks } from "./links/guest-links.service.js";
+import { RsvpAsks } from "./rsvp/rsvp-asks.service.js";
 import { RsvpHouseholds } from "./rsvp/rsvp-household.service.js";
 import { RsvpLimits } from "./rsvp/rsvp-limits.js";
+import { RsvpReplies } from "./rsvp/rsvp-replies.service.js";
+import { RsvpReplyRepository } from "./rsvp/rsvp-reply.repository.js";
+import { RsvpStanding } from "./rsvp/rsvp-standing.service.js";
 import { ConfirmedGuestGuard, RsvpSessionGuard } from "./rsvp/rsvp-session.guard.js";
 import { RsvpSessions } from "./rsvp/rsvp-sessions.service.js";
 import { RsvpController } from "./rsvp/rsvp.controller.js";
@@ -25,7 +29,7 @@ import { RsvpRepository } from "./rsvp/rsvp.repository.js";
 import { Rsvp } from "./rsvp/rsvp.service.js";
 
 /**
- * How guests answer for themselves (module J, phase 3 slice 2a, D-364), behind the guest list's switch: the links the
+ * How guests answer for themselves (module J, phase 3 slices 2a and 2b, D-364, D-365), behind the guest list's switch: the links the
  * team hands out, a guest's own pages, which are public, and whoever they leave for the RSVP team to look at. It owns
  * `rsvp_tokens`, `guest_sessions` and `guest_support_requests`; the people are the guests module's.
  */
@@ -54,6 +58,10 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     RsvpSessionGuard,
     ConfirmedGuestGuard,
     RsvpHouseholds,
+    RsvpReplyRepository,
+    RsvpStanding,
+    RsvpReplies,
+    RsvpAsks,
     Rsvp,
   ],
 })

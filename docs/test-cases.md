@@ -75,8 +75,8 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** GU; RG (a).
 - **Steps.** Submit a response; reopen the link and attempt to change it; submit a correction request; RG applies the correction.
-- **Expected.** The reopened link shows the submitted summary and no editable fields; the correction request creates a `guest_support_requests` row of type correction; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
-- **References.** GR-07, GR-09, TW-51 (Q7).
+- **Expected.** The reopened link shows the submitted summary and no editable fields, and a second reply is refused (409); the correction request creates a `guest_support_requests` row of type correction with the household known, which the team marks as sorted; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
+- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`; the page with slice 2d.
 
 #### AC-17.9 Mobile OTP sign-in for prospects and clients
 - **Type and priority.** End to end, P1, Phase 1, automated.
@@ -799,10 +799,10 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-10.1 Token exchange and self-service submission
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** GU.
-- **Preconditions.** Household with four members invited to four functions; token issued by sending the invitation.
+- **Preconditions.** Household whose members are each invited to some of its functions; its link opened and confirmed.
 - **Steps.** Open the link; continue through GR-01 to GR-06; submit.
-- **Expected.** A guest session bound to the household; one `guest_function_attendance` row per member per invited function (upsert on the unique pair); one `rsvp_responses` snapshot with the payload, consent version and `token_id`; GR-07 shows the summary; audit event written.
-- **References.** Flow 7; GR-01 to GR-07; A-7, P-4 (Q7).
+- **Expected.** A guest session bound to the household; one `guest_function_attendance` row per member per invited function (upsert on the unique pair); one `rsvp_responses` snapshot with the answers as ids, the notice's version, the link and the page's mark of the sending; GR-07 shows the summary; audit event written with the guest as `guest_token`. A reply that leaves out a member or a function, or names one the page did not show, is refused whole.
+- **References.** Flow 7; GR-01 to GR-07; A-7, P-4 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`; the pages with slices 2c and 2d.
 
 #### AC-10.2 Assisted entry writes the same rows
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -811,19 +811,19 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** The same attendance rows updated (row count unchanged), `response_source` ampm_call, a new snapshot with `captured_by_user_id`; totals recomputed.
 - **References.** Flow 7; TW-51, TW-53; SPEC §12; D-359. Automated in `apps/api/test/guest-replies.e2e-spec.ts`.
 
-#### AC-10.3 Guest edits do not duplicate
+#### AC-10.3 A guest cannot change a reply that was sent
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** GU.
-- **Steps.** Reopen the link and change two answers; submit again.
-- **Expected.** Attendance rows updated in place; two snapshots in `rsvp_responses`; no duplicate guests or attendance rows (unique constraint holds under concurrent submissions, see AC-10.8).
-- **References.** GR-07; data-model §12.
+- **Steps.** Send a reply; reopen the link, on the same page and on another; send other answers.
+- **Expected.** 409 with the reason `replied`; the answers, the food and the one snapshot stay as they were; no duplicate guests or attendance rows. A correction goes to the RSVP team (AC-10.13).
+- **References.** GR-07; data-model §12; Q7; D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`.
 
 #### AC-10.4 Accompanying members within the allowance
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** GU.
 - **Steps.** With `max_additional_guests` 1, add one member; attempt a second.
-- **Expected.** First creates a guest with `source` self_added; second returns 403 server-side even if the control is hidden; the client never sees other households.
-- **References.** GR-02; A-7.
+- **Expected.** Two in one reply return 403 and write nothing, even if the control is hidden; one creates a guest with `source` self_added and an answer for every function the household is asked to; the client never sees other households.
+- **References.** GR-02; A-7; D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`.
 
 #### AC-10.5 Expired or revoked token
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -836,20 +836,20 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** GU of household A.
 - **Steps.** Ask for household B by its id in the address and in the query; ask the team's routes with the guest's session.
 - **Expected.** No route takes the id of a household or a guest: 404 for the address, and household A whatever the query says; 401 on the team's routes; no row changed. The answer has no allergies, notes, phone numbers or other household.
-- **References.** P-4; architecture §6; D-364. Automated in `apps/api/test/rsvp.e2e-spec.ts`; the write with the reply (slice 2b).
+- **References.** P-4; architecture §6; D-364, D-365. Automated in `apps/api/test/rsvp.e2e-spec.ts`; the write, a reply naming household B's guests refused whole, in `apps/api/test/rsvp-reply.e2e-spec.ts`.
 
 #### AC-10.7 Dietary required, allergies optional and sensitive
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** GU; CV; RG (a).
 - **Steps.** Submit with an attending member lacking a dietary preference; then with allergies text; fetch the guest as CV and in the RG export.
-- **Expected.** 400 naming the member's dietary field; after success, `allergies_text` stored; absent from the CV response and from the export file; present for RG, HL, PM (a) and SA. No client reads them (Q7).
-- **References.** GR-04; permission-matrix §4 SENSITIVE-GUEST; P-10; D-354. Who reads and writes them is automated in `apps/api/test/guest-private.e2e-spec.ts`; the guest's own form comes with slice 2b, the export with 3d.
+- **Expected.** 400 naming the member's dietary field; after success, `allergies_text` stored beside what AMPM knew already, and never sent back to the guest's page; absent from the CV response and from the export file; present for RG, HL, PM (a) and SA. No client reads them (Q7).
+- **References.** GR-04; permission-matrix §4 SENSITIVE-GUEST; P-10; D-354. Who reads and writes them is automated in `apps/api/test/guest-private.e2e-spec.ts`, with a form that opened before the guest wrote (D-365); the guest's own reply in `apps/api/test/rsvp-reply.e2e-spec.ts`; the export comes with slice 3d.
 
 #### AC-10.8 Concurrent submissions for one household
 - **Type and priority.** API integration, P2, Phase 3, automated.
-- **Steps.** Fire two submissions for the same household within 50 ms with different answers.
-- **Expected.** Both snapshots stored; attendance rows reflect the later `submitted_at`; no constraint violation surfaces to the guest; no duplicate rows.
-- **References.** Data-model §12; architecture §8.
+- **Steps.** Send two replies for the same household at the same moment.
+- **Expected.** The first stands and is the only snapshot; the other is refused with the reason `replied` (409) and changes nothing; no constraint violation surfaces to the guest; no duplicate rows.
+- **References.** Data-model §12; architecture §8; Q7; D-365. Automated in `apps/api/test/rsvp-reply-races.e2e-spec.ts`.
 
 #### AC-10.9 Identity document capture is conditional and safe
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -885,11 +885,11 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** The transfer passenger row flagged; coordinator notified; manifest shows the change.
 - **References.** TW-56.
 
-#### AC-11.4 Changes after the deadline notify the RSVP team
-- **Type and priority.** Job test, P2, Phase 3, automated.
-- **Steps.** Set the RSVP deadline in the past; change attendance through a still-valid token.
-- **Expected.** Change accepted; RG notified with the delta.
-- **References.** Flow 7; U-5.
+#### AC-11.4 A reply after the last day to answer reaches the RSVP team
+- **Type and priority.** API integration, P2, Phase 3, automated.
+- **Steps.** Set the last day to answer in the past; send a household's first reply through a link that still opens.
+- **Expected.** The reply is accepted; the RSVP team of the wedding is told, at most once an hour, without the guest's name. A reply that was sent already still cannot be changed (AC-10.3).
+- **References.** Flow 7; U-5; Q7; D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`.
 
 #### AC-11.5 Dashboards reflect the change promptly
 - **Type and priority.** End to end, P2, Phase 3, automated.
@@ -1159,7 +1159,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Security, P1, Phase 3, automated.
 - **Steps.** Open a session; stop the link, take the household off, wait two hours, or leave; go on with the session.
 - **Expected.** The next request is refused with why. The session is kept by the page for its tab alone and sent as a Bearer, never a cookie; AMPM keeps only its hash.
-- **References.** GR-01; P-4; D-364. Automated in `apps/api/test/rsvp.e2e-spec.ts` and `apps/api/src/modules/guests/rsvp/rsvp-rules.spec.ts`.
+- **References.** GR-01; P-4; D-364, D-365. Automated in `apps/api/test/rsvp.e2e-spec.ts` and `apps/api/src/modules/guests/rsvp/rsvp-rules.spec.ts`; what ends between the check and the write in `apps/api/test/rsvp-reply-races.e2e-spec.ts`.
 
 #### AC-17.8 New-device sign-in notice
 - **Type and priority.** API integration, P3, Phase 1, automated.
@@ -1375,7 +1375,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 1 and 3, automated.
 - **Steps.** Double-click submit on PUB-06, CP-07 and GR-06; replay the same request with the same idempotency key.
 - **Expected.** One lead, one set of enquiries, one submission; the replay returns the original result.
-- **References.** PUB-06, CP-07, GR-06; wireframes §1 conventions.
+- **References.** PUB-06, CP-07, GR-06; wireframes §1 conventions; D-365 (GR-06: the page's own mark of the sending, in `apps/api/test/rsvp-reply-races.e2e-spec.ts`).
 
 #### AC-26.2 Draft recovery after refresh
 - **Type and priority.** End to end, P2, Phase 1 and 3, automated.
@@ -1394,8 +1394,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-27.1 Consent is captured with its notice version
 - **Type and priority.** API integration, P1, Phase 1 and 3, automated.
 - **Steps.** Submit PUB-06; complete GR-01.
-- **Expected.** `consent_at` and the notice version stored on the lead; the guest snapshot stores the version shown; changing the notice does not alter historical records.
-- **References.** PUB-08; W-13 (Q17).
+- **Expected.** `consent_at` and the notice version stored on the lead; the guest snapshot stores the version shown, and a reply that names another version is refused until the page is opened again; changing the notice does not alter historical records.
+- **References.** PUB-08; W-13 (Q17); D-365. The guest's part is automated in `apps/api/test/rsvp-reply.e2e-spec.ts`.
 
 #### AC-27.2 Data principal export and erasure
 - **Type and priority.** End to end, P1, Phase 3, manual steps scripted.

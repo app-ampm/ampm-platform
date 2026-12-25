@@ -617,10 +617,10 @@ A stopped link never opens again: a new one is a new row. Stopping one ends ever
 ### Guest help request
 | From | To | Who |
 |---|---|---|
-| open | resolved | RG (a), HL (a), PM (a), SA, by saying whose household it is |
+| open | resolved | RG (a), HL (a), PM (a), SA, by saying whose household it is, or that what a household asked is done |
 | open or resolved | closed | RG (a), HL (a), PM (a), SA, with a reason |
 
-A guest opens one from the side's or the wedding's link when the list does not know them, or from a link that no longer opens; it changes nobody's place on the list. Once it is resolved, the same name and number open that household. Closing one that was resolved says that it was the wrong household: they open it no more, and the pages opened by a shared link end (D-364).
+A guest opens one from the side's or the wedding's link when the list does not know them, or from a link that no longer opens; it changes nobody's place on the list. Once it is resolved, the same name and number open that household. Closing one that was resolved says that it was the wrong household: they open it no more, and the pages opened by a shared link end (D-364). A household that is known opens one from its own page, a correction once its reply is sent and a question before; its answers are then changed by the team alone, and it is settled once (D-365).
 
 ---
 
