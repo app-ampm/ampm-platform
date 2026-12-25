@@ -7,6 +7,7 @@ import {
 } from "@ampm/api-client";
 import { Icon, ListItem, Sheet, type IconName, type PageLink, type PressTarget } from "@ampm/ui";
 
+import { useIsNewLook } from "@/navigation/use-is-new-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -31,6 +32,15 @@ export interface HotelsMoreSheetProps {
   readonly onRequestUpdates: (() => void) | undefined;
 }
 
+/** Bringing many hotels in at once; a desktop's header has its own Import button, any table's in the new look. */
+const importItem = (linkTo: (href: Href) => PageLink): MoreItem => ({
+  testID: "hotel-import-link",
+  icon: "upload",
+  title: "Import a spreadsheet",
+  detail: "Add many hotels, or their rates, at once",
+  ...linkTo("/hotels-admin/import"),
+});
+
 /** The pages of the hotels area the reader may open, as the menu lists them. */
 function usePageItems(
   linkTo: (href: Href) => PageLink,
@@ -39,18 +49,11 @@ function usePageItems(
   const { canRead: canReadForms } = useInfoRequestPermissions();
   const { canReadSavedHotels } = useClientInterestPermissions();
   const canCheck = useStaffAccess().can("hotels.verifications.create");
-  // A desktop's header has its own Import button.
-  const { isDesktop } = useWindowClass();
+  const { isDesktop, isWide } = useWindowClass();
+  // The team's new menu lists the pages itself, beside or over this one.
+  if (useIsNewLook()) return [isWide ? null : importItem(linkTo)];
   return [
-    isDesktop
-      ? null
-      : {
-          testID: "hotel-import-link",
-          icon: "upload",
-          title: "Import a spreadsheet",
-          detail: "Add many hotels, or their rates, at once",
-          ...linkTo("/hotels-admin/import"),
-        },
+    isDesktop ? null : importItem(linkTo),
     canReadForms
       ? {
           testID: "hotel-requests-link",

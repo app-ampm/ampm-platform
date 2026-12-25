@@ -1,7 +1,11 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import type { VerificationQueueItem } from "@ampm/core";
 import { Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { HotelNameCell } from "./hotel-name-cell";
 import { checkedAgo } from "./hotels-list.format";
@@ -43,18 +47,27 @@ const CHECKED: Column = {
   ),
 };
 
+/** Whether it is old, or until when it is good: words in the team's new look, a chip before it. */
+function DueMark({ item }: { readonly item: VerificationQueueItem }) {
+  const isPlain = use(TeamLookContext) !== null;
+  const isOld = item.status === "stale";
+  if (isPlain)
+    return <StatusMark label={queueDueLabel(item)} tone={isOld ? "danger" : "neutral"} />;
+  return (
+    <StatusChip
+      label={queueDueLabel(item)}
+      tone={isOld ? "neutral" : "warning"}
+      icon={isOld ? "history" : undefined}
+      size="sm"
+    />
+  );
+}
+
 const DUE: Column = {
   key: "due",
   header: "Good until",
   width: 165,
-  render: (item) => (
-    <StatusChip
-      label={queueDueLabel(item)}
-      tone={item.status === "stale" ? "neutral" : "warning"}
-      icon={item.status === "stale" ? "history" : undefined}
-      size="sm"
-    />
-  ),
+  render: (item) => <DueMark item={item} />,
 };
 
 /** When it turns old, with who checked it last, where the check has no column of its own. */

@@ -12,6 +12,7 @@ import {
   type PressTarget,
 } from "@ampm/ui";
 
+import { useGapBesideTable } from "@/components/table-panel";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -60,6 +61,7 @@ function QueueList({ requests, chosen, ...list }: ListProps) {
 function Loaded({ requests, showsWedding }: Pick<ListProps, "requests" | "showsWedding">) {
   const isSplit = useLayoutAt("lg");
   const link = usePageLink();
+  const gap = useGapBesideTable();
   const [chosenId, choose] = useState<string | null>(null);
   const list = { requests, showsWedding, onTaken: choose };
   if (!isSplit) {
@@ -68,7 +70,7 @@ function Loaded({ requests, showsWedding }: Pick<ListProps, "requests" | "showsW
   }
   const chosen = requests.items.find(({ id }) => id === chosenId) ?? requests.items[0];
   return (
-    <Columns ratios={[3, 2]} gap={4.5} align="start" testID="requests-split">
+    <Columns ratios={[3, 2]} gap={gap} align="start" testID="requests-split">
       <QueueList {...list} chosen={chosen} pressOf={({ id }) => ({ onPress: () => choose(id) })} />
       {chosen ? (
         <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding={!showsWedding} />
