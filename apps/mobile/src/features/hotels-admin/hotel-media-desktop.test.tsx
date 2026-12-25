@@ -3,6 +3,7 @@ import type * as ReactModule from "react";
 import type { MediaAssetView } from "@ampm/core";
 import type * as UiModule from "@ampm/ui";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { HotelMediaScreen } from "./hotel-media-screen";
 import {
@@ -11,7 +12,6 @@ import {
   hotelStaffDetailViewFixture,
   mediaAssetFixture,
   ok,
-  renderWithApi,
   routedFetch,
 } from "./hotels-admin.test-utils";
 
@@ -60,7 +60,7 @@ async function renderManager(items: MediaAssetView[] = FOUR): Promise<void> {
     "/hotels-admin/destinations": () => ok({ items: [destinationListItemFixture()] }),
     "/media": () => ok({ items, nextCursor: null }),
   });
-  await renderWithApi(<HotelMediaScreen hotelId={HOTEL_ID} />, fetchImpl);
+  await renderAsStaff("HT", <HotelMediaScreen hotelId={HOTEL_ID} />, fetchImpl);
 }
 
 /** The grid's rows: the cells come in rows of the column count, padded at the end. */

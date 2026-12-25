@@ -13,7 +13,7 @@ export interface RateLinesTableProps {
   readonly places: RateItemPlaces | undefined;
   /** Lines only the team sees: their amounts are never written as a client's. Inside an InternalPanel. */
   readonly isInternal?: boolean | undefined;
-  /** Absent on a season that is over, whose lines are read-only. */
+  /** Absent on a season that is over, whose lines are read-only, and for a person who may not. */
   readonly onEdit?: ((item: RateItemView) => void) | undefined;
   readonly onDelete?: ((item: RateItemView) => void) | undefined;
   readonly testID?: string | undefined;
@@ -77,7 +77,7 @@ function rateColumns(props: RateLinesTableProps): DataTableColumn<RateItemView>[
         ),
     },
   ];
-  if (!onEdit || !onDelete) return columns;
+  if (!onEdit && !onDelete) return columns;
   return [
     ...columns,
     {
@@ -91,8 +91,8 @@ function rateColumns(props: RateLinesTableProps): DataTableColumn<RateItemView>[
           <RowActions
             editLabel={`Edit ${spoken}`}
             deleteLabel={`Remove ${spoken}`}
-            onEdit={() => onEdit(item)}
-            onDelete={() => onDelete(item)}
+            onEdit={onEdit ? () => onEdit(item) : undefined}
+            onDelete={onDelete ? () => onDelete(item) : undefined}
             testID={`rate-item-${item.id}`}
           />
         );

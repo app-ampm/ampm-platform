@@ -128,6 +128,13 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
     expect(none.getByRole("button", { name: "Add a line" })).toBeOnTheScreen();
   });
 
+  it("asks nothing of the hotel team, who add no lines, while there are none", async () => {
+    await renderWithApi(page, budgetApi(weddingsMe(["HT"]), { lines: [] }).fetch);
+    const none = await inside("budget-none");
+    expect(none.getByText(/once it is planned/)).toBeOnTheScreen();
+    expect(none.queryByRole("button")).toBeNull();
+  });
+
   it("says that it could not be read, and tries again", async () => {
     const down = { [BUDGET]: () => failure("internal", 500) };
     await renderWithApi(page, budgetApi(priyasMe(), { routes: down }).fetch);

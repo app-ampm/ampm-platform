@@ -163,6 +163,16 @@ describe("at a desk", () => {
     expect(asked.some(({ pathname }) => pathname.endsWith("/verification-queue"))).toBe(false);
   });
 
+  it("offers Add hotel and Import to who may add hotels, and to no reader of them", async () => {
+    await open(1440);
+    expect(await screen.findByTestId("hotel-new")).toBeOnTheScreen();
+    expect(screen.getByTestId("hotel-import-link")).toBeOnTheScreen();
+    await open(1440, staffMeFixture(["SM"]));
+    expect(await screen.findByTestId("hotels-table")).toBeOnTheScreen();
+    expect(screen.queryByTestId("hotel-new")).toBeNull();
+    expect(screen.queryByTestId("hotel-import-link")).toBeNull();
+  });
+
   it("has only what there is to do under More: the menu lists the pages", async () => {
     await open(1440);
     await press("hotels-more");

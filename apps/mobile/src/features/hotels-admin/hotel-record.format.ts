@@ -10,19 +10,19 @@ export type HotelRecordSection = "details" | "rates" | "documents" | "media" | "
 export interface HotelRecordTab {
   readonly value: HotelRecordSection;
   readonly label: string;
-  /** The key a person needs to see the tab; a tab without one shows to everyone who reaches the hotel. */
+  /** The key that reads the tab's page; a tab without one shows to everyone who reaches the hotel. */
   readonly readKey?: string | undefined;
 }
 
 /**
- * The hotel's tabs in the board's order. Files shows only to a role that reads them (permission-matrix
- * §5.3).
+ * The hotel's tabs in the board's order. Each but About shows only to a role that reads its page
+ * (permission-matrix §5.3), so no tab leads to a page the server closes.
  */
 export const HOTEL_RECORD_TABS: readonly HotelRecordTab[] = [
   { value: "details", label: "About" },
-  { value: "rates", label: "Rates" },
-  { value: "media", label: "Photos" },
-  { value: "references", label: "Past weddings" },
+  { value: "rates", label: "Rates", readKey: "hotels.rate_cards_rate_items.read" },
+  { value: "media", label: "Photos", readKey: "hotels.hotel_media_rights_status.read" },
+  { value: "references", label: "Past weddings", readKey: "hotels.wedding_references.read" },
   { value: "documents", label: "Files", readKey: "hotels.hotel_documents.read" },
 ];
 

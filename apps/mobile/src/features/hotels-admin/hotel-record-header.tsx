@@ -15,6 +15,7 @@ import {
   type HotelRecordSection,
 } from "./hotel-record.format";
 import { hotelStatusLabel, hotelStatusTone } from "./hotels-admin.format";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 export interface HotelRecordHeaderProps {
   readonly hotelId: string;
@@ -60,8 +61,9 @@ interface RecordActionsProps {
   readonly isEditQuiet: boolean;
 }
 
-/** What a loaded hotel offers on every tab: the client's view of it (D-236), and Edit. */
+/** What a loaded hotel offers on every tab: the client's view of it (D-236), and Edit for who may save it. */
 function RecordActions({ edit, preview, isEditQuiet }: RecordActionsProps) {
+  const { canEditHotel } = useHotelRecordPermissions();
   return (
     <>
       <Button
@@ -73,15 +75,17 @@ function RecordActions({ edit, preview, isEditQuiet }: RecordActionsProps) {
       >
         See what clients see
       </Button>
-      <Button
-        variant={isEditQuiet ? "secondary" : "primary"}
-        size="sm"
-        icon="edit"
-        {...edit}
-        testID="hotel-edit-profile"
-      >
-        Edit
-      </Button>
+      {canEditHotel ? (
+        <Button
+          variant={isEditQuiet ? "secondary" : "primary"}
+          size="sm"
+          icon="edit"
+          {...edit}
+          testID="hotel-edit-profile"
+        >
+          Edit
+        </Button>
+      ) : null}
     </>
   );
 }
@@ -101,7 +105,7 @@ function StatusBadge({ hotel }: { readonly hotel: HotelStaffDetail }) {
 /**
  * The top of a staff hotel page (Admin-Hotel), shared by its tabs: back to the hotels, the name with
  * where it is and what it holds, See what clients see and Edit, then the tabs the person's grants open
- * (D-164: Files only for a reader of files). A tab replaces the page rather than stacking it, so back
+ * (D-164: Photos only for a reader of photos; none at all for who reads only About). A tab replaces the page rather than stacking it, so back
  * always returns to the hotels. Edit opens the hotel's form on a page of its own.
  *
  *   <Screen header={<HotelRecordHeader hotelId={id} section="rates" hotel={hotel.data} />}>…</Screen>
@@ -133,15 +137,17 @@ export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRec
           ) : undefined
         }
       />
-      <SegmentedControl
-        variant="tabs"
-        scrollable
-        accessibilityLabel="Hotel sections"
-        options={tabs}
-        value={section}
-        onChange={navigation.openSection}
-        testID="hotel-record-tabs"
-      />
+      {tabs.length > 1 ? (
+        <SegmentedControl
+          variant="tabs"
+          scrollable
+          accessibilityLabel="Hotel sections"
+          options={tabs}
+          value={section}
+          onChange={navigation.openSection}
+          testID="hotel-record-tabs"
+        />
+      ) : null}
     </Stack>
   );
 }

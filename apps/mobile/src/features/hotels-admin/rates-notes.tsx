@@ -9,17 +9,21 @@ import { Panel } from "@/components/panel";
 import { bookingTermFacts } from "./hotel-facts.format";
 import { InternalHint } from "./internal-hint";
 import { ratesChecks } from "./rate-lines.format";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 /** What the hotel asks of a booking: whole hotel or not, fewest rooms and nights. For the team only. */
 function TermsCard({ hotel }: { readonly hotel: HotelStaffDetail }) {
   const facts = bookingTermFacts(hotel);
+  const { canEditHotel } = useHotelRecordPermissions();
   return (
     <Panel title="Terms" tone="night" testID="rates-terms">
       <InternalHint text="Only the team sees these" />
       {facts.length > 0 ? (
         <FactRows items={facts} />
       ) : (
-        <Text tone="muted">None yet. Add them with Edit, at the top of the page.</Text>
+        <Text tone="muted">
+          {canEditHotel ? "None yet. Add them with Edit, at the top of the page." : "None yet."}
+        </Text>
       )}
     </Panel>
   );

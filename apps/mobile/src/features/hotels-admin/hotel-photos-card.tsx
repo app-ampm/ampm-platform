@@ -91,7 +91,7 @@ export function HotelPhotosCard({ hotelId, hotel, action }: HotelPhotosCardProps
       {media.isPending ? <Skeleton className="h-12 w-full" /> : null}
       {media.data && media.data.items.length === 0 ? (
         <Text tone="muted">
-          No photos yet. Clients see a drawing of the place until you add some.
+          No photos yet. Clients see a drawing of the place until there are some.
         </Text>
       ) : null}
       {checks.length > 0 ? (

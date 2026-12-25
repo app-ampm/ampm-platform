@@ -1,7 +1,8 @@
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { AdminConsoleScreen } from "./admin-console-screen";
-import { ok, renderWithApi, routedFetch } from "./admin.test-utils";
+import { failure, ok, renderWithApi, routedFetch } from "./admin.test-utils";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -21,31 +22,41 @@ beforeEach(() => {
 
 describe("AdminConsoleScreen", () => {
   it("opens the messages that went out from their card", async () => {
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notifications"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notifications");
   });
 
   it("opens the words of the messages from their card", async () => {
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notification-templates"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notification-templates");
   });
 
   it("opens the rules from their card", async () => {
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-configuration"));
     expect(mockPush).toHaveBeenCalledWith("/admin/configuration");
   });
 
   it("opens the history from its card", async () => {
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-audit"));
     expect(mockPush).toHaveBeenCalledWith("/admin/audit");
   });
 });
 
 describe("AdminConsoleScreen for someone who does not run the platform (D-266)", () => {
+  it("asks someone signed out to sign in", async () => {
+    await renderWithApi(
+      <AdminConsoleScreen />,
+      routedFetch({ "/me": () => failure("unauthenticated", 401) }),
+    );
+    expect(await screen.findByText("Sign in to see the settings")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeOnTheScreen();
+    expect(screen.queryByText("Rules")).toBeNull();
+  });
+
   it("says it isn't open to them instead of listing pages that refuse", async () => {
     await renderWithApi(
       <AdminConsoleScreen />,
@@ -59,7 +70,7 @@ describe("AdminConsoleScreen for someone who does not run the platform (D-266)",
 describe("AdminConsoleScreen arrangement", () => {
   it("lists every page as a row on one card on a phone", async () => {
     mockWindow.width = 390;
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     expect(screen.getByTestId("admin-sections")).toBeOnTheScreen();
     expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
     expect(within(screen.getByTestId("admin-sections")).getAllByRole("link")).toHaveLength(12);
@@ -69,7 +80,7 @@ describe("AdminConsoleScreen arrangement", () => {
 
   it("sets each page on its own card from 768, two to a row", async () => {
     mockWindow.width = 768;
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
     expect(screen.queryByTestId("admin-sections")).toBeNull();
     expect(within(grid).getAllByRole("link")).toHaveLength(12);
@@ -82,7 +93,7 @@ describe("AdminConsoleScreen arrangement", () => {
   });
 
   it("sets the cards three to a row from 1024", async () => {
-    await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
+    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     // Twelve pages: four rows of three.
     expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(4);
   });

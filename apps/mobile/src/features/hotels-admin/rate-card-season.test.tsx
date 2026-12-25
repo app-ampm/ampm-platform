@@ -1,3 +1,4 @@
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen } from "../../test/render";
 import { HotelRatesScreen } from "./hotel-rates-screen";
 import {
@@ -7,7 +8,6 @@ import {
   RATE_CARD_ID,
   rateCardViewFixture,
   rateItemViewFixture,
-  renderWithApi,
   routedFetch,
   type FetchFn,
 } from "./hotels-admin.test-utils";
@@ -100,7 +100,7 @@ describe("rate card season helpers", () => {
 describe("rate card season on the rates screen", () => {
   it("copies a season to the next, prefilled a year on", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-duplicate`));
     expect(await screen.findByTestId("rate-card-duplicate-name")).toHaveDisplayValue(
       "Wedding season 2027-28",
@@ -117,7 +117,7 @@ describe("rate card season on the rates screen", () => {
 
   it("refuses a season that ends before it starts, without sending", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-duplicate`));
     await fireEvent.changeText(await screen.findByTestId("rate-card-duplicate-to"), "2027-01-01");
     await fireEvent.press(screen.getByTestId("rate-card-duplicate-submit"));
@@ -127,7 +127,7 @@ describe("rate card season on the rates screen", () => {
 
   it("closes a season after confirming", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-retire`));
     expect(await screen.findByText(/Close Wedding season 2026-27/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("rate-card-retire-confirm"));
@@ -138,7 +138,7 @@ describe("rate card season on the rates screen", () => {
   it("shows a season that is over read-only: no edit, check, close or line changes", async () => {
     const items = [rateItemViewFixture()];
     const retired = card({ status: "retired", items });
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch({}, [retired]));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch({}, [retired]));
     expect(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-note`)).toHaveTextContent(
       /This season is over/,
     );

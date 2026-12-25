@@ -102,7 +102,11 @@ function FunctionsBody({
   return (
     <EmptyState
       title="No functions yet"
-      description="Add the Mehendi, the Sangeet and the rest, each with its day. Times and venues can wait."
+      description={
+        onAdd
+          ? "Add the Mehendi, the Sangeet and the rest, each with its day. Times and venues can wait."
+          : "The days of this wedding will be here once they are planned."
+      }
       action={onAdd ? { label: "Add a function", onPress: onAdd, variant: "primary" } : undefined}
       testID="functions-none"
     />

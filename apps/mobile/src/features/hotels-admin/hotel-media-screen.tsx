@@ -21,12 +21,13 @@ import { MediaEditSheet } from "./media-edit-sheet";
 import { MediaList } from "./media-list";
 import { MediaLoading } from "./media-loading";
 import { VISIBILITY_OPTIONS } from "./media.format";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 import { useMediaManager } from "./use-media-manager";
 
 interface BodyProps {
   readonly media: UseQueryResult<MediaAssetPage>;
-  readonly onEdit: (media: MediaAssetView) => void;
-  readonly onDelete: (media: MediaAssetView) => void;
+  readonly onEdit: ((media: MediaAssetView) => void) | undefined;
+  readonly onDelete: ((media: MediaAssetView) => void) | undefined;
 }
 
 function MediaBody({ media, onEdit, onDelete }: BodyProps) {
@@ -49,7 +50,11 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
     return (
       <EmptyState
         title="No photos yet"
-        description="Add photos and videos of this hotel. Until then, clients see a drawing of the place."
+        description={
+          onEdit
+            ? "Add photos and videos of this hotel. Until then, clients see a drawing of the place."
+            : "Clients see a drawing of the place until the hotel team adds some."
+        }
       />
     );
   }
@@ -79,7 +84,8 @@ export interface HotelMediaScreenProps {
  * A hotel's Photos tab (H1.1): add photos and videos (registered, uploaded, then scanned, and refused when
  * the scan fails), caption them and say who sees them and whether AMPM may use them. One that is scanned,
  * cleared and shown to clients appears on the client's hotel page by itself. Beside them, what still needs a
- * yes and the website switch. Hotel team and Super Admin only, gated server-side.
+ * yes and the website switch. The Hotel team and the Super Admin change them; another reader only looks. Gated
+ * server-side.
  *
  *   <HotelMediaScreen hotelId={id} tabBar={<AppTabBar />} />
  */
@@ -87,6 +93,7 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
   const hotel = useStaffHotel(hotelId);
   const media = useHotelMedia(hotelId);
   const update = useUpdateMedia(hotelId);
+  const can = useHotelRecordPermissions().photos;
   const manager = useMediaManager<MediaAssetView>(useDeleteMedia(hotelId));
   return (
     <Screen
@@ -99,15 +106,17 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
           hotel={hotel.data}
           // The page's gold action: a file, who sees it and whether AMPM may use it, before anything is saved (#127).
           actions={
-            <Button
-              variant="primary"
-              size="sm"
-              icon="plus"
-              onPress={manager.startAdd}
-              testID="media-add"
-            >
-              Add a photo or video
-            </Button>
+            can.canCreate ? (
+              <Button
+                variant="primary"
+                size="sm"
+                icon="plus"
+                onPress={manager.startAdd}
+                testID="media-add"
+              >
+                Add a photo or video
+              </Button>
+            ) : undefined
           }
         />
       }
@@ -116,8 +125,8 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
         <MediaBody
           key="main"
           media={media}
-          onEdit={manager.startEdit}
-          onDelete={manager.startDelete}
+          onEdit={can.canUpdate ? manager.startEdit : undefined}
+          onDelete={can.canDelete ? manager.startDelete : undefined}
         />
         {media.isError ? null : <HotelPhotosCard key="side" hotelId={hotelId} hotel={hotel.data} />}
       </Columns>

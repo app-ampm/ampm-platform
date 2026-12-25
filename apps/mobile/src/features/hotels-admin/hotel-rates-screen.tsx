@@ -32,11 +32,21 @@ function RatesLoading() {
   );
 }
 
-/** Copy the season on the page to another, and add a line to it unless it is over. */
+/** For who may add rates: a new season, a copy of the one on the page, and a line to it unless it is over. */
 function SeasonTools({ card, page }: { readonly card: RateCardView; readonly page: RatesPage }) {
   const id = `rate-card-${card.id}`;
+  if (!page.can.canCreate) return null;
   return (
-    <>
+    <Row gap={2} wrap className="shrink">
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="plus"
+        onPress={() => page.open({ kind: "new" })}
+        testID="rate-card-add"
+      >
+        New season
+      </Button>
       <Button
         variant="secondary"
         size="sm"
@@ -57,7 +67,7 @@ function SeasonTools({ card, page }: { readonly card: RateCardView; readonly pag
           Add a line
         </Button>
       )}
-    </>
+    </Row>
   );
 }
 
@@ -81,23 +91,20 @@ function SeasonBar({
         onChange={page.choose}
         testID="rate-seasons"
       />
-      <Row gap={2} wrap className="shrink">
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={() => page.open({ kind: "new" })}
-          testID="rate-card-add"
-        >
-          New season
-        </Button>
-        <SeasonTools card={card} page={page} />
-      </Row>
+      <SeasonTools card={card} page={page} />
     </Row>
   );
 }
 
 function NoSeasons({ page }: { readonly page: RatesPage }) {
+  if (!page.can.canCreate) {
+    return (
+      <EmptyState
+        title="No rates yet"
+        description="The hotel team has not added this hotel’s prices."
+      />
+    );
+  }
   return (
     <EmptyState
       title="No rates yet"
@@ -138,6 +145,7 @@ function HotelRatesBody({ hotelId, page, places }: BodyProps) {
         card={card}
         places={places}
         verifications={page.checks.data ?? []}
+        can={page.can}
         onOpen={page.open}
       />
       <RateSheets
@@ -160,7 +168,8 @@ export interface HotelRatesScreenProps {
  * A hotel's Rates tab (Admin-Rates, feature 9.2): its seasons, one on the page at a time, with the lines
  * clients see and, in the team-only panel, those they never do. The gold action marks a season as checked,
  * which is what shows its prices to clients. Where the rates came from and the team's notes are staff-only.
- * HT and SA only, gated server-side.
+ * The Hotel team and the Super Admin change them; Sales, the project manager and Finance read them. Gated
+ * server-side.
  *
  *   <HotelRatesScreen hotelId={id} tabBar={<AppTabBar />} />
  */

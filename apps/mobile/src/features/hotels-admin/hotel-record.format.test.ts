@@ -21,16 +21,16 @@ describe("hotel-record.format", () => {
     ]);
   });
 
-  it("shows the Files tab only to a role that reads documents (D-187 §6)", () => {
-    expect(labels(visibleHotelRecordTabs(holds(), "rates"))).toEqual([
-      "About",
-      "Rates",
-      "Photos",
-      "Past weddings",
-    ]);
-    expect(labels(visibleHotelRecordTabs(holds("hotels.hotel_documents.read"), "rates"))).toContain(
-      "Files",
-    );
+  it("shows a tab only to a role that reads its page (permission-matrix §5.3)", () => {
+    expect(labels(visibleHotelRecordTabs(holds(), "details"))).toEqual(["About"]);
+    expect(
+      labels(
+        visibleHotelRecordTabs(
+          holds("hotels.rate_cards_rate_items.read", "hotels.hotel_documents.read"),
+          "details",
+        ),
+      ),
+    ).toEqual(["About", "Rates", "Files"]);
   });
 
   it("keeps the open section's tab in the strip before the person's grants are known", () => {
