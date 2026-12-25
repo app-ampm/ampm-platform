@@ -76,7 +76,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** GU; RG (a).
 - **Steps.** Submit a response; reopen the link and attempt to change it; submit a correction request; RG applies the correction.
 - **Expected.** The reopened link shows the submitted summary and no editable fields, and a second reply is refused (409); the correction request creates a `guest_support_requests` row of type correction with the household known, which the team marks as sorted; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
-- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369), and who looks after a request in `apps/api/test/guest-help-owner.e2e-spec.ts` (D-370).
+- **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369), the journey and the room, told once and then the team's (D-387), in `apps/api/test/rsvp-travel.e2e-spec.ts` and `apps/web/src/features/rsvp/travel-page.test.tsx`, and who looks after a request in `apps/api/test/guest-help-owner.e2e-spec.ts` (D-370).
 
 #### AC-17.9 Mobile OTP sign-in for prospects and clients
 - **Type and priority.** End to end, P1, Phase 1, automated.

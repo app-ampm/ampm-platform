@@ -5,6 +5,7 @@ import { isoDateTime, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
 import { dietaryPreference, guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } from "./guests";
 import { householdLanguage } from "./households";
+import { rsvpKnownRooms, rsvpKnownTravel } from "./rsvp-travel";
 
 /*
  * What a guest's page sends to `/rsvp` and gets back (GR-01, GR-02 and GR-08, D-364). A guest never signs in: the
@@ -43,6 +44,9 @@ export const rsvpWedding = z
     city: z.string().nullable(),
     /** The last day to answer. */
     replyBy: z.iso.date().nullable(),
+    /** Whether its page has a step for how they travel, or for the room they need. */
+    asksTravel: z.boolean(),
+    asksRooms: z.boolean(),
   })
   .strict();
 export type RsvpWedding = z.infer<typeof rsvpWedding>;
@@ -154,6 +158,8 @@ export const rsvpHousehold = z
     takesWhatsapp: z.boolean().nullable(),
     /** When they sent their reply. From then on only the RSVP team changes it (AC-10.13). */
     sentAt: isoDateTime.nullable(),
+    travel: rsvpKnownTravel.nullable(),
+    rooms: rsvpKnownRooms.nullable(),
     wedding: rsvpWedding,
     contact: rsvpContact.nullable(),
   })

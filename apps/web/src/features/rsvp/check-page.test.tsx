@@ -5,7 +5,15 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RsvpCheckPage } from "./check-page";
-import { EMPTY_DRAFT, withAnswer, withFood, withNeeds, type RsvpDraft } from "./rsvp-draft";
+import {
+  EMPTY_DRAFT,
+  withAnswer,
+  withFood,
+  withNeeds,
+  withRoom,
+  withWay,
+  type RsvpDraft,
+} from "./rsvp-draft";
 import {
   answering,
   HOUSEHOLD,
@@ -79,6 +87,46 @@ describe("the reply before it is sent", () => {
       ["Who’s coming to whatEdit", "/rsvp/coming"],
       ["What everyone eatsEdit", "/rsvp/meals"],
     ]);
+  });
+
+  it("lists the journey and the room where the wedding asks for them, and sends them along (GR-05)", async () => {
+    const asked = {
+      ...HOUSEHOLD,
+      wedding: { ...HOUSEHOLD.wedding, asksTravel: true, asksRooms: true },
+      travel: { arrival: [], departure: [] },
+      rooms: { needsRoom: "unknown", kept: [] },
+    };
+    const api = { ...API, "/rsvp/household": asked };
+    await opened(ANSWERED, api);
+    expect(words()).toContain("6 of 7");
+    expect(words()).toContain("How you travel, or your roomEdit");
+    page?.unmount();
+    const travelling = withRoom(
+      withWay(ANSWERED, "arrival", {
+        ...{ mode: "train", number: "12951", date: "2027-04-23", needsPickup: true },
+      }),
+      { needsRoom: "no" },
+    );
+    const calls = await opened(travelling, api);
+    for (const line of [
+      "Train 12951, arrives 23 Apr",
+      "Pick us up at the station",
+      "You don’t need a room",
+    ])
+      expect(words()).toContain(`${line}Edit`);
+    await pressed("Send our reply");
+    const { body } = calls.find(({ path }) => path === "/rsvp/reply") ?? {};
+    expect(body).toMatchObject({
+      travel: {
+        arrival: { mode: "train", number: "12951", time: null, needsPickup: true },
+        departure: null,
+        stay: { needsRoom: "no", wishes: null },
+      },
+    });
+    page?.unmount();
+    // A day left out leads back to it.
+    await opened(withWay(ANSWERED, "departure", { mode: "road" }), api);
+    expect(router.replace).toHaveBeenCalledWith("/rsvp/travel");
   });
 
   it("goes back for whoever hasn’t said what they eat", async () => {

@@ -8,7 +8,7 @@ import { useItsUs, YesOrNo } from "./its-us-step";
 import { useRsvpCopy } from "./rsvp-copy";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import { sessionOf } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
 import { useWhoForm } from "./use-who-form";
@@ -65,7 +65,7 @@ export function WhoStep({ invitation, onHeld, onNotUs }: WhoStepProps) {
   const said = refused.notice ?? notice;
   return (
     <RsvpShell
-      step={RSVP_STEPS.household}
+      step="household"
       backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-who"
       title={who.title}

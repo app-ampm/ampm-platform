@@ -3,8 +3,10 @@ import {
   dietaryPreference,
   guestAgeBand,
   guestAnswerBy,
+  travelMode,
   type DietaryPreference,
   type GuestAgeBand,
+  type TravelDirection,
 } from "@ampm/core";
 
 import { keep, type SessionStore } from "@/lib/tab-link";
@@ -15,6 +17,32 @@ import { readJson, RSVP_DRAFT_KEY } from "./rsvp-session";
 
 const needs = z.object({ allergies: z.string(), help: z.string() });
 const brought = z.object({ id: z.string(), name: z.string(), ageBand: guestAgeBand });
+
+const way = z.object({
+  /** How they go; null while nobody said it. */
+  mode: travelMode.nullable(),
+  number: z.string(),
+  date: z.string(),
+  time: z.string(),
+  needsPickup: z.boolean(),
+});
+export type WayDraft = z.infer<typeof way>;
+
+const travel = z.object({
+  arrival: way,
+  departure: way,
+  needsRoom: z.enum(["yes", "no"]).nullable(),
+  wishes: z.string(),
+});
+export type TravelDraft = z.infer<typeof travel>;
+
+const NO_WAY: WayDraft = { mode: null, number: "", date: "", time: "", needsPickup: false };
+const NO_TRAVEL: TravelDraft = {
+  arrival: NO_WAY,
+  departure: NO_WAY,
+  needsRoom: null,
+  wishes: "",
+};
 
 const draft = z.object({
   who: z.object({ name: z.string(), phone: z.string() }),
@@ -28,6 +56,8 @@ const draft = z.object({
   brought: z.array(brought),
   /** Whether they want messages on WhatsApp, once somebody pressed it. */
   takesWhatsapp: z.boolean().nullable().default(null),
+  /** How they travel and whether they need a room (GR-05). */
+  travel: travel.default(NO_TRAVEL),
   /** A message to the RSVP team, not sent yet. */
   ask: z.object({ message: z.string(), answerBy: guestAnswerBy }),
   /**
@@ -51,6 +81,7 @@ export const EMPTY_DRAFT: RsvpDraft = {
   needs: {},
   brought: [],
   takesWhatsapp: null,
+  travel: NO_TRAVEL,
   ask: { message: "", answerBy: "whatsapp" },
   sendId: null,
 };
@@ -97,6 +128,25 @@ export const withNeeds = (from: RsvpDraft, guestId: string, change: Partial<Need
 export const withWhatsapp = (from: RsvpDraft, takesWhatsapp: boolean): RsvpDraft =>
   answering(from, { takesWhatsapp });
 
+/** With something else said of the room. */
+export const withRoom = (
+  from: RsvpDraft,
+  change: Partial<Pick<TravelDraft, "needsRoom" | "wishes">>,
+): RsvpDraft => answering(from, { travel: { ...from.travel, ...change } });
+
+/** With one way changed; without how they go, nothing of it stays. */
+export function withWay(
+  from: RsvpDraft,
+  direction: TravelDirection,
+  change: Partial<WayDraft>,
+): RsvpDraft {
+  const next = change.mode === null ? NO_WAY : { ...from.travel[direction], ...change };
+  return answering(from, { travel: { ...from.travel, [direction]: next } });
+}
+
+/** Once it is told, after the reply. */
+export const withoutTravel = (from: RsvpDraft): RsvpDraft => ({ ...from, travel: NO_TRAVEL });
+
 /** Somebody the household brings along, asked to whatever it is asked to. */
 export const withBrought = (
   from: RsvpDraft,
@@ -115,7 +165,10 @@ export function withoutBrought(from: RsvpDraft, id: string): RsvpDraft {
   });
 }
 
-/** Whether anything of a reply was answered here and is still here: it goes once the reply is sent. */
+/**
+ * Whether anything of a reply was answered here and is still here: it goes once the reply is sent. The journey and the
+ * room may still be told after it, so they are not of it.
+ */
 export const hasAnswers = ({ coming, food, needs: said, brought: more }: RsvpDraft): boolean =>
   [coming, food, said, more].some((part) => Object.keys(part).length > 0);
 

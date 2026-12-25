@@ -97,6 +97,7 @@ const RSVP_ROUTES = [
   "notUs",
   "household",
   "reply",
+  "travel",
   "ask",
   "leave",
 ];

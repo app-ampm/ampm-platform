@@ -75,7 +75,8 @@ const travelNumber = optionalText(NUMBER_MAX).transform(
   (number) => number && number.replace(/\s+/g, " ").toUpperCase(),
 );
 
-const journeyFields = z
+/** What a journey is made of; a guest says some of it (`rsvp-travel.ts`). */
+export const journeyFields = z
   .object({
     mode: travelMode,
     number: travelNumber,

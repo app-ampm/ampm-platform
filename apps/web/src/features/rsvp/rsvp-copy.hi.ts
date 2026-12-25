@@ -8,6 +8,7 @@ import type {
 
 import type { RsvpCopy } from "./rsvp-copy.en";
 import { saidInHindi, timeInHindi } from "./rsvp-said.hi";
+import { TRAVEL_HI } from "./travel-copy.hi";
 
 /*
  * Every word of the guest pages in Hindi, as people say them to family: "लिंक", "नंबर" and "टीम" stay as everybody
@@ -142,7 +143,10 @@ export const HI: RsvpCopy = {
     helpHelp: "जैसे व्हीलचेयर, या आगे की सीट।",
     private: "परिवार एलर्जी या ज़रूरतें कभी नहीं देखता।",
     next: "आगे, जाँचें",
+    nextTravel: "आगे, आपका सफ़र",
+    nextRoom: "आगे, आपका कमरा",
   },
+  ...TRAVEL_HI,
   check: {
     title: "क्या यह सही है?",
     notComing: "नहीं आ रहे",
@@ -151,6 +155,11 @@ export const HI: RsvpCopy = {
     help: (text) => `ज़रूरत: ${text}`,
     coming: "कौन किसमें आ रहा है",
     meals: "सब क्या खाते हैं",
+    travelLater: {
+      both: "आपका सफ़र, या आपका कमरा",
+      travel: "आप कैसे आ रहे हैं",
+      rooms: "आपको कमरा चाहिए या नहीं",
+    },
     edit: "बदलें",
     whatsapp: "इस शादी की जानकारी हमें WhatsApp पर भेजें, उस नंबर पर जो परिवार ने दिया है",
     once: "भेजने के बाद इसे सिर्फ़ RSVP टीम बदल सकती है।",
@@ -170,6 +179,9 @@ export const HI: RsvpCopy = {
     pdf: "कार्यक्रम की PDF (अंग्रेज़ी में)",
     opening: "एक पल रुकें…",
     reply: "आपका जवाब",
+    travel: { both: "आपका सफ़र और कमरा", travel: "आपका सफ़र", rooms: "आपका कमरा" },
+    tellTravel: "बताएँ कि आप कैसे आ-जा रहे हैं",
+    tellRoom: "बताएँ कि आपको कमरा चाहिए या नहीं",
     changed: "कुछ बदल गया?",
     correct: "RSVP टीम को बताएँ",
   },

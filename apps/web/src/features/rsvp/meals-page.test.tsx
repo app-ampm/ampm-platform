@@ -49,9 +49,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const opened = async (draft = EMPTY_DRAFT) => {
+const opened = async (draft = EMPTY_DRAFT, household: object = HOUSEHOLD) => {
   signedIn(true, draft);
-  answering({ "/rsvp/open": OPEN, "/rsvp/household": HOUSEHOLD });
+  answering({ "/rsvp/open": OPEN, "/rsvp/household": household });
   page = await open(RsvpMealsPage, "");
 };
 
@@ -61,6 +61,18 @@ describe("what everybody eats", () => {
     expect(words()).toContain("What Rohan eats");
     expect(words()).not.toContain("Meera");
     expect(words()).toContain("The family never sees allergies or needs.");
+  });
+
+  it("goes on to the journey, or the room, where the wedding asks for them (GR-05)", async () => {
+    const travel = { arrival: [], departure: [] };
+    const rooms = { needsRoom: "unknown", kept: [] };
+    await opened(EMPTY_DRAFT, { ...HOUSEHOLD, travel, rooms });
+    await press(food("veg"));
+    await pressed("Next, how you travel");
+    expect(router.push).toHaveBeenCalledWith("/rsvp/travel");
+    page?.unmount();
+    await opened(EMPTY_DRAFT, { ...HOUSEHOLD, rooms });
+    expect(words()).toContain("Next, your room");
   });
 
   it("goes on once everybody who comes has a choice, and takes focus to the first who hasn’t", async () => {

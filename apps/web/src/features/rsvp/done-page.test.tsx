@@ -69,6 +69,32 @@ describe("the thank you", () => {
     expect(words()).not.toContain("WhatsApp");
   });
 
+  it("shows the journey as it is known, and asks for what is still to tell (GR-05)", async () => {
+    const flight = {
+      ...{ mode: "flight", number: null, date: "2027-04-23", time: null },
+      ...{ needsPickup: false, people: ["Rohan"] },
+    };
+    const travel = { arrival: [flight], departure: [] };
+    signedIn();
+    answering({ ...API, "/rsvp/household": { ...SENT, travel, rooms: null } });
+    page = await open(RsvpDonePage, "");
+    expect(words()).toContain("Your journeyFlight, lands 23 AprRohanTell us how you travel");
+    const link = [...page.host.querySelectorAll("a")].find(({ textContent }) =>
+      textContent?.includes("Tell us how you travel"),
+    );
+    expect(link?.getAttribute("href")).toBe("/rsvp/travel");
+    page.unmount();
+    const rooms = { needsRoom: "yes", kept: [] };
+    answering({
+      ...API,
+      "/rsvp/household": { ...SENT, travel: { ...travel, departure: [flight] }, rooms },
+    });
+    page = await open(RsvpDonePage, "");
+    expect(words()).toContain("Your journey and room");
+    expect(words()).toContain("You need a room");
+    expect(words()).not.toContain("Tell us");
+  });
+
   it("thanks a household that doesn’t come, with nothing for its calendar", async () => {
     const [, meera] = HOUSEHOLD.guests;
     signedIn();

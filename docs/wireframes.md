@@ -1598,7 +1598,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **States.** Allowance exhausted: the add button is absent (not disabled) and a line says to contact the family.
 **Rules.** Other households never appear; added members are capped server-side (A-7).
 **As decided (2a, D-364).** Before anything else of the household is shown, the guest says "Yes, that's us" or "That's not us"; the second ends the session and asks the team.
-**As built (2c, D-367).** `/rsvp/household`, from the board Rsvp-2-Household. A household's own link asks only "Is this you?"; a link that many hold asks for a name and a number first, and changing either lets go of the household found. The card shows the household's name and how many it is, without the board's initials: nobody is named before the yes. Not found and "That's not us" end on one and the same page (AC-10.12). Six steps are counted, as the journey comes with 6b; WhatsApp's opt-in is not here.
+**As built (2c, D-367).** `/rsvp/household`, from the board Rsvp-2-Household. A household's own link asks only "Is this you?"; a link that many hold asks for a name and a number first, and changing either lets go of the household found. The card shows the household's name and how many it is, without the board's initials: nobody is named before the yes. Not found and "That's not us" end on one and the same page (AC-10.12). Six steps are counted, or seven where the wedding asks for the journey or a room (6b, D-387); WhatsApp's opt-in is not here.
 **As built (2d, D-369).** Somebody is added on GR-03, under who is coming, where they are answered for at once: a name, and adult, child or infant. A line says how many more the household can bring; one that can bring nobody sees nothing of it, and one that is full reads whom to call. They are asked to everything the household is asked to, and can be taken off again until the reply is sent.
 **Phase and references.** 3 · A-7 (Q7).
 
@@ -1653,6 +1653,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Continue; Skip for now (travel can be added later through the same link).
 **States.** Identity block absent unless enabled; upload failures explain file type and size limits.
 **Rules.** Aadhaar numbers are refused on upload (A-8, GP-41). Files go to the restricted bucket; the guest sees only "received" afterwards.
+**As built (6b, D-387).** `/rsvp/travel`, from the board Rsvp-5-Travel: "The way there" and "The way home", each with three tiles (flight, train, by road) and then what the ticket says: its number, the day, the time, and whether they want to be picked up or taken there. Only the day is needed, and only once a way is chosen; "We don't know yet" takes it back. Then "Do you need a room?", with their wishes in their own words, or the rooms kept for them with the hotel, the nights and who of them sleeps there. It is one journey each way for everybody who comes; whoever travels apart is sent to the RSVP team (GR-09). The page is a step of the reply only where the wedding asks for journeys or rooms and somebody comes, and all of it may be left open. After the reply the same page tells the rest, each part once: what AMPM has is shown, and only the team changes it. Left out: no ticket to upload, no place they come from, and nothing of identity documents until 7b.
 **Phase and references.** 3 · A-8, P-5, W-9 (Q7, Q8).
 
 ### GR-06 Review and submit
@@ -1663,7 +1664,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Actions.** Submit.
 **Rules.** Submission is atomic; a failure keeps the draft.
 **As decided (2b, D-365).** A household sends its reply once. When the invitation has changed since the page was opened, nothing is written and the page shows it again.
-**As built (2d, D-369).** `/rsvp/check`, from the board Rsvp-6-Review: a row for each person with their food, what they are not coming to and what they need in words, and an arch for each function, pale where they don't come; under it the ways back to both steps. The page says "Once sent, only the RSVP team can change it." and has a way to ask the team first. Sending the same answers again is the same reply, over a refresh too; a refusal keeps every answer.
+**As built (2d, D-369).** `/rsvp/check`, from the board Rsvp-6-Review: a row for each person with their food, what they are not coming to and what they need in words, and an arch for each function, pale where they don't come; under it the ways back to both steps. The page says "Once sent, only the RSVP team can change it." and has a way to ask the team first. Sending the same answers again is the same reply, over a refresh too; a refusal keeps every answer. **The journey and the room (6b, D-387)** are lines of their own with the way back to GR-05, or one line that says they come later.
 **Phase and references.** 3.
 
 ### GR-07 Confirmation
@@ -1673,7 +1674,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `rsvp_tokens.expires_at`, project contact configuration, `functions`.
 **Actions.** Update response (reopens the wizard); Add to calendar; Need help.
 **As decided (2b, D-365).** There is no "Update response" (Q7): the page shows what was sent, and a change is asked for on GR-09.
-**As built (2d, D-369).** `/rsvp/done`, from the board Rsvp-7-Done: the peacock, how many are on the list, an arch for each function somebody comes to with its day and time, those days for the phone's calendar or as a PDF, and what was sent. The files say when and where; how a function goes, line by line, is not in them. Allergies and needs are not shown again. The board's "We've sent a copy on WhatsApp" waits for a provider. A household where nobody comes is thanked, over the place's own scene and without the days. If the reply was sent from another device, the page says that what was changed on this one wasn't sent.
+**As built (2d, D-369).** `/rsvp/done`, from the board Rsvp-7-Done: the peacock, how many are on the list, an arch for each function somebody comes to with its day and time, those days for the phone's calendar or as a PDF, and what was sent. The files say when and where; how a function goes, line by line, is not in them. Allergies and needs are not shown again. The board's "We've sent a copy on WhatsApp" waits for a provider. A household where nobody comes is thanked, over the place's own scene and without the days. If the reply was sent from another device, the page says that what was changed on this one wasn't sent. **The journey and the room (6b, D-387)** stand under the days as AMPM has them, also when the team wrote them, with a button to GR-05 while something is still asked.
 **Phase and references.** 3.
 
 ### GR-08 Link unavailable

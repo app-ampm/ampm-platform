@@ -14,7 +14,7 @@ import { comersOf, peopleOf } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { dayAndTime } from "./rsvp-format";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
 import { StepButtons } from "./step-buttons";
 
@@ -43,7 +43,7 @@ function Coming({ household }: HouseholdPageProps) {
   const presses = { people, onAnswer: answer, onRemove: takeOff };
   return (
     <RsvpShell
-      step={RSVP_STEPS.coming}
+      step="coming"
       backTo={RSVP_ROUTES.household}
       headingId="rsvp-coming"
       title={copy.title}

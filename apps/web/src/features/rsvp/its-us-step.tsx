@@ -8,7 +8,7 @@ import { FoundCard } from "./found-card";
 import { useRsvpCopy } from "./rsvp-copy";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
+import { RSVP_ROUTES } from "./rsvp-routes";
 import type { KeptSession } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
 import { useRefused } from "./use-refused";
@@ -73,7 +73,7 @@ export function ItsUsStep({ invitation, session, onNotUs }: ItsUsStepProps) {
   const { yes, isOpening, notice } = useItsUs();
   return (
     <RsvpShell
-      step={RSVP_STEPS.household}
+      step="household"
       backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-its-us"
       title={household.title}

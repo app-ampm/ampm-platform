@@ -2,6 +2,7 @@ import type { RsvpHousehold, RsvpReplyRequestInput } from "@ampm/core";
 
 import { comersOf, peopleOf, type Person } from "./people";
 import type { RsvpDraft } from "./rsvp-draft";
+import { travelOf } from "./travel";
 
 const orNull = (text: string): string | null => text.trim() || null;
 
@@ -46,7 +47,7 @@ export function whatsappOf(
  * send.mutate({ sessionToken, body: replyOf(household, draft, { sendId, noticeVersion }) });
  */
 export function replyOf(
-  household: Pick<RsvpHousehold, "guests" | "functions" | "takesWhatsapp">,
+  household: RsvpHousehold,
   draft: RsvpDraft,
   { sendId, noticeVersion }: Pick<RsvpReplyRequestInput, "sendId" | "noticeVersion">,
 ): RsvpReplyRequestInput {
@@ -65,5 +66,6 @@ export function replyOf(
         ...answersOf(person),
       })),
     takesWhatsapp: whatsappOf(household, draft),
+    travel: travelOf(household, draft),
   };
 }

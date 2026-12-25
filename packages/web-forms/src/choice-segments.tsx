@@ -1,13 +1,6 @@
 import { useRef, type Ref } from "react";
 
-import {
-  buttonLabelStyles,
-  buttonStyles,
-  cn,
-  fieldLabelStyles,
-  textStyles,
-  type OutlineName,
-} from "@ampm/ui/styles";
+import { cn, fieldLabelStyles, textStyles, type OutlineName } from "@ampm/ui/styles";
 
 import {
   choiceLabelStyles,
@@ -16,6 +9,7 @@ import {
   choiceTrackStyles,
   type ChoiceLook,
 } from "./choice-segments.styles";
+import { ClearButton } from "./clear-button";
 import { FieldMessage } from "./field-message";
 import { hiddenNativeInputStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
@@ -106,28 +100,6 @@ function ChoiceSegment({
         <span className={choiceLabelStyles(look, isChecked)}>{option.label}</span>
       </span>
     </label>
-  );
-}
-
-/** Clear: back to no answer, focus on the first pill so a keyboard can choose again from there. */
-function ClearButton({
-  label,
-  legendId,
-  onClear,
-}: {
-  readonly label: string;
-  readonly legendId: string;
-  readonly onClear: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClear}
-      aria-describedby={legendId}
-      className={cn(buttonStyles({ variant: "ghost", size: "sm" }), "self-start")}
-    >
-      <span className={buttonLabelStyles({ variant: "ghost", size: "sm" })}>{label}</span>
-    </button>
   );
 }
 

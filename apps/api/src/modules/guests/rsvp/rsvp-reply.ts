@@ -26,6 +26,11 @@ export const answersOf = (people: readonly Answered[]): GuestAnswer[] =>
     })),
   );
 
+/** Whoever comes to anything. */
+export const comersOf = (answers: readonly Pick<GuestAnswer, "guestId" | "status">[]): string[] => [
+  ...new Set(answers.filter(({ status }) => status === "attending").map(({ guestId }) => guestId)),
+];
+
 type Place = Pick<GuestAnswer, "guestId" | "functionId">;
 const keyOf = ({ guestId, functionId }: Place): string => `${guestId} ${functionId}`;
 

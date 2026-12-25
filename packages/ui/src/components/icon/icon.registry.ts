@@ -10,6 +10,7 @@ import Calendar from "lucide-react-native/icons/calendar";
 import CalendarCheck from "lucide-react-native/icons/calendar-check";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import Camera from "lucide-react-native/icons/camera";
+import Bus from "lucide-react-native/icons/bus";
 import Car from "lucide-react-native/icons/car";
 import Castle from "lucide-react-native/icons/castle";
 import ChartPie from "lucide-react-native/icons/chart-pie";
@@ -99,6 +100,7 @@ import Store from "lucide-react-native/icons/store";
 import Sun from "lucide-react-native/icons/sun";
 import SunMoon from "lucide-react-native/icons/sun-moon";
 import Timer from "lucide-react-native/icons/timer";
+import TrainFront from "lucide-react-native/icons/train-front";
 import Trash2 from "lucide-react-native/icons/trash";
 import TreePalm from "lucide-react-native/icons/tree-palm";
 import AlertTriangle from "lucide-react-native/icons/triangle-alert";
@@ -138,6 +140,7 @@ export const icons = {
   "calendar-days": CalendarDays,
   calendar: Calendar,
   camera: Camera,
+  bus: Bus,
   car: Car,
   castle: Castle,
   chart: ChartPie,
@@ -226,6 +229,7 @@ export const icons = {
   "sun-moon": SunMoon,
   sun: Sun,
   timer: Timer,
+  train: TrainFront,
   trash: Trash2,
   truck: Truck,
   undo: Undo2,

@@ -3,10 +3,12 @@ import { expect, test as base, type Page } from "@playwright/test";
 
 import { createHousehold, removeHousehold, type GuestHousehold } from "./guests-api";
 import { createTestLink, revokeTestLink, type TestLink } from "./local-api";
+import { askTravel } from "./wedding-asks";
 
 /*
  * The site's test fixtures: a fresh test request of the hotel form per test (revoked afterwards), a fresh household of
- * guests for the guest pages' tests (removed afterwards), Cloudflare
+ * guests for the guest pages' tests (removed afterwards), on a wedding that asks for no journey and no room but for
+ * `travelling`, Cloudflare
  * Turnstile stood in for by a script that passes at once and records what each widget was drawn with,
  * and an axe check of the page as it stands.
  */
@@ -115,7 +117,14 @@ export async function expectAccessible(page: Page): Promise<void> {
   expect(found).toEqual([]);
 }
 
-export const test = base.extend<{ formLink: TestLink; household: GuestHousehold }>({
+interface SiteFixtures {
+  readonly formLink: TestLink;
+  readonly household: GuestHousehold;
+  /** The same household, on a wedding that asks how its guests travel and whether they need a room. */
+  readonly travelling: GuestHousehold;
+}
+
+export const test = base.extend<SiteFixtures>({
   page: async ({ page }, provide) => {
     await standInTurnstile(page);
     await provide(page);
@@ -130,8 +139,15 @@ export const test = base.extend<{ formLink: TestLink; household: GuestHousehold 
   // eslint-disable-next-line no-empty-pattern
   household: async ({}, provide) => {
     const household = await createHousehold();
+    const putBack = await askTravel(household, false);
     await provide(household);
+    await putBack();
     await removeHousehold(household);
+  },
+  travelling: async ({ household }, provide) => {
+    const putBack = await askTravel(household, true);
+    await provide(household);
+    await putBack();
   },
 });
 

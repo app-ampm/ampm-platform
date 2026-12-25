@@ -76,7 +76,8 @@ function freshPhone(): string {
 /** The bride's side link: there is one at a time, so a run finds the one that is there. */
 async function sharedLink(wedding: string): Promise<GuestLink> {
   const path = `${WEDDINGS}/${wedding}/guest-links`;
-  const { items } = (await staffCall(path, links)).data;
+  // Without the households' own: a database that has seen many runs has pages of those.
+  const { items } = (await staffCall(`${path}?kind=shared`, links)).data;
   const open = items.find(({ scope, url }) => scope === "side" && url !== null);
   if (open?.url) return linkOf({ id: open.id, url: open.url });
   const body = { scope: "side", side: "bride" };

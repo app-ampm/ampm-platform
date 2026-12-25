@@ -26,6 +26,7 @@ import {
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
   type RsvpReplyRequestInput,
+  type RsvpTravelRequestInput,
 } from "@ampm/core";
 import type { ZodType } from "zod";
 
@@ -93,6 +94,8 @@ export function rsvpCalls(api: ApiClient) {
       api.request("/rsvp/not-us", { method: "POST", body, schema: rsvpFindAnswer, accessToken }),
     reply: ({ sessionToken: accessToken, body }: RsvpCall<RsvpReplyRequestInput>) =>
       api.request("/rsvp/reply", { method: "POST", body, schema: rsvpHousehold, accessToken }),
+    travel: ({ sessionToken: accessToken, body }: RsvpCall<RsvpTravelRequestInput>) =>
+      api.request("/rsvp/travel", { method: "POST", body, schema: rsvpHousehold, accessToken }),
     ask: ({ sessionToken: accessToken, body }: RsvpCall<RsvpAskRequest>) =>
       api.request("/rsvp/ask", { method: "POST", body, schema: acknowledged, accessToken }),
     file: ({ sessionToken: accessToken, body }: RsvpCall<RsvpFileRequest>) =>
@@ -201,6 +204,23 @@ export function useSendRsvpReply() {
   return useMutation<RsvpHousehold, Error, RsvpCall<RsvpReplyRequestInput>>({
     mutationKey: callKey("reply"),
     mutationFn: (call) => rsvpCalls(api).reply(call),
+    onSuccess: (household) => {
+      queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, household);
+    },
+  });
+}
+
+/**
+ * How a household travels, or whether it needs a room, said after its reply (GR-05): once for each part.
+ *
+ *   tell.mutate({ sessionToken, body: { arrival } }, { onSuccess: showThanks });
+ */
+export function useTellRsvpTravel() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<RsvpHousehold, Error, RsvpCall<RsvpTravelRequestInput>>({
+    mutationKey: callKey("travel"),
+    mutationFn: (call) => rsvpCalls(api).travel(call),
     onSuccess: (household) => {
       queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, household);
     },

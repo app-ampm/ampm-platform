@@ -26,6 +26,7 @@ export type { CheckboxFieldProps } from "./checkbox-field";
 export { ChipGroupField } from "./chip-group-field";
 export type { ChipGroupFieldProps, ChipGroupOther } from "./chip-group-field";
 export { ChoiceSegments } from "./choice-segments";
+export { ClearButton, type ClearButtonProps } from "./clear-button";
 export type { ChoiceOption, ChoiceSegmentsProps } from "./choice-segments";
 export type { ChoiceLook } from "./choice-segments.styles";
 export { CodeField } from "./code-field";

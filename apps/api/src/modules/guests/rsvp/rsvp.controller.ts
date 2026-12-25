@@ -7,6 +7,7 @@ import {
   rsvpOpenRequest,
   rsvpReplyRequest,
   rsvpStartRequest,
+  rsvpTravelRequest,
   type Acknowledged,
   type RsvpAskRequest,
   type RsvpFindAnswer,
@@ -17,6 +18,7 @@ import {
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
   type RsvpReplyRequest,
+  type RsvpTravelRequest,
 } from "@ampm/core";
 
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
@@ -136,6 +138,19 @@ export class RsvpController {
     @CurrentGuest() guest: GuestAtWork,
   ): Promise<RsvpHousehold> {
     return this.replies.send(guest, body);
+  }
+
+  @Post("travel")
+  @HttpCode(200)
+  @Header(...NO_STORE)
+  @RateLimit(RSVP_WRITES)
+  @UseGuards(ConfirmedGuestGuard)
+  @SelfAudited()
+  travel(
+    @ZodBody(rsvpTravelRequest) body: RsvpTravelRequest,
+    @CurrentGuest() guest: GuestAtWork,
+  ): Promise<RsvpHousehold> {
+    return this.replies.tellWay(guest, body);
   }
 
   @Post("ask")

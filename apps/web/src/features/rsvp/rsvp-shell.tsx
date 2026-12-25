@@ -10,7 +10,7 @@ import { Garland } from "@/components/site/garland";
 
 import { useRsvpCopy } from "./rsvp-copy";
 import { placeOf, weddingDays } from "./rsvp-format";
-import { RSVP_STEP_COUNT, type RsvpStep } from "./rsvp-routes";
+import { stepPlace, type RsvpStep } from "./rsvp-routes";
 
 /** Beside the page at a desk (Rsvp-Laptop): whose wedding, where and when, over the place at night. */
 export function WeddingPanel({ wedding }: { readonly wedding: RsvpWedding }) {
@@ -38,12 +38,14 @@ interface TopProps {
   readonly backTo: string;
   /** Whose reply it is, at a desk. */
   readonly household?: string | undefined;
+  readonly wedding: RsvpWedding;
 }
 
 /** The way back, and how far along the reply is. */
-function StepTop({ step, backTo, household }: TopProps) {
+function StepTop({ step: name, backTo, household, wedding }: TopProps) {
   const { steps } = useRsvpCopy();
-  const place = cn(textStyles({ variant: "label", tone: "muted" }), "shrink-0");
+  const place = name && stepPlace(name, wedding);
+  const quiet = cn(textStyles({ variant: "label", tone: "muted" }), "shrink-0");
   return (
     <div className="flex min-h-touch items-center gap-2 lg:gap-4">
       <Link
@@ -56,20 +58,20 @@ function StepTop({ step, backTo, household }: TopProps) {
       >
         <SiteIcon name="arrow-right" className="size-6 rotate-180" />
       </Link>
-      {step === undefined ? null : (
+      {place ? (
         <>
           <Garland
-            steps={RSVP_STEP_COUNT}
-            done={step}
-            label={steps.spoken(step, RSVP_STEP_COUNT)}
+            steps={place.of}
+            done={place.step}
+            label={steps.spoken(place.step, place.of)}
             className="h-auto min-w-0 max-w-64 flex-1"
           />
-          <p aria-hidden className={cn(place, "ml-auto lg:ml-0")}>
-            {steps.count(step, RSVP_STEP_COUNT)}
+          <p aria-hidden className={cn(quiet, "ml-auto lg:ml-0")}>
+            {steps.count(place.step, place.of)}
           </p>
         </>
-      )}
-      {household ? <p className={cn(place, "ml-auto hidden lg:block")}>{household}</p> : null}
+      ) : null}
+      {household ? <p className={cn(quiet, "ml-auto hidden lg:block")}>{household}</p> : null}
     </div>
   );
 }
@@ -86,7 +88,6 @@ export interface RsvpShellProps extends TopProps {
   readonly lead?: string | undefined;
   /** A drawing beside the heading (Rsvp-4-Meals). */
   readonly picture?: ArtName | undefined;
-  readonly wedding: RsvpWedding;
   readonly form?: StepForm | undefined;
   readonly children: ReactNode;
   /** The step's one action; it stays at the foot of a phone. */
@@ -99,10 +100,10 @@ const PAGE = "flex min-w-0 flex-1 flex-col";
  * One step of a guest's reply (Rsvp-2-Household, Rsvp-3-Coming, Rsvp-Laptop): how far along it is, the heading, what
  * is asked, and one action.
  *
- *   <RsvpShell step={RSVP_STEPS.coming} backTo={RSVP_ROUTES.household} title="Who’s coming to what?" …>
+ *   <RsvpShell step="coming" backTo={RSVP_ROUTES.household} title="Who’s coming to what?" …>
  */
 export function RsvpShell(props: RsvpShellProps) {
-  const { headingId, title, lead, picture, wedding, form, children, foot, ...top } = props;
+  const { headingId, title, lead, picture, form, children, foot, ...top } = props;
   const page = (
     <section aria-labelledby={headingId} className={PAGE}>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-5 pb-6 pt-5 lg:max-w-none lg:flex-none lg:gap-5.5 lg:px-14 lg:pt-12">
@@ -127,7 +128,7 @@ export function RsvpShell(props: RsvpShellProps) {
   );
   return (
     <div className="flex flex-1">
-      <WeddingPanel wedding={wedding} />
+      <WeddingPanel wedding={top.wedding} />
       {form ? (
         <form ref={form.ref} onSubmit={form.onSubmit} noValidate className={PAGE}>
           {page}

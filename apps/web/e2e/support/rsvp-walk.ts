@@ -18,7 +18,17 @@ const EN = {
   theirName: "Their name",
   addThem: "Add them",
   toMeals: "Next, meals",
-  toCheck: "Next, check",
+  toTravel: "Next, how you travel",
+  there: "The way there",
+  flight: "Flight",
+  number: /Flight number/u,
+  arrives: /Day you arrive/u,
+  car: "Pick us up at the airport",
+  room: "Do you need a room?",
+  yesPlease: "Yes",
+  wishes: "Who shares, or anything you’d like",
+  toCheck: "Next, check it all",
+  asked: "Pick us up at the airport",
   eats: (name: string) => `What ${name} eats`,
   veg: "Veg",
   need: "Add an allergy or need, for Rohan",
@@ -47,7 +57,17 @@ const HI: typeof EN = {
   theirName: "उनका नाम",
   addThem: "जोड़ें",
   toMeals: "आगे, खाना",
-  toCheck: "आगे, जाँचें",
+  toTravel: "आगे, आपका सफ़र",
+  there: "आने का सफ़र",
+  flight: "फ़्लाइट",
+  number: /फ़्लाइट नंबर/u,
+  arrives: /पहुँचने का दिन/u,
+  car: "हमें हवाई अड्डे से गाड़ी चाहिए",
+  room: "क्या आपको कमरा चाहिए?",
+  yesPlease: "हाँ",
+  wishes: "कौन साथ रहेगा, या और कुछ जो आप चाहें",
+  toCheck: "आगे, सब जाँचें",
+  asked: "हमें हवाई अड्डे से गाड़ी चाहिए",
   eats: (name) => `${name} का खाना`,
   veg: "शाकाहारी",
   need: "एलर्जी या ज़रूरत बताएँ, Rohan के लिए",
@@ -108,10 +128,10 @@ async function toMeals({ page, household, language, look }: Walk): Promise<void>
   await press(page, words.toMeals);
 }
 
-/** The meals, with what is missing and with a need, and the reply as it goes out. */
-async function toCheck({ page, language, look }: Walk): Promise<void> {
+/** The meals, with what is missing and with a need. */
+async function toTravel({ page, language, look }: Walk): Promise<void> {
   const words = WALK_WORDS[language];
-  await press(page, words.toCheck);
+  await press(page, words.toTravel);
   await look("the meals, not all said");
   for (const name of ["Rohan", "Meera", "Priya Nair"]) {
     const group = page.getByRole("group", { name: words.eats(name) });
@@ -120,16 +140,38 @@ async function toCheck({ page, language, look }: Walk): Promise<void> {
   await press(page, words.need);
   await page.getByLabel(words.allergies).fill("Peanuts");
   await look("an allergy");
+  await press(page, words.toTravel);
+}
+
+/** The journey, with what is missing, and the room; and the reply as it goes out. */
+async function toCheck({ page, language, look }: Walk): Promise<void> {
+  const words = WALK_WORDS[language];
+  const there = page.getByRole("group", { name: words.there });
+  await there.getByRole("radio", { name: words.flight, exact: true }).check();
+  await there.getByRole("textbox", { name: words.number }).fill("6E 2131");
   await press(page, words.toCheck);
+  await look("the journey, not all said");
+  const day = there.getByLabel(words.arrives);
+  await day.fill((await day.getAttribute("max")) ?? "");
+  await there.getByRole("checkbox", { name: words.car }).check();
+  await page
+    .getByRole("group", { name: words.room })
+    .getByRole("radio", { name: words.yesPlease, exact: true })
+    .check();
+  await page.getByLabel(words.wishes).fill("Savitri needs the ground floor");
+  await look("the journey and the room");
+  await press(page, words.toCheck);
+  await expect(page.getByText(words.asked)).toBeVisible();
   await expect(page.getByRole("button", { name: words.send })).toBeVisible();
   await look("the check");
 }
 
-/** A whole reply, with a question before it and a correction after it. */
+/** A whole reply on a wedding that asks for the journey and the room, with a question before it and a correction after it. */
 export async function walkReply(walk: Walk): Promise<void> {
   const { page, language, look } = walk;
   const words = WALK_WORDS[language];
   await toMeals(walk);
+  await toTravel(walk);
   await toCheck(walk);
   await page.getByRole("link", { name: words.ask }).click();
   await expect(page.getByLabel(words.message)).toBeVisible();
