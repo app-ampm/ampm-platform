@@ -217,7 +217,8 @@ describe("Replies written down by the team, and the headcount (e2e)", () => {
     const home = await family({ name: "Kapoor family" });
     const [asha, bina] = home.guests;
     for (const guest of [asha, bina]) {
-      const body = { allergiesText: "Peanuts", accessibilityNeeds: null };
+      const was = { allergiesText: null, accessibilityNeeds: null };
+      const body = { ...was, allergiesText: "Peanuts", was };
       await guests.on(rsvp(), "put", projectId, `/guests/${guest?.id}/needs`, body);
     }
     await tell(home, [answer(home, 0, sangeet, "attending")]);

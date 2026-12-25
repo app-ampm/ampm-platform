@@ -8,6 +8,7 @@ import type { Login } from "./weddings-suite.js";
 const ALLERGY = "Peanuts, severe";
 const RAMP = "A ramp, and a room near the lift";
 const NOTE = "Seat them away from the band";
+const UNTOLD = { allergiesText: null, accessibilityNeeds: null };
 
 /**
  * What few people read of a guest (AC-10.7, permission-matrix §4 and §5.10, D-354): what they are allergic to and
@@ -47,7 +48,8 @@ describe("A guest's private parts (e2e)", () => {
 
   it("AC-10.7: tells what a guest needs to the RSVP team, Hospitality, the Project Manager and the Super Admin", async () => {
     const written = { allergiesText: ` ${ALLERGY} `, accessibilityNeeds: RAMP };
-    const kept = await on(rsvp(), "put", projectId, `/guests/${guestId}/needs`, written);
+    const first = { ...written, was: UNTOLD };
+    const kept = await on(rsvp(), "put", projectId, `/guests/${guestId}/needs`, first);
     expect(kept.status).toBe(200);
     const needs = { allergiesText: ALLERGY, accessibilityNeeds: RAMP };
     expect(kept.body.data).toEqual(needs);
@@ -55,7 +57,8 @@ describe("A guest's private parts (e2e)", () => {
     for (const subject of [rsvp(), host.subject, "local:pm", "local:admin"]) {
       const res = await on(subject, "get", projectId, needsPath());
       expect(res.body.data, subject).toEqual({ guests: [{ guestId, ...needs }] });
-      const write = await on(subject, "put", projectId, `/guests/${guestId}/needs`, written);
+      const again = { ...written, was: needs };
+      const write = await on(subject, "put", projectId, `/guests/${guestId}/needs`, again);
       expect(write.status, subject).toBe(subject === rsvp() ? 200 : 403);
     }
     const family = await guests.suite.family("sharma", projectId);
@@ -65,6 +68,21 @@ describe("A guest's private parts (e2e)", () => {
       expect((await at(needsPath())).status, subject).toBe(404);
       expect((await at(notesPath())).status, subject).toBe(404);
     }
+  });
+
+  it("never takes away what was written while the form was open (D-365)", async () => {
+    const other = home.guests[1]?.id ?? "";
+    const path = `/guests/${other}/needs`;
+    const told = { allergiesText: "Peanuts", accessibilityNeeds: null };
+    await guests.suite.prisma.guest.update({ where: { id: other }, data: told });
+    const late = { allergiesText: null, accessibilityNeeds: RAMP, was: UNTOLD };
+    expect((await on(rsvp(), "put", projectId, path, late)).status).toBe(409);
+    const select = { allergiesText: true, accessibilityNeeds: true };
+    const kept = () => guests.suite.prisma.guest.findUnique({ where: { id: other }, select });
+    expect(await kept()).toEqual(told);
+    const cleared = await on(rsvp(), "put", projectId, path, { ...UNTOLD, was: told });
+    expect(cleared.status).toBe(200);
+    expect(await kept()).toEqual(UNTOLD);
   });
 
   it("keeps the team's notes for the RSVP team and the Super Admin to write, and Hospitality to read", async () => {
@@ -108,7 +126,7 @@ describe("A guest's private parts (e2e)", () => {
 
   it("does not find a guest or a household under another wedding", async () => {
     const other = await guests.guestWedding("Elsewhere");
-    const needs = { allergiesText: null, accessibilityNeeds: null };
+    const needs = { ...UNTOLD, was: UNTOLD };
     const note = { internalNotes: "x" };
     for (const wedding of [other, NOBODY]) {
       const refused = [

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { rsvpSessionError, type RsvpHousehold } from "@ampm/core";
+import { rsvpSessionError, type AttendanceStatus, type RsvpHousehold } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { clockTime, isoDay } from "../../../db/stored-times.js";
@@ -22,6 +22,7 @@ type FunctionRow = Prisma.WeddingFunctionGetPayload<{ select: typeof FUNCTION }>
 const OWN = {
   name: true,
   maxAdditionalGuests: true,
+  replies: { where: { channel: "web", deletedAt: null }, select: { submittedAt: true } },
   guests: {
     where: { deletedAt: null },
     orderBy: [{ isGroupPrimary: "desc" }, { createdAt: "asc" }, { id: "asc" }],
@@ -30,14 +31,23 @@ const OWN = {
       firstName: true,
       lastName: true,
       ageBand: true,
+      dietaryPreference: true,
       source: true,
       attendance: {
         where: { deletedAt: null, isInvited: true, weddingFunction: STANDING },
-        select: { weddingFunction: { select: FUNCTION } },
+        select: { status: true, weddingFunction: { select: FUNCTION } },
       },
     },
   },
 } as const satisfies Prisma.FamilyGroupSelect;
+
+/** What an answer is to the guest: "maybe" is a note of the team's, and to them not answered yet. */
+const COMING: Readonly<Record<AttendanceStatus, boolean | null>> = {
+  no_response: null,
+  tentative: null,
+  attending: true,
+  not_attending: false,
+};
 
 /** The soonest first; one with no time comes after those of its day that have one. */
 function bySoonest(one: FunctionRow, other: FunctionRow): number {
@@ -64,12 +74,12 @@ export class RsvpHouseholds {
     const added = row.guests.filter(({ source }) => source === "self_added").length;
     return {
       name: row.name,
-      guests: row.guests.map(({ id, firstName, lastName, ageBand, attendance }) => ({
-        id,
-        firstName,
-        lastName,
-        ageBand,
-        functionIds: attendance.map(({ weddingFunction }) => weddingFunction.id),
+      guests: row.guests.map(({ attendance, source: _source, ...guest }) => ({
+        ...guest,
+        answers: attendance.map(({ status, weddingFunction }) => ({
+          functionId: weddingFunction.id,
+          isComing: COMING[status],
+        })),
       })),
       functions: functions
         .sort(bySoonest)
@@ -81,6 +91,7 @@ export class RsvpHouseholds {
           startTime: startTime && clockTime(startTime),
         })),
       mayAdd: Math.max(0, row.maxAdditionalGuests - added),
+      sentAt: row.replies[0]?.submittedAt.toISOString() ?? null,
       wedding: rsvpWeddingOf(link),
       contact: rsvpContactOf(link),
     };

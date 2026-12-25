@@ -85,7 +85,7 @@ export class HouseholdRepliesService {
     }
     const changes = answersToChange(answers, places);
     const submittedAt = new Date();
-    await this.replies.answer(changes, actorId, submittedAt, tx);
+    await this.replies.answer(changes, { actorId, source: "ampm_call" }, submittedAt, tx);
     const of = { projectId, familyGroupId: householdId, channel, capturedByUserId: actorId };
     const replyId = await this.replies.keep({ ...of, submittedAt, payload: { answers } }, tx);
     const guestIds = [...new Set(changes.map(({ guestId }) => guestId))];

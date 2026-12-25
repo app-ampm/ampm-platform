@@ -171,10 +171,11 @@ describe("A guest's link (e2e)", () => {
       expect(own).toMatchObject({
         name: "Sen family",
         mayAdd: 1,
+        sentAt: null,
         functions: [{ id: sangeet, name: "Sangeet", kind: "sangeet" }],
         guests: [
-          { firstName: "Asha", functionIds: [sangeet] },
-          { firstName: "Kabir", functionIds: [] },
+          { firstName: "Asha", answers: [{ functionId: sangeet, isComing: null }] },
+          { firstName: "Kabir", answers: [] },
         ],
       });
       expect(JSON.stringify(own)).not.toMatch(/Peanuts|Seat apart|98765|Mehra/);

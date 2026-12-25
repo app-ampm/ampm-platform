@@ -1,11 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  guestNeedsRequest,
+  guestNeedsWords,
   guestNotesRequest,
   guestSettings,
   householdNeeds,
   householdNotes,
   type GuestNeedsRequest,
+  type GuestNeedsWords,
   type GuestNotesRequest,
   type GuestSettings,
   type GuestSettingsInput,
@@ -42,7 +43,7 @@ export function useHouseholdNeeds(
   });
 }
 
-/** The whole of one guest's: what is left empty is cleared. */
+/** The whole of one guest's, and what the form opened with: what is left empty is cleared. */
 export interface GuestNeedsWrite {
   readonly guestId: string;
   readonly body: GuestNeedsRequest;
@@ -51,12 +52,12 @@ export interface GuestNeedsWrite {
 export function useWriteGuestNeeds(projectId: string) {
   const api = useApiClient();
   const readAgain = useReadGuestsAgain(projectId);
-  return useMutation<GuestNeedsRequest, Error, GuestNeedsWrite>({
+  return useMutation<GuestNeedsWords, Error, GuestNeedsWrite>({
     mutationFn: ({ guestId, body }) =>
       api.request(`${weddingGuestsPath(projectId)}/${guestId}/needs`, {
         method: "PUT",
         body,
-        schema: guestNeedsRequest,
+        schema: guestNeedsWords,
       }),
     onSettled: readAgain,
   });

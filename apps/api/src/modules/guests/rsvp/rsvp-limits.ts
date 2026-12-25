@@ -18,6 +18,9 @@ export const RSVP_FIND_LIMITS = {
   linkPerHour: 600,
 } as const;
 
+/** How often a household may write to the RSVP team (D-365). */
+export const RSVP_ASK_LIMITS = { householdPerHour: 10, householdPerDay: 30 } as const;
+
 /** Who is asking: from which network, by which link, with which number. */
 export interface RsvpAsker {
   readonly ip: string | null;
@@ -43,7 +46,7 @@ export class RsvpLimits {
     @Inject(SIGN_IN_KEYS) private readonly keys: SignInKeys,
   ) {}
 
-  /** Counts one try; the first window that is full refuses it, and the later ones are not spent. */
+  /** Counts one try at saying who somebody is. */
   async allowFind({ ip, linkId, phone }: RsvpAsker): Promise<void> {
     // By the link too, so nobody can use a number up for its owner at another wedding.
     const number = `rsvp:phone:${linkId}:${hashDestination(phone, this.keys.guestLinks)}`;
@@ -54,6 +57,30 @@ export class RsvpLimits {
       { key: `${number}:day`, windowMs: DAY_MS, limit: phonePerDay },
       { key: `rsvp:link:${linkId}:hour`, windowMs: HOUR_MS, limit: linkPerHour },
     ];
+    await this.spend(windows);
+  }
+
+  /** Counts one message of a household's to the team. */
+  async allowAsk({
+    ip,
+    householdId,
+  }: Pick<RsvpAsker, "ip"> & { householdId: string }): Promise<void> {
+    const household = `rsvp:ask:${householdId}`;
+    const { householdPerHour, householdPerDay } = RSVP_ASK_LIMITS;
+    // The household's own first: once it has asked too often, it uses up nothing of the others on its network.
+    await this.spend([
+      { key: `${household}:hour`, windowMs: HOUR_MS, limit: householdPerHour },
+      { key: `${household}:day`, windowMs: DAY_MS, limit: householdPerDay },
+      {
+        key: `rsvp:ask:network:day:${clientKey(ip)}`,
+        windowMs: DAY_MS,
+        limit: RSVP_FIND_LIMITS.networkPerDay,
+      },
+    ]);
+  }
+
+  /** Counts one more in each window; the first that is full refuses it, and the later ones are not spent. */
+  private async spend(windows: readonly Window[]): Promise<void> {
     for (const { key, windowMs, limit } of windows) {
       const { count, resetMs } = await this.count(key, windowMs);
       if (count > limit) throw errors.rateLimited(RSVP_ERRORS.tooMany, Math.ceil(resetMs / 1000));

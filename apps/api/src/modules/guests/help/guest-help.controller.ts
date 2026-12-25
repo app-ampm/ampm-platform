@@ -3,12 +3,14 @@ import {
   guestHelpCloseRequest,
   guestHelpMatchRequest,
   guestHelpQuery,
+  guestHelpSortRequest,
   uuid,
   type GuestHelpCloseRequest,
   type GuestHelpItem,
   type GuestHelpMatchRequest,
   type GuestHelpPage,
   type GuestHelpQuery,
+  type GuestHelpSortRequest,
 } from "@ampm/core";
 import { z } from "zod";
 
@@ -60,6 +62,19 @@ export class GuestHelpController {
     @CurrentAccess() access: Access,
   ): Promise<GuestHelpItem> {
     return this.help.match(principal, access, ref, body);
+  }
+
+  @Post(":helpId/sort")
+  @HttpCode(200)
+  @RequirePermission(`${HELP}.update`, PROJECT)
+  @SelfAudited()
+  sort(
+    @ZodParams(helpParam) ref: HelpParam,
+    @ZodBody(guestHelpSortRequest) body: GuestHelpSortRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<GuestHelpItem> {
+    return this.help.sort(principal, access, ref, body);
   }
 
   @Post(":helpId/close")

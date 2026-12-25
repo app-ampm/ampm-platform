@@ -4,6 +4,7 @@ import {
   guestNotesRequest,
   uuid,
   type GuestNeedsRequest,
+  type GuestNeedsWords,
   type GuestNotesRequest,
   type HouseholdNeeds,
   type HouseholdNotes,
@@ -58,7 +59,7 @@ export class GuestPrivateController {
     @ZodBody(guestNeedsRequest) body: GuestNeedsRequest,
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
-  ): Promise<GuestNeedsRequest> {
+  ): Promise<GuestNeedsWords> {
     return this.parts.writeNeeds(principal, access, ref, body);
   }
 
