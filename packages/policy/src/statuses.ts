@@ -290,6 +290,13 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "withdrawn",
     ],
   },
+  // Where the batch it goes out in stands is worked out from its messages, never a status (D-372).
+  invitation_recipient: {
+    ...PLAIN,
+    heading: "Message to a household",
+    terminal: ["cancelled"],
+    statuses: ["waiting", "sending", "by_hand", "sent", "delivered", "failed", "cancelled"],
+  },
   // Whether it has run out is worked out from its last day, never a status (D-364).
   guest_link: {
     ...PLAIN,

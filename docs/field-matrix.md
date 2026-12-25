@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 11 | 126 | 47 | 19 | 6 |
+| J — Invitations, guests and RSVP | 12 | 143 | 52 | 19 | 6 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **134** | **1457** | **567** | **631** | **155** |
+| **Total** | **135** | **1474** | **572** | **631** | **155** |
 
-Fields by visibility class: INTERNAL 607, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 38, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 624, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 38, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1804,23 +1804,45 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); RG (a), the wo
 | `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
 | `decided_by` (FK) | references users; whose answer settled it, whoever wrote it down |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
-### `invitation_recipients`
+### `invitation_batches`
 
-Created at stage: **Guest operations** · Default editor: RG (a); SA; SYS for delivery status · Default visibility: INTERNAL · Assumptions: A-7 (Q7), A-11 (Q11)
+Created at stage: **Guest operations** · Default editor: RG (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), A-11 (Q11) · one sending of a version the family agreed to (D-372)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `invitation_id` (FK) | references invitations |  | RG (a); SA; SYS for delivery status | INTERNAL | At creation | — |
-| `invitation_version_id` (FK) | references invitation_versions |  | RG (a); SA; SYS for delivery status | INTERNAL | At creation | — |
-| `family_group_id` (FK) | references family_groups |  | RG (a); SA; SYS for delivery status | INTERNAL | At creation | — |
-| `guest_id` (FK) | references guests; nullable, the addressee within the group |  | RG (a); SA; SYS for delivery status | INTERNAL | Optional | — |
-| `channel` | string, up to 255 characters |  | RG (a); SA; SYS for delivery status | INTERNAL | At creation | — |
-| `status` | one of the listed options | pending, sent, delivered, opened, failed, bounced | SYS | INTERNAL | At creation | Delivery webhooks; failed and bounced create follow-up tasks for RG |
-| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
-| `delivered_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
-| `provider_ref` | string, up to 255 characters |  | SYS | INTERNAL | Optional | — |
-| `rsvp_token_id` (FK) | references rsvp_tokens |  | SYS | INTERNAL | Optional | Token issued when the invitation is sent |
+| `project_id` (FK) | references wedding_projects |  | RG (a); SA | INTERNAL | At creation | — |
+| `invitation_id` (FK) | references invitations |  | RG (a); SA | INTERNAL | At creation | — |
+| `invitation_version_id` (FK) | references invitation_versions; the version the family agreed to |  | SYS | INTERNAL | At creation | The version the family agreed to, when it is sent |
+| `channel` | one the invitation may go out by; one it cannot reach a household by gives way to another | email, whatsapp | RG (a); SA | INTERNAL | At creation | — |
+| `side` | string, up to 255 characters; nullable, one side's households alone |  | RG (a); SA | INTERNAL | Optional | — |
+| `language` | string, up to 255 characters; nullable, those AMPM writes to in it |  | RG (a); SA | INTERNAL | Optional | — |
+| `unanswered_only` | boolean; those with something left to answer |  | RG (a); SA | INTERNAL | Optional | — |
+| `others_read` | string, up to 255 characters; nullable, enum bride / groom, whose words a household of both sides reads |  | RG (a); SA | INTERNAL | When each side has its own words and a household is of both sides or of neither | — |
+| `send_at` | Between 09:00 and 21:00 in India, not past, not after the wedding; at once unless said |  | SYS (when the action happens) | INTERNAL | At creation | What is asked for at night goes at nine in the morning |
+| `asked_by` (FK) | references users; nullable, AMPM's own schedule has nobody |  | SYS | INTERNAL | System | Nobody for AMPM's own schedule |
+| `cancelled_at` | timestamp (UTC) |  | SYS | INTERNAL | System | Set when it is called off, with who did |
+| `cancelled_by` | UUID |  | SYS | INTERNAL | Optional | — |
+
+### `invitation_recipients`
+
+Created at stage: **Guest operations** · Default editor: SYS; RG (a) and SA for one sent by hand · Default visibility: INTERNAL · Assumptions: A-7 (Q7), A-11 (Q11) · one message for each household of a batch; no words and no address are kept (D-372)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS; RG (a) and SA for one sent by hand | INTERNAL | At creation | — |
+| `batch_id` (FK) | references see data model |  | SYS; RG (a) and SA for one sent by hand | INTERNAL | At creation | — |
+| `family_group_id` (FK) | references family_groups |  | SYS; RG (a) and SA for one sent by hand | INTERNAL | At creation | — |
+| `guest_id` (FK) | references guests; nullable, the addressee within the group, once its time came |  | SYS | INTERNAL | Optional | The main contact, or the first adult who can be reached, when its time comes |
+| `channel` | one of the listed options; how it went | email, whatsapp | SYS | INTERNAL | At creation | How it really goes |
+| `status` | one of the listed options | waiting, sending, by_hand, sent, delivered, failed, cancelled | SYS; RG (a), SA by hand | INTERNAL | At creation | The mail server or the provider moves it on, and the team one sent by hand |
+| `reason` | set exactly then |  | SYS | INTERNAL | When it failed or was called off | — |
+| `rsvp_token_id` (FK) | references rsvp_tokens; nullable, the household's link that went with it |  | SYS | INTERNAL | Optional | The household's link, made when the message goes; none for a save the date |
+| `handed_at` | timestamp (UTC); to the mail server's queue, or to the team |  | SYS | INTERNAL | System | — |
+| `sent_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `sent_by` (FK) | references users; nullable, who sent it by hand |  | SYS | INTERNAL | System | Who sent it by hand |
+| `delivered_at` | timestamp (UTC) |  | SYS | INTERNAL | System | From the provider's report |
 
 ### `family_groups`
 
@@ -1836,6 +1858,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `language` | en or hi; default en | en, hi | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | At creation | What AMPM writes to the household in |
 | `invited_by_contact_id` (FK) | a contact of the wedding's own client |  | RG (a); PM (a); HL (a) to correct; SA; import | INTERNAL | Optional | — |
 | `max_additional_guests` | integer, 0 to 20; default 0 |  | RG (a); PM (a); SA | INTERNAL | Optional | Caps self-added members through the RSVP portal |
+| `whatsapp_opt_in_at` | timestamp (UTC); nullable, when it said yes to WhatsApp (U-10) |  | SYS (when the action happens) | INTERNAL | Before a provider writes to it on WhatsApp | Set when the household says yes, cleared when it says no (U-10) |
 | `source` | one of the listed options | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
 | `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
@@ -1965,6 +1988,7 @@ Created at stage: **RSVP / live** · Default editor: GU asks; RG (a); HL (a); PM
 | `message` | up to 1,000 characters |  | GU | INTERNAL | On correction and question | May hold what somebody is allergic to: never in a notice or the history |
 | `answer_by` | one of the listed options | whatsapp, call, email | GU | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | On correction and question | — |
 | `times_asked` | system counter |  | SYS | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | Optional | — |
+| `assigned_user_id` (FK) | references users; who on the team looks after it; empty until somebody takes it |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | Optional | — |
 | `family_group_id` (FK) | references family_groups; whose household it is; on match and new_link exactly once resolved |  | GU asks; RG (a); HL (a); PM (a); SA settle | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | When resolved; on correction and question always | On match and new_link the same name and number then opens it |
 | `resolved_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | System | — |
 | `resolved_by` (FK) | references users |  | SYS (acting user) | INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types | System | — |

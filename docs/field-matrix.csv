@@ -1057,17 +1057,32 @@ J,invitation_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS
 J,invitation_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,
 J,invitation_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,
 J,invitation_versions,Planning,decided_by,uuid,FK,,"references users; whose answer settled it, whoever wrote it down",SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",
+J,invitation_batches,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,project_id,uuid,FK,,references wedding_projects,RG (a); SA,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,invitation_id,uuid,FK,,references invitations,RG (a); SA,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,invitation_version_id,uuid,FK,,references invitation_versions; the version the family agreed to,SYS,INTERNAL,At creation,"The version the family agreed to, when it is sent","A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,channel,string,,"email, whatsapp",one the invitation may go out by; one it cannot reach a household by gives way to another,RG (a); SA,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,side,string,,,"string, up to 255 characters; nullable, one side's households alone",RG (a); SA,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,language,string,,,"string, up to 255 characters; nullable, those AMPM writes to in it",RG (a); SA,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,unanswered_only,boolean,,,boolean; those with something left to answer,RG (a); SA,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,others_read,string,,,"string, up to 255 characters; nullable, enum bride / groom, whose words a household of both sides reads",RG (a); SA,INTERNAL,When each side has its own words and a household is of both sides or of neither,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,send_at,datetime,,,"Between 09:00 and 21:00 in India, not past, not after the wedding; at once unless said",SYS (when the action happens),INTERNAL,At creation,What is asked for at night goes at nine in the morning,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,asked_by,uuid,FK,,"references users; nullable, AMPM's own schedule has nobody",SYS,INTERNAL,System,Nobody for AMPM's own schedule,"A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,cancelled_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,"Set when it is called off, with who did","A-7 (Q7), A-11 (Q11)"
+J,invitation_batches,Guest operations,cancelled_by,uuid,,,UUID,SYS,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
 J,invitation_recipients,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,invitation_id,uuid,FK,,references invitations,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,invitation_version_id,uuid,FK,,references invitation_versions,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,family_group_id,uuid,FK,,references family_groups,RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,guest_id,uuid,FK,,"references guests; nullable, the addressee within the group",RG (a); SA; SYS for delivery status,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,channel,string,,,"string, up to 255 characters",RG (a); SA; SYS for delivery status,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,status,string,,"pending, sent, delivered, opened, failed, bounced",one of the listed options,SYS,INTERNAL,At creation,Delivery webhooks; failed and bounced create follow-up tasks for RG,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,delivered_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,provider_ref,string,,,"string, up to 255 characters",SYS,INTERNAL,Optional,—,"A-7 (Q7), A-11 (Q11)"
-J,invitation_recipients,Guest operations,rsvp_token_id,uuid,FK,,references rsvp_tokens,SYS,INTERNAL,Optional,Token issued when the invitation is sent,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,project_id,uuid,FK,,references wedding_projects,SYS; RG (a) and SA for one sent by hand,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,batch_id,uuid,FK,,references see data model,SYS; RG (a) and SA for one sent by hand,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,family_group_id,uuid,FK,,references family_groups,SYS; RG (a) and SA for one sent by hand,INTERNAL,At creation,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,guest_id,uuid,FK,,"references guests; nullable, the addressee within the group, once its time came",SYS,INTERNAL,Optional,"The main contact, or the first adult who can be reached, when its time comes","A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,channel,string,,"email, whatsapp",one of the listed options; how it went,SYS,INTERNAL,At creation,How it really goes,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,status,string,,"waiting, sending, by_hand, sent, delivered, failed, cancelled",one of the listed options,"SYS; RG (a), SA by hand",INTERNAL,At creation,"The mail server or the provider moves it on, and the team one sent by hand","A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,reason,string,,,set exactly then,SYS,INTERNAL,When it failed or was called off,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,rsvp_token_id,uuid,FK,,"references rsvp_tokens; nullable, the household's link that went with it",SYS,INTERNAL,Optional,"The household's link, made when the message goes; none for a save the date","A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,handed_at,datetime,,,"timestamp (UTC); to the mail server's queue, or to the team",SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,sent_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,sent_by,uuid,FK,,"references users; nullable, who sent it by hand",SYS,INTERNAL,System,Who sent it by hand,"A-7 (Q7), A-11 (Q11)"
+J,invitation_recipients,Guest operations,delivered_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,From the provider's report,"A-7 (Q7), A-11 (Q11)"
 J,family_groups,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,family_groups,Guest operations,project_id,uuid,FK,,references wedding_projects,RG (a); PM (a); HL (a) to correct; SA; import,INTERNAL,At creation,—,"A-7 (Q7), GP-13"
 J,family_groups,Guest operations,name,string,,,"string, up to 255 characters; e.g. Mehta family, Mumbai",RG (a); PM (a); HL (a) to correct; SA; import,INTERNAL,At creation,—,"A-7 (Q7), GP-13"
@@ -1076,6 +1091,7 @@ J,family_groups,Guest operations,tier,string,,,one of configuration guests.tiers
 J,family_groups,Guest operations,language,string,,"en, hi",en or hi; default en,RG (a); PM (a); HL (a) to correct; SA; import,INTERNAL,At creation,What AMPM writes to the household in,"A-7 (Q7), GP-13"
 J,family_groups,Guest operations,invited_by_contact_id,uuid,FK,,a contact of the wedding's own client,RG (a); PM (a); HL (a) to correct; SA; import,INTERNAL,Optional,—,"A-7 (Q7), GP-13"
 J,family_groups,Guest operations,max_additional_guests,int,,,"integer, 0 to 20; default 0",RG (a); PM (a); SA,INTERNAL,Optional,Caps self-added members through the RSVP portal,"A-7 (Q7), GP-13"
+J,family_groups,Guest operations,whatsapp_opt_in_at,datetime,,,"timestamp (UTC); nullable, when it said yes to WhatsApp (U-10)",SYS (when the action happens),INTERNAL,Before a provider writes to it on WhatsApp,"Set when the household says yes, cleared when it says no (U-10)","A-7 (Q7), GP-13"
 J,family_groups,Guest operations,source,string,,"client_list, ampm_entry, self_added, import",one of the listed options,SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-13"
 J,family_groups,Guest operations,internal_notes,text,,,"up to 10,000 characters",RG (a); SA,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-7 (Q7), GP-13"
 J,guests,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), A-17 (Q17), GP-24, GP-25"
@@ -1156,6 +1172,7 @@ J,guest_support_requests,RSVP / live,claimed_phone,string,,,"E.164 format, defau
 J,guest_support_requests,RSVP / live,message,text,,,"up to 1,000 characters",GU,INTERNAL,On correction and question,May hold what somebody is allergic to: never in a notice or the history,A-7 (Q7)
 J,guest_support_requests,RSVP / live,answer_by,string,,"whatsapp, call, email",one of the listed options,GU,"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",On correction and question,—,A-7 (Q7)
 J,guest_support_requests,RSVP / live,times_asked,int,,,system counter,SYS,"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",Optional,—,A-7 (Q7)
+J,guest_support_requests,RSVP / live,assigned_user_id,uuid,FK,,references users; who on the team looks after it; empty until somebody takes it,GU asks; RG (a); HL (a); PM (a); SA settle,"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",Optional,—,A-7 (Q7)
 J,guest_support_requests,RSVP / live,family_group_id,uuid,FK,,references family_groups; whose household it is; on match and new_link exactly once resolved,GU asks; RG (a); HL (a); PM (a); SA settle,"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",When resolved; on correction and question always,On match and new_link the same name and number then opens it,A-7 (Q7)
 J,guest_support_requests,RSVP / live,resolved_at,datetime,,,timestamp (UTC),SYS (when the action happens),"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",System,—,A-7 (Q7)
 J,guest_support_requests,RSVP / live,resolved_by,uuid,FK,,references users,SYS (acting user),"INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",System,—,A-7 (Q7)

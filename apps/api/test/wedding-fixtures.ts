@@ -138,11 +138,27 @@ async function removeTestDesigns(
   await prisma.designItem.deleteMany({ where: design });
 }
 
+/** Removes what these weddings' guests were sent: before the invitations, the guests and the links it names. */
+async function removeTestMessages(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const rows = await prisma.invitationRecipient.findMany({
+    where: { batch: { project } },
+    select: { id: true },
+  });
+  const entityId = { in: rows.map(({ id }) => id) };
+  await prisma.notification.deleteMany({ where: { entityType: "invitation_recipient", entityId } });
+  await prisma.invitationRecipient.deleteMany({ where: { batch: { project } } });
+  await prisma.invitationBatch.deleteMany({ where: { project } });
+}
+
 /** Removes what these weddings' guests were to be sent, with the pictures: before the designs and the approvals it names. */
 async function removeTestInvitations(
   prisma: PrismaService,
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
+  await removeTestMessages(prisma, project);
   const invitation = { project };
   const rows = await prisma.invitationVersion.findMany({
     where: { invitation },
@@ -235,6 +251,7 @@ export async function removeTestGuests(
   prisma: PrismaService,
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
+  await removeTestMessages(prisma, project);
   await prisma.guestSupportRequest.deleteMany({ where: { project } });
   await prisma.guestSession.deleteMany({ where: { household: { project } } });
   await prisma.rsvpResponse.deleteMany({ where: { household: { project } } });

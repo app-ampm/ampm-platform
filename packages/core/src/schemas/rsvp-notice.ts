@@ -8,7 +8,7 @@ import { RSVP_NOTICE_HI } from "./rsvp-notice.hi";
  * that were on the page, and one that names another version is refused, so the words and the version change together.
  */
 
-export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-25";
+export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-26";
 
 /** One part of the notice: a heading and its paragraphs. */
 export interface RsvpNoticePart {
@@ -27,6 +27,7 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
     heading: "What we keep",
     paragraphs: [
       "The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; and any allergy or need you tell us about. When you add somebody, we keep their name too.",
+      "We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.",
       "We also keep when you replied and the network address you used, to protect this page from abuse.",
     ],
   },
@@ -39,7 +40,7 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
   {
     heading: "Who handles it for AMPM",
     paragraphs: [
-      "Cloudflare checks that a person is using this page. A hosting company runs AMPM’s server.",
+      "Cloudflare checks that a person is using this page. Resend delivers our emails to you. A hosting company runs AMPM’s server.",
     ],
   },
   {

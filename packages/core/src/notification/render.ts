@@ -40,14 +40,15 @@ function escapeHtml(value: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/'/g, "&#39;")
+    .replace(/\r?\n/g, "<br />");
 }
 
 /**
  * Fills `{{var}}` placeholders from `variables`. A placeholder with no variable is recorded in
  * `missing` and rendered empty, so the caller can refuse to send a half-filled message (fail closed).
  * With `escapeHtml`, substituted values are HTML-escaped — use it for an HTML body so an interpolated
- * value cannot inject markup.
+ * value cannot inject markup; a line that ends in the value ends in the body too.
  */
 export function renderString(
   template: string,
@@ -117,7 +118,8 @@ function renderWhatsapp(
     content: {
       kind: "whatsapp",
       providerTemplateId: block.providerTemplateId,
-      params: params.map((param) => param.text),
+      // WhatsApp refuses a value with a line break in it, or with more than four spaces in a row.
+      params: params.map((param) => param.text.replace(/\s+/g, " ").trim()),
     },
     missing: dedupe(params.flatMap((param) => [...param.missing])),
   };

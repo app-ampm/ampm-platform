@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { JobQueue } from "../src/jobs/job-queue.js";
 import { NOTIFICATION_GATE_REF_KEY } from "../src/modules/admin/notification/notification-data.js";
-import { sendNotificationJob } from "../src/modules/admin/notification/notification.service.js";
+import { sendNotificationJob } from "../src/modules/admin/notification/notification-sender.service.js";
 import {
   newSuiteHotel,
   requestCalls,

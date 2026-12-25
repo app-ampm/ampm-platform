@@ -35,6 +35,9 @@ export interface NewLink {
   readonly lastDay: Date | null;
 }
 
+/** A household's own link, and the days it opens. */
+export type HouseholdLink = Pick<GuestLinkRow, "id" | "lastDay" | "revokedAt">;
+
 /** Queries on `rsvp_tokens` for the team. The caller has shown that it reaches the wedding they belong to. */
 @Injectable()
 export class GuestLinksRepository {
@@ -70,11 +73,35 @@ export class GuestLinksRepository {
     return row?.id ?? null;
   }
 
-  async create({ target, ...link }: NewLink, actorId: string, tx: Tx): Promise<GuestLinkRow> {
+  /** The one that is not stopped for each of these households that has one, by the household. */
+  async ofHouseholds(
+    projectId: string,
+    householdIds: readonly string[],
+    tx: Tx = this.prisma,
+  ): Promise<ReadonlyMap<string, HouseholdLink>> {
+    const rows = await tx.rsvpToken.findMany({
+      where: {
+        projectId,
+        familyGroupId: { in: [...householdIds] },
+        revokedAt: null,
+        deletedAt: null,
+      },
+      select: { id: true, familyGroupId: true, lastDay: true, revokedAt: true },
+    });
+    return new Map(
+      rows.flatMap(({ familyGroupId, ...link }) => (familyGroupId ? [[familyGroupId, link]] : [])),
+    );
+  }
+
+  async create(
+    { target, ...link }: NewLink,
+    actorId: string | null,
+    tx: Tx,
+  ): Promise<GuestLinkRow> {
     return tx.rsvpToken.create({ data: { ...link, ...target, createdBy: actorId }, select: LINK });
   }
 
-  async setLastDay(id: string, lastDay: Date | null, actorId: string, tx: Tx) {
+  async setLastDay(id: string, lastDay: Date | null, actorId: string | null, tx: Tx) {
     const data = { lastDay, updatedBy: actorId };
     return tx.rsvpToken.update({ where: { id }, data, select: LINK });
   }
