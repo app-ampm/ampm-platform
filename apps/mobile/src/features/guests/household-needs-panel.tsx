@@ -12,7 +12,7 @@ import { PartGate } from "@/components/part-gate";
 import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { guestName } from "./guests.format";
+import { guestName, needsWords } from "./guests.format";
 
 const TEXT_MAX = 2_000;
 
@@ -86,14 +86,6 @@ function NeedsSheet(props: NeedsSheetProps) {
     </Sheet>
   );
 }
-
-const needsWords = (needs: GuestNeeds | undefined): string | null =>
-  [
-    needs?.allergiesText ? `Allergic to ${needs.allergiesText}` : null,
-    needs?.accessibilityNeeds ? `To get about: ${needs.accessibilityNeeds}` : null,
-  ]
-    .filter(Boolean)
-    .join(". ") || null;
 
 interface NeedsListProps extends HouseholdNeedsPanelProps {
   readonly told: readonly GuestNeeds[];

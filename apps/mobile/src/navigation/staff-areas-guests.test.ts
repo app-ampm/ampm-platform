@@ -28,9 +28,9 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
 
   it("follows Weddings for the four roles that read guests, with a way to add for those who keep them", () => {
     for (const role of ["SA", "PM", "RG"] as const) {
-      expect(guestPages(role)).toEqual(["Guest list", "Add a household"]);
+      expect(guestPages(role)).toEqual(["Guest list", "Headcount", "Add a household"]);
     }
-    expect(guestPages("HL")).toEqual(["Guest list"]);
+    expect(guestPages("HL")).toEqual(["Guest list", "Headcount"]);
     for (const role of ["SM", "HT", "CD", "VC", "FA"] as const) {
       expect(guestPages(role)).toBeUndefined();
     }
@@ -50,5 +50,6 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
     const household = "/guests/018f0000-0000-7000-8000-0000000000a1/7/edit";
     expect(activeStaffArea(household)?.key).toBe("guests");
     expect(activeStaffPage("/guests/new")).toBe("/guests/new");
+    expect(activeStaffPage("/guests/headcount")).toBe("/guests/headcount");
   });
 });

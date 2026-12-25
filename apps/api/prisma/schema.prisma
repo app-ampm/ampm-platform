@@ -426,6 +426,7 @@ model User {
   designVersionsDecided     DesignVersion[]          @relation("DesignVersionDecider")
   invitationVersionsShared  InvitationVersion[]      @relation("InvitationVersionSender")
   invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
+  rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   vendorQuotesAdded         VendorQuote[]
 
   @@index([userType, status])
@@ -5017,6 +5018,7 @@ model FamilyGroup {
   project   WeddingProject  @relation(fields: [projectId], references: [id])
   invitedBy AccountContact? @relation(fields: [invitedByContactId], references: [id], onDelete: Restrict)
   guests    Guest[]
+  replies   RsvpResponse[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
   // The pair a guest names to show that their household is one of their own wedding's.
@@ -5103,6 +5105,45 @@ model GuestFunctionAttendance {
   @@index([functionId, projectId, status])
   @@index([deletedAt])
   @@map("guest_function_attendance")
+}
+
+/// How a household told AMPM; `web` is a guest's own link.
+enum ReplyChannel {
+  web
+  phone
+  whatsapp
+  email
+  in_person
+
+  @@map("reply_channel")
+}
+
+/// One time a household answered, kept as it was told: never changed after, whatever the answers become.
+model RsvpResponse {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  projectId        String       @map("project_id") @db.Uuid
+  familyGroupId    String       @map("family_group_id") @db.Uuid
+  channel          ReplyChannel
+  /// Who of the team wrote it down.
+  capturedByUserId String?      @map("captured_by_user_id") @db.Uuid
+  submittedAt      DateTime     @map("submitted_at") @db.Timestamptz(6)
+  /// `{ answers: [{ guestId, functionId, status }] }`: ids alone, so nobody's name outlives them here.
+  payload          Json         @map("payload_json")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  household  FamilyGroup @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  capturedBy User?       @relation("RsvpResponseCapturer", fields: [capturedByUserId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270202000000): one from a link was written down by nobody, and every other by somebody.
+  @@index([familyGroupId, projectId, submittedAt])
+  @@index([capturedByUserId])
+  @@index([deletedAt])
+  @@map("rsvp_responses")
 }
 
 /// How a wedding asks its guests; a wedding with no row asks for nothing but an answer.

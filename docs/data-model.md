@@ -1989,16 +1989,15 @@ erDiagram
     }
     rsvp_responses {
         uuid id PK
-        uuid project_id FK
+        uuid project_id FK "with the household's, so a reply is only of their own wedding"
         uuid family_group_id FK
-        uuid guest_id FK "nullable"
         string channel "enum web / phone / whatsapp / email / in_person"
-        uuid token_id FK "nullable, set for self-service"
-        uuid captured_by_user_id FK "nullable, set for AMPM-assisted"
+        uuid captured_by_user_id FK "who of the team wrote it down; null exactly when the channel is web"
         datetime submitted_at
-        json payload_json "immutable snapshot of what was submitted"
-        bool locked "true after submission; corrections go through the RSVP team (Q7)"
-        string ip_address
+        json payload_json "the answers given that time, as ids alone; never changed"
+        uuid token_id FK "with the guests' links (slice 2a); set for self-service"
+        bool locked "with the guests' links; true after submission, corrections go through the RSVP team (Q7)"
+        string ip_address "with the guests' links"
     }
     guest_support_requests {
         uuid id PK
@@ -2019,7 +2018,7 @@ Notes:
 - **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. `invitation_recipients` and `rsvp_tokens` come with the sending (Phase 3).
 - **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a. A guest taken off a function keeps the row of `guest_function_attendance` with `is_invited` false and what they answered, and is counted nowhere (D-357).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
-- **One token per family group** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved.
+- **One token per family group** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
 - **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.

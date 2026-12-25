@@ -13,6 +13,7 @@ import { HouseholdFrame, type HouseholdRef } from "./household-frame";
 import { HouseholdNeedsPanel } from "./household-needs-panel";
 import { HouseholdNotesPanel } from "./household-notes-panel";
 import { HouseholdPeople } from "./household-people";
+import { HouseholdRepliesPanel } from "./household-replies-panel";
 import { useGuestPermissions } from "./use-guest-permissions";
 
 interface PageProps {
@@ -48,7 +49,7 @@ function HouseholdHeader({ household }: PageProps) {
 
 /** The page's parts, those its reader may have: what few people read is not even asked for otherwise. */
 function HouseholdParts({ household }: PageProps) {
-  const { canEdit, needs, notes } = useGuestPermissions();
+  const { canEdit, needs, notes, canReadReplyLog } = useGuestPermissions();
   const options = useHouseholdOptions(household.projectId, { enabled: canEdit });
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start">
@@ -60,6 +61,7 @@ function HouseholdParts({ household }: PageProps) {
       </Stack>
       <Stack key="side" gap={4.5}>
         <HouseholdContactPanel household={household} />
+        {canReadReplyLog ? <HouseholdRepliesPanel household={household} /> : null}
         {notes.canRead ? (
           <HouseholdNotesPanel household={household} canWrite={notes.canWrite} />
         ) : null}
@@ -73,8 +75,8 @@ export interface HouseholdScreenProps extends HouseholdRef {
 }
 
 /**
- * TW-51, one household of a wedding (Admin-Household, D-357): who is invited and to what, whom AMPM writes to; and,
- * each for the few who may read it, what its people need and what the team notes.
+ * TW-51, one household of a wedding (Admin-Household, D-357, D-359): who is invited, to what and what they answered,
+ * whom AMPM writes to; and, each for the few who may read it, its replies, what its people need and what the team notes.
  *
  *   <HouseholdScreen projectId={projectId} householdId={householdId} tabBar={<AppTabBar />} />
  */

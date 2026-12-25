@@ -1,9 +1,11 @@
 import type {
+  AttendanceStatus,
   DietaryPreference,
   Guest,
   GuestCounts,
   GuestInvited,
   GuestListItem,
+  GuestNeeds,
   GuestSide,
   GuestSource,
   Household,
@@ -90,6 +92,17 @@ export function foodWords(
   return [food, ageWords(guest)].filter(Boolean).join(", ") || null;
 }
 
+/** "Allergic to peanuts. To get about: a wheelchair"; null for whoever told AMPM of nothing. */
+export const needsWords = (
+  needs: Pick<GuestNeeds, "allergiesText" | "accessibilityNeeds"> | undefined,
+): string | null =>
+  [
+    needs?.allergiesText ? `Allergic to ${needs.allergiesText}` : null,
+    needs?.accessibilityNeeds ? `To get about: ${needs.accessibilityNeeds}` : null,
+  ]
+    .filter(Boolean)
+    .join(". ") || null;
+
 /** "Kapoor, 4 people". */
 export const householdLine = ({ name, guests }: GuestListItem["household"]): string =>
   `${name}, ${peopleWords(guests)}`;
@@ -135,8 +148,21 @@ export const householdSubtitle = ({ side, guests, tier }: Household): string =>
 
 /* Where the pages are. */
 
-export const guestsHref = (projectId?: string): Href =>
-  projectId ? { pathname: "/guests", params: { wedding: projectId } } : "/guests";
+/** What the list's address may name beside the wedding: a function, and what was answered for it. */
+export interface GuestsAddress {
+  readonly functionId?: string | undefined;
+  readonly attendance?: AttendanceStatus | undefined;
+}
+
+export function guestsHref(projectId?: string, address: GuestsAddress = {}): Href {
+  if (!projectId) return "/guests";
+  const { functionId, attendance } = address;
+  const narrowed = {
+    ...(functionId ? { function: functionId } : {}),
+    ...(attendance ? { answer: attendance } : {}),
+  };
+  return { pathname: "/guests", params: { wedding: projectId, ...narrowed } };
+}
 
 export const newHouseholdHref = (projectId: string | null): Href =>
   projectId ? { pathname: "/guests/new", params: { wedding: projectId } } : "/guests/new";

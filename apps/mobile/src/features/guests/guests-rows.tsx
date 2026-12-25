@@ -1,11 +1,12 @@
 import type { GuestListItem } from "@ampm/core";
-import { Card, ListItem } from "@ampm/ui";
+import { Card, ListItem, Row, StatusChip } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
 
 import { GuestFunctionsMarks } from "./guest-functions-marks";
 import { guestRowLabel, isPicked, type GuestsListProps } from "./guest-picking";
 import { foodWords, guestName, householdLine, SIDE_WORDS } from "./guests.format";
+import { replyLook } from "./replies.format";
 
 /** Whose side they are on, whose wedding where the list is over many, and what they eat. */
 function metaOf(guest: GuestListItem, weddingOf: GuestsListProps["weddingOf"]): string {
@@ -15,8 +16,8 @@ function metaOf(guest: GuestListItem, weddingOf: GuestsListProps["weddingOf"]): 
 }
 
 /**
- * The guests as rows on one paper card, on a phone: who they came with, their side, what they eat and what they are
- * asked to. A row opens the household or, while guests are being picked, picks them.
+ * The guests as rows on one paper card, on a phone: who they came with, their side, what they eat, what they are asked
+ * to and where their reply stands. A row opens the household or, while guests are being picked, picks them.
  *
  *   <GuestsRows guests={page.items} linkTo={linkTo} />
  */
@@ -34,7 +35,10 @@ export function GuestsRows({ guests, linkTo, picking, functions, weddingOf }: Gu
           leading={picking ? <PickMark isPicked={isPicked(picking, guest.id)} /> : undefined}
           footer={
             guest.invitedTo ? (
-              <GuestFunctionsMarks invitedTo={guest.invitedTo} functions={functions} isSmall />
+              <Row gap={2} wrap>
+                <GuestFunctionsMarks invitedTo={guest.invitedTo} functions={functions} isSmall />
+                <StatusChip size="sm" {...replyLook(guest.invitedTo)} />
+              </Row>
             ) : undefined
           }
           {...(picking ? { onPress: () => picking.onToggle(guest.id) } : linkTo(guest))}

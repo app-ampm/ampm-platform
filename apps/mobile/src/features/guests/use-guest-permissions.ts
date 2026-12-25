@@ -5,6 +5,7 @@ const GUESTS = "guests.family_groups_guests_standard";
 const NEEDS = "guests.guest_sensitive_fields";
 const NOTES = "guests.guest_internal_notes";
 const ATTENDANCE = "guests.attendance";
+const REPLIES = "guests.rsvp_responses";
 
 /** Whether the person reads one part of a guest, and whether they write it. */
 export interface GuestPartPermission {
@@ -27,6 +28,8 @@ export interface GuestPermissions {
   readonly notes: GuestPartPermission;
   /** What a guest is asked to, and what they answered. */
   readonly replies: GuestPartPermission;
+  /** Each time a household answered, and who of the team wrote it down. */
+  readonly canReadReplyLog: boolean;
 }
 
 /**
@@ -55,5 +58,6 @@ export function useGuestPermissions(): GuestPermissions {
     needs: part(NEEDS),
     notes: part(NOTES),
     replies: part(ATTENDANCE),
+    canReadReplyLog: may(`${REPLIES}.read`),
   };
 }

@@ -8,6 +8,12 @@ import {
   useWriteGuestNotes,
   useWriteGuestSettings,
 } from "./use-guest-private";
+import {
+  useGuestHeadcount,
+  useHeadcountNeeds,
+  useHouseholdReplies,
+  useWriteReply,
+} from "./use-guest-replies";
 import { guestsPath, useGuestCounts, useGuests, useInviteGuests } from "./use-guests";
 import {
   useAddGuest,
@@ -127,6 +133,24 @@ describe("what is read", () => {
       `${AT}/guest-settings`,
       [...HOMES_KEY, "settings"],
     ],
+    [
+      "how many come",
+      () => useGuestHeadcount(WEDDING),
+      `${AT}/guests/headcount`,
+      [...HOMES_KEY, "headcount"],
+    ],
+    [
+      "what they need",
+      () => useHeadcountNeeds(WEDDING),
+      `${AT}/guests/headcount/needs`,
+      [...HOMES_KEY, "headcount", "needs"],
+    ],
+    [
+      "what a household answered",
+      () => useHouseholdReplies(WEDDING, HOME),
+      `${HOMES}/${HOME}/replies`,
+      [...HOMES_KEY, HOME, "replies"],
+    ],
   ])("asks for %s at its own address, under its own key", async (_what, useHook, path, key) => {
     const { queryKey, queryFn } = useQueryOf(useHook);
     await queryFn({});
@@ -150,6 +174,9 @@ describe("what is read", () => {
     expect(useQueryOf(() => useHouseholdNeeds(WEDDING, HOME, off)).enabled).toBe(false);
     expect(useQueryOf(() => useHouseholdNotes(WEDDING, HOME, off)).enabled).toBe(false);
     expect(useQueryOf(() => useGuestSettings(WEDDING, off)).enabled).toBe(false);
+    expect(useQueryOf(() => useGuestHeadcount(WEDDING, off)).enabled).toBe(false);
+    expect(useQueryOf(() => useHeadcountNeeds(WEDDING, off)).enabled).toBe(false);
+    expect(useQueryOf(() => useHouseholdReplies(WEDDING, HOME, off)).enabled).toBe(false);
   });
 });
 
@@ -178,6 +205,7 @@ describe("what is changed", () => {
       "PUT",
       `${HOMES}/${HOME}/notes`,
     ],
+    ["a reply", () => useWriteReply(WEDDING, HOME), body, "POST", `${HOMES}/${HOME}/replies`],
     ["settings", () => useWriteGuestSettings(WEDDING), body, "PUT", `${AT}/guest-settings`],
   ])(
     "%s, and reads the guests again whatever came of it",

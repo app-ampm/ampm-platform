@@ -809,7 +809,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** RG (a).
 - **Steps.** On TW-51 record a phone response for the same household changing one member to not attending.
 - **Expected.** The same attendance rows updated (row count unchanged), `response_source` ampm_call, a new snapshot with `captured_by_user_id`; totals recomputed.
-- **References.** Flow 7; TW-51, TW-53; SPEC §12.
+- **References.** Flow 7; TW-51, TW-53; SPEC §12; D-359. Automated in `apps/api/test/guest-replies.e2e-spec.ts`.
 
 #### AC-10.3 Guest edits do not duplicate
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -894,14 +894,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-11.5 Dashboards reflect the change promptly
 - **Type and priority.** End to end, P2, Phase 3, automated.
 - **Steps.** Submit a change; poll CP-33 and TW-32.
-- **Expected.** Updated counts within the configured job latency (default 60 seconds).
-- **References.** Architecture §9.
+- **Expected.** Updated counts within the configured job latency (default 60 seconds). As built (D-359) there is no job: the counts are read from the answers, so the next read has the change.
+- **References.** Architecture §9; D-359. TW-52, TW-32 and TW-35 are automated in `apps/api/test/guest-replies.e2e-spec.ts` and the app's `headcount-elsewhere.test.tsx`; CP-33 comes with what the family sees (slice 3d).
 
 #### AC-11.6 Recalculation is idempotent
 - **Type and priority.** Job test, P1, Phase 3, automated.
 - **Steps.** Run the recalculation twice for the same event.
 - **Expected.** Identical totals and headcounts; one set of notifications.
-- **References.** Architecture §9.
+- **References.** Architecture §9; D-359. The counts are never stored: reading them twice, and writing the same reply twice, giving the same numbers is automated in `apps/api/test/guest-replies.e2e-spec.ts`; the notifications come with slice 3a.
 
 ### AC-12 Unauthorised users cannot access restricted data by changing URLs, API requests or file links
 
