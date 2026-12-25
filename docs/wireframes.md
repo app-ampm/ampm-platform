@@ -1281,6 +1281,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** RG (a), PM (a) edit; HL (a) read. **Template.** T4 per function (columns: no response, attending, not attending, tentative) with counts.
 **Regions.** Function selector; cards per guest with household; drag or inline change (source ampm_call); recalculation notice when headcounts update.
 **Fields.** `guest_function_attendance`.
+**The numbers for the hotel, as built (4d, D-381).** Under the functions' cards of /guests/headcount, a row for each function: what the hotel was told, on which day and to whom, and how that stands by now: "Still right", "8 more now" with what of ("6 more Jain, 2 more children"), "Food changed", "Not given yet" or "Called off". "Give the numbers" opens a form with those who come by now, each food by itself, for the PM and the SA to change to what they agreed. What was given stays as it is; new numbers are given beside it. Of a function that is called off they write down that the hotel knows. In a browser the last numbers of every function are downloaded as an Excel file to send, without a guest's name, an allergy or a price. A menu's page and its function's page have the same line for their function.
 **Phase and references.** 3.
 
 ### TW-53 RSVP call list

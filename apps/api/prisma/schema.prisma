@@ -431,6 +431,7 @@ model User {
   invitationVersionsDecided InvitationVersion[]      @relation("InvitationVersionDecider")
   menuVersionsShared        MenuVersion[]            @relation("MenuVersionSender")
   menuVersionsDecided       MenuVersion[]            @relation("MenuVersionDecider")
+  menuHeadcountsGiven       MenuHeadcount[]          @relation("MenuHeadcountGiver")
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
@@ -713,6 +714,7 @@ model WeddingProject {
   designs           DesignItem[]
   invitations       Invitation[]
   menus             Menu[]
+  menuHeadcounts    MenuHeadcount[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
@@ -890,6 +892,7 @@ model WeddingFunction {
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
   menus          Menu[]
+  headcounts     MenuHeadcount[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -5627,6 +5630,48 @@ model Menu {
   @@index([budgetLineId, projectId])
   @@index([deletedAt])
   @@map("menus")
+}
+
+/// The numbers of a function as the hotel or the caterer was told them (D-381): never changed, and followed by the next.
+model MenuHeadcount {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  projectId       String   @map("project_id") @db.Uuid
+  functionId      String   @map("function_id") @db.Uuid
+  /// Everybody to cook and lay places for: the sum of what they eat.
+  guaranteedCount Int      @map("guaranteed_count")
+  veg             Int
+  nonVeg          Int      @map("non_veg")
+  jain            Int
+  vegan           Int
+  eggetarian      Int
+  otherFood       Int      @map("other_food")
+  /// Nobody has asked what they eat.
+  foodUnknown     Int      @map("food_unknown")
+  /// Among the guests, as the infants are.
+  children        Int
+  infants         Int
+  /// Who was told, in the team's words.
+  givenTo         String   @map("given_to") @db.VarChar(120)
+  givenAt         DateTime @map("given_at") @db.Timestamptz(6)
+  givenBy         String   @map("given_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject  @relation(fields: [projectId], references: [id])
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  giver           User            @relation("MenuHeadcountGiver", fields: [givenBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270210000000): no number below zero, the guests are the sum of what they eat, and the children and the
+  // infants are among them.
+  @@index([functionId, projectId, givenAt])
+  @@index([projectId])
+  @@index([givenBy])
+  @@index([deletedAt])
+  @@map("menu_headcounts")
 }
 
 model MenuVersion {

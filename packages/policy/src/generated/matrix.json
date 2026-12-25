@@ -7659,10 +7659,10 @@
       "label": "Headcounts",
       "provisional": true,
       "cells": {
-        "SA": "R",
+        "SA": "CR",
         "SM": "—",
         "HT": "—",
-        "PM": "R (a)",
+        "PM": "CR (a)",
         "CD": "—",
         "VC": "R (a)",
         "RG": "R (a)",
@@ -7673,6 +7673,7 @@
         "SA": [
           {
             "actions": [
+              "create",
               "read"
             ],
             "scope": "all",
@@ -7684,6 +7685,7 @@
         "PM": [
           {
             "actions": [
+              "create",
               "read"
             ],
             "scope": "assigned",

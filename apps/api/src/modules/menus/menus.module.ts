@@ -24,12 +24,16 @@ import { MenuWrites } from "./menu-writes.service.js";
 import { MenusController } from "./menus.controller.js";
 import { MenusRepository } from "./menus.repository.js";
 import { Menus } from "./menus.service.js";
+import { GivenNumbersController } from "./numbers/given-numbers.controller.js";
+import { GivenNumbersRepository } from "./numbers/given-numbers.repository.js";
+import { GivenNumbersService } from "./numbers/given-numbers.service.js";
 
 /**
  * Module L — what is served at a wedding's functions, version by version (phase 3, D-378), behind the `guests`
- * feature switch, since a menu is read beside how many come. It owns `menus`, `menu_versions` and `menu_items`; the
- * numbers are the guests module's, the vendors and the budget their own modules', and the family's answer the
- * approvals module's, which this one registers itself with.
+ * feature switch, since a menu is read beside how many come. It owns `menus`, `menu_versions` and `menu_items`, and
+ * under `numbers/` what the hotel was told to cook for (`menu_headcounts`, D-381). Those who come are the guests
+ * module's, the vendors and the budget their own modules', and the family's answer the approvals module's, which this
+ * one registers itself with.
  *
  * Only the review of large changes stands on it, to find the menus one touches.
  */
@@ -46,7 +50,12 @@ import { Menus } from "./menus.service.js";
     BudgetModule,
     GuestsModule,
   ],
-  controllers: [MenusController, MenuVersionsController, ClientMenusController],
+  controllers: [
+    MenusController,
+    MenuVersionsController,
+    ClientMenusController,
+    GivenNumbersController,
+  ],
   providers: [
     GuestsFeatureGuard,
     MenusRepository,
@@ -59,6 +68,8 @@ import { Menus } from "./menus.service.js";
     MenuSharing,
     MenuApprovalSubject,
     ClientMenus,
+    GivenNumbersRepository,
+    GivenNumbersService,
   ],
   exports: [MenusRepository],
 })

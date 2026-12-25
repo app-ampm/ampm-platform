@@ -168,7 +168,11 @@ export function MenuPage({ wedding, menu }: MenuPageProps) {
       <Columns ratios={[1, 1]} gap={4.5} align="start">
         <MenuFacts {...{ wedding, menu, rights }} onAsk={setAsking} />
         {numbers ? (
-          <MenuNumbers {...{ projectId, menu, numbers }} courses={version?.courses ?? []} />
+          <MenuNumbers
+            {...{ projectId, menu, numbers }}
+            courses={version?.courses ?? []}
+            isOpen={wedding.status !== "closed"}
+          />
         ) : null}
       </Columns>
       <MenuSheets {...open} onClose={close} onChoose={setChosenId} />

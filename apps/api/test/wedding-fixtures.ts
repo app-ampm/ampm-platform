@@ -131,6 +131,7 @@ async function removeTestMenus(
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
   const menu = { project };
+  await prisma.menuHeadcount.deleteMany({ where: menu });
   await prisma.menuItem.deleteMany({ where: { version: { menu } } });
   await prisma.menuVersion.deleteMany({ where: { menu } });
   await prisma.menu.deleteMany({ where: menu });

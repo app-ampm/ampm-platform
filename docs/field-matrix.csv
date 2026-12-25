@@ -1312,12 +1312,22 @@ L,menu_items,Planning,description,string,,,up to 200 characters,PM (a); VC (a); 
 L,menu_items,Planning,food,string,,"veg, non_veg",veg or non_veg; a dish with egg in it is non_veg,PM (a); VC (a); SA,CLIENT,At creation,—,
 L,menu_items,Planning,marks,string,,,"subset of jain, vegan, gluten_free, contains_nuts, each once; no jain or vegan on a dish that is not vegetarian",PM (a); VC (a); SA,CLIENT,Optional,—,
 L,menu_items,Planning,is_live_counter,bool,,,true or false,PM (a); VC (a); SA,CLIENT,Optional,—,
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",function_id,uuid,FK,,references functions,PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",dietary_category,string,,,"string, up to 255 characters",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",guaranteed_count,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,Never moved by an answer; the difference since is reported,"A-7 (Q7), GP-24"
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",given_at,datetime,,,timestamp (UTC),SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
-L,menu_headcounts,"Planning (given to the hotel, slice 4d)",given_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,function_id,uuid,FK,,"a function of the same wedding; for one that is off only zeros, and only when it had numbers",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,guaranteed_count,int,,,the sum of what they eat,SYS,INTERNAL,At creation,Never moved by an answer; the difference since is worked out at each read,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,veg,int,,,"integer, 0 or more; without the Jain and the vegan",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,non_veg,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,jain,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,vegan,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,eggetarian,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,other_food,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,food_unknown,int,,,"integer, 0 or more: nobody has asked what they eat",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,children,int,,,"integer, 0 or more; with the infants no more than the guests",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,infants,int,,,"integer, 0 or more",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,given_to,string,,,"string, 1 to 120 characters: who was told",PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,given_at,datetime,,,timestamp (UTC),SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
+L,menu_headcounts,Planning,given_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), GP-24"
 M,tasks,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 M,tasks,Any,project_id,uuid,FK,,"a wedding the creator may read, still open; never changed afterwards",Creator; owner; PM (a); SA,INTERNAL,Optional,Null for AMPM's own work,
 M,tasks,Any,function_id,uuid,FK,,a function of the same wedding,Creator; owner; PM (a); SA,INTERNAL,Optional,—,

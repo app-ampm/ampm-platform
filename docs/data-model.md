@@ -2233,7 +2233,7 @@ Notes:
 
 ## 14. Module L — Menus and food service
 
-Covers the menu version record of SPEC §3 "Food/entertainment/production" and resolves audit GP-24 (headcounts by dietary category). `menus`, `menu_versions` and `menu_items` are as built (D-378); `menu_headcounts` comes with phase 3 slice 4d.
+Covers the menu version record of SPEC §3 "Food/entertainment/production" and resolves audit GP-24 (headcounts by dietary category). `menus`, `menu_versions` and `menu_items` are as built (D-378), and `menu_headcounts` (D-381).
 
 ```mermaid
 erDiagram
@@ -2282,9 +2282,19 @@ erDiagram
     }
     menu_headcounts {
         uuid id PK
+        uuid project_id FK
         uuid function_id FK
-        string dietary_category
-        int guaranteed_count "the number given to the hotel or the caterer"
+        int guaranteed_count "INTERNAL: the sum of what they eat"
+        int veg
+        int non_veg
+        int jain
+        int vegan
+        int eggetarian
+        int other_food
+        int food_unknown
+        int children "among the guests"
+        int infants "among the guests"
+        string given_to "INTERNAL"
         datetime given_at
         uuid given_by FK
     }
@@ -2294,6 +2304,7 @@ Notes:
 
 - **Menus, built as (phase 3 slice 4a, D-378).** Three tables, migration `20270209000000_menus` (expand only). A menu is for one function of its wedding; its function, its caterer and its line of the budget are of the same wedding by their foreign keys, which carry `project_id`. Its versions are those of a design: a partial unique index each for one draft, one with the family and one agreed to, and CHECKs that hold a shared version to who shared it, when, and the approval that asked. `menus.status` is worked out from them and is never written by a request. A dish is a row of its version, numbered through the courses; a draft's rows are written anew when it changes, and a version the family was shown is never written to. A CHECK keeps Jain and vegan off a dish that is not vegetarian.
 - **How many come is stored nowhere here.** The expected numbers, with what the guests eat, are counted from their answers whenever a menu is read, by the same count as TW-52, and belong to the function: a function without a menu has them too. `menu_headcounts` keeps only what the hotel or the caterer was told, as it was told: the commercial commitment. The expected count keeps moving beside it.
+- **Numbers given, built as (phase 3 slice 4d, D-381).** One table, migration `20270210000000_hotel_numbers` (expand only). A row is what somebody was told for one function on one day, and is never changed: new numbers are a new row, and the last one counts. What they eat is a column for each kind of food, not a row for each as first drawn, so that a CHECK can hold the guests to the sum of it, and the children and infants to be among them. Nothing in it names a guest or an allergy.
 - **What a plate costs** stands on the menu, not on a version, since the family's yes is to the dishes. It is INTERNAL: no client view has it, and of the team only whoever has a part in the wedding's budget reads it (permission-matrix §5.7).
 - Allergies are never listed per guest to a caterer, and stand on no menu; the hospitality team handles them through `guest_support_requests` of type `dietary`.
 

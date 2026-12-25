@@ -3,6 +3,7 @@ import { Button, Callout, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { FunctionGiven } from "@/features/given-numbers/function-given";
 import { headcountHref, plateRows, restWords } from "@/features/guests/headcount.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -46,19 +47,23 @@ export interface MenuNumbersProps {
   readonly numbers: Numbers;
   /** The dishes of the version that is looked at, which have to feed those who come. */
   readonly courses: MenuCourses;
+  /** Whether the wedding still takes changes. */
+  readonly isOpen: boolean;
 }
 
 /**
  * How many come to a menu's function and what they eat, as they answered by now (AC-11.1), and whoever would find
- * nothing marked for them.
+ * nothing marked for them; then what the hotel was told to cook for.
  *
- *   <MenuNumbers {...{ projectId, menu, numbers }} courses={version.courses} />
+ *   <MenuNumbers {...{ projectId, menu, numbers, isOpen }} courses={version.courses} />
  */
-export function MenuNumbers({ projectId, menu, numbers, courses }: MenuNumbersProps) {
+export function MenuNumbers({ projectId, menu, numbers, courses, isOpen }: MenuNumbersProps) {
+  const given = <FunctionGiven {...{ projectId, isOpen }} functionId={menu.function.id} />;
   if (numbers.invited === 0) {
     return (
       <Panel title="Who eats" tone="night" testID="menu-numbers">
         <Text tone="muted">{`Nobody is asked to ${menu.function.name} yet, so there are no numbers.`}</Text>
+        {given}
       </Panel>
     );
   }
@@ -75,6 +80,7 @@ export function MenuNumbers({ projectId, menu, numbers, courses }: MenuNumbersPr
           {missing.join(" ")}
         </Callout>
       ) : null}
+      {given}
     </Panel>
   );
 }
