@@ -8,7 +8,7 @@ import { DOCUMENT_UPLOAD_TYPES, type VendorProfile } from "@ampm/core";
 import { PaperPanel } from "@/features/weddings/paper-panel";
 import { useAttachPaper } from "@/features/weddings/use-attach-paper";
 
-import { VendorPart } from "./vendor-part";
+import { PartGate } from "@/components/part-gate";
 
 export interface VendorBankPanelProps {
   readonly vendor: Pick<VendorProfile, "id" | "name">;
@@ -31,7 +31,7 @@ export function VendorBankPanel({ vendor, canAttach }: VendorBankPanelProps) {
     said: "The bank details are attached",
   });
   return (
-    <VendorPart title="Where we pay them" query={details} testID="vendor-bank">
+    <PartGate title="Where we pay them" query={details} testID="vendor-bank">
       {({ paper }) => (
         <PaperPanel
           title="Where we pay them"
@@ -42,6 +42,6 @@ export function VendorBankPanel({ vendor, canAttach }: VendorBankPanelProps) {
           testID="vendor-bank"
         />
       )}
-    </VendorPart>
+    </PartGate>
   );
 }

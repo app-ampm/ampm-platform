@@ -23,7 +23,7 @@ import { ATTENDANCE } from "./guest-reach.js";
 const projectParam = z.object({ projectId: uuid });
 type ProjectParam = z.infer<typeof projectParam>;
 
-/** Asks guests of one wedding to its functions, or takes them off (TW-50, AC-23.3, D-356), behind the `guests` switch. */
+/** Asks guests of one wedding to its functions, or takes them off (TW-50, AC-23.3, D-357), behind the `guests` switch. */
 @Controller("projects-admin/weddings/:projectId/guests/functions")
 @UseGuards(GuestsFeatureGuard)
 export class GuestInvitesController {

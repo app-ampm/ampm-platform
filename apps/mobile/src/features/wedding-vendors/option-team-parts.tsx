@@ -5,7 +5,7 @@ import { InternalPanel, Stack, Text } from "@ampm/ui";
 import { Panel } from "@/components/panel";
 import { VendorContactFacts } from "@/features/vendors/vendor-contact-facts";
 import { VendorNotesFacts } from "@/features/vendors/vendor-notes-facts";
-import { VendorPart } from "@/features/vendors/vendor-part";
+import { PartGate } from "@/components/part-gate";
 
 import { ShareContact } from "./share-contact";
 import type { VendorOptionRights } from "./use-vendor-option-permissions";
@@ -23,14 +23,14 @@ function OptionContact({
 }: OptionPartProps & { readonly canShare: boolean }) {
   const contact = useVendorOptionContact(projectId, option.id);
   return (
-    <VendorPart title="Contact" query={contact} testID="option-contact">
+    <PartGate title="Contact" query={contact} testID="option-contact">
       {(it) => (
         <Panel title="Contact" testID="option-contact">
           <VendorContactFacts contact={it} name={option.vendor.name} />
           <ShareContact {...{ projectId, option, canShare }} contact={it} />
         </Panel>
       )}
-    </VendorPart>
+    </PartGate>
   );
 }
 
@@ -38,7 +38,7 @@ function OptionContact({
 function OptionOpinion({ projectId, option }: OptionPartProps) {
   const notes = useVendorOptionNotes(projectId, option.id);
   return (
-    <VendorPart title="What we think of them" query={notes} testID="option-opinion">
+    <PartGate title="What we think of them" query={notes} testID="option-opinion">
       {(it) => (
         <InternalPanel testID="option-opinion">
           <Stack gap={3.5}>
@@ -46,7 +46,7 @@ function OptionOpinion({ projectId, option }: OptionPartProps) {
           </Stack>
         </InternalPanel>
       )}
-    </VendorPart>
+    </PartGate>
   );
 }
 

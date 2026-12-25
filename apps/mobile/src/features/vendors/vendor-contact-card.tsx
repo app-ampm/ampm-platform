@@ -8,7 +8,7 @@ import { Panel } from "@/components/panel";
 
 import { hasNobodyToRing, VendorContactFacts } from "./vendor-contact-facts";
 import { VendorContactSheet } from "./vendor-contact-sheet";
-import { VendorPart } from "./vendor-part";
+import { PartGate } from "@/components/part-gate";
 
 export interface VendorContactCardProps {
   readonly vendor: Pick<VendorProfile, "id" | "name">;
@@ -25,7 +25,7 @@ export function VendorContactCard({ vendor, canWrite }: VendorContactCardProps) 
   const [isEditing, setEditing] = useState(false);
   const contact = useVendorContact(vendor.id);
   return (
-    <VendorPart title="Contact" query={contact} testID="vendor-contact">
+    <PartGate title="Contact" query={contact} testID="vendor-contact">
       {(it) => (
         <Panel
           title="Contact"
@@ -53,6 +53,6 @@ export function VendorContactCard({ vendor, canWrite }: VendorContactCardProps) 
           />
         </Panel>
       )}
-    </VendorPart>
+    </PartGate>
   );
 }

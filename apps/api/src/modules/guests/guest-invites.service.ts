@@ -32,7 +32,7 @@ export interface NewcomersPlaces {
 }
 
 /**
- * Who is asked to which function (AC-23.3, D-356), in one transaction: it changes for all of them, or for none. Each
+ * Who is asked to which function (AC-23.3, D-357), in one transaction: it changes for all of them, or for none. Each
  * guest it changes something for has one event in the history. What somebody had answered is kept while they are off a
  * function's list, where nothing shows or counts it, and stands again if they are asked back.
  */

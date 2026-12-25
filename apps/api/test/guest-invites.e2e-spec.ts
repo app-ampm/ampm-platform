@@ -6,7 +6,7 @@ import { GUESTS, startGuests, type GuestsSuite } from "./guests-suite.js";
 import type { Login } from "./weddings-suite.js";
 
 /**
- * Who is asked to which function (TW-50, TW-51, AC-23.3, phase 3 slice 1b, D-356): many at once, all or none, and one
+ * Who is asked to which function (TW-50, TW-51, AC-23.3, phase 3 slice 1b, D-357): many at once, all or none, and one
  * event in the history for each guest it changed something for.
  */
 describe("Asking guests to functions (e2e)", () => {

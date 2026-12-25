@@ -78,17 +78,24 @@ export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
 const PHONE_AREAS = 4;
 
 const KEEPS_VENDORS = "vendors.vendor_profiles_client_fields.update";
+/** The RSVP team's alone among those on their own weddings; a Project Manager's guests wait in More. */
+const KEEPS_GUESTS = "guests.family_groups_guests_standard.delete";
 
 /**
  * The areas in a phone's order: the menu's, but someone who reaches only their own weddings has Weddings
- * and Tasks beside Home (Team-Weddings, Team-Tasks), since those are their work, and so are Vendors for
- * the one who keeps them (D-329).
+ * and Tasks beside Home (Team-Weddings, Team-Tasks), since those are their work, and so are Vendors and
+ * Guests for the ones who keep them (D-329, D-357).
  */
 function phoneOrder(me: StaffAccessSource, areas: readonly StaffArea[]): readonly StaffArea[] {
   const weddings = areas.find((area) => area.key === "weddings");
   const access = staffAccessFor(me);
   if (!weddings?.permission || access.can(weddings.permission)) return areas;
-  const theirs = ["weddings", "tasks", ...(access.can(KEEPS_VENDORS) ? ["vendors"] : [])];
+  const theirs = [
+    "weddings",
+    "tasks",
+    ...(access.can(KEEPS_VENDORS) ? ["vendors"] : []),
+    ...(access.holds(KEEPS_GUESTS) ? ["guests"] : []),
+  ];
   const isTheirWork = ({ key }: StaffArea): boolean => theirs.includes(key);
   const [home, ...rest] = areas.filter((area) => !isTheirWork(area));
   return home ? [home, ...areas.filter(isTheirWork), ...rest] : areas;

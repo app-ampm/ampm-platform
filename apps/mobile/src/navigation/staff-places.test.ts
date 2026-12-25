@@ -1,4 +1,4 @@
-import { TEAM_LOOK_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
+import { GUESTS_FEATURE, TEAM_LOOK_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 
 import { INBOX, STAFF_AREAS } from "./staff-area-list";
 import { RECORDED_ROLES, type RecordedRole } from "./staff-menu-record.fixtures";
@@ -210,6 +210,31 @@ describe("each role's places and tabs, as the plan has them", () => {
   });
 });
 
+describe("the guests' place, behind a switch of its own (D-357)", () => {
+  const withGuests = [...ON, GUESTS_FEATURE];
+
+  it("stands after Weddings for whoever reads guests, and for nobody else", () => {
+    expect(placeNames(signedInAs({ roles: ["RG"] }, withGuests))).toBe(
+      "Home, Inbox, Weddings, Guests, Settings",
+    );
+    for (const role of ["SA", "PM", "HL"] as const) {
+      expect(placeNames(signedInAs({ roles: [role] }, withGuests))).toContain("Weddings, Guests");
+    }
+    for (const role of ["SM", "HT", "CD", "VC", "FA"] as const) {
+      expect(placeNames(signedInAs({ roles: [role] }, withGuests))).not.toContain("Guests");
+    }
+  });
+
+  it("is a tab for the RSVP team, whose work it is, and in Menu for the rest", () => {
+    expect(tabNames(signedInAs({ roles: ["RG"] }, withGuests))).toBe(
+      "Home, Weddings, Guests, Tasks",
+    );
+    for (const role of ["SA", "PM", "HL"] as const) {
+      expect(menuNames(signedInAs({ roles: [role] }, withGuests))).toContain("Guests");
+    }
+  });
+});
+
 it("knows whose work is the weddings they are on", () => {
   const theirOwn = RECORDED_ROLES.filter((role) => isOnOwnWeddings(signedInAs(role, ON)));
   expect(theirOwn.map(({ roles }) => roles.join())).toEqual([
@@ -237,6 +262,7 @@ describe("where a path is", () => {
     ["/leads/subscriptions/7", "clients", "/leads"],
     ["/leads/saved-hotels", "hotels", "/leads/saved-hotels"],
     ["/weddings/7/requests", "weddings", "/weddings"],
+    ["/guests/7/8/edit", "guests", "/guests"],
     ["/hotels-admin/7/rates", "hotels", "/hotels-admin"],
     ["/finance/reports/weddings", "money", "/finance/reports"],
     ["/admin", "settings", "/admin"],

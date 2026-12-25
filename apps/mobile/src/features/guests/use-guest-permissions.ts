@@ -1,0 +1,59 @@
+import { isFeatureOn, useMe, useStaffAccess } from "@ampm/api-client";
+import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
+
+const GUESTS = "guests.family_groups_guests_standard";
+const NEEDS = "guests.guest_sensitive_fields";
+const NOTES = "guests.guest_internal_notes";
+const ATTENDANCE = "guests.attendance";
+
+/** Whether the person reads one part of a guest, and whether they write it. */
+export interface GuestPartPermission {
+  readonly canRead: boolean;
+  readonly canWrite: boolean;
+}
+
+export interface GuestPermissions {
+  /** Known to be switched off, so nobody has any; false until `/me` answers. */
+  readonly isOff: boolean;
+  readonly canOpen: boolean;
+  readonly canCreate: boolean;
+  readonly canEdit: boolean;
+  readonly canRemove: boolean;
+  /** Until when a wedding asks, and whom its guests ring: whoever puts guests on the list. */
+  readonly canSetAsking: boolean;
+  /** What a guest is allergic to, and what helps them get about. */
+  readonly needs: GuestPartPermission;
+  /** What only the team reads. */
+  readonly notes: GuestPartPermission;
+  /** What a guest is asked to, and what they answered. */
+  readonly replies: GuestPartPermission;
+}
+
+/**
+ * What the person may do with the guests of the weddings they are on (permission-matrix §5.10). Each private part has a
+ * permission of its own, so a screen asks the server for a part only when `canRead` says so. Hiding one is a
+ * convenience; the server decides, wedding by wedding.
+ *
+ *   const { canEdit, needs } = useGuestPermissions();
+ */
+export function useGuestPermissions(): GuestPermissions {
+  const access = useStaffAccess();
+  const me = useMe().data;
+  const isOpen = isFeatureOn(me, WEDDINGS_FEATURE) && isFeatureOn(me, GUESTS_FEATURE);
+  const may = (key: string): boolean => isOpen && access.holds(key);
+  const part = (key: string): GuestPartPermission => ({
+    canRead: may(`${key}.read`),
+    canWrite: may(`${key}.update`),
+  });
+  return {
+    isOff: me !== undefined && !isOpen,
+    canOpen: may(`${GUESTS}.read`),
+    canCreate: may(`${GUESTS}.create`),
+    canEdit: may(`${GUESTS}.update`),
+    canRemove: may(`${GUESTS}.delete`),
+    canSetAsking: may(`${GUESTS}.create`),
+    needs: part(NEEDS),
+    notes: part(NOTES),
+    replies: part(ATTENDANCE),
+  };
+}

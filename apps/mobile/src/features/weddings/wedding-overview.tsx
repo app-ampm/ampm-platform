@@ -5,6 +5,7 @@ import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
 import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { OpenGuestsButton } from "@/features/guests/open-guests-button";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
@@ -97,7 +98,12 @@ function Facts({ wedding }: WeddingProps) {
     },
     { key: "place", label: "Place", value: wedding.destination?.name ?? null },
     { key: "hotel", label: "Hotel", value: wedding.primaryHotel?.name ?? null },
-    { key: "guests", label: "Guests", ...guestFact(wedding) },
+    {
+      key: "guests",
+      label: "Guests",
+      ...guestFact(wedding),
+      trailing: <OpenGuestsButton projectId={wedding.id} />,
+    },
     { key: "lead", label: "Run by", value: wedding.projectLead.name },
     {
       key: "client",
@@ -134,8 +140,8 @@ export interface WeddingOverviewProps extends WeddingProps {
 /**
  * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
  * what is with the family, what is late, the large changes somebody has still to look at, its days with their
- * functions, the wedding's facts, what is next to do, its money, its hotel enquiries and the team's notes. Guests
- * join with their own part of Phase 2.
+ * functions, the wedding's facts, what is next to do, its money, its hotel enquiries and the team's notes. Its
+ * guests are a list of their own, one press away.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */

@@ -9,7 +9,15 @@ import { INBOX, type StaffPage } from "./staff-area-list";
  */
 
 export type StaffPlaceKey =
-  "home" | "inbox" | "clients" | "weddings" | "hotels" | "vendors" | "money" | "settings";
+  | "home"
+  | "inbox"
+  | "clients"
+  | "weddings"
+  | "guests"
+  | "hotels"
+  | "vendors"
+  | "money"
+  | "settings";
 
 export interface PlacePage {
   readonly label: string;
@@ -86,6 +94,15 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     pages: [
       { label: "All weddings", href: "/weddings" },
       { label: "New wedding", href: "/weddings/new", isAction: true },
+    ],
+  },
+  {
+    key: "guests",
+    label: "Guests",
+    icon: "users-round",
+    pages: [
+      { label: "Guest list", href: "/guests" },
+      { label: "Add a household", href: "/guests/new", isAction: true },
     ],
   },
   {
