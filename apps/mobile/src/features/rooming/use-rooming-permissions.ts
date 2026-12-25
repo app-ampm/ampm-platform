@@ -1,0 +1,53 @@
+import type { RoomAllocationStatus, WeddingProjectSummary } from "@ampm/core";
+import { canTransition } from "@ampm/policy";
+
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { useMayOnWedding, useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
+
+const ROOMING = "rooms.room_allocations_occupants";
+
+export interface RoomingPermissions {
+  /** Known to be switched off, so nobody has any; false until `/me` answers. */
+  readonly isOff: boolean;
+  /** Read who sleeps where. */
+  readonly canOpen: boolean;
+  /** Read who has no room yet: whoever reads the guests and what they answered. */
+  readonly canReadWaiting: boolean;
+  readonly canAdd: boolean;
+  /** Change a room and put people in it. */
+  readonly canChange: boolean;
+  readonly canConfirm: boolean;
+  readonly canTakeOff: boolean;
+}
+
+/**
+ * What the person may do with the rooms of one wedding (permission-matrix §5.11 and §7, D-383): the RSVP team and
+ * Hospitality put people in them, the Project Manager changes them, Hospitality says yes, and the Hotel team reads.
+ * Without a wedding, or on a finished one, nothing but reading. The server decides.
+ *
+ *   const { canAdd, canConfirm } = useRoomingPermissions(wedding);
+ */
+export function useRoomingPermissions(
+  wedding: Pick<WeddingProjectSummary, "id" | "status" | "projectLead"> | undefined,
+): RoomingPermissions {
+  const guests = useGuestPermissions();
+  const mayOn = useMayOnWedding();
+  const principal = useWeddingPrincipal()(wedding ?? null);
+  const canOpen = guests.rooms.canRead;
+  const isOpen = wedding !== undefined && wedding.status !== "closed";
+  const may = (action: string): boolean =>
+    canOpen && isOpen && mayOn(`${ROOMING}.${action}`)(wedding);
+  const mayMove = (from: RoomAllocationStatus, to: RoomAllocationStatus): boolean =>
+    may("update") &&
+    principal !== null &&
+    canTransition(principal, "room_allocation", from, to, { projectId: wedding?.id }) !== null;
+  return {
+    isOff: guests.isOff,
+    canOpen,
+    canReadWaiting: canOpen && guests.canOpen && guests.replies.canRead,
+    canAdd: may("create"),
+    canChange: may("update"),
+    canConfirm: mayMove("proposed", "confirmed"),
+    canTakeOff: mayMove("proposed", "cancelled"),
+  };
+}

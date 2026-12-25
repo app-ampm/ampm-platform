@@ -36,6 +36,7 @@ const LIST_KEY = ["guests-admin", "guests"];
 const AT = `/projects-admin/weddings/${WEDDING}`;
 const HOMES = `${AT}/households`;
 const HOMES_KEY = ["projects-admin", "weddings", WEDDING, "households"];
+const ROOMS_KEY = ["projects-admin", "weddings", WEDDING, "rooms"];
 
 interface Mutation {
   readonly mutationFn: (given?: unknown) => Promise<unknown>;
@@ -214,7 +215,7 @@ describe("what is changed", () => {
       await mutationFn(given);
       expect(seen.request).toHaveBeenCalledWith(at, expect.objectContaining({ method, body }));
       onSettled?.();
-      expect(seen.again).toEqual([HOMES_KEY, LIST_KEY]);
+      expect(seen.again).toEqual([HOMES_KEY, LIST_KEY, ROOMS_KEY]);
     },
   );
 
@@ -224,7 +225,7 @@ describe("what is changed", () => {
     const sent = expect.objectContaining({ method: "DELETE" });
     expect(seen.request).toHaveBeenCalledWith(`${AT}/guests/${GUEST}`, sent);
     onSettled?.();
-    expect(seen.again).toEqual([HOMES_KEY, LIST_KEY]);
+    expect(seen.again).toEqual([HOMES_KEY, LIST_KEY, ROOMS_KEY]);
   });
 
   it("forgets a household that was taken off before it reads the rest again", async () => {
@@ -234,6 +235,6 @@ describe("what is changed", () => {
     expect(seen.request).toHaveBeenCalledWith(`${HOMES}/${HOME}`, sent);
     onSuccess?.({}, HOME);
     expect(seen.removed).toEqual([[...HOMES_KEY, HOME]]);
-    expect(seen.again).toEqual([HOMES_KEY, LIST_KEY]);
+    expect(seen.again).toEqual([HOMES_KEY, LIST_KEY, ROOMS_KEY]);
   });
 });

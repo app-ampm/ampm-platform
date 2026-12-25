@@ -9,6 +9,7 @@ const REPLIES = "guests.rsvp_responses";
 const HELP = "guests.guest_support_requests";
 const LINKS = "guests.rsvp_tokens";
 const MESSAGES = "guests.invitation_distribution";
+const ROOMS = "rooms.room_allocations_occupants";
 
 /** Whether the person reads one part of a guest, and whether they write it. */
 export interface GuestPartPermission {
@@ -37,6 +38,8 @@ export interface GuestPermissions {
   readonly calls: GuestPartPermission;
   /** The guests who need the team (D-370). */
   readonly help: GuestPartPermission;
+  /** Where a household sleeps, and what it asked for (D-383). */
+  readonly rooms: GuestPartPermission;
   /** The links guests answer from. */
   readonly links: {
     readonly canRead: boolean;
@@ -86,6 +89,7 @@ export function useGuestPermissions(): GuestPermissions {
       canWrite: may(`${REPLIES}.read`) && may(`${ATTENDANCE}.update`),
     },
     help: part(HELP),
+    rooms: part(ROOMS),
     links: {
       canRead: may(`${LINKS}.read`),
       canMake: may(`${LINKS}.read`) && may(`${LINKS}.create`),

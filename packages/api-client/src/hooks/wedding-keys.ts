@@ -7,3 +7,6 @@ export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as co
 /** The rooms a wedding's hotels hold for it: read again too when those hotels change. */
 export const roomBlocksKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "room-blocks"] as const;
+/** The rooming board, who has no room yet and where each household sleeps hang under this (D-383). */
+export const roomingKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "rooms"] as const;

@@ -87,6 +87,7 @@ describe("a family's file", () => {
     expect(seen.again).toEqual([
       ["projects-admin", "weddings", WEDDING, "households"],
       ["guests-admin", "guests"],
+      ["projects-admin", "weddings", WEDDING, "rooms"],
     ]);
   });
 });

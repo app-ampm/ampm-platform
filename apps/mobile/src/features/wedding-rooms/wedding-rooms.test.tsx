@@ -49,6 +49,18 @@ beforeEach(() => {
 });
 
 describe("the rooms held for a wedding (TW-55, D-382)", () => {
+  it("lead to who sleeps where, for whoever may read it", async () => {
+    await renderWithApi(page, roomsApi(teamMe("HT")).fetch);
+    await press("rooms-board");
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/guests/rooms",
+      params: { wedding: weddingFixture().id },
+    });
+    await renderWithApi(page, roomsApi(teamMe("FA")).fetch);
+    expect(await screen.findByRole("header", { name: "Rooms held" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("rooms-board")).toBeNull();
+  });
+
   it.each([1440, 390])("stand by hotel, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, roomsApi(leadMe(), { hotels: [LAKE, FORT] }).fetch);
