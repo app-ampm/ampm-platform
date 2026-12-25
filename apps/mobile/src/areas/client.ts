@@ -2,7 +2,7 @@ import * as screens from "./client-screens";
 
 /**
  * A screen of the clients’, for its route file. The phone apps have every screen on the device, so it is the screen
- * itself; a browser fetches the clients’ screens together, once (`client.web.ts`).
+ * itself; a browser fetches it with the others of its section, once (`client.web.ts`).
  *
  *   const HotelsScreen = clientScreen("HotelsScreen");
  */

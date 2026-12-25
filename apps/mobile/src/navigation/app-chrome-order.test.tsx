@@ -20,8 +20,8 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn() }),
 }));
 jest.mock("./use-window-class", () => ({ useWindowClass: () => mockWindow }));
+jest.mock("./client-chat-presence", () => ({ ClientChatPresence: () => null }));
 jest.mock("./client-chat", () => ({
-  ClientChatPresence: () => null,
   useClientChatUnread: () => 0,
   useIsChatClient: () => true,
 }));

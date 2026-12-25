@@ -9,7 +9,7 @@ import { navigationTheme } from "./navigation-theme";
 import { PageHold } from "./page-hold";
 import { PagesFrame } from "./pages-frame";
 import { ScreenCrash } from "./screen-crash";
-import { hasTeamLook } from "./staff-places";
+import { hasTeamLook } from "./team-look";
 import { usePageTitle } from "./use-page-title";
 
 /**

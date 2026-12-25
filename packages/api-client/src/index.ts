@@ -16,8 +16,9 @@ export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/
 export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)
 export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
+export { isFeatureOn } from "./features"; // a switched part of AMPM (D-306)
+export { hasOwnWedding, hasSampleWedding } from "./own-wedding";
 export {
-  isFeatureOn,
   staffAccessFor,
   staffPolicyPrincipal,
   staffRoleNames,
@@ -78,6 +79,9 @@ export { NOTIFICATIONS_QUERY_KEY, useNotifications } from "./hooks/use-notificat
 export * from "./hooks/use-own-notifications";
 export * from "./hooks/use-notification-preferences";
 export * from "./hooks/use-push-device";
+export { CHAT_QUERY_KEY } from "./hooks/chat-keys";
+export * from "./hooks/use-chat-console"; // the staff console (D-223): its settings and the client panel
+export * from "./hooks/use-chat-live"; // the shared socket's live updates and typing (D-221)
 export * from "./hooks/use-chat"; // live chat (Q20, D-220): conversations, messages, read receipts
 export * from "./hooks/use-notification-templates";
 export {
@@ -92,12 +96,14 @@ export {
   type CursorListResult,
   type CursorPage,
 } from "./hooks/use-cursor-list";
-export * from "./hooks/use-plan-admin"; // plan administration (TW-92) and the public catalogue
+export * from "./hooks/use-plan-admin"; // plan administration (TW-92)
+export * from "./hooks/use-plans"; // and the public catalogue
 export { usePortalBankTransfer } from "./hooks/use-portal-bank-transfer";
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";
-export * from "./hooks/use-portal-plan"; // own plan, receipts (D-217), "Your wedding" (D-218)
+export * from "./hooks/use-portal-plan"; // own plan, receipts (D-217)
+export * from "./hooks/use-portal-wedding"; // the "Your wedding" step before it (D-218)
 export { HOTELS_QUERY_KEY, useHotels } from "./hooks/use-hotels";
 export { hotelQueryKey, useHotel } from "./hooks/use-hotel";
 export { SAVED_HOTELS_QUERY_KEY, useSavedHotels } from "./hooks/use-saved-hotels";

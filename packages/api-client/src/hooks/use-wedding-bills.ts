@@ -12,7 +12,7 @@ import {
 import { useApiClient } from "../provider";
 import { budgetKey } from "./use-budget";
 import { OWED_QUERY_KEY } from "./use-owed-lists";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 import { VENDORS_QUERY_KEY } from "./vendor-keys";
 
 /*

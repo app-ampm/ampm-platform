@@ -2,7 +2,7 @@ import type { PrincipalType } from "@ampm/core";
 
 import { CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute, type Audience } from "./routes";
-import { STAFF_HOME, STAFF_ROUTES } from "./staff-areas";
+import { STAFF_HOME, STAFF_ROUTES } from "./staff-routes";
 
 /** The workspace's routes (the areas and their detail screens), and the portal's. */
 const AUDIENCE_ROUTES: Record<Audience, readonly string[]> = {

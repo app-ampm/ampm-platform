@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APPROVALS_QUERY_KEY, CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
+import { approvalsSearch } from "./approvals-search";
 import {
-  approvalsSearch,
   useAddApprovalEvidence,
   useApproval,
   useApprovalEvidenceLink,

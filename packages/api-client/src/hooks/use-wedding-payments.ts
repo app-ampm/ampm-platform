@@ -10,7 +10,7 @@ import {
 import { useApiClient } from "../provider";
 import { OWED_QUERY_KEY } from "./use-owed-lists";
 import { LATE_QUERY_KEY } from "./use-wedding-late";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * What a wedding's client pays AMPM (TW-81, TW-82, D-325): its milestones, and the money on them. Every write

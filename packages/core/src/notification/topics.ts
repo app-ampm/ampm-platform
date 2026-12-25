@@ -1,5 +1,5 @@
 import type { NotificationChannel } from "../schemas/notification";
-import { WEDDINGS_FEATURE } from "../schemas/wedding-projects";
+import { WEDDINGS_FEATURE } from "../features";
 
 /** Who a topic is offered to: the client portal (clients and demo prospects), the team, or both. */
 export type NotificationAudience = "client" | "staff";

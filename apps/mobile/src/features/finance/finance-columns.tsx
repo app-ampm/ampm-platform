@@ -2,7 +2,8 @@ import { clientAmount, type SubscriptionReportRow } from "@ampm/core";
 import { MoneyText, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
 import { subscriptionStatusLabel, subscriptionStatusTone } from "../accounts/accounts.format";
-import { financeDay, lastAttemptLabel, type FinanceTab } from "./finance.format";
+import type { FinanceTab } from "./finance-tab";
+import { financeDay, lastAttemptLabel } from "./finance.format";
 
 type Column = DataTableColumn<SubscriptionReportRow>;
 

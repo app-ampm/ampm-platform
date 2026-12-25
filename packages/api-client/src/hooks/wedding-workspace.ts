@@ -15,6 +15,7 @@ export * from "./use-budget-categories"; // what a budget is sorted by (TW-93)
 export * from "./use-client-weddings"; // the family's own weddings (D-307)
 export * from "./use-client-functions"; // and its functions, without the team's notes
 export * from "./use-client-budget"; // and its budget, without what AMPM pays
+export type { ApprovalsQuery } from "./approvals-search";
 export * from "./use-approvals"; // what AMPM asked a family to decide (D-317)
 export * from "./use-client-approvals"; // and the family's own answers
 export * from "./use-wedding-approvals"; // a wedding's taken together, and its reminder (D-318)

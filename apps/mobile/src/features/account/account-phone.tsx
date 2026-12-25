@@ -2,7 +2,8 @@ import { listInWords, type MeResponse } from "@ampm/core";
 import { Text } from "@ampm/ui";
 
 import { otherStaffAreas } from "@/navigation/staff-areas";
-import { hasTeamLook, otherStaffPlaces } from "@/navigation/staff-places";
+import { otherStaffPlaces } from "@/navigation/staff-places";
+import { hasTeamLook } from "@/navigation/team-look";
 import { SignOutButton } from "@/navigation/sign-out-button";
 
 import { MoreLinks } from "./more-links";

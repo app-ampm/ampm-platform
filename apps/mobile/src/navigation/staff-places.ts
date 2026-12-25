@@ -1,5 +1,4 @@
-import { isFeatureOn, staffAccessFor, type StaffAccessSource } from "@ampm/api-client";
-import { TEAM_LOOK_FEATURE } from "@ampm/core";
+import { staffAccessFor, type StaffAccessSource } from "@ampm/api-client";
 import type { IconName } from "@ampm/ui";
 
 import { closestRoute } from "./routes";
@@ -11,11 +10,6 @@ import {
   type StaffPlace,
   type StaffPlaceKey,
 } from "./staff-place-list";
-
-/** Whether this person has the team's new menu: `/me` says so to the staff it is switched on for. */
-export function hasTeamLook(me: StaffAccessSource | undefined): boolean {
-  return me?.principal.type === "staff" && isFeatureOn(me, TEAM_LOOK_FEATURE);
-}
 
 const REPORTS: PlacePage["href"] = "/finance/reports";
 

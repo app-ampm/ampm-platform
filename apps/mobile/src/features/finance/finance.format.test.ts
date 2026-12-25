@@ -1,11 +1,11 @@
 import { paymentFinanceViewFixture } from "../accounts/accounts.test-utils";
+import { parseFinanceTab } from "./finance-tab";
 import {
   bankReference,
   financeDay,
   financeTabStatus,
   lastAttemptLabel,
   paidWithLabel,
-  parseFinanceTab,
   paymentStateLabel,
   paymentSummary,
   recordingSubject,

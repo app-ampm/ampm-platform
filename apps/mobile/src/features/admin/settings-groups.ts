@@ -3,7 +3,8 @@ import type { Href } from "expo-router";
 import type { MeResponse } from "@ampm/core";
 
 import type { PlacePage } from "@/navigation/staff-place-list";
-import { hasTeamLook, staffPlacesFor } from "@/navigation/staff-places";
+import { staffPlacesFor } from "@/navigation/staff-places";
+import { hasTeamLook } from "@/navigation/team-look";
 
 import { ADMIN_SECTIONS } from "./admin-sections";
 

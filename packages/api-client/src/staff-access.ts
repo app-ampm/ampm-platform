@@ -18,20 +18,6 @@ export type StaffAccessSource = Pick<MeResponse, "principal" | "roles" | "custom
   Partial<Pick<MeResponse, "features">>;
 
 /**
- * Whether a switched part of AMPM is on (D-306). Off until `/me` answers, and for an API that does not
- * say.
- *
- * @example
- * isFeatureOn(me, WEDDINGS_FEATURE); // the Weddings area, and what only makes sense beside it
- */
-export function isFeatureOn(
-  me: Pick<StaffAccessSource, "features"> | undefined,
-  feature: string,
-): boolean {
-  return me?.features?.includes(feature) ?? false;
-}
-
-/**
  * What the signed-in staff member may do, decided by @ampm/policy from the same inputs the API
  * decides with: the system roles (the matrix) plus the custom roles' capabilities as the server
  * resolved them (D-164). Hiding a control is a convenience; the server stays the real gate.

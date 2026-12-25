@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { exportClassesOf } from "./exports";
-import {
-  canExportReport,
-  canRunReport,
-  canTakeBooks,
-  reportRow,
-  WEDDING_REPORTS,
-  type WeddingReport,
-} from "./reports";
+import { reportRow, WEDDING_REPORTS, type WeddingReport } from "./report-keys";
+import { canExportReport, canRunReport, canTakeBooks } from "./reports";
 import { STAFF_ROLE_CODES, type StaffRole } from "./roles";
 
 const as = (...roles: StaffRole[]) => ({ type: "staff", roles }) as const;

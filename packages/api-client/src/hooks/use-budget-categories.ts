@@ -10,7 +10,7 @@ import {
 
 import { useApiClient } from "../provider";
 import type { ReferenceChange } from "./use-reference-data";
-import { WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * What a wedding's budget is sorted by (TW-93), Finance's and the Super Admin's to change. A category's name

@@ -1,4 +1,4 @@
-import { FieldNotesScreen } from "@/features/field-notes/field-notes-screen";
+import { FieldNotesScreen } from "@/areas/shared";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 import { NotFoundScreen } from "@/navigation/not-found-screen";
 import { showsTrialScreens } from "@/navigation/trial-screens";

@@ -4,6 +4,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { ME_QUERY_KEY } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 
+import type * as Menus from "@/areas/menus";
 import { setAccessToken } from "@/lib/session";
 
 import { createTestQueryClient, pendingFetch, renderWithApi } from "../test/api";
@@ -25,6 +26,15 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ dismissTo: mockDismissTo, replace: jest.fn() }),
 }));
 jest.mock("./use-window-class", () => ({ useWindowClass: () => mockWindow }));
+// A phone has the new menu at once; a browser fetches it with the team's pages (areas/menus.web.ts).
+let mockIsFetched = true;
+jest.mock("@/areas/menus", () => {
+  const menus = jest.requireActual<typeof Menus>("@/areas/menus");
+  return {
+    ...menus,
+    useTeamMenuAt: (isWanted: boolean) => (mockIsFetched ? menus.useTeamMenuAt(isWanted) : null),
+  };
+});
 // What waits is asked for elsewhere (use-staff-waiting.test.tsx); here it is added up.
 const mockWaiting = { chat: 3, enquiries: 0, weddings: 1, tasks: 2 };
 jest.mock("./use-staff-waiting", () => ({ useStaffWaiting: () => mockWaiting }));
@@ -62,6 +72,7 @@ const ADMIN = withTeamLook({ roles: ["SA"] });
 beforeEach(() => {
   mockDismissTo.mockReset();
   mockWindow = WINDOWS.desktop;
+  mockIsFetched = true;
   mockWaiting.enquiries = 0;
   setAccessToken("signed-in-token");
 });
@@ -80,6 +91,14 @@ describe("the team's new menu in the frame", () => {
     expect(mockDismissTo).toHaveBeenLastCalledWith("/leads/funnel");
     await fireEvent.press(places.getByRole("link", { name: "Hotels" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/hotels-admin");
+  });
+
+  it("keeps its room, and never shows the old menu, while a browser still fetches it", async () => {
+    mockIsFetched = false;
+    await renderAt("/leads/accounts", ADMIN);
+    expect(screen.queryByTestId("staff-rail")).toBeNull();
+    expect(screen.queryByTestId("team-places")).toBeNull();
+    expect(screen.getByText(/^insets 24 316, /)).toBeOnTheScreen();
   });
 
   it("puts the pages in a row on top where the window is narrower", async () => {

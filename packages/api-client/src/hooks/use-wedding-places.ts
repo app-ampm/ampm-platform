@@ -11,7 +11,7 @@ import {
 import { useApiClient } from "../provider";
 import { readTasksAgain } from "./use-tasks";
 import { functionsKey } from "./use-wedding-functions";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * Where a wedding happens (TW-33, D-311): its hotels, and the venues outside them. Each write answers with

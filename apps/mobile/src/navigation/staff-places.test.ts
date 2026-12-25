@@ -5,12 +5,12 @@ import { RECORDED_ROLES, type RecordedRole } from "./staff-menu-record.fixtures"
 import { STAFF_PLACES } from "./staff-place-list";
 import {
   activePhoneTab,
-  hasTeamLook,
   otherStaffPlaces,
   phonePlacesFor,
   placeHere,
   staffPlacesFor,
 } from "./staff-places";
+import { hasTeamLook } from "./team-look";
 
 type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities" | "features">;
 

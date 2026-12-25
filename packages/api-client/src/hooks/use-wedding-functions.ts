@@ -14,7 +14,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { readTasksAgain } from "./use-tasks";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * A wedding's functions as its team works them (TW-34, TW-35). One write answers with the function as it then

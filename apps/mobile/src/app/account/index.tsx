@@ -1,4 +1,4 @@
-import { AccountScreen } from "@/features/account/account-screen";
+import { AccountScreen } from "@/areas/shared";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 
 export default function AccountRoute() {

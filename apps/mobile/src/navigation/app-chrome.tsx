@@ -12,17 +12,15 @@ import type { MeResponse } from "@ampm/core";
 import { sizes, spacingPx } from "@ampm/tokens";
 import { ScreenFrameProvider, type ScreenFrame } from "@ampm/ui";
 
+import { ClientChatPresence, ClientTopNav, StaffRail, TeamNav } from "@/areas/menus";
 import { useIsSignedIn } from "@/lib/session";
 
 import { chromeAudience, isAudienceRoute, routeAudience } from "./chrome-audience";
-import { ClientChatPresence } from "./client-chat";
-import { ClientTopNav } from "./client-top-nav";
 import { OwnSideGuard } from "./own-side-guard";
 import type { Audience } from "./routes";
-import { StaffRail } from "./staff-rail";
-import { TeamLookContext, useTeamLook, type TeamLook } from "./team-look";
-import { teamMenuAt, type TeamMenu } from "./team-menu";
-import { TeamNav } from "./team-nav";
+import { TeamLookContext, type TeamLook } from "./team-look";
+import type { TeamMenu } from "./team-menu";
+import { useTeamLook } from "./use-team-look";
 import { useWindowClass } from "./use-window-class";
 
 const remPx = (rem: string) => Number.parseFloat(rem) * 16;
@@ -89,11 +87,22 @@ function useChromeAudience(hasSession: boolean, pathname: string, isWide: boolea
   return { audience: asks && isPending ? routeAudience(pathname) : null, me };
 }
 
+/** The new menu around the screens, and what it holds on this path once a browser has fetched it. */
+interface NewMenu {
+  readonly look: TeamLook | null;
+  readonly menu: TeamMenu | null;
+}
+
+/** Whether a place's pages are listed beside the places; while the menu is fetched, whether the window has room. */
+function hasList(look: TeamLook, menu: TeamMenu | null): boolean {
+  return menu ? menu.shape === "list" : look.window.hasPageList && !look.isListHidden;
+}
+
 /** Which navigation that is. */
-function navOf(audience: Audience | null, menu: TeamMenu | null, isWhole: boolean): Nav | null {
+function navOf(audience: Audience | null, { look, menu }: NewMenu, isWhole: boolean): Nav | null {
   if (audience === null) return null;
   if (audience === "client") return "bar";
-  if (menu) return menu.shape === "list" ? "placesAndPages" : "places";
+  if (look) return hasList(look, menu) ? "placesAndPages" : "places";
   return isWhole ? "whole" : "folded";
 }
 
@@ -105,7 +114,9 @@ function useNavRoom(nav: Nav | null) {
     (event: LayoutChangeEvent) => {
       if (!nav) return;
       const { width, height } = event.nativeEvent.layout;
-      setMeasured({ nav, room: nav === "bar" ? height : width });
+      const room = nav === "bar" ? height : width;
+      // Nothing to measure while a browser still fetches the menu: its room stays the estimate.
+      if (room > 0) setMeasured({ nav, room });
     },
     [nav],
   );
@@ -114,17 +125,15 @@ function useNavRoom(nav: Nav | null) {
   return { room: measured?.nav === nav ? measured.room : estimate, onLayout };
 }
 
-interface StaffNavProps {
+interface StaffNavProps extends NewMenu {
   readonly me: MeResponse | undefined;
   readonly pathname: string;
-  readonly look: TeamLook | null;
-  readonly menu: TeamMenu | null;
 }
 
 /** The team's menu: the new one for whoever it is switched on for, else the one there was. */
 function StaffNav({ me, pathname, look, menu }: StaffNavProps) {
   const { isRailExpanded } = useWindowClass();
-  if (look && menu) return <TeamNav look={look} menu={menu} />;
+  if (look) return menu ? <TeamNav look={look} menu={menu} /> : null;
   return <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />;
 }
 
@@ -152,8 +161,8 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
   const { isWide, isRailExpanded } = useWindowClass();
   const { audience, me } = useChromeAudience(hasSession, pathname, isWide);
   const look = useTeamLook(hasSession ? me : undefined);
-  const menu = useMemo(() => look && teamMenuAt(look.me, pathname, look), [look, pathname]);
-  const nav = useNavRoom(navOf(audience, menu, isRailExpanded));
+  const menu = useMemo(() => look && look.menuAt(pathname), [look, pathname]);
+  const nav = useNavRoom(navOf(audience, { look, menu }, isRailExpanded));
   return (
     <View className="flex-1 bg-surface">
       {hasSession ? <ClientChatPresence pathname={pathname} /> : null}
