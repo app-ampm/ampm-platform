@@ -3,6 +3,7 @@ import type { ZodType } from "zod";
 import {
   answerReport,
   budgetReport,
+  guestReport,
   hotelRequestReport,
   marginReport,
   progressReport,
@@ -13,6 +14,8 @@ import {
   type AnswerReportRow,
   type BudgetReport,
   type BudgetReportRow,
+  type GuestReport,
+  type GuestReportRow,
   type HotelRequestReport,
   type HotelRequestReportFilters,
   type HotelRequestReportRow,
@@ -119,6 +122,13 @@ export const useBudgetReport = (
   options: ReportOptions = {},
 ): ReportResult<BudgetReportRow, BudgetReport["summary"]> =>
   useReport("budgets", budgetReport, filters, options);
+
+/** How the guests of the weddings answered, function by function; there while guests are switched on. */
+export const useGuestReport = (
+  filters: Partial<WeddingReportFilters> = {},
+  options: ReportOptions = {},
+): ReportResult<GuestReportRow, GuestReport["summary"]> =>
+  useReport("guests", guestReport, filters, options);
 
 /** What the weddings cost AMPM and leave it. The server notes who looked. */
 export const useMarginReport = (

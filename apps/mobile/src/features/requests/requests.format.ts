@@ -3,6 +3,7 @@ import {
   relativeDay,
   type ClientRequest,
   type ClientRequestMessage,
+  type ClientRequestTopic,
   type ClientTeamMember,
   type RequestType,
 } from "@ampm/core";
@@ -26,6 +27,8 @@ export const requestHref = (id: string): Href => `/portal/wedding/requests/${id}
 export interface AskAbout {
   readonly weddingId?: string | undefined;
   readonly functionId?: string | undefined;
+  /** Where no function is meant: the page of the guests knows that it is about them. */
+  readonly topic?: ClientRequestTopic | undefined;
   readonly kind?: RequestType | undefined;
 }
 
@@ -35,11 +38,12 @@ export interface AskAbout {
  * @example
  * askHref({ weddingId: wedding.id, functionId: fn.id, kind: "change_request" });
  */
-export const askHref = ({ weddingId, functionId, kind }: AskAbout): Href => ({
+export const askHref = ({ weddingId, functionId, topic, kind }: AskAbout): Href => ({
   pathname: NEW_REQUEST,
   params: {
     ...(weddingId ? { wedding: weddingId } : {}),
     ...(functionId ? { function: functionId } : {}),
+    ...(topic ? { topic } : {}),
     ...(kind ? { kind } : {}),
   },
 });

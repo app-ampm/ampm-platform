@@ -4,6 +4,9 @@ import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ClientGuestsController } from "./family/client-guests.controller.js";
+import { ClientGuestsRepository } from "./family/client-guests.repository.js";
+import { ClientGuestsService } from "./family/client-guests.service.js";
 import { GuestAudit } from "./guest-audit.service.js";
 import { GuestHeadcountController } from "./guest-headcount.controller.js";
 import { GuestHeadcountRepository } from "./guest-headcount.repository.js";
@@ -20,6 +23,7 @@ import { GuestPrivate } from "./guest-private.service.js";
 import { GuestSettingsController } from "./guest-settings.controller.js";
 import { GuestSettingsRepository } from "./guest-settings.repository.js";
 import { GuestSettingsService } from "./guest-settings.service.js";
+import { GuestStandings } from "./guest-standings.service.js";
 import { GuestImportController } from "./import/guest-import.controller.js";
 import { GuestImportRepository } from "./import/guest-import.repository.js";
 import { GuestImports } from "./import/guest-import.service.js";
@@ -39,7 +43,7 @@ import { Households } from "./households.service.js";
  * is the invitations module's.
  *
  * The review of large changes stands on it, to count whom one touches, and so do the links guests answer from
- * (`GuestLinksModule`).
+ * (`GuestLinksModule`), and the report of how they answered. What the family reads of it is under `family/` (D-377).
  */
 @Module({
   imports: [PolicyModule, ConfigModule, ProjectsModule],
@@ -52,6 +56,7 @@ import { Households } from "./households.service.js";
     HouseholdRepliesController,
     GuestPrivateController,
     GuestSettingsController,
+    ClientGuestsController,
   ],
   providers: [
     GuestsFeatureGuard,
@@ -74,6 +79,9 @@ import { Households } from "./households.service.js";
     GuestPrivate,
     GuestSettingsRepository,
     GuestSettingsService,
+    GuestStandings,
+    ClientGuestsRepository,
+    ClientGuestsService,
   ],
   exports: [
     GuestListRepository,
@@ -83,6 +91,7 @@ import { Households } from "./households.service.js";
     HouseholdRepliesService,
     GuestPrivateRepository,
     GuestSettingsRepository,
+    GuestStandings,
   ],
 })
 export class GuestsModule {}

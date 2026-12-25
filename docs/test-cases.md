@@ -1501,7 +1501,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2 to 5, automated.
 - **Steps.** Run each report against the seed with known expected totals.
 - **Expected.** Totals and counts match the seed exactly; filters apply.
-- **References.** TW-83; D-342. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2.
+- **References.** TW-83; D-342, D-377. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2 and `guest-reports.e2e-spec.ts` for the guests'.
 
 #### AC-30.2 Report permissions
 - **Type and priority.** Generated authorisation suite, P1, automated.

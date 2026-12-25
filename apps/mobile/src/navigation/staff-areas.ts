@@ -43,6 +43,12 @@ function opens(
 const exists = (me: StaffAccessSource, { feature }: Pick<StaffArea, "feature">): boolean =>
   feature === undefined || isFeatureOn(me, feature);
 
+/** Whether the role opens a page there is today, by its own keys or by the one a second switch brought. */
+const opensPage = (me: StaffAccessSource, access: StaffAccess, page: StaffPage): boolean =>
+  exists(me, page) &&
+  (opens(access, page) ||
+    (page.alsoWith !== undefined && exists(me, page.alsoWith) && opens(access, page.alsoWith)));
+
 /** Whether the role opens the area's own screen. */
 function opensItself(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {
   const key = area.permission;
@@ -53,7 +59,7 @@ function opensItself(me: StaffAccessSource, access: StaffAccess, area: StaffArea
 /** The area as this person has it, with the pages their role opens; null when it is not theirs. */
 function theirArea(me: StaffAccessSource, access: StaffAccess, area: StaffArea): StaffArea | null {
   if (!exists(me, area)) return null;
-  const pages = area.pages?.filter((page) => exists(me, page) && opens(access, page));
+  const pages = area.pages?.filter((page) => opensPage(me, access, page));
   if (opensItself(me, access, area)) return { ...area, pages };
   // Only for a page its switch brought: with the switch off, nobody's menu is other than it was.
   const [first] = pages ?? [];

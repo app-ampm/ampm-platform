@@ -2,10 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { errors, type GuestHeadcount, type HeadcountNeeds } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
-import { clockTime, isoDay } from "../../db/stored-times.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { functionHeadcountOf } from "./guest-headcount.js";
+import { functionHeadcountOf, toCountedFunction } from "./guest-headcount.js";
 import { GuestHeadcountRepository } from "./guest-headcount.repository.js";
 import { GuestInvitesRepository } from "./guest-invites.repository.js";
 import { answersInReach } from "./guest-reach.js";
@@ -23,22 +22,11 @@ export class GuestHeadcounts {
     await this.records.require(principal, access, projectId);
     const [functions, answers, totals] = await Promise.all([
       this.functions.functions(projectId),
-      this.counts.answers(projectId),
-      this.counts.totals(projectId),
+      this.counts.answers([projectId]),
+      this.counts.totals([projectId]),
     ]);
     return {
-      functions: functions.map(({ id, name, functionDate, startTime, functionType }) =>
-        functionHeadcountOf(
-          {
-            id,
-            name,
-            kind: functionType.typeKey,
-            date: isoDay(functionDate),
-            startTime: startTime && clockTime(startTime),
-          },
-          answers,
-        ),
-      ),
+      functions: functions.map((fn) => functionHeadcountOf(toCountedFunction(fn), answers)),
       ...totals,
     };
   }

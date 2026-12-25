@@ -16,6 +16,15 @@ export const functionColourStyles = {
   other: "text-highlight-deep",
 } as const satisfies Record<FunctionColour, string>;
 
+/** Each colour as the ground its words stand on. */
+export const functionSurfaceStyles = {
+  mehendi: "bg-function-mehendi",
+  haldi: "bg-function-haldi",
+  sangeet: "bg-function-sangeet",
+  wedding: "bg-function-wedding",
+  other: "bg-highlight-deep",
+} as const satisfies Record<FunctionColour, string>;
+
 /** The scope that makes words readable on each colour. */
 export const functionScopeStyles = {
   mehendi: "on-mehendi",

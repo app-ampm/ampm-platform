@@ -11,6 +11,8 @@ import { DesignsTitle } from "../family-designs/designs-title";
 import { FamilyDesigns } from "../family-designs/family-designs";
 import { FamilyFiles } from "../family-files/family-files";
 import { FilesTitle } from "../family-files/files-title";
+import { FamilyGuests } from "../family-guests/family-guests";
+import { GuestsTitle } from "../family-guests/guests-title";
 import { FamilyInvitations } from "../family-invitations/family-invitations";
 import { InvitationsTitle } from "../family-invitations/invitations-title";
 import { FamilyVendors } from "../family-vendors/family-vendors";
@@ -37,6 +39,7 @@ const TITLES: Readonly<
 > = {
   designs: DesignsTitle,
   vendors: VendorsTitle,
+  guests: GuestsTitle,
   invitations: InvitationsTitle,
   files: FilesTitle,
 };
@@ -86,6 +89,7 @@ const SECTIONS = {
   designs: FamilyDesigns,
   vendors: FamilyVendors,
   budget: FamilyBudget,
+  guests: FamilyGuests,
   invitations: FamilyInvitations,
   files: FamilyFiles,
   about: AboutWedding,
@@ -102,8 +106,8 @@ export interface OwnWeddingScreenProps {
 /**
  * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), what is designed for it at
  * `/portal/wedding/designs` (CP-28, D-337), its vendors at `/portal/wedding/vendors` (CP-26, D-333), its budget at
- * `/portal/wedding/budget` (CP-24, D-326), what their guests will be sent at `/portal/wedding/invitations` (CP-30,
- * D-338), its files at `/portal/wedding/files` (CP-38, D-339), and what is settled of it at `/portal/wedding/about`
+ * `/portal/wedding/budget` (CP-24, D-326), who comes at `/portal/wedding/guests` (CP-31, D-377), what their guests will
+ * be sent at `/portal/wedding/invitations` (CP-30, D-338), its files at `/portal/wedding/files` (CP-38, D-339), and what is settled of it at `/portal/wedding/about`
  * (CP-21, D-315).
  * Read only: a change is asked for (CP-36). Not under way, it says so first.
  *

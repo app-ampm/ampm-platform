@@ -26,3 +26,8 @@ reference_docs/design/peacock-night/designs/
 reference_docs/design/peacock-night/tokens/
 # The Festival Night package's boards, illustrations and reference code, mapped through docs/design/festival-night.md instead.
 reference_docs/design/festival-night/
+# The tests: they call what the code already links, and they were a sixth of graph.json, which GitHub refuses over 100 MB.
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.e2e-spec.ts

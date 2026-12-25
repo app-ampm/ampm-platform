@@ -1,3 +1,5 @@
+import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
+
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
@@ -47,6 +49,15 @@ describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
     expect(margins.getByText("One wedding is under our 18% margin")).toBeOnTheScreen();
     expect(margins.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(margins.getByLabelText("Ananya & Kabir: 16.1%, under")).toBeOnTheScreen();
+  });
+
+  it("have the guests' among them once guests are switched on, for the RSVP team too", async () => {
+    const features = [WEDDINGS_FEATURE, GUESTS_FEATURE];
+    await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["RG"], { features })).fetch);
+    const guests = await card("guests");
+    expect(guests.getByText("Three of 12 households have still to answer")).toBeOnTheScreen();
+    expect(guests.getByLabelText("Coming: 22")).toBeOnTheScreen();
+    expect(screen.queryByTestId("report-card-weddings")).toBeNull();
   });
 
   it("ask only for the reports the role has", async () => {

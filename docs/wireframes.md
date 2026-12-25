@@ -673,6 +673,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Add or edit household and members (CO); Import spreadsheet (mapping wizard creating an `import_jobs` row); set `max_additional_guests` per household; Mark responses on behalf of a household (`response_source = client`); Remove (soft, keeps audit).
 **States.** Empty: import or add, with a downloadable template. Invitations sent: edits to contact details notify the RSVP team (permission-matrix §11 question 5).
 **Rules.** Internal notes, identity documents and RSVP tokens never appear. CV never reaches this screen.
+**As built (3d, D-377).** Q7 settled it: the family reads, and AMPM's RSVP team keeps the list. CP-31, CP-32 and CP-33 are one page, "Guests", a tab of their wedding at /portal/wedding/guests, drawn as App-Guests and Portal-Guests. It is there once the `guests` switch is on, and says "Your guests show here once we share them" until the team turns "Show the family who is coming" on for the wedding, in "How guests are asked" (TW-50). From then on it is live. The title counts who is coming; under it a bar of yes, no and still to reply, a bar for each function as long as how many come to it with what they eat and how many are children, and whose guests they are. Beside it (under it on a phone) stand the households: name, side, how many they are and "Coming", "Not yet" or "Can't come", searched by a name and narrowed by a reply. "Ask the RSVP team" opens a request about the guests (CP-36). The fields, actions and rules above are the first draft's: nothing is added, changed, imported or exported here, and no phone number, food, allergy or note of a guest is shown. A demo sees the numbers of the sample wedding and no household.
 **Phase and references.** 3 · A-7, GP-25 (Q7), W-11.
 
 ```text
@@ -701,6 +702,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `guests`, `guest_function_attendance`, `travel_segments`, `room_allocations` with occupants, `guest_support_requests`.
 **Actions.** Edit members (CO); Set attendance (CO); Ask AMPM about this household (CP-36).
 **Rules.** Identity documents, internal notes and tokens absent.
+**As built (3d, D-377).** Not a page: a household of CP-31 opens over the list, with each person by name and what they said to each function they are asked to. "Maybe" is a word between the guest and AMPM, and reads "Not yet" here. Nothing else of a guest is in it. Travel and rooms join with modules 5 and 6.
 **Phase and references.** 3 · A-7 (Q7).
 
 ### CP-33 RSVP progress
@@ -710,6 +712,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `guest_function_attendance` aggregates.
 **Actions.** Open guest list filtered (CO, CA); Ask AMPM to follow up (CP-36 support).
 **Rules.** CV sees numbers only, never names.
+**As built (3d, D-377).** The upper half of CP-31's page. No trend over two weeks: the family has nothing to do with it.
 **Phase and references.** 3.
 
 ### CP-34 Menus
@@ -1491,8 +1494,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** Per permission-matrix §5.16. **Template.** T1 of reports; each report is a T1 with filters, a table, counts and an Export action.
 **Regions.** Lead source and conversion funnel; subscription status and payment history; hotel shortlist, enquiries, visits and milestones; wedding progress, deadlines and approvals; budget estimate, approved, payments, actual and variance (client view); internal cost and margin; vendor selection, contracts, deliverables and payments; RSVP progress and attendance; rooming and manifests; schedules, run-of-show and readiness; overdue tasks, incidents and closure.
 **Rules.** Exports strip sensitive, identity, bank and secret classes always and finance classes unless permitted (P-10); every export is audited.
-**As built (6c, D-342).** "Reports", a page of Finance. Phase 2 has six: how weddings are going, what families answered, what families pay, what weddings cost us, vendors on weddings, and requests to hotels; the lead funnel stands beside them and the subscriptions stay on Finance. The hub has a card for each report the person's role has, with the finding as its title ("Families have paid 9% of what they approved") and a few bars. A report has its own page: the same finding, then a row for each thing, which opens where that thing is looked after. It narrows to weddings under way, finished or all, to one wedding, to the answers that wait or are late, or to requests since a day. Costs and margins are in the panel only the team sees. A margin is told against AMPM's target once a Super Admin sets one in Rules. "Download" is on the report, for the roles that may take it, and holds what the page shows. RSVP, rooming, schedules and incidents come with Phases 3 and 4.
-**Phase and references.** 2 to 5 · D-342.
+**As built (6c, D-342).** "Reports", a page of Finance. Phase 2 has six: how weddings are going, what families answered, what families pay, what weddings cost us, vendors on weddings, and requests to hotels; the lead funnel stands beside them and the subscriptions stay on Finance. The hub has a card for each report the person's role has, with the finding as its title ("Families have paid 9% of what they approved") and a few bars. A report has its own page: the same finding, then a row for each thing, which opens where that thing is looked after. It narrows to weddings under way, finished or all, to one wedding, to the answers that wait or are late, or to requests since a day. Costs and margins are in the panel only the team sees. A margin is told against AMPM's target once a Super Admin sets one in Rules. "Download" is on the report, for the roles that may take it, and holds what the page shows. Rooming, schedules and incidents come with Phases 3 and 4.
+**The guests' report, as built (3d, D-377).** "How guests answered" joins them once the `guests` switch is on, for the RSVP team, the PM, Hospitality and the SA; its finding is how many households have still to answer. A row for each function: how many come of those asked, how many are still to answer, what they eat and how many are children. A row opens the wedding's headcount (TW-52). It is numbers alone, on the page and in its file, which Hospitality does not take. The RSVP team and Hospitality have no other report, so "Reports" is in their menu only with that switch.
+**Phase and references.** 2 to 5 · D-342, D-377.
 
 ### TW-84 Final accounts
 **Purpose.** Reconcile and approve a wedding's accounts before closure (SPEC §3 "final account").

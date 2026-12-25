@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 13 | 155 | 57 | 19 | 7 |
+| J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **136** | **1486** | **577** | **631** | **156** |
+| **Total** | **136** | **1487** | **577** | **631** | **156** |
 
-Fields by visibility class: INTERNAL 635, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 636, CLIENT 598, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1920,6 +1920,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · 
 | `rsvp_hours` | string, up to 255 characters; when somebody answers |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
 | `asks_travel` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Shows the guest the travel page |
 | `asks_rooms` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Asks the guest about a room |
+| `shown_to_family_at` | timestamp (UTC); nullable, since when the family reads who comes; nothing before |  | SYS (when the action happens) | INTERNAL | System | Set the first time the team shows the family who is coming; the family reads its guests only while it is set (D-377) |
 | `reminder_invitation_id` (FK) | A reminder the family agreed to; empty while no reminder goes by itself (D-375) |  | RG (a); SA | INTERNAL | Optional | Sent to the homes that have not answered, on the days of configuration guests.reminders |
 | `reminder_hindi_invitation_id` (FK) | Only beside a reminder for everybody |  | RG (a); SA | INTERNAL | Optional | — |
 | `reminder_others_read` | bride or groom |  | RG (a); SA | INTERNAL | When the reminder has words for each side and a household is of both or of neither | — |

@@ -121,6 +121,9 @@ describe("asking", () => {
       pathname: "/portal/wedding/requests/new",
       params: { wedding: "w", function: "f", kind: "change_request" },
     });
+    expect(askHref({ weddingId: "w", topic: "guests", kind: "question" })).toMatchObject({
+      params: { wedding: "w", topic: "guests", kind: "question" },
+    });
     expect(askHref({})).toMatchObject({ params: {} });
   });
 

@@ -5,6 +5,7 @@ import {
   reportPath,
   useAnswerReport,
   useBudgetReport,
+  useGuestReport,
   useHotelRequestReport,
   useMarginReport,
   useProgressReport,
@@ -65,6 +66,7 @@ describe("the reports", () => {
     const all = [
       useOptionsOf(() => useProgressReport()),
       useOptionsOf(() => useAnswerReport({ projectId: WEDDING, state: "late", weddings: "all" })),
+      useOptionsOf(() => useGuestReport({ projectId: WEDDING })),
       useOptionsOf(() => useBudgetReport({ weddings: "finished" })),
       useOptionsOf(() => useMarginReport({ weddings: "current" })),
       useOptionsOf(() => useVendorReport({ projectId: WEDDING })),
@@ -74,14 +76,15 @@ describe("the reports", () => {
     expect(seen.asked).toEqual([
       "/projects-admin/reports/weddings",
       `/projects-admin/reports/answers?weddings=all&projectId=${WEDDING}&state=late`,
+      `/projects-admin/reports/guests?projectId=${WEDDING}`,
       "/projects-admin/reports/budgets?weddings=finished",
       "/projects-admin/reports/margins?weddings=current",
       `/projects-admin/reports/vendors?projectId=${WEDDING}`,
       "/projects-admin/reports/hotel-requests?from=2026-10-01&to=2026-12-24",
     ]);
-    // Six different shapes: a report on what families pay is never read as the one on what AMPM keeps.
-    expect(new Set(seen.schemas).size).toBe(6);
-    expect(new Set(all.map(({ queryKey }) => queryKey[2])).size).toBe(6);
+    // Seven different shapes: a report on what families pay is never read as the one on what AMPM keeps.
+    expect(new Set(seen.schemas).size).toBe(7);
+    expect(new Set(all.map(({ queryKey }) => queryKey[2])).size).toBe(7);
   });
 
   it("is read afresh each time it is opened, and not at all by whoever may not run it", () => {

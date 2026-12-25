@@ -24,6 +24,8 @@ const NARROWED = [
   // The guests of the weddings a person is on (`guestsInScope`, D-354).
   "GuestListController.counts",
   "GuestListController.list",
+  "GuestReportsController.file",
+  "GuestReportsController.page",
   // The tasks module works out its own reach (`taskScope`, `canTask`), since several roles add up there.
   "TaskPartsController.addComment",
   "TaskPartsController.addFile",

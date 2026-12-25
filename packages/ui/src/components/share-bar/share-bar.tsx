@@ -27,17 +27,20 @@ export interface SharePart {
 export interface ShareBarProps extends Omit<ViewProps, "children"> {
   /** The parts, in the order they are drawn. */
   readonly parts: readonly SharePart[];
+  /** The words are short enough to stand in one line on a phone too: "251 yes", "17 no". */
+  readonly hasShortWords?: boolean | undefined;
   readonly className?: string;
 }
 
 /** What one colour stands for. The bar itself is skipped by a screen reader: these say all of it. */
-function PartKey({ part: { tone, label, spoken = label } }: { readonly part: SharePart }) {
+function PartKey({ part, isShort }: { readonly part: SharePart; readonly isShort: boolean }) {
+  const { tone, label, spoken = label } = part;
   return (
     <View
       accessible
       role="listitem"
       accessibilityLabel={spoken}
-      className="w-1/2 flex-row items-center gap-2 pr-2 md:w-auto md:pr-0"
+      className={cn("flex-row items-center gap-2", !isShort && "w-1/2 pr-2 md:w-auto md:pr-0")}
     >
       <View className={shareKeyStyles({ tone })} />
       <Text weight="semibold" tone="primary" className="min-w-0 shrink text-sm md:text-base">
@@ -58,7 +61,13 @@ function PartKey({ part: { tone, label, spoken = label } }: { readonly part: Sha
  *     ]}
  *   />
  */
-export function ShareBar({ parts, className, testID, ...rest }: ShareBarProps) {
+export function ShareBar({
+  parts,
+  hasShortWords = false,
+  className,
+  testID,
+  ...rest
+}: ShareBarProps) {
   const shown = parts.filter(({ value }) => value > 0);
   if (shown.length === 0) return null;
   return (
@@ -79,9 +88,15 @@ export function ShareBar({ parts, className, testID, ...rest }: ShareBarProps) {
           />
         ))}
       </View>
-      <View role="list" className="flex-row flex-wrap gap-y-1.5 md:gap-x-7">
+      <View
+        role="list"
+        className={cn(
+          "flex-row flex-wrap gap-y-1.5 md:gap-x-7",
+          hasShortWords && "justify-between gap-x-3 md:justify-start",
+        )}
+      >
         {shown.map((part) => (
-          <PartKey key={part.key} part={part} />
+          <PartKey key={part.key} part={part} isShort={hasShortWords} />
         ))}
       </View>
     </View>

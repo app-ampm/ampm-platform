@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { controllerRoutes, handlerOf } from "../src/policy/testing/controller-routes.js";
 import { newestOf } from "./designs-suite.js";
+import { startGuests } from "./guests-suite.js";
 import { startInvitations } from "./invitations-suite.js";
 import { startVendorProposals } from "./vendor-proposals-suite.js";
 import { weddingFilesOn } from "./wedding-files-suite.js";
@@ -21,6 +22,8 @@ const reflector = new Reflector();
 /** The metadata key Nest keeps a path under. */
 const PATH = "path";
 const FAMILY = /^(projects\/weddings\/|approvals\/:|client-requests\/:)/;
+/** Those behind the guests' own switch, which only their own half turns on. */
+const OF_GUESTS = /\/:projectId\/guests/;
 
 /** Every address of a family's wedding that names a record, as the controllers declare them: a new one joins by itself. */
 const routes: readonly Route[] = controllerRoutes()
@@ -61,8 +64,13 @@ describe("One wedding's family and another's, of the same client account (e2e)",
     suite: WeddingsSuite,
     records: Records,
     { theirs, other }: { readonly theirs: Login; readonly other: Login & { projectId: string } },
+    isOfGuests = false,
   ): Promise<void> {
-    const reachable = routes.filter((route) => partsOf(route).every((name) => name in records));
+    const reachable = routes.filter(
+      (route) =>
+        OF_GUESTS.test(route.path) === isOfGuests &&
+        partsOf(route).every((name) => name in records),
+    );
     const ask = (who: Login, route: Route, of: Records) =>
       route.path.endsWith("/files") && route.method === "post"
         ? weddingFilesOn(suite).tryTheirAdd(who.subject, of["projectId"] ?? "")
@@ -139,6 +147,34 @@ describe("One wedding's family and another's, of the same client account (e2e)",
         lineId: offered.budgetLine?.id ?? "",
       };
       await isClosed(suite, records, { theirs, other });
+    });
+  });
+
+  describe("its guests", () => {
+    let guests: Awaited<ReturnType<typeof startGuests>>;
+    beforeAll(async () => (guests = await startGuests("E2E-ReachC")));
+    afterAll(async () => guests.suite.close());
+
+    it("AC-06.3: are not there for the other family, whichever way they ask", async () => {
+      const { suite, rsvp, on } = guests;
+      const shown = async (name: string) => {
+        const id = await guests.guestWedding(name);
+        const { data } = (await on(rsvp.subject, "get", id, "/guest-settings")).body;
+        const settings = { ...data, isShownToFamily: true };
+        const saved = await on(rsvp.subject, "put", id, "/guest-settings", settings);
+        expect(saved.status).toBe(200);
+        return id;
+      };
+      // Both families read their own guests, so that nothing but whose they are closes these to the other one.
+      const [projectId, another] = [await shown("One"), await shown("Two")];
+      const theirs = await suite.family("one", projectId);
+      const other = { ...(await suite.family("two", another)), projectId: another };
+      const home = await guests.household(projectId);
+      // A household is theirs to read once somebody in it is asked to something.
+      const { id: functionId } = await guests.add(projectId);
+      await guests.answer(projectId, home.guests[0]?.id ?? "", functionId, "attending");
+      const records = { projectId, householdId: home.id };
+      await isClosed(suite, records, { theirs, other }, true);
     });
   });
 

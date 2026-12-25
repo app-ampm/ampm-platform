@@ -214,8 +214,9 @@ describe("the guests' place, behind a switch of its own (D-357)", () => {
   const withGuests = [...ON, GUESTS_FEATURE];
 
   it("stands after Weddings for whoever reads guests, and for nobody else", () => {
+    // Reports with them: how the guests answered is theirs to read (D-377).
     expect(placeNames(signedInAs({ roles: ["RG"] }, withGuests))).toBe(
-      "Home, Inbox, Weddings, Guests, Settings",
+      "Home, Inbox, Weddings, Guests, Reports, Settings",
     );
     for (const role of ["SA", "PM", "HL"] as const) {
       expect(placeNames(signedInAs({ roles: [role] }, withGuests))).toContain("Weddings, Guests");

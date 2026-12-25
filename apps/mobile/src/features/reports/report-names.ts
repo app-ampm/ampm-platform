@@ -27,6 +27,12 @@ export const REPORT_NAMES: Readonly<Record<WeddingReport, ReportName>> = {
     rows: "Each thing we asked",
     none: "Nothing like this was asked",
   },
+  guests: {
+    title: "How guests answered",
+    line: "Who comes to each function, and who has still to answer",
+    rows: "Function by function",
+    none: "Nobody is asked to a function yet",
+  },
   budgets: {
     title: "What families pay",
     line: "Planned, approved and paid",

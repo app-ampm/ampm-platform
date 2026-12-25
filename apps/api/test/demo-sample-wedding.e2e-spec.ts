@@ -3,6 +3,7 @@ import type {
   ClientDesignList,
   ClientFunctionDetail,
   ClientFunctionList,
+  ClientGuests,
   ClientVendorOptionList,
   ClientWeddingDetail,
   DesignCommentPage,
@@ -158,6 +159,31 @@ describe("The demo's sample wedding (e2e)", () => {
     expect(JSON.stringify(kept.body)).not.toContain(items[2]?.id);
     const page = `/documents-admin/documents/${items[2]?.id}`;
     expect((await suite.call("local:admin", "get", page)).status).toBe(404);
+  });
+
+  it("has 200 of its 264 guests coming, and no household to open (D-377, permission-matrix §6)", async () => {
+    const guests = `${SAMPLE}/guests`;
+    expect((await suite.call(DEMO, "get", guests)).status).toBe(404);
+    const flags = "/admin/configurations/feature.flags";
+    await suite.call("local:admin", "put", flags, { value: { weddings: true, guests: true } });
+    const { numbers } = await read<ClientGuests>(guests);
+    expect(numbers).toMatchObject({
+      people: { invited: 264, coming: 200, notComing: 16, waiting: 48 },
+      households: 96,
+    });
+    expect(numbers?.functions.map(({ name }) => name)).toEqual([
+      "Mehendi",
+      "Haldi",
+      "Sangeet",
+      "Wedding",
+    ]);
+    expect(numbers?.functions.every(({ coming, veg }) => coming > veg && veg > 0)).toBe(true);
+    expect((await suite.call(DEMO, "get", `${guests}/households`)).status).toBe(404);
+
+    // Nor does the team meet one of them.
+    const met = await suite.call("local:admin", "get", "/guests-admin/guests?search=Sample");
+    expect(met.body.data.items).toEqual([]);
+    await suite.switchTo(true);
   });
 
   it("has no invitations to read, as the pages it can open have none (permission-matrix §6)", async () => {

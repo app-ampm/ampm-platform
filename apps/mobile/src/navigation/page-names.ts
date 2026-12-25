@@ -64,6 +64,7 @@ const UNLISTED = {
   "/portal/wedding/designs": "Your designs",
   "/portal/wedding/designs/[designId]": "Design",
   "/portal/wedding/files": "Your files",
+  "/portal/wedding/guests": "Your guests",
   "/portal/wedding/invitations": "Your invitations",
   "/portal/wedding/invitations/[invitationId]": "Invitation",
   "/portal/wedding/vendors": "Your vendors",

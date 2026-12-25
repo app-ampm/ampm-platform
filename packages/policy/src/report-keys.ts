@@ -7,6 +7,7 @@
 const ROWS = {
   weddings: "wedding_progress_deadlines_approval",
   answers: "wedding_progress_deadlines_approval",
+  guests: "rsvp_progress_function_attendance",
   budgets: "budget_estimate_approved_payments",
   margins: "budget_internal",
   vendors: "vendor_selection_contracts_deliverables",
@@ -20,6 +21,7 @@ export type WeddingReport = keyof typeof ROWS;
 export const WEDDING_REPORTS = [
   "weddings",
   "answers",
+  "guests",
   "budgets",
   "margins",
   "vendors",

@@ -30,7 +30,7 @@ function useChoices(wedding: ClientWeddingView | undefined) {
 /** What they have written so far: its kind, what it is about, and their words. */
 function useDraft(start: AskAbout, kinds: readonly RequestType[]) {
   const [chosenKind, chooseKind] = useState<RequestType>(start.kind ?? "question");
-  const [aboutKey, setAboutKey] = useState<string | null>(start.functionId ?? null);
+  const [aboutKey, setAboutKey] = useState<string | null>(start.functionId ?? start.topic ?? null);
   const [words, setWords] = useState("");
   return {
     kind: kinds.includes(chosenKind) ? chosenKind : (kinds[0] ?? "support"),

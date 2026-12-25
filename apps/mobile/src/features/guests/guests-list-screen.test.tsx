@@ -234,6 +234,8 @@ describe("how guests are asked", () => {
     await press("guests-asking");
     expect((await screen.findByTestId("asking-phone")).props.value).toBe("+911234567090");
     await fireEvent.changeText(screen.getByTestId("asking-hours"), "9 am to 6 pm");
+    // The family sees who comes once AMPM says so, and not before (D-377).
+    await press("asking-shown");
     await press("asking-save");
     expect(await screen.findByText("Saved")).toBeOnTheScreen();
     expect(written(api)).toEqual([
@@ -245,6 +247,7 @@ describe("how guests are asked", () => {
           rsvpHours: "9 am to 6 pm",
           asksTravel: true,
           asksRooms: false,
+          isShownToFamily: true,
         },
       }),
     ]);

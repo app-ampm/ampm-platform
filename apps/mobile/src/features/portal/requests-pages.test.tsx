@@ -166,6 +166,13 @@ describe("asking for something", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it("starts from the guests, on the way from the page of who is coming", async () => {
+    const fromGuests = { weddingId: OWN_WEDDING.id, topic: "guests", kind: "question" } as const;
+    await showAs(<NewRequestPage about={fromGuests} />, {});
+    expect(await screen.findByRole("button", { name: "Guests" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "A question" })).toBeSelected();
+  });
+
   it("lets go of what it is about when it is pressed again", async () => {
     await showAs(<NewRequestPage about={fromSangeet} />, {});
     await fireEvent.press(await screen.findByRole("button", { name: "Sangeet" }));

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
 import type { WeddingReport } from "@ampm/policy";
 
 import { failure, ok } from "../../test/api";
@@ -39,6 +40,9 @@ jest.mock("../admin/download-csv", () => ({
   downloadCsv: (name: string, csv: string) => mockDownload(name, csv),
 }));
 
+const guestsOn = (roles: Parameters<typeof weddingsMe>[0]) =>
+  weddingsMe(roles, { features: [WEDDINGS_FEATURE, GUESTS_FEATURE] });
+
 const REPORTS = "/projects-admin/reports";
 const show = (element: ReactElement, api: ReturnType<typeof reportsApi>) =>
   renderWithApi(element, api.fetch);
@@ -61,17 +65,34 @@ describe("one report (TW-83, D-342)", () => {
   it.each<[WeddingReport, RegExp, object | string]>([
     ["weddings", /^Ananya & Kabir, 12–14 Feb 2027, run by/, { projectId: WEDDING_ID }],
     ["answers", /^Mandap with marigolds, Design for Ananya/, { projectId: WEDDING_ID }],
+    ["guests", /^Sangeet, Ananya & Kabir, .*22 of 40 coming/, { wedding: WEDDING_ID }],
     ["budgets", /^Ananya & Kabir, 7 of 10 lines approved/, { projectId: WEDDING_ID }],
     ["margins", /^Ananya & Kabir, they approved ₹40,00,000/, { projectId: WEDDING_ID }],
     ["vendors", /^Marigold Lane, Décor, for Ananya/, { vendorId: VENDOR_ID }],
     ["hotel-requests", /^The Sharma wedding asked Raj Niwas/, `/enquiries/${REQUEST_ID}`],
   ])("%s lists its rows, each opening what it is about", async (report, row, opened) => {
-    await show(<ReportScreen report={report} />, reportsApi(weddingsMe(["SA"])));
+    await show(<ReportScreen report={report} />, reportsApi(guestsOn(["SA"])));
     expect(await screen.findByTestId("report-summary")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByLabelText(row));
     expect(mockPush).toHaveBeenLastCalledWith(
       typeof opened === "string" ? opened : expect.objectContaining({ params: opened }),
     );
+  });
+
+  it("narrows the guests to one wedding, and is nobody's while guests are switched off", async () => {
+    const api = reportsApi(guestsOn(["RG"]));
+    await show(<ReportScreen report="guests" />, api);
+    expect(
+      await screen.findByText("Three of 12 households have still to answer"),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("report-weddings")).toBeOnTheScreen();
+    expect(screen.getByTestId("report-download")).toBeOnTheScreen();
+    expect(askedOf(api, "guests")).toBe("weddings=current");
+    await screen.unmount();
+    const off = reportsApi(weddingsMe(["RG"]));
+    await show(<ReportScreen report="guests" />, off);
+    expect(await screen.findByTestId("reports-forbidden")).toBeOnTheScreen();
+    expect(askedOf(off, "guests")).toBeUndefined();
   });
 
   it("keeps every margin inside the panel that says only the team sees it", async () => {

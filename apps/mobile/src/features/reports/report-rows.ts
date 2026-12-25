@@ -2,7 +2,9 @@ import {
   clientAmount,
   formatAmount,
   formatShortDay,
+  VEG_DIETS,
   type AnswerReportRow,
+  type GuestReportRow,
   type HotelRequestReportRow,
   type ProgressReportRow,
   type VendorPaymentStanding,
@@ -46,6 +48,31 @@ export function tookText({ daysTaken }: AnswerReportRow): string {
   if (daysTaken === null) return "—";
   if (daysTaken === 0) return "The same day";
   return daysTaken === 1 ? "1 day" : `${daysTaken} days`;
+}
+
+/** How many come of those who are asked: "22 of 40". */
+export const comingText = ({ coming, invited }: GuestReportRow): string =>
+  `${coming} of ${invited}`;
+
+/** Those a function still waits for, a "maybe" among them; "Nobody" once all have answered. */
+export function toAnswerText({ noReply, maybe }: GuestReportRow): string {
+  const waiting = noReply + maybe;
+  return waiting === 0 ? "Nobody" : String(waiting);
+}
+
+/** What a kitchen counts first, as the headcount has it: "18 veg, 4 non-veg", then the rest by name. */
+export function platesText({ diets, coming }: GuestReportRow): string {
+  if (coming === 0) return "—";
+  const eating = (wanted: readonly GuestReportRow["diets"][number]["diet"][]): number =>
+    diets.filter(({ diet }) => wanted.includes(diet)).reduce((sum, { guests }) => sum + guests, 0);
+  const plates = [
+    { guests: eating(VEG_DIETS), of: "veg" },
+    { guests: eating(["non_veg"]), of: "non-veg" },
+    { guests: eating(["eggetarian", "other"]), of: "other" },
+    { guests: eating([null]), of: "not asked" },
+  ];
+  const said = plates.filter(({ guests, of }) => of === "veg" || guests > 0);
+  return said.map(({ guests, of }) => `${guests} ${of}`).join(", ");
 }
 
 /** Where a vendor stands with a wedding, and that its contract is still to be signed once it is chosen. */

@@ -21,19 +21,40 @@ export class GuestSettingsRepository {
         rsvpHours: true,
         asksTravel: true,
         asksRooms: true,
+        shownToFamilyAt: true,
       },
     });
-    return row && { ...row, replyBy: row.replyBy && isoDay(row.replyBy) };
+    if (!row) return null;
+    const { replyBy, shownToFamilyAt, ...rest } = row;
+    return {
+      ...rest,
+      replyBy: replyBy && isoDay(replyBy),
+      isShownToFamily: shownToFamilyAt !== null,
+    };
   }
 
-  /** Writes all of it, and answers the row's id. */
+  /** Whether the family reads who comes to its wedding. */
+  async isShownToFamily(projectId: string): Promise<boolean> {
+    return (await this.find(projectId))?.isShownToFamily ?? false;
+  }
+
+  /** Writes all of it, and answers the row's id. What the family sees keeps the day it began. */
   async write(
     projectId: string,
-    { replyBy, ...rest }: GuestSettings,
+    { replyBy, isShownToFamily, ...rest }: GuestSettings,
     actorId: string,
     tx: Tx,
   ): Promise<string> {
-    const data = { ...rest, replyBy: replyBy === null ? null : storedDay(replyBy) };
+    const stored = await tx.weddingGuestSettings.findUnique({
+      where: { projectId },
+      select: { shownToFamilyAt: true },
+    });
+    const shownToFamilyAt = isShownToFamily ? (stored?.shownToFamilyAt ?? new Date()) : null;
+    const data = {
+      ...rest,
+      replyBy: replyBy === null ? null : storedDay(replyBy),
+      shownToFamilyAt,
+    };
     const { id } = await tx.weddingGuestSettings.upsert({
       where: { projectId },
       create: { ...data, projectId, createdBy: actorId },

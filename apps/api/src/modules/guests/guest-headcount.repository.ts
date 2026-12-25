@@ -20,19 +20,19 @@ interface TotalsRow {
 export class GuestHeadcountRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Everyone asked to a function, counted by function, answer, food and age. */
-  answers(projectId: string): Promise<AnswerCount[]> {
+  /** Everyone asked to a function of these weddings, counted by function, answer, food and age. */
+  answers(projectIds: readonly string[]): Promise<AnswerCount[]> {
     return this.prisma.$queryRaw<AnswerCount[]>`
       SELECT a.function_id AS "functionId", a.status::text AS status, g.dietary_preference::text AS diet,
              g.age_band::text AS "ageBand", count(*)::int AS guests
       FROM guest_function_attendance a
       JOIN guests g ON g.id = a.guest_id AND g.deleted_at IS NULL
-      WHERE a.project_id = ${projectId}::uuid AND a.is_invited AND a.deleted_at IS NULL
+      WHERE a.project_id = ANY(${[...projectIds]}::uuid[]) AND a.is_invited AND a.deleted_at IS NULL
       GROUP BY 1, 2, 3, 4`;
   }
 
   /** The people asked to anything that still stands, each once however many functions they are asked to. */
-  async totals(projectId: string): Promise<Totals> {
+  async totals(projectIds: readonly string[]): Promise<Totals> {
     const [row] = await this.prisma.$queryRaw<TotalsRow[]>`
       WITH asked AS (
         SELECT g.id, g.family_group_id,
@@ -41,7 +41,7 @@ export class GuestHeadcountRepository {
         FROM guest_function_attendance a
         JOIN guests g ON g.id = a.guest_id AND g.deleted_at IS NULL
         JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
-        WHERE a.project_id = ${projectId}::uuid AND a.is_invited AND a.deleted_at IS NULL
+        WHERE a.project_id = ANY(${[...projectIds]}::uuid[]) AND a.is_invited AND a.deleted_at IS NULL
         GROUP BY g.id
       )
       SELECT count(*)::int AS invited,

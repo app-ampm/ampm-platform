@@ -17,6 +17,7 @@ const UNSET: GuestSettings = {
   rsvpHours: null,
   asksTravel: false,
   asksRooms: false,
+  isShownToFamily: false,
 };
 
 /** How one wedding asks its guests (D-354). Later parts of the guest list add what they need to it. */

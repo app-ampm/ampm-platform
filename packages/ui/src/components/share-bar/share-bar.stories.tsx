@@ -26,5 +26,18 @@ export const stories = defineStories({
         </Card>
       ),
     },
+    {
+      name: "Short words, in one line on a phone too",
+      render: () => (
+        <ShareBar
+          hasShortWords
+          parts={[
+            { key: "yes", value: 251, tone: "highlight", label: "251 yes" },
+            { key: "no", value: 17, tone: "quiet", label: "17 no" },
+            { key: "waiting", value: 74, tone: "brand", label: "74 to reply" },
+          ]}
+        />
+      ),
+    },
   ],
 });

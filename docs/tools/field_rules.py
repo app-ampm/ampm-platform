@@ -1264,6 +1264,7 @@ TABLES["wedding_guest_settings"] = T(
     rsvp_phone=F(validation="E.164 format, default +91"),
     asks_travel=F(automation="Shows the guest the travel page"),
     asks_rooms=F(automation="Asks the guest about a room"),
+    shown_to_family_at=F(automation="Set the first time the team shows the family who is coming; the family reads its guests only while it is set (D-377)"),
     reminder_invitation_id=F(editor="RG (a); SA", validation="A reminder the family agreed to; empty while no reminder goes by itself (D-375)", automation="Sent to the homes that have not answered, on the days of configuration guests.reminders"),
     reminder_hindi_invitation_id=F(editor="RG (a); SA", validation="Only beside a reminder for everybody"),
     reminder_others_read=F(editor="RG (a); SA", required="When the reminder has words for each side and a household is of both or of neither", validation="bride or groom"),
