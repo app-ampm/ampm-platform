@@ -2,19 +2,21 @@ import type { MeResponse } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
 
-import { failure, ok, renderWithApi, type Route } from "../../test/api";
+import { failure, ok, renderWithApi, type FetchFn, type Route } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import { conversation } from "../chat/chat.fixtures";
 import { ENQUIRY_ID, enquiryFixture } from "../consultancy-admin/consultancy-admin.test-utils";
 import { onBothWeddings } from "../tasks/tasks.test-utils";
 import {
+  COUNTS,
   PARKING,
+  queueApi,
   requestFixture,
   SONGS,
   ZOYA,
 } from "../wedding-requests/wedding-requests.test-utils";
-import { TODAY, weddingsApi, weddingsMe } from "../weddings/weddings.test-utils";
+import { TODAY, weddingsMe } from "../weddings/weddings.test-utils";
 import { InboxScreen } from "./inbox-screen";
 
 const mockPush = jest.fn();
@@ -57,15 +59,22 @@ const ZOYAS = requestFixture({
 const page = (...items: readonly unknown[]) => ok({ items, nextCursor: null });
 
 /** The inbox for someone, with a late chat, an enquiry and three requests, unless `routes` says otherwise. */
-async function open(me: MeResponse, routes: Readonly<Record<string, Route>> = {}) {
-  const api = weddingsApi(me, {
-    [CHATS]: () => page(LATE_CHAT),
-    "/chat/console": () => ok({ cannedReplies: [], unassignedAlertMinutes: 15 }),
-    [ENQUIRIES]: () => page(ENQUIRY),
-    [REQUESTS]: () => page(PARKING, SONGS, ZOYAS),
-    ...routes,
+async function open(me: MeResponse, routes: Readonly<Record<string, Route>> = {}, forYou = 2) {
+  const api = queueApi([PARKING, SONGS, ZOYAS], {
+    me,
+    counts: { ...COUNTS, forYou },
+    routes: {
+      [CHATS]: () => page(LATE_CHAT),
+      "/chat/console": () => ok({ cannedReplies: [], unassignedAlertMinutes: 15 }),
+      [ENQUIRIES]: () => page(ENQUIRY),
+      ...routes,
+    },
   });
-  await renderWithApi(<InboxScreen />, api.fetch);
+  const fetch: FetchFn = (input, init) =>
+    REQUESTS in routes && new URL(String(input)).pathname === REQUESTS
+      ? Promise.resolve(routes[REQUESTS](init))
+      : api.fetch(input, init);
+  await renderWithApi(<InboxScreen />, fetch);
   return { asked: () => api.sent.map(({ path }) => path) };
 }
 
@@ -121,6 +130,21 @@ describe("the Inbox's list of everyone who waits", () => {
     expect(mockPush).toHaveBeenCalledWith(href);
   });
 
+  it("lets a chat turn late while the page stays open, though nothing new was read", async () => {
+    const everyMinute = jest.spyOn(globalThis, "setInterval");
+    await open(MANAGER, {
+      [CHATS]: () => page({ ...LATE_CHAT, lastMessageAt: "2026-11-06T06:29:00.000Z" }),
+    });
+    expect(await screen.findByText("1 min")).toBeOnTheScreen();
+    expect(screen.queryByText("Late")).toBeNull();
+    setToday("2026-11-06T07:09:00.000Z");
+    const ticks = everyMinute.mock.calls.filter(([, wait]) => wait === 60_000);
+    await act(() => ticks.forEach(([tick]) => (tick as () => void)()));
+    expect(screen.getByText("40 min")).toBeOnTheScreen();
+    expect(screen.getByText("One chat is late")).toBeOnTheScreen();
+    everyMinute.mockRestore();
+  });
+
   it("is a table from 768", async () => {
     mockWindow.width = 1280;
     await open(MANAGER);
@@ -135,6 +159,12 @@ describe("the Inbox's list of everyone who waits", () => {
 describe("the lists a person doesn't have", () => {
   it("are neither shown nor asked for", async () => {
     const { asked } = await open(weddingsMe(["FA"], { features: [] }));
+    expect(await screen.findByText("Two waiting")).toBeOnTheScreen();
+    expect(asked()).not.toContain(REQUESTS);
+  });
+
+  it("leave Sales the clients alone, who reads the families' requests and takes none on", async () => {
+    const { asked } = await open(weddingsMe(["SM"]), {}, 0);
     expect(await screen.findByText("Two waiting")).toBeOnTheScreen();
     expect(asked()).not.toContain(REQUESTS);
   });
@@ -155,12 +185,25 @@ describe("the lists a person doesn't have", () => {
 });
 
 describe("when there is nothing to show", () => {
-  const NOTHING = { [CHATS]: () => page(), [ENQUIRIES]: () => page(), [REQUESTS]: () => page() };
+  const NOTHING: Readonly<Record<string, Route>> = {
+    [CHATS]: () => page(),
+    [ENQUIRIES]: () => page(),
+    [REQUESTS]: () => page(),
+  };
 
   it("says that everyone has an answer", async () => {
     await open(MANAGER, NOTHING);
     expect(await screen.findByTestId("inbox-empty")).toBeOnTheScreen();
     expect(screen.getByText("Nobody’s waiting")).toBeOnTheScreen();
+  });
+
+  it("never says so while more wait than were read", async () => {
+    const more = () =>
+      ok({ items: [{ ...ZOYAS, status: "clarification_requested" }], nextCursor: ZOYAS.id });
+    await open(MANAGER, { ...NOTHING, [REQUESTS]: more }, 3);
+    expect(await screen.findByText(/^More are waiting/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("inbox-empty")).toBeNull();
+    expect(screen.getByText("Inbox")).toBeOnTheScreen();
   });
 
   it("shows the rest and what is missing when one list can't be read, and counts nothing", async () => {

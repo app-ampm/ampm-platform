@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   hotelEnquiryPipelineView,
   hotelEnquiryStaffCreateResponse,
@@ -17,8 +17,18 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { STAFF_DASHBOARD_QUERY_KEY } from "./use-staff-dashboard";
 
 export const STAFF_ENQUIRIES_QUERY_KEY = ["consultancy-admin", "enquiries"] as const;
+
+/**
+ * Has the queue and its enquiries read again after anything written to one, and with them the number of those
+ * waiting, which the menu takes from the dashboard: a list and its number never say two things.
+ */
+export function readEnquiriesAgain(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+  void queryClient.invalidateQueries({ queryKey: STAFF_DASHBOARD_QUERY_KEY });
+}
 
 /** The query key for one staff enquiry, so a transition can invalidate its detail. */
 export function staffEnquiryQueryKey(enquiryId: string) {
@@ -125,7 +135,7 @@ export function useTransitionEnquiry(enquiryId: string) {
         schema: hotelEnquiryStaffView,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }
@@ -149,7 +159,7 @@ export function useCreateStaffEnquiry() {
         schema: hotelEnquiryStaffCreateResponse,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }

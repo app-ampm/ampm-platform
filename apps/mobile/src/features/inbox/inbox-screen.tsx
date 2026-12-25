@@ -18,6 +18,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { InboxList } from "./inbox-list";
 import { inboxSubtitle, KINDS } from "./inbox.format";
 import { useInbox, type Inbox } from "./use-inbox";
+import { useMinute } from "./use-minute";
 
 /** Has the chats read again as soon as a client writes. */
 function LiveChats() {
@@ -39,7 +40,7 @@ function NothingRead({ failed }: Pick<Inbox, "failed">) {
 }
 
 /** What waits, under what could not be read. */
-function Waiting({ items, failed, isFloor, kinds }: Inbox) {
+function Waiting({ items, failed, isFloor, kinds, now }: Inbox & { readonly now: Date }) {
   if (failed.length > 0 && failed.length === kinds.length) return <NothingRead failed={failed} />;
   return (
     <Stack gap={4.5}>
@@ -53,10 +54,10 @@ function Waiting({ items, failed, isFloor, kinds }: Inbox) {
       ))}
       {items.length > 0 ? (
         <Stack gap={2.5}>
-          <InboxList items={items} now={new Date()} />
+          <InboxList items={items} now={now} />
         </Stack>
       ) : null}
-      {items.length === 0 && failed.length === 0 ? (
+      {items.length === 0 && failed.length === 0 && !isFloor ? (
         <EmptyState
           icon="inbox"
           title="Everyone has an answer"
@@ -102,10 +103,12 @@ export interface InboxScreenProps {
  *   <InboxScreen tabBar={<AppTabBar />} />
  */
 export function InboxScreen({ tabBar }: InboxScreenProps) {
-  const inbox = useInbox();
+  const now = useMinute();
+  const inbox = useInbox(now);
   const { kinds, items, isPending, failed, isFloor } = inbox;
-  // A number that leaves a list out would be a wrong one.
-  const isCounted = kinds.length > 0 && !isPending && failed.length === 0;
+  // A number that leaves a list out would be a wrong one, and so would none while more wait than were read.
+  const isRead = kinds.length > 0 && !isPending && failed.length === 0;
+  const isCounted = isRead && (items.length > 0 || !isFloor);
   const late = items.filter(({ isLate }) => isLate).length;
   const header = (
     <ScreenHeader
@@ -118,7 +121,7 @@ export function InboxScreen({ tabBar }: InboxScreenProps) {
       {kinds.includes("chat") ? <LiveChats /> : null}
       {kinds.length === 0 ? <NotOpen /> : null}
       {kinds.length > 0 && isPending ? <TableLoading testID="inbox-loading" /> : null}
-      {kinds.length > 0 && !isPending ? <Waiting {...inbox} /> : null}
+      {kinds.length > 0 && !isPending ? <Waiting {...inbox} now={now} /> : null}
     </Screen>
   );
 }

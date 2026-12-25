@@ -62,6 +62,7 @@ const ADMIN = withTeamLook({ roles: ["SA"] });
 beforeEach(() => {
   mockDismissTo.mockReset();
   mockWindow = WINDOWS.desktop;
+  mockWaiting.enquiries = 0;
   setAccessToken("signed-in-token");
 });
 
@@ -105,6 +106,27 @@ describe("the team's new menu in the frame", () => {
     expect(within(screen.getByTestId("pages-row")).getAllByRole("link")).toHaveLength(3);
     await fireEvent.press(screen.getByRole("button", { name: "Show the list" }));
     expect(screen.getByText("insets 24 316, listed true")).toBeOnTheScreen();
+  });
+
+  it("brings the list back from a record too", async () => {
+    await renderAt("/leads/7", ADMIN);
+    await fireEvent.press(screen.getByRole("button", { name: "Hide this list" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Show the list" }));
+    expect(screen.getByText("insets 24 316, listed true")).toBeOnTheScreen();
+  });
+
+  it("counts on Everything what the place counts, whatever else a custom role may read", async () => {
+    // They may answer families, but no wedding is theirs to open, so the Inbox has no page of requests for them.
+    const reads = ["creative.live_chat_conversations_messages", "consultancy.enquiries"];
+    const answers = ["creative.client_requests.read:all", "creative.client_requests.update:all"];
+    const customCapabilities = [...reads.map((what) => `${what}.read:all`), ...answers];
+    mockWaiting.enquiries = 2;
+    await renderAt("/inbox", withTeamLook({ roles: [], customCapabilities }));
+    const places = within(screen.getByTestId("team-places"));
+    expect(places.getByRole("link", { name: "Inbox, 5 waiting" })).toBeOnTheScreen();
+    const pages = within(screen.getByTestId("team-pages"));
+    expect(pages.getByRole("link", { name: "Everything, 5 waiting" })).toBeSelected();
+    expect(pages.queryByRole("link", { name: /requests/ })).toBeNull();
   });
 
   it("says what waits, on the place and on the page it is about", async () => {

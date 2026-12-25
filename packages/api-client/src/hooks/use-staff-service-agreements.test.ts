@@ -5,6 +5,7 @@ import {
   useCreateServiceAgreement,
   useTransitionServiceAgreement,
 } from "./use-staff-service-agreements";
+import { STAFF_DASHBOARD_QUERY_KEY } from "./use-staff-dashboard";
 import { STAFF_ENQUIRIES_QUERY_KEY, staffEnquiryQueryKey } from "./use-staff-enquiries";
 
 const ENQUIRY = "0192f1a0-0000-7000-8000-0000000f0001";
@@ -50,6 +51,7 @@ describe("staff agreement hooks without an enquiry (D-240)", () => {
       STAFF_SERVICE_AGREEMENTS_QUERY_KEY,
       staffEnquiryQueryKey(ENQUIRY),
       STAFF_ENQUIRIES_QUERY_KEY,
+      STAFF_DASHBOARD_QUERY_KEY,
     ]);
   });
 });

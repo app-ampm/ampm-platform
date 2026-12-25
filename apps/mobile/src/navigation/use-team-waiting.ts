@@ -1,8 +1,8 @@
 import type { MeResponse } from "@ampm/core";
 import type { NavRailItem, PageMenuItem } from "@ampm/ui";
 
-import { INBOX } from "./staff-area-list";
 import type { PlacePage, StaffPlace } from "./staff-place-list";
+import { staffPlacesFor } from "./staff-places";
 import { useStaffWaiting } from "./use-staff-waiting";
 import { useUnreadNoticeCount } from "./use-unread-notices";
 
@@ -30,14 +30,18 @@ export function useTeamWaiting(me: MeResponse): TeamWaiting {
   const { chat, enquiries, weddings: requests, tasks } = useStaffWaiting(me);
   const unread = useUnreadNoticeCount();
   const badges: Readonly<Partial<Record<string, number>>> = {
-    [INBOX]: sum([chat, enquiries, requests]),
     "/chat": chat,
     "/enquiries": enquiries,
     "/weddings/requests": requests,
     "/tasks": tasks,
   };
-  const on = ({ href }: PlacePage): Counts =>
-    href === "/account/notifications" && unread > 0 ? { count: unread } : { badge: badges[href] };
+  // The Inbox's one list counts what its other pages do, those this person has.
+  const inbox = staffPlacesFor(me).find(({ key }) => key === "inbox")?.pages ?? [];
+  const everything = sum(inbox.map(({ href }) => badges[href]));
+  const on = ({ href, gathersOthers }: PlacePage): Counts => {
+    if (href === "/account/notifications" && unread > 0) return { count: unread };
+    return { badge: gathersOthers === true ? everything : badges[href] };
+  };
   return {
     on,
     in: ({ pages }) => {

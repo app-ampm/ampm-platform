@@ -10,7 +10,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { STAFF_ENQUIRIES_QUERY_KEY, staffEnquiryQueryKey } from "./use-staff-enquiries";
+import { readEnquiriesAgain, staffEnquiryQueryKey } from "./use-staff-enquiries";
 
 export const STAFF_SITE_VISITS_QUERY_KEY = ["consultancy-admin", "site-visits"] as const;
 
@@ -45,7 +45,7 @@ export function useCreateSiteVisit(enquiryId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: staffSiteVisitsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }

@@ -71,6 +71,9 @@ function shownPages(
   const hasOwnList = WITH_THEIR_OWN_LIST.has(page);
   const isListOut = window.hasPageList && !isListHidden && !hasOwnList;
   if (isListOut) return place.pages.length > 1 ? { shape: "list", pages: place.pages } : NOT_SHOWN;
+  // Put away, the list is a row wherever it would have stood, a record included: the row has the way to bring it back.
+  const isListAway = window.hasPageList && !hasOwnList && place.pages.length > 1;
+  if (isListAway) return { shape: "row", pages: place.pages };
   // A record has the window to itself, but for one that opens beside its own list.
   const isOnPage = pathname === page || (hasOwnList && window.isDesktop);
   if (!isOnPage || areChosenOnAPage(me, place, window)) return NOT_SHOWN;

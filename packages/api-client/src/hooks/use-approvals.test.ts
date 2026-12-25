@@ -191,10 +191,11 @@ describe("writing to an approval", () => {
     useMutationOf(() => useRecordApprovalAnswer(APPROVAL)).onSettled();
     expect(seen.invalidated).toEqual([
       APPROVALS_QUERY_KEY,
-      ["consultancy-admin", "enquiries"],
       ["consultancy-admin", "proposals"],
       ["proposal-comments", "staff", PROPOSAL],
       ["projects-admin", "weddings"],
+      ["consultancy-admin", "enquiries"],
+      ["dashboard"],
     ]);
     seen.invalidated = [];
     useMutationOf(() => useDecideApproval(APPROVAL)).onSettled();

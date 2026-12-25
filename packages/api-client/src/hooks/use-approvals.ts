@@ -19,7 +19,7 @@ import { APPROVALS_QUERY_KEY, approvalStandingKey } from "./approval-keys";
 import { countsAfter, moveInLists } from "./approval-lists";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { proposalCommentsQueryKey } from "./use-proposal-thread";
-import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
+import { readEnquiriesAgain } from "./use-staff-enquiries";
 import { STAFF_PROPOSALS_QUERY_KEY } from "./use-staff-proposals";
 import { WEDDINGS_QUERY_KEY } from "./use-weddings";
 
@@ -129,13 +129,13 @@ function useApprovalWrite<Given extends object>(
     onSettled: () => {
       for (const queryKey of [
         APPROVALS_QUERY_KEY,
-        STAFF_ENQUIRIES_QUERY_KEY,
         STAFF_PROPOSALS_QUERY_KEY,
         proposalCommentsQueryKey(recordId, "staff"),
         WEDDINGS_QUERY_KEY,
       ]) {
         void queryClient.invalidateQueries({ queryKey });
       }
+      readEnquiriesAgain(queryClient);
     },
   });
 }

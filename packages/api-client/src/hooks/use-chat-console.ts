@@ -11,7 +11,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { CHAT_QUERY_KEY } from "./chat-keys";
-import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
+import { readEnquiriesAgain } from "./use-staff-enquiries";
 
 /**
  * The staff chat console's settings (TW-98, D-223): the canned replies and the minutes after which an
@@ -71,7 +71,7 @@ export function useRaiseChatEnquiry() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }

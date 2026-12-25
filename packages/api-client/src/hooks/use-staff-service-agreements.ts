@@ -12,7 +12,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { STAFF_ENQUIRIES_QUERY_KEY, staffEnquiryQueryKey } from "./use-staff-enquiries";
+import { readEnquiriesAgain, staffEnquiryQueryKey } from "./use-staff-enquiries";
 
 /** The staff agreements path (`/crm/service-agreements`) is distinct from the client portal path. */
 export const STAFF_SERVICE_AGREEMENTS_QUERY_KEY = ["crm", "service-agreements", "staff"] as const;
@@ -32,7 +32,7 @@ function refreshAgreements(queryClient: QueryClient, enquiryId: string | null, l
   void queryClient.invalidateQueries({ queryKey: STAFF_SERVICE_AGREEMENTS_QUERY_KEY });
   if (enquiryId === null) return;
   void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-  if (lists) void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+  if (lists) readEnquiriesAgain(queryClient);
 }
 
 /** How often the list re-reads while an agreement waits on the client, so their accept shows up. */

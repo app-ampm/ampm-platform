@@ -74,10 +74,18 @@ describe("the list of pages, from 1280", () => {
     expect(at(ADMIN, "/weddings/requests", WINDOWS.desktop).shape).toBe("list");
   });
 
-  it("is a row on its pages once it is put away, and leaves a record alone", () => {
-    expect(at(ADMIN, "/leads", WINDOWS.desktop, true).shape).toBe("row");
-    expect(at(ADMIN, "/admin/users", WINDOWS.desktop, true).shape).toBe("row");
-    expect(at(ADMIN, "/leads/7", WINDOWS.desktop, true).shape).toBe("none");
+  it("is a row wherever it stood once it is put away, so the way to bring it back is there too", () => {
+    for (const [path, page] of [
+      ["/leads", "/leads"],
+      ["/leads/7", "/leads"],
+      ["/weddings", "/weddings"],
+      ["/weddings/7/budget", "/weddings"],
+      ["/admin/users", "/admin/users"],
+    ] as const) {
+      const [away, out] = [true, false].map((isAway) => at(ADMIN, path, WINDOWS.desktop, isAway));
+      expect(out).toMatchObject({ shape: "list", page });
+      expect(away).toEqual({ ...out, shape: "row" });
+    }
   });
 
   it("is not there for a place with one page, which its name down the left lists", () => {

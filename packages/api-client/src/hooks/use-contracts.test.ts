@@ -154,7 +154,9 @@ describe("what is changed", () => {
     const hotel = { id: ID, party: "hotel" } as const;
     useMutationOf(() => useMoveContract(PROJECT, hotel)).onSettled?.();
     expect(seen.invalidated).toContainEqual(["consultancy-admin", "enquiries"]);
-    expect(seen.invalidated).toHaveLength(7);
+    // With them, the number the menu has of those that wait.
+    expect(seen.invalidated).toContainEqual(["dashboard"]);
+    expect(seen.invalidated).toHaveLength(8);
   });
 
   it("sends a paper as its bytes, and opens it at the API's own address", async () => {

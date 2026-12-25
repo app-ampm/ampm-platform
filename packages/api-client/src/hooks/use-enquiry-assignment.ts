@@ -8,7 +8,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
+import { readEnquiriesAgain } from "./use-staff-enquiries";
 
 /**
  * Its own key, outside STAFF_ENQUIRIES_QUERY_KEY: the team changes far less often than the queue, so a
@@ -59,7 +59,7 @@ export function useUpdateStaffEnquiry(enquiryId: string) {
         schema: hotelEnquiryStaffView,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      readEnquiriesAgain(queryClient);
     },
   });
 }
