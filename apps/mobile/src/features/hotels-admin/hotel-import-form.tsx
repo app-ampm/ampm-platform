@@ -1,5 +1,5 @@
 import type { HotelImportKind } from "@ampm/core";
-import { Button, Columns, Row, Text, useLayoutAt } from "@ampm/ui";
+import { Button, Columns, FormArea, Row, Text, useLayoutAt } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -15,6 +15,27 @@ export interface ImportFormProps {
   readonly kind: HotelImportKind;
   /** Back to the last check, while the file is still the one it checked. */
   readonly onBackToResult?: (() => void) | undefined;
+}
+
+/** The gold Check and, after one, the way back to what it found. */
+function ImportButtons({ form, onBackToResult }: Pick<ImportFormProps, "form" | "onBackToResult">) {
+  return (
+    <Row gap={2.5} align="center" wrap>
+      <Button
+        icon="list-checks"
+        loading={form.pending}
+        onPress={form.validate}
+        testID="hotel-import-validate"
+      >
+        Check the file
+      </Button>
+      {onBackToResult ? (
+        <Button variant="secondary" onPress={onBackToResult} testID="hotel-import-back">
+          Back to the last check
+        </Button>
+      ) : null}
+    </Row>
+  );
 }
 
 /**
@@ -35,22 +56,14 @@ export function ImportForm({ form, kinds, kind, onBackToResult }: ImportFormProp
           onChange={form.changeKind}
           disabled={form.pending}
         />
-        <ImportContentInput content={form.content} setContent={form.setContent} tall={isDesktop} />
-        <Row gap={2.5} align="center" wrap>
-          <Button
-            icon="list-checks"
-            loading={form.pending}
-            onPress={form.validate}
-            testID="hotel-import-validate"
-          >
-            Check the file
-          </Button>
-          {onBackToResult ? (
-            <Button variant="secondary" onPress={onBackToResult} testID="hotel-import-back">
-              Back to the last check
-            </Button>
-          ) : null}
-        </Row>
+        <FormArea gap={3}>
+          <ImportContentInput
+            content={form.content}
+            setContent={form.setContent}
+            tall={isDesktop}
+          />
+          <ImportButtons form={form} onBackToResult={onBackToResult} />
+        </FormArea>
         <Text tone="muted" className="text-md" testID="hotel-import-locked">
           {form.notice ?? "Checking saves nothing. You see what it adds first."}
         </Text>

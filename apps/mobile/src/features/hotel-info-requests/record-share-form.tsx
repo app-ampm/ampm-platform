@@ -7,7 +7,7 @@ import {
   hotelInfoRequestShareNote,
   type HotelInfoRequestShareChannel,
 } from "@ampm/core";
-import { Button, Icon, Input, Row, Stack, Text, useToast } from "@ampm/ui";
+import { Button, FormArea, Icon, Input, Row, Text, useToast } from "@ampm/ui";
 
 import { MediaOptionPicker } from "../hotels-admin/media-option-picker";
 import { refusalOf } from "./info-request.refusal";
@@ -111,7 +111,7 @@ export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFo
     );
   }
   return (
-    <Stack gap={3} testID={testID}>
+    <FormArea gap={3} testID={testID}>
       <ShareFields form={form} id={id} />
       <Button
         variant="highlight"
@@ -122,6 +122,6 @@ export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFo
       >
         Save the note
       </Button>
-    </Stack>
+    </FormArea>
   );
 }

@@ -1,3 +1,5 @@
+import { formRound } from "@ampm/ui/testing";
+
 import { jsonResponse, ok } from "../../test/api";
 import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
@@ -62,6 +64,12 @@ describe("HotelImportScreen: checking a file", () => {
     );
     // The outcome is announced (its own live toast), not only shown on the page.
     expect(screen.getByText("Checked. Some rows need a look.")).toBeOnTheScreen();
+  });
+
+  it("keeps the check with the rows, for a phone's keyboard", async () => {
+    await renderImport(routedFetch({ "/me": () => ok(staffMeFixture(["HT"])) }));
+    const form = within(formRound(await screen.findByTestId("hotel-import-content")));
+    expect(form.getByTestId("hotel-import-validate")).toBeOnTheScreen();
   });
 
   it("says when a file would add new places", async () => {

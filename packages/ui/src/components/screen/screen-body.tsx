@@ -10,8 +10,8 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 
 import {
   needsHelp,
+  TypedFormContext,
   useTypedFieldInView,
-  type FormRef,
   type TypedFieldInViewOptions,
 } from "../../hooks/use-typed-field-in-view";
 import type { ScreenEdges } from "./screen.styles";
@@ -42,11 +42,11 @@ function usePastTop(distance: number) {
 /**
  * Scrolls to a box of several lines on iOS, whichever way the page makes room for the keyboard
  * (`keyboardAvoidance`): with a footer the scroll view gets shorter, without one iOS insets it and leaves it
- * as tall as it was. Android needs help only with the button of a page's form, a browser with nothing.
+ * as tall as it was. Android needs help only with the button of a form (`FormArea`), a browser with nothing.
  */
 function useTypedFieldOnPage(options: TypedFieldInViewOptions) {
-  const { scroll, ...list } = useTypedFieldInView(options);
-  return { scrollRef: scroll, ...(needsHelp(options.form !== undefined) ? list : undefined) };
+  const { scroll, typedForm, ...list } = useTypedFieldInView(options);
+  return { scrollRef: scroll, typedForm, ...(needsHelp() ? list : undefined) };
 }
 
 /** The night behind the phone's clock and battery, which are white over a picture, exactly as tall as their strip. */
@@ -76,8 +76,6 @@ export interface ScreenBodyProps {
   readonly automaticallyAdjustKeyboardInsets: boolean;
   /** Changes as the person adds to the page's foot, which the page then keeps in sight. */
   readonly followKey: number | undefined;
-  /** The page's form, which shows down to its button while it is being typed in. */
-  readonly formRef: FormRef | undefined;
 }
 
 /**
@@ -93,14 +91,12 @@ export function ScreenBody({
   insetBelow,
   testID,
   followKey,
-  formRef,
   ...scrollProps
 }: ScreenBodyProps) {
   const isUnderClock = scroll && edges === "bleed" && insets.top > 0;
   const clock = usePastTop(insets.top);
-  const { scrollRef, onScroll, ...typedField } = useTypedFieldOnPage({
+  const { scrollRef, typedForm, onScroll, ...typedField } = useTypedFieldOnPage({
     isInset: scrollProps.automaticallyAdjustKeyboardInsets,
-    form: formRef,
     above: isUnderClock ? insets.top : 0,
   });
   const follow = useFollowEnd(scrollRef, followKey, typedField);
@@ -117,7 +113,7 @@ export function ScreenBody({
       {...follow}
       {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll)}
     >
-      {children}
+      <TypedFormContext value={typedForm}>{children}</TypedFormContext>
       {spacer}
     </ScrollView>
   ) : (

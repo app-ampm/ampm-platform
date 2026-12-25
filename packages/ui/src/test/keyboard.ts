@@ -1,6 +1,6 @@
 import { Keyboard, Platform } from "react-native";
 
-import { act } from "./render";
+import { act, type screen } from "./render";
 
 type Listener = Parameters<typeof Keyboard.addListener>[1];
 
@@ -63,4 +63,19 @@ export const nextFrame = () =>
     const due = [...frames.values()];
     frames.clear();
     for (const draw of due) draw(performance.now());
+  });
+
+type Element = NonNullable<ReturnType<typeof screen.queryByTestId>>;
+
+/**
+ * Gives a box the focus as a phone tells of it: every view round it hears of it, from the inside out, until
+ * one keeps it to itself. `fireEvent` tells the nearest alone.
+ */
+export const focusIn = (box: Element) =>
+  act(async () => {
+    let isKept = false;
+    const event = { stopPropagation: () => (isKept = true) };
+    for (let at: Element | null = box; at && !isKept; at = at.parent)
+      if (typeof at.type === "string")
+        (at.props.onFocus as ((e: unknown) => void) | undefined)?.(event);
   });

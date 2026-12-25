@@ -1,6 +1,7 @@
 import type { HotelReviewDraft } from "@ampm/core";
+import { formRound } from "@ampm/ui/testing";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { destinationViewFixture } from "../hotels-admin/hotels-admin.test-utils";
 import {
   destinationListItemFixture,
@@ -88,6 +89,8 @@ describe("NewHotelFields (D-281)", () => {
     await fireEvent.press(await screen.findByTestId("merge-add-place"));
     const name = screen.getByTestId("merge-new-place-name");
     expect(name).toHaveProp("value", "Jaisalmer");
+    // Together above a phone's keyboard.
+    expect(within(formRound(name)).getByTestId("merge-new-place-submit")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("merge-new-place-submit"));
     await waitFor(() => expect(rendered.drafts).toHaveLength(1));
     expect(rendered.created).toEqual([

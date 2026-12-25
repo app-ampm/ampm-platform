@@ -1,8 +1,9 @@
 import type { SiteVisitClientView } from "@ampm/core";
+import { formRound } from "@ampm/ui/testing";
 
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { screen } from "../../test/render";
+import { screen, within } from "../../test/render";
 import { ENQUIRY_ID, fakeApi, HOTEL_ID, ok, page } from "./consultancy.fixtures";
 import { VisitsSection } from "./request-progress";
 
@@ -36,7 +37,9 @@ describe("the client's visit to a hotel (D-274)", () => {
     await screen.unmount();
     setToday("2026-12-22T06:30:00.000Z");
     await renderVisit();
-    expect(screen.getByLabelText("What did you think of it?")).toBeOnTheScreen();
+    const words = screen.getByLabelText("What did you think of it?");
+    // Together above a phone's keyboard.
+    expect(within(formRound(words)).getByTestId("visit-save")).toBeOnTheScreen();
   });
 
   it("asks nothing of one called off", async () => {

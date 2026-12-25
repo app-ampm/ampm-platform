@@ -1,7 +1,7 @@
 import { Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { mockFrames, mockKeyboard, nextFrame } from "../../test/keyboard";
+import { focusIn, mockFrames, mockKeyboard, nextFrame } from "../../test/keyboard";
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { SignInLayout } from "./sign-in-layout";
 
@@ -28,8 +28,8 @@ const layOut = (height: number) =>
 const grow = (height: number) => fireEvent(page(), "contentSizeChange", 390, height);
 const scrolledTo = (y: number) =>
   fireEvent(page(), "scroll", { nativeEvent: { contentOffset: { x: 0, y } } });
-const tapBox = async () => {
-  await fireEvent(page(), "focus", { stopPropagation: () => undefined });
+const tapBox = async (box = "Text me a code") => {
+  await focusIn(screen.getByText(box));
   await nextFrame();
 };
 
@@ -130,7 +130,7 @@ describe("SignInLayout and a phone's keyboard", () => {
     standing = { field: { y: 760, height: 60 }, form: MOBILE.form };
     await openPage();
     await keyboard.show();
-    await tapBox();
+    await tapBox("Help");
     expect(scrollTo).toHaveBeenLastCalledWith({ y: 760 + 60 + CLEAR - ROOM, animated: true });
   });
 

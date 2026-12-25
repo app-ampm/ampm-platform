@@ -146,8 +146,9 @@ describe("the enquiry of a client whose plan has ended", () => {
 
   it("keeps a draft to read, and offers neither to send it nor to throw it away", async () => {
     await showEnquiry({ [ENQUIRY_ROUTE]: ok({ ...ENQUIRY_DETAIL, status: "draft", events: [] }) });
-    expect(await screen.findByText("This enquiry isn’t sent yet")).toBeOnTheScreen();
+    // The plan's own answer comes last, and draws the page again.
     expect(await screen.findByTestId("read-only-note")).toBeOnTheScreen();
+    expect(screen.getByText("This enquiry isn’t sent yet")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiry-draft-continue")).toBeNull();
     expect(screen.queryByTestId("enquiry-draft-discard")).toBeNull();
     expect(screen.queryByTestId("enquiry-note-edit")).toBeNull();
