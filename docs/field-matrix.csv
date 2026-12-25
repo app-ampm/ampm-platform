@@ -1215,7 +1215,7 @@ K,room_allocations,Guest operations,check_in_date,date,,,date; the first night,H
 K,room_allocations,Guest operations,check_out_date,date,,,"date; after check_in_date, 60 nights at most",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,extra_beds,int,,,"integer, 0 to 4",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,is_step_free,bool,,,true or false,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
-K,room_allocations,Guest operations,is_apart,bool,,,true or false; not one of those the hotel holds,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Not counted against the rooms held; the rooming list says so,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,is_apart,bool,,,true or false; not one of those the hotel holds,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Not counted against the rooms held; the page of the hotel's list says how many,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,kept_for,string,,,"string, up to 100 characters; none while somebody is in the room",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Nobody is put in it while it is set,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,notes,text,,,"string, up to 1,000 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,status,string,,"requested, proposed, confirmed, checked_in, checked_out, cancelled",one of the listed options,"HL (a) confirms; HL (a), PM (a), SA take off",CLIENT for the client's own guests,At creation,Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality,"A-19 (Q19), GP-11, D-383"
@@ -1226,6 +1226,17 @@ K,room_allocation_occupants,Guest operations,room_allocation_id,uuid,FK,,referen
 K,room_allocation_occupants,Guest operations,guest_id,uuid,FK,,"a guest of the same wedding, in one room a night",HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
 K,room_allocation_occupants,Guest operations,is_primary_occupant,bool,,,one per room at most,HL (a); RG (a); SA,CLIENT for the client's own guests,Optional,The first of those put in it,
 K,room_allocation_occupants,Guest operations,dropped_told_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When hospitality was told that they no longer come; emptied when they do,
+K,rooming_lists,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); SA,INTERNAL,At creation,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,hotel_id,uuid,FK,,"references hotels; with project_id, one of the wedding's hotels",HL (a); SA,INTERNAL,At creation,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,rooms_json,jsonb,,,"jsonb; each room's kind, nights and guests, by their ids",System,INTERNAL,At creation,"The confirmed rooms with somebody in them: kind, nights and the ids of the guests who may still come, never a name","SPEC §9, D-385"
+K,rooming_lists,Guest operations,room_count,int,,,"integer, 1 or more",System,INTERNAL,At creation,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,guest_count,int,,,"integer, room_count or more",System,INTERNAL,At creation,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,taken_at,datetime,,,timestamp (UTC),System,INTERNAL,At creation,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,taken_by,uuid,FK,,references users,System,INTERNAL,At creation,Who downloaded it; audited with how many rows it had,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,given_to,string,,,"string, 1 to 120 characters; written once",HL (a); SA,INTERNAL,Optional,"With given_at and given_by, all or none","SPEC §9, D-385"
+K,rooming_lists,Guest operations,given_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,—,"SPEC §9, D-385"
+K,rooming_lists,Guest operations,given_by,uuid,FK,,references users; nullable,System,INTERNAL,System,—,"SPEC §9, D-385"
 K,household_stays,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,"A-19 (Q19), D-383"
 K,household_stays,Guest operations,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), D-383"
 K,household_stays,Guest operations,family_group_id,uuid,FK,,references family_groups; one row a household,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,At creation,—,"A-19 (Q19), D-383"

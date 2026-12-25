@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 10 | 103 | 48 | 53 | 3 |
+| K — Rooms, travel and transport | 11 | 114 | 55 | 53 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **137** | **1511** | **592** | **637** | **156** |
+| **Total** | **138** | **1522** | **599** | **637** | **156** |
 
-Fields by visibility class: INTERNAL 654, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 665, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2056,7 +2056,7 @@ Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a)
 | `check_out_date` | date; after check_in_date, 60 nights at most |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | At creation | — |
 | `extra_beds` | integer, 0 to 4 |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
 | `is_step_free` | true or false |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
-| `is_apart` | true or false; not one of those the hotel holds |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Not counted against the rooms held; the rooming list says so |
+| `is_apart` | true or false; not one of those the hotel holds |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Not counted against the rooms held; the page of the hotel's list says how many |
 | `kept_for` | string, up to 100 characters; none while somebody is in the room |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Nobody is put in it while it is set |
 | `notes` | string, up to 1,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
 | `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
@@ -2074,6 +2074,24 @@ Created at stage: **Guest operations** · Default editor: HL (a); RG (a); SA · 
 | `guest_id` (FK) | a guest of the same wedding, in one room a night |  | HL (a); RG (a); SA | CLIENT for the client's own guests | At creation | — |
 | `is_primary_occupant` | one per room at most |  | HL (a); RG (a); SA | CLIENT for the client's own guests | Optional | The first of those put in it |
 | `dropped_told_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When hospitality was told that they no longer come; emptied when they do |
+
+### `rooming_lists`
+
+Created at stage: **Guest operations** · Default editor: HL (a); SA · Default visibility: INTERNAL · Assumptions: SPEC §9, D-385 · made by the download itself, never changed but for who has it; one row a download
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | HL (a); SA | INTERNAL | At creation | — |
+| `hotel_id` (FK) | references hotels; with project_id, one of the wedding's hotels |  | HL (a); SA | INTERNAL | At creation | — |
+| `rooms_json` | jsonb; each room's kind, nights and guests, by their ids |  | System | INTERNAL | At creation | The confirmed rooms with somebody in them: kind, nights and the ids of the guests who may still come, never a name |
+| `room_count` | integer, 1 or more |  | System | INTERNAL | At creation | — |
+| `guest_count` | integer, room_count or more |  | System | INTERNAL | At creation | — |
+| `taken_at` | timestamp (UTC) |  | System | INTERNAL | At creation | — |
+| `taken_by` (FK) | references users |  | System | INTERNAL | At creation | Who downloaded it; audited with how many rows it had |
+| `given_to` | string, 1 to 120 characters; written once |  | HL (a); SA | INTERNAL | Optional | With given_at and given_by, all or none |
+| `given_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | — |
+| `given_by` (FK) | references users; nullable |  | System | INTERNAL | System | — |
 
 ### `household_stays`
 

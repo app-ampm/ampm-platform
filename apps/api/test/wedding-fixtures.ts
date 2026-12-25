@@ -254,6 +254,7 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await removeTestGuests(prisma, project);
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });
+  await prisma.roomingList.deleteMany({ where: { project } });
   await prisma.roomAllocation.deleteMany({ where: { project } });
   await prisma.roomBlock.deleteMany({ where: { project } });
   await prisma.projectHotel.deleteMany({ where: { project } });

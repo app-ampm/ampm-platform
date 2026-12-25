@@ -64,6 +64,21 @@ function classesOf(
 }
 
 /**
+ * The only fields a named variant of a report's export may have; one the report does not have stops the export.
+ *
+ * @example
+ * variantFields("rooming_list_arrival_or", "hotel_rooming_list"); // ["names", "dates", "room_category"]
+ */
+export function variantFields(report: string, variant: string): readonly string[] {
+  const named = reportExclusions(report).find(
+    (exclusion) => exclusion.kind === "variant" && exclusion.variant === variant,
+  );
+  if (named?.kind !== "variant")
+    throw new Error(`the report "${report}" has no variant "${variant}"`);
+  return named.onlyFields;
+}
+
+/**
  * The shape of a §5.16 report's export for the roles, or of its named variant. Throws unless a role
  * holds `reports.<report>.export` (its scope on the target is decide()'s), and on an unknown report
  * or a variant the report does not have. The classes never include NEVER_EXPORTED (P-10).
@@ -82,14 +97,8 @@ export function exportShape(
   if (!roles.some((role) => (grantsForRole(role).get(key) ?? []).length > 0)) {
     throw new Error(`${roles.join(", ") || "no role"} may not export the report "${report}"`);
   }
-  const classes = classesOf(roles, exclusions);
-  if (variant === undefined) return { classes, onlyFields: null };
-  const named = exclusions.find(
-    (exclusion) => exclusion.kind === "variant" && exclusion.variant === variant,
-  );
-  if (named?.kind !== "variant")
-    throw new Error(`the report "${report}" has no variant "${variant}"`);
-  return { classes, onlyFields: named.onlyFields };
+  const onlyFields = variant === undefined ? null : variantFields(report, variant);
+  return { classes: classesOf(roles, exclusions), onlyFields };
 }
 
 /**

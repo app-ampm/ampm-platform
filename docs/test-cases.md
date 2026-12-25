@@ -1517,7 +1517,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a).
 - **Steps.** Export the rooming list.
 - **Expected.** Names, dates and room category only; no contact, dietary, identity or internal fields; audit event with row count.
-- **References.** TW-55; permission-matrix §5.16.
+- **References.** TW-55; permission-matrix §5.16; D-385. Automated in `apps/api/test/rooming-lists.e2e-spec.ts`; what the family reads of the rooms in `apps/api/test/client-rooms.e2e-spec.ts`.
 
 ### AC-31 Status transitions and guards (SPEC §7; permission-matrix §7)
 

@@ -4,6 +4,7 @@ import { Row, SectionError, Sheet, Skeleton, Stack, StatusChip, Text } from "@am
 
 import { useLast } from "@/features/weddings/use-last";
 
+import { HouseholdRooms } from "./household-rooms";
 import { householdLine, REPLY_CHIPS } from "./family-guests.format";
 
 type Person = ClientHouseholdDetail["guests"][number];
@@ -47,8 +48,8 @@ export interface HouseholdSheetProps {
 }
 
 /**
- * One household of the family's list (CP-32): who is invited to what, and what each said. Only to read: AMPM changes the
- * list.
+ * One household of the family's list (CP-32): who is invited to what, what each said, and where they sleep. Only to
+ * read: AMPM changes the list.
  *
  *   <HouseholdSheet projectId={wedding.id} household={opened} onClose={close} />
  */
@@ -65,6 +66,7 @@ export function HouseholdSheet({ projectId, household, onClose }: HouseholdSheet
       <Stack gap={3}>
         {shown ? <Text tone="muted">{householdLine(shown)}</Text> : null}
         <People projectId={projectId} household={shown} />
+        <HouseholdRooms projectId={projectId} householdId={shown?.id ?? null} />
       </Stack>
     </Sheet>
   );

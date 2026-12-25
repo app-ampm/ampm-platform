@@ -1,10 +1,13 @@
 import type { RoomAllocationStatus, WeddingProjectSummary } from "@ampm/core";
+import { useStaffAccess } from "@ampm/api-client";
 import { canTransition } from "@ampm/policy";
 
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useMayOnWedding, useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 
 const ROOMING = "rooms.room_allocations_occupants";
+/** The rooming list is a report, with a right of its own to take it away (§5.16). */
+const LISTS = "reports.rooming_list_arrival_or";
 
 export interface RoomingPermissions {
   /** Known to be switched off, so nobody has any; false until `/me` answers. */
@@ -18,11 +21,16 @@ export interface RoomingPermissions {
   readonly canChange: boolean;
   readonly canConfirm: boolean;
   readonly canTakeOff: boolean;
+  /** Read what each hotel was given of the rooms. */
+  readonly canReadLists: boolean;
+  /** Download a hotel's list, and write down that it has it. */
+  readonly canTakeLists: boolean;
 }
 
 /**
  * What the person may do with the rooms of one wedding (permission-matrix §5.11 and §7, D-383): the RSVP team and
- * Hospitality put people in them, the Project Manager changes them, Hospitality says yes, and the Hotel team reads.
+ * Hospitality put people in them, the Project Manager changes them, Hospitality says yes and takes the list for the
+ * hotel, and the Hotel team reads.
  * Without a wedding, or on a finished one, nothing but reading. The server decides.
  *
  *   const { canAdd, canConfirm } = useRoomingPermissions(wedding);
@@ -31,12 +39,13 @@ export function useRoomingPermissions(
   wedding: Pick<WeddingProjectSummary, "id" | "status" | "projectLead"> | undefined,
 ): RoomingPermissions {
   const guests = useGuestPermissions();
+  const access = useStaffAccess();
   const mayOn = useMayOnWedding();
   const principal = useWeddingPrincipal()(wedding ?? null);
   const canOpen = guests.rooms.canRead;
   const isOpen = wedding !== undefined && wedding.status !== "closed";
-  const may = (action: string): boolean =>
-    canOpen && isOpen && mayOn(`${ROOMING}.${action}`)(wedding);
+  const mayWith = (key: string): boolean => canOpen && isOpen && mayOn(key)(wedding);
+  const may = (action: string): boolean => mayWith(`${ROOMING}.${action}`);
   const mayMove = (from: RoomAllocationStatus, to: RoomAllocationStatus): boolean =>
     may("update") &&
     principal !== null &&
@@ -49,5 +58,7 @@ export function useRoomingPermissions(
     canChange: may("update"),
     canConfirm: mayMove("proposed", "confirmed"),
     canTakeOff: mayMove("proposed", "cancelled"),
+    canReadLists: canOpen && access.holds(`${LISTS}.read`),
+    canTakeLists: mayWith(`${LISTS}.export`),
   };
 }
