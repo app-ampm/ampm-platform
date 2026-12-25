@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "docs/tools/field_rules.py": {
-    "mtime": 1798233309.9292855,
-    "seen": 1798233441.12644,
-    "ast_hash": "48ab25092f94933576d22328c6ce6311",
+    "mtime": 1798234512.9275668,
+    "seen": 1798234628.839447,
+    "ast_hash": "b0aa166e799c34a2e1b22189a146a1fc",
     "semantic_hash": ""
   },
   "docs/tools/git-credential-ampm.sh": {
@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1798233299.9096103,
-    "seen": 1798233441.1441548,
-    "ast_hash": "89a182681cf44e99bfe9147189083bb7",
+    "mtime": 1798234512.928075,
+    "seen": 1798234628.857294,
+    "ast_hash": "1012ddcb5f1c1867cbbd6617076492d5",
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1798233309.9166436,
-    "seen": 1798233441.144156,
-    "ast_hash": "de4dc51a8869117fe6adeaa55d4b4a45",
+    "mtime": 1798234521.2353504,
+    "seen": 1798234628.857295,
+    "ast_hash": "d49cadf8df5a7d3dc82d969095683ce9",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "docs/permission-matrix.md": {
-    "mtime": 1798233329.8079255,
-    "seen": 1798233441.144423,
-    "ast_hash": "a7d99e5bab779f1952ee130d4d4220c3",
+    "mtime": 1798234512.92777,
+    "seen": 1798234628.857568,
+    "ast_hash": "22faa5f891f2ce6fb5dbe116d2dcfed5",
     "semantic_hash": ""
   },
   "docs/requirements-audit.md": {
@@ -150,15 +150,15 @@
     "semantic_hash": "1cbed98c3458e24892414c2295bd9673"
   },
   "docs/test-cases.md": {
-    "mtime": 1798232146.2606337,
-    "seen": 1798232190.5907378,
-    "ast_hash": "c7bb8437be433f285831446b57e692da",
+    "mtime": 1798234512.9286566,
+    "seen": 1798234628.8579898,
+    "ast_hash": "c87a65edc2b41cb83dcdad500eece27f",
     "semantic_hash": ""
   },
   "docs/user-flows.md": {
-    "mtime": 1798233299.909205,
-    "seen": 1798233441.14488,
-    "ast_hash": "b5337d43c386a559bafb54f447242602",
+    "mtime": 1798234512.9283779,
+    "seen": 1798234628.85802,
+    "ast_hash": "1d059f0a2ca2e915a6c1b65a57fb6c50",
     "semantic_hash": ""
   },
   "docs/wireframes.md": {
@@ -432,9 +432,9 @@
     "semantic_hash": "e9f794876d725a7d044d809b6f470d76"
   },
   "packages/core/src/index.ts": {
-    "mtime": 1798232443.3845592,
-    "seen": 1798233441.1318872,
-    "ast_hash": "b56ebff0ba0f56d17a18ea78ce5bf487",
+    "mtime": 1798233784.3068795,
+    "seen": 1798234628.844955,
+    "ast_hash": "7bd691c8869561c9adc2f9dfeee60a51",
     "semantic_hash": ""
   },
   "packages/core/tsconfig.json": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "apps/api/prisma/seed.ts": {
-    "mtime": 1798232625.655615,
-    "seen": 1798233441.054562,
-    "ast_hash": "374db84ac325334656c388302934168b",
+    "mtime": 1798234317.8555923,
+    "seen": 1798234628.767103,
+    "ast_hash": "a0a59e94361b174aebd00e04831aabdc",
     "semantic_hash": ""
   },
   "apps/api/scripts/dev-token.ts": {
@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1798232443.3849316,
-    "seen": 1798233441.133943,
-    "ast_hash": "314c21deb37a6f9468a667a24326fa9c",
+    "mtime": 1798233784.3070457,
+    "seen": 1798234628.847051,
+    "ast_hash": "c8e2bcabde5670d50ae460648fbc5e06",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -1578,9 +1578,9 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/matrix.json": {
-    "mtime": 1798233329.974043,
-    "seen": 1798233441.135746,
-    "ast_hash": "9f73f17ab29ff53f49b82ad4fde17d6f",
+    "mtime": 1798234513.5618508,
+    "seen": 1798234628.848863,
+    "ast_hash": "1b671e812211d38339faf4b92d3756af",
     "semantic_hash": ""
   },
   "packages/policy/src/resources.ts": {
@@ -1830,9 +1830,9 @@
     "semantic_hash": ""
   },
   "packages/policy/src/golden/transitions-rows-b.ts": {
-    "mtime": 1798130856.1335962,
-    "seen": 1798232190.5904279,
-    "ast_hash": "2fb96d13b71f7314ee32e1af26a4a8d3",
+    "mtime": 1798234128.5487719,
+    "seen": 1798234628.8490298,
+    "ast_hash": "2ed0de467db0deb54653f0fcab7c6d48",
     "semantic_hash": ""
   },
   "packages/policy/src/golden/transitions-types.ts": {
@@ -2166,8 +2166,8 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/capabilities.json": {
-    "mtime": 1798233329.9764407,
-    "seen": 1798233441.135745,
+    "mtime": 1798234513.5635927,
+    "seen": 1798234628.848862,
     "ast_hash": "0d51876d5dd48b9bcce97b7f613018ae",
     "semantic_hash": ""
   },
@@ -13944,9 +13944,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/push-templates.ts": {
-    "mtime": 1798232625.6141121,
-    "seen": 1798233441.134418,
-    "ast_hash": "ea1528506e0ca69c1c9c5ecba0ffe192",
+    "mtime": 1798234128.5470943,
+    "seen": 1798234628.8475342,
+    "ast_hash": "29e7ecd5944ba4c13cf2ca40fa5a6995",
     "semantic_hash": ""
   },
   "docs/engineering/push-notifications.md": {
@@ -13968,9 +13968,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/push/push-href.ts": {
-    "mtime": 1798232625.6143966,
-    "seen": 1798233441.103605,
-    "ast_hash": "e6f7503caedd38252181f1b6ccad6c0b",
+    "mtime": 1798234386.0954754,
+    "seen": 1798234628.8162,
+    "ast_hash": "5300fb131c2c7c585a73187e80f948f6",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/push/push-offer-card.tsx": {
@@ -14106,9 +14106,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/staff-notices.format.ts": {
-    "mtime": 1798233045.8444216,
-    "seen": 1798233441.103741,
-    "ast_hash": "b5040e73a5233c5f5da600fab56f434c",
+    "mtime": 1798234386.095396,
+    "seen": 1798234628.816336,
+    "ast_hash": "08f4cfbe9776de0921a5cf90c45ef4d3",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/use-unread-notices.ts": {
@@ -14160,9 +14160,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/staff-notices.ts": {
-    "mtime": 1798232625.6140196,
-    "seen": 1798233441.1347258,
-    "ast_hash": "107443aba70357db9ea406225eb22f16",
+    "mtime": 1798234386.0951846,
+    "seen": 1798234628.847853,
+    "ast_hash": "cb4f3e6da5eb9bfb319390d3d5d3f5bb",
     "semantic_hash": ""
   },
   "apps/api/src/common/error-tracking/error-tracker.provider.ts": {
@@ -18240,9 +18240,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/change-reviews/touched-work.service.ts": {
-    "mtime": 1798232542.8565762,
-    "seen": 1798233441.059296,
-    "ast_hash": "876092e71f9ddc358e9c7d232a8471e3",
+    "mtime": 1798234106.8838384,
+    "seen": 1798234628.771924,
+    "ast_hash": "ded5c7eb95aa19039c9734589f2534f8",
     "semantic_hash": ""
   },
   "apps/api/src/modules/changes/changes.module.ts": {
@@ -19062,9 +19062,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/projects/wedding-hotels.service.ts": {
-    "mtime": 1798232540.3815248,
-    "seen": 1798233441.0740402,
-    "ast_hash": "9f45f6c2a95202069ae55250535f149b",
+    "mtime": 1798234106.8842597,
+    "seen": 1798234628.786604,
+    "ast_hash": "0dccd71df8a91bdc0b057c0bd1f36a63",
     "semantic_hash": ""
   },
   "apps/api/src/modules/projects/wedding-lists.repository.ts": {
@@ -19098,9 +19098,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/projects/wedding-places.view.ts": {
-    "mtime": 1798232540.3819761,
-    "seen": 1798233441.074133,
-    "ast_hash": "d27c6c11460989c52ba50585273c7c4b",
+    "mtime": 1798234106.8841314,
+    "seen": 1798234628.786695,
+    "ast_hash": "77839e05c6865cbdc40076a43957750b",
     "semantic_hash": ""
   },
   "apps/api/src/modules/projects/wedding-projects.controller.ts": {
@@ -20412,9 +20412,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/wedding-fixtures.ts": {
-    "mtime": 1798232625.6145601,
-    "seen": 1798233441.0790982,
-    "ast_hash": "a059b2b0866a02e80e51be6f8285372a",
+    "mtime": 1798234234.6851184,
+    "seen": 1798234628.7916749,
+    "ast_hash": "678b49e0bab74c127122be5072331b6b",
     "semantic_hash": ""
   },
   "apps/api/test/weddings-suite.ts": {
@@ -20880,9 +20880,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/wedding-message-names.ts": {
-    "mtime": 1798232625.6143193,
-    "seen": 1798233441.086848,
-    "ast_hash": "35fcb972ce2182c2a35859dbf182bdf9",
+    "mtime": 1798234128.547757,
+    "seen": 1798234628.799468,
+    "ast_hash": "784a656c9f0c8bb77393d8500927a1e4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/approvals/approvals-screen.tsx": {
@@ -26022,9 +26022,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/staff-notice.ts": {
-    "mtime": 1798232625.6139283,
-    "seen": 1798233441.134725,
-    "ast_hash": "a92d215c55c6d3fc7d5cdfc475773b26",
+    "mtime": 1798234106.8833907,
+    "seen": 1798234628.847853,
+    "ast_hash": "a768311f513e5de8e2b70bca0f3e759e",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/task-notices.ts": {
@@ -27462,9 +27462,9 @@
     "semantic_hash": ""
   },
   "docs/planning/phase-3-plan.md": {
-    "mtime": 1798233299.9102752,
-    "seen": 1798233441.1445298,
-    "ast_hash": "eb4dd5a3841f47fa7eb3d0e34c3cb635",
+    "mtime": 1798234512.9287605,
+    "seen": 1798234628.857673,
+    "ast_hash": "a45a71525e05ca40576544c3b217d83a",
     "semantic_hash": ""
   },
   "apps/mobile/src/areas/team/wedding-menu.ts": {
@@ -28824,9 +28824,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/notification/wedding-staff-topics.ts": {
-    "mtime": 1798232625.614243,
-    "seen": 1798233441.1320472,
-    "ast_hash": "a6306039d8e01403eb1acf2647386fca",
+    "mtime": 1798234128.5473425,
+    "seen": 1798234628.8451142,
+    "ast_hash": "b40a19a2b296429c33bcbee77b94bbea",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/guest-help.ts": {
@@ -28842,9 +28842,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/guest-notices.ts": {
-    "mtime": 1798232625.613821,
-    "seen": 1798233441.133148,
-    "ast_hash": "af8f967f991ea00f8329830396d1486b",
+    "mtime": 1798234106.8831718,
+    "seen": 1798234628.846247,
+    "ast_hash": "f2711d50263920f38865f396600553cf",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/rsvp-refusals.ts": {
@@ -30990,9 +30990,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/db/wedding-rooms.ts": {
-    "mtime": 1798232541.3615484,
-    "seen": 1798233441.0555992,
-    "ast_hash": "65453516feae3cfb2768ce2684656458",
+    "mtime": 1798234106.8839593,
+    "seen": 1798234628.7681658,
+    "ast_hash": "4c6532f1c6d7f4924ad13e281c4d3e19",
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-blocks.controller.ts": {
@@ -31002,15 +31002,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-blocks.repository.ts": {
-    "mtime": 1798232540.3157547,
-    "seen": 1798233441.074697,
-    "ast_hash": "385d8463386e8468309528e207158064",
+    "mtime": 1798234106.8823714,
+    "seen": 1798234628.787272,
+    "ast_hash": "98b0256027cc1e3b622a213ad7f01f1b",
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-blocks.service.ts": {
-    "mtime": 1798232547.7332437,
-    "seen": 1798233441.074698,
-    "ast_hash": "d73fd7af5c4d82d511ffee5dae157ccc",
+    "mtime": 1798234106.882638,
+    "seen": 1798234628.787273,
+    "ast_hash": "fd6002b746bfed0832a27ba39cb71391",
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-blocks.view.ts": {
@@ -31020,9 +31020,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-keys.ts": {
-    "mtime": 1798232540.3130605,
-    "seen": 1798233441.0747,
-    "ast_hash": "a14b6aa9afe8af049e1590fa8936563d",
+    "mtime": 1798233919.0446696,
+    "seen": 1798234628.787293,
+    "ast_hash": "05f315d792dde6c036c82ca4829f99d7",
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/room-rates.service.ts": {
@@ -31038,9 +31038,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/rooms/rooms.module.ts": {
-    "mtime": 1798232540.3534489,
-    "seen": 1798233441.074702,
-    "ast_hash": "5ed131a09138f421e95e4476ac1306f9",
+    "mtime": 1798234106.8827362,
+    "seen": 1798234628.787331,
+    "ast_hash": "bf4b70161f7fc252daa7f71812c4323a",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/weddings/[projectId]/rooms.tsx": {
@@ -31137,6 +31137,114 @@
     "mtime": 1798233329.8082414,
     "seen": 1798233441.136024,
     "ast_hash": "af04b9b1fcd9ce9f32ccea11d0e21771",
+    "semantic_hash": ""
+  },
+  "apps/api/prisma/seed-wedding-rooming.ts": {
+    "mtime": 1798234317.842654,
+    "seen": 1798234628.7669802,
+    "ast_hash": "09df5c6b69bbe2612b5f87e398d500d9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/household-rooms.repository.ts": {
+    "mtime": 1798234075.4801598,
+    "seen": 1798234628.787244,
+    "ast_hash": "5f4bdbc7fd46a86e33aae815bb9fb0c0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/household-rooms.service.ts": {
+    "mtime": 1798234075.485201,
+    "seen": 1798234628.787245,
+    "ast_hash": "fca22227c7ddc6470289e3ad21c68099",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/room-changes.service.ts": {
+    "mtime": 1798234132.988173,
+    "seen": 1798234628.787245,
+    "ast_hash": "ec698b7f3c5c3ceb4bfe4edd8ae0b0b0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/room-cover.service.ts": {
+    "mtime": 1798233919.0514414,
+    "seen": 1798234628.787246,
+    "ast_hash": "bef146da71932419460e438882330592",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/room-drops.repository.ts": {
+    "mtime": 1798234075.48694,
+    "seen": 1798234628.7872472,
+    "ast_hash": "c77b0e0c03a1d5a6c9c39416a9627bc7",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/room-drops.service.ts": {
+    "mtime": 1798234075.4886537,
+    "seen": 1798234628.7872481,
+    "ast_hash": "6b42252154d131ab2c99dd644d06bb73",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/room-people.service.ts": {
+    "mtime": 1798234552.1037984,
+    "seen": 1798234628.7872481,
+    "ast_hash": "3df065382461e74045eef09abdcf390c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/rooming-notices.ts": {
+    "mtime": 1798233919.053063,
+    "seen": 1798234628.7872488,
+    "ast_hash": "78e8209af0a476551fd2f584e219db95",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/rooming.controller.ts": {
+    "mtime": 1798234075.4902947,
+    "seen": 1798234628.7872488,
+    "ast_hash": "0376b44c7514e0731a982ef5e762c91a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/rooming.repository.ts": {
+    "mtime": 1798234552.4178123,
+    "seen": 1798234628.7872498,
+    "ast_hash": "aff929b2e7b5db609caeba49dfc117d7",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/rooming.service.ts": {
+    "mtime": 1798234006.247714,
+    "seen": 1798234628.787251,
+    "ast_hash": "c498dfccf6a404c9eff36107da393b09",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/rooming.view.ts": {
+    "mtime": 1798233919.0498369,
+    "seen": 1798234628.787251,
+    "ast_hash": "1481f2eb74badadfa9d8674e177a75d2",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/board/roomless-homes.ts": {
+    "mtime": 1798234075.4818747,
+    "seen": 1798234628.787252,
+    "ast_hash": "330e22c61bc631720c179bbb6ee0d96c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/rooms/room-kinds.service.ts": {
+    "mtime": 1798233919.0464115,
+    "seen": 1798234628.787294,
+    "ast_hash": "a5a96b72a72c202d68e2304acf590e46",
+    "semantic_hash": ""
+  },
+  "apps/api/test/rooming-suite.ts": {
+    "mtime": 1798234257.6944942,
+    "seen": 1798234628.791517,
+    "ast_hash": "ab137282ea95183cb65bccb1a389cb87",
+    "semantic_hash": ""
+  },
+  "packages/core/src/room-cover.ts": {
+    "mtime": 1798233784.2792852,
+    "seen": 1798234628.845216,
+    "ast_hash": "11d8d9f60ca8de7b45d614127741ee24",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/rooming.ts": {
+    "mtime": 1798234106.8821235,
+    "seen": 1798234628.847669,
+    "ast_hash": "b5563c85d850c6fcf79b23cb99ac8275",
     "semantic_hash": ""
   }
 }

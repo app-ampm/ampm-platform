@@ -105,7 +105,7 @@ describe("Guests in a large change (e2e)", () => {
     expect(await looks()).toEqual(["Menu: Sangeet dinner", "Menu: Brunch buffet"]);
   });
 
-  it("asks whoever held rooms to look at those the hotel still keeps", async () => {
+  it("asks whoever held rooms to look at those the hotel still keeps, and whoever gave them out at those", async () => {
     const { suite } = changes;
     const { id: hotelId, name } = await suite.prisma.hotel.findUniqueOrThrow({
       where: { slug: LAKE },
@@ -132,9 +132,14 @@ describe("Guests in a large change (e2e)", () => {
     await hold(12);
     const back = await hold(4);
     await suite.call(HT, "patch", `${at}/room-blocks/${back}`, { roomsGivenBack: 4 });
+    const empty = { ...nights, wing: null, floor: null, keptFor: null, notes: null, extraBeds: 0 };
+    const two = { ...empty, categoryId, numbers: ["1", "2"], isStepFree: false, isApart: false };
+    expect((await suite.call(SA, "post", `${at}/rooms`, two)).status).toBe(201);
 
     await changes.edit(projectId, { dateTo: `${YEAR}-11-27` }, "", SA);
     const look = await changes.look(projectId, await newest(), await suite.userId(HT));
     expect(look.steps.map((step) => step.title)).toEqual([`Rooms: 12 at ${name}`]);
+    const theirs = await changes.look(projectId, await newest(), await suite.userId(SA));
+    expect(theirs.steps.map((step) => step.title)).toContain("Rooming: 2 rooms given out");
   });
 });

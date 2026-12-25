@@ -33,6 +33,7 @@ import { seedWeddingInvitations } from "./seed-wedding-invitations.js";
 import { seedWeddingMenus } from "./seed-wedding-menus.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
 import { seedWeddingRequests } from "./seed-wedding-requests.js";
+import { seedWeddingRooming } from "./seed-wedding-rooming.js";
 import { seedWeddingRooms } from "./seed-wedding-rooms.js";
 import { seedWeddingTasks } from "./seed-wedding-tasks.js";
 import { seedWeddingVendorDelivery } from "./seed-wedding-vendor-delivery.js";
@@ -221,6 +222,7 @@ async function main(): Promise<void> {
   await seedWeddingMenus(prisma, wedding);
   await seedGivenNumbers(prisma, wedding);
   await seedWeddingRooms(prisma, wedding);
+  await seedWeddingRooming(prisma, wedding);
   await seedWeddingPapers(prisma, wedding);
   await seedWeddingTasks(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).

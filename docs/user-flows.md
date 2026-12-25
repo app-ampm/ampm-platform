@@ -487,7 +487,7 @@ flowchart TD
         b3["Told a few days before the rest go back, then gives back what nobody needs"]
     end
     subgraph rooming ["Hospitality and RSVP (TW-55, TW-56)"]
-        r1["Rooming list from attending guests: allocations and occupants"]
+        r1["Homes that come and have no room yet: put in one, by hand"]
         r2("room_allocations: proposed then confirmed")
         r3["Travel segments from guest submissions or calls"]
         r4["Plan vehicles and transfers, assign passengers"]
@@ -499,8 +499,8 @@ flowchart TD
     end
     subgraph sys ["System"]
         y1{"Within blocked minus released?"}
-        y2["Refuse or flag ad hoc room"]
-        y3["Attendance change flags affected allocations and transfers"]
+        y2["Refused, unless the room is marked as booked apart"]
+        y3["A changed reply flags the room, and hospitality hears it once"]
         y4["Notify hospitality and RSVP of room or transfer changes"]
     end
     b1 --> b2 --> b3
@@ -516,7 +516,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| room_blocks: requested → held → contracted, in any order, with how many went back beside it (D-382); room_allocations: requested → proposed → confirmed → checked_in → checked_out, or cancelled; travel_segments: planned → confirmed → arrived, delayed, cancelled; transfers: planned → assigned → en_route → completed | Allocation confirmed (guest, optional); room or transfer changes (HL, RG); rooms that go back soon (HT, and whoever runs the wedding, once for each deadline); flight delays (HL) | Allocations without a block are allowed but flagged (data-model §13). Occupants never exceed the category occupancy. The hotel rooming list export carries names, dates and category only and is audited (permission-matrix §5.16). Identity documents are viewed at check-in only by staff with the explicit grant (P-5). | TW-55, TW-56, TW-57, GR-05, CP-32 |
+| room_blocks: requested → held → contracted, in any order, with how many went back beside it (D-382); room_allocations: requested → proposed → confirmed → checked_in → checked_out, or cancelled; travel_segments: planned → confirmed → arrived, delayed, cancelled; transfers: planned → assigned → en_route → completed | Somebody with a room no longer comes, or a confirmed room was changed (HL, D-383); transfer changes (HL, RG); rooms that go back soon (HT, and whoever runs the wedding, once for each deadline); flight delays (HL) | No more rooms of a kind on any night than are held, but for one marked as booked apart, and rooms on the board are not given back (data-model §13). A bed for everybody but an infant, and one room a night for each. AMPM places people; nothing is filled in by itself (Q19). The hotel rooming list export carries names, dates and category only and is audited (permission-matrix §5.16). Identity documents are viewed at check-in only by staff with the explicit grant (P-5). | TW-55, TW-56, TW-57, GR-05, CP-32 |
 
 ---
 

@@ -132,7 +132,7 @@ Tables: `room_blocks`, `room_allocations`, `room_allocation_occupants`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | 5a, built | Rooms held by hotel, category and dates, with the release deadline, on a page "Rooms" of the wedding. AMPM's own rate stays apart. The team is told a week before rooms go back, a hotel with rooms held stays on the wedding, and a change of dates or main hotel has them looked at again. (TW-55; D-382) | AC-36.1 for rooms |
-| 5b | Who sleeps where in the API: beds, dates and the number held are checked. A changed reply flags the room and tells hospitality once. | AC-11.2 |
+| 5b, built | Who sleeps where in the API: beds, nights and the number held are checked, and a room can be kept back or booked apart. Hospitality confirms, and a later change by somebody else asks it again. A changed reply flags the room and tells hospitality once. Homes that have no room yet are listed, with what they wish. (D-383) | AC-11.2 |
 | 5c | The rooming board. The team places people; the app never does it for them (Q19). (TW-55) | |
 | 5d | The rooming list for the hotel, with names, dates and room category only, and a room summary for the family. | AC-30.4 |
 

@@ -49,8 +49,8 @@ export class RoomBlocksRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** What the wedding's hotels hold for it, by the first night. */
-  list(projectId: string): Promise<RoomBlockRow[]> {
-    return this.prisma.roomBlock.findMany({
+  list(projectId: string, tx: Tx = this.prisma): Promise<RoomBlockRow[]> {
+    return tx.roomBlock.findMany({
       where: { projectId, deletedAt: null },
       orderBy: [{ dateFrom: "asc" }, { category: { name: "asc" } }, { id: "asc" }],
       select: BLOCK,

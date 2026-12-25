@@ -26,4 +26,10 @@ export const GUEST_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "rooms",
     "beside",
   ),
+  "rooms.look_again": say(
+    "Rooms need another look",
+    "Somebody with a room no longer comes, or a confirmed room was changed. Open the rooms to put it right.",
+    "rooming",
+    "beside",
+  ),
 };
