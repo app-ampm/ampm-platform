@@ -222,11 +222,23 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await removeTestRequests(prisma, { project });
   await removeTestVendorOptions(prisma, prefix);
   await prisma.projectMember.deleteMany({ where: { project } });
+  await removeTestGuests(prisma, project);
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });
   await prisma.projectHotel.deleteMany({ where: { project } });
   await prisma.externalVenue.deleteMany({ where: { project } });
   await prisma.weddingProject.deleteMany({ where: project });
+}
+
+/** Removes whom these weddings invite, with what each answered: before the functions they were asked to. */
+export async function removeTestGuests(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  await prisma.guestFunctionAttendance.deleteMany({ where: { guest: { project } } });
+  await prisma.guest.deleteMany({ where: { project } });
+  await prisma.familyGroup.deleteMany({ where: { project } });
+  await prisma.weddingGuestSettings.deleteMany({ where: { project } });
 }
 
 /** The files kept with these weddings, and those their families were given of them. */

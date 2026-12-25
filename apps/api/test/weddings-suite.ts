@@ -7,6 +7,7 @@ import { startApi } from "./start-api.js";
 import {
   removeTestApprovals,
   removeTestBudgets,
+  removeTestGuests,
   removeTestRequests,
   removeTestTasks,
   removeTestVendors,
@@ -122,6 +123,8 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
       data: { primaryServiceAgreementId: null },
     });
     await prisma.serviceAgreement.deleteMany({ where: { accountId } });
+    // A household may name whichever of the family asked for it.
+    await removeTestGuests(prisma, { accountId });
     await prisma.accountContact.deleteMany({ where: { accountId } });
     // What a vendor said of its days names who heard it.
     await removeTestVendors(prisma, tag);

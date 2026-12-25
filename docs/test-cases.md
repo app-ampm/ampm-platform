@@ -842,8 +842,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** GU; CV; RG (a).
 - **Steps.** Submit with an attending member lacking a dietary preference; then with allergies text; fetch the guest as CV and in the RG export.
-- **Expected.** 400 naming the member's dietary field; after success, `allergies_text` stored; absent from the CV response and from the export file; present for RG, HL, PM (a) and CO.
-- **References.** GR-04; permission-matrix §4 SENSITIVE-GUEST; P-10.
+- **Expected.** 400 naming the member's dietary field; after success, `allergies_text` stored; absent from the CV response and from the export file; present for RG, HL, PM (a) and SA. No client reads them (Q7).
+- **References.** GR-04; permission-matrix §4 SENSITIVE-GUEST; P-10; D-354. Who reads and writes them is automated in `apps/api/test/guest-private.e2e-spec.ts`; the guest's own form comes with slice 2b, the export with 3d.
 
 #### AC-10.8 Concurrent submissions for one household
 - **Type and priority.** API integration, P2, Phase 3, automated.
@@ -1295,13 +1295,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Steps.** List 1,200 guests with a sort; walk every page; insert a guest mid-walk.
 - **Expected.** 50 per page; no duplicates or gaps across pages (keyset pagination); total count correct.
-- **References.** TW-50; W-11 (Q15).
+- **References.** TW-50; W-11 (Q15); D-354. Automated in `apps/api/test/guest-list.e2e-spec.ts`, in both orders, with guests added and taken off meanwhile, the one a page ended on among them.
 
 #### AC-23.2 Filters combine correctly
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Filter guests by side, tier, function and attendance status together.
 - **Expected.** Result equals the SQL intersection on the seed.
-- **References.** TW-50, CP-31.
+- **References.** TW-50, CP-31; D-354. Automated in `apps/api/test/guest-list.e2e-spec.ts`; the family's own numbers (CP-31) come with slice 3d.
 
 #### AC-23.3 Bulk operations
 - **Type and priority.** API integration, P1, Phase 3, automated.

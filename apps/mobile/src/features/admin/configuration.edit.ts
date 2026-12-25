@@ -1,4 +1,10 @@
-import { CONFIG_REGISTRY, isConfigKey, TEAM_LOOK_FEATURE, TEAM_LOOK_TRIAL } from "@ampm/core";
+import {
+  CONFIG_REGISTRY,
+  GUESTS_FEATURE,
+  isConfigKey,
+  TEAM_LOOK_FEATURE,
+  TEAM_LOOK_TRIAL,
+} from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
 import { CONFIG_EDIT_FIELDS } from "./configuration.fields";
@@ -50,6 +56,7 @@ export function configEditFields(key: string): readonly ConfigEditField[] {
 /** The options whose stored name says too little. */
 const OPTION_WORDS: Readonly<Record<string, string>> = {
   test_only: "Only in tests",
+  [GUESTS_FEATURE]: "Guest lists",
   [TEAM_LOOK_TRIAL]: "New menu for Super Admins",
   [TEAM_LOOK_FEATURE]: "New menu for the whole team",
 };

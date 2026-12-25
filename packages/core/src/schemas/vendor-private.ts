@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { normaliseHotelPhone } from "../hotel-phone";
-import { isoDateTime, optionalText, storableText } from "./common";
+import { isoDateTime, optionalText } from "./common";
+import { optionalEmail, optionalPhone } from "./contact-fields";
 
 /*
  * The three parts of a vendor few people read (permission-matrix §5.8, AC-08.5, D-328). Each has a permission, a
@@ -23,26 +23,13 @@ export const vendorContact = z
   .strict();
 export type VendorContact = z.infer<typeof vendorContact>;
 
-/** A landline or a mobile, as a hotel contact's is stored (E.164, India by default). */
-const vendorPhone = storableText()
-  .max(255)
-  .nullable()
-  .transform((text, ctx) => {
-    if (text === null || text === "") return null;
-    const phone = normaliseHotelPhone(text);
-    if (phone !== null) return phone;
-    ctx.addIssue({ code: "custom", message: VENDOR_PHONE_REFUSAL });
-    return z.NEVER;
-  });
-
-const vendorEmail = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? null : value),
-  z.string().trim().toLowerCase().pipe(z.email(VENDOR_EMAIL_REFUSAL).max(255)).nullable(),
-);
-
 /** The whole of a vendor's contact, as the form sends it: what is left empty is cleared. */
 export const vendorContactRequest = z
-  .object({ contactName: optionalText(255), phone: vendorPhone, email: vendorEmail })
+  .object({
+    contactName: optionalText(255),
+    phone: optionalPhone(VENDOR_PHONE_REFUSAL),
+    email: optionalEmail(VENDOR_EMAIL_REFUSAL),
+  })
   .strict();
 export type VendorContactRequest = z.infer<typeof vendorContactRequest>;
 

@@ -22,47 +22,47 @@ interface Golden {
 }
 
 const GOLDEN: readonly Golden[] = [
-  { line: 660, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
-  { line: 661, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
-  { line: 662, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
-  { line: 663, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
+  { line: 661, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
+  { line: 662, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
+  { line: 663, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
+  { line: 664, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
   {
-    line: 664,
+    line: 665,
     key: "consultancy.proposals.read_internal_amount",
     allowed: ["SA", "HT", "PM", "FA"],
   },
   // §10 names PM for the scoped key; SA holds the unscoped one (§5.5 line 202).
-  { line: 665, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
+  { line: 666, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
   // The scope suffix does not change the row: lines 642 and 643 decide alike (§5.7 line 222; HT
   // and VC hold it for their side's lines only).
-  { line: 666, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
-  { line: 667, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
+  { line: 667, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
+  { line: 668, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
   // §5.7 line 224 also gives PM "R (a)", which §10's holder list leaves out.
-  { line: 668, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
-  { line: 669, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
+  { line: 669, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
+  { line: 670, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
   {
-    line: 670,
+    line: 671,
     key: "guests.identity_documents.read:assigned",
     allowed: ["RG", "HL"],
     facts: { checks: ["check_in"] },
     grant: true,
   },
   {
-    line: 671,
+    line: 672,
     key: "guests.identity_documents.read",
     allowed: ["SA"],
     facts: { checks: ["break_glass"] },
   },
-  { line: 672, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
+  { line: 673, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
   // §10 still names PM; §5.6 line 213 (Q10) leaves the authorisation to SA alone (AC-13.2).
-  { line: 673, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
+  { line: 674, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
   {
-    line: 674,
+    line: 675,
     key: "projects.close:assigned",
     allowed: ["SA", "PM"],
     facts: { checks: ["closure_ready"] },
   },
-  { line: 675, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
+  { line: 676, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
 ];
 
 function member(role: StaffRole, golden: Golden): PolicyPrincipal {
@@ -78,7 +78,7 @@ function allowedRoles(golden: Golden): StaffRole[] {
 }
 
 describe("§10 permission keys as the document spells them", () => {
-  it("§10 lines 660-675: the golden table has every key of the document, in order", () => {
+  it("§10 lines 661-676: the golden table has every key of the document, in order", () => {
     const document = documentTableRows("## 10.", "## 11.");
     expect(GOLDEN.map((golden) => [golden.line, `\`${golden.key}\``])).toEqual(
       document.map((row) => [row.line, row.cells[0]]),

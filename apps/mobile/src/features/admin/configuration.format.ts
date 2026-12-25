@@ -96,6 +96,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How far a wedding’s budget moves before everyone it touches is asked to look again, how long they have, and when only a Super Admin decides. A new date or place always counts.",
   },
+  "guests.tiers": {
+    label: "Groups of guests",
+    description:
+      "The groups a wedding’s households are sorted into. A household keeps the one it was given.",
+  },
   "vendors.availability": {
     label: "When a vendor’s dates are old",
     description:

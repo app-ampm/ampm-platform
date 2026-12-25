@@ -1864,6 +1864,8 @@ erDiagram
     invitations ||--o{ invitation_recipients : addressed_to
     invitation_versions ||--o{ invitation_recipients : sent_as
     wedding_projects ||--o{ family_groups : invites
+    wedding_projects ||--o| wedding_guest_settings : asks_by
+    account_contacts |o--o{ family_groups : asked_for
     family_groups ||--o{ invitation_recipients : receives
     family_groups ||--o{ guests : includes
     family_groups ||--o{ rsvp_tokens : accessed_via
@@ -1918,12 +1920,12 @@ erDiagram
         uuid id PK
         uuid project_id FK
         string name "e.g. Mehta family, Mumbai"
-        string side "enum partner_a / partner_b / both / other"
-        string tier "configurable, e.g. VIP, family, friends"
-        uuid primary_guest_id FK
-        uuid invited_by_contact_id FK "the account contact who added them"
+        string side "enum bride / groom / both / other"
+        string tier "one of configuration guests.tiers, by its name on the day it was chosen"
+        string language "enum en / hi"
+        uuid invited_by_contact_id FK "who of the family asked for them"
         int max_additional_guests "default 0 (A-7)"
-        string source "enum client_list / ampm_entry / import"
+        string source "enum client_list / ampm_entry / self_added / import"
         text internal_notes "RESTRICTED"
     }
     guests {
@@ -1931,10 +1933,11 @@ erDiagram
         uuid project_id FK
         uuid family_group_id FK
         string salutation
-        string first_name "CLIENT"
-        string last_name "CLIENT"
+        string first_name
+        string last_name
         string relation_to_couple
         string age_band "enum adult / child / infant"
+        int age "a child's alone, 1 to 17"
         string email
         string phone
         string whatsapp_number
@@ -1947,11 +1950,12 @@ erDiagram
         text special_requests
         string status "enum draft / invited / confirmed / removed"
         string source "enum client_list / ampm_entry / self_added / import"
-        string identification_status "enum not_needed / pending / matched / review (self-identification on side or wedding links, Q7)"
+        string identification_status "enum not_needed / pending / matched / review (self-identification on side or wedding links, Q7); with the links, slice 2a"
         text internal_notes "RESTRICTED"
     }
     guest_function_attendance {
         uuid id PK
+        uuid project_id FK "with both ids, so a guest is asked only to their own wedding's functions"
         uuid guest_id FK
         uuid function_id FK
         bool is_invited
@@ -1959,6 +1963,15 @@ erDiagram
         datetime responded_at
         string response_source "enum self_service / ampm_call / client / import"
         uuid updated_by FK
+    }
+    wedding_guest_settings {
+        uuid id PK
+        uuid project_id FK "unique"
+        date reply_by "the last day to answer"
+        string rsvp_phone "whom a guest rings"
+        string rsvp_hours "when somebody answers"
+        bool asks_travel "default false"
+        bool asks_rooms "default false"
     }
     rsvp_tokens {
         uuid id PK
@@ -2004,10 +2017,11 @@ erDiagram
 Notes:
 
 - **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. `invitation_recipients` and `rsvp_tokens` come with the sending (Phase 3).
+- **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a.
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
 - **One token per family group** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
-- **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the client owner, never in exports by default (SPEC §9).
+- **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.
 
 ---
@@ -2617,6 +2631,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | family_groups | J | 3 | Invited households | internal_notes |
 | guests | J | 3 | One row per person | allergies_text, accessibility_needs, internal_notes |
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
+| wedding_guest_settings | J | 3 | How one wedding asks its guests | — |
 | rsvp_tokens, rsvp_responses | J | 3 | Tokenised links and submission log | token_hash |
 | guest_support_requests | J | 3 | Guest tickets | — |
 | room_blocks | K | 3 | Rooms held per hotel, category, dates | internal_rate_amount |
@@ -2638,7 +2653,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 110 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 111 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 

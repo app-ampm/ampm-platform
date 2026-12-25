@@ -1,0 +1,258 @@
+# Phase 3 plan: guests, replies, rooms and travel
+
+**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started 25 December. Slice 1a is built; nothing is switched on.
+
+Phase 3 takes a wedding from "the family has approved the plan" to "AMPM knows who is coming, what they eat, where they sleep and when they land". Guests reply from a private link, without an account or a password.
+
+| | |
+|---|---|
+| Modules | 8, built one after another |
+| Slices | 31, one pull request each |
+| New tables | 22: the 19 in the data model and 3 it lacks |
+| Screens | 22: 9 for guests, 4 for the family, 9 for the team. One more, the team's menu page, has no board |
+| Flows | 7 (invitations and replies), 8 (rooms, travel and hospitality) |
+| Ends at | Gate G3: a sample wedding's guests invited, answered, housed, fed and met at the airport |
+
+The audit was taken on `main` at `08f9ffe4`, and the plan was brought up to date with `7b0e8496`. It read the design package, AMPM's own answers, the Festival Night boards and the code, and ran the real permission and status rules on guest cases. No tests were run and production was not looked at.
+
+## 1. Where it stands
+
+**Already built and reused**
+
+- Weddings, functions, hotels, people, approvals, tasks, requests, the calendar and reports (Phase 2, live and switched off).
+- The invitation's words and design, up to the family's yes (D-338). Sending was left for this phase.
+- The hotel form: a page opened from a private link, with hashed links, short sessions, rate limits, a robot check, safe uploads and a virus scan. The guest pages follow its pattern.
+- The hotel import (check first, then apply) and Excel files written by the server.
+- "Shown versions" and approvals, which menus will use as designs and invitations do.
+- Permission rows for guests, rooms, travel, menus and identity documents, and the plan entitlements for guests and menus.
+
+**Not built:** the tables, their API, all 22 screens, and anything that lets a guest reach the server.
+
+**What would go wrong if we only added tables and screens**
+
+| # | Found | Fixed in |
+|---|---|---|
+| 1 | Weddings have one switch. Turned on before this phase is finished, it would show half-built guest tools. | 1a |
+| 2 | A wedding has nowhere to keep its reply deadline, the RSVP team's phone and hours, or whether it asks about travel, rooms or identity documents. | 1a; identity documents in 7a |
+| 3 | The server cannot read an Excel file, and families' guest lists arrive as Excel. The reader in the code is for tests only. | 1d |
+| 4 | The audit log can name a hotel-form visitor but not a guest. | 2a |
+| 5 | A guest may not correct their own phone or email. The rule allows them attendance and food only, though the second guest page asks them to check their contact details. | 2b |
+| 6 | A message to a guest has no address. The sender looks people up among users, and guests are not users. | 3a |
+| 7 | No WhatsApp or text-message provider is connected. Only email is live. | 3a |
+| 8 | Nothing records a phone call to a guest, so "tried twice, call again tomorrow" has no home. | 3c |
+| 9 | Headcounts hang off a menu, so a function without a menu yet could have no numbers. | 4a |
+| 10 | The team has no screen for writing a menu: no wireframe and no board. | 4b |
+| 11 | Only room allocations have rules for who may move their status. Links, help requests, room blocks, travel, pickups, menus and sending have none. | each slice |
+| 12 | A confirmed room cannot go back to "proposed", even for a Super Admin. A mistake can only be cancelled and made again. | 5b |
+| 13 | A large change to the wedding does not know about guests, rooms, pickups or menus, so their owners would not be asked to look again. | 1a, 4a, 5a, 6c |
+| 14 | Nobody can be given the special permission to open identity documents. The rule asks for it; nothing sets it. | 7a |
+| 15 | The separate store planned for identity documents was on Amazon, which AMPM left (D-168). | 7a |
+| 16 | The apps and the website have English only, and the website has no translation layer at all. | 2c, 2f |
+
+Items 5, 12 and 14 were confirmed with the generated rules themselves. Items 5, 11 and 12 change `docs/permission-matrix.md`, so each goes in its slice with the regenerated matrix.
+
+## 2. The order, and why it differs from the build plan
+
+| # | Module | Slices | Tables | Screens |
+|---|---|---|---|---|
+| 1 | The guest list | 4 | 4 | 4 |
+| 2 | Replying from a link | 6 | 4 | 9 |
+| 3 | Sending, reminders and calls | 4 | 2 | 5 |
+| 4 | Menus and the numbers for the hotel | 4 | 4 | 1, and the team's menu page |
+| 5 | Rooms | 4 | 3 | 1 |
+| 6 | Travel and pickups | 4 | 4 | 2 |
+| 7 | Identity documents and one person's data | 3 | 1 | 0 |
+| 8 | End to end and gate G3 | 2 | 0 | 0 |
+
+The build plan puts rooms and travel straight after the guest pages, and leaves menus, reminders and the call list to the end. This plan changes that for three reasons:
+
+- **Sending comes before rooms.** Rooms and pickups depend on who is coming, and that is only known once links go out and people are chased.
+- **Menus come before rooms.** They need only the replies, and the hotel's kitchen asks for numbers early.
+- **Identity documents come last.** AMPM has not decided how long to keep them (R12), they need a store of their own, and a wedding can run without them.
+
+## 3. The modules
+
+Every slice follows the house order: contract, permission, table, API, hook, screen, tests.
+
+### Module 1 · The guest list
+
+*The RSVP team has every household, every person and the functions each is invited to.*
+Tables: `family_groups`, `guests`, `guest_function_attendance`, and a new one for the wedding's guest settings.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 1a, built | Households and guests in the API, with the wedding's guest settings and a switch of their own, off by default. Lists show only the weddings a person is on. (D-353, D-354) | AC-23.1, AC-23.2, the team's half of AC-10.7 |
+| 1b | The app's side of 1a: its hooks, and a Guests area with a wedding picker, the guest list and the household page. Invite many people to functions at once. (TW-50, TW-51) | AC-23.3 |
+| 1c | Headcount per function, and replies the team writes down after a call. The same numbers on the function, the wedding and the overview. (TW-52) | AC-10.2, AC-11.5, AC-11.6 |
+| 1d | Import from Excel or CSV: match the columns, check, then add. Possible duplicates are flagged, never merged. Aadhaar and other identity columns are left out. (TW-58) | AC-35.2 (rewritten), AC-35.3, AC-35.4 |
+
+### Module 2 · Replying from a link
+
+*A guest opens a link, finds their household and answers once, in English or Hindi.*
+Tables: `rsvp_tokens`, `rsvp_responses`, `guest_support_requests`, and a new one for guest sessions.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 2a | Links for a household, a side or the whole wedding, and the guest's short session. An exact match opens; a near match waits for the RSVP team and shows nothing. Links can be stopped and replaced. | AC-10.5, AC-10.6, AC-10.11, AC-10.12, AC-17.7 |
+| 2b | The reply itself: sent once, then locked, with an exact copy kept and the privacy wording's version. Extra people only within the household's allowance. Corrections become requests. | AC-10.1, AC-10.4, AC-10.7, AC-10.8, AC-10.13, AC-26.1, AC-27.1; AC-10.3 rewritten |
+| 2c | Guest pages: welcome, household, who is coming, and the page for a link that no longer works. A refresh keeps what was typed. (GR-01, GR-02, GR-03, GR-08) | AC-26.2 |
+| 2d | Guest pages: food, check and send, thank you with calendar and programme, and asking for a correction. (GR-04, GR-06, GR-07, GR-09) | |
+| 2e | Guest help for the team: corrections, near matches and questions, each with an owner. (TW-57) | AC-10.12, AC-10.13 on screen |
+| 2f | Hindi on the guest pages, and a full pass at three widths, with the keyboard and with a screen reader. | AC-16.1 to AC-16.4 for guests |
+
+### Module 3 · Sending, reminders and calls
+
+*Invitations go out, the quiet households are chased, and the family can see how it is going.*
+Tables: `invitation_recipients`, and a new one for calls.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 3a | Messages to guests in the API. Email goes out for real. For WhatsApp the team opens the message with its words and link ready and sends it by hand, until AMPM's provider is connected. Nothing is sent between 21:00 and 09:00. | AC-28.3, AC-34.4 |
+| 3b | Sending an approved invitation in batches, who got it and who did not, and the links page. (TW-41's sending part, TW-54) | |
+| 3c | Reminders by schedule, and the call list with each attempt and its result. (TW-53) | AC-10.10, AC-11.4 (rewritten) |
+| 3d | What the family sees: numbers and approved guest updates, read only. The RSVP report and its export. Guests in the sample wedding for the demo. (CP-31, CP-32, CP-33) | AC-30.1 to AC-30.3 for guests |
+
+### Module 4 · Menus and the numbers for the hotel
+
+*The family approves a menu, and the hotel gets a number everyone agrees on.*
+Tables: `menus`, `menu_versions`, `menu_items`, `menu_headcounts`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 4a | Menus in the API: versions, dishes, sharing and approval, and expected numbers by food choice for each function. | AC-11.1 |
+| 4b | The team's menu page for a function. It has no board, so it follows the design page's layout. | |
+| 4c | The family reads a menu, comments and approves it. (CP-34) | |
+| 4d | Numbers given to the hotel: fixed on the day they are given, with what has changed since, and a file to send. | AC-09.6; AC-11.1, the guaranteed count |
+
+### Module 5 · Rooms
+
+*Rooms held at each hotel, and who sleeps in which.*
+Tables: `room_blocks`, `room_allocations`, `room_allocation_occupants`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 5a | Rooms held by hotel, category and dates, with the release deadline. AMPM's own rate stays apart. | |
+| 5b | Who sleeps where in the API: beds, dates and the number held are checked. A changed reply flags the room and tells hospitality once. | AC-11.2 |
+| 5c | The rooming board. The team places people; the app never does it for them (Q19). (TW-55) | |
+| 5d | The rooming list for the hotel, with names, dates and room category only, and a room summary for the family. | AC-30.4 |
+
+### Module 6 · Travel and pickups
+
+*Who lands when, and which car meets them.*
+Tables: `travel_segments`, `vehicles`, `transfers`, `transfer_passengers`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 6a | Travel details in the API and on the team's travel page. (TW-56) | |
+| 6b | The guest's travel and room page, shown only when the wedding asks for it. (GR-05) | |
+| 6c | Vehicles and pickups. A cancelled arrival flags the seat and tells the coordinator. | AC-11.3 |
+| 6d | Today's arrivals, finding a guest and the passenger list, on the phone. | |
+
+### Module 7 · Identity documents and one person's data
+
+*Only where a hotel needs them, only for the people allowed, and never Aadhaar.*
+Table: `identity_documents`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 7a | An encrypted store with its own key, a permission given person by person, and every opening written to the audit log. | AC-10.9, AC-12.10 |
+| 7b | Asking for a document on the guest's page and showing it on the household page. | AC-10.9 on screen |
+| 7c | Everything held about one guest, as a file; erasing one guest while keeping the counts; and proposals to delete, which a Super Admin approves. | AC-27.2, AC-27.3 |
+
+### Module 8 · End to end and gate G3
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| 8a | The whole journey walked on phone, tablet and web with a sample wedding, and its faults fixed. | Flows 7 and 8 |
+| 8b | Gate G3 on a copy of its own: the test pack and 1,500 replies in an hour. | AC-34.2, the G3 pack, scenario 11 |
+
+**Not in Phase 3:** hotel check-in and check-out, check-in at the door of a function, working without a signal, departures, and lost and found. They are Phase 4. The arrivals and find-a-guest screens come without their check-in buttons until then.
+
+## 4. Running beside the live app
+
+- **What held weddings back is fixed.** A later hotel enquiry, saved hotel or agreement joins the wedding, and staff on no wedding can open the Inbox (D-347). Guests belong to a wedding, so they build on that.
+- **The team's new dashboard changes the same menu.** Its [plan](team-dashboard-plan.md) was passed on 25 December, and its new menu and light look are in the code behind their own switch (D-350, D-352). Until its last step a new team page goes on both menus' lists, `staff-area-list.ts` and `staff-place-list.ts`; Guests stands after Weddings. Slice 1a has no pages. From 1b on, pages are drawn in the light look.
+- **Two halves of the app.** Since D-349 a browser fetches only the clients' or the team's screens, and each section of them by itself (D-351), so each new page is added to its section's file under `apps/mobile/src/areas/` in its slice.
+- **Two switches.** Weddings keep theirs. Guest tools get their own, off by default, and it does nothing while weddings are off. AMPM can start using weddings before this phase is finished.
+- **The public page is the new risk.** Everything until now sits behind a sign-in, except the hotel form. The guest pages take that form's protections, and slices 2a, 2b and 7a each get a security review of their own.
+- **Real guests wait for the gate.** Only made-up people are used until G3 passes and AMPM approves the privacy wording.
+- **Migrations only add,** as in Phase 2.
+- **Launch work comes first.** A fix to the live app interrupts a slice, never the other way round.
+
+## 5. How long
+
+Phase 2's first 35 slices took about 32 hours from start to finish, measured from their commits: about 55 minutes each. At that pace 31 slices are about 28 hours of building. Plan on **three days of building, and four to five days with your reviews and AMPM's answers**.
+
+Two slices could run over: 2a, because it is open to the public, and 7a, because its store is new. The build plan's own size for this phase is 65 developer-days.
+
+Natural points to stop and look:
+
+| After | You can show AMPM |
+|---|---|
+| Module 1 | A family's Excel list turned into households and headcounts |
+| Module 2 | A guest replying from their own phone |
+| Module 3 | A batch sent, the quiet ones chased, and the family watching the numbers |
+| Module 5 | A rooming list ready for the hotel |
+
+## 6. Gaps in the design, and the answer this plan takes
+
+Each becomes a decision record in its slice, with `docs/data-model.md` or the matrix updated in the same pull request.
+
+| Slice | Gap | Proposed answer |
+|---|---|---|
+| 1a | The boards put Guests in the menu; the wireframes put it inside the wedding, which already has 13 tabs. | Its own area with a wedding picker, as the boards show. The wedding page links to it. |
+| 1a | The table keeps "adult, child or infant" but the household page shows a child's age. | Add an optional age, for children only. |
+| 1a | No language is kept for a household, so the page and messages cannot choose one. | Add it: English or Hindi, English if empty. |
+| 1c | The team can record "maybe"; the guest pages offer only yes and no. | Keep it so. "Maybe" is for the team, is never counted as coming, and stays on the call list. |
+| 1d | AC-35.2 has the family importing guests, but AMPM's answer (Q7) leaves that to the RSVP team. | The family sends the file; the team imports it. Rewrite the test. |
+| 1d | Reading Excel safely: a file can be crafted to exhaust the server. | A small reader of our own for values only, with limits on size, rows and unpacked size. |
+| 2a | A side link asks for a name and phone. The page must not confirm who is invited. | An exact match shows only the household's name and size, then asks "Is this you?". Anything else gets the same "we will confirm your invitation". |
+| 2a | A guest with an expired link can ask for a new one, but nothing can send it yet. | The request goes to the RSVP team, who send it. |
+| 2b | AC-10.3 and AC-11.4 have a guest changing a sent reply; AMPM's answer (Q7) forbids it. | Rewrite both. A second send is refused. A first reply after the deadline is accepted and the team is told. |
+| 2b | A guest's half-finished answers have nowhere to go. | Kept in the browser's tab until sent, never on the server. |
+| 2d | The guest page shows fewer food choices than the table holds. | Vegetarian, non-vegetarian and Jain for the guest; the full list for the team. |
+| 2f | The site's Hindi font is for greetings, not for reading. | Add a readable Hindi font on the guest pages only. |
+| 3d | "Approved guest updates" (AMPM's words) is not defined. | AMPM turns the family's view on for each wedding. From then on it is live. |
+| 3d | How much of a guest the family sees. | Household, side, names, functions and replies. No phone, food, allergies or notes. |
+| 3d | CP-32, one household for the family, has no board. | Opened from the guest list as a panel, not a page of its own. |
+| 4a | Headcounts belong to a menu version. | They belong to the function. A menu shows its function's numbers. |
+| 4a | The menu has no price for a plate. | Add one, for the team only, that can link to a budget line. |
+| 4c | The board shows Jain and nut-free counts; the wireframe keeps counts for the team. | The family sees dishes and their food marks, not the counts. |
+| 5b | The board shows wing, floor and "kept for the couple"; the table has none of them. | Wing and floor as text, and a mark for a room kept back. The room number stays optional. |
+| 5c | The board has a "Fill the rest for me" button; AMPM said allocation is not automatic (Q19). | Leave the button out. |
+| 5d | "Send to hotel" has no channel. | Download the file, then mark it as given, with who and when. |
+| 7a | The separate Amazon store does not exist. | An encrypted folder on AMPM's server with its own key, outside the ordinary files and never in an export. |
+| 7a | There is no backup of our own outside the server (D-139, D-177). | Say so to AMPM. Do not switch identity documents on for a real wedding until one exists. |
+| 7a | Where the special permission is kept. | On the wedding's team list, beside "can see finance". Only a Super Admin gives it. |
+
+## 7. What is needed from you and AMPM
+
+**Nothing blocks building.** Each open AMPM answer is a setting with a default, so a late answer changes a value, not code. Two of them do block using it with real guests: the privacy wording, and a phone number guests can call.
+
+| Question for AMPM | Default until answered | First used |
+|---|---|---|
+| R11: a link per side, or one for the wedding? | One per side, and one per household where AMPM has their number. One for the wedding can be chosen | 2a |
+| R12: how long is guest data kept, and the privacy wording | 12 months after the wedding closes; identity documents 30 days after checkout. Nothing is deleted without a Super Admin's yes. Draft wording marked as a draft | 2b, 7c |
+| R14: the largest wedding, in guests | 1,500 | 1a, 8b |
+| R15: which WhatsApp and SMS provider? | Email, and WhatsApp sent by hand | 3a |
+| The RSVP team's phone number and hours | Empty, and a wedding cannot send links until it is filled in | 2a |
+| What may the family see of each guest? | As in section 6, 3d | 3d |
+| Does any wedding need identity documents? | No. Off for each wedding | 7a |
+| Who checks the Hindi? | Someone at AMPM reads every line before a guest does | 2f |
+
+**AMPM's material, by module:** a real guest list with its names changed, to test the import (1); the invitation and reminder words, and WhatsApp's approval of them, which takes time and can start now (3); sample menus (4); a hotel's own rooming-list form (5); the pilot wedding (8). Made-up data stands in until then.
+
+**From you**
+
+1. The order in section 2. *Agreed 25 December, as written (D-353).*
+2. A separate switch for guest tools. *Agreed 25 December (D-353).*
+3. Module 7: build it now, or leave identity documents until a wedding needs them? *Default: build it last, switched off. Slice 7c is needed either way.*
+
+## 8. Done means
+
+- Flows 7 and 8 run from an approved invitation to a rooming list and a passenger list, on phone, tablet and web.
+- Every acceptance case named above passes as an automated test. AC-16.3 is walked by hand, and AC-27.2 is a scripted walk. AC-28.3 runs against a stand-in for WhatsApp until AMPM's provider is chosen.
+- A guest can never see another household, proven by asking for one by its number.
+- No phone number, allergy, identity document, internal note or room rate appears in any family or guest response where it does not belong, proven on the responses themselves.
+- 1,500 replies in an hour, ten a second at the peak, with 95% answered in under 800 milliseconds.
+- `pnpm check`, the API e2e suite and the generated authorisation suite are green on every slice.

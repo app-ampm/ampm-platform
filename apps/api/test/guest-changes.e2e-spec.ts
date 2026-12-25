@@ -1,0 +1,78 @@
+import type { Guest, WeddingChange } from "@ampm/core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { PM, SA } from "./budget-suite.js";
+import { startChanges, type ChangesSuite } from "./changes-suite.js";
+import { WEDDINGS, YEAR, type Login } from "./weddings-suite.js";
+
+/**
+ * What a wedding's new day or place asks of whoever keeps its guests (D-327, D-354): one look at all of them, or at
+ * those asked to the function that moved.
+ */
+describe("Guests in a large change (e2e)", () => {
+  let changes: ChangesSuite;
+  let rsvp: Login;
+  let projectId: string;
+  let sangeet: string;
+
+  beforeAll(async () => {
+    changes = await startChanges("E2E-GuestMoves");
+    const { suite, budget } = changes;
+    const value = { weddings: true, guests: true };
+    await suite.call(SA, "put", "/admin/configurations/feature.flags", { value });
+    projectId = await suite.wedding("Guests");
+    rsvp = await suite.staff("rsvp", "rsvp_team", projectId);
+    sangeet = await budget.event(projectId, "Sangeet");
+  });
+  afterAll(() => changes.close());
+
+  const household = async (subject: string, ...names: string[]): Promise<Guest[]> => {
+    const guests = names.map((firstName) => ({ firstName }));
+    const body = { name: "Sen family", side: "bride", guests };
+    const path = `${WEDDINGS}/${projectId}/households`;
+    const res = await changes.suite.call(subject, "post", path, body);
+    expect(res.status).toBe(201);
+    return res.body.data.guests as Guest[];
+  };
+  const invite = (guestId: string, isInvited = true) =>
+    changes.suite.prisma.guestFunctionAttendance.create({
+      data: { projectId, guestId, functionId: sangeet, isInvited },
+    });
+  const newest = async (): Promise<WeddingChange> =>
+    (await changes.changes(SA, projectId))[0] as WeddingChange;
+
+  it("asks nothing of a list nobody is on, and then whoever put most of them there", async () => {
+    await changes.edit(projectId, { dateTo: `${YEAR}-11-23` }, "", SA);
+    expect((await newest()).reviews.map(({ person }) => person.id)).not.toContain(rsvp.userId);
+
+    await household(rsvp.subject, "Asha", "Bela");
+    await household(PM, "Chirag");
+    await changes.edit(projectId, { dateTo: `${YEAR}-11-24` }, "", SA);
+    const look = await changes.look(projectId, await newest(), rsvp.userId);
+    expect(look.steps.map(({ title }) => title)).toEqual(["Guest list: 3 people"]);
+  });
+
+  it("counts only those asked to the function that moved", async () => {
+    const [asha, bela, chirag] = await household(rsvp.subject, "Asha", "Bela", "Chirag");
+    const move = (functionDate: string) =>
+      changes.edit(projectId, { functionDate }, `/functions/${sangeet}`);
+    // Somebody has work on it, so its move is a change whoever its guests are.
+    await changes.work(projectId, "Book the band", changes.pmId, { functionId: sangeet });
+    await move(`${YEAR}-11-22`);
+    expect((await newest()).what).toMatchObject({ kind: "function_date" });
+    expect((await newest()).reviews.map(({ person }) => person.id)).not.toContain(rsvp.userId);
+
+    await invite(asha?.id ?? "");
+    await invite(bela?.id ?? "", false);
+    await move(`${YEAR}-11-23`);
+    const look = await changes.look(projectId, await newest(), rsvp.userId);
+    expect(look.steps.map(({ title }) => title)).toEqual(["Guest list: 1 person"]);
+
+    await invite(chirag?.id ?? "");
+    const path = `${WEDDINGS}/${projectId}/guests/${chirag?.id}`;
+    expect((await changes.suite.call(rsvp.subject, "delete", path)).status).toBe(200);
+    await move(`${YEAR}-11-24`);
+    const again = await changes.look(projectId, await newest(), rsvp.userId);
+    expect(again.steps.map(({ title }) => title)).toEqual(["Guest list: 1 person"]);
+  });
+});

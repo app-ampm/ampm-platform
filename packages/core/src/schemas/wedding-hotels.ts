@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { normaliseHotelPhone } from "../hotel-phone";
 import { optionalText, storableText, uuid } from "./common";
+import { optionalPhone } from "./contact-fields";
 import { hotelContactView } from "./hotels-admin";
 
 /*
@@ -84,25 +84,13 @@ export type WeddingHotelUpdateRequest = z.infer<typeof weddingHotelUpdateRequest
 /** Why a venue's phone is refused, in the words the form and the API both use. */
 export const VENUE_PHONE_REFUSAL = "Enter a full phone number, such as +91 141 234 5678.";
 
-/** A venue's phone, landline or mobile, as a hotel contact's is stored (E.164, India by default). */
-const venuePhone = storableText()
-  .max(255)
-  .nullable()
-  .transform((text, ctx) => {
-    if (text === null || text === "") return null;
-    const phone = normaliseHotelPhone(text);
-    if (phone !== null) return phone;
-    ctx.addIssue({ code: "custom", message: VENUE_PHONE_REFUSAL });
-    return z.NEVER;
-  });
-
 const venueFields = {
   name: storableText().min(1).max(255),
   address: optionalText(NOTES_MAX),
   capacity: z.number().int().min(1).max(100_000).nullable(),
   notes: optionalText(NOTES_MAX),
   contactName: optionalText(255),
-  contactPhone: venuePhone,
+  contactPhone: optionalPhone(VENUE_PHONE_REFUSAL),
 };
 
 /** Add a venue outside the wedding's hotels. Only its name must be given. */
