@@ -7,6 +7,7 @@ import {
   EmptyState,
   Grid,
   ListItem,
+  QueryErrorState,
   Screen,
   ScreenHeader,
   Text,
@@ -15,6 +16,7 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { useGoToSignIn } from "@/navigation/sign-in";
 import { hasAdminConsole } from "@/navigation/staff-areas";
 import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -102,13 +104,16 @@ function SettingsPages({ groups }: SettingsListProps) {
  * The settings of whoever runs the platform (TW-90 to TW-96), as a list of pages. The open staff menu
  * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
  * rows on a phone, a grid of cards from 768. With the team's new menu they stand in its groups
- * (`SettingsList`). Anyone else who reaches it is told it isn't open to them, rather than shown twelve pages that each refuse.
+ * (`SettingsList`). Someone signed out is asked to sign in, and anyone else who reaches it is told it isn't open to them,
+ * rather than shown twelve pages that each refuse.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */
 export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
   const isTablet = useLayoutAt("md");
-  const me = useMe().data;
+  const goToSignIn = useGoToSignIn();
+  const query = useMe();
+  const me = query.data;
   const isClosed = me !== undefined && !hasAdminConsole(me);
   return (
     <Screen
@@ -118,6 +123,13 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
     >
       {isClosed ? (
         <EmptyState icon="lock" {...uiCopy.queryError.notOpen} testID="admin-closed" />
+      ) : query.isError && !me ? (
+        <QueryErrorState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: "Sign in to see the settings" }}
+        />
       ) : (
         <SettingsPages groups={settingsGroups(me, isTablet)} />
       )}

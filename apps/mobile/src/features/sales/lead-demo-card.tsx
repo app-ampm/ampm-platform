@@ -37,9 +37,9 @@ function DemoAction({ lead, demo }: { lead: LeadView; demo: LeadDemoView | null 
   const access = useStaffAccess();
   if (!isOpenLead(lead.status)) return null;
   if (demo?.status === "active") {
-    return access.holds(DEMO_REVOKE) ? <LeadDemoRevoke leadId={lead.id} demo={demo} /> : null;
+    return access.can(DEMO_REVOKE) ? <LeadDemoRevoke leadId={lead.id} demo={demo} /> : null;
   }
-  if (!access.holds(DEMO_GRANT)) return null;
+  if (!access.can(DEMO_GRANT)) return null;
   return (
     <LeadDemoGrant
       leadId={lead.id}

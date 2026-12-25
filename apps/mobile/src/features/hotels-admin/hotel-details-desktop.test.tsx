@@ -1,5 +1,6 @@
 import type * as ReactModule from "react";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { HotelDetailsScreen } from "./hotel-details-screen";
 import {
@@ -9,7 +10,6 @@ import {
   hotelContactViewFixture,
   hotelStaffDetailViewFixture,
   ok,
-  renderWithApi,
   roomCategoryViewFixture,
   routedFetch,
   VENUE_ID,
@@ -56,7 +56,7 @@ async function renderDetails(): Promise<void> {
     [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(detail),
     "/hotels-admin/destinations": () => ok({ items: [destinationListItemFixture()] }),
   });
-  await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetchImpl);
+  await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetchImpl);
   await screen.findByTestId("details-split");
 }
 

@@ -2,6 +2,7 @@ import type * as ReactModule from "react";
 
 import type { HotelImportResult } from "@ampm/core";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { act, fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { HotelImportScreen } from "./hotel-import-screen";
@@ -106,7 +107,7 @@ describe("HotelsListScreen across widths (Admin-Hotels)", () => {
   });
 
   it("has Import in the header on a desktop, and in More below it", async () => {
-    await renderWithApi(<HotelsListScreen />, hotelsFetch);
+    await renderAsStaff("HT", <HotelsListScreen />, hotelsFetch);
     expect(await screen.findByTestId("hotel-import-link")).toBeOnTheScreen();
     await resizeTo(390);
     expect(screen.queryByTestId("hotel-import-link")).toBeNull();

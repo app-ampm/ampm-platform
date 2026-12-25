@@ -2,6 +2,7 @@ import type { MediaAssetView } from "@ampm/core";
 import { pickFile } from "@ampm/ui";
 import type * as UiModule from "@ampm/ui";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { HotelMediaScreen } from "./hotel-media-screen";
 import {
@@ -11,7 +12,6 @@ import {
   hotelStaffDetailViewFixture,
   mediaAssetFixture,
   ok,
-  renderWithApi,
   routedFetch,
   type FetchFn,
 } from "./hotels-admin.test-utils";
@@ -84,7 +84,8 @@ async function renderManager(
   items?: MediaAssetView[],
   failUpload = false,
 ): Promise<void> {
-  await renderWithApi(
+  await renderAsStaff(
+    "HT",
     <HotelMediaScreen hotelId={HOTEL_ID} />,
     mediaFetch(captured, items, failUpload),
   );
@@ -279,7 +280,8 @@ describe("HotelMediaScreen", () => {
   });
 
   it("asks to sign in once the session has ended", async () => {
-    await renderWithApi(
+    await renderAsStaff(
+      "HT",
       <HotelMediaScreen hotelId={HOTEL_ID} />,
       routedFetch({ "/media": () => failure("unauthenticated", 401) }),
     );

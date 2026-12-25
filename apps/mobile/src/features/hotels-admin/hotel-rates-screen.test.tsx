@@ -1,6 +1,7 @@
 import type { VerificationView } from "@ampm/core";
 
 import { pendingFetch } from "../../test/api";
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, within } from "../../test/render";
 import { HotelRatesScreen } from "./hotel-rates-screen";
 import {
@@ -11,7 +12,6 @@ import {
   RATE_CARD_ID,
   rateCardViewFixture,
   rateItemViewFixture,
-  renderWithApi,
   ROOM_ID,
   roomCategoryViewFixture,
   routedFetch,
@@ -76,7 +76,7 @@ function ratesFetch(
 
 describe("HotelRatesScreen", () => {
   it("shows the loading state while the rate cards load", async () => {
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, pendingFetch);
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, pendingFetch);
     expect(await screen.findByTestId("rates-loading")).toBeOnTheScreen();
   });
 
@@ -85,12 +85,12 @@ describe("HotelRatesScreen", () => {
       [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(hotelStaffDetailViewFixture()),
       [`/hotels-admin/hotels/${HOTEL_ID}/rate-cards`]: () => failure("internal", 500),
     });
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, fetch);
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
   });
 
   it("shows the season with its status, and its lines with what clients see", async () => {
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch({}));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch({}));
     const panel = await screen.findByTestId(`rate-card-panel-${RATE_CARD_ID}`);
     expect(within(panel).getByText("Wedding season 2027")).toBeOnTheScreen();
     expect(within(panel).getByText("Draft")).toBeOnTheScreen();
@@ -112,7 +112,8 @@ describe("HotelRatesScreen", () => {
         amountMax: null,
       }),
     ];
-    await renderWithApi(
+    await renderAsStaff(
+      "HT",
       <HotelRatesScreen hotelId={HOTEL_ID} />,
       ratesFetch({}, [rateCardViewFixture({ items })]),
     );
@@ -129,7 +130,7 @@ describe("HotelRatesScreen", () => {
       rateCardViewFixture({ id: OLD_ID, name: "Off season", status: "draft" }),
       rateCardViewFixture({ status: "verified" }),
     ];
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch({}, cards));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch({}, cards));
     expect(await screen.findByTestId(`rate-card-panel-${RATE_CARD_ID}`)).toBeOnTheScreen();
     // A season already checked has nothing to mark; the draft does.
     expect(screen.queryByText("Mark as checked")).toBeNull();
@@ -151,7 +152,7 @@ describe("HotelRatesScreen", () => {
       [`/hotels-admin/hotels/${HOTEL_ID}/rate-cards`]: () =>
         ok({ items: [rateCardViewFixture({ items })] }),
     });
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, fetch);
     expect(await screen.findByText("Deluxe Lake View")).toBeOnTheScreen();
     expect(screen.getByText("A removed venue")).toBeOnTheScreen();
     expect(screen.getByLabelText("Edit Room rate for Deluxe Lake View")).toBeOnTheScreen();
@@ -159,7 +160,7 @@ describe("HotelRatesScreen", () => {
 
   it("adds a season", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured, []));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured, []));
     // With no season yet, the empty page's one button adds the first.
     await fireEvent.press(await screen.findByText("New season"));
     await fireEvent.changeText(await screen.findByTestId("rate-card-name"), "Off season");
@@ -170,7 +171,7 @@ describe("HotelRatesScreen", () => {
 
   it("adds a line to a season, converting rupees to wire paise", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-add-item`));
     await fireEvent.changeText(await screen.findByTestId("rate-item-amount"), "30000");
     await fireEvent.press(screen.getByTestId("rate-item-edit-submit"));
@@ -180,7 +181,7 @@ describe("HotelRatesScreen", () => {
 
   it("marks a season as checked: records the check, then verifies the season against it", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-verify`));
     await fireEvent.press(await screen.findByTestId("verify-card-submit"));
     expect(await screen.findByText("Marked as checked")).toBeOnTheScreen();
@@ -197,7 +198,8 @@ describe("HotelRatesScreen", () => {
       verificationViewFixture({ id: STALE_ID, status: "stale" }),
       verificationViewFixture({ id: ROOMS_ID, fieldGroup: "rooms" }),
     ];
-    await renderWithApi(
+    await renderAsStaff(
+      "HT",
       <HotelRatesScreen hotelId={HOTEL_ID} />,
       ratesFetch(captured, undefined, verifications),
     );
@@ -212,7 +214,7 @@ describe("HotelRatesScreen", () => {
 
   it("removes a season after confirming", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
+    await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, ratesFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-delete`));
     expect(await screen.findByText(/Remove Wedding season 2027/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`rate-card-${RATE_CARD_ID}-remove-confirm`));

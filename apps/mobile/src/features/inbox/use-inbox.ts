@@ -2,6 +2,7 @@ import {
   useChatConsole,
   useConversations,
   useMe,
+  useStaffAccess,
   useStaffEnquiries,
   useTeamRequestCounts,
   useTeamRequests,
@@ -10,6 +11,7 @@ import type { StaffClientRequest } from "@ampm/core";
 import { canRequest } from "@ampm/policy";
 
 import { viewQuery } from "@/features/chat-console/console.format";
+import { useMayReply } from "@/features/chat-console/use-may-reply";
 import { queueQuery } from "@/features/consultancy-admin/queue-filter";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
@@ -30,6 +32,8 @@ const REFRESH_MS = 60_000;
 /** The most a list is read at a time. */
 const A_PAGE = 100;
 
+/** What an enquiry is answered with: a move, a note, a proposal. */
+const ENQUIRY_UPDATE = "consultancy.enquiries.update";
 const REQUESTS_PAGE = "/weddings/requests";
 
 /** One of the lists the inbox is made of, as it stands. */
@@ -71,14 +75,16 @@ function useChats(isTheirs: boolean, { readerId, now }: Reader): Source {
     refetchInterval: REFRESH_MS,
   });
   const alertMinutes = useChatConsole({ enabled: isTheirs }).data?.unassignedAlertMinutes ?? 15;
-  const reading = { now, readerId, alertMinutes };
+  const mayReply = useMayReply();
   const failure = useFailure({
     hasAnswer: !chats.isPending && !chats.isError,
     error: chats.isError ? chats.error : null,
   });
   return {
     kind: "chat",
-    items: chats.items.map((chat) => chatItem(chat, reading)),
+    items: chats.items.map((chat) =>
+      chatItem(chat, { now, readerId, alertMinutes, canAnswer: mayReply(chat.topic) }),
+    ),
     isPending: chats.isPending && failure === null,
     error: failure,
     hasMore: chats.hasMore,
@@ -92,11 +98,12 @@ function useEnquiries(isTheirs: boolean, { readerId }: Reader): Source {
     enabled: isTheirs,
     refetchInterval: REFRESH_MS,
   });
+  const canAnswer = useStaffAccess().holds(ENQUIRY_UPDATE);
   const page = enquiries.data;
   const failure = useFailure({ hasAnswer: page !== undefined, error: enquiries.error });
   return {
     kind: "enquiry",
-    items: page?.items.map((enquiry) => enquiryItem(enquiry, { readerId })) ?? [],
+    items: page?.items.map((enquiry) => enquiryItem(enquiry, { readerId, canAnswer })) ?? [],
     isPending: enquiries.isPending && failure === null,
     error: failure,
     hasMore: page ? page.nextCursor !== null : false,

@@ -33,6 +33,7 @@ const item = (who: string, minutes: number, rest: Partial<InboxItem> = {}): Inbo
   holder: null,
   since: new Date(NOW.getTime() - minutes * 60_000).toISOString(),
   isLate: false,
+  canAnswer: true,
   href: `/chat/${who}`,
   ...rest,
 });
@@ -65,6 +66,14 @@ describe("who is answered next", () => {
     const theirs = item("Rhea", 90, { holder: "Sonal" });
     expect(nextToAnswer([theirs])).toBe(theirs);
     expect(nextToAnswer([])).toBeUndefined();
+  });
+
+  it("is never someone the reader may only read about", () => {
+    const enquiry = item("Rhea", 1500, { kind: "enquiry", canAnswer: false });
+    const own = item("Rohit", 30);
+    expect(nextToAnswer([enquiry, own])).toBe(own);
+    expect(nextToAnswer([enquiry])).toBeUndefined();
+    expect(firstThings(facts({ items: [enquiry] }))).toEqual([]);
   });
 });
 

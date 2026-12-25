@@ -38,6 +38,8 @@ export interface InboxItem {
   readonly since: string;
   /** Past the minutes the chat's rules set. AMPM has set none for an enquiry or a request, so those never are. */
   readonly isLate: boolean;
+  /** Whether the reader may answer it: Sales and Finance read the enquiries that the hotel team answers. */
+  readonly canAnswer: boolean;
   readonly href: Href;
 }
 
@@ -68,12 +70,13 @@ function heldBy(
 export interface Reading {
   readonly now: Date;
   readonly readerId: string | undefined;
+  readonly canAnswer: boolean;
 }
 
 /** A client who wrote in the chat; late once nobody has taken it for the minutes the rules set. */
 export function chatItem(
   chat: ConversationView,
-  { now, readerId, alertMinutes }: Reading & { readonly alertMinutes: number },
+  { now, readerId, canAnswer, alertMinutes }: Reading & { readonly alertMinutes: number },
 ): InboxItem {
   return {
     key: `chat-${chat.id}`,
@@ -83,6 +86,7 @@ export function chatItem(
     holder: heldBy(chat.assignee?.id, chat.assignee?.name, readerId),
     since: chat.lastMessageAt,
     isLate: isOverdue(chat, now, alertMinutes),
+    canAnswer,
     href: { pathname: "/chat/[id]", params: { id: chat.id, from: FROM_INBOX } },
   };
 }
@@ -90,7 +94,7 @@ export function chatItem(
 /** A client's enquiry nobody has moved on, or one a hotel has answered; they wait since they sent it. */
 export function enquiryItem(
   enquiry: HotelEnquiryStaffView,
-  { readerId }: Pick<Reading, "readerId">,
+  { readerId, canAnswer }: Pick<Reading, "readerId" | "canAnswer">,
 ): InboxItem {
   const hotel = enquiry.hotelName ?? "A hotel";
   const isAnswered = enquiry.status === "response_received";
@@ -102,11 +106,12 @@ export function enquiryItem(
     holder: heldBy(enquiry.assignedUserId, holderName(enquiry), readerId),
     since: enquiry.submittedAt ?? enquiry.createdAt,
     isLate: false,
+    canAnswer,
     href: `/enquiries/${enquiry.id}?stage=waiting&from=${FROM_INBOX}`,
   };
 }
 
-/** What a family asked about its wedding. */
+/** What a family asked about its wedding; the reader is shown only what is theirs to answer. */
 export function requestItem(
   request: StaffClientRequest,
   { readerId }: Pick<Reading, "readerId">,
@@ -119,6 +124,7 @@ export function requestItem(
     holder: heldBy(request.takenBy?.id, request.takenBy?.name, readerId),
     since: request.askedAt,
     isLate: false,
+    canAnswer: true,
     href: teamRequestHref(request.id),
   };
 }

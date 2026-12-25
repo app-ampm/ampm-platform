@@ -9,8 +9,10 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { isLiveProposal, newestVersion } from "./consultancy-admin.format";
 import { PROPOSAL_PAPER, ProposalPaper } from "./proposal-paper";
 import { clientPreviewHref, proposalEditorHref } from "./queue-filter";
+import { useProposalAccess } from "./use-record-access";
 
 const NO_PROPOSAL = "None yet. Once the hotel has quoted, draft what you’ll offer them.";
+const NO_PROPOSAL_TO_READ = "None yet. The hotel team drafts it once the hotel has quoted.";
 
 const PROPOSALS_WITHOUT_GRANT = {
   title: "Proposals aren’t part of your role",
@@ -25,8 +27,8 @@ export interface ProposalsSectionProps {
 
 /**
  * The enquiry's proposal, on paper: the version the team works on now in full, the earlier ones folded
- * away under it. A new one can be drafted only while none stands (the API refuses a second; a change is
- * a revision). "See what they see" opens the client's own page of the enquiry, whatever is here.
+ * away under it. A new one can be drafted only by who writes them, and while none stands (the API refuses
+ * a second; a change is a revision). "See what they see" opens the client's own page of the enquiry, whatever is here.
  */
 export function ProposalsSection({ enquiryId, callName }: ProposalsSectionProps) {
   const proposals = useStaffProposals(enquiryId);
@@ -99,12 +101,17 @@ interface VersionsProps extends ProposalsSectionProps {
   readonly see: ReactNode;
 }
 
+/** The versions before this one, the newest first. */
+const earlierThan = (
+  { id }: HotelProposalInternalView,
+  items: readonly HotelProposalInternalView[],
+): readonly HotelProposalInternalView[] =>
+  items.filter((version) => version.id !== id).sort((a, b) => b.versionNumber - a.versionNumber);
+
 function ProposalVersions({ items, enquiryId, callName, see }: VersionsProps) {
   const current = newestVersion(items);
-  const earlier = items
-    .filter((version) => version.id !== current?.id)
-    .sort((a, b) => b.versionNumber - a.versionNumber);
-  const canDraft = items.every((version) => !isLiveProposal(version.status));
+  const { canCreate, canUpdate } = useProposalAccess();
+  const canDraft = canCreate && items.every((version) => !isLiveProposal(version.status));
   const draftNew = canDraft ? (
     <WriteButton
       enquiryId={enquiryId}
@@ -114,12 +121,12 @@ function ProposalVersions({ items, enquiryId, callName, see }: VersionsProps) {
   if (!current)
     return (
       <EmptyPaper actions={see}>
-        <Text tone="muted">{NO_PROPOSAL}</Text>
+        <Text tone="muted">{canCreate ? NO_PROPOSAL : NO_PROPOSAL_TO_READ}</Text>
         {draftNew}
       </EmptyPaper>
     );
   const edit =
-    current.status === "draft" ? (
+    canUpdate && current.status === "draft" ? (
       <WriteButton enquiryId={enquiryId} proposalId={current.id} label="Edit" />
     ) : null;
   return (
@@ -135,7 +142,7 @@ function ProposalVersions({ items, enquiryId, callName, see }: VersionsProps) {
         }
       />
       {draftNew}
-      <EarlierVersions versions={earlier} callName={callName} />
+      <EarlierVersions versions={earlierThan(current, items)} callName={callName} />
     </Stack>
   );
 }

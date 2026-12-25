@@ -8,6 +8,7 @@ import { CallHotelButton, hotelPhone } from "./call-hotel-button";
 import { newestVersion } from "./consultancy-admin.format";
 import { ReviseProposalButton } from "./revise-proposal-button";
 import { SendProposalButton } from "./send-proposal-button";
+import { useProposalAccess, type ProposalAccess } from "./use-record-access";
 
 export interface EnquiryActionsProps {
   readonly enquiry: HotelEnquiryStaffDetailView;
@@ -19,13 +20,15 @@ export interface EnquiryActionsProps {
 
 /**
  * What to do with the enquiry, under its proposal (Admin-Enquiries): send the draft, or revise the
- * version the client has, write the team's note, call the hotel. Nothing where none of them applies.
+ * version the client has, write the team's note, call the hotel. Nothing where none of them applies, or
+ * the reader may do none.
  */
 export function EnquiryActions({ enquiry, callName, onNote }: EnquiryActionsProps) {
   const isWide = useLayoutAt("md");
   const phone = hotelPhone(useStaffHotel(enquiry.hotelId).data);
   const proposal = newestVersion(useStaffProposals(enquiry.id).data?.items ?? []);
-  const lead = proposal && isWaiting(proposal) ? proposal : null;
+  const access = useProposalAccess();
+  const lead = proposal && hasStep(proposal, access) ? proposal : null;
   const size = isWide ? "lg" : "md";
   if (!lead && !onNote && !phone) return null;
   return (
@@ -45,9 +48,13 @@ export function EnquiryActions({ enquiry, callName, onNote }: EnquiryActionsProp
   );
 }
 
-/** Not decided on, nor replaced: it still has a step of its own. */
-function isWaiting({ status }: HotelProposalInternalView): boolean {
-  return status === "draft" || status === "shared" || status === "revision_requested";
+/** Not decided on, nor replaced: a draft waits to be sent, a sent one can be revised, by who may. */
+function hasStep(
+  { status }: HotelProposalInternalView,
+  { canSend, canCreate }: ProposalAccess,
+): boolean {
+  if (status === "draft") return canSend;
+  return canCreate && (status === "shared" || status === "revision_requested");
 }
 
 interface LeadProps {

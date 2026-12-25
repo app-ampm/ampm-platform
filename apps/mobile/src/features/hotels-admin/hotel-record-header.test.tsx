@@ -1,5 +1,6 @@
 import type { StaffRoleCode } from "@ampm/core";
 
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { HotelRecordHeader } from "./hotel-record-header";
@@ -33,7 +34,8 @@ const destinationsFetch = routedFetch({
 
 async function renderHeader(section: HotelRecordSection, loaded = true): Promise<void> {
   const hotel = loaded ? hotelStaffDetailViewFixture() : undefined;
-  await renderWithApi(
+  await renderAsStaff(
+    "HT",
     <HotelRecordHeader hotelId={HOTEL_ID} section={section} hotel={hotel} />,
     destinationsFetch,
   );
@@ -134,19 +136,42 @@ describe("HotelRecordHeader (T5)", () => {
     });
   });
 
-  it.each<StaffRoleCode>(["FA", "CD"])(
-    "hides the Files tab from %s, which does not read documents",
+  it.each<[StaffRoleCode, string[]]>([
+    ["HT", ["About", "Rates", "Photos", "Past weddings", "Files"]],
+    ["PM", ["About", "Rates", "Photos", "Past weddings", "Files"]],
+    // The server closes a hotel's photos to Sales, so the strip has no way to them.
+    ["SM", ["About", "Rates", "Past weddings", "Files"]],
+    ["FA", ["About", "Rates"]],
+    ["CD", ["About", "Photos"]],
+    // One tab alone would be a choice of nothing.
+    ["RG", []],
+  ])("has for %s only the tabs whose pages open", async (role, names) => {
+    await renderAsStaff(
+      role,
+      <HotelRecordHeader
+        hotelId={HOTEL_ID}
+        section="details"
+        hotel={hotelStaffDetailViewFixture()}
+      />,
+      destinationsFetch,
+    );
+    expect(screen.queryAllByRole("tab").map((tab) => tab.props.accessibilityLabel)).toEqual(names);
+  });
+
+  it.each<StaffRoleCode>(["SM", "PM", "CD", "VC", "RG", "HL", "FA"])(
+    "offers %s what clients see and no Edit, which the server would refuse",
     async (role) => {
-      await renderWithApi(
+      await renderAsStaff(
+        role,
         <HotelRecordHeader
           hotelId={HOTEL_ID}
-          section="rates"
+          section="details"
           hotel={hotelStaffDetailViewFixture()}
         />,
-        routedFetch({ "/me": () => ok(staffMeFixture([role])) }),
+        destinationsFetch,
       );
-      expect(await screen.findByRole("tab", { name: "Rates" })).toBeSelected();
-      expect(screen.queryByRole("tab", { name: "Files" })).toBeNull();
+      expect(screen.getByTestId("hotel-preview-as-client")).toBeOnTheScreen();
+      expect(screen.queryByTestId("hotel-edit-profile")).toBeNull();
     },
   );
 

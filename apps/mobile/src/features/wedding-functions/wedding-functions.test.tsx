@@ -109,6 +109,13 @@ describe("the Functions tab (TW-34, D-314)", () => {
     await fireEvent.press(none.getByRole("button", { name: "Add a function" }));
     expect(await screen.findByTestId("function-submit")).toBeOnTheScreen();
   });
+
+  it("asks nothing of a reader when there are none", async () => {
+    await renderWithApi(page, weddingsApi(weddingsMe(["FA"]), functionRoutes([])).fetch);
+    const none = within(await screen.findByTestId("functions-none"));
+    expect(none.getByText(/once they are planned/)).toBeOnTheScreen();
+    expect(none.queryByRole("button")).toBeNull();
+  });
 });
 
 describe("adding a function", () => {

@@ -10,6 +10,10 @@ import { clientPriceFrom } from "./client-rates";
 import { HotelNameCell } from "./hotel-name-cell";
 import { RowActions } from "./row-actions";
 import { countHeading, venueDetail, venueSize } from "./subresources.format";
+import {
+  useHotelRecordPermissions,
+  type HotelRowPermissions,
+} from "./use-hotel-record-permissions";
 import { useManagedRows, type ManagedRows } from "./use-managed-rows";
 import { useRoomForAllColumns } from "./use-room-for-all-columns";
 import { VenueEditSheet } from "./venue-edit-sheet";
@@ -26,7 +30,7 @@ export interface HotelVenuesProps {
 const SIZE: DataTableColumn<VenueView> = {
   key: "size",
   header: "Also holds, and size",
-  width: 142,
+  width: 156,
   render: (venue) => (
     <Text className="text-md" testID={`venue-${venue.id}-size`}>
       {venueSize(venue) || "Not given"}
@@ -41,6 +45,7 @@ const SIZE: DataTableColumn<VenueView> = {
 function venueColumns(
   { place, clientItems }: HotelVenuesProps,
   rows: ManagedRows<VenueView>,
+  can: HotelRowPermissions,
   hasSizeColumn: boolean,
 ): DataTableColumn<VenueView>[] {
   return [
@@ -76,21 +81,25 @@ function venueColumns(
           },
         ]
       : []),
-    {
-      key: "actions",
-      header: "",
-      width: 112,
-      align: "end",
-      render: (venue) => (
-        <RowActions
-          editLabel={`Edit ${venue.name}`}
-          deleteLabel={`Retire ${venue.name}`}
-          onEdit={() => rows.edit(venue)}
-          onDelete={() => rows.remove(venue)}
-          testID={`venue-${venue.id}`}
-        />
-      ),
-    },
+    ...(can.canUpdate || can.canDelete
+      ? [
+          {
+            key: "actions",
+            header: "",
+            width: 112,
+            align: "end" as const,
+            render: (venue: VenueView) => (
+              <RowActions
+                editLabel={`Edit ${venue.name}`}
+                deleteLabel={`Retire ${venue.name}`}
+                onEdit={can.canUpdate ? () => rows.edit(venue) : undefined}
+                onDelete={can.canDelete ? () => rows.remove(venue) : undefined}
+                testID={`venue-${venue.id}`}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -105,6 +114,7 @@ export function HotelVenues(props: HotelVenuesProps) {
   const { hotelId, venues } = props;
   const retire = useRetireHotelRow(hotelId);
   const hasSizeColumn = useRoomForAllColumns();
+  const can = useHotelRecordPermissions().places;
   const rows = useManagedRows<VenueView>({
     noun: "venue",
     testIdPrefix: "venue",
@@ -126,24 +136,28 @@ export function HotelVenues(props: HotelVenuesProps) {
     <Panel
       title={countHeading(venues.length, "venue", "venues")}
       trailing={
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={rows.add}
-          testID="venue-section-add"
-        >
-          Add a venue
-        </Button>
+        can.canCreate ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="plus"
+            onPress={rows.add}
+            testID="venue-section-add"
+          >
+            Add a venue
+          </Button>
+        ) : undefined
       }
       testID="venue-section"
     >
       {venues.length === 0 ? (
-        <Text tone="muted">None yet. Add the places where functions happen here.</Text>
+        <Text tone="muted">
+          {can.canCreate ? "None yet. Add the places where functions happen here." : "None yet."}
+        </Text>
       ) : (
         <View className="-mx-3">
           <DataTable
-            columns={venueColumns(props, rows, hasSizeColumn)}
+            columns={venueColumns(props, rows, can, hasSizeColumn)}
             rows={venues}
             keyExtractor={(venue) => venue.id}
             testID="venue-table"

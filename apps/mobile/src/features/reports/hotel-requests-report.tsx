@@ -26,7 +26,7 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
   {
     key: "sent",
     header: "Asked",
-    width: 80,
+    width: 96,
     render: (row) => <Text className="tabular-nums">{sentDay(row)}</Text>,
   },
   {
@@ -37,8 +37,8 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
   },
   {
     key: "holder",
-    header: "Looked after by",
-    width: 130,
+    header: "With",
+    width: 114,
     render: ({ holder }) => <Text>{holder ?? NOBODY}</Text>,
   },
   {

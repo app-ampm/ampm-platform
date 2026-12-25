@@ -7,6 +7,7 @@ import { Button, Callout, Row, SectionError, Skeleton, StatusChip, Text } from "
 import { Panel } from "@/components/panel";
 
 import { latestVerification, verificationSourceLabel } from "./hotels-admin.format";
+import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 /** When the rates were last checked and how, and when they turn old. */
 function RatesChecked({ verifications }: { readonly verifications: readonly VerificationView[] }) {
@@ -47,7 +48,7 @@ function RatesChecked({ verifications }: { readonly verifications: readonly Veri
 
 /**
  * The hotel's rates in brief (Admin-Hotel's "Rates"): whether they were checked, when and how, when they
- * turn old, and the way to the rates themselves.
+ * turn old, and the way to the rates themselves for a reader of them.
  *
  *   <HotelRatesCard hotelId={id} />
  */
@@ -55,6 +56,7 @@ export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
   const router = useRouter();
   const rates = { pathname: "/hotels-admin/[hotelId]/rates", params: { hotelId } } as const;
   const verifications = useHotelVerifications(hotelId);
+  const { canReadRates } = useHotelRecordPermissions();
   if (verifications.isError) {
     return (
       <SectionError
@@ -71,16 +73,18 @@ export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
       ) : (
         <RatesChecked verifications={verifications.data} />
       )}
-      <Button
-        variant="secondary"
-        size="sm"
-        href={rates}
-        onPress={() => router.replace(rates)}
-        className="self-start"
-        testID="hotel-open-rates"
-      >
-        Open the rates
-      </Button>
+      {canReadRates ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          href={rates}
+          onPress={() => router.replace(rates)}
+          className="self-start"
+          testID="hotel-open-rates"
+        >
+          Open the rates
+        </Button>
+      ) : null}
     </Panel>
   );
 }

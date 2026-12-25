@@ -188,7 +188,11 @@ function Workbook({ wedding, onAdd, ...loaded }: WeddingOf & LoadedBudget & { on
         <EmptyState
           icon="wallet"
           title="No budget yet"
-          description="Add what this wedding will pay for, line by line. The family sees a line once you show it to them."
+          description={
+            canAdd
+              ? "Add what this wedding will pay for, line by line. The family sees a line once you show it to them."
+              : "What this wedding pays for will be here once it is planned."
+          }
           action={canAdd ? { label: "Add a line", onPress: onAdd, variant: "primary" } : undefined}
           testID="budget-none"
         />

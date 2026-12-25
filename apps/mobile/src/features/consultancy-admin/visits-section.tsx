@@ -46,7 +46,11 @@ export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
             state: visitStepState[visit.status],
             content: <VisitStep visit={visit} enquiryId={enquiryId} canUpdate={canUpdate} />,
           }))}
-          empty="No site visit yet. Schedule one when the client wants to see the hotel."
+          empty={
+            canCreate
+              ? "No site visit yet. Schedule one when the client wants to see the hotel."
+              : "No site visit yet."
+          }
           testID="site-visits"
         />
       )}

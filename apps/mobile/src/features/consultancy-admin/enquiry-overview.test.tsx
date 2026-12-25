@@ -1,3 +1,4 @@
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, within } from "../../test/render";
 import {
   ENQUIRY_ID,
@@ -49,6 +50,17 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(screen.getByRole("tab", { name: "Enquiry" })).toBeSelected();
     expect(within(next).queryByRole("button")).toBeNull();
     expect(within(next).queryByRole("link")).toBeNull();
+  });
+
+  it.each([
+    ["SM", 1],
+    ["HT", 0],
+  ] as const)("says to %s whose next step it is, when it is not theirs", async (role, said) => {
+    const enquiry = <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} />;
+    await renderAsStaff(role, enquiry, enquiryFetch(detailFixture()));
+    const next = within(await screen.findByTestId("enquiry-next-step"));
+    expect(next.getByText("A new enquiry")).toBeOnTheScreen();
+    expect(next.queryAllByText("Next, for the hotel team")).toHaveLength(said);
   });
 
   it("links the next step to the tab its work is on", async () => {

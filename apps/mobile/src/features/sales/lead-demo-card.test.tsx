@@ -83,4 +83,14 @@ describe("LeadDemoCard, opening and closing (TW-11, D-205)", () => {
     expect(await screen.findByTestId("lead-demo")).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-demo-grant")).toBeNull();
   });
+
+  it("does not offer a project manager to close it: a lead is on none of their weddings", async () => {
+    await renderCard(
+      leadFixture({ status: "demo_offered" }),
+      { [DEMO_PATH]: () => ok({ demo: demoFixture() }) },
+      ["PM"],
+    );
+    expect(await screen.findByText("Open")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lead-demo-revoke")).toBeNull();
+  });
 });

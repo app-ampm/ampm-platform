@@ -11,6 +11,10 @@ import { clientPriceFrom } from "./client-rates";
 import { RoomEditSheet } from "./room-edit-sheet";
 import { RowActions } from "./row-actions";
 import { countHeading, roomCountText, roomDetail } from "./subresources.format";
+import {
+  useHotelRecordPermissions,
+  type HotelRowPermissions,
+} from "./use-hotel-record-permissions";
 import { useManagedRows, type ManagedRows } from "./use-managed-rows";
 
 export interface HotelRoomsProps {
@@ -40,6 +44,7 @@ function RoomCell({ room }: { readonly room: RoomCategoryView }) {
 function roomColumns(
   { clientItems }: HotelRoomsProps,
   rows: ManagedRows<RoomCategoryView>,
+  can: HotelRowPermissions,
 ): DataTableColumn<RoomCategoryView>[] {
   return [
     {
@@ -68,21 +73,25 @@ function roomColumns(
           },
         ]
       : []),
-    {
-      key: "actions",
-      header: "",
-      width: 112,
-      align: "end",
-      render: (room) => (
-        <RowActions
-          editLabel={`Edit ${room.name}`}
-          deleteLabel={`Retire ${room.name}`}
-          onEdit={() => rows.edit(room)}
-          onDelete={() => rows.remove(room)}
-          testID={`room-${room.id}`}
-        />
-      ),
-    },
+    ...(can.canUpdate || can.canDelete
+      ? [
+          {
+            key: "actions",
+            header: "",
+            width: 112,
+            align: "end" as const,
+            render: (room: RoomCategoryView) => (
+              <RowActions
+                editLabel={`Edit ${room.name}`}
+                deleteLabel={`Retire ${room.name}`}
+                onEdit={can.canUpdate ? () => rows.edit(room) : undefined}
+                onDelete={can.canDelete ? () => rows.remove(room) : undefined}
+                testID={`room-${room.id}`}
+              />
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -95,6 +104,7 @@ function roomColumns(
 export function HotelRooms(props: HotelRoomsProps) {
   const { hotelId, rooms } = props;
   const retire = useRetireHotelRow(hotelId);
+  const can = useHotelRecordPermissions().places;
   const rows = useManagedRows<RoomCategoryView>({
     noun: "room",
     testIdPrefix: "room",
@@ -116,24 +126,28 @@ export function HotelRooms(props: HotelRoomsProps) {
     <Panel
       title={countHeading(rooms.length, "kind of room", "kinds of room")}
       trailing={
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={rows.add}
-          testID="room-section-add"
-        >
-          Add a room
-        </Button>
+        can.canCreate ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="plus"
+            onPress={rows.add}
+            testID="room-section-add"
+          >
+            Add a room
+          </Button>
+        ) : undefined
       }
       testID="room-section"
     >
       {rooms.length === 0 ? (
-        <Text tone="muted">None yet. Add the kinds of room this hotel has.</Text>
+        <Text tone="muted">
+          {can.canCreate ? "None yet. Add the kinds of room this hotel has." : "None yet."}
+        </Text>
       ) : (
         <View className="-mx-3">
           <DataTable
-            columns={roomColumns(props, rows)}
+            columns={roomColumns(props, rows, can)}
             rows={rooms}
             keyExtractor={(room) => room.id}
             testID="room-table"

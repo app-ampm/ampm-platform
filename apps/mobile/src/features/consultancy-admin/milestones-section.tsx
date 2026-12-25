@@ -63,7 +63,11 @@ export function MilestonesSection({ enquiryId }: { readonly enquiryId: string })
       {({ items }) => (
         <ProgressSteps
           steps={milestoneSteps(items, enquiryId, canUpdate)}
-          empty="No milestone yet. Add them once the hotel holds the dates."
+          empty={
+            canCreate
+              ? "No milestone yet. Add them once the hotel holds the dates."
+              : "No milestone yet. The hotel team adds them once the hotel holds the dates."
+          }
           testID="milestones"
         />
       )}

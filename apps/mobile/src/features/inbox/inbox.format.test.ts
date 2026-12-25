@@ -18,7 +18,7 @@ import {
 
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
-const reading = { now: NOW, readerId: ME_ID, alertMinutes: 15 };
+const reading = { now: NOW, readerId: ME_ID, alertMinutes: 15, canAnswer: true };
 
 const chat = (minutes: number, assignee: { id: string; name: string } | null = null) =>
   conversation({

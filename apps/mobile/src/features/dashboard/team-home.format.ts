@@ -67,9 +67,14 @@ const FIRST_THINGS = 3;
 
 const isFree = ({ holder }: InboxItem): boolean => holder === null || holder === "You";
 
-/** Who is answered next: a chat that is late, then the longest wait that no colleague has taken, then theirs. */
-export const nextToAnswer = (items: readonly InboxItem[]): InboxItem | undefined =>
-  items.find(({ isLate }) => isLate) ?? items.find(isFree) ?? items[0];
+/**
+ * Whom the reader answers next: a chat that is late, then the longest wait that no colleague has taken, then theirs.
+ * Nobody where they may only read what waits.
+ */
+export function nextToAnswer(items: readonly InboxItem[]): InboxItem | undefined {
+  const theirs = items.filter(({ canAnswer }) => canAnswer);
+  return theirs.find(({ isLate }) => isLate) ?? theirs.find(isFree) ?? theirs[0];
+}
 
 function waitingFirst(item: InboxItem, now: Date): FirstThing {
   const waited = `${item.isLate ? "Late, waiting" : "Waiting"} ${waitedFor(item, now)}`;

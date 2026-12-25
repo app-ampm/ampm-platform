@@ -28,11 +28,27 @@ function SignedIn({ children }: { readonly children: ReactNode }) {
 
 describe("ProposalDocumentControls (CP-10, D-228)", () => {
   it("asks for the document on a draft and offers to attach it", async () => {
-    await renderWithApi(<ProposalDocumentControls proposal={proposalFixture()} />, {});
+    await renderWithApi(<ProposalDocumentControls proposal={proposalFixture()} />, {
+      "GET /me": () => ok(hotelTeamMeFixture()),
+    });
     expect(
-      screen.getByText("Attach the proposal document (PDF, JPEG or PNG) before you send it."),
+      await screen.findByText(
+        "Attach the proposal document (PDF, JPEG or PNG) before you send it.",
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Attach document" })).toBeOnTheScreen();
+  });
+
+  it("asks a role that only reads proposals for nothing", async () => {
+    await renderWithApi(
+      <SignedIn>
+        <ProposalDocumentControls proposal={proposalFixture()} />
+      </SignedIn>,
+      { "GET /me": () => ok({ ...hotelTeamMeFixture(), roles: ["FA"] }) },
+    );
+    expect(await screen.findByText("Signed in")).toBeOnTheScreen();
+    expect(screen.queryByText(/Attach the proposal document/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Attach document" })).toBeNull();
   });
 
   it("opens a shared version's document but never replaces it", async () => {

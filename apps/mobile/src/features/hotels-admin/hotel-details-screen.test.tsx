@@ -1,4 +1,5 @@
 import { pendingFetch } from "../../test/api";
+import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, within } from "../../test/render";
 import { savedHotelStaffFixture, staffMeFixture } from "../accounts/accounts.test-utils";
 import { HotelDetailsScreen } from "./hotel-details-screen";
@@ -10,7 +11,6 @@ import {
   hotelProfileDetailFixture,
   hotelStaffDetailViewFixture,
   ok,
-  renderWithApi,
   ROOM_ID,
   roomCategoryViewFixture,
   routedFetch,
@@ -65,7 +65,7 @@ describe("HotelDetailsScreen", () => {
   });
 
   it("shows the loading state while the hotel loads", async () => {
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, pendingFetch);
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, pendingFetch);
     expect(await screen.findByTestId("details-loading")).toBeOnTheScreen();
   });
 
@@ -73,12 +73,12 @@ describe("HotelDetailsScreen", () => {
     const fetch = routedFetch({
       [`/hotels-admin/hotels/${HOTEL_ID}`]: () => failure("internal", 500),
     });
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
   });
 
   it("lists the rooms, venues and contacts, the person to ask first tagged", async () => {
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
     expect(await screen.findByText("One kind of room")).toBeOnTheScreen();
     expect(screen.getByText("Deluxe Lake View")).toBeOnTheScreen();
     expect(screen.getByText("20 rooms")).toBeOnTheScreen();
@@ -97,7 +97,7 @@ describe("HotelDetailsScreen", () => {
 
   it("folds a venue's size under its name where the table has no room for it", async () => {
     mockWidth = 768;
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
     expect(
       await screen.findByText("Ballroom, indoor, seats 300, 500 standing, 400 in rows, 500 m²"),
     ).toBeOnTheScreen();
@@ -107,7 +107,7 @@ describe("HotelDetailsScreen", () => {
   it("leaves the contacts out, not empty, for a reader without the contacts grant (D-171)", async () => {
     const detail = hotelProfileDetailFixture({ rooms: [roomCategoryViewFixture()] });
     const fetch = routedFetch({ [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(detail) });
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
     expect(await screen.findByText("Deluxe Lake View")).toBeOnTheScreen();
     expect(screen.getByTestId("venue-section")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-contacts-column")).toBeNull();
@@ -116,7 +116,7 @@ describe("HotelDetailsScreen", () => {
 
   it("adds a room from the rooms section", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch(captured));
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch(captured));
     await fireEvent.press(await screen.findByTestId("room-section-add"));
     await fireEvent.changeText(await screen.findByTestId("room-name"), "Garden Suite");
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
@@ -125,14 +125,14 @@ describe("HotelDetailsScreen", () => {
   });
 
   it("opens the editor seeded from a row when its edit is pressed", async () => {
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
     await fireEvent.press(await screen.findByTestId(`room-${ROOM_ID}-edit`));
     expect(await screen.findByDisplayValue("Deluxe Lake View")).toBeOnTheScreen();
   });
 
   it("removes a contact after confirming", async () => {
     const captured: Captured = {};
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch(captured));
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch(captured));
     await fireEvent.press(await screen.findByTestId(`contact-${CONTACT_ID}-delete`));
     expect(await screen.findByText(/Remove Priya Sharma/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("contact-remove-confirm"));
@@ -158,7 +158,7 @@ describe("HotelDetailsScreen", () => {
       [`/hotels-admin/hotels/${HOTEL_ID}/venues/${VENUE_ID}/retire`]: () =>
         new Response(JSON.stringify(priced), { status: 409 }),
     });
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
     await fireEvent.press(await screen.findByTestId(`room-${ROOM_ID}-delete`));
     expect(await screen.findByText(/Retire Deluxe Lake View/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("room-remove-confirm"));
@@ -182,7 +182,7 @@ describe("HotelDetailsScreen", () => {
           ok({ items: [savedHotelStaffFixture()], nextCursor: null }),
       })(input, init);
     };
-    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
+    await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
     const panel = await screen.findByTestId("hotel-saved-by-clients");
     expect(await within(panel).findByText("Saved by 1 client")).toBeOnTheScreen();
     expect(within(panel).getByText("The Sharma wedding")).toBeOnTheScreen();

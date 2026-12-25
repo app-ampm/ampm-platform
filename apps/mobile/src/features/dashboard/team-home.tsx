@@ -89,7 +89,7 @@ function Missing({ home: { inbox, tasksError, retryTasks } }: { readonly home: H
 
 /**
  * The top of the page. Whoever works on their own weddings has their tasks there, before who waits; anyone else has
- * what comes first across the page. When nothing is waiting it says so, unless something could not be read.
+ * what comes first across the page. When nobody is waiting it says so, unless something could not be read.
  */
 function Opening({ home }: { readonly home: Home }) {
   const { first, inbox, isOnWeddings, hasTasks } = home;
@@ -103,7 +103,9 @@ function Opening({ home }: { readonly home: Home }) {
     );
   }
   if (first.length > 0) return <FirstThings things={first} />;
-  return inbox.kinds.length > 0 && inbox.failed.length === 0 ? <EveryoneAnswered /> : null;
+  // Someone may wait whom this reader can't answer: they are under the figures then.
+  const isQuiet = inbox.items.length === 0 && inbox.failed.length === 0;
+  return inbox.kinds.length > 0 && isQuiet ? <EveryoneAnswered /> : null;
 }
 
 interface BelowProps {
@@ -127,7 +129,13 @@ function partsBelow({ home, me, now }: BelowProps) {
     yours: hasTasks && !isOnWeddings ? <YoursToday key="yours" /> : null,
     waiting:
       others.length > 0 ? (
-        <WaitingPeople key="waiting" items={others} inboxHref={inboxHref} now={now} />
+        <WaitingPeople
+          key="waiting"
+          title={next ? "Also waiting for a reply" : "Waiting for a reply"}
+          items={others}
+          inboxHref={inboxHref}
+          now={now}
+        />
       ) : null,
   };
 }
