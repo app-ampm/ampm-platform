@@ -5,6 +5,7 @@ import type { LeadView } from "@ampm/core";
 import { Button, Row, ScreenHeader, Stack } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
+import { useIsListed } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -61,6 +62,7 @@ function PhoneNewLead({ onPress }: { readonly onPress: () => void }) {
 /** A phone's header (Team-Leads): the count beside round buttons, and the search once asked for. */
 function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
   const [isSearching, setSearching] = useState(false);
+  const isListed = useIsListed(false);
   const toggleSearch = (): void => {
     if (isSearching) onSearch("");
     setSearching(!isSearching);
@@ -71,7 +73,7 @@ function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
         title={openLeadsTitle(leads, false)}
         trailing={
           <Row gap={2.5}>
-            <ClientAccountsButton />
+            {isListed ? null : <ClientAccountsButton />}
             <Button
               variant="night"
               size="sm"
@@ -100,6 +102,7 @@ function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
 export function LeadsHeader(props: LeadsHeaderProps) {
   const { leads, onSearch, onNewLead } = props;
   const { isWide, isRailExpanded } = useWindowClass();
+  const isListed = useIsListed(isRailExpanded);
   const canCreate = useStaffAccess().holds(CREATE_PERMISSION);
   if (!isWide) return <PhoneHeader {...props} />;
   return (
@@ -114,7 +117,7 @@ export function LeadsHeader(props: LeadsHeaderProps) {
             className="w-56 xl:w-80"
             testID="leads-search"
           />
-          {isRailExpanded ? null : <ClientAccountsButton />}
+          {isListed ? null : <ClientAccountsButton />}
           {canCreate ? (
             <Button icon="plus" onPress={onNewLead} testID="leads-new-lead">
               New lead

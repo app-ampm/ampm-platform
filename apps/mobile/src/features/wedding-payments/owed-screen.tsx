@@ -7,6 +7,7 @@ import { useFinanceHome } from "@/features/finance/use-finance-home";
 import { ReportsDoor } from "@/features/reports/reports-door";
 import { WEDDINGS_OFF } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -49,6 +50,7 @@ function OwedBody() {
  */
 export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { isWide } = useWindowClass();
+  const isListed = useIsListed(isWide);
   const home = useFinanceHome();
   const back = useBackTo(home);
   return (
@@ -59,7 +61,7 @@ export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         <ScreenHeader
           title="Wedding payments"
           subtitle="What’s coming in, and what’s to be paid"
-          onBack={isWide ? undefined : back}
+          onBack={isListed ? undefined : back}
         />
       }
       testID="wedding-payments-all"

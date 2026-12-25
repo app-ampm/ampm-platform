@@ -81,6 +81,12 @@ export const uiCopy = {
     more: { start: "Earlier in the menu", end: "More of the menu" },
     badge: (count: number) => `${count} waiting`,
   },
+  pageMenu: {
+    // The second step of the team's menu: the pages of the place that is open.
+    label: (place: string) => `Pages of ${place}`,
+    hide: "Hide this list",
+    show: "Show the list",
+  },
   link: {
     // Spoken after an external link's words.
     external: "Opens in your browser",

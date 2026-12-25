@@ -65,7 +65,17 @@ export interface PhoneTab {
   readonly label: string;
   readonly icon: IconName;
   readonly href: PlacePage["href"];
+  /** The pages behind it: Tasks alone, or the place's. */
+  readonly pages: readonly PlacePage[];
 }
+
+const TASKS_TAB: PhoneTab = {
+  key: "tasks",
+  label: "Tasks",
+  icon: "list-checks",
+  href: TASKS,
+  pages: [{ label: "Tasks", href: TASKS }],
+};
 
 /** The phone's bar holds five: these many, then Menu. */
 const PHONE_TABS = 4;
@@ -114,8 +124,7 @@ export function phonePlacesFor(me: StaffAccessSource): {
   const all = new Map<string, PhoneTab>(
     places.map((place) => [place.key, { ...place, href: placeHref(place) }]),
   );
-  if (staffPagesFor(me).has(TASKS))
-    all.set("tasks", { key: "tasks", label: "Tasks", icon: "list-checks", href: TASKS });
+  if (staffPagesFor(me).has(TASKS)) all.set("tasks", TASKS_TAB);
   const tabs = pickTabs(me, all);
   const isTab = new Set<string>(tabs.map(({ key }) => key));
   return { tabs, inMenu: places.filter(({ key }) => !isTab.has(key)) };

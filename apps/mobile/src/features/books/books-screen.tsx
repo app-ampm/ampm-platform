@@ -4,6 +4,7 @@ import { Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { useFinanceHome } from "@/features/finance/use-finance-home";
 import { ReportsFrame } from "@/features/reports/reports-frame";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -36,7 +37,7 @@ function Books() {
  *   <BooksScreen tabBar={<AppTabBar />} />
  */
 export function BooksScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const { isWide } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isWide);
   const back = useBackTo(useFinanceHome());
   return (
     <Screen
@@ -46,7 +47,7 @@ export function BooksScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         <ScreenHeader
           title="For the accountant"
           subtitle="Every invoice, payment and cost, in one Excel file"
-          onBack={isWide ? undefined : back}
+          onBack={isListed ? undefined : back}
         />
       }
       testID="books"

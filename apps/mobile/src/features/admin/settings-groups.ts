@@ -1,0 +1,70 @@
+import type { Href } from "expo-router";
+
+import type { MeResponse } from "@ampm/core";
+
+import type { PlacePage } from "@/navigation/staff-place-list";
+import { hasTeamLook, staffPlacesFor } from "@/navigation/staff-places";
+
+import { ADMIN_SECTIONS } from "./admin-sections";
+
+/** A page on the settings list. */
+export interface SettingsPage {
+  readonly key: string;
+  readonly href: Extract<Href, string>;
+  readonly label: string;
+  /** What the page is for, in one line. */
+  readonly subtitle: string;
+}
+
+export interface SettingsGroup {
+  /** The name over its pages; none where they are one list. */
+  readonly label?: string | undefined;
+  readonly pages: readonly SettingsPage[];
+}
+
+/** The person's own pages, which a phone has in its menu instead. */
+const OWN_PAGES: readonly SettingsPage[] = [
+  {
+    key: "account",
+    href: "/account",
+    label: "Your account",
+    subtitle: "Who you are here, and what we send you",
+  },
+  {
+    key: "account-notifications",
+    href: "/account/notifications",
+    label: "Notifications",
+    subtitle: "What happened, the newest first",
+  },
+];
+
+const PAGES: ReadonlyMap<string, SettingsPage> = new Map(
+  [...OWN_PAGES, ...ADMIN_SECTIONS].map((page) => [page.href, page]),
+);
+
+/** The menu's pages with their one line each, under the menu's own names. */
+function groupsOf(pages: readonly PlacePage[]): readonly SettingsGroup[] {
+  const groups = new Map<string | undefined, SettingsPage[]>();
+  for (const { href, label, group } of pages) {
+    const page = PAGES.get(href);
+    if (page) groups.set(group, [...(groups.get(group) ?? []), { ...page, label }]);
+  }
+  return [...groups].map(([label, those]) => ({ label, pages: those }));
+}
+
+/**
+ * The settings list: one list of the platform's pages, or, for whoever has the team's new menu, the groups of that
+ * menu. A phone leaves out the person's own pages, which its Menu holds already.
+ *
+ *   settingsGroups(me, false).map(({ label }) => label); // ["Your team", "How AMPM works", "Words", "Records"]
+ */
+export function settingsGroups(
+  me: MeResponse | undefined,
+  hasOwnPages: boolean,
+): readonly SettingsGroup[] {
+  if (!me || !hasTeamLook(me)) return [{ pages: ADMIN_SECTIONS }];
+  const pages = staffPlacesFor(me).find(({ key }) => key === "settings")?.pages ?? [];
+  return groupsOf(
+    pages.filter(({ href }) => hasOwnPages || !OWN_PAGES.some((page) => page.href === href)),
+  );
+}

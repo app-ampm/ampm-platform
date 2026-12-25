@@ -71,6 +71,8 @@ import Minus from "lucide-react-native/icons/minus";
 import Monitor from "lucide-react-native/icons/monitor";
 import Moon from "lucide-react-native/icons/moon";
 import Mountain from "lucide-react-native/icons/mountain";
+import PanelLeftClose from "lucide-react-native/icons/panel-left-close";
+import PanelLeftOpen from "lucide-react-native/icons/panel-left-open";
 import Package from "lucide-react-native/icons/package";
 import Paperclip from "lucide-react-native/icons/paperclip";
 import PartyPopper from "lucide-react-native/icons/party-popper";
@@ -189,6 +191,8 @@ export const icons = {
   "map-pin": MapPin,
   map: Map,
   menu: Menu,
+  "panel-close": PanelLeftClose,
+  "panel-open": PanelLeftOpen,
   message: MessageCircle,
   messages: MessagesSquare,
   minus: Minus,

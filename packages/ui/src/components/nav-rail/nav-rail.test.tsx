@@ -1,6 +1,6 @@
 import { ScrollView, Text } from "react-native";
 
-import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { NavRail } from "./nav-rail";
 import type { NavRailItem } from "./nav-rail-item";
 import { navRailItemStyles, navRailStyles } from "./nav-rail.styles";
@@ -27,6 +27,30 @@ describe("NavRail", () => {
     // The web's mark for the current item of a navigation (react-native-web drops the selected state).
     expect(screen.getByRole("button", { name: "Hotels, 200" })).toHaveProp("aria-current", "page");
     expect(screen.getByRole("button", { name: "Home" })).not.toHaveProp("aria-current");
+  });
+
+  it("keeps an area at the foot out of the list, which scrolls", async () => {
+    const onSelect = jest.fn();
+    const settings: NavRailItem = {
+      key: "settings",
+      label: "Settings",
+      icon: "settings",
+      isAtFoot: true,
+    };
+    await renderWithProviders(
+      <NavRail
+        items={[...AREAS, settings]}
+        activeKey="settings"
+        onSelect={onSelect}
+        testID="rail"
+      />,
+    );
+    const list = within(screen.getByTestId("rail-list"));
+    expect(list.queryByRole("button", { name: "Settings" })).toBeNull();
+    expect(list.getByRole("button", { name: "Home" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Settings" }));
+    expect(onSelect).toHaveBeenCalledWith("settings");
   });
 
   it("keeps a count's digits aligned on native", async () => {

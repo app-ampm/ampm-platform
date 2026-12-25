@@ -1,0 +1,102 @@
+import type { StaffAccessSource } from "@ampm/api-client";
+import type { Href } from "expo-router";
+
+import { ADMIN_CONSOLE } from "./staff-area-list";
+import { hasAdminConsole } from "./staff-areas";
+import type { PlacePage, StaffPlace } from "./staff-place-list";
+import { phonePlacesFor, placeHere, placeHref, staffPlacesFor } from "./staff-places";
+import type { WindowClass } from "./use-window-class";
+
+/*
+ * The two steps of the team's new menu (docs/planning/team-dashboard-plan.md §3): the places, then the pages of the
+ * one that is open. Pure: which pages stand where, by the person, the path and the window.
+ */
+
+/**
+ * How the pages of the open place show: in a list beside the places, in a row over the page, or not at all (a
+ * place with one page, a record on a narrow window, the settings of whoever has a page listing them).
+ */
+export type PagesShape = "list" | "row" | "none";
+
+export interface TeamMenu {
+  readonly places: readonly StaffPlace[];
+  /** The place the path is in, if it is one of theirs. */
+  readonly place: StaffPlace | undefined;
+  /** The address of the open page: the list's, on a record under it. */
+  readonly page: string;
+  readonly shape: PagesShape;
+  /** The pages that show, in that shape. */
+  readonly pages: readonly PlacePage[];
+  /** Whether the menu itself lists this page, so the page needs no way back to a list of its own. */
+  readonly isListed: boolean;
+}
+
+/** Pages with a list of their own beside the open record from 1024, where a second one would leave no room. */
+const WITH_THEIR_OWN_LIST: ReadonlySet<string> = new Set(["/enquiries", "/chat"]);
+
+export interface MenuWindow {
+  readonly window: WindowClass;
+  /** Whether the person has put the list away for the room it takes; its pages are in a row meanwhile. */
+  readonly isListHidden: boolean;
+}
+
+/** Whether the settings of this person are chosen on a page of their own: on a phone, and for the many of an admin. */
+function areChosenOnAPage(me: StaffAccessSource, place: StaffPlace, window: WindowClass): boolean {
+  if (place.key !== "settings" || window.hasPageList) return false;
+  return !window.isWide || hasAdminConsole(me);
+}
+
+/** The pages for the row: none that has a tab of its own on a phone, or a button on the place's first page. */
+function pagesForRow(me: StaffAccessSource, place: StaffPlace, { isWide }: WindowClass) {
+  const tabs = isWide ? [] : phonePlacesFor(me).tabs.map(({ href }) => href);
+  return place.pages.filter(
+    (page, index) => page.isAction !== true && (index === 0 || !tabs.includes(page.href)),
+  );
+}
+
+interface Shown {
+  readonly shape: PagesShape;
+  readonly pages: readonly PlacePage[];
+}
+
+const NOT_SHOWN: Shown = { shape: "none", pages: [] };
+
+/** What shows of a place's pages on this path. */
+function shownPages(
+  me: StaffAccessSource,
+  place: StaffPlace,
+  { pathname, page }: { readonly pathname: string; readonly page: string },
+  { window, isListHidden }: MenuWindow,
+): Shown {
+  const hasOwnList = WITH_THEIR_OWN_LIST.has(page);
+  const isListOut = window.hasPageList && !isListHidden && !hasOwnList;
+  if (isListOut) return place.pages.length > 1 ? { shape: "list", pages: place.pages } : NOT_SHOWN;
+  // A record has the window to itself, but for one that opens beside its own list.
+  const isOnPage = pathname === page || (hasOwnList && window.isDesktop);
+  if (!isOnPage || areChosenOnAPage(me, place, window)) return NOT_SHOWN;
+  const pages = pagesForRow(me, place, window);
+  const isAmongThem = pages.length > 1 && pages.some(({ href }) => href === page);
+  return isAmongThem ? { shape: "row", pages } : NOT_SHOWN;
+}
+
+/**
+ * The team's menu on this path, for this person and window.
+ *
+ *   const { places, place, pages, shape } = teamMenuAt(me, "/leads/accounts", { window, isListHidden: false });
+ *   // shape "list" from 1280 wide, "row" below it
+ */
+export function teamMenuAt(me: StaffAccessSource, pathname: string, at: MenuWindow): TeamMenu {
+  const places = staffPlacesFor(me);
+  const here = placeHere(pathname);
+  const place = places.find(({ key }) => key === here?.place);
+  const page = here?.page ?? "";
+  const shown = place ? shownPages(me, place, { pathname, page }, at) : NOT_SHOWN;
+  // A place with one page is listed by its own name, down the left.
+  const isAlone = at.window.isWide && place?.pages.length === 1;
+  return { places, place, page, ...shown, isListed: shown.shape !== "none" || isAlone };
+}
+
+/** Where a place's icon goes: its first page, or the page that lists the settings where the menu does not. */
+export function placeLink(me: StaffAccessSource, place: StaffPlace, window: WindowClass): Href {
+  return areChosenOnAPage(me, place, window) ? ADMIN_CONSOLE : placeHref(place);
+}

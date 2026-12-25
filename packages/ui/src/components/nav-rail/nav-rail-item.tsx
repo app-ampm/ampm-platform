@@ -29,6 +29,8 @@ export interface NavRailItem {
   readonly pages?: ReadonlyArray<NavRailPage> | undefined;
   /** A line above this area: what waits on AMPM comes first, the rest after it. */
   readonly startsGroup?: boolean | undefined;
+  /** At the foot of the menu, over the person: Settings, in the team's narrow menu. */
+  readonly isAtFoot?: boolean | undefined;
 }
 
 export interface NavRailPage {

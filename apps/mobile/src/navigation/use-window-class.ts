@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import { useBreakpoint, useIsClient } from "@ampm/ui";
 
 /**
@@ -13,6 +15,8 @@ export interface WindowClass {
   readonly isDesktop: boolean;
   /** 1200 and wider: the staff rail shows its labels. */
   readonly isRailExpanded: boolean;
+  /** 1280 and wider: the team's new menu has room for the list of a place's pages. */
+  readonly hasPageList: boolean;
 }
 
 /**
@@ -24,5 +28,11 @@ export function useWindowClass(): WindowClass {
   const { atLeast, width } = useBreakpoint();
   const isWide = isClient && atLeast("md");
   const isDesktop = isClient && atLeast("lg");
-  return { isWide, isDesktop, isRailExpanded: isWide && width >= EXPANDED_RAIL_FROM };
+  const hasPageList = isClient && atLeast("xl");
+  const isRailExpanded = isWide && width >= EXPANDED_RAIL_FROM;
+  // The same object while nothing about it changed, for what is worked out from it.
+  return useMemo(
+    () => ({ isWide, isDesktop, isRailExpanded, hasPageList }),
+    [isWide, isDesktop, isRailExpanded, hasPageList],
+  );
 }

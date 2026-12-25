@@ -8,6 +8,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useMe } from "@ampm/api-client";
+import type { MeResponse } from "@ampm/core";
 import { sizes, spacingPx } from "@ampm/tokens";
 import { ScreenFrameProvider, type ScreenFrame } from "@ampm/ui";
 
@@ -19,15 +20,30 @@ import { ClientTopNav } from "./client-top-nav";
 import { OwnSideGuard } from "./own-side-guard";
 import type { Audience } from "./routes";
 import { StaffRail } from "./staff-rail";
+import { TeamLookContext, useTeamLook, type TeamLook } from "./team-look";
+import { teamMenuAt, type TeamMenu } from "./team-menu";
+import { TeamNav } from "./team-nav";
 import { useWindowClass } from "./use-window-class";
 
 const remPx = (rem: string) => Number.parseFloat(rem) * 16;
 
-/** The menu's room before it is measured: 268, or 80 folded. */
-const railRoom = (collapsed: boolean) => (collapsed ? spacingPx["20"] : remPx(sizes.rail));
-
 /** The top navigation's room before it is measured: 20 above and below a pill of 48 with 5 round it. */
 const TOP_NAV_ROOM = 2 * spacingPx["5"] + 2 * spacingPx["1.25"] + spacingPx["12"];
+
+/**
+ * The navigation that is drawn: the portal's bar, the team's whole menu or its folded one, or the team's new menu,
+ * alone or with the list of a place's pages beside it.
+ */
+type Nav = "bar" | "whole" | "folded" | "places" | "placesAndPages";
+
+/** The room each takes before it is measured, on its own side of the window. */
+const ROOM: Record<Nav, number> = {
+  bar: TOP_NAV_ROOM,
+  whole: remPx(sizes.rail),
+  folded: spacingPx["20"],
+  places: spacingPx["20"],
+  placesAndPages: spacingPx["20"] + remPx(sizes.pages),
+};
 
 const NAV_TEST_ID = "app-chrome-nav";
 
@@ -60,39 +76,62 @@ function ScreenInsets({ audience, navRoom, children }: ScreenInsetsProps) {
 }
 
 /**
- * Which navigation the window draws: from `/me` once it answers; before that, the frame of the one
+ * Who the window draws its navigation for: from `/me` once it answers; before that, the frame of the one
  * audience whose routes hold the path, so the bar or the rail is there from the first paint and the
- * screens never shift when `/me` arrives. None on a phone, without a session, or where it fails.
+ * screens never shift when `/me` arrives. None on a phone, without a session, or where it fails. A phone
+ * asks nothing here, and has the answer its own bar asked for.
  */
 function useChromeAudience(hasSession: boolean, pathname: string, isWide: boolean) {
   const asks = hasSession && isWide && isAudienceRoute(pathname);
-  const me = useMe({ enabled: asks });
-  if (!isWide) return { audience: null, me: undefined };
-  if (me.data) return { audience: chromeAudience(pathname, me.data.principal.type), me: me.data };
-  return { audience: asks && me.isPending ? routeAudience(pathname) : null, me: undefined };
+  const { data: me, isPending } = useMe({ enabled: asks });
+  if (!isWide) return { audience: null, me };
+  if (me) return { audience: chromeAudience(pathname, me.principal.type), me };
+  return { audience: asks && isPending ? routeAudience(pathname) : null, me };
+}
+
+/** Which navigation that is. */
+function navOf(audience: Audience | null, menu: TeamMenu | null, isWhole: boolean): Nav | null {
+  if (audience === null) return null;
+  if (audience === "client") return "bar";
+  if (menu) return menu.shape === "list" ? "placesAndPages" : "places";
+  return isWhole ? "whole" : "folded";
 }
 
 /** The room the navigation takes, measured once drawn and estimated from the tokens before. */
-function useNavRoom(audience: Audience | null, collapsed: boolean) {
+function useNavRoom(nav: Nav | null) {
   const insets = useSafeAreaInsets();
-  const [measured, setMeasured] = useState<{ audience: Audience; room: number } | null>(null);
+  const [measured, setMeasured] = useState<{ nav: Nav; room: number } | null>(null);
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
-      if (!audience) return;
+      if (!nav) return;
       const { width, height } = event.nativeEvent.layout;
-      setMeasured({ audience, room: audience === "staff" ? width : height });
+      setMeasured({ nav, room: nav === "bar" ? height : width });
     },
-    [audience],
+    [nav],
   );
-  const estimate =
-    audience === "staff" ? insets.left + railRoom(collapsed) : insets.top + TOP_NAV_ROOM;
-  const room = measured && measured.audience === audience ? measured.room : estimate;
-  return { room, onLayout };
+  if (nav === null) return { room: 0, onLayout };
+  const estimate = ROOM[nav] + (nav === "bar" ? insets.top : insets.left);
+  return { room: measured?.nav === nav ? measured.room : estimate, onLayout };
+}
+
+interface StaffNavProps {
+  readonly me: MeResponse | undefined;
+  readonly pathname: string;
+  readonly look: TeamLook | null;
+  readonly menu: TeamMenu | null;
+}
+
+/** The team's menu: the new one for whoever it is switched on for, else the one there was. */
+function StaffNav({ me, pathname, look, menu }: StaffNavProps) {
+  const { isRailExpanded } = useWindowClass();
+  if (look && menu) return <TeamNav look={look} menu={menu} />;
+  return <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />;
 }
 
 /**
  * The navigation around the screens on windows 768 and wider (docs/design/festival-night.md §8):
- * staff get the rail along the left (collapsed below 1200), clients the portal's top navigation. Only
+ * staff get the rail along the left (collapsed below 1200), or the team's new menu where it is switched on
+ * (`TeamNav`, whose second step may lie over the pages: `PagesFrame`), clients the portal's top navigation. Only
  * signed in, on the routes of the person's audience; never on sign-in, the gallery or the entry
  * redirect. Phones get the tab bar instead (`AppTabBar`). The navigation lies over the screens
  * (`ScreenInsets` keeps their content clear of it) and names its frame to them, so `Screen`'s `wide`
@@ -112,7 +151,9 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
   const pathname = usePathname();
   const { isWide, isRailExpanded } = useWindowClass();
   const { audience, me } = useChromeAudience(hasSession, pathname, isWide);
-  const nav = useNavRoom(audience, !isRailExpanded);
+  const look = useTeamLook(hasSession ? me : undefined);
+  const menu = useMemo(() => look && teamMenuAt(look.me, pathname, look), [look, pathname]);
+  const nav = useNavRoom(navOf(audience, menu, isRailExpanded));
   return (
     <View className="flex-1 bg-surface">
       {hasSession ? <ClientChatPresence pathname={pathname} /> : null}
@@ -125,7 +166,7 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
           onLayout={nav.onLayout}
           testID={NAV_TEST_ID}
         >
-          <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />
+          <StaffNav me={me} pathname={pathname} look={look} menu={menu} />
         </View>
       ) : null}
       {audience === "client" ? (
@@ -139,7 +180,7 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
       ) : null}
       <ScreenFrameProvider frame={audience ? FRAME[audience] : "none"}>
         <ScreenInsets audience={audience} navRoom={nav.room}>
-          {children}
+          <TeamLookContext value={look}>{children}</TeamLookContext>
         </ScreenInsets>
       </ScreenFrameProvider>
     </View>

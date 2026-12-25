@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Screen, ScreenHeader } from "@ampm/ui";
 
 import { useFinanceHome } from "@/features/finance/use-finance-home";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -16,7 +17,7 @@ import { ReportsFrame } from "./reports-frame";
  *   <ReportsScreen tabBar={<AppTabBar />} />
  */
 export function ReportsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const { isWide } = useWindowClass();
+  const isListed = useIsListed(useWindowClass().isWide);
   const back = useBackTo(useFinanceHome());
   return (
     <Screen
@@ -26,7 +27,7 @@ export function ReportsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         <ScreenHeader
           title="Reports"
           subtitle="What the numbers say, and what is behind them"
-          onBack={isWide ? undefined : back}
+          onBack={isListed ? undefined : back}
         />
       }
       testID="reports"

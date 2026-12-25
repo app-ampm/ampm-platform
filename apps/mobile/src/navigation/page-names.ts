@@ -1,5 +1,6 @@
 import { APPROVALS_AREA, CHAT_AREA, CLIENT_AREAS } from "./client-areas";
 import { STAFF_AREAS } from "./staff-area-list";
+import { STAFF_PLACES } from "./staff-place-list";
 
 /** The pages a menu lists, by the menu's own words, so the tab and the menu never disagree. */
 const LISTED = [
@@ -107,6 +108,13 @@ const UNLISTED = {
 
 const NAMES: ReadonlyMap<string, string> = new Map([...LISTED, ...Object.entries(UNLISTED)]);
 
+/** What the team's new menu calls the pages it names otherwise. Home stays Home: it is the first page of its place. */
+const NEW_NAMES: ReadonlyMap<string, string> = new Map(
+  STAFF_PLACES.flatMap(({ pages }) => pages)
+    .filter(({ href }) => href !== "/home")
+    .map(({ href, label }) => [href, label]),
+);
+
 /**
  * What a page is called, by the segments of its route, as `useSegments` gives them. The first page,
  * which only decides where to go, has no name.
@@ -114,8 +122,9 @@ const NAMES: ReadonlyMap<string, string> = new Map([...LISTED, ...Object.entries
  * @example
  * pageName(["leads", "[id]"]); // "Lead"
  */
-export function pageName(segments: readonly string[]): string | undefined {
-  return NAMES.get(`/${segments.join("/")}`);
+export function pageName(segments: readonly string[], hasNewMenu = false): string | undefined {
+  const route = `/${segments.join("/")}`;
+  return (hasNewMenu ? NEW_NAMES.get(route) : undefined) ?? NAMES.get(route);
 }
 
 /**
@@ -125,8 +134,8 @@ export function pageName(segments: readonly string[]): string | undefined {
  * @example
  * pageTitle(["enquiries"]); // "Enquiries, AMPM"
  */
-export function pageTitle(segments: readonly string[]): string {
-  const name = pageName(segments);
+export function pageTitle(segments: readonly string[], hasNewMenu = false): string {
+  const name = pageName(segments, hasNewMenu);
   if (name === undefined) return "AMPM";
   return name.endsWith("AMPM") ? name : `${name}, AMPM`;
 }

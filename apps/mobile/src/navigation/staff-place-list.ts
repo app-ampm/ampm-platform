@@ -16,6 +16,8 @@ export interface PlacePage {
   readonly href: StaffPage["href"];
   /** The heading it stands under, in a place with many pages. */
   readonly group?: string | undefined;
+  /** Something to do that has a button on the place's first page: only the full list of pages names it too. */
+  readonly isAction?: boolean | undefined;
 }
 
 export interface StaffPlace {
@@ -80,7 +82,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     icon: "heart",
     pages: [
       { label: "All weddings", href: "/weddings" },
-      { label: "New wedding", href: "/weddings/new" },
+      { label: "New wedding", href: "/weddings/new", isAction: true },
     ],
   },
   {

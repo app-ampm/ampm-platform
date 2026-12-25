@@ -8,6 +8,11 @@ export interface TopStripFrameProps {
    * own; null while there is none.
    */
   readonly strip: ReactNode;
+  /** The strip's height until it is measured, so the first paint already keeps clear of it. */
+  readonly room?: number | undefined;
+  /** Begins where the menu at the window's left ends, instead of lying under it. */
+  readonly isBesideMenu?: boolean | undefined;
+  readonly testID?: string | undefined;
   readonly children: ReactNode;
 }
 
@@ -21,18 +26,29 @@ export interface TopStripFrameProps {
  *     <AppStack />
  *   </TopStripFrame>
  */
-export function TopStripFrame({ strip, children }: TopStripFrameProps) {
+export function TopStripFrame({
+  strip,
+  room = 0,
+  isBesideMenu = false,
+  testID = "top-strip",
+  children,
+}: TopStripFrameProps) {
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const hasStrip = strip !== null;
-  const top = hasStrip ? Math.max(height, insets.top) : insets.top;
+  const top = hasStrip ? Math.max(height || room, insets.top) : insets.top;
   const below = useMemo(() => ({ ...insets, top }), [insets, top]);
   const onLayout = (event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height);
   return (
     <View className="flex-1">
       {hasStrip ? (
         // Absolute: over the screens, and before them, so it is read and reached first.
-        <View className="absolute inset-x-0 top-0 z-sticky" onLayout={onLayout} testID="top-strip">
+        <View
+          className="absolute inset-x-0 top-0 z-sticky"
+          style={isBesideMenu ? { left: insets.left } : undefined}
+          onLayout={onLayout}
+          testID={testID}
+        >
           {strip}
         </View>
       ) : null}

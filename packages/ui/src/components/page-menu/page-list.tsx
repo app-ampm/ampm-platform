@@ -1,0 +1,150 @@
+import { Fragment } from "react";
+import { Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
+
+import { uiCopy } from "../../copy";
+import { cn } from "../../lib/cn";
+import { Button } from "../button";
+import { pagePress } from "../link/page-press";
+import { NavRailMore } from "../nav-rail/nav-rail-more";
+import { useRailScroll, type RailSlot } from "../nav-rail/use-rail-scroll";
+import { SCROLL_THROTTLE_MS } from "../segmented-control/use-scroll-strip";
+import { Text } from "../text";
+import { PageCounts, spokenPage } from "./page-menu-counts";
+import {
+  pageListGroupStyles,
+  pageListHeaderStyles,
+  pageListRowStyles,
+  pageListStyles,
+} from "./page-menu.styles";
+import type { PageMenuItem, PageMenuProps } from "./page-menu.types";
+
+export interface PageListProps extends PageMenuProps {
+  /** Shows the button that hides the list, for a page that wants the room; called when pressed. */
+  readonly onHide?: (() => void) | undefined;
+}
+
+const part = (testID: string | undefined, name: string) =>
+  testID ? `${testID}-${name}` : undefined;
+
+interface PageRowProps extends Pick<PageListProps, "onSelect" | "testID"> {
+  readonly page: PageMenuItem;
+  readonly active: boolean;
+  /** Told where the open page is down the list. */
+  readonly onOpenPage: (slot: RailSlot) => void;
+}
+
+function PageRow({ page, active, onSelect, onOpenPage, testID }: PageRowProps) {
+  const onLayout = ({ nativeEvent }: LayoutChangeEvent) => onOpenPage(nativeEvent.layout);
+  return (
+    <Pressable
+      {...pagePress({ href: page.href, onPress: () => onSelect(page.key) })}
+      accessibilityLabel={spokenPage(page)}
+      accessibilityState={{ selected: active }}
+      {...(active ? { "aria-current": "page" as const, onLayout } : {})}
+      className={pageListRowStyles({ active })}
+      testID={part(testID, page.key)}
+    >
+      <Text
+        weight={active ? "extrabold" : "semibold"}
+        tone={active ? "primary" : "body"}
+        numberOfLines={2}
+        className="flex-1 text-md leading-5"
+      >
+        {page.label}
+      </Text>
+      <PageCounts page={page} />
+    </Pressable>
+  );
+}
+
+function GroupName({ children }: { readonly children: string | undefined }) {
+  if (children === undefined) return null;
+  return (
+    <Text variant="caption" tone="muted" className={pageListGroupStyles}>
+      {children}
+    </Text>
+  );
+}
+
+/** The name of the group a page opens, where it is the first of its group. */
+function groupOver(pages: readonly PageMenuItem[], index: number): string | undefined {
+  const group = pages[index]?.group;
+  return group === pages[index - 1]?.group ? undefined : group;
+}
+
+type RowsProps = Pick<PageListProps, "pages" | "activeKey" | "onSelect" | "testID">;
+
+/** The pages, with a name over each group, and an arrow at each end that hides some. */
+function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
+  const { scroll, edges, page: turn, onOpenPage, ...list } = useRailScroll();
+  return (
+    <View className="relative shrink grow">
+      <ScrollView
+        ref={scroll}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={SCROLL_THROTTLE_MS}
+        // Scroll padding: a row the Tab key moves to stops clear of the arrows.
+        className="shrink grow web:scroll-py-11"
+        contentContainerClassName="px-3"
+        testID={part(testID, "list")}
+        {...list}
+      >
+        {pages.map((page, index) => (
+          <Fragment key={page.key}>
+            <GroupName>{groupOver(pages, index)}</GroupName>
+            <PageRow
+              page={page}
+              active={page.key === activeKey}
+              onSelect={onSelect}
+              onOpenPage={onOpenPage}
+              testID={testID}
+            />
+          </Fragment>
+        ))}
+      </ScrollView>
+      <NavRailMore edges={edges} onPage={turn} className="bg-surface" testID={testID} />
+    </View>
+  );
+}
+
+/**
+ * The second step of the team's menu on a wide window: the pages of the place that is open, beside the narrow
+ * rail of places. Presentational: the app passes the pages the person's role opens and navigates in
+ * `onSelect`. Longer than the window, it opens with the page that shows in view and has an arrow at each end that
+ * hides some, as the rail has.
+ *
+ *   <PageList
+ *     place="Clients"
+ *     pages={[{ key: "/leads", label: "Leads", href: "/leads", badge: 3 }, …]}
+ *     activeKey="/leads"
+ *     onSelect={(href) => router.navigate(href)}
+ *     onHide={() => setHidden(true)}
+ *   />
+ */
+export function PageList({ place, onHide, className, testID, ...rows }: PageListProps) {
+  return (
+    <View
+      role="navigation"
+      accessibilityLabel={uiCopy.pageMenu.label(place)}
+      className={cn(pageListStyles, className)}
+      testID={testID}
+    >
+      <View className={pageListHeaderStyles}>
+        <Text weight="extrabold" numberOfLines={1} className="shrink text-lg">
+          {place}
+        </Text>
+        {onHide ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="panel-close"
+            accessibilityLabel={uiCopy.pageMenu.hide}
+            onPress={onHide}
+            testID={part(testID, "hide")}
+          />
+        ) : null}
+      </View>
+      <PageRows {...rows} testID={testID} />
+    </View>
+  );
+}

@@ -1,12 +1,15 @@
-import { Stack, ThemeProvider } from "expo-router";
+import { Stack, ThemeProvider, usePathname } from "expo-router";
 
+import { useMe } from "@ampm/api-client";
 import { PageHoldContext } from "@ampm/ui";
 
 import { AppChrome } from "./app-chrome";
 import { KeptScreen } from "./kept-screen";
 import { navigationTheme } from "./navigation-theme";
 import { PageHold } from "./page-hold";
+import { PagesFrame } from "./pages-frame";
 import { ScreenCrash } from "./screen-crash";
+import { hasTeamLook } from "./staff-places";
 import { usePageTitle } from "./use-page-title";
 
 /**
@@ -25,22 +28,28 @@ const WEB_THEME = navigationTheme("dark", "transparent");
  * as on native (D-160). Every press of the menu is a step of the browser's history here
  * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn, and
  * `PageHold` keeps a page in place while a form over it has changes in it. The browser's tab takes each
- * page's name.
+ * page's name. The pages of the open place, where the team's new menu has them in a row, lie over the whole
+ * stack (`PagesFrame`).
  */
 export function AppStack() {
-  usePageTitle();
+  // Only what the frame has asked for already.
+  const me = useMe({ enabled: false }).data;
+  const pathname = usePathname();
+  usePageTitle(hasTeamLook(me));
   return (
     <ThemeProvider value={WEB_THEME}>
       <AppChrome>
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
-          screenLayout={({ route, children }) => (
-            <KeptScreen routeKey={route.key}>
-              <PageHoldContext value={PageHold}>{children}</PageHoldContext>
-            </KeptScreen>
-          )}
-          unstable_screenErrorBoundary={ScreenCrash}
-        />
+        <PagesFrame pathname={pathname}>
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
+            screenLayout={({ route, children }) => (
+              <KeptScreen routeKey={route.key}>
+                <PageHoldContext value={PageHold}>{children}</PageHoldContext>
+              </KeptScreen>
+            )}
+            unstable_screenErrorBoundary={ScreenCrash}
+          />
+        </PagesFrame>
       </AppChrome>
     </ThemeProvider>
   );

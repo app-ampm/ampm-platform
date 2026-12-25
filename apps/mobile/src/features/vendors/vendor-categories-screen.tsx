@@ -17,6 +17,7 @@ import { Panel } from "@/components/panel";
 import { ListChip } from "@/features/admin/list-chip";
 import { choiceSummary, RETIRED_NOTE } from "@/features/admin/reference-data.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { useVendorPermissions } from "./use-vendor-permissions";
@@ -115,13 +116,18 @@ function CategoriesBody() {
  */
 export function VendorCategoriesScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const back = useBackTo("/vendors");
+  const isListed = useIsListed(false);
   const { isOff } = useVendorPermissions();
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader title="What vendors do" onBack={back} backLabel="Back to the vendors" />
+        <ScreenHeader
+          title="What vendors do"
+          onBack={isListed ? undefined : back}
+          backLabel="Back to the vendors"
+        />
       }
     >
       {isOff ? <EmptyState {...VENDORS_OFF} testID="vendors-off" /> : <CategoriesBody />}
