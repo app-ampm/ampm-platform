@@ -14,7 +14,7 @@ import { startGuests, type GuestsSuite } from "./guests-suite.js";
 import type { Login } from "./weddings-suite.js";
 
 /** The development bot check takes any pass. */
-export const PASS = "dev-bot-check";
+export const DEV_BOT_CHECK = "dev-bot-check";
 const RSVP_TEAM = "+919820011122";
 
 type Sent = request.Test;
@@ -95,7 +95,7 @@ export async function startRsvp(tag: string): Promise<RsvpSuite> {
           token,
           name: "Nobody Atall",
           phone: "+91 90000 00000",
-          botToken: PASS,
+          botToken: DEV_BOT_CHECK,
           ...who,
         }),
       ),

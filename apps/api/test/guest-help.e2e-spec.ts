@@ -2,7 +2,7 @@ import type { GuestHelpItem, Household } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { auditsOf } from "./functions-suite.js";
-import { PASS, startRsvp, type RsvpSuite } from "./rsvp-suite.js";
+import { DEV_BOT_CHECK, startRsvp, type RsvpSuite } from "./rsvp-suite.js";
 import type { Login } from "./weddings-suite.js";
 
 /** Somebody the list does not know (TW-57, AC-10.12, phase 3 slice 2a, D-364): kept for the team, and never counted. */
@@ -128,7 +128,7 @@ describe("AC-10.12: guests who need the team (e2e)", () => {
     const who = { name: "Sameer Khan", phone: "+91 98765 00155" };
     expect((await rsvp.guest("post", "not-us", who, sessionToken)).status).toBe(400);
     const sent = [who, { ...who, name: "Someone Else" }].map((claim) =>
-      rsvp.guest("post", "not-us", { ...claim, botToken: PASS }, sessionToken),
+      rsvp.guest("post", "not-us", { ...claim, botToken: DEV_BOT_CHECK }, sessionToken),
     );
     const answers = await Promise.all(sent);
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 401]);

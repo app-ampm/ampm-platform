@@ -2,7 +2,7 @@ import type { GuestHelpItem, GuestLink } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { auditsOf, NOBODY } from "./functions-suite.js";
-import { PASS, secretOf, startRsvp, type RsvpSuite } from "./rsvp-suite.js";
+import { DEV_BOT_CHECK, secretOf, startRsvp, type RsvpSuite } from "./rsvp-suite.js";
 import { YEAR, type Login } from "./weddings-suite.js";
 
 const day = (date: string): string => `${YEAR}-11-${date}`;
@@ -87,7 +87,7 @@ describe("The links a team hands out (e2e)", () => {
         token: link.secret,
         name: "Vikram Das",
         phone: "+91 98765 00102",
-        botToken: PASS,
+        botToken: DEV_BOT_CHECK,
       };
       expect((await rsvp.guest("post", "new-link", who)).status).toBe(409);
       await links(team(), "post", `/${link.id}/stop`);
