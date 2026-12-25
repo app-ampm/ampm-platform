@@ -1,5 +1,3 @@
-import type { Page, Request } from "@playwright/test";
-
 import {
   expect,
   expectAccessible,
@@ -17,6 +15,7 @@ import {
   revokeTestLink,
 } from "./support/local-api";
 import { reserveCodeRequests } from "./support/code-pace";
+import { everyRequest, expectSecretKept, sessionStorageValue } from "./support/secret-kept";
 import { SESSION_KEY, fillDetails, signIn, type FormPerson } from "./support/sign-in";
 
 /*
@@ -28,42 +27,10 @@ import { SESSION_KEY, fillDetails, signIn, type FormPerson } from "./support/sig
 
 const LINK_KEY = "ampm.hotel-form.link";
 
-/** Every request the page sent, to any host (the API, the site itself, Turnstile), with its body. */
-function everyRequest(page: Page): Request[] {
-  const seen: Request[] = [];
-  page.on("request", (request) => seen.push(request));
-  return seen;
-}
-
 /** The form's routes that take the link's secret, in a POST body. */
 const SECRET_ROUTES = ["open", "codes", "codes/verify"].map(
   (route) => `${API_URL}/hotel-form/${route}`,
 );
-
-/**
- * Checks no request sent the secret anywhere but in a POST body to the form's routes: not in an address
- * (the fragment, which never leaves the browser, aside), not in a header (a Referer, Next's router state),
- * and not to another host; and that the page sent no referrer at all.
- */
-async function expectSecretKept(requests: readonly Request[], secret: string): Promise<void> {
-  expect(requests.length).toBeGreaterThan(0);
-  for (const request of requests) {
-    const address = new URL(request.url());
-    address.hash = "";
-    expect(address.href).not.toContain(secret);
-    const headers = await request.allHeaders();
-    expect(headers["referer"], request.url()).toBeUndefined();
-    expect(Object.values(headers).join("\n")).not.toContain(secret);
-    if ((request.postData() ?? "").includes(secret)) {
-      expect(request.method()).toBe("POST");
-      expect(SECRET_ROUTES).toContain(address.href);
-    }
-  }
-}
-
-function sessionStorageValue(page: Page, key: string): Promise<string | null> {
-  return page.evaluate((name) => window.sessionStorage.getItem(name), key);
-}
 
 /** Asha Rao, a synthetic person, with a reserved test mobile. */
 const asha = (mobile: string): FormPerson => ({
@@ -132,7 +99,7 @@ test("HF-01 to HF-03: the link opens the welcome, the details ask for a code, th
 
   // The bot check ran for hf_code, and the secret went only where it should, to any host.
   expect(await turnstileActions(page)).toContain("hf_code");
-  await expectSecretKept(sent, formLink.secret);
+  await expectSecretKept(sent, { secret: formLink.secret, routes: SECRET_ROUTES });
   expect(await page.evaluate(() => window.location.hash)).toBe("");
 });
 

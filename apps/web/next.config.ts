@@ -2,8 +2,8 @@ import path from "node:path";
 
 import type { NextConfig } from "next";
 
-/** Every path but `/hotel-form` and the pages under it (middleware.ts `isHotelFormPath`). */
-const OUTSIDE_HOTEL_FORM = "/((?!hotel-form(?:/|$)).*)";
+/** Every path but the pages behind a private link, the hotel form's and the guests' (middleware.ts `isPrivatePath`). */
+const OUTSIDE_PRIVATE_PAGES = "/((?!(?:hotel-form|rsvp)(?:/|$)).*)";
 
 const nextConfig: NextConfig = {
   // Shared packages ship TypeScript source; Next compiles them (docs/engineering/standards.md §2.2).
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   // The repository's own rules (CLAUDE.md, .claude/rules) guide the agents; Next's generated AGENTS.md is not wanted.
   agentRules: false,
   // Static security headers (the per-request CSP + nonce are set in middleware.ts); HSTS is Caddy's.
-  // The hotel form's pages send their own referrer policy (no-referrer, with noindex and no-store, from
+  // The hotel form's pages and the guests' send their own referrer policy (no-referrer, with noindex and no-store, from
   // middleware.ts: D-189 §8), so the site's is left off them rather than sent twice (HF-G10).
   async headers() {
     return [
@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: OUTSIDE_HOTEL_FORM,
+        source: OUTSIDE_PRIVATE_PAGES,
         headers: [{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }],
       },
     ];

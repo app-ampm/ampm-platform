@@ -45,7 +45,7 @@ export const TextAction: ForwardRefExoticComponent<
       className={cn(
         "-my-3 min-h-touch min-w-touch flex-row items-center gap-1 self-start rounded-full",
         "web:transition-opacity web:duration-fast web:motion-reduce:transition-none",
-        !disabled && "active:opacity-70 web:hover:opacity-80",
+        !disabled && "active:opacity-70 web:hover:opacity-90",
         focusRingStyles,
         className,
       )}

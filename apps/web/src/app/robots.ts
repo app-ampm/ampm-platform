@@ -7,13 +7,13 @@ export const dynamic = "force-dynamic";
 
 /**
  * robots.txt (8a-1, D-241): until AMPM launches the whole site is closed to crawlers; once
- * `SITE_INDEXING=on` they may read it, except the hotel information form (its pages are reached only
- * from a hotel's link and say noindex themselves), and they are pointed at the sitemap.
+ * `SITE_INDEXING=on` they may read it, except the hotel information form and the guests' pages (they are
+ * reached only from a private link and say noindex themselves), and they are pointed at the sitemap.
  */
 export default function robots(): MetadataRoute.Robots {
   if (!isSiteIndexable) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/hotel-form" },
+    rules: { userAgent: "*", allow: "/", disallow: ["/hotel-form", "/rsvp"] },
     sitemap: `${env.NEXT_PUBLIC_SITE_URL}/sitemap.xml`,
   };
 }

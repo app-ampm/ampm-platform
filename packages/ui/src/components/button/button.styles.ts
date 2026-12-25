@@ -124,7 +124,7 @@ export const buttonStyles = variants(
       },
       // In a line of words: the target is 44 tall, the words stand flush with what is around them.
       { variant: "link", className: "px-0" },
-      { variant: "link", disabled: false, className: "active:opacity-70 web:hover:opacity-80" },
+      { variant: "link", disabled: false, className: "active:opacity-70 web:hover:opacity-90" },
       { variant: "link", disabled: true, className: "border-1.5 border-transparent" },
       // Icon-only: a circle as tall as the size.
       { iconOnly: true, size: "sm", className: "h-touch w-touch" },

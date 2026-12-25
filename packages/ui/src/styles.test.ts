@@ -76,6 +76,8 @@ const NOT_RECIPES: ReadonlySet<string> = new Set([
   "DEFAULT_TONE",
   "SINGLE_WEIGHT_VARIANTS",
   "statValueSize",
+  "functionLook",
+  "functionScopeStyles",
 ]);
 
 const isRecipeFunction = (value: unknown): value is () => unknown => typeof value === "function";

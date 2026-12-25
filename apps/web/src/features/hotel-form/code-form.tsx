@@ -10,7 +10,7 @@ import { waitFor, type IdentityStep, type StepNotice } from "./flow";
 import { FormButton, FormNotice, WaitButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { ShownCode } from "./shown-code";
-import { useCountdown } from "./use-countdown";
+import { useCountdown } from "@/components/form/use-countdown";
 import type { BotCheckPass } from "./use-hotel-form-flow";
 
 const COPY = HOTEL_FORM_COPY.code;

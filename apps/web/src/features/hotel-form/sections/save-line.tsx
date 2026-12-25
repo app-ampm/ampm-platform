@@ -3,7 +3,7 @@ import { buttonLabelStyles, buttonStyles, cn, textStyles } from "@ampm/ui/styles
 import { SiteIcon, type SiteIconName } from "@ampm/web-forms";
 
 import { SECTIONS_COPY } from "../sections-copy";
-import { useCountdown } from "../use-countdown";
+import { useCountdown } from "@/components/form/use-countdown";
 import type { SaveState } from "./section-autosave";
 
 const COPY = SECTIONS_COPY.save;

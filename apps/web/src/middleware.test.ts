@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { HOTEL_FORM_HEADERS, isHotelFormPath, middleware } from "./middleware.js";
+import { PRIVATE_PAGE_HEADERS, isPrivatePath, middleware } from "./middleware.js";
 
 /** One directive of a response's CSP, e.g. "frame-src https://…", or "" when it has none. */
 function directive(response: Response, name: string): string {
@@ -81,8 +81,11 @@ describe("web security middleware", () => {
   });
 });
 
-describe("/hotel-form's headers (D-189 §8, HF-G10)", () => {
-  const response = middleware(new NextRequest("https://site.example/hotel-form"));
+describe.each([
+  ["/hotel-form", "/hotel-form/sections/rooms", "/hotel-forms"],
+  ["/rsvp", "/rsvp/coming", "/rsvps"],
+])("%s's headers (D-189 §8, HF-G10, D-367)", (path, later, other) => {
+  const response = middleware(new NextRequest(`https://site.example${path}`));
 
   it("enforces the same nonce CSP, letting the page reach the API and show its images", () => {
     const csp = response.headers.get("content-security-policy") ?? "";
@@ -97,19 +100,16 @@ describe("/hotel-form's headers (D-189 §8, HF-G10)", () => {
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive");
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(Object.keys(HOTEL_FORM_HEADERS).sort()).toEqual([
+    expect(Object.keys(PRIVATE_PAGE_HEADERS).sort()).toEqual([
       "cache-control",
       "referrer-policy",
       "x-robots-tag",
     ]);
   });
 
-  it("covers the form's later pages, and only the form's", () => {
-    expect(isHotelFormPath("/hotel-form")).toBe(true);
-    expect(isHotelFormPath("/hotel-form/overview")).toBe(true);
-    expect(isHotelFormPath("/hotel-forms")).toBe(false);
-    expect(isHotelFormPath("/contact")).toBe(false);
-    const later = middleware(new NextRequest("https://site.example/hotel-form/sections/rooms"));
-    expect(later.headers.get("referrer-policy")).toBe("no-referrer");
+  it("covers the pages under it, and nothing else", () => {
+    expect([path, later, other, "/contact"].map(isPrivatePath)).toEqual([true, true, false, false]);
+    const deeper = middleware(new NextRequest(`https://site.example${later}`));
+    expect(deeper.headers.get("referrer-policy")).toBe("no-referrer");
   });
 });

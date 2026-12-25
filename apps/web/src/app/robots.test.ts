@@ -17,9 +17,9 @@ describe("robots.txt (D-241)", () => {
     expect(await robotsWith(undefined)).toEqual({ rules: { userAgent: "*", disallow: "/" } });
   });
 
-  it("opens the site, keeps the hotel form out and points to the sitemap once it is on", async () => {
+  it("opens the site, keeps the private pages out and points to the sitemap once it is on", async () => {
     expect(await robotsWith("on")).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: "/hotel-form" },
+      rules: { userAgent: "*", allow: "/", disallow: ["/hotel-form", "/rsvp"] },
       sitemap: "https://site.example/sitemap.xml",
     });
   });

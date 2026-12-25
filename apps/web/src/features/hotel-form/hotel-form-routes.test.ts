@@ -1,7 +1,7 @@
 import { HOTEL_FORM_SECTION_KEYS } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import { isHotelFormPath } from "@/middleware";
+import { isPrivatePath } from "@/middleware";
 
 import {
   HOTEL_FORM_ROUTES,
@@ -22,7 +22,7 @@ describe("the form's pages", () => {
       HOTEL_FORM_ROUTES.status,
       ...HOTEL_FORM_SECTION_KEYS.map(sectionPath),
     ];
-    for (const page of pages) expect(isHotelFormPath(page)).toBe(true);
+    for (const page of pages) expect(isPrivatePath(page)).toBe(true);
     expect(sectionPath("food_beverage")).toBe("/hotel-form/sections/food_beverage");
   });
 

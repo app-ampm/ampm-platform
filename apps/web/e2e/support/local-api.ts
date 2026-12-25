@@ -52,7 +52,7 @@ export function staffToken(): string {
 }
 
 /** One staff call, its answer read through `schema`. */
-async function staffCall<T>(
+export async function staffCall<T>(
   path: string,
   schema: z.ZodType<T>,
   init: { readonly method?: string; readonly body?: unknown; readonly token?: string } = {},

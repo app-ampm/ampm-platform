@@ -9,7 +9,7 @@
 #   quality       non-api code        turbo lint + typecheck + test (affected, or full on a shared change), API excluded
 #   api           api or its deps     API lint + typecheck + unit + e2e against a disposable PostgreSQL
 #   build         web/api or deps     next build / nest build (affected, or both on a shared change)
-#   web-e2e       web/api or deps     the hotel form in a real browser (Playwright + axe) against a disposable PostgreSQL
+#   web-e2e       web/api or deps     the hotel form and the guest pages in a real browser (Playwright + axe) against a disposable PostgreSQL
 #   mobile        mobile or its deps  Expo bundle for web, iOS and Android (Metro resolves what lint/tsc cannot)
 #   matrix        policy or the doc   regenerate packages/policy/src/generated and fail on drift
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
@@ -308,7 +308,7 @@ jobs:
         run: pnpm exec turbo run build --filter='api^...' --filter='web^...'
       - name: Migrate and seed the disposable database
         run: pnpm --filter api db:deploy && pnpm --filter api db:seed
-      - name: The hotel form in a browser
+      - name: The hotel form and the guest pages in a browser
         run: pnpm --filter web test:e2e
 
   # The Expo app is bundled for every platform: lint and typecheck do not resolve native or web-only

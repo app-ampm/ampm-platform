@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import nextConfig from "../next.config";
-import { HOTEL_FORM_HEADERS } from "./middleware";
+import { PRIVATE_PAGE_HEADERS } from "./middleware";
 
 /*
  * The production box's .htaccess for the site (deploy/site-ampmverse/htaccess.production.example) against
@@ -34,7 +34,7 @@ async function sentBySite(): Promise<Set<string>> {
   const rules = (await nextConfig.headers?.()) ?? [];
   return new Set([
     ...rules.flatMap((rule) => rule.headers.map((header) => header.key.toLowerCase())),
-    ...Object.keys(HOTEL_FORM_HEADERS),
+    ...Object.keys(PRIVATE_PAGE_HEADERS),
     "content-security-policy",
   ]);
 }

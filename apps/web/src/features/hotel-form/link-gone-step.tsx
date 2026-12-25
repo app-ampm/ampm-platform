@@ -4,7 +4,7 @@ import { cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
 import { FormButton, FormNotice } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { StepShell } from "./step-shell";
-import { useCountdown } from "./use-countdown";
+import { useCountdown } from "@/components/form/use-countdown";
 
 const STEP_COPY = {
   gone: HOTEL_FORM_COPY.gone,

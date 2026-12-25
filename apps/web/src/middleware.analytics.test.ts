@@ -32,8 +32,8 @@ describe("the CSP while the visit counter is on (D-243)", () => {
     );
   });
 
-  it("never lets the counter run on the hotel form's pages", () => {
-    const response = middleware(new NextRequest("https://app.example/hotel-form/overview"));
+  it.each(["/hotel-form/overview", "/rsvp"])("never lets the counter run on %s", (path) => {
+    const response = middleware(new NextRequest(`https://app.example${path}`));
     const csp = response.headers.get("content-security-policy") ?? "";
     expect(csp).not.toContain("stats.example.com");
   });
