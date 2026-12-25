@@ -25,6 +25,8 @@ import {
 } from "./guest-messages.test-utils";
 
 const NOW = new Date("2026-11-10T06:30:00.000Z");
+/** Noon by the clock of whoever reads it, wherever this runs. */
+const NOON = new Date(2026, 10, 6, 12, 0).toISOString();
 const { counts } = batchFixture();
 
 describe("a batch in words (D-373)", () => {
@@ -41,7 +43,8 @@ describe("a batch in words (D-373)", () => {
     ["done", "Sent"],
     ["cancelled", "Called off"],
   ] as const)("says where it is while it is %s", (state, label) => {
-    expect(batchChip({ ...HALF_WAY, state }, NOW).label).toBe(label);
+    const batch = { ...HALF_WAY, state, sendAt: NOON };
+    expect(batchChip(batch, NOW).label).toBe(label);
   });
 
   it("counts what was opened of what went, and says nothing where nothing can say so", () => {
