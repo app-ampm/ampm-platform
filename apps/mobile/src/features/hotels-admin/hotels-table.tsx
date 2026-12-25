@@ -1,3 +1,5 @@
+import { use } from "react";
+
 import { formatDay, type HotelStaffView } from "@ampm/core";
 import {
   Card,
@@ -13,9 +15,11 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { TeamLookContext } from "@/navigation/team-look";
+
 import { HotelNameCell, HotelThumb } from "./hotel-name-cell";
 import { hotelRowSummary, hotelStatusLabel, hotelStatusTone } from "./hotels-admin.format";
-import { checkedAgo, roomsLabel } from "./hotels-list.format";
+import { checkedAgo, hotelUnderName } from "./hotels-list.format";
 import { TableCard } from "./table-card";
 
 /** A hotel of the list with where it is, which the list itself names only by id. */
@@ -24,12 +28,10 @@ export interface HotelRow {
   readonly place: string | null;
 }
 
-/** "Udaipur, 84 rooms", or what is known of it. */
-function underName({ hotel, place }: HotelRow): string | undefined {
-  return [place, roomsLabel(hotel)].filter(Boolean).join(", ") || undefined;
-}
-
+/** Plain words in the team's new look, a chip before it. */
 function StatusCell({ hotel }: { readonly hotel: HotelStaffView }) {
+  const isPlain = use(TeamLookContext) !== null;
+  if (isPlain) return <Text>{hotelStatusLabel(hotel.status)}</Text>;
   return (
     <StatusChip
       label={hotelStatusLabel(hotel.status)}
@@ -126,7 +128,7 @@ const TABLET_COLUMNS: DataTableColumn<HotelRow>[] = COLUMNS.filter(
             hotelId={hotel.id}
             name={hotel.name}
             place={place}
-            detail={underName({ hotel, place })}
+            detail={hotelUnderName(hotel, place)}
           />
         ),
       }
@@ -148,7 +150,7 @@ function HotelRows({ rows, linkTo }: HotelsTableProps) {
           tone="plain"
           leading={<HotelThumb hotelId={hotel.id} place={place} />}
           title={hotel.name}
-          subtitle={underName({ hotel, place })}
+          subtitle={hotelUnderName(hotel, place)}
           meta={
             hotel.lastVerifiedAt
               ? `Checked ${checkedAgo(hotel.lastVerifiedAt, new Date()).toLowerCase()}`

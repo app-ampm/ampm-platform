@@ -7,6 +7,7 @@ import {
 } from "@ampm/core";
 
 import { verificationSourceLabel } from "./hotels-admin.format";
+import { checkedAgo } from "./hotels-list.format";
 
 /*
  * The words of the checks queue (Admin-Checks, TW-24): what is to be checked, when it was last checked and
@@ -78,6 +79,24 @@ export function checkedByText(
   if (item.source === "hotel_form") return "From the hotel’s form";
   const how = item.source ? `, by ${verificationSourceLabel(item.source).toLowerCase()}` : "";
   return `${verifierName(item)}${how}`;
+}
+
+/** Under a hotel's name on a phone: where it is, and what is to be checked there: "Udaipur, rates". */
+export function queueUnderName(
+  item: Pick<VerificationQueueItem, "destinationName" | "fieldGroup">,
+): string {
+  return `${item.destinationName}, ${FIELD_GROUP_LABELS[item.fieldGroup].toLowerCase()}`;
+}
+
+/** How it stands on a phone: "Old, checked 145 days ago", "Until 12 Jan 2027, never checked". */
+export function queueStanding(
+  item: Pick<VerificationQueueItem, "status" | "nextDueAt" | "verifiedAt">,
+  now: Date,
+): string {
+  const checked = item.verifiedAt
+    ? `checked ${checkedAgo(item.verifiedAt, now).toLowerCase()}`
+    : "never checked";
+  return `${queueDueLabel(item)}, ${checked}`;
 }
 
 /** What a screen reader hears for a row. */

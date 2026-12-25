@@ -2,6 +2,7 @@ import { useVendorCategories } from "@ampm/api-client";
 import { indiaDay, type VendorCounts } from "@ampm/core";
 import { Button, DateRangeField, FilterChip, Row, Select, Stack, Text } from "@ampm/ui";
 
+import { FiltersButton } from "@/components/filters-button";
 import { ListTools } from "@/components/list-tools";
 import type { ListSearch } from "@/components/team-list-header";
 
@@ -134,14 +135,11 @@ function PickSeveral({ state, isPhone }: StateProps & { readonly isPhone: boolea
 
 /** Opens a phone's filters; it says how many of them are on. */
 export function VendorsFiltersButton({ state }: StateProps) {
-  const count = vendorFilterCount(state.filters);
   return (
-    <Button
-      variant={count > 0 ? "ink" : "night"}
-      size="sm"
-      icon="sliders"
-      accessibilityLabel={count === 0 ? "Filters" : `Filters, ${count} on`}
-      aria-expanded={state.areFiltersOpen}
+    <FiltersButton
+      count={vendorFilterCount(state.filters)}
+      isPhone
+      isOpen={state.areFiltersOpen}
       onPress={state.toggleFilters}
       testID="vendors-filters-toggle"
     />

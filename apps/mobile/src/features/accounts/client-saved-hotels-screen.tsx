@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
@@ -11,15 +11,17 @@ import {
   ScreenHeader,
   Skeleton,
   Stack,
+  useLayoutAt,
   type PageLink,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useIsListed } from "@/navigation/team-look";
+import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { ClientSavedHotelsTable } from "./client-saved-hotels-table";
+import { SavedHotelsPhoneList } from "./saved-hotels-phone-list";
 
 interface BodyProps {
   readonly saved: CursorListResult<SavedHotelStaffView>;
@@ -40,6 +42,8 @@ function SavedLoading() {
 
 function SavedBody({ saved, linkTo }: BodyProps) {
   const goToSignIn = useGoToSignIn();
+  const isNewLook = use(TeamLookContext) !== null;
+  const isWide = useLayoutAt("md");
   if (saved.isPending) return <SavedLoading />;
   if (saved.isError) {
     return (
@@ -64,7 +68,11 @@ function SavedBody({ saved, linkTo }: BodyProps) {
   }
   return (
     <Stack gap={4.5}>
-      <ClientSavedHotelsTable items={saved.items} linkTo={linkTo} />
+      {isNewLook && !isWide ? (
+        <SavedHotelsPhoneList items={saved.items} linkTo={linkTo} />
+      ) : (
+        <ClientSavedHotelsTable items={saved.items} linkTo={linkTo} />
+      )}
       <LoadMore
         hasMore={saved.hasMore}
         loading={saved.isLoadingMore}

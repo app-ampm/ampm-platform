@@ -92,6 +92,18 @@ export function requestPlace(request: HotelInfoRequestSummaryView): string {
   return [request.destinationName, isNew ? "a new hotel" : null].filter(Boolean).join(", ");
 }
 
+/** Under a hotel's name on a phone: "Udaipur, first form"; a test says so. */
+export function requestUnderName(request: HotelInfoRequestSummaryView): string {
+  const kind = infoRequestKindLabel(request.kind).toLowerCase();
+  return [requestPlace(request), kind, request.isTest ? "a test" : null].filter(Boolean).join(", ");
+}
+
+/** How a form stands on a phone: "To read, changed 20 Dec", "Not started, link ended 20 Dec". */
+export function requestStanding(request: HotelInfoRequestSummaryView, now: Date): string {
+  const activity = activityText(request, now);
+  return `${requestChip(request).label}, ${activity.charAt(0).toLowerCase()}${activity.slice(1)}`;
+}
+
 const PHOTO_PERMISSION_LABEL: Record<HotelReviewPhotoPermission, string> = {
   yes: "We may show their photos",
   no: "We may not show their photos",

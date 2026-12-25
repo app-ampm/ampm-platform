@@ -40,10 +40,11 @@ export interface VerificationQueueResult extends CursorListResult<VerificationQu
  * hotel's newest verification per field group that is stale or due soon, soonest first; `all: "true"`
  * lists every group's newest one.
  *
- *   const queue = useVerificationQueue({ fieldGroup: "rates" });
+ *   const queue = useVerificationQueue({ fieldGroup: "rates" }, { enabled: canRead });
  */
 export function useVerificationQueue(
   filters: VerificationQueueFilters = {},
+  { enabled = true }: { readonly enabled?: boolean } = {},
 ): VerificationQueueResult {
   const api = useApiClient();
   const queryClient = useQueryClient();
@@ -52,7 +53,7 @@ export function useVerificationQueue(
     queryKey,
     (cursor, signal) =>
       api.get(verificationQueuePath(filters, cursor), verificationQueuePage, signal),
-    { keepPreviousData: true },
+    { keepPreviousData: true, enabled },
   );
   // The list re-renders this hook when its pages land, so the cached first page is current here.
   const pages = queryClient.getQueryData<InfiniteData<VerificationQueuePage>>(queryKey);

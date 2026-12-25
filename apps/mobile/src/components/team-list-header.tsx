@@ -1,6 +1,14 @@
 import { useState, type ReactNode } from "react";
 
-import { Button, Row, ScreenHeader, Stack, useLayoutAt, type PageLink } from "@ampm/ui";
+import {
+  Button,
+  Row,
+  ScreenHeader,
+  Stack,
+  useLayoutAt,
+  type IconName,
+  type PageLink,
+} from "@ampm/ui";
 
 import { SearchField } from "./search-field";
 
@@ -20,6 +28,8 @@ interface AddOf {
   /** What it adds: "New lead". */
   readonly label: string;
   readonly testID: string;
+  /** Default a plus. */
+  readonly icon?: IconName | undefined;
   readonly press: PageLink | { readonly onPress: () => void };
 }
 
@@ -82,7 +92,7 @@ function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamList
             {add ? (
               <Button
                 size="sm"
-                icon="plus"
+                icon={add.icon ?? "plus"}
                 accessibilityLabel={add.label}
                 {...add.press}
                 testID={add.testID}
@@ -125,7 +135,7 @@ export function TeamListHeader(props: TeamListHeaderProps) {
           <>
             {actions}
             {add ? (
-              <Button icon="plus" {...add.press} testID={add.testID}>
+              <Button icon={add.icon ?? "plus"} {...add.press} testID={add.testID}>
                 {add.label}
               </Button>
             ) : null}

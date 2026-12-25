@@ -2,6 +2,7 @@ import { use, type ReactNode } from "react";
 
 import { Card, Skeleton, Stack } from "@ampm/ui";
 
+import { TablePanel } from "@/components/table-panel";
 import { TeamLookContext } from "@/navigation/team-look";
 
 export interface TableCardProps {
@@ -11,11 +12,13 @@ export interface TableCardProps {
 
 /**
  * The paper card a hotel table lies on (Admin-Hotels, Admin-Checks, Admin-Forms, Admin-Files): the page's
- * list, with the table's own cells reaching its edge.
+ * list, with the table's own cells reaching its edge. In the team's new look the page itself (`TablePanel`).
  *
  *   <TableCard testID="hotels-table"><DataTable … /></TableCard>
  */
 export function TableCard({ children, testID }: TableCardProps) {
+  const isOnPage = use(TeamLookContext) !== null;
+  if (isOnPage) return <TablePanel testID={testID}>{children}</TablePanel>;
   return (
     <Card
       tone="paper"
