@@ -20,6 +20,7 @@ const PREFERENCES: MoreLink = {
   href: "/account/notification-preferences",
   icon: "sliders",
 };
+const SETTINGS: MoreLink = { title: "Settings", href: ADMIN_CONSOLE, icon: "settings" };
 const LEGAL: readonly MoreLink[] = [
   { title: "Privacy notice", url: PRIVACY_URL, icon: "shield-check" },
   { title: "Terms", url: TERMS_URL, icon: "file" },
@@ -112,8 +113,10 @@ export function useStaffLinks(me: MeResponse): readonly MoreLink[] {
     icon,
     waiting: key === "tasks" && due > 0 ? `${due} due` : undefined,
   }));
-  const settings: readonly MoreLink[] = hasAdminConsole(me)
-    ? [{ title: "Settings", href: ADMIN_CONSOLE, icon: "settings" }]
-    : [];
-  return [...areas, ...settings, notices];
+  return [...areas, ...(hasAdminConsole(me) ? [SETTINGS] : []), notices];
+}
+
+/** The notices alone, under the tiles of the team's new Menu. */
+export function useNoticesLinks(): readonly MoreLink[] {
+  return [useNoticesLink()];
 }

@@ -10,7 +10,9 @@ import { activeClientArea, clientAreasFor } from "./client-areas";
 import { useClientChatUnread } from "./client-chat";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, phoneAreasFor } from "./staff-areas";
+import { hasTeamLook } from "./staff-places";
 import { DockedTabBar, useTabBarDock } from "./tab-bar-dock";
+import { TeamTabBar } from "./team-tab-bar";
 import { useAreaNavigation } from "./use-area-navigation";
 import { useClientWaiting } from "./use-client-waiting";
 import { useStaffWaiting } from "./use-staff-waiting";
@@ -122,18 +124,18 @@ function PersonTabBar() {
     return me.isError || !hasSession ? <FallbackTabBar pathname={pathname} /> : null;
   }
   if (isWide) return null;
-  return audienceOf(me.data.principal.type) === "staff" ? (
-    <StaffTabBar me={me.data} pathname={pathname} />
-  ) : (
-    <ClientTabBar me={me.data} pathname={pathname} />
-  );
+  const bar = { me: me.data, pathname };
+  if (audienceOf(me.data.principal.type) === "client") return <ClientTabBar {...bar} />;
+  if (hasTeamLook(me.data)) return <TeamTabBar {...bar} testID={TEST_ID} />;
+  return <StaffTabBar {...bar} />;
 }
 
 /**
  * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
  * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
  * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More, with Approvals in place of
- * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More. In the phone app the page only asks for the one bar that lies over all of them
+ * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More, or the tabs of
+ * the team's new menu (`TeamTabBar`). In the phone app the page only asks for the one bar that lies over all of them
  * (`TabBarDock`), so it stays still from page to page; in a browser, whose pages do not move, the page
  * draws it.
  */
