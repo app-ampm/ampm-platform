@@ -21,9 +21,11 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
 import type { StaffAreaKey } from "@/navigation/staff-area-list";
 import { hasStaffArea, staffAreasFor } from "@/navigation/staff-areas";
+import { hasTeamLook } from "@/navigation/team-look";
 
 import { DashboardBody, DashboardLoading, DAY_SIGN_IN } from "./dashboard-body";
 import { chatSummary, greeting, today, type ChatSummary } from "./dashboard.format";
+import { TeamHome } from "./team-home";
 
 const CREATE_LEAD = "crm.leads.create";
 
@@ -57,7 +59,9 @@ function DashboardForMe({ me }: { readonly me: MeResponse }) {
 function DashboardForWhoever() {
   const me = useMe();
   const goToSignIn = useGoToSignIn();
-  if (me.data) return <DashboardForMe me={me.data} />;
+  if (me.data) {
+    return hasTeamLook(me.data) ? <TeamHome me={me.data} /> : <DashboardForMe me={me.data} />;
+  }
   if (me.isPending) return <DashboardLoading />;
   return (
     <QueryErrorState
@@ -98,6 +102,7 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
  * then the one thing that needs someone now in gold beside what is the person's own to do today and the
  * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel
  * rates, subscriptions about to end), each opening filtered to what it counts. A role with none of these says what comes next.
+ * Whoever has the team's new look has `TeamHome` under the greeting instead.
  *
  *   <DashboardScreen tabBar={<AppTabBar />} />
  */

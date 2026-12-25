@@ -1,6 +1,6 @@
 # The team's new dashboard: audit and plan
 
-**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 6 are live behind the switch, which is off (PR #342). Step 7 is built on `feat/team-light-look`, behind the same switch (D-352); steps 8 to 16 are to come.
+**Date:** 24 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** passed by the developer on 25 December 2026 (D-350). Steps 1 to 7 are live (PRs #342 and #343, D-352), and the switch has been on for the whole team since 25 December 2026. Step 8 is built on `feat/team-home` (D-355); steps 9 to 16 are to come.
 
 It puts sample B into the real app for every role, without anyone losing a page. Sample B is a menu in two steps: a few places on the left, then the pages of the place you are in. The pages are light.
 
@@ -139,7 +139,7 @@ Eight names change. "Finance and reports" is Money, "Leads and clients" is Clien
 | "Late" on an enquiry or a request | No: AMPM has set no time to answer them | Shows how long, never "late", until AMPM gives the hours |
 | Tasks, yours and everyone's, late or due | Yes | Shown |
 | The next 14 days, visits and payments | Yes | Shown |
-| "8 of 10 ready" on a function | No: a function says not started, in progress, blocked or ready | Shows those words |
+| "8 of 10 ready" on a function | No: a function says not started, in progress, blocked or ready | Shows those words on the wedding's own pages. Home says only "Not confirmed yet": the calendar it reads does not carry the words, and phone apps already installed would refuse a calendar that did |
 | "Ready" for a whole wedding in the list | No | Left out |
 | Money late, and due in the next 30 days | Yes | Shown |
 | "Received" this month | No total exists | Left out |
