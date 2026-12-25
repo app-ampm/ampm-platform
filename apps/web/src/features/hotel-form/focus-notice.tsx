@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { formatCountdown } from "@ampm/core";
 import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
-import { useCountdown } from "./use-countdown";
+import { useCountdown } from "@/components/form/use-countdown";
 
 /*
  * A notice that answers a press on the review and status pages (D-190 §5): why Submit or Send did not go

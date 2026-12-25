@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { cn, textStyles } from "@ampm/ui/styles";
 
+import { StepHeading } from "@/components/form/step-heading";
 import { ArchImage } from "@/components/site/arch-image";
 
 import { formCardStyles } from "./form-card.styles";
@@ -29,35 +30,6 @@ export interface StepShellProps {
   /** Beside the heading at a desk, under it on a phone: the page's one gold action, or its drawing. */
   readonly beside?: ReactNode;
   readonly children: ReactNode;
-}
-
-/** The page's one h1, in the display face, focusable by the page only. */
-function StepHeading({
-  id,
-  title,
-  isFocusedOnShow,
-}: {
-  readonly id: string;
-  readonly title: string;
-  readonly isFocusedOnShow: boolean;
-}) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (isFocusedOnShow) heading.current?.focus();
-  }, [id, isFocusedOnShow]);
-  return (
-    <h1
-      ref={heading}
-      id={id}
-      tabIndex={-1}
-      className={cn(
-        textStyles({ variant: "title" }),
-        "text-balance break-words outline-none lg:text-5.5xl",
-      )}
-    >
-      {title}
-    </h1>
-  );
 }
 
 /** Where the person is, the heading and its line, and what stands beside them. */

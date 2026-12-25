@@ -69,7 +69,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Give a name and phone not on the list, twice; as the team, say whose household it is, and close another with a reason.
 - **Expected.** One request for the team with how often it was asked and the households it could be; no household and no guest is made of it, so nothing is counted. A match that was wrong can be taken back: the name and number open the household no more, and pages opened with them end. The RSVP team on the wedding is told, at most once an hour. Once the team has said whose household it is, the same name and number opens it, and another name with that number does not.
-- **References.** TW-57 (Q7); D-364. Automated in `apps/api/test/guest-help.e2e-spec.ts`.
+- **References.** TW-57 (Q7); D-364. Automated in `apps/api/test/guest-help.e2e-spec.ts`; the guest's page in `apps/web/e2e/rsvp.spec.ts`.
 
 #### AC-10.13 Submitted responses are locked; corrections go through the team
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -1381,7 +1381,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P2, Phase 1 and 3, automated.
 - **Steps.** Fill two steps of CP-07 and GR-03; refresh; return.
 - **Expected.** Entered values restored; the draft is cleared after submission.
-- **References.** T3 template autosave.
+- **References.** T3 template autosave; GR-02, GR-03 (D-367). The guest's part is automated in `apps/web/e2e/rsvp.spec.ts` and `apps/web/src/features/rsvp/coming-page.test.tsx`; clearing it after the reply comes with slice 2d.
 
 #### AC-26.3 Errors name the field and keep input
 - **Type and priority.** End to end, P1, Phase 1, automated.

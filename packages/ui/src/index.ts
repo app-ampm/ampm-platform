@@ -23,6 +23,8 @@ export { pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
 export { archPath, garland } from "./lib/shapes";
+export { functionLook } from "./lib/function-look";
+export type { FunctionLook } from "./lib/function-look";
 export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
 export type { PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
 export { shareText } from "./lib/share-text";

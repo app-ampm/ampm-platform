@@ -19,6 +19,12 @@ export { archPath, garland } from "./lib/shapes";
 export type { ArchOptions, Garland as GarlandDrawing } from "./lib/shapes";
 export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
 export type { ArtName, OrnamentName, PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
+export { functionLook } from "./lib/function-look";
+export type { FunctionLook } from "./lib/function-look";
+export {
+  functionScopeStyles,
+  type FunctionColour,
+} from "./components/function-mark/function-mark.styles";
 export { iconOutlines, type IconShape, type OutlineName } from "./lib/icon-outlines";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";

@@ -1,0 +1,81 @@
+import { QueryClient, skipToken } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
+
+import type { ApiClient, RequestOptions } from "../client";
+import {
+  forgetRsvp,
+  RSVP_HOUSEHOLD_QUERY_KEY,
+  rsvpCalls,
+  rsvpHouseholdQueryOptions,
+} from "./use-rsvp";
+
+/* A guest's calls (D-364): anonymous until a household is found, then with the guest's own session. */
+
+const LINK = `rvl_${"a".repeat(43)}`;
+const SESSION = `rvs_${"b".repeat(43)}`;
+const CLAIM = { name: "Rohan Kapoor", phone: "98200 14522", botToken: "pass" };
+
+function client() {
+  const request = vi.fn(async (_path: string, _options?: RequestOptions<unknown>) => ({}));
+  return { request, api: { request } as unknown as ApiClient };
+}
+
+describe("rsvpCalls", () => {
+  it("sends the link in the body, with no token of the client’s own", async () => {
+    const { api, request } = client();
+    const calls = rsvpCalls(api);
+    await calls.open({ token: LINK });
+    await calls.start({ token: LINK });
+    await calls.find({ token: LINK, ...CLAIM });
+    await calls.newLink({ token: LINK, ...CLAIM });
+    expect(request.mock.calls.map(([path]) => path)).toEqual([
+      "/rsvp/open",
+      "/rsvp/start",
+      "/rsvp/find",
+      "/rsvp/new-link",
+    ]);
+    for (const [path, options] of request.mock.calls) {
+      expect(path).not.toContain(LINK);
+      expect(options).toMatchObject({ method: "POST", anonymous: true, body: { token: LINK } });
+      expect(options).not.toHaveProperty("accessToken");
+    }
+  });
+
+  it("sends the guest’s session as the Bearer from then on, never in a body", async () => {
+    const { api, request } = client();
+    const calls = rsvpCalls(api);
+    await calls.confirm(SESSION);
+    await calls.notUs({ sessionToken: SESSION, body: CLAIM });
+    await calls.household(SESSION);
+    expect(request.mock.calls.map(([path]) => path)).toEqual([
+      "/rsvp/confirm",
+      "/rsvp/not-us",
+      "/rsvp/household",
+    ]);
+    for (const [, options] of request.mock.calls) {
+      expect(options).toMatchObject({ accessToken: SESSION });
+      expect(JSON.stringify(options?.body ?? {})).not.toContain(SESSION);
+    }
+  });
+});
+
+describe("the household", () => {
+  it("is not asked for before somebody said it is theirs", () => {
+    const options = rsvpHouseholdQueryOptions(client().api, null);
+    expect(options.enabled).toBe(false);
+    expect(options.queryFn).toBe(skipToken);
+  });
+
+  it("is forgotten with every call and what it sent, and nothing else is", async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, { name: "The Kapoor household" });
+    queryClient.setQueryData(["hotels"], []);
+    const calls = queryClient.getMutationCache();
+    calls.build(queryClient, { mutationKey: ["rsvp", "call", "find"] });
+    calls.build(queryClient, { mutationKey: ["leads"] });
+    forgetRsvp(queryClient);
+    expect(queryClient.getQueryData(RSVP_HOUSEHOLD_QUERY_KEY)).toBeUndefined();
+    expect(queryClient.getQueryData(["hotels"])).toEqual([]);
+    expect(calls.getAll().map(({ options }) => options.mutationKey)).toEqual([["leads"]]);
+  });
+});
