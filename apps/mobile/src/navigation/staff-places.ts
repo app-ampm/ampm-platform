@@ -26,19 +26,23 @@ function named(place: StaffPlace): StaffPlace {
   return isReportsAlone ? { ...place, label: "Reports" } : place;
 }
 
+/** The pages of a place among these, with the one that gathers them where there are several to gather. */
+function pagesAmong(place: StaffPlace, pages: ReadonlySet<string>): readonly PlacePage[] {
+  const theirs = place.pages.filter(({ href }) => pages.has(href));
+  if (theirs.length < 2) return theirs;
+  return place.pages.filter((page) => page.gathersOthers === true || theirs.includes(page));
+}
+
 /** The places with the pages among these, and none that would be empty. */
 function placesWith(pages: ReadonlySet<string>): StaffPlace[] {
-  return STAFF_PLACES.map((place) => ({
-    ...place,
-    pages: place.pages.filter(({ href }) => pages.has(href)),
-  }))
+  return STAFF_PLACES.map((place) => ({ ...place, pages: pagesAmong(place, pages) }))
     .filter((place) => place.pages.length > 0)
     .map(named);
 }
 
 /**
  * The places of a staff member's menu, each with the pages their roles open: the same pages as
- * `staffAreasFor`, in fewer places. Nothing for anyone else.
+ * `staffAreasFor`, in fewer places, and the Inbox's one list of them all. Nothing for anyone else.
  *
  *   staffPlacesFor(me).map(({ label }) => label); // ["Home", "Inbox", "Clients", "Settings"]
  */

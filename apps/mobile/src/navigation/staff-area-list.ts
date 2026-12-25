@@ -98,6 +98,9 @@ const RUN_REPORTS = [...new Set(WEDDING_REPORTS.map((report) => reportKey(report
 /** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
 export const ADMIN_CONSOLE = "/admin";
 
+/** Everyone who waits for AMPM in one list: the first page of the Inbox in the team's new menu alone. */
+export const INBOX = "/inbox";
+
 /** What every person has in Settings, then the admin pages for whoever runs the platform. */
 const SETTINGS_PAGES: readonly StaffPage[] = [
   { label: "Your account", href: "/account", permission: null },

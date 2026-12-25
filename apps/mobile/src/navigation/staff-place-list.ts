@@ -1,11 +1,11 @@
 import type { IconName } from "@ampm/ui";
 
-import type { StaffPage } from "./staff-area-list";
+import { INBOX, type StaffPage } from "./staff-area-list";
 
 /*
  * The places of the team's new menu and the pages in each, in the menu's order (docs/planning/team-dashboard-plan.md
  * §3). Only where a page stands and what it is called: who may open it is in `staff-area-list.ts` alone, so a page
- * is never here without being there.
+ * is never here without being there. The one page that is only here gathers others that are.
  */
 
 export type StaffPlaceKey =
@@ -18,6 +18,8 @@ export interface PlacePage {
   readonly group?: string | undefined;
   /** Something to do that has a button on the place's first page: only the full list of pages names it too. */
   readonly isAction?: boolean | undefined;
+  /** The other pages of the place as one list: there for whoever has two of them or more. */
+  readonly gathersOthers?: boolean | undefined;
 }
 
 export interface StaffPlace {
@@ -61,6 +63,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     label: "Inbox",
     icon: "messages",
     pages: [
+      { label: "Everything", href: INBOX, gathersOthers: true },
       { label: "Chats", href: "/chat" },
       { label: "Enquiries", href: "/enquiries" },
       { label: "Families’ requests", href: "/weddings/requests" },

@@ -1,6 +1,7 @@
 import type { MeResponse } from "@ampm/core";
 import type { NavRailItem, PageMenuItem } from "@ampm/ui";
 
+import { INBOX } from "./staff-area-list";
 import type { PlacePage, StaffPlace } from "./staff-place-list";
 import { useStaffWaiting } from "./use-staff-waiting";
 import { useUnreadNoticeCount } from "./use-unread-notices";
@@ -29,6 +30,7 @@ export function useTeamWaiting(me: MeResponse): TeamWaiting {
   const { chat, enquiries, weddings: requests, tasks } = useStaffWaiting(me);
   const unread = useUnreadNoticeCount();
   const badges: Readonly<Partial<Record<string, number>>> = {
+    [INBOX]: sum([chat, enquiries, requests]),
     "/chat": chat,
     "/enquiries": enquiries,
     "/weddings/requests": requests,
@@ -39,7 +41,8 @@ export function useTeamWaiting(me: MeResponse): TeamWaiting {
   return {
     on,
     in: ({ pages }) => {
-      const counts = pages.map(on);
+      // The page that gathers the others counts what they do.
+      const counts = pages.filter(({ gathersOthers }) => gathersOthers !== true).map(on);
       const quiet = sum(counts.map(({ count }) => count));
       const badge = sum(counts.map((each) => each.badge));
       return quiet > 0 ? { badge, count: quiet } : { badge };

@@ -69,12 +69,17 @@ export function staffEnquiriesPath(query: StaffEnquiriesQuery): string {
  */
 export function useStaffEnquiries(
   query: StaffEnquiriesQuery = {},
-  options: { readonly enabled?: boolean } = {},
+  options: {
+    readonly enabled?: boolean;
+    /** How often to ask again, in milliseconds, for a list that stays on screen. */
+    readonly refetchInterval?: number;
+  } = {},
 ) {
   const api = useApiClient();
   return useQuery<HotelEnquiryStaffPage>({
     queryKey: [...STAFF_ENQUIRIES_QUERY_KEY, query],
     enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval ?? false,
     queryFn: ({ signal }) => api.get(staffEnquiriesPath(query), hotelEnquiryStaffPage, signal),
   });
 }

@@ -1,5 +1,5 @@
 import { APPROVALS_AREA, CHAT_AREA, CLIENT_AREAS } from "./client-areas";
-import { STAFF_AREAS } from "./staff-area-list";
+import { INBOX, STAFF_AREAS } from "./staff-area-list";
 import { STAFF_PLACES } from "./staff-place-list";
 
 /** The pages a menu lists, by the menu's own words, so the tab and the menu never disagree. */
@@ -31,6 +31,7 @@ const UNLISTED = {
   "/gallery": "Component gallery",
   // The menu calls it Today, beside the calendar it is listed with.
   "/home": "Home",
+  [INBOX]: "Inbox",
   "/hotels/[id]": "Hotel",
   "/hotels/compare": "Compare hotels",
   "/hotels/destinations": "Places",
@@ -108,10 +109,13 @@ const UNLISTED = {
 
 const NAMES: ReadonlyMap<string, string> = new Map([...LISTED, ...Object.entries(UNLISTED)]);
 
-/** What the team's new menu calls the pages it names otherwise. Home stays Home: it is the first page of its place. */
+/** The first page of a place whose own name says more than the page's: Home, not Today; Inbox, not Everything. */
+const NAMED_BY_PLACE: ReadonlySet<string> = new Set(["/home", INBOX]);
+
+/** What the team's new menu calls the pages it names otherwise. */
 const NEW_NAMES: ReadonlyMap<string, string> = new Map(
   STAFF_PLACES.flatMap(({ pages }) => pages)
-    .filter(({ href }) => href !== "/home")
+    .filter(({ href }) => !NAMED_BY_PLACE.has(href))
     .map(({ href, label }) => [href, label]),
 );
 

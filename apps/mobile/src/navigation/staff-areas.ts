@@ -9,6 +9,7 @@ import { closestRoute } from "./routes";
 import {
   ADMIN_CONSOLE,
   ADMIN_PERMISSION,
+  INBOX,
   STAFF_AREAS,
   type StaffArea,
   type StaffAreaKey,
@@ -123,10 +124,17 @@ export function otherStaffAreas(me: StaffAccessSource): readonly StaffArea[] {
   return STAFF_AREAS.filter((area) => exists(me, area) && !mine.has(area.key));
 }
 
-/** The routes an area answers for: its own, its pages', and the admin landing for Settings. */
+/** The pages of an area that its menu does not list: the admin landing, and the new menu's one list of who waits. */
+const UNLISTED: Readonly<Partial<Record<StaffAreaKey, string>>> = {
+  settings: ADMIN_CONSOLE,
+  chat: INBOX,
+};
+
+/** The routes an area answers for: its own, its pages', and the one its menu does not list. */
 function routesOf(area: StaffArea): readonly string[] {
   const pages = (area.pages ?? []).map((page) => page.href);
-  return [area.href, ...pages, ...(area.key === "settings" ? [ADMIN_CONSOLE] : [])];
+  const unlisted = UNLISTED[area.key];
+  return [area.href, ...pages, ...(unlisted === undefined ? [] : [unlisted])];
 }
 
 /** The addresses of an area's pages, or its own where it lists none. */

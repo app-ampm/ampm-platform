@@ -13,8 +13,10 @@ const NAMED = 2;
 
 /** What is in a place, by its first pages: "Leads, Client accounts and more". Nothing for a place that is one page. */
 export function insideOf({ pages }: Pick<StaffPlace, "pages">): string | undefined {
-  // The person's own pages are the Menu's other rows.
-  const names = pages.filter(({ group }) => group !== "You").map(({ label }) => label);
+  // The person's own pages are the Menu's other rows, and one that gathers the others says nothing of them.
+  const names = pages
+    .filter(({ group, gathersOthers }) => group !== "You" && gathersOthers !== true)
+    .map(({ label }) => label);
   if (names.length < 2) return undefined;
   if (names.length <= NAMED) return names.join(" and ");
   return `${names.slice(0, NAMED).join(", ")} and more`;

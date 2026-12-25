@@ -1,6 +1,6 @@
 import { TEAM_LOOK_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 
-import { STAFF_AREAS } from "./staff-area-list";
+import { INBOX, STAFF_AREAS } from "./staff-area-list";
 import { RECORDED_ROLES, type RecordedRole } from "./staff-menu-record.fixtures";
 import { STAFF_PLACES } from "./staff-place-list";
 import {
@@ -52,13 +52,17 @@ const menuNames = (me: Signed) =>
 const pagesOf = (menu: RecordedRole["off"]["menu"]) =>
   Object.values(menu).flatMap((pages) => pages.split(" "));
 
+/** The pages where somebody waits for AMPM. */
+const WAITING_LISTS: readonly string[] = ["/chat", "/enquiries", "/weddings/requests"];
+
 describe("every page of the old menu in the new places", () => {
   it("has one place for each page AMPM has, and no other page", () => {
     const old = STAFF_AREAS.flatMap(({ href, pages = [] }) =>
       pages.length > 0 ? pages.map((page) => page.href) : [href],
     );
     const placed = STAFF_PLACES.flatMap(({ pages }) => pages.map(({ href }) => href));
-    expect([...placed].sort()).toEqual([...new Set(old)].sort());
+    // Everything is new: the Inbox's other pages in one list.
+    expect([...placed].sort()).toEqual([...new Set([...old, INBOX])].sort());
   });
 
   it.each(RECORDED_ROLES)("keeps every page of $who, once each", (recorded) => {
@@ -69,7 +73,10 @@ describe("every page of the old menu in the new places", () => {
       const placed = staffPlacesFor(signedInAs(recorded, [...features])).flatMap(({ pages }) =>
         pages.map(({ href }) => href),
       );
-      expect([...placed].sort()).toEqual([...pagesOf(menu)].sort());
+      expect(placed.filter((page) => page !== INBOX).sort()).toEqual([...pagesOf(menu)].sort());
+      // One list of all who wait, for whoever has several.
+      const lists = placed.filter((page) => WAITING_LISTS.includes(page));
+      expect(placed.filter((page) => page === INBOX)).toHaveLength(lists.length > 1 ? 1 : 0);
     }
   });
 

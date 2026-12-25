@@ -24,6 +24,7 @@ export { DashboardScreen } from "@/features/dashboard/dashboard-screen";
 export { FinanceScreen } from "@/features/finance/finance-screen";
 export { ReconciliationScreen } from "@/features/finance/reconciliation-screen";
 export { InfoRequestsScreen } from "@/features/hotel-info-requests/info-requests-screen";
+export { InboxScreen } from "@/features/inbox/inbox-screen";
 export { RequestReviewScreen } from "@/features/hotel-info-requests/request-review-screen";
 export { ContributorsScreen } from "@/features/hotel-intake-admin/contributors-screen";
 export { RetentionScreen } from "@/features/hotel-intake-admin/retention-screen";
