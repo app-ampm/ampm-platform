@@ -1,0 +1,71 @@
+import { Inject, Injectable } from "@nestjs/common";
+import { errors, RSVP_ERRORS } from "@ampm/core";
+
+import { AppLogger } from "../../../common/logger.service.js";
+import { clientKey } from "../../../common/rate-limit/client-key.js";
+import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
+import { hashDestination } from "../../../identity/destination-hash.js";
+import { SIGN_IN_KEYS, type SignInKeys } from "../../../identity/sign-in-keys.js";
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** How often somebody may say who they are (D-364), beyond the route's own limit for their network. */
+export const RSVP_FIND_LIMITS = {
+  networkPerDay: 500,
+  phonePerHour: 10,
+  phonePerDay: 30,
+  linkPerHour: 600,
+} as const;
+
+/** Who is asking: from which network, by which link, with which number. */
+export interface RsvpAsker {
+  readonly ip: string | null;
+  readonly linkId: string;
+  readonly phone: string;
+}
+
+interface Window {
+  readonly key: string;
+  readonly windowMs: number;
+  readonly limit: number;
+}
+
+/**
+ * What stands between a wedding's link and somebody trying names and numbers on it. A number is kept as its keyed
+ * hash, never itself. A store that cannot count answers 503, and nothing is looked up.
+ */
+@Injectable()
+export class RsvpLimits {
+  constructor(
+    private readonly store: RateLimitStore,
+    private readonly logger: AppLogger,
+    @Inject(SIGN_IN_KEYS) private readonly keys: SignInKeys,
+  ) {}
+
+  /** Counts one try; the first window that is full refuses it, and the later ones are not spent. */
+  async allowFind({ ip, linkId, phone }: RsvpAsker): Promise<void> {
+    // By the link too, so nobody can use a number up for its owner at another wedding.
+    const number = `rsvp:phone:${linkId}:${hashDestination(phone, this.keys.guestLinks)}`;
+    const { networkPerDay, phonePerHour, phonePerDay, linkPerHour } = RSVP_FIND_LIMITS;
+    const windows: Window[] = [
+      { key: `rsvp:network:day:${clientKey(ip)}`, windowMs: DAY_MS, limit: networkPerDay },
+      { key: `${number}:hour`, windowMs: HOUR_MS, limit: phonePerHour },
+      { key: `${number}:day`, windowMs: DAY_MS, limit: phonePerDay },
+      { key: `rsvp:link:${linkId}:hour`, windowMs: HOUR_MS, limit: linkPerHour },
+    ];
+    for (const { key, windowMs, limit } of windows) {
+      const { count, resetMs } = await this.count(key, windowMs);
+      if (count > limit) throw errors.rateLimited(RSVP_ERRORS.tooMany, Math.ceil(resetMs / 1000));
+    }
+  }
+
+  private async count(key: string, windowMs: number): Promise<RateLimitHit> {
+    try {
+      return await this.store.hit(key, windowMs);
+    } catch {
+      this.logger.warn("rsvp.limits_unavailable", {});
+      throw errors.unavailable(RSVP_ERRORS.unavailable);
+    }
+  }
+}

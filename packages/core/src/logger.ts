@@ -74,6 +74,9 @@ const REDACTED_KEYS: ReadonlySet<string> = new Set([
   "claimedfullname",
   "claimeddesignation",
   "claimedphone",
+  // Whom a guest says they are (D-364), and the second number a guest or a member can be rung on.
+  "claimedname",
+  "whatsappnumber",
 ]);
 
 const normaliseKey = (key: string): string => key.toLowerCase().replace(/[^a-z0-9]/g, "");

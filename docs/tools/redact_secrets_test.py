@@ -255,6 +255,20 @@ def calendar_link_cases() -> list[Case]:
     ]
 
 
+def guest_link_cases() -> list[Case]:
+    """A guest link's secret (rvl_) and a guest session's token (rvs_), D-364: 43 characters after either mark."""
+    secret = "Aa0-_" * 8 + "Bb1"
+    link, session = "rv" + "l_" + secret, "rv" + "s_" + secret
+    return [
+        ("a guest link", tool_result(f"https://site.ampm.example/rsvp#k={link}"), 1, [secret]),
+        ("a guest session as a bearer", tool_use(f"curl -H 'X-Guest: {session}' https://x"), 1, [secret]),
+        ("a percent-encoded guest link", tool_result(f"https://site.ampm.example/rsvp%23k%3D{link}"), 1, [secret]),
+        ("a quoted-printable guest link", tool_result(f'<a href=3D"https://x/rsvp#k=3D{link}">'), 1, [secret]),
+        ("an rvs_ identifier, not a token", tool_result("SELECT rvs_sessions_of_a_wedding FROM t"), 0, []),
+        ("an rvl_ run longer than a link", tool_result(f"{link}Q"), 0, []),
+    ]
+
+
 def residual_code_cases() -> list[Case]:
     """What the residual rules must leave alone: code, labels, prompts, expansions and paths."""
     return [
@@ -759,7 +773,7 @@ def run() -> int:
     failures: list[str] = []
     cases = baseline_cases() + ops01_cases() + ops04_cases() + ops05_cases()
     cases += named_and_prefix_cases() + residual_cases() + code_and_prose_cases() + residual_code_cases()
-    cases += hidden_and_mixed_case_cases() + hotel_form_cases() + calendar_link_cases()
+    cases += hidden_and_mixed_case_cases() + hotel_form_cases() + calendar_link_cases() + guest_link_cases()
     for case in cases + escape_cases():
         failures += check_case(*case)
     failures += check_head_stops_at_prose() + check_lines_kept_apart() + check_nested_json_survives()

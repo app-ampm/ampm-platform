@@ -1,29 +1,9 @@
 import type { NotificationChannel } from "../schemas/notification";
 import { WEDDINGS_FEATURE } from "../features";
+import { STAFF_PUSHED_CHANNELS, type NotificationAudience, type NotificationTopic } from "./topic";
+import { WEDDING_STAFF_TOPICS } from "./wedding-staff-topics";
 
-/** Who a topic is offered to: the client portal (clients and demo prospects), the team, or both. */
-export type NotificationAudience = "client" | "staff";
-
-/**
- * A group of notices a person turns on or off together, per channel (CP-39's "per event type"; the
- * staff Settings list). Each lists the event types it covers (`notifications.event_type`, the key the
- * per-user preference is stored under) and the channels a person may choose for it.
- */
-export interface NotificationTopic {
-  readonly key: string;
-  readonly audiences: readonly NotificationAudience[];
-  readonly label: string;
-  readonly description: string;
-  readonly eventTypes: readonly string[];
-  readonly channels: readonly NotificationChannel[];
-  /**
-   * Locked on (W2 slice 2c, D-211): sent whatever the person's preferences say, and shown locked. A
-   * stored preference never silences one, except its push, which is an extra (`isLockedOn`).
-   */
-  readonly mandatory: boolean;
-  /** The `feature.flags` switch that must be on before the topic is offered to anyone (D-306). */
-  readonly feature?: string | undefined;
-}
+export type { NotificationAudience, NotificationTopic } from "./topic";
 
 /**
  * What a client may choose for a topic: in the app, by push on a phone they turned it on for (D-245), by
@@ -32,9 +12,6 @@ export interface NotificationTopic {
 const CLIENT_CHANNELS: readonly NotificationChannel[] = ["in_app", "push", "email", "whatsapp"];
 /** What a team member may choose: in the app and by email. */
 const STAFF_CHANNELS: readonly NotificationChannel[] = ["in_app", "email"];
-/** The team's topics that are also pushed (D-245): what waits on a person, not reports or alerts. */
-const STAFF_PUSHED_CHANNELS: readonly NotificationChannel[] = ["in_app", "push", "email"];
-
 /**
  * Every topic, in the order the preferences screens list them (W2 slice 2c, D-211). An event type
  * belongs to one topic at most; one in none (a hotel contact's form link, an external recipient) has
@@ -175,54 +152,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,
   },
-  {
-    key: "weddings",
-    audiences: ["staff"],
-    label: "Weddings",
-    description:
-      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget, a vendor, a design or an invitation, when a design is yours to work on or a colleague leaves a note on one, when they write about a vendor or a design or send a file, when a vendor’s contract is signed, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
-    eventTypes: [
-      "wedding.team_joined",
-      "wedding.lead_given",
-      "wedding.planning_started.team",
-      "wedding.on_hold.team",
-      "wedding.resumed.team",
-      "wedding.approvals_started.team",
-      "wedding.getting_ready.team",
-      "approval.sent",
-      "budget.answered",
-      "vendor.answered",
-      "vendor.written",
-      "vendor.contract_signed",
-      "design.given",
-      "design.note",
-      "design.answered",
-      "design.written",
-      "invitation.answered",
-      "file.added",
-      "payment.milestone_paid",
-      "payment.said_paid",
-      "request.sent",
-      "request.replied",
-      "request.withdrawn",
-      "request.given",
-      "request.note",
-    ],
-    channels: STAFF_PUSHED_CHANNELS,
-    mandatory: false,
-    feature: WEDDINGS_FEATURE,
-  },
-  {
-    key: "tasks",
-    audiences: ["staff"],
-    label: "Tasks",
-    description:
-      "When you are given a task or one of yours can start, when one you gave out is stuck, and when someone writes on one.",
-    eventTypes: ["task.given", "task.ready", "task.stuck", "task.comment"],
-    channels: STAFF_PUSHED_CHANNELS,
-    mandatory: false,
-    feature: WEDDINGS_FEATURE,
-  },
+  ...WEDDING_STAFF_TOPICS,
   {
     key: "leads",
     audiences: ["staff"],

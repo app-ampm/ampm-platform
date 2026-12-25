@@ -1246,11 +1246,22 @@ TABLES["wedding_guest_settings"] = T(
     asks_rooms=F(automation="Asks the guest about a room"),
 )
 TABLES["rsvp_tokens"] = T(
-    "Guest operations (on send)", "RG (a); PM (a); SA; SYS", "INTERNAL",
-    required=["project_id", "family_group_id", "token_hash", "expires_at", "status"], assumptions="A-7 (Q7), P-4 (Q7)",
-    expires_at=F(editor="RG (a); default the first function date", required="At creation", automation="Link refused after expiry"),
-    status=F(automation="revoked refuses the link immediately; a new token is issued"),
+    "Guest operations (on send)", "RG (a); PM (a); SA", "INTERNAL",
+    required=["project_id", "link_scope", "token_hash"], assumptions="A-7 (Q7), P-4 (Q7)",
+    note="one at a time that is not stopped for each household, side and wedding (D-364)",
+    link_scope=F(automation="A household's link opens its household; the others ask the guest who they are"),
+    side=F(required="On a side's link"),
+    family_group_id=F(required="On a household's link"),
+    last_day=F(validation="from today to the wedding's last day", automation="Link refused after it; without one, after the wedding's last day"),
     last_accessed_at=F(editor=SYS), access_count=F(editor=SYS, validation="system counter"),
+    revoked_at=F(automation="Link refused at once, and every session on it at its next request; a new link is another row"),
+)
+TABLES["guest_sessions"] = T(
+    "RSVP", "SYS on a guest's link", "INTERNAL",
+    required=["project_id", "rsvp_token_id", "family_group_id", "session_token_hash", "started_at", "last_seen_at"],
+    assumptions="A-7 (Q7), P-4 (Q7)", note="of one household and one link (D-364)",
+    confirmed_at=F(editor="GU", automation="Nothing of the household is read before it"),
+    last_seen_at=F(editor=SYS, automation="Over two hours later"),
 )
 TABLES["rsvp_responses"] = T(
     "RSVP", "SYS for self-service; RG (a) for assisted responses", "INTERNAL",
@@ -1260,11 +1271,15 @@ TABLES["rsvp_responses"] = T(
     ip_address=F(editor=SYS, validation="IPv4 or IPv6"),
 )
 TABLES["guest_support_requests"] = T(
-    "RSVP / live", "GU creates; RG (a); HL (a); PM (a); SA", "INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",
-    required=["project_id", "guest_id", "family_group_id", "request_type", "description", "status"],
-    status=F(automation="assigned notifies the assignee; open requests on the hospitality dashboard"),
-    resolution_text=F(required="Before status resolved"),
-    assigned_user_id=F(editor="RG (a); HL (a); PM (a)"),
+    "RSVP / live", "GU asks; RG (a); HL (a); PM (a); SA settle", "INTERNAL; SENSITIVE-GUEST for dietary, accessibility and complaint types",
+    required=["project_id", "request_type", "status", "rsvp_token_id", "claimed_name", "claimed_phone"],
+    assumptions="A-7 (Q7)", note="whom the list does not know, and who needs a new link (D-364)",
+    claimed_name=F(editor="GU", validation="up to 120 characters"),
+    claimed_phone=F(editor="GU", validation="E.164 format, default +91"),
+    times_asked=F(editor=SYS, validation="system counter"),
+    status=F(automation="open notifies the RSVP team, at most once an hour for a wedding"),
+    family_group_id=F(required="When resolved", automation="The same name and number then opens it"),
+    resolution_text=F(required="When closed", validation="up to 2,000 characters"),
 )
 
 # ---------------------------------------------------------------- Module K — rooms, travel, transport

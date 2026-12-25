@@ -18,6 +18,11 @@ export const ATTENDANCE = "guests.attendance";
 /** Each reply as it was told, with who wrote it down. */
 export const REPLIES = "guests.rsvp_responses";
 
+/** The links guests answer from. */
+export const LINKS = "guests.rsvp_tokens";
+/** Whom the list does not know, and whose link has stopped. */
+export const HELP = "guests.guest_support_requests";
+
 /** A function guests can still come to. */
 export const STANDING = { deletedAt: null, status: { not: "cancelled" } } as const;
 

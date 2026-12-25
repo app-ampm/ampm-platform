@@ -116,6 +116,10 @@ export * from "./guests"; // the people a wedding invites, one by one and in lis
 export * from "./households"; // and the households they come in (TW-51, D-354)
 export * from "./guest-headcount"; // how many come to each function (TW-52, D-359)
 export * from "./guest-import"; // guests from a family's own file (TW-58, AC-35.2, D-360)
+export * from "./guest-links"; // the links guests answer from, as the team hands them out (TW-54, D-364)
+export * from "./guest-help"; // whom the list does not know, for the RSVP team (TW-57, AC-10.12, D-364)
+export * from "./rsvp"; // a guest's own page (GR-01, GR-02, GR-08, D-364)
+export * from "./rsvp-refusals"; // and what it is refused with
 export * from "./guest-invites";
 export * from "./guest-private"; // a guest's allergies and needs, and the team's notes: each read alone (AC-10.7, D-354)
 export * from "./guest-replies"; // what a household answered, as the team writes it down (AC-10.2, D-359)

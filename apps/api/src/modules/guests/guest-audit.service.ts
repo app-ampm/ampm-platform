@@ -5,7 +5,14 @@ import { AuditService, type AuditAction } from "../../policy/audit.service.js";
 
 interface GuestEvent {
   readonly action: AuditAction;
-  readonly entityType: "family_group" | "guest" | "wedding_guest_settings" | "import_job";
+  readonly entityType:
+    | "family_group"
+    | "guest"
+    | "wedding_guest_settings"
+    | "import_job"
+    | "rsvp_token"
+    | "guest_session"
+    | "guest_support_request";
   readonly entityId: string;
   readonly projectId: string;
   /** Which fields, how many people, or whose rows: never what was written. */

@@ -14102,6 +14102,122 @@
       "system": true,
       "actors": [],
       "condition": "when the family says yes to a newer version"
+    },
+    {
+      "entity": "guest_link",
+      "from": [
+        "open"
+      ],
+      "to": [
+        "stopped"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), PM (a), SA; System, when its household is taken off the list",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "guest_link",
+      "from": [
+        "open"
+      ],
+      "to": [
+        "stopped"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), PM (a), SA; System, when its household is taken off the list",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its household is taken off the list"
+    },
+    {
+      "entity": "guest_support_request",
+      "from": [
+        "open"
+      ],
+      "to": [
+        "resolved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), HL (a), PM (a), SA, by saying whose household it is",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "by saying whose household it is"
+    },
+    {
+      "entity": "guest_support_request",
+      "from": [
+        "open",
+        "resolved"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), HL (a), PM (a), SA, with a reason",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
     }
   ]
 }

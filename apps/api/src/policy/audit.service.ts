@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { redact } from "@ampm/core";
 
 import {
+  guestActorRef,
   hotelFormActorRef,
   requestContext,
-  type HotelFormActor,
   type RequestContext,
 } from "../common/request-context.js";
 import { PrismaService } from "../db/prisma.service.js";
@@ -36,7 +36,7 @@ export interface AuditInput {
 interface AuditActor {
   readonly actorUserId: string | null;
   readonly actorType: ActorType;
-  /** Set for a hotel-form contributor only (D-189 §6); left out, so null, for staff and the System. */
+  /** Set for a hotel-form contributor (D-189 §6) or a guest (D-364) only; left out, so null, for all others. */
   readonly actorRef?: string;
 }
 
@@ -48,31 +48,32 @@ function principalActor(principal: Principal | null): AuditActor {
   };
 }
 
-/** A hotel-form contributor (D-180): `guest_token`, no user, and their request and person or challenge. */
-function hotelFormAuditActor(actor: HotelFormActor): AuditActor {
-  return { actorUserId: null, actorType: "guest_token", actorRef: hotelFormActorRef(actor) };
-}
-
 /**
- * The hotel-form contributor acting in this context, or null when a principal or no one does. Both at once
- * is a fault, never a choice: an event names one actor, so neither silently replaces the other.
+ * The outsider acting in this context, or null when a principal or no one does: a hotel-form contributor (D-180), by
+ * their request and person or challenge, or a guest (D-364), by their link and session. Two actors at once is a
+ * fault, never a choice: an event names one, so neither silently replaces the other.
  */
-function contributorOf(context: RequestContext | undefined): HotelFormActor | null {
-  const contributor = context?.hotelFormActor ?? null;
-  if (contributor !== null && (context?.principal ?? null) !== null) {
+function outsiderOf(context: RequestContext | undefined): AuditActor | null {
+  const refs = [
+    context?.hotelFormActor && hotelFormActorRef(context.hotelFormActor),
+    context?.guestActor && guestActorRef(context.guestActor),
+  ].filter((ref) => ref !== undefined);
+  const [actorRef] = refs;
+  if (actorRef === undefined) return null;
+  if (refs.length > 1 || (context?.principal ?? null) !== null) {
     throw new Error(
-      "An audit event has one actor: a principal or a hotel-form contributor, never both",
+      "An audit event has one actor: a principal, a hotel-form contributor or a guest, never two",
     );
   }
-  return contributor;
+  return { actorUserId: null, actorType: "guest_token", actorRef };
 }
 
 /**
  * Step 8: an append-only record of the actions the matrix says must be audited (§9), with actor,
- * request id, address and masked before/after images. Never written to the application log. When a
- * hotel-form contributor acts (the request context's hotel-form actor, D-189 §6), the event is theirs:
+ * request id, address and masked before/after images. Never written to the application log. When an
+ * outsider acts (the request context's hotel-form actor, D-189 §6, or its guest, D-364), the event is theirs:
  * `guest_token`, with its `actor_ref`, and its images are allow-listed (hotelFormAuditImage), whatever
- * `maskImages` says. A context holding both a principal and a hotel-form actor records nothing and throws.
+ * `maskImages` says. A context holding two actors records nothing and throws.
  */
 @Injectable()
 export class AuditService {
@@ -81,12 +82,10 @@ export class AuditService {
   /** `client` lets a caller record inside its own transaction, so a mutation and its audit commit together. */
   async record(input: AuditInput, client: Prisma.TransactionClient = this.prisma): Promise<void> {
     const context = requestContext.get();
-    const contributor = contributorOf(context);
-    const actor = contributor
-      ? hotelFormAuditActor(contributor)
-      : principalActor(context?.principal ?? null);
+    const outsider = outsiderOf(context);
+    const actor = outsider ?? principalActor(context?.principal ?? null);
     const image = (value: unknown) =>
-      contributor
+      outsider
         ? jsonImage(hotelFormAuditImage(value), false)
         : jsonImage(value, input.maskImages ?? true);
     await client.auditEvent.create({

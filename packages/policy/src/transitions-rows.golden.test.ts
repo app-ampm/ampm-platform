@@ -15,6 +15,7 @@ import { TRANSITIONS_498_TO_507, TRANSITIONS_519_TO_523 } from "./golden/transit
 import { TRANSITIONS_530_TO_545 } from "./golden/transitions-rows-d";
 import { TRANSITIONS_564_TO_582 } from "./golden/transitions-rows-e";
 import { TRANSITIONS_589_TO_606 } from "./golden/transitions-rows-f";
+import { TRANSITIONS_613_TO_621 } from "./golden/transitions-rows-g";
 import { STATUS_MACHINES } from "./statuses";
 
 const ROWS = [
@@ -25,6 +26,7 @@ const ROWS = [
   ...TRANSITIONS_530_TO_545,
   ...TRANSITIONS_564_TO_582,
   ...TRANSITIONS_589_TO_606,
+  ...TRANSITIONS_613_TO_621,
 ];
 
 describe("§7 golden table: status transitions", () => {
@@ -33,7 +35,7 @@ describe("§7 golden table: status transitions", () => {
     expect(ROWS.map((row) => [row.line, STATUS_MACHINES[row.entity]?.heading])).toEqual(
       document.map((row) => [row.line, row.heading]),
     );
-    expect(ROWS).toHaveLength(120);
+    expect(ROWS).toHaveLength(123);
   });
 
   for (const row of ROWS) {

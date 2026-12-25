@@ -199,6 +199,14 @@ PATTERNS: list[tuple[str, re.Pattern[bytes] | Prefiltered, frozenset[int]]] = [
         re.compile(rb"(?:%3[Dd]|=3D)(?P<secret>hf[ls]_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"),
         ANY,
     ),
+    # A guest link's secret (rvl_) and a guest session's token (rvs_), the same 43 characters (D-364), plain or
+    # after an encoded =, as the hotel form's are.
+    ("guest-link-token", re.compile(rb"(?P<secret>rv[ls]_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"), WORD_DASH),
+    (
+        "guest-link-token-encoded",
+        re.compile(rb"(?:%3[Dd]|=3D)(?P<secret>rv[ls]_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"),
+        ANY,
+    ),
     # The secret of a person's calendar link (D-341), the same 43 characters; it stands in an address, before .ics.
     ("calendar-link", re.compile(rb"(?P<secret>cal_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"), WORD_DASH),
     # An age secret key (sops/age): the master key that decrypts every encrypted secret; never in a transcript.

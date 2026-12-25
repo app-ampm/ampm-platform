@@ -199,6 +199,34 @@ describe("AuditService: hotel-form contributors (D-180, D-189 §6)", () => {
     }
   });
 
+  it("records a guest by their link and session, and never beside another actor (D-364)", async () => {
+    const { service, create } = setup();
+    const linkId = "0196a0b0-0000-7000-8000-00000000f004";
+    const sessionId = "0196a0b0-0000-7000-8000-00000000f005";
+    const event = {
+      action: "create",
+      entityType: "guest_session",
+      entityId: sessionId,
+      after: { householdId: PERSON_ID, name: "Synthetic Guest" },
+    } as const;
+    await inRequest(null, () => {
+      requestContext.setGuestActor({ linkId, sessionId });
+      return service.record(event);
+    });
+    expect(create.mock.calls[0]?.[0].data).toMatchObject({
+      actorUserId: null,
+      actorType: "guest_token",
+      actorRef: `rsvp:${linkId}/session:${sessionId}`,
+      afterJson: { householdId: PERSON_ID },
+    });
+    const both = asContributor({ requestId: REQUEST_ID, personId: PERSON_ID }, () => {
+      requestContext.setGuestActor({ linkId });
+      return service.record(event);
+    });
+    await expect(both).rejects.toThrow(/one actor/);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it("puts no actor_ref on a staff or System event", async () => {
     const { service, create } = setup();
     await inRequest(STAFF, () =>
