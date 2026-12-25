@@ -6,9 +6,6 @@ import { portalPaymentList, portalPlan, type PortalPaymentList, type PortalPlan 
 import { useApiClient } from "../provider";
 import { ME_QUERY_KEY } from "./use-me";
 
-// The "Your wedding" step comes before a plan is bought (D-218): its hooks ship with the plan's.
-export * from "./use-portal-wedding";
-
 /** The client's own plan and receipts; a completed payment invalidates both (D-217). */
 export const PORTAL_PLAN_QUERY_KEY = ["crm", "portal", "plan"] as const;
 export const PORTAL_PAYMENTS_QUERY_KEY = ["crm", "portal", "payments"] as const;

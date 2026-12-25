@@ -88,7 +88,7 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     expect(screen.getByText("Your plan is renewed")).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-renew")).toBeNull();
     expect(
-      screen.getByText("No payments yet. Your receipts show here once you pay."),
+      await screen.findByText("No payments yet. Your receipts show here once you pay."),
     ).toBeOnTheScreen();
   });
 

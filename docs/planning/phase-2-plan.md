@@ -339,7 +339,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 7b | The same vendor for two functions read the same in approvals, questions and lists | Fixed. The function is named. |
 | 7b | Nothing said that a function is on a day outside the wedding's | Fixed. The form, the list and the function's page say so. It is still allowed: dates may be rough. |
 | 7b | The first visit downloaded 8.4 MB of script | Cut to 6.5 MB: only the icons in use, and the words of one language in the checks of forms. |
-| 7b | The app is one download, so a first visit on slow 4G takes about 13 seconds | Fixed on 25 December (D-349): 5.5 seconds to sign-in, 7 to a family's home and 9.5 to the team's. A browser fetches the clients' or the team's screens, not both, and much smaller font files. Later visits stay at about 1 second. |
+| 7b | The app is one download, so a first visit on slow 4G takes about 13 seconds | Fixed on 25 December (D-349): 5.5 seconds to sign-in, 7 to a family's home and 9.5 to the team's. A browser fetches the clients' or the team's screens, not both, and much smaller font files. Shortened again the same day (D-351): 3.2 seconds to sign-in, 4.7 to a family's home and 4.3 to the team's, with AMPM's name on screen after 1.1. Later visits take under a second. |
 | 7b | After an answer is written down for a family, the old row stays about a second | Fixed on 25 December (D-349). The row moves as soon as the answer is saved, before the lists are read again. |
 
 ## 7. What is needed from you and AMPM
@@ -379,7 +379,7 @@ Run on a copy of its own on the developer's Mac, never on production. Every pers
 | Flows 3 to 6 on phone, tablet and web, as a client, both representatives, a demo, a prospect and each staff role | They run from an accepted agreement to signed contracts. 20 faults found, 19 fixed at the gate and the last one on 25 December (the main ones are in §6) |
 | AC-34.3: 100 staff on 40 weddings, 50 seconds | 6,565 answers, no error; 95% in under 40 ms (limit 400) and 99% in under 61 ms |
 | AC-34.3: a dashboard on 4G (9 Mbps) | 2.9 s on a first visit, 0.9 s after it (limit 3) |
-| The same on slow 4G (1.6 Mbps) | About 13.5 s on a first visit, over the limit; 1.0 to 1.5 s after it. Since D-349, 9.5 s on the team's first visit and 7 s on a family's, still over it; 1.0 s after it |
+| The same on slow 4G (1.6 Mbps) | About 13.5 s on a first visit, over the limit; 1.0 to 1.5 s after it. Since D-349, 9.5 s on the team's first visit and 7 s on a family's, still over it; 1.0 s after it. Since D-351, 4.3 s on the team's first visit and 4.7 s on a family's; 0.7 s after it |
 | No cost, margin, quote, contact or note reaches a client | 130 raw answers searched for planted secrets: none |
 | One family and another's wedding, on the same client account (AC-06.3) | Every address of a family's answers 404, by a test that finds the addresses itself |
 | Clients on 275 staff addresses | All 404 |

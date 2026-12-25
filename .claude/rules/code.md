@@ -22,6 +22,7 @@ Universal product: public website (Next.js), client and team apps (Expo, iOS, An
 - `packages/api-client` typed client + TanStack Query hooks · `packages/config` shared eslint, tsconfig, prettier, tailwind presets
 - apps → packages · ui → tokens, core · api-client → core, policy · policy → core. Packages never import apps. Lint enforces this.
 - Features: `apps/<app>/src/features/<feature>/{screens|pages,components,hooks}`. No `utils/` dumping grounds.
+- A browser fetches the app in sections (`apps/mobile/src/areas`, D-351): a new page adds its screen to its section, and a route or the layout imports only what every visitor needs. `apps/mobile/scripts/start-file.test.mjs` names what made the first visit heavier.
 - A new pattern or dependency category gets a build-decision record (`python3 docs/tools/new_decision.py`) before code.
 
 ## Reuse first (the most important rule)

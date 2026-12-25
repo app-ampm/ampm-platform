@@ -1,7 +1,8 @@
 import type { MeResponse } from "@ampm/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { hasOwnWedding, hasSampleWedding, useClientWeddings } from "./use-client-weddings";
+import { hasOwnWedding, hasSampleWedding } from "../own-wedding";
+import { useClientWeddings } from "./use-client-weddings";
 
 /* The family's own weddings (D-307): who the question is asked for. */
 

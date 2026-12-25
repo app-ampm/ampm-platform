@@ -4,6 +4,8 @@ import { useEffect } from "react";
 
 import { ErrorState, Screen, ThemeProvider } from "@ampm/ui";
 
+import { useStartPictureGoes } from "@/lib/start-picture";
+
 import { logCrash } from "./crash-log";
 
 /**
@@ -16,6 +18,7 @@ import { logCrash } from "./crash-log";
  */
 export function AppCrash({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => logCrash("app", error), [error]);
+  useStartPictureGoes(true);
   return (
     <ThemeProvider initialPreference="dark">
       <StatusBar style="light" />

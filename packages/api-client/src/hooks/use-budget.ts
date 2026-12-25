@@ -13,7 +13,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * A wedding's budget as its team works it (TW-36, TW-37). It is read in two answers: without what the lines

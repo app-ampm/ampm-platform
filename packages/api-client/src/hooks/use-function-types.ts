@@ -10,7 +10,7 @@ import {
 
 import { useApiClient } from "../provider";
 import type { ReferenceChange } from "./use-reference-data";
-import { WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * The kinds of function AMPM plans (TW-93), the Super Admin's to change. A kind's name shows on every

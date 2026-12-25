@@ -11,8 +11,8 @@ import {
 import { useApiClient } from "../provider";
 import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
 import { countsAfter, moveInLists } from "./approval-lists";
+import { approvalsSearch, type ApprovalsQuery } from "./approvals-search";
 import { CLIENT_WEDDINGS_QUERY_KEY } from "./use-client-weddings";
-import { approvalsSearch, type ApprovalsQuery } from "./use-approvals";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { HOTEL_ENQUIRIES_QUERY_KEY } from "./use-hotel-enquiries";
 import { hotelProposalQueryKey } from "./use-hotel-proposals";

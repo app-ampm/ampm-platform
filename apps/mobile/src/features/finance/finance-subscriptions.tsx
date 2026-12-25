@@ -17,12 +17,8 @@ import {
 } from "@ampm/ui";
 
 import { financeColumns } from "./finance-columns";
-import {
-  FINANCE_TABS,
-  financeEmptyCopy,
-  reportRowSummary,
-  type FinanceTab,
-} from "./finance.format";
+import { FINANCE_TABS, type FinanceTab } from "./finance-tab";
+import { financeEmptyCopy, reportRowSummary } from "./finance.format";
 
 export interface FinanceSubscriptionsProps {
   readonly tab: FinanceTab;

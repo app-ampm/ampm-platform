@@ -1,5 +1,5 @@
+import { DevSignInScreen } from "@/areas/shared";
 import { AmpmSignInScreen } from "@/features/auth/ampm-sign-in-screen";
-import { SignInScreen } from "@/features/auth/sign-in-screen";
 import { env } from "@/lib/env";
 
 /** Sign-in for the provider the build was made for: AMPM's own (D-142), or the dev sign-in. */
@@ -8,6 +8,6 @@ export default function SignInRoute() {
     case "ampm":
       return <AmpmSignInScreen />;
     case "local":
-      return <SignInScreen />;
+      return <DevSignInScreen />;
   }
 }

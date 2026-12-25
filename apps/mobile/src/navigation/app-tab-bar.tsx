@@ -1,88 +1,16 @@
 import { usePathname } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
-import type { MeResponse } from "@ampm/core";
 import { TabBar, type TabBarItem } from "@ampm/ui";
 
+import { ClientTabBar, StaffTabBar } from "@/areas/menus";
 import { useIsSignedIn } from "@/lib/session";
 
-import { activeClientArea, clientAreasFor } from "./client-areas";
-import { useClientChatUnread } from "./client-chat";
 import { audienceOf, isOnRoute } from "./routes";
-import { activeStaffArea, phoneAreasFor } from "./staff-areas";
 import { DockedTabBar, useTabBarDock } from "./tab-bar-dock";
+import { TAB_BAR_TEST_ID } from "./tab-bar.types";
 import { useAreaNavigation } from "./use-area-navigation";
-import { useClientWaiting } from "./use-client-waiting";
-import { useStaffWaiting } from "./use-staff-waiting";
-import { useUnreadNoticeCount } from "./use-unread-notices";
 import { useWindowClass } from "./use-window-class";
-
-const TEST_ID = "app-tab-bar";
-
-interface PersonTabBarProps {
-  readonly me: MeResponse;
-  readonly pathname: string;
-}
-
-/**
- * The team's tabs: the first four areas the person's roles grant, then More with the rest and their
- * account. Gold counts say who is waiting on AMPM.
- */
-function StaffTabBar({ me, pathname }: PersonTabBarProps) {
-  const { open } = useAreaNavigation();
-  const waiting = useStaffWaiting(me);
-  const unread = useUnreadNoticeCount();
-  const { tabs } = phoneAreasFor(me);
-  const active = activeStaffArea(pathname)?.key ?? "";
-  // An area that waits in More shows More as the open tab.
-  const isTab = tabs.some((area) => area.key === active);
-  return (
-    <TabBar
-      items={tabs.map((area) => ({
-        key: area.key,
-        label: area.tabLabel,
-        icon: area.key === "settings" ? "menu" : area.icon,
-        href: area.href,
-        badge: area.key === "settings" ? unread : waiting[area.key],
-      }))}
-      activeKey={isTab || active === "" ? active : "settings"}
-      onSelect={(key) => {
-        const area = tabs.find((candidate) => candidate.key === key);
-        if (area) open(area.href);
-      }}
-      testID={TEST_ID}
-    />
-  );
-}
-
-/**
- * The client app's tabs; a locked one opens the page that explains it. Gold counts say what waits for
- * them: a proposal to answer, notices they have not seen, and on Home the chats AMPM has answered. A phone
- * opens the chat from Home's card and shows it under Home; wider windows give it a pill of its own.
- */
-function ClientTabBar({ me, pathname }: PersonTabBarProps) {
-  const { open } = useAreaNavigation();
-  const waiting = { ...useClientWaiting(), home: useClientChatUnread() };
-  const areas = clientAreasFor(me);
-  return (
-    <TabBar
-      items={areas.map(({ key, label, icon, href, locked }) => ({
-        key,
-        label,
-        icon,
-        href,
-        locked,
-        badge: waiting[key],
-      }))}
-      activeKey={activeClientArea(pathname, me)?.key ?? ""}
-      onSelect={(key) => {
-        const area = areas.find((candidate) => candidate.key === key);
-        if (area) open(area.href);
-      }}
-      testID={TEST_ID}
-    />
-  );
-}
 
 const FALLBACK_TABS: readonly TabBarItem[] = [
   { key: "more", label: "More", icon: "menu", href: "/account" },
@@ -101,7 +29,7 @@ function FallbackTabBar({ pathname }: { readonly pathname: string }) {
       items={FALLBACK_TABS}
       activeKey={isOnRoute(pathname, "/account") ? "more" : ""}
       onSelect={() => open("/account")}
-      testID={TEST_ID}
+      testID={TAB_BAR_TEST_ID}
     />
   );
 }

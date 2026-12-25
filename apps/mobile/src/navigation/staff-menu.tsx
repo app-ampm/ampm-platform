@@ -6,7 +6,8 @@ import type { MeResponse } from "@ampm/core";
 import { NavRail, Text, type NavRailItem } from "@ampm/ui";
 
 import { ADMIN_CONSOLE, type StaffArea, type StaffAreaKey } from "./staff-area-list";
-import { activeStaffArea, activeStaffPage, hasAdminConsole, staffAreasFor } from "./staff-areas";
+import { hasAdminConsole, staffAreasFor } from "./staff-areas";
+import { activeStaffArea, activeStaffPage } from "./staff-routes";
 import { StaffRailPerson } from "./staff-rail-person";
 import { useAreaNavigation } from "./use-area-navigation";
 import { useStaffWaiting } from "./use-staff-waiting";

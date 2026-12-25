@@ -4,7 +4,7 @@ import { useToast, type ToastOptions } from "@ampm/ui";
 
 import { downloadCsv } from "../admin/download-csv";
 import { subscriptionReportCsv } from "./finance.csv";
-import type { FinanceTab } from "./finance.format";
+import type { FinanceTab } from "./finance-tab";
 
 /** The file a view downloads as: "subscriptions-awaiting-payment.csv". */
 const FILE_NAME: Record<FinanceTab, string> = {

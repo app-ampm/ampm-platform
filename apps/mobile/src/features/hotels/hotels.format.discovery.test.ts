@@ -1,4 +1,5 @@
-import { activeFilterCount, parseCompareIds } from "./hotels.format";
+import { parseCompareIds } from "./compare-address";
+import { activeFilterCount } from "./hotels.format";
 
 /* The search's filter count and the compare route's ids. */
 

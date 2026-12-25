@@ -16,7 +16,7 @@ import {
 import { useApiClient } from "../provider";
 import { ACCOUNTS_QUERY_KEY } from "./use-accounts";
 import { ME_QUERY_KEY } from "./use-me";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * The people on a wedding (TW-33, D-309): AMPM's team, and the family's two representatives. Each write
