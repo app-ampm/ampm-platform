@@ -45,7 +45,13 @@ export class BullMqJobDriver implements JobDriver {
     this.registrations.set(name, { policy, run, onDeadLetter });
     this.queue(name);
     if (!this.runWorkers) return;
-    const worker = new Worker(name, async (job) => run(job.data), { connection: this.connection });
+    const worker = new Worker(name, async (job) => run(job.data), {
+      connection: this.connection,
+      concurrency: policy.concurrency ?? 1,
+      ...(policy.perSecond === undefined
+        ? {}
+        : { limiter: { max: policy.perSecond, duration: 1000 } }),
+    });
     worker.on("failed", (job, error) => {
       if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
       const fields: LogFields = { job: name, id: job.id ?? null, error: String(error) };

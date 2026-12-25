@@ -1,3 +1,5 @@
+import { GUEST_MESSAGE_TEMPLATES } from "@ampm/core";
+
 import { messageArea, messageName, messageWhen } from "./message-names";
 
 describe("messageName", () => {
@@ -13,6 +15,13 @@ describe("messageName", () => {
       expect(messageWhen(`payment.${what}`)).not.toBeNull();
     },
   );
+
+  it("names every message to a guest, in both languages (D-372)", () => {
+    const keys = Object.keys(GUEST_MESSAGE_TEMPLATES);
+    expect(new Set(keys.map(messageName)).size).toBe(8);
+    expect(keys.filter((key) => messageWhen(key) === null)).toEqual([]);
+    expect(messageName("guest_message.invitation.hi")).toBe("Wedding invitation, in Hindi");
+  });
 
   it("marks the copy that goes to a team", () => {
     expect(messageName("subscription.expiring.sales")).toBe("Plan ends soon, for sales");
@@ -33,6 +42,7 @@ describe("messageArea", () => {
     expect(messageArea("subscription.expired")).toBe("plans");
     expect(messageArea("payment.late")).toBe("plans");
     expect(messageArea("proposal.shared")).toBe("enquiries");
+    expect(messageArea("guest_message.reminder.hi")).toBe("guests");
     expect(messageArea("system.disk_low")).toBe("system");
     expect(messageArea("booking.reminder")).toBe("system");
   });

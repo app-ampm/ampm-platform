@@ -8,14 +8,9 @@ import {
   type GuestSide,
 } from "@ampm/core";
 
+import { fullName } from "../guest-name.js";
 import type { FileTable } from "./import-file.js";
-import {
-  fullName,
-  readRows,
-  type ImportGuest,
-  type ImportOffers,
-  type ImportRow,
-} from "./import-rows.js";
+import { readRows, type ImportGuest, type ImportOffers, type ImportRow } from "./import-rows.js";
 
 /*
  * What a family's list would add to a wedding (AC-35.2): its people in households, and whom somebody has to look at.

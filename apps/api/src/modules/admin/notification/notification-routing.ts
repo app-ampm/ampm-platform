@@ -20,7 +20,8 @@ export interface RoutedNotice {
  * The channel a notice goes by, or null when the recipient's preference silences it (W2 slice 2c,
  * D-211). A security message (`required`) and a mandatory topic's event (`isLockedOn`) go
  * whatever the stored preference says; every other one follows it. A guest's or an external
- * recipient's notice has no per-person preference.
+ * recipient's notice has no per-person preference; a guest's goes by WhatsApp only once their household
+ * said yes to it, as a user's does (D-372).
  *
  * A WhatsApp notice goes by WhatsApp only when it can (D-244): `whatsappReady` (a live provider and an
  * approved WhatsApp version of the template), the user opted in (U-10), and WhatsApp left on for the
@@ -34,6 +35,10 @@ export async function recipientChannel(
   repository: NotificationRepository,
   whatsappReady = false,
 ): Promise<NotificationChannel | null> {
+  if (notice.recipientType === "guest" && notice.channel === "whatsapp") {
+    const contact = whatsappReady ? await repository.guestContact(notice.recipientId) : null;
+    return contact?.isWhatsappOptedIn ? "whatsapp" : "email";
+  }
   if (notice.recipientType !== "user") return notice.channel;
   if (notice.channel !== "whatsapp") return preferred(notice, notice.channel, repository);
   if (whatsappReady && (await repository.isWhatsappOptedIn(notice.recipientId))) {

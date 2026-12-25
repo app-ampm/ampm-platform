@@ -10,9 +10,9 @@ import { z } from "zod";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { fullName } from "../guest-name.js";
 import type { FileTable } from "./import-file.js";
 import type { ImportHousehold, KnownGuest } from "./import-plan.js";
-import { fullName } from "./import-rows.js";
 
 type Tx = Prisma.TransactionClient;
 

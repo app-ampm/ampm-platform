@@ -9,19 +9,23 @@ import type { AppLogger } from "../src/common/logger.service.js";
 import { InlineJobDriver } from "../src/jobs/inline.driver.js";
 import { JobQueue } from "../src/jobs/job-queue.js";
 import type { JobDriver } from "../src/jobs/job.types.js";
+import type { Prisma } from "../src/generated/prisma/client.js";
 import type { ConfigService } from "../src/modules/admin/config/config.service.js";
 import {
   ConsoleNotificationAdapter,
   type NotificationAdapter,
   type NotificationAdapters,
 } from "../src/modules/admin/notification/notification.adapter.js";
+import { NotificationFollowers } from "../src/modules/admin/notification/notification-followers.js";
 import {
   NotificationRepository,
+  type GuestContact,
   type NewNotification,
   type NotificationPage,
   type NotificationRow,
   type StatusPatch,
 } from "../src/modules/admin/notification/notification.repository.js";
+import { NotificationSender } from "../src/modules/admin/notification/notification-sender.service.js";
 import { NotificationService } from "../src/modules/admin/notification/notification.service.js";
 
 /*
@@ -42,6 +46,8 @@ export class FakeNotificationRepository extends NotificationRepository {
   recipientEmailValue: string | null = "recipient@example.com";
   recipientNameValue: string | null = "Ira";
   recipientPhoneValue: string | null = "+919876543210";
+  /** The guests on a list (D-372). */
+  readonly guests = new Map<string, GuestContact>();
   /** Addresses on the suppression list (D-213), lowercased. */
   readonly suppressed = new Set<string>();
   private seq = 0;
@@ -74,9 +80,14 @@ export class FakeNotificationRepository extends NotificationRepository {
     return this.rows.get(id) ?? null;
   }
 
-  async updateStatus(id: string, patch: StatusPatch): Promise<void> {
+  async updateStatus(
+    id: string,
+    patch: StatusPatch,
+    then?: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<void> {
     const row = this.rows.get(id);
     if (!row) return;
+    await then?.({} as Prisma.TransactionClient);
     this.rows.set(id, {
       ...row,
       status: patch.status,
@@ -146,8 +157,17 @@ export class FakeNotificationRepository extends NotificationRepository {
     return this.recipientPhoneValue;
   }
 
+  async guestContact(guestId: string): Promise<GuestContact | null> {
+    return this.guests.get(guestId) ?? null;
+  }
+
   async isEmailSuppressed(address: string): Promise<boolean> {
     return this.suppressed.has(address.trim().toLowerCase());
+  }
+
+  async suppressedAmong(addresses: readonly string[]): Promise<ReadonlySet<string>> {
+    const known = addresses.map((address) => address.trim().toLowerCase());
+    return new Set(known.filter((address) => this.suppressed.has(address)));
   }
 
   async hasPushDevice(userId: string): Promise<boolean> {
@@ -179,6 +199,7 @@ export function makeService(
     driver?: JobDriver;
     /** The channels that reach a real provider (`NotificationAdapters.isLive`); none by default. */
     live?: readonly ExternalChannel[];
+    followers?: NotificationFollowers;
   } = {},
 ): NotificationService {
   const { logger } = createMemoryLogger();
@@ -189,14 +210,18 @@ export function makeService(
     for: () => adapter,
     isLive: (channel) => options.live?.includes(channel) ?? false,
   };
-  const service = new NotificationService(
+  const appLogger = logger as unknown as AppLogger;
+  const sender = new NotificationSender(
     repo,
     jobs,
     config,
-    logger as unknown as AppLogger,
+    appLogger,
     adapters,
-    { WEB_APP_URL: "https://app.example.test" },
+    { GUEST_MESSAGES_PER_SECOND: 8 },
+    options.followers ?? new NotificationFollowers(),
   );
-  service.onModuleInit();
-  return service;
+  sender.onModuleInit();
+  return new NotificationService(repo, sender, appLogger, {
+    WEB_APP_URL: "https://app.example.test",
+  });
 }

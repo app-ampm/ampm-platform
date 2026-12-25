@@ -1437,7 +1437,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Contract test, P1, Phase 1 (clients) and 3 (guests), automated.
 - **Steps.** Send an approved template to an opted-in number; attempt a send to a number without opt-in; simulate a template rejection; send an OTP by SMS with the DLT template id.
 - **Expected.** Sent; refused with fallback to email; fallback applied; OTP delivered with the registered template.
-- **References.** T-4; U-10 (Q11); V-2.
+- **References.** T-4; U-10 (Q11); V-2; D-372. For guests automated against a stand-in for the provider in `apps/api/test/guest-message-outcomes.e2e-spec.ts` and `apps/api/test/guest-messages.e2e-spec.ts`.
 
 #### AC-28.4 Provider outage degrades gracefully
 - **Type and priority.** Fault injection, P1, Phase 1, automated.
@@ -1609,7 +1609,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Performance, P2, Phase 3, automated.
 - **Steps.** Queue 20,000 notifications at once against the provider sandboxes.
 - **Expected.** Drained within 20 minutes; no job lost; dead-letter queue empty.
-- **References.** Architecture §9; V-2.
+- **References.** Architecture §9; V-2; D-372. The queue is automated in `apps/api/src/jobs/bullmq.throughput.redis.spec.ts`. Resend allows 10 emails a second for the whole account, so guests' messages go at 8 (`GUEST_MESSAGES_PER_SECOND`): the 20 minutes need a raised limit and 17 a second.
 
 #### AC-34.5 Database growth
 - **Type and priority.** Capacity, P3, Phase 5, manual.

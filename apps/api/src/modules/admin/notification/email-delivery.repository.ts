@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { EmailSuppressionReason } from "../../../generated/prisma/client.js";
+import { NotificationFollowers, type NotificationMove } from "./notification-followers.js";
 import { normaliseAddress } from "./resend-events.js";
 
 /**
@@ -22,7 +23,10 @@ export type RowChange = "delivered" | "failed";
  */
 @Injectable()
 export class EmailDeliveryRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly followers: NotificationFollowers,
+  ) {}
 
   /** Adds each address once; one already on the list keeps its first reason. Answers how many were new. */
   async suppress(
@@ -42,18 +46,25 @@ export class EmailDeliveryRepository {
   /**
    * Moves the email row(s) the report is about: `delivered` from `sent` (with the time), `failed` from
    * `sent` or `delivered`. A row already further on, or none at all, is left as it is. Answers how many
-   * moved.
+   * moved; whoever follows them is told in the same transaction.
    */
-  async markByProviderRef(messageId: string, change: RowChange, at: Date): Promise<number> {
-    const result = await this.prisma.notification.updateMany({
-      where: {
-        providerRef: { in: providerRefsFor(messageId) },
-        channel: "email",
-        status: change === "delivered" ? "sent" : { in: ["sent", "delivered"] },
-      },
-      data:
-        change === "delivered" ? { status: "delivered", deliveredAt: at } : { status: "failed" },
+  markByProviderRef(messageId: string, change: RowChange, at: Date): Promise<number> {
+    const isDelivered = change === "delivered";
+    const move: NotificationMove = isDelivered
+      ? { to: "delivered", at }
+      : { to: "failed", why: "bounced" };
+    return this.prisma.$transaction(async (tx) => {
+      const moved = await tx.notification.updateManyAndReturn({
+        where: {
+          providerRef: { in: providerRefsFor(messageId) },
+          channel: "email",
+          status: isDelivered ? "sent" : { in: ["sent", "delivered"] },
+        },
+        data: isDelivered ? { status: "delivered", deliveredAt: at } : { status: "failed" },
+        select: { templateKey: true, entityType: true, entityId: true },
+      });
+      for (const row of moved) await this.followers.of(row.templateKey)?.(row, move, tx);
+      return moved.length;
     });
-    return result.count;
   }
 }

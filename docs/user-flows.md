@@ -438,9 +438,9 @@ flowchart TD
     end
     subgraph send ["RSVP team (TW-41, TW-54)"]
         s1["Choose approved invitation version and channels"]
-        s2("invitations: scheduled then sending")
+        s2("batch: scheduled then sending, never 21:00 to 09:00")
         s3["Tokens issued per family group, recipients created"]
-        s4("invitations: sent")
+        s4("each household's message: sent, or ready to send by hand")
         s5["Reminder job for no_response groups"]
         s6["Call list (TW-53): assisted entry writes the same rows"]
     end
@@ -469,7 +469,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| invitations: approved → scheduled → sending → sent → closed; invitation_recipients: pending → sent → delivered, opened, failed, bounced; rsvp_tokens: active → expired, revoked; guest_function_attendance: no_response → attending, not_attending, tentative; guests: draft → invited → confirmed | Invitation and reminders (guests by channel); delivery failures (RG); attendance changes after deadline (RG, HL); headcount changes (PM, VC for the caterer) | Self-service and assisted responses write the same rows, so no duplicates arise (SPEC §12). A guest can edit until the token expires; later changes go through the RSVP team. Identity documents are requested in GR-05 only when the project enables them (A-8). A group cannot see other groups or counts (P-4). Delivery failures create follow-up tasks. | CP-31, CP-32, CP-33, TW-41, TW-50, TW-52, TW-53, TW-54, TW-58, GR-01 to GR-09 |
+| invitation batches: scheduled → sending → by hand → done, or cancelled; invitation_recipients: waiting → sending or by hand → sent → delivered, or failed, cancelled (D-372); rsvp_tokens: active → expired, revoked; guest_function_attendance: no_response → attending, not_attending, tentative; guests: draft → invited → confirmed | Invitation and reminders (guests by channel); delivery failures (RG); attendance changes after deadline (RG, HL); headcount changes (PM, VC for the caterer) | Self-service and assisted responses write the same rows, so no duplicates arise (SPEC §12). A guest can edit until the token expires; later changes go through the RSVP team. Identity documents are requested in GR-05 only when the project enables them (A-8). A group cannot see other groups or counts (P-4). Delivery failures create follow-up tasks. | CP-31, CP-32, CP-33, TW-41, TW-50, TW-52, TW-53, TW-54, TW-58, GR-01 to GR-09 |
 
 Acceptance mapping: SPEC §12 "self-service and AMPM-assisted RSVP update the same guest database without duplicates", "attendance changes update totals and flag downstream planning impacts".
 

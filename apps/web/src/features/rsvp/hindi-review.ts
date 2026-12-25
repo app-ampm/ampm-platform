@@ -1,4 +1,12 @@
-import { RSVP_NOTICES } from "@ampm/core";
+import {
+  guestHelpLine,
+  guestMessageKey,
+  GUEST_MESSAGE_TEMPLATES,
+  renderTemplate,
+  RSVP_NOTICES,
+  type HouseholdLanguage,
+  type InvitationType,
+} from "@ampm/core";
 
 import { RSVP_COPY } from "./rsvp-copy";
 
@@ -76,6 +84,38 @@ const noticePairs = (): readonly Pair[] =>
     ];
   });
 
+/** What a guest's messages are filled with here; the words between are the family's, in the language they wrote. */
+const messageValues = (language: HouseholdLanguage, words: string) => ({
+  household: "Sharma",
+  words,
+  wedding: "Ananya & Kabir",
+  link: "https://…",
+  help: guestHelpLine(language, { phone: "+91 98200 11122", hours: "10:00–19:00" }),
+});
+
+/** An email to a guest, line for line: its subject, what stands around the family's words, and the button. */
+function messageLines(type: InvitationType, language: HouseholdLanguage, words: string) {
+  const template = GUEST_MESSAGE_TEMPLATES[guestMessageKey(type, language)] ?? {};
+  const { content } = renderTemplate(template, "email", messageValues(language, words));
+  if (content?.kind !== "email") throw new Error(`No email for ${type} in ${language}`);
+  const button = /<a [^>]*>(.*?)<\/a>/.exec(content.html)?.[1];
+  const said = content.text.split("\n").filter(Boolean);
+  return [content.subject, ...said, ...(button ? [button] : [])];
+}
+
+/** Every message to a guest, each line once: most stand in all four. */
+function messagePairs(): readonly Pair[] {
+  const types = ["save_the_date", "invitation", "reminder", "update"] as const;
+  const all = types.flatMap((type): readonly Pair[] => {
+    const inHindi = messageLines(type, "hi", "(परिवार के शब्द)");
+    return messageLines(type, "en", "(the family’s words)").map((line, at) => [
+      line,
+      inHindi[at] ?? "",
+    ]);
+  });
+  return [...new Map(all.map((pair) => [pair.join("\n"), pair])).values()];
+}
+
 const TITLES: Readonly<Record<string, string>> = {
   steps: "On every page",
   welcome: "The invitation",
@@ -113,6 +153,7 @@ export function reviewSheet(): string {
     "Somebody at AMPM who reads Hindi goes over every line here before a guest does. Each English line has the Hindi under it; names, days and places are examples. This file is made from the code, so write what to change beside it and not in it.",
     `## Single words\n\n${lines(pairs(loose, hi as unknown as Words))}`,
     ...sections,
+    `## Messages to guests\n\nThe emails around the family’s own words, and what the team sends by hand on WhatsApp.\n\n${lines(messagePairs())}`,
     `## The privacy notice\n\nBoth are a draft until AMPM’s counsel has read them.\n\n${lines(noticePairs())}`,
   ]
     .join("\n\n")

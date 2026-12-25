@@ -12,7 +12,9 @@ interface GuestEvent {
     | "import_job"
     | "rsvp_token"
     | "guest_session"
-    | "guest_support_request";
+    | "guest_support_request"
+    | "invitation_batch"
+    | "invitation_recipient";
   readonly entityId: string;
   readonly projectId: string;
   /** Which fields, how many people, or whose rows: never what was written. */

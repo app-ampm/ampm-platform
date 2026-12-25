@@ -1,5 +1,6 @@
 import type { GuestHelpItem } from "@ampm/core";
 
+import { fullName } from "../guest-name.js";
 import { comparable } from "../rsvp/rsvp-names.js";
 import type { HelpRow, LikeRow } from "./guest-help.repository.js";
 
@@ -41,7 +42,7 @@ function maybeOf(guests: readonly LikeRow[], claim: Claim): GuestHelpItem["maybe
   for (const guest of [...byNumber, ...byName]) {
     const { id, name, side, _count } = guest.household;
     if (households.has(id)) continue;
-    const like = [guest.firstName, guest.lastName].filter(Boolean).join(" ");
+    const like = fullName(guest);
     const isSame = hasNumber(guest, claim);
     households.set(id, { id, name, side, people: _count.guests, guest: like, hasNumber: isSame });
   }
@@ -57,7 +58,7 @@ function contactOf({
   const { firstName = household?.name ?? "", lastName = null } = main ?? {};
   const { phone = null, whatsappNumber = null, email = null } = main ?? {};
   return {
-    name: [firstName, lastName].filter(Boolean).join(" "),
+    name: fullName({ firstName, lastName }),
     phone: answerBy === "whatsapp" ? (whatsappNumber ?? phone) : (phone ?? whatsappNumber),
     email,
   };

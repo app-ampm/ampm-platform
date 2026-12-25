@@ -594,7 +594,7 @@ What the family was shown stays as it was: its words and its pictures change onl
 | draft, review or approved | closed | CD (a), PM (a), SA, which takes back a version the family is deciding on |
 | closed | draft or approved | CD (a), PM (a), SA |
 
-An invitation stands where its versions put it, as a design does (D-338). A yes makes it approved and sends nothing (AC-09.7): who gets it and when is the RSVP team's own act (§5.10), which comes with the guests (Phase 3), as do scheduled, sending and sent.
+An invitation stands where its versions put it, as a design does (D-338). A yes makes it approved and sends nothing (AC-09.7): who gets it and when is the RSVP team's own act (§5.10), which moves each household's message (below) and never the invitation.
 
 ### Invitation version
 | From | To | Who |
@@ -606,6 +606,23 @@ An invitation stands where its versions put it, as a design does (D-338). A yes 
 | approved | superseded | System, when the family says yes to a newer version |
 
 The family says yes to a version as a whole: its pictures, and its words for both sides. After it was shown nothing of it changes; a draft may be deleted by whoever may delete invitations (§5.10).
+
+### Message to a household
+| From | To | Who |
+|---|---|---|
+| waiting | sending or by_hand | System, when its time comes |
+| waiting | cancelled | System, when the household has answered or left the list, the family no longer stands by the words, or the wedding is over; RG (a), SA, with its batch |
+| waiting | failed | System, when nobody of the household can be reached |
+| by_hand | cancelled | RG (a), SA, with its batch |
+| sending | sent, failed or cancelled | System, as the mail server or the provider says, or when its batch was called off meanwhile |
+| sending | waiting | System, when guests are to be left alone by the time it is its turn, or when it never reached the queue |
+| sent | delivered or failed | System, as the mail server or the provider says |
+| delivered | failed | System, when it came back after all |
+| by_hand | sent or failed | RG (a), SA, who sent it from their own WhatsApp |
+| sent or failed | by_hand | RG (a), SA, when a message sent by hand was written down by mistake |
+| failed | waiting | RG (a), SA, to try again |
+
+The RSVP team sends an approved invitation in a batch, one message to each household, and never between 21:00 and 09:00 in India. Where the batch stands (scheduled, sending, by hand, done) is worked out from its messages and never stored; it can be called off until the last of them has left, and what has gone stays sent (D-372).
 
 ### Guest link
 | From | To | Who |

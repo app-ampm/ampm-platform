@@ -1,9 +1,15 @@
 import type { z } from "zod";
 
-/** The retry policy applied before a job is dead-lettered (BullMQ `attempts` + exponential backoff). */
+/**
+ * The retry policy applied before a job is dead-lettered (BullMQ `attempts` + exponential backoff), and how fast the
+ * worker takes its jobs: `concurrency` at the same time (one unless said otherwise), and no more than `perSecond`
+ * started in a second, for a provider that counts. The inline driver runs one at a time and never waits.
+ */
 export interface JobPolicy {
   readonly attempts: number;
   readonly backoffMs: number;
+  readonly concurrency?: number;
+  readonly perSecond?: number;
 }
 
 /** A typed job: a stable name, the Zod schema its payload must satisfy, and its retry policy. */
@@ -27,7 +33,7 @@ export function defineJob<T>(
   return {
     name,
     schema,
-    policy: { attempts: policy.attempts ?? 3, backoffMs: policy.backoffMs ?? 1000 },
+    policy: { ...policy, attempts: policy.attempts ?? 3, backoffMs: policy.backoffMs ?? 1000 },
   };
 }
 

@@ -18,8 +18,10 @@ import { NotificationPreferencesController } from "./notification-preferences.co
 import { NotificationPreferencesRepository } from "./notification-preferences.repository.js";
 import { NotificationPreferencesService } from "./notification-preferences.service.js";
 import { NoticeSender } from "./notice-sender.js";
+import { NotificationFollowers } from "./notification-followers.js";
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
+import { NotificationSender } from "./notification-sender.service.js";
 import { NotificationService } from "./notification.service.js";
 import { OwnNotificationsController } from "./own-notifications.controller.js";
 import { OwnNotificationsRepository } from "./own-notifications.repository.js";
@@ -115,7 +117,8 @@ export function buildAdapters(
  * console stub, with email on SES/SMTP once EMAIL_PROVIDER=smtp). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
- * (NoticeSender, D-265). Every principal reads their own in-app inbox at
+ * (NoticeSender, D-265); a module that keeps its own record of whom it wrote to follows its messages
+ * (NotificationFollowers, D-372). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
  * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213). A
  * phone registers for pushes at `/me/push-device` (D-245).
@@ -144,6 +147,8 @@ export function buildAdapters(
     PushDevicesRepository,
     PushDeviceService,
     PushReceiptsService,
+    NotificationFollowers,
+    NotificationSender,
     NotificationService,
     NoticeSender,
     OwnNotificationsRepository,
@@ -155,6 +160,6 @@ export function buildAdapters(
     EmailDeliveryRepository,
     EmailDeliveryService,
   ],
-  exports: [NotificationService, NoticeSender, StaffAlertRecipients],
+  exports: [NotificationService, NotificationFollowers, NoticeSender, StaffAlertRecipients],
 })
 export class NotificationModule {}

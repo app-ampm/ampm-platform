@@ -14,6 +14,7 @@ import { GuestHelpHolding } from "./help/guest-help-holding.service.js";
 import { GuestHelpNotices } from "./help/guest-help-notices.js";
 import { GuestHelpRepository } from "./help/guest-help.repository.js";
 import { GuestHelp } from "./help/guest-help.service.js";
+import { GuestLinkMaker } from "./links/guest-link-maker.service.js";
 import { GuestLinksController } from "./links/guest-links.controller.js";
 import { GuestLinksRepository } from "./links/guest-links.repository.js";
 import { GuestLinks } from "./links/guest-links.service.js";
@@ -34,7 +35,8 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
 /**
  * How guests answer for themselves (module J, phase 3, D-364, D-365, D-369), behind the guest list's switch: the links the
  * team hands out, a guest's own pages, which are public, and whoever they leave for the RSVP team to look at. It owns
- * `rsvp_tokens`, `guest_sessions` and `guest_support_requests`; the people are the guests module's.
+ * `rsvp_tokens`, `guest_sessions` and `guest_support_requests`; the people are the guests module's. What is sent to
+ * them stands on it, for the link in each message (`GuestMessagesModule`).
  */
 @Module({
   imports: [
@@ -50,6 +52,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
   providers: [
     GuestsFeatureGuard,
     GuestLinksRepository,
+    GuestLinkMaker,
     GuestLinks,
     GuestHelpRepository,
     GuestHelp,
@@ -69,5 +72,6 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     RsvpFiles,
     Rsvp,
   ],
+  exports: [GuestLinkMaker],
 })
 export class GuestLinksModule {}
