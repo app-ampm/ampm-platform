@@ -5,15 +5,8 @@ import {
   type HotelImportRowItem,
 } from "@ampm/core";
 
-import {
-  buildCandidate,
-  decodeCsv,
-  HAS_NUL,
-  headerProblems,
-  isBlankRow,
-  NOT_UTF8,
-  parseCsv,
-} from "./hotel-import.js";
+import { decodeCsv, HAS_NUL, isBlankRow, NOT_UTF8, parseCsv } from "../../common/csv/read-csv.js";
+import { buildCandidate, headerProblems } from "./hotel-import.js";
 import { importCellMessage } from "./hotel-import.words.js";
 import type { ImportKindSpec } from "./hotel-import.kinds.js";
 

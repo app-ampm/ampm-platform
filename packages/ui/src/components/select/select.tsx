@@ -17,6 +17,8 @@ export type { SelectOption } from "./select-sheet";
 
 export interface SelectProps<T extends string> {
   readonly label: string;
+  /** Where something beside it names it already, such as a table's row. Screen readers still hear the label. */
+  readonly hideLabel?: boolean | undefined;
   /** The chosen value, or null for none (the placeholder shows). */
   readonly value: T | null;
   readonly options: readonly SelectOption<T>[];
@@ -156,17 +158,16 @@ function SelectField<T extends string>({
   onOpen,
 }: SelectPartProps<T>) {
   const { label, required = false, disabled = false, size = "md", className } = select;
+  const named = { label, required, disabled };
   const labelId = useId();
   const messageId = useId();
   const message = select.errorText ?? select.helpText;
   const hasError = Boolean(select.errorText);
   return (
     <>
-      <FieldLabel id={labelId} label={label} required={required} disabled={disabled} />
+      <FieldLabel id={labelId} {...named} hidden={select.hideLabel ?? false} />
       <SelectTrigger
-        label={label}
-        required={required}
-        disabled={disabled}
+        {...named}
         hasError={hasError}
         size={size}
         open={open}

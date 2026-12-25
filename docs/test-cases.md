@@ -1641,24 +1641,24 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
   - Every applied row writes an audit event, and each job stores its counts and report.
 - **References.** TW-25, D-181 (one template per kind replaced the single template with column mapping on 23 November 2026; Slice 3 imports a preview by its job id); D-178; D-184 (rates into draft cards with hidden items, Slice 4).
 
-#### AC-35.2 Guest import by the client
+#### AC-35.2 Guest import from a family's file
 - **Type and priority.** End to end, P1, Phase 3, automated.
-- **Principal.** CO.
-- **Steps.** Upload 412 guests in 168 households with functions and dietary columns.
-- **Expected.** Households and guests created with `source` import; duplicates by phone flagged for review, not merged; attendance rows created as no_response for invited functions.
-- **References.** CP-31, TW-58.
+- **Principal.** RG (a). The family sends the file and the team brings it in: the list is the RSVP team's (Q7).
+- **Steps.** Upload 412 guests in 168 households with functions and dietary columns. Match the columns, look at what the file would add, then add them. Then a file with somebody of the list, and with somebody twice.
+- **Expected.** Nothing is on the list before the last step. Households and guests created with `source` import; attendance rows created as no_response for invited functions. Somebody with the mobile, the email, or the name and household of another is flagged and left out unless the team ticks them, and never merged. A cell that cannot be read is named and can be put right there; without that the guest is added without it, and a row without a name is left out. The same file is added once, by whoever read it, within 24 hours.
+- **References.** TW-58; Q7; D-360. Automated in `apps/api/test/guest-import.e2e-spec.ts` and the app's `guest-import-screen.test.tsx`.
 
 #### AC-35.3 Guest import by the RSVP team
 - **Type and priority.** API integration, P1, Phase 3, automated.
-- **Steps.** Same file through TW-58 as RG (a); then as RG (other).
-- **Expected.** Same result; RG (other) receives 404 for the project.
-- **References.** TW-58.
+- **Steps.** Same file through TW-58 as RG (a); then as RG (other), as HL (a), and as PM (a).
+- **Expected.** Same result for RG (a) and PM (a); RG (other) receives 404 for the project, and HL (a), who reads the guests and adds none, receives 403. Nobody adds a file another person read.
+- **References.** TW-58; D-360. Automated in `apps/api/test/guest-import.e2e-spec.ts`.
 
 #### AC-35.4 Import of sensitive columns is refused
 - **Type and priority.** Security, P1, Phase 3, automated.
 - **Steps.** Include identity numbers and allergies columns in a guest import.
-- **Expected.** Identity columns refused with an explanation; allergies accepted only through the mapping step with the sensitive marker.
-- **References.** A-8, P-5.
+- **Expected.** Identity columns, known by their header or by their numbers, refused with an explanation: they are dropped as the file is read, and are in no answer, no row and no history. Allergies and what helps a guest are accepted only once the team says at the matching step that the column is that; until then its cells are not shown.
+- **References.** A-8, P-5; D-360. Automated in `apps/api/test/guest-import.e2e-spec.ts` and `apps/api/src/modules/guests/import/import-identity.spec.ts`.
 
 ### AC-36 Finance integrity (A-4; GP-17; GP-18; V-8; V-12)
 
