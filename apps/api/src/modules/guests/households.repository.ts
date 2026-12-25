@@ -10,7 +10,13 @@ type Tx = Prisma.TransactionClient;
 /** What the team writes of a household, as it is stored. */
 export type HouseholdData = Pick<
   Prisma.FamilyGroupUncheckedCreateInput,
-  "name" | "side" | "tier" | "language" | "maxAdditionalGuests" | "invitedByContactId"
+  | "name"
+  | "side"
+  | "tier"
+  | "language"
+  | "maxAdditionalGuests"
+  | "invitedByContactId"
+  | "whatsappOptInAt"
 >;
 
 /** A household as an edit would send it. */
@@ -22,6 +28,7 @@ const EDITED = {
   language: true,
   maxAdditionalGuests: true,
   invitedByContactId: true,
+  whatsappOptInAt: true,
 } as const satisfies Prisma.FamilyGroupSelect;
 
 type EditedHousehold = Prisma.FamilyGroupGetPayload<{ select: typeof EDITED }>;

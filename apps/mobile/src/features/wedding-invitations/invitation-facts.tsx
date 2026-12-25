@@ -4,6 +4,9 @@ import { Button, Callout, Row, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { sendInvitationHref } from "@/features/guest-messages/guest-messages.format";
+import { isSendable } from "@/features/guest-messages/next-batch";
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { channelsLine, typeName } from "@/features/invitations/invitation-look";
 import { wasShown } from "@/features/shown-versions/version.format";
 import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
@@ -115,15 +118,39 @@ export function InvitationFacts({ wedding, invitation, rights, onAsk }: Invitati
   );
 }
 
-/** That a yes sends nothing: sending comes with the guests, later (AC-09.7). */
-export const NotSent = () => (
-  <Panel title="Nothing goes to the guests yet" tone="night" testID="invitation-not-sent">
-    <Text>
-      The family’s yes settles the words and the pictures. It sends nothing: the guest list and the
-      sending come later.
-    </Text>
-  </Panel>
-);
+type SendingProps = Pick<InvitationFactsProps, "wedding" | "invitation">;
+
+/** Why an invitation can't go to the guests yet, or that it can: a yes sends nothing by itself (AC-09.7). */
+function sendingWords(invitation: SendingProps["invitation"], canSend: boolean): string {
+  if (invitation.status !== "approved") return "It can go once the family says yes to it.";
+  if (!isSendable(invitation)) {
+    return "The family said yes to it. AMPM sends by WhatsApp and by email, so its cards go another way.";
+  }
+  const next = canSend ? "Choose who gets it, and when." : "The RSVP team sends it.";
+  return `The family said yes to it. ${next}`;
+}
+
+/** Whether it can go to the guests, and the way to send it for whoever does (D-373). */
+export function InvitationSending({ wedding, invitation }: SendingProps) {
+  const link = usePageLink();
+  const { messages } = useGuestPermissions();
+  const canSend = messages.canSend && wedding.status !== "closed" && isSendable(invitation);
+  return (
+    <Panel title="To the guests" tone="night" testID="invitation-sending">
+      <Text>{sendingWords(invitation, canSend)}</Text>
+      {canSend ? (
+        <Button
+          icon="send"
+          {...link(sendInvitationHref(wedding.id, invitation.id))}
+          className="self-start"
+          testID="invitation-send"
+        >
+          Send it
+        </Button>
+      ) : null}
+    </Panel>
+  );
+}
 
 export interface PutAwayNoteProps {
   readonly projectId: string;

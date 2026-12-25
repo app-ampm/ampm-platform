@@ -32,6 +32,7 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
         "Guest list",
         "Headcount",
         "Guest help",
+        "Links",
         "Add a household",
         "Import guests",
       ]);
@@ -58,6 +59,7 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
     expect(activeStaffPage("/guests/new")).toBe("/guests/new");
     expect(activeStaffPage("/guests/import")).toBe("/guests/import");
     expect(activeStaffPage("/guests/headcount")).toBe("/guests/headcount");
+    expect(activeStaffPage("/guests/links")).toBe("/guests/links");
     expect(activeStaffPage("/guests/help/a/b")).toBe("/guests/help");
   });
 });

@@ -96,6 +96,8 @@ const UNLISTED = {
   "/weddings/[projectId]/files": "Files of the wedding",
   "/weddings/[projectId]/invitations": "Invitations of the wedding",
   "/weddings/[projectId]/invitations/[invitationId]": "Invitation",
+  "/weddings/[projectId]/invitations/send": "Send to the guests",
+  "/weddings/[projectId]/invitations/sent/[batchId]": "What was sent",
   "/weddings/[projectId]/vendors": "Vendors of the wedding",
   "/weddings/[projectId]/vendors/[optionId]": "Vendor of the wedding",
   "/weddings/[projectId]/payments": "Payments of the wedding",

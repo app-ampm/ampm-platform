@@ -81,7 +81,7 @@ describe("one invitation of a wedding (TW-41, D-338)", () => {
     await fireEvent.press(screen.getByRole("tab", { name: "Groom’s side" }));
     expect(screen.getByText("The Mehtas invite you.")).toBeOnTheScreen();
     expect(screen.queryByText("The Sharmas invite you.")).toBeNull();
-    expect(screen.getByTestId("invitation-not-sent")).toHaveTextContent(/sends nothing/);
+    expect(screen.getByTestId("invitation-sending")).toHaveTextContent(/once the family says yes/);
   });
 
   it("goes back to the version before it, with what the family said of that one", async () => {

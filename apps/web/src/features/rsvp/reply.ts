@@ -1,6 +1,6 @@
 import type { RsvpHousehold, RsvpReplyRequestInput } from "@ampm/core";
 
-import { peopleOf, type Person } from "./people";
+import { comersOf, peopleOf, type Person } from "./people";
 import type { RsvpDraft } from "./rsvp-draft";
 
 const orNull = (text: string): string | null => text.trim() || null;
@@ -26,13 +26,27 @@ function nameOf(name: string) {
 }
 
 /**
+ * Whether the household wants messages on WhatsApp, as its page shows the tick: what they pressed, or else what AMPM
+ * has. Null where the page does not ask: AMPM has no number of theirs, or nobody comes.
+ */
+export function whatsappOf(
+  household: Pick<RsvpHousehold, "guests" | "functions" | "takesWhatsapp">,
+  draft: RsvpDraft,
+): boolean | null {
+  if (household.takesWhatsapp === null || comersOf(peopleOf(household, draft)).length === 0) {
+    return null;
+  }
+  return draft.takesWhatsapp ?? household.takesWhatsapp;
+}
+
+/**
  * The reply as it is sent (`POST /rsvp/reply`): everybody who is asked to something, and whom they bring.
  *
  * @example
  * send.mutate({ sessionToken, body: replyOf(household, draft, { sendId, noticeVersion }) });
  */
 export function replyOf(
-  household: Pick<RsvpHousehold, "guests" | "functions">,
+  household: Pick<RsvpHousehold, "guests" | "functions" | "takesWhatsapp">,
   draft: RsvpDraft,
   { sendId, noticeVersion }: Pick<RsvpReplyRequestInput, "sendId" | "noticeVersion">,
 ): RsvpReplyRequestInput {
@@ -50,5 +64,6 @@ export function replyOf(
         ageBand: person.ageBand,
         ...answersOf(person),
       })),
+    takesWhatsapp: whatsappOf(household, draft),
   };
 }

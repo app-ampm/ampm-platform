@@ -22,6 +22,7 @@ type FunctionRow = Prisma.WeddingFunctionGetPayload<{ select: typeof FUNCTION }>
 const OWN = {
   name: true,
   maxAdditionalGuests: true,
+  whatsappOptInAt: true,
   replies: { where: { channel: "web", deletedAt: null }, select: { submittedAt: true } },
   guests: {
     where: { deletedAt: null },
@@ -34,6 +35,8 @@ const OWN = {
       dietaryPreference: true,
       isGroupPrimary: true,
       email: true,
+      phone: true,
+      whatsappNumber: true,
       source: true,
       attendance: {
         where: { deletedAt: null, isInvited: true, weddingFunction: STANDING },
@@ -50,6 +53,16 @@ const COMING: Readonly<Record<AttendanceStatus, boolean | null>> = {
   attending: true,
   not_attending: false,
 };
+
+/** Whether they said yes to WhatsApp; null when their main contact has no number to write to. */
+function takesWhatsapp({
+  whatsappOptInAt,
+  guests,
+}: Prisma.FamilyGroupGetPayload<{ select: typeof OWN }>): boolean | null {
+  const main = guests.find(({ isGroupPrimary }) => isGroupPrimary);
+  const hasNumber = Boolean(main?.whatsappNumber ?? main?.phone);
+  return hasNumber ? whatsappOptInAt !== null : null;
+}
 
 /** The soonest first; one with no time comes after those of its day that have one. */
 function bySoonest(one: FunctionRow, other: FunctionRow): number {
@@ -96,6 +109,7 @@ export class RsvpHouseholds {
         })),
       mayAdd: Math.max(0, row.maxAdditionalGuests - added),
       canEmail: row.guests.some(({ isGroupPrimary, email }) => isGroupPrimary && email !== null),
+      takesWhatsapp: takesWhatsapp(row),
       sentAt: row.replies[0]?.submittedAt.toISOString() ?? null,
       wedding: rsvpWeddingOf(link),
       contact: rsvpContactOf(link),

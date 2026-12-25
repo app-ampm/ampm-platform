@@ -14,6 +14,12 @@ describe("contact links", () => {
     expect(whatsappUrl(null)).toBeNull();
   });
 
+  it("writes the words into the chat, whatever is in them", () => {
+    expect(whatsappUrl("+91 98100 24680", "Join us & reply:\nampm.example/#k=1")).toBe(
+      "https://wa.me/919810024680?text=Join%20us%20%26%20reply%3A%0Aampm.example%2F%23k%3D1",
+    );
+  });
+
   it("writes to an email", () => {
     expect(mailUrl("rohit@example.com")).toBe("mailto:rohit@example.com");
     expect(mailUrl(null)).toBeNull();

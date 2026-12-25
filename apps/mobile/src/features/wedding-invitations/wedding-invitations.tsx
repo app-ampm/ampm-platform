@@ -3,8 +3,12 @@ import { useState } from "react";
 
 import { useInvitations, useMe } from "@ampm/api-client";
 import type { InvitationListItem, WeddingProjectStaffView } from "@ampm/core";
-import { EmptyState, Grid, SectionError, Skeleton, Stack } from "@ampm/ui";
+import { Button, EmptyState, Grid, SectionError, Skeleton, Stack } from "@ampm/ui";
 
+import { sendInvitationHref } from "@/features/guest-messages/guest-messages.format";
+import { isSendable } from "@/features/guest-messages/next-batch";
+import { SentSoFar } from "@/features/guest-messages/sent-so-far";
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { OnHoldNote } from "@/features/shown-versions/on-hold-note";
 import { PartHeading } from "@/features/shown-versions/part-heading";
 import { PutAwayFold } from "@/features/shown-versions/put-away-fold";
@@ -67,6 +71,45 @@ function InvitationsBody({ projectId, invitations }: CardsProps) {
   );
 }
 
+interface HeadingProps {
+  readonly wedding: WeddingProjectStaffView;
+  readonly items: readonly InvitationListItem[];
+  readonly onAdd: (() => void) | undefined;
+}
+
+/**
+ * Over the invitations: what can be done next, in gold. That is sending, once the family said yes to one and this is
+ * somebody who sends; adding another stands quieter beside it then.
+ */
+function InvitationsHeading({ wedding, items, onAdd }: HeadingProps) {
+  const router = useRouter();
+  const { messages } = useGuestPermissions();
+  const canSend = messages.canSend && wedding.status !== "closed" && items.some(isSendable);
+  if (items.length === 0) return <PartHeading title="Invitations" />;
+  const standing = invitationsStanding(items);
+  const add = onAdd ? { label: ADD, onPress: onAdd, testID: "invitation-add" } : undefined;
+  if (!canSend) return <PartHeading title="Invitations" standing={standing} add={add} />;
+  return (
+    <PartHeading
+      title="Invitations"
+      standing={standing}
+      beside={
+        add ? (
+          <Button variant="secondary" icon="plus" onPress={add.onPress} testID={add.testID}>
+            {add.label}
+          </Button>
+        ) : null
+      }
+      add={{
+        label: "Send the next batch",
+        icon: "send",
+        onPress: () => router.push(sendInvitationHref(wedding.id)),
+        testID: "invitations-send",
+      }}
+    />
+  );
+}
+
 function OpenInvitations({ wedding }: WeddingInvitationsProps) {
   const { canAdd } = useInvitationPermissions(wedding);
   const [isAdding, setAdding] = useState(false);
@@ -79,20 +122,16 @@ function OpenInvitations({ wedding }: WeddingInvitationsProps) {
   const { items } = data;
   const hasSome = items.length > 0;
   const onAdd = canAdd ? () => setAdding(true) : undefined;
-  const add = hasSome && onAdd ? { label: ADD, onPress: onAdd, testID: "invitation-add" } : null;
   return (
     <Stack gap={4.5} testID="wedding-invitations">
-      <PartHeading
-        title="Invitations"
-        standing={hasSome ? invitationsStanding(items) : undefined}
-        add={add ?? undefined}
-      />
+      <InvitationsHeading wedding={wedding} items={items} onAdd={onAdd} />
       {canAdd ? <OnHoldNote wedding={wedding} what="invitations" /> : null}
       {hasSome ? (
         <InvitationsBody projectId={wedding.id} invitations={items} />
       ) : (
         <NoInvitations onAdd={onAdd} />
       )}
+      {hasSome ? <SentSoFar projectId={wedding.id} /> : null}
       {canAdd ? (
         <InvitationSheet
           wedding={wedding}
@@ -108,8 +147,8 @@ function OpenInvitations({ wedding }: WeddingInvitationsProps) {
 
 /**
  * TW-41, what a wedding's guests will be sent (Admin-Invitations, D-338): a card for each, those with the family first,
- * with its pictures and where its version stands. The family sees one from the day a version of it is shared; sending
- * them, and who opened what, comes with the guests (Phase 3).
+ * with its pictures and where its version stands, and under them what went to the guests so far (D-373). The family
+ * sees one from the day a version of it is shared.
  *
  *   <WeddingInvitations wedding={wedding} />
  */

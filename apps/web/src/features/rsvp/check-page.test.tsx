@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { RSVP_REPLY_REFUSAL_MESSAGES, type RsvpReplyRefusal } from "@ampm/core";
 import { buttonNamed, press, type Mounted } from "@ampm/web-forms/testing";
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RsvpCheckPage } from "./check-page";
@@ -14,6 +15,7 @@ import {
   OPEN,
   refusal,
   ROHAN,
+  SANGEET,
   SESSION,
   settle,
   signedIn,
@@ -133,5 +135,42 @@ describe("sending it", () => {
     await opened(ANSWERED, { ...API, "/rsvp/reply": refusal(tooMany) });
     await pressed("Send our reply");
     expect(words()).toMatch(/Try again in 0:4[12]/u);
+  });
+});
+
+describe("messages on WhatsApp (U-10, D-373)", () => {
+  const ASKED = "Send us news of this wedding on WhatsApp, to the number the family gave us";
+  const tick = () => page?.host.querySelector<HTMLInputElement>("#rsvp-whatsapp") ?? null;
+  const sent = async (draft = ANSWERED, household: object = HOUSEHOLD, isPressed = false) => {
+    const calls = await opened(draft, { ...API, "/rsvp/household": household });
+    if (isPressed) await act(async () => tick()?.click());
+    await pressed("Send our reply");
+    const { body } = calls.find(({ path }) => path === "/rsvp/reply") ?? {};
+    return (body as { takesWhatsapp: boolean | null }).takesWhatsapp;
+  };
+
+  it("asks with an empty tick, and sends what they pressed", async () => {
+    await opened();
+    expect(words()).toContain(ASKED);
+    expect(tick()?.checked).toBe(false);
+    page?.unmount();
+    expect(await sent()).toBe(false);
+    page?.unmount();
+    expect(await sent(ANSWERED, HOUSEHOLD, true)).toBe(true);
+  });
+
+  it("shows a yes they gave before, which they can take back", async () => {
+    const saidYes = { ...HOUSEHOLD, takesWhatsapp: true };
+    expect(await sent(ANSWERED, saidYes)).toBe(true);
+    page?.unmount();
+    expect(await sent(ANSWERED, saidYes, true)).toBe(false);
+  });
+
+  it("does not ask a household AMPM has no number of, or one that comes to nothing", async () => {
+    expect(await sent(ANSWERED, { ...HOUSEHOLD, takesWhatsapp: null })).toBeNull();
+    page?.unmount();
+    const nobody = withAnswer(ANSWERED, { ...off, functionId: SANGEET });
+    expect(await sent(nobody)).toBeNull();
+    expect(words()).not.toContain(ASKED);
   });
 });

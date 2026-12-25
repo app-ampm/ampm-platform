@@ -65,6 +65,7 @@ describe("adding a household", () => {
     await press(`household-ask-${HALDI_ID}`);
     await choose("household-tier", "Friends");
     await choose("household-allowance", "2");
+    await press("household-whatsapp");
     await press("household-save");
     await waitFor(() =>
       expect(app.getPathname()).toBe(`/guests/${WEDDING_ID}/${NEW_HOUSEHOLD_ID}`),
@@ -79,6 +80,7 @@ describe("adding a household", () => {
           tier: "Friends",
           language: "en",
           maxAdditionalGuests: 2,
+          takesWhatsapp: true,
           invitedByContactId: null,
           guests: [
             expect.objectContaining({ firstName: "Ira", functionIds: [HALDI_ID] }),

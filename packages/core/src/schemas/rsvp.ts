@@ -150,6 +150,8 @@ export const rsvpHousehold = z
     mayAdd: z.number().int(),
     /** Whether AMPM has an email address of its main contact, to answer to. */
     canEmail: z.boolean(),
+    /** Whether it said yes to messages on WhatsApp; null when AMPM has no number of its main contact to write to. */
+    takesWhatsapp: z.boolean().nullable(),
     /** When they sent their reply. From then on only the RSVP team changes it (AC-10.13). */
     sentAt: isoDateTime.nullable(),
     wedding: rsvpWedding,

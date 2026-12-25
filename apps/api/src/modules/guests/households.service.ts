@@ -21,6 +21,11 @@ import { answersInReach } from "./guest-reach.js";
 import { toHousehold } from "./guests.view.js";
 import { HouseholdsRepository } from "./households.repository.js";
 
+/** The yes to WhatsApp as it is kept: the moment it was written down, or nothing. */
+const optIn = (takesWhatsapp: boolean) => ({
+  whatsappOptInAt: takesWhatsapp ? new Date() : null,
+});
+
 /** A household by its wedding: one named under another wedding is not there. */
 export interface HouseholdRef {
   readonly projectId: string;
@@ -66,7 +71,7 @@ export class Households {
     principal: Principal,
     access: Access,
     projectId: string,
-    { guests, ...household }: HouseholdCreateRequest,
+    { guests, takesWhatsapp, ...household }: HouseholdCreateRequest,
   ): Promise<Household> {
     await this.records.requireOpen(principal, access, projectId);
     this.invites.assertMayAsk(principal, projectId, guests);
@@ -74,7 +79,8 @@ export class Households {
     const householdId = await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
       const actorId = staffId(principal);
-      const made = await this.households.create(projectId, household, guests, actorId, tx);
+      const data = { ...household, ...optIn(takesWhatsapp) };
+      const made = await this.households.create(projectId, data, guests, actorId, tx);
       const { id: entityId, guestIds } = made;
       const places = guestIds.map((guestId, at) => ({
         guestId,
@@ -100,10 +106,14 @@ export class Households {
       await this.records.hold(projectId, tx);
       const stored = await this.households.edited(projectId, householdId, tx);
       if (!stored) throw errors.notFound();
-      const changes = changesOf<HouseholdUpdateRequest>(stored, request);
+      const { whatsappOptInAt, ...fields } = stored;
+      const now = { ...fields, takesWhatsapp: whatsappOptInAt !== null };
+      const changes = changesOf<HouseholdUpdateRequest>(now, request);
       if (!isChanged(changes)) return;
       await this.assertOffered(projectId, changes.after);
-      await this.households.update(householdId, changes.after, staffId(principal), tx);
+      const { takesWhatsapp, ...patch } = changes.after;
+      const data = { ...patch, ...(takesWhatsapp === undefined ? {} : optIn(takesWhatsapp)) };
+      await this.households.update(householdId, data, staffId(principal), tx);
       const after = { changedFields: Object.keys(changes.after) };
       const of = { entityType: "family_group", entityId: householdId, projectId } as const;
       await this.audit.record({ action: "update", ...of, after }, tx);

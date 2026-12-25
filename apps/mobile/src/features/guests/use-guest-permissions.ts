@@ -8,6 +8,7 @@ const ATTENDANCE = "guests.attendance";
 const REPLIES = "guests.rsvp_responses";
 const HELP = "guests.guest_support_requests";
 const LINKS = "guests.rsvp_tokens";
+const MESSAGES = "guests.invitation_distribution";
 
 /** Whether the person reads one part of a guest, and whether they write it. */
 export interface GuestPartPermission {
@@ -35,7 +36,20 @@ export interface GuestPermissions {
   /** The guests who need the team (D-370). */
   readonly help: GuestPartPermission;
   /** The links guests answer from. */
-  readonly links: { readonly canMake: boolean };
+  readonly links: {
+    readonly canRead: boolean;
+    readonly canMake: boolean;
+    /** Stop one, or give it another last day. */
+    readonly canChange: boolean;
+  };
+  /** What the guests are sent (D-372). */
+  readonly messages: {
+    readonly canRead: boolean;
+    /** Send an invitation to the guests, and again to those it did not reach. */
+    readonly canSend: boolean;
+    /** Call one off, and send the messages that go by hand. */
+    readonly canChange: boolean;
+  };
 }
 
 /**
@@ -66,6 +80,15 @@ export function useGuestPermissions(): GuestPermissions {
     replies: part(ATTENDANCE),
     canReadReplyLog: may(`${REPLIES}.read`),
     help: part(HELP),
-    links: { canMake: may(`${LINKS}.read`) && may(`${LINKS}.create`) },
+    links: {
+      canRead: may(`${LINKS}.read`),
+      canMake: may(`${LINKS}.read`) && may(`${LINKS}.create`),
+      canChange: may(`${LINKS}.update`),
+    },
+    messages: {
+      canRead: may(`${MESSAGES}.read`),
+      canSend: may(`${MESSAGES}.create`),
+      canChange: may(`${MESSAGES}.update`),
+    },
   };
 }

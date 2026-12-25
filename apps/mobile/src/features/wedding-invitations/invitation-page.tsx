@@ -5,6 +5,7 @@ import type { InvitationDetail, InvitationVersion, WeddingProjectStaffView } fro
 import { currentVersionOf } from "@ampm/policy";
 import { Callout, Columns, Stack } from "@ampm/ui";
 
+import { SentSoFar } from "@/features/guest-messages/sent-so-far";
 import { ShareVersionSheet } from "@/features/shown-versions/share-version-sheet";
 import { VersionMoveSheet } from "@/features/shown-versions/version-move-sheet";
 import { isVersionMove } from "@/features/shown-versions/version-moves";
@@ -12,7 +13,7 @@ import { draftOf } from "@/features/shown-versions/version.format";
 import { weddingInvitationsHref } from "@/features/weddings/weddings.format";
 
 import type { InvitationAsking } from "./invitation-buttons";
-import { InvitationFacts, NotSent, PutAwayNote } from "./invitation-facts";
+import { InvitationFacts, InvitationSending, PutAwayNote } from "./invitation-facts";
 import { InvitationPanel } from "./invitation-panel";
 import { InvitationSheet } from "./invitation-sheet";
 import { asksFor, INVITATION_NOUN, shareBlocker } from "./invitations.format";
@@ -105,8 +106,9 @@ export function InvitationPage({ wedding, invitation }: InvitationPageProps) {
       <InvitationPanel {...panel} onChoose={setChosenId} />
       <Columns ratios={[1, 1]} gap={4.5} align="start">
         <InvitationFacts {...{ wedding, invitation, rights }} onAsk={setAsking} />
-        <NotSent />
+        <InvitationSending wedding={wedding} invitation={invitation} />
       </Columns>
+      <SentSoFar projectId={projectId} invitationId={invitation.id} />
       <InvitationSheets
         {...{ wedding, invitation, version, asking }}
         onClose={() => setAsking(null)}

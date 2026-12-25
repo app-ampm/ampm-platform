@@ -26,6 +26,8 @@ const draft = z.object({
   needs: z.record(z.string(), needs),
   /** Whom the household brings along; the id is the page's own. */
   brought: z.array(brought),
+  /** Whether they want messages on WhatsApp, once somebody pressed it. */
+  takesWhatsapp: z.boolean().nullable().default(null),
   /** A message to the RSVP team, not sent yet. */
   ask: z.object({ message: z.string(), answerBy: guestAnswerBy }),
   /**
@@ -48,6 +50,7 @@ export const EMPTY_DRAFT: RsvpDraft = {
   food: {},
   needs: {},
   brought: [],
+  takesWhatsapp: null,
   ask: { message: "", answerBy: "whatsapp" },
   sendId: null,
 };
@@ -90,6 +93,9 @@ export const withNeeds = (from: RsvpDraft, guestId: string, change: Partial<Need
       [guestId]: { ...(from.needs[guestId] ?? NO_NEEDS), ...change },
     },
   });
+
+export const withWhatsapp = (from: RsvpDraft, takesWhatsapp: boolean): RsvpDraft =>
+  answering(from, { takesWhatsapp });
 
 /** Somebody the household brings along, asked to whatever it is asked to. */
 export const withBrought = (

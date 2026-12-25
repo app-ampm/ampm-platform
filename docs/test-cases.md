@@ -792,7 +792,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Approve invitation version 1.
 - **Expected.** Invitation status `approved`; no recipients or tokens created; sending requires the explicit RG action in TW-41.
-- **References.** Flow 5, Flow 7; TW-41, CP-30; D-338. The yes is automated in `apps/api/test/invitations.e2e-spec.ts`, and what the family reads after it in `apps/mobile/src/features/family-invitations/family-invitation-screen.test.tsx`. The RG's own action comes with the sending (Phase 3), and its half of this case with it.
+- **References.** Flow 5, Flow 7; TW-41, CP-30; D-338. The yes is automated in `apps/api/test/invitations.e2e-spec.ts`, and what the family reads after it in `apps/mobile/src/features/family-invitations/family-invitation-screen.test.tsx`. The RG's own action (D-373) is automated in `apps/api/test/guest-messages.e2e-spec.ts`, and its pages in `apps/mobile/src/features/guest-messages/send-invitation-screen.test.tsx`: nothing goes before somebody says so twice.
 
 ### AC-10 Self-service and AMPM-assisted RSVP update the same guest database without duplicates
 
@@ -829,7 +829,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Let a link's last day pass; stop another on TW-54; open both; ask for a new link; replace one.
 - **Expected.** GR-08 with the matching message, the RSVP team's number and no wedding, household or guest; asking leaves a request for the team; the new link works and the old one still fails. A link whose day has passed opens again when the team gives it a later one; a stopped link never does.
-- **References.** GR-08, TW-54; P-4; D-364. Automated in `apps/api/test/guest-links.e2e-spec.ts`.
+- **References.** GR-08, TW-54; P-4; D-364. Automated in `apps/api/test/guest-links.e2e-spec.ts`, and the team's page in `apps/mobile/src/features/guest-links/guest-links-screen.test.tsx` (D-373).
 
 #### AC-10.6 A token cannot reach another household
 - **Type and priority.** Generated authorisation suite, P1, Phase 3, automated.
@@ -1437,7 +1437,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Contract test, P1, Phase 1 (clients) and 3 (guests), automated.
 - **Steps.** Send an approved template to an opted-in number; attempt a send to a number without opt-in; simulate a template rejection; send an OTP by SMS with the DLT template id.
 - **Expected.** Sent; refused with fallback to email; fallback applied; OTP delivered with the registered template.
-- **References.** T-4; U-10 (Q11); V-2; D-372. For guests automated against a stand-in for the provider in `apps/api/test/guest-message-outcomes.e2e-spec.ts` and `apps/api/test/guest-messages.e2e-spec.ts`.
+- **References.** T-4; U-10 (Q11); V-2; D-372. For guests automated against a stand-in for the provider in `apps/api/test/guest-message-outcomes.e2e-spec.ts` and `apps/api/test/guest-messages.e2e-spec.ts`; the household's own yes in `apps/api/test/rsvp-reply.e2e-spec.ts` (D-373).
 
 #### AC-28.4 Provider outage degrades gracefully
 - **Type and priority.** Fault injection, P1, Phase 1, automated.

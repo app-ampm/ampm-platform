@@ -49,9 +49,13 @@ function toGuest(row: HouseholdGuestRow, readsAnswers: boolean): Guest {
   };
 }
 
-export function toHousehold(row: HouseholdRow, readsAnswers: boolean): Household {
+export function toHousehold(
+  { whatsappOptInAt, ...row }: HouseholdRow,
+  readsAnswers: boolean,
+): Household {
   return {
     ...row,
+    takesWhatsapp: whatsappOptInAt !== null,
     guests: row.guests.map((guest) => toGuest(guest, readsAnswers)),
     updatedAt: row.updatedAt.toISOString(),
   };

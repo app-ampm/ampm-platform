@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Button, Row, Stack, Text, type IconName } from "@ampm/ui";
 
 export interface PartHeadingProps {
@@ -14,6 +16,8 @@ export interface PartHeadingProps {
         readonly testID: string;
       }
     | undefined;
+  /** Before the gold button: something quieter that can be done too. */
+  readonly beside?: ReactNode;
 }
 
 /**
@@ -21,7 +25,7 @@ export interface PartHeadingProps {
  *
  *   <PartHeading title="Designs" standing="4 designs, 1 with the family" add={{ label: "Add a design", … }} />
  */
-export function PartHeading({ title, standing, add }: PartHeadingProps) {
+export function PartHeading({ title, standing, add, beside }: PartHeadingProps) {
   return (
     <Row gap={4} justify="between" align="end" wrap>
       <Stack className="min-w-48 flex-1">
@@ -30,10 +34,15 @@ export function PartHeading({ title, standing, add }: PartHeadingProps) {
         </Text>
         {standing ? <Text tone="muted">{standing}</Text> : null}
       </Stack>
-      {add ? (
-        <Button icon={add.icon ?? "plus"} onPress={add.onPress} testID={add.testID}>
-          {add.label}
-        </Button>
+      {add || beside ? (
+        <Row gap={2.5} wrap className="shrink">
+          {beside}
+          {add ? (
+            <Button icon={add.icon ?? "plus"} onPress={add.onPress} testID={add.testID}>
+              {add.label}
+            </Button>
+          ) : null}
+        </Row>
       ) : null}
     </Row>
   );

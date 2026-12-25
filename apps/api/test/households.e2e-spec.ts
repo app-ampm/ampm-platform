@@ -103,6 +103,28 @@ describe("Households (e2e)", () => {
       expect((await read(home.id)).invitedBy).toEqual(mother);
     });
 
+    it("says yes to messages on WhatsApp, or takes it back, and the history says so (U-10)", async () => {
+      const home = await guests.household(projectId);
+      expect(home.takesWhatsapp).toBe(false);
+      const { familyGroup, auditEvent } = guests.suite.prisma;
+      const edit = async (takesWhatsapp: boolean) => {
+        const path = `/households/${home.id}`;
+        const res = await on(rsvp(), "patch", projectId, path, { takesWhatsapp });
+        expect(res.body.data).toMatchObject({ takesWhatsapp });
+        const where = { id: home.id };
+        return (await familyGroup.findUniqueOrThrow({ where })).whatsappOptInAt;
+      };
+      const said = await edit(true);
+      expect(said).toEqual(expect.any(Date));
+      expect(await edit(true)).toEqual(said);
+      expect(await edit(false)).toBeNull();
+      const events = await auditEvent.findMany({ where: { entityId: home.id, action: "update" } });
+      expect(events.map(({ afterJson }) => afterJson)).toEqual([
+        { changedFields: ["takesWhatsapp"] },
+        { changedFields: ["takesWhatsapp"] },
+      ]);
+    });
+
     it("keeps a group AMPM has since dropped, until it is changed", async () => {
       const home = await guests.household(projectId, { tier: "Friends" });
       const where = { id: home.id };

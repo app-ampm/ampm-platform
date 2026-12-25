@@ -12,10 +12,14 @@ export function telUrl(phone: string | null): string | null {
   return `tel:${phone.trim().startsWith("+") ? "+" : ""}${digits}`;
 }
 
-/** WhatsApp's own address for a chat with a number in international form: `https://wa.me/919810024680`. */
-export function whatsappUrl(phone: string | null): string | null {
+/**
+ * WhatsApp's own address for a chat with a number in international form: `https://wa.me/919810024680`. `text` is
+ * written in the chat, ready to send.
+ */
+export function whatsappUrl(phone: string | null, text?: string): string | null {
   const digits = phone?.trim().startsWith("+") ? digitsOf(phone) : "";
-  return digits === "" ? null : `https://wa.me/${digits}`;
+  if (digits === "") return null;
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 /** `mailto:rohit@example.com`, or null without an email. */

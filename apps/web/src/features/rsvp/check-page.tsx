@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { cn, focusRingStyles, linkLabelStyles, textStyles } from "@ampm/ui/styles";
-import { SiteIcon, type SiteIconName } from "@ampm/web-forms";
+import { CheckboxField, SiteIcon, type SiteIconName } from "@ampm/web-forms";
 
 import { FormButton } from "@/components/form/form-button";
 import { WaitButton } from "@/components/form/wait-button";
 
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
 import { comersOf, peopleOf, unfedOf } from "./people";
+import { whatsappOf } from "./reply";
 import { ReplyCard } from "./reply-card";
 import { useRsvpCopy } from "./rsvp-copy";
+import { withWhatsapp } from "./rsvp-draft";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES, RSVP_STEPS } from "./rsvp-routes";
@@ -76,6 +78,23 @@ function SendFoot({ send, isSending, notice, isOutdated, backTo }: FootProps) {
     </FootNote>
   );
 }
+
+/** Whether AMPM may write to them on WhatsApp: never ticked for them (U-10). */
+function WhatsappTick({ household }: Pick<HouseholdPageProps, "household">) {
+  const { check } = useRsvpCopy();
+  const { draft, edit } = useRsvpSite();
+  const takesIt = whatsappOf(household, draft);
+  if (takesIt === null) return null;
+  return (
+    <CheckboxField
+      id="rsvp-whatsapp"
+      label={check.whatsapp}
+      checked={takesIt}
+      onChange={({ target }) => edit((from) => withWhatsapp(from, target.checked))}
+    />
+  );
+}
+
 function Check(props: HouseholdPageProps) {
   const { household } = props;
   const { check } = useRsvpCopy();
@@ -103,6 +122,7 @@ function Check(props: HouseholdPageProps) {
           <EditRow icon="utensils" words={check.meals} href={RSVP_ROUTES.meals} />
         ) : null}
       </ul>
+      <WhatsappTick household={household} />
       <TextLink before={check.question} words={check.ask} href={RSVP_ROUTES.ask} />
     </RsvpShell>
   );
