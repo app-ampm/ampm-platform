@@ -4,6 +4,7 @@ import { ListItem, StatusChip } from "@ampm/ui";
 import {
   itemAmounts,
   itemReference,
+  itemSummary,
   itemTitle,
   itemTone,
   itemWhen,
@@ -30,7 +31,7 @@ export function ReconciliationItemRow({ item, onOpen }: ReconciliationItemRowPro
       footer={<StatusChip label={kindLabel(item.kind)} tone={itemTone(item)} size="sm" />}
       showChevron
       onPress={() => onOpen(item)}
-      accessibilityLabel={`${kindLabel(item.kind)}: ${itemTitle(item)}, ${itemAmounts(item)}`}
+      accessibilityLabel={itemSummary(item)}
       testID={`recon-item-${item.id}`}
     />
   );

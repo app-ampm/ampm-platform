@@ -1,3 +1,5 @@
+import { use, type ReactNode } from "react";
+
 import { useBooks } from "@ampm/api-client";
 import {
   formatDayRange,
@@ -9,12 +11,14 @@ import {
 import { Button, EmptyState, InternalPanel, QueryErrorState, Row, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { ListPart } from "@/components/list-part";
 import { NumbersNote } from "@/components/numbers-note";
 import { Panel } from "@/components/panel";
 import { CAN_SAVE_FILES } from "@/features/admin/download-file";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { costText } from "@/features/wedding-budget/budget.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { isEmpty } from "./books-days";
 import { useKeepBooks } from "./use-keep-books";
@@ -86,6 +90,27 @@ function BooksFailure({ error, onRetry }: { readonly error: Error; readonly onRe
   );
 }
 
+interface DaysBooksProps {
+  readonly days: BooksQuery;
+  readonly facts: readonly FactRow[];
+  readonly children: ReactNode;
+}
+
+/** What the days come to under their own heading: on a card, and on the page in the team's new look. */
+function DaysBooks({ days, facts, children }: DaysBooksProps) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const title = formatDayRange(days.from, days.to, { day: "written" });
+  const Part = isNewLook ? ListPart : Panel;
+  return (
+    <Part title={title} testID="books-summary">
+      <InternalPanel look={isNewLook ? "page" : "box"}>
+        <FactRows items={facts} />
+      </InternalPanel>
+      {children}
+    </Part>
+  );
+}
+
 /**
  * What the books of some days come to, and the file of them (D-343). Remount it for other days.
  *
@@ -107,10 +132,7 @@ export function BooksPanel({ days }: { readonly days: BooksQuery }) {
     );
   }
   return (
-    <Panel title={formatDayRange(days.from, days.to, { day: "written" })} testID="books-summary">
-      <InternalPanel>
-        <FactRows items={factsOf(summary)} />
-      </InternalPanel>
+    <DaysBooks days={days} facts={factsOf(summary)}>
       {summary.invoicedCosts.count > 0 ? (
         <NumbersNote>
           Some costs are on an invoice to us too. The file says which, so the same money isn’t
@@ -118,6 +140,6 @@ export function BooksPanel({ days }: { readonly days: BooksQuery }) {
         </NumbersNote>
       ) : null}
       <KeepRow days={days} />
-    </Panel>
+    </DaysBooks>
   );
 }

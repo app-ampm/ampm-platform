@@ -1,5 +1,7 @@
 import { clientAmount, type SubscriptionReportRow } from "@ampm/core";
-import { MoneyText, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { MoneyText, Text, type DataTableColumn } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { subscriptionStatusLabel, subscriptionStatusTone } from "../accounts/accounts.format";
 import type { FinanceTab } from "./finance-tab";
@@ -73,10 +75,9 @@ const STATUS: Column = {
   header: "Now",
   width: 130,
   render: (row) => (
-    <StatusChip
+    <StatusMark
       label={subscriptionStatusLabel(row.status)}
       tone={subscriptionStatusTone(row.status)}
-      size="sm"
     />
   ),
 };

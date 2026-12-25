@@ -80,16 +80,28 @@ export function itemTitle(item: ReconciliationItemView): string {
   return "We don’t know whose";
 }
 
+/** What the payment company sent to the bank; null when it sent nothing. */
+export const inBankWords = ({ line }: ReconciliationItemView): string | null =>
+  line ? paymentAmountLabel(line.amount) : null;
+
+/** What AMPM has and where it stands: "₹4,999, paid"; null when it has no payment. */
+export const inAmpmWords = ({ payment }: ReconciliationItemView): string | null =>
+  payment
+    ? `${paymentAmountLabel(payment.amount)}, ${paymentStateLabel(payment.status).toLowerCase()}`
+    : null;
+
 /** Both sides in one line: what went to the bank, then what AMPM has and where it stands. */
 export function itemAmounts(item: ReconciliationItemView): string {
-  const parts: string[] = [];
-  if (item.line) parts.push(`Sent to the bank: ${paymentAmountLabel(item.line.amount)}`);
-  if (item.payment) {
-    const state = paymentStateLabel(item.payment.status).toLowerCase();
-    parts.push(`In AMPM: ${paymentAmountLabel(item.payment.amount)}, ${state}`);
-  }
-  return parts.join(". ");
+  const bank = inBankWords(item);
+  const ampm = inAmpmWords(item);
+  return [bank ? `Sent to the bank: ${bank}` : null, ampm ? `In AMPM: ${ampm}` : null]
+    .filter(Boolean)
+    .join(". ");
 }
+
+/** What a screen reader hears for one: what is wrong, whose it is, both amounts. */
+export const itemSummary = (item: ReconciliationItemView): string =>
+  `${kindLabel(item.kind)}: ${itemTitle(item)}, ${itemAmounts(item)}`;
 
 /** What Finance looks up with the payment company: the order, else the transaction. */
 export function itemReference(item: ReconciliationItemView): string {

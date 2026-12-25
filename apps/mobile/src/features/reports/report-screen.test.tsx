@@ -4,6 +4,7 @@ import type { WeddingReport } from "@ampm/policy";
 
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
+import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   OTHER_WEDDING_ID,
@@ -157,6 +158,47 @@ describe("one report (TW-83, D-342)", () => {
     await screen.unmount();
     await show(<ReportScreen report={null} />, api);
     expect(await screen.findByTestId("report-unknown")).toBeOnTheScreen();
+  });
+});
+
+describe("a report in the team's new look (D-363)", () => {
+  const showNew = (report: WeddingReport, api: ReturnType<typeof reportsApi>) =>
+    show(
+      <InNewLook me={weddingsMe(["SA"])}>
+        <ReportScreen report={report} />
+      </InNewLook>,
+      api,
+    );
+
+  it.each([1440, 390])("is narrowed by picks in one row, at %i wide", async (width) => {
+    mockWindow.width = width;
+    const api = reportsApi(weddingsMe(["SA"]));
+    await showNew("answers", api);
+    await screen.findByTestId("report-table");
+    await fireEvent.press(screen.getByTestId("report-state"));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Late" }));
+    await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=current&state=late"));
+    await fireEvent.press(screen.getByTestId("report-weddings"));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Finished" }));
+    await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=finished&state=late"));
+  });
+
+  it("counts requests to hotels from a day back", async () => {
+    const api = reportsApi(weddingsMe(["SA"]));
+    await showNew("hotel-requests", api);
+    await fireEvent.press(await screen.findByTestId("report-days"));
+    await fireEvent.press(await screen.findByText("30 days"));
+    await waitFor(() => expect(askedOf(api, "hotel-requests")).toBe("from=2026-10-07"));
+  });
+
+  it("keeps the mark on every margin, and the download beside the title on a phone", async () => {
+    mockWindow.width = 390;
+    await showNew("margins", reportsApi(weddingsMe(["SA"])));
+    const rows = within(await screen.findByTestId("report-rows"));
+    expect(rows.getByText("Only the team sees this")).toBeOnTheScreen();
+    const sums = within(screen.getByTestId("report-summary"));
+    expect(sums.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Download" })).toBeOnTheScreen();
   });
 });
 

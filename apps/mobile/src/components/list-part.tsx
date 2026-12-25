@@ -19,8 +19,9 @@ export interface ListPartProps {
 export function ListPart({ title, trailing, children, testID }: ListPartProps) {
   return (
     <Stack gap={2.5} testID={testID}>
-      <Row gap={3} justify="between" className="min-h-9">
-        <Text variant="heading" accessibilityRole="header" className="min-w-36 flex-1 text-xl">
+      {/* A title keeps 112 for itself: with less, what stands beside it goes to the next line. */}
+      <Row gap={3} justify="between" wrap className="min-h-9">
+        <Text variant="heading" accessibilityRole="header" className="min-w-28 flex-1 text-xl">
           {title}
         </Text>
         {trailing}

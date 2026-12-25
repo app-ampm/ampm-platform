@@ -1,7 +1,7 @@
 import { use, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { Card } from "@ampm/ui";
+import { Card, cn } from "@ampm/ui";
 
 import { TeamLookContext } from "@/navigation/team-look";
 
@@ -11,6 +11,8 @@ export const useGapBesideTable = (): 4.5 | 8 => (use(TeamLookContext) === null ?
 export interface TablePanelProps {
   /** A `DataTable`. */
   readonly children: ReactNode;
+  /** Where the table's rows turn into blocks, when it is not at the usual 768 (`DataTable`'s `stackBelow`). */
+  readonly stackBelow?: "lg" | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -20,11 +22,15 @@ export interface TablePanelProps {
  *
  *   <TablePanel testID="accounts-table"><DataTable columns={COLUMNS} rows={accounts} … /></TablePanel>
  */
-export function TablePanel({ children, testID }: TablePanelProps) {
+export function TablePanel({ children, stackBelow, testID }: TablePanelProps) {
   const isOnPage = use(TeamLookContext) !== null;
   if (isOnPage) {
+    // A block's values stand closer to its end than a table's cells do.
     return (
-      <View className="-mx-3 lg:-mx-3.5" testID={testID}>
+      <View
+        className={cn("-ml-3 -mr-1 lg:-mx-3.5", stackBelow === "lg" ? null : "md:-mx-3")}
+        testID={testID}
+      >
         {children}
       </View>
     );
