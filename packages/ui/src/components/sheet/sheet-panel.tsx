@@ -76,9 +76,9 @@ function SheetBody({ children, footer }: Pick<SheetPanelProps, "children" | "foo
       <ScrollView
         ref={scroll}
         {...list}
-        // Wider than its content by the ring round a field in focus, which the scrolling would cut off.
-        className="-mx-1.5 shrink"
-        contentContainerClassName="gap-3 px-1.5 pb-2"
+        // Larger than its content by the ring round a field in focus, which the scrolling would cut off.
+        className="-mx-1.5 -mt-1.5 shrink"
+        contentContainerClassName="gap-3 px-1.5 pb-2 pt-1.5"
         keyboardShouldPersistTaps="handled"
       >
         {children}

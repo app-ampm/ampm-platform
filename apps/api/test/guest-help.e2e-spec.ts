@@ -48,7 +48,12 @@ describe("AC-10.12: guests who need the team (e2e)", () => {
     await rsvp.find(groom.secret, { name: "Somebody Else", phone: "+91 98765 00199" });
     const asked = await help("?kind=match");
     expect(asked).toMatchObject([
-      { name: "Aasha Sen", timesAsked: 2, status: "open", maybe: [{ id: sen.id }] },
+      {
+        name: "Aasha Sen",
+        ...{ timesAsked: 2, status: "open" },
+        // Her family is on the other side than the link she had, which the team sees.
+        maybe: [{ id: sen.id, side: "bride", people: sen.guests.length, hasNumber: true }],
+      },
       { name: "Somebody Else", timesAsked: 1, maybe: [] },
     ]);
     expect(await rsvp.suite.prisma.guest.count({ where: { projectId } })).toBe(before);
@@ -89,7 +94,7 @@ describe("AC-10.12: guests who need the team (e2e)", () => {
     const who = { name: "Aasha Sen", phone: "+91 98765 00101" };
     const found = await rsvp.find(groom.secret, who);
     const session = found.result === "found" ? found.sessionToken : "";
-    const [matched] = await help("?status=resolved");
+    const [matched] = await help("?view=settled");
     const res = await settle(matched?.id ?? "", "close", { note: "Not our Asha" });
     expect(res.body.data).toMatchObject({ status: "closed", household: null });
     expect((await rsvp.guest("post", "confirm", {}, session)).status).toBe(401);
@@ -105,7 +110,8 @@ describe("AC-10.12: guests who need the team (e2e)", () => {
       note: "Not invited",
       household: null,
     });
-    expect(await help("?status=closed")).toHaveLength(2);
+    const settled = await help("?view=settled");
+    expect(settled.map(({ status }) => status)).toEqual(["closed", "closed"]);
     const [event] = (await auditsOf(rsvp.suite, asked?.id ?? "")).slice(-1);
     expect(event?.afterJson).toEqual({ status: "closed" });
   });

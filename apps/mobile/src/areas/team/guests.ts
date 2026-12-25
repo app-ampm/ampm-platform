@@ -1,6 +1,8 @@
 /** The guests of the weddings, and their households. */
 import "./base";
 
+export { GuestHelpItemScreen } from "@/features/guest-help/guest-help-item-screen";
+export { GuestHelpScreen } from "@/features/guest-help/guest-help-screen";
 export { GuestImportScreen } from "@/features/guests/guest-import-screen";
 export { GuestsListScreen } from "@/features/guests/guests-list-screen";
 export { HeadcountScreen } from "@/features/guests/headcount-screen";

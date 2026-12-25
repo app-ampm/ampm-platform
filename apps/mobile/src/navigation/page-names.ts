@@ -33,6 +33,7 @@ const UNLISTED = {
   "/home": "Home",
   [INBOX]: "Inbox",
   "/guests/[projectId]/[householdId]": "Household",
+  "/guests/help/[projectId]/[helpId]": "Guest who needs help",
   "/guests/[projectId]/[householdId]/edit": "Edit household",
   "/hotels/[id]": "Hotel",
   "/hotels/compare": "Compare hotels",

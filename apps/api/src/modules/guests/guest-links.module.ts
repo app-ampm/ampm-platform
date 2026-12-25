@@ -10,6 +10,7 @@ import { ProjectsModule } from "../projects/projects.module.js";
 import { GuestsModule } from "./guests.module.js";
 import { GuestHelpClaims } from "./help/guest-help-claims.service.js";
 import { GuestHelpController } from "./help/guest-help.controller.js";
+import { GuestHelpHolding } from "./help/guest-help-holding.service.js";
 import { GuestHelpNotices } from "./help/guest-help-notices.js";
 import { GuestHelpRepository } from "./help/guest-help.repository.js";
 import { GuestHelp } from "./help/guest-help.service.js";
@@ -53,6 +54,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     GuestHelpRepository,
     GuestHelp,
     GuestHelpClaims,
+    GuestHelpHolding,
     GuestHelpNotices,
     RsvpRepository,
     RsvpLimits,

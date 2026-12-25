@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { GuestHelpQuery } from "@ampm/core";
+import type { GuestHelpCounts, GuestHelpQuery, GuestHelpView } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -19,6 +19,7 @@ const HELP_ROW = {
   resolutionText: true,
   createdAt: true,
   link: { select: { linkScope: true, side: true } },
+  assignee: { select: { id: true, name: true } },
   household: {
     select: {
       id: true,
@@ -45,7 +46,14 @@ const LIKE_ROW = {
   lastName: true,
   phone: true,
   whatsappNumber: true,
-  household: { select: { id: true, name: true } },
+  household: {
+    select: {
+      id: true,
+      name: true,
+      side: true,
+      _count: { select: { guests: { where: { deletedAt: null } } } },
+    },
+  },
 } as const satisfies Prisma.GuestSelect;
 
 export type LikeRow = Prisma.GuestGetPayload<{ select: typeof LIKE_ROW }>;
@@ -63,6 +71,12 @@ export type Settlement =
 /** Enough for a page of calls; the team looks further in the list itself. */
 const LIKE_MAX = 500;
 
+/** Which rows each view of the list has; `yours` are the open ones this person has. */
+const inView = (view: GuestHelpView, readerId: string): Prisma.GuestSupportRequestWhereInput => {
+  if (view === "settled") return { status: { not: "open" } };
+  return { status: "open", ...(view === "yours" && { assignedUserId: readerId }) };
+};
+
 /** Queries on `guest_support_requests`. The caller has shown that it reaches the wedding they belong to. */
 @Injectable()
 export class GuestHelpRepository {
@@ -71,13 +85,14 @@ export class GuestHelpRepository {
   /** One page: the open ones first asked first, the settled ones the newest first. */
   async list(
     projectId: string,
-    { status, kind, cursor, limit }: GuestHelpQuery,
+    readerId: string,
+    { view, kind, cursor, limit }: GuestHelpQuery,
   ): Promise<{ readonly rows: HelpRow[]; readonly nextCursor: string | null }> {
-    const isOpen = status === "open";
+    const isOpen = view !== "settled";
     const after = cursor === undefined ? {} : { id: isOpen ? { gt: cursor } : { lt: cursor } };
-    const kept = { projectId, status, deletedAt: null, ...(kind && { requestType: kind }) };
+    const kept = { projectId, deletedAt: null, ...(kind && { requestType: kind }) };
     const found = await this.prisma.guestSupportRequest.findMany({
-      where: { AND: [kept, after] },
+      where: { AND: [kept, inView(view, readerId), after] },
       orderBy: { id: isOpen ? "asc" : "desc" },
       take: limit + 1,
       select: HELP_ROW,
@@ -86,7 +101,21 @@ export class GuestHelpRepository {
     return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
   }
 
-  find(projectId: string, id: string, tx: Tx): Promise<HelpRow | null> {
+  /** How many wait on a wedding, and how many of those this person has. */
+  async counts(projectId: string, readerId: string): Promise<GuestHelpCounts> {
+    const groups = await this.prisma.guestSupportRequest.groupBy({
+      by: ["assignedUserId"],
+      where: { projectId, deletedAt: null, status: "open" },
+      _count: true,
+    });
+    const yours = groups.find(({ assignedUserId }) => assignedUserId === readerId);
+    return {
+      open: groups.reduce((sum, { _count }) => sum + _count, 0),
+      yours: yours?._count ?? 0,
+    };
+  }
+
+  find(projectId: string, id: string, tx: Tx = this.prisma): Promise<HelpRow | null> {
     return tx.guestSupportRequest.findFirst({
       where: { id, projectId, deletedAt: null },
       select: HELP_ROW,
@@ -122,6 +151,12 @@ export class GuestHelpRepository {
       where: { familyGroupId, endedAt: null, link: { linkScope: { not: "household" } } },
       data: { endedAt: new Date() },
     });
+  }
+
+  /** Whose it is from now on. */
+  async give(id: string, assignedUserId: string, actorId: string, tx: Tx): Promise<void> {
+    const data = { assignedUserId, updatedBy: actorId };
+    await tx.guestSupportRequest.update({ where: { id }, data, select: { id: true } });
   }
 
   async settle(id: string, how: Settlement, actorId: string, tx: Tx): Promise<HelpRow> {
