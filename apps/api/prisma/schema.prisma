@@ -412,6 +412,8 @@ model User {
   requestsAnswered          ClientRequest[]          @relation("ClientRequestResponder")
   requestsWritten           ClientRequest[]          @relation("ClientRequestWriter")
   guestHelpTaken            GuestSupportRequest[]
+  invitationBatches         InvitationBatch[]
+  invitationsSentByHand     InvitationRecipient[]
   weddingsLed               WeddingProject[]
   vendorDaysVerified        VendorAvailability[]
   vendorOptionsSent         VendorAssignment[]       @relation("VendorOptionSender")
@@ -712,6 +714,7 @@ model WeddingProject {
   guestSettings     WeddingGuestSettings?
   guestLinks        RsvpToken[]
   guestHelp         GuestSupportRequest[]
+  invitationBatches InvitationBatch[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -4876,6 +4879,7 @@ model Invitation {
   /// The pair, so that an invitation is drawn as one of its own wedding's designs.
   design   DesignItem?         @relation(fields: [designItemId, projectId], references: [id, projectId], onDelete: Restrict)
   versions InvitationVersion[]
+  batches  InvitationBatch[]
 
   // Raw SQL (20270128000000): one that was put away is not the family's to see; it goes out some way.
   @@index([projectId, status])
@@ -4909,10 +4913,11 @@ model InvitationVersion {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
-  approval   Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
-  sender     User?      @relation("InvitationVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
-  decider    User?      @relation("InvitationVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  invitation Invitation        @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  approval   Approval?         @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender     User?             @relation("InvitationVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider    User?             @relation("InvitationVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  batches    InvitationBatch[]
 
   // Raw SQL (20270128000000): the CHECKs and partial unique indexes of `design_versions`, and that the words are for
   // everyone or for each side, and all there once the family is shown them.
@@ -5008,6 +5013,8 @@ model FamilyGroup {
   invitedByContactId  String?           @map("invited_by_contact_id") @db.Uuid
   /// How many people the household may add by itself when it answers.
   maxAdditionalGuests Int               @default(0) @map("max_additional_guests")
+  /// When it said yes to messages on WhatsApp (U-10); without it a provider sends it none.
+  whatsappOptInAt     DateTime?         @map("whatsapp_opt_in_at") @db.Timestamptz(6)
   source              GuestSource
   /// RESTRICTED-NOTES: read and written on a route of its own.
   internalNotes       String?           @map("internal_notes") @db.Text
@@ -5025,6 +5032,7 @@ model FamilyGroup {
   links     RsvpToken[]
   sessions  GuestSession[]
   asked     GuestSupportRequest[]
+  messages  InvitationRecipient[]
 
   // Raw SQL (20270201000000): the allowance is never negative.
   // The pair a guest names to show that their household is one of their own wedding's.
@@ -5073,6 +5081,7 @@ model Guest {
   project    WeddingProject            @relation(fields: [projectId], references: [id])
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   attendance GuestFunctionAttendance[]
+  messages   InvitationRecipient[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
   // for each household (partial unique), and the list's own order (partial index).
@@ -5199,6 +5208,7 @@ model RsvpToken {
   sessions  GuestSession[]
   asked     GuestSupportRequest[]
   replies   RsvpResponse[]
+  messages  InvitationRecipient[]
 
   // Raw SQL (20270203000000): a household exactly on a household's link and a side exactly on a side's; and one at a
   // time that is not stopped for each household, each side and the wedding (partial unique).
@@ -5312,6 +5322,130 @@ model GuestSupportRequest {
   @@index([familyGroupId, projectId])
   @@index([deletedAt])
   @@map("guest_support_requests")
+}
+
+/// Module J, an invitation on its way to the guests (data-model §12, phase 3 slice 3a, D-372). Keep each enum in step
+/// with its namesake in core.
+enum GuestMessageChannel {
+  email
+  whatsapp
+
+  @@map("guest_message_channel")
+}
+
+enum GuestMessageStatus {
+  waiting
+  sending
+  by_hand
+  sent
+  delivered
+  failed
+  cancelled
+
+  @@map("guest_message_status")
+}
+
+enum GuestMessageReason {
+  no_address
+  refused
+  bounced
+  gave_up
+  wrong_number
+  answered
+  left_list
+  words_changed
+  called_off
+
+  @@map("guest_message_reason")
+}
+
+/// One sending of an invitation the family said yes to: which version, to whom, how and when.
+model InvitationBatch {
+  id                  String              @id @default(uuid(7)) @db.Uuid
+  projectId           String              @map("project_id") @db.Uuid
+  invitationId        String              @map("invitation_id") @db.Uuid
+  invitationVersionId String              @map("invitation_version_id") @db.Uuid
+  channel             GuestMessageChannel
+  /// Whom it was for: one side, those who read one language, those with something left to answer.
+  side                GuestSide?
+  language            HouseholdLanguage?
+  unansweredOnly      Boolean             @default(false) @map("unanswered_only")
+  /// Which side's words a household of both sides, or of neither, reads.
+  othersRead          GuestSide?          @map("others_read")
+  /// Never between 21:00 and 09:00 in India.
+  sendAt              DateTime            @map("send_at") @db.Timestamptz(6)
+  /// Who set it going; null for AMPM's own schedule.
+  askedBy             String?             @map("asked_by") @db.Uuid
+  cancelledAt         DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy         String?             @map("cancelled_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project    WeddingProject        @relation(fields: [projectId], references: [id])
+  invitation Invitation            @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  version    InvitationVersion     @relation(fields: [invitationVersionId], references: [id], onDelete: Restrict)
+  asker      User?                 @relation(fields: [askedBy], references: [id], onDelete: Restrict)
+  recipients InvitationRecipient[]
+
+  // Raw SQL (20270206000000): the others read the bride's words or the groom's.
+  // The pair a message names to show that its batch is one of its own wedding's.
+  @@unique([id, projectId])
+  @@index([projectId, invitationId])
+  @@index([invitationId])
+  @@index([invitationVersionId])
+  @@index([sendAt])
+  @@index([askedBy])
+  @@index([deletedAt])
+  @@map("invitation_batches")
+}
+
+/// One household's message in a batch. Its words are not kept: they are its version's, with the household's own link.
+model InvitationRecipient {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  projectId     String              @map("project_id") @db.Uuid
+  batchId       String              @map("batch_id") @db.Uuid
+  familyGroupId String              @map("family_group_id") @db.Uuid
+  /// Whom of the household it is written to, once its time came.
+  guestId       String?             @map("guest_id") @db.Uuid
+  /// How it goes, which may not be how its batch was meant to.
+  channel       GuestMessageChannel
+  status        GuestMessageStatus  @default(waiting)
+  reason        GuestMessageReason?
+  /// The household's link that went with it.
+  rsvpTokenId   String?             @map("rsvp_token_id") @db.Uuid
+  /// When it was handed to the mail server's queue, or to the team.
+  handedAt      DateTime?           @map("handed_at") @db.Timestamptz(6)
+  sentAt        DateTime?           @map("sent_at") @db.Timestamptz(6)
+  /// Who sent it by hand; null for every other.
+  sentBy        String?             @map("sent_by") @db.Uuid
+  deliveredAt   DateTime?           @map("delivered_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  batch     InvitationBatch @relation(fields: [batchId, projectId], references: [id, projectId], onDelete: Restrict)
+  household FamilyGroup     @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
+  guest     Guest?          @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  link      RsvpToken?      @relation(fields: [rsvpTokenId, projectId], references: [id, projectId], onDelete: Restrict)
+  sender    User?           @relation(fields: [sentBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270206000000): a reason exactly when it failed or was cancelled, a time once it was sent, another once
+  // it arrived, and the messages still to go, which the sending reads every minute.
+  @@unique([batchId, familyGroupId])
+  @@index([batchId, projectId])
+  @@index([familyGroupId, projectId])
+  @@index([guestId, projectId])
+  @@index([rsvpTokenId, projectId])
+  @@index([sentBy])
+  @@index([deletedAt])
+  @@map("invitation_recipients")
 }
 
 /// How a wedding asks its guests; a wedding with no row asks for nothing but an answer.

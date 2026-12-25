@@ -98,6 +98,11 @@ export const fields = z.object({
   /** The From address for outgoing email; set to a verified sender in staging/production. */
   EMAIL_FROM: z.string().min(1).default("AMPM <no-reply@localhost>"),
   /**
+   * How many messages to weddings' guests are started in a second (D-372). Resend takes ten from a team and AMPM's
+   * other emails come out of the same ten, so this stays below what the plan allows.
+   */
+  GUEST_MESSAGES_PER_SECOND: z.coerce.number().int().min(1).max(100).default(8),
+  /**
    * The signing secret of the Resend webhook that reports bounces and complaints (W2 slice 2d, D-213):
    * `whsec_` and base64, from Resend's dashboard when the webhook is registered. Optional: without it
    * the webhook refuses every request and nothing is stored, so a deploy before it is set still starts.

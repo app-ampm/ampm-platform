@@ -10,6 +10,7 @@ import {
   type GuestSide,
 } from "@ampm/core";
 
+import { fullName } from "../guest-name.js";
 import {
   ageOf,
   emailOf,
@@ -211,9 +212,6 @@ const inOrder = (columns: readonly GuestImportPlannedColumn[]): GuestImportPlann
     (one, other) =>
       guestImportField.options.indexOf(one.field) - guestImportField.options.indexOf(other.field),
   );
-
-export const fullName = ({ firstName, lastName }: Pick<ImportGuest, "firstName" | "lastName">) =>
-  [firstName, lastName].filter(Boolean).join(" ");
 
 const placeKey = (line: number, column: number): string => `${line}:${column}`;
 

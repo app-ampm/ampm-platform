@@ -1861,8 +1861,9 @@ erDiagram
     wedding_projects ||--o{ invitations : sends
     design_items |o--o{ invitations : designed_as
     invitations ||--o{ invitation_versions : versions
-    invitations ||--o{ invitation_recipients : addressed_to
-    invitation_versions ||--o{ invitation_recipients : sent_as
+    invitations ||--o{ invitation_batches : sent_in
+    invitation_versions ||--o{ invitation_batches : sent_as
+    invitation_batches ||--o{ invitation_recipients : one_for_each_household
     wedding_projects ||--o{ family_groups : invites
     wedding_projects ||--o| wedding_guest_settings : asks_by
     account_contacts |o--o{ family_groups : asked_for
@@ -1906,18 +1907,35 @@ erDiagram
         datetime decided_at
         uuid decided_by FK "whose answer settled it, whoever wrote it down"
     }
+    invitation_batches {
+        uuid id PK
+        uuid project_id FK
+        uuid invitation_id FK
+        uuid invitation_version_id FK "the version the family agreed to"
+        string channel "enum email / whatsapp, how it is meant to go"
+        string side "nullable, one side's households alone"
+        string language "nullable, those AMPM writes to in it"
+        boolean unanswered_only "those with something left to answer"
+        string others_read "nullable, enum bride / groom, whose words a household of both sides reads"
+        datetime send_at "never between 21:00 and 09:00 in India"
+        uuid asked_by FK "nullable, AMPM's own schedule has nobody"
+        datetime cancelled_at
+        uuid cancelled_by
+    }
     invitation_recipients {
         uuid id PK
-        uuid invitation_id FK
-        uuid invitation_version_id FK
+        uuid project_id FK
+        uuid batch_id FK
         uuid family_group_id FK
-        uuid guest_id FK "nullable, the addressee within the group"
-        string channel
-        string status "enum pending / sent / delivered / opened / failed / bounced"
+        uuid guest_id FK "nullable, the addressee within the group, once its time came"
+        string channel "enum email / whatsapp, how it went"
+        string status "enum waiting / sending / by_hand / sent / delivered / failed / cancelled"
+        string reason "nullable, why it failed or was not sent"
+        uuid rsvp_token_id FK "nullable, the household's link that went with it"
+        datetime handed_at "to the mail server's queue, or to the team"
         datetime sent_at
+        uuid sent_by FK "nullable, who sent it by hand"
         datetime delivered_at
-        string provider_ref
-        uuid rsvp_token_id FK
     }
     family_groups {
         uuid id PK
@@ -1928,6 +1946,7 @@ erDiagram
         string language "enum en / hi"
         uuid invited_by_contact_id FK "who of the family asked for them"
         int max_additional_guests "default 0 (A-7)"
+        datetime whatsapp_opt_in_at "nullable, when it said yes to WhatsApp (U-10)"
         string source "enum client_list / ampm_entry / self_added / import"
         text internal_notes "RESTRICTED"
     }
@@ -2032,7 +2051,7 @@ erDiagram
 
 Notes:
 
-- **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. `invitation_recipients` and `rsvp_tokens` come with the sending (Phase 3).
+- **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. How it reaches the guests is below (D-372).
 - **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a. A guest taken off a function keeps the row of `guest_function_attendance` with `is_invited` false and what they answered, and is counted nowhere (D-357).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
 - **A reply from the group's own link** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
@@ -2040,6 +2059,7 @@ Notes:
 - **The guests' links, built as (phase 3 slice 2a, D-364).** A link is for a household, for a side or for the whole wedding (Q7), one at a time that is not stopped for each, held by partial unique indexes. Its secret is worked out from its id with a key of AMPM's own, so the team can copy it again and the table holds only its hash; it stands after the `#` of `/rsvp#k=…`, which no browser sends and no server log holds. Whether a link is open, expired, stopped or over is worked out when it is asked for, from `last_day`, the wedding's own last day and status, and `revoked_at`. A household's link leads to that household. On a side's or the wedding's, a guest gives a name and a phone number: when exactly one household of that side has both, or the team has already said whose they are, it opens; anything else has one and the same answer and waits in `guest_support_requests`. No household and no guest is made from what a stranger types, so nothing of it is ever counted. A `guest_sessions` row is of one household and one link: it reads nothing until the guest says that the household is theirs, and ends two hours after the last press, twelve hours after it began, when it is left, or at the next request after its link stops, expires or its household is taken off. The history has the guest as `guest_token` with `actor_ref` `rsvp:<link>/session:<session>`, and never the name or number that was typed.
 - **The guest's own reply, built as (phase 3 slice 2b, D-365).** A household replies once from its link: everybody who is asked to something answers for each function they are asked to, yes or no, and whoever comes has their food. A reply that leaves something out, or names what the household is not asked to any more, is refused whole. It is written in one transaction that holds the wedding: the same `guest_function_attendance` rows the team writes, with `response_source` `self_service` and no user; the food; allergies and needs beside what AMPM knew already; whoever the household brings, with an answer for each function it is asked to; and one `rsvp_responses` row of channel `web`. That row has ids alone (`answers`, `food`, `added`, `needs`), the link, the page's mark of the sending and the version of the privacy notice. A partial unique index lets a household have one of them, which is what locks its page: there is no `locked` column. What the team writes down after or before it is a row of its own and locks nothing. The network address is in the history and not in the row. What a household asks afterwards, or before, is a `guest_support_requests` row of type `correction` or `question` with the household known, a message and how to answer it, which the team marks as sorted.
 - **Who looks after a guest who needs help, built as (phase 3 slice 2e, D-370).** `guest_support_requests.assigned_user_id` names one person who may write guest help on that wedding, or nobody. It changes only while the request is open, and stays afterwards, so the settled ones say who had them. The history has the change by the person's id alone.
+- **Messages to guests, built as (phase 3 slice 3a, D-372).** `invitation_batches` is one sending of an approved version: whom it is for, how it is meant to go and when. `invitation_recipients` has one row for each household in it, unique on the two; `project_id` is part of its foreign keys, so a message, its household, its guest and its link are always of one wedding. The rows are written when the team sends, and each household is looked at again when its time comes: only then is it settled whom it is written to, how it really goes, and with which link, which is made there and then. A row has no words and no address. The words are the version's, and the address stands on the `notifications` row, which names this one (`entity_type` `invitation_recipient`) and tells it what the mail server or the provider said, in the same transaction. That a guest opened it is not stored: it is the link's `last_accessed_at` after `sent_at`. CHECKs hold a reason to a message that failed or was called off, and a time to one that was sent or arrived. The history has a batch with its counts, and a message with its status, by ids alone.
 - **Accompanying members.** A group may add up to `max_additional_guests` rows with `source = self_added`; AMPM or the client sets that number per group. Unknown guests cannot create themselves otherwise.
 - **Dietary data** (GP-24). `dietary_preference` feeds `menu_headcounts` (module L). `allergies_text` and `accessibility_needs` are SENSITIVE: visible to the RSVP, hospitality and project-management staff on that project and to the Super Admin, on a route of their own and never beside the guest, in a list, in a file or in the history (D-354). No client reads them.
 - **Attendance changes** recalculate function totals and raise flags on menus, room allocations and transfers (SPEC §8) through the automation listed in the permission matrix §8.
@@ -2647,7 +2667,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | client_requests | I | 2 | Questions, change requests, support | — |
 | approvals, approval_decisions | I | 2 | Version-locked decisions | — |
 | invitations, invitation_versions | J | 2 | Save-the-dates and invitations (AM-12) | — |
-| invitation_recipients | J | 3 | Distribution status per household | — |
+| invitation_batches, invitation_recipients | J | 3 | An invitation's sending, and one message for each household | — |
 | family_groups | J | 3 | Invited households | internal_notes |
 | guests | J | 3 | One row per person | allergies_text, accessibility_needs, internal_notes |
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
@@ -2674,7 +2694,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 111 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 125 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 
@@ -2691,7 +2711,7 @@ Count: 111 tables (including join tables, two of them dormant), against 35 rows 
 | Functions | schedule, checklist | `function_programme_items`, `checklists`, `checklist_items` |
 | Creative/approvals | design brief, comment, change request | `design_items.brief_text`, `comments`, `client_requests` |
 | Vendors | vendor category, portfolio | `vendor_categories`, `media_assets` (owner_type vendor) |
-| Invitations/RSVP | invitation, recipient, family group | `invitations`, `invitation_versions`, `invitation_recipients`, `family_groups` |
+| Invitations/RSVP | invitation, recipient, family group | `invitations`, `invitation_versions`, `invitation_batches`, `invitation_recipients`, `family_groups` |
 | Rooms/logistics | vehicle, request/ticket | `vehicles`, `guest_support_requests` |
 | Food/entertainment/production | artist booking, technical rider, production item, readiness check | `artist_bookings`, `artist_bookings.technical_rider_document_id`, `production_items`, `checklist_items` |
 | Tasks/risk | dependency, staff assignment | `task_dependencies`, `staff_assignments` |

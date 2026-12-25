@@ -24,6 +24,7 @@ import { DemoModule } from "./modules/demo/demo.module.js";
 import { DesignsModule } from "./modules/designs/designs.module.js";
 import { WeddingFilesModule } from "./modules/wedding-files/wedding-files.module.js";
 import { GuestLinksModule } from "./modules/guests/guest-links.module.js";
+import { GuestMessagesModule } from "./modules/guests/guest-messages.module.js";
 import { GuestsModule } from "./modules/guests/guests.module.js";
 import { InvitationsModule } from "./modules/invitations/invitations.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
@@ -94,6 +95,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     InvitationsModule,
     GuestsModule,
     GuestLinksModule,
+    GuestMessagesModule,
     WeddingFilesModule,
     ChangeReviewsModule,
     ClientRequestsModule,

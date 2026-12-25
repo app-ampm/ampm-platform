@@ -400,6 +400,41 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
 - Check again
   - फिर जाँचें
 
+## Messages to guests
+
+The emails around the family’s own words, and what the team sends by hand on WhatsApp.
+
+- Ananya & Kabir: save the date
+  - Ananya & Kabir: यह तारीख याद रखें
+- Namaste Sharma,
+  - नमस्ते Sharma,
+- (the family’s words)
+  - (परिवार के शब्द)
+- AMPM sends you this for Ananya & Kabir.
+  - Ananya & Kabir की ओर से यह संदेश AMPM ने भेजा है।
+- Ananya & Kabir: your invitation
+  - Ananya & Kabir: आपका निमंत्रण
+- Open your invitation and reply here:
+  - अपना निमंत्रण यहाँ खोलें और जवाब दें:
+- https://…
+  - https://…
+- This link is for your household alone, so please keep it to yourselves.
+  - यह लिंक सिर्फ़ आपके परिवार के लिए है, इसलिए इसे किसी और को न भेजें।
+- Questions? Call the RSVP team on +91 98200 11122 (10:00–19:00).
+  - कोई सवाल है? RSVP टीम को +91 98200 11122 पर फ़ोन करें (10:00–19:00)।
+- Open your invitation
+  - निमंत्रण खोलें
+- Ananya & Kabir: will you be there?
+  - Ananya & Kabir: क्या आप आ रहे हैं?
+- You can still reply here:
+  - आप अब भी यहाँ जवाब दे सकते हैं:
+- Reply to the invitation
+  - निमंत्रण का जवाब दें
+- Ananya & Kabir: something new for you
+  - Ananya & Kabir: आपके लिए नई जानकारी
+- Your invitation has the latest:
+  - ताज़ा जानकारी आपके निमंत्रण में है:
+
 ## The privacy notice
 
 Both are a draft until AMPM’s counsel has read them.
@@ -412,6 +447,8 @@ Both are a draft until AMPM’s counsel has read them.
   - **हम क्या रखते हैं**
 - The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; and any allergy or need you tell us about. When you add somebody, we keep their name too.
   - परिवार से मिले नाम, फ़ोन नंबर और ईमेल पते; आप में से कौन किस कार्यक्रम में आ रहा है; हर व्यक्ति क्या खाता है; और कोई एलर्जी या ज़रूरत जो आप बताएँ। अगर आप किसी को जोड़ते हैं, तो हम उनका नाम भी रखते हैं।
+- We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.
+  - हम यह रखते हैं कि हमने आपको कौन से संदेश भेजे और आपने अपना निमंत्रण कब खोला, ताकि किसी को ज़रूरत से ज़्यादा संदेश न जाएँ।
 - We also keep when you replied and the network address you used, to protect this page from abuse.
   - इस पेज को दुरुपयोग से बचाने के लिए हम यह भी रखते हैं कि आपने कब जवाब दिया और किस नेटवर्क पते से।
 - **Who sees it**
@@ -420,8 +457,8 @@ Both are a draft until AMPM’s counsel has read them.
   - इस शादी पर काम करने वाली AMPM की टीम। परिवार देख सकता है कि कौन आ रहा है, पर एलर्जी या ज़रूरतें कभी नहीं देखता। होटल और खाना बनाने वालों को सिर्फ़ उतना बताया जाता है जितना आपकी देखभाल के लिए ज़रूरी है।
 - **Who handles it for AMPM**
   - **AMPM के लिए इसे कौन सँभालता है**
-- Cloudflare checks that a person is using this page. A hosting company runs AMPM’s server.
-  - Cloudflare जाँचता है कि इस पेज को कोई व्यक्ति ही चला रहा है। AMPM का सर्वर एक होस्टिंग कंपनी चलाती है।
+- Cloudflare checks that a person is using this page. Resend delivers our emails to you. A hosting company runs AMPM’s server.
+  - Cloudflare जाँचता है कि इस पेज को कोई व्यक्ति ही चला रहा है। हमारे ईमेल आप तक Resend पहुँचाता है। AMPM का सर्वर एक होस्टिंग कंपनी चलाती है।
 - **How long we keep it**
   - **हम इसे कब तक रखते हैं**
 - Until 12 months after the wedding is over. Then we delete it.

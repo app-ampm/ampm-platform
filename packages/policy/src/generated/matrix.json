@@ -14104,6 +14104,261 @@
       "condition": "when the family says yes to a newer version"
     },
     {
+      "entity": "invitation_recipient",
+      "from": [
+        "waiting"
+      ],
+      "to": [
+        "sending",
+        "by_hand"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its time comes",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its time comes"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "waiting"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the household has answered or left the list, the family no longer stands by the words, or the wedding is over; RG (a), SA, with its batch",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the household has answered or left the list, the family no longer stands by the words, or the wedding is over"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "waiting"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the household has answered or left the list, the family no longer stands by the words, or the wedding is over; RG (a), SA, with its batch",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with its batch"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "waiting"
+      ],
+      "to": [
+        "failed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when nobody of the household can be reached",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when nobody of the household can be reached"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "by_hand"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), SA, with its batch",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with its batch"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "sending"
+      ],
+      "to": [
+        "sent",
+        "failed",
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, as the mail server or the provider says, or when its batch was called off meanwhile",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "as the mail server or the provider says, or when its batch was called off meanwhile"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "sending"
+      ],
+      "to": [
+        "waiting"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when guests are to be left alone by the time it is its turn, or when it never reached the queue",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when guests are to be left alone by the time it is its turn, or when it never reached the queue"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "sent"
+      ],
+      "to": [
+        "delivered",
+        "failed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, as the mail server or the provider says",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "as the mail server or the provider says"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "failed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when it came back after all",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when it came back after all"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "by_hand"
+      ],
+      "to": [
+        "sent",
+        "failed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), SA, who sent it from their own WhatsApp",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "who sent it from their own WhatsApp"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "sent",
+        "failed"
+      ],
+      "to": [
+        "by_hand"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), SA, when a message sent by hand was written down by mistake",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "when a message sent by hand was written down by mistake"
+    },
+    {
+      "entity": "invitation_recipient",
+      "from": [
+        "failed"
+      ],
+      "to": [
+        "waiting"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "RG (a), SA, to try again",
+      "roles": [
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "to try again"
+    },
+    {
       "entity": "guest_link",
       "from": [
         "open"

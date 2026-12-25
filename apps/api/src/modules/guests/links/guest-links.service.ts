@@ -2,7 +2,6 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   errors,
   indiaDay,
-  uuidv7,
   type GuestLink,
   type GuestLinkCreateRequest,
   type GuestLinkPage,
@@ -19,9 +18,8 @@ import { SIGN_IN_KEYS, type SignInKeys } from "../../../identity/sign-in-keys.js
 import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { GuestAudit } from "../guest-audit.service.js";
-import { GuestSettingsRepository } from "../guest-settings.repository.js";
 import { HouseholdsRepository } from "../households.repository.js";
-import { guestLinkSecret, hashGuestLink } from "./guest-link-secret.js";
+import { GuestLinkMaker } from "./guest-link-maker.service.js";
 import { linkState, linksStanding } from "./guest-link-state.js";
 import { toGuestLink } from "./guest-link.view.js";
 import {
@@ -32,11 +30,8 @@ import {
 
 type Tx = Prisma.TransactionClient;
 
-const NOBODY_TO_RING =
-  "Write the RSVP team’s phone number in the guest settings first. Guests ring it when they need help.";
 const HAS_ONE = "There is a link for them already. Replace it if it should no longer open.";
 const IS_STOPPED = "This link was stopped. Make a new one.";
-const WEDDING_OVER = "This wedding’s last day is over";
 
 /** A link by its wedding: one named under another wedding is not there. */
 export interface GuestLinkRef {
@@ -70,7 +65,7 @@ export class GuestLinks {
     private readonly records: WeddingRecords,
     private readonly links: GuestLinksRepository,
     private readonly households: HouseholdsRepository,
-    private readonly settings: GuestSettingsRepository,
+    private readonly maker: GuestLinkMaker,
     private readonly audit: GuestAudit,
     @Inject(SIGN_IN_KEYS) private readonly keys: SignInKeys,
     @Inject(ENV) private readonly env: Env,
@@ -110,7 +105,8 @@ export class GuestLinks {
         if (!household) throw errors.notFound();
       }
       if (await this.links.standing(projectId, target, tx)) throw errors.conflict(HAS_ONE);
-      return this.issue(projectId, target, request.lastDay, { principal, dateTo, tx });
+      const link = { projectId, target, lastDay: request.lastDay };
+      return this.view(await this.maker.make(link, { actorId: staffId(principal), tx }), dateTo);
     });
   }
 
@@ -172,7 +168,8 @@ export class GuestLinks {
         if (!household) throw errors.notFound();
       }
       if (await this.links.standing(projectId, target, tx)) throw errors.conflict(HAS_ONE);
-      return this.issue(projectId, target, lastDay, { principal, dateTo, tx });
+      const next = { projectId, target, lastDay };
+      return this.view(await this.maker.make(next, { actorId: staffId(principal), tx }), dateTo);
     });
   }
 
@@ -182,38 +179,20 @@ export class GuestLinks {
     return link;
   }
 
-  /** Refuses a link nobody could use: no number to ring, a wedding that is over, or a last day out of its reach. */
+  /** Refuses a link nobody could use (`GuestLinkMaker.assertUsable`), or a last day out of the wedding's reach. */
   private async assertCanSend(
     projectId: string,
     weddingEnds: Date,
     lastDay: string | null,
     tx: Tx,
   ): Promise<void> {
-    const settings = await this.settings.find(projectId, tx);
-    if (!settings?.rsvpPhone) throw errors.conflict(NOBODY_TO_RING);
+    await this.maker.assertUsable(projectId, weddingEnds, tx);
     const today = indiaDay(new Date());
     const ends = isoDay(weddingEnds);
-    if (ends < today) throw errors.conflict(WEDDING_OVER);
     if (lastDay === null || (lastDay >= today && lastDay <= ends)) return;
     const message =
       lastDay < today ? "Choose today or a later day" : "Choose a day no later than the wedding";
     throw errors.validation([{ path: "lastDay", message }]);
-  }
-
-  private async issue(
-    projectId: string,
-    target: LinkTarget,
-    lastDay: string | null,
-    { principal, dateTo, tx }: { principal: Principal; dateTo: Date; tx: Tx },
-  ): Promise<GuestLink> {
-    const id = uuidv7();
-    const tokenHash = hashGuestLink(guestLinkSecret(id, this.keys.guestLinks));
-    const day = lastDay === null ? null : storedDay(lastDay);
-    const link = { id, projectId, target, tokenHash, lastDay: day };
-    const row = await this.links.create(link, staffId(principal), tx);
-    const of = { entityType: "rsvp_token", entityId: id, projectId } as const;
-    await this.audit.record({ action: "create", ...of, after: { ...target, lastDay } }, tx);
-    return this.view(row, dateTo);
   }
 
   private async stopped(link: GuestLinkRow, projectId: string, principal: Principal, tx: Tx) {

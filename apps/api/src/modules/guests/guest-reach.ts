@@ -23,6 +23,9 @@ export const LINKS = "guests.rsvp_tokens";
 /** Whom the list does not know, and whose link has stopped. */
 export const HELP = "guests.guest_support_requests";
 
+/** Who is sent an invitation, and what became of it. */
+export const MESSAGES = "guests.invitation_distribution";
+
 /** A function guests can still come to. */
 export const STANDING = { deletedAt: null, status: { not: "cancelled" } } as const;
 

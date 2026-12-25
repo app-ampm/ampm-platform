@@ -52,6 +52,15 @@ export interface StatusPatch {
   readonly clearData?: boolean;
 }
 
+/** How to reach a guest (D-372): the one a household's messages are written to. */
+export interface GuestContact {
+  readonly email: string | null;
+  /** The number for WhatsApp, or the phone's when they gave no other. */
+  readonly phone: string | null;
+  /** The household said yes to messages on WhatsApp (U-10). */
+  readonly isWhatsappOptedIn: boolean;
+}
+
 export interface NotificationPage {
   readonly rows: readonly NotificationRow[];
   readonly nextCursor: string | null;
@@ -60,7 +69,12 @@ export interface NotificationPage {
 export abstract class NotificationRepository {
   abstract create(data: NewNotification): Promise<NotificationRow>;
   abstract findById(id: string): Promise<NotificationRow | null>;
-  abstract updateStatus(id: string, patch: StatusPatch): Promise<void>;
+  /** Moves a row; `then` runs in the same transaction, for whoever keeps a record of their own. */
+  abstract updateStatus(
+    id: string,
+    patch: StatusPatch,
+    then?: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<void>;
   /** The caller's own notifications; `scope.ownerId` (own) maps to `recipient_id`, absent for SA (all). */
   abstract listForRecipient(
     scope: RecordScope,
@@ -93,8 +107,12 @@ export abstract class NotificationRepository {
   abstract recipientName(userId: string): Promise<string | null>;
   /** The recipient user's mobile (E.164), for the SMS channel's delivery address; null if none. */
   abstract recipientPhone(userId: string): Promise<string | null>;
+  /** How to reach a guest as their household's row stands now; null once they are off the list. */
+  abstract guestContact(guestId: string): Promise<GuestContact | null>;
   /** Whether a bounce or complaint put the address on the suppression list (D-213). */
   abstract isEmailSuppressed(address: string): Promise<boolean>;
+  /** Those of these addresses that are on that list, in small letters. */
+  abstract suppressedAmong(addresses: readonly string[]): Promise<ReadonlySet<string>>;
   /** Whether the user turned pushes on on any phone (D-245). */
   abstract hasPushDevice(userId: string): Promise<boolean>;
 }
@@ -128,16 +146,25 @@ export class PrismaNotificationRepository extends NotificationRepository {
     return this.prisma.notification.findFirst({ where: { id } });
   }
 
-  async updateStatus(id: string, patch: StatusPatch): Promise<void> {
-    await this.prisma.notification.updateMany({
-      where: { id },
-      data: {
-        status: patch.status,
-        ...(patch.providerRef !== undefined ? { providerRef: patch.providerRef } : {}),
-        ...(patch.sentAt !== undefined ? { sentAt: patch.sentAt } : {}),
-        ...(patch.deliveredAt !== undefined ? { deliveredAt: patch.deliveredAt } : {}),
-        ...(patch.clearData ? { data: Prisma.DbNull, recipientAddress: null, replyTo: null } : {}),
-      },
+  async updateStatus(
+    id: string,
+    patch: StatusPatch,
+    then?: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<void> {
+    const data = {
+      status: patch.status,
+      ...(patch.providerRef !== undefined ? { providerRef: patch.providerRef } : {}),
+      ...(patch.sentAt !== undefined ? { sentAt: patch.sentAt } : {}),
+      ...(patch.deliveredAt !== undefined ? { deliveredAt: patch.deliveredAt } : {}),
+      ...(patch.clearData ? { data: Prisma.DbNull, recipientAddress: null, replyTo: null } : {}),
+    };
+    if (!then) {
+      await this.prisma.notification.updateMany({ where: { id }, data });
+      return;
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.notification.updateMany({ where: { id }, data });
+      await then(tx);
     });
   }
 
@@ -252,12 +279,40 @@ export class PrismaNotificationRepository extends NotificationRepository {
     return user?.phone ?? null;
   }
 
+  async guestContact(guestId: string): Promise<GuestContact | null> {
+    const guest = await this.prisma.guest.findFirst({
+      where: { id: guestId, deletedAt: null },
+      select: {
+        email: true,
+        phone: true,
+        whatsappNumber: true,
+        household: { select: { whatsappOptInAt: true } },
+      },
+    });
+    return (
+      guest && {
+        email: guest.email,
+        phone: guest.whatsappNumber ?? guest.phone,
+        isWhatsappOptedIn: guest.household.whatsappOptInAt !== null,
+      }
+    );
+  }
+
   async isEmailSuppressed(address: string): Promise<boolean> {
     const row = await this.prisma.emailSuppression.findUnique({
       where: { address: normaliseAddress(address) },
       select: { id: true },
     });
     return row !== null;
+  }
+
+  async suppressedAmong(addresses: readonly string[]): Promise<ReadonlySet<string>> {
+    if (addresses.length === 0) return new Set();
+    const rows = await this.prisma.emailSuppression.findMany({
+      where: { address: { in: [...new Set(addresses.map(normaliseAddress))] } },
+      select: { address: true },
+    });
+    return new Set(rows.map(({ address }) => address));
   }
 
   async hasPushDevice(userId: string): Promise<boolean> {

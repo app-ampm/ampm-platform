@@ -1195,12 +1195,31 @@ TABLES["invitation_versions"] = T(
     decided_at=F(editor=SYS, automation="Set with the family's answer"),
     decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
+TABLES["invitation_batches"] = T(
+    "Guest operations", "RG (a); SA", "INTERNAL",
+    required=["project_id", "invitation_id", "invitation_version_id", "channel", "send_at"], assumptions="A-7 (Q7), A-11 (Q11)",
+    note="one sending of a version the family agreed to (D-372)",
+    invitation_version_id=F(editor=SYS, automation="The version the family agreed to, when it is sent"),
+    channel=F(validation="one the invitation may go out by; one it cannot reach a household by gives way to another"),
+    others_read=F(required="When each side has its own words and a household is of both sides or of neither"),
+    send_at=F(validation="Between 09:00 and 21:00 in India, not past, not after the wedding; at once unless said", automation="What is asked for at night goes at nine in the morning"),
+    asked_by=F(editor=SYS, automation="Nobody for AMPM's own schedule"),
+    cancelled_at=F(editor=SYS, automation="Set when it is called off, with who did"),
+    cancelled_by=F(editor=SYS),
+)
 TABLES["invitation_recipients"] = T(
-    "Guest operations", "RG (a); SA; SYS for delivery status", "INTERNAL",
-    required=["invitation_id", "invitation_version_id", "family_group_id", "channel", "status"], assumptions="A-7 (Q7), A-11 (Q11)",
-    status=F(editor=SYS, automation="Delivery webhooks; failed and bounced create follow-up tasks for RG"),
-    rsvp_token_id=F(editor=SYS, automation="Token issued when the invitation is sent"),
-    provider_ref=F(editor=SYS),
+    "Guest operations", "SYS; RG (a) and SA for one sent by hand", "INTERNAL",
+    required=["project_id", "batch_id", "family_group_id", "channel", "status"], assumptions="A-7 (Q7), A-11 (Q11)",
+    note="one message for each household of a batch; no words and no address are kept (D-372)",
+    guest_id=F(editor=SYS, automation="The main contact, or the first adult who can be reached, when its time comes"),
+    channel=F(editor=SYS, automation="How it really goes"),
+    status=F(editor="SYS; RG (a), SA by hand", automation="The mail server or the provider moves it on, and the team one sent by hand"),
+    reason=F(editor=SYS, required="When it failed or was called off", validation="set exactly then"),
+    rsvp_token_id=F(editor=SYS, automation="The household's link, made when the message goes; none for a save the date"),
+    handed_at=F(editor=SYS),
+    sent_at=F(editor=SYS),
+    sent_by=F(editor=SYS, automation="Who sent it by hand"),
+    delivered_at=F(editor=SYS, automation="From the provider's report"),
 )
 TABLES["family_groups"] = T(
     "Guest operations", "RG (a); PM (a); HL (a) to correct; SA; import", "INTERNAL",
@@ -1210,6 +1229,7 @@ TABLES["family_groups"] = T(
     tier=F(validation="one of configuration guests.tiers when it is chosen; kept when AMPM drops that group"),
     language=F(validation="en or hi; default en", automation="What AMPM writes to the household in"),
     invited_by_contact_id=F(validation="a contact of the wedding's own client"),
+    whatsapp_opt_in_at=F(required="Before a provider writes to it on WhatsApp", automation="Set when the household says yes, cleared when it says no (U-10)"),
     internal_notes=F(editor="RG (a); SA", visibility="RESTRICTED-NOTES", validation="up to 10,000 characters"),
     source=F(editor=SYS),
 )

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CLIENT_NOTICE_TEMPLATES } from "./client-notice-emails";
+import { GUEST_MESSAGE_TEMPLATES } from "./guest-message-templates";
 import { CHAT_PUSH, DEMO_CONTACT_PUSH, PUSH_ONLY_TEMPLATES } from "./push-templates";
 import { STAFF_NOTICE_TEMPLATES } from "./staff-notices";
 
@@ -36,6 +37,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   ...CLIENT_NOTICE_TEMPLATES,
   // And the team's (D-253).
   ...STAFF_NOTICE_TEMPLATES,
+  // What a wedding's guests are sent (D-372).
+  ...GUEST_MESSAGE_TEMPLATES,
   "staff.invite": {
     email: {
       subject: "Your AMPM invitation",
