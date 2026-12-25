@@ -74,6 +74,35 @@ export function lastAttemptLabel(row: SubscriptionReportRow): string {
   return `${paymentStateLabel(status)}, ${paidWithLabel(method)}`;
 }
 
+/**
+ * What a phone's row says of a plan under whose it is, in the team's new look: which plan and since when it waits, or
+ * where it stands.
+ *
+ * @example
+ * planPhoneWords("active", row, now); // { detail: "Hotel Discovery", standing: "Ends 15 Dec" }
+ */
+export function planPhoneWords(
+  tab: FinanceTab,
+  row: SubscriptionReportRow,
+  now: Date,
+): { readonly detail: string; readonly standing?: string } {
+  const { planName, createdAt, endsAt, status } = row;
+  if (tab === "awaiting") {
+    const detail = `${planName}, since ${financeDay(createdAt, now)}`;
+    return row.lastPayment
+      ? { detail, standing: `Last try: ${lastAttemptLabel(row)}` }
+      : { detail };
+  }
+  if (tab === "all") return { detail: planName, standing: subscriptionStatusLabel(status) };
+  return endsAt
+    ? { detail: planName, standing: `Ends ${financeDay(endsAt, now)}` }
+    : { detail: planName };
+}
+
+/** What the money that came in was for and how: "Plan, bank transfer". */
+export const paymentForWords = ({ purpose, method }: PaymentFinanceView): string =>
+  `${paymentForLabel(purpose)}, ${paidWithLabel(method)}`;
+
 /** A row read as one phrase: whose plan, which one, since when it waits or where it stands. */
 export function reportRowSummary(row: SubscriptionReportRow): string {
   const since =

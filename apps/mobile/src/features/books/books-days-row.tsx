@@ -1,7 +1,12 @@
+import { use } from "react";
+
 import type { BooksQuery } from "@ampm/core";
 import { DateInput, Grid, Stack } from "@ampm/ui";
 
+import { ListTools } from "@/components/list-tools";
+import { ViewPick } from "@/components/view-pick";
 import { ChoiceSwitch } from "@/features/reports/choice-switch";
+import { TeamLookContext } from "@/navigation/team-look";
 
 import { BOOKS_SPANS, daysFaults, type BooksSpan } from "./books-days";
 
@@ -13,6 +18,18 @@ export interface BooksDaysRowProps {
   readonly onDays: (days: BooksQuery) => void;
 }
 
+/** The choice of days: a switch, and in the team's new look the page's one pick. */
+function SpanPick({ span, onSpan }: Pick<BooksDaysRowProps, "span" | "onSpan">) {
+  const isNewLook = use(TeamLookContext) !== null;
+  const shared = { label: "Which days", value: span, onChange: onSpan, testID: "books-span" };
+  if (!isNewLook) return <ChoiceSwitch {...shared} choices={BOOKS_SPANS} />;
+  return (
+    <ListTools>
+      <ViewPick {...shared} views={BOOKS_SPANS} usual="this_year" isPick />
+    </ListTools>
+  );
+}
+
 /**
  * Which days the books are taken for: a month, a financial year, or any two days.
  *
@@ -22,13 +39,7 @@ export function BooksDaysRow({ span, onSpan, days, onDays }: BooksDaysRowProps) 
   const faults = daysFaults(days);
   return (
     <Stack gap={4}>
-      <ChoiceSwitch
-        label="Which days"
-        choices={BOOKS_SPANS}
-        value={span}
-        onChange={onSpan}
-        testID="books-span"
-      />
+      <SpanPick span={span} onSpan={onSpan} />
       {span === "other" ? (
         <Grid columns={{ base: 1, md: 2, lg: 3 }}>
           <DateInput

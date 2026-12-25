@@ -1,7 +1,8 @@
 import { useProgressReport, type ReportFilters } from "@ampm/api-client";
 import type { ProgressReportRow } from "@ampm/core";
-import { StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { weddingDays, weddingHref, weddingStatus } from "@/features/weddings/weddings.format";
 
 import { ReportBody } from "./report-body";
@@ -28,7 +29,7 @@ const COLUMNS: readonly DataTableColumn<ProgressReportRow>[] = [
     key: "status",
     header: "Now",
     width: 140,
-    render: ({ wedding }) => <StatusChip {...weddingStatus(wedding.status)} size="sm" />,
+    render: ({ wedding }) => <StatusMark {...weddingStatus(wedding.status)} />,
   },
   { key: "tasks", header: "Tasks", width: 120, render: (row) => <Text>{tasksText(row)}</Text> },
   {

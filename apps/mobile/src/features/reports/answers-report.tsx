@@ -1,7 +1,8 @@
 import { useAnswerReport, type ReportFilters } from "@ampm/api-client";
 import { formatShortDay, indiaDay, type AnswerReportRow } from "@ampm/core";
-import { StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { approvalKind } from "@/features/approvals/approvals.format";
 import { weddingApprovalsHref } from "@/features/weddings/weddings.format";
 
@@ -44,7 +45,7 @@ const COLUMNS: readonly DataTableColumn<AnswerReportRow>[] = [
     key: "status",
     header: "Now",
     width: 180,
-    render: (row) => <StatusChip {...answerRowChip(row)} size="sm" />,
+    render: (row) => <StatusMark {...answerRowChip(row)} />,
   },
   { key: "took", header: "Took them", width: 140, render: (row) => <Text>{tookText(row)}</Text> },
 ];
