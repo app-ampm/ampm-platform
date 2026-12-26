@@ -85,6 +85,9 @@ export const HEADCOUNT = checkFixture({
   doneAt: "2027-02-05T08:30:00.000Z",
 });
 
+/** Neither has begun. */
+const TO_COME = { wentLiveAt: null, endedAt: null } as const;
+
 export const sangeet = (checks: readonly ReadinessCheck[] | null): FunctionChecks => ({
   function: {
     id: SANGEET_ID,
@@ -93,6 +96,7 @@ export const sangeet = (checks: readonly ReadinessCheck[] | null): FunctionCheck
     functionDate: "2027-02-13",
     startTime: "19:30",
     venue: "Lakeside Lawn",
+    ...TO_COME,
   },
   readiness: checks === null ? "not_started" : "blocked",
   checks: checks === null ? null : [...checks],
@@ -105,6 +109,7 @@ export const haldi = (checks: readonly ReadinessCheck[] | null): FunctionChecks 
     functionDate: "2027-02-12",
     startTime: null,
     venue: null,
+    ...TO_COME,
   },
   readiness: "not_started",
   checks: checks === null ? null : [...checks],

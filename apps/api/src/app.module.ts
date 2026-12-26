@@ -38,6 +38,7 @@ import { ProductionModule } from "./modules/production/production.module.js";
 import { IncidentsModule } from "./modules/incidents/incidents.module.js";
 import { RosterModule } from "./modules/roster/roster.module.js";
 import { RunOfShowModule } from "./modules/run-of-show/run-of-show.module.js";
+import { DayMovesModule } from "./modules/day-moves/day-moves.module.js";
 import { ReadinessModule } from "./modules/readiness/readiness.module.js";
 import { RoomsModule } from "./modules/rooms/rooms.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
@@ -109,6 +110,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     IdentityDocumentsModule,
     TravelModule,
     ReadinessModule,
+    DayMovesModule,
     ProductionModule,
     RunOfShowModule,
     RosterModule,

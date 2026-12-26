@@ -80,6 +80,8 @@ export type { Decision, DenialReason, Reach, RoleGrant } from "./evaluate";
 export { clientReach, decideReach } from "./reach";
 export type { ReachPrincipal } from "./reach";
 export { canTransition, hasTransition } from "./transitions";
+export { canMoveFunction } from "./function-day";
+export type { FunctionDayMove } from "./function-day";
 export { EXTEND_SUBSCRIPTION_ROLES, canExtendSubscription } from "./subscription-extension";
 export {
   SUSPEND_CLIENT_ACCOUNT_GUARD,

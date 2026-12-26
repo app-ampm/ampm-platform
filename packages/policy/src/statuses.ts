@@ -67,7 +67,7 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
   wedding_project: {
     ...PLAIN,
     heading: "Wedding project",
-    // §7 line 431: closed is left only for closure, by SA, audited.
+    // §7 line 434: closed is left only for closure, by SA, audited.
     terminal: ["closed"],
     statuses: [
       "setup",
@@ -84,10 +84,10 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
   approval: {
     ...PLAIN,
     heading: "Approval",
-    // An approved or rejected approval is still superseded by a new version (§7 line 438).
+    // An approved or rejected approval is still superseded by a new version (§7 line 441).
     terminal: ["superseded"],
     statuses: ["draft", "submitted", "revision_requested", "approved", "rejected", "superseded"],
-    // §7 line 436, "The requester per §5.9": line 257 lists staff roles only; clients decide.
+    // §7 line 439, "The requester per §5.9": line 257 lists staff roles only; clients decide.
     actors: { requester: ["staff"] },
   },
   vendor_assignment: {
@@ -177,7 +177,7 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
   hotel_info_request: {
     ...PLAIN,
     heading: "Hotel information request",
-    // D-188 §2: merged is left only by the reopen row (§7 line 526); rejected and revoked are final.
+    // D-188 §2: merged is left only by the reopen row (§7 line 531); rejected and revoked are final.
     // Expiry is worked out from expires_at, never a status. Keep in step with core hotelInfoRequestStatus.
     terminal: ["merged", "rejected", "revoked"],
     statuses: [

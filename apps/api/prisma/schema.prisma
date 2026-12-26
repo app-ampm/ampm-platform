@@ -909,6 +909,9 @@ model WeddingFunction {
   status          FunctionStatus          @default(planned)
   cancelledAt     DateTime?               @map("cancelled_at") @db.Timestamptz(6)
   readinessStatus FunctionReadinessStatus @default(not_started) @map("readiness_status")
+  /// When it really began and ended, as it was moved on the day (D-419).
+  wentLiveAt      DateTime?               @map("went_live_at") @db.Timestamptz(6)
+  endedAt         DateTime?               @map("ended_at") @db.Timestamptz(6)
   logisticsNotes  String?                 @map("logistics_notes") @db.Text
   internalNotes   String?                 @map("internal_notes") @db.Text
 
@@ -942,7 +945,8 @@ model WeddingFunction {
   checklist      Checklist?
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
-  // estimate, and a cancelled function has its date and no other does.
+  // estimate, and a cancelled function has its date and no other does. And (20270228000000): one that is live or over
+  // is confirmed and has the moment it went live, one that is over the moment it ended, and no other has either.
   // The pair a record names to show that its function is one of its own wedding's (tasks, budget lines).
   @@unique([id, projectId])
   @@index([projectId, functionDate])

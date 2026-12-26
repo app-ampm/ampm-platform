@@ -935,8 +935,10 @@ TABLES["functions"] = T(
     cancelled_at=F(editor=SYS, required="System", automation="Set when it is cancelled; the family sees it (D-313)"),
     logistics_notes=F(visibility="INTERNAL", editor="PM (a); SA; HL (a)", automation="How it is run: left out of the family's page (CP-23, D-313)"),
     guest_estimate=F(automation="Compared with venue capacity; replaced by confirmed attendance"),
-    readiness_status=F(editor="SYS from the readiness checklist; live and completed by PM (a)", required="System",
-                       automation="ready needs every required item done or excepted (A-26)"),
+    readiness_status=F(editor="SYS from the readiness checklist; live by PM (a), HL (a) and SA; completed by PM (a) and SA",
+                       required="System", automation="ready needs every required item done or excepted (A-26)"),
+    went_live_at=F(editor=SYS, required="System", automation="Set when it goes live; taken back with it (D-419)"),
+    ended_at=F(editor=SYS, required="System", automation="Set when it is over; taken back with it (D-419)"),
     readiness_exception_note=F(visibility="INTERNAL", required="When an exception is authorised"),
     readiness_exception_by=F(visibility="INTERNAL", editor="SYS (authorising user)"),
 )

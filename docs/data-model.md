@@ -1387,6 +1387,8 @@ erDiagram
         string status "enum planned / confirmed / cancelled (A-26)"
         datetime cancelled_at "nullable; set with cancelled and with no other status (D-313)"
         string readiness_status "enum not_started / in_progress / blocked / ready / live / completed, derived from checklist (A-26)"
+        datetime went_live_at "nullable; exactly while live or completed (D-419)"
+        datetime ended_at "nullable; exactly while completed (D-419)"
         text readiness_exception_note "documented authorised exception (SPEC section 7)"
         uuid readiness_exception_by FK
         text logistics_notes "INTERNAL, how the function is run (D-313)"
@@ -1442,7 +1444,7 @@ Notes:
 - The two `readiness_exception_*` columns come with the readiness checklist.
 - Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show"). A cue may be taken from a line of the programme, once; after that each has its own words and times.
 - **The run of show (D-407).** The order is the clock's; `sequence` only settles two at the same minute. Whoever calls a cue is one of AMPM's who reads the sheet (`owner_user_id`) or a name (`owner_name`), never both. Sending the sheet writes the next `run_of_show_versions` row, which is never changed: Creative and the RSVP team read that until the function begins, and what is new since is worked out from it (`cueChanges` in `packages/core`). No cue moves by itself when a function's day or time changes: a large change lists them (D-327).
-- `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set by the project manager on the day.
+- `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set on the day by whoever runs the wedding, `live` by Hospitality as well. **Built in phase 4 slice 5a (D-419):** migration `20270228000000_function_moves` (expand only) keeps when a function really began (`went_live_at`) and when it ended (`ended_at`), each there exactly while the status says so; only a confirmed function goes live, and one that is live or over is taken back before it is cancelled (checks in the migration). Its checks change nothing about it from then on.
 - Budget lines, vendor assignments, menus, design items, tasks, incidents and production items all reference `functions.id` optionally, so a function's workspace is a filtered view of those tables.
 
 ---

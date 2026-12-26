@@ -20,4 +20,6 @@ export const toDayFunction = (row: WeddingFunctionRow): DayFunction => ({
   typeKey: row.functionType.typeKey,
   ...startOf(row),
   venue: venueNamed(row)?.name ?? null,
+  wentLiveAt: row.wentLiveAt?.toISOString() ?? null,
+  endedAt: row.endedAt?.toISOString() ?? null,
 });

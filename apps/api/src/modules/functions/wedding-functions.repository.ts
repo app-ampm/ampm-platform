@@ -39,6 +39,8 @@ const FUNCTION_SELECT = {
   status: true,
   cancelledAt: true,
   readinessStatus: true,
+  wentLiveAt: true,
+  endedAt: true,
   logisticsNotes: true,
   internalNotes: true,
   updatedAt: true,
@@ -90,6 +92,13 @@ type FunctionPatch = Partial<FunctionData> & {
   readonly cancelledAt?: Date | null;
   readonly deletedAt?: Date;
 };
+
+/** Where a function stands on its day, with the moments that go with it (D-419). */
+export interface FunctionDayStanding {
+  readonly readinessStatus: FunctionReadinessStatus;
+  readonly wentLiveAt: Date | null;
+  readonly endedAt: Date | null;
+}
 
 /** Queries on `functions`. The caller has shown that it reaches the wedding they belong to. */
 @Injectable()
@@ -182,12 +191,22 @@ export class WeddingFunctionsRepository {
     });
   }
 
-  /** How ready it is, as its checks have it or as it was moved on the day (module F, D-401). */
+  /** How ready it is, as its checks have it (module F, D-401). */
   async setReadiness(
     id: string,
     readinessStatus: FunctionReadinessStatus,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
     await tx.weddingFunction.update({ where: { id }, data: { readinessStatus } });
+  }
+
+  /** Where it was moved on the day, with who moved it (D-419). */
+  async setDay(
+    id: string,
+    standing: FunctionDayStanding,
+    updatedBy: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.weddingFunction.update({ where: { id }, data: { ...standing, updatedBy } });
   }
 }

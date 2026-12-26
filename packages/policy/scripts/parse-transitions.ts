@@ -47,11 +47,11 @@ const NO_MOVER_CLAUSES: readonly string[] = [
   "a critical incident requires resolution notes",
   "New subscription row",
   "the old one is never reactivated",
-  // §7 line 466: SA authorises the exception on a checklist item (§5.6 line 212, decide() on the
+  // §7 line 469: SA authorises the exception on a checklist item (§5.6 line 212, decide() on the
   // readiness exceptions row); readiness then follows from the items (data-model.md line 1155), so
   // the clause says who authorises, not who moves the status.
   "an exception needs SA, Eva's authorised personnel (P-8 changed by Q10)",
-  // §7 line 436, the second sentence: how many decisions approve and what moves the approval at
+  // §7 line 439, the second sentence: how many decisions approve and what moves the approval at
   // once; the movers are the first sentence's.
   "Approved needs `required_decisions` approvals, one by default",
   "one rejection or revision request moves it immediately",

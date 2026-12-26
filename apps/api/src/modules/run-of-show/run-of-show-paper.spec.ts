@@ -11,6 +11,8 @@ const PAPER: PaperOf = {
     functionDate: "2027-02-13",
     startTime: "19:30",
     venue: "Lakeside Lawn",
+    wentLiveAt: null,
+    endedAt: null,
   },
   standing: "Version 3",
   cues: [

@@ -1095,6 +1095,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **States.** Setup: a checklist of what to configure next. Live: the header turns into a live banner with a link to TW-76. Closure: progress of the closure checklist.
 **Rules.** Internal finance panel only for FA, SA, PM (a). The large changes still to look at stand first on the page: what changed, from what to what, who made it, who has still to look, and the reader's own task (D-327); the list of weddings counts them.
 **As built (6a, D-340).** The alerts are a panel, "What is late", over the large changes: late tasks, what the family has not paid by its day, and the vendors who have not signed though the day is near, a row for each. A row opens the task, the milestone or the vendor when there is one, and the list when there are more. Failed invitations, readiness and incidents join with their slices.
+**Around the day (5a of Phase 4, D-419).** Beside "Put on hold": "Mark as ready" while the wedding is getting ready, "Go live" once it is ready, and "Take it back" for one step back with a reason. The family is not told of these; the team is.
 **Phase and references.** 2 · W-5, P-3, D-327, D-340.
 
 ```text
@@ -1454,6 +1455,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Per function: checks (title, required, who sees to it, when it is due, where it stands, what it is stuck on, its exception with why, what covers for it, until when and the answer); how ready the function is, worked out; a line on what keeps it from going live.
 **Fields.** `checklists`, `checklist_items`, `functions.readiness_status`.
 **Actions.** Give a function its checks; Add, change or take away a check; Mark done, stuck or open again; Ask for an exception; Allow or refuse one (SA); Take one back. AMPM's own list, which a function starts from, is written under Settings, on the Lists page (SA; TW-93).
+**On the day (5a of Phase 4, D-419).** A function that is ready has "Go live", gold for the first one on its own day; one that is going on says since when, and has "It's over"; both have a way back, which asks for a reason. Each asks once more on a sheet, and what still keeps a function from going live is said there in the server's words. Hospitality has "Go live" on that function's day alone.
 **Phase and references.** 4 · P-8, A-26 (Q10). Built in Phase 4, 1c (D-404): the wedding's page "Checks", on every screen. The boards' "Call hotel" is left out: a check held by somebody outside AMPM has their name alone.
 
 ### TW-75 Incidents

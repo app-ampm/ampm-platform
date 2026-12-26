@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   weddingProjectStaffView,
+  type WeddingBackRequest,
   type WeddingHoldInput,
   type WeddingProjectStaffView,
 } from "@ampm/core";
@@ -9,15 +10,23 @@ import { useApiClient } from "../provider";
 import { LATE_QUERY_KEY } from "./use-wedding-late";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
-/** A staff move of where a wedding stands; a hold carries its reason and what the family is told. */
+/**
+ * A staff move of where a wedding stands; a hold carries its reason and what the family is told, a step back where from
+ * and why (D-419).
+ */
 export type WeddingMove =
-  | { readonly verb: "start-planning" | "start-approvals" | "get-ready" | "resume" }
-  | ({ readonly verb: "hold" } & WeddingHoldInput);
+  | {
+      readonly verb:
+        "start-planning" | "start-approvals" | "get-ready" | "mark-ready" | "go-live" | "resume";
+    }
+  | ({ readonly verb: "hold" } & WeddingHoldInput)
+  | ({ readonly verb: "take-back" } & WeddingBackRequest);
 
 /**
- * Start planning a wedding, take it to the family's approvals and on to getting ready, put it on hold or
- * resume it (`POST /projects-admin/weddings/:id/<verb>`, D-307, D-318). The answer is the wedding as it now stands. One that someone else moved first is refused, and
- * read again, so the page shows where it is.
+ * Start planning a wedding, take it to the family's approvals, on to getting ready, ready and live, take one of the
+ * last two back, put it on hold or resume it (`POST /projects-admin/weddings/:id/<verb>`, D-307, D-318, D-419). The
+ * answer is the wedding as it now stands. One that someone else moved first is refused, and read again, so the page
+ * shows where it is.
  *
  *   const move = useMoveWedding(wedding.id);
  *   move.mutate({ verb: "hold", reason: "Waiting for the second payment", clientMessage: null });

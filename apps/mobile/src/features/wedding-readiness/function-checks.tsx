@@ -10,6 +10,9 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { CheckRow, type CheckDoors } from "./check-row";
 import type { CheckOfFunction } from "./exception-form";
+import { FunctionMoveButtons } from "./function-move-buttons";
+import type { FunctionMoveAsk } from "./function-move-sheet";
+import type { FunctionVerb } from "./function-moves";
 import {
   countWords,
   functionWhen,
@@ -25,13 +28,18 @@ import type { ReadinessPermissions } from "./use-readiness-permissions";
 export type ReadinessSheet =
   | { readonly sheet: "check"; readonly target: CheckTarget }
   | { readonly sheet: "stuck"; readonly target: ReadinessCheck }
-  | { readonly sheet: "ask" | "answer"; readonly target: CheckOfFunction };
+  | { readonly sheet: "ask" | "answer"; readonly target: CheckOfFunction }
+  | { readonly sheet: "move"; readonly target: FunctionMoveAsk };
 
 export interface FunctionChecksProps {
   readonly projectId: string;
   readonly entry: Entry;
   readonly may: ReadinessPermissions;
   readonly now: Date;
+  /** What the reader may do with it on its day; none unless told. */
+  readonly moves?: readonly FunctionVerb[] | undefined;
+  /** Whether its "Go live" is the page's one gold button. */
+  readonly isGold?: boolean | undefined;
   readonly open: (sheet: ReadinessSheet) => void;
 }
 
@@ -160,7 +168,7 @@ function List(props: FunctionChecksProps & { readonly checks: readonly Readiness
  *   <FunctionChecks projectId={projectId} entry={entry} may={may} now={now} open={setSheet} />
  */
 export function FunctionChecks(props: FunctionChecksProps) {
-  const { entry, now } = props;
+  const { entry, now, moves = [], isGold = false, open } = props;
   const { function: fn, readiness, checks } = entry;
   return (
     <Panel
@@ -174,6 +182,12 @@ export function FunctionChecks(props: FunctionChecksProps) {
       {checks ? (
         <>
           <Progress entry={entry} now={now} />
+          <FunctionMoveButtons
+            entry={entry}
+            moves={moves}
+            isGold={isGold}
+            onMove={(verb) => open({ sheet: "move", target: { verb, entry } })}
+          />
           <List {...props} checks={checks} />
         </>
       ) : (

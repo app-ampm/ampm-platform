@@ -1,6 +1,7 @@
 import type { WeddingProjectStaffView } from "@ampm/core";
 
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { dayMe } from "../wedding-readiness/readiness.test-utils";
 import { WeddingScreen } from "./wedding-screen";
 import {
   failure,
@@ -66,6 +67,20 @@ describe("a wedding's status on its page", () => {
     await waitFor(() => expect(status().getByText("Planning")).toBeOnTheScreen());
     expect(written(api)).toMatchObject([{ path: `${PATH}/start-planning`, body: {} }]);
     expect(screen.queryByTestId("wedding-start-planning")).toBeNull();
+  });
+
+  it("takes a live one back a step, with why (D-419)", async () => {
+    const me = dayMe("PM");
+    const [live, ready] = [weddingFixture({ status: "live" }), weddingFixture({ status: "ready" })];
+    const api = await show(live, "take-back", () => ok(ready), me);
+    await fireEvent.press(await screen.findByTestId("wedding-take-back"));
+    await fireEvent.press(await screen.findByTestId("wedding-move-confirm"));
+    expect(screen.getByText("Give a reason of at least 3 characters.")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("wedding-take-back-reason"), "Too early");
+    await fireEvent.press(screen.getByTestId("wedding-move-confirm"));
+    expect(await screen.findByText("The wedding is ready, not live")).toBeOnTheScreen();
+    const body = { from: "live", reason: "Too early" };
+    expect(written(api)).toMatchObject([{ path: `${PATH}/take-back`, body }]);
   });
 
   it("puts it on hold with a reason, and shows the team why and what the family was told", async () => {

@@ -86,6 +86,7 @@ export * from "./production";
 export * from "./run-of-show"; // what happens when at a function (TW-73, D-407)
 export * from "./roster"; // who is where, and from when to when (TW-72, D-409)
 export * from "./incidents"; // what goes wrong, and what fixed it (TW-75, D-411)
+export * from "./day-moves"; // a wedding and its functions going live, and back (D-419)
 export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)
 export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
 export * from "./budget-detail"; // one line's history, and lines from an accepted proposal (TW-37, D-323)

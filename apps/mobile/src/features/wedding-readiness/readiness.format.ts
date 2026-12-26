@@ -87,9 +87,13 @@ const NAMED = 2;
 
 /** What keeps a function from going live: "The Fire permit and the Sound check are still open.", or that nothing does. */
 export function gateWords(entry: FunctionChecks, now: Date): string {
-  const { readiness, checks } = entry;
-  if (readiness === "live") return "It is going on now.";
-  if (readiness === "completed") return "It is over.";
+  const { readiness, checks, function: fn } = entry;
+  if (readiness === "live") {
+    return `It has been going on since ${fn.wentLiveAt ? dueMoment(fn.wentLiveAt, now) : "today"}.`;
+  }
+  if (readiness === "completed") {
+    return fn.endedAt ? `It ended ${dueMoment(fn.endedAt, now)}.` : "It is over.";
+  }
   const open = (checks ?? []).filter((check) => check.isRequired && !isMet(check, now));
   if (open.length === 0) return "Nothing keeps it from going live.";
   const what =

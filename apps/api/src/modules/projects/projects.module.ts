@@ -105,6 +105,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingHands,
     WeddingRecords,
     WeddingsNearby,
+    WeddingStatusService,
     TeamReaders,
     WeddingAboutModule,
   ],

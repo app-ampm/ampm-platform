@@ -67,6 +67,7 @@ export * from "./use-phone-clashes"; // what phones sent of it that wasn't taken
 export * from "./use-roster"; // who is where at a wedding, and when (TW-72, D-409)
 export * from "./use-run-of-show"; // what happens when at a function (TW-73, D-407)
 export * from "./use-production"; // who performs, and what a stage needs (TW-64, D-405)
+export * from "./use-day-moves"; // a function live, over, and back (D-419)
 export * from "./use-readiness"; // what has to be right before a function (TW-74, D-401)
 export * from "./use-room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./use-rooming"; // who sleeps where (TW-55, D-383)

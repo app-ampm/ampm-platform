@@ -206,7 +206,7 @@ describe("The run of show (e2e)", () => {
       });
       await day.suite.prisma.weddingFunction.update({
         where: { id: wedding.functionId },
-        data: { readinessStatus: "live" },
+        data: { status: "confirmed", readinessStatus: "live", wentLiveAt: new Date() },
       });
       expect(await read(wedding.projectId, creative.subject)).toMatchObject({
         isLive: true,

@@ -27,7 +27,7 @@ const readiness = (...checks: ReadinessCheck[]): WeddingReadiness => ({
     {
       function: {
         ...{ id: id(7), name: "Sangeet", typeKey: "sangeet", functionDate: "2027-02-13" },
-        ...{ startTime: "19:30", venue: null },
+        ...{ startTime: "19:30", venue: null, wentLiveAt: null, endedAt: null },
       },
       readiness: "not_started",
       checks,

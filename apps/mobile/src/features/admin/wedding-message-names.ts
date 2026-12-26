@@ -1,10 +1,7 @@
-/* What each message about a wedding is called, and when it goes out (Admin-Messages). No fetching. */
+import type { MessageMeta } from "./message-meta";
+import { WEDDING_DAY_MESSAGES } from "./wedding-day-message-names";
 
-/** A message's name on the page, and what sends it. */
-export interface MessageMeta {
-  readonly name: string;
-  readonly when: string;
-}
+/* What each message about a wedding is called, and when it goes out (Admin-Messages). No fetching. */
 
 export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "wedding.team_joined": {
@@ -131,58 +128,6 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Pickup needs another look",
     when: "When somebody with a seat in a car no longer comes, or travels at another time, to the wedding’s hospitality team",
   },
-  "readiness.check_stuck": {
-    name: "Check is stuck",
-    when: "When a check before a function can’t go on, to whoever runs the wedding",
-  },
-  "readiness.exception_asked": {
-    name: "Exception asked for",
-    when: "When somebody asks to go live with a check still open, to every Super Admin",
-  },
-  "readiness.exception_answered": {
-    name: "Answer about an exception",
-    when: "When a Super Admin allows or refuses an exception, to whoever asked and whoever runs the wedding",
-  },
-  "readiness.exception_ended": {
-    name: "Exception is over",
-    when: "When the time of an exception is up or a Super Admin takes it back, to whoever sees to the check and whoever runs the wedding",
-  },
-  "run_of_show.sent": {
-    name: "New run of show",
-    when: "When a run of show is sent, to everyone on the wedding who reads it",
-  },
-  "incidents.reported": {
-    name: "Something needs fixing at a wedding",
-    when: "When a medium incident is reported, to whoever runs the wedding",
-  },
-  "incidents.serious": {
-    name: "Something serious at a wedding",
-    when: "When a high or critical incident is reported, to whoever runs the wedding",
-  },
-  "incidents.given": {
-    name: "An incident is yours to see to",
-    when: "When an incident is given to somebody, to them",
-  },
-  "incidents.went_up": {
-    name: "An incident needs you",
-    when: "When an incident goes up, to the Super Admins and whoever runs the wedding",
-  },
-  "incidents.said": {
-    name: "There is news of an incident",
-    when: "When somebody writes about an incident, to whoever reported it and whoever has it",
-  },
-  "incidents.fixed": {
-    name: "An incident is fixed",
-    when: "When an incident is fixed, to whoever reported it and whoever runs the wedding",
-  },
-  "incidents.reopened": {
-    name: "An incident is back",
-    when: "When a fixed incident is opened again, to whoever had it and whoever runs the wedding",
-  },
-  "roster.sent": {
-    name: "Your times at a wedding",
-    when: "When everyone is sent their times, to those of the wedding’s team for whom something is new",
-  },
   "identity.opened": {
     name: "Identity document opened",
     when: "Each time somebody opens a guest’s identity document, to every Super Admin",
@@ -292,4 +237,5 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Milestone paid, to the team",
     when: "When a family has paid all of a milestone, to whoever runs the wedding",
   },
+  ...WEDDING_DAY_MESSAGES,
 };

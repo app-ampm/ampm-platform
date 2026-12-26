@@ -77,8 +77,12 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "The wedding day",
     description:
-      "When a check before a function is stuck, when somebody asks to go live without one, when that is answered, when its time is over, when there is a new run of show, and when your own times are sent.",
+      "When a wedding of yours is ready, live or neither after all, when a check before a function is stuck, when somebody asks to go live without one, when that is answered, when its time is over, when there is a new run of show, and when your own times are sent.",
     eventTypes: [
+      "wedding.ready.team",
+      "wedding.live.team",
+      "wedding.not_ready.team",
+      "wedding.not_live.team",
       "readiness.check_stuck",
       "readiness.exception_asked",
       "readiness.exception_answered",

@@ -25,7 +25,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
-| F — Functions, programme and run-of-show | 5 | 56 | 22 | 28 | 1 |
+| F — Functions, programme and run-of-show | 5 | 58 | 22 | 30 | 1 |
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **144** | **1606** | **616** | **636** | **184** |
+| **Total** | **144** | **1608** | **616** | **638** | **184** |
 
-Fields by visibility class: INTERNAL 722, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 722, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1303,7 +1303,9 @@ Created at stage: **Planning** · Default editor: PM (a); SA; CD (a) for theme a
 | `dress_code` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a) confirms; PM (a) and SA cancel | CLIENT | At creation | Cancelled is final and keeps the record, its date and its programme (AC-07.4) |
 | `cancelled_at` | timestamp (UTC); nullable; set with cancelled and with no other status (D-313) |  | SYS | CLIENT | System | Set when it is cancelled; the family sees it (D-313) |
-| `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live and completed by PM (a) | CLIENT | System | ready needs every required item done or excepted (A-26) |
+| `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live by PM (a), HL (a) and SA; completed by PM (a) and SA | CLIENT | System | ready needs every required item done or excepted (A-26) |
+| `went_live_at` | timestamp (UTC); nullable; exactly while live or completed (D-419) |  | SYS | CLIENT | System | Set when it goes live; taken back with it (D-419) |
+| `ended_at` | timestamp (UTC); nullable; exactly while completed (D-419) |  | SYS | CLIENT | System | Set when it is over; taken back with it (D-419) |
 | `readiness_exception_note` | text, up to 10,000 characters; documented authorised exception (SPEC section 7) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | INTERNAL | When an exception is authorised | — |
 | `readiness_exception_by` (FK) | references users |  | SYS (authorising user) | INTERNAL | System | — |
 | `logistics_notes` | text, up to 10,000 characters; INTERNAL, how the function is run (D-313) |  | PM (a); SA; HL (a) | INTERNAL | Optional | How it is run: left out of the family's page (CP-23, D-313) |

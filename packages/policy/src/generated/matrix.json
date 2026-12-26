@@ -11631,11 +11631,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "PM (a), when every confirmed function is ready",
+      "who": "PM (a), SA, when every confirmed function is ready",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -11668,6 +11672,76 @@
       "system": false,
       "actors": [],
       "condition": null
+    },
+    {
+      "entity": "wedding_project",
+      "from": [
+        "pre_production",
+        "ready"
+      ],
+      "to": [
+        "live"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its first function goes live",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its first function goes live"
+    },
+    {
+      "entity": "wedding_project",
+      "from": [
+        "ready"
+      ],
+      "to": [
+        "pre_production"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, with a reason",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "wedding_project",
+      "from": [
+        "live"
+      ],
+      "to": [
+        "ready"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, with a reason",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
     },
     {
       "entity": "wedding_project",
@@ -12310,11 +12384,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "PM (a), HL (a) on the day",
+      "who": "PM (a), SA, HL (a) on the day",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         },
         {
           "role": "HL",
@@ -12336,17 +12414,77 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "PM (a)",
+      "who": "PM (a), SA",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
       "system": false,
       "actors": [],
       "condition": null
+    },
+    {
+      "entity": "function_readiness",
+      "from": [
+        "live"
+      ],
+      "to": [
+        "ready"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA, with a reason",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
+    },
+    {
+      "entity": "function_readiness",
+      "from": [
+        "completed"
+      ],
+      "to": [
+        "live"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), SA, with a reason",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with a reason"
     },
     {
       "entity": "incident",

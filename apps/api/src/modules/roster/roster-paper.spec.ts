@@ -10,6 +10,8 @@ const SANGEET = {
   functionDate: "2027-02-13",
   startTime: "19:30",
   venue: "Lakeside Lawn",
+  wentLiveAt: null,
+  endedAt: null,
 };
 const SHIFT: Shift = {
   id: "0192f1a0-0000-7000-8000-000000000002",

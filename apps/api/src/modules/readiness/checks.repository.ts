@@ -182,7 +182,13 @@ export class ChecksRepository {
   /** Checks whose exception has run out by now, with their weddings; the longest over first. */
   async exceptionsOver(now: Date): Promise<{ checkId: string; projectId: string }[]> {
     const rows = await this.prisma.checklistItem.findMany({
-      where: { ...STANDING, exceptionStatus: "allowed", exceptionUntil: { lte: now } },
+      where: {
+        ...STANDING,
+        exceptionStatus: "allowed",
+        exceptionUntil: { lte: now },
+        // One that is going on or over needs none of its checks any more (D-419).
+        checklist: { weddingFunction: COMING },
+      },
       orderBy: { exceptionUntil: "asc" },
       select: { id: true, checklist: { select: { projectId: true } } },
     });

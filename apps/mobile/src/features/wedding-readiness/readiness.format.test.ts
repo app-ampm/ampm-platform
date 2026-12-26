@@ -51,8 +51,15 @@ describe("the words of a function's checks (D-401, D-402)", () => {
       "Three checks are still open, so it can’t go live yet.",
     );
     expect(gateWords(sangeet([HEADCOUNT, FLOWERS]), NOW)).toBe("Nothing keeps it from going live.");
-    expect(gateWords({ ...entry, readiness: "live" }, NOW)).toBe("It is going on now.");
-    expect(gateWords({ ...entry, readiness: "completed" }, NOW)).toBe("It is over.");
+    const wentLiveAt = "2027-02-13T14:02:00.000Z";
+    const begun = { ...entry.function, wentLiveAt };
+    expect(gateWords({ ...entry, function: begun, readiness: "live" }, NOW)).toBe(
+      "It has been going on since 13 Feb, 19:32.",
+    );
+    const over = { ...begun, endedAt: "2027-02-13T18:20:00.000Z" };
+    expect(gateWords({ ...entry, function: over, readiness: "completed" }, NOW)).toBe(
+      "It ended 13 Feb, 23:50.",
+    );
   });
 
   it("take an exception for a met check while it stands, and not a minute longer", () => {

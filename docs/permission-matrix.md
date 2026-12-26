@@ -422,8 +422,11 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | setup | planning | PM (a), SA |
 | planning | approvals | PM (a) |
 | approvals | pre_production | PM (a), when the configured key approvals are approved |
-| pre_production | ready | PM (a), when every confirmed function is ready |
+| pre_production | ready | PM (a), SA, when every confirmed function is ready |
 | ready | live | PM (a), SA |
+| pre_production or ready | live | System, when its first function goes live |
+| ready | pre_production | PM (a), SA, with a reason |
+| live | ready | PM (a), SA, with a reason |
 | live | closure | PM (a) |
 | closure | closed | PM (a), SA, only when the closure checklist is complete and final accounts are approved by FA |
 | any | on_hold | PM (a), SA, with reason; approvals are paused |
@@ -465,8 +468,10 @@ The System's three moves follow from what a person did, in the same change (D-33
 | planned | confirmed | PM (a) |
 | planned or confirmed | cancelled | PM (a), SA |
 | readiness: not_started, in_progress, blocked, ready | derived | System, from the readiness checklist; an exception needs SA, Eva's authorised personnel (P-8 changed by Q10) |
-| ready | live | PM (a), HL (a) on the day |
-| live | completed | PM (a) |
+| ready | live | PM (a), SA, HL (a) on the day |
+| live | completed | PM (a), SA |
+| live | ready | PM (a), HL (a), SA, with a reason |
+| completed | live | PM (a), SA, with a reason |
 
 ### Incident
 | From | To | Who |
@@ -865,3 +870,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 43. **What goes wrong, and who sees to it** (TW-75, §5.13, §7, D-411). It stands behind the `wedding_day` switch. Everybody on the wedding whose role reads incidents reads all of them, reports one, says at once who sees to it, and writes about any. Whoever runs it (the Project Manager, Hospitality, a Super Admin) changes what one says, gives it to somebody and shows it to the family. An incident is given to one of the wedding's people, to a Super Admin, or to a name with a number; for a name, whoever runs the wedding says how it goes. Whoever has one says that they are on it, when they look again, that it goes up, that it is fixed and that it is back; they change nothing else. Only the Project Manager and a Super Admin close one. A high or critical one that is nobody's for longer than configuration `wedding_day.incidents` goes up by itself. The family reads the title and whether it is fixed, for each one that somebody shows them, until it is closed. The phones of the wedding's people and of the Super Admins are sent with the page, to those who read it.
 44. **What phones sent that wasn't taken** (AC-33.3, D-415). It stands behind the `wedding_day` switch. Whoever may change the wedding itself reads it (§5.5: the Super Admin, and the Project Manager on it), of the kinds of record their role reads (none of guests while guests are switched off), with the words that were sent. They let one go once they have looked at it. Whoever made the change reads why on their own phone. A phone doesn't keep the list.
 45. **Photos of an incident** (TW-75, D-416). It stands behind the `wedding_day` switch. Whoever may write about an incident (`tasks.incidents.create`) adds photos to it, and everybody of the team who reads incidents sees them, through links of 15 minutes; the family never does. Whoever took one takes it off, and so does whoever runs the wedding (`tasks.incidents.update`).
+46. **The moves of the wedding day** (TW-32, TW-74, AC-13.1, §7, D-419). They stand behind the `wedding_day` switch. The Project Manager and the Super Admin make all of them: a wedding ready and live, a function live and over, and one step back from each with a reason, which stays in the audit log. Hospitality sets a function live as well, on that function's day alone (from midnight in India, or six hours before it starts when that is earlier, until six the next morning), and takes that back. A function goes live only when it is confirmed, its wedding is getting ready, ready or live, and none of its required checks is open at that moment; the refusal names them. The System sets the wedding live with the first of its functions that is. The routes of a function are reached with `functions.readiness_checklist_items.update`, and §7 decides among those who hold it.

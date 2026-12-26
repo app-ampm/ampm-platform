@@ -28,6 +28,17 @@ describe("openMoves (permission-matrix §7)", () => {
     expect(openMoves(staff("PM"), at("pre_production"))).toEqual(["hold"]);
   });
 
+  it("goes ready and live, and back one step, while the wedding day is on (D-419)", () => {
+    for (const role of ["PM", "SA"] as const) {
+      expect(openMoves(staff(role), at("pre_production"), true)).toEqual(["mark-ready", "hold"]);
+      expect(openMoves(staff(role), at("ready"), true)).toEqual(["go-live", "take-back", "hold"]);
+      expect(openMoves(staff(role), at("live"), true)).toEqual(["take-back", "hold"]);
+      expect(openMoves(staff(role), at("ready"))).toEqual(["hold"]);
+    }
+    expect(openMoves(staff("HL"), at("ready"), true)).toEqual([]);
+    expect(openMoves(staff("PM"), at("closed"), true)).toEqual([]);
+  });
+
   it("only resumes one that is on hold, and leaves a finished one alone", () => {
     expect(openMoves(staff("PM"), held)).toEqual(["resume"]);
     expect(openMoves(staff("SA"), at("closed"))).toEqual([]);
@@ -55,6 +66,8 @@ describe("moveWords", () => {
     );
     expect(moveWords("start-approvals", at("planning")).confirm).toBe("Start approvals");
     expect(moveWords("get-ready", at("approvals")).done).toBe("The wedding is getting ready");
+    expect(moveWords("take-back", at("live")).description).toContain("back to “Ready”");
+    expect(moveWords("take-back", at("ready")).description).toContain("“Getting ready”");
     expect(moveWords("resume", held).description).toContain("It goes back to “With the client”");
   });
 });

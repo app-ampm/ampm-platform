@@ -47,6 +47,30 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "wedding",
     "beside",
   ),
+  "wedding.ready.team": say(
+    "One of your weddings is ready",
+    "Every function of it has what it needs. Open it to see the days ahead.",
+    "wedding",
+    "beside",
+  ),
+  "wedding.live.team": say(
+    "One of your weddings has begun",
+    "It is live now. Open it to see what is going on.",
+    "wedding",
+    "beside",
+  ),
+  "wedding.not_ready.team": say(
+    "One of your weddings isn’t ready after all",
+    "It is getting ready again. Open it to see what is still open.",
+    "wedding",
+    "beside",
+  ),
+  "wedding.not_live.team": say(
+    "One of your weddings hasn’t begun after all",
+    "It is ready, and not live yet. Open it to see where it stands.",
+    "wedding",
+    "beside",
+  ),
   "approval.sent": say(
     "A family was asked for their answer",
     "You’ll hear as soon as they give it.",

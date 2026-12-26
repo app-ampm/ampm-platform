@@ -1,7 +1,7 @@
 import type { GoldenTransition } from "./transitions-types";
 
 /*
- * Golden table of §7, lines 398-438 of docs/permission-matrix.md, written by hand from the document,
+ * Golden table of §7, lines 398-441 of docs/permission-matrix.md, written by hand from the document,
  * line by line (src/transitions-rows.golden.test.ts). "any" is expanded here by hand: every status
  * but the machine's terminal ones and the target (AC-15.7: nothing leaves closed by "any"); "any
  * active", "any open state" and "derived" are the sets statuses.ts names after the document.
@@ -10,7 +10,7 @@ import type { GoldenTransition } from "./transitions-types";
 const STAFF_ONLY = ["staff"] as const;
 
 /**
- * The rows of §7 lines 398-438, in the document's order.
+ * The rows of §7 lines 398-441, in the document's order.
  *
  * @example
  * TRANSITIONS_389_TO_429.find((row) => row.line === 396)?.entity; // "subscription"
@@ -164,42 +164,58 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     entity: "wedding_project",
     from: ["pre_production"],
     to: ["ready"],
-    movers: ["PM (a)"],
+    movers: ["PM (a)", "SA"],
   },
   { line: 426, entity: "wedding_project", from: ["ready"], to: ["live"], movers: ["PM (a)", "SA"] },
-  { line: 427, entity: "wedding_project", from: ["live"], to: ["closure"], movers: ["PM (a)"] },
+  // With the first function that goes live (D-419).
+  {
+    line: 427,
+    entity: "wedding_project",
+    from: ["pre_production", "ready"],
+    to: ["live"],
+    system: true,
+  },
   {
     line: 428,
+    entity: "wedding_project",
+    from: ["ready"],
+    to: ["pre_production"],
+    movers: ["PM (a)", "SA"],
+  },
+  { line: 429, entity: "wedding_project", from: ["live"], to: ["ready"], movers: ["PM (a)", "SA"] },
+  { line: 430, entity: "wedding_project", from: ["live"], to: ["closure"], movers: ["PM (a)"] },
+  {
+    line: 431,
     entity: "wedding_project",
     from: ["closure"],
     to: ["closed"],
     movers: ["PM (a)", "SA"],
   },
   {
-    line: 429,
+    line: 432,
     entity: "wedding_project",
     from: ["setup", "planning", "approvals", "pre_production", "ready", "live", "closure"],
     to: ["on_hold"],
     movers: ["PM (a)", "SA"],
   },
   {
-    line: 430,
+    line: 433,
     entity: "wedding_project",
     from: ["on_hold"],
     to: "previous",
     movers: ["PM (a)", "SA"],
   },
-  { line: 431, entity: "wedding_project", from: ["closed"], to: ["closure"], movers: ["SA"] },
+  { line: 434, entity: "wedding_project", from: ["closed"], to: ["closure"], movers: ["SA"] },
   // Approval
   {
-    line: 436,
+    line: 439,
     entity: "approval",
     from: ["draft"],
     to: ["submitted"],
     actors: { requester: STAFF_ONLY },
   },
   {
-    line: 437,
+    line: 440,
     entity: "approval",
     from: ["submitted"],
     to: ["approved", "revision_requested", "rejected"],
@@ -207,7 +223,7 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     movers: ["PM (a)", "SA"],
   },
   {
-    line: 438,
+    line: 441,
     entity: "approval",
     from: ["draft", "submitted", "revision_requested", "approved", "rejected"],
     to: ["superseded"],

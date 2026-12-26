@@ -6,6 +6,7 @@ import { EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { PartHeading } from "@/features/shown-versions/part-heading";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
+import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 import { weddingFunctionsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -14,6 +15,8 @@ import { AskExceptionSheet } from "./ask-exception-sheet";
 import { CheckSheet } from "./check-sheet";
 import { ExceptionCards } from "./exception-cards";
 import { FunctionChecks, type ReadinessSheet } from "./function-checks";
+import { FunctionMoveSheet } from "./function-move-sheet";
+import { functionMoves, goldFunctionId } from "./function-moves";
 import { askedFor, readyWords } from "./readiness.format";
 import { StuckSheet } from "./stuck-sheet";
 import { useReadinessPermissions, type ReadinessPermissions } from "./use-readiness-permissions";
@@ -57,6 +60,7 @@ function Sheets({ projectId, people, may, open, onClose }: SheetsProps) {
   const at = { projectId, onClose };
   return (
     <>
+      <FunctionMoveSheet {...at} ask={open?.sheet === "move" ? open.target : null} />
       {may.canWrite ? (
         <CheckSheet
           {...at}
@@ -109,6 +113,8 @@ function Functions({
   const [open, setOpen] = useState<ReadinessSheet | null>(null);
   const add = useStartAll(projectId, functions, may.canWrite);
   const now = new Date();
+  const principal = useWeddingPrincipal()(wedding);
+  const gold = goldFunctionId(functions, now);
   const on = { projectId, may, now, open: setOpen };
   return (
     <Stack gap={4.5} testID="wedding-readiness">
@@ -121,7 +127,13 @@ function Functions({
         />
       ) : null}
       {functions.map((entry) => (
-        <FunctionChecks key={entry.function.id} entry={entry} {...on} />
+        <FunctionChecks
+          key={entry.function.id}
+          entry={entry}
+          moves={functionMoves(principal, wedding, entry, now)}
+          isGold={entry.function.id === gold}
+          {...on}
+        />
       ))}
       <Sheets
         projectId={projectId}

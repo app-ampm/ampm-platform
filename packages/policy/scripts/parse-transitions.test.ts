@@ -12,7 +12,7 @@ function table(heading: string, ...rows: string[]): string {
 }
 
 describe("parseTransitions", () => {
-  it("§7 line 427: role codes come from the who-part, never from the condition ('approved by FA')", () => {
+  it("§7 line 430: role codes come from the who-part, never from the condition ('approved by FA')", () => {
     const [rule] = parseTransitions(
       table(
         "Wedding project",
@@ -35,7 +35,7 @@ describe("parseTransitions", () => {
     });
   });
 
-  it("§7 line 475: 'any open state' is the named set of open incident states", () => {
+  it("§7 line 480: 'any open state' is the named set of open incident states", () => {
     const [rule] = parseTransitions(
       table(
         "Incident",
@@ -72,7 +72,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 lines 498-503: the assigned staff member and the requester are actors; qualifiers are kinds", () => {
+  it("§7 lines 503-503: the assigned staff member and the requester are actors; qualifiers are kinds", () => {
     const rules = parseTransitions(
       table(
         "Client request",
@@ -91,14 +91,14 @@ describe("parseTransitions", () => {
     expect(rules[3]?.from).not.toContain("withdrawn");
   });
 
-  it("§7 line 429: 'previous status' restores the status saved before the hold", () => {
+  it("§7 line 432: 'previous status' restores the status saved before the hold", () => {
     const [rule] = parseTransitions(
       table("Wedding project", "| on_hold | previous status | PM (a), SA |"),
     );
     expect(rule).toMatchObject({ from: ["on_hold"], to: [], restore: true });
   });
 
-  it("§7 lines 428 and 430: a plain 'any' leaves out the terminal statuses and the target", () => {
+  it("§7 lines 431 and 433: a plain 'any' leaves out the terminal statuses and the target", () => {
     const [rule] = parseTransitions(
       table("Wedding project", "| any | on_hold | PM (a), SA, with reason; approvals are paused |"),
     );
@@ -113,7 +113,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 line 466: readiness is derived by the System; 'an exception needs SA' names no mover", () => {
+  it("§7 line 469: readiness is derived by the System; 'an exception needs SA' names no mover", () => {
     const rules = parseTransitions(
       table(
         "Function status and readiness",
@@ -179,7 +179,7 @@ describe("parseTransitions", () => {
     ).toThrow(/owner/);
   });
 
-  it("§7 line 503: stops on an indented row instead of skipping it", () => {
+  it("§7 line 508: stops on an indented row instead of skipping it", () => {
     const block = table(
       "Client request",
       "| accepted | implemented | PM (a) |",
@@ -188,7 +188,7 @@ describe("parseTransitions", () => {
     expect(() => parseTransitions(block)).toThrow(/indented/);
   });
 
-  it("§7 line 436: a later sentence of a Who cell is read like the first, so its mover is a rule", () => {
+  it("§7 line 439: a later sentence of a Who cell is read like the first, so its mover is a rule", () => {
     const rules = parseTransitions(
       table("Incident", "| resolved | closed | PM (a). SA may also close it |"),
     );
@@ -198,7 +198,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 line 436: a later sentence that names no mover, or leaves a role in a condition, stops it", () => {
+  it("§7 line 439: a later sentence that names no mover, or leaves a role in a condition, stops it", () => {
     const later = (who: string) => () =>
       parseTransitions(table("Incident", `| resolved | closed | ${who} |`));
     expect(later("PM (a). An auditor; HL (a) on the day")).toThrow(/no mover in "An auditor"/);
@@ -206,7 +206,7 @@ describe("parseTransitions", () => {
     expect(later("PM (a). HL (a) and SA")).toThrow(/SA is in the condition/);
   });
 
-  it("§7 line 436: the approval row's second sentence names no mover and is known to need none", () => {
+  it("§7 line 439: the approval row's second sentence names no mover and is known to need none", () => {
     const counting =
       "Approved needs `required_decisions` approvals, one by default; one rejection or revision request moves it immediately";
     const rules = parseTransitions(
@@ -227,7 +227,7 @@ describe("parseTransitions", () => {
     ]);
   });
 
-  it("§7 line 427: a role code left in a condition stops the generator unless it says who approves", () => {
+  it("§7 line 430: a role code left in a condition stops the generator unless it says who approves", () => {
     expect(() =>
       parseTransitions(table("Room allocation", "| proposed | confirmed | PM (a) and HL |")),
     ).toThrow(/HL/);

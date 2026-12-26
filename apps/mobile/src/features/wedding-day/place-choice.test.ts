@@ -9,6 +9,8 @@ const fn = (id: string, functionDate: string, startTime: string | null): DayFunc
   functionDate,
   startTime,
   venue: null,
+  wentLiveAt: null,
+  endedAt: null,
 });
 const HALDI = fn("Haldi", "2027-02-13", "10:00");
 const SANGEET = fn("Sangeet", "2027-02-13", "19:30");

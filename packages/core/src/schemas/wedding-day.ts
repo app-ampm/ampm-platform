@@ -17,6 +17,10 @@ export const dayFunction = z
     functionDate: z.iso.date(),
     startTime: z.string().nullable(),
     venue: z.string().nullable(),
+    /** When it really began; null for one that is still to come (D-419). */
+    wentLiveAt: isoDateTime.nullable(),
+    /** When it ended; one that has begun and not ended is going on now. */
+    endedAt: isoDateTime.nullable(),
   })
   .strict();
 export type DayFunction = z.infer<typeof dayFunction>;

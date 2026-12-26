@@ -5,13 +5,13 @@ import { canTransition, type PolicyPrincipal } from "@ampm/policy";
 import { stillToSettle } from "./still-to-settle";
 import { weddingStatus } from "./weddings.format";
 
-/** What the team can do about where a wedding stands: start planning, move it on, put it on hold, resume it. */
+/** What the team can do about where a wedding stands: start planning, move it on or back, hold it, resume it. */
 export type WeddingVerb = WeddingMove["verb"];
 
 /**
  * The moves open to this person on this wedding, decided as the server does (permission-matrix §7): a
  * Project Manager moves the weddings in their `projectIds`. One on hold can only be resumed, to where it
- * was; a finished one has none.
+ * was; a finished one has none. Those of the wedding day are there while it is switched on (D-419).
  *
  * @example
  * openMoves(principal, wedding); // ["start-planning", "hold"] while it is being set up
@@ -19,6 +19,7 @@ export type WeddingVerb = WeddingMove["verb"];
 export function openMoves(
   principal: PolicyPrincipal | null,
   { id, status, hold }: Pick<WeddingProjectStaffView, "id" | "status" | "hold">,
+  isDayOn = false,
 ): readonly WeddingVerb[] {
   if (!principal) return [];
   const previousStatus = hold?.statusBefore;
@@ -30,8 +31,23 @@ export function openMoves(
   if (status === "setup" && may("planning")) moves.push("start-planning");
   if (status === "planning" && may("approvals")) moves.push("start-approvals");
   if (status === "approvals" && may("pre_production")) moves.push("get-ready");
+  if (isDayOn) moves.push(...dayMoves(status, may));
   if (may("on_hold")) moves.push("hold");
   return moves;
+}
+
+/** Ready, live, and one step back from each. */
+function dayMoves(
+  status: WeddingProjectStatus,
+  may: (to: WeddingProjectStatus) => boolean,
+): readonly WeddingVerb[] {
+  if (status === "pre_production") return may("ready") ? ["mark-ready"] : [];
+  if (status === "live") return may("ready") ? ["take-back"] : [];
+  if (status !== "ready") return [];
+  return [
+    ...(may("live") ? (["go-live"] as const) : []),
+    ...(may("pre_production") ? (["take-back"] as const) : []),
+  ];
 }
 
 export interface MoveWords {
@@ -44,7 +60,9 @@ export interface MoveWords {
 }
 
 /** The moves that read the same for every wedding. */
-const FIXED_WORDS: Readonly<Record<"hold" | "start-approvals" | "get-ready", MoveWords>> = {
+const FIXED_WORDS: Readonly<
+  Record<Exclude<WeddingVerb, "resume" | "start-planning" | "take-back">, MoveWords>
+> = {
   hold: {
     title: "Put this wedding on hold?",
     description:
@@ -66,7 +84,32 @@ const FIXED_WORDS: Readonly<Record<"hold" | "start-approvals" | "get-ready", Mov
     confirm: "Start getting ready",
     done: "The wedding is getting ready",
   },
+  "mark-ready": {
+    title: "Is this wedding ready?",
+    description:
+      "It is once every confirmed function is: nothing its checks ask for is open. The team is told; the family isn’t.",
+    confirm: "It’s ready",
+    done: "The wedding is ready",
+  },
+  "go-live": {
+    title: "Has this wedding begun?",
+    description:
+      "It also goes live by itself with the first function you set live. The team is told; the family isn’t.",
+    confirm: "Go live",
+    done: "The wedding is live",
+  },
 };
+
+/** One step back, said by where the wedding stands. */
+function backWords(status: WeddingProjectStatus): MoveWords {
+  const isLive = status === "live";
+  return {
+    title: isLive ? "Isn’t it live after all?" : "Isn’t it ready after all?",
+    description: `It goes back to “${weddingStatus(isLive ? "ready" : "pre_production").label}”, and the team is told.`,
+    confirm: "Take it back",
+    done: isLive ? "The wedding is ready, not live" : "The wedding is getting ready again",
+  };
+}
 
 /** What is asked before each move, and said after it. */
 export function moveWords(verb: WeddingVerb, wedding: WeddingProjectStaffView): MoveWords {
@@ -79,6 +122,7 @@ export function moveWords(verb: WeddingVerb, wedding: WeddingProjectStaffView): 
       done: "The wedding is under way again",
     };
   }
+  if (verb === "take-back") return backWords(wedding.status);
   if (verb !== "start-planning") return FIXED_WORDS[verb];
   const open = stillToSettle(wedding);
   const told = "The team is told that planning has started.";

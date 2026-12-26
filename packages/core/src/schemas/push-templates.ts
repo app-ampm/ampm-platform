@@ -112,6 +112,16 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "One of your weddings is getting ready",
     "Its key approvals are in.",
   ),
+  "wedding.ready.team": push("One of your weddings is ready", "Open it to see the days ahead."),
+  "wedding.live.team": push("One of your weddings has begun", "Open it to see what is going on."),
+  "wedding.not_ready.team": push(
+    "One of your weddings isn’t ready after all",
+    "Open it to see what is still open.",
+  ),
+  "wedding.not_live.team": push(
+    "One of your weddings hasn’t begun after all",
+    "Open it to see where it stands.",
+  ),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),
   "approval.asked_again": push(
