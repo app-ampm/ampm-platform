@@ -1,5 +1,5 @@
 /*
- * Golden table of §5.11 to §5.15 (docs/permission-matrix.md lines 279-323), written by hand from the
+ * Golden table of §5.11 to §5.15 (docs/permission-matrix.md lines 279-325), written by hand from the
  * document, line by line: every role's letters, scope and note (src/staff.golden.test.ts).
  */
 import { all, assigned, own, row, type GoldenRow } from "./staff";
@@ -163,8 +163,9 @@ export const STAFF_ROWS_5_11_TO_5_15: readonly GoldenRow[] = [
   }),
   row(321, "5.15", "Archive the project after the window (Q23)", { SA: "A" }),
   row(322, "5.15", "Approve a retention deletion proposed by the retention job (Q17)", { SA: "A" }),
-  row(323, "5.15", "Client feedback", { SA: "R", SM: "R", PM: assigned("R") }),
-  row(324, "5.15", "CMS pages and showcase items", {
+  row(323, "5.15", "Guest data requests (find, export, erase)", { SA: "RXD" }),
+  row(324, "5.15", "Client feedback", { SA: "R", SM: "R", PM: assigned("R") }),
+  row(325, "5.15", "CMS pages and showcase items", {
     SA: "CRUD",
     SM: "CRU",
     HT: "R",

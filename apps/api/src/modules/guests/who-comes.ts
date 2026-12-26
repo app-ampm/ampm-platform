@@ -16,6 +16,12 @@ export const EVERY_ANSWER = {
   weddingFunction: STANDING,
 } as const satisfies Prisma.GuestFunctionAttendanceWhereInput;
 
+/**
+ * In raw SQL, that the guest `g` is counted: on the list, or erased from it since. Whoever was erased is a number with an
+ * answer, an age group and a food, and in no list (AC-27.2, D-394).
+ */
+export const COUNTED = Prisma.sql`(g.deleted_at IS NULL OR g.erased_at IS NOT NULL)`;
+
 /** In raw SQL, that the guest `g` said that they come to something. */
 export const COMES = Prisma.sql`EXISTS (SELECT 1 FROM guest_function_attendance a
   JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'

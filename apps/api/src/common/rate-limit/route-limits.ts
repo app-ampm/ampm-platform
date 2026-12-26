@@ -98,6 +98,15 @@ export const HOTEL_INTAKE_CONTRIBUTORS: RateLimitOptions = {
   failClosed: true,
 };
 
+/** The same for what AMPM holds of a wedding's guests (D-394): found, handed over and erased. */
+export const GUEST_DATA: RateLimitOptions = {
+  name: "guests.data",
+  limit: 60,
+  perIpLimit: 180,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
 /**
  * The duplicate hints of the Invite a new hotel sheet (D-188 §3): asked as staff type, after a pause, and
  * each reads the whole catalogue, so a member of staff asks at most 60 times a minute. A read, so it fails

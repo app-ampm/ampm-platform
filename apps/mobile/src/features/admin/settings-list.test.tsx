@@ -36,6 +36,9 @@ async function renderList(
   );
 }
 
+/** The pages that hang on no switch. */
+const ALWAYS = ADMIN_SECTIONS.filter(({ feature }) => !feature);
+
 describe("the settings list in the team's new look", () => {
   it("has every page under its group on a phone, and opens it", async () => {
     openAt(390);
@@ -43,7 +46,7 @@ describe("the settings list in the team's new look", () => {
     const works = within(await screen.findByTestId("admin-group-How AMPM works"));
     expect(works.getAllByRole("link")).toHaveLength(3);
     // The person's own pages are in the phone's Menu.
-    expect(screen.getAllByRole("link")).toHaveLength(ADMIN_SECTIONS.length);
+    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length);
     await fireEvent.press(works.getByLabelText("Rules: the limits AMPM works by"));
     expect(mockPush).toHaveBeenLastCalledWith("/admin/configuration");
   });
@@ -52,7 +55,7 @@ describe("the settings list in the team's new look", () => {
     openAt(820);
     await renderList();
     expect(await screen.findByTestId("admin-group-You")).toBeOnTheScreen();
-    expect(screen.getAllByRole("link")).toHaveLength(ADMIN_SECTIONS.length + 2);
+    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length + 2);
     await fireEvent.press(screen.getByLabelText(/^Message texts: /));
     expect(mockPush).toHaveBeenLastCalledWith("/admin/notification-templates");
   });

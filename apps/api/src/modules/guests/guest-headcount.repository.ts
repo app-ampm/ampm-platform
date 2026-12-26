@@ -4,6 +4,7 @@ import type { ComingGuestNeeds, GuestHeadcount } from "@ampm/core";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { AnswerCount } from "./guest-headcount.js";
 import { STANDING } from "./guest-reach.js";
+import { COUNTED } from "./who-comes.js";
 
 type Totals = Pick<GuestHeadcount, "people" | "households">;
 
@@ -26,7 +27,7 @@ export class GuestHeadcountRepository {
       SELECT a.function_id AS "functionId", a.status::text AS status, g.dietary_preference::text AS diet,
              g.age_band::text AS "ageBand", count(*)::int AS guests
       FROM guest_function_attendance a
-      JOIN guests g ON g.id = a.guest_id AND g.deleted_at IS NULL
+      JOIN guests g ON g.id = a.guest_id AND ${COUNTED}
       WHERE a.project_id = ANY(${[...projectIds]}::uuid[]) AND a.is_invited AND a.deleted_at IS NULL
       GROUP BY 1, 2, 3, 4`;
   }
@@ -39,7 +40,7 @@ export class GuestHeadcountRepository {
                bool_or(a.status = 'attending') AS coming,
                bool_or(a.status IN ('no_response', 'tentative')) AS waiting
         FROM guest_function_attendance a
-        JOIN guests g ON g.id = a.guest_id AND g.deleted_at IS NULL
+        JOIN guests g ON g.id = a.guest_id AND ${COUNTED}
         JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
         WHERE a.project_id = ANY(${[...projectIds]}::uuid[]) AND a.is_invited AND a.deleted_at IS NULL
         GROUP BY g.id

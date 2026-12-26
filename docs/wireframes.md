@@ -1547,6 +1547,9 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 ### TW-95 Configuration
 **Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), how long before its day a vendor should have signed (D-340), the margin AMPM means to keep (D-342), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
 
+### Guests' details, as built (7c, D-394)
+**Purpose.** A guest asks what AMPM holds of them, or asks that it goes (AC-27.2). **Who.** SA, while the guests are switched on. **Where.** Settings, among the records. **Regions.** A search by name, number or email over every wedding, whoever was taken off a list included; a row for each with household, wedding and whether they are on the list; the chosen guest on a sheet with whose guest they are, how to know that it is them who asks, "Download what we hold" (a PDF, on the website) and "Erase them for good". **Before erasing** the sheet says that no headcount changes, what becomes of the household and to whom AMPM writes from then on, that words about them in a chat, a task or a file stay, and that it can't be undone; who asked is chosen, never typed. **Phase.** 3.
+
 ### TW-96 Audit log
 **Purpose.** Search the append-only history (SPEC §10). **Who.** SA all; FA finance entities; PM (a) own projects. **Regions.** Filters (actor, entity, action, project, date); row detail with before and after (secrets masked); export (SA). **Phase.** 1.
 

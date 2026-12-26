@@ -5,6 +5,7 @@ import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { GuestCallsController } from "./calls/guest-calls.controller.js";
+import { GuestCallsRecord } from "./calls/guest-calls.record.js";
 import { GuestCallsRepository } from "./calls/guest-calls.repository.js";
 import { GuestCallsService } from "./calls/guest-calls.service.js";
 import { HomesToCallController } from "./calls/homes-to-call.controller.js";
@@ -27,6 +28,8 @@ import { GuestsModule } from "./guests.module.js";
     HomesToCall,
     GuestCallsRepository,
     GuestCallsService,
+    GuestCallsRecord,
   ],
+  exports: [GuestCallsRecord],
 })
 export class GuestCallsModule {}

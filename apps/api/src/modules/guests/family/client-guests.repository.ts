@@ -4,6 +4,7 @@ import type { ClientGuestNumbers, ClientHousehold, ClientHouseholdQuery } from "
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { STANDING } from "../guest-reach.js";
+import { COUNTED } from "../who-comes.js";
 
 type People = Pick<ClientGuestNumbers, "people" | "sides" | "children" | "households">;
 
@@ -27,13 +28,18 @@ const NOBODY: PeopleRow = {
   households: 0,
 };
 
-/** Everyone of a wedding who is asked to a function that still stands, with what they said of all of them together. */
-const asked = (projectId: string): Prisma.Sql => Prisma.sql`
+const LISTED = Prisma.sql`g.deleted_at IS NULL`;
+
+/**
+ * Everyone of a wedding who is asked to a function that still stands, with what they said of all of them together: those
+ * on the list, or those who are counted.
+ */
+const asked = (projectId: string, who: Prisma.Sql): Prisma.Sql => Prisma.sql`
   SELECT g.id, g.family_group_id, g.age_band, g.first_name, g.last_name,
          bool_or(a.status = 'attending') AS comes,
          bool_or(a.status IN ('no_response', 'tentative')) AS open
   FROM guest_function_attendance a
-  JOIN guests g ON g.id = a.guest_id AND g.deleted_at IS NULL
+  JOIN guests g ON g.id = a.guest_id AND ${who}
   JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
   WHERE a.project_id = ${projectId}::uuid AND a.is_invited AND a.deleted_at IS NULL
   GROUP BY g.id`;
@@ -45,7 +51,7 @@ const households = (projectId: string): Prisma.Sql => Prisma.sql`
               WHEN bool_or(asked.comes) THEN 'coming'
               ELSE 'not_coming' END AS reply,
          lower(h.name || ' ' || string_agg(concat_ws(' ', asked.first_name, asked.last_name), ' ')) AS words
-  FROM (${asked(projectId)}) asked
+  FROM (${asked(projectId, LISTED)}) asked
   JOIN family_groups h ON h.id = asked.family_group_id AND h.deleted_at IS NULL
   GROUP BY h.id`;
 
@@ -63,7 +69,7 @@ export class ClientGuestsRepository {
              (count(*) FILTER (WHERE asked.comes AND h.side = 'groom'))::int AS groom,
              (count(*) FILTER (WHERE asked.comes AND asked.age_band = 'child'))::int AS children,
              count(DISTINCT h.id)::int AS households
-      FROM (${asked(projectId)}) asked
+      FROM (${asked(projectId, COUNTED)}) asked
       JOIN family_groups h ON h.id = asked.family_group_id`;
     const { invited, coming, waiting, bride, groom, children } = row;
     return {

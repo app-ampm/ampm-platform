@@ -1,5 +1,7 @@
 import type { Href } from "expo-router";
 
+import { GUESTS_FEATURE } from "@ampm/core";
+
 /** A settings section's key: the last part of its route under `/admin`. */
 export type AdminSectionKey =
   | "users"
@@ -12,6 +14,7 @@ export type AdminSectionKey =
   | "legal"
   | "audit"
   | "documents"
+  | "guest-data"
   | "hotel-contributors"
   | "hotel-retention";
 
@@ -22,6 +25,8 @@ export interface AdminSection {
   readonly label: string;
   /** What the page is for, in one line on the settings list. */
   readonly subtitle: string;
+  /** The switch that must be on for the page to be there. */
+  readonly feature?: string | undefined;
 }
 
 /*
@@ -90,6 +95,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     href: "/admin/documents",
     label: "Files",
     subtitle: "Every file AMPM keeps, and the links that open them",
+  },
+  {
+    key: "guest-data",
+    href: "/admin/guest-data",
+    label: "Guests’ details",
+    subtitle: "When a guest asks what we hold of them, or asks us to erase it",
+    feature: GUESTS_FEATURE,
   },
   {
     key: "hotel-contributors",

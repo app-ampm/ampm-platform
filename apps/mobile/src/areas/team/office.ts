@@ -12,6 +12,7 @@ export { ReferenceDataScreen } from "@/features/admin/reference-data-screen";
 export { RolesScreen } from "@/features/admin/roles-screen";
 export { StaffUserDetailScreen } from "@/features/admin/staff-user-detail-screen";
 export { StaffUsersScreen } from "@/features/admin/staff-users-screen";
+export { GuestDataScreen } from "@/features/guest-data/guest-data-screen";
 export { BooksScreen } from "@/features/books/books-screen";
 export { FinanceScreen } from "@/features/finance/finance-screen";
 export { ReconciliationScreen } from "@/features/finance/reconciliation-screen";

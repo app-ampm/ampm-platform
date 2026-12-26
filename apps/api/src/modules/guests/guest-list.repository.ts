@@ -15,7 +15,7 @@ import { listedGuest, type Answers, type ListedGuestRow } from "./guest-rows.js"
 const DIGITS_MIN = 3;
 
 /** Every word is in the guest's name or their household's, or is digits of one of the guest's numbers. */
-function named(search: string): Prisma.GuestWhereInput[] {
+export function guestsNamed(search: string): Prisma.GuestWhereInput[] {
   return search.split(/\s+/).map((word) => {
     const like = { contains: word, mode: "insensitive" } as const;
     const digits = /^[+\d()-]+$/.test(word) ? word.replace(/\D/g, "") : "";
@@ -41,7 +41,7 @@ export function guestsLeftBy(
 
 function matching(filters: GuestCountsQuery, answers: Answers): Prisma.GuestWhereInput {
   const { projectId, search, tier, dietaryPreference, source, functionId, attendance } = filters;
-  const and: Prisma.GuestWhereInput[] = search ? named(search) : [];
+  const and: Prisma.GuestWhereInput[] = search ? guestsNamed(search) : [];
   if (tier) and.push({ household: { tier } });
   if (functionId || attendance) {
     const asked = { ...(functionId && { functionId }), ...(attendance && { status: attendance }) };

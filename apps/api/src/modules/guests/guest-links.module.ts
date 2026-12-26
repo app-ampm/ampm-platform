@@ -19,6 +19,7 @@ import { GuestHelpRepository } from "./help/guest-help.repository.js";
 import { GuestHelp } from "./help/guest-help.service.js";
 import { GuestLinkMaker } from "./links/guest-link-maker.service.js";
 import { GuestLinksController } from "./links/guest-links.controller.js";
+import { GuestLinksRecord } from "./links/guest-links.record.js";
 import { GuestLinksRepository } from "./links/guest-links.repository.js";
 import { GuestLinks } from "./links/guest-links.service.js";
 import { RsvpAsks } from "./rsvp/rsvp-asks.service.js";
@@ -88,7 +89,8 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     RsvpAsks,
     RsvpFiles,
     Rsvp,
+    GuestLinksRecord,
   ],
-  exports: [GuestLinkMaker],
+  exports: [GuestLinkMaker, GuestLinksRecord],
 })
 export class GuestLinksModule {}
