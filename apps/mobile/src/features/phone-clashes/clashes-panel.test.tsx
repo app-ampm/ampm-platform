@@ -1,4 +1,4 @@
-import type { MeResponse, PhoneChange, PhoneClash } from "@ampm/core";
+import { indiaMoment, type MeResponse, type PhoneChange, type PhoneClash } from "@ampm/core";
 
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
@@ -22,7 +22,7 @@ jest.mock("expo-router", () => ({
 
 const CLASHES = `/projects-admin/weddings/${WEDDING_ID}/phone-clashes`;
 const id = (n: number) => `0192f1a0-0000-7000-8000-00000000000${n}`;
-const happenedAt = new Date(2027, 1, 13, 14, 5).toISOString();
+const happenedAt = indiaMoment("2027-02-13", "14:05").toISOString();
 const by = { projectId: WEDDING_ID, recordId: id(9), happenedAt };
 
 const clash = (n: number, change: object | null, extra: Partial<PhoneClash> = {}): PhoneClash => ({

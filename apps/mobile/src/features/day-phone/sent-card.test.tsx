@@ -1,6 +1,7 @@
 import { onlineManager } from "@tanstack/react-query";
 
 import type { KeptChange, KeptDay, PhoneStanding } from "@ampm/api-client";
+import { indiaDay, indiaMoment } from "@ampm/core";
 
 import { WEDDING_ID } from "@/features/weddings/weddings.test-utils";
 import { OfflineFrame } from "@/navigation/offline-frame";
@@ -19,7 +20,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const id = (n: number) => `0192f1a0-0000-7000-8000-00000000000${n}`;
-const heardAt = new Date(new Date().setHours(0, 1, 0, 0)).toISOString();
+const heardAt = indiaMoment(indiaDay(new Date()), "00:01").toISOString();
 const change = (n: number, name: string): KeptChange => ({
   ...{ id: id(n), name, wedding: "Rhea & Aarav" },
   change: {

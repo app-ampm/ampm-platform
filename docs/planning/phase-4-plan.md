@@ -280,6 +280,7 @@ Run on copies of its own on the developer's Mac, never on production. Every pers
 - The breach runbook had no roles, no words for a notice, and nothing for a guest file or a lost phone.
 - A settled incident's row, read aloud, left out where it was, how bad, and who fixed it.
 - A moment begun after its planned end read "Since 00:23, until 00:07".
+- The time beside a photo, and beside what was done without a signal, was the phone's own. It is India's now, like every other time of a wedding's day. GitHub's checks found it, since their clock is not India's.
 - The reviews (D-434): a wedding could close over something found or billed in the same moment. A supplier's bill on no budget line stopped neither the approval nor the closing, and a budget line could be taken off with its cost. The family's closing statement stayed after another invoice, and its "left to pay" was added up unlike everywhere else. The link to the photos was deleted rather than taken away. And a portal could not read the server from before it.
 
 To play the evening again, see the head of `apps/api/scripts/day-load.ts`. It refuses any database whose name does not end in `_load`.

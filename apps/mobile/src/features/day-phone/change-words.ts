@@ -1,5 +1,12 @@
 import type { KeptChange } from "@ampm/api-client";
-import { clockTime, relativeDay, type PhoneChange, type PhoneChangeOf } from "@ampm/core";
+import {
+  addDays,
+  formatDay,
+  indiaClock,
+  indiaDay,
+  type PhoneChange,
+  type PhoneChangeOf,
+} from "@ampm/core";
 import type { FactListItem } from "@ampm/ui";
 
 /* What somebody did on their phone, in the words of the page they did it on (D-413). */
@@ -100,14 +107,16 @@ export function whatWasDone(change: PhoneChange): string {
 }
 
 /**
- * When something was, as short as it can be said: the time of a moment today, with the day before it for any other.
+ * When something was, as short as it can be said: the time of a moment today, with the day before it for any other. In
+ * India's time whatever the phone's, since it stands beside the moments and the functions of a wedding, which are.
  *
  * @example
  * sinceWords("2027-02-13T08:35:00.000Z", now); // "14:05", or "Yesterday, 14:05"
  */
 export function sinceWords(iso: string, now: Date): string {
-  const day = relativeDay(iso, now);
-  return day === "Today" ? clockTime(iso) : `${day}, ${clockTime(iso)}`;
+  const [day, today] = [indiaDay(new Date(iso)), indiaDay(now)];
+  if (day === today) return indiaClock(iso);
+  return `${day === addDays(today, -1) ? "Yesterday" : formatDay(day)}, ${indiaClock(iso)}`;
 }
 
 /** One change as a line: when, of what, what was done, and AMPM's words where it wasn't taken. */

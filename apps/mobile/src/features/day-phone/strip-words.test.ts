@@ -1,5 +1,5 @@
 import type { KeptChange, PhoneStanding } from "@ampm/api-client";
-import type { PhoneChange } from "@ampm/core";
+import { clockTime, indiaMoment, type PhoneChange } from "@ampm/core";
 
 import { WEDDING_ID } from "@/features/weddings/weddings.test-utils";
 
@@ -8,7 +8,9 @@ import { stripWords } from "./strip-words";
 
 /* AC-33.1 and AC-33.6: what a phone says of the signal, and of what it still has to send. */
 
-const at = (day: number, hour: number, minute: number) => new Date(2027, 1, day, hour, minute);
+/** A time in India, whatever the clock of the computer that runs this. */
+const at = (day: number, hour: number, minute: number) =>
+  indiaMoment(`2027-02-${day}`, [hour, minute].map((n) => String(n).padStart(2, "0")).join(":"));
 const NOW = at(13, 21, 4);
 const id = (n: number) => `0192f1a0-0000-7000-8000-00000000000${n}`;
 
@@ -66,7 +68,9 @@ describe("a sign-in that is about to end (D-415)", () => {
   });
 
   it("is said in its last three hours, and not before or after", () => {
-    const words = "Your sign-in ends at 23:00. Sign in again before then.";
+    // The phone's own time, as its owner's watch has it.
+    const ends = clockTime(at(13, 23, 0).toISOString());
+    const words = `Your sign-in ends at ${ends}. Sign in again before then.`;
     expect(say(true, ending(13, 23))).toBe(words);
     expect(say(true, ending(14, 19))).toBeUndefined();
     expect(say(true, ending(13, 20))).toBeUndefined();
