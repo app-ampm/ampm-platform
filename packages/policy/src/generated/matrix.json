@@ -8674,10 +8674,10 @@
         "HT": "—",
         "PM": "CRU (a)",
         "CD": "—",
-        "VC": "U vendor completion",
+        "VC": "RU (a) vendor completion",
         "RG": "—",
-        "HL": "U (a) departures, lost and found",
-        "FA": "U final accounts"
+        "HL": "RU (a) departures, lost and found",
+        "FA": "RU final accounts"
       },
       "grants": {
         "SA": [
@@ -8708,9 +8708,10 @@
         "VC": [
           {
             "actions": [
+              "read",
               "update"
             ],
-            "scope": "all",
+            "scope": "assigned",
             "conditions": [
               {
                 "kind": "subject",
@@ -8725,6 +8726,7 @@
         "HL": [
           {
             "actions": [
+              "read",
               "update"
             ],
             "scope": "assigned",
@@ -8742,6 +8744,7 @@
         "FA": [
           {
             "actions": [
+              "read",
               "update"
             ],
             "scope": "all",

@@ -28,6 +28,21 @@ export const hasMoved = (
   return kept !== null && shiftOf(kept, now) !== null;
 };
 
+/** The account as closing a wedding asks for it. */
+export interface AccountForClosing extends Pick<AccountFigures, "missing" | "unpaid"> {
+  /** What still has to happen to it; null once it is approved and says the same. */
+  readonly waitsFor: string | null;
+}
+
+export function waitsFor(
+  row: FinalAccountRow | null,
+  figures: Pick<AccountFigures, "now">,
+): string | null {
+  if (!row || row.status === "draft") return "Nobody has prepared the final account yet";
+  if (hasMoved(row, figures)) return "An invoice or a cost has changed since it was prepared";
+  return row.status === "approved" ? null : "The final account waits for somebody to approve it";
+}
+
 const said = (by: Person | null, at: Date | null) =>
   by && at ? { by: { id: by.id, name: by.name }, at: at.toISOString() } : null;
 

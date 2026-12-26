@@ -128,16 +128,8 @@ describe("parseCell, §5 staff cells", () => {
     expect(() => parseCell("R (o), U (o) hotel", "staff")).not.toThrow();
   });
 
-  it("§5.6 line 213, §5.8 line 243, §5.9 line 253, §5.15 line 318: the document's own edit-beyond-read cells parse", () => {
-    for (const cell of [
-      "U",
-      "U (a)",
-      "U (a) mark delivered",
-      "U vendor completion",
-      "U (a) departures, lost and found",
-      "U final accounts",
-      "CR (a) UD (o)",
-    ]) {
+  it("§5.6 line 213, §5.8 line 243, §5.9 line 253: the document's own edit-beyond-read cells parse", () => {
+    for (const cell of ["U", "U (a)", "U (a) mark delivered", "CR (a) UD (o)"]) {
       expect(() => parseCell(cell, "staff"), cell).not.toThrow();
     }
     expect(() => parseCell("U (either representative)", "others")).not.toThrow();

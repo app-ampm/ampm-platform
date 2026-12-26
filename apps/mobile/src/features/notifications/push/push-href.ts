@@ -6,6 +6,11 @@ import { audienceOf } from "@/navigation/routes";
 
 import { noticeCopy } from "../notices.format";
 
+const CLOSING = ["wedding.closing.team", "wedding.closed.team", "wedding.reopened.team"];
+/** What a wedding came to, what may stay open as it closes, and that it is over, closed or open again (D-426, D-427). */
+const isAboutClosing = (templateKey: string): boolean =>
+  /^(final_account|closing)\./.test(templateKey) || CLOSING.includes(templateKey);
+
 /**
  * The team's pushes are about an enquiry, a lead, a wedding, a request or a task; each opens on its own screen,
  * and what a family says of its budget or a vendor, its payment, a design or an invitation, and a file it sent, on that
@@ -26,9 +31,7 @@ function staffHref({ templateKey, entityType, entityId }: PushData): Href | null
   if (templateKey.startsWith("incidents.")) return `/weddings/${entityId}/incidents`;
   if (templateKey.startsWith("run_of_show.")) return `/weddings/${entityId}/run-of-show`;
   if (templateKey.startsWith("readiness.")) return `/weddings/${entityId}/readiness`;
-  if (templateKey.startsWith("final_account.") || templateKey === "wedding.closing.team") {
-    return `/weddings/${entityId}/closing`;
-  }
+  if (isAboutClosing(templateKey)) return `/weddings/${entityId}/closing`;
   if (templateKey === "identity.opened") return "/admin/audit";
   if (templateKey.startsWith("rooms.")) return `/weddings/${entityId}/rooms`;
   if (templateKey === "guest.replied_late") return `/guests?wedding=${entityId}`;

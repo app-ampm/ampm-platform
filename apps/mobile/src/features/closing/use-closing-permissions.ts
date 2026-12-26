@@ -1,11 +1,13 @@
 import { isFeatureOn, useMe } from "@ampm/api-client";
 import {
+  closingKey,
   WEDDING_DAY_FEATURE,
   WEDDINGS_FEATURE,
+  type ClosingKey,
   type FinalAccountStatus,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import { can, canTransition } from "@ampm/policy";
+import { can, canTransition, mayOnClosing, type PolicyPrincipal } from "@ampm/policy";
 
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 
@@ -19,38 +21,71 @@ export interface AccountPermissions {
   readonly canTakeBack: boolean;
 }
 
+export interface ListPermissions {
+  /** Some of its items are theirs. */
+  readonly canRead: boolean;
+  /** Tick an item, or ask to leave it out: only while the wedding is being closed. */
+  readonly canSettle: (key: ClosingKey) => boolean;
+  /** Answer whether an item may stay open. */
+  readonly canAnswer: boolean;
+  readonly canClose: boolean;
+  readonly canReopen: boolean;
+}
+
 export interface ClosingPermissions {
   readonly canOpen: boolean;
   readonly account: AccountPermissions;
+  readonly list: ListPermissions;
+}
+
+type Wedding = Pick<WeddingProjectStaffView, "id" | "status">;
+type Holder = PolicyPrincipal | null;
+
+function accountOf(principal: Holder, { id: projectId, status }: Wedding): AccountPermissions {
+  const context = { projectId };
+  const canRead = principal !== null && can(principal, "budget.final_accounts.read", context);
+  const moves = (from: FinalAccountStatus, to: FinalAccountStatus): boolean =>
+    canRead &&
+    status !== "closed" &&
+    canTransition(principal, "final_account", from, to, context) !== null;
+  return {
+    canRead,
+    canPrepare: moves("draft", "reconciled"),
+    canApprove: moves("reconciled", "approved"),
+    canSendBack: moves("reconciled", "draft"),
+    canTakeBack: moves("approved", "draft"),
+  };
+}
+
+function listOf(principal: Holder, { id: projectId, status }: Wedding): ListPermissions {
+  const context = { projectId };
+  const isClosing = status === "closure";
+  const may = (entity: "wedding_project" | "check_exception", from: string, to: string): boolean =>
+    principal !== null && canTransition(principal, entity, from, to, context) !== null;
+  const reads = (key: ClosingKey): boolean =>
+    principal !== null && mayOnClosing(principal, "read", key, projectId);
+  return {
+    canRead: closingKey.options.some(reads),
+    canSettle: (key) =>
+      isClosing && principal !== null && mayOnClosing(principal, "update", key, projectId),
+    canAnswer: isClosing && may("check_exception", "asked", "allowed"),
+    canClose: isClosing && may("wedding_project", "closure", "closed"),
+    canReopen: status === "closed" && may("wedding_project", "closed", "closure"),
+  };
 }
 
 /**
- * What the person may do about closing a wedding (permission-matrix §5.7, §7, note 50, D-426): Finance, the Super Admin
- * and its Project Manager read the final account and prepare it; the first two approve it. The server decides.
+ * What the person may do about closing a wedding (permission-matrix §5.7, §5.15, §7, notes 50 and 51, D-426, D-427): every
+ * role ticks the items it settles, Finance, the Super Admin and its Project Manager have the final account, and the last
+ * two close it. The server decides.
  *
- *   const { canOpen, account } = useClosingPermissions(wedding);
+ *   const { canOpen, account, list } = useClosingPermissions(wedding);
  */
-export function useClosingPermissions(
-  wedding: Pick<WeddingProjectStaffView, "id" | "status">,
-): ClosingPermissions {
+export function useClosingPermissions(wedding: Wedding): ClosingPermissions {
   const me = useMe().data;
-  const principal = useWeddingPrincipal()(wedding);
   const isOn = isFeatureOn(me, WEDDINGS_FEATURE) && isFeatureOn(me, WEDDING_DAY_FEATURE);
-  const context = { projectId: wedding.id };
-  const canRead =
-    isOn && principal !== null && can(principal, "budget.final_accounts.read", context);
-  const moves = (from: FinalAccountStatus, to: FinalAccountStatus): boolean =>
-    canRead &&
-    wedding.status !== "closed" &&
-    canTransition(principal, "final_account", from, to, context) !== null;
-  return {
-    canOpen: canRead,
-    account: {
-      canRead,
-      canPrepare: moves("draft", "reconciled"),
-      canApprove: moves("reconciled", "approved"),
-      canSendBack: moves("reconciled", "draft"),
-      canTakeBack: moves("approved", "draft"),
-    },
-  };
+  const known = useWeddingPrincipal()(wedding);
+  const principal = isOn ? known : null;
+  const [account, list] = [accountOf(principal, wedding), listOf(principal, wedding)];
+  return { canOpen: account.canRead || list.canRead, account, list };
 }

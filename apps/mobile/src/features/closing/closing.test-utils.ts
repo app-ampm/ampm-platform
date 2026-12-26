@@ -1,5 +1,6 @@
 import {
   finalAccountMoveRequest,
+  leftOf,
   type FinalAccount,
   type FinalFigures,
   type MeResponse,
@@ -18,13 +19,14 @@ export const MILESTONE_ID = id("0001");
 export const BILL_ID = id("0002");
 export const FARAH = { id: id("0011"), name: "Farah Shaikh" };
 
+const BILLED = inr(40_00_000);
+const COSTS = { hotelCost: inr(20_00_000), vendorCost: inr(14_00_000), otherCost: inr(0) };
+/** Costs 34 lakh, so 6 lakh is left: 15% of what was billed. */
 export const FIGURES: FinalFigures = {
-  ...{ agreed: inr(42_00_000), billed: inr(40_00_000), paid: inr(38_00_000), owed: inr(2_00_000) },
-  ...{ hotelCost: inr(20_00_000), vendorCost: inr(14_00_000), otherCost: inr(0) },
-  ...{ cost: inr(34_00_000), margin: inr(6_00_000), marginPercent: 15 },
+  ...{ agreed: inr(42_00_000), billed: BILLED, paid: inr(38_00_000), owed: inr(2_00_000) },
+  ...{ ...COSTS, ...leftOf({ billed: BILLED, ...COSTS }) },
 };
-const { billed, paid, hotelCost, vendorCost, otherCost } = FIGURES;
-export const KEPT = { billed, paid, hotelCost, vendorCost, otherCost };
+export const KEPT = { billed: BILLED, paid: FIGURES.paid, ...COSTS };
 
 export const accountFixture = (extra: Partial<FinalAccount> = {}): FinalAccount => ({
   ...{ status: "draft", now: FIGURES, kept: null, hasMoved: false },

@@ -146,7 +146,7 @@ Tables: `guest_departures`, `lost_and_found_items`, `project_final_accounts`, `c
 |---|---|---|
 | 6a, built (D-424, D-425) | Departures, and things lost and found with a photo and who took them back. | AC-15.1, AC-15.2, the data's half |
 | 6b, built (D-426) | The final account: billed, paid, cost and margin added up from what is already there, prepared by one person and approved by another. A closing statement for the family, as a PDF without cost or margin. (TW-84) | AC-15.4, AC-36.5 |
-| 6c | The closing list, each item checked against the data and not only ticked, exceptions as in 1b, and closing the wedding. (TW-45) | AC-15.1 to AC-15.6 |
+| 6c, built (D-427) | The closing list, each item checked against the data and not only ticked, exceptions as in 1b, and closing the wedding. (TW-45) | AC-15.1 to AC-15.6 |
 | 6d | What the family sees then: the wedding to read, its statement to download, a short feedback form, and support as the only request. (CP-40, CP-41) | AC-15.5, AC-32's closing rows |
 | 6e | The end of the three months: a reminder, the Project Manager's proposal, a Super Admin's yes to archive, and reading again for 30 days when AMPM allows it. How long guests' details are kept now counts from closing. | AC-15.7, AC-15.8 |
 

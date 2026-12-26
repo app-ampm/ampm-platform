@@ -19,7 +19,8 @@ export const targetOf = (
 /**
  * What a route's permission opens to a caller at a wedding, before any data is read; null when it opens nothing. A
  * grant limited to a subject passes only where the route says it narrows to that subject, and the access it leaves
- * names the subject. One limited to a side (hotel lines, vendor lines) passes the same way on a route that narrows to
+ * names the subject; a route with records of several subjects (`subjects`) lets one through that has any of them. One
+ * limited to a side (hotel lines, vendor lines) passes the same way on a route that narrows to
  * it. A grant that reaches only the caller's own weddings passes on a route that names none where the route says it
  * narrows to them (`acrossProjects`), and leaves the scope `assigned`. One that needs a moment, such as a guest checking
  * in, passes where the route says it finds that out itself (`checks`).
@@ -39,6 +40,11 @@ export function accessTo(
   if (allowed && scope) return { key, scope };
   return (
     limitedAccess(caller, requirement, target) ??
+    widest(
+      caller,
+      key,
+      (requirement.subjects ?? []).map((subject) => ({ ...target, subjects: [subject] })),
+    ) ??
     sidedAccess(caller, requirement, target) ??
     ownWeddingsAccess(caller, requirement)
   );
@@ -62,8 +68,21 @@ function sidedAccess(
   target: PolicyTarget,
 ): Access | null {
   if (sided !== true) return null;
-  const scopes = SIDES.flatMap((side) => {
-    const { allowed, scope } = decideBeforeRead(caller, key, { ...target, side });
+  return widest(
+    caller,
+    key,
+    SIDES.map((side) => ({ ...target, side })),
+  );
+}
+
+/** The access of whichever of these targets the caller reaches, the widest of them; null when they reach none. */
+function widest(
+  caller: PolicyPrincipal,
+  key: string,
+  targets: readonly PolicyTarget[],
+): Access | null {
+  const scopes = targets.flatMap((target) => {
+    const { allowed, scope } = decideBeforeRead(caller, key, target);
     return allowed && scope ? [scope] : [];
   });
   const scope = scopes.find((reached) => reached === "all") ?? scopes[0];

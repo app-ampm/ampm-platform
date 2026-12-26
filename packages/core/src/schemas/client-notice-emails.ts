@@ -119,6 +119,12 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "Open your wedding",
     path: "/portal/wedding?wedding={id}",
   },
+  "wedding.closed": {
+    subject: "Your wedding is closed at AMPM",
+    line: "Everything of your wedding is settled, and AMPM has closed it. You can still read and download all of it in the app, which says until which day. If anything is still open for you, write to us there.",
+    action: "Open your wedding",
+    path: "/portal/wedding?wedding={id}",
+  },
   "approval.requested": {
     subject: "AMPM needs your answer",
     line: "AMPM has shared something for your wedding that needs an answer from your family. You can read it, say yes, or ask for changes.",

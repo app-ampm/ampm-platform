@@ -28,6 +28,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding under way again",
     when: "When a wedding on hold starts again",
   },
+  "wedding.closed": {
+    name: "Wedding closed",
+    when: "When a client’s wedding is closed, with until when they can read it",
+  },
   "wedding.planning_started.team": {
     name: "Planning started, to the team",
     when: "When planning starts on a wedding someone is on",

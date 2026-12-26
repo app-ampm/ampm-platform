@@ -6581,7 +6581,7 @@ enum ChecklistItemStatus {
 model ChecklistItem {
   id            String              @id @default(uuid(7)) @db.Uuid
   checklistId   String              @map("checklist_id") @db.Uuid
-  /// What a closing item is checked against ("departures"); null for a check in words alone.
+  /// Which item of a wedding's closing list this is ("departures", core `closingKey`); null for a function's check.
   itemKey       String?             @map("item_key") @db.VarChar(64)
   title         String              @db.VarChar(255)
   position      Int
@@ -6603,6 +6603,7 @@ model ChecklistItem {
   exceptionStatus     CheckExceptionStatus? @map("exception_status")
   exceptionReason     String?               @map("exception_reason") @db.Text
   exceptionCover      String?               @map("exception_cover") @db.Text
+  /// Null for an item of a closing: a wedding is closed for good (D-427).
   exceptionUntil      DateTime?             @map("exception_until") @db.Timestamptz(6)
   exceptionAskedBy    String?               @map("exception_asked_by") @db.Uuid
   exceptionAskedAt    DateTime?             @map("exception_asked_at") @db.Timestamptz(6)
@@ -6632,7 +6633,7 @@ model ChecklistItem {
   // Raw SQL (20270220000000): one owner and one time at most, a reason exactly while it is stuck, who and when exactly
   // once it is done, and a required check is never left out. 20270221000000: an exception whole or not at all, answered
   // exactly once it is no longer asked, and only of a required check that is still open. 20270222000000: a thing
-  // stands behind a done check alone.
+  // stands behind a done check alone. 20270305000000: a closing item once on its list, whose exception has no end.
   @@index([checklistId, position])
   @@index([ownerUserId])
   @@index([completedBy])

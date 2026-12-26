@@ -126,6 +126,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "For how many days around a wedding the phones of its team keep it, so that they can be read without a signal, and how long somebody stays signed in on one.",
   },
+  "wedding_day.closing": {
+    label: "After a wedding is closed",
+    description:
+      "How many months its family can still read and download everything. Nothing is deleted when they are over.",
+  },
   "wedding_day.roster": {
     label: "A long day on the roster",
     description:

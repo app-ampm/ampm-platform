@@ -106,7 +106,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client"],
     label: "Your wedding",
     description:
-      "When AMPM needs your family’s answer, sends you vendors to choose from, shares a file or writes to you, when an invoice comes, is due or is paid, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
+      "When AMPM needs your family’s answer, sends you vendors to choose from, shares a file or writes to you, when an invoice comes, is due or is paid, when your wedding opens in the app, and when its planning starts, goes on hold or starts again, or it is closed.",
     eventTypes: [
       "vendor.sent",
       "vendor.reminder",
@@ -131,6 +131,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "wedding.planning_started",
       "wedding.on_hold",
       "wedding.resumed",
+      "wedding.closed",
     ],
     channels: CLIENT_CHANNELS,
     mandatory: false,

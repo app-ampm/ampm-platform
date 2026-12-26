@@ -1053,6 +1053,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a); HL (a).
 - **Steps.** Move the project to `closure`; attempt to complete the departures item with two staying guests not confirmed departed; confirm them on TW-55; retry.
 - **Expected.** 409 naming the two guests; then success.
+- **Automated in** `apps/api/test/closing-list.e2e-spec.ts` (6c, D-427), with AC-15.2 and AC-15.3: a tick is refused with the names of what is open, and one whose records changed afterwards counts as open again. Each role reads its own items alone, and somebody of the same role on another wedding gets a 404.
 - **The data (6a, D-424).** Of a wedding with two guests who stay, both stand on their day of departure; one is said to have gone, the other never to have come; both are taken back and said again. A guest whose room is checked out counts as gone without a press, unless a journey still takes them home that day or later. Nobody can be said to have gone before the wedding began.
 - **References.** Flow 10; TW-45, TW-55; data-model §17 notes.
 
@@ -1073,6 +1074,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 4, automated.
 - **Principal.** PM (a); FA.
 - **Steps.** Attempt the item with final accounts in draft; FA reconciles and approves on TW-84; retry.
+- **The item (6c, D-427).** Automated in `apps/api/test/closing-money.e2e-spec.ts`: the unpaid bill, the milestone without an invoice and the account each hold up their own item, until they are settled.
 - **Expected.** 409 then success; totals equal the sums of client invoices, inbound payments and cost entries; margin equals billed minus cost; margin absent from the client closing statement.
 - **The account (6b, D-426).** Automated in `apps/api/test/final-account.e2e-spec.ts`: it is refused before the wedding is in closure, while a milestone has no invoice, and while a supplier's bill is on no line; the figures are the sums; whoever prepared it cannot approve it unless the setting says so or they are a Super Admin; it goes back with a reason; a later cost asks for it to be prepared again and closes the family's statement; the family reads only that a statement is there, and its PDF holds no cost and no margin (`closing-content.spec.ts`).
 - **References.** TW-84; AC-36.5.
@@ -1081,6 +1083,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 4, automated.
 - **Steps.** With the checklist complete and final accounts approved, close the project.
 - **Expected.** Status `closed`, `closed_at` set, `client_access_until` equal to `closed_at` plus the configured window; feedback request sent; CP-41 banner shown; every record count unchanged (no deletion).
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): it is refused while something is open, with what it is; closed, the family reads to the end of the last day in India of the months in `wedding_day.closing`, is told so, and nothing can be changed; a Super Admin opens it again with why, and the Project Manager gets a 403.
 - **References.** Flow 10; TW-45, CP-41, CP-40; A-23, U-8 (Q23).
 
 #### AC-15.6 Closure with an exception
@@ -1088,6 +1091,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** HL asks for an exception on the lost-and-found item; PM attempts to allow it; SA allows it with a reason; close.
 - **Expected.** The PM's attempt returns 403 (Q10); the project closes with that item open; the exception and who allowed it are recorded.
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): also a no, one taken back by either side, and the final account, which can never be left out.
 - **References.** P-8; SPEC §7 closure.
 
 #### AC-15.7 Access window ends and reopening is restricted

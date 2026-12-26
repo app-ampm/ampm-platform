@@ -5,8 +5,11 @@ import { canTransition, type PolicyPrincipal } from "@ampm/policy";
 import { stillToSettle } from "./still-to-settle";
 import { weddingStatus } from "./weddings.format";
 
-/** What the team can do about where a wedding stands: start planning, move it on or back, hold it, resume it. */
-export type WeddingVerb = WeddingMove["verb"];
+/**
+ * What the team can do about where a wedding stands: start planning, move it on or back, hold it, resume it. Closing it and
+ * opening it again are the closing page's own (D-427).
+ */
+export type WeddingVerb = Exclude<WeddingMove["verb"], "close" | "reopen">;
 
 /**
  * The moves open to this person on this wedding, decided as the server does (permission-matrix §7): a

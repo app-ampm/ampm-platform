@@ -1218,7 +1218,7 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 | `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `archived_at` | timestamp (UTC); A-24, set on AMPM approval (Q23) |  | SYS | INTERNAL | System | — |
 | `archived_by` (FK) | references users; nullable; the approving user (Q23) |  | SYS (acting user) | CLIENT | System | — |
-| `client_access_until` | timestamp (UTC); closed_at plus three months (Q23) |  | SYS at closure (closed_at plus the configured window); SA override | CLIENT | System | Client memberships removed after this date (A-23) |
+| `client_access_until` | timestamp (UTC); closed_at plus three months (Q23) |  | SYS at closure: the end, in India, of the day so many months later as wedding_day.closing says (D-427) | CLIENT | System | Client memberships removed after this date (A-23) |
 | `internal_notes` | text, up to 10,000 characters |  | SA; SM (create); PM (a) | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `project_hotels`
@@ -2640,7 +2640,7 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `checklist_id` (FK) | references checklists |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `item_key` | closing items only: what is checked against the data (data-model §17) |  | SYS | INTERNAL | Optional | — |
+| `item_key` | closing items only, one of core's closingKey, once on a list: what is checked against the data (data-model §17, D-427) |  | SYS | INTERNAL | Optional | — |
 | `title` | string, up to 160 characters |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
 | `position` | integer, 0 or more |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
 | `is_required` | true or false |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | Only SA makes a required check optional or takes it away |
@@ -2656,7 +2656,7 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 | `exception_status` | string, up to 255 characters; nullable enum asked / allowed / refused / ended |  | PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it | INTERNAL | Optional | Per §7; allowed with time left, the check holds nothing up |
 | `exception_reason` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
 | `exception_cover` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
-| `exception_until` | timestamp (UTC), in the future |  | Whoever asks; SA with the answer | INTERNAL | With an exception | — |
+| `exception_until` | timestamp (UTC), in the future; null for a closing item (D-427) |  | Whoever asks; SA with the answer | INTERNAL | With an exception of a function's check | — |
 | `exception_asked_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
 | `exception_asked_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | With an exception | — |
 | `exception_answer` | string, up to 1,000 characters |  | SA | INTERNAL | Once it is answered | — |

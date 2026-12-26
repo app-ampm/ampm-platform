@@ -127,6 +127,15 @@ describe("ruleGroups", () => {
     ).toEqual({ criticalMinutes: 5, highMinutes: 20 });
   });
 
+  it("says how long a family reads its closed wedding (D-427)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.closing"].default;
+    expect(valueOf("wedding_day.closing", value, "readMonths")).toBe("3 months");
+    const given = (readMonths: string) =>
+      validateConfigDraft("wedding_day.closing", { readMonths }).value;
+    expect(given("6")).toEqual({ readMonths: 6 });
+    expect(given("25")).toBeUndefined();
+  });
+
   it("says what a phone keeps, and when it closes (D-412)", () => {
     const value = CONFIG_REGISTRY["wedding_day.phone"].default;
     const shown = (path: string) => valueOf("wedding_day.phone", value, path);

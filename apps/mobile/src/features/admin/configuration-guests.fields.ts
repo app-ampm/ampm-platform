@@ -74,6 +74,18 @@ export const ROSTER_LIMIT: readonly ConfigEditField[] = [
   },
 ];
 
+/** How long a family reads its wedding after it closed (D-427). */
+export const FAMILY_READS: readonly ConfigEditField[] = [
+  {
+    path: "readMonths",
+    label: "A family reads its closed wedding for, in months",
+    kind: "int",
+    min: 1,
+    max: 24,
+    help: "It counts for the next wedding that is closed. One that is closed keeps the day its family was told.",
+  },
+];
+
 /** What a phone keeps of a wedding for when there is no signal (D-412). */
 export const PHONE_DAYS: readonly ConfigEditField[] = [
   {

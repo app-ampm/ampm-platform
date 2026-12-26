@@ -123,6 +123,12 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Open it to see where it stands.",
   ),
   "wedding.closing.team": push("One of your weddings is over", "Open it to see what is left."),
+  "wedding.closed.team": push("One of your weddings is closed", "Everything of it is settled."),
+  "wedding.reopened.team": push("A closed wedding is open again", "Open it to see what is left."),
+  "wedding.closed": push(
+    "Your wedding is closed at AMPM",
+    "You can still read and download everything.",
+  ),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),
   "approval.asked_again": push(
@@ -174,6 +180,12 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "incidents.said": push("There is news of an incident", "Open it to read it."),
   "incidents.fixed": push("An incident is fixed", "Open it to read what fixed it."),
   "incidents.reopened": push("An incident is back", "It was fixed and isn’t any more."),
+  "closing.exception_asked": push(
+    "A wedding is to close with something open",
+    "Open it to answer.",
+  ),
+  "closing.exception_answered": push("An answer about closing a wedding", "Open it to read it."),
+  "closing.exception_ended": push("Something is to settle again", "Open the wedding to see what."),
   "final_account.prepared": push("A final account waits for a yes", "Open it to look at it."),
   "final_account.approved": push("A final account is approved", "What it came to is settled."),
   "final_account.returned": push("A final account came back", "Open it to read why."),

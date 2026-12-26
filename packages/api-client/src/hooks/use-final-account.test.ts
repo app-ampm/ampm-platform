@@ -86,7 +86,8 @@ describe("the hooks of a wedding's final account", () => {
     move.onSuccess({ status: "draft" });
     expect(seen.kept).toEqual([[KEY, { status: "draft" }]]);
     move.onError();
-    expect(seen.invalidated).toEqual([KEY]);
+    // One item of the closing list is the account, so a move of it has the list read again.
+    expect(seen.invalidated).toEqual([[...KEY.slice(0, 3), "closing-list"], KEY]);
   });
 
   it("mints a link per press, for the team and for the family", async () => {

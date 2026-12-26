@@ -16,6 +16,10 @@ const reason = storableText().min(1, "Say why").max(TAKE_BACK_REASON_MAX);
 export const weddingBackRequest = z.object({ from: z.enum(["ready", "live"]), reason }).strict();
 export type WeddingBackRequest = z.infer<typeof weddingBackRequest>;
 
+/** Open a closed wedding again, for what came after all (D-427). */
+export const weddingReopenRequest = z.object({ reason }).strict();
+export type WeddingReopenRequest = z.infer<typeof weddingReopenRequest>;
+
 /** Take a function back: from live to what its checks say, or from over to live. */
 export const functionBackRequest = z
   .object({ from: z.enum(["live", "completed"]), reason })

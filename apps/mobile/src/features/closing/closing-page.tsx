@@ -1,12 +1,13 @@
-import { useMe } from "@ampm/api-client";
-import { indiaDay, type WeddingProjectStaffView } from "@ampm/core";
-import { EmptyState, Skeleton, Stack } from "@ampm/ui";
+import { useClosingList, useMe } from "@ampm/api-client";
+import type { WeddingProjectStaffView } from "@ampm/core";
+import { Columns, EmptyState, Skeleton, Stack } from "@ampm/ui";
 
-import { PartHeading } from "@/features/shown-versions/part-heading";
 import { useWeddingPermissions } from "@/features/weddings/use-wedding-permissions";
 import type { WeddingVerb } from "@/features/weddings/wedding-moves";
 
-import { closingLine } from "./closing.format";
+import { ClosingDays } from "./closing-days";
+import { ClosingHeading } from "./closing-heading";
+import { ClosingListPart } from "./closing-list-part";
 import { FinalAccountPanel } from "./final-account-panel";
 import { useClosingPermissions } from "./use-closing-permissions";
 
@@ -15,33 +16,38 @@ export interface ClosingPageProps {
   readonly onMove: (verb: WeddingVerb) => void;
 }
 
+/** The three cards, once it is known until when the family reads the wedding. */
+function DaysOnceKnown({ projectId, isMine }: { projectId: string; isMine: boolean }) {
+  const list = useClosingList(projectId, { enabled: isMine }).data;
+  return list ? <ClosingDays list={list} /> : null;
+}
+
 /**
- * What is left to settle once a wedding is over (Admin-Closing, TW-45, TW-84, D-426).
+ * What is left to settle once a wedding is over, what it came to, and closing it (Admin-Closing, TW-45, TW-84, D-426,
+ * D-427). Everyone who settles something of it opens the page, with the items that are theirs.
  *
  *   <ClosingPage wedding={wedding} onMove={onMove} />
  */
 export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
-  const may = useClosingPermissions(wedding);
+  const { canOpen, account, list } = useClosingPermissions(wedding);
   const canStart = useWeddingPermissions().movesOf(wedding).includes("start-closing");
   const isKnown = useMe().data !== undefined;
   if (!isKnown) return <Skeleton className="h-96 w-full rounded-3xl" testID="closing-loading" />;
-  if (!may.canOpen) {
+  if (!canOpen) {
     return <EmptyState icon="lock" title="Closing a wedding isn’t part of your role" />;
   }
-  const start = {
-    label: "Start closing",
-    icon: "check",
-    onPress: () => onMove("start-closing"),
-    testID: "closing-start",
-  } as const;
   return (
     <Stack gap={4.5} testID="wedding-closing">
-      <PartHeading
-        title="Closing"
-        standing={closingLine(wedding, indiaDay(new Date()))}
-        add={canStart ? start : undefined}
+      <ClosingHeading
+        wedding={wedding}
+        may={list}
+        onStart={canStart ? () => onMove("start-closing") : undefined}
       />
-      {may.account.canRead ? <FinalAccountPanel wedding={wedding} may={may.account} /> : null}
+      <Columns ratios={[1.2, 1]} align="start">
+        {list.canRead ? <ClosingListPart projectId={wedding.id} may={list} /> : null}
+        {account.canRead ? <FinalAccountPanel wedding={wedding} may={account} /> : null}
+      </Columns>
+      <DaysOnceKnown projectId={wedding.id} isMine={list.canRead} />
     </Stack>
   );
 }

@@ -77,6 +77,18 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "closing",
     "beside",
   ),
+  "wedding.closed.team": say(
+    "One of your weddings is closed",
+    "Everything of it is settled. Nothing on it changes any more, and its family can still read it.",
+    "closing",
+    "beside",
+  ),
+  "wedding.reopened.team": say(
+    "A closed wedding is open again",
+    "Something of it is still to settle. Open it to see what.",
+    "closing",
+    "beside",
+  ),
   "approval.sent": say(
     "A family was asked for their answer",
     "You’ll hear as soon as they give it.",

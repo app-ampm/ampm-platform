@@ -75,6 +75,26 @@ export const WEDDING_DAY_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding is over, to the team",
     when: "When somebody starts to close a wedding someone is on",
   },
+  "wedding.closed.team": {
+    name: "Wedding closed, to the team",
+    when: "When a wedding someone is on is closed",
+  },
+  "wedding.reopened.team": {
+    name: "Wedding open again, to the team",
+    when: "When a Super Admin opens a closed wedding again, to its team",
+  },
+  "closing.exception_asked": {
+    name: "Asked to close with something open",
+    when: "When somebody asks to close a wedding with something still open, to every Super Admin",
+  },
+  "closing.exception_answered": {
+    name: "Answer about closing a wedding",
+    when: "When a Super Admin answers that, to whoever asked and whoever runs the wedding",
+  },
+  "closing.exception_ended": {
+    name: "Something is to settle after all",
+    when: "When a Super Admin takes back that something could stay open, to whoever asked and whoever runs the wedding",
+  },
   "final_account.prepared": {
     name: "Final account prepared",
     when: "When a wedding’s final account waits for a yes, to Finance and every Super Admin",

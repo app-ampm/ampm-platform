@@ -204,10 +204,6 @@ export const EDITS_BEYOND_READ: readonly string[] = [
   "U (a)",
   // §5.8 line 243: HL marks a deliverable delivered on the assignment it reads (line 240).
   "U (a) mark delivered",
-  // §5.15 line 318: each role completes its own item of the closure checklist.
-  "U vendor completion",
-  "U (a) departures, lost and found",
-  "U final accounts",
   // §6 line 361: the representatives record the vendor decision on the options of line 360.
   "U (either representative)",
 ];

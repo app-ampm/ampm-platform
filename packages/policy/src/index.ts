@@ -81,6 +81,7 @@ export { clientReach, decideReach } from "./reach";
 export type { ReachPrincipal } from "./reach";
 export { canTransition, hasTransition } from "./transitions";
 export { canMoveFunction } from "./function-day";
+export { CLOSING_ITEMS, CLOSING_SUBJECTS, mayOnClosing } from "./closing";
 export type { FunctionDayMove } from "./function-day";
 export { EXTEND_SUBSCRIPTION_ROLES, canExtendSubscription } from "./subscription-extension";
 export {

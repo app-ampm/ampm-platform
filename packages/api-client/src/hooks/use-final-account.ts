@@ -11,7 +11,7 @@ import {
 
 import { useApiClient } from "../provider";
 import type { LiveReadOptions } from "./use-travel";
-import { finalAccountKey, WEDDINGS_PATH } from "./wedding-keys";
+import { closingListKey, finalAccountKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /* What a wedding came to in the end (TW-84, D-426): the team's account, and the statement its family gets of it. */
 
@@ -47,7 +47,11 @@ export function useMoveFinalAccount(projectId: string) {
   return useMutation<FinalAccount, Error, Omit<FinalAccountMoveRequest, "reason"> & Reason>({
     mutationFn: (body) =>
       api.request(`${path(projectId)}/status`, { method: "PUT", body, schema: finalAccount }),
-    onSuccess: (account) => queryClient.setQueryData(queryKey, account),
+    onSuccess: (account) => {
+      queryClient.setQueryData(queryKey, account);
+      // One item of the closing list is the account.
+      void queryClient.invalidateQueries({ queryKey: closingListKey(projectId) });
+    },
     onError: () => void queryClient.invalidateQueries({ queryKey }),
   });
 }

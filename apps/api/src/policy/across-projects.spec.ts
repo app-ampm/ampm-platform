@@ -129,13 +129,28 @@ const SIDED = [
   "SupplierContractsController.update",
 ];
 
-/** The routes that declare this about themselves, by controller and handler. */
-function declaring(option: "acrossProjects" | "sided"): string[] {
+/*
+ * And for `subjects` (D-427): the guard passes a grant about any one of them, and the closing list's services ask again
+ * about the item itself, through `mayOnClosing`.
+ */
+const ABOUT_SOME = [
+  "ClosingController.answer",
+  "ClosingController.ask",
+  "ClosingController.read",
+  "ClosingController.takeBack",
+  "ClosingController.tick",
+];
+
+/** The routes whose requirement says so about itself, by controller and handler. */
+function declaring(says: (requirement: PermissionRequirement) => boolean): string[] {
   const reflector = new Reflector();
   return controllerRoutes()
     .filter((route) => {
-      const of = handlerOf(route);
-      return reflector.get<PermissionRequirement | undefined>(PERMISSION, of)?.[option] === true;
+      const requirement = reflector.get<PermissionRequirement | undefined>(
+        PERMISSION,
+        handlerOf(route),
+      );
+      return requirement !== undefined && says(requirement);
     })
     .map((route) => `${route.cls.name}.${route.handler}`)
     .sort();
@@ -143,10 +158,16 @@ function declaring(option: "acrossProjects" | "sided"): string[] {
 
 describe("routes that pass a grant that reaches only part of the records", () => {
   it("are, for the caller's own weddings, the ones known to narrow to them", () => {
-    expect(declaring("acrossProjects")).toEqual([...NARROWED].sort());
+    expect(declaring(({ acrossProjects }) => acrossProjects === true)).toEqual(
+      [...NARROWED].sort(),
+    );
   });
 
   it("are, for one side of a budget, the ones known to narrow to it", () => {
-    expect(declaring("sided")).toEqual([...SIDED].sort());
+    expect(declaring(({ sided }) => sided === true)).toEqual([...SIDED].sort());
+  });
+
+  it("are, for some of the subjects of a key, the ones known to ask again about their own", () => {
+    expect(declaring(({ subjects }) => subjects !== undefined)).toEqual(ABOUT_SOME);
   });
 });

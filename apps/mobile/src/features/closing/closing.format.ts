@@ -3,6 +3,7 @@ import {
   formatDay,
   indiaDay,
   shiftOf,
+  type ClosingList,
   type FinalAccount,
   type Money,
   type WeddingProjectStaffView,
@@ -38,6 +39,38 @@ export function closingLine(wedding: WeddingDays, today: string): string {
   if (isPastItsDays(wedding, today)) return "Start closing it once every function is over.";
   if (datesTentative) return "It opens the day after the wedding.";
   return `It opens the day after the wedding, ${formatDay(addDays(dateTo, 1))}.`;
+}
+
+/**
+ * The three cards under the page: closing it, how long its family reads it, and what comes after (Admin-Closing).
+ *
+ * @example
+ * closingDays({ closedOn: null, readUntil: "2027-05-14" })[1]; // { when: "Until 14 May 2027", … }
+ */
+export function closingDays({ closedOn, readUntil }: Pick<ClosingList, "closedOn" | "readUntil">) {
+  const done = {
+    when: `Closed on ${formatDay(closedOn ?? "")}`,
+    what: "Nobody can change anything on it any more.",
+  };
+  const ahead = {
+    when: "The day it’s settled",
+    what: "You close it. Nobody can change anything after this.",
+  };
+  return [
+    { key: "closing", ...(closedOn ? done : ahead) },
+    {
+      key: "reading",
+      when: `Until ${formatDay(readUntil)}`,
+      what: closedOn
+        ? "The family can still read and download everything."
+        : "Closed today, the family could still read and download everything.",
+    },
+    {
+      key: "after",
+      when: "After that",
+      what: "The family no longer opens it. Nothing is deleted before AMPM says so.",
+    },
+  ] as const;
 }
 
 export interface AccountChip {

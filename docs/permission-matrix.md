@@ -317,7 +317,7 @@ A hotel's documents library (the fact sheets, menus, beverage menus, floor plans
 
 | Resource | SA | SM | HT | PM | CD | VC | RG | HL | FA |
 |---|---|---|---|---|---|---|---|---|---|
-| Closure checklist items | CRU | — | — | CRU (a) | — | U vendor completion | — | U (a) departures, lost and found | U final accounts |
+| Closure checklist items | CRU | — | — | CRU (a) | — | RU (a) vendor completion | — | RU (a) departures, lost and found | RU final accounts |
 | Close the project | A | — | — | A (a) when the checklist is complete and final accounts are approved | — | — | — | — | — |
 | Archive the project after the window (Q23) | A | — | — | request only | — | — | — | — | — |
 | Approve a retention deletion proposed by the retention job (Q17) | A | — | — | — | — | — | — | — | — |
@@ -517,7 +517,7 @@ The System's three moves follow from what a person did, in the same change (D-33
 | answered, rejected or implemented | closed | The assigned staff member, PM (a), SA |
 
 ### Project closure checklist (SPEC §7 closure statuses)
-The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the required items of the `project_closure` checklist template. Each item is completed by the role in §5.15; the project closes per the wedding project table above.
+The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the eight items of a wedding's closing list (D-427). Each item is read and completed by the role in §5.15, and may be asked to stay open by the same; only a Super Admin allows that ("Exception to a check"), and never for the final account. The project closes per the wedding project table above.
 
 ### Hotel information request
 | From | To | Who |
@@ -899,3 +899,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 48. **Who has left** (TW-55, §5.11, D-424). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, Hospitality and the RSVP team on the wedding say that guests have left or never came, and take it back, from the wedding's first day on; the Project Manager reads it. On the list is whoever sleeps in one of the wedding's rooms or has a journey home, and still comes. Somebody whose last room was checked out has left too, unless AMPM knows a journey home that is still to come. The number to ring follows the right to read guests, and the room the right to read rooms.
 49. **Lost property** (TW-45, §5.11, §7, D-425). It stands behind the `wedding_day` switch. The Super Admin and Hospitality on the wedding write down what was found; they and the Project Manager change it, photograph it, and say whose it is, who took it back or what became of it; the RSVP team reads it. Whose it is can only be chosen from the guests by a reader of guests; anybody else is a typed name. A photo is the team's alone, through links of 15 minutes, and nothing of it is shown to a family or a guest.
 50. **The final account** (TW-84, §5.7, §7, D-426). It stands behind the `wedding_day` switch. Finance, the Super Admin and the Project Manager on the wedding read what was billed, paid, spent and left of it, all of it worked out from the invoices, the payments and the budget's costs, and prepare the account once the wedding is over. Finance or the Super Admin approves it, never whoever prepared it unless a setting allows it. Nobody else of the team reads it, and no figure of it but the family's own invoices and payments is in the closing statement, which its family can open once the account is approved.
+51. **The closing list** (TW-45, §5.15, §7, D-427). It stands behind the `wedding_day` switch. The Project Manager on the wedding and the Super Admin read and tick all eight items; Hospitality on the wedding reads and ticks departures and lost and found, the Vendor Coordinator on it the vendors' work (the cell said nothing of whose weddings; theirs, as everywhere else), and Finance the vendors' bills, the last invoice and the final account. Whoever reads some of them also reads how many of the eight are done, and nothing else of the others. An item can be ticked only while the records agree, by whoever may tick it, who may also ask to close without it; the Super Admin alone answers, and the final account can't be left out. The Project Manager or the Super Admin closes the wedding, which the server checks again at that moment. Custom roles can be given the rights to items; answering and closing stay with those two roles (§7).

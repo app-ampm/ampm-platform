@@ -47,6 +47,8 @@ export interface WeddingMove {
   readonly previousStatus?: WeddingProjectStatus | undefined;
   /** What the audit adds to the new status. */
   readonly said?: Record<string, unknown>;
+  /** What somebody hears whose role never makes this move, where it is neither of the two below (403). */
+  readonly forbidden?: string;
   readonly notice: WeddingMoveNotice;
 }
 
@@ -150,11 +152,10 @@ export class WeddingStatusService {
     if (!hasTransition(ENTITY, row.status, to, context)) throw errors.conflict(move.refusal);
     if (canTransition(toPolicyPrincipal(principal), ENTITY, row.status, to, context) === null) {
       const isEithers = canTransition(SUPER_ADMIN, ENTITY, row.status, to, context) !== null;
-      throw errors.forbidden(
-        isEithers
-          ? "Only the wedding's Project Manager or a Super Admin can do that"
-          : "Only the wedding's Project Manager can do that",
-      );
+      const whose = isEithers
+        ? "Only the wedding's Project Manager or a Super Admin can do that"
+        : "Only the wedding's Project Manager can do that";
+      throw errors.forbidden(move.forbidden ?? whose);
     }
     await move.check?.();
     const actorId = staffId(principal);

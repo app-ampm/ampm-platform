@@ -581,8 +581,8 @@ Actors: Project Manager (PM), Hospitality (HL), Vendor Coordinator (VC), Finance
 flowchart TD
     subgraph pm ["Project Manager (TW-45)"]
         p1("wedding_projects: closure")
-        p2["Closure checklist from template"]
-        p3{"All required items done or excepted?"}
+        p2["The closing list: eight items, made with the first tick (D-427)"]
+        p3{"All eight settled, or left open with a Super Admin's leave?"}
         p4("wedding_projects: closed")
         p5["Request client feedback (CP-40)"]
     end
@@ -591,7 +591,8 @@ flowchart TD
         i2["Lost and found: no logged or claimed items remain (HL)"]
         i3["Vendor completion: every active assignment confirmed (VC)"]
         i4["Final account: prepared by one person, approved by another (FA) (TW-84)"]
-        i5["Closure review: documents and records complete (PM)"]
+        i5["Suppliers paid and the last invoice sent (FA)"]
+        i6["Photos and film delivered, feedback asked for (PM)"]
     end
     subgraph sys ["System"]
         y1["Verify each item against data (data-model section 17)"]
@@ -604,6 +605,7 @@ flowchart TD
     p2 --> i3 --> y1
     p2 --> i4 --> y1
     p2 --> i5 --> y1
+    p2 --> i6 --> p3
     y1 --> p3
     p3 -->|yes| p4 --> y2 --> p5 --> y3 --> y4
     p3 -->|no| p2
@@ -611,7 +613,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); project closed (client members, with the access window date); feedback request (client); access ending reminder (client) | Closing with an exception requires an authorised user and a reason (SPEC §7). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
+| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); asked to close with something open (Super Admins), answered or taken back (whoever asked, PM); project closed (client members, with until when they read it; the team), opened again (the team, D-427); feedback request (client); access ending reminder (client) | Closing with an exception requires a Super Admin's yes with a reason (SPEC §7), and is never possible for the final account. A tick whose records changed since counts as open, at every reading and once more as the wedding closes (D-427). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
 
 Acceptance mapping: SPEC §12 "closure checks departure, lost-and-found, vendor completion and financial reconciliation".
 

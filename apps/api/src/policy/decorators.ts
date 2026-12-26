@@ -37,6 +37,11 @@ export interface PermissionRequirement {
    */
   readonly subject?: Subject | undefined;
   /**
+   * Records of several subjects on one route (the items of a closing list): a grant limited to any of these may pass.
+   * Declare it only when the handler asks for each record whether the caller has it (`mayOnClosing`).
+   */
+  readonly subjects?: readonly Subject[] | undefined;
+  /**
    * A grant limited to what hotels sell, or to what vendors do (the Hotel team's "RU hotel lines"), may pass
    * here. Declare it only when the handler narrows to the caller's own sides (`budgetReach`), so they reach
    * those lines and no others. A caller whose grant reaches every record passes without it.

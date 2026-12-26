@@ -32,6 +32,7 @@ import {
   type ReconciliationPolicy,
   type RetentionPolicy,
   type RoomReleasePolicy,
+  type ClosingPolicy,
   type DayPhonePolicy,
   type IncidentPolicy,
   type RosterPolicy,
@@ -98,6 +99,7 @@ export class ConfigService {
   get(key: "guests.tiers"): Promise<GuestTiers>;
   get(key: "guests.reminders"): Promise<GuestRemindersPolicy>;
   get(key: "rooms.release"): Promise<RoomReleasePolicy>;
+  get(key: "wedding_day.closing"): Promise<ClosingPolicy>;
   get(key: "wedding_day.roster"): Promise<RosterPolicy>;
   get(key: "wedding_day.incidents"): Promise<IncidentPolicy>;
   get(key: "wedding_day.phone"): Promise<DayPhonePolicy>;

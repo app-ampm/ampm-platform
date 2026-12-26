@@ -890,7 +890,7 @@ TABLES["wedding_projects"] = T(
     on_hold_client_message=F(visibility="CLIENT", validation="Only while status is on_hold", automation="Shown on the family's pages; cleared when the wedding is resumed"),
     status_before_hold=F(editor=SYS, visibility="INTERNAL", required="System", validation="Never on_hold or closed", automation="Set by a hold; the status a resume goes back to, then cleared"),
     archived_at=F(editor=SYS, visibility="INTERNAL"),
-    client_access_until=F(editor="SYS at closure (closed_at plus the configured window); SA override", required="System",
+    client_access_until=F(editor="SYS at closure: the end, in India, of the day so many months later as wedding_day.closing says (D-427)", required="System",
                           automation="Client memberships removed after this date (A-23)"),
     status=F(automation="closed requires the closure checklist complete and final accounts approved (permission-matrix §7)"),
 )
@@ -1733,7 +1733,7 @@ TABLES["checklists"] = T(
 TABLES["checklist_items"] = T(
     "From the template, or added", "PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15)", "INTERNAL",
     required=["checklist_id", "title", "is_required", "status"], assumptions="P-8 (Q10), D-401",
-    item_key=F(editor=SYS, validation="closing items only: what is checked against the data (data-model §17)"),
+    item_key=F(editor=SYS, validation="closing items only, one of core's closingKey, once on a list: what is checked against the data (data-model §17, D-427)"),
     title=F(validation="string, up to 160 characters"),
     is_required=F(automation="Only SA makes a required check optional or takes it away"),
     owner_user_id=F(validation="on the wedding's team, with a role that reads checks; not with owner_name"),
@@ -1748,7 +1748,7 @@ TABLES["checklist_items"] = T(
     exception_status=F(editor="PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it", automation="Per §7; allowed with time left, the check holds nothing up"),
     exception_reason=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
     exception_cover=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
-    exception_until=F(editor="Whoever asks; SA with the answer", validation="timestamp (UTC), in the future", required="With an exception"),
+    exception_until=F(editor="Whoever asks; SA with the answer", validation="timestamp (UTC), in the future; null for a closing item (D-427)", required="With an exception of a function's check"),
     exception_asked_by=F(editor=SYS),
     exception_asked_at=F(editor=SYS, required="With an exception"),
     exception_answer=F(editor="SA", validation="string, up to 1,000 characters", required="Once it is answered"),

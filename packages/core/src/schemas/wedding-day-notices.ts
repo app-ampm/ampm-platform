@@ -80,6 +80,24 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "incidents",
     "beside",
   ),
+  "closing.exception_asked": say(
+    "Somebody asks to close a wedding with something still open",
+    "Open it to read why, and what happens with it instead. Only a Super Admin can answer.",
+    "closing",
+    "beside",
+  ),
+  "closing.exception_answered": say(
+    "There is an answer about closing a wedding",
+    "Open it to read whether it can be closed with that still open.",
+    "closing",
+    "beside",
+  ),
+  "closing.exception_ended": say(
+    "Something is to settle again before a wedding is closed",
+    "A Super Admin took back that it could stay open.",
+    "closing",
+    "beside",
+  ),
   "final_account.prepared": say(
     "A final account waits for a yes",
     "Somebody added up what a wedding came to. Open it to look at the figures and approve it.",

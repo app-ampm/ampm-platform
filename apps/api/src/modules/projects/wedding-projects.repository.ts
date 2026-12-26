@@ -47,6 +47,8 @@ const WEDDING_SELECT = {
   onHoldReason: true,
   onHoldClientMessage: true,
   statusBeforeHold: true,
+  closedAt: true,
+  clientAccessUntil: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;
@@ -80,7 +82,9 @@ export type ClientWeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof 
 export type WeddingStanding = Pick<
   WeddingRow,
   "status" | "onHoldReason" | "onHoldClientMessage" | "statusBeforeHold"
->;
+> &
+  // Set as it closes and emptied as it opens again; every other move leaves them.
+  Partial<Pick<WeddingRow, "closedAt" | "clientAccessUntil">>;
 
 /** What an edit may set; the account, the code and the currency are not among them. */
 export type WeddingPatch = Pick<

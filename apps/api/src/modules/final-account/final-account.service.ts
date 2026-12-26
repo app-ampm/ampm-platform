@@ -27,7 +27,12 @@ import {
 import { FINAL_ACCOUNT } from "./final-account-keys.js";
 import { FinalAccountNotices } from "./final-account-notices.js";
 import { FinalAccountRepository, type FinalAccountStand } from "./final-account.repository.js";
-import { hasMoved, toFinalAccount } from "./final-account.view.js";
+import {
+  hasMoved,
+  toFinalAccount,
+  waitsFor,
+  type AccountForClosing,
+} from "./final-account.view.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -106,6 +111,15 @@ export class FinalAccounts {
 
   async standing(projectId: string): Promise<FinalAccountStatus> {
     return (await this.accounts.find(projectId))?.status ?? "draft";
+  }
+
+  /** What closing the wedding asks of its money (D-427): what is unpaid or has no invoice, and what the account waits for. */
+  async forClosing(projectId: string): Promise<AccountForClosing> {
+    const [row, figures] = await Promise.all([
+      this.accounts.find(projectId),
+      this.figures.of(projectId),
+    ]);
+    return { ...figures, waitsFor: waitsFor(row, figures) };
   }
 
   private async read(projectId: string): Promise<FinalAccount> {

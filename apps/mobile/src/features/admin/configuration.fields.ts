@@ -4,6 +4,7 @@ import type { ConfigEditField } from "./configuration-field";
 import { FEATURE_FLAGS } from "./configuration-features.fields";
 import {
   GUEST_REMINDERS,
+  FAMILY_READS,
   INCIDENT_MINUTES,
   RETENTION_PERIODS,
   ROOM_RELEASE,
@@ -247,6 +248,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "wedding_day.roster": ROSTER_LIMIT,
   "wedding_day.incidents": INCIDENT_MINUTES,
   "wedding_day.phone": PHONE_DAYS,
+  "wedding_day.closing": FAMILY_READS,
   "retention.periods": RETENTION_PERIODS,
   "vendors.availability": [
     {

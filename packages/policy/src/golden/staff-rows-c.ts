@@ -153,9 +153,9 @@ export const STAFF_ROWS_5_11_TO_5_15: readonly GoldenRow[] = [
   row(320, "5.15", "Closure checklist items", {
     SA: "CRU",
     PM: assigned("CRU"),
-    VC: all("U", { subjects: ["vendor_completion"] }),
-    HL: assigned("U", { subjects: ["departures", "lost_and_found"] }),
-    FA: all("U", { subjects: ["final_accounts"] }),
+    VC: assigned("RU", { subjects: ["vendor_completion"] }),
+    HL: assigned("RU", { subjects: ["departures", "lost_and_found"] }),
+    FA: all("RU", { subjects: ["final_accounts"] }),
   }),
   row(321, "5.15", "Close the project", {
     SA: "A",

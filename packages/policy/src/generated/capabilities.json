@@ -1925,6 +1925,27 @@
     ]
   },
   {
+    "id": "closure.closure_checklist_items.read:all#subject:final_accounts",
+    "module": "closure",
+    "resource": "closure_checklist_items",
+    "action": "read",
+    "scope": "all",
+    "conditions": [
+      {
+        "kind": "subject",
+        "anyOf": [
+          "final_accounts"
+        ]
+      }
+    ],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Closure checklist items",
+    "sourceRoles": [
+      "FA"
+    ]
+  },
+  {
     "id": "closure.closure_checklist_items.read:assigned",
     "module": "closure",
     "resource": "closure_checklist_items",
@@ -1936,6 +1957,49 @@
     "label": "Read — Closure checklist items (assigned)",
     "sourceRoles": [
       "PM"
+    ]
+  },
+  {
+    "id": "closure.closure_checklist_items.read:assigned#subject:departures+lost_and_found",
+    "module": "closure",
+    "resource": "closure_checklist_items",
+    "action": "read",
+    "scope": "assigned",
+    "conditions": [
+      {
+        "kind": "subject",
+        "anyOf": [
+          "departures",
+          "lost_and_found"
+        ]
+      }
+    ],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Closure checklist items (assigned)",
+    "sourceRoles": [
+      "HL"
+    ]
+  },
+  {
+    "id": "closure.closure_checklist_items.read:assigned#subject:vendor_completion",
+    "module": "closure",
+    "resource": "closure_checklist_items",
+    "action": "read",
+    "scope": "assigned",
+    "conditions": [
+      {
+        "kind": "subject",
+        "anyOf": [
+          "vendor_completion"
+        ]
+      }
+    ],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Closure checklist items (assigned)",
+    "sourceRoles": [
+      "VC"
     ]
   },
   {
@@ -1974,27 +2038,6 @@
     ]
   },
   {
-    "id": "closure.closure_checklist_items.update:all#subject:vendor_completion",
-    "module": "closure",
-    "resource": "closure_checklist_items",
-    "action": "update",
-    "scope": "all",
-    "conditions": [
-      {
-        "kind": "subject",
-        "anyOf": [
-          "vendor_completion"
-        ]
-      }
-    ],
-    "isStaffOnly": true,
-    "isEscalationLocked": false,
-    "label": "Update — Closure checklist items",
-    "sourceRoles": [
-      "VC"
-    ]
-  },
-  {
     "id": "closure.closure_checklist_items.update:assigned",
     "module": "closure",
     "resource": "closure_checklist_items",
@@ -2028,6 +2071,27 @@
     "label": "Update — Closure checklist items (assigned)",
     "sourceRoles": [
       "HL"
+    ]
+  },
+  {
+    "id": "closure.closure_checklist_items.update:assigned#subject:vendor_completion",
+    "module": "closure",
+    "resource": "closure_checklist_items",
+    "action": "update",
+    "scope": "assigned",
+    "conditions": [
+      {
+        "kind": "subject",
+        "anyOf": [
+          "vendor_completion"
+        ]
+      }
+    ],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Update — Closure checklist items (assigned)",
+    "sourceRoles": [
+      "VC"
     ]
   },
   {

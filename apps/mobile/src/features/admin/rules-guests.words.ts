@@ -103,4 +103,12 @@ export const DAY_RULES: readonly RuleWords[] = [
     note: "While they use it. After 12 hours without, or in a browser after 12 hours, they sign in again",
     show: count("hour", "hours"),
   },
+  {
+    group: "day",
+    setting: "wedding_day.closing",
+    path: "readMonths",
+    name: "A family reads its closed wedding for",
+    note: "Counted from the day it is closed. Nothing is deleted when they are over",
+    show: count("month", "months"),
+  },
 ];

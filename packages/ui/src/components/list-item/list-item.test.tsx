@@ -72,6 +72,17 @@ describe("ListItem", () => {
     expect(trailing()).toContain("self-start");
   });
 
+  it("gives a subtitle that names what is waited for four lines instead of two", async () => {
+    const words = "Meera, Rohan, Savitri and Aarush Kapoor haven’t left yet";
+    const row = (subtitleLines?: 4) => (
+      <ListItem title="Every guest has left" subtitle={words} subtitleLines={subtitleLines} />
+    );
+    const { rerender } = await renderWithProviders(row());
+    expect(screen.getByText(words).props.numberOfLines).toBe(2);
+    await rerender(row(4));
+    expect(screen.getByText(words).props.numberOfLines).toBe(4);
+  });
+
   it("puts a footer under the text, inside the text block", async () => {
     await renderWithProviders(
       <ListItem
