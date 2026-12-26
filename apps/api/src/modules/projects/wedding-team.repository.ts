@@ -16,6 +16,7 @@ export interface TeamSeat {
   readonly projectId: string;
   readonly id: string;
   readonly name: string;
+  readonly phone: string | null;
   readonly isLead: boolean;
 }
 
@@ -102,7 +103,11 @@ export class WeddingTeamRepository {
         user: { ...live, userType: "staff" },
       },
       orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
-      select: { projectId: true, projectRole: true, user: { select: { id: true, name: true } } },
+      select: {
+        projectId: true,
+        projectRole: true,
+        user: { select: { id: true, name: true, phone: true } },
+      },
     });
     const seats = members.map(({ projectId, projectRole, user }) => ({
       projectId,

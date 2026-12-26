@@ -114,6 +114,17 @@ describe("ruleGroups", () => {
     expect(draft("0").value).toBeUndefined();
   });
 
+  it("says after how long a serious incident goes up (D-411)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.incidents"].default;
+    expect(valueOf("wedding_day.incidents", value, "criticalMinutes")).toBe("15 minutes");
+    expect(valueOf("wedding_day.incidents", value, "highMinutes")).toBe("15 minutes");
+    const draft = { criticalMinutes: "5", highMinutes: "0" };
+    expect(validateConfigDraft("wedding_day.incidents", draft).value).toBeUndefined();
+    expect(
+      validateConfigDraft("wedding_day.incidents", { ...draft, highMinutes: "20" }).value,
+    ).toEqual({ criticalMinutes: 5, highMinutes: 20 });
+  });
+
   it("says how long a day on the roster may be before it warns (D-409)", () => {
     const value = CONFIG_REGISTRY["wedding_day.roster"].default;
     expect(valueOf("wedding_day.roster", value, "longestDayHours")).toBe("12 hours");

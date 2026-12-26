@@ -91,6 +91,25 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     feature: WEDDING_DAY_FEATURE,
   },
   {
+    key: "incidents",
+    audiences: ["staff"],
+    label: "Incidents at a wedding",
+    description:
+      "When something needs fixing at a wedding you run, when one is given to you, when one goes up to the Super Admins, and when there is news of one you reported or have.",
+    eventTypes: [
+      "incidents.reported",
+      "incidents.serious",
+      "incidents.given",
+      "incidents.went_up",
+      "incidents.said",
+      "incidents.fixed",
+      "incidents.reopened",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
+  },
+  {
     key: "tasks",
     audiences: ["staff"],
     label: "Tasks",

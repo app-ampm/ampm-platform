@@ -38,4 +38,46 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "roster",
     "beside",
   ),
+  "incidents.reported": say(
+    "Something needs fixing at a wedding",
+    "Open the incident to see what it is, and who has it.",
+    "incidents",
+    "none",
+  ),
+  "incidents.serious": say(
+    "Something serious at a wedding",
+    "Open the incident now. It says what happened, who has it and whom to call.",
+    "incidents",
+    "beside",
+  ),
+  "incidents.given": say(
+    "An incident is yours to see to",
+    "Open it to see what happened, and say when you are on it.",
+    "incidents",
+    "beside",
+  ),
+  "incidents.went_up": say(
+    "An incident needs you",
+    "It went up to the Super Admins. Open it now to give it to somebody, or to call whoever reported it.",
+    "incidents",
+    "beside",
+  ),
+  "incidents.said": say(
+    "There is news of an incident",
+    "Somebody wrote about one you reported, or have.",
+    "incidents",
+    "none",
+  ),
+  "incidents.fixed": say(
+    "An incident is fixed",
+    "Open it to read what fixed it. Whoever runs the wedding can close it.",
+    "incidents",
+    "none",
+  ),
+  "incidents.reopened": say(
+    "An incident is back",
+    "It was fixed and isn’t any more. Open it to see what happened.",
+    "incidents",
+    "beside",
+  ),
 };

@@ -12351,7 +12351,9 @@
     {
       "entity": "incident",
       "from": [
-        "open"
+        "open",
+        "in_progress",
+        "escalated"
       ],
       "to": [
         "assigned"
@@ -12381,15 +12383,29 @@
     {
       "entity": "incident",
       "from": [
-        "assigned"
+        "assigned",
+        "escalated"
       ],
       "to": [
         "in_progress"
       ],
       "restore": false,
       "kind": null,
-      "who": "The assignee",
-      "roles": [],
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
       "client": false,
       "system": false,
       "actors": [
@@ -12409,11 +12425,19 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "The assignee, PM (a), or System per the escalation rules",
+      "who": "The assignee, PM (a), HL (a), SA, or System per the escalation rules",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12426,6 +12450,8 @@
     {
       "entity": "incident",
       "from": [
+        "open",
+        "assigned",
         "in_progress",
         "escalated"
       ],
@@ -12434,11 +12460,19 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "The assignee, PM (a); a critical incident requires resolution notes",
+      "who": "The assignee, PM (a), HL (a), SA; a critical incident requires resolution notes",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12462,6 +12496,70 @@
       "roles": [
         {
           "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "incident",
+      "from": [
+        "resolved",
+        "closed"
+      ],
+      "to": [
+        "assigned"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "incident",
+      "from": [
+        "resolved",
+        "closed"
+      ],
+      "to": [
+        "open"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
           "assigned": true
         },
         {

@@ -471,11 +471,13 @@ The System's three moves follow from what a person did, in the same change (D-33
 ### Incident
 | From | To | Who |
 |---|---|---|
-| open | assigned | PM (a), HL (a), SA |
-| assigned | in_progress | The assignee |
-| any open state | escalated | The assignee, PM (a), or System per the escalation rules |
-| in_progress or escalated | resolved | The assignee, PM (a); a critical incident requires resolution notes |
+| open, in_progress or escalated | assigned | PM (a), HL (a), SA |
+| assigned or escalated | in_progress | The assignee, PM (a), HL (a), SA |
+| any open state | escalated | The assignee, PM (a), HL (a), SA, or System per the escalation rules |
+| open, assigned, in_progress or escalated | resolved | The assignee, PM (a), HL (a), SA; a critical incident requires resolution notes |
 | resolved | closed | PM (a), SA |
+| resolved or closed | assigned | The assignee, PM (a), HL (a), SA |
+| resolved or closed | open | PM (a), HL (a), SA |
 
 ### Task
 | From | To | Who |
@@ -758,7 +760,7 @@ Mapped from SPEC §8. The system acts without a user but every change is still w
 | Daily, `remindDaysBefore` days (configuration `rooms.release`) before rooms go back to a hotel, for those it holds or has signed for | Tell whoever runs the wedding and the Hotel team, once for each day they go back on, all of a wedding's rooms together (D-382) |
 | Every 5 minutes, for people in a room who no longer come; and when somebody else changes a room that was confirmed | Tell the Hospitality members of that wedding, else whoever runs it: once for each person who drops out, and at most hourly for changes (D-383). Transfers join when they are built |
 | Whenever a dashboard is read | Surface overdue tasks, unpaid milestones and unconfirmed vendors on the team's home and on the wedding, worked out as they are read, with no job (D-340, note 24). Checks of a function past their time join them while the wedding day is on (D-401) |
-| Critical incident unassigned beyond the configured minutes | Escalate per the configured chain and notify |
+| Every minute, for a high or critical incident nobody has for longer than configuration `wedding_day.incidents` | Take it up to the Super Admins, once, and tell them and whoever runs the wedding (D-411) |
 | Any notification sent | Log recipient, channel, timestamp and delivery status |
 | Subscription reaches `ends_at` minus notice period, then `ends_at` | Move to expiring, then expired; notify Sales and the client; remove subscription modules only |
 | Project closed plus three months (Q23) | Propose archiving to SA; on approval set client memberships to removed; keep every record |
@@ -860,3 +862,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 40. **Who performs, and what a stage needs** (TW-64, D-405). They stand behind the `wedding_day` switch, with the rows of §5.8. The Super Admin, the Vendor Coordinator and whoever runs the wedding add an act, change it and move it; Hospitality adds, changes and moves things and reads the acts. Creative reads both. An act and a thing are taken away by whoever may delete them, the Super Admin; the others call an act off, or say that a thing was struck. What an act is paid is read and written by routes of its own with its own permission, and no other answer, notice or history line of the wedding carries it. A thing ticks the check it is linked to with the right its mover has to mark checks. No family reads any of it: what a family sees of an act is what the programme says.
 41. **The run of show** (TW-73, §5.6, D-407). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding write the sheet, take cues from the function's programme, move what is still to come, and send the sheet to the crew; the Super Admin and the Project Manager take a cue off, while Hospitality skips one. A Vendor Coordinator reads and changes the cues that stand for a vendor, and gives none of them away from its vendor. Creative and the RSVP team are given the version last sent until the function is live, and the live sheet from then on. Whoever calls a cue says where it is, whatever their role, and so does everyone who may change it. Whoever reads it prints it, and the paper holds what the page shows them. No answer, file or notice to a family or a guest carries a cue, or says that there is a run of show.
 42. **Who is where, and when** (TW-72, §5.13, D-409). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding put somebody of its team on a shift, change it, take them off and send everyone their times. They read all of it, and of somebody's times at another wedding only when they are, never which one. Creative, the Vendor Coordinator and the RSVP team read their own shifts, once these have been sent; Sales, the Hotel team and Finance have none. Nobody deletes a shift: it is taken off by its status, and one nobody was told of is gone from the page. Whoever is on a shift says when they come and go, and so does whoever writes the roster. Two shifts at once and a day over the limit of configuration `wedding_day.roster` are warned of and stop nothing.
+43. **What goes wrong, and who sees to it** (TW-75, §5.13, §7, D-411). It stands behind the `wedding_day` switch. Everybody on the wedding whose role reads incidents reads all of them, reports one, says at once who sees to it, and writes about any. Whoever runs it (the Project Manager, Hospitality, a Super Admin) changes what one says, gives it to somebody and shows it to the family. An incident is given to one of the wedding's people, to a Super Admin, or to a name with a number; for a name, whoever runs the wedding says how it goes. Whoever has one says that they are on it, when they look again, that it goes up, that it is fixed and that it is back; they change nothing else. Only the Project Manager and a Super Admin close one. A high or critical one that is nobody's for longer than configuration `wedding_day.incidents` goes up by itself. The family reads the title and whether it is fixed, for each one that somebody shows them, until it is closed. The phones of the wedding's people and of the Super Admins are sent with the page, to those who read it.

@@ -1007,25 +1007,25 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** Report an incident with severity high from TW-76; PM assigns it.
 - **Expected.** Status `open` then `assigned`; assignee notified; the incident appears on TW-76 with its timer; the client sees nothing.
-- **References.** Flow 9; TW-75, TW-76.
+- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`.
 
 #### AC-14.2 Critical incidents escalate automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Steps.** Report a critical incident; leave it unassigned; advance the clock past the configured minutes; run the escalation job.
-- **Expected.** Status `escalated`; `escalated_to_user_id` per the configured chain; notifications to the chain and the project lead; a second run does not re-escalate.
-- **References.** Permission-matrix §8; TW-95.
+- **Expected.** Status `escalated`; every Super Admin and whoever runs the wedding are told; a second run does not re-escalate. The same for a high one after its own minutes; a low or medium one never goes up by itself.
+- **References.** Permission-matrix §8; TW-95; D-411. Automated in `apps/api/test/incidents-going-up.e2e-spec.ts`.
 
 #### AC-14.3 Critical resolution requires notes
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Resolve a critical incident without notes; then with notes; close it.
-- **Expected.** 400 naming `resolution_notes`; then `resolved` with `resolved_at`; `closed` by PM (a); audit on each transition.
-- **References.** SPEC §7; permission-matrix §7 incident.
+- **Expected.** 400 naming the words on what fixed it (`text`); then `resolved` with `resolved_at`; `closed` by PM (a); audit on each transition.
+- **References.** SPEC §7; permission-matrix §7 incident; D-411. Automated in `apps/api/test/incidents.e2e-spec.ts`.
 
 #### AC-14.4 Client visibility is off by default
 - **Type and priority.** Schema assertion, P1, Phase 4, automated.
 - **Steps.** Fetch client routes with an open incident; set `client_visible` true; fetch again.
 - **Expected.** Nothing first; then title and status only, never description or notes.
-- **References.** Permission-matrix §4; TW-75.
+- **References.** Permission-matrix §4; TW-75; D-411. Automated in `apps/api/test/incidents-going-up.e2e-spec.ts`.
 
 #### AC-14.5 Offline incident report
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).

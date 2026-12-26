@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type DayPerson } from "@ampm/core";
+import { errors, type DayContact, type DayPerson } from "@ampm/core";
 
 import { PrincipalService } from "../../policy/principal.service.js";
 import { WeddingRecords } from "./wedding-records.service.js";
@@ -23,11 +23,18 @@ export class TeamReaders {
    * await readers.on(projectId, "vendors.production_items.read"); // [{ id, name: "Zoya Khan" }]
    */
   async on(projectId: string, key: string): Promise<DayPerson[]> {
+    return (await this.withPhones(projectId, key)).map(({ id, name }) => ({ id, name }));
+  }
+
+  /** The same, with the number to call each of them on. */
+  async withPhones(projectId: string, key: string): Promise<DayContact[]> {
     const seats = await this.records.teamsOf([projectId]);
     const ids = seats.map(({ id }) => id);
     const holders = await this.principals.staffHoldingAnywhere(key, ids);
     const reading = new Set(holders.map(({ id }) => id));
-    return seats.filter(({ id }) => reading.has(id)).map(({ id, name }) => ({ id, name }));
+    return seats
+      .filter(({ id }) => reading.has(id))
+      .map(({ id, name, phone }) => ({ id, name, phone }));
   }
 
   /** Refuses, on its field, somebody who could not open what they are given. */

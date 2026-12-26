@@ -55,4 +55,20 @@ export const DAY_RULES: readonly RuleWords[] = [
     note: "Hours worked, without the breaks. The roster warns and stops nothing",
     show: count("hour", "hours"),
   },
+  {
+    group: "day",
+    setting: "wedding_day.incidents",
+    path: "criticalMinutes",
+    name: "A critical incident nobody has goes up after",
+    note: "Every Super Admin is told",
+    show: count("minute", "minutes"),
+  },
+  {
+    group: "day",
+    setting: "wedding_day.incidents",
+    path: "highMinutes",
+    name: "A high incident nobody has goes up after",
+    note: "Every Super Admin is told. Low and medium ones stay with the wedding’s team",
+    show: count("minute", "minutes"),
+  },
 ];

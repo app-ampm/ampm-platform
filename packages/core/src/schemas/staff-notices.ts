@@ -250,6 +250,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   travel: (id) => (id ? `/guests/travel?wedding=${id}` : "/guests/travel"),
   runOfShow: (id) => (id ? `/weddings/${id}/run-of-show` : "/weddings"),
   roster: (id) => (id ? `/weddings/${id}/roster` : "/weddings"),
+  incidents: (id) => (id ? `/weddings/${id}/incidents` : "/weddings"),
   readiness: (id) => (id ? `/weddings/${id}/readiness` : "/weddings"),
   files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
   guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),

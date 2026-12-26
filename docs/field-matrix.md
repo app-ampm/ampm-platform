@@ -32,14 +32,14 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
-| M — Tasks, staffing and incidents | 5 | 52 | 22 | 0 | 17 |
+| M — Tasks, staffing and incidents | 6 | 64 | 25 | 0 | 29 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **141** | **1577** | **604** | **636** | **160** |
+| **Total** | **142** | **1589** | **607** | **636** | **172** |
 
-Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 51, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2410,27 +2410,46 @@ Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA · De
 
 ### `incidents`
 
-Created at stage: **Live** · Default editor: Reporter; assignee; PM (a); HL (a); SA · Default visibility: RESTRICTED-NOTES; title and status CLIENT when client_visible · Assumptions: SPEC §7 critical rule
+Created at stage: **Live** · Default editor: Reporter; assignee; PM (a); HL (a); SA · Default visibility: RESTRICTED-NOTES; title and status CLIENT when client_visible · Assumptions: SPEC §7 critical rule · Whoever reads incidents may report one; whoever runs the wedding changes it (D-411)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
 | `project_id` (FK) | references wedding_projects |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `function_id` (FK) | a function of the same wedding; none for one at no function |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
 | `reported_by` (FK) | references users |  | SYS (acting user) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `reported_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
+| `reported_at` | timestamp (UTC); never later than when it is sent |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `description` | text, up to 10,000 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `severity` | one of the listed options | low, medium, high, critical | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | critical starts the escalation timer (permission-matrix §8) |
-| `category` | string, up to 255 characters; guest, vendor, venue, safety, transport, other |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
-| `status` | one of the listed options | open, assigned, in_progress, escalated, resolved, closed | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | Per §7; resolved requires resolution_notes when critical |
-| `assigned_user_id` (FK) | references users |  | PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Assignee notified |
-| `escalated_to_user_id` (FK) | references users |  | SYS per escalation rules; PM (a) | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
-| `escalated_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
-| `resolved_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `description` | text, up to 10,000 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `severity` | one of the listed options | low, medium, high, critical | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | high and critical go up by themselves when nobody has them (configuration wedding_day.incidents) |
+| `category` | one of guest, vendor, venue, safety, transport, other |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
+| `status` | one of the listed options | open, assigned, in_progress, escalated, resolved, closed | Per permission-matrix §7; SYS for going up by itself | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | resolved requires resolution_notes when critical |
+| `open_since` | timestamp (UTC); since when it is nobody's, by the server's clock |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | When the server heard of it, or when it came back with nobody on it |
+| `assigned_user_id` (FK) | on the wedding's team with a role that reads incidents, or a Super Admin |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Assignee notified |
+| `assigned_name` | for somebody who is not AMPM's; never with an assigned user |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `assigned_phone` | only beside a name |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `next_check_at` | timestamp (UTC); nullable; when whoever has it looks again |  | PM (a); HL (a); SA; the assignee | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | Empty again once it is fixed |
+| `escalated_at` | timestamp (UTC) |  | SYS from the move to escalated | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `resolved_at` | timestamp (UTC) |  | SYS from the move to resolved | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `resolved_by` (FK) | references users |  | SYS from the move to resolved | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
 | `resolution_notes` | text, up to 10,000 characters; required before resolved when severity is critical (SPEC section 7) |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Before status resolved when severity is critical | — |
-| `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
-| `client_visible` | true or false; default false |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `closed_at` | timestamp (UTC) |  | SYS from the move to closed | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `client_visible` | true or false; default false |  | PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `version` | integer, 0 or more |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Counts up with each change; a phone that saw an older one is refused |
+
+### `incident_updates`
+
+Created at stage: **Live** · Default editor: SYS with each step; anybody who reads incidents for a note · Default visibility: RESTRICTED-NOTES · Assumptions: SPEC §7 critical rule · Written once and never changed (D-411)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-NOTES | System | — |
+| `incident_id` (FK) | references see data model |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | At creation | — |
+| `kind` | one of reported, given, started, went_up, note, fixed, closed, reopened | reported, given, started, went_up, note, fixed, closed, reopened | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | At creation | — |
+| `happened_at` | timestamp (UTC); never later than when it is sent |  | SYS (when the action happens) | RESTRICTED-NOTES | At creation | — |
+| `author_user_id` (FK) | references users; null for the system |  | SYS | RESTRICTED-NOTES | System | Empty for what the system did |
+| `to_name` | string, up to 255 characters; whom it was given to |  | SYS | RESTRICTED-NOTES | Optional | The name it was given to, as it was then |
+| `body` | text, up to 10,000 characters; what was written, or what fixed it |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | For a note, and for the fix of a critical one | — |
 
 ---
 

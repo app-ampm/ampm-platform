@@ -42,6 +42,26 @@ export const ROOM_RELEASE: readonly ConfigEditField[] = [
   },
 ];
 
+/** When a serious incident nobody has goes up to the Super Admins (D-411). */
+export const INCIDENT_MINUTES: readonly ConfigEditField[] = [
+  {
+    path: "criticalMinutes",
+    label: "A critical one, in minutes",
+    kind: "int",
+    min: 1,
+    max: 240,
+    help: "Danger to people or to the function. Counted from when it reaches us.",
+  },
+  {
+    path: "highMinutes",
+    label: "A high one, in minutes",
+    kind: "int",
+    min: 1,
+    max: 240,
+    help: "Low and medium ones never go up by themselves.",
+  },
+];
+
 /** How the roster of a wedding warns (D-409). */
 export const ROSTER_LIMIT: readonly ConfigEditField[] = [
   {

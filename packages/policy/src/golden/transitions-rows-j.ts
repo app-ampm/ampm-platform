@@ -1,7 +1,7 @@
 import type { GoldenTransition } from "./transitions-types";
 
 /*
- * Golden table of §7, from line 678 of docs/permission-matrix.md, written by hand from the document, line by line
+ * Golden table of §7, from line 680 of docs/permission-matrix.md, written by hand from the document, line by line
  * (src/transitions-rows.golden.test.ts): the records of the wedding day and of closing a wedding (phase 4).
  */
 
@@ -17,34 +17,34 @@ const WHO_THINGS = ["PM (a)", "VC", "HL (a)", "SA"] as const;
  * The rows of §7 phase 4 added, in the document's order.
  *
  * @example
- * TRANSITIONS_OF_THE_DAY.find((row) => row.line === 681)?.movers; // ["PM (a)", "HL (a)", "SA"]
+ * TRANSITIONS_OF_THE_DAY.find((row) => row.line === 683)?.movers; // ["PM (a)", "HL (a)", "SA"]
  */
 export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
   // Readiness check
   {
-    line: 678,
+    line: 680,
     entity: "readiness_check",
     from: ["pending", "blocked"],
     to: ["done"],
     movers: WHO_CHECK,
   },
-  { line: 679, entity: "readiness_check", from: ["pending"], to: ["blocked"], movers: WHO_CHECK },
+  { line: 681, entity: "readiness_check", from: ["pending"], to: ["blocked"], movers: WHO_CHECK },
   {
-    line: 680,
+    line: 682,
     entity: "readiness_check",
     from: ["blocked", "done"],
     to: ["pending"],
     movers: WHO_CHECK,
   },
   {
-    line: 681,
+    line: 683,
     entity: "readiness_check",
     from: ["pending", "blocked", "done"],
     to: ["not_applicable"],
     movers: WHO_RUNS_IT,
   },
   {
-    line: 682,
+    line: 684,
     entity: "readiness_check",
     from: ["not_applicable"],
     to: ["pending"],
@@ -52,22 +52,22 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
   },
   // Exception to a check
   {
-    line: 689,
+    line: 691,
     entity: "check_exception",
     from: ["none", "refused", "ended"],
     to: ["asked"],
     movers: WHO_CHECK,
   },
-  { line: 690, entity: "check_exception", from: ["asked"], to: ["none"], movers: WHO_CHECK },
+  { line: 692, entity: "check_exception", from: ["asked"], to: ["none"], movers: WHO_CHECK },
   {
-    line: 691,
+    line: 693,
     entity: "check_exception",
     from: ["asked"],
     to: ["allowed", "refused"],
     movers: ["SA"],
   },
   {
-    line: 692,
+    line: 694,
     entity: "check_exception",
     from: ["allowed"],
     to: ["ended"],
@@ -75,7 +75,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     system: true,
   },
   {
-    line: 693,
+    line: 695,
     entity: "check_exception",
     from: ["allowed", "refused", "ended"],
     to: ["none"],
@@ -83,35 +83,35 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
   },
   // Artist booking
   {
-    line: 700,
+    line: 702,
     entity: "artist_booking",
     from: ["enquiry"],
     to: ["held", "confirmed", "performed", "cancelled"],
     movers: WHO_ACTS,
   },
   {
-    line: 701,
+    line: 703,
     entity: "artist_booking",
     from: ["held"],
     to: ["enquiry", "confirmed", "performed", "cancelled"],
     movers: WHO_ACTS,
   },
   {
-    line: 702,
+    line: 704,
     entity: "artist_booking",
     from: ["confirmed"],
     to: ["enquiry", "held", "performed", "cancelled"],
     movers: WHO_ACTS,
   },
   {
-    line: 703,
+    line: 705,
     entity: "artist_booking",
     from: ["performed"],
     to: ["enquiry", "held", "confirmed", "cancelled"],
     movers: WHO_ACTS,
   },
   {
-    line: 704,
+    line: 706,
     entity: "artist_booking",
     from: ["cancelled"],
     to: ["enquiry", "held", "confirmed", "performed"],
@@ -119,42 +119,42 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
   },
   // Production item
   {
-    line: 711,
+    line: 713,
     entity: "production_item",
     from: ["planned"],
     to: ["ordered", "delivered", "installed", "tested", "struck"],
     movers: WHO_THINGS,
   },
   {
-    line: 712,
+    line: 714,
     entity: "production_item",
     from: ["ordered"],
     to: ["planned", "delivered", "installed", "tested", "struck"],
     movers: WHO_THINGS,
   },
   {
-    line: 713,
+    line: 715,
     entity: "production_item",
     from: ["delivered"],
     to: ["planned", "ordered", "installed", "tested", "struck"],
     movers: WHO_THINGS,
   },
   {
-    line: 714,
+    line: 716,
     entity: "production_item",
     from: ["installed"],
     to: ["planned", "ordered", "delivered", "tested", "struck"],
     movers: WHO_THINGS,
   },
   {
-    line: 715,
+    line: 717,
     entity: "production_item",
     from: ["tested"],
     to: ["planned", "ordered", "delivered", "installed", "struck"],
     movers: WHO_THINGS,
   },
   {
-    line: 716,
+    line: 718,
     entity: "production_item",
     from: ["struck"],
     to: ["planned", "ordered", "delivered", "installed", "tested"],
@@ -162,7 +162,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
   },
   // Run-of-show cue
   {
-    line: 723,
+    line: 725,
     entity: "run_show_item",
     from: ["pending"],
     to: ["in_progress", "done", "skipped"],
@@ -170,7 +170,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 724,
+    line: 726,
     entity: "run_show_item",
     from: ["in_progress"],
     to: ["pending", "done", "skipped"],
@@ -178,7 +178,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 725,
+    line: 727,
     entity: "run_show_item",
     from: ["done"],
     to: ["pending", "in_progress", "skipped"],
@@ -186,7 +186,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 726,
+    line: 728,
     entity: "run_show_item",
     from: ["skipped"],
     to: ["pending", "in_progress", "done"],
@@ -194,10 +194,10 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   // Shift
-  { line: 733, entity: "staff_assignment", from: ["planned"], to: ["confirmed"], system: true },
-  { line: 734, entity: "staff_assignment", from: ["confirmed"], to: ["planned"], system: true },
+  { line: 735, entity: "staff_assignment", from: ["planned"], to: ["confirmed"], system: true },
+  { line: 736, entity: "staff_assignment", from: ["confirmed"], to: ["planned"], system: true },
   {
-    line: 735,
+    line: 737,
     entity: "staff_assignment",
     from: ["planned", "confirmed"],
     to: ["on_duty"],
@@ -205,7 +205,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 736,
+    line: 738,
     entity: "staff_assignment",
     from: ["on_duty"],
     to: ["off_duty"],
@@ -213,7 +213,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 737,
+    line: 739,
     entity: "staff_assignment",
     from: ["on_duty"],
     to: ["confirmed"],
@@ -221,7 +221,7 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 738,
+    line: 740,
     entity: "staff_assignment",
     from: ["off_duty"],
     to: ["on_duty"],
@@ -229,14 +229,14 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 739,
+    line: 741,
     entity: "staff_assignment",
     from: ["planned", "confirmed"],
     to: ["cancelled"],
     movers: WHO_RUNS_IT,
   },
   {
-    line: 740,
+    line: 742,
     entity: "staff_assignment",
     from: ["cancelled"],
     to: ["planned"],

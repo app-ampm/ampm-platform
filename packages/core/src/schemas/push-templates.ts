@@ -153,6 +153,16 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Open the checks to read it.",
   ),
   "run_of_show.sent": push("There is a new run of show", "Open it to see what is new."),
+  "incidents.reported": push(
+    "Something needs fixing at a wedding",
+    "Open the incident to see what it is.",
+  ),
+  "incidents.serious": push("Something serious at a wedding", "Open the incident now."),
+  "incidents.given": push("An incident is yours to see to", "Open it and say when you are on it."),
+  "incidents.went_up": push("An incident needs you", "It went up to the Super Admins."),
+  "incidents.said": push("There is news of an incident", "Open it to read it."),
+  "incidents.fixed": push("An incident is fixed", "Open it to read what fixed it."),
+  "incidents.reopened": push("An incident is back", "It was fixed and isn’t any more."),
   "roster.sent": push("Your times at a wedding", "Open them to see when you are needed."),
   "readiness.exception_ended": push("An exception is over", "Its check is open again."),
   "identity.opened": push(

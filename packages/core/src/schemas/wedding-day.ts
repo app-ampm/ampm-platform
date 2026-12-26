@@ -25,6 +25,10 @@ export type DayFunction = z.infer<typeof dayFunction>;
 export const dayPerson = z.object({ id: uuid, name: z.string() }).strict();
 export type DayPerson = z.infer<typeof dayPerson>;
 
+/** The same with the number to call them on; null for somebody who gave none. */
+export const dayContact = dayPerson.extend({ phone: z.string().nullable() }).strict();
+export type DayContact = z.infer<typeof dayContact>;
+
 const HOLDER_NAME_MAX = 120;
 
 /** Whose something is: somebody of AMPM's, or a name typed in for somebody who is not, such as the hotel. */

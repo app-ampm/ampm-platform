@@ -2401,7 +2401,7 @@ Notes:
 
 ## 15. Module M — Tasks, staffing and incidents
 
-Covers SPEC §3 "Tasks/risk" (task, dependency, staff assignment, incident, resolution). Resolves audit GP-30 (staffing). Incident updates use the generic `comments` table (module I).
+Covers SPEC §3 "Tasks/risk" (task, dependency, staff assignment, incident, resolution). Resolves audit GP-30 (staffing). What is said and done about an incident is its own table, `incident_updates` (D-411).
 
 ```mermaid
 erDiagram
@@ -2418,7 +2418,7 @@ erDiagram
     wedding_projects ||--o{ incidents : logs
     functions |o--o{ incidents : during
     users |o--o{ incidents : assigned_to
-    incidents ||--o{ comments : updates
+    incidents ||--o{ incident_updates : tells
 
     tasks {
         uuid id PK
@@ -2474,13 +2474,27 @@ erDiagram
         string severity "enum low / medium / high / critical"
         string category "guest, vendor, venue, safety, transport, other"
         string status "enum open / assigned / in_progress / escalated / resolved / closed"
-        uuid assigned_user_id FK
-        uuid escalated_to_user_id FK
+        datetime open_since "since when it is nobody's, by the server's clock"
+        uuid assigned_user_id FK "one of AMPM's, or"
+        string assigned_name "a name for somebody who is not"
+        string assigned_phone "nullable; beside a name only"
+        datetime next_check_at "nullable; when whoever has it looks again"
         datetime escalated_at
         datetime resolved_at
+        uuid resolved_by FK
         text resolution_notes "required before resolved when severity is critical (SPEC section 7)"
         datetime closed_at
         bool client_visible "default false"
+        int version
+    }
+    incident_updates {
+        uuid id PK
+        uuid incident_id FK
+        string kind "enum reported / given / started / went_up / note / fixed / closed / reopened"
+        datetime happened_at
+        uuid author_user_id FK "null for the system"
+        string to_name "whom it was given to"
+        text body "what was written, or what fixed it"
     }
 ```
 
@@ -2491,7 +2505,8 @@ Notes:
 - One live link joins two tasks (the partial unique index `task_dependencies_one_live_pair`); a chain that comes back to its own start is refused when the link is made.
 - Overdue tasks, unconfirmed vendors, unpaid milestones and incomplete readiness checks are dashboard queries over these tables (SPEC §8); no extra tables are needed. **Built for the first three (6a, D-340)**, by India's day. A task is late while it is open and its day has passed; a milestone while it is not paid or let go and its day has passed, for its amount less what came in on it. A vendor is late to confirm from `configurations.vendors.confirmation.daysBefore` (30) days before its work until the day itself, which is its function's, or the wedding's first: each one the family chose and that has not signed, and once each kind of work with vendors to choose from and none chosen.
 - **Shifts (`staff_assignments`), built in phase 4 slice 2c (D-409).** One person of the wedding's team, from when to when, at one function or at none. Two at once and a day over `wedding_day.roster` hours are warned of where they are shown and refused nowhere, so there is no exclusion constraint. `confirmed` means that whoever is on it was sent the times as they stand; a change makes it `planned` again. `told_at` says when they last heard of it: a planned shift with one is a changed one, and a cancelled shift with one still has to be told, which empties it. Nobody deletes a row: a shift is taken off by its status.
-- Critical incidents follow the escalation rules held in `configurations` (for example escalate to the project lead after 15 minutes unassigned).
+- **Incidents, built in phase 4 slice 3a (D-411).** `open` while nobody has it and only then; whoever has it is one of AMPM's people or a name with a number, never both (checks in the migration). A `high` or `critical` one that is still nobody's after the minutes of configuration `wedding_day.incidents` goes up to the Super Admins, counted from `open_since`, which is the server's own time of the report or of its coming back, never the time a phone gives. There is no `escalated_to_user_id`: every Super Admin hears of it. A critical one that is fixed has `resolution_notes`, by a check.
+- **What is said and done about an incident (`incident_updates`, D-411)** is one line for each, written once, with the time it happened. The talk is among them, so incidents have no thread in `comments`.
 
 ---
 
@@ -2844,6 +2859,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | tasks, task_dependencies | M | 2 | Accountability and milestones | — |
 | staff_assignments | M | 4 | On-site rosters | — |
 | incidents | M | 4 | Event-day issues and escalation | whole table by default |
+| incident_updates | M | 4 | What was said and done about an incident, line by line | whole table |
 | documents, document_access_links | N | 1 | Files with versions and expiring links | storage_key |
 | media_assets | N | 1 | Images and videos with rights | storage_key |
 | identity_documents | N | 3 | Conditional identity capture | whole table |

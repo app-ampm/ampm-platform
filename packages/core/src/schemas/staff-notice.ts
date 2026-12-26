@@ -18,6 +18,7 @@ export type StaffNoticeSubject =
   | "readiness"
   | "runOfShow"
   | "roster"
+  | "incidents"
   | "clean_ups"
   | "files"
   | "request"

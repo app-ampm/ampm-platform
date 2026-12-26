@@ -23,6 +23,7 @@ function staffHref({ templateKey, entityType, entityId }: PushData): Href | null
   if (templateKey === "rooms.look_again") return `/guests/rooms?wedding=${entityId}`;
   if (templateKey === "travel.look_again") return `/guests/travel?wedding=${entityId}`;
   if (templateKey.startsWith("roster.")) return `/weddings/${entityId}/roster`;
+  if (templateKey.startsWith("incidents.")) return `/weddings/${entityId}/incidents`;
   if (templateKey.startsWith("run_of_show.")) return `/weddings/${entityId}/run-of-show`;
   if (templateKey.startsWith("readiness.")) return `/weddings/${entityId}/readiness`;
   if (templateKey === "identity.opened") return "/admin/audit";

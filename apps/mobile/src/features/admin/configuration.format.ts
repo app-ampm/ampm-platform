@@ -111,6 +111,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How many days before a hotel takes rooms back AMPM tells whoever runs the wedding and the Hotel team.",
   },
+  "wedding_day.incidents": {
+    label: "When a serious incident goes up",
+    description:
+      "How long a high or critical incident may be nobody’s before every Super Admin is told of it.",
+  },
   "wedding_day.roster": {
     label: "A long day on the roster",
     description:

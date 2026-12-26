@@ -446,6 +446,10 @@ model User {
   cuesCalled                RunOfShowItem[]
   runsOfShowSent            RunOfShowVersion[]
   staffAssignments          StaffAssignment[]
+  incidentsReported         Incident[]               @relation("IncidentReporter")
+  incidentsHeld             Incident[]               @relation("IncidentHolder")
+  incidentsFixed            Incident[]               @relation("IncidentFixer")
+  incidentUpdates           IncidentUpdate[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -742,6 +746,7 @@ model WeddingProject {
   production        ProductionItem[]
   cues              RunOfShowItem[]
   shifts            StaffAssignment[]
+  incidents         Incident[]
   runsOfShow        RunOfShowVersion[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -924,6 +929,7 @@ model WeddingFunction {
   production     ProductionItem[]
   cues           RunOfShowItem[]
   shifts         StaffAssignment[]
+  incidents      Incident[]
   runsOfShow     RunOfShowVersion[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
@@ -6691,4 +6697,120 @@ model StaffAssignment {
   @@index([userId, shiftStart])
   @@index([deletedAt])
   @@map("staff_assignments")
+}
+
+/// How bad an incident is (D-411). Keep in step with core `incidentSeverity`.
+enum IncidentSeverity {
+  low
+  medium
+  high
+  critical
+
+  @@map("incident_severity")
+}
+
+/// Where an incident is (permission-matrix §7): open while nobody has it.
+enum IncidentStatus {
+  open
+  assigned
+  in_progress
+  escalated
+  resolved
+  closed
+
+  @@map("incident_status")
+}
+
+/// Something that went wrong at a wedding (module M, TW-75, D-411). RESTRICTED-NOTES; the family reads the title of one
+/// that is shown to them, and whether it is fixed.
+model Incident {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  projectId        String           @map("project_id") @db.Uuid
+  /// Null for one that happened at no function.
+  functionId       String?          @map("function_id") @db.Uuid
+  /// `incidentCategory` in packages/core.
+  category         String           @db.VarChar(40)
+  severity         IncidentSeverity
+  title            String           @db.VarChar(200)
+  description      String?          @db.Text
+  status           IncidentStatus   @default(open)
+  reportedByUserId String           @map("reported_by") @db.Uuid
+  /// When it happened, as whoever reported it says.
+  reportedAt       DateTime         @map("reported_at") @db.Timestamptz(6)
+  /// Since when it is nobody's, by the server's own clock: what the minutes before it goes up are counted from.
+  openSince        DateTime         @default(now()) @map("open_since") @db.Timestamptz(6)
+  /// Who has it: one of AMPM's, or a name with a number for somebody who is not; never both.
+  assignedUserId   String?          @map("assigned_user_id") @db.Uuid
+  assignedName     String?          @map("assigned_name") @db.VarChar(120)
+  assignedPhone    String?          @map("assigned_phone") @db.VarChar(32)
+  nextCheckAt      DateTime?        @map("next_check_at") @db.Timestamptz(6)
+  escalatedAt      DateTime?        @map("escalated_at") @db.Timestamptz(6)
+  resolvedAt       DateTime?        @map("resolved_at") @db.Timestamptz(6)
+  resolvedByUserId String?          @map("resolved_by") @db.Uuid
+  resolutionNotes  String?          @map("resolution_notes") @db.Text
+  closedAt         DateTime?        @map("closed_at") @db.Timestamptz(6)
+  clientVisible    Boolean          @default(false) @map("client_visible")
+  version          Int              @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that an incident is at a function of its own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  reporter        User             @relation("IncidentReporter", fields: [reportedByUserId], references: [id])
+  holder          User?            @relation("IncidentHolder", fields: [assignedUserId], references: [id])
+  fixer           User?            @relation("IncidentFixer", fields: [resolvedByUserId], references: [id])
+  updates         IncidentUpdate[]
+
+  // CHECKs in raw SQL (20270225000000): one holder at most, none while it is open and one while somebody is on it; a
+  // number only beside a name; and a critical one that is fixed says what fixed it.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([status, openSince])
+  @@index([reportedByUserId])
+  @@index([assignedUserId])
+  @@index([resolvedByUserId])
+  @@index([deletedAt])
+  @@map("incidents")
+}
+
+/// What a line of an incident tells. Keep in step with core `incidentLineKind`.
+enum IncidentUpdateKind {
+  reported
+  given
+  started
+  went_up
+  note
+  fixed
+  closed
+  reopened
+
+  @@map("incident_update_kind")
+}
+
+/// One thing said or done about an incident (D-411): written once and never changed. RESTRICTED-NOTES.
+model IncidentUpdate {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  incidentId   String             @map("incident_id") @db.Uuid
+  kind         IncidentUpdateKind
+  /// When it happened, which a phone without a signal tells later.
+  happenedAt   DateTime           @map("happened_at") @db.Timestamptz(6)
+  /// Null for what the system did.
+  authorUserId String?            @map("author_user_id") @db.Uuid
+  /// Whom it was given to, by the name they had then.
+  toName       String?            @map("to_name") @db.VarChar(255)
+  body         String?            @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  incident Incident @relation(fields: [incidentId], references: [id])
+  author   User?    @relation(fields: [authorUserId], references: [id])
+
+  @@index([incidentId, happenedAt])
+  @@index([authorUserId])
+  @@map("incident_updates")
 }

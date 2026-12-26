@@ -1583,13 +1583,34 @@ TABLES["staff_assignments"] = T(
 )
 TABLES["incidents"] = T(
     "Live", "Reporter; assignee; PM (a); HL (a); SA", "RESTRICTED-NOTES; title and status CLIENT when client_visible",
-    required=["project_id", "reported_by", "reported_at", "title", "description", "severity", "status"], assumptions="SPEC §7 critical rule",
-    severity=F(automation="critical starts the escalation timer (permission-matrix §8)"),
-    status=F(automation="Per §7; resolved requires resolution_notes when critical"),
-    assigned_user_id=F(editor="PM (a); HL (a); SA", automation="Assignee notified"),
-    escalated_to_user_id=F(editor="SYS per escalation rules; PM (a)"),
+    required=["project_id", "reported_by", "reported_at", "title", "category", "severity", "status"], assumptions="SPEC §7 critical rule",
+    note="Whoever reads incidents may report one; whoever runs the wedding changes it (D-411)",
+    function_id=F(validation="a function of the same wedding; none for one at no function"),
+    category=F(validation="one of guest, vendor, venue, safety, transport, other"),
+    severity=F(automation="high and critical go up by themselves when nobody has them (configuration wedding_day.incidents)"),
+    status=F(editor="Per permission-matrix §7; SYS for going up by itself", automation="resolved requires resolution_notes when critical"),
+    reported_at=F(validation="timestamp (UTC); never later than when it is sent"),
+    open_since=F(editor=SYS, automation="When the server heard of it, or when it came back with nobody on it"),
+    assigned_user_id=F(editor="PM (a); HL (a); SA; the reporter at first", validation="on the wedding's team with a role that reads incidents, or a Super Admin", automation="Assignee notified"),
+    assigned_name=F(editor="PM (a); HL (a); SA; the reporter at first", validation="for somebody who is not AMPM's; never with an assigned user"),
+    assigned_phone=F(editor="PM (a); HL (a); SA; the reporter at first", validation="only beside a name"),
+    next_check_at=F(editor="PM (a); HL (a); SA; the assignee", automation="Empty again once it is fixed"),
+    escalated_at=F(editor="SYS from the move to escalated"),
+    resolved_at=F(editor="SYS from the move to resolved"),
+    resolved_by=F(editor="SYS from the move to resolved"),
     resolution_notes=F(required="Before status resolved when severity is critical"),
-    client_visible=F(validation="true or false; default false"),
+    closed_at=F(editor="SYS from the move to closed"),
+    client_visible=F(editor="PM (a); HL (a); SA", validation="true or false; default false"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
+)
+TABLES["incident_updates"] = T(
+    "Live", "SYS with each step; anybody who reads incidents for a note", "RESTRICTED-NOTES",
+    required=["incident_id", "kind", "happened_at"], assumptions="SPEC §7 critical rule", note="Written once and never changed (D-411)",
+    kind=F(validation="one of reported, given, started, went_up, note, fixed, closed, reopened"),
+    happened_at=F(validation="timestamp (UTC); never later than when it is sent"),
+    author_user_id=F(editor=SYS, automation="Empty for what the system did"),
+    to_name=F(editor=SYS, automation="The name it was given to, as it was then"),
+    body=F(required="For a note, and for the fix of a critical one")
 )
 
 # ---------------------------------------------------------------- Module N — documents, media, identity
