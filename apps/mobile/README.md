@@ -35,6 +35,34 @@ pnpm --filter mobile android
 
 On the Android emulator `localhost` is the emulator itself, so forward the local API port first: `adb reverse tcp:3900 tcp:3900`.
 
+### Opening a page by its link on a simulator
+
+With the app already open in Expo Go, this opens any page:
+
+```bash
+xcrun simctl openurl booted "exp://127.0.0.1:8082/--/leads"
+```
+
+**In Expo Go on an iPhone, a link that starts the closed app lands on Home instead of its page. That is Expo Go, not the app** (26 December 2026, Expo Go 58.0.7). Expo Router takes its first address from `getLinkingURL()` in `expo-linking`, and Expo Go leaves that empty at a closed start, though React Native's `getInitialURL()` has the link. Do not work around it in the app: send the link a second time once the app is open.
+
+To check a closed start, use a built preview app. Its own id works as a scheme, while `ampm://` belongs to every variant installed beside it. On an iPhone simulator:
+
+```bash
+xcrun simctl terminate booted com.ampmverse.app.preview
+```
+
+```bash
+xcrun simctl openurl booted "com.ampmverse.app.preview:///leads"
+```
+
+On the Android emulator, where `-S` closes the app first:
+
+```bash
+adb shell am start -S -a android.intent.action.VIEW -d ampm:///leads -n com.ampmverse.app.preview/.MainActivity
+```
+
+Release builds of both opened the page in the link every time, for staff and for a client. Signed out, the page shows none of its data and offers Sign in; a page of the other side goes to the person's own home; and a client who still has the privacy notice to accept sees the page after accepting it. A development build opens through its own launcher and was not tried.
+
 Native builds link Expo's precompiled modules, which must match one another, so keep every Expo package at the version the SDK expects. A drifted patch builds cleanly and then crashes at launch on a missing symbol, which Expo Go and the web export never show. `expo install --check` lists the drift and should report nothing, in this folder and in `packages/ui`. It passes any 58.0 patch of `babel-preset-expo`, so raise that one with the rest, or the app compiles with an older preset than the one inside `expo`: `pnpm --filter mobile --filter @ampm/ui update babel-preset-expo`. `expo install` cannot write a package's config plugin into `app.config.ts`, so add it to `plugins` in `app.json` by hand. After a change to the native configuration, regenerate the projects:
 
 ```bash
