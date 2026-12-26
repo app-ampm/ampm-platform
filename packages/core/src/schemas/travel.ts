@@ -44,6 +44,10 @@ export const journey = z
     /** The day they land or leave, and when; no time while nobody has said it. */
     date: z.iso.date(),
     time: z.string().nullable(),
+    /** How many minutes later it is than that, or earlier, below nothing; null while it is on time (D-390). */
+    lateBy: z.number().int().nullable(),
+    /** When somebody of the team saw them here; null until then. */
+    arrivedAt: z.iso.datetime().nullable(),
     /** They want one of the wedding's cars to meet them, or to take them. */
     needsPickup: z.boolean(),
     notes: z.string().nullable(),

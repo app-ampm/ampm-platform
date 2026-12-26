@@ -2,7 +2,10 @@ import type { Trip } from "@ampm/core";
 
 import {
   countOf,
+  expectedWords,
+  isLateNews,
   leftWords,
+  newsOf,
   pickupWords,
   timeWords,
   travelHref,
@@ -31,6 +34,41 @@ describe("a journey in words", () => {
   it("opens the travel of one wedding", () => {
     expect(travelHref("w1")).toEqual({ pathname: "/guests/travel", params: { wedding: "w1" } });
     expect(travelHref()).toEqual({ pathname: "/guests/travel", params: {} });
+  });
+});
+
+describe("what is new of a flight on its day (D-390)", () => {
+  const HERE = "2027-02-12T05:22:00.000Z";
+  const labels = (...journeys: Trip["journeys"][number][]) =>
+    newsOf(journeys).map(({ label, tone }) => `${label} (${tone})`);
+
+  it("is nothing while all is as it was planned", () => {
+    expect(labels(RAO_FLIGHT, JOSHI_FLIGHT)).toEqual([]);
+  });
+
+  it("is how late it is, until everybody on it is here", () => {
+    const rao = { ...RAO_FLIGHT, lateBy: 40 };
+    expect(labels(rao)).toEqual(["40 min late (danger)"]);
+    expect(labels({ ...rao, lateBy: -15 })).toEqual(["15 min early (info)"]);
+    expect(labels({ ...rao, arrivedAt: HERE }, { ...JOSHI_FLIGHT, lateBy: 40 })).toEqual([
+      ...["40 min late (danger)", "2 of 3 here (success)"],
+    ]);
+    expect(labels({ ...rao, arrivedAt: HERE })).toEqual(["Here (success)"]);
+  });
+
+  it("is when it is expected now, with its day once that is another", () => {
+    expect(expectedWords({ ...RAO_FLIGHT, lateBy: 40 })).toBe("11:20");
+    expect(expectedWords({ ...RAO_FLIGHT, time: "23:30", lateBy: 40 })).toBe("00:10 on Sat 13 Feb");
+    expect(expectedWords(TRAIN)).toBeNull();
+  });
+
+  it("is told from the evening before to the morning after", () => {
+    const told = (today: string, over = {}) => isLateNews({ ...RAO_FLIGHT, ...over }, today);
+    expect(
+      ["2027-02-10", "2027-02-11", "2027-02-13", "2027-02-14"].map((day) => told(day)),
+    ).toEqual([false, true, true, false]);
+    expect(told("2027-02-12", { time: null })).toBe(false);
+    expect(told("2027-02-12", { arrivedAt: HERE })).toBe(false);
   });
 });
 

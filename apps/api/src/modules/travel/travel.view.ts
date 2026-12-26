@@ -37,6 +37,8 @@ export const toJourney = (row: JourneyRow, readsAnswers: boolean): Journey => ({
   household: row.household,
   direction: row.direction,
   ...journeyAsSent(row),
+  lateBy: row.lateMinutes,
+  arrivedAt: row.arrivedAt?.toISOString() ?? null,
   status: row.status,
   people: row.travellers.map(({ guest }) => toTraveller(guest, readsAnswers)),
 });

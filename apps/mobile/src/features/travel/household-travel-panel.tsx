@@ -22,7 +22,7 @@ import { useCarPermissions } from "@/features/cars/use-car-permissions";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { fieldWords, journeysOneWay, withoutJourney } from "./journey-form";
-import { leftWords, travelHref, WAYS } from "./travel.format";
+import { leftWords, newsOf, travelHref, WAYS } from "./travel.format";
 import { TravelSheets, type TravelSheet } from "./travel-sheets";
 
 const TITLE = "How they travel";
@@ -72,6 +72,7 @@ const journeyFact = ({ journey, cars, onEdit }: JourneyFactProps): FactRow => ({
   label: `${WAYS[journey.direction].tab}, ${journeyWithCity(journey)}`,
   value: [dayOfWeek(journey.date), journey.time].filter(Boolean).join(", "),
   detail: [
+    ...newsOf([journey]).map(({ label }) => label),
     journey.people.map(({ name }) => name).join(", "),
     carWords(journey, cars),
     leftWords({ journeys: [journey] }),
@@ -79,7 +80,11 @@ const journeyFact = ({ journey, cars, onEdit }: JourneyFactProps): FactRow => ({
   ]
     .filter(Boolean)
     .join(". "),
-  trailing: onEdit ? <EditJourney journey={journey} onPress={onEdit} /> : undefined,
+  // How somebody came is not changed once they are here.
+  trailing:
+    onEdit && journey.arrivedAt === null ? (
+      <EditJourney journey={journey} onPress={onEdit} />
+    ) : undefined,
 });
 
 interface AddJourneysProps {

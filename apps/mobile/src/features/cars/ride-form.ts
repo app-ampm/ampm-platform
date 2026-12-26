@@ -1,6 +1,7 @@
 import {
   backAt,
   CLOCK_TIME,
+  expectedAt,
   hasLeft,
   isIsoDate,
   RIDE_MINUTES,
@@ -52,11 +53,12 @@ const USUAL_MINUTES = 120;
 /** How long before it leaves they are picked up: a flight wants two hours at the airport, and an hour to get there. */
 const AHEAD: Readonly<Record<Journey["mode"], number>> = { flight: 180, train: 90, road: 0 };
 
-/** When a car is there for a journey: where it lands, as it lands; before it leaves, in good time. */
+/** When a car is there for a journey as it is expected now: as it lands; before it leaves, in good time. */
 export function whenFor(
-  journey: Pick<Journey, "direction" | "mode" | "date" | "time">,
+  journey: Pick<Journey, "direction" | "mode" | "date" | "time" | "lateBy">,
 ): Pick<RideDraft, "date" | "time"> {
-  const { direction, mode, date, time } = journey;
+  const { direction, mode } = journey;
+  const { date, time } = expectedAt(journey);
   if (time === null) return { date, time: "" };
   return direction === "arrival" ? { date, time } : backAt({ date, time, minutes: -AHEAD[mode] });
 }

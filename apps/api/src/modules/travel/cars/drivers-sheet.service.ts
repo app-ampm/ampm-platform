@@ -23,7 +23,7 @@ import {
   type SheetParty,
   type SheetRide,
 } from "./drivers-sheet.js";
-import { RidesRepository, type RideRow } from "./rides.repository.js";
+import { expectedOf, RidesRepository, type RideRow } from "./rides.repository.js";
 
 type Passenger = RideRow["passengers"][number]["guest"];
 
@@ -31,9 +31,9 @@ type Passenger = RideRow["passengers"][number]["guest"];
 function journeyOf({ travels }: Passenger, wanted: TravelDirection): string {
   const own = travels.find(({ segment }) => segment.direction === wanted)?.segment;
   if (!own) return "No flight or train known";
-  const { fromPlace: from, toPlace: to, travelTime, ...rest } = own;
-  const time = travelTime === null ? "no time known" : clockTime(travelTime);
-  return `${journeyWithCity({ ...rest, from, to })}, ${time}`;
+  const { fromPlace: from, toPlace: to, ...rest } = own;
+  const { time } = expectedOf(own);
+  return `${journeyWithCity({ ...rest, from, to })}, ${time ?? "no time known"}`;
 }
 
 /** Those of a ride who still come, by what they are on. */

@@ -36,7 +36,7 @@ export const outWords = (ride: Pick<Ride, "date" | "time" | "minutes">): string 
   `${ride.time} to ${backAt(ride).time}`;
 
 /** Those of a ride who still come. */
-export const comingOn = ({ people }: Pick<Ride, "people">): readonly Rider[] =>
+export const comingOn = ({ people }: { readonly people: readonly Rider[] }): readonly Rider[] =>
   people.filter((person) => !hasLeft(person));
 
 export const rideTitle = ({ car, ride }: CarRide): string => `${car.name}, ${ride.time}`;

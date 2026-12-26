@@ -1,7 +1,8 @@
-import { shortDayOfWeek, type Trip, type WeddingCars } from "@ampm/core";
-import { EmptyState, SegmentedControl, Stack } from "@ampm/ui";
+import type { Trip, WeddingCars } from "@ampm/core";
+import { EmptyState, Stack } from "@ampm/ui";
 
 import { DayPanel } from "./day-panel";
+import { DayPick } from "./day-pick";
 import type { TravelDay } from "./travel-days";
 
 export interface TravelDaysPartProps {
@@ -33,16 +34,7 @@ export function TravelDaysPart(props: TravelDaysPartProps) {
   const shared = { day, cars, onOpen, onGive };
   return (
     <Stack gap={4.5}>
-      {days.length > 1 ? (
-        <SegmentedControl
-          accessibilityLabel="Which day"
-          options={days.map((each) => ({ value: each.date, label: shortDayOfWeek(each.date) }))}
-          value={day.date}
-          onChange={onDay}
-          scrollable
-          testID="travel-days"
-        />
-      ) : null}
+      <DayPick {...{ days, onDay }} date={day.date} testID="travel-days" />
       <DayPanel {...shared} direction="arrival" />
       <DayPanel {...shared} direction="departure" />
     </Stack>

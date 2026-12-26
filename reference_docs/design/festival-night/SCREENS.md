@@ -150,7 +150,7 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 |---|---|---|---|
 | [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, as Admin-Tasks. Ticking with no signal waits for Phase 4; `/field-notes` is the trial of it |
 | [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` |  |
-| [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` |  |
+| [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` | Built in Phase 3, 6e: /guests/arrivals, with the cars beside the list. Working with no signal waits for Phase 4 |
 | [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |
 | [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` |  |
 | [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` |  |

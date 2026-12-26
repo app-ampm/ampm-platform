@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 12 | 111 | 58 | 53 | 3 |
+| K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **139** | **1519** | **602** | **637** | **156** |
+| **Total** | **139** | **1522** | **602** | **640** | **156** |
 
-Fields by visibility class: INTERNAL 662, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 662, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2121,6 +2121,9 @@ Created at stage: **Guest operations** · Default editor: RG (a); HL (a); SA · 
 | `to_place` | string, up to 80 characters |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | — |
 | `travel_date` | date |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | The day it stands under on the travel page |
 | `travel_time` | a time of the day, HH:MM, on the wedding's clock |  | RG (a); HL (a); SA | CLIENT for the client's own guests | Optional | — |
+| `late_minutes` | from 120 minutes early, below nothing, to less than a day late; only with a time |  | RG (a), HL (a), SA | CLIENT for the client's own guests | Optional | Written to every household on the same flight or train that is not here yet; emptied when the day or time changes |
+| `arrived_at` | on their day or after it; only an arrival that stands |  | RG (a), HL (a), SA | CLIENT for the client's own guests | System | The moment of the press; the first one stands. While it is there, the journey is not changed |
+| `arrived_by` | UUID; nullable |  | System | CLIENT for the client's own guests | Optional | Whoever said that they are here |
 | `needs_pickup` | true or false |  | RG (a); HL (a); SA | CLIENT for the client's own guests | At creation | How many seats to plan for, once there are pickups |
 | `notes` | string, up to 500 characters |  | RG (a); HL (a); SA | INTERNAL | Optional | — |
 | `status` | one of the listed options | planned, cancelled | System | CLIENT for the client's own guests | At creation | cancelled when somebody calls it off, or nobody is on it any more; never deleted |

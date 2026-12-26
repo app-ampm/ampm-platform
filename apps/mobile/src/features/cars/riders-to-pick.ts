@@ -1,4 +1,5 @@
 import {
+  expectedAt,
   hasLeft,
   journeyWithCity,
   stillTravelling,
@@ -34,7 +35,7 @@ export interface PickedHome {
 }
 
 const journeyLine = (journey: Journey): string =>
-  [journeyWithCity(journey), journey.time ?? "no time yet"].join(", ");
+  [journeyWithCity(journey), expectedAt(journey).time ?? "no time yet"].join(", ");
 
 /** Those in it who are on nothing that way any more, and still come. */
 function withoutJourney(
@@ -53,7 +54,8 @@ function withoutJourney(
 
 /**
  * Whom a ride may be for: those of the flight that was pressed, those who are in it already, and whoever else travels that
- * day, asked for a car and has none (D-389). Those who have none come first, and nobody who said that they do not come.
+ * day, asked for a car and has none (D-389). Those who have none come first, and nobody who said that they do not come or
+ * is here already.
  */
 export function ridersToPick(
   { target, journeys, cars }: RideSource,
@@ -72,7 +74,8 @@ export function ridersToPick(
         const isElsewhere = other !== undefined && !inIt.has(guestId);
         const isOnTrip = tripIds.has(journey.id);
         const isWaiting = journey.date === day && journey.needsPickup && !isElsewhere;
-        if (!isOnTrip && !inIt.has(guestId) && !isWaiting) return [];
+        const isToFetch = journey.arrivedAt === null && (isOnTrip || isWaiting);
+        if (!isToFetch && !inIt.has(guestId)) return [];
         return [
           {
             ...{ guestId, name, ageBand, isOnTrip },

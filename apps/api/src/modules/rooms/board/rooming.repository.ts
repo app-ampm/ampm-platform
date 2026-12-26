@@ -93,13 +93,18 @@ export class RoomingRepository {
     return tx.roomAllocation.findMany({ where, select: seen(answers) });
   }
 
-  /** The rooms these people have already, but for one. */
-  roomsOf(projectId: string, guestIds: readonly string[], but: string, tx: Tx): Promise<RoomRow[]> {
+  /** The rooms these people have; for a change to one of them, those they have already but for it. */
+  roomsOf(
+    projectId: string,
+    guestIds: readonly string[],
+    but?: string,
+    tx: Tx = this.prisma,
+  ): Promise<RoomRow[]> {
     return tx.roomAllocation.findMany({
       where: {
         projectId,
         ...ON_BOARD,
-        id: { not: but },
+        ...(but && { id: { not: but } }),
         occupants: { some: { deletedAt: null, guestId: { in: [...guestIds] } } },
       },
       select: seen(null),

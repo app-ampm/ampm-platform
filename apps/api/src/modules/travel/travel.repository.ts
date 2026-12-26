@@ -20,6 +20,8 @@ const seen = (answers: Answers) =>
     toPlace: true,
     travelDate: true,
     travelTime: true,
+    lateMinutes: true,
+    arrivedAt: true,
     needsPickup: true,
     notes: true,
     status: true,
@@ -42,6 +44,7 @@ export type JourneyData = Pick<
   | "toPlace"
   | "travelDate"
   | "travelTime"
+  | "lateMinutes"
   | "needsPickup"
   | "notes"
 >;
@@ -132,6 +135,19 @@ export class TravelRepository {
 
   async update(id: string, journey: JourneyData, actorId: string, tx: Tx): Promise<void> {
     await tx.travelSegment.update({ where: { id }, data: { ...journey, updatedBy: actorId } });
+  }
+
+  /** Says when they were seen here, or that they are not here yet. */
+  async setArrived(id: string, at: Date | null, actorId: string, tx: Tx): Promise<void> {
+    const data = { arrivedAt: at, arrivedBy: at && actorId, updatedBy: actorId };
+    await tx.travelSegment.update({ where: { id }, data });
+  }
+
+  async setLate(id: string, minutes: number | null, actorId: string, tx: Tx): Promise<void> {
+    await tx.travelSegment.update({
+      where: { id },
+      data: { lateMinutes: minutes, updatedBy: actorId },
+    });
   }
 
   async cancel(id: string, actorId: string, tx: Tx): Promise<void> {

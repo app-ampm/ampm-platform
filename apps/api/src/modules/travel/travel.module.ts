@@ -4,8 +4,11 @@ import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
-import { ProjectsModule } from "../projects/projects.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
+import { ProjectsModule } from "../projects/projects.module.js";
+import { RoomsModule } from "../rooms/rooms.module.js";
+import { ArrivalsRepository } from "./arrivals.repository.js";
+import { Arrivals } from "./arrivals.service.js";
 import { CarsWrite } from "./cars/cars-write.js";
 import { CarsController } from "./cars/cars.controller.js";
 import { CarsRepository } from "./cars/cars.repository.js";
@@ -27,16 +30,26 @@ import { TravelService } from "./travel.service.js";
  * Module K — how a wedding's guests travel (phase 3, D-386, D-388), behind the `guests` feature switch. It owns
  * `travel_segments`, the journeys of its households, with who is on each; and under `cars/` `vehicles` and `transfers`,
  * the wedding's cars and who rides in them. The review of large changes stands on it, to find the journeys and rides one
- * touches, and a household's own page, which says how it travels (D-387).
+ * touches, and a household's own page, which says how it travels (D-387). Where those who come sleep is the rooms
+ * module's to say (D-390).
  */
 @Module({
-  imports: [PolicyModule, ConfigModule, NotificationModule, ProjectsModule, GuestsModule],
+  imports: [
+    PolicyModule,
+    ConfigModule,
+    NotificationModule,
+    ProjectsModule,
+    GuestsModule,
+    RoomsModule,
+  ],
   controllers: [TravelController, CarsController],
   providers: [
     GuestsFeatureGuard,
     TravelRepository,
     TravelService,
     Journeys,
+    ArrivalsRepository,
+    Arrivals,
     GuestJourneys,
     CarsRepository,
     RidesRepository,

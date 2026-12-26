@@ -33,13 +33,16 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
         "Headcount",
         "Rooms",
         "Travel",
+        "Arrivals",
         "Guest help",
         "Calls and links",
         "Add a household",
         "Import guests",
       ]);
     }
-    expect(guestPages("HL")).toEqual(["Guest list", "Headcount", "Rooms", "Travel", "Guest help"]);
+    expect(guestPages("HL")).toEqual([
+      ...["Guest list", "Headcount", "Rooms", "Travel", "Arrivals", "Guest help"],
+    ]);
     for (const role of ["SM", "HT", "CD", "VC", "FA"] as const) {
       expect(guestPages(role)).toBeUndefined();
     }

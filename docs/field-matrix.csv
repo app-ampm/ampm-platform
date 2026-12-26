@@ -1252,6 +1252,9 @@ K,travel_segments,Guest operations,from_place,string,,,"string, up to 80 charact
 K,travel_segments,Guest operations,to_place,string,,,"string, up to 80 characters",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,—,D-386
 K,travel_segments,Guest operations,travel_date,date,,,date,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,The day it stands under on the travel page,D-386
 K,travel_segments,Guest operations,travel_time,time,,,"a time of the day, HH:MM, on the wedding's clock",RG (a); HL (a); SA,CLIENT for the client's own guests,Optional,—,D-386
+K,travel_segments,Guest operations,late_minutes,smallint,,,"from 120 minutes early, below nothing, to less than a day late; only with a time","RG (a), HL (a), SA",CLIENT for the client's own guests,Optional,Written to every household on the same flight or train that is not here yet; emptied when the day or time changes,D-386
+K,travel_segments,Guest operations,arrived_at,timestamptz,,,on their day or after it; only an arrival that stands,"RG (a), HL (a), SA",CLIENT for the client's own guests,System,"The moment of the press; the first one stands. While it is there, the journey is not changed",D-386
+K,travel_segments,Guest operations,arrived_by,uuid,,,UUID; nullable,System,CLIENT for the client's own guests,Optional,Whoever said that they are here,D-386
 K,travel_segments,Guest operations,needs_pickup,bool,,,true or false,RG (a); HL (a); SA,CLIENT for the client's own guests,At creation,"How many seats to plan for, once there are pickups",D-386
 K,travel_segments,Guest operations,notes,text,,,"string, up to 500 characters",RG (a); HL (a); SA,INTERNAL,Optional,—,D-386
 K,travel_segments,Guest operations,status,string,,"planned, cancelled",one of the listed options,System,CLIENT for the client's own guests,At creation,"cancelled when somebody calls it off, or nobody is on it any more; never deleted",D-386
