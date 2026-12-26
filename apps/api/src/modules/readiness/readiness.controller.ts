@@ -3,11 +3,15 @@ import {
   checkCreateRequest,
   checkMarkRequest,
   checkUpdateRequest,
+  exceptionAnswerRequest,
+  exceptionAskRequest,
   readinessStartRequest,
   uuid,
   type CheckCreateRequest,
   type CheckMarkRequest,
   type CheckUpdateRequest,
+  type ExceptionAnswerRequest,
+  type ExceptionAskRequest,
   type ReadinessStartRequest,
   type WeddingReadiness,
 } from "@ampm/core";
@@ -23,10 +27,12 @@ import {
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
+import { CheckExceptions } from "./check-exceptions.service.js";
 import { CheckMarks } from "./check-marks.service.js";
-import { Checks, type CheckAt } from "./checks.service.js";
+import type { CheckAt } from "./check-record.service.js";
+import { Checks } from "./checks.service.js";
 import type { FunctionAt } from "./function-standing.service.js";
-import { CHECKS } from "./readiness-keys.js";
+import { CHECKS, EXCEPTIONS } from "./readiness-keys.js";
 import { Readiness } from "./readiness.service.js";
 
 const projectParam = z.object({ projectId: uuid });
@@ -38,7 +44,8 @@ const HERE = { projectParam: "projectId" } as const;
 
 /**
  * How ready a wedding's functions are (TW-74, permission-matrix §5.6, D-401), behind the `wedding_day` switch. What a
- * check says is for whoever adds checks; where one stands is marked by everyone who works on them.
+ * check says is for whoever adds checks; where one stands is marked by everyone who works on them, who may also ask to go
+ * live without it, which a Super Admin alone allows (D-402).
  */
 @Controller("projects-admin/weddings/:projectId/readiness")
 @UseGuards(WeddingDayGuard)
@@ -47,6 +54,7 @@ export class ReadinessController {
     private readonly readiness: Readiness,
     private readonly checks: Checks,
     private readonly marks: CheckMarks,
+    private readonly exceptions: CheckExceptions,
   ) {}
 
   @Get()
@@ -116,5 +124,40 @@ export class ReadinessController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingReadiness> {
     return this.marks.mark(principal, access, at, body);
+  }
+
+  @Post("checks/:checkId/exception")
+  @RequirePermission(`${CHECKS}.update`, HERE)
+  @SelfAudited()
+  ask(
+    @ZodParams(checkParam) at: CheckAt,
+    @ZodBody(exceptionAskRequest) body: ExceptionAskRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingReadiness> {
+    return this.exceptions.ask(principal, access, at, body);
+  }
+
+  @Delete("checks/:checkId/exception")
+  @RequirePermission(`${CHECKS}.update`, HERE)
+  @SelfAudited()
+  takeBack(
+    @ZodParams(checkParam) at: CheckAt,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingReadiness> {
+    return this.exceptions.takeBack(principal, access, at);
+  }
+
+  @Put("checks/:checkId/exception/answer")
+  @RequirePermission(`${EXCEPTIONS}.approve`, HERE)
+  @SelfAudited()
+  answer(
+    @ZodParams(checkParam) at: CheckAt,
+    @ZodBody(exceptionAnswerRequest) body: ExceptionAnswerRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingReadiness> {
+    return this.exceptions.answer(principal, access, at, body);
   }
 }

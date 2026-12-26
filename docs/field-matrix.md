@@ -34,12 +34,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 4 | 33 | 13 | 7 | 0 |
+| O — Checklists, closure and feedback | 4 | 42 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **140** | **1549** | **601** | **640** | **160** |
+| **Total** | **140** | **1558** | **601** | **640** | **160** |
 
-Fields by visibility class: INTERNAL 685, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 694, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2554,6 +2554,15 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 | `completed_by` (FK) | references users; nullable |  | SYS | INTERNAL | When status is done | — |
 | `completed_at` | when it really happened, never in the future |  | SYS | INTERNAL | When status is done | — |
 | `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
+| `exception_status` | string, up to 255 characters; nullable enum asked / allowed / refused / ended |  | PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it | INTERNAL | Optional | Per §7; allowed with time left, the check holds nothing up |
+| `exception_reason` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
+| `exception_cover` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
+| `exception_until` | timestamp (UTC), in the future |  | Whoever asks; SA with the answer | INTERNAL | With an exception | — |
+| `exception_asked_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
+| `exception_asked_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | With an exception | — |
+| `exception_answer` | string, up to 1,000 characters |  | SA | INTERNAL | Once it is answered | — |
+| `exception_answered_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
+| `exception_answered_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | Once it is answered | — |
 
 ### `client_feedback`
 

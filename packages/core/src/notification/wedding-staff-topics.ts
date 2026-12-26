@@ -1,5 +1,6 @@
 import { WEDDINGS_FEATURE } from "../features";
 import { GUESTS_FEATURE } from "../guests-feature";
+import { WEDDING_DAY_FEATURE } from "../wedding-day-feature";
 import { STAFF_PUSHED_CHANNELS, type NotificationTopic } from "./topic";
 
 /** The team's topics about the weddings it runs, each offered while its part of AMPM is on. */
@@ -70,6 +71,22 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     channels: ["in_app", "push"],
     mandatory: true,
     feature: GUESTS_FEATURE,
+  },
+  {
+    key: "wedding_day",
+    audiences: ["staff"],
+    label: "The wedding day",
+    description:
+      "When a check before a function is stuck, when somebody asks to go live without one, when that is answered, and when its time is over.",
+    eventTypes: [
+      "readiness.check_stuck",
+      "readiness.exception_asked",
+      "readiness.exception_answered",
+      "readiness.exception_ended",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
   },
   {
     key: "tasks",

@@ -24,6 +24,31 @@ const MINUTES_BEFORE_MOST = 180 * 24 * 60;
 export const checkOwner = z.object({ userId: uuid.nullable(), name: z.string() }).strict();
 export type CheckOwner = z.infer<typeof checkOwner>;
 
+export const checkExceptionStatus = z.enum(["asked", "allowed", "refused", "ended"]);
+export type CheckExceptionStatus = z.infer<typeof checkExceptionStatus>;
+
+/**
+ * Leave to go live with a required check still open (AC-13.2, D-402): somebody who works on the checks asks for it, and a
+ * Super Admin answers. While it stands, up to its time, the check holds nothing up; after that it is open like any other.
+ */
+export const checkException = z
+  .object({
+    status: checkExceptionStatus,
+    /** Why the check cannot be met in time. */
+    reason: z.string(),
+    /** What covers for it meanwhile. */
+    cover: z.string(),
+    until: isoDateTime,
+    askedBy: z.string().nullable(),
+    askedAt: isoDateTime,
+    /** What the Super Admin wrote with the answer; null while nobody has answered. */
+    answer: z.string().nullable(),
+    answeredBy: z.string().nullable(),
+    answeredAt: isoDateTime.nullable(),
+  })
+  .strict();
+export type CheckException = z.infer<typeof checkException>;
+
 export const readinessCheck = z
   .object({
     id: uuid,
@@ -37,6 +62,8 @@ export const readinessCheck = z
     blockedReason: z.string().nullable(),
     doneBy: z.string().nullable(),
     doneAt: isoDateTime.nullable(),
+    /** Null while nobody asked for one. */
+    exception: checkException.nullable(),
     /** Goes up by one with each change, so a change made on an older one is known as such. */
     version: z.number().int().positive(),
   })
@@ -137,6 +164,30 @@ export const checkMarkRequest = z
   });
 export type CheckMarkRequest = z.infer<typeof checkMarkRequest>;
 export type CheckMarkInput = z.input<typeof checkMarkRequest>;
+
+const version = z.number().int().positive();
+
+/** Ask a Super Admin to let the function go live without this check, for a time. */
+export const exceptionAskRequest = z
+  .object({
+    reason: storableText().min(1, "Say why it can’t be done in time").max(REASON_MAX),
+    cover: storableText().min(1, "Say what covers for it meanwhile").max(REASON_MAX),
+    until: isoDateTime,
+    version,
+  })
+  .strict();
+export type ExceptionAskRequest = z.infer<typeof exceptionAskRequest>;
+
+/** A Super Admin's answer, always with a reason; `until` when it is allowed for another time than was asked. */
+export const exceptionAnswerRequest = z
+  .object({
+    isAllowed: z.boolean(),
+    answer: storableText().min(1, "Say why").max(REASON_MAX),
+    until: isoDateTime.optional(),
+    version,
+  })
+  .strict();
+export type ExceptionAnswerRequest = z.infer<typeof exceptionAnswerRequest>;
 
 /** A check as AMPM's template has it, for every function it is given to. */
 export const checklistTemplateItem = z

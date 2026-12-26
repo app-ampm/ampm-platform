@@ -6,6 +6,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { ChecksRepository } from "./checks.repository.js";
+import { standingOf } from "./checks.view.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -36,7 +37,7 @@ export class FunctionStanding {
     if (!row) return;
     const list = await this.checks.ofFunction(functionId, tx);
     const from = row.readinessStatus;
-    const to = readinessOf(list?.items ?? []);
+    const to = readinessOf((list?.items ?? []).map((check) => standingOf(check, new Date())));
     if (from === to || !canTransition({ type: "system" }, MACHINE, from, to, { projectId })) return;
     await this.functions.setReadiness(functionId, to, tx);
     const images = { before: { readiness: from }, after: { readiness: to } };

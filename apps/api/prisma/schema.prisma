@@ -440,6 +440,8 @@ model User {
   vendorQuotesAdded         VendorQuote[]
   checksOwned               ChecklistItem[]          @relation("CheckOwner")
   checksCompleted           ChecklistItem[]          @relation("CheckCompleter")
+  exceptionsAsked           ChecklistItem[]          @relation("CheckExceptionAsker")
+  exceptionsAnswered        ChecklistItem[]          @relation("CheckExceptionAnswerer")
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -6345,6 +6347,15 @@ model Checklist {
 }
 
 /// Where a check stands (permission-matrix §7). Keep in step with core `checkStatus` and policy `readiness_check`.
+enum CheckExceptionStatus {
+  asked
+  allowed
+  refused
+  ended
+
+  @@map("check_exception_status")
+}
+
 enum ChecklistItemStatus {
   pending
   blocked
@@ -6376,6 +6387,17 @@ model ChecklistItem {
   /// Goes up by one with each change, so a phone that was without a signal is known to have seen an older one.
   version       Int                 @default(1)
 
+  /// Leave to go live with this check still open (D-402); null while nobody asked, and again once the check is done.
+  exceptionStatus     CheckExceptionStatus? @map("exception_status")
+  exceptionReason     String?               @map("exception_reason") @db.Text
+  exceptionCover      String?               @map("exception_cover") @db.Text
+  exceptionUntil      DateTime?             @map("exception_until") @db.Timestamptz(6)
+  exceptionAskedBy    String?               @map("exception_asked_by") @db.Uuid
+  exceptionAskedAt    DateTime?             @map("exception_asked_at") @db.Timestamptz(6)
+  exceptionAnswer     String?               @map("exception_answer") @db.Text
+  exceptionAnsweredBy String?               @map("exception_answered_by") @db.Uuid
+  exceptionAnsweredAt DateTime?             @map("exception_answered_at") @db.Timestamptz(6)
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -6385,12 +6407,17 @@ model ChecklistItem {
   checklist Checklist @relation(fields: [checklistId], references: [id])
   owner     User?     @relation("CheckOwner", fields: [ownerUserId], references: [id])
   completer User?     @relation("CheckCompleter", fields: [completedBy], references: [id])
+  asker     User?     @relation("CheckExceptionAsker", fields: [exceptionAskedBy], references: [id])
+  answerer  User?     @relation("CheckExceptionAnswerer", fields: [exceptionAnsweredBy], references: [id])
 
   // Raw SQL (20270220000000): one owner and one time at most, a reason exactly while it is stuck, who and when exactly
-  // once it is done, and a required check is never left out.
+  // once it is done, and a required check is never left out. 20270221000000: an exception whole or not at all, answered
+  // exactly once it is no longer asked, and only of a required check that is still open.
   @@index([checklistId, position])
   @@index([ownerUserId])
   @@index([completedBy])
+  @@index([exceptionAskedBy])
+  @@index([exceptionAnsweredBy])
   @@index([deletedAt])
   @@map("checklist_items")
 }

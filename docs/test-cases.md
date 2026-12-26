@@ -977,16 +977,16 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-13.2 Exception authority
 - **Type and priority.** Generated authorisation suite plus API, P1, Phase 4, automated.
-- **Principal.** HL (a); PM (a); SA.
-- **Steps.** HL requests an exception; HL attempts to authorise it; PM (a) attempts to authorise it; SA (Eva's authorised personnel) authorises with a reason.
-- **Expected.** HL's and PM's authorisation attempts return 403; SA's succeeds; the item is `exception` with `exception_authorised_by`, the reason, the time and the resulting status; readiness becomes `ready`; audit events written.
+- **Principal.** HL (a); PM (a); SA; SYS.
+- **Steps.** HL asks for an exception, with why, what covers for it and until when; HL attempts to allow it; PM (a) attempts to allow it; SA (Eva's authorised personnel) allows it with a reason; its time passes.
+- **Expected.** HL's and PM's attempts return 403; SA's succeeds; the check keeps its status and has the exception with who asked, who answered, the reason, the time; readiness becomes `ready`, and goes back once the time is up, with a notice to whoever sees to the check and whoever runs the wedding; audit events written. Automated in `apps/api/test/check-exceptions.e2e-spec.ts` (D-402).
 - **References.** P-8 changed (Q10); TW-74.
 
 #### AC-13.3 Readiness derives automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Steps.** Complete every required item.
 - **Expected.** `readiness_status` becomes `ready` without a manual step; marking one item blocked turns it `blocked`.
-- **References.** A-26 (AM-3); data-model §8 notes.
+- **References.** A-26 (AM-3); data-model §8 notes; D-401. Automated in `apps/api/test/readiness.e2e-spec.ts`; the rule itself in `packages/core/src/readiness.test.ts`.
 
 #### AC-13.4 Production item status feeds the checklist
 - **Type and priority.** API integration, P2, Phase 4, automated.
@@ -1070,8 +1070,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-15.6 Closure with an exception
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Principal.** HL (a); PM (a).
-- **Steps.** HL requests an exception on the lost-and-found item; PM authorises; close.
-- **Expected.** Checklist `complete_with_exception`; project closes; the exception and authoriser are recorded.
+- **Steps.** HL asks for an exception on the lost-and-found item; PM attempts to allow it; SA allows it with a reason; close.
+- **Expected.** The PM's attempt returns 403 (Q10); the project closes with that item open; the exception and who allowed it are recorded.
 - **References.** P-8; SPEC §7 closure.
 
 #### AC-15.7 Access window ends and reopening is restricted

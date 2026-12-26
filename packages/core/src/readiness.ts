@@ -1,5 +1,5 @@
 import { indiaMoment } from "./dates";
-import type { CheckStatus } from "./schemas/readiness";
+import type { CheckException, CheckStatus } from "./schemas/readiness";
 import type { FunctionReadiness } from "./schemas/wedding-functions";
 
 /*
@@ -14,27 +14,41 @@ export type WorkedOutReadiness = Exclude<FunctionReadiness, "live" | "completed"
 export interface CheckStanding {
   readonly status: CheckStatus;
   readonly isRequired: boolean;
+  /** A Super Admin's leave to go live without it stands (`isExcepted`). */
+  readonly isExcepted: boolean;
 }
 
 /** When a function begins for a check that is due so long before it, while nobody has said its time. */
 const NOON = "12:00";
 const MINUTE_MS = 60_000;
 
-/** A check that no longer holds anything up: done, or left out because it does not apply. */
-export const isCheckMet = ({ status }: Pick<CheckStanding, "status">): boolean =>
-  status === "done" || status === "not_applicable";
+/**
+ * Whether an exception stands at this moment: allowed, with time left.
+ *
+ * @example
+ * isExcepted(check.exception, new Date());
+ */
+export const isExcepted = (
+  exception: Pick<CheckException, "status" | "until"> | null,
+  now: Date,
+): boolean => exception?.status === "allowed" && Date.parse(exception.until) > now.getTime();
+
+/** A check that holds nothing up: done, left out because it does not apply, or excepted for now. */
+export const isCheckMet = (check: Pick<CheckStanding, "status" | "isExcepted">): boolean =>
+  check.status === "done" || check.status === "not_applicable" || check.isExcepted;
 
 /**
  * Where a function's checks put it. Every required check must be met for it to be ready; one that is stuck shows as
  * blocked before anything else does. A function with no checks has not started.
  *
  * @example
- * readinessOf([{ status: "done", isRequired: true }, { status: "blocked", isRequired: true }]); // "blocked"
+ * const stuck = { status: "blocked", isRequired: true, isExcepted: false } as const;
+ * readinessOf([stuck]); // "blocked"; "ready" once `isExcepted`
  */
 export function readinessOf(checks: readonly CheckStanding[]): WorkedOutReadiness {
   if (checks.length === 0) return "not_started";
   const required = checks.filter(({ isRequired }) => isRequired);
-  if (required.some((check) => check.status === "blocked")) return "blocked";
+  if (required.some((check) => check.status === "blocked" && !check.isExcepted)) return "blocked";
   if (required.every(isCheckMet)) return "ready";
   return checks.some(isCheckMet) ? "in_progress" : "not_started";
 }

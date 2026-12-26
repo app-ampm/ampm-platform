@@ -2617,6 +2617,15 @@ erDiagram
         uuid completed_by FK "nullable"
         datetime completed_at "nullable"
         int version
+        string exception_status "nullable enum asked / allowed / refused / ended"
+        text exception_reason "nullable"
+        text exception_cover "nullable, what covers for it meanwhile"
+        datetime exception_until "nullable"
+        uuid exception_asked_by FK "nullable"
+        datetime exception_asked_at "nullable"
+        text exception_answer "nullable"
+        uuid exception_answered_by FK "nullable"
+        datetime exception_answered_at "nullable"
     }
     client_feedback {
         uuid id PK
@@ -2632,6 +2641,7 @@ erDiagram
 Notes:
 
 - **Checks before a function, built as (phase 4 slice 1a, D-401).** Migration `20270220000000_checklists` (expand only), which plants AMPM's own list of ten checks. A function is given a copy of the list once; an edit of the template reaches the functions that come after it. A check has an owner on the wedding's team or a typed name, never both, and a time somebody chose or so many minutes before its function starts (noon while that has no time), so it moves with the function. How far a list is was dropped as a column: it is worked out from its items (core `readinessOf`), and `functions.readiness_status` is written with each change of one. `version` counts a check's changes, so a phone that was without a signal is known to have seen an older one. CHECKs hold one owner and one time, the reason to a stuck check, who and when to a done one, and that a required check is never left out.
+- **Leave to go live without a check, built as (phase 4 slice 1b, D-402).** Migration `20270221000000_check_exceptions` (expand only): the last exception of a check stands on the check itself, whole or not at all, answered exactly once it is no longer asked, and only of a required check that is still open; what came before it is in the audit log. An allowed one holds until its time: `isExcepted` (core) is asked at that moment wherever it matters, and the job `readiness.exceptions_end` writes it down as ended within five minutes, which puts the function's readiness back.
 - **Readiness** (SPEC §7): a function cannot reach `ready` until every `is_required` item is `done` or carries an `exception` with `exception_authorised_by` set to a user holding the readiness-exception permission.
 - **Closure** (SPEC §7, §12): the project-closure checklist's required items are backed by data: `departures` checks `guest_departures`, `lost_and_found` checks no `logged` or `claimed` items remain, `vendor_completion` checks every active `vendor_assignments` row has `completion_confirmed_at`, `final_accounts` checks `project_final_accounts.status = approved`. The project moves to `closed` only when the checklist is `complete` or `complete_with_exception`.
 

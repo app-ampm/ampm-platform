@@ -19,6 +19,16 @@ const CHECK = {
   completer: { select: { name: true } },
   completedAt: true,
   version: true,
+  exceptionStatus: true,
+  exceptionReason: true,
+  exceptionCover: true,
+  exceptionUntil: true,
+  exceptionAskedBy: true,
+  asker: { select: { name: true } },
+  exceptionAskedAt: true,
+  exceptionAnswer: true,
+  answerer: { select: { name: true } },
+  exceptionAnsweredAt: true,
 } as const satisfies Prisma.ChecklistItemSelect;
 
 export type CheckRow = Prisma.ChecklistItemGetPayload<{ select: typeof CHECK }>;
@@ -52,13 +62,35 @@ export type CheckData = Pick<
   "title" | "isRequired" | "ownerUserId" | "ownerName" | "dueAt" | "minutesBefore"
 >;
 
-type CheckPatch = Partial<CheckData> &
+/** Everything about leave to go live without it. */
+export type ExceptionPatch = Pick<
+  Prisma.ChecklistItemUncheckedUpdateInput,
+  | "exceptionStatus"
+  | "exceptionReason"
+  | "exceptionCover"
+  | "exceptionUntil"
+  | "exceptionAskedBy"
+  | "exceptionAskedAt"
+  | "exceptionAnswer"
+  | "exceptionAnsweredBy"
+  | "exceptionAnsweredAt"
+>;
+
+export type CheckPatch = Partial<CheckData> &
+  ExceptionPatch &
   Pick<
     Prisma.ChecklistItemUncheckedUpdateInput,
     "status" | "blockedReason" | "completedBy" | "completedAt" | "deletedAt"
   >;
 
 const STANDING = { deletedAt: null } as const;
+
+/** A function that stands and has not begun. */
+const COMING = {
+  ...STANDING,
+  status: { not: "cancelled" },
+  readinessStatus: { notIn: ["live", "completed"] },
+} as const satisfies Prisma.WeddingFunctionWhereInput;
 
 /** Queries on `checklists` and `checklist_items` of functions. The caller has shown that it reaches the wedding. */
 @Injectable()
@@ -130,14 +162,51 @@ export class ChecksRepository {
     return id;
   }
 
-  /** Changes a check and counts its version up; the wedding is held, so nothing comes in between. */
-  async update(id: string, patch: CheckPatch, updatedBy: string, tx: Tx): Promise<void> {
+  /** Changes a check and counts its version up; `updatedBy` is null for the System. The wedding is held, so nothing comes in between. */
+  async update(id: string, patch: CheckPatch, updatedBy: string | null, tx: Tx): Promise<void> {
     const data = { ...patch, updatedBy, version: { increment: 1 } };
     await tx.checklistItem.update({ where: { id }, data });
   }
 
-  /** The checks of these weddings that are neither done nor left out, of functions still to come. */
-  open(projectIds: readonly string[]): Promise<OpenCheckRow[]> {
+  /** Checks whose exception has run out by now, with their weddings; the longest over first. */
+  async exceptionsOver(now: Date): Promise<{ checkId: string; projectId: string }[]> {
+    const rows = await this.prisma.checklistItem.findMany({
+      where: { ...STANDING, exceptionStatus: "allowed", exceptionUntil: { lte: now } },
+      orderBy: { exceptionUntil: "asc" },
+      select: { id: true, checklist: { select: { projectId: true } } },
+    });
+    return rows.map(({ id, checklist }) => ({ checkId: id, projectId: checklist.projectId }));
+  }
+
+  /** The functions still to come that have checks, of a wedding or one of them, after a large change (D-327). */
+  async standing(
+    projectId: string,
+    functionId: string | null,
+    tx: Tx,
+  ): Promise<{ functionName: string; checks: number }[]> {
+    const where = {
+      projectId,
+      ...(functionId ? { functionId } : {}),
+      entityType: "function",
+    } as const;
+    const lists = await tx.checklist.findMany({
+      where: { ...where, ...STANDING, weddingFunction: COMING },
+      orderBy: { id: "asc" },
+      select: {
+        weddingFunction: { select: { name: true } },
+        _count: { select: { items: { where: STANDING } } },
+      },
+    });
+    return lists.flatMap(({ weddingFunction, _count: { items } }) =>
+      weddingFunction && items > 0 ? [{ functionName: weddingFunction.name, checks: items }] : [],
+    );
+  }
+
+  /**
+   * The checks of these weddings that hold a function up which is still to come: neither done, nor left out, nor excepted
+   * for now.
+   */
+  open(projectIds: readonly string[], now: Date): Promise<OpenCheckRow[]> {
     return this.prisma.checklistItem.findMany({
       where: {
         ...STANDING,
@@ -145,12 +214,13 @@ export class ChecksRepository {
         checklist: {
           projectId: { in: [...projectIds] },
           ...STANDING,
-          weddingFunction: {
-            ...STANDING,
-            status: { not: "cancelled" },
-            readinessStatus: { notIn: ["live", "completed"] },
-          },
+          weddingFunction: COMING,
         },
+        OR: [
+          { exceptionStatus: null },
+          { exceptionStatus: { not: "allowed" } },
+          { exceptionUntil: { lte: now } },
+        ],
       },
       orderBy: { id: "asc" },
       select: OPEN,

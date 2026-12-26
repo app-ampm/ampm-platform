@@ -45,4 +45,35 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     to: ["pending"],
     movers: WHO_LEAVES_OUT,
   },
+  // Exception to a check
+  {
+    line: 689,
+    entity: "check_exception",
+    from: ["none", "refused", "ended"],
+    to: ["asked"],
+    movers: WHO_CHECK,
+  },
+  { line: 690, entity: "check_exception", from: ["asked"], to: ["none"], movers: WHO_CHECK },
+  {
+    line: 691,
+    entity: "check_exception",
+    from: ["asked"],
+    to: ["allowed", "refused"],
+    movers: ["SA"],
+  },
+  {
+    line: 692,
+    entity: "check_exception",
+    from: ["allowed"],
+    to: ["ended"],
+    movers: ["SA"],
+    system: true,
+  },
+  {
+    line: 693,
+    entity: "check_exception",
+    from: ["allowed", "refused", "ended"],
+    to: ["none"],
+    system: true,
+  },
 ];

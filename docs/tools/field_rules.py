@@ -1643,6 +1643,15 @@ TABLES["checklist_items"] = T(
     completed_by=F(editor=SYS, required="When status is done"),
     completed_at=F(editor=SYS, required="When status is done", validation="when it really happened, never in the future"),
     version=F(editor=SYS, automation="Goes up by one with each change"),
+    exception_status=F(editor="PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it", automation="Per §7; allowed with time left, the check holds nothing up"),
+    exception_reason=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
+    exception_cover=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
+    exception_until=F(editor="Whoever asks; SA with the answer", validation="timestamp (UTC), in the future", required="With an exception"),
+    exception_asked_by=F(editor=SYS),
+    exception_asked_at=F(editor=SYS, required="With an exception"),
+    exception_answer=F(editor="SA", validation="string, up to 1,000 characters", required="Once it is answered"),
+    exception_answered_by=F(editor=SYS),
+    exception_answered_at=F(editor=SYS, required="Once it is answered"),
 )
 TABLES["client_feedback"] = T(
     "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24)",

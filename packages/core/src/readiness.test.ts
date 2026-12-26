@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { checkDueAt, readinessOf } from "./readiness";
+import { checkDueAt, isExcepted, readinessOf } from "./readiness";
 import type { CheckStatus } from "./schemas/readiness";
 
-const required = (status: CheckStatus) => ({ status, isRequired: true });
-const optional = (status: CheckStatus) => ({ status, isRequired: false });
+const required = (status: CheckStatus) => ({
+  status,
+  isRequired: true,
+  isExcepted: false,
+});
+const optional = (status: CheckStatus) => ({
+  status,
+  isRequired: false,
+  isExcepted: false,
+});
 
 describe("readinessOf", () => {
   it("AC-13.3: is ready once every required check is met, whatever the optional ones say", () => {
@@ -24,6 +32,27 @@ describe("readinessOf", () => {
     expect(readinessOf([required("pending"), optional("not_applicable")])).toBe("in_progress");
     expect(readinessOf([required("pending"), required("pending")])).toBe("not_started");
     expect(readinessOf([])).toBe("not_started");
+  });
+});
+
+describe("isExcepted", () => {
+  const until = "2027-02-13T13:00:00.000Z";
+  const before = new Date("2027-02-13T12:59:00.000Z");
+
+  it("AC-13.2: stands once it is allowed, until its time", () => {
+    expect(isExcepted({ status: "allowed", until }, before)).toBe(true);
+    expect(isExcepted({ status: "allowed", until }, new Date(until))).toBe(false);
+    for (const status of ["asked", "refused", "ended"] as const) {
+      expect(isExcepted({ status, until }, before), status).toBe(false);
+    }
+    expect(isExcepted(null, before)).toBe(false);
+  });
+
+  it("lets a function be ready with that check open or stuck, and with no other", () => {
+    const excepted = { ...required("blocked"), isExcepted: true };
+    expect(readinessOf([excepted, required("done")])).toBe("ready");
+    expect(readinessOf([excepted, required("pending")])).toBe("in_progress");
+    expect(readinessOf([excepted, required("blocked")])).toBe("blocked");
   });
 });
 

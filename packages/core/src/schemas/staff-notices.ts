@@ -6,6 +6,7 @@ import { REQUEST_NOTICES } from "./request-notices";
 import { say, type StaffNotice, type StaffNoticeSubject } from "./staff-notice";
 import { TASK_NOTICES } from "./task-notices";
 import { WEDDING_STAFF_NOTICES } from "./wedding-staff-notices";
+import { WEDDING_DAY_NOTICES } from "./wedding-day-notices";
 
 export type { StaffNotice, StaffNoticeSubject } from "./staff-notice";
 
@@ -52,6 +53,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   ),
   ...WEDDING_STAFF_NOTICES,
   ...GUEST_STAFF_NOTICES,
+  ...WEDDING_DAY_NOTICES,
   ...PAYMENT_STAFF_NOTICES,
   ...REQUEST_NOTICES,
   ...TASK_NOTICES,
@@ -246,6 +248,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   rooms: (id) => (id ? `/weddings/${id}/rooms` : "/weddings"),
   rooming: (id) => (id ? `/guests/rooms?wedding=${id}` : "/guests/rooms"),
   travel: (id) => (id ? `/guests/travel?wedding=${id}` : "/guests/travel"),
+  readiness: (id) => (id ? `/weddings/${id}/readiness` : "/weddings"),
   files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
   guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),
   guest_help: (id) => (id ? `/guests/help?wedding=${id}` : "/guests/help"),

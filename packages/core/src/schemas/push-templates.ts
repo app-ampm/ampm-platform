@@ -143,6 +143,16 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "rooms.release_near": push("Rooms go back to a hotel soon", "Open the rooms to see which."),
   "rooms.look_again": push("Rooms need another look", "Open the rooms to put it right."),
   "travel.look_again": push("A pickup needs another look", "Open the travel page to put it right."),
+  "readiness.check_stuck": push("A check is stuck", "Open the checks to see what it needs."),
+  "readiness.exception_asked": push(
+    "Somebody asks for an exception",
+    "Only a Super Admin can allow it.",
+  ),
+  "readiness.exception_answered": push(
+    "An answer about an exception",
+    "Open the checks to read it.",
+  ),
+  "readiness.exception_ended": push("An exception is over", "Its check is open again."),
   "identity.opened": push(
     "Somebody opened an identity document",
     "Open the history to see who it was.",

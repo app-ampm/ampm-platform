@@ -17,17 +17,12 @@ import { staffId, toPolicyPrincipal, type Principal } from "../../policy/princip
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { CheckPeople } from "./check-people.service.js";
-import { ChecksRepository, type CheckAtRow, type CheckData } from "./checks.repository.js";
-import { toOwner } from "./checks.view.js";
+import { CheckRecord, type CheckAt } from "./check-record.service.js";
+import { ChecksRepository, type CheckAtRow, type CheckPatch } from "./checks.repository.js";
+import { NO_EXCEPTION, toOwner } from "./checks.view.js";
 import { FunctionStanding, type FunctionAt } from "./function-standing.service.js";
 import { CHECK, EXCEPTIONS } from "./readiness-keys.js";
 import { Readiness } from "./readiness.service.js";
-
-/** Which check of which wedding. */
-export interface CheckAt {
-  readonly projectId: string;
-  readonly checkId: string;
-}
 
 const KEEP_REQUIRED =
   "Only a Super Admin can take away a required check. Ask for an exception instead";
@@ -41,9 +36,11 @@ const imageOf = (row: CheckAtRow) => ({
 });
 
 /** The fields of an edit as they are stored; a time somebody chooses takes the place of the template's. */
-const toPatch = ({ owner, dueAt, ...rest }: CheckUpdateRequest): Partial<CheckData> => ({
+const toPatch = ({ owner, dueAt, ...rest }: CheckUpdateRequest): CheckPatch => ({
   ...rest,
   ...(owner === undefined ? {} : toOwner(owner)),
+  // Only a required check needs leave to stay open.
+  ...(rest.isRequired === false ? NO_EXCEPTION : {}),
   ...(dueAt === undefined ? {} : { dueAt: dueAt && new Date(dueAt), minutesBefore: null }),
 });
 
@@ -60,6 +57,7 @@ export class Checks {
     private readonly functions: WeddingFunctionsRepository,
     private readonly checks: ChecksRepository,
     private readonly people: CheckPeople,
+    private readonly record: CheckRecord,
     private readonly standing: FunctionStanding,
     private readonly readiness: Readiness,
     private readonly audit: AuditService,
@@ -96,7 +94,7 @@ export class Checks {
   ): Promise<WeddingReadiness> {
     await this.records.requireOpen(principal, access, projectId);
     await this.assertOwner(projectId, request.owner ?? null);
-    await this.write({ projectId, checkId }, async (row, tx) => {
+    await this.record.write({ projectId, checkId }, async (row, tx) => {
       if (row.isRequired && request.isRequired === false) this.assertMayLetGo(principal, projectId);
       if (row.status === "not_applicable" && request.isRequired) {
         throw errors.conflict("This check is left out. Open it again first");
@@ -109,31 +107,12 @@ export class Checks {
 
   async remove(principal: Principal, access: Access, at: CheckAt): Promise<WeddingReadiness> {
     await this.records.requireOpen(principal, access, at.projectId);
-    await this.write(at, async (row, tx) => {
+    await this.record.write(at, async (row, tx) => {
       if (row.isRequired) this.assertMayLetGo(principal, at.projectId);
       await this.checks.update(at.checkId, { deletedAt: new Date() }, staffId(principal), tx);
       return { action: "delete", before: imageOf(row) };
     });
     return this.readiness.read(principal, at.projectId);
-  }
-
-  /** One change of a check: the wedding held, the check there, its function's standing after it, all on the record. */
-  private async write(
-    { projectId, checkId }: CheckAt,
-    change: (
-      row: CheckAtRow,
-      tx: Prisma.TransactionClient,
-    ) => Promise<{ action: "update" | "delete"; before: object; after?: object }>,
-  ): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      await this.records.hold(projectId, tx);
-      const row = await this.checks.find(projectId, checkId, tx);
-      const functionId = row?.checklist.functionId;
-      if (!row || !functionId) throw errors.notFound();
-      const event = await change(row, tx);
-      await this.standing.settle({ projectId, functionId }, tx);
-      await this.audit.record({ ...event, entityType: CHECK, entityId: checkId, projectId }, tx);
-    });
   }
 
   /** The list a new check goes on: its function's own, once it was given its checks. */

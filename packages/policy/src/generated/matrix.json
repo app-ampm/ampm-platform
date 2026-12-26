@@ -3603,10 +3603,10 @@
         "SM": "—",
         "HT": "—",
         "PM": "request only",
-        "CD": "—",
-        "VC": "—",
-        "RG": "—",
-        "HL": "—",
+        "CD": "request only",
+        "VC": "request only",
+        "RG": "request only",
+        "HL": "request only",
         "FA": "—"
       },
       "grants": {
@@ -15073,6 +15073,173 @@
       "system": false,
       "actors": [],
       "condition": null
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "none",
+        "refused",
+        "ended"
+      ],
+      "to": [
+        "asked"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), CD (a), VC (a), RG (a), SA, for a required check that is still open",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "for a required check that is still open"
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "asked"
+      ],
+      "to": [
+        "none"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), CD (a), VC (a), RG (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "asked"
+      ],
+      "to": [
+        "allowed",
+        "refused"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "allowed"
+      ],
+      "to": [
+        "ended"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its time is up; SA",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its time is up"
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "allowed"
+      ],
+      "to": [
+        "ended"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its time is up; SA",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "check_exception",
+      "from": [
+        "allowed",
+        "refused",
+        "ended"
+      ],
+      "to": [
+        "none"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, once the check is done",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "once the check is done"
     }
   ]
 }

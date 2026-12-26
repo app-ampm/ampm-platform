@@ -1443,10 +1443,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 
 ### TW-74 Readiness board
 **Purpose.** Required checks per function and authorised exceptions (SPEC §7, §12).
-**Who.** PM (a), HL (a), VC, CD per item; PM (a) and SA authorise exceptions (P-8). **Template.** T8 and T1.
-**Regions.** Per function: checklist items (title, required, owner role, status, evidence, blocked flag, exception reason and authoriser); readiness status derived; Go-live gate explaining what blocks.
+**Who.** PM (a), HL (a), SA write the checks; they, CD, VC and RG mark them and ask for exceptions; SA alone allows one (P-8, Q10). **Template.** T8 and T1.
+**Regions.** Per function: checks (title, required, who sees to it, when it is due, where it stands, what it is stuck on, its exception with why, what covers for it, until when and the answer); how ready the function is, worked out; a line on what keeps it from going live.
 **Fields.** `checklists`, `checklist_items`, `functions.readiness_status`.
-**Actions.** Complete item with evidence; Flag blocked; Request exception; Authorise exception.
+**Actions.** Give a function its checks; Add, change or take away a check; Mark done, stuck or open again; Ask for an exception; Allow or refuse one (SA); Take one back.
 **Phase and references.** 4 · P-8, A-26 (Q10).
 
 ### TW-75 Incidents

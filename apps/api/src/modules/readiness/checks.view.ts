@@ -1,6 +1,9 @@
 import {
   checkDueAt,
+  isExcepted,
+  type CheckException,
   type CheckOwnerSent,
+  type CheckStanding,
   type ChecklistTemplateItem,
   type FunctionChecks,
   type FunctionStart,
@@ -10,7 +13,7 @@ import {
 import { clockTime, isoDay } from "../../db/stored-times.js";
 import type { WeddingFunctionRow } from "../functions/wedding-functions.repository.js";
 import { venueNamed } from "../functions/wedding-functions.view.js";
-import type { CheckData, CheckRow } from "./checks.repository.js";
+import type { CheckData, CheckRow, ExceptionPatch } from "./checks.repository.js";
 
 /** When a stored function starts, as its checks count from it. */
 export const startOf = (row: {
@@ -27,6 +30,44 @@ export const dueOf = (
   start: FunctionStart,
 ): string | null => checkDueAt({ dueAt: dueAt?.toISOString() ?? null, minutesBefore }, start);
 
+/** A check nobody asked an exception for, or whose exception is over because it needs none. */
+export const NO_EXCEPTION = {
+  exceptionStatus: null,
+  exceptionReason: null,
+  exceptionCover: null,
+  exceptionUntil: null,
+  exceptionAskedBy: null,
+  exceptionAskedAt: null,
+  exceptionAnswer: null,
+  exceptionAnsweredBy: null,
+  exceptionAnsweredAt: null,
+} as const satisfies ExceptionPatch;
+
+/** The exception of a stored check, whole or not at all (the database holds it to that). */
+export function exceptionOf(row: CheckRow): CheckException | null {
+  const { exceptionStatus: status, exceptionReason: reason, exceptionCover: cover } = row;
+  const { exceptionUntil: until, exceptionAskedAt: askedAt } = row;
+  if (!status || reason === null || cover === null || !until || !askedAt) return null;
+  return {
+    status,
+    reason,
+    cover,
+    until: until.toISOString(),
+    askedBy: row.asker?.name ?? null,
+    askedAt: askedAt.toISOString(),
+    answer: row.exceptionAnswer,
+    answeredBy: row.answerer?.name ?? null,
+    answeredAt: row.exceptionAnsweredAt?.toISOString() ?? null,
+  };
+}
+
+/** What of a stored check decides how ready its function is at this moment. */
+export const standingOf = (row: CheckRow, now: Date): CheckStanding => ({
+  status: row.status,
+  isRequired: row.isRequired,
+  isExcepted: isExcepted(exceptionOf(row), now),
+});
+
 /** One check for the wedding's team. */
 export function toCheck(row: CheckRow, start: FunctionStart): ReadinessCheck {
   const name = row.owner?.name ?? row.ownerName;
@@ -40,6 +81,7 @@ export function toCheck(row: CheckRow, start: FunctionStart): ReadinessCheck {
     blockedReason: row.blockedReason,
     doneBy: row.completer?.name ?? null,
     doneAt: row.completedAt?.toISOString() ?? null,
+    exception: exceptionOf(row),
     version: row.version,
   };
 }

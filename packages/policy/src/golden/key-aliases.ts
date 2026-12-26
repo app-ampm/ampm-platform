@@ -81,7 +81,7 @@ export const KEY_ALIAS_GOLDEN: readonly AliasGolden[] = [
     holders: { SA: ALL, PM: ASSIGNED, FA: ALL },
   },
   {
-    // "A" for SA; PM "request only" holds nothing (Q10).
+    // "A" for SA; the others "request only" and hold nothing (Q10).
     line: 213,
     section: "5.6",
     label: "Readiness exceptions (Q10: Eva's authorised personnel only)",

@@ -131,6 +131,22 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Pickup needs another look",
     when: "When somebody with a seat in a car no longer comes, or travels at another time, to the wedding’s hospitality team",
   },
+  "readiness.check_stuck": {
+    name: "Check is stuck",
+    when: "When a check before a function can’t go on, to whoever runs the wedding",
+  },
+  "readiness.exception_asked": {
+    name: "Exception asked for",
+    when: "When somebody asks to go live with a check still open, to every Super Admin",
+  },
+  "readiness.exception_answered": {
+    name: "Answer about an exception",
+    when: "When a Super Admin allows or refuses an exception, to whoever asked and whoever runs the wedding",
+  },
+  "readiness.exception_ended": {
+    name: "Exception is over",
+    when: "When the time of an exception is up or a Super Admin takes it back, to whoever sees to the check and whoever runs the wedding",
+  },
   "identity.opened": {
     name: "Identity document opened",
     when: "Each time somebody opens a guest’s identity document, to every Super Admin",

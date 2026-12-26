@@ -345,4 +345,11 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: [],
     statuses: ["pending", "blocked", "done", "not_applicable"],
   },
+  // What lets a function go live with that check still open (D-402); "none" is a check nobody asked one for.
+  check_exception: {
+    ...PLAIN,
+    heading: "Exception to a check",
+    terminal: [],
+    statuses: ["none", "asked", "allowed", "refused", "ended"],
+  },
 };

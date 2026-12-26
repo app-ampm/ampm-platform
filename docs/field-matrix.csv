@@ -1508,6 +1508,15 @@ O,checklist_items,"From the template, or added",blocked_reason,text,,,"string, u
 O,checklist_items,"From the template, or added",completed_by,uuid,FK,,references users; nullable,SYS,INTERNAL,When status is done,—,"P-8 (Q10), D-401"
 O,checklist_items,"From the template, or added",completed_at,datetime,,,"when it really happened, never in the future",SYS,INTERNAL,When status is done,—,"P-8 (Q10), D-401"
 O,checklist_items,"From the template, or added",version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_status,string,,,"string, up to 255 characters; nullable enum asked / allowed / refused / ended","PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it",INTERNAL,Optional,"Per §7; allowed with time left, the check holds nothing up","P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_reason,text,,,"string, up to 1,000 characters",Whoever asks,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_cover,text,,,"string, up to 1,000 characters",Whoever asks,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_until,datetime,,,"timestamp (UTC), in the future",Whoever asks; SA with the answer,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_asked_by,uuid,FK,,references users; nullable,SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_asked_at,datetime,,,timestamp (UTC); nullable,SYS,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answer,text,,,"string, up to 1,000 characters",SA,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answered_by,uuid,FK,,references users; nullable,SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answered_at,datetime,,,timestamp (UTC); nullable,SYS,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
 O,client_feedback,Closure (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-24 (Q24)
 O,client_feedback,Closure (client),project_id,uuid,FK,,references wedding_projects,"CO, CA",CLIENT,At creation,—,A-24 (Q24)
 O,client_feedback,Closure (client),submitted_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,A-24 (Q24)

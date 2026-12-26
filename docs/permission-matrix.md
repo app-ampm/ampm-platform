@@ -210,7 +210,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Programme items (shared schedule) | CRUDS | — | — | CRUDS (a) | R (a) | R (a) | R (a) | CRU (a) | — |
 | Run-of-show items | CRUD | — | — | CRUD (a) | R (a) | RU (a) vendor cues | R (a) | CRU (a) | — |
 | Readiness checklist items | CRU | — | — | CRU (a) | RU (a) | RU (a) | RU (a) | CRU (a) | — |
-| Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | — | — | — | — | — |
+| Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | request only | request only | request only | request only | — |
 | Function status (planned, confirmed, cancelled) | U | — | — | U (a) | — | — | — | — | — |
 
 ### 5.7 Budget and finance
@@ -683,6 +683,17 @@ How far the hotel has gone (D-382). That some or all of the rooms went back is n
 
 A required check is met by being done, and by nothing else but an exception (D-401).
 
+### Exception to a check
+| From | To | Who |
+|---|---|---|
+| none, refused or ended | asked | PM (a), HL (a), CD (a), VC (a), RG (a), SA, for a required check that is still open |
+| asked | none | PM (a), HL (a), CD (a), VC (a), RG (a), SA |
+| asked | allowed or refused | SA |
+| allowed | ended | System, when its time is up; SA |
+| allowed, refused or ended | none | System, once the check is done |
+
+While an allowed exception has time left its check holds nothing up (D-402).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -748,7 +759,7 @@ Keys follow `module.resource.action` with an optional `:assigned` or `:own` scop
 | `guests.identity_documents.read:assigned` | Read identity documents on own projects (RG with explicit grant, HL at check-in) |
 | `guests.identity_documents.read` | Break-glass read everywhere (SA, audited and alerted) |
 | `guests.sensitive.read:assigned` | Read allergies and accessibility needs (RG, HL, PM) |
-| `functions.readiness.authorise_exception:assigned` | Authorise a readiness exception (PM; SA holds the unscoped key) |
+| `functions.readiness.authorise_exception:assigned` | Authorise a readiness exception (nobody: only SA does, Q10, with the unscoped key) |
 | `projects.close:assigned` | Close a project (PM; SA holds the unscoped key) |
 | `reports.budget_internal.export` | Export internal cost and margin reports (FA, SA) |
 
@@ -798,4 +809,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 36. **Who opens an identity document** (P-5, D-392). Nobody by their role alone but the Super Admin. One of the RSVP team opens and adds them on a wedding where the Super Admin let them, by name, on that wedding's team (`project_members.can_read_identity`; whoever holds `admin.roles.update` gives it, never whoever runs the wedding); it ends when it is taken back and when they leave the team. Hospitality opens those of a guest who is checking in: from the day before a room of theirs opens to the day after, by India's calendar, and of no other guest. The Super Admin opens any with a written reason ("break-glass"), and adds none. Everyone else is answered 404, as if there were none. A household's list says only that a document is there, of what kind and who sent it; the last four characters, the country, the day it runs out and the picture come with an opening. Each opening is one `restricted_read` event, written before anything is sent, with the way it was opened and the reason, and each is told to every Super Admin but the one who opened it. An opening's link works once, within five minutes. Whether a wedding asks at all is the Super Admin's to turn on; whoever sets the rest of its guest settings may turn it off. No custom role can hold any of it.
 37. **What a guest may ask about their own details** (AC-27.2, D-394). The page "Guests' details" stands behind the `guests` switch and is the Super Admin's alone (`closure.guest_data_requests.*`), whatever wedding the guest is on and whether they are on its list or were taken off; everyone else is answered 404, and a custom role can't be given it. Finding somebody, taking the file of what is held and erasing them are three rights. The file is an export and in the history with how many lines it had, and no name. Being an export it only names what no export may hold: what they are allergic to, what helps them get about, the team's notes on them, and that an identity document is there. An erasure is in the history with whether the guest or their family asked, as a choice and not in words, so that the one place nothing is ever taken from does not name them.
 38. **What was kept long enough** (AC-15.8, AC-27.3, D-395). The proposals of the daily retention job, for guests, their identity documents and old leads, are read, agreed to and kept longer with one right, `closure.approve_retention_deletion_proposed.approve`, which is the Super Admin's alone and can't be given to a custom role; the same one agrees to what goes of hotels' forms (D-201). They stand on the page "Clean-ups" in Settings with the hotel forms' own, and don't wait for the `guests` switch, because leads are kept whether it is on or not. Everybody else is answered 404. Each answer is in the history with who gave it, for which wedding or lead (by its id, never by a lead's name), and how much it was or until when and why.
-39. **The checks before a function goes live** (D-401). They stand behind a switch of their own inside the weddings' (`wedding_day` in `feature.flags`), and every route of the day answers 404 while either is off. The Project Manager and Hospitality on the wedding, and the Super Admin, give a function its checks, add one, change what one says, whose it is and by when, and take one away. All who work on them mark where one stands, the RSVP team among them, which AMPM's row let only read: the board has the headcount as theirs. A required check is never left out, and only the Super Admin takes one away or makes it optional, since that would let a function go live without it (AC-13.1). How ready a function is follows from its checks and is written by the System. AMPM's own list of them is one of its settings (§5.1). No family view carries a check.
+39. **The checks before a function goes live** (D-401). They stand behind a switch of their own inside the weddings' (`wedding_day` in `feature.flags`), and every route of the day answers 404 while either is off. The Project Manager and Hospitality on the wedding, and the Super Admin, give a function its checks, add one, change what one says, whose it is and by when, and take one away. All who work on them mark where one stands, the RSVP team among them, which AMPM's row let only read: the board has the headcount as theirs. A required check is never left out, and only the Super Admin takes one away or makes it optional, since that would let a function go live without it (AC-13.1). How ready a function is follows from its checks and is written by the System. AMPM's own list of them is one of its settings (§5.1). No family view carries a check. Whoever works on the checks may ask to go live without a required one, with why, what covers for it and until when; asking grants nothing, and only the Super Admin allows it, refuses it or takes it back, always with a reason (Q10, D-402). It holds until its time and no longer.

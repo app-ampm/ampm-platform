@@ -41,7 +41,7 @@ export class LateCheckReads {
     if (!isWeddingDayOn(await this.config.get("feature.flags"))) return null;
     const caller = toPolicyPrincipal(principal);
     const read = projectIds.filter((projectId) => can(caller, `${CHECKS}.read`, { projectId }));
-    const rows = read.length > 0 ? await this.checks.open(read) : [];
+    const rows = read.length > 0 ? await this.checks.open(read, now) : [];
     const late = new Map<string, LateChecks>();
     for (const row of rows) {
       const one = lateOne(row, now.toISOString());
