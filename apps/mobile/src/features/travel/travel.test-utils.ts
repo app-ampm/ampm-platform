@@ -5,6 +5,7 @@ import type {
   Journey,
   MeResponse,
   Traveller,
+  WeddingCars,
   WeddingTravel,
 } from "@ampm/core";
 
@@ -19,6 +20,7 @@ import { ok, type Route } from "../../test/api";
 const id = (suffix: string): string => `018f0000-0000-7000-8000-00000080${suffix}`;
 
 export const TRAVEL = `${WEDDING}/travel`;
+export const CARS = `${WEDDING}/cars`;
 export const FIRST_DAY = "2027-02-12";
 export const LAST_DAY = "2027-02-14";
 
@@ -113,6 +115,7 @@ export const KHANS: HomeWithoutTravel = {
 
 interface TravelGiven {
   readonly travel?: WeddingTravel;
+  readonly cars?: WeddingCars;
   readonly untold?: HomesWithoutTravelPage;
   /** What each household answers with, by its id. */
   readonly homes?: Readonly<Record<string, HouseholdTravel>>;
@@ -122,6 +125,7 @@ interface TravelGiven {
 /** The API for the travel page; a write answers with no journey, for the page reads them all again. */
 export function travelApi(me: MeResponse, given: TravelGiven = {}): WeddingsApi {
   const { travel = travelFixture(), untold, homes = {}, routes = {} } = given;
+  const cars = given.cars ?? { cars: [], rides: [] };
   const changed = () => ok({ journeys: [] });
   const all: Record<string, HouseholdTravel> = {
     [RAOS.id]: homeFixture(),
@@ -130,6 +134,7 @@ export function travelApi(me: MeResponse, given: TravelGiven = {}): WeddingsApi 
   };
   return guestsApi(me, {
     [TRAVEL]: (init) => (init?.method === "POST" ? changed() : ok(travel)),
+    [CARS]: () => ok(cars),
     [`${TRAVEL}/waiting`]: () => ok(untold ?? { items: [KHANS], nextCursor: null }),
     ...Object.fromEntries(
       Object.entries(all).map(([home, read]) => [`${TRAVEL}/homes/${home}`, () => ok(read)]),

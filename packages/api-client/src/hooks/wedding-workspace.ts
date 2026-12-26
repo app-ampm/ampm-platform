@@ -64,6 +64,7 @@ export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6
 export * from "./use-room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./use-rooming"; // who sleeps where (TW-55, D-383)
 export * from "./use-travel"; // how they come and go home (TW-56, D-386)
+export * from "./use-cars"; // the cars that meet them (TW-56, D-388)
 export * from "./use-rooming-lists"; // the list each hotel gets of it (AC-30.4, D-385)
 export type { WeddingOf } from "./use-wedding-of"; // which of a family's weddings one of these is for
 export type { AddVersionPictureInput, VersionPictureChange } from "./version-pictures"; // what is sent of a picture, a design's or an invitation's

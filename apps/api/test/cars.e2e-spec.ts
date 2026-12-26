@@ -1,4 +1,10 @@
-import type { CarInput, JourneyAddInput, RideInput, WeddingCars } from "@ampm/core";
+import type {
+  CarInput,
+  DriversSheetFile,
+  JourneyAddInput,
+  RideInput,
+  WeddingCars,
+} from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RideChanges } from "../src/modules/travel/cars/ride-changes.service.js";
@@ -237,6 +243,39 @@ describe("Cars (e2e)", () => {
     await rooming.guestList(true);
     await run();
     expect(await heard()).toBe(4);
+  });
+
+  it("go on a sheet for the drivers, a day at a time, without those who no longer come", async () => {
+    const wedding = await rooming.hosted("Sheet", 0);
+    const { id } = wedding;
+    const rao = await rooming.coming(wedding, "Rao family", ["Vikram", "Nisha"]);
+    await flies(id, rao);
+    const { rides } = await addRide(id, pickup(await addCar(id), rao.guestIds));
+    const sheet = (date: string, subject = hospitality) =>
+      call(subject, "post", id, "/drivers-sheet", { date });
+    const res = await sheet(FRIDAY);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const { fileName, pdf, rideCount } = res.body.data as DriversSheetFile;
+    expect(fileName).toMatch(new RegExp(`^ampm-.+-drivers-${FRIDAY}\\.pdf$`));
+    expect(Buffer.from(pdf, "base64").subarray(0, 5).toString()).toBe("%PDF-");
+    expect(rideCount).toBe(1);
+    expect(messageOf(await sheet(SUNDAY))).toContain("No car goes out on");
+    for (const subject of [PM, rsvp]) expect((await sheet(FRIDAY, subject)).status).toBe(403);
+
+    const events = await rooming.suite.prisma.auditEvent.findMany({
+      where: { projectId: id, action: "export" },
+    });
+    expect(events.map(({ afterJson }) => afterJson)).toEqual([
+      { file: "drivers_sheet", date: FRIDAY, rowCount: 1, guests: 2 },
+    ]);
+
+    const answers = rao.guestIds.map((guestId) => ({
+      ...{ guestId, functionId: wedding.sangeet, status: "not_attending" },
+    }));
+    const reply = { channel: "phone", answers };
+    await rooming.on(rsvp, "post", id, `/households/${rao.id}/replies`, reply);
+    expect((await sheet(FRIDAY)).status).toBe(409);
+    expect((await read(id)).rides[0]?.id).toBe(rides[0]?.id);
   });
 
   it("are planned by hospitality, changed by who runs the wedding, and read by the RSVP team", async () => {

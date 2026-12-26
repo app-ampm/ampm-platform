@@ -2,7 +2,7 @@ import { useGivenNumbersFile } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import { downloadWorkbook } from "@/features/admin/download-workbook";
+import { downloadBase64 } from "@/features/admin/download-base64";
 
 /**
  * Save the numbers a hotel was given last as an Excel file, to send it (D-381). Only the website version can.
@@ -16,7 +16,7 @@ export function useKeepNumbers(projectId: string) {
     if (file.isPending) return;
     file.mutate(undefined, {
       onSuccess: ({ fileName, workbook }) => {
-        downloadWorkbook(fileName, workbook);
+        downloadBase64(fileName, workbook, "excel");
         toast.show({ title: "Downloaded. Send it to the hotel.", tone: "success" });
       },
       onError: (error) =>

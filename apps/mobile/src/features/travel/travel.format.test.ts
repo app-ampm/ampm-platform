@@ -1,10 +1,7 @@
 import type { Trip } from "@ampm/core";
 
 import {
-  cityWords,
   countOf,
-  journeyName,
-  journeyWithCity,
   leftWords,
   pickupWords,
   timeWords,
@@ -14,7 +11,6 @@ import {
   whoWords,
 } from "./travel.format";
 import {
-  GOING_HOME,
   JOSHI_FLIGHT,
   journeyFixture,
   RAO_FLIGHT,
@@ -27,28 +23,6 @@ const trip = (...journeys: Trip["journeys"][number][]): Trip => ({ key: "one", j
 const BOTH = trip(RAO_FLIGHT, JOSHI_FLIGHT);
 
 describe("a journey in words", () => {
-  it.each([
-    [RAO_FLIGHT, "6E 2131", "From Mumbai", "6E 2131 from Mumbai"],
-    [GOING_HOME, "6E 2132", "To Mumbai", "6E 2132 to Mumbai"],
-    [TRAIN, "Train 12963", "From Delhi", "Train 12963 from Delhi"],
-    [
-      journeyFixture({ number: null, from: null }),
-      "Flight, no number yet",
-      null,
-      "Flight, no number yet",
-    ],
-    [
-      journeyFixture({ mode: "road", number: null, from: "Jaipur" }),
-      "By road",
-      "From Jaipur",
-      "By road from Jaipur",
-    ],
-  ])("names what they are on, and where from or to", (journey, name, city, both) => {
-    expect(journeyName(journey)).toBe(name);
-    expect(cityWords(journey)).toBe(city);
-    expect(journeyWithCity(journey)).toBe(both);
-  });
-
   it("says that nobody knows the time yet", () => {
     expect(timeWords(RAO_FLIGHT)).toBe("10:40");
     expect(timeWords(TRAIN)).toBe("No time yet");

@@ -5,6 +5,8 @@ import {
   endsAfter,
   endsNextDay,
   intoFunction,
+  lastingWords,
+  minutesOf,
   readTime,
   spokenSpan,
   spokenTime,
@@ -75,5 +77,21 @@ describe("times of day at a wedding", () => {
     expect(spokenSpan({ startTime: "19:30", endTime: "01:00" })).toBe("7:30 pm to 1 am");
     expect(spokenSpan({ startTime: "19:30", endTime: null })).toBe("From 7:30 pm");
     expect(spokenSpan({ startTime: null, endTime: null })).toBe("Time to come");
+  });
+});
+
+describe("how long something takes, and how far into the day it is", () => {
+  it.each([
+    [45, "45 min"],
+    [120, "2 h"],
+    [90, "1 h 30 min"],
+    [0, "0 min"],
+  ])("says %i minutes", (minutes, words) => {
+    expect(lastingWords(minutes)).toBe(words);
+  });
+
+  it("counts from midnight", () => {
+    expect(minutesOf("00:00")).toBe(0);
+    expect(minutesOf("13:05")).toBe(785);
   });
 });

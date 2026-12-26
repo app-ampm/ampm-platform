@@ -1,14 +1,23 @@
-import { dayOfWeek, type Journey, type TravelDirection, type Trip } from "@ampm/core";
+import {
+  cityWords,
+  dayOfWeek,
+  journeyName,
+  type Journey,
+  type TravelDirection,
+  type Trip,
+  type WeddingCars,
+} from "@ampm/core";
 import { DataTable, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { CarCell } from "@/features/cars/car-cell";
+import { tripCarSummary } from "@/features/cars/cars.format";
+import { carsOfTrip } from "@/features/cars/trip-cars";
 import { peopleWords } from "@/features/guests/guests.format";
 
 import type { TravelDay } from "./travel-days";
 import {
-  cityWords,
   countOf,
-  journeyName,
   leftWords,
   pickupWords,
   timeWords,
@@ -65,7 +74,7 @@ const TRIP: Column = {
 const WHO: Column = {
   key: "who",
   header: "Guests",
-  width: 190,
+  width: 220,
   render: (trip) => {
     const left = leftWords(trip);
     return (
@@ -77,31 +86,45 @@ const WHO: Column = {
   },
 };
 
-const PICKUP: Column = {
-  key: "pickup",
-  header: "Pickup",
-  width: 84,
-  render: (trip) => <Text>{pickupWords(trip) ?? "—"}</Text>,
-};
-
-const COLUMNS: Readonly<Record<TravelDirection, readonly Column[]>> = {
-  arrival: [timeColumn("arrival"), TRIP, WHO, PICKUP],
-  departure: [timeColumn("departure"), TRIP, WHO, PICKUP],
-};
+/** The cars that meet them; while those are not read, how many asked for one. */
+const carColumn = ({ cars, onGive }: Pick<DayPanelProps, "cars" | "onGive">): Column => ({
+  key: "car",
+  header: "Car",
+  width: 290,
+  holdsControl: (trip) =>
+    cars !== undefined && onGive !== undefined && carsOfTrip(trip, cars).waiting > 0,
+  render: (trip) =>
+    ofFirst(trip, (journey) =>
+      cars === undefined ? (
+        <Text>{pickupWords(trip) ?? "—"}</Text>
+      ) : (
+        <CarCell
+          cars={carsOfTrip(trip, cars)}
+          onGive={onGive && (() => onGive(trip))}
+          trip={journeyName(journey)}
+          testID={`trip-car-${journey.id}`}
+        />
+      ),
+    ),
+});
 
 export interface DayPanelProps {
   readonly day: TravelDay;
   readonly direction: TravelDirection;
+  /** The wedding's cars; undefined until they are read, and for whoever may not. */
+  readonly cars: WeddingCars | undefined;
   readonly onOpen: (journeyId: string) => void;
+  /** Sends a car for those of a trip who have none; left out for whoever may only read. */
+  readonly onGive: ((trip: Trip) => void) | undefined;
 }
 
 /**
  * What lands on one day, or leaves on it, in the order of the clock (Admin-Travel, D-386): a line for each flight, train
- * and drive with who is on it. Nothing for a day on which nobody goes that way.
+ * and drive with who is on it and which car meets them. Nothing for a day on which nobody goes that way.
  *
- *   <DayPanel day={day} direction="arrival" onOpen={openTrip} />
+ *   <DayPanel day={day} direction="arrival" cars={cars} onOpen={openTrip} onGive={giveCar} />
  */
-export function DayPanel({ day, direction, onOpen }: DayPanelProps) {
+export function DayPanel({ day, direction, cars, onOpen, onGive }: DayPanelProps) {
   const trips = day.trips[direction];
   if (trips.length === 0) return null;
   return (
@@ -115,11 +138,13 @@ export function DayPanel({ day, direction, onOpen }: DayPanelProps) {
       testID={`travel-${direction}`}
     >
       <DataTable
-        columns={COLUMNS[direction]}
+        columns={[timeColumn(direction), TRIP, WHO, carColumn({ cars, onGive })]}
         rows={trips}
         keyExtractor={({ key }) => key}
         onRowPress={({ journeys: [first] }) => first && onOpen(first.id)}
-        rowAccessibilityLabel={tripSummary}
+        rowAccessibilityLabel={(trip) =>
+          tripSummary(trip, cars && tripCarSummary(carsOfTrip(trip, cars)))
+        }
         testID={`travel-${direction}-table`}
       />
     </Panel>

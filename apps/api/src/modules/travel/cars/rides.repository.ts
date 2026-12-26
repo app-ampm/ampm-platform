@@ -14,7 +14,14 @@ const STANDS = { deletedAt: null } as const;
 /** The journeys somebody is on that stand: one each way at most. */
 const ON_JOURNEYS = {
   where: { deletedAt: null, segment: { deletedAt: null, status: "planned" } },
-  select: { segment: { select: { direction: true, travelDate: true, travelTime: true } } },
+  select: {
+    segment: {
+      select: {
+        ...{ direction: true, mode: true, number: true, fromPlace: true, toPlace: true },
+        ...{ travelDate: true, travelTime: true },
+      },
+    },
+  },
 } as const satisfies Prisma.Guest$travelsArgs;
 
 /** A ride as this reader sees it: whether its people still come is a right of its own (`answersInReach`). */

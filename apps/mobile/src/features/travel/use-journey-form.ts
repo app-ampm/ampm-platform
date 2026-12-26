@@ -1,5 +1,5 @@
 import { useAddJourney, useChangeJourney, useHouseholdTravel } from "@ampm/api-client";
-import type { HouseholdTravel, TravelDirection } from "@ampm/core";
+import { journeyName, type HouseholdTravel, type TravelDirection } from "@ampm/core";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
@@ -17,7 +17,6 @@ import {
   type JourneyErrors,
   type JourneyTarget,
 } from "./journey-form";
-import { journeyName } from "./travel.format";
 
 export interface JourneyFormTarget {
   readonly projectId: string;

@@ -15,9 +15,23 @@ const LEAD = 6 * 60;
 /** Where the day is taken to turn while a function has no start time: 4 in the morning. */
 const TURN_WITH_NO_START = 4 * 60;
 
-function minutesOf(time: string): number {
+/** How far into its day a time of day falls: "13:05" is 785. */
+export function minutesOf(time: string): number {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return hours * 60 + minutes;
+}
+
+/**
+ * How long something takes, on the team's own pages: "45 min", "2 h", "1 h 30 min".
+ *
+ * @example
+ * lastingWords(90); // "1 h 30 min"
+ */
+export function lastingWords(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const said = [hours > 0 && `${hours} h`, rest > 0 && `${rest} min`];
+  return said.filter(Boolean).join(" ") || "0 min";
 }
 
 /**
