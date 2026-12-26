@@ -1062,13 +1062,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Steps.** Log an item; attempt the closure item; mark it returned; retry.
 - **Expected.** 409 then success.
 - **The data (6a, D-425).** Something found is written down with a photo, kept for a guest, given back, and taken back again with its owner still there; it goes elsewhere only with a line that says where. A fourth photo is refused. The RSVP team reads it and changes nothing; the creative team, the family and a guest get a 404. Erasing the guest empties whose it was and leaves the item.
-- **References.** TW-45; data-model §13.
+- **References.** TW-45; data-model §13. Automated in `apps/api/test/closing-list.e2e-spec.ts` (the item) and `lost-property.e2e-spec.ts` (what was found).
 
 #### AC-15.3 Vendor completion item
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Leave one deliverable unaccepted; attempt the item; accept it; retry.
 - **Expected.** 409 naming the vendor; once everything is accepted and a contract is signed, the Project Manager's "They're done" sets `completion_confirmed_at`; then success.
-- **References.** TW-63, TW-45; data-model §10 notes; D-335. The vendor's side, before there is a closure checklist, is automated in `apps/api/test/vendor-deliverables.e2e-spec.ts`.
+- **References.** TW-63, TW-45; data-model §10 notes; D-335. Automated in `apps/api/test/closing-list.e2e-spec.ts` (the item) and `vendor-deliverables.e2e-spec.ts` (the vendor's side).
 
 #### AC-15.4 Final accounts item
 - **Type and priority.** End to end, P1, Phase 4, automated.
@@ -1434,12 +1434,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Operations, P2, Phase 5, manual.
 - **Steps.** Walk the runbook for a simulated exposure of a guest export.
 - **Expected.** Roles, timings and notification templates exist and were exercised; the drill is recorded.
+- **Walked at gate G4 (D-433).** A rooming list with three made-up guests, on a local copy. The runbook gained what it lacked, and its table of drills holds this one: `deploy/app-ampmverse/runbooks/breach.md`.
 - **References.** Architecture §11.
 
 #### AC-27.5 Logs contain no personal data
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Run the full end-to-end suite; scan application logs for the seed's names, phones, emails and tokens.
 - **Expected.** None found.
+- **As built (gate G4, D-433).** Every API end-to-end test does it: `apps/api/test/log-watch.ts` keeps what the server logs at its most talkative and, after each test, looks through it for email addresses, phone numbers, sign-ins and the full names that are in the database by then. One line that names somebody fails the test that wrote it. That the watch sees what it should is held by `log-watch.e2e-spec.ts`.
 - **References.** Architecture §11 logging.
 
 ### AC-28 Integration boundaries (SPEC §10; architecture §10)
@@ -1645,6 +1647,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Steps.** Queue 20,000 notifications at once against the provider sandboxes.
 - **Expected.** Drained within 20 minutes; no job lost; dead-letter queue empty.
 - **References.** Architecture §9; V-2; D-372. The queue is automated in `apps/api/src/jobs/bullmq.throughput.redis.spec.ts`. Resend allows 10 emails a second for the whole account, so guests' messages go at 8 (`GUEST_MESSAGES_PER_SECOND`): the 20 minutes need a raised limit and 17 a second.
+
+#### AC-34.6 A wedding's evening on many phones
+- **Type and priority.** Performance and correctness, P1, Phase 4, automated.
+- **Steps.** Run the profile: twelve of the crew on one live wedding for a minute, 300 households through four doors, 40 moments of the run of show and what goes wrong; every third phone has no signal for two fifths of it, and sends its first list twice.
+- **Expected.** 95% of replies under 400 ms, none refused. Every change is known once and at the time it was pressed, each planned clash is shown, and somebody not on the wedding is told that nothing is there.
+- **References.** Flow 9; TW-71 to TW-75; D-413, D-433. Automated in `apps/api/scripts/day-load.ts` (`pnpm --filter api load:day`), run at gate G4 and by hand after a change to how phones send what they kept. It refuses any database whose name does not end in `_load`.
 
 #### AC-34.5 Database growth
 - **Type and priority.** Capacity, P3, Phase 5, manual.

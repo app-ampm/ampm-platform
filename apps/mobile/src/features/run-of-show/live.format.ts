@@ -23,11 +23,13 @@ export function lateWords(minutes: number): string {
 
 /** When the moment is, by its plan or since it began: "Planned 19:40", "Since 21:02, until 21:45". */
 export function whenWords({ status, startsAt, startedAt, endsAt }: Cue): string {
-  const from =
-    status === "in_progress"
-      ? `Since ${indiaClock(startedAt ?? startsAt)}`
-      : `Planned ${indiaClock(startsAt)}`;
-  return endsAt ? `${from}, until ${indiaClock(endsAt)}` : from;
+  const isOn = status === "in_progress";
+  const start = isOn ? (startedAt ?? startsAt) : startsAt;
+  const from = `${isOn ? "Since" : "Planned"} ${indiaClock(start)}`;
+  if (!endsAt) return from;
+  // A moment can begin after it was to be over.
+  const until = new Date(start) < new Date(endsAt) ? "until" : "planned until";
+  return `${from}, ${until} ${indiaClock(endsAt)}`;
 }
 
 /** How far the sheet is: "2 done, 5 to come". */

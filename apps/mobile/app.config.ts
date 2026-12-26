@@ -1,5 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
-import { withAppDelegate, withInfoPlist } from "expo/config-plugins";
+import { withAppDelegate, withInfoPlist, withMainApplication } from "expo/config-plugins";
 
 /**
  * Build variants of the one store app (D-152). app.json describes the store app itself, whose id
@@ -81,27 +81,48 @@ function withStandardEncryption(config: ExpoConfig): ExpoConfig {
   return { ...config, ios: { ...config.ios, infoPlist } };
 }
 
-/** Where the app's own work starts in Expo's AppDelegate.swift. */
-const IOS_START = "    let delegate = ReactNativeDelegate()\n";
-const NO_WEB_CACHE = `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
+/** Before the app's own work, in the file Expo writes for each system: the web cache is off, and empty. */
+const NO_WEB_CACHE = {
+  ios: {
+    start: "    let delegate = ReactNativeDelegate()\n",
+    lines: `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
     URLCache.shared.removeAllCachedResponses()
     URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
-`;
+`,
+  },
+  android: {
+    start: "    loadReactNative(this)\n",
+    lines: `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
+    java.io.File(cacheDir, "http-cache").deleteRecursively()
+    com.facebook.react.modules.network.OkHttpClientProvider.setOkHttpClientFactory {
+      com.facebook.react.modules.network.OkHttpClientProvider.createClientBuilder().build()
+    }
+`,
+  },
+} as const;
+
+function withNoWebCacheLines(contents: string, system: keyof typeof NO_WEB_CACHE): string {
+  const { start, lines } = NO_WEB_CACHE[system];
+  if (contents.includes(lines)) return contents;
+  if (!contents.includes(start)) {
+    throw new Error(`Expo's ${system} app starts in another way: move the web cache's lines`);
+  }
+  return contents.replace(start, `${lines}${start}`);
+}
 
 /**
- * iOS keeps the answers of the API in a plain file of its own unless it is told not to. It is turned off before
- * anything is asked for, and what an earlier build left in it goes (D-418). Android's networking has no such file.
+ * Both systems keep the answers of the API in plain files of their own unless they are told not to. That is turned
+ * off before anything is asked for, and what an earlier build left there goes (D-418, D-433).
  */
 function withoutWebCache(config: Partial<ExpoConfig>): Partial<ExpoConfig> {
   const named = { ...config, name: config.name ?? "AMPM", slug: config.slug ?? "ampm" };
-  return withAppDelegate(named, (ios) => {
-    const { contents } = ios.modResults;
-    if (contents.includes(NO_WEB_CACHE)) return ios;
-    if (!contents.includes(IOS_START)) {
-      throw new Error("Expo's AppDelegate.swift starts in another way: move the web cache's lines");
-    }
-    ios.modResults.contents = contents.replace(IOS_START, `${NO_WEB_CACHE}${IOS_START}`);
+  const onIos = withAppDelegate(named, (ios) => {
+    ios.modResults.contents = withNoWebCacheLines(ios.modResults.contents, "ios");
     return ios;
+  });
+  return withMainApplication(onIos, (android) => {
+    android.modResults.contents = withNoWebCacheLines(android.modResults.contents, "android");
+    return android;
   });
 }
 

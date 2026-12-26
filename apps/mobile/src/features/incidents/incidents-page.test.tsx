@@ -210,7 +210,9 @@ describe("what goes wrong at a wedding (TW-75, D-411)", () => {
     const api = incidentsApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
     await screen.findByTestId("incidents-fixed");
-    await fireEvent.press(screen.getByLabelText("A guest felt faint, Fixed in 9 min"));
+    await fireEvent.press(
+      screen.getByLabelText("A guest felt faint, Haldi, High, Priya Manager, Fixed in 9 min"),
+    );
     const sheet = within(await screen.findByTestId("incident-fixed-sheet"));
     expect(sheet.getByText("Priya Manager: Water and shade")).toBeOnTheScreen();
     expect(sheet.getByTestId("incident-close")).toBeOnTheScreen();

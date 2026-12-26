@@ -13,6 +13,16 @@ export interface FixedIncidentsProps {
   readonly onOpen: (incident: Incident) => void;
 }
 
+const whereWords = (incident: Incident, functions: readonly DayFunction[]): string =>
+  placeWords(incident, functions) ?? "At no function";
+
+/** Spoken, a row says what it shows. */
+const spokenRow = (incident: Incident, functions: readonly DayFunction[]): string => {
+  const { who, how } = fixedWords(incident);
+  const { label } = SEVERITY_LOOKS[incident.severity];
+  return [incident.title, whereWords(incident, functions), label, who, how].join(", ");
+};
+
 const columnsOf = (functions: readonly DayFunction[]): DataTableColumn<Incident>[] => [
   {
     key: "what",
@@ -23,7 +33,7 @@ const columnsOf = (functions: readonly DayFunction[]): DataTableColumn<Incident>
   {
     key: "where",
     header: "Where",
-    render: (incident) => <Text>{placeWords(incident, functions) ?? "At no function"}</Text>,
+    render: (incident) => <Text>{whereWords(incident, functions)}</Text>,
   },
   {
     key: "bad",
@@ -65,7 +75,7 @@ export function FixedIncidents({ incidents, functions, onOpen }: FixedIncidentsP
         rows={incidents}
         keyExtractor={({ id }) => id}
         onRowPress={onOpen}
-        rowAccessibilityLabel={(incident) => `${incident.title}, ${fixedWords(incident).how}`}
+        rowAccessibilityLabel={(incident) => spokenRow(incident, functions)}
         testID="incidents-fixed-table"
       />
     </Panel>

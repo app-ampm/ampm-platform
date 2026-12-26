@@ -1,6 +1,6 @@
 # Phase 4 plan: the wedding day, and closing a wedding
 
-**Date:** 26 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** agreed on 26 December 2026 with its order and its defaults (D-399). Being built on one branch, `feat/wedding-day`, a commit for each slice, and merged once when the phase is complete.
+**Date:** 26 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** agreed on 26 December 2026 with its order and its defaults (D-399). Built on one branch, a commit for each slice, and merged once. Gate G4: section 9. Switched off until AMPM's own walk on real phones.
 
 Phase 4 takes a wedding from "everything is booked and the guests are on their way" to "the day went well, the accounts are settled and the wedding is closed". The team runs the day from the app, with or without a signal. The family then reads its wedding for three months, and AMPM archives it.
 
@@ -157,7 +157,7 @@ Tables: `guest_departures`, `lost_and_found_items`, `project_final_accounts`, `c
 | 7a, built (D-430) | Two reports, with their files: schedules with run of show and readiness; and overdue work, incidents, final accounts and closing. Margin only for Finance and the Super Admin. (TW-83) | AC-30 for these two |
 | 7b, built (D-431) | Wedding-day mode: the app says that a wedding is live, the tighter alerts start, and `redeploy-prod.sh` refuses an update until it ends. Going back to the last version always works. A [one-page plan on paper](../wedding-day-on-paper.md) for the case that AMPM itself is down. | T-14 |
 | 7c, built (D-432) | The whole wedding walked on phone, tablet and web, as a test of its own, and its faults fixed. The sample wedding for demos gets a run of show and a closed sister. | Flows 9, 10 and 12 |
-| 7d | Gate G4 on a copy of its own: the test pack, a simulated day with several people on real phones, part of it in airplane mode, and the closing. The breach runbook is walked once. | The G4 pack, AMPM's scenarios 12 to 16, 18 and 19, AC-27.4, AC-27.5 |
+| 7d, built (D-433) | Gate G4 on a copy of its own: the test pack, a simulated day with several people on real phones, part of it in airplane mode, and the closing. The breach runbook is walked once. | The G4 pack, AMPM's scenarios 12 to 16, 18 and 19, AC-27.4, AC-27.5 |
 
 **Not in Phase 4:** the gallery of the wedding's photos and film, a DJ's song list, a phone system that rings people, and load, penetration, restore and store-release work, which is Phase 5.
 
@@ -253,3 +253,39 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 - No cue, shift, incident note, artist's fee, cost or margin appears in any family response, proven on the responses themselves.
 - Closing a wedding deletes nothing: every record is counted before and after.
 - `pnpm check`, the API e2e suite and the generated authorisation suite are green on every slice.
+
+## 9. Gate G4, 27 December 2026
+
+Run on copies of its own on the developer's Mac, never on production. Every person and wedding in it is made up.
+
+| What was checked | Result |
+|---|---|
+| Flows 9, 10 and 12 as one test: from a function's first check, through the day, to a closed and archived wedding its family can read | Passes, `apps/api/test/whole-wedding.e2e-spec.ts` |
+| A wedding's evening on twelve phones at once: 300 households through four doors, 40 moments of the run of show, and what goes wrong. Every third phone has no signal for two fifths of it (AC-34.6) | 438 changes, each known once and at the time it was pressed. All 3 planned clashes were shown to whoever runs the wedding. 1,427 answers, none refused: 95% in under 43 ms (limit 400), the slowest 191 ms |
+| Whether that check would notice a fault: a check-in, a note and a change deleted, and a time moved, while it ran | It named all four and failed |
+| Aeroplane mode on an iPhone (iOS simulator) and an Android phone (emulator): a moment called and finished, an incident reported, the app closed and opened again | The wedding opens, and what was pressed is counted on the screen. All of it arrived by itself within seconds of the signal, once, with its own time |
+| What a stolen Android phone gives away | The wedding's file can't be read. The account disabled, the phone signed itself out within a minute and the file was gone |
+| Scenarios 12 to 16, 18 and 19: departments, offline information and changes, a readiness exception, requests and chat, reading for three months, retention | Each has its automated tests, and they pass ([test cases](../test-cases.md)) |
+| No name, number, address or sign-in in the server's log (AC-27.5) | None in the 7,800 lines that the whole API suite writes. Every API test looks for them from now on |
+| The breach runbook, walked for a rooming list sent to the wrong person and for a lost phone (AC-27.4) | Walked and written down [in the runbook](../../deploy/app-ampmverse/runbooks/breach.md) |
+| WCAG 2.1 AA by axe: 35 pages at three widths, and 48 of the sheets that open over them | No fault. One kind of finding left, on purpose, as at gate G3: links whose spoken name says more than their text |
+| Every page of the wedding day and its closing, read at three widths | No text cut off, nothing wider than the screen, no button under 44 points |
+
+**What the gate found, all fixed**
+
+- An Android phone can keep the server's answers in a plain file of its own. Nothing went in any more, but what an older build had left stayed there. The app now turns that file off and empties it, as it did on the iPhone.
+- The breach runbook had no roles, no words for a notice, and nothing for a guest file or a lost phone.
+- A settled incident's row, read aloud, left out where it was, how bad, and who fixed it.
+- A moment begun after its planned end read "Since 00:23, until 00:07".
+
+To play the evening again, see the head of `apps/api/scripts/day-load.ts`. It refuses any database whose name does not end in `_load`.
+
+**Not covered**
+
+- Real phones in several people's hands, in a real hotel's signal. The phones above were an iOS simulator and an Android emulator.
+- The camera reading a guest's code, which neither has. The code typed by hand is tested.
+- A screen reader on a real phone, by hand (AC-16.3).
+- The alerts for a wedding day other than a full disk, which wait for the monitoring on the server.
+- AMPM's own pilot wedding.
+
+**Before a real wedding:** the walk on real phones by one person of each department; the names in the breach runbook and on [the paper for the day](../wedding-day-on-paper.md); who is on call (R16); and who is told of a serious incident, in which order.

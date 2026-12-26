@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 
 import { newId } from "../../src/db/new-id.js";
 import type { Client } from "pg";
-import { z } from "zod";
 
 import {
   guestLinkSecret,
   hashGuestLink,
 } from "../../src/modules/guests/links/guest-link-secret.js";
+import { idsIn, writeRows } from "../load/rows.js";
 import { readWedding, writeCopy } from "../wedding-load/copy-wedding.js";
 import { writeStaff, type LoadPerson } from "../wedding-load/staff.js";
 
@@ -43,25 +43,20 @@ const nameOf = (number: number): string => {
   return `${first.toUpperCase()}${rest.join("")}`;
 };
 
-/** Writes rows of one table, each with the columns the first of them has. */
-async function write(db: Client, table: string, rows: readonly Record<string, unknown>[]) {
-  const columns = Object.keys(rows[0] ?? {})
-    .map((column) => db.escapeIdentifier(column))
-    .join(", ");
-  const name = db.escapeIdentifier(table);
-  await db.query(
-    `insert into ${name} (${columns}, updated_at)
-     select ${columns}, now() from jsonb_populate_recordset(null::${name}, $1::jsonb)`,
-    [JSON.stringify(rows)],
-  );
-}
-
-interface Of {
+export interface Of {
   readonly project_id: string;
 }
 
-/** The households with their people, and what each of them is asked to. */
-function homesOf(of: Of, count: number, functionIds: readonly string[]) {
+/** The households with their people, what each of them is asked to, and what they said of it. */
+export function homesOf(
+  of: Of,
+  count: number,
+  functionIds: readonly string[],
+  hasAnswered = false,
+) {
+  const answer = hasAnswered
+    ? { status: "attending", response_source: "import", responded_at: new Date().toISOString() }
+    : { status: "no_response" };
   const homes = Array.from({ length: count }, (_, at) => {
     const last = nameOf(at);
     const home = { ...of, id: newId(), name: `${last} family`, side: "both", source: "import" };
@@ -77,7 +72,7 @@ function homesOf(of: Of, count: number, functionIds: readonly string[]) {
     guests.flatMap(({ id }) =>
       functionIds.map((functionId) => ({
         ...{ ...of, id: newId(), guest_id: id, function_id: functionId },
-        ...{ is_invited: true, status: "no_response" },
+        ...{ is_invited: true, ...answer },
       })),
     ),
   );
@@ -85,10 +80,6 @@ function homesOf(of: Of, count: number, functionIds: readonly string[]) {
 }
 
 type WrittenHome = ReturnType<typeof homesOf>["homes"][number];
-
-const idsSchema = z.array(z.object({ id: z.uuid() }));
-const idsIn = async (db: Client, sql: string, given: readonly unknown[] = []): Promise<string[]> =>
-  idsSchema.parse((await db.query(sql, [...given])).rows).map(({ id }) => id);
 
 /** A copy of the seeded wedding, two months ahead, that asks its guests how they travel and whether they need a room. */
 async function writeWedding(db: Client): Promise<string> {
@@ -103,7 +94,7 @@ async function writeWedding(db: Client): Promise<string> {
   );
   const asks = { asks_travel: true, asks_rooms: true, asks_identity: false };
   const ring = { rsvp_phone: "+919000000000", rsvp_hours: "10:00 to 19:00" };
-  await write(db, "wedding_guest_settings", [
+  await writeRows(db, "wedding_guest_settings", [
     { id: randomUUID(), project_id: weddingId, ...asks, ...ring },
   ]);
   return weddingId;
@@ -137,7 +128,7 @@ async function writeLinks(
     ...link,
     token_hash: hashGuestLink(secretOf(link.id)),
   }));
-  await write(db, "rsvp_tokens", rows);
+  await writeRows(db, "rsvp_tokens", rows);
   return {
     shared: secretOf(shared.id),
     own: new Map(own.map((link) => [link.family_group_id, secretOf(link.id)])),
@@ -169,10 +160,10 @@ export async function writeGuestList(
   );
   const { homes, asked } = homesOf(of, size.homes, functionIds);
   const families = homes.map(({ home }) => home);
-  await write(db, "family_groups", families);
+  await writeRows(db, "family_groups", families);
   const people = homes.flatMap(({ guests }) => guests);
-  await write(db, "guests", people);
-  await write(db, "guest_function_attendance", asked);
+  await writeRows(db, "guests", people);
+  await writeRows(db, "guest_function_attendance", asked);
   const homeIds = families.map(({ id }) => id);
   const links = await writeLinks(db, of, homeIds, key);
   const team = rsvpTeam(size.team);

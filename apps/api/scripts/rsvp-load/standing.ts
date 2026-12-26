@@ -3,6 +3,7 @@ import type { Client } from "pg";
 import { z } from "zod";
 
 import { ask, type Caller } from "../load/answers.js";
+import { countIn } from "../load/rows.js";
 
 /** How many come to each function, by its id. */
 type Coming = ReadonlyMap<string, number>;
@@ -16,8 +17,6 @@ export function comingOf(replies: readonly RsvpReplyRequestInput[]): Coming {
     coming.set(functionId, (coming.get(functionId) ?? 0) + (isComing ? 1 : 0));
   return coming;
 }
-
-const countSchema = z.array(z.object({ count: z.int() })).length(1);
 
 /** Whether the team reads the numbers its guests gave, and the database holds each of them once. */
 export async function faultsOf(
@@ -34,8 +33,7 @@ export async function faultsOf(
     .map(({ name, id, coming, noReply }) => {
       return `${name}: ${coming} coming and ${noReply} silent, where ${said.get(id) ?? 0} said yes`;
     });
-  const count = async (sql: string) =>
-    countSchema.parse((await db.query(sql, [weddingId])).rows)[0]?.count ?? 0;
+  const count = (sql: string) => countIn(db, sql, [weddingId]);
   const kept = await count(
     "select count(*)::int as count from rsvp_responses where project_id = $1",
   );

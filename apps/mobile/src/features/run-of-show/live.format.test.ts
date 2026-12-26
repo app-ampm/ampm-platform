@@ -21,6 +21,8 @@ describe("the words of an evening (D-420)", () => {
     expect(whenWords(DINNER)).toBe("Planned 21:00, until 21:45");
     const on = { ...DINNER, status: "in_progress", startedAt: "2027-02-13T15:32:00.000Z" } as const;
     expect(whenWords(on)).toBe("Since 21:02, until 21:45");
+    const late = { ...on, startedAt: "2027-02-13T16:20:00.000Z" };
+    expect(whenWords(late)).toBe("Since 21:50, planned until 21:45");
   });
 
   it("count what is done and what is to come, and leave out what is none", () => {
