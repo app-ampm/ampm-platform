@@ -272,6 +272,7 @@ Run on copies of its own on the developer's Mac, never on production. Every pers
 | Every page of the wedding day and its closing, read at three widths | No text cut off, nothing wider than the screen, no button under 44 points |
 | Two reviews of the whole branch: what changes for the live app while the switch is off, and money, closing and what a family sees (D-434) | No leak, no missing permission, no migration that touches what is there. Seven faults, listed below |
 | Every contract between the app and the server, 1,425 of them, beside those that are live | A newer app reads the older server. The app that people have now reads the newer server while the switch is off; with it on, phones need the new build |
+| The whole suite | 2,086 API end-to-end tests, 3,767 API unit tests, 6,752 app tests, 1,052 of the component kit, 753 of the website and 13,710 of the shared packages pass |
 
 **What the gate found, all fixed**
 
