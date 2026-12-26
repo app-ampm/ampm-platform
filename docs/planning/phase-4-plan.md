@@ -85,7 +85,7 @@ Tables: `checklist_templates`, `checklists`, `checklist_items`, `artist_bookings
 |---|---|---|
 | 1a, built | Checklists in the API, behind a switch of their own that is off. A function gets its checks from a template AMPM edits. Its standing is worked out from them, and a late check joins what is late. (D-401) | AC-13.3, AC-29.4 |
 | 1b, built | Exceptions: anyone who works on the checks asks, a Super Admin answers, with the reason, what covers it and until when. When that time passes, the check is open again. (D-402) | AC-13.2 |
-| 1c | The readiness board at a desk and on a phone, asking for an exception and answering it, and the template under Settings. (TW-74) | AC-13.1, AC-13.2 on screen |
+| 1c, built | The readiness board at a desk and on a phone, asking for an exception and answering it, and the template under Settings. (TW-74, D-404) | AC-13.1, AC-13.2 on screen |
 | 1d | Artists and production items in the API, with an artist's fee kept from those who may not see it. An item that is tested ticks its check. | AC-13.4 |
 | 1e | The page for artists and production: slots, stage needs, and what is ordered, delivered, installed and tested. (TW-64) | AC-13.4 on screen |
 

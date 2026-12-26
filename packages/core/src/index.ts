@@ -145,6 +145,7 @@ export {
   formatShortDay,
   hasDayPassed,
   passedWeddingDate,
+  indiaClock,
   indiaDate,
   indiaMidnight,
   indiaMoment,

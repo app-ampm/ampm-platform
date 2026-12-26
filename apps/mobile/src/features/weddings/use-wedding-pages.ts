@@ -9,6 +9,7 @@ import { useFunctionPermissions } from "@/features/wedding-functions/use-functio
 import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
 import { useMenuPermissions } from "@/features/wedding-menus/use-menu-permissions";
 import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
+import { useReadinessPermissions } from "@/features/wedding-readiness/use-readiness-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useRoomPermissions } from "@/features/wedding-rooms/use-room-permissions";
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
@@ -41,6 +42,7 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     people: useWeddingPeoplePermissions(wedding).canOpen,
     hotels: useWeddingPlacesPermissions(wedding).canOpen,
     rooms: useRoomPermissions(wedding).canOpen,
+    readiness: useReadinessPermissions(wedding).canOpen,
   };
   return WEDDING_PAGES.filter(({ value }) => canOpen[value]);
 }

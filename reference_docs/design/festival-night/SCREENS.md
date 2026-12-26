@@ -125,7 +125,7 @@ No API and no route yet.
 | [Admin-Travel](screens/pictures/Admin-Travel.jpg) ([html](screens/html/Admin-Travel.html)) | TW-56 | `rooms-travel` |  |
 | [Admin-Production](screens/pictures/Admin-Production.jpg) ([html](screens/html/Admin-Production.html)) | TW-64 | `run-of-show` |  |
 | [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` |  |
-| [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` |  |
+| [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: /weddings/[projectId]/readiness, `features/wedding-readiness/wedding-readiness-page.tsx`; AMPM's own list on /admin/reference-data, `features/admin/checklist-template-panel.tsx` (D-404). |
 | [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` |  |
 | [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` |  |
 | [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` |  |
@@ -153,8 +153,8 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` | Built in Phase 3, 6e: /guests/arrivals, with the cars beside the list. Working with no signal waits for Phase 4 |
 | [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |
 | [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` |  |
-| [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` |  |
-| [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` |  |
+| [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` | The same page on a phone, without "Call hotel" (D-404). |
+| [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: `features/wedding-readiness/ask-exception-sheet.tsx` and `answer-exception-sheet.tsx`. |
 | [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` |  |
 | [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` |  |
 

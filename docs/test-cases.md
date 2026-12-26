@@ -973,7 +973,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a).
 - **Steps.** Leave one required readiness item pending; attempt to set the function `live`.
 - **Expected.** `readiness_status` is `in_progress`; the transition returns 409 naming the item; TW-74 shows the gate explanation.
-- **References.** Flow 9; TW-74; SPEC §7, §12.
+- **References.** Flow 9; TW-74; SPEC §7, §12. The page is automated in `apps/mobile/src/features/wedding-readiness/wedding-readiness-page.test.tsx` (D-404).
 
 #### AC-13.2 Exception authority
 - **Type and priority.** Generated authorisation suite plus API, P1, Phase 4, automated.

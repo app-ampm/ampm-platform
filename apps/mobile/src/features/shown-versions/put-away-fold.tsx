@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Button, Row, Stack } from "@ampm/ui";
+import { Fold } from "@/components/fold";
 
 export interface PutAwayFoldProps {
   readonly count: number;
@@ -14,23 +14,10 @@ export interface PutAwayFoldProps {
  *   <PutAwayFold count={away.length}><Cards designs={away} /></PutAwayFold>
  */
 export function PutAwayFold({ count, children }: PutAwayFoldProps) {
-  const [isOpen, setOpen] = useState(false);
   if (count === 0) return null;
   return (
-    <Stack gap={3.5}>
-      <Row>
-        <Button
-          variant="night"
-          size="sm"
-          iconEnd={isOpen ? "chevron-up" : "chevron-down"}
-          aria-expanded={isOpen}
-          onPress={() => setOpen(!isOpen)}
-          testID="put-away"
-        >
-          {count === 1 ? "One put away" : `${count} put away`}
-        </Button>
-      </Row>
-      {isOpen ? children : null}
-    </Stack>
+    <Fold label={count === 1 ? "One put away" : `${count} put away`} testID="put-away">
+      {children}
+    </Fold>
   );
 }

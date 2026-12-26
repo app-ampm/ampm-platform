@@ -244,6 +244,16 @@ export function indiaMoment(day: string, time: string): Date {
 }
 
 /**
+ * What a clock in India shows at a moment, "19:30", whatever the device's zone: a time of the day itself is read
+ * against a function's own, which is India's.
+ *
+ *   indiaClock("2027-02-13T14:00:00.000Z") // "19:30"
+ */
+export function indiaClock(moment: Date | string): string {
+  return new Date(new Date(moment).getTime() + INDIA_OFFSET_MS).toISOString().slice(11, 16);
+}
+
+/**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
  * same `day` reading) and kept in the order given; when either cannot be read, both ends are written

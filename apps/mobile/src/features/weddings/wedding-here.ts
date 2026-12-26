@@ -20,6 +20,7 @@ export const WEDDING_SECTIONS = [
   "payments",
   "approvals",
   "requests",
+  "readiness",
 ] as const;
 export type WeddingSection = (typeof WEDDING_SECTIONS)[number];
 

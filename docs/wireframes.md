@@ -1446,8 +1446,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** PM (a), HL (a), SA write the checks; they, CD, VC and RG mark them and ask for exceptions; SA alone allows one (P-8, Q10). **Template.** T8 and T1.
 **Regions.** Per function: checks (title, required, who sees to it, when it is due, where it stands, what it is stuck on, its exception with why, what covers for it, until when and the answer); how ready the function is, worked out; a line on what keeps it from going live.
 **Fields.** `checklists`, `checklist_items`, `functions.readiness_status`.
-**Actions.** Give a function its checks; Add, change or take away a check; Mark done, stuck or open again; Ask for an exception; Allow or refuse one (SA); Take one back.
-**Phase and references.** 4 · P-8, A-26 (Q10).
+**Actions.** Give a function its checks; Add, change or take away a check; Mark done, stuck or open again; Ask for an exception; Allow or refuse one (SA); Take one back. AMPM's own list, which a function starts from, is written under Settings, on the Lists page (SA; TW-93).
+**Phase and references.** 4 · P-8, A-26 (Q10). Built in Phase 4, 1c (D-404): the wedding's page "Checks", on every screen. The boards' "Call hotel" is left out: a check held by somebody outside AMPM has their name alone.
 
 ### TW-75 Incidents
 **Purpose.** Report, assign, escalate and resolve (SPEC §3 "incident, resolution").

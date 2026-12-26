@@ -26,6 +26,7 @@ import { WeddingFunctions } from "@/features/wedding-functions/wedding-functions
 import { WeddingInvitations } from "@/features/wedding-invitations/wedding-invitations";
 import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
+import { WeddingReadinessPage } from "@/features/wedding-readiness/wedding-readiness-page";
 import { WeddingRequests } from "@/features/wedding-requests/wedding-requests";
 import { WeddingRooms } from "@/features/wedding-rooms/wedding-rooms";
 import { WeddingVendors } from "@/features/wedding-vendors/wedding-vendors";
@@ -74,6 +75,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "files") return <WeddingFiles wedding={wedding} />;
   if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
   if (section === "rooms") return <WeddingRooms wedding={wedding} />;
+  if (section === "readiness") return <WeddingReadinessPage wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;
 }
 
@@ -227,7 +229,8 @@ export interface WeddingScreenProps {
  * where it stands, with what can be done about that (D-307), then its parts, a page each: what is known of it,
  * its functions (TW-34), its designs (TW-40), its vendors (TW-38), its budget (TW-36), its invitations (TW-41),
  * its menus (TW-35), its contracts (D-324), its payments (TW-82), what the family asks (TW-42) and is asked to decide
- * (TW-43), its files (TW-44), the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
+ * (TW-43), its files (TW-44), the people on it, where it happens (TW-33) and what has to be right before a function (TW-74). One
+ * that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
  */

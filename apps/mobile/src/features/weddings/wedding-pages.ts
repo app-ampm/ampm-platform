@@ -15,6 +15,7 @@ import {
   weddingMenusHref,
   weddingPaymentsHref,
   weddingPeopleHref,
+  weddingReadinessHref,
   weddingRequestsHref,
   weddingRoomsHref,
   weddingVendorsHref,
@@ -33,6 +34,7 @@ const DESIGN = "Design";
 const BOOKINGS = "Bookings";
 const MONEY = "Money";
 const FAMILY = "With the family";
+const DAY = "The day";
 
 /** Every page of a wedding, in the order and the groups of the team's menu. Who may open it: `useWeddingPages`. */
 export const WEDDING_PAGES: readonly WeddingPage[] = [
@@ -92,5 +94,12 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "message",
     group: FAMILY,
     hrefOf: weddingRequestsHref,
+  },
+  {
+    value: "readiness",
+    label: "Checks",
+    icon: "list-checks",
+    group: DAY,
+    hrefOf: weddingReadinessHref,
   },
 ];

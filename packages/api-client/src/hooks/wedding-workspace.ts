@@ -61,6 +61,7 @@ export * from "./use-menus"; // what is served at its functions (TW-35, D-378)
 export * from "./use-menu-versions"; // each version of a menu, and showing it to the family
 export * from "./use-client-menus"; // the family's own view of them (CP-34, D-380)
 export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6, D-381)
+export * from "./use-readiness"; // what has to be right before a function (TW-74, D-401)
 export * from "./use-room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./use-rooming"; // who sleeps where (TW-55, D-383)
 export * from "./use-travel"; // how they come and go home (TW-56, D-386)
