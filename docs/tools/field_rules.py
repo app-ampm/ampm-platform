@@ -1620,19 +1620,29 @@ TABLES["document_access_links"] = T(
 # ---------------------------------------------------------------- Module O — checklists, closure, feedback
 TABLES["checklist_templates"] = T(
     "Configuration", "SA", "INTERNAL", required=["template_key", "entity_type", "name", "items_json"],
-    items_json=F(validation="ordered items with item_key, title and is_required"),
+    assumptions="D-401",
+    items_json=F(validation="ordered items with title, isRequired, ownerName and minutesBefore; 60 at most, no two of one name"),
 )
 TABLES["checklists"] = T(
-    "System on function or project creation", SYS, "INTERNAL", required=["template_id", "entity_type", "entity_id", "name", "status"],
-    status=F(editor=SYS, automation="Derived from the items; drives function readiness and project closure"),
+    "Execution preparation", "PM (a); HL (a); SA", "INTERNAL", required=["project_id", "entity_type"], assumptions="D-401",
+    template_id=F(editor=SYS),
+    function_id=F(validation="a function of the same wedding; one list each", required="When entity_type is function"),
 )
 TABLES["checklist_items"] = T(
-    "System from template", "PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15)", "INTERNAL",
-    required=["checklist_id", "item_key", "title", "is_required", "status"], assumptions="P-8 (Q10)",
-    status=F(automation="done or exception on every required item completes the checklist; closure items are verified against data (data-model §17)"),
-    exception_reason=F(required="When status is exception"),
-    exception_authorised_by=F(editor="SYS (authorising user holding the exception permission)", required="When status is exception"),
-    evidence_document_id=F(required="For closure items where the template demands evidence"),
+    "From the template, or added", "PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15)", "INTERNAL",
+    required=["checklist_id", "title", "is_required", "status"], assumptions="P-8 (Q10), D-401",
+    item_key=F(editor=SYS, validation="closing items only: what is checked against the data (data-model §17)"),
+    title=F(validation="string, up to 160 characters"),
+    is_required=F(automation="Only SA makes a required check optional or takes it away"),
+    owner_user_id=F(validation="on the wedding's team, with a role that reads checks; not with owner_name"),
+    owner_name=F(validation="string, up to 120 characters; not with owner_user_id"),
+    due_at=F(validation="timestamp (UTC); takes the place of minutes_before", automation="Past it and open, the check is late"),
+    minutes_before=F(editor="System", validation="minutes, 0 or more; from the template"),
+    status=F(editor="PM (a); HL (a); CD (a); VC (a); RG (a); SA", automation="Per §7; the function's readiness_status follows"),
+    blocked_reason=F(validation="string, up to 1,000 characters", required="When status is blocked"),
+    completed_by=F(editor=SYS, required="When status is done"),
+    completed_at=F(editor=SYS, required="When status is done", validation="when it really happened, never in the future"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
 )
 TABLES["client_feedback"] = T(
     "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24)",

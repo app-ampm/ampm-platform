@@ -27,6 +27,7 @@ export {
 } from "./labels";
 export { WEDDINGS_FEATURE } from "./features";
 export { GUESTS_FEATURE, isGuestListOn } from "./guests-feature";
+export { WEDDING_DAY_FEATURE, isWeddingDayOn } from "./wedding-day-feature";
 export { GUEST_MESSAGE_HOURS, isQuietTime, nextMessageTime } from "./message-hours";
 export { COUPLE_PERSON_NAME_MAX, coupleSubtitle, coupleTitle } from "./couple";
 export type { CoupleNames } from "./couple";
@@ -64,6 +65,7 @@ export { compareMenus } from "./menu-changes";
 export type { ComparedCourse, ComparedDish, ComparedMenu, DishChange } from "./menu-changes";
 export { eating, platesSince } from "./plate-changes";
 export * from "./room-nights";
+export * from "./readiness";
 export * from "./room-cover";
 export * from "./guest-travel";
 export type { PlateChange } from "./plate-changes";

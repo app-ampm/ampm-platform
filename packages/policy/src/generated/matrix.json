@@ -3517,7 +3517,7 @@
         "PM": "CRU (a)",
         "CD": "RU (a)",
         "VC": "RU (a)",
-        "RG": "R (a)",
+        "RG": "RU (a)",
         "HL": "CRU (a)",
         "FA": "—"
       },
@@ -3569,7 +3569,8 @@
         "RG": [
           {
             "actions": [
-              "read"
+              "read",
+              "update"
             ],
             "scope": "assigned",
             "conditions": []
@@ -14871,6 +14872,196 @@
         },
         {
           "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "readiness_check",
+      "from": [
+        "pending",
+        "blocked"
+      ],
+      "to": [
+        "done"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), CD (a), VC (a), RG (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "readiness_check",
+      "from": [
+        "pending"
+      ],
+      "to": [
+        "blocked"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), CD (a), VC (a), RG (a), SA, with what it is stuck on",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with what it is stuck on"
+    },
+    {
+      "entity": "readiness_check",
+      "from": [
+        "blocked",
+        "done"
+      ],
+      "to": [
+        "pending"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), CD (a), VC (a), RG (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "RG",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "readiness_check",
+      "from": [
+        "pending",
+        "blocked",
+        "done"
+      ],
+      "to": [
+        "not_applicable"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA, only for a check that is not required",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "only for a check that is not required"
+    },
+    {
+      "entity": "readiness_check",
+      "from": [
+        "not_applicable"
+      ],
+      "to": [
+        "pending"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
           "assigned": true
         },
         {

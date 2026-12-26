@@ -3,7 +3,11 @@ import { Injectable } from "@nestjs/common";
 import type { DaySpan } from "../../calendar/calendar-ask.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
-import type { FunctionStatus, Prisma } from "../../generated/prisma/client.js";
+import type {
+  FunctionReadinessStatus,
+  FunctionStatus,
+  Prisma,
+} from "../../generated/prisma/client.js";
 
 /**
  * A function with the words for its kind and its place, which come through its own relations (D-063). A
@@ -173,5 +177,14 @@ export class WeddingFunctionsRepository {
       data: { ...patch, updatedBy: actorId },
       select: FUNCTION_SELECT,
     });
+  }
+
+  /** How ready it is, as its checks have it or as it was moved on the day (module F, D-401). */
+  async setReadiness(
+    id: string,
+    readinessStatus: FunctionReadinessStatus,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.weddingFunction.update({ where: { id }, data: { readinessStatus } });
   }
 }

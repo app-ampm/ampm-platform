@@ -5,6 +5,7 @@ import { CrmModule } from "../crm/crm.module.js";
 import { SubscriptionsModule } from "../crm/subscriptions/subscriptions.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ReadinessModule } from "../readiness/readiness.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
@@ -31,6 +32,7 @@ import { WeddingLateReads } from "./wedding-late.service.js";
     TasksModule,
     WeddingPaymentsModule,
     VendorsModule,
+    ReadinessModule,
   ],
   controllers: [DashboardController, WeddingLateController],
   providers: [WeddingsFeatureGuard, DashboardService, WeddingLateReads],

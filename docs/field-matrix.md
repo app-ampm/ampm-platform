@@ -34,12 +34,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
+| O — Checklists, closure and feedback | 4 | 33 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **140** | **1546** | **605** | **640** | **160** |
+| **Total** | **140** | **1549** | **601** | **640** | **160** |
 
-Fields by visibility class: INTERNAL 682, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 685, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2510,7 +2510,7 @@ Created at stage: **System on share** · Default editor: SYS on share; the creat
 
 ### `checklist_templates`
 
-Created at stage: **Configuration** · Default editor: SA · Default visibility: INTERNAL
+Created at stage: **Configuration** · Default editor: SA · Default visibility: INTERNAL · Assumptions: D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
@@ -2518,39 +2518,42 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | `template_key` (unique) | lowercase snake_case; unique; function_readiness, project_closure |  | SA | INTERNAL | At creation | — |
 | `entity_type` | one of the listed options | function, project | SA | INTERNAL | At creation | — |
 | `name` | string, up to 255 characters |  | SA | INTERNAL | At creation | — |
-| `items_json` | ordered items with item_key, title and is_required |  | SA | INTERNAL | At creation | — |
+| `items_json` | ordered items with title, isRequired, ownerName and minutesBefore; 60 at most, no two of one name |  | SA | INTERNAL | At creation | — |
 | `is_active` | true or false |  | SA | INTERNAL | Optional | — |
 
 ### `checklists`
 
-Created at stage: **System on function or project creation** · Default editor: SYS · Default visibility: INTERNAL
+Created at stage: **Execution preparation** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `template_id` (FK) | references checklist_templates |  | SYS | INTERNAL | At creation | — |
-| `entity_type` | one of the listed options | function, project | SYS | INTERNAL | At creation | — |
-| `entity_id` | UUID |  | SYS | INTERNAL | At creation | — |
-| `name` | string, up to 255 characters |  | SYS | INTERNAL | At creation | — |
-| `status` | one of the listed options | not_started, in_progress, blocked, complete, complete_with_exception | SYS | INTERNAL | At creation | Derived from the items; drives function readiness and project closure |
+| `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `template_id` (FK) | references checklist_templates |  | SYS | INTERNAL | Optional | — |
+| `entity_type` | one of the listed options | function, project | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding; one list each |  | PM (a); HL (a); SA | INTERNAL | When entity_type is function | — |
 
 ### `checklist_items`
 
-Created at stage: **System from template** · Default editor: PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) · Default visibility: INTERNAL · Assumptions: P-8 (Q10)
+Created at stage: **From the template, or added** · Default editor: PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) · Default visibility: INTERNAL · Assumptions: P-8 (Q10), D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `checklist_id` (FK) | references checklists |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `item_key` | string, up to 255 characters; e.g. departures, lost_and_found, vendor_completion, final_accounts |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `title` | string, up to 255 characters |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `is_required` | true or false |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `status` | one of the listed options | pending, done, not_applicable, exception | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | done or exception on every required item completes the checklist; closure items are verified against data (data-model §17) |
-| `completed_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `completed_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
-| `exception_reason` | text, up to 10,000 characters |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | When status is exception | — |
-| `exception_authorised_by` (FK) | references users |  | SYS (authorising user holding the exception permission) | INTERNAL | When status is exception | — |
-| `evidence_document_id` (FK) | references documents |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | For closure items where the template demands evidence | — |
+| `checklist_id` (FK) | references checklists |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
+| `item_key` | closing items only: what is checked against the data (data-model §17) |  | SYS | INTERNAL | Optional | — |
+| `title` | string, up to 160 characters |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
+| `position` | integer, 0 or more |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `is_required` | true or false |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | Only SA makes a required check optional or takes it away |
+| `owner_user_id` (FK) | on the wedding's team, with a role that reads checks; not with owner_name |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `owner_name` | string, up to 120 characters; not with owner_user_id |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `due_at` | timestamp (UTC); takes the place of minutes_before |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | Past it and open, the check is late |
+| `minutes_before` | minutes, 0 or more; from the template |  | System | INTERNAL | Optional | — |
+| `status` | one of the listed options | pending, blocked, done, not_applicable | PM (a); HL (a); CD (a); VC (a); RG (a); SA | INTERNAL | At creation | Per §7; the function's readiness_status follows |
+| `blocked_reason` | string, up to 1,000 characters |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | When status is blocked | — |
+| `completed_by` (FK) | references users; nullable |  | SYS | INTERNAL | When status is done | — |
+| `completed_at` | when it really happened, never in the future |  | SYS | INTERNAL | When status is done | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
 
 ### `client_feedback`
 

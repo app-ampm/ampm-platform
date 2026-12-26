@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { PrismaService } from "../src/db/prisma.service.js";
 import type { Prisma } from "../src/generated/prisma/client.js";
+import { removeTestDay } from "./wedding-day-fixtures.js";
 
 /** Rhea's seeded account (prisma/seed-consultancy-data.ts), the owner of a test wedding unless told otherwise. */
 const SEED_ACCOUNT_ID = "0192f3a0-7d3e-7b1a-9c2f-0000000000d1";
@@ -250,6 +251,7 @@ async function removeTestVendorOptions(prisma: PrismaService, prefix: string): P
 /** Removes the test weddings whose name starts so, with their members, budgets, tasks, requests, vendors, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
+  await removeTestDay(prisma, project);
   await removeTestFiles(prisma, project);
   await removeTestApprovals(prisma, prefix);
   await removeTestTasks(prisma, { project });

@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { money, uuid } from "./common";
+import { isoDateTime, money, uuid } from "./common";
 
 /*
  * What is late on a wedding (TW-01, TW-32, AC-29.4, D-340): tasks nobody finished in time, payments the family has
- * not made, and work with its day near and no vendor signed for it. Each part is null when nothing of it is late,
- * and when the reader may not know, which are not told apart.
+ * not made, work with its day near and no vendor signed for it, and checks nobody finished before a function (D-401).
+ * Each part is null when nothing of it is late, and when the reader may not know, which are not told apart.
  */
 
 const day = z.iso.date();
@@ -47,11 +47,21 @@ export const unconfirmedWork = z
   .strict();
 export type UnconfirmedWork = z.infer<typeof unconfirmedWork>;
 
+export const lateChecks = z
+  .object({
+    count: some,
+    oldest: z.object({ title: z.string(), function: z.string(), dueAt: isoDateTime }).strict(),
+  })
+  .strict();
+export type LateChecks = z.infer<typeof lateChecks>;
+
 export const weddingLate = z
   .object({
     tasks: lateTasks.nullable(),
     payments: latePayments.nullable(),
     vendors: z.array(unconfirmedWork).min(1).nullable(),
+    /** Not there while the wedding day is switched off: a phone app of before it refuses what it does not know. */
+    checks: lateChecks.nullable().optional(),
   })
   .strict();
 export type WeddingLate = z.infer<typeof weddingLate>;

@@ -1,13 +1,7 @@
-import {
-  GUESTS_FEATURE,
-  hotelFormMode,
-  serviceKey,
-  TEAM_LOOK_FEATURE,
-  TEAM_LOOK_TRIAL,
-  WEDDINGS_FEATURE,
-} from "@ampm/core";
+import { hotelFormMode, serviceKey } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
+import { FEATURE_FLAGS } from "./configuration-features.fields";
 import { GUEST_REMINDERS, RETENTION_PERIODS, ROOM_RELEASE } from "./configuration-guests.fields";
 import {
   BANK_DETAILS,
@@ -22,8 +16,6 @@ import {
  * only make a field's message friendly; the key's own `@ampm/core` schema, which the API enforces on the
  * write, re-checks every assembled value (configuration.edit.ts). A key with no entry stays read-only.
  */
-
-export const FLAG_MAP_PATH = "flags";
 
 const HOTEL_FORM_POLICY: readonly ConfigEditField[] = [
   {
@@ -99,21 +91,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
     { path: "whatsapp", label: "WhatsApp", kind: "boolean" },
     { path: "push", label: "Phone alert", kind: "boolean" },
   ],
-  "feature.flags": [
-    {
-      path: FLAG_MAP_PATH,
-      label: "Parts of AMPM",
-      kind: "flagMap",
-      options: [WEDDINGS_FEATURE, GUESTS_FEATURE, TEAM_LOOK_TRIAL, TEAM_LOOK_FEATURE],
-      optionHelp: {
-        [WEDDINGS_FEATURE]: "Plan weddings in AMPM. Each family gets pages of its own.",
-        [GUESTS_FEATURE]: "Needs Weddings on too. We are still building it.",
-        [TEAM_LOOK_TRIAL]: "Try it first. Nobody else sees it.",
-        [TEAM_LOOK_FEATURE]: "Clients see no change.",
-      },
-      help: "One that isn’t here is off.",
-    },
-  ],
+  "feature.flags": FEATURE_FLAGS,
   "subscription.policy": [
     {
       path: "expiryNoticeDays",

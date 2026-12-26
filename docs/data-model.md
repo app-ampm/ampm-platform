@@ -2591,29 +2591,32 @@ erDiagram
         string template_key UK "function_readiness, project_closure"
         string entity_type "enum function / project"
         string name
-        json items_json "ordered items with is_required"
+        json items_json "ordered: title, isRequired, ownerName, minutesBefore"
         bool is_active
     }
     checklists {
         uuid id PK
+        uuid project_id FK
         uuid template_id FK
         string entity_type "enum function / project"
-        uuid entity_id
-        string name
-        string status "enum not_started / in_progress / blocked / complete / complete_with_exception"
+        uuid function_id FK "nullable: null for the wedding's own"
     }
     checklist_items {
         uuid id PK
         uuid checklist_id FK
-        string item_key "e.g. departures, lost_and_found, vendor_completion, final_accounts"
+        string item_key "nullable; what a closing item is checked against"
         string title
+        int position
         bool is_required
-        string status "enum pending / done / not_applicable / exception"
-        uuid completed_by FK
-        datetime completed_at
-        text exception_reason
-        uuid exception_authorised_by FK
-        uuid evidence_document_id FK
+        uuid owner_user_id FK "nullable"
+        string owner_name "nullable, somebody who is not of AMPM"
+        datetime due_at "nullable, a moment somebody chose"
+        int minutes_before "nullable, counted from the function"
+        string status "enum pending / blocked / done / not_applicable"
+        text blocked_reason "nullable"
+        uuid completed_by FK "nullable"
+        datetime completed_at "nullable"
+        int version
     }
     client_feedback {
         uuid id PK
@@ -2628,6 +2631,7 @@ erDiagram
 
 Notes:
 
+- **Checks before a function, built as (phase 4 slice 1a, D-401).** Migration `20270220000000_checklists` (expand only), which plants AMPM's own list of ten checks. A function is given a copy of the list once; an edit of the template reaches the functions that come after it. A check has an owner on the wedding's team or a typed name, never both, and a time somebody chose or so many minutes before its function starts (noon while that has no time), so it moves with the function. How far a list is was dropped as a column: it is worked out from its items (core `readinessOf`), and `functions.readiness_status` is written with each change of one. `version` counts a check's changes, so a phone that was without a signal is known to have seen an older one. CHECKs hold one owner and one time, the reason to a stuck check, who and when to a done one, and that a required check is never left out.
 - **Readiness** (SPEC §7): a function cannot reach `ready` until every `is_required` item is `done` or carries an `exception` with `exception_authorised_by` set to a user holding the readiness-exception permission.
 - **Closure** (SPEC §7, §12): the project-closure checklist's required items are backed by data: `departures` checks `guest_departures`, `lost_and_found` checks no `logged` or `claimed` items remain, `vendor_completion` checks every active `vendor_assignments` row has `completion_confirmed_at`, `final_accounts` checks `project_final_accounts.status = approved`. The project moves to `closed` only when the checklist is `complete` or `complete_with_exception`.
 

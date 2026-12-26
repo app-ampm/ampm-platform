@@ -338,4 +338,11 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: [],
     statuses: ["requested", "held", "contracted"],
   },
+  // An item of a function's checklist (D-401); the closing list's items follow §5.15 instead.
+  readiness_check: {
+    ...PLAIN,
+    heading: "Readiness check",
+    terminal: [],
+    statuses: ["pending", "blocked", "done", "not_applicable"],
+  },
 };

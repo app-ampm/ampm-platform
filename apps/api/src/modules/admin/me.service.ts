@@ -2,9 +2,11 @@ import { Injectable } from "@nestjs/common";
 import {
   GUESTS_FEATURE,
   isGuestListOn,
+  isWeddingDayOn,
   meResponse,
   TEAM_LOOK_FEATURE,
   TEAM_LOOK_TRIAL,
+  WEDDING_DAY_FEATURE,
   WEDDINGS_FEATURE,
   type FeatureFlags,
   type MeResponse,
@@ -18,6 +20,7 @@ function partsOn(flags: FeatureFlags): string[] {
   return [
     ...(flags[WEDDINGS_FEATURE] === true ? [WEDDINGS_FEATURE] : []),
     ...(isGuestListOn(flags) ? [GUESTS_FEATURE] : []),
+    ...(isWeddingDayOn(flags) ? [WEDDING_DAY_FEATURE] : []),
   ];
 }
 

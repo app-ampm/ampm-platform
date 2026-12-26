@@ -32,6 +32,7 @@ import { seedWeddingGuests } from "./seed-wedding-guests.js";
 import { seedWeddingInvitations } from "./seed-wedding-invitations.js";
 import { seedWeddingMenus } from "./seed-wedding-menus.js";
 import { seedWeddingFunctions } from "./seed-wedding-functions.js";
+import { seedWeddingReadiness } from "./seed-wedding-readiness.js";
 import { seedWeddingRequests } from "./seed-wedding-requests.js";
 import { seedWeddingRooming } from "./seed-wedding-rooming.js";
 import { seedWeddingRooms } from "./seed-wedding-rooms.js";
@@ -225,6 +226,7 @@ async function main(): Promise<void> {
   await seedWeddingRooming(prisma, wedding);
   await seedWeddingPapers(prisma, wedding);
   await seedWeddingTasks(prisma, wedding);
+  await seedWeddingReadiness(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
   const storage = new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", "");
