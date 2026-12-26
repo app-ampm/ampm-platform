@@ -13,7 +13,7 @@
 #   mobile        mobile or its deps  Expo bundle for web, iOS and Android (Metro resolves what lint/tsc cannot)
 #   matrix        policy or the doc   regenerate packages/policy/src/generated and fail on drift
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
-#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune and media-snapshot tests
+#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune, wedding-freeze and media-snapshot tests
 #   secrets-scan  always              refuse any committed plaintext secret (feature 6.4)
 #   infra         infra changed       shellcheck + uptime tests + Compose/Caddy/monitoring validation + three stack smokes (heavy)
 # `ci-ok` is a single stable status (green when every job that ran passed; skipped jobs are fine) so
@@ -196,13 +196,44 @@ jobs:
             pnpm exec turbo run lint typecheck test --affected --filter='!api'
           fi
 
-  # The API is isolated because only it needs PostgreSQL. It runs its full lint + typecheck + test
-  # (unit, then the e2e suite that migrates and seeds the disposable database).
+  # The API on its own: lint, types and its unit tests, which need no database.
   api:
     needs: changes
     if: ${{ needs.changes.outputs.api == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+      # prisma generate reads prisma.config.ts, which wants an address; nothing listens there.
+      DATABASE_URL: postgresql://ampm:ampm@localhost:5432/ampm_test
+      IDENTITY_PROVIDER: local
+      IDENTITY_LOCAL_SECRET: ci-local-secret-that-is-long-enough-for-hs256-ok
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - name: Lint and typecheck the API
+        run: pnpm exec turbo run lint typecheck --filter=api
+      - name: The API's unit tests
+        run: pnpm --filter api exec vitest run
+
+  # The API against PostgreSQL, in three parts side by side: the whole suite in one job had grown to the
+  # 25 minutes it was given (D-435). Each part migrates and seeds a disposable database of its own. A suite
+  # that outgrows this gets a fourth part in the list and in the two places that say 3.
+  api-e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.api == 'true' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -213,8 +244,8 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U ampm" --health-interval 5s --health-timeout 5s --health-retries 10
-      # For the Redis-backed tests only (the step below sets REDIS_URL for them). The main test step
-      # deliberately leaves REDIS_URL unset so the API's e2e still runs jobs inline.
+      # For the Redis-backed tests only (the last step sets REDIS_URL for them). The e2e step deliberately
+      # leaves REDIS_URL unset so the API's e2e still runs jobs inline.
       redis:
         image: redis:7
         ports: ["6379:6379"]
@@ -238,13 +269,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
-      - name: Lint, typecheck and test the API (unit + e2e against PostgreSQL)
-        run: pnpm exec turbo run lint typecheck test --filter=api
+      - name: Build what the API imports
+        run: pnpm exec turbo run build --filter='api^...'
+      - name: The API against PostgreSQL, part ${{ matrix.part }} of 3
+        run: pnpm --filter api exec vitest run --config ./vitest.config.e2e.ts --shard=${{ matrix.part }}/3
       # The *.redis.spec.ts files need a real Redis (the inline driver covers the rest): the BullMQ driver
       # (A1, D-031's gap) and the shutdown of the API and the worker, which boots the application against
       # this Redis and the database the e2e step migrated. Run them here with REDIS_URL set so they stay
       # out of the inline e2e above.
       - name: Redis-backed tests (BullMQ driver A1/D-031, API and worker shutdown)
+        if: ${{ matrix.part == 1 }}
         env:
           REDIS_URL: redis://localhost:6379
         run: pnpm --filter api exec vitest run redis.spec
@@ -382,6 +416,8 @@ jobs:
         run: bash deploy/ship-source.test.sh
       - name: deploy/redeploy-prod.sh's image and build-cache prune against a docker stub
         run: bash deploy/redeploy-prod.test.sh
+      - name: no update while a wedding is live, and a way back that always works, against a docker stub
+        run: bash deploy/wedding-freeze.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub
         run: bash deploy/backup-media.test.sh
 
@@ -483,6 +519,7 @@ jobs:
         format,
         quality,
         api,
+        api-e2e,
         build,
         web-e2e,
         mobile,

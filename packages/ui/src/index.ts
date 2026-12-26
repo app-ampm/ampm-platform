@@ -58,6 +58,7 @@ export * from "./components/link";
 export * from "./components/filter-chip";
 export * from "./components/segmented-control";
 export * from "./components/choice-row";
+export * from "./components/choice-tiles";
 
 // Forms.
 export * from "./components/input";
@@ -75,6 +76,7 @@ export * from "./components/status-chip";
 export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
+export * from "./components/rating";
 export * from "./components/garland";
 export * from "./components/stepper";
 

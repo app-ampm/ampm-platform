@@ -31,6 +31,8 @@ const row = (person: Guest): RoomRow => ({
   keptFor: null,
   notes: null,
   status: "proposed",
+  checkedInAt: null,
+  checkedOutAt: null,
   category: { id: "suite", name: "Suite", maxOccupancy: 3 },
   occupants: [{ guest: person }],
 });
@@ -56,6 +58,17 @@ describe("whether somebody in a room still comes", () => {
   it("is not told to a reader who may not see the answers; that they left the list is", () => {
     expect(standing(guest(["attending"]), false)).toBeNull();
     expect(standing(guest(["attending"], new Date()), false)).toBe("gone");
+  });
+});
+
+describe("since when a room's guests are there", () => {
+  it("is said once they are, and is on no room before", () => {
+    const room = row(guest(["attending"]));
+    expect(toRoomOnBoard(room, true)).not.toHaveProperty("checkedInAt");
+    const checkedInAt = new Date("2027-02-11T09:30:00.000Z");
+    const here = toRoomOnBoard({ ...room, status: "checked_in", checkedInAt }, true);
+    expect(here).toMatchObject({ checkedInAt: "2027-02-11T09:30:00.000Z" });
+    expect(here).not.toHaveProperty("checkedOutAt");
   });
 });
 

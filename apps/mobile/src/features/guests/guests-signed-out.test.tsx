@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen } from "../../test/render";
 import { ArrivalsScreen } from "../arrivals/arrivals-screen";
+import { DeparturesScreen } from "../departures/departures-screen";
 import { FindGuestScreen } from "../find-guest/find-guest-screen";
 import { GuestDataScreen } from "../guest-data/guest-data-screen";
 import { GuestHelpScreen } from "../guest-help/guest-help-screen";
@@ -29,6 +30,8 @@ jest.mock("expo-router", () => ({
 
 const THE_WEDDINGS = "/projects-admin/weddings";
 const signedOut = () => failure("unauthenticated", 401);
+/** With every part of a wedding switched on, the day itself too. */
+const ASHA = guestsMe(["SA"], { features: ["weddings", "guests", "wedding_day"] });
 
 type Page = readonly [name: string, page: ReactElement, signIn: string];
 /** The pages that open on the soonest wedding of whoever looks. */
@@ -38,6 +41,7 @@ const OF_A_WEDDING: readonly Page[] = [
   ["the rooms", <RoomingScreen key="rooms" />, "Sign in to view the rooms"],
   ["the travel", <TravelScreen key="travel" />, "Sign in to view the travel"],
   ["the arrivals", <ArrivalsScreen key="arrivals" />, "Sign in to view the arrivals"],
+  ["the departures", <DeparturesScreen key="departures" />, "Sign in to view the departures"],
   ["find a guest", <FindGuestScreen key="find" />, "Sign in to find a guest"],
   ["guest help", <GuestHelpScreen key="help" />, "Sign in to see who needs help"],
   ["the calls and links", <GuestLinksScreen key="links" />, "Sign in to view the calls and links"],
@@ -58,7 +62,7 @@ beforeEach(() => {
 it.each([...OF_A_WEDDING, THEIR_DETAILS])(
   "asks a signed-out person to sign in: %s",
   async (_name, page, signIn) => {
-    await renderWithApi(page, guestsApi(guestsMe(["SA"]), { "/me": signedOut }).fetch);
+    await renderWithApi(page, guestsApi(ASHA, { "/me": signedOut }).fetch);
     expect(await screen.findByText(signIn)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
@@ -68,7 +72,7 @@ it.each([...OF_A_WEDDING, THEIR_DETAILS])(
 it.each(OF_A_WEDDING)(
   "asks somebody whose session ends while the app is open, too: %s",
   async (_name, page, signIn) => {
-    const api = guestsApi(guestsMe(["SA"]), { [THE_WEDDINGS]: signedOut });
+    const api = guestsApi(ASHA, { [THE_WEDDINGS]: signedOut });
     // Both lists of weddings are refused, those that are closing too.
     const fetch: typeof api.fetch = (input, init) =>
       String(input).includes("view=closing")
@@ -83,12 +87,11 @@ it.each(OF_A_WEDDING)(
 it("offers to try again when who is asking, or their weddings, could not be read", async () => {
   let isDown = true;
   const down = (data: unknown) => () => (isDown ? failure("internal", 500) : ok(data));
-  const me = guestsMe(["SA"]);
   const routes = {
-    "/me": down(me),
+    "/me": down(ASHA),
     [THE_WEDDINGS]: down({ items: [], nextCursor: null }),
   };
-  await renderWithApi(<HeadcountScreen />, guestsApi(me, routes).fetch);
+  await renderWithApi(<HeadcountScreen />, guestsApi(ASHA, routes).fetch);
   const again = await screen.findByRole("button", { name: /try again/i });
   isDown = false;
   await fireEvent.press(again);

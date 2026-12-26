@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fullestNight, nightsOf, roomsKept, type CountedRooms } from "./room-nights";
+import { fullestNight, isDeskOpen, nightsOf, roomsKept, type CountedRooms } from "./room-nights";
 
 const held = (extra: Partial<CountedRooms> = {}): CountedRooms => ({
   checkIn: "2027-02-12",
@@ -20,6 +20,12 @@ describe("rooms by the night", () => {
 
   it("leaves out those that were given back", () => {
     expect(roomsKept(held({ roomsGivenBack: 15 }))).toBe(25);
+  });
+
+  it("has the desk give out a room from the first night to the last morning (D-423)", () => {
+    const stay = { checkIn: "2027-02-12", checkOut: "2027-02-14" };
+    const days = ["2027-02-11", "2027-02-12", "2027-02-13", "2027-02-14", "2027-02-15"];
+    expect(days.map((day) => isDeskOpen(stay, day))).toEqual([false, true, true, true, false]);
   });
 
   it("finds the fullest night: one night's rooms after another's are not more rooms", () => {

@@ -70,8 +70,8 @@ export class WeddingApprovals {
   }
 
   /** Refuses (409) a wedding whose key approvals are not in yet (permission-matrix §7). */
-  async assertKeysIn(projectId: string): Promise<void> {
-    if (openKeys({ keys: await this.keys(projectId) }).length === 0) return;
+  async assertKeysIn(projectId: string, tx: Prisma.TransactionClient): Promise<void> {
+    if (openKeys({ keys: await this.keys(projectId, tx) }).length === 0) return;
     throw errors.conflict("The family still has a key approval to give. See Approvals.");
   }
 
@@ -115,9 +115,12 @@ export class WeddingApprovals {
     );
   }
 
-  private async keys(projectId: string): Promise<WeddingApprovalStanding["keys"]> {
+  private async keys(
+    projectId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<WeddingApprovalStanding["keys"]> {
     const { keyRecordTypes } = await this.config.get("approvals.policy");
-    const asked = await this.approvals.asked(projectId);
+    const asked = await this.approvals.asked(projectId, tx);
     return keyRecordTypes.map((recordType) => ({ recordType, state: keyState(recordType, asked) }));
   }
 

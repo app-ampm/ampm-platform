@@ -1,15 +1,19 @@
+import { setToday } from "../../test/clock";
 import { functionLook } from "./function-look";
 import {
   clockSpan,
   functionsByDay,
   functionsCount,
   functionSentence,
+  functionStatus,
   functionSummary,
   outsideWords,
   roomWords,
   venueWords,
 } from "./functions.format";
 import { ALL, BRUNCH, HALDI, KINDS, PHERAS, SANGEET } from "./wedding-functions.test-utils";
+
+beforeEach(() => setToday("2026-12-22T06:30:00.000Z"));
 
 describe("when and where a function is", () => {
   it("gives its times on the 24-hour clock, as far as they are known", () => {
@@ -93,5 +97,23 @@ describe("how a function looks", () => {
     });
     expect(functionLook(KINDS.brunch)).toMatchObject({ colour: "other", tone: "peacock" });
     expect(functionLook({ key: "cocktails-by-the-pool" })).toEqual(functionLook(KINDS.brunch));
+  });
+});
+
+describe("where a function stands once it was (D-432)", () => {
+  const says = (fn: Parameters<typeof functionStatus>[0], at: string) =>
+    functionStatus({ ...fn, status: "confirmed" }, new Date(at)).label;
+
+  it("is over from the morning after the day it ends on, in India", () => {
+    // The sangeet of the 13th ends at one in the morning of the 14th.
+    expect(says(SANGEET, "2027-02-14T18:00:00.000Z")).toBe("Confirmed");
+    expect(says(SANGEET, "2027-02-14T18:31:00.000Z")).toBe("Over");
+    // The haldi of the 12th has no end, so it is its own day that counts.
+    expect(says(HALDI, "2027-02-12T18:00:00.000Z")).toBe("Confirmed");
+    expect(says(HALDI, "2027-02-12T18:31:00.000Z")).toBe("Over");
+  });
+
+  it("stays cancelled for one that never was", () => {
+    expect(functionStatus(BRUNCH, new Date("2027-06-01T06:30:00.000Z")).label).toBe("Cancelled");
   });
 });

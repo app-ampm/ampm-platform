@@ -63,7 +63,7 @@ interface FunctionChipProps {
 }
 
 function FunctionChip({ fn, isOnColour = false }: FunctionChipProps) {
-  const { label, tone, icon } = functionStatus(fn.status);
+  const { label, tone, icon } = functionStatus(fn);
   return (
     <StatusChip
       label={label}

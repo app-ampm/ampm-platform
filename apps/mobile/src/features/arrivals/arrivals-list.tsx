@@ -8,11 +8,13 @@ import { RowList } from "@/components/row-list";
 import { SearchField } from "@/components/search-field";
 import { peopleWords } from "@/features/guests/guests.format";
 import { countOf } from "@/features/travel/travel.format";
+import { useHeldOrder } from "@/lib/use-held-order";
 
 import { ArrivalRow } from "./arrival-row";
 import { dayParts } from "./arrivals.format";
 import { isExpectedNow, matches, type Arriving } from "./arriving";
-import { useHeldOrder } from "./use-held-order";
+
+const idOf = ({ journey }: Arriving): string => journey.id;
 
 /** From so many homes on, finding one by its name is quicker than looking for it. */
 const SEARCH_FROM = 8;
@@ -55,7 +57,7 @@ function Rows({ arriving, canMark, today, now, ...rest }: Omit<ArrivalsListProps
  */
 export function ArrivalsList({ date, arriving, ...rest }: ArrivalsListProps) {
   const [words, setWords] = useState("");
-  const inPlace = useHeldOrder(arriving, rest.now);
+  const inPlace = useHeldOrder(arriving, rest.now, idOf);
   const count = countOf(arriving.map(({ journey }) => journey));
   return (
     <Panel

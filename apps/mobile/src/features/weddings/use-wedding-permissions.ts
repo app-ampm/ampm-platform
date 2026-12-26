@@ -1,5 +1,6 @@
 import { isFeatureOn, staffPolicyPrincipal, useMe, useStaffAccess } from "@ampm/api-client";
 import {
+  WEDDING_DAY_FEATURE,
   WEDDINGS_FEATURE,
   type MeResponse,
   type WeddingProjectStaffView,
@@ -30,7 +31,7 @@ export interface WeddingPermissions {
   readonly canCreate: boolean;
   readonly canEdit: (wedding: Wedding) => boolean;
   readonly canEditNotes: (wedding: Wedding) => boolean;
-  /** What they may do about where it stands (§7): start planning, hold, resume. */
+  /** What they may do about where it stands (§7): start planning, hold, resume, and set it live on the day. */
   readonly movesOf: (wedding: WeddingProjectStaffView) => readonly WeddingVerb[];
 }
 
@@ -80,7 +81,7 @@ export function useWeddingPermissions(): WeddingPermissions {
   const isOpen = isFeatureOn(me, WEDDINGS_FEATURE);
   const principalOn = useWeddingPrincipal();
   const movesOf = (wedding: WeddingProjectStaffView): readonly WeddingVerb[] =>
-    openMoves(principalOn(wedding), wedding);
+    openMoves(principalOn(wedding), wedding, isFeatureOn(me, WEDDING_DAY_FEATURE));
   return {
     isOff: me !== undefined && !isOpen,
     reachesAll: access.can(`${WEDDINGS}.read`),

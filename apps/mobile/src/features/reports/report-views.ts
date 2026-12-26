@@ -4,6 +4,8 @@ import {
   formatShortAmount,
   type AnswerReport,
   type BudgetReport,
+  type ClosingReport,
+  type FunctionReport,
   type GuestReport,
   type HotelRequestReport,
   type MarginReport,
@@ -15,6 +17,7 @@ import {
 import type { Bar } from "@/components/bars";
 import { percentText } from "@/features/wedding-budget/budget.format";
 
+import { closingFinding, closingNote, functionsFinding, functionsNote } from "./day-findings";
 import {
   answersFinding,
   answersGiven,
@@ -129,6 +132,31 @@ export const VENDORS_VIEW: ReportView<VendorReport["summary"]> = {
       ["offered", "Put forward", vendors],
       ["chosen", "Chosen", chosen],
       ["signed", "Signed", signed],
+    ]),
+};
+
+export const FUNCTIONS_VIEW: ReportView<FunctionReport["summary"]> = {
+  total: ({ functions }) => functions,
+  finding: functionsFinding,
+  note: functionsNote,
+  bars: ({ toCome, ready, stuck, unsent }) =>
+    countBars([
+      ["to-come", "To come", toCome],
+      ["ready", "Ready", ready],
+      ["stuck", "Stuck", stuck],
+      ["unsent", "Last sheet not sent", unsent],
+    ]),
+};
+
+export const CLOSING_VIEW: ReportView<ClosingReport["summary"]> = {
+  total: ({ weddings }) => weddings,
+  finding: closingFinding,
+  note: closingNote,
+  bars: ({ lateTasks, openIncidents, seriousIncidents }) =>
+    countBars([
+      ["late-tasks", "Tasks late", lateTasks],
+      ["incidents", "Incidents to fix", openIncidents],
+      ["serious", "Serious ones", seriousIncidents],
     ]),
 };
 

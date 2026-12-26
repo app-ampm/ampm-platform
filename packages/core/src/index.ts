@@ -27,6 +27,8 @@ export {
 } from "./labels";
 export { WEDDINGS_FEATURE } from "./features";
 export { GUESTS_FEATURE, isGuestListOn } from "./guests-feature";
+export { WEDDING_DAY_FEATURE, isWeddingDayOn } from "./wedding-day-feature";
+export * from "./wedding-day";
 export { GUEST_MESSAGE_HOURS, isQuietTime, nextMessageTime } from "./message-hours";
 export { COUPLE_PERSON_NAME_MAX, coupleSubtitle, coupleTitle } from "./couple";
 export type { CoupleNames } from "./couple";
@@ -143,6 +145,7 @@ export {
   formatShortDay,
   hasDayPassed,
   passedWeddingDate,
+  indiaClock,
   indiaDate,
   indiaMidnight,
   indiaMoment,

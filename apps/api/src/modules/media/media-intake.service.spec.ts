@@ -9,8 +9,9 @@ import type { ImageProcessor } from "../../storage/image.processor.js";
 import type { StorageAdapter } from "../../storage/storage.types.js";
 import { contentFixture } from "../documents/testing/documents-service.js";
 import type { MediaIntakeRepository } from "./media-intake.repository.js";
-import { INTAKE_MAX_EDGE, MediaIntakeService } from "./media-intake.service.js";
+import { MediaIntakeService } from "./media-intake.service.js";
 import type { MediaRepository } from "./media.repository.js";
+import { INTAKE_MAX_EDGE, PhotoStore } from "./photo-store.service.js";
 
 /*
  * The hotel form's photos (D-197 §3): checked by their bytes (JPEG, PNG or WebP only), capped, scanned,
@@ -31,16 +32,19 @@ function build(
   const deleteObject = vi.fn(async (_key: string) => undefined);
   const createIntake = vi.fn(async () => ({ id: "asset-1", ownerType: "hotel_info_request" }));
   const audit = { record: vi.fn(async () => undefined) };
+  const photos = new PhotoStore(
+    { putObject, deleteObject } as unknown as StorageAdapter,
+    { scan: vi.fn(async () => options.scan ?? "clean") } as unknown as AvScanner,
+    { derive } as unknown as ImageProcessor,
+    { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as AppLogger,
+  );
   const service = new MediaIntakeService(
     {
       transaction: async (work: (tx: unknown) => unknown) => work(TX),
     } as unknown as MediaRepository,
     { createIntake } as unknown as MediaIntakeRepository,
     audit as unknown as AuditService,
-    { putObject, deleteObject } as unknown as StorageAdapter,
-    { scan: vi.fn(async () => options.scan ?? "clean") } as unknown as AvScanner,
-    { derive } as unknown as ImageProcessor,
-    { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as AppLogger,
+    photos,
   );
   const attach = vi.fn(async () => {
     if (options.attachFails) throw new Error("the request was submitted meanwhile");

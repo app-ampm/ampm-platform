@@ -21,15 +21,20 @@ export interface Question {
   readonly path: string;
   /** Sent as it is, by POST; without one it is read. */
   readonly body?: object;
+  /** For what is changed in place. */
+  readonly method?: "PUT";
 }
 
 const apiUrl = (process.env["API_URL"] ?? "http://localhost:3951").replace(/\/+$/, "");
 
 /** Asks the API once. Its address goes along as a proxy would say it, so the API needs TRUST_PROXY=1. */
-export async function ask({ path, body }: Question, { token, address }: Caller): Promise<Answer> {
+export async function ask(
+  { path, body, method }: Question,
+  { token, address }: Caller,
+): Promise<Answer> {
   const from = performance.now();
   const answer = await fetch(`${apiUrl}${path}`, {
-    method: body ? "POST" : "GET",
+    method: method ?? (body ? "POST" : "GET"),
     headers: {
       "x-forwarded-for": address,
       ...(token && { authorization: `Bearer ${token}` }),

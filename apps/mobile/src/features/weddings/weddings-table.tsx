@@ -15,6 +15,7 @@ import {
 import { StatusMark } from "@/components/status-mark";
 import { TablePanel } from "@/components/table-panel";
 
+import { areDatesOpen } from "./dates-open";
 import {
   changesMark,
   startsIn,
@@ -51,7 +52,7 @@ function StartsCell({ wedding }: CellProps) {
   return (
     <Stack>
       <Text className="tabular-nums">{startsIn(wedding, new Date())}</Text>
-      {wedding.datesTentative ? (
+      {areDatesOpen(wedding) ? (
         <Text tone="muted" className="text-sm">
           Dates not fixed
         </Text>

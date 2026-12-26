@@ -93,6 +93,7 @@ export class WeddingFamilyRepository {
       status,
       invitedAt: now,
       acceptedAt: status === "active" ? now : null,
+      archivedAt: null,
     } as const;
     const { id } = await tx.projectMember.upsert({
       where: { projectId_userId: { projectId, userId } },
@@ -101,6 +102,35 @@ export class WeddingFamilyRepository {
       select: { id: true },
     });
     return id;
+  }
+
+  /** They come off the wedding as it is archived, marked so that they can come back. Answers who. */
+  async leaveWithIt(
+    projectId: string,
+    at: Date,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<string[]> {
+    const members = await tx.projectMember.findMany({
+      where: { projectId, ...live, status: { not: "removed" } },
+      select: { id: true, userId: true },
+    });
+    await tx.projectMember.updateMany({
+      where: { id: { in: members.map(({ id }) => id) } },
+      data: { status: "removed", deletedAt: at, archivedAt: at, updatedBy: actorId },
+    });
+    return members.map(({ userId }) => userId);
+  }
+
+  /** Those who left as it was archived come back; one who never signed in is still invited. */
+  async comeBack(projectId: string, actorId: string, tx: Prisma.TransactionClient): Promise<void> {
+    const left = { projectId, archivedAt: { not: null } };
+    const back = { deletedAt: null, archivedAt: null, updatedBy: actorId };
+    await tx.projectMember.updateMany({
+      where: { ...left, user: { status: "active" } },
+      data: { ...back, status: "active" },
+    });
+    await tx.projectMember.updateMany({ where: left, data: { ...back, status: "invited" } });
   }
 
   async invitedAgain(id: string, actorId: string, tx: Prisma.TransactionClient): Promise<void> {

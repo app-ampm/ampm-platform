@@ -1,6 +1,6 @@
 import type { StaffRoleCode } from "@ampm/core";
 
-import type { StaffAreaKey } from "./staff-area-list";
+import type { StaffAreaKey } from "./staff-area.types";
 
 /*
  * What every role could open on 25 December 2026, before the team's new menu (docs/planning/team-dashboard-plan.md,

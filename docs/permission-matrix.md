@@ -209,8 +209,8 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Functions | CRUD | R | R (a) | CRUD (a) | RU (a) theme, dress code | R (a) | R (a) | RU (a) logistics notes | R |
 | Programme items (shared schedule) | CRUDS | — | — | CRUDS (a) | R (a) | R (a) | R (a) | CRU (a) | — |
 | Run-of-show items | CRUD | — | — | CRUD (a) | R (a) | RU (a) vendor cues | R (a) | CRU (a) | — |
-| Readiness checklist items | CRU | — | — | CRU (a) | RU (a) | RU (a) | R (a) | CRU (a) | — |
-| Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | — | — | — | — | — |
+| Readiness checklist items | CRU | — | — | CRU (a) | RU (a) | RU (a) | RU (a) | CRU (a) | — |
+| Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | request only | request only | request only | request only | — |
 | Function status (planned, confirmed, cancelled) | U | — | — | U (a) | — | — | — | — | — |
 
 ### 5.7 Budget and finance
@@ -269,6 +269,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Guest internal notes | RU | — | — | R (a) | — | — | CRU (a) | R (a) | — |
 | Identity documents | R break-glass | — | — | — | — | — | CRU (a) with explicit grant | R (a) check-in only | — |
 | Attendance | CRU | — | — | RU (a) | — | — | CRU (a) | R (a) | — |
+| Function check-ins | CRU | — | — | CRU (a) | — | — | CRU (a) | CRU (a) | — |
 | RSVP tokens (issue, revoke) | CRU | — | — | CRU (a) | — | — | CRU (a) | — | — |
 | RSVP responses (submission log) | R | — | — | R (a) | — | — | CR (a) | — | — |
 | Guest support requests | CRU | — | — | RU (a) | — | — | CRU (a) | CRU (a) | — |
@@ -316,7 +317,7 @@ A hotel's documents library (the fact sheets, menus, beverage menus, floor plans
 
 | Resource | SA | SM | HT | PM | CD | VC | RG | HL | FA |
 |---|---|---|---|---|---|---|---|---|---|
-| Closure checklist items | CRU | — | — | CRU (a) | — | U vendor completion | — | U (a) departures, lost and found | U final accounts |
+| Closure checklist items | CRU | — | — | CRU (a) | — | RU (a) vendor completion | — | RU (a) departures, lost and found | RU final accounts |
 | Close the project | A | — | — | A (a) when the checklist is complete and final accounts are approved | — | — | — | — | — |
 | Archive the project after the window (Q23) | A | — | — | request only | — | — | — | — | — |
 | Approve a retention deletion proposed by the retention job (Q17) | A | — | — | — | — | — | — | — | — |
@@ -422,9 +423,12 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | setup | planning | PM (a), SA |
 | planning | approvals | PM (a) |
 | approvals | pre_production | PM (a), when the configured key approvals are approved |
-| pre_production | ready | PM (a), when every confirmed function is ready |
+| pre_production | ready | PM (a), SA, when every confirmed function is ready |
 | ready | live | PM (a), SA |
-| live | closure | PM (a) |
+| pre_production or ready | live | System, when its first function goes live |
+| ready | pre_production | PM (a), SA, with a reason |
+| live | ready | PM (a), SA, with a reason |
+| live | closure | PM (a), SA, once every function of it is over |
 | closure | closed | PM (a), SA, only when the closure checklist is complete and final accounts are approved by FA |
 | any | on_hold | PM (a), SA, with reason; approvals are paused |
 | on_hold | previous status | PM (a), SA |
@@ -465,17 +469,21 @@ The System's three moves follow from what a person did, in the same change (D-33
 | planned | confirmed | PM (a) |
 | planned or confirmed | cancelled | PM (a), SA |
 | readiness: not_started, in_progress, blocked, ready | derived | System, from the readiness checklist; an exception needs SA, Eva's authorised personnel (P-8 changed by Q10) |
-| ready | live | PM (a), HL (a) on the day |
-| live | completed | PM (a) |
+| ready | live | PM (a), SA, HL (a) on the day |
+| live | completed | PM (a), SA |
+| live | ready | PM (a), HL (a), SA, with a reason |
+| completed | live | PM (a), SA, with a reason |
 
 ### Incident
 | From | To | Who |
 |---|---|---|
-| open | assigned | PM (a), HL (a), SA |
-| assigned | in_progress | The assignee |
-| any open state | escalated | The assignee, PM (a), or System per the escalation rules |
-| in_progress or escalated | resolved | The assignee, PM (a); a critical incident requires resolution notes |
+| open, in_progress or escalated | assigned | PM (a), HL (a), SA |
+| assigned or escalated | in_progress | The assignee, PM (a), HL (a), SA |
+| any open state | escalated | The assignee, PM (a), HL (a), SA, or System per the escalation rules |
+| open, assigned, in_progress or escalated | resolved | The assignee, PM (a), HL (a), SA; a critical incident requires resolution notes |
 | resolved | closed | PM (a), SA |
+| resolved or closed | assigned | The assignee, PM (a), HL (a), SA |
+| resolved or closed | open | PM (a), HL (a), SA |
 
 ### Task
 | From | To | Who |
@@ -491,6 +499,8 @@ The System's three moves follow from what a person did, in the same change (D-33
 | proposed | confirmed | HL (a), SA |
 | confirmed | checked_in | HL (a), SA |
 | checked_in | checked_out | HL (a), SA |
+| checked_in | confirmed | HL (a), SA |
+| checked_out | checked_in | HL (a), SA |
 | any | cancelled | HL (a), PM (a), SA |
 
 ### Client request
@@ -507,7 +517,7 @@ The System's three moves follow from what a person did, in the same change (D-33
 | answered, rejected or implemented | closed | The assigned staff member, PM (a), SA |
 
 ### Project closure checklist (SPEC §7 closure statuses)
-The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the required items of the `project_closure` checklist template. Each item is completed by the role in §5.15; the project closes per the wedding project table above.
+The spec's closure sequence (open items, departure, vendor reconciliation, final accounts, closure review, closed) maps to the eight items of a wedding's closing list (D-427). Each item is read and completed by the role in §5.15, and may be asked to stay open by the same; only a Super Admin allows that ("Exception to a check"), and never for the final account. The project closes per the wedding project table above.
 
 ### Hotel information request
 | From | To | Who |
@@ -672,6 +682,96 @@ The family says yes to a version as a whole: every dish of it. After it was show
 
 How far the hotel has gone (D-382). That some or all of the rooms went back is not a status: it is read from how many are held and how many were given back.
 
+### Readiness check
+| From | To | Who |
+|---|---|---|
+| pending or blocked | done | PM (a), HL (a), CD (a), VC (a), RG (a), SA |
+| pending | blocked | PM (a), HL (a), CD (a), VC (a), RG (a), SA, with what it is stuck on |
+| blocked or done | pending | PM (a), HL (a), CD (a), VC (a), RG (a), SA |
+| any | not_applicable | PM (a), HL (a), SA, only for a check that is not required |
+| not_applicable | pending | PM (a), HL (a), SA |
+
+A required check is met by being done, and by nothing else but an exception (D-401).
+
+### Exception to a check
+| From | To | Who |
+|---|---|---|
+| none, refused or ended | asked | PM (a), HL (a), CD (a), VC (a), RG (a), SA, for a required check that is still open |
+| asked | none | PM (a), HL (a), CD (a), VC (a), RG (a), SA |
+| asked | allowed or refused | SA |
+| allowed | ended | System, when its time is up; SA |
+| allowed, refused or ended | none | System, once the check is done |
+
+While an allowed exception has time left its check holds nothing up (D-402).
+
+### Artist booking
+| From | To | Who |
+|---|---|---|
+| enquiry | held, confirmed, performed or cancelled | PM (a), VC, SA |
+| held | enquiry, confirmed, performed or cancelled | PM (a), VC, SA |
+| confirmed | enquiry, held, performed or cancelled | PM (a), VC, SA |
+| performed | enquiry, held, confirmed or cancelled | PM (a), VC, SA |
+| cancelled | enquiry, held, confirmed or performed | PM (a), VC, SA |
+
+A correction is as common as a step, so an act moves from any place to any other, each time on the record. Held, confirmed and performed need to say who it is (D-405).
+
+### Production item
+| From | To | Who |
+|---|---|---|
+| planned | ordered, delivered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| ordered | planned, delivered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| delivered | planned, ordered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| installed | planned, ordered, delivered, tested or struck | PM (a), VC, HL (a), SA |
+| tested | planned, ordered, delivered, installed or struck | PM (a), VC, HL (a), SA |
+| struck | planned, ordered, delivered, installed or tested | PM (a), VC, HL (a), SA |
+
+A check is done once everything linked to it is tested, and open again once one of them no longer is, by the hand of whoever moved it (AC-13.4, D-405). Taking a thing down once the function is over opens nothing.
+
+### Run-of-show cue
+| From | To | Who |
+|---|---|---|
+| pending | in_progress, done or skipped | The assignee, PM (a), HL (a), VC (a), SA |
+| in_progress | pending, done or skipped | The assignee, PM (a), HL (a), VC (a), SA |
+| done | pending, in_progress or skipped | The assignee, PM (a), HL (a), VC (a), SA |
+| skipped | pending, in_progress or done | The assignee, PM (a), HL (a), VC (a), SA |
+
+The assignee is whoever calls the cue. VC (a) moves the cues of vendors only. A skipped cue says why (D-407).
+
+### Shift
+| From | To | Who |
+|---|---|---|
+| planned | confirmed | System, when its times are sent |
+| confirmed | planned | System, when something of it is changed |
+| planned or confirmed | on_duty | The assignee, PM (a), HL (a), SA |
+| on_duty | off_duty | The assignee, PM (a), HL (a), SA |
+| on_duty | confirmed | The assignee, PM (a), HL (a), SA |
+| off_duty | on_duty | The assignee, PM (a), HL (a), SA |
+| planned or confirmed | cancelled | PM (a), HL (a), SA |
+| cancelled | planned | PM (a), HL (a), SA |
+
+The assignee is whoever is on the shift. A shift is taken off by its status, so that whoever was on it hears of it too (D-409).
+
+### Lost property
+| From | To | Who |
+|---|---|---|
+| logged | claimed, returned or disposed | PM (a), HL (a), SA |
+| claimed | logged, returned or disposed | PM (a), HL (a), SA |
+| returned | claimed | PM (a), HL (a), SA |
+| disposed | logged | PM (a), HL (a), SA |
+
+Claimed and returned name a guest of the wedding or somebody else by name, and disposed says what became of it (D-425).
+
+### Final account
+| From | To | Who |
+|---|---|---|
+| draft | reconciled | PM (a), FA, SA |
+| reconciled | approved | FA, SA |
+| reconciled | draft | PM (a), FA, SA |
+| approved | draft | FA, SA |
+| approved | reconciled | PM (a), FA, SA |
+
+Whoever prepared it does not approve it, unless the setting `finance.final_account` says that one person may. Going back to draft says why. An approved one is prepared again only when it says something else than it did then (D-426).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -688,11 +788,11 @@ Mapped from SPEC §8. The system acts without a user but every change is still w
 | Attendance changes | Recalculate function totals and the numbers beside a menu, both counted at the next read (D-359, D-378); flag room allocations and transfers for the affected guests |
 | Daily, `remindDaysBefore` days (configuration `rooms.release`) before rooms go back to a hotel, for those it holds or has signed for | Tell whoever runs the wedding and the Hotel team, once for each day they go back on, all of a wedding's rooms together (D-382) |
 | Every 5 minutes, for people in a room who no longer come; and when somebody else changes a room that was confirmed | Tell the Hospitality members of that wedding, else whoever runs it: once for each person who drops out, and at most hourly for changes (D-383). Transfers join when they are built |
-| Whenever a dashboard is read | Surface overdue tasks, unpaid milestones and unconfirmed vendors on the team's home and on the wedding, worked out as they are read, with no job (D-340, note 24). Incomplete readiness checks join when they are built |
-| Critical incident unassigned beyond the configured minutes | Escalate per the configured chain and notify |
+| Whenever a dashboard is read | Surface overdue tasks, unpaid milestones and unconfirmed vendors on the team's home and on the wedding, worked out as they are read, with no job (D-340, note 24). Checks of a function past their time join them while the wedding day is on (D-401) |
+| Every minute, for a high or critical incident nobody has for longer than configuration `wedding_day.incidents` | Take it up to the Super Admins, once, and tell them and whoever runs the wedding (D-411) |
 | Any notification sent | Log recipient, channel, timestamp and delivery status |
 | Subscription reaches `ends_at` minus notice period, then `ends_at` | Move to expiring, then expired; notify Sales and the client; remove subscription modules only |
-| Project closed plus three months (Q23) | Propose archiving to SA; on approval set client memberships to removed; keep every record |
+| Project closed plus three months (Q23) | Tell the PM (a) that the family read it to the end; the PM asks the SA to archive it (note 52); on approval set client memberships to removed; keep every record |
 | Retention job (daily) | Propose deletions (identity documents, guest data, leads) per the configured policy; nothing is deleted until SA approves (Q8, Q17) |
 | Demo accounts, on schedule | Reset demo data to seed |
 
@@ -737,7 +837,7 @@ Keys follow `module.resource.action` with an optional `:assigned` or `:own` scop
 | `guests.identity_documents.read:assigned` | Read identity documents on own projects (RG with explicit grant, HL at check-in) |
 | `guests.identity_documents.read` | Break-glass read everywhere (SA, audited and alerted) |
 | `guests.sensitive.read:assigned` | Read allergies and accessibility needs (RG, HL, PM) |
-| `functions.readiness.authorise_exception:assigned` | Authorise a readiness exception (PM; SA holds the unscoped key) |
+| `functions.readiness.authorise_exception:assigned` | Authorise a readiness exception (nobody: only SA does, Q10, with the unscoped key) |
 | `projects.close:assigned` | Close a project (PM; SA holds the unscoped key) |
 | `reports.budget_internal.export` | Export internal cost and margin reports (FA, SA) |
 
@@ -773,17 +873,31 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 22. **Invitations** (D-338). The Creative lead and the Project Manager on the wedding, and the Super Admin, write an invitation in versions, keep its pictures, show a version to the family, take it back, and put an invitation away or bring it back. AMPM's row gave the Creative lead no right to share one (§5.10), as it has for designs; both stand here so that a design and the invitation drawn from it are put to the family by the same person. The RSVP team reads them, and changes the details and the words of a draft; sending is its own act and comes with the guests. The Super Admin alone deletes one, and only what the family never saw. Either representative reads every version it was shown; whoever approves for the wedding answers. The other teams, Finance among them, have no invitations, and a demo's prospect is told of none. To confirm.
 23. **A wedding's files** (D-339). A file kept with a wedding itself is read, added and replaced by everyone who reaches the wedding and whose role has "Documents on records the role can reach" (§5.14), with two kept narrower by what they say: a contract is for those who read the contract with the client (§5.7), and a list of guests for those who read the guests (§5.10). A new file is the team's own. Sharing it and taking it back is "Set client visibility": the Super Admin, the Project Manager on the wedding, and Finance for a contract. The Super Admin and the Project Manager take one off. A file on a record (a contract, an invoice, a bill, a vendor's price or quote) follows that record and is changed there. Either representative opens what was shared, the papers of what they were sent, and what either of them sent; both may send, and neither takes one off. While the wedding is on hold they send nothing. A demo's sample wedding has a programme to print and three files AMPM made up, to open and not to send. To confirm.
 24. **What is late** (D-340). It gives no right of its own: each part follows the right to read what is late. Late tasks are for those who read them (§5.13), payments a family has not made for those who read its milestones (§5.7), and work with no vendor signed for those who read a wedding's vendors (§5.8), all of it only on weddings the person may open. A part that is not theirs is left out without a word. What AMPM owes its hotels and vendors is never in it. A wedding on hold or closed has nothing late, and a demo's is not counted. No client reads any of this.
-25. **The team's calendar** (D-341). It gives no right of its own. Whoever opens weddings (§5.5) has one, and each thing on it follows the right to read it: functions (§5.6), visits, tasks (§5.13), the family's payments (§5.7) and the family's answers. A wedding on hold is not on it, a demo's is not, and one that is over keeps its days with nothing due. Each person may make one private link that shows it on their own phone. The link carries titles, days and times, with the names of the weddings, and of the tasks only the person's own; no place, client, note or amount. It works for as long as the person is on AMPM's team and opens weddings, looked up again each time a phone asks. It ends when they end it or make another, when their sign-in is reset, or after 90 days in which no phone asked. Making and ending one is in the history. No client has a calendar or a link.
-26. **The reports over AMPM's weddings** (D-342). The right to run a report (§5.16) covers all that report says: whoever has it needs no right to the tasks, the bills or the vendors it counts, and a Project Manager's reports hold their own weddings alone. "Wedding progress, deadlines, approval tracker" is two reports, one of the weddings and one of what the families were asked. A demo's wedding is in none of them, and one on hold or over has nothing late. What families pay is told in the client's amounts alone; costs and margins are a report of their own, which a Project Manager reads and does not take away. The vendors' report says whether a bill is late and gives no amount. A file holds only the classes its row allows, whatever the page shows, and who took it, with which filters and how many rows, is in the history. AMPM's row lets Sales read the weddings' progress and the hotel requests, and take neither. The lead funnel may be exported by this table and has no file yet. No client runs a report.
+25. **The team's calendar** (D-341). It gives no right of its own. Whoever opens weddings (§5.5) has one, and each thing on it follows the right to read it: functions (§5.6), visits, tasks (§5.13), the family's payments (§5.7) and the family's answers. The reader's own shifts are on it once they were sent (note 42, D-410), and nobody else's. A wedding on hold is not on it, a demo's is not, and one that is over keeps its days with nothing due. Each person may make one private link that shows it on their own phone. The link carries titles, days and times, with the names of the weddings, and of the tasks only the person's own; no place, client, note or amount. It works for as long as the person is on AMPM's team and opens weddings, looked up again each time a phone asks. It ends when they end it or make another, when their sign-in is reset, or after 90 days in which no phone asked. Making and ending one is in the history. No client has a calendar or a link.
+26. **The reports over AMPM's weddings** (D-342). The right to run a report (§5.16) covers all that report says: whoever has it needs no right to the tasks, the bills or the vendors it counts, and a Project Manager's reports hold their own weddings alone. "Wedding progress, deadlines, approval tracker" is two reports, one of the weddings and one of what the families were asked. A demo's wedding is in none of them, and one on hold or over has nothing late. What families pay is told in the client's amounts alone; costs and margins are a report of their own, which a Project Manager reads and does not take away. The vendors' report says whether a bill is late and gives no amount. A file holds only the classes its row allows, whatever the page shows, and who took it, with which filters and how many rows, is in the history. AMPM's row lets Sales read the weddings' progress and the hotel requests, and take neither. The lead funnel may be exported by this table and has no file yet. No client runs a report. Two more stand behind the `wedding_day` switch (D-430): how functions are run, and what is still open on each wedding. In the second, what a wedding left is sent to Finance and the Super Admin alone, on the page as in the file, and each look at it is in the history.
 27. **AMPM's books for its accountant** (D-343). The Excel file of every invoice, payment and cost in some days is for Finance and the Super Admin. It needs the right to export "Budget: internal cost, margin" and the right to read the payment ledger, both over every wedding, and a role AMPM makes itself does not get it by having them (P-10). It holds clients', hotels' and vendors' names and the banks' references for payments, and no account number, contact or internal note. Plans that clients bought are in it, and an archived client's payments stay in it; a demo's are not. Each look at the sums and each file is in the history, with its days and how many rows it had.
 28. **The guests of a wedding** (D-354). They stand behind a switch of their own inside the weddings' (`guests` in `feature.flags`), and every route answers 404 while either is off. The team reads and changes them as §5.10 says, on its own weddings; a list over several weddings holds those weddings' guests alone, and a demo's never. What a guest is allergic to or needs, and the team's notes, are each read and written on their own, by the holders of their own rows of §5.10; no list, no household and no history has them. The functions a guest is asked to and what they answered follow "Function attendance": who may not read them gets the guest without them, and may not sort guests by them either. How a wedding asks its guests (until when, whom they ring, whether travel and rooms are asked) is read by whoever reads the guests, and set by whoever may add them: the RSVP team and the Project Manager on the wedding, and the Super Admin. Whoever may change replies asks guests to functions and takes them off (D-357), one by one or many at once; an answer already given is kept. They also write down what a household told them on a call or in a message (D-359); each reply, with who wrote it down, is read by the holders of "RSVP responses" alone. How many come to each function, and the list of those who come with what they need, follow "Function attendance" and the needs' own row. Hospitality corrects a guest who is there, and adds and takes off nobody. A household's last guest, and its main contact while others are in it, are not taken off alone. A family reads its own wedding's guests once whoever sets the guest settings shows them (D-377): how many come, and for each guest the name, the functions and the answer. It never reads a phone number, an address, food, an allergy, a need or a note, reads "maybe" as not answered yet, and changes nothing. A demo reads the numbers of the sample wedding and no household. The guests' report (§5.16) is numbers alone. To confirm.
 29. **Menus** (D-378). They stand behind the `guests` switch, like the guests whose numbers they show. The Project Manager and the Vendor Coordinator on the wedding, and the Super Admin, write a menu in versions; the Project Manager and the Super Admin show one to the family, take it back, put a menu away and bring it back. The Super Admin alone deletes one, and only what the family never saw. The other teams on the wedding read. Beside the dishes stand three things with rights of their own: what a plate costs and the line of the budget it is paid from, for whoever has a part in the wedding's budget (§5.7), so not the RSVP team; which vendor cooks, for whoever reads the wedding's vendors (§5.8); and how many come and what they eat, for whoever reads headcounts (§5.12), so not the Creative team. The numbers the hotel is given for a function (D-381) are written by the Project Manager on the wedding and the Super Admin; whoever reads headcounts reads them, with who gave them, and may download them for the hotel, which is kept in the audit log. What a guest is allergic to stands on no menu. The family reads the versions it was shown, dish by dish, with how many come once AMPM shows it that (D-377), and never the price, the vendor, what guests eat, or that a next version is being written; its representatives answer (§6, D-380). A demo prospect reads those of the sample wedding. To confirm.
 30. **Rooms held at hotels** (D-382). They stand behind the `guests` switch, on a wedding's page "Rooms". The Hotel team, the Project Manager on the wedding and the Super Admin have rooms held, change them and write down what went back; nobody deletes them. The RSVP team, Hospitality and Finance read them, and the Creative team, the Vendor Coordinator and Sales have no such page. What AMPM pays for a room has two routes of its own, for the holders of "Room blocks, internal rate": the list of rooms never carries it, so who may not read it is not told that there is one. The family reads neither.
-31. **Who sleeps where** (D-383). The rooming board stands behind the `guests` switch. Its rooms are made by the RSVP team, Hospitality and the Super Admin; the Project Manager changes them, and the Hotel team reads them. A room is made `proposed`. Only Hospitality and the Super Admin confirm one, a room with nobody in it only when it is kept for somebody. A change by anybody who may not confirm it, or taking out the last person, takes it back to `proposed`; new notes do not. `requested`, `checked_in` and `checked_out` are for the check-in of phase 4. A room taken off the board is `cancelled`, and the RSVP team does not do that. Whether somebody in a room still comes, and the list of homes without one, need the rights to guests and their attendance as well: the Hotel team, which has none, reads the names in the rooms and not the answers.
+31. **Who sleeps where** (D-383). The rooming board stands behind the `guests` switch. Its rooms are made by the RSVP team, Hospitality and the Super Admin; the Project Manager changes them, and the Hotel team reads them. A room is made `proposed`. Only Hospitality and the Super Admin confirm one, a room with nobody in it only when it is kept for somebody. A change by anybody who may not confirm it, or taking out the last person, takes it back to `proposed`; new notes do not. Hospitality and the Super Admin check a confirmed room in from the day it opens and out again, and take either back (D-423, behind the `wedding_day` switch); while its guests are there it is neither changed nor taken off the board. `requested` is not used yet. A room taken off the board is `cancelled`, and the RSVP team does not do that. Whether somebody in a room still comes, and the list of homes without one, need the rights to guests and their attendance as well: the Hotel team, which has none, reads the names in the rooms and not the answers.
 32. **The list a hotel gets, and what the family reads of the rooms** (D-385). The list is the rooming list report (§5.16): Hospitality on the wedding and the Super Admin download it, which is kept in the audit log with how many rooms it had, and write down that the hotel has it. The RSVP team and the Project Manager read what each hotel was given and what has changed since, and download nothing; nobody else has it. The file has the guests' names, the dates and the kind of room. The family reads how many rooms are given out, and where each household sleeps: the kind of room, the hotel, the nights and its own people, once the team shows it who is coming (D-377) and only of rooms Hospitality has confirmed. It never reads a room's number, a price, a note, what a household asked for or who a room is kept for. A demo reads none of it. To confirm.
 33. **How the guests come and go home** (D-386). The travel page stands behind the `guests` switch. Hospitality, the RSVP team and the Super Admin write a journey down, change it and call it off, which is a change and not a deletion: nobody deletes one. The Project Manager reads it. Who has not said how they come is worked out from what the guests answered, so it is shown only to those who read the guests and their answers. The guest's own part of the row is in note 34. The family reads, once its guests are shown to it, how many come and go home on each day and how many are here, and for a household the day, the time, the city and who of it is on the way (D-391): never a flight's number, a car, a driver, a note or that something is late, only the time it is expected now. On the day (D-390) the same people who write a journey down say that a household is here, take that back, and give a flight another time; the Project Manager reads it. The page of a day also names one person of each household to ring, for whoever reads the guests, and their rooms, for whoever reads the rooming; a reader without that right gets the journey without them.
 34. **What a guest tells and reads of the journey and the room** (D-387). Through its own link a household says once how it comes, how it goes home and whether it needs a room, where the wedding asks for it, for those of it who come; after that the RSVP team and Hospitality change it. It reads its own journeys, also those the team wrote down, and of its rooms only the confirmed ones: the hotel, the nights and the first names of its own people. It never reads a room's number, who else sleeps in it, a room nobody has confirmed, the team's notes, or its own wishes again. Where the wedding asks for identity documents, each grown-up of it who comes sends theirs once, after the reply, and of what was sent it reads only that AMPM has it (D-393).
 35. **The cars and who rides in them** (D-388). They stand behind the `guests` switch. Hospitality and the Super Admin add cars and rides, change them, call a ride off and take a car away; whoever runs the wedding changes them; the RSVP team reads them. A driver's number (RESTRICTED-CONTACT) is sent only to those who may change the cars, for they are who rings a driver; the RSVP team reads the driver's name without it. The Vendor Coordinator's part of the row is for the cars of a transport vendor. A car is not tied to a vendor yet, so there is none for them to read, and they get none. The sheet of a day for the drivers (D-389) is a manifest: Hospitality and the Super Admin take it, and every time is in the history with its day and how many guests are on it. It holds the names of those in each car, what they travel on, the car's notes and the number of the RSVP team; no guest's number, no room and nothing about their health.
-36. **Who opens an identity document** (P-5, D-392). Nobody by their role alone but the Super Admin. One of the RSVP team opens and adds them on a wedding where the Super Admin let them, by name, on that wedding's team (`project_members.can_read_identity`; whoever holds `admin.roles.update` gives it, never whoever runs the wedding); it ends when it is taken back and when they leave the team. Hospitality opens those of a guest who is checking in: from the day before a room of theirs opens to the day after, by India's calendar, and of no other guest. The Super Admin opens any with a written reason ("break-glass"), and adds none. Everyone else is answered 404, as if there were none. A household's list says only that a document is there, of what kind and who sent it; the last four characters, the country, the day it runs out and the picture come with an opening. Each opening is one `restricted_read` event, written before anything is sent, with the way it was opened and the reason, and each is told to every Super Admin but the one who opened it. An opening's link works once, within five minutes. Whether a wedding asks at all is the Super Admin's to turn on; whoever sets the rest of its guest settings may turn it off. No custom role can hold any of it.
+36. **Who opens an identity document** (P-5, D-392). Nobody by their role alone but the Super Admin. One of the RSVP team opens and adds them on a wedding where the Super Admin let them, by name, on that wedding's team (`project_members.can_read_identity`; whoever holds `admin.roles.update` gives it, never whoever runs the wedding); it ends when it is taken back and when they leave the team. Hospitality opens those of a guest who is checking in: from the day before a room of theirs opens to the day after, by India's calendar, and of no other guest; once their room is checked in, that ends with the day of the check-in where it is sooner (D-423). The Super Admin opens any with a written reason ("break-glass"), and adds none. Everyone else is answered 404, as if there were none. A household's list says only that a document is there, of what kind and who sent it; the last four characters, the country, the day it runs out and the picture come with an opening. Each opening is one `restricted_read` event, written before anything is sent, with the way it was opened and the reason, and each is told to every Super Admin but the one who opened it. An opening's link works once, within five minutes. Whether a wedding asks at all is the Super Admin's to turn on; whoever sets the rest of its guest settings may turn it off. No custom role can hold any of it.
 37. **What a guest may ask about their own details** (AC-27.2, D-394). The page "Guests' details" stands behind the `guests` switch and is the Super Admin's alone (`closure.guest_data_requests.*`), whatever wedding the guest is on and whether they are on its list or were taken off; everyone else is answered 404, and a custom role can't be given it. Finding somebody, taking the file of what is held and erasing them are three rights. The file is an export and in the history with how many lines it had, and no name. Being an export it only names what no export may hold: what they are allergic to, what helps them get about, the team's notes on them, and that an identity document is there. An erasure is in the history with whether the guest or their family asked, as a choice and not in words, so that the one place nothing is ever taken from does not name them.
 38. **What was kept long enough** (AC-15.8, AC-27.3, D-395). The proposals of the daily retention job, for guests, their identity documents and old leads, are read, agreed to and kept longer with one right, `closure.approve_retention_deletion_proposed.approve`, which is the Super Admin's alone and can't be given to a custom role; the same one agrees to what goes of hotels' forms (D-201). They stand on the page "Clean-ups" in Settings with the hotel forms' own, and don't wait for the `guests` switch, because leads are kept whether it is on or not. Everybody else is answered 404. Each answer is in the history with who gave it, for which wedding or lead (by its id, never by a lead's name), and how much it was or until when and why.
+39. **The checks before a function goes live** (D-401). They stand behind a switch of their own inside the weddings' (`wedding_day` in `feature.flags`), and every route of the day answers 404 while either is off. The Project Manager and Hospitality on the wedding, and the Super Admin, give a function its checks, add one, change what one says, whose it is and by when, and take one away. All who work on them mark where one stands, the RSVP team among them, which AMPM's row let only read: the board has the headcount as theirs. A required check is never left out, and only the Super Admin takes one away or makes it optional, since that would let a function go live without it (AC-13.1). How ready a function is follows from its checks and is written by the System. AMPM's own list of them is one of its settings (§5.1). No family view carries a check. Whoever works on the checks may ask to go live without a required one, with why, what covers for it and until when; asking grants nothing, and only the Super Admin allows it, refuses it or takes it back, always with a reason (Q10, D-402). It holds until its time and no longer.
+40. **Who performs, and what a stage needs** (TW-64, D-405). They stand behind the `wedding_day` switch, with the rows of §5.8. The Super Admin, the Vendor Coordinator and whoever runs the wedding add an act, change it and move it; Hospitality adds, changes and moves things and reads the acts. Creative reads both. An act and a thing are taken away by whoever may delete them, the Super Admin; the others call an act off, or say that a thing was struck. What an act is paid is read and written by routes of its own with its own permission, and no other answer, notice or history line of the wedding carries it. A thing ticks the check it is linked to with the right its mover has to mark checks. No family reads any of it: what a family sees of an act is what the programme says.
+41. **The run of show** (TW-73, §5.6, D-407). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding write the sheet, take cues from the function's programme, move what is still to come, and send the sheet to the crew; the Super Admin and the Project Manager take a cue off, while Hospitality skips one. A Vendor Coordinator reads and changes the cues that stand for a vendor, and gives none of them away from its vendor. Creative and the RSVP team are given the version last sent until the function is live, and the live sheet from then on. Whoever calls a cue says where it is, whatever their role, and so does everyone who may change it. Whoever reads it prints it, and the paper holds what the page shows them. No answer, file or notice to a family or a guest carries a cue, or says that there is a run of show.
+42. **Who is where, and when** (TW-72, §5.13, D-409). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding put somebody of its team on a shift, change it, take them off and send everyone their times. They read all of it, and of somebody's times at another wedding only when they are, never which one. Creative, the Vendor Coordinator and the RSVP team read their own shifts, once these have been sent; Sales, the Hotel team and Finance have none. Nobody deletes a shift: it is taken off by its status, and one nobody was told of is gone from the page. Whoever is on a shift says when they come and go, and so does whoever writes the roster. Two shifts at once and a day over the limit of configuration `wedding_day.roster` are warned of and stop nothing.
+43. **What goes wrong, and who sees to it** (TW-75, §5.13, §7, D-411). It stands behind the `wedding_day` switch. Everybody on the wedding whose role reads incidents reads all of them, reports one, says at once who sees to it, and writes about any. Whoever runs it (the Project Manager, Hospitality, a Super Admin) changes what one says, gives it to somebody and shows it to the family. An incident is given to one of the wedding's people, to a Super Admin, or to a name with a number; for a name, whoever runs the wedding says how it goes. Whoever has one says that they are on it, when they look again, that it goes up, that it is fixed and that it is back; they change nothing else. Only the Project Manager and a Super Admin close one. A high or critical one that is nobody's for longer than configuration `wedding_day.incidents` goes up by itself. The family reads the title and whether it is fixed, for each one that somebody shows them, until it is closed. The phones of the wedding's people and of the Super Admins are sent with the page, to those who read it.
+44. **What phones sent that wasn't taken** (AC-33.3, D-415). It stands behind the `wedding_day` switch. Whoever may change the wedding itself reads it (§5.5: the Super Admin, and the Project Manager on it), of the kinds of record their role reads (none of guests while guests are switched off), with the words that were sent. They let one go once they have looked at it. Whoever made the change reads why on their own phone. A phone doesn't keep the list.
+45. **Photos of an incident** (TW-75, D-416). It stands behind the `wedding_day` switch. Whoever may write about an incident (`tasks.incidents.create`) adds photos to it, and everybody of the team who reads incidents sees them, through links of 15 minutes; the family never does. Whoever took one takes it off, and so does whoever runs the wedding (`tasks.incidents.update`).
+46. **The moves of the wedding day** (TW-32, TW-74, AC-13.1, §7, D-419). They stand behind the `wedding_day` switch. The Project Manager and the Super Admin make all of them: a wedding ready and live, a function live and over, and one step back from each with a reason, which stays in the audit log. Hospitality sets a function live as well, on that function's day alone (from midnight in India, or six hours before it starts when that is earlier, until six the next morning), and takes that back. A function goes live only when it is confirmed, its wedding is getting ready, ready or live, and none of its required checks is open at that moment; the refusal names them. The System sets the wedding live with the first of its functions that is. The routes of a function are reached with `functions.readiness_checklist_items.update`, and §7 decides among those who hold it.
+47. **Who is in the room** (TW-50, §5.10, D-422). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, and the Project Manager, the RSVP team and Hospitality on the wedding, see whom each function expects and who is in, and put guests in or take that back, from the function's own day on. The right shows the wedding's guests by name, with their household, their kind of food and what they answered; never a number, an allergy or a note, which keep rows of their own. Nothing here changes a reply, and nobody else of the team or the family reads it.
+48. **Who has left** (TW-55, §5.11, D-424). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, Hospitality and the RSVP team on the wedding say that guests have left or never came, and take it back, from the wedding's first day on; the Project Manager reads it. On the list is whoever sleeps in one of the wedding's rooms or has a journey home, and still comes. Somebody whose last room was checked out has left too, unless AMPM knows a journey home that is still to come. The number to ring follows the right to read guests, and the room the right to read rooms.
+49. **Lost property** (TW-45, §5.11, §7, D-425). It stands behind the `wedding_day` switch. The Super Admin and Hospitality on the wedding write down what was found; they and the Project Manager change it, photograph it, and say whose it is, who took it back or what became of it; the RSVP team reads it. Whose it is can only be chosen from the guests by a reader of guests; anybody else is a typed name. A photo is the team's alone, through links of 15 minutes, and nothing of it is shown to a family or a guest.
+50. **The final account** (TW-84, §5.7, §7, D-426). It stands behind the `wedding_day` switch. Finance, the Super Admin and the Project Manager on the wedding read what was billed, paid, spent and left of it, all of it worked out from the invoices, the payments and the budget's costs, and prepare the account once the wedding is over. Finance or the Super Admin approves it, never whoever prepared it unless a setting allows it. Nobody else of the team reads it, and no figure of it but the family's own invoices and payments is in the closing statement, which its family can open once the account is approved.
+51. **The closing list** (TW-45, §5.15, §7, D-427). It stands behind the `wedding_day` switch. The Project Manager on the wedding and the Super Admin read and tick all eight items; Hospitality on the wedding reads and ticks departures and lost and found, the Vendor Coordinator on it the vendors' work (the cell said nothing of whose weddings; theirs, as everywhere else), and Finance the vendors' bills, the last invoice and the final account. Whoever reads some of them also reads how many of the eight are done, and nothing else of the others. An item can be ticked only while the records agree, by whoever may tick it, who may also ask to close without it; the Super Admin alone answers, and the final account can't be left out. The Project Manager or the Super Admin closes the wedding, which the server checks again at that moment. Custom roles can be given the rights to items; answering and closing stay with those two roles (§7).
+52. **Putting a wedding away** (TW-45, AC-15.7, D-429). It stands behind the `wedding_day` switch, and only on a closed wedding. Whoever may close weddings, the Project Manager on it and the Super Admin, reads where it stands and asks for it once the family's last day is over (the "request only" of §5.15); the Super Admin alone archives it, says not yet with why, and lets the family read it again, with `closure.archive_project_after_window.approve`, which a custom role can't be given. Archiving takes the family off the wedding and changes nothing for the team. Letting them read again gives them what a closed wedding gives (§9), for as many days as configuration `wedding_day.closing` says, and nothing more. The family learns that they read it again and until when, never why.

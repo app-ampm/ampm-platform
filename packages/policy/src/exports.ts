@@ -118,6 +118,22 @@ export function exportableClasses(
 }
 
 /**
+ * What this person may read of a §5.16 report on its page, by the same rule as its file (D-430); null when it is not
+ * theirs to run.
+ *
+ * @example
+ * readClassesOf(principal, "overdue_tasks_incidents_final")?.has("RESTRICTED-FINANCE"); // a Project Manager: false
+ */
+export function readClassesOf(
+  principal: PolicyPrincipal,
+  report: string,
+): ReadonlySet<VisibilityClass> | null {
+  const exclusions = reportExclusions(report);
+  if (!holdsKey(principal, `reports.${report}.read`)) return null;
+  return classesOf(principal.roles ?? [], exclusions);
+}
+
+/**
  * What this person may take away of a §5.16 report, by their system roles and their custom ones together (D-342); null
  * when none of them lets them take it. A custom role never adds RESTRICTED-FINANCE, which is Finance's and the Super
  * Admin's alone (P-10), so its holder takes what the report says without it.

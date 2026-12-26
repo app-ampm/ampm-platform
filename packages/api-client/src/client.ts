@@ -5,10 +5,14 @@ import {
   errors,
   isApiFailure,
   MAX_RETRY_AFTER_SECONDS,
+  UNATTENDED_HEADER,
   type ApiEnvelope,
   type ErrorCode,
+  type NewPhoneChange,
 } from "@ampm/core";
 import type { ZodType } from "zod";
+
+import type { KeptDay, NewPhonePhoto } from "./kept-answers";
 
 export interface ApiClientOptions {
   readonly baseUrl: string;
@@ -29,6 +33,13 @@ export interface ApiClientOptions {
    *   createApiClient({ baseUrl, onAnswered: watch.heard })
    */
   readonly onAnswered?: ((isAnswered: boolean) => void) | undefined;
+  /**
+   * On a phone: whether somebody is using the app. What it asks while nobody is says so (`x-ampm-unattended`), and
+   * doesn't keep the sign-in from ending when it isn't used (D-415).
+   *
+   *   createApiClient({ baseUrl, isAttended: () => Date.now() - lastTouch < QUARTER_HOUR })
+   */
+  readonly isAttended?: (() => boolean) | undefined;
 }
 
 /** The app's device id store: what it holds now, and keeping a new one. */
@@ -68,6 +79,18 @@ export interface RequestOptions<T> {
    *   api.request(path, { method: "PUT", body, schema, accessToken, keepalive: true })
    */
   readonly keepalive?: boolean | undefined;
+  /**
+   * Give up after this many milliseconds, as if there were no signal: for a request that has something to fall back on
+   * (what a phone keeps, or its own list of changes to send, D-412). Without it a request waits as long as the phone lets it.
+   *
+   *   api.request(path, { schema, patienceMs: 6_000 })
+   */
+  readonly patienceMs?: number | undefined;
+  /**
+   * Only an answer AMPM gives now, never one the app keeps for when there is no signal (`withKeptAnswers`): for what
+   * refreshes the kept ones.
+   */
+  readonly isFresh?: boolean | undefined;
 }
 
 export interface UploadOptions<T> {
@@ -88,6 +111,8 @@ export interface UploadOptions<T> {
    *   api.upload(path, { body: file, contentType, schema, accessToken, onProgress: (sent, total) => … })
    */
   readonly onProgress?: ((sentBytes: number, totalBytes: number) => void) | undefined;
+  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`). */
+  readonly patienceMs?: number | undefined;
 }
 
 /** What a sent request answered: its status and Retry-After, and its body read as JSON (null if not). */
@@ -98,7 +123,22 @@ interface Answered {
   readonly envelope: ApiEnvelope<unknown> | null;
 }
 
+/** What became of a change that went through the phone's own list (D-413). */
+export interface ThroughPhone {
+  /** AMPM hasn't got it yet: it is kept on this phone, and goes out when there is a signal. */
+  readonly isWaiting: boolean;
+}
+
 export interface ApiClient {
+  /**
+   * On a phone that keeps its owner's weddings: makes a change through the phone's own list, with or without a signal
+   * (`throughPhone`, D-413). Null where the phone doesn't keep the wedding it is of.
+   */
+  readonly change?: ((made: NewPhoneChange) => Promise<ThroughPhone | null>) | undefined;
+  /** On such a phone: keeps a photo and sends it, now or when there is a signal (D-416). Null as for a change. */
+  readonly photo?: ((made: NewPhonePhoto) => Promise<ThroughPhone | null>) | undefined;
+  /** On such a phone: how its own list stands (`usePhoneStanding`). */
+  readonly held?: Pick<KeptDay, "standing" | "seen" | "unsent"> | undefined;
   request<T>(path: string, options: RequestOptions<T>): Promise<T>;
   get<T>(path: string, schema: ZodType<T>, signal?: AbortSignal): Promise<T>;
   /**
@@ -180,6 +220,21 @@ function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodTy
   return schema.parse(envelope.data);
 }
 
+/** Ends a request that takes longer than its caller can wait, or that its caller ends. */
+function startWait(patienceMs: number | undefined, callers: AbortSignal | null | undefined) {
+  if (patienceMs === undefined) return null;
+  const controller = new AbortController();
+  const end = (): void => controller.abort();
+  const timer = setTimeout(end, patienceMs);
+  callers?.addEventListener("abort", end, { once: true });
+  if (callers?.aborted) end();
+  const stop = (): void => {
+    clearTimeout(timer);
+    callers?.removeEventListener("abort", end);
+  };
+  return { signal: controller.signal, stop };
+}
+
 /** An upload XMLHttpRequest sends, reporting its progress. */
 interface ProgressUpload {
   readonly url: string;
@@ -242,6 +297,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const headers: Record<string, string> = { accept: "application/json", ...extra };
     const device = options.deviceIds ? await options.deviceIds.read() : null;
     if (device) headers[DEVICE_ID_HEADER] = device;
+    if (options.isAttended?.() === false) headers[UNATTENDED_HEADER] = "1";
     if (anonymous) return headers;
     const token = accessToken ?? (options.getAccessToken ? await options.getAccessToken() : null);
     if (token) headers["authorization"] = `Bearer ${token}`;
@@ -249,33 +305,43 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
 
   /** Fetch, unwrap the envelope, map a failure to AppError, and validate the data against the schema. */
-  async function run<T>(path: string, init: RequestInit, schema: ZodType<T>): Promise<T> {
+  async function run<T>(
+    path: string,
+    { patienceMs, ...init }: RequestInit & { readonly patienceMs?: number | undefined },
+    schema: ZodType<T>,
+  ): Promise<T> {
+    const wait = startWait(patienceMs, init.signal);
     let response: Response;
+    let envelope: ApiEnvelope<unknown> | null;
     try {
-      response = await doFetch(`${base}${path}`, init);
+      const signal = wait ? { signal: wait.signal } : {};
+      response = await doFetch(`${base}${path}`, { ...init, ...signal });
+      envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
+      // A bad signal can stall after the first line of an answer: half of one is none.
+      if (wait?.signal.aborted) throw errors.network();
     } catch {
       if (!init.signal?.aborted) options.onAnswered?.(false);
       throw errors.network();
+    } finally {
+      wait?.stop();
     }
     options.onAnswered?.(true);
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
     if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
-    const envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
     const retryAfter = response.headers.get("retry-after");
     return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
   }
 
-  async function upload<T>(
-    path: string,
-    { body, contentType, schema, signal, accessToken, onProgress }: UploadOptions<T>,
-  ): Promise<T> {
+  async function upload<T>(path: string, sent: UploadOptions<T>): Promise<T> {
+    const { body, contentType, schema, signal, accessToken, onProgress, patienceMs } = sent;
     const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
       const { onAnswered } = options;
-      const sent = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
-      return settle(await sendWithProgress(sent), schema);
+      const upload = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
+      return settle(await sendWithProgress(upload), schema);
     }
-    return run(path, { method: "POST", headers, body, ...(signal ? { signal } : {}) }, schema);
+    const init = { method: "POST", headers, body, ...(signal ? { signal } : {}), patienceMs };
+    return run(path, init, schema);
   }
 
   async function request<T>(
@@ -288,6 +354,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       anonymous = false,
       accessToken,
       keepalive,
+      patienceMs,
     }: RequestOptions<T>,
   ): Promise<T> {
     const headers = await authHeaders(
@@ -303,6 +370,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         ...(signal ? { signal } : {}),
         ...(keepalive ? { keepalive: true } : {}),
+        patienceMs,
       },
       schema,
     );

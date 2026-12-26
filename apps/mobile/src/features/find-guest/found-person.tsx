@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { Guest, GuestNeeds } from "@ampm/core";
-import { Row, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { guestName, needsWords } from "@/features/guests/guests.format";
 import { replyLook } from "@/features/guests/replies.format";
@@ -12,6 +13,8 @@ export interface FoundPersonProps {
   readonly guest: Guest;
   /** What they are allergic to and what helps them; nothing for whoever may not read it. */
   readonly needs: GuestNeeds | undefined;
+  /** Lets them in at the function that is on, or says since when they are. */
+  readonly door?: ReactNode;
 }
 
 /**
@@ -19,7 +22,7 @@ export interface FoundPersonProps {
  *
  *   <FoundPerson guest={guest} needs={needs} />
  */
-export function FoundPerson({ guest, needs }: FoundPersonProps) {
+export function FoundPerson({ guest, needs, door }: FoundPersonProps) {
   const need = needsWords(needs);
   return (
     <View
@@ -39,7 +42,10 @@ export function FoundPerson({ guest, needs }: FoundPersonProps) {
             </Text>
           )}
         </View>
-        {guest.invitedTo ? <StatusChip size="sm" {...replyLook(guest.invitedTo)} /> : null}
+        <Stack gap={2} align="end">
+          {guest.invitedTo ? <StatusChip size="sm" {...replyLook(guest.invitedTo)} /> : null}
+          {door}
+        </Stack>
       </Row>
     </View>
   );

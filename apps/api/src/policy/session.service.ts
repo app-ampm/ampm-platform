@@ -44,7 +44,24 @@ export class SessionService {
       expiresAt: identity.expiresAt,
     });
     if (!created) return this.useExisting(session, principal, now);
-    await this.audit.record({ action: "create", entityType: "session", entityId: session.id });
+    const after = { expiresAt: session.expiresAt.toISOString() };
+    await this.audit.record({
+      ...{ action: "create", entityType: "session", entityId: session.id, after },
+    });
+  }
+
+  /**
+   * The check of one request: a dead session throws. What an app asks by itself while nobody is using it keeps no session
+   * alive (D-415); it opens one all the same, where the token has none yet.
+   */
+  async check(
+    identity: VerifiedIdentity,
+    principal: Principal,
+    now: Date,
+    { isAttended }: { readonly isAttended: boolean },
+  ): Promise<void> {
+    if (!isAttended && (await this.isLive(identity, principal, now))) return;
+    await this.touch(identity, principal, now);
   }
 
   /**
@@ -56,6 +73,11 @@ export class SessionService {
     const session = await this.repository.findByTokenId(identity.tokenId);
     if (!session || session.userId !== principal.userId || session.revokedAt) return false;
     return !this.isIdle(session, now);
+  }
+
+  /** When a sign-in ends whatever is done with it: with its token. Null for one that has no session. */
+  async endsAt(tokenId: string): Promise<Date | null> {
+    return (await this.repository.findByTokenId(tokenId))?.expiresAt ?? null;
   }
 
   /** Ends the session of one access token (sign-out, D-142); audited like any revocation. */

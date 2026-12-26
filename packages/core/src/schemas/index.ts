@@ -5,6 +5,7 @@ export * from "./audit-log";
 export * from "./admin-roles";
 export * from "./permission-sets";
 export * from "./config";
+export * from "./day-phone";
 export * from "./dashboard";
 export * from "./device";
 export { clientNoticePath } from "./client-notice-emails";
@@ -23,7 +24,6 @@ export * from "./identity";
 export * from "./notification";
 export * from "./notification-preferences";
 export * from "./push-device";
-export * from "./field-note";
 export * from "./leads";
 export * from "./lead-questionnaire"; // the lead questionnaire template and its answers (D-234)
 export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)
@@ -79,6 +79,20 @@ export * from "./service-agreements";
 export * from "./client-weddings"; // a wedding as its own family reads it: the home and its overview (CP-20, CP-21, D-315)
 export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
+export * from "./phone-changes"; // what a phone did without a signal (D-413)
+export * from "./phone-clashes"; // what of it wasn't taken, for whoever runs the wedding (D-415)
+export * from "./wedding-day"; // what the pages of the wedding day share (phase 4)
+export * from "./production";
+export * from "./run-of-show"; // what happens when at a function (TW-73, D-407)
+export * from "./roster"; // who is where, and from when to when (TW-72, D-409)
+export * from "./team-today"; // what is on today, and what of it is the reader's (TW-01, D-421)
+export * from "./incidents"; // what goes wrong, and what fixed it (TW-75, D-411)
+export * from "./check-ins"; // who is in the room at a function (TW-50, D-422)
+export * from "./closing-list"; // what is settled before a wedding is closed (TW-45, D-427)
+export * from "./afterwards"; // what a family has once its wedding is over (CP-40, CP-41, D-428)
+export * from "./wedding-archiving"; // what becomes of a closed wedding after that (Q23, D-429)
+export * from "./day-moves"; // a wedding and its functions going live, and back (D-419)
+export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)
 export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
 export * from "./budget-detail"; // one line's history, and lines from an accepted proposal (TW-37, D-323)
 export * from "./budget"; // a wedding's budget: the family's, the team's and Finance's answers (TW-36, CP-24, D-322)
@@ -101,6 +115,8 @@ export * from "./reports"; // the reports over the weddings, and the file of one
 export * from "./report-costs"; // what the weddings cost AMPM and leave it: RESTRICTED-FINANCE (TW-83, D-342)
 export * from "./report-suppliers"; // the reports on vendors and on what is asked of hotels (TW-83, D-342)
 export * from "./report-guests"; // the report on how guests answered (TW-83, D-377)
+export * from "./report-functions"; // the report on how functions are prepared and run (TW-83, D-430)
+export * from "./report-closing"; // the report on what is still open; its margin is RESTRICTED-FINANCE (TW-83, D-430)
 export * from "./books"; // AMPM's books over some days, for its accountant (D-343)
 export * from "./vendor-categories"; // what a vendor does for a wedding: Décor, Photography and the rest (module H, D-328)
 export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)
@@ -148,9 +164,13 @@ export * from "./client-menus"; // and as its family reads it (CP-34, D-380)
 export * from "./given-numbers"; // the numbers the hotel was given for each function (AC-09.6, D-381)
 export * from "./room-blocks"; // the rooms its hotels hold for it (TW-55, D-382)
 export * from "./rooming"; // who sleeps in which (TW-55, D-383)
+export * from "./room-desk"; // the hotel's desk: that they have its key, and that they gave it back (TW-56, D-423)
 export * from "./rooming-lists"; // the list each hotel gets of them, and who gave it (AC-30.4, D-385)
 export * from "./rides"; // the cars of a wedding, and who rides in them (TW-56, D-388)
 export * from "./arrivals"; // the day the guests come: who is here, and who is late (TW-56, D-390)
+export * from "./departures"; // the days they go home: who has left, and who is still here (TW-55, D-424)
+export * from "./lost-property"; // what was found, and who took it back (TW-45, D-425)
+export * from "./final-account"; // what it came to in the end, prepared by one and approved by another (TW-84, D-426)
 export * from "./travel"; // who comes and leaves when, and by what (TW-56, D-386)
 export * from "./client-travel"; // how those of it travel, for its own family (CP-31, CP-32, D-391)
 export * from "./client-rooms"; // and what the wedding's own family reads of its rooms (CP-31, CP-32, D-385)

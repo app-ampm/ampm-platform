@@ -3,7 +3,7 @@
  * they only see so far, and what the team still keeps to itself, with what each costs AMPM. Synthetic throughout (data.md). Made once,
  * for a wedding with no line at all, so re-seeding never undoes what was done with it since.
  */
-import type { PrismaClient } from "../src/generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "../src/generated/prisma/client.js";
 import { ago } from "./seed-shown-versions.js";
 import type { SeedWedding } from "./seed-wedding.js";
 
@@ -76,15 +76,19 @@ const LINES: readonly SeedLine[] = [
   },
 ];
 
+/** When a line of a wedding that is still planned was put to the family, and when they said yes. */
+const LATELY = { asked: ago(8), decided: ago(6), answerBy: ago(1) } as const;
+
 /** A line put to the family: the version they were asked about a while ago, and their yes where they gave it. */
-async function ask(
-  prisma: PrismaClient,
+export async function askAboutLine(
+  prisma: Prisma.TransactionClient,
   { projectId, leadUserId, clientUserId }: SeedWedding,
   line: { readonly id: string; readonly title: string; readonly amount: number },
   isAgreed: boolean,
+  when: Readonly<Record<keyof typeof LATELY, Date>> = LATELY,
 ): Promise<void> {
   const { title, amount } = line;
-  const decidedAt = isAgreed ? ago(6) : null;
+  const decidedAt = isAgreed ? when.decided : null;
   const version = await prisma.budgetLineVersion.create({
     data: { budgetLineId: line.id, versionNumber: 1, title, amount, createdBy: leadUserId },
   });
@@ -95,8 +99,8 @@ async function ask(
       recordId: version.id,
       versionNumber: 1,
       requestedByUserId: leadUserId,
-      requestedAt: ago(isAgreed ? 8 : 2),
-      answerBy: ago(isAgreed ? 1 : -5),
+      requestedAt: isAgreed ? when.asked : ago(2),
+      answerBy: isAgreed ? when.answerBy : ago(-5),
       status: isAgreed ? "approved" : "submitted",
       decidedAt,
       createdBy: leadUserId,
@@ -143,7 +147,7 @@ export async function seedWeddingBudget(prisma: PrismaClient, wedding: SeedWeddi
     });
     if ((stands === "approved" || stands === "asked") && planned !== null) {
       const put = { id, title: line.title, amount: planned };
-      await ask(prisma, wedding, put, stands === "approved");
+      await askAboutLine(prisma, wedding, put, stands === "approved");
     }
   }
 }

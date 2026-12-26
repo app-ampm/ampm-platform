@@ -15,6 +15,7 @@ import { keepSampleArt } from "../src/modules/demo/sample-designs.js";
 import { keepSampleFiles } from "../src/modules/demo/sample-files.js";
 import { restoreSampleWedding } from "../src/modules/demo/sample-wedding.js";
 import { LocalStorageAdapter } from "../src/storage/local.adapter.js";
+import { CLOSED_WEDDING_ID, seedClosedWedding } from "./seed-closed-wedding.js";
 import { seedConsultancyDemo } from "./seed-consultancy.js";
 import { seedGivenNumbers } from "./seed-given-numbers.js";
 import { seedHotels } from "./seed-hotels.js";
@@ -25,6 +26,7 @@ import { seedVendors } from "./seed-vendors.js";
 import { seedWedding } from "./seed-wedding.js";
 import { seedWeddingBudget } from "./seed-wedding-budget.js";
 import { seedWeddingContracts } from "./seed-wedding-contracts.js";
+import { seedWeddingDay } from "./seed-wedding-day.js";
 import { seedWeddingPapers } from "./seed-wedding-papers.js";
 import { seedWeddingPayments } from "./seed-wedding-payments.js";
 import { seedWeddingDesigns } from "./seed-wedding-designs.js";
@@ -72,6 +74,8 @@ export const SEED = {
   rsvp: { email: "rsvp@example.com", name: "Ritu Replies", subject: "local:rg" },
   hospitality: { email: "hospitality@example.com", name: "Harish Host", subject: "local:hl" },
   client: { email: "client@example.com", name: "Rhea Client", subject: "local:client" },
+  // Whose wedding is over and closed (phase 4 slice 7c).
+  closedClient: { email: "naina@example.com", name: "Naina Client", subject: "local:naina" },
   disabled: { email: "disabled@example.com", name: "Dev Disabled", subject: "local:disabled" },
   projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
 } as const;
@@ -117,7 +121,7 @@ async function assignRole(userId: string, roleId: string): Promise<void> {
 
 /**
  * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, the Vendor Coordinator, the
- * RSVP team, Hospitality, and a disabled account; answers those who are on the seeded wedding's team.
+ * RSVP team, Hospitality, and a disabled account; answers those the seeded weddings need.
  */
 async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   const member = async (
@@ -129,7 +133,10 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
     await assignRole(user.id, roleIdFor(roleIds, role));
     return user.id;
   };
-  await member(SEED.superAdmin, "SA", { phone: "+911234567001", mfaEnabled: true });
+  const adminUserId = await member(SEED.superAdmin, "SA", {
+    phone: "+911234567001",
+    mfaEnabled: true,
+  });
   const leadUserId = await member(SEED.projectManager, "PM", {
     phone: "+911234567002",
     mfaEnabled: true,
@@ -137,14 +144,15 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   const staffUserId = await member(SEED.creative, "CD", { phone: "+911234567004" });
   await member(SEED.sales, "SM", { mfaEnabled: true });
   const hotelUserId = await member(SEED.hotelTeam, "HT", { mfaEnabled: true });
-  await member(SEED.finance, "FA", { mfaEnabled: true });
+  const financeUserId = await member(SEED.finance, "FA", { mfaEnabled: true });
   const vendorsUserId = await member(SEED.vendorCoordinator, "VC", { mfaEnabled: true });
   await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
   const guestsUserIds = [
     await member(SEED.rsvp, "RG", { mfaEnabled: true }),
     await member(SEED.hospitality, "HL", { mfaEnabled: true }),
   ];
-  return { leadUserId, staffUserId, vendorsUserId, hotelUserId, guestsUserIds };
+  const wedding = { leadUserId, staffUserId, vendorsUserId, hotelUserId, guestsUserIds };
+  return { ...wedding, adminUserId, financeUserId };
 }
 
 /**
@@ -186,6 +194,21 @@ async function seedPortalDemoClient(): Promise<void> {
   });
 }
 
+/** The closed wedding with its own family's login; run once the team, the hotels and the vendors are there. */
+async function seedClosedSample(team: Awaited<ReturnType<typeof seedStaff>>): Promise<void> {
+  const options = { userType: "client", phone: "+911234567011" } as const;
+  const { id: clientUserId } = await upsertAccount(SEED.closedClient, options);
+  await seedClosedWedding(prisma, { ...team, projectId: CLOSED_WEDDING_ID, clientUserId });
+}
+
+/** The wedding a demo prospect looks around, as the nightly restore writes it (D-316), with its pictures and files. */
+async function seedDemoSample(): Promise<void> {
+  await restoreSampleWedding(prisma, new Date());
+  const storage = new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", "");
+  await keepSampleArt(storage);
+  await keepSampleFiles(storage);
+}
+
 async function main(): Promise<void> {
   // Roles, configuration, lead sources, plans, service types and the capability catalog first: the
   // synthetic accounts, leads and the consultancy demo below depend on them.
@@ -225,14 +248,13 @@ async function main(): Promise<void> {
   await seedWeddingRooming(prisma, wedding);
   await seedWeddingPapers(prisma, wedding);
   await seedWeddingTasks(prisma, wedding);
-  // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
-  await restoreSampleWedding(prisma, new Date());
-  const storage = new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", "");
-  await keepSampleArt(storage);
-  await keepSampleFiles(storage);
+  await seedWeddingDay(prisma, wedding);
+  // Its closed sister, run by the same team, with a login of its own.
+  await seedClosedSample(team);
+  await seedDemoSample();
   console.log(
-    "seeded roles, permissions, eleven synthetic accounts, four synthetic hotels, Rhea's hotel " +
-      `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
+    "seeded roles, permissions, twelve synthetic accounts, four synthetic hotels, Rhea's hotel " +
+      `consultancy demo and wedding, a closed one, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
   );
 }
 

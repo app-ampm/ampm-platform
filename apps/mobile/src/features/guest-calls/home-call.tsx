@@ -2,6 +2,7 @@ import { useHousehold, useHouseholdCalls } from "@ampm/api-client";
 import { formatDay, type Household } from "@ampm/core";
 import { Button, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
+import { RingButton } from "@/components/ring-button";
 import { FactRows } from "@/components/fact-rows";
 import { householdHref, LANGUAGE_WORDS } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
@@ -9,7 +10,6 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { CallFields, type CallFieldsProps } from "./call-fields";
 import { callLines, whomToRing } from "./guest-calls.format";
-import { RingButton } from "./ring-button";
 
 /** Whom to ask for, the number, and the language they read; and the way to their page. */
 function Whom({ household }: { readonly household: Household }) {

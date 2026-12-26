@@ -71,7 +71,8 @@ TABLES["project_members"] = T(
     can_read_identity=F(editor="SA", visibility="INTERNAL", validation="only for a role that opens identity documents once it is let: RG (P-5)",
                         automation="Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392)"),
     status=F(automation="removed revokes access at once, and ends a representative's sign-in unless it is the client's own "
-                        "or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)"),
+                        "or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429)"),
+    archived_at=F(editor=SYS, visibility="INTERNAL", automation="Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429)"),
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",
@@ -890,7 +891,7 @@ TABLES["wedding_projects"] = T(
     on_hold_client_message=F(visibility="CLIENT", validation="Only while status is on_hold", automation="Shown on the family's pages; cleared when the wedding is resumed"),
     status_before_hold=F(editor=SYS, visibility="INTERNAL", required="System", validation="Never on_hold or closed", automation="Set by a hold; the status a resume goes back to, then cleared"),
     archived_at=F(editor=SYS, visibility="INTERNAL"),
-    client_access_until=F(editor="SYS at closure (closed_at plus the configured window); SA override", required="System",
+    client_access_until=F(editor="SYS at closure: the end, in India, of the day so many months later as wedding_day.closing says (D-427)", required="System",
                           automation="Client memberships removed after this date (A-23)"),
     status=F(automation="closed requires the closure checklist complete and final accounts approved (permission-matrix §7)"),
 )
@@ -935,8 +936,10 @@ TABLES["functions"] = T(
     cancelled_at=F(editor=SYS, required="System", automation="Set when it is cancelled; the family sees it (D-313)"),
     logistics_notes=F(visibility="INTERNAL", editor="PM (a); SA; HL (a)", automation="How it is run: left out of the family's page (CP-23, D-313)"),
     guest_estimate=F(automation="Compared with venue capacity; replaced by confirmed attendance"),
-    readiness_status=F(editor="SYS from the readiness checklist; live and completed by PM (a)", required="System",
-                       automation="ready needs every required item done or excepted (A-26)"),
+    readiness_status=F(editor="SYS from the readiness checklist; live by PM (a), HL (a) and SA; completed by PM (a) and SA",
+                       required="System", automation="ready needs every required item done or excepted (A-26)"),
+    went_live_at=F(editor=SYS, required="System", automation="Set when it goes live; taken back with it (D-419)"),
+    ended_at=F(editor=SYS, required="System", automation="Set when it is over; taken back with it (D-419)"),
     readiness_exception_note=F(visibility="INTERNAL", required="When an exception is authorised"),
     readiness_exception_by=F(visibility="INTERNAL", editor="SYS (authorising user)"),
 )
@@ -947,12 +950,24 @@ TABLES["function_programme_items"] = T(
 )
 TABLES["run_of_show_items"] = T(
     "Pre-production", "PM (a); HL (a); SA; VC (a) for vendor cues", "INTERNAL",
-    required=["function_id", "sequence", "planned_start", "cue", "owner_user_id", "status"], assumptions="A-1 (Q1) offline read cache",
+    required=["project_id", "function_id", "sequence", "planned_start", "cue", "status"], assumptions="A-1 (Q1) offline read cache",
+    sequence=F(editor=SYS, automation="Settles two at the same minute; the clock settles the rest (D-407)"),
     planned_end=F(validation="timestamp (UTC); not before planned_start"),
-    owner_user_id=F(editor="PM (a); HL (a)", required="At creation", automation="Owner sees the cue on the live view"),
-    actual_start=F(editor="HL (a); PM (a) on the day", automation="Live timeline and post-event report"),
-    actual_end=F(editor="HL (a); PM (a) on the day", automation="Live timeline and post-event report"),
-    status=F(automation="Live execution view; skipped cues reported"),
+    owner_user_id=F(validation="one of AMPM's who reads the wedding's run of show; never with owner_name", automation="Whoever calls the cue says where it is, whatever their role (D-407)"),
+    owner_name=F(validation="up to 120 characters; never with owner_user_id", automation="Somebody who is not AMPM's, such as the hotel's kitchen"),
+    vendor_assignment_id=F(validation="a vendor the family has chosen, of the same wedding", automation="Opens the cue to the Vendor Coordinator"),
+    programme_item_id=F(editor=SYS, automation="The line of the programme it was taken from, which is taken once"),
+    actual_start=F(editor="SYS from the move to in_progress", automation="Live timeline and post-event report"),
+    actual_end=F(editor="SYS from the move to done or skipped", automation="Live timeline and post-event report"),
+    status=F(editor="Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues", automation="Live execution view; skipped cues reported"),
+    skip_reason=F(required="When skipped"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
+)
+TABLES["run_of_show_versions"] = T(
+    "Pre-production", SYS, "INTERNAL",
+    required=["project_id", "function_id", "version", "cues", "sent_at"], note="Written when the run of show is sent to the crew; never changed after (D-407)",
+    version=F(validation="integer from 1; unique within the function"),
+    cues=F(validation="the cues as they were read when it was sent", automation="What Creative and the RSVP team read until the function begins; what is new since is worked out from it"),
 )
 
 # ---------------------------------------------------------------- Module G — budget and finance
@@ -1030,14 +1045,22 @@ TABLES["invoices"] = T(
     internal_notes=F(visibility="RESTRICTED-FINANCE"),
 )
 TABLES["project_final_accounts"] = T(
-    "Closure", "FA; SA; PM (a) compiles", "INTERNAL", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
-    note="one row per project",
-    total_client_billed=F(editor=SYS, visibility="CLIENT (closing statement)", automation="Sum of issued client invoices"),
-    total_client_paid=F(editor=SYS, visibility="CLIENT (closing statement)", automation="Sum of succeeded inbound payments"),
-    total_vendor_cost=F(editor=SYS, automation="Sum of vendor cost entries"),
-    total_hotel_cost=F(editor=SYS, automation="Sum of hotel cost entries"),
-    margin_amount=F(editor=SYS, validation="billed minus vendor and hotel cost", automation="Margin report (FA, SA only)"),
-    status=F(automation="approved is required before the project can close (permission-matrix §7)"),
+    "Closure", "FA; SA; PM (a) prepares", "RESTRICTED-FINANCE", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4), D-426",
+    note="one row per wedding, made as its account is first prepared; a family reads its own closing statement, never this",
+    total_client_billed=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the client's standing invoices"),
+    total_client_paid=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: what arrived, less what was given back"),
+    total_hotel_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of the lines bought from a hotel"),
+    total_vendor_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of the lines bought from a vendor"),
+    total_other_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of every other line"),
+    status=F(editor="PM (a), FA and SA prepare; FA and SA approve and send back", validation="whoever prepared it does not approve it, unless finance.final_account says so or they are SA",
+             automation="reconciled tells Finance and the Super Admins; approved opens the family's closing statement and is required before the wedding can close (permission-matrix §7)"),
+    reconciled_by=F(editor=SYS, automation="Set as it is prepared"),
+    reconciled_at=F(editor=SYS, automation="Set as it is prepared"),
+    approved_by=F(editor=SYS, automation="Set as it is approved, emptied as that is taken back"),
+    approved_at=F(editor=SYS, automation="Set as it is approved, emptied as that is taken back"),
+    returned_by=F(editor=SYS, automation="Set as it goes back, emptied as it is prepared again"),
+    returned_at=F(editor=SYS, automation="Set as it goes back, emptied as it is prepared again"),
+    return_reason=F(required="Before it goes back to draft", validation="string, up to 300 characters"),
 )
 
 # ---------------------------------------------------------------- Module H — vendors, artists, production
@@ -1114,20 +1137,27 @@ TABLES["vendor_deliverables"] = T(
     to_put_right=F(editor="PM (a)", required="When sent back", validation="Up to 2,000 characters"),
 )
 TABLES["artist_bookings"] = T(
-    "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["vendor_assignment_id", "function_id", "artist_name", "status"],
-    assumptions="A-4 (Q4) for the fee",
-    artist_name=F(visibility="CLIENT"), performance_type=F(visibility="CLIENT"),
-    slot_start=F(visibility="CLIENT", editor="VC; PM (a)", automation="Run-of-show cue created"),
-    slot_end=F(visibility="CLIENT", editor="VC; PM (a)", validation="timestamp (UTC); after slot_start; within the function"),
-    technical_rider_document_id=F(automation="Production readiness item"),
+    "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["function_id", "performance", "status"],
+    assumptions="A-4 (Q4) for the fee, D-405",
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family has chosen"),
+    performance=F(validation="string, up to 160 characters"),
+    artist_name=F(validation="string, up to 160 characters", required="When held, confirmed or performed, unless a vendor is named"),
+    ends_at=F(validation="timestamp (UTC); after starts_at"),
+    status=F(automation="Per §7"),
+    fee_internal=F(editor="VC; SA", validation="0 to 100 crore rupees; routes of its own"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
 )
+
 TABLES["production_items"] = T(
     "Pre-production", "VC; HL (a); PM (a); SA", "INTERNAL",
-    required=["function_id", "category", "description", "quantity", "status", "owner_user_id"],
-    quantity=F(validation="integer, 1 or more"),
-    owner_user_id=F(editor="PM (a); HL (a)", required="At creation"),
-    status=F(automation="tested feeds the readiness checklist; struck recorded at closure"),
-    checklist_item_id=F(automation="Links the item to a readiness check"),
+    required=["function_id", "category", "description", "quantity", "status"], assumptions="D-405",
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family has chosen"),
+    description=F(validation="string, up to 160 characters"),
+    quantity=F(validation="integer, 1 to 9,999"),
+    owner_user_id=F(validation="on the wedding's team, with a role that reads production items"),
+    status=F(automation="Per §7; once everything linked to a check is tested, the check is done"),
+    checklist_item_id=F(validation="a check of the same function"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
 )
 
 # ---------------------------------------------------------------- Module I — creative, approvals, client requests
@@ -1279,6 +1309,16 @@ TABLES["guest_function_attendance"] = T(
     is_invited=F(automation="Only invited functions appear in the RSVP portal"),
     response_source=F(editor=SYS, required="System"),
 )
+TABLES["function_check_ins"] = T(
+    "Live", "RG (a); HL (a); PM (a); SA", "INTERNAL",
+    required=["project_id", "guest_id", "function_id", "came_at", "checked_in_by"], assumptions="A-7 (Q7), T-11",
+    note="unique on guest_id and function_id while not taken back; changes no reply (D-422)",
+    guest_id=F(validation="on this wedding's guest list"),
+    function_id=F(validation="goes ahead, and its own day has begun"),
+    came_at=F(editor=SYS, automation="When it was pressed, though a phone sent it later; pressed twice, the first stands"),
+    checked_in_by=F(editor=SYS),
+    deleted_at=F(automation="Set when it is taken back"),
+)
 TABLES["wedding_guest_settings"] = T(
     "Guest operations", "RG (a); PM (a); SA", "INTERNAL", required=["project_id"], assumptions="A-7 (Q7)",
     note="one for each wedding that has set anything",
@@ -1380,7 +1420,9 @@ TABLES["room_allocations"] = T(
     kept_for=F(validation="string, up to 100 characters; none while somebody is in the room", automation="Nobody is put in it while it is set"),
     notes=F(validation="string, up to 1,000 characters"),
     allocated_by=F(editor="System", automation="Who changed it last; they look again when the wedding's day or place changes"),
-    status=F(editor="HL (a) confirms; HL (a), PM (a), SA take off", automation="Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality"),
+    checked_in_at=F(editor="HL (a); SA", validation="from check_in_date to check_out_date, by India's calendar; there exactly while checked_in or checked_out", automation="When the hotel's desk gave them the key; emptied when it is taken back (D-423)"),
+    checked_out_at=F(editor="HL (a); SA", validation="not before checked_in_at; there exactly while checked_out", automation="When they gave it back; emptied when that is taken back (D-423)"),
+    status=F(editor="HL (a) confirms, checks in and out; HL (a), PM (a), SA take off", automation="Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality"),
 )
 TABLES["room_allocation_occupants"] = T(
     "Guest operations", "HL (a); RG (a); SA", "CLIENT for the client's own guests", required=["project_id", "room_allocation_id", "guest_id"],
@@ -1459,15 +1501,25 @@ TABLES["transfer_passengers"] = T(
     change_told_at=F(editor="System", automation="When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled"),
 )
 TABLES["guest_departures"] = T(
-    "Live / closure", "HL (a); RG (a); SA", "INTERNAL", required=["project_id", "guest_id", "departure_confirmed"],
-    checked_out_at=F(editor="HL (a)", automation="Closure checklist departures item"),
-    departure_confirmed=F(automation="All staying guests confirmed completes the departures item"),
+    "Live / closure", "HL (a); RG (a); SA", "INTERNAL", required=["project_id", "guest_id", "outcome", "noted_at", "noted_by"],
+    assumptions="D-424", note="one of each guest that stands; taking it back marks it deleted",
+    guest_id=F(validation="a guest of the same wedding; refused before the wedding's first day, or that of a room given before it"),
+    outcome=F(validation="left or never_came", automation="Nobody who is still here completes the closing list's departures"),
+    noted_at=F(editor="System"),
 )
 TABLES["lost_and_found_items"] = T(
-    "Live", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "description", "found_at", "found_location", "found_by_user_id", "status"],
-    found_at=F(editor="HL (a)", required="At creation"),
-    status=F(automation="logged or claimed items block the closure item until returned or disposed"),
-    returned_at=F(editor="HL (a)", required="Before status returned"),
+    "Live", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "description", "found_on", "found_location", "found_by_user_id", "status"],
+    assumptions="D-425", note="up to three photos each, kept by the media module; the photos of a wedding share one limit",
+    function_id=F(validation="a function of the same wedding"),
+    description=F(validation="string, 1 to 200 characters"),
+    found_location=F(validation="string, 1 to 120 characters"),
+    found_on=F(validation="date, today at the latest"),
+    kept_at=F(validation="string, up to 120 characters"),
+    status=F(automation="logged or claimed items block the closing list's lost and found until they are returned or disposed"),
+    claimed_by_guest_id=F(visibility="SENSITIVE-GUEST", validation="a guest of the same wedding", automation="Emptied when the guest is erased; the item stays"),
+    claimed_by_name=F(visibility="SENSITIVE-GUEST", validation="string, up to 120 characters; only without a guest"),
+    outcome=F(required="Before status disposed", validation="string, 1 to 300 characters"),
+    settled_at=F(editor="System", automation="When it was given back or went elsewhere; empty again once that is taken back"),
 )
 
 # ---------------------------------------------------------------- Module L — menus
@@ -1551,19 +1603,70 @@ TABLES["task_dependencies"] = T(
 )
 TABLES["staff_assignments"] = T(
     "Pre-production", "PM (a); HL (a); SA", "INTERNAL", required=["project_id", "user_id", "on_site_role", "shift_start", "shift_end", "status"],
-    assumptions="GP-30",
-    shift_end=F(validation="timestamp (UTC); after shift_start; no overlapping shifts for one user"),
-    status=F(automation="on_duty set from the live view"),
+    assumptions="GP-30", note="Whoever is on it reads it once its times were sent (D-409)",
+    function_id=F(validation="a function of the same wedding; none for somebody who is there for all of it"),
+    user_id=F(validation="on the wedding's team, with a role that reads its own shifts", automation="Given to somebody else once it was told, it is taken off the first and written anew"),
+    on_site_role=F(validation="one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater"),
+    shift_end=F(validation="timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused"),
+    status=F(editor="SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty", automation="Sending the times makes it confirmed; a change makes it planned again"),
+    told_at=F(editor=SYS, automation="When whoever is on it was last told; empty once they were told that they are off it"),
+    on_duty_at=F(editor="SYS from the move to on_duty"),
+    off_duty_at=F(editor="SYS from the move to off_duty"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
 )
 TABLES["incidents"] = T(
     "Live", "Reporter; assignee; PM (a); HL (a); SA", "RESTRICTED-NOTES; title and status CLIENT when client_visible",
-    required=["project_id", "reported_by", "reported_at", "title", "description", "severity", "status"], assumptions="SPEC §7 critical rule",
-    severity=F(automation="critical starts the escalation timer (permission-matrix §8)"),
-    status=F(automation="Per §7; resolved requires resolution_notes when critical"),
-    assigned_user_id=F(editor="PM (a); HL (a); SA", automation="Assignee notified"),
-    escalated_to_user_id=F(editor="SYS per escalation rules; PM (a)"),
+    required=["project_id", "reported_by", "reported_at", "title", "category", "severity", "status"], assumptions="SPEC §7 critical rule",
+    note="Whoever reads incidents may report one; whoever runs the wedding changes it (D-411)",
+    function_id=F(validation="a function of the same wedding; none for one at no function"),
+    category=F(validation="one of guest, vendor, venue, safety, transport, other"),
+    severity=F(automation="high and critical go up by themselves when nobody has them (configuration wedding_day.incidents)"),
+    status=F(editor="Per permission-matrix §7; SYS for going up by itself", automation="resolved requires resolution_notes when critical"),
+    reported_at=F(validation="timestamp (UTC); never later than when it is sent"),
+    open_since=F(editor=SYS, automation="When the server heard of it, or when it came back with nobody on it"),
+    assigned_user_id=F(editor="PM (a); HL (a); SA; the reporter at first", validation="on the wedding's team with a role that reads incidents, or a Super Admin", automation="Assignee notified"),
+    assigned_name=F(editor="PM (a); HL (a); SA; the reporter at first", validation="for somebody who is not AMPM's; never with an assigned user"),
+    assigned_phone=F(editor="PM (a); HL (a); SA; the reporter at first", validation="only beside a name"),
+    next_check_at=F(editor="PM (a); HL (a); SA; the assignee", automation="Empty again once it is fixed"),
+    escalated_at=F(editor="SYS from the move to escalated"),
+    resolved_at=F(editor="SYS from the move to resolved"),
+    resolved_by=F(editor="SYS from the move to resolved"),
     resolution_notes=F(required="Before status resolved when severity is critical"),
-    client_visible=F(validation="true or false; default false"),
+    closed_at=F(editor="SYS from the move to closed"),
+    client_visible=F(editor="PM (a); HL (a); SA", validation="true or false; default false"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
+)
+TABLES["incident_updates"] = T(
+    "Live", "SYS with each step; anybody who reads incidents for a note", "RESTRICTED-NOTES",
+    required=["incident_id", "kind", "happened_at"], assumptions="SPEC §7 critical rule", note="Written once and never changed (D-411)",
+    kind=F(validation="one of reported, given, started, went_up, note, fixed, closed, reopened"),
+    happened_at=F(validation="timestamp (UTC); never later than when it is sent"),
+    author_user_id=F(editor=SYS, automation="Empty for what the system did"),
+    to_name=F(editor=SYS, automation="The name it was given to, as it was then"),
+    body=F(required="For a note, and for the fix of a critical one")
+)
+
+TABLES["incident_photos"] = T(
+    "Live", "Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off", "INTERNAL",
+    required=["id", "incident_id", "taken_at", "taken_by"], assumptions="T-11, AC-14.5", note="At most ten an incident; the picture is the media asset with the same id (D-416)",
+    id=F(editor="Whoever takes it", validation="a UUID made where it is taken; the same one twice is one photo"),
+    taken_at=F(automation="By the phone's clock, put right by the server's when it is sent; never later than that"),
+    taken_by=F(editor=SYS, automation="Whoever is signed in; a photo that says it is somebody else's is not taken"),
+    deleted_at=F(editor="Whoever took it; PM (a); HL (a); SA", automation="Set when it is taken off; it doesn't come back by being sent again")
+)
+
+TABLES["phone_changes"] = T(
+    "Live", "SYS, once a change sent by a phone is decided", "RESTRICTED-NOTES",
+    required=["project_id", "user_id", "kind", "record_id", "happened_at", "outcome"], assumptions="T-11, AC-33.3", note="Written once; only whoever runs the wedding lets a clash go (D-413)",
+    kind=F(validation="one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in"),
+    record_id=F(validation="a record of the wedding, of the table its kind names"),
+    happened_at=F(automation="By the phone's clock, put right by the server's when it is sent"),
+    outcome=F(validation="one of applied, clashed, refused"),
+    stands=F(required="Where it clashed", automation="Where the record stood, or who had it"),
+    message=F(automation="What whoever made it was told"),
+    request=F(required="Unless it was applied", automation="Emptied never: an applied change is not written here at all"),
+    looked_at=F(editor="SA; PM (a)", automation="When whoever runs the wedding let the clash go"),
+    looked_by=F(editor=SYS)
 )
 
 # ---------------------------------------------------------------- Module N — documents, media, identity
@@ -1620,24 +1723,62 @@ TABLES["document_access_links"] = T(
 # ---------------------------------------------------------------- Module O — checklists, closure, feedback
 TABLES["checklist_templates"] = T(
     "Configuration", "SA", "INTERNAL", required=["template_key", "entity_type", "name", "items_json"],
-    items_json=F(validation="ordered items with item_key, title and is_required"),
+    assumptions="D-401",
+    items_json=F(validation="ordered items with title, isRequired, ownerName and minutesBefore; 60 at most, no two of one name"),
 )
 TABLES["checklists"] = T(
-    "System on function or project creation", SYS, "INTERNAL", required=["template_id", "entity_type", "entity_id", "name", "status"],
-    status=F(editor=SYS, automation="Derived from the items; drives function readiness and project closure"),
+    "Execution preparation", "PM (a); HL (a); SA", "INTERNAL", required=["project_id", "entity_type"], assumptions="D-401",
+    template_id=F(editor=SYS),
+    function_id=F(validation="a function of the same wedding; one list each", required="When entity_type is function"),
 )
 TABLES["checklist_items"] = T(
-    "System from template", "PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15)", "INTERNAL",
-    required=["checklist_id", "item_key", "title", "is_required", "status"], assumptions="P-8 (Q10)",
-    status=F(automation="done or exception on every required item completes the checklist; closure items are verified against data (data-model §17)"),
-    exception_reason=F(required="When status is exception"),
-    exception_authorised_by=F(editor="SYS (authorising user holding the exception permission)", required="When status is exception"),
-    evidence_document_id=F(required="For closure items where the template demands evidence"),
+    "From the template, or added", "PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15)", "INTERNAL",
+    required=["checklist_id", "title", "is_required", "status"], assumptions="P-8 (Q10), D-401",
+    item_key=F(editor=SYS, validation="closing items only, one of core's closingKey, once on a list: what is checked against the data (data-model §17, D-427)"),
+    title=F(validation="string, up to 160 characters"),
+    is_required=F(automation="Only SA makes a required check optional or takes it away"),
+    owner_user_id=F(validation="on the wedding's team, with a role that reads checks; not with owner_name"),
+    owner_name=F(validation="string, up to 120 characters; not with owner_user_id"),
+    due_at=F(validation="timestamp (UTC); takes the place of minutes_before", automation="Past it and open, the check is late"),
+    minutes_before=F(editor="System", validation="minutes, 0 or more; from the template"),
+    status=F(editor="PM (a); HL (a); CD (a); VC (a); RG (a); SA", automation="Per §7; the function's readiness_status follows"),
+    blocked_reason=F(validation="string, up to 1,000 characters", required="When status is blocked"),
+    completed_by=F(editor=SYS, required="When status is done"),
+    completed_at=F(editor=SYS, required="When status is done", validation="when it really happened, never in the future"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
+    exception_status=F(editor="PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it", automation="Per §7; allowed with time left, the check holds nothing up"),
+    exception_reason=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
+    exception_cover=F(editor="Whoever asks", validation="string, up to 1,000 characters", required="With an exception"),
+    exception_until=F(editor="Whoever asks; SA with the answer", validation="timestamp (UTC), in the future; null for a closing item (D-427)", required="With an exception of a function's check"),
+    exception_asked_by=F(editor=SYS),
+    exception_asked_at=F(editor=SYS, required="With an exception"),
+    exception_answer=F(editor="SA", validation="string, up to 1,000 characters", required="Once it is answered"),
+    exception_answered_by=F(editor=SYS),
+    exception_answered_at=F(editor=SYS, required="Once it is answered"),
+    done_with_item_id=F(editor=SYS, validation="only of a done check", automation="The production item whose test ticked it"),
 )
 TABLES["client_feedback"] = T(
-    "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24)",
-    overall_rating=F(validation="integer 1 to 5"),
-    consent_to_publish=F(automation="Allows use in showcase content"),
+    "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24), D-428",
+    note="one row per wedding and person, written once and never changed; each of the family reads their own, the team reads all of them",
+    overall_rating=F(validation="integer 1 to 5", automation="Tells the team of the wedding that they answered"),
+    comments_text=F(validation="string, up to 2,000 characters"),
+    consent_to_publish=F(validation="false unless they ticked it", automation="AMPM may quote it, without their names"),
+    submitted_by_user_id=F(editor=SYS, required="System"),
+    submitted_at=F(editor=SYS, required="System"),
+)
+TABLES["wedding_galleries"] = T(
+    "Closure", "PM (a); SA", "CLIENT", required=["project_id", "url"], assumptions="D-428",
+    note="at most one row per wedding, changed only while it is in closure; AMPM stores none of the photos; the line beside the link has up to 200 characters",
+    url=F(validation="an https address without a name or password in it, up to 2,048 characters", automation="The first one tells the family that their photos are ready"),
+)
+TABLES["wedding_archivings"] = T(
+    "Closure", SYS, "INTERNAL", required=["project_id"], assumptions="A-23 (Q23), D-429",
+    note="at most one row per wedding, written only once its family read it to the end; the last of each kind, whole or not at all",
+    asked_by=F(automation="The PM (a) or the SA; tells the Super Admins, once per asking"),
+    refused_by=F(automation="The SA; tells whoever asked, with why, and takes the asking away"),
+    refused_reason=F(editor="SA", validation="string, 1 to 255 characters"),
+    again_by=F(automation="The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them"),
+    again_reason=F(editor="SA", validation="string, 1 to 255 characters; never shown to the family"),
 )
 
 # ---------------------------------------------------------------- Module P — public website content

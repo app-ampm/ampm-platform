@@ -1,6 +1,7 @@
 import type { IconName } from "@ampm/ui";
 
-import { INBOX, type StaffPage } from "./staff-area-list";
+import { INBOX } from "./staff-area-list";
+import type { StaffPage } from "./staff-area.types";
 
 /*
  * The places of the team's new menu and the pages in each, in the menu's order (docs/planning/team-dashboard-plan.md
@@ -108,6 +109,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
       { label: "Rooms", href: "/guests/rooms" },
       { label: "Travel", href: "/guests/travel" },
       { label: "Arrivals", href: "/guests/arrivals" },
+      { label: "Departures", href: "/guests/departures" },
       { label: "Guest help", href: "/guests/help" },
       { label: "Calls and links", href: "/guests/links" },
       { label: "Add a household", href: "/guests/new", isAction: true },

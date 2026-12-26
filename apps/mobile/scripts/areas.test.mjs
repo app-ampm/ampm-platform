@@ -22,7 +22,7 @@ const routes = readdirSync(join(SRC, "app"), { recursive: true, encoding: "utf8"
 const EVERYBODYS =
   /^(_layout|\+not-found|index|sign-in|activate|forgot-password|reset-password|account\/.*)\.tsx$/;
 /** Development only (D-247). */
-const TRIALS = /^(gallery|field-notes)\.tsx$/;
+const TRIALS = /^gallery\.tsx$/;
 const isClients = ({ file }) => /^(portal|hotels)\//.test(file);
 
 const theirs = routes.filter(({ file }) => !EVERYBODYS.test(file) && !TRIALS.test(file));

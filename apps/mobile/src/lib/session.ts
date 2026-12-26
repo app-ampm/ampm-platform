@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { DAY_KEEPER } from "./day-store/keeper";
 import { env } from "./env";
 import { readStoredToken, storeToken, type TokenPersistence } from "./token-store";
 
@@ -51,11 +52,34 @@ export function getAccessToken(): string | null {
  */
 const TOKEN_KEY = provider === "ampm" ? "ampm.accessToken" : "ampm.devToken";
 
+/** In place of a token, from the moment its owner signs out until all that the phone kept for them is gone. */
+const SIGNING_OUT = "signing-out";
+
 /**
- * Store the access token a sign-in was granted, or clear it (`null`) on sign-out or when the API refuses
- * it. `persistence` says how long the device keeps it: `device` (the default: staff, activation, and a
- * client who ticked "Remember this device") across restarts; `session` only until the browser or the
- * app closes (D-231).
+ * Holds the token, here and on the device, where `meanwhile` stands for it until the phone let go of what it kept. A
+ * phone that couldn't keeps no new one: whoever signs in does so again after a restart, and never finds another's.
+ */
+function hold(
+  token: string | null,
+  persistence: TokenPersistence,
+  wiped: Promise<boolean> | undefined,
+  meanwhile: string | null = null,
+): void {
+  localToken = token;
+  storeToken(TOKEN_KEY, wiped ? meanwhile : token, wiped ? "device" : persistence);
+  void wiped?.then((isGone) => {
+    if (isGone && localToken === token) storeToken(TOKEN_KEY, token, persistence);
+  });
+  emit();
+}
+
+/**
+ * Store the access token a sign-in was granted, or clear it (`null`) on sign-out. `persistence` says how long the
+ * device keeps it: `device` (the default: staff, activation, and a client who ticked "Remember this device") across
+ * restarts; `session` only until the browser or the app closes (D-231).
+ *
+ * What the phone kept goes first, so that a restart in between never finds it under somebody else's token (D-412):
+ * everything when its owner signs out, and all but what still waits to be sent when somebody signs in (D-413).
  *
  *   setAccessToken(grant.accessToken, rememberDevice ? "device" : "session");
  */
@@ -63,9 +87,16 @@ export function setAccessToken(
   token: string | null,
   persistence: TokenPersistence = "device",
 ): void {
-  localToken = token;
-  storeToken(TOKEN_KEY, token, persistence);
-  emit();
+  if (token === null) hold(null, persistence, DAY_KEEPER?.forget(), SIGNING_OUT);
+  else hold(token, persistence, DAY_KEEPER?.signedOut());
+}
+
+/**
+ * Drops a token AMPM refuses. What the phone kept goes as well, but not what its owner did without a signal and AMPM
+ * hasn't heard of: it waits for them to sign in again (D-413).
+ */
+export function dropSession(): void {
+  hold(null, "device", DAY_KEEPER?.signedOut());
 }
 
 /**
@@ -76,7 +107,13 @@ export function setAccessToken(
 export async function restoreLocalSession(): Promise<void> {
   if (localToken !== null) return;
   const token = await readStoredToken(TOKEN_KEY);
-  if (token === null || localToken !== null) return;
+  if (localToken !== null) return;
+  // The app may have been closed before the last goodbye was over.
+  if (token === SIGNING_OUT) return setAccessToken(null);
+  if (token === null) {
+    void DAY_KEEPER?.signedOut();
+    return;
+  }
   localToken = token;
   emit();
 }

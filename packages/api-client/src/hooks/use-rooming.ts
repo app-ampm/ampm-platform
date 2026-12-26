@@ -9,6 +9,7 @@ import {
   type HomeWithoutRoom,
   type HouseholdRooms,
   type HouseholdStay,
+  type RoomDeskInput,
   type RoomPeopleInput,
   type RoomsAddInput,
   type RoomsChanged,
@@ -19,7 +20,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorPages, type CursorListOptions } from "./use-cursor-list";
-import { roomingKey, WEDDINGS_PATH } from "./wedding-keys";
+import { arrivalsKey, departuresKey, roomingKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * Who sleeps where at a wedding (TW-55, D-383). A write answers with the rooms it touched, which stand on the board at
@@ -89,7 +90,11 @@ interface RoomsWrite {
   readonly body: object;
 }
 
-function useRoomsWrite<Given>(projectId: string, write: (given: Given) => RoomsWrite) {
+function useRoomsWrite<Given>(
+  projectId: string,
+  write: (given: Given) => RoomsWrite,
+  alsoRead: readonly (readonly unknown[])[] = [],
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation<RoomsChanged, Error, Given>({
@@ -102,7 +107,11 @@ function useRoomsWrite<Given>(projectId: string, write: (given: Given) => RoomsW
         boardKey(projectId),
         (board) => board && withRooms(board, changed),
       ),
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: roomingKey(projectId) }),
+    onSettled: () => {
+      for (const queryKey of [roomingKey(projectId), ...alsoRead]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+    },
   });
 }
 
@@ -141,6 +150,24 @@ export const useSetRoomStatus = (projectId: string) =>
     path: "/status",
     body,
   }));
+
+/** What the hotel's desk did with a room: gave out its key, took it back, or neither after all. */
+export interface RoomDeskChange extends RoomDeskInput {
+  readonly roomId: string;
+}
+
+/**
+ * Check a room in or out, or take either back (TW-56, D-423). Refused when the room has moved since it was seen. The
+ * arrivals are read again too, for they say which room it is and the desk gives its number, and so is who has left.
+ *
+ *   desk.mutateAsync({ roomId, seen: "confirmed", status: "checked_in", number: "214" });
+ */
+export const useMoveRoomAtDesk = (projectId: string) =>
+  useRoomsWrite<RoomDeskChange>(
+    projectId,
+    ({ roomId, ...body }) => ({ method: "PUT", path: `/${roomId}/desk`, body }),
+    [arrivalsKey(projectId), departuresKey(projectId)],
+  );
 
 /** The rooms one household sleeps in, and what it said of where it stays. */
 export function useHouseholdRooms(

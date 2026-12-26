@@ -1,6 +1,6 @@
 /* What each message to a wedding's guests is called, and when it goes out (Admin-Messages, D-372). No fetching. */
 
-import type { MessageMeta } from "./wedding-message-names";
+import type { MessageMeta } from "./message-meta";
 
 const KINDS = {
   save_the_date: { name: "Save the date", when: "When you send guests a save the date" },

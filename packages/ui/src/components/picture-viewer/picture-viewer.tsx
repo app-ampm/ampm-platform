@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, ScrollView, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -20,18 +20,22 @@ export interface PictureViewerProps {
   /** Under the picture; left out where nothing was written about it. */
   readonly caption?: string | undefined;
   readonly closeLabel?: string | undefined;
+  /** What can be done with the picture, under its caption. */
+  readonly children?: ReactNode;
+  /** `memory` for one that isn't to stay on the phone. */
+  readonly cachePolicy?: ImageProps["cachePolicy"];
   readonly testID?: string | undefined;
 }
 
 /** How much larger than the window the picture is drawn, to look at one part of it. */
 const ZOOM = 2.5;
 
-interface PictureProps extends Pick<PictureViewerProps, "source" | "alt"> {
+interface PictureProps extends Pick<PictureViewerProps, "source" | "alt" | "cachePolicy"> {
   readonly isLarge: boolean;
 }
 
 /** The picture whole in the window or larger than it, moved about by scrolling both ways. */
-function Picture({ source, alt, isLarge }: PictureProps) {
+function Picture({ source, alt, cachePolicy, isLarge }: PictureProps) {
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const measure = ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
     setRoom({ width: layout.width, height: layout.height });
@@ -44,6 +48,7 @@ function Picture({ source, alt, isLarge }: PictureProps) {
           <View style={{ width: room.width * scale, height: room.height * scale }}>
             <Image
               {...{ source, alt }}
+              {...(cachePolicy ? { cachePolicy } : {})}
               radius="none"
               contentFit="contain"
               className="h-full w-full"
@@ -56,7 +61,8 @@ function Picture({ source, alt, isLarge }: PictureProps) {
 }
 
 function Window(props: PictureViewerProps) {
-  const { open, onClose, source, alt, caption, closeLabel = uiCopy.close } = props;
+  const { open, onClose, source, alt, caption, cachePolicy, children } = props;
+  const { closeLabel = uiCopy.close } = props;
   const insets = useSafeAreaInsets();
   const [isLarge, setLarge] = useState(false);
   const { zoomIn, zoomOut } = uiCopy.pictureViewer;
@@ -86,8 +92,9 @@ function Window(props: PictureViewerProps) {
           testID="picture-viewer-close"
         />
       </View>
-      <Picture {...{ source, alt, isLarge }} />
+      <Picture {...{ source, alt, cachePolicy, isLarge }} />
       {caption ? <Text className="px-4.5 py-3 text-center">{caption}</Text> : null}
+      {children ? <View className="items-center px-4.5 pb-3">{children}</View> : null}
       <ToastLayer isOpen={open} />
     </View>
   );

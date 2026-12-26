@@ -20,6 +20,15 @@ export const WEDDING_SECTIONS = [
   "payments",
   "approvals",
   "requests",
+  "today",
+  "run-of-show",
+  "check-in",
+  "roster",
+  "incidents",
+  "lost-and-found",
+  "production",
+  "readiness",
+  "closing",
 ] as const;
 export type WeddingSection = (typeof WEDDING_SECTIONS)[number];
 

@@ -493,9 +493,9 @@ flowchart TD
         r4["Plan vehicles and transfers, assign passengers"]
         r5["Manifests: arrivals, departures, rooming (export without identity data)"]
         r6["Check-in: room numbers, identity check where enabled"]
-        r7("room_allocations: checked_in")
+        r7("room_allocations: checked_in, or back to confirmed")
         r8["Check-out and departure confirmation"]
-        r9("room_allocations: checked_out, guest_departures confirmed")
+        r9("room_allocations: checked_out; guest_departures: left, or never came")
     end
     subgraph sys ["System"]
         y1{"Within blocked minus released?"}
@@ -516,7 +516,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| room_blocks: requested → held → contracted, in any order, with how many went back beside it (D-382); room_allocations: requested → proposed → confirmed → checked_in → checked_out, or cancelled; travel_segments: planned, or cancelled (D-386); that they are here and how late they are stand beside it as a time and a number of minutes (D-390); a ride of a car has no status: it stands or is called off (`transfers`, D-388) | Somebody with a room no longer comes, or a confirmed room was changed (HL, D-383); somebody with a seat in a car no longer comes or travels at another time (HL, D-388); rooms that go back soon (HT, and whoever runs the wedding, once for each deadline); flight delays (HL) | No more rooms of a kind on any night than are held, but for one marked as booked apart, and rooms on the board are not given back (data-model §13). A bed for everybody but an infant, and one room a night for each. AMPM places people; nothing is filled in by itself (Q19). The hotel rooming list export carries names, dates and category only and is audited (permission-matrix §5.16). Identity documents are viewed at check-in only by staff with the explicit grant (P-5). | TW-55, TW-56, TW-57, GR-05, CP-32 |
+| room_blocks: requested → held → contracted, in any order, with how many went back beside it (D-382); room_allocations: requested → proposed → confirmed → checked_in → checked_out, or cancelled; a check-in and a check-out are each taken back when they were pressed by mistake (D-423); a guest is gone once somebody says so, or once their room is checked out and no journey still takes them home (D-424); travel_segments: planned, or cancelled (D-386); that they are here and how late they are stand beside it as a time and a number of minutes (D-390); a ride of a car has no status: it stands or is called off (`transfers`, D-388) | Somebody with a room no longer comes, or a confirmed room was changed (HL, D-383); somebody with a seat in a car no longer comes or travels at another time (HL, D-388); rooms that go back soon (HT, and whoever runs the wedding, once for each deadline); flight delays (HL) | No more rooms of a kind on any night than are held, but for one marked as booked apart, and rooms on the board are not given back (data-model §13). A bed for everybody but an infant, and one room a night for each. AMPM places people; nothing is filled in by itself (Q19). The hotel rooming list export carries names, dates and category only and is audited (permission-matrix §5.16). Identity documents are viewed at check-in only by staff with the explicit grant (P-5); for hospitality that ends with the day the room is checked in (D-423). | TW-55, TW-56, TW-57, GR-05, CP-32 |
 
 ---
 
@@ -537,7 +537,7 @@ flowchart TD
     subgraph day ["Wedding day (TW-76 console, TW-73 live view)"]
         d1("wedding_projects: live, functions: readiness live")
         d2["Cues started and ended with actual times"]
-        d3["Arrivals, transfers and check-ins from flow 8"]
+        d3["Arrivals, transfers and check-ins from flow 8; guests into each function (TW-50, D-422)"]
         d4{"Incident?"}
         d5["Report incident with severity (TW-75)"]
         d6("incidents: open then assigned")
@@ -548,7 +548,7 @@ flowchart TD
     end
     subgraph sys ["System"]
         y1["Queued cue updates and incident reports sync when online"]
-        y2["Wedding-day monitoring mode and deployment freeze (T-14)"]
+        y2["Wedding-day mode: closer alerts, and no update until closing starts (T-14, D-431)"]
     end
     p1 --> p2
     p2 -->|yes| p4
@@ -567,7 +567,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| functions: readiness not_started → in_progress → blocked → ready → live → completed; wedding_projects: ready → live; run_of_show_items: pending → in_progress → done, skipped; incidents: open → assigned → in_progress → escalated → resolved → closed; staff_assignments: planned → confirmed → on_duty → off_duty | Readiness blocked (PM); exception authorised (SA); incident assigned and escalated (assignee, escalation chain); critical incident (project lead, SA) | A function cannot go live with a required item open unless an exception is recorded by an authorised user (SPEC §12). A critical incident cannot be resolved without resolution notes (SPEC §7). Offline conflicts: server wins on status transitions, notes merge last-writer-wins with a conflict log (T-11). Deploys are frozen while any project is live (T-14). | TW-72, TW-73, TW-74, TW-75, TW-76, TW-64, TW-35 |
+| functions: readiness not_started → in_progress → blocked → ready → live → completed; wedding_projects: ready → live; run_of_show_items: pending → in_progress → done, skipped; incidents: open → assigned → in_progress → escalated → resolved → closed; staff_assignments: planned → confirmed → on_duty → off_duty | Readiness blocked (PM); exception authorised (SA); incident assigned and escalated (assignee, escalation chain); critical incident (project lead, SA) | A function cannot go live with a required item open unless an exception is recorded by an authorised user (SPEC §12). A critical incident cannot be resolved without resolution notes (SPEC §7). Offline conflicts: server wins on status transitions, notes merge last-writer-wins with a conflict log (T-11). Deploys are frozen while any project is live (T-14). **Built (5a of Phase 4, D-419):** the wedding goes live by itself with the first of its functions that does, so a check of the last day keeps only the last day's function; a function or a wedding set live or over by mistake goes back one step, with a reason. | TW-72, TW-73, TW-74, TW-75, TW-76, TW-64, TW-35 |
 
 Acceptance mapping: SPEC §12 "production readiness cannot be completed without required checks or an authorised exception", "incidents can be assigned, escalated and closed with resolution notes".
 
@@ -581,22 +581,24 @@ Actors: Project Manager (PM), Hospitality (HL), Vendor Coordinator (VC), Finance
 flowchart TD
     subgraph pm ["Project Manager (TW-45)"]
         p1("wedding_projects: closure")
-        p2["Closure checklist from template"]
-        p3{"All required items done or excepted?"}
+        p2["The closing list: eight items, made with the first tick (D-427)"]
+        p3{"All eight settled, or left open with a Super Admin's leave?"}
         p4("wedding_projects: closed")
-        p5["Request client feedback (CP-40)"]
+        p5["Ask the family once more how it was (CP-40, D-428)"]
     end
     subgraph items ["Checklist items and their owners"]
         i1["Departures: every staying guest checked out and confirmed (HL)"]
         i2["Lost and found: no logged or claimed items remain (HL)"]
         i3["Vendor completion: every active assignment confirmed (VC)"]
-        i4["Final accounts: reconciled by Finance, approved (FA) (TW-84)"]
-        i5["Closure review: documents and records complete (PM)"]
+        i4["Final account: prepared by one person, approved by another (FA) (TW-84)"]
+        i5["Suppliers paid and the last invoice sent (FA)"]
+        i6["Photos and film delivered, feedback asked for (PM)"]
     end
     subgraph sys ["System"]
         y1["Verify each item against data (data-model section 17)"]
         y2["Set client_access_until, keep all records (U-8)"]
-        y3["After the window: client memberships removed, project archived"]
+        y3["A reminder two weeks before the last day, and the PM hears the day after it (D-429)"]
+        y5["The PM asks, a Super Admin says yes: client memberships removed, project archived"]
         y4["Retention jobs: identity documents, guest data per class (A-17)"]
     end
     p1 --> p2 --> i1 --> y1
@@ -604,14 +606,15 @@ flowchart TD
     p2 --> i3 --> y1
     p2 --> i4 --> y1
     p2 --> i5 --> y1
+    p2 --> i6 --> p3
     y1 --> p3
-    p3 -->|yes| p4 --> y2 --> p5 --> y3 --> y4
+    p3 -->|yes| p4 --> y2 --> p5 --> y3 --> y5 --> y4
     p3 -->|no| p2
 ```
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved → closed; project_members (client): active → removed after the window | Closure started (owners of items); final accounts approved (PM); project closed (client members, with the access window date); feedback request (client); access ending reminder (client) | Closing with an exception requires an authorised user and a reason (SPEC §7). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
+| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); asked to close with something open (Super Admins), answered or taken back (whoever asked, PM); project closed (client members, with until when they read it; the team), opened again (the team, D-427); the photos are ready, once, and how it was is asked as it closes (client); somebody of the family answered (the team, D-428); access ending reminder (client members, once), the last day is over (PM, once a month until somebody asks), asked to archive (Super Admins, once a month until one of them answers), not yet with why (whoever asked), archived (PM), reading it again and until when (client members, D-429) | Closing with an exception requires a Super Admin's yes with a reason (SPEC §7), and is never possible for the final account. A tick whose records changed since counts as open, at every reading and once more as the wedding closes (D-427). Reopening a closed project is Super Admin only and audited (permission-matrix §7). An archived wedding stays closed: its family no longer finds it, their home says where it went and how to ask for something of it, and a Super Admin can let them read it again for 30 days without opening it (D-429). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
 
 Acceptance mapping: SPEC §12 "closure checks departure, lost-and-found, vendor completion and financial reconciliation".
 
@@ -639,7 +642,7 @@ flowchart TD
         k7["Lockout after repeated failures, rate limited"]
     end
     subgraph result ["Result"]
-        r1["Staff session 12 hours idle timeout"]
+        r1["Staff session 12 hours idle timeout; on the phone app at most 3 days (D-415)"]
         r2["Client or demo session 30 days"]
         r3["Guest session bound to the family group"]
         r4["AUTH-04 Access help: contact AMPM (flowchart)"]

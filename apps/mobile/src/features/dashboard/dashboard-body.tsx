@@ -10,7 +10,7 @@ import { CalendarDoor } from "@/features/calendar/calendar-door";
 import { YoursToday } from "@/features/tasks/yours-today";
 import { LateWeddingsPanel } from "@/features/wedding-late/late-weddings-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import type { StaffAreaKey } from "@/navigation/staff-area-list";
+import type { StaffAreaKey } from "@/navigation/staff-area.types";
 
 import { AttentionCard } from "./attention-card";
 import {

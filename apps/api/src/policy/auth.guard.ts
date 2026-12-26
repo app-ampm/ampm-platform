@@ -1,6 +1,6 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { errors } from "@ampm/core";
+import { errors, UNATTENDED_HEADER } from "@ampm/core";
 import type { Request } from "express";
 
 import { requestContext } from "../common/request-context.js";
@@ -46,7 +46,8 @@ export class AuthGuard implements CanActivate {
       store.principal = principal;
       store.tokenId = verified.tokenId;
     }
-    await this.sessions.touch(verified, principal, new Date());
+    const isAttended = request.header(UNATTENDED_HEADER) === undefined;
+    await this.sessions.check(verified, principal, new Date(), { isAttended });
     return true;
   }
 }

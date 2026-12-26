@@ -74,7 +74,7 @@ function Name({ fn, className }: FunctionOf & { readonly className?: string | un
 /** Whether it is going ahead. */
 function Standing({ fn }: FunctionOf) {
   if (isOff(fn)) return null;
-  const { label, icon } = functionStatus(fn.status);
+  const { label, icon } = functionStatus(fn);
   return (
     <StatusChip
       label={label}

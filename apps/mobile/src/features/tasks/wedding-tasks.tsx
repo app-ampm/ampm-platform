@@ -1,6 +1,7 @@
-import { useMe } from "@ampm/api-client";
+import { useMe, useTasks } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 
+import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { hasStaffArea } from "@/navigation/staff-areas";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -24,12 +25,17 @@ export function WeddingTasks({
   const link = usePageLink();
   const me = useMe().data;
   const { readsAllOf } = useTaskPermissions();
-  if (!me || !hasStaffArea(me, "tasks")) return null;
-  const readsAll = readsAllOf(wedding.id);
+  const isThere = me !== undefined && hasStaffArea(me, "tasks");
+  const everyones = { projectId: wedding.id, limit: SHOWN };
+  const isMissing = useTasks(everyones, { enabled: isThere }).isError;
+  // A phone keeps its owner's own tasks alone.
+  const isOwnOnly = useIsCutOff() && isMissing;
+  if (!isThere) return null;
+  const readsAll = readsAllOf(wedding.id) && !isOwnOnly;
   return (
     <NextTasks
-      title="Next to do"
-      asked={{ projectId: wedding.id, limit: SHOWN }}
+      title={isOwnOnly ? "Yours to do" : "Next to do"}
+      asked={isOwnOnly ? { ...everyones, who: "mine" } : everyones}
       none={
         readsAll ? "No task is open on this wedding." : "No open task on this wedding is yours."
       }

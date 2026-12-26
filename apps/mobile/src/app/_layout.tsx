@@ -9,12 +9,16 @@ import { ApiProvider } from "@ampm/api-client";
 import { ThemeProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
+import { DayKeeperHost } from "@/features/day-phone/day-keeper-host";
+import { UpdatesQuestionHost } from "@/features/day-phone/updates-question-host";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
 import { useAppFonts } from "@/lib/app-fonts";
+import { noteTouch } from "@/lib/attended";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
+import { DAY_PHONE } from "@/lib/day-store/keeper";
 import { DEVICE_IDS } from "@/lib/device-id";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { useStartPictureGoes } from "@/lib/start-picture";
@@ -40,8 +44,10 @@ function Pages() {
         <DemoAccountFrame>
           <AppStack />
           <PushHost />
+          <DayKeeperHost />
         </DemoAccountFrame>
       </LegalConsentGate>
+      <UpdatesQuestionHost />
     </PageInFront>
   );
 }
@@ -69,13 +75,14 @@ export default function RootLayout() {
       baseUrl={env.EXPO_PUBLIC_API_URL}
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
+      phone={DAY_PHONE}
     >
       {/* White for the phone's clock over the midnight canvas; the team's light pages say otherwise (AppStack). */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <OfflineFrame>
           <PageToasts>
-            <View className="flex-1">
+            <View className="flex-1" onTouchStart={noteTouch}>
               <FirstPageAhead />
               <DemoBanner />
               <Pages />

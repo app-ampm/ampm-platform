@@ -7,6 +7,7 @@ import { stories as callout } from "../components/callout/callout.stories";
 import { stories as card } from "../components/card/card.stories";
 import { stories as chat } from "../components/chat/chat.stories";
 import { stories as choiceRow } from "../components/choice-row/choice-row.stories";
+import { stories as choiceTiles } from "../components/choice-tiles/choice-tiles.stories";
 import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
@@ -37,6 +38,7 @@ import { stories as otpInput } from "../components/otp-input/otp-input.stories";
 import { stories as pageMenu } from "../components/page-menu/page-menu.stories";
 import { stories as photoPlaceholder } from "../components/photo-placeholder/photo-placeholder.stories";
 import { stories as progressBar } from "../components/progress-bar/progress-bar.stories";
+import { stories as rating } from "../components/rating/rating.stories";
 import { stories as queryErrorState } from "../components/query-error-state/query-error-state.stories";
 import { stories as screenHeader } from "../components/screen-header/screen-header.stories";
 import { stories as sectionError } from "../components/section-error/section-error.stories";
@@ -75,6 +77,7 @@ export const allStories: readonly StoryModule[] = [
   filterChip,
   segmentedControl,
   choiceRow,
+  choiceTiles,
   input,
   otpInput,
   toggle,
@@ -95,6 +98,7 @@ export const allStories: readonly StoryModule[] = [
   stat,
   avatar,
   progressBar,
+  rating,
   shareBar,
   garland,
   stepper,

@@ -119,6 +119,30 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "Open your wedding",
     path: "/portal/wedding?wedding={id}",
   },
+  "wedding.closed": {
+    subject: "Your wedding is closed at AMPM",
+    line: "Everything of your wedding is settled, and AMPM has closed it. You can still read and download all of it in the app, which says until which day. We would love to hear how it was: there is a short form for it on your home there. If anything is still open for you, write to us.",
+    action: "Tell us how it was",
+    path: "/portal?wedding={id}",
+  },
+  "wedding.photos_shared": {
+    subject: "Your wedding photos are ready",
+    line: "AMPM has put a link to your wedding photos in the app, on your home there.",
+    action: "See your photos",
+    path: "/portal?wedding={id}",
+  },
+  "wedding.reading_ends": {
+    subject: "Your time to read your wedding is nearly over",
+    line: "Your wedding is closed, and soon you can’t open it in the AMPM app any more. Your home there says which day is the last. Download what you want to keep before then.",
+    action: "Open your wedding",
+    path: "/portal?wedding={id}",
+  },
+  "wedding.reading_again": {
+    subject: "You can read your wedding again",
+    line: "AMPM has opened your wedding to you again in the app. Your home there says until which day.",
+    action: "Open your wedding",
+    path: "/portal?wedding={id}",
+  },
   "approval.requested": {
     subject: "AMPM needs your answer",
     line: "AMPM has shared something for your wedding that needs an answer from your family. You can read it, say yes, or ask for changes.",

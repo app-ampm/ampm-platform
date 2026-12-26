@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../common/logger.service.js";
 import type { Env } from "../../env.js";
+import type { LiveWeddings } from "../projects/live-weddings.service.js";
 import type { MetricsRepository } from "./metrics.repository.js";
 import { MetricsServer } from "./metrics.server.js";
 import { MetricsService } from "./metrics.service.js";
@@ -9,12 +10,19 @@ import { MetricsService } from "./metrics.service.js";
 const logger = { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger;
 
 /** A server reading `counts`, on any free port (or none), as the API process or the worker. */
-async function serve(env: Partial<Env>, repository: Partial<MetricsRepository> = {}) {
-  const metrics = new MetricsService({
-    failedJobs: async () => 3,
-    failedWebhooks: async () => 1,
-    ...repository,
-  } as MetricsRepository);
+async function serve(
+  env: Partial<Env>,
+  repository: Partial<MetricsRepository> = {},
+  isWeddingLive = false,
+) {
+  const metrics = new MetricsService(
+    {
+      failedJobs: async () => 3,
+      failedWebhooks: async () => 1,
+      ...repository,
+    } as MetricsRepository,
+    { isAny: async () => isWeddingLive } as LiveWeddings,
+  );
   const server = new MetricsServer(metrics, logger, { JOB_WORKER: false, ...env } as Env);
   await server.onApplicationBootstrap();
   servers.push(server);
@@ -43,9 +51,17 @@ describe("MetricsServer (D-247)", () => {
         "# HELP ampm_webhook_failures_total Incoming webhook events that failed to process (webhook_events).",
         "# TYPE ampm_webhook_failures_total counter",
         "ampm_webhook_failures_total 1",
+        "# HELP ampm_wedding_live 1 while one of AMPM's weddings is live, 0 otherwise (wedding_projects).",
+        "# TYPE ampm_wedding_live gauge",
+        "ampm_wedding_live 0",
         "",
       ].join("\n"),
     );
+  });
+
+  it("says when a wedding is live, which wakes the wedding-day rules (D-431)", async () => {
+    const { get } = await serve({ METRICS_PORT: 0 }, {}, true);
+    expect(await (await get("/metrics")).text()).toMatch(/^ampm_wedding_live 1$/m);
   });
 
   it("answers nothing but GET /metrics", async () => {

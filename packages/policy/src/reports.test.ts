@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { exportClassesOf } from "./exports";
-import { reportRow, WEDDING_REPORTS, type WeddingReport } from "./report-keys";
+import { exportClassesOf, readClassesOf } from "./exports";
+import { grantsForRole } from "./engine";
+import {
+  reportKey,
+  reportRow,
+  reportSwitch,
+  WEDDING_REPORTS,
+  type WeddingReport,
+} from "./report-keys";
 import { canExportReport, canRunReport, canTakeBooks } from "./reports";
 import { STAFF_ROLE_CODES, type StaffRole } from "./roles";
 
@@ -16,6 +23,8 @@ const RIGHTS: Record<WeddingReport, { readonly run: StaffRole[]; readonly keep: 
   budgets: { run: ["FA", "PM", "SA"], keep: ["FA", "PM", "SA"] },
   margins: { run: ["FA", "PM", "SA"], keep: ["FA", "SA"] },
   vendors: { run: ["FA", "PM", "SA", "VC"], keep: ["FA", "SA", "VC"] },
+  functions: { run: ["HL", "PM", "SA", "VC"], keep: ["PM", "SA"] },
+  closing: { run: ["FA", "PM", "SA"], keep: ["PM", "SA"] },
   "hotel-requests": { run: ["HT", "PM", "SA", "SM"], keep: ["HT", "SA"] },
 };
 const REPORTS = Object.keys(RIGHTS).filter((name): name is WeddingReport => name in RIGHTS);
@@ -28,6 +37,11 @@ describe("who runs and keeps each report (§5.16, AC-30.2)", () => {
 
   it("lists every one of them for the menu and the page", () => {
     expect([...WEDDING_REPORTS].sort()).toEqual([...REPORTS].sort());
+  });
+
+  it("has three behind a switch of their own", () => {
+    const switched = WEDDING_REPORTS.flatMap((report) => reportSwitch(report) ?? []);
+    expect(switched).toEqual(["guests", "wedding_day", "wedding_day"]);
   });
 
   it("is nobody outside AMPM's team", () => {
@@ -66,6 +80,25 @@ describe("exportClassesOf (P-10, D-342)", () => {
     const custom = { type: "staff", roles: [], resolvedGrants: grants } as const;
     const taken = exportClassesOf(custom, reportRow("hotel-requests"));
     expect([...(taken ?? [])].sort()).toEqual(["CLIENT", "INTERNAL", "PUBLIC"]);
+  });
+});
+
+describe("readClassesOf (§5.16, D-430)", () => {
+  const readsMargin = (role: StaffRole) =>
+    readClassesOf(as(role), reportRow("closing"))?.has("RESTRICTED-FINANCE");
+
+  it("shows what a wedding left to Finance and the Super Admin, and to nobody else who runs the report", () => {
+    expect(who((role) => readsMargin(role) === true)).toEqual(["FA", "SA"]);
+    expect(readsMargin("PM")).toBe(false);
+    expect(readsMargin("CD")).toBeUndefined();
+  });
+
+  it("never comes with a custom role, whatever it was given", () => {
+    const key = reportKey("closing", "read");
+    const grants = new Map([[key, grantsForRole("FA").get(key) ?? []]]);
+    const custom = { type: "staff", roles: [], resolvedGrants: grants } as const;
+    const read = readClassesOf(custom, reportRow("closing"));
+    expect([...(read ?? [])].sort()).toEqual(["CLIENT", "INTERNAL", "PUBLIC"]);
   });
 });
 

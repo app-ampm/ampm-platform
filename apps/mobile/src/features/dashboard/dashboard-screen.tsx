@@ -13,13 +13,14 @@ import type { ConversationView, MeResponse } from "@ampm/core";
 import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { viewQuery } from "@/features/chat-console/console.format";
+import { HomeWithoutSignal } from "@/features/day-phone/home-without-signal";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
 import { useYoursToday } from "@/features/tasks/yours-today";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
-import type { StaffAreaKey } from "@/navigation/staff-area-list";
+import type { StaffAreaKey } from "@/navigation/staff-area.types";
 import { hasStaffArea, staffAreasFor } from "@/navigation/staff-areas";
 import { hasTeamLook } from "@/navigation/team-look";
 
@@ -60,7 +61,12 @@ function DashboardForWhoever() {
   const me = useMe();
   const goToSignIn = useGoToSignIn();
   if (me.data) {
-    return hasTeamLook(me.data) ? <TeamHome me={me.data} /> : <DashboardForMe me={me.data} />;
+    const Home = hasTeamLook(me.data) ? TeamHome : DashboardForMe;
+    return (
+      <HomeWithoutSignal>
+        <Home me={me.data} />
+      </HomeWithoutSignal>
+    );
   }
   if (me.isPending) return <DashboardLoading />;
   return (

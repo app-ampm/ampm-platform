@@ -20,8 +20,10 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly title: string;
   /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
   readonly titleLines?: 1 | 2 | 3 | undefined;
-  /** Up to two lines under the title, muted. */
+  /** Up to two lines under the title, muted, unless `subtitleLines` allows more. */
   readonly subtitle?: string | undefined;
+  /** 4 where the subtitle names who or what is waited for, so that none of it is cut. */
+  readonly subtitleLines?: 2 | 4 | undefined;
   /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
@@ -55,11 +57,13 @@ interface TextBlockProps {
   readonly title: string;
   readonly titleLines: 1 | 2 | 3 | undefined;
   readonly subtitle: string | undefined;
+  readonly subtitleLines: 2 | 4 | undefined;
   readonly meta: string | undefined;
   readonly footer: ReactNode;
 }
 
-function ListItemText({ title, titleLines = 1, subtitle, meta, footer }: TextBlockProps) {
+function ListItemText(props: TextBlockProps) {
+  const { title, titleLines = 1, subtitle, subtitleLines = 2, meta, footer } = props;
   // Large text runs to as many lines as it needs: a name cut to "My e…" names nothing.
   const isLargeText = useLargeText();
   const lines = (count: number) => (isLargeText ? undefined : count);
@@ -69,7 +73,7 @@ function ListItemText({ title, titleLines = 1, subtitle, meta, footer }: TextBlo
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="bodySmall" tone="muted" numberOfLines={lines(2)}>
+        <Text variant="bodySmall" tone="muted" numberOfLines={lines(subtitleLines)}>
           {subtitle}
         </Text>
       ) : null}
@@ -144,6 +148,7 @@ export const ListItem: ForwardRefExoticComponent<
     title,
     titleLines,
     subtitle,
+    subtitleLines,
     meta,
     leading,
     trailing,
@@ -185,6 +190,7 @@ export const ListItem: ForwardRefExoticComponent<
         title={title}
         titleLines={titleLines}
         subtitle={subtitle}
+        subtitleLines={subtitleLines}
         meta={meta}
         footer={under}
       />

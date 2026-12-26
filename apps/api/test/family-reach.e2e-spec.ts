@@ -28,6 +28,7 @@ const BODIES: readonly (readonly [RegExp, (records: Records) => object])[] = [
   [/vendors\/:optionId\/decision$/, () => ({ decision: "selected" })],
   [/approvals\/:approvalId\/decision$/, () => ({ decision: "approved" })],
   [/(comments|messages)$/, () => ({ body: "Is it lit at night?" })],
+  [/feedback$/, () => ({ rating: 1, keepDoing: null, mayQuote: false })],
 ];
 const bodyOf = ({ path }: FamilyRoute, records: Records) =>
   BODIES.find(([at]) => at.test(path))?.[1](records);
@@ -43,6 +44,9 @@ describe("One wedding's family and another's, of the same client account (e2e)",
     { theirs, other }: { readonly theirs: Login; readonly other: Login & { projectId: string } },
     isOfGuests = false,
   ): Promise<void> {
+    await suite.call("local:admin", "put", "/admin/configurations/feature.flags", {
+      value: { weddings: true, guests: isOfGuests, wedding_day: true },
+    });
     // The guests' own switch is on in their own half alone.
     const reachable = familyRoutes.filter(
       (route) =>

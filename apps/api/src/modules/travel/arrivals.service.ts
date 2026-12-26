@@ -8,10 +8,10 @@ import type { Principal } from "../../policy/principal.types.js";
 import { GUESTS } from "../guests/guest-reach.js";
 import { whomToRing } from "../guests/whom-to-ring.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import type { RoomRow } from "../rooms/board/rooming.repository.js";
 import { RoomingRepository } from "../rooms/board/rooming.repository.js";
 import { ROOMING } from "../rooms/room-keys.js";
 import { ArrivalsRepository, type ArrivingRow } from "./arrivals.repository.js";
+import { byRoomNumber, toTheirRoom } from "./their-rooms.js";
 
 type RoomsOf = (guestIds: readonly string[]) => ArrivalRoom[];
 
@@ -53,19 +53,10 @@ export class Arrivals {
     return (wanted) =>
       theirs
         .filter(({ occupants }) => occupants.some(({ guest }) => wanted.includes(guest.id)))
-        .map((row) => toRoom(row, hotels.find(({ id }) => id === row.hotelId)?.name ?? ""))
-        .sort((one, other) => byNumber.compare(one.number ?? "", other.number ?? ""));
+        .map((row) => toTheirRoom(row, hotels))
+        .sort(byRoomNumber);
   }
 }
-
-const byNumber = new Intl.Collator("en", { numeric: true });
-
-const toRoom = (row: RoomRow, hotel: string): ArrivalRoom => ({
-  hotel,
-  kind: row.category.name,
-  number: row.roomNumber,
-  isConfirmed: row.status !== "requested" && row.status !== "proposed",
-});
 
 /** One of those who come, if they have a number; else their household's own contact. */
 function ringOf({ travellers, household }: ArrivingRow): ArrivingHome["ring"] {

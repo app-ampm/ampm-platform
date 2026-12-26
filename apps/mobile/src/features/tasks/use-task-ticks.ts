@@ -4,6 +4,8 @@ import { useMoveTask } from "@ampm/api-client";
 import { isAppError, type TaskSummary } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
+import { isWaiting, WAITS_FOR_SIGNAL } from "@/features/weddings/use-sheet-change";
+
 import { VERB_STATUS } from "./task-moves";
 import { useTaskPermissions } from "./use-task-permissions";
 
@@ -53,9 +55,11 @@ function useFinish() {
     });
   const reopen = async ({ id, title }: Ticked): Promise<void> => {
     try {
-      await mutateAsync({ taskId: id, status: VERB_STATUS.reopen });
+      const answer = await mutateAsync({ taskId: id, status: VERB_STATUS.reopen });
       done.drop(id);
-      toast.show({ title: `Open again: ${title}`, tone: "info" });
+      toast.show(
+        isWaiting(answer) ? WAITS_FOR_SIGNAL : { title: `Open again: ${title}`, tone: "info" },
+      );
     } catch (error) {
       failed(error);
     }
@@ -63,10 +67,12 @@ function useFinish() {
   const finish = async (task: Ticked): Promise<void> => {
     done.add(task.id);
     try {
-      await mutateAsync({ taskId: task.id, status: VERB_STATUS.finish });
+      const answer = await mutateAsync({ taskId: task.id, status: VERB_STATUS.finish });
       const action = { label: "Undo", onPress: () => void reopen(task) };
-      const title = `Done: ${task.title}`;
-      toast.show({ title, tone: "success", durationMs: UNDO_MS, action });
+      const said = isWaiting(answer)
+        ? WAITS_FOR_SIGNAL
+        : ({ title: `Done: ${task.title}`, tone: "success" } as const);
+      toast.show({ ...said, durationMs: UNDO_MS, action });
     } catch (error) {
       done.drop(task.id);
       failed(error);

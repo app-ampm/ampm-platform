@@ -81,6 +81,8 @@ describe("ruleGroups", () => {
     const said = (percent: number) => valueOf("finance.margin_target", { percent }, "percent");
     expect(said(18)).toBe("18%");
     expect(said(0)).toBe("Not set");
+    const value = CONFIG_REGISTRY["finance.final_account"].default;
+    expect(valueOf("finance.final_account", value, "secondPerson")).toBe("Yes");
   });
 
   it("says how far a change goes before others look again (D-327)", () => {
@@ -112,6 +114,54 @@ describe("ruleGroups", () => {
       validateConfigDraft("rooms.release", { remindDaysBefore });
     expect(draft("10").value).toEqual({ remindDaysBefore: 10 });
     expect(draft("0").value).toBeUndefined();
+  });
+
+  it("says after how long a serious incident goes up (D-411)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.incidents"].default;
+    expect(valueOf("wedding_day.incidents", value, "criticalMinutes")).toBe("15 minutes");
+    expect(valueOf("wedding_day.incidents", value, "highMinutes")).toBe("15 minutes");
+    const draft = { criticalMinutes: "5", highMinutes: "0" };
+    expect(validateConfigDraft("wedding_day.incidents", draft).value).toBeUndefined();
+    expect(
+      validateConfigDraft("wedding_day.incidents", { ...draft, highMinutes: "20" }).value,
+    ).toEqual({ criticalMinutes: 5, highMinutes: 20 });
+  });
+
+  it("says how long a family reads its closed wedding, and is told of its last day (D-427, D-429)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.closing"].default;
+    expect(valueOf("wedding_day.closing", value, "readMonths")).toBe("3 months");
+    const given = (readMonths: string) =>
+      validateConfigDraft("wedding_day.closing", { readMonths, remindDays: "7", againDays: "14" })
+        .value;
+    expect(valueOf("wedding_day.closing", value, "remindDays")).toBe("14 days before");
+    expect(valueOf("wedding_day.closing", value, "againDays")).toBe("30 days");
+    expect(given("6")).toEqual({ readMonths: 6, remindDays: 7, againDays: 14 });
+    expect(given("25")).toBeUndefined();
+  });
+
+  it("says what a phone keeps, and when it closes (D-412)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.phone"].default;
+    const shown = (path: string) => valueOf("wedding_day.phone", value, path);
+    expect(["daysBefore", "daysAfter", "closesAfterHours", "signInHours"].map(shown)).toEqual([
+      "7 days before",
+      "2 days",
+      "72 hours",
+      "72 hours",
+    ]);
+    const draft = { daysBefore: "3", daysAfter: "0", closesAfterHours: "6", signInHours: "24" };
+    expect(validateConfigDraft("wedding_day.phone", draft).value).toBeUndefined();
+    expect(
+      validateConfigDraft("wedding_day.phone", { ...draft, closesAfterHours: "24" }).value,
+    ).toEqual({ daysBefore: 3, daysAfter: 0, closesAfterHours: 24, signInHours: 24 });
+  });
+
+  it("says how long a day on the roster may be before it warns (D-409)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.roster"].default;
+    expect(valueOf("wedding_day.roster", value, "longestDayHours")).toBe("12 hours");
+    const draft = (longestDayHours: string) =>
+      validateConfigDraft("wedding_day.roster", { longestDayHours });
+    expect(draft("10").value).toEqual({ longestDayHours: 10 });
+    expect(draft("3").value).toBeUndefined();
   });
 
   it("says how long details are kept, never longer than guests were told (D-395)", () => {

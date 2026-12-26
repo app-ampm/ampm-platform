@@ -5,7 +5,7 @@ import { Panel } from "@/components/panel";
 import { CALENDAR_HREF } from "@/features/calendar/calendar.format";
 import { DayEntries } from "@/features/calendar/day-entries";
 
-import { HomeMore } from "./home-more";
+import { PanelMore } from "@/components/panel-more";
 import type { HomePart } from "./use-team-home";
 
 /** How many it names; the calendar has the rest. */
@@ -27,7 +27,7 @@ export function DaysAhead({ part: { data, error, retry }, now }: DaysAheadProps)
   return (
     <Panel
       title="The next 14 days"
-      trailing={<HomeMore label="Calendar" href={CALENDAR_HREF} testID="home-ahead-all" />}
+      trailing={<PanelMore label="Calendar" href={CALENDAR_HREF} testID="home-ahead-all" />}
       className="gap-1"
       testID="home-ahead"
     >

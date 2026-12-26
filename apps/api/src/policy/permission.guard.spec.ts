@@ -1,7 +1,12 @@
 import { Reflector } from "@nestjs/core";
 import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host.js";
 import { isAppError, type Membership } from "@ampm/core";
-import { RECORD_SUBSCRIPTION_PAYMENT, type StaffRole } from "@ampm/policy";
+import {
+  CLOSING_ITEMS,
+  CLOSING_SUBJECTS,
+  RECORD_SUBSCRIPTION_PAYMENT,
+  type StaffRole,
+} from "@ampm/policy";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../common/logger.service.js";
@@ -95,6 +100,16 @@ class Routes {
 
   @RequirePermission("guests.identity_documents.read", { projectParam: "projectId" })
   readIdentityUnchecked(): void {}
+
+  // §5.15: the Vendor Coordinator's "RU vendor completion" is one kind of the closing list's items (D-427).
+  @RequirePermission(`${CLOSING_ITEMS}.update`, {
+    projectParam: "projectId",
+    subjects: CLOSING_SUBJECTS,
+  })
+  tickClosing(): void {}
+
+  @RequirePermission(`${CLOSING_ITEMS}.update`, { projectParam: "projectId" })
+  tickClosingUnnarrowed(): void {}
 
   open(): void {}
 }
@@ -324,6 +339,16 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["HT"], []), "readBudget").access?.scope).toBe("all");
     expect(run(staff(["VC"]), "readBudget").access?.scope).toBe("assigned");
     expect(run(staff(["VC"], []), "readBudget").status).toBe(404);
+  });
+
+  it("§5.15, D-427: a route about several subjects lets a grant about any one of them through", () => {
+    for (const role of ["VC", "HL", "FA"] as const) {
+      expect(run(staff([role]), "tickClosing").allowed, role).toBe(true);
+      expect(run(staff([role]), "tickClosingUnnarrowed").status, role).toBe(404);
+    }
+    expect(run(staff(["PM"]), "tickClosingUnnarrowed").allowed).toBe(true);
+    expect(run(staff(["VC"], []), "tickClosing").status).toBe(404);
+    expect(run(staff(["SM"]), "tickClosing").status).toBe(404);
   });
 
   it("§5.10, D-392: passes a grant that needs a moment only where the route finds that moment out", () => {

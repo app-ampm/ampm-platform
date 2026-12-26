@@ -3,7 +3,6 @@ import type { QuestionnaireQuestion } from "@ampm/core";
 import {
   buildQuestion,
   hasQuestionErrors,
-  moveQuestion,
   nextTemplate,
   questionSummary,
   questionDraft,
@@ -59,8 +58,6 @@ describe("questionnaire editing (D-237)", () => {
   it("replaces, appends and moves questions, and saves the next version", () => {
     const renamed = { ...BUDGET, label: "Budget in lakh?" };
     expect(upsertQuestion([BUDGET, STYLE], renamed)).toEqual([renamed, STYLE]);
-    expect(moveQuestion([BUDGET, STYLE], 1, -1)).toEqual([STYLE, BUDGET]);
-    expect(moveQuestion([BUDGET, STYLE], 1, 1)).toEqual([BUDGET, STYLE]);
     expect(nextTemplate({ version: 3, questions: [BUDGET] }, [STYLE])).toEqual({
       version: 4,
       questions: [STYLE],

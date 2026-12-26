@@ -5,13 +5,8 @@ import {
   type StaffAccessSource,
 } from "@ampm/api-client";
 
-import {
-  ADMIN_PERMISSION,
-  STAFF_AREAS,
-  type StaffArea,
-  type StaffAreaKey,
-  type StaffPage,
-} from "./staff-area-list";
+import { ADMIN_PERMISSION, STAFF_AREAS } from "./staff-area-list";
+import type { StaffArea, StaffAreaKey, StaffPage } from "./staff-area.types";
 
 /** Whether the person runs the platform: the admin pages of Settings. */
 export function hasAdminConsole(me: StaffAccessSource): boolean {
@@ -47,7 +42,7 @@ const exists = (me: StaffAccessSource, { feature }: Pick<StaffArea, "feature">):
 const opensPage = (me: StaffAccessSource, access: StaffAccess, page: StaffPage): boolean =>
   exists(me, page) &&
   (opens(access, page) ||
-    (page.alsoWith !== undefined && exists(me, page.alsoWith) && opens(access, page.alsoWith)));
+    (page.alsoWith ?? []).some((also) => exists(me, also) && opens(access, also)));
 
 /** Whether the role opens the area's own screen. */
 function opensItself(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {

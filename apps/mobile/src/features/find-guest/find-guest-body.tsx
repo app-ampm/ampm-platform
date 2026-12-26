@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { useGuests } from "@ampm/api-client";
-import type { WeddingProjectSummary } from "@ampm/core";
+import { useCheckIns, useGuests } from "@ampm/api-client";
+import type { FunctionCheckIns, WeddingProjectSummary } from "@ampm/core";
 import {
   EmptyState,
   LoadMore,
@@ -12,8 +12,12 @@ import {
 } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
+import { functionAtDoor, WHILE_THEY_COME_MS } from "@/features/check-ins/check-ins.format";
+import { DoorCard } from "@/features/check-ins/door-card";
+import { useCheckInPermissions } from "@/features/check-ins/use-check-in-permissions";
 import { GuestsGate, type GuestsUnread } from "@/features/guests/guests-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { useMinute } from "@/features/inbox/use-minute";
 import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -27,6 +31,8 @@ interface FoundProps {
   readonly projectId: string;
   readonly words: string;
   readonly wedding: WeddingProjectSummary | undefined;
+  /** The function whose guests come now; none on any other day. */
+  readonly door: FunctionCheckIns | undefined;
 }
 
 function NotRead({ error, onRetry }: Pick<QueryErrorStateProps, "error" | "onRetry">) {
@@ -41,7 +47,8 @@ function NotRead({ error, onRetry }: Pick<QueryErrorStateProps, "error" | "onRet
 }
 
 /** Whom the words find, the households in the order of their names. */
-function Found({ projectId, words, wedding }: FoundProps) {
+function Found({ projectId, words, wedding, door }: FoundProps) {
+  const { canMark: canCheckIn } = useCheckInPermissions(wedding);
   const { canChange } = useTravelPermissions(wedding);
   const guests = useGuests(
     { projectId, search: words, sort: "household", limit: FOUND_AT_ONCE },
@@ -62,7 +69,7 @@ function Found({ projectId, words, wedding }: FoundProps) {
     );
   }
   return (
-    <FoundList {...{ projectId, homes }} canMark={canChange}>
+    <FoundList {...{ projectId, homes, door, canCheckIn }} canMark={canChange}>
       <LoadMore
         hasMore={guests.hasMore}
         loading={guests.isLoadingMore}
@@ -74,8 +81,22 @@ function Found({ projectId, words, wedding }: FoundProps) {
   );
 }
 
-function Search({ projectId, wedding }: Omit<FoundProps, "words">) {
+/** The function whose guests come now, for whoever may check them in; read again and again while they do. */
+function useDoorNow({ projectId, wedding }: Pick<FoundProps, "projectId" | "wedding">) {
+  const now = useMinute();
+  const { canOpen } = useCheckInPermissions(wedding);
+  const functions = useCheckIns(projectId, { enabled: canOpen }).data?.functions ?? [];
+  const door = functionAtDoor(functions, now);
+  const isOn = canOpen && door !== undefined;
+  useCheckIns(projectId, {
+    ...{ enabled: canOpen, refetchInterval: isOn ? WHILE_THEY_COME_MS : undefined },
+  });
+  return { door: isOn ? door : undefined, now };
+}
+
+function Search({ projectId, wedding }: Pick<FoundProps, "projectId" | "wedding">) {
   const [words, setWords] = useState("");
+  const { door, now } = useDoorNow({ projectId, wedding });
   return (
     <Stack gap={4.5}>
       <SearchField
@@ -85,6 +106,7 @@ function Search({ projectId, wedding }: Omit<FoundProps, "words">) {
         onSearch={setWords}
         testID="find-guest-search"
       />
+      {door && words === "" ? <DoorCard entry={door} now={now} /> : null}
       {words === "" ? (
         <EmptyState
           icon="search"
@@ -93,7 +115,7 @@ function Search({ projectId, wedding }: Omit<FoundProps, "words">) {
           testID="find-guest-start"
         />
       ) : (
-        <Found {...{ projectId, words, wedding }} />
+        <Found {...{ projectId, words, wedding, door }} />
       )}
     </Stack>
   );

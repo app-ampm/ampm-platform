@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { MeResponse } from "@ampm/core";
 import { NavRail, Text, type NavRailItem } from "@ampm/ui";
 
-import { ADMIN_CONSOLE, type StaffArea, type StaffAreaKey } from "./staff-area-list";
+import { ADMIN_CONSOLE } from "./staff-area-list";
+import type { StaffArea, StaffAreaKey } from "./staff-area.types";
 import { hasAdminConsole, staffAreasFor } from "./staff-areas";
 import { activeStaffArea, activeStaffPage } from "./staff-routes";
 import { StaffRailPerson } from "./staff-rail-person";

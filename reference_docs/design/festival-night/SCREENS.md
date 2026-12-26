@@ -54,8 +54,8 @@ No API and no route yet, but where a note says so. Build these from the boards w
 | [App-Request](screens/pictures/App-Request.jpg) ([html](screens/html/App-Request.html))<br>[Portal-Request](screens/pictures/Portal-Request.jpg) ([html](screens/html/Portal-Request.html)) | CP-37 | `creative` | Built in Phase 2, 2d: /portal/wedding/requests/[requestId], `features/requests/request-screen.tsx`. What a change costs is on the request’s own page, not a column (3f): `features/wedding-requests/request-cost.tsx` |
 | [App-Menu](screens/pictures/App-Menu.jpg) ([html](screens/html/App-Menu.html))<br>[Portal-Menu](screens/pictures/Portal-Menu.jpg) ([html](screens/html/Portal-Menu.html)) | CP-34 | `menus-id` | Built (Phase 3, 4c, D-380): /portal/wedding/menus, `features/family-menus/family-menus.tsx`, and /portal/wedding/menus/[menuId], `features/family-menus/family-menu.tsx`; without the plate price, the tasting day and the counts of what guests eat, which stay with the team. The team's pages follow it (4b, D-379): /weddings/[projectId]/menus, `features/wedding-menus/wedding-menus.tsx`, and /weddings/[projectId]/menus/[menuId], `features/wedding-menus/menu-screen.tsx`. The mark for a dish that is not vegetarian is a triangle, where the board has a dot. |
 | [App-Guests](screens/pictures/App-Guests.jpg) ([html](screens/html/App-Guests.html))<br>[Portal-Guests](screens/pictures/Portal-Guests.jpg) ([html](screens/html/Portal-Guests.html)) | CP-31, CP-33 | `guests` | Built in Phase 3, 3d: /portal/wedding/guests, `features/family-guests/family-guests.tsx`. The households have a search and four replies to pick from, and open on their people (CP-32); on a phone they stand under the numbers |
-| [App-Offline](screens/pictures/App-Offline.jpg) ([html](screens/html/App-Offline.html)) | CP-20 | `offline-first` | The banner itself is `OfflineBanner`, restyled in step 2 |
-| [App-After](screens/pictures/App-After.jpg) ([html](screens/html/App-After.html))<br>[Portal-After](screens/pictures/Portal-After.jpg) ([html](screens/html/Portal-After.html)) | CP-40, CP-41 | `closure` |  |
+| [App-Offline](screens/pictures/App-Offline.jpg) ([html](screens/html/App-Offline.html)) | CP-20 | `offline-first` | Built (D-414, D-417): the strip and the team's page in `features/day-phone/`, the family's in `features/portal/wedding-without-signal.tsx`. The board's card of a waiting message is left out: a family's phone is there to read, and a message needs a signal |
+| [App-After](screens/pictures/App-After.jpg) ([html](screens/html/App-After.html))<br>[Portal-After](screens/pictures/Portal-After.jpg) ([html](screens/html/Portal-After.html)) | CP-40, CP-41 | `closure` | Built (Phase 4, 6d, D-428): the family's home from the start of closing, `features/after-wedding/after-home.tsx`. The desk rates with marigolds too, where its board has stars. "We archive and delete" is worded "you can't open your wedding here any more": nothing is deleted before AMPM says so. The hero of the desk leaves out how many guests came, which AMPM counts at the door only where it checks them in |
 
 ## Admin workspace: in the code today
 
@@ -77,7 +77,7 @@ No API and no route yet, but where a note says so. Build these from the boards w
 | [Admin-Forms](screens/pictures/Admin-Forms.jpg) ([html](screens/html/Admin-Forms.html)) | TW-99 | /hotels-admin/requests | `features/hotel-info-requests/info-requests-screen.tsx` | 8 |  |
 | [Admin-Import](screens/pictures/Admin-Import.jpg) ([html](screens/html/Admin-Import.html)) | TW-25 | /hotels-admin/import | `features/hotels-admin/hotel-import-screen.tsx` | 8 |  |
 | [Admin-Payments](screens/pictures/Admin-Payments.jpg) ([html](screens/html/Admin-Payments.html)) | TW-80 | /finance, /finance/reconciliation | `features/finance/finance-screen.tsx`<br>`features/finance/reconciliation-screen.tsx` | 9 | Subscription payments since Phase 1. What families owe and what AMPM owes hotels and vendors: Phase 2, 3d, /finance/weddings, `features/wedding-payments/owed-screen.tsx` |
-| [Admin-Reports](screens/pictures/Admin-Reports.jpg) ([html](screens/html/Admin-Reports.html)) | TW-83 | /finance/reports, /finance, /leads/funnel | `features/reports/reports-screen.tsx`, `report-screen.tsx`<br>`features/finance/finance-screen.tsx`<br>`features/sales/lead-funnel-screen.tsx` | 9 | The hub and six reports over weddings are Phase 2, 6c. “Download” is on each report |
+| [Admin-Reports](screens/pictures/Admin-Reports.jpg) ([html](screens/html/Admin-Reports.html)) | TW-83 | /finance/reports, /finance, /leads/funnel | `features/reports/reports-screen.tsx`, `report-screen.tsx`<br>`features/finance/finance-screen.tsx`<br>`features/sales/lead-funnel-screen.tsx` | 9 | The hub and six reports over weddings are Phase 2, 6c; how functions are run and what is still open are Phase 4, 7a (D-430). “Download” is on each report |
 | [Admin-People](screens/pictures/Admin-People.jpg) ([html](screens/html/Admin-People.html)) | TW-90 | /admin/users, /admin/users/[userId] | `features/admin/staff-users-screen.tsx`<br>`features/admin/staff-user-detail-screen.tsx` | 9 |  |
 | [Admin-Roles](screens/pictures/Admin-Roles.jpg) ([html](screens/html/Admin-Roles.html)) | TW-91 | /admin/roles | `features/admin/roles-screen.tsx` | 9 |  |
 | [Admin-Plans](screens/pictures/Admin-Plans.jpg) ([html](screens/html/Admin-Plans.html)) | TW-92 | /admin/plans | `features/plans-admin/plans-screen.tsx` | 9 |  |
@@ -123,12 +123,12 @@ No API and no route yet.
 | [Admin-GuestHelp](screens/pictures/Admin-GuestHelp.jpg) ([html](screens/html/Admin-GuestHelp.html)) | TW-57 | `rsvp` | Built in Phase 3, 2e: /guests/help, `features/guest-help/guest-help-screen.tsx`, and one request at /guests/help/[projectId]/[helpId]. "What guests ask for most", "Write one down" and the red age are left out (docs/wireframes.md TW-57). |
 | [Admin-Rooms](screens/pictures/Admin-Rooms.jpg) ([html](screens/html/Admin-Rooms.html)) | TW-55 | `rooms-travel` |  |
 | [Admin-Travel](screens/pictures/Admin-Travel.jpg) ([html](screens/html/Admin-Travel.html)) | TW-56 | `rooms-travel` |  |
-| [Admin-Production](screens/pictures/Admin-Production.jpg) ([html](screens/html/Admin-Production.html)) | TW-64 | `run-of-show` |  |
-| [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` |  |
-| [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` |  |
-| [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` |  |
-| [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` |  |
-| [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` |  |
+| [Admin-Production](screens/pictures/Admin-Production.jpg) ([html](screens/html/Admin-Production.html)) | TW-64 | `run-of-show` | Built in Phase 4, 1e: /weddings/[projectId]/production, `features/wedding-production/wedding-production-page.tsx`, on every screen; the timeline of tests is the order of the stage needs (D-406). |
+| [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` | Built in Phase 4, 2b: /weddings/[projectId]/run-of-show, `features/run-of-show/run-of-show-page.tsx` (D-408); "On the night" is the live view, 5b (D-420). |
+| [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: /weddings/[projectId]/readiness, `features/wedding-readiness/wedding-readiness-page.tsx`; AMPM's own list on /admin/reference-data, `features/admin/checklist-template-panel.tsx` (D-404). |
+| [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: /weddings/[projectId]/incidents, `features/incidents/incidents-page.tsx` (D-411). |
+| [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` | Built in Phase 4, 2d: /weddings/[projectId]/roster, `features/roster/roster-page.tsx` (D-410). |
+| [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` | Built in Phase 4, 6b and 6c: /weddings/[projectId]/closing, `features/closing/closing-page.tsx`, with the final account (D-426), the closing list and closing itself (D-427). |
 
 ## Team app: in the code today
 
@@ -140,7 +140,7 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | [Team-Inbox](screens/pictures/Team-Inbox.jpg) ([html](screens/html/Team-Inbox.html)) | TW-98 | /chat | `features/chat-console/chat-console-screen.tsx` | 7 |  |
 | [Team-Chat](screens/pictures/Team-Chat.jpg) ([html](screens/html/Team-Chat.html)) | TW-98 | /chat/[id] | `features/chat-console/chat-conversation-screen.tsx` | 7 |  |
 | [Team-Enquiry](screens/pictures/Team-Enquiry.jpg) ([html](screens/html/Team-Enquiry.html)) | TW-27 | /enquiries/[id] | `features/consultancy-admin/enquiry-detail-screen.tsx` | 7 |  |
-| [Team-More](screens/pictures/Team-More.jpg) ([html](screens/html/Team-More.html)) | — | /account | `features/account/account-screen.tsx` | 7 | The sync list waits for `offline-first` |
+| [Team-More](screens/pictures/Team-More.jpg) ([html](screens/html/Team-More.html)) | — | /account | `features/account/account-screen.tsx` | 7 | The list of what waits is `features/day-phone/sent-card.tsx` (D-414), on the phone app only |
 | [Team-Weddings](screens/pictures/Team-Weddings.jpg) ([html](screens/html/Team-Weddings.html)) | TW-30 | /weddings | `features/weddings/weddings-list-screen.tsx` | Phase 2, 1b |  |
 | [Team-Wedding](screens/pictures/Team-Wedding.jpg) ([html](screens/html/Team-Wedding.html)) | TW-32 | /weddings/[projectId] | `features/weddings/wedding-screen.tsx` | Phase 2, 1b | As Admin-Wedding |
 
@@ -149,14 +149,14 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
 | [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, as Admin-Tasks. Ticking with no signal waits for Phase 4; `/field-notes` is the trial of it |
-| [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` | Built in Phase 3, 6f: /guests/find, with their room, their journey and their food. Checking in at a function, the code and working with no signal wait for Phase 4 |
-| [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` | Built in Phase 3, 6e: /guests/arrivals, with the cars beside the list. Working with no signal waits for Phase 4 |
-| [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |
-| [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` |  |
-| [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` |  |
-| [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` |  |
-| [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` |  |
-| [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` |  |
+| [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` | Built in Phase 3, 6f: /guests/find, with their room, their journey and their food. Phase 4, 5d (D-422): on a function's day it checks them in, with the page /weddings/[projectId]/check-in, `features/check-ins/check-in-page.tsx`; without a signal too, and with no code to scan |
+| [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` | Built in Phase 3, 6e: /guests/arrivals, with the cars beside the list. Checking into the hotel from it: Phase 4, 5e. /guests/departures (6a, D-424) and /weddings/[projectId]/lost-and-found (6a, D-425) have no board and follow this page and the incidents. Working with no signal waits for Phase 4 |
+| [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` | Built in Phase 4, 5c: the cards of the weddings that are on today, first on /home, `features/dashboard/weddings-today.tsx` (D-421). |
+| [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` | Built in Phase 4, 5b: over the sheet of /weddings/[projectId]/run-of-show while its function goes on, `features/run-of-show/live-panel.tsx` (D-420). |
+| [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` | The same page on a phone, without "Call hotel" (D-404). |
+| [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: `features/wedding-readiness/ask-exception-sheet.tsx` and `answer-exception-sheet.tsx`. |
+| [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: a sheet on the wedding’s incidents, `features/incidents/report-sheet.tsx` (D-411). Its photo is added on the incident once it is reported, so that the sheet stays short (4e, D-416); that it waits without a signal is said by the strip over every page (4c). |
+| [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` | Built in Phase 4, 5c: /weddings/[projectId]/today, `features/day-console/day-console-page.tsx` (D-421). |
 
 ## Guest RSVP: waits for its module
 

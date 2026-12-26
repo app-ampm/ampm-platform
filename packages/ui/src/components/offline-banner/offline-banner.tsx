@@ -5,7 +5,7 @@ import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { TextAction } from "../callout/text-action";
-import { Icon } from "../icon";
+import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import { offlineBannerStyles } from "./offline-banner.styles";
 
@@ -15,6 +15,8 @@ export interface OfflineBannerProps extends ViewProps {
   readonly title?: string | undefined;
   /** The second line; defaults to what happens to queued (or future) changes. Empty, there is only one. */
   readonly description?: string | undefined;
+  /** No signal, unless it tells of something else that waits. */
+  readonly icon?: IconName | undefined;
   /** Adds a retry action at the end of the pill. */
   readonly onRetry?: (() => void) | undefined;
   readonly retryLabel?: string | undefined;
@@ -66,6 +68,7 @@ export function OfflineBanner({
   queuedCount = 0,
   title = uiCopy.offlineBanner.title,
   description,
+  icon = "wifi-off",
   onRetry,
   retryLabel = uiCopy.retry,
   className,
@@ -82,7 +85,7 @@ export function OfflineBanner({
   );
   return (
     <View {...politeLiveRegion()} className={cn(offlineBannerStyles, className)} {...rest}>
-      <Icon name="wifi-off" />
+      <Icon name={icon} />
       <BannerText title={title} queued={queued} description={body} />
       {onRetry ? <TextAction label={retryLabel} onPress={onRetry} className="self-center" /> : null}
     </View>

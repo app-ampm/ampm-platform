@@ -2,7 +2,6 @@ import { formatConfigScalar, prettifyIdentifier, type ConfigEntry } from "./conf
 import { FORM_RULES } from "./rules.form-words";
 import { asRecord } from "./rules.values";
 import {
-  GUEST_RULES,
   HOTEL_RULES,
   MESSAGE_RULES,
   SERVER_RULES,
@@ -12,6 +11,7 @@ import {
   type RuleGroupKey,
   type RuleWords,
 } from "./rules.words";
+import { DAY_RULES, GUEST_RULES } from "./rules-guests.words";
 import { KEEPING_RULES } from "./rules-keeping.words";
 import { MONEY_RULES } from "./rules-money.words";
 
@@ -35,6 +35,7 @@ const RULES: readonly RuleWords[] = [
   ...HOTEL_RULES,
   ...VENDOR_RULES,
   ...GUEST_RULES,
+  ...DAY_RULES,
   ...SIGN_IN_RULES,
   ...MESSAGE_RULES,
   ...KEEPING_RULES,
@@ -47,6 +48,7 @@ const GROUP_TITLE: Readonly<Record<RuleGroupKey, string>> = {
   hotels: "Hotels",
   vendors: "Vendors",
   guests: "Guests",
+  day: "The wedding day",
   "signing-in": "Signing in",
   messages: "Messages and chat",
   keeping: "How long we keep details",
@@ -99,6 +101,7 @@ export function ruleGroups(entries: readonly ConfigEntry[]): RuleGroup[] {
     "hotels",
     "vendors",
     "guests",
+    "day",
     "signing-in",
     "messages",
     "keeping",

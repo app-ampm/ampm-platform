@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { nightsOf } from "../room-nights";
-import { cursorQuery, optionalText, page, storableText, uuid } from "./common";
+import { cursorQuery, isoDateTime, optionalText, page, storableText, uuid } from "./common";
 import { guestAgeBand } from "./guests";
 import { ROOM_NIGHTS_MOST, roomKind } from "./room-blocks";
 
@@ -12,7 +12,8 @@ import { ROOM_NIGHTS_MOST, roomKind } from "./room-blocks";
 
 /**
  * Where a room stands (permission-matrix §7): proposed by whoever put people in it, confirmed by the hospitality team.
- * `requested`, `checked_in` and `checked_out` are for the wedding's own days (phase 4). Keep in step with policy.
+ * On its own days it is `checked_in` and `checked_out` at the hotel's desk (D-423); nothing makes one `requested` yet.
+ * Keep in step with policy.
  */
 export const roomAllocationStatus = z.enum([
   "requested",
@@ -29,7 +30,7 @@ export const ROOMS_ADDED_MOST = 100;
 export const PEOPLE_IN_ROOM_MOST = 12;
 export const EXTRA_BEDS_MOST = 4;
 const PLACE_MAX = 60;
-const NUMBER_MAX = 20;
+export const ROOM_NUMBER_MAX = 20;
 const KEPT_FOR_MAX = 100;
 const NOTES_MAX = 1000;
 const WISHES_MAX = 500;
@@ -84,6 +85,9 @@ export const roomOnBoard = z
     keptFor: z.string().nullable(),
     notes: z.string().nullable(),
     status: roomAllocationStatus,
+    /** Since when its guests are there, and when they left; each left out until it happened. */
+    checkedInAt: isoDateTime.optional(),
+    checkedOutAt: isoDateTime.optional(),
     /** The one the room is booked under first. */
     people: z.array(roomPerson),
   })
@@ -148,7 +152,7 @@ const roomFields = z
   })
   .strict();
 
-const roomNumber = optionalText(NUMBER_MAX);
+export const roomNumber = optionalText(ROOM_NUMBER_MAX);
 
 /** One room for each number; null is a room whose number the hotel has not given yet. */
 export const roomsAddRequest = roomFields

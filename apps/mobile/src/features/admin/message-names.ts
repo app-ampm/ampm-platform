@@ -5,7 +5,8 @@
  */
 
 import { GUEST_MESSAGES } from "./guest-message-names";
-import { WEDDING_MESSAGES, type MessageMeta } from "./wedding-message-names";
+import type { MessageMeta } from "./message-meta";
+import { WEDDING_MESSAGES } from "./wedding-message-names";
 
 /** The groups the page sorts the messages into, in the order it shows them. */
 export const MESSAGE_AREAS = [

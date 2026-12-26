@@ -7,6 +7,7 @@ import { Columns, QueryErrorState, Screen, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { ChecklistTemplatePanel } from "./checklist-template-panel";
 import { FunctionTypesPanel } from "./function-types-panel";
 import { LeadSourcesPanel } from "./lead-sources-panel";
 import { QuestionnairePanel } from "./questionnaire-panel";
@@ -45,6 +46,7 @@ function ListsBody({ data, canEdit }: ListsBodyProps) {
         <ServiceTypesPanel services={data.data.serviceTypes} canEdit={canEdit} />
       </Columns>
       <FunctionTypesPanel canEdit={canEdit} />
+      <ChecklistTemplatePanel canEdit={canEdit} />
       <QuestionnairePanel canEdit={canEdit} />
     </Stack>
   );
@@ -57,7 +59,8 @@ export interface ReferenceDataScreenProps {
 
 /**
  * The lists people pick from (Admin-Lists, TW-93, D-237): how leads find AMPM, the services it offers and
- * which of them cost extra, the kinds of function a wedding has, and what Sales asks a new lead. The server is the gate:
+ * which of them cost extra, the kinds of function a wedding has, the checks before
+ * each, and what Sales asks a new lead. The server is the gate:
  * `admin.configurations.read` (Super Admin, Finance) to read, the Super Admin to change anything.
  *
  *   <ReferenceDataScreen tabBar={<AppTabBar />} />

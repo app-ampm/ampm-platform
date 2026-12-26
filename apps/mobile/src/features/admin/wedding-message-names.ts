@@ -1,10 +1,7 @@
-/* What each message about a wedding is called, and when it goes out (Admin-Messages). No fetching. */
+import type { MessageMeta } from "./message-meta";
+import { WEDDING_DAY_MESSAGES } from "./wedding-day-message-names";
 
-/** A message's name on the page, and what sends it. */
-export interface MessageMeta {
-  readonly name: string;
-  readonly when: string;
-}
+/* What each message about a wedding is called, and when it goes out (Admin-Messages). No fetching. */
 
 export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "wedding.team_joined": {
@@ -30,6 +27,22 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "wedding.resumed": {
     name: "Wedding under way again",
     when: "When a wedding on hold starts again",
+  },
+  "wedding.photos_shared": {
+    name: "Wedding photos ready",
+    when: "When you first put in the link to a wedding’s photos, to its family",
+  },
+  "wedding.closed": {
+    name: "Wedding closed",
+    when: "When a client’s wedding is closed. It asks them how it was",
+  },
+  "wedding.reading_ends": {
+    name: "Last days to read the wedding",
+    when: "Once to a closed wedding’s family, some days before they can’t open it any more",
+  },
+  "wedding.reading_again": {
+    name: "Wedding open to its family again",
+    when: "When you let a closed wedding’s family read it again",
   },
   "wedding.planning_started.team": {
     name: "Planning started, to the team",
@@ -240,4 +253,5 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Milestone paid, to the team",
     when: "When a family has paid all of a milestone, to whoever runs the wedding",
   },
+  ...WEDDING_DAY_MESSAGES,
 };

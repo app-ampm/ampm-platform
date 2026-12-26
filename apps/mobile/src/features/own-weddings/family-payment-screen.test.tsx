@@ -1,3 +1,4 @@
+import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 
 import type { FamilyMilestone, MeResponse } from "@ampm/core";
@@ -6,7 +7,7 @@ import { setAccessToken } from "@/lib/session";
 
 import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { jsonResponse, ME_LOCKED, ME_SUBSCRIBER, portalApi } from "../portal/portal.fixtures";
 import type * as RouterStub from "../portal/portal.test-router";
 import { WeddingPaymentScreen } from "../portal/wedding-payment-screen";
@@ -116,6 +117,14 @@ describe("one payment for their wedding", () => {
     expect(await screen.findByText("Not known yet")).toBeOnTheScreen();
     expect(screen.queryByTestId("payment-invoice")).toBeNull();
     expect(screen.queryByTestId("payment-receipts")).toBeNull();
+  });
+
+  it("isn't said to be paid without a signal (D-417)", async () => {
+    await show(TO_PAY);
+    expect(await screen.findByRole("button", { name: "I’ve paid" })).toBeEnabled();
+    await act(async () => onlineManager.setOnline(false));
+    expect(screen.getByRole("button", { name: "Saying it’s paid needs a signal" })).toBeDisabled();
+    await act(async () => onlineManager.setOnline(true));
   });
 
   it("thanks them once it is paid, and tells them no more how to pay", async () => {

@@ -51,11 +51,19 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 
 ## Wedding-day mode
 
-While a project is live the app exposes `ampm_wedding_live == 1`, and the `Wedding*` rules re-check the
-same signals at the tighter thresholds above. They are gated on the flag, so they stay silent whenever it
-is 0 or absent. The app exposes the flag from the same configuration the deploy freeze reads (infra rule:
-production forward-deploys are refused while a wedding is live). Until the app exposes the
-ampm_wedding_live flag, which comes with live weddings, the wedding-day rules simply never fire.
+While one of AMPM's weddings is live, from its first function until somebody starts closing it (D-431), the
+app exposes `ampm_wedding_live 1`, and the `Wedding*` rules re-check the same signals at the tighter
+thresholds above. A demo's wedding never counts. The rules are gated on the flag, so they stay silent
+whenever it is 0 or absent. The freeze on updates asks the database the same question
+(`deploy/wedding-freeze.sh`).
+
+Where Prometheus does not run, as on the shared box today, the worker's own disk check does the same
+(`system.disk_check`): while a wedding is live it warns at twice the usual level, and again after three hours
+instead of a day.
+
+**Who is on call.** Before each wedding the Project Manager is told the name and number of AMPM's technical
+contact, who gets these alerts, and writes them on the page for the folder
+([wedding-day-on-paper.md](../../docs/wedding-day-on-paper.md)).
 
 A `Wedding*` alert means a project is live **and** a tightened threshold was crossed — treat it as urgent
 and act before the event. Follow the matching normal-mode section below (disk, memory, backup, WAL, cert)

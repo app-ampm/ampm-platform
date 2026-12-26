@@ -14,6 +14,8 @@ export interface FactRow {
   readonly isCopied?: boolean | undefined;
   /** At the end of the row: a chip, a link. */
   readonly trailing?: ReactNode;
+  /** Under the fact: what may be done about it. */
+  readonly below?: ReactNode;
 }
 
 export interface FactRowsProps {
@@ -31,42 +33,42 @@ interface FactLineProps {
 }
 
 function FactLine({ item, isFirst, isStacked }: FactLineProps) {
-  const { label, value, detail, isCopied, trailing } = item;
+  const { label, value, detail, isCopied, trailing, below } = item;
   return (
     <View
       role="listitem"
-      className={cn(
-        "flex-row items-center gap-3 py-2.5",
-        isFirst ? "pt-0.5" : "border-t border-subtle",
-      )}
+      className={cn("gap-2 py-2.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
       testID={`fact-${item.key}`}
     >
-      <View
-        accessible
-        accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
-          .filter(Boolean)
-          .join(", ")}
-        className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-3.5")}
-      >
-        <Text
-          weight="semibold"
-          tone="muted"
-          className={cn("text-md", isStacked ? "" : "w-24 shrink-0 md:w-28")}
+      <View className="flex-row items-center gap-3">
+        <View
+          accessible
+          accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
+            .filter(Boolean)
+            .join(", ")}
+          className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-3.5")}
         >
-          {label}
-        </Text>
-        <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
-          <Text weight="bold" selectable={isCopied}>
-            {value ?? "—"}
+          <Text
+            weight="semibold"
+            tone="muted"
+            className={cn("text-md", isStacked ? "" : "w-24 shrink-0 md:w-28")}
+          >
+            {label}
           </Text>
-          {detail ? (
-            <Text tone="muted" className="text-md">
-              {detail}
+          <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
+            <Text weight="bold" selectable={isCopied}>
+              {value ?? "—"}
             </Text>
-          ) : null}
+            {detail ? (
+              <Text tone="muted" className="text-md">
+                {detail}
+              </Text>
+            ) : null}
+          </View>
         </View>
+        {trailing}
       </View>
-      {trailing}
+      {below}
     </View>
   );
 }

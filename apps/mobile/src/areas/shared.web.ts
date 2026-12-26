@@ -15,7 +15,6 @@ export const AccountScreen = account.screen("AccountScreen");
 export const NotificationPreferencesScreen = account.screen("NotificationPreferencesScreen");
 export const NotificationsScreen = account.screen("NotificationsScreen");
 
-export const FieldNotesScreen = trials.screen("FieldNotesScreen");
 export const Gallery = trials.screen("Gallery");
 
 export const ActivateScreen = waysIn.screen("ActivateScreen");

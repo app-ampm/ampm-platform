@@ -20,6 +20,7 @@ import { FunctionTypesService } from "./function-types.service.js";
 import { ProgrammeFilesController } from "./programme-files/programme-files.controller.js";
 import { ProgrammeFiles } from "./programme-files/programme-files.service.js";
 import { WeddingFunctionsController } from "./wedding-functions.controller.js";
+import { StandingFunctions } from "./standing-functions.service.js";
 import { WeddingFunctionsRepository } from "./wedding-functions.repository.js";
 import { WeddingFunctionsService } from "./wedding-functions.service.js";
 
@@ -52,8 +53,15 @@ import { WeddingFunctionsService } from "./wedding-functions.service.js";
     ClientFunctionsService,
     ProgrammeFiles,
     FunctionDays,
+    StandingFunctions,
   ],
   // The team's calendar shows them day by day (D-341).
-  exports: [WeddingFunctionsRepository, FunctionDays],
+  // What is laid out for the day stands on them, and a cue may come from the programme (phase 4).
+  exports: [
+    WeddingFunctionsRepository,
+    FunctionDays,
+    StandingFunctions,
+    FunctionProgrammeRepository,
+  ],
 })
 export class FunctionsModule {}

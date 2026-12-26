@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { formatDay, journeyWithCity } from "@ampm/core";
+import { formatDay, indiaDay, journeyWithCity } from "@ampm/core";
 
 import {
   type GuestErasure,
@@ -10,7 +10,7 @@ import {
 } from "../../common/guest-record.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { clockTime, isoDay } from "../../db/stored-times.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { GuestDeparture, Prisma } from "../../generated/prisma/client.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -59,10 +59,20 @@ const rideLine = ({ direction, transferDate, transferTime }: Ride): HeldFact => 
   value: direction === "arrival" ? "Meets you" : "Takes you",
 });
 
+const departureLine = ({
+  outcome,
+  notedAt,
+}: Pick<GuestDeparture, "outcome" | "notedAt">): HeldFact => ({
+  label: "Going home",
+  value: `Our team wrote on ${formatDay(indiaDay(notedAt))} that you ${LEFT_WORDS[outcome]}`,
+});
+
+const LEFT_WORDS = { left: "left", never_came: "did not come" } as const;
+
 /**
- * How a guest travels (D-394): `travel_segments`, `travel_segment_guests` and `transfer_passengers`. Whoever is erased is
- * on no journey and in no car any more; a journey nobody is left on goes, with its number, its places and what was
- * noted.
+ * How a guest travels (D-394): `travel_segments`, `travel_segment_guests`, `transfer_passengers` and `guest_departures`.
+ * Whoever is erased is on no journey and in no car any more, and left at no time; a journey nobody is left on goes, with
+ * its number, its places and what was noted.
  */
 @Injectable()
 export class TravelRecord extends GuestRecord {
@@ -71,7 +81,7 @@ export class TravelRecord extends GuestRecord {
   }
 
   async held({ projectId, guestId }: HeldGuest): Promise<Held> {
-    const [journeys, rides] = await Promise.all([
+    const [journeys, rides, departures] = await Promise.all([
       this.prisma.travelSegmentGuest.findMany({
         where: { projectId, guestId, deletedAt: null, segment: { deletedAt: null } },
         orderBy: { segment: { travelDate: "asc" } },
@@ -82,10 +92,15 @@ export class TravelRecord extends GuestRecord {
         orderBy: { ride: { transferDate: "asc" } },
         select: { ride: { select: RIDE } },
       }),
+      this.prisma.guestDeparture.findMany({
+        where: { projectId, guestId, deletedAt: null },
+        select: { outcome: true, notedAt: true },
+      }),
     ]);
     const facts = [
       ...journeys.map(({ segment }) => journeyLine(segment)),
       ...rides.map(({ ride }) => rideLine(ride)),
+      ...departures.map(departureLine),
     ];
     return { parts: [{ title: "How you travel", facts }] };
   }
@@ -98,6 +113,7 @@ export class TravelRecord extends GuestRecord {
     });
     await tx.travelSegmentGuest.deleteMany({ where: theirs });
     await tx.transferPassenger.deleteMany({ where: theirs });
+    await tx.guestDeparture.deleteMany({ where: theirs });
     const left = on.map(({ travelSegmentId }) => travelSegmentId);
     await tx.travelSegment.updateMany({
       where: { projectId, id: { in: left }, travellers: { none: {} } },

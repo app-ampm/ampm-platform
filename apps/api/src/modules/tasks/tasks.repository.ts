@@ -222,6 +222,14 @@ export class TasksRepository {
     return tx.task.findFirst({ where: { AND: [scope, { id }] }, select: TASK_SELECT });
   }
 
+  /** What these are called; one that is gone isn't there. */
+  titles(projectId: string, ids: readonly string[]): Promise<{ id: string; title: string }[]> {
+    return this.prisma.task.findMany({
+      where: { id: { in: [...ids] }, projectId, deletedAt: null },
+      select: { id: true, title: true },
+    });
+  }
+
   /** Holds a task still until the transaction ends, so two changes of it follow one another. */
   async lock(id: string, tx: Prisma.TransactionClient): Promise<void> {
     await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${id}::uuid FOR UPDATE`;

@@ -11,6 +11,7 @@ import {
   indiaDate,
   indiaMidnight,
   indiaMoment,
+  indiaClock,
   indiaDay,
   passedWeddingDate,
   relativeDay,
@@ -138,6 +139,13 @@ describe("time zones", () => {
         "31 Jan – 2 Feb 2027",
       );
     }
+  });
+});
+
+describe("indiaClock", () => {
+  it("reads India's clock past midnight and into the half hour", () => {
+    expect(indiaClock("2027-02-13T14:00:00.000Z")).toBe("19:30");
+    expect(indiaClock(new Date("2027-02-13T18:45:00.000Z"))).toBe("00:15");
   });
 });
 

@@ -1,5 +1,3 @@
-import { randomInt } from "node:crypto";
-
 import { Inject, Injectable } from "@nestjs/common";
 import {
   errors,
@@ -7,12 +5,12 @@ import {
   HOTEL_FORM_ERRORS,
   HOTEL_FORM_NOTICE_VERSION,
   maskPhone,
-  uuidv7,
   type HotelFormCodeDelivery,
   type HotelFormCodeIssued,
   type HotelFormCodeRequest,
 } from "@ampm/core";
 
+import { newId } from "../../../db/new-id.js";
 import {
   BOT_CHECK_ADAPTER,
   type BotCheckAdapter,
@@ -59,9 +57,6 @@ interface Issue {
   readonly code: string;
   readonly challengeId: string;
 }
-
-/** A byte from the CSPRNG for a challenge's UUID v7, as the core helper takes randomness. */
-const cryptoByte = (): number => randomInt(256) / 256;
 
 /**
  * Issues hotel form codes (D-189 §2 to §4). In order: the link must be open to the form (the gate: mode
@@ -112,7 +107,7 @@ export class HotelFormCodeIssuer {
       destinationHash,
       delivery,
       code: generateOneTimeCode(),
-      challengeId: uuidv7(now.getTime(), cryptoByte),
+      challengeId: newId(now.getTime()),
     };
     await this.store(issue, now);
     if (delivery === "sms") await this.send(issue, now);

@@ -232,10 +232,11 @@ export const STAFF_ROWS_5_1_TO_5_7: readonly GoldenRow[] = [
     PM: assigned("CRU"),
     CD: assigned("RU"),
     VC: assigned("RU"),
-    RG: assigned("R"),
+    // Ritu of the RSVP team sends the headcount, so she ticks it (D-401).
+    RG: assigned("RU"),
     HL: assigned("CRU"),
   }),
-  // PM: "request only" (Q10): asking is not a grant.
+  // "request only" (Q10): whoever works on the checks asks, which is no grant (D-402).
   row(213, "5.6", "Readiness exceptions (Q10: Eva's authorised personnel only)", { SA: "A" }),
   row(214, "5.6", "Function status (planned, confirmed, cancelled)", {
     SA: "U",

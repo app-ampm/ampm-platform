@@ -1,8 +1,13 @@
 import {
   marginPercent,
+  type AccountLeft,
   type AnswerReportRow,
   type BudgetReport,
   type BudgetReportRow,
+  type ClosingReport,
+  type ClosingReportRow,
+  type FunctionReport,
+  type FunctionReportRow,
   type GuestReportRow,
   type HotelRequestReportRow,
   type MarginReport,
@@ -172,6 +177,72 @@ export const REQUEST_ROW: HotelRequestReportRow = {
   steps: { total: 0, done: 0, late: 0 },
 };
 
+/** To come: two checks of twelve are open, and its sheet was changed after the crew had it. */
+export const FUNCTION_ROW: FunctionReportRow = {
+  id: id("0031"),
+  wedding: { id: WEDDING_ID, name: "Ananya & Kabir" },
+  name: "Sangeet",
+  date: "2027-02-13",
+  startTime: "19:30",
+  endTime: "23:30",
+  readiness: "blocked",
+  checks: { total: 12, met: 10, stuck: 1 },
+  cues: { total: 14, done: 0, skipped: 0 },
+  sent: { version: 3, at: "2027-02-10T06:30:00.000Z", isBehind: true },
+  minutesLate: null,
+};
+export const FUNCTIONS: FunctionReport["summary"] = {
+  functions: 6,
+  toCome: 5,
+  ready: 2,
+  stuck: 1,
+  unsent: 3,
+  begun: 1,
+  late: 1,
+};
+
+export const CLOSING_ROW: ClosingReportRow = {
+  wedding: { ...REPORTED, status: "closure" },
+  lead: "Priya Manager",
+  lateTasks: 2,
+  incidents: { open: 1, serious: 1, fixed: 3 },
+  closing: { left: 4, closedOn: null },
+  account: "reconciled",
+};
+export const CLOSING: ClosingReport["summary"] = {
+  weddings: 5,
+  withOpen: 2,
+  lateTasks: 3,
+  openIncidents: 1,
+  seriousIncidents: 1,
+  closing: 1,
+  accountsToApprove: 1,
+};
+
+/** What a wedding was billed for, what it cost, and what that leaves: Finance's and the Super Admin's alone. */
+export const LEFT: AccountLeft = {
+  billed: rupees(4_000_000),
+  cost: rupees(3_356_000),
+  margin: rupees(644_000),
+  marginPercent: marginPercent(rupees(4_000_000), rupees(3_356_000)),
+};
+
+/** The answer to a Project Manager holds no such field; the one to Finance and the Super Admin does. */
+const closingPage = (me: MeResponse): Route => {
+  const other = {
+    ...CLOSING_ROW,
+    wedding: OTHER_REPORTED,
+    closing: null,
+    account: "draft",
+  } as const;
+  if (!me.roles.some((role) => role === "SA" || role === "FA"))
+    return page(CLOSING, [CLOSING_ROW, other]);
+  return page({ ...CLOSING, left: LEFT }, [
+    { ...CLOSING_ROW, left: LEFT },
+    { ...other, left: null },
+  ]);
+};
+
 const REPORTS = "/projects-admin/reports";
 const page =
   (summary: unknown, items: readonly unknown[]): Route =>
@@ -193,6 +264,8 @@ export const reportsApi = (me: MeResponse, routes: Readonly<Record<string, Route
       { vendors: 5, chosen: 3, signed: 2, withLate: 1, latePayments: 1 },
       [VENDOR_ROW],
     ),
+    [`${REPORTS}/functions`]: page(FUNCTIONS, [FUNCTION_ROW]),
+    [`${REPORTS}/closing`]: closingPage(me),
     [`${REPORTS}/hotel-requests`]: page(
       { requests: 8, visited: 4, offered: 3, accepted: 2, booked: 2, usualHoursToReply: 5 },
       [REQUEST_ROW],

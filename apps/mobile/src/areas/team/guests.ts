@@ -2,6 +2,7 @@
 import "./base";
 
 export { ArrivalsScreen } from "@/features/arrivals/arrivals-screen";
+export { DeparturesScreen } from "@/features/departures/departures-screen";
 export { FindGuestScreen } from "@/features/find-guest/find-guest-screen";
 export { GuestHelpItemScreen } from "@/features/guest-help/guest-help-item-screen";
 export { GuestHelpScreen } from "@/features/guest-help/guest-help-screen";

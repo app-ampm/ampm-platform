@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { errors, indiaDay, uuidv7 } from "@ampm/core";
+import { errors, indiaDay } from "@ampm/core";
 
+import { newId } from "../../../db/new-id.js";
 import { isoDay, storedDay } from "../../../db/stored-times.js";
 import { ENV, type Env } from "../../../env.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -61,7 +62,7 @@ export class GuestLinkMaker {
     { projectId, target, lastDay }: LinkToMake,
     { actorId, tx }: Pick<MakingLinks, "actorId" | "tx">,
   ): Promise<GuestLinkRow> {
-    const id = uuidv7();
+    const id = newId();
     const tokenHash = hashGuestLink(guestLinkSecret(id, this.keys.guestLinks));
     const day = lastDay === null ? null : storedDay(lastDay);
     const row = await this.links.create(

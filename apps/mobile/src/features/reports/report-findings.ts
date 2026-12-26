@@ -12,6 +12,8 @@ import {
   type VendorReport,
 } from "@ampm/core";
 
+import { counted, isAre, sentences, someOf } from "./finding-words";
+
 /*
  * What a report's numbers say (Admin-Reports, D-342): each card and each page is titled with its finding, and a note
  * under the bars says the rest. None is asked for while a report has nothing in it. No React, no fetching.
@@ -24,18 +26,6 @@ type Budgets = BudgetReport["summary"];
 type Margins = MarginReport["summary"];
 type Vendors = VendorReport["summary"];
 type HotelRequests = HotelRequestReport["summary"];
-
-const isAre = (count: number): string => (count === 1 ? "is" : "are");
-const counted = (count: number, one: string, many: string): string =>
-  `${countWord(count)} ${count === 1 ? one : many}`;
-/** "two of five weddings", "both weddings", "the wedding". */
-function someOf(part: number, whole: number, one: string, many: string): string {
-  if (whole === 1) return `the ${one}`;
-  if (part === whole) return whole === 2 ? `both ${many}` : `all ${countWord(whole)} ${many}`;
-  return `${countWord(part)} of ${countWord(whole)} ${many}`;
-}
-const sentences = (...said: readonly (string | null)[]): string | null =>
-  said.filter((each) => each !== null).join(" ") || null;
 
 /**
  * @example

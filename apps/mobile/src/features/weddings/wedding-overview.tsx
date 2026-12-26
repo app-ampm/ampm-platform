@@ -7,8 +7,10 @@ import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
 import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { NeedsSignal } from "@/features/day-phone/needs-signal";
 import { OpenGuestsButton } from "@/features/guests/open-guests-button";
 import { useHeadcountFact } from "@/features/guests/use-headcount-fact";
+import { ClashesPanel } from "@/features/phone-clashes/clashes-panel";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
@@ -19,6 +21,7 @@ import { WeddingDays } from "@/features/wedding-functions/wedding-days";
 import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { areDatesOpen } from "./dates-open";
 import { stillToSettle, type StillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
@@ -100,7 +103,7 @@ function Facts({ wedding }: WeddingProps) {
       key: "dates",
       label: "Dates",
       value: weddingDays(wedding),
-      detail: wedding.datesTentative ? "Not fixed yet" : undefined,
+      detail: areDatesOpen(wedding) ? "Not fixed yet" : undefined,
     },
     { key: "place", label: "Place", value: wedding.destination?.name ?? null },
     { key: "hotel", label: "Hotel", value: wedding.primaryHotel?.name ?? null },
@@ -152,8 +155,8 @@ function OtherPages({ wedding }: WeddingProps) {
 
 /**
  * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
- * what is with the family, the way to its other pages on a phone, what is late, the large changes somebody has still to
- * look at, its days with their functions, the wedding's facts, what is next to do, its money, its hotel enquiries and
+ * what is with the family, the way to its other pages on a phone, what is late, what phones sent that wasn't taken, the
+ * large changes somebody has still to look at, its days with their functions, the wedding's facts, what is next to do, its money, its hotel enquiries and
  * the team's notes. Its guests are a list of their own, one press away.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
@@ -166,6 +169,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
       <WithFamilyBand wedding={wedding} onMove={onMove} />
       <OtherPages wedding={wedding} />
       <WeddingLatePanel wedding={wedding} />
+      <ClashesPanel wedding={wedding} />
       <ChangesPanel wedding={wedding} />
       <WeddingDays wedding={wedding} />
       <Columns ratios={[1, 1]} gap={4.5} align="start">
@@ -179,6 +183,9 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
           <Notes wedding={wedding} />
         </Stack>
       </Columns>
+      <NeedsSignal>
+        What is late, the money, the hotel enquiries and the family’s answers need a signal.
+      </NeedsSignal>
     </Stack>
   );
 }

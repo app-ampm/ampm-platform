@@ -9,12 +9,25 @@ export type WeddingMoveNotice =
   | "wedding.approvals_started"
   | "wedding.getting_ready"
   | "wedding.on_hold"
-  | "wedding.resumed";
+  | "wedding.resumed"
+  | "wedding.ready"
+  | "wedding.live"
+  | "wedding.not_ready"
+  | "wedding.not_live"
+  | "wedding.closing"
+  | "wedding.closed"
+  | "wedding.reopened";
 
 /** Moves the family hears nothing of: what is asked of them comes as its own request (D-317). */
 const TEAM_ALONE: ReadonlySet<WeddingMoveNotice> = new Set([
   "wedding.approvals_started",
   "wedding.getting_ready",
+  "wedding.ready",
+  "wedding.live",
+  "wedding.not_ready",
+  "wedding.not_live",
+  "wedding.closing",
+  "wedding.reopened",
 ]);
 
 const FAILURE = "projects.wedding.notice_failed";

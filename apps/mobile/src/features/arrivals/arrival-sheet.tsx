@@ -1,14 +1,16 @@
-import { journeyWithCity, lateWords, stillTravelling } from "@ampm/core";
+import { journeyWithCity, lateWords, stillTravelling, type RoomOnBoard } from "@ampm/core";
 import { Button, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
-import { RingButton } from "@/features/guest-calls/ring-button";
+import { RingButton } from "@/components/ring-button";
+import { carFacts } from "@/features/cars/car-facts";
 import { householdHref } from "@/features/guests/guests.format";
+import { useDeskRooms, type DeskParty } from "@/features/rooming/use-desk-rooms";
 import { expectedWords, isLateNews, timeWords, travelHref } from "@/features/travel/travel.format";
 import { useLast } from "@/features/weddings/use-last";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { carFault, hereSince, roomWords } from "./arrivals.format";
+import { hereSince, roomWords } from "./arrivals.format";
 import type { Arriving } from "./arriving";
 import { useMarkHere } from "./use-mark-here";
 
@@ -47,35 +49,6 @@ function roomFacts({ home }: Arriving): readonly FactRow[] {
   }));
 }
 
-/** Each car that meets them, with its driver's number. */
-function carFacts(arriving: Arriving): readonly FactRow[] {
-  const { cars, journey } = arriving;
-  if (!cars) return [];
-  if (cars.rides.length === 0) {
-    return [{ key: "car", label: "Car", value: carFault(arriving) ?? "No car asked for" }];
-  }
-  return cars.rides.map(({ car, ride }) => ({
-    key: `car-${ride.id}`,
-    label: "Car",
-    value: car.name,
-    detail: [
-      `There at ${ride.time}`,
-      [car.driverName, car.registration].filter(Boolean).join(", "),
-      cars.isAmiss && journey.arrivedAt === null && "Look at this car again",
-    ]
-      .filter(Boolean)
-      .join(". "),
-    trailing: (
-      <RingButton
-        name={car.driverName ?? `the driver of ${car.name}`}
-        phone={car.driverPhone}
-        isSign
-        testID={`arrival-driver-${ride.id}`}
-      />
-    ),
-  }));
-}
-
 function ringFacts({ home }: Arriving): readonly FactRow[] {
   if (!home?.ring) return [];
   const { name, phone } = home.ring;
@@ -97,6 +70,8 @@ export interface ArrivalSheetProps {
   readonly onClose: () => void;
   /** Says that it comes at another time. */
   readonly onLate: (journeyId: string) => void;
+  /** They stand at the hotel's desk. */
+  readonly onCheckIn: (room: RoomOnBoard) => void;
 }
 
 interface ActionProps extends ArrivalSheetProps {
@@ -156,18 +131,55 @@ function Actions(props: ActionProps) {
   return props.arriving.journey.arrivedAt === null ? <ToCome {...props} /> : <NotHere {...props} />;
 }
 
+interface ElsewhereProps {
+  readonly projectId: string;
+  readonly householdId: string;
+}
+
+/** The pages with more of them. */
+function Elsewhere({ projectId, householdId }: ElsewhereProps) {
+  const link = usePageLink();
+  return (
+    <Row gap={4} wrap>
+      <Button
+        variant="link"
+        size="sm"
+        {...link(householdHref(projectId, householdId))}
+        testID="arrival-household"
+      >
+        Open the household
+      </Button>
+      <Button variant="link" size="sm" {...link(travelHref(projectId))} testID="arrival-travel">
+        Travel and cars
+      </Button>
+    </Row>
+  );
+}
+
+/** Who of the household is on this journey, for the hotel's desk. */
+const partyOf = (arriving: Arriving | null): DeskParty | null =>
+  arriving && {
+    householdId: arriving.journey.household.id,
+    guestIds: arriving.journey.people.map(({ guestId }) => guestId),
+  };
+
 /**
  * One household that comes (TW-56, D-390): when, by what, where it sleeps, which car meets it and whom to ring, with the way
- * to say that it is here.
+ * to say that it is here, and at the hotel's desk to check it in (D-423).
  *
- *   <ArrivalSheet {...{ projectId, arriving, canMark, today }} onClose={close} onLate={askLate} />
+ *   <ArrivalSheet {...{ projectId, arriving, canMark, today, onLate, onCheckIn }} onClose={close} />
  */
 export function ArrivalSheet(props: ArrivalSheetProps) {
   const shown = useLast(props.arriving);
-  const link = usePageLink();
+  const rooms = useDeskRooms(props.projectId, partyOf(shown), props.onCheckIn);
   if (!shown) return null;
-  const { household, notes } = shown.journey;
-  const facts = [comingFacts, roomFacts, carFacts, ringFacts].flatMap((of) => of(shown));
+  const { household, notes, arrivedAt } = shown.journey;
+  const facts = [
+    ...comingFacts(shown),
+    ...(rooms ?? roomFacts(shown)),
+    ...carFacts({ cars: shown.cars, direction: "arrival", isOver: arrivedAt !== null }),
+    ...ringFacts(shown),
+  ];
   return (
     <Sheet
       open={props.arriving !== null}
@@ -179,24 +191,7 @@ export function ArrivalSheet(props: ArrivalSheetProps) {
       <Stack gap={3}>
         <FactRows items={facts} />
         {notes ? <Text tone="muted">{notes}</Text> : null}
-        <Row gap={4} wrap>
-          <Button
-            variant="link"
-            size="sm"
-            {...link(householdHref(props.projectId, household.id))}
-            testID="arrival-household"
-          >
-            Open the household
-          </Button>
-          <Button
-            variant="link"
-            size="sm"
-            {...link(travelHref(props.projectId))}
-            testID="arrival-travel"
-          >
-            Travel and cars
-          </Button>
-        </Row>
+        <Elsewhere projectId={props.projectId} householdId={household.id} />
       </Stack>
     </Sheet>
   );

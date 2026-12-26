@@ -10,6 +10,7 @@ import {
   type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
   type FamilyBudgetPolicy,
+  type FinalAccountPolicy,
   type LargeChangesPolicy,
   type FeatureFlags,
   type GuestRemindersPolicy,
@@ -31,6 +32,10 @@ import {
   type ReconciliationPolicy,
   type RetentionPolicy,
   type RoomReleasePolicy,
+  type ClosingPolicy,
+  type DayPhonePolicy,
+  type IncidentPolicy,
+  type RosterPolicy,
   type SessionIdleTimeouts,
   type StorageDiskGuard,
   type SubscriptionPolicy,
@@ -90,9 +95,14 @@ export class ConfigService {
   get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
   get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
   get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
+  get(key: "finance.final_account"): Promise<FinalAccountPolicy>;
   get(key: "guests.tiers"): Promise<GuestTiers>;
   get(key: "guests.reminders"): Promise<GuestRemindersPolicy>;
   get(key: "rooms.release"): Promise<RoomReleasePolicy>;
+  get(key: "wedding_day.closing"): Promise<ClosingPolicy>;
+  get(key: "wedding_day.roster"): Promise<RosterPolicy>;
+  get(key: "wedding_day.incidents"): Promise<IncidentPolicy>;
+  get(key: "wedding_day.phone"): Promise<DayPhonePolicy>;
   get(key: "retention.periods"): Promise<RetentionPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);

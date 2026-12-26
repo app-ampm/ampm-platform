@@ -7,7 +7,7 @@ import { Panel } from "@/components/panel";
 import { costText } from "@/features/wedding-budget/budget.format";
 import { owedSums } from "@/features/wedding-payments/owed.format";
 
-import { HomeMore } from "./home-more";
+import { PanelMore } from "@/components/panel-more";
 import type { HomeMoney, HomePart } from "./use-team-home";
 
 const paymentsOf = (count: number): string =>
@@ -77,7 +77,7 @@ export function MoneyDue({ part: { data, error, retry } }: { part: HomePart<Home
   return (
     <Panel
       title="Money due"
-      trailing={<HomeMore label="Payments" href="/finance/weddings" testID="home-money-all" />}
+      trailing={<PanelMore label="Payments" href="/finance/weddings" testID="home-money-all" />}
       testID="home-money"
     >
       {families ? <FamiliesOwe views={families} /> : null}

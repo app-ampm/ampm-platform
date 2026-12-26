@@ -5,9 +5,10 @@ import {
   type WeddingProjectStaffView,
   type WeddingProjectStatus,
 } from "@ampm/core";
-import { canTransition, hasTransition } from "@ampm/policy";
+import { canTransition, hasTransition, type PolicyPrincipal } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { PrincipalService } from "../../policy/principal.service.js";
@@ -20,25 +21,40 @@ import {
   type WeddingStanding,
 } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
+import { WeddingRecords } from "./wedding-records.service.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 
 const ENTITY = "wedding_project";
 /** What a wedding that is not on hold holds of one: nothing (the table's CHECK). */
 const NO_HOLD = { onHoldReason: null, onHoldClientMessage: null, statusBeforeHold: null } as const;
 
-/** The statuses the Super Admin may move a wedding to as well; the others are its Project Manager's alone (§7). */
-const TWO_CAN_MOVE: ReadonlySet<WeddingProjectStatus> = new Set(["planning", "on_hold"]);
+/** The Super Admin, for whose move a refusal names them too; the other moves are the Project Manager's alone (§7). */
+const SUPER_ADMIN: PolicyPrincipal = { type: "staff", roles: ["SA"] };
 
-interface Move {
+/** A status with nothing of a hold beside it. */
+export const standingAt = (status: WeddingProjectStatus): WeddingStanding => ({
+  status,
+  ...NO_HOLD,
+});
+
+/** One move of a wedding's status, planned on where it stands. */
+export interface WeddingMove {
   readonly to: WeddingStanding;
   /** What a caller hears when the wedding does not stand where this move starts (409). */
   readonly refusal: string;
-  /** What must be true of the wedding besides where it stands; it refuses (409) saying what is missing. */
-  readonly check?: () => Promise<void>;
+  /**
+   * What must be true of the wedding besides where it stands; it refuses (409) saying what is missing. It is asked once the
+   * wedding is held, so that nothing that hangs on it changes between the answer and the move.
+   */
+  readonly check?: (tx: Prisma.TransactionClient) => Promise<void>;
   /** The status it had before the hold, for the one move that goes back to it. */
   readonly previousStatus?: WeddingProjectStatus | undefined;
+  /** What changes with it, in the same transaction. */
+  readonly along?: (actorId: string, tx: Prisma.TransactionClient) => Promise<void>;
   /** What the audit adds to the new status. */
   readonly said?: Record<string, unknown>;
+  /** What somebody hears whose role never makes this move, where it is neither of the two below (403). */
+  readonly forbidden?: string;
   readonly notice: WeddingMoveNotice;
 }
 
@@ -47,7 +63,7 @@ interface Move {
  * planning, take the plans to the family, get it ready once the key approvals are in (its Project Manager's
  * alone, D-318), put it on hold with a reason, resume it where it was. Each move is a compare-and-swap with its
  * audit in one transaction. Then the family's cached access is dropped, so it follows on their next request,
- * and the team and the family are told. The moves from getting ready to ready and on come with their modules.
+ * and the team and the family are told. The moves of the wedding day are planned by `day-moves` (D-419) and made here.
  */
 @Injectable()
 export class WeddingStatusService {
@@ -60,6 +76,7 @@ export class WeddingStatusService {
     private readonly audit: AuditService,
     private readonly notices: WeddingNotices,
     private readonly approvals: WeddingApprovals,
+    private readonly records: WeddingRecords,
   ) {}
 
   startPlanning(
@@ -68,7 +85,7 @@ export class WeddingStatusService {
     id: string,
   ): Promise<WeddingProjectStaffView> {
     return this.move(principal, access, id, () => ({
-      to: { status: "planning", ...NO_HOLD },
+      to: standingAt("planning"),
       refusal: "Planning has already started",
       notice: "wedding.planning_started",
     }));
@@ -81,7 +98,7 @@ export class WeddingStatusService {
     id: string,
   ): Promise<WeddingProjectStaffView> {
     return this.move(principal, access, id, () => ({
-      to: { status: "approvals", ...NO_HOLD },
+      to: standingAt("approvals"),
       refusal: "Only a wedding that is being planned can move on to its approvals",
       notice: "wedding.approvals_started",
     }));
@@ -90,9 +107,9 @@ export class WeddingStatusService {
   /** Its key approvals are in (matrix §7, D-318), so the work can be booked and built. */
   getReady(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
     return this.move(principal, access, id, () => ({
-      to: { status: "pre_production", ...NO_HOLD },
+      to: standingAt("pre_production"),
       refusal: "Only a wedding that is with the client can start getting ready",
-      check: () => this.approvals.assertKeysIn(id),
+      check: (tx) => this.approvals.assertKeysIn(id, tx),
       notice: "wedding.getting_ready",
     }));
   }
@@ -120,18 +137,19 @@ export class WeddingStatusService {
   resume(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
     return this.move(principal, access, id, ({ status, statusBeforeHold }) => ({
       // A wedding that is not on hold has nothing to go back to: the same status is no move at all.
-      to: { status: statusBeforeHold ?? status, ...NO_HOLD },
+      to: standingAt(statusBeforeHold ?? status),
       refusal: "This wedding is not on hold",
       previousStatus: statusBeforeHold ?? undefined,
       notice: "wedding.resumed",
     }));
   }
 
-  private async move(
+  /** Makes one move as this person, once `plan` has said what it is on the wedding as it stands. */
+  async move(
     principal: Principal,
     access: Access,
     id: string,
-    plan: (row: WeddingRow) => Move,
+    plan: (row: WeddingRow) => WeddingMove,
   ): Promise<WeddingProjectStaffView> {
     const row = await this.repository.find(principal, access.scope, id);
     if (!row) throw errors.notFound();
@@ -140,36 +158,63 @@ export class WeddingStatusService {
     const context = { projectId: id, previousStatus: move.previousStatus };
     if (!hasTransition(ENTITY, row.status, to, context)) throw errors.conflict(move.refusal);
     if (canTransition(toPolicyPrincipal(principal), ENTITY, row.status, to, context) === null) {
-      throw errors.forbidden(
-        TWO_CAN_MOVE.has(to)
-          ? "Only the wedding's Project Manager or a Super Admin can do that"
-          : "Only the wedding's Project Manager can do that",
-      );
+      const isEithers = canTransition(SUPER_ADMIN, ENTITY, row.status, to, context) !== null;
+      const whose = isEithers
+        ? "Only the wedding's Project Manager or a Super Admin can do that"
+        : "Only the wedding's Project Manager can do that";
+      throw errors.forbidden(move.forbidden ?? whose);
     }
-    await move.check?.();
     const actorId = staffId(principal);
-    const people = await this.team.people(id);
-    await this.write(row, move, actorId);
-    for (const userId of people.family) this.principals.invalidateEntitlements(userId);
-    await this.notices.moved(id, move.notice, people, actorId);
+    await this.prisma.$transaction(async (tx) => {
+      if (move.check) {
+        await this.records.lock(id, tx);
+        await move.check(tx);
+      }
+      await this.write(row, move, actorId, tx);
+    });
+    await this.moved(id, move.notice, actorId);
     return this.weddings.get(principal, access, id);
   }
 
-  private async write(row: WeddingRow, { to, said }: Move, actorId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const count = await this.repository.moveFrom(row, to, actorId, tx);
-      if (count !== 1) throw errors.conflict("This wedding changed meanwhile; reload it");
-      await this.audit.record(
-        {
-          action: "update",
-          entityType: ENTITY,
-          entityId: row.id,
-          projectId: row.id,
-          before: { status: row.status },
-          after: { status: to.status, ...said },
-        },
-        tx,
-      );
-    });
+  /**
+   * The System's move of a wedding to live with the first of its functions that is (matrix §7, D-419), in the change of
+   * that function; `held` is the wedding as its caller holds it. Answers whether it moved, so that `moved` says so once
+   * the change is made. One that is live stays as it is.
+   */
+  async goLiveWith(
+    projectId: string,
+    held: Pick<WeddingRow, "status">,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const from = { id: projectId, status: held.status };
+    if (!canTransition({ type: "system" }, ENTITY, from.status, "live", { projectId }))
+      return false;
+    const to = standingAt("live");
+    await this.write(from, { to, said: { with: "its first function" } }, actorId, tx);
+    return true;
+  }
+
+  /** After a move: the family's access follows on their next request, and the wedding's people are told. */
+  async moved(projectId: string, notice: WeddingMoveNotice, actorId: string): Promise<void> {
+    const people = await this.team.people(projectId);
+    for (const userId of people.family) this.principals.invalidateEntitlements(userId);
+    await this.notices.moved(projectId, notice, people, actorId);
+  }
+
+  private async write(
+    row: Pick<WeddingRow, "id" | "status">,
+    { to, said, along }: Pick<WeddingMove, "to" | "said" | "along">,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const count = await this.repository.moveFrom(row, to, actorId, tx);
+    if (count !== 1) throw errors.conflict("This wedding changed meanwhile; reload it");
+    await along?.(actorId, tx);
+    const images = { before: { status: row.status }, after: { status: to.status, ...said } };
+    await this.audit.record(
+      { action: "update", entityType: ENTITY, entityId: row.id, projectId: row.id, ...images },
+      tx,
+    );
   }
 }

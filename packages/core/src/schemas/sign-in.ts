@@ -78,11 +78,15 @@ export const signInCodeRequest = z
     challenge: z.string().min(1),
     code: totpCode.optional(),
     recoveryCode: recoveryCode.optional(),
+    /** Whether they sign in on the phone app, where a sign-in lasts a wedding's days while it is used (D-415). */
+    isOnPhone: z.boolean().default(false),
   })
   .refine((body) => (body.code === undefined) !== (body.recoveryCode === undefined), {
     message: "Send either the authenticator code or a recovery code",
   });
 export type SignInCodeRequest = z.infer<typeof signInCodeRequest>;
+/** What the app sends: `isOnPhone` may be left out (a browser). */
+export type SignInCodeInput = z.input<typeof signInCodeRequest>;
 
 /** A signed-in session: the access token sent as the Bearer, and who it belongs to. */
 export const signInGrant = z.object({

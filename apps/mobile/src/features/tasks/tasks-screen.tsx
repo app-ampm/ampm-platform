@@ -4,6 +4,7 @@ import { useMe, useTaskOverview, useTasks, type CursorListResult } from "@ampm/a
 import type { TaskCounts, TaskSummary } from "@ampm/core";
 import { EmptyState, LoadMore, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { WEDDINGS_OFF } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -128,8 +129,15 @@ function useAsked({ projectId: openedOn, isMine = false }: TasksScreenProps) {
   const projectId = openedOn ?? null;
   const sees = isMine || (projectId === null && !looksAfterOthers) ? "mine" : "everyone";
   const [chosen, onAsk] = useState<TasksOf | null>(null);
+  // A phone keeps its owner's own tasks alone: without a signal the page opens on those (D-413).
+  const isMissing = useTaskOverview({ who: sees, ...(projectId && { projectId }) }).isError;
+  const isOwnOnly = useIsCutOff() && isMissing;
   const [search, onSearch] = useState("");
-  return { asked: { ...(chosen ?? { who: sees, projectId }), search } as const, onAsk, onSearch };
+  return {
+    asked: { ...(chosen ?? { who: isOwnOnly ? "mine" : sees, projectId }), search } as const,
+    onAsk,
+    onSearch,
+  };
 }
 
 function OpenTasks({ tabBar, ...start }: TasksScreenProps) {

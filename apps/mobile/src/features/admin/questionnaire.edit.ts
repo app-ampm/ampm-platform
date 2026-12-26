@@ -147,20 +147,6 @@ export function upsertQuestion(
   return questions.map((each, index) => (index === at ? question : each));
 }
 
-/** Moves one question up (-1) or down (+1); out of range leaves the list as it is. */
-export function moveQuestion(
-  questions: readonly QuestionnaireQuestion[],
-  index: number,
-  by: -1 | 1,
-): QuestionnaireQuestion[] {
-  const to = index + by;
-  if (to < 0 || to >= questions.length) return [...questions];
-  const next = [...questions];
-  const [moved] = next.splice(index, 1);
-  if (moved) next.splice(to, 0, moved);
-  return next;
-}
-
 /** The template the save writes: the next version, with the working copy's questions. */
 export function nextTemplate(
   current: LeadQuestionnaireTemplate,

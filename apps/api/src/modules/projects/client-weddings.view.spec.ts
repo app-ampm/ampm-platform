@@ -27,6 +27,7 @@ const WEDDING = {
   name: "Rhea & Aarav",
   status: "planning",
   onHoldClientMessage: null,
+  closedAt: null,
   clientAccessUntil: null,
   archivedAt: null,
   dateFrom: new Date("2027-04-21T00:00:00.000Z"),

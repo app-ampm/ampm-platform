@@ -24,13 +24,14 @@ export { principalReadableClasses, staffReadableClasses } from "./visibility";
 export type { ClassContext } from "./visibility";
 export {
   exportClassesOf,
+  readClassesOf,
   exportShape,
   exportableClasses,
   reportExclusions,
   variantFields,
 } from "./exports";
 export type { ExportShape } from "./exports";
-export { BOOKS_KEY, reportKey, reportRow, WEDDING_REPORTS } from "./report-keys";
+export { BOOKS_KEY, reportKey, reportRow, reportSwitch, WEDDING_REPORTS } from "./report-keys";
 export type { WeddingReport } from "./report-keys";
 export { canExportReport, canRunReport, canTakeBooks } from "./reports";
 export { CHECKS, FIELD_GROUPS, SIDES, SUBJECTS, VIEWS, unmetConditions } from "./conditions";
@@ -80,6 +81,9 @@ export type { Decision, DenialReason, Reach, RoleGrant } from "./evaluate";
 export { clientReach, decideReach } from "./reach";
 export type { ReachPrincipal } from "./reach";
 export { canTransition, hasTransition } from "./transitions";
+export { canMoveFunction } from "./function-day";
+export { CLOSING_ITEMS, CLOSING_SUBJECTS, mayOnClosing } from "./closing";
+export type { FunctionDayMove } from "./function-day";
 export { EXTEND_SUBSCRIPTION_ROLES, canExtendSubscription } from "./subscription-extension";
 export {
   SUSPEND_CLIENT_ACCOUNT_GUARD,

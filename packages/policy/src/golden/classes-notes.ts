@@ -22,7 +22,7 @@ const PLAIN = {
   guestsUnassigned: on(ROWS.guests),
   internalComments: on(ROWS.internalComments, A), // 253: CR (a) for PM, CD, VC, RG, HL
   ownInternalComments: on(ROWS.internalComments, { owned: true }), // 253: CR (o) SM, HT, FA
-  incidents: on(ROWS.incidents, A), // 301: incidents are notes by default
+  incidents: on(ROWS.incidents, A), // 302: incidents are notes by default
 };
 
 // Records on which some role holds only a conditioned read.

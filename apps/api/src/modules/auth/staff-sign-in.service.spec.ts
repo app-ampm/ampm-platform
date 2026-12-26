@@ -10,6 +10,7 @@ import type { AuditService } from "../../policy/audit.service.js";
 import type { SessionService } from "../../policy/session.service.js";
 import type { CredentialRecord, CredentialsRepository } from "./credentials.repository.js";
 import type { SignInGrants } from "./sign-in-grant.js";
+import type { StaffSignInLength } from "./staff-sign-in-length.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
 
 const USER_ID = "8f6f2d1e-4c3b-4a2a-9e1d-0c5b7a6f3e21";
@@ -88,14 +89,17 @@ function harness(options: { locksAt?: number } = {}) {
     audit as unknown as AuditService,
     sessions as unknown as SessionService,
     { grant } as unknown as SignInGrants,
+    {
+      of: async ({ isOnPhone }: { isOnPhone: boolean }) => (isOnPhone ? "72h" : "12h"),
+    } as unknown as StaffSignInLength,
     new MemoryRateLimitStore(),
     { warn: vi.fn(), info: vi.fn() } as unknown as AppLogger,
   );
   return { service, row, tokens, credentials, grant, sessions, audit };
 }
 
-const tryCode = (service: StaffSignInService, code: string) =>
-  service.verifyCode({ challenge: "raw-challenge", code }, NOW);
+const tryCode = (service: StaffSignInService, code: string, isOnPhone = false) =>
+  service.verifyCode({ challenge: "raw-challenge", code, isOnPhone }, NOW);
 
 describe("StaffSignInService.verifyCode (D-142)", () => {
   it("reserves the try on the challenge before the code is compared", async () => {
@@ -107,6 +111,17 @@ describe("StaffSignInService.verifyCode (D-142)", () => {
     expect(tokens.markUsedIfLive).toHaveBeenCalledWith("challenge-1");
     expect(credentials.recordSuccess).toHaveBeenCalledWith(USER_ID, NOW);
     expect(grant).toHaveBeenCalledOnce();
+  });
+
+  it("lasts longer on the phone app than in a browser (D-415)", async () => {
+    for (const [isOnPhone, length] of [
+      [false, "12h"],
+      [true, "72h"],
+    ] as const) {
+      const { service, grant } = harness();
+      await tryCode(service, RIGHT, isOnPhone);
+      expect(grant).toHaveBeenCalledWith(expect.objectContaining({ id: USER_ID }), NOW, length);
+    }
   });
 
   it("refuses a code the challenge has no try left for, without comparing or counting it", async () => {
@@ -153,7 +168,10 @@ describe("StaffSignInService.verifyCode (D-142)", () => {
   it("spends a try on a recovery code too", async () => {
     const { service, row, credentials } = harness();
     await expect(
-      service.verifyCode({ challenge: "raw-challenge", recoveryCode: "ABCD-EFGH" }, NOW),
+      service.verifyCode(
+        { challenge: "raw-challenge", recoveryCode: "ABCD-EFGH", isOnPhone: false },
+        NOW,
+      ),
     ).rejects.toThrow(SIGN_IN_ERRORS.invalidCode);
     expect(row.attempts).toBe(1);
     expect(credentials.spendRecoveryCode).toHaveBeenCalledOnce();

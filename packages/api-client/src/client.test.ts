@@ -35,6 +35,23 @@ describe("createApiClient", () => {
     expect(onAnswered.mock.calls).toEqual([[false], [true]]);
   });
 
+  it("doesn't wait for the rest of an answer longer than its caller can", async () => {
+    const onAnswered = vi.fn();
+    // The first line comes, and nothing after it until the wait is over.
+    const stalled: typeof fetch = async (_input, init) => {
+      const body = new ReadableStream({
+        start: (stream) =>
+          init?.signal?.addEventListener("abort", () => stream.error(new Error("aborted"))),
+      });
+      return new Response(body, { status: 200 });
+    };
+    const api = createApiClient({ baseUrl: "http://api.test", fetch: stalled, onAnswered });
+    await expect(api.request("/me", { schema, patienceMs: 10 })).rejects.toMatchObject({
+      code: "network_error",
+    });
+    expect(onAnswered.mock.calls).toEqual([[false]]);
+  });
+
   it("unwraps the envelope, validates the data and sends the bearer token", async () => {
     const capture: { init?: RequestInit | undefined } = {};
     const api = createApiClient({

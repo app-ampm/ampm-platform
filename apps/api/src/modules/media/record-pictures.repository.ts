@@ -128,6 +128,21 @@ export class RecordPicturesRepository {
     return { count: _count, next: (_max.sortOrder ?? -1) + 1 };
   }
 
+  /** Writes down a photo that is checked and kept already; the team alone sees it. */
+  async addKept(
+    photo: PictureOwner &
+      Pick<
+        Prisma.MediaAssetUncheckedCreateInput,
+        "id" | "storageKey" | "webKey" | "thumbnailKey" | "mimeType" | "sizeBytes"
+      >,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const is = { kind: "image", scanStatus: "clean", visibility: "internal" } as const;
+    const by = { uploadedBy: actorId, createdBy: actorId };
+    await tx.mediaAsset.create({ data: { ...photo, ...is, ...by }, select: { id: true } });
+  }
+
   /** Writes another record's pictures down for this one, as the team's own again; only those that arrived. */
   async copy(
     from: PictureOwner,

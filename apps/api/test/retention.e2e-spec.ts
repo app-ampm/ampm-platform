@@ -1,4 +1,4 @@
-import { addDays } from "@ampm/core";
+import { addDays, monthsAfter } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -182,6 +182,35 @@ describe("What was kept long enough (e2e)", () => {
     expect(await old.cleared([id])).toEqual([{ id, outcome: "skipped", count: 0 }]);
     // The guests of the other wedding are all there.
     expect(await prisma.guest.count({ where: { ...where, projectId: recent.id } })).toBe(2);
+  });
+
+  it("counts a wedding's guests from the day it was closed (D-429)", async () => {
+    const { prisma, call } = suite();
+    const keptFor = (guestMonths: number) =>
+      call(SA, "put", "/admin/configurations/retention.periods", { value: { guestMonths } });
+    const closedOn = (day: string) =>
+      prisma.weddingProject.update({
+        where: { id: recent.id },
+        data: { status: "closed", closedAt: new Date(`${day}T06:00:00.000Z`) },
+      });
+    const theirs = async () =>
+      (await old.waiting(recent.id)).filter(({ kind }) => kind === "guests");
+    try {
+      expect((await keptFor(1)).status).toBe(200);
+      // Its last day is longer ago than that, and nobody has closed it.
+      await old.ended(recent.id, addDays(TODAY, -100));
+      await old.look();
+      expect(await theirs()).toEqual([]);
+      await closedOn(addDays(TODAY, -20));
+      await old.look();
+      expect(await theirs()).toEqual([]);
+      const day = addDays(TODAY, -40);
+      await closedOn(day);
+      await old.look();
+      expect(await theirs()).toMatchObject([{ goesOn: monthsAfter(day, 1), isLate: true }]);
+    } finally {
+      expect((await keptFor(12)).status).toBe(200);
+    }
   });
 
   it("clears an enquiry that came to nothing, with its demo login, and still counts it", async () => {

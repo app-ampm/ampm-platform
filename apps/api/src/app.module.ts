@@ -20,11 +20,13 @@ import { ServiceAgreementsModule } from "./modules/crm/service-agreements/servic
 import { SubscriptionsModule } from "./modules/crm/subscriptions/subscriptions.module.js";
 import { ChatModule } from "./modules/chat/chat.module.js";
 import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
+import { DayPhoneModule } from "./modules/day-phone/day-phone.module.js";
 import { DemoModule } from "./modules/demo/demo.module.js";
 import { DesignsModule } from "./modules/designs/designs.module.js";
 import { TravelModule } from "./modules/travel/travel.module.js";
 import { WeddingFilesModule } from "./modules/wedding-files/wedding-files.module.js";
 import { GuestCallsModule } from "./modules/guests/guest-calls.module.js";
+import { GuestCheckInsModule } from "./modules/guests/guest-check-ins.module.js";
 import { GuestLinksModule } from "./modules/guests/guest-links.module.js";
 import { GuestMessagesModule } from "./modules/guests/guest-messages.module.js";
 import { GuestsModule } from "./modules/guests/guests.module.js";
@@ -33,6 +35,16 @@ import { MenusModule } from "./modules/menus/menus.module.js";
 import { GuestDataModule } from "./modules/guest-data/guest-data.module.js";
 import { RetentionModule } from "./modules/retention/retention.module.js";
 import { IdentityDocumentsModule } from "./modules/identity-documents/identity-documents.module.js";
+import { ProductionModule } from "./modules/production/production.module.js";
+import { IncidentsModule } from "./modules/incidents/incidents.module.js";
+import { AfterwardsModule } from "./modules/afterwards/afterwards.module.js";
+import { ClosingModule } from "./modules/closing/closing.module.js";
+import { FinalAccountModule } from "./modules/final-account/final-account.module.js";
+import { LostPropertyModule } from "./modules/lost-property/lost-property.module.js";
+import { RosterModule } from "./modules/roster/roster.module.js";
+import { RunOfShowModule } from "./modules/run-of-show/run-of-show.module.js";
+import { DayMovesModule } from "./modules/day-moves/day-moves.module.js";
+import { ReadinessModule } from "./modules/readiness/readiness.module.js";
 import { RoomsModule } from "./modules/rooms/rooms.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
 import { HotelFormModule } from "./modules/hotels/hotel-form/hotel-form.module.js";
@@ -48,7 +60,6 @@ import { BudgetModule } from "./modules/budget/budget.module.js";
 import { WeddingPaymentsModule } from "./modules/wedding-payments/wedding-payments.module.js";
 import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
-import { SpikeModule } from "./modules/spike/spike.module.js";
 import { ReportsModule } from "./modules/reports/reports.module.js";
 import { TeamCalendarModule } from "./modules/team-calendar/team-calendar.module.js";
 import { TasksModule } from "./modules/tasks/tasks.module.js";
@@ -59,8 +70,6 @@ import { AuditModule } from "./policy/audit.module.js";
 import { PolicyModule } from "./policy/policy.module.js";
 
 @Module({
-  // SpikeModule is the sprint 2 offline spike (build-plan §11.4): refused in production (D-247), removed
-  // when the real records land.
   imports: [
     PlatformModule,
     DbModule,
@@ -105,9 +114,21 @@ import { PolicyModule } from "./policy/policy.module.js";
     RoomsModule,
     IdentityDocumentsModule,
     TravelModule,
+    ReadinessModule,
+    DayMovesModule,
+    ProductionModule,
+    RunOfShowModule,
+    RosterModule,
+    IncidentsModule,
+    LostPropertyModule,
+    FinalAccountModule,
+    ClosingModule,
+    AfterwardsModule,
+    DayPhoneModule,
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,
+    GuestCheckInsModule,
     GuestDataModule,
     RetentionModule,
     WeddingFilesModule,
@@ -118,7 +139,6 @@ import { PolicyModule } from "./policy/policy.module.js";
     ReportsModule,
     DemoModule,
     ChatModule,
-    SpikeModule,
   ],
 })
 export class AppModule {}

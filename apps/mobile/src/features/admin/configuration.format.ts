@@ -86,6 +86,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How much of a wedding’s price we mean to keep. The report on margins says which weddings leave less. Families never see it.",
   },
+  "finance.final_account": {
+    label: "Who approves a final account",
+    description:
+      "Whether what a wedding came to in the end needs a yes from somebody else than whoever prepared it.",
+  },
   "budget.family_view": {
     label: "What a family sees of its budget",
     description:
@@ -110,6 +115,26 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     label: "When rooms go back to a hotel",
     description:
       "How many days before a hotel takes rooms back AMPM tells whoever runs the wedding and the Hotel team.",
+  },
+  "wedding_day.incidents": {
+    label: "When a serious incident goes up",
+    description:
+      "How long a high or critical incident may be nobody’s before every Super Admin is told of it.",
+  },
+  "wedding_day.phone": {
+    label: "What a phone keeps of a wedding",
+    description:
+      "For how many days around a wedding the phones of its team keep it, so that they can be read without a signal, and how long somebody stays signed in on one.",
+  },
+  "wedding_day.closing": {
+    label: "After a wedding is closed",
+    description:
+      "How long its family can still read and download everything, when we tell them that it ends, and for how long you can let them in again. Nothing is deleted when it is over.",
+  },
+  "wedding_day.roster": {
+    label: "A long day on the roster",
+    description:
+      "How many hours somebody of AMPM may work in a day of a wedding before its roster warns of it.",
   },
   "retention.periods": {
     label: "How long we keep details",

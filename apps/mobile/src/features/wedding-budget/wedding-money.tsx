@@ -1,7 +1,8 @@
 import { clientAmount, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, MoneyText, ProgressBar, SectionError, Stack, Text } from "@ampm/ui";
+import { Button, MoneyText, ProgressBar, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartError } from "@/features/day-phone/part-error";
 import { weddingBudgetHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -45,7 +46,7 @@ function ApprovedPanel({ wedding, sum }: WeddingOf & Pick<RowsSum, "sum">) {
 
 function OpenMoney({ wedding }: WeddingOf) {
   const { rows, readsAllCosts, error, refetch } = useBudgetRows(wedding);
-  if (error) return <SectionError title={TITLE} error={error} onRetry={refetch} />;
+  if (error) return <PartError title={TITLE} error={error} onRetry={refetch} />;
   if (rows.length === 0) return null;
   const { sum, costs } = sumRows(rows, readsAllCosts);
   return (

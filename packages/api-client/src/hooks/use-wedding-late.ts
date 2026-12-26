@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { lateWeddingList, weddingLate, type LateWeddingList, type WeddingLate } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { TASKS_QUERY_KEY } from "./use-tasks";
-import { WEDDINGS_PATH } from "./wedding-keys";
+import { LATE_QUERY_KEY, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * What is late on the weddings (TW-01, TW-32, AC-29.4, D-340): tasks, payments that have not come, and work with no
@@ -14,7 +13,7 @@ import { WEDDINGS_PATH } from "./wedding-keys";
 export const WEDDING_LATE_REFRESH_MS = 60_000;
 
 /** Under the tasks, whose every write reads it again; payments, vendors and a wedding's status name it themselves. */
-export const LATE_QUERY_KEY = [...TASKS_QUERY_KEY, "late"] as const;
+export { LATE_QUERY_KEY } from "./wedding-keys";
 
 /**
  * Every wedding of the reader's with something late, the soonest first.

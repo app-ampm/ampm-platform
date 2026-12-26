@@ -5,6 +5,10 @@ in principle by Q1 and Brief §10. The library choice is the developer's; this i
 concept behind it. Decision recorded as **D-026** (accepted). Chosen: **plain `expo-sqlite` with our
 own change queue.**
 
+> **Replaced on 26 December 2026 (D-412, phase 4 slice 4a).** The stand-in described here is gone: the API module, the
+> contract, the `/field-notes` page and the queue helpers. The real store is `apps/mobile/src/lib/day-store/`, encrypted
+> with SQLCipher. This page stays as the record of why `expo-sqlite` was chosen.
+
 ## What was built
 
 A stand-in "field note" record — a throwaway operational record standing in for incidents, cue updates

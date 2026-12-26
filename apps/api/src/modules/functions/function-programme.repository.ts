@@ -33,6 +33,15 @@ export class FunctionProgrammeRepository {
     });
   }
 
+  /** Every line of a wedding's programmes, each with its function. */
+  ofWedding(projectId: string): Promise<(ProgrammeItemRow & { readonly functionId: string })[]> {
+    return this.prisma.functionProgrammeItem.findMany({
+      where: { weddingFunction: { projectId, deletedAt: null }, deletedAt: null },
+      orderBy: { id: "asc" },
+      select: { ...ITEM_SELECT, functionId: true },
+    });
+  }
+
   /** The lines the family reads, and no others. */
   shared(functionId: string): Promise<ProgrammeItemRow[]> {
     return this.prisma.functionProgrammeItem.findMany({

@@ -8,10 +8,8 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import { startApi } from "./start-api.js";
 
 const PROJECT = "0192f3a0-7d3e-7b1a-9c2f-aaaaaaaaaaaa";
-const NOTES = `/spike/projects/${PROJECT}/field-notes`;
+const INCIDENTS = `/projects-admin/weddings/${PROJECT}/incidents`;
 const OVERSIZED = JSON.stringify({ body: "x".repeat(200 * 1024) });
-// The seeded wedding (prisma/seed.ts), of which the project manager is a member.
-const SEEDED_NOTES = "/spike/projects/0192f3a0-7d3e-7b1a-9c2f-0000000000a1/field-notes";
 const JSON_TYPE = "application/json";
 const FORM_SLUG = "e2e-http-form-destination";
 const MALFORMED = { code: "validation_failed", message: "Malformed request body" };
@@ -55,7 +53,7 @@ describe("the HTTP edge (e2e)", () => {
 
   it("refuses an oversized body before any guard, as payload_too_large", async () => {
     const response = await request(app.getHttpServer())
-      .post(NOTES)
+      .post(INCIDENTS)
       .set("content-type", "application/json")
       .send(OVERSIZED)
       .expect(413);
@@ -69,7 +67,7 @@ describe("the HTTP edge (e2e)", () => {
     "answers $refusal with the parser's fixed wording only",
     async ({ type, body, status, error }) => {
       const response = await request(app.getHttpServer())
-        .post(NOTES)
+        .post(INCIDENTS)
         .set("content-type", type)
         .send(body)
         .expect(status);
@@ -118,13 +116,13 @@ describe("the HTTP edge (e2e)", () => {
     });
     try {
       const malformed = await request(app.getHttpServer())
-        .post(NOTES)
+        .post(INCIDENTS)
         .set("content-type", "application/json")
         .set("x-request-id", "trace-malformed-01")
         .send('{"body": ')
         .expect(400);
       const oversized = await request(app.getHttpServer())
-        .post(NOTES)
+        .post(INCIDENTS)
         .set("content-type", "application/json")
         .set("x-request-id", "trace-oversized-01")
         .send(OVERSIZED)
@@ -138,21 +136,13 @@ describe("the HTTP edge (e2e)", () => {
   });
 
   it("keeps the request context through a body read in many chunks, up to the guards", async () => {
-    // Close to the limit, so the parser reads it in several chunks; the schema drops the padding.
-    const note = {
-      id: "0192f3a0-7d3e-7b1a-9c2f-00000000e2e1",
-      baseVersion: 0,
-      body: "Generator at the mandap is down",
-      status: "open",
-      clientTimestamp: "2026-10-27T05:00:00.000Z",
-      padding: "x".repeat(90 * 1024),
-    };
+    // Close to the limit, so the parser reads it in several chunks. The schema's own refusal comes after the guards.
     const response = await request(app.getHttpServer())
-      .post(SEEDED_NOTES)
-      .set("authorization", `Bearer ${await mint("local:pm")}`)
-      .send(note)
-      .expect(201);
-    expect(response.body.data.outcome).toBe("applied");
+      .post("/hotels-admin/destinations")
+      .set("authorization", `Bearer ${await mint("local:admin")}`)
+      .send({ name: "E2E Form Destination", slug: FORM_SLUG, padding: "x".repeat(90 * 1024) })
+      .expect(400);
+    expect(JSON.stringify(response.body.error.details)).toContain("padding");
   });
 
   it("creates the request context once per request, with the id the response carries", async () => {

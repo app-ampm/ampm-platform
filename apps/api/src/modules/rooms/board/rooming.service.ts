@@ -25,13 +25,18 @@ import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { TRAVEL } from "../../travel/travel-keys.js";
 import { ROOM } from "../room-keys.js";
 import { RoomKinds } from "../room-kinds.service.js";
-import { assertBeds, RoomChanges, type BoardWrite } from "./room-changes.service.js";
+import {
+  assertBeds,
+  assertNewNumber,
+  assertStillOpen,
+  RoomChanges,
+  type BoardWrite,
+} from "./room-changes.service.js";
 import { RoomCover } from "./room-cover.service.js";
 import { daysWithoutRoom } from "./days-without-room.js";
 import { RoomingRepository, type Journey, type RoomRow } from "./rooming.repository.js";
 import {
   inBoardOrder,
-  isSameRoom,
   noneLeftText,
   roomAsSent,
   roomToStore,
@@ -175,6 +180,7 @@ export class RoomingBoard {
       if (rows.length !== roomIds.length) throw errors.notFound("One of these rooms is gone");
       const moving = rows.filter((row) => row.status !== status);
       for (const row of moving) {
+        assertStillOpen(row);
         if (!hasTransition(ROOM, row.status, status)) {
           throw errors.conflict("One of these rooms cannot be changed any more");
         }
@@ -206,11 +212,8 @@ export class RoomingBoard {
       const message = "Somebody is in it. Take them out first.";
       throw errors.validation([{ path: "keptFor", message }]);
     }
-    const places = await this.rooms.places(projectId, tx);
-    const others = places
-      .filter(({ id }) => id !== row.id)
-      .map((place) => ({ ...place, ...stayOf(place) }));
-    assertNewNumber({ ...after, hotelId }, others, "number");
+    const at = { roomId: row.id, path: "number" };
+    await this.changes.assertFree(projectId, at, { ...after, hotelId }, tx);
     if (people.length === 0) return;
     const kinds = (await this.kinds.at(projectId)).flatMap((hotel) => hotel.kinds);
     const sleeps =
@@ -225,17 +228,6 @@ export class RoomingBoard {
       );
     }
   }
-}
-
-/** Refuses (400) a number that another room of the hotel has on one of these nights. */
-function assertNewNumber(
-  room: NumberedRoom,
-  others: readonly NumberedRoom[],
-  path: "number" | "numbers",
-): void {
-  if (!others.some((other) => isSameRoom(room, other))) return;
-  const message = `Room ${room.number} is on the board for these nights already`;
-  throw errors.validation([{ path, message }]);
 }
 
 /** A room as the audit log keeps it: that it is kept back, and not for whom. */

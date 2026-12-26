@@ -11,9 +11,14 @@ import { HotelsModule } from "../hotels/hotels.module.js";
 import { ClientRecords } from "./client-records.service.js";
 import { ClientWeddingsController } from "./client-weddings.controller.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
+import { PastWeddingsController } from "./past-weddings.controller.js";
 import { LaterRecordsController } from "./later-records.controller.js";
 import { LaterRecords } from "./later-records.service.js";
+import { TeamReaders } from "./team-readers.service.js";
+import { WeddingsNearby } from "./weddings-nearby.repository.js";
 import { WeddingAboutModule } from "./wedding-about.module.js";
+import { WeddingArchivesRepository } from "./wedding-archives.repository.js";
+import { WeddingArchives } from "./wedding-archives.service.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingCreate } from "./wedding-create.service.js";
@@ -37,6 +42,7 @@ import { WeddingTeamRepository } from "./wedding-team.repository.js";
 import { WeddingTeamService } from "./wedding-team.service.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 import { WeddingVenuesService } from "./wedding-venues.service.js";
+import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 /**
@@ -69,9 +75,12 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingPlacesController,
     LaterRecordsController,
     ClientWeddingsController,
+    PastWeddingsController,
   ],
   providers: [
     WeddingsFeatureGuard,
+    WeddingDayGuard,
+    TeamReaders,
     WeddingProjectsService,
     WeddingProjectsRepository,
     WeddingListsRepository,
@@ -88,7 +97,10 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingFamilyRepository,
     WeddingFamilyService,
     WeddingAccountsRepository,
+    WeddingArchivesRepository,
+    WeddingArchives,
     WeddingRecords,
+    WeddingsNearby,
     WeddingHands,
     WeddingPlacesService,
     WeddingHotelsRepository,
@@ -96,6 +108,15 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingVenuesRepository,
     WeddingVenuesService,
   ],
-  exports: [ClientWeddingsService, WeddingHands, WeddingRecords, WeddingAboutModule],
+  exports: [
+    ClientWeddingsService,
+    WeddingArchives,
+    WeddingHands,
+    WeddingRecords,
+    WeddingsNearby,
+    WeddingStatusService,
+    TeamReaders,
+    WeddingAboutModule,
+  ],
 })
 export class ProjectsModule {}

@@ -1,5 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
-import { withInfoPlist } from "expo/config-plugins";
+import { withAppDelegate, withInfoPlist, withMainApplication } from "expo/config-plugins";
 
 /**
  * Build variants of the one store app (D-152). app.json describes the store app itself, whose id
@@ -72,17 +72,63 @@ function withoutUnusedPermissions(config: ExpoConfig): ExpoConfig {
 
 /**
  * TestFlight asks about encryption on every build that does not answer in its Info.plist. The app uses
- * only the phone's own: HTTPS and the Keychain. The store app stays unanswered until the encrypted
- * offline store (D-026) is settled, because that changes the answer.
+ * only the phone's own: HTTPS, the Keychain, and Apple's CommonCrypto under the encrypted file of the
+ * wedding day (SQLCipher, D-412). The store app stays unanswered: with that file the answer is AMPM's to
+ * give, in App Store Connect, before its first upload.
  */
 function withStandardEncryption(config: ExpoConfig): ExpoConfig {
   const infoPlist = { ...config.ios?.infoPlist, ITSAppUsesNonExemptEncryption: false };
   return { ...config, ios: { ...config.ios, infoPlist } };
 }
 
+/** Before the app's own work, in the file Expo writes for each system: the web cache is off, and empty. */
+const NO_WEB_CACHE = {
+  ios: {
+    start: "    let delegate = ReactNativeDelegate()\n",
+    lines: `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
+    URLCache.shared.removeAllCachedResponses()
+    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
+`,
+  },
+  android: {
+    start: "    loadReactNative(this)\n",
+    lines: `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
+    java.io.File(cacheDir, "http-cache").deleteRecursively()
+    com.facebook.react.modules.network.OkHttpClientProvider.setOkHttpClientFactory {
+      com.facebook.react.modules.network.OkHttpClientProvider.createClientBuilder().build()
+    }
+`,
+  },
+} as const;
+
+function withNoWebCacheLines(contents: string, system: keyof typeof NO_WEB_CACHE): string {
+  const { start, lines } = NO_WEB_CACHE[system];
+  if (contents.includes(lines)) return contents;
+  if (!contents.includes(start)) {
+    throw new Error(`Expo's ${system} app starts in another way: move the web cache's lines`);
+  }
+  return contents.replace(start, `${lines}${start}`);
+}
+
+/**
+ * Both systems keep the answers of the API in plain files of their own unless they are told not to. That is turned
+ * off before anything is asked for, and what an earlier build left there goes (D-418, D-433).
+ */
+function withoutWebCache(config: Partial<ExpoConfig>): Partial<ExpoConfig> {
+  const named = { ...config, name: config.name ?? "AMPM", slug: config.slug ?? "ampm" };
+  const onIos = withAppDelegate(named, (ios) => {
+    ios.modResults.contents = withNoWebCacheLines(ios.modResults.contents, "ios");
+    return ios;
+  });
+  return withMainApplication(onIos, (android) => {
+    android.modResults.contents = withNoWebCacheLines(android.modResults.contents, "android");
+    return android;
+  });
+}
+
 export default ({ config: appJson }: ConfigContext): ExpoConfig => {
   const variant = readVariant(process.env.APP_VARIANT);
-  const config = withPush(appJson, variant);
+  const config = withoutWebCache(withPush(appJson, variant));
   const name = config.name ?? "AMPM";
   const slug = config.slug ?? "ampm";
   if (variant === "production") return withoutUnusedPermissions({ ...config, name, slug });

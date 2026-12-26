@@ -20,7 +20,7 @@ const demo: PolicyPrincipal = { type: "demo", userId: "u-1", projectIds: ["p-1"]
 const mine = { projectId: "p-1", requesterId: "u-1" };
 
 describe("§7 actors are bound to the principals the record allows", () => {
-  it("§7 line 504 with §6 line 374: a guest or the demo withdraws the request they submitted", () => {
+  it("§7 line 514 with §6 line 374: a guest or the demo withdraws the request they submitted", () => {
     for (const principal of [client, guest, demo]) {
       expect(
         canTransition(principal, "client_request", "submitted", "withdrawn", mine),
@@ -31,11 +31,11 @@ describe("§7 actors are bound to the principals the record allows", () => {
     expect(canTransition(guest, "client_request", "submitted", "withdrawn", theirs)).toBeNull();
   });
 
-  it("§7 line 504 with §5.9 line 256: a client request's requester is a client, guest or demo", () => {
+  it("§7 line 514 with §5.9 line 256: a client request's requester is a client, guest or demo", () => {
     expect(canTransition(staffMember, "client_request", "submitted", "withdrawn", mine)).toBeNull();
   });
 
-  it("§7 lines 484-485 with §6 line 378: a task's owner and creator are staff; a client only reads tasks", () => {
+  it("§7 lines 492-493 with §6 line 378: a task's owner and creator are staff; a client only reads tasks", () => {
     const owned = { projectId: "p-1", ownerId: "u-1", creatorId: "u-1" };
     expect(canTransition(staffMember, "task", "not_started", "completed", owned)).not.toBeNull();
     expect(canTransition(staffMember, "task", "in_progress", "cancelled", owned)).not.toBeNull();
@@ -45,18 +45,18 @@ describe("§7 actors are bound to the principals the record allows", () => {
     }
   });
 
-  it("§7 line 436 with §5.9 line 257: an approval's requester is staff; clients decide, not submit", () => {
+  it("§7 line 440 with §5.9 line 257: an approval's requester is staff; clients decide, not submit", () => {
     expect(canTransition(staffMember, "approval", "draft", "submitted", mine)).not.toBeNull();
     expect(canTransition(client, "approval", "draft", "submitted", mine)).toBeNull();
   });
 
-  it("§1 line 52, §7 line 504: a guest's request on another wedding is out of reach", () => {
+  it("§1 line 52, §7 line 514: a guest's request on another wedding is out of reach", () => {
     const elsewhere = { projectId: "p-9", requesterId: "u-1" };
     expect(canTransition(guest, "client_request", "submitted", "withdrawn", elsewhere)).toBeNull();
     expect(canTransition(client, "client_request", "submitted", "withdrawn", elsewhere)).toBeNull();
   });
 
-  it("§7 lines 476-477: an incident's assignee is staff", () => {
+  it("§7 lines 482-483: an incident's assignee is staff", () => {
     const assigned = { projectId: "p-1", assigneeId: "u-1" };
     expect(
       canTransition(staffMember, "incident", "assigned", "in_progress", assigned),
@@ -70,14 +70,14 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
   const noMembership: PolicyPrincipal = { type: "client", userId: "c-0" };
   const onProject = { projectId: "p-1" };
 
-  it("§1 line 52, §6 line 346, §7 line 437: another wedding's representative does not decide an approval", () => {
+  it("§1 line 52, §6 line 346, §7 line 441: another wedding's representative does not decide an approval", () => {
     expect(canTransition(client, "approval", "submitted", "approved", onProject)).not.toBeNull();
     expect(canTransition(otherWedding, "approval", "submitted", "approved", onProject)).toBeNull();
     expect(canTransition(noMembership, "approval", "submitted", "approved", onProject)).toBeNull();
     expect(canTransition(client, "approval", "submitted", "approved")).toBeNull();
   });
 
-  it("§1 line 52, §7 lines 443-444: vendor decisions belong to that wedding's representatives", () => {
+  it("§1 line 52, §7 lines 447-448: vendor decisions belong to that wedding's representatives", () => {
     for (const [from, to] of [
       ["option", "shortlisted"],
       ["option", "declined"],
@@ -91,7 +91,7 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
     }
   });
 
-  it("§6 line 346, §7 line 409: an enquiry before any wedding is the account's", () => {
+  it("§6 line 346, §7 line 410: an enquiry before any wedding is the account's", () => {
     const accountClient: PolicyPrincipal = { type: "client", userId: "c-1", accountIds: ["a-1"] };
     const ownAccount = { accountId: "a-1" };
     expect(
@@ -151,7 +151,7 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
   });
 });
 
-describe("§7 lines 483 and 484: a task under way", () => {
+describe("§7 lines 491 and 492: a task under way", () => {
   const manager: PolicyPrincipal = { ...staffMember, roles: ["PM"] };
   const move = (from: string, to: string) =>
     canTransition(manager, "task", from, to, { projectId: "p-1" });

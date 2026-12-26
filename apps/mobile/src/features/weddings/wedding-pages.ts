@@ -1,6 +1,10 @@
 import type { IconName } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import { checkInHref } from "@/features/check-ins/check-ins.format";
+import { closingHref } from "@/features/closing/closing.format";
+import { lostPropertyHref } from "@/features/lost-property/lost-property.format";
+
 import type { WeddingSection } from "./wedding-here";
 import {
   weddingApprovalsHref,
@@ -15,8 +19,14 @@ import {
   weddingMenusHref,
   weddingPaymentsHref,
   weddingPeopleHref,
+  weddingProductionHref,
+  weddingRunOfShowHref,
+  weddingTodayHref,
+  weddingReadinessHref,
   weddingRequestsHref,
   weddingRoomsHref,
+  weddingIncidentsHref,
+  weddingRosterHref,
   weddingVendorsHref,
 } from "./weddings.format";
 
@@ -33,6 +43,7 @@ const DESIGN = "Design";
 const BOOKINGS = "Bookings";
 const MONEY = "Money";
 const FAMILY = "With the family";
+const DAY = "The day";
 
 /** Every page of a wedding, in the order and the groups of the team's menu. Who may open it: `useWeddingPages`. */
 export const WEDDING_PAGES: readonly WeddingPage[] = [
@@ -92,5 +103,68 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "message",
     group: FAMILY,
     hrefOf: weddingRequestsHref,
+  },
+  {
+    value: "today",
+    label: "On the day",
+    icon: "activity",
+    group: DAY,
+    hrefOf: weddingTodayHref,
+  },
+  {
+    value: "run-of-show",
+    label: "Run of show",
+    icon: "clock",
+    group: DAY,
+    hrefOf: weddingRunOfShowHref,
+  },
+  {
+    value: "check-in",
+    label: "Check guests in",
+    icon: "user-plus",
+    group: DAY,
+    hrefOf: checkInHref,
+  },
+  {
+    value: "roster",
+    label: "Staff roster",
+    icon: "users",
+    group: DAY,
+    hrefOf: weddingRosterHref,
+  },
+  {
+    value: "incidents",
+    label: "Incidents",
+    icon: "siren",
+    group: DAY,
+    hrefOf: weddingIncidentsHref,
+  },
+  {
+    value: "lost-and-found",
+    label: "Lost and found",
+    icon: "key",
+    group: DAY,
+    hrefOf: lostPropertyHref,
+  },
+  {
+    value: "production",
+    label: "Artists and stage",
+    icon: "sliders",
+    group: DAY,
+    hrefOf: weddingProductionHref,
+  },
+  {
+    value: "readiness",
+    label: "Checks",
+    icon: "list-checks",
+    group: DAY,
+    hrefOf: weddingReadinessHref,
+  },
+  {
+    value: "closing",
+    label: "Closing",
+    icon: "check-circle",
+    group: DAY,
+    hrefOf: closingHref,
   },
 ];

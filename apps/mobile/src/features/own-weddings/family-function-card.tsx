@@ -24,7 +24,7 @@ export interface FamilyFunctionCardProps {
 export function FamilyFunctionCard({ projectId, fn }: FamilyFunctionCardProps) {
   const link = usePageLink();
   const { tone, scene } = functionLook(fn.type);
-  const { label, icon } = functionStatus(fn.status);
+  const { label, icon } = functionStatus(fn);
   const guests = fn.guestEstimate === null ? null : guestWords(fn.guestEstimate);
   return (
     <Card

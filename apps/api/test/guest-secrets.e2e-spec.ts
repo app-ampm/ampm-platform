@@ -118,6 +118,10 @@ describe("What leaves AMPM of a wedding's guests, each cell of it known by its v
     const { suite } = data.identity.rooming;
     const { functionId, homeId: householdId } = home;
     const records = { projectId: home.wedding.id, householdId, menuId, functionId };
+    // With every switch on, so that no address of theirs is closed for want of one.
+    await suite.call("local:admin", "put", "/admin/configurations/feature.flags", {
+      value: { weddings: true, guests: true, wedding_day: true },
+    });
     const asked = familyRoutes.filter(
       (route) => route.method === "get" && namedIn(route).every((part) => part in records),
     );

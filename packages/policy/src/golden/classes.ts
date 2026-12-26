@@ -94,7 +94,7 @@ const CONTACT_CONTEXTS = {
   venues: on(ROWS.venues, A), // 200: PM CRU (a), HL RU (a); CD, VC, RG R (a)
   venuesHotelSide: on(ROWS.venues, { side: "hotel", assigned: true }), // 200: HT CRU
   venuesUnassigned: on(ROWS.venues),
-  vehicles: on(ROWS.vehicles, A), // 283: drivers' phones; PM RU (a), HL CRUD (a), RG R (a)
+  vehicles: on(ROWS.vehicles, A), // 284: drivers' phones; PM RU (a), HL CRUD (a), RG R (a)
   guests: on(ROWS.guests, A), // 266: no contact columns
 } satisfies Record<string, ClassContext>;
 
@@ -137,7 +137,7 @@ const SENSITIVE_CONTEXTS = {
   guests: on(ROWS.guests, A), // 266
   guestsUnassigned: on(ROWS.guests),
   sensitive: on(ROWS.sensitive, A), // 267: SA R, PM R (a), RG RU (a), HL R (a)
-  supportRequests: on(ROWS.support, A), // 273: dietary, accessibility and complaint requests
+  supportRequests: on(ROWS.support, A), // 274: dietary, accessibility and complaint requests
 } satisfies Record<string, ClassContext>;
 const GUEST_TEAMS = ["assigned", "guests", "sensitive", "supportRequests"];
 

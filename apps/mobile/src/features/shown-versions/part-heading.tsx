@@ -14,6 +14,8 @@ export interface PartHeadingProps {
         readonly icon?: IconName | undefined;
         readonly onPress: () => void;
         readonly testID: string;
+        /** Another button of the page is its gold one just now, so this one steps back. */
+        readonly isQuiet?: boolean | undefined;
       }
     | undefined;
   /** Before the gold button: something quieter that can be done too. */
@@ -38,7 +40,12 @@ export function PartHeading({ title, standing, add, beside }: PartHeadingProps) 
         <Row gap={2.5} wrap className="shrink">
           {beside}
           {add ? (
-            <Button icon={add.icon ?? "plus"} onPress={add.onPress} testID={add.testID}>
+            <Button
+              variant={add.isQuiet ? "secondary" : "primary"}
+              icon={add.icon ?? "plus"}
+              onPress={add.onPress}
+              testID={add.testID}
+            >
               {add.label}
             </Button>
           ) : null}

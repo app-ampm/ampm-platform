@@ -39,6 +39,8 @@ import { PaymentStandings } from "./payment-standings.service.js";
 import { PaymentWrites } from "./payment-writes.service.js";
 import { VendorBills } from "./vendor-bills.service.js";
 import { BudgetStatements } from "./statement/budget-statements.service.js";
+import { ClosingStatements } from "./statement/closing-statements.service.js";
+import { WeddingMoneyReads } from "./wedding-money.service.js";
 
 /**
  * Module G — Budget and finance, its second half (phase 2, D-325): the milestones a wedding's client pays in, the
@@ -92,11 +94,14 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     FamilyPaymentsService,
     FamilySaysPaid,
     BudgetStatements,
+    ClosingStatements,
+    WeddingMoneyReads,
   ],
   // What a family has still to pay is looked at again when its wedding changes (D-327), and a vendor's page says what
   // AMPM paid it (D-335). A wedding's files list its invoices (D-339).
   // The team's home and a wedding's own page say what was not paid in time (D-340), and the team's calendar when
-  // each payment is due (D-341). The reports say what the families have paid (D-342).
+  // each payment is due (D-341). The reports say what the families have paid (D-342). The final account adds all of it up,
+  // and opens the statement a family gets of it (D-426).
   exports: [
     MilestonesRepository,
     VendorBills,
@@ -105,6 +110,8 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     PaymentDays,
     PaymentStandings,
     InvoiceBook,
+    ClosingStatements,
+    WeddingMoneyReads,
   ],
 })
 export class WeddingPaymentsModule {}

@@ -91,7 +91,7 @@ describe("Admin roles (e2e)", () => {
       .send({ value: { byCustomRole: true } })
       .expect(200);
     await http()
-      .get("/spike/projects/0192f3a0-7d3e-7b1a-9c2f-0000000000ff/field-notes")
+      .get("/projects-admin/weddings/0192f3a0-7d3e-7b1a-9c2f-0000000000ff")
       .set("authorization", holder)
       .expect(404);
 

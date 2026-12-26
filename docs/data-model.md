@@ -70,7 +70,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Q3 Zoom call before purchase | `lead_activities.activity_type` gains `call_request` |
 | Q12 no website editing | Module P (`cms_pages`, `cms_showcase_items`) is retained as dormant and not built |
 | Q16 no GST invoices from the platform | `invoices` holds the number, days, total and PDF of an invoice made elsewhere; no GST columns and no `invoice_lines` (D-325) |
-| Q1 native apps with offline use | No table changes; an offline change queue is a client-side store, mirrored by `audit_events` on sync (architecture §0a) |
+| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412), a family's phone too (D-417). What is changed without a signal waits in the same file; `phone_changes` says what became of each once it is sent (D-413) |
 
 ## 1. Conventions
 
@@ -120,6 +120,8 @@ erDiagram
     family_groups ||--o{ guests : includes
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
+    guests ||--o{ function_check_ins : comes_in
+    functions ||--o{ function_check_ins : lets_in
     wedding_projects ||--o{ room_blocks : holds
     wedding_projects ||--o{ room_allocations : houses
     family_groups ||--o{ travel_segments : travels
@@ -258,6 +260,7 @@ erDiagram
         string status "enum invited / active / removed"
         datetime invited_at
         datetime accepted_at
+        datetime archived_at "nullable; taken off as the wedding was archived, so it can be put back (D-429)"
     }
     auth_tokens {
         uuid id PK
@@ -1358,6 +1361,8 @@ erDiagram
     external_venues |o--o{ functions : held_at
     functions ||--o{ function_programme_items : programme
     functions ||--o{ run_of_show_items : cue_sheet
+    functions ||--o{ run_of_show_versions : sent_to_the_crew
+    function_programme_items |o--o{ run_of_show_items : taken_from
     vendor_assignments |o--o{ run_of_show_items : executed_by
     functions ||--o| checklists : readiness
 
@@ -1385,6 +1390,8 @@ erDiagram
         string status "enum planned / confirmed / cancelled (A-26)"
         datetime cancelled_at "nullable; set with cancelled and with no other status (D-313)"
         string readiness_status "enum not_started / in_progress / blocked / ready / live / completed, derived from checklist (A-26)"
+        datetime went_live_at "nullable; exactly while live or completed (D-419)"
+        datetime ended_at "nullable; exactly while completed (D-419)"
         text readiness_exception_note "documented authorised exception (SPEC section 7)"
         uuid readiness_exception_by FK
         text logistics_notes "INTERNAL, how the function is run (D-313)"
@@ -1401,18 +1408,31 @@ erDiagram
     }
     run_of_show_items {
         uuid id PK
+        uuid project_id FK
         uuid function_id FK
-        int sequence
+        int sequence "two at the same minute"
         datetime planned_start
         datetime planned_end
-        string cue
-        text description
-        uuid owner_user_id FK
+        string cue "what happens"
+        text notes
+        uuid owner_user_id FK "nullable, who calls it"
+        string owner_name "or somebody who is not AMPM's"
         uuid vendor_assignment_id FK "nullable"
+        uuid programme_item_id FK "nullable, the line it was taken from"
         string status "enum pending / in_progress / done / skipped"
         datetime actual_start
         datetime actual_end
-        text notes
+        text skip_reason
+        int version
+    }
+    run_of_show_versions {
+        uuid id PK
+        uuid project_id FK
+        uuid function_id FK
+        int version "unique within the function"
+        json cues "as they were sent, never changed"
+        uuid sent_by FK
+        datetime sent_at
     }
 ```
 
@@ -1425,8 +1445,9 @@ Notes:
 - **The family** reads every function without `logistics_notes`, `internal_notes` and the readiness, and only the programme lines with `client_visible`. Sharing a line is a right of its own (permission-matrix §5.6 "S"), so a line written by a Hospitality Lead starts as the team's own.
 - `function_types` come with their migration, not the seed, so every database has the seven. A retired type stays on the functions that have it.
 - The two `readiness_exception_*` columns come with the readiness checklist.
-- Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show").
-- `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set by the project manager on the day.
+- Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show"). A cue may be taken from a line of the programme, once; after that each has its own words and times.
+- **The run of show (D-407).** The order is the clock's; `sequence` only settles two at the same minute. Whoever calls a cue is one of AMPM's who reads the sheet (`owner_user_id`) or a name (`owner_name`), never both. Sending the sheet writes the next `run_of_show_versions` row, which is never changed: Creative and the RSVP team read that until the function begins, and what is new since is worked out from it (`cueChanges` in `packages/core`). No cue moves by itself when a function's day or time changes: a large change lists them (D-327).
+- `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set on the day by whoever runs the wedding, `live` by Hospitality as well. **Built in phase 4 slice 5a (D-419):** migration `20270228000000_function_moves` (expand only) keeps when a function really began (`went_live_at`) and when it ended (`ended_at`), each there exactly while the status says so; only a confirmed function goes live, and one that is live or over is taken back before it is cancelled (checks in the migration). Its checks change nothing about it from then on.
 - Budget lines, vendor assignments, menus, design items, tasks, incidents and production items all reference `functions.id` optionally, so a function's workspace is a filtered view of those tables.
 
 ---
@@ -1543,16 +1564,21 @@ erDiagram
     }
     project_final_accounts {
         uuid id PK
-        uuid project_id FK
-        decimal total_client_billed
+        uuid project_id FK "one per wedding"
+        string status "enum draft / reconciled / approved"
+        decimal total_client_billed "as it was prepared; null while it is a draft, as the next four"
         decimal total_client_paid
-        decimal total_vendor_cost "RESTRICTED"
         decimal total_hotel_cost "RESTRICTED"
-        decimal margin_amount "RESTRICTED"
-        string status "enum draft / reconciled / approved / closed"
-        uuid reconciled_by FK
+        decimal total_vendor_cost "RESTRICTED"
+        decimal total_other_cost "RESTRICTED; the lines on neither side"
+        uuid reconciled_by FK "who prepared it"
+        datetime reconciled_at
         uuid approved_by FK
-        uuid document_id FK
+        datetime approved_at
+        uuid returned_by FK "who sent it back; gone once it is prepared again"
+        datetime returned_at
+        text return_reason "RESTRICTED"
+        int version
     }
 ```
 
@@ -1562,7 +1588,8 @@ Notes:
 - **Invoices are split by direction**, not by dual amount columns. An invoice issued to the client is a client document; invoices received from vendors and hotels are internal cost evidence. This closes the leak path noted in audit GP-17.
 - **GST.** AMPM makes its invoices in its accounts software (Q16), and the platform keeps the number, the days, the total and the PDF. So there are no tax, GSTIN or HSN/SAC columns and no `invoice_lines` table (D-325): they come only if AMPM ever issues invoices from here.
 - **Variance** (SPEC §9) is computed as `actual_amount - approved_amount` for the client view, and what the line's `cost_entries` come to less `internal_cost_estimate` for the internal view; it is a report, not a column.
-- `project_final_accounts` is one row per project, created at closure and approved by Finance before the project can close (module O).
+- **What a wedding came to (6b, D-426).** `project_final_accounts` is one row per wedding, made the first time somebody prepares its account, which is while the wedding is in `closure`. Nothing in it is typed: what was billed and paid comes from the client's invoices and payments, what was spent from the `cost_entries` of the budget's lines, by the line's `side`. The row keeps those five totals as they stood when it was prepared; what is left, and its percentage, is worked out and never stored. A later invoice, payment or cost makes the figures of today differ from the kept ones, and the account has to be prepared and approved again before the wedding can be closed. It cannot be prepared or approved while a milestone has no invoice and was not let go, or while a supplier's bill stands on no budget line, because a figure would be wrong; and a budget line that carries a cost is not taken off (D-434). CHECKs hold the totals and the preparer to every status but `draft`, the approver to `approved`, and a returner with a reason to `draft`.
+- **The closing statement (6b, D-426).** A PDF of the client's invoices and payments and nothing else, owned by the wedding, of type `closing_statement`. The family can open it once the account is approved, for as long as they were asked for what was approved (D-434): another invoice takes it away until the account is approved again, a later cost of AMPM's does not; the team can look at it as soon as the account is prepared.
 - **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `contract_id` with contracts (3c), `vendor_assignment_id` with module H.
 - **What a family reads of its budget (3e, D-326).** The lines the team shared, with their planned and approved amounts. What was spent is never among them, so `budget_lines` has no `actual_amount` for a client to read: an actual figure would be AMPM's cost. The setting `budget.family_view` can keep the planned amounts back too; the server then sends none, on the page, on a line, and in the statement (R7).
 - **What a change is measured against (3f, D-327).** `reviewed_amount` is the agreed amount the team last planned around. A new agreed amount that moves it by the line's limit, or all the lines together by the budget's, is a large change; several small ones count once they add up. When one is noted, `reviewed_amount` follows. No family route reads it.
@@ -1719,30 +1746,33 @@ erDiagram
     }
     artist_bookings {
         uuid id PK
-        uuid vendor_assignment_id FK
-        uuid function_id FK
-        string artist_name "CLIENT"
-        string performance_type
-        datetime slot_start
-        datetime slot_end
+        uuid project_id FK
+        uuid function_id FK "of the same wedding"
+        uuid vendor_assignment_id FK "nullable; the vendor of the wedding that brings it"
+        string performance
+        string artist_name "nullable, while nobody is found"
+        datetime starts_at "nullable"
+        datetime ends_at "nullable, after starts_at"
         string status "enum enquiry / held / confirmed / performed / cancelled"
-        uuid technical_rider_document_id FK
-        text hospitality_requirements
-        text travel_arrangements
-        decimal fee_internal "RESTRICTED"
-        string currency
+        text hospitality "nullable"
+        text travel "nullable"
+        decimal fee_internal "RESTRICTED; nullable"
+        int version
     }
     production_items {
         uuid id PK
-        uuid function_id FK
+        uuid project_id FK
+        uuid function_id FK "of the same wedding"
         uuid vendor_assignment_id FK "nullable"
         string category "enum sound / lighting / stage / led / tent / props / sfx / power / other"
-        text description
+        string description
         int quantity
         string status "enum planned / ordered / delivered / installed / tested / struck"
-        uuid owner_user_id FK
-        uuid checklist_item_id FK "nullable, links to a readiness item"
-        text notes
+        uuid owner_user_id FK "nullable"
+        uuid checklist_item_id FK "nullable, the check of its function it stands behind"
+        datetime ready_by "nullable"
+        text notes "nullable"
+        int version
     }
 ```
 
@@ -1758,6 +1788,7 @@ Notes:
 - **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
 - **Pictures of a vendor's work (4b, D-329).** `media_assets` with `owner_type = vendor`, under the rule for every picture (GP-20): a family sees one that is scanned, set to clients and cleared for use. `visibility = public` is refused for a vendor. The first one added stands for the vendor on the list.
 - **Options (4c, D-330).** `vendor_assignments` as built, to which 4f added `completion_confirmed_*` and `share_contact`. An option is for one function of its own wedding, or for all of it, and a vendor is offered once at a time for the same work. The database holds the rules a screen could forget: what is sent says what the vendor would do, an answer has its day and its person, one written down by AMPM shows how it came, a vendor goes ahead only on the family's yes, and one taken off has its reason. The warnings about a vendor's days are worked out at each read and never stored.
+- **Who performs, and what a stage needs (phase 4, D-405).** `artist_bookings` and `production_items`, each for one function. An act may be the family's own or still without anybody; held, booked or done, it says who. Its currency is the wedding's, and `fee_internal` has routes of its own. Its rider, songs and tracks are `documents` it owns (`owner_type = artist_booking`, `document_type = rider` or `other`), always the team's own. A thing linked to a check of its function ticks it once everything linked there is tested (`checklist_items.done_with_item_id`), and opens it again once one of them no longer is; a check marked by hand is never opened from here.
 - **Availability (4a, D-328, GP-21).** What a vendor said of a run of days, with who heard it and when, which the system keeps. New days or a new answer count as heard now, and so does "still so"; a note alone does not. It is old after `configurations.vendors.availability.maxAgeDays` (30). Asked about some days, a vendor answers with the worst it said of any of them, and is free only if it said so of every one; otherwise it has still to be asked.
 - **Whom a family may ring (4f, D-335).** Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). `vendor_assignments.share_contact` shows one to the family of one wedding, once it chose that vendor and there is a phone or an email to show. The family reads the contact as it is now, on that vendor's page alone. It ends when AMPM takes it back, or the vendor comes off the wedding.
 
@@ -1906,6 +1937,8 @@ erDiagram
     family_groups ||--o{ rsvp_responses : responds
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
+    guests ||--o{ function_check_ins : comes_in
+    functions ||--o{ function_check_ins : lets_in
     guests ||--o{ identity_documents : verified_by
 
     invitations {
@@ -2015,6 +2048,16 @@ erDiagram
         string response_source "enum self_service / ampm_call / client / import"
         uuid updated_by FK
     }
+    function_check_ins {
+        uuid id PK
+        uuid project_id FK "with both ids, as attendance has them"
+        uuid guest_id FK
+        uuid function_id FK
+        datetime came_at "when they came, though it was sent later"
+        uuid checked_in_by FK
+        datetime deleted_at "taken back: a press by mistake"
+        uuid updated_by FK
+    }
     wedding_guest_settings {
         uuid id PK
         uuid project_id FK "unique"
@@ -2099,6 +2142,7 @@ Notes:
 
 - **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. How it reaches the guests is below (D-372).
 - **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a. A guest taken off a function keeps the row of `guest_function_attendance` with `is_invited` false and what they answered, and is counted nowhere (D-357).
+- **Who is in the room, built as (phase 4 slice 5d, D-422).** `function_check_ins` has one row for a guest who came into a function, with when they came and who let them in. It stands apart from `guest_function_attendance`: nobody's answer changes at the door, and no number that a hotel was given moves with it. Everybody on the wedding's list may be let in, whatever they answered and whether or not they were asked. A partial unique index lets a guest be in at a function once while the row stands; taking it back empties nothing and sets `deleted_at`. "181 of 236 are in" is counted when it is asked for: those who said yes, and of them those with a row; whoever else is in is counted beside them. Somebody erased keeps their rows, as they keep their answers (D-394).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
 - **A reply from the group's own link** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
 - **Guests from a family's own file, built as (phase 3 slice 1d, D-360).** An `import_jobs` row of type `guests` in status `validating` keeps the rows of the file for 24 hours, for the one who read it and nobody else. Columns of identity numbers are dropped as the file is read, by their header or by their numbers, and are never in the row, an answer or the history; the file itself is not kept. What the columns are, the side, what was put right and who is added although they look alike are sent with each check and with the adding, and are not stored. Adding reads the list again under the wedding's lock, writes the households, guests, invitations and needs in one transaction with `source` `import`, clears the rows and marks the job `applied`. The history has the job with its counts and the fields used, and each household with its guests by their ids alone.
@@ -2170,6 +2214,8 @@ erDiagram
         string kept_for "nullable, whom it is kept back for"
         text notes "nullable"
         string status "enum requested / proposed / confirmed / checked_in / checked_out / cancelled"
+        datetime checked_in_at "nullable, since when its guests are there"
+        datetime checked_out_at "nullable, when they left"
         uuid allocated_by FK
     }
     room_allocation_occupants {
@@ -2254,33 +2300,34 @@ erDiagram
     }
     guest_departures {
         uuid id PK
-        uuid project_id FK
+        uuid project_id FK "with the guest's, so both are of one wedding"
         uuid guest_id FK
-        uuid room_allocation_id FK "nullable"
-        uuid transfer_id FK "nullable"
-        datetime checked_out_at
-        bool departure_confirmed
-        uuid confirmed_by FK
-        text notes
+        string outcome "enum left / never_came"
+        datetime noted_at
+        uuid noted_by FK
     }
     lost_and_found_items {
         uuid id PK
         uuid project_id FK
-        uuid function_id FK "nullable"
-        text description
-        datetime found_at
+        uuid function_id FK "nullable; with project_id"
+        string description
         string found_location
+        date found_on
+        string kept_at "nullable"
         uuid found_by_user_id FK
-        uuid photo_media_id FK
         string status "enum logged / claimed / returned / disposed"
-        uuid claimed_by_guest_id FK
-        datetime returned_at
+        uuid claimed_by_guest_id FK "nullable; with project_id"
+        string claimed_by_name "nullable; only without a guest"
+        string outcome "nullable; what became of one that went elsewhere"
+        datetime settled_at "nullable"
+        int version
     }
 ```
 
 Notes:
 
 - **Rooms held, built as (phase 3 slice 5a, D-382).** `room_blocks`, migration `20270211000000_room_blocks` (expand only). A row is so many rooms of one kind at one hotel of the wedding, which the database checks with a key on `project_hotels`; the hotel is always the one its category is of. `status` says how far the hotel has gone. That some or all of them went back is read from `rooms_blocked` and `rooms_released`, and that they are over from the dates, so neither is a status of its own. Changed from the draft: no currency (AMPM works in rupees), and no contract, which the wedding's own contracts have. `release_reminded_at` is when the team was told that the deadline is near, and is emptied when the deadline changes. The database refuses no nights at all, more given back than held, a deadline after the first night and a rate below zero. A row is never deleted: giving all of them back leaves the record. Rooms are counted by night (`fullestNight` in core), since two rows for other nights are not twice as many rooms.
+- **A room at the hotel's desk, built as (phase 4 slice 5e, D-423).** `room_allocations.checked_in_at` and `checked_out_at`, migration `20270302000000_room_check_in` (expand only). A room has the first exactly while its guests are there or have left, and the second exactly once they have; the database holds both to its status. A press taken back empties the time it wrote. The number the desk gives is the room's own `room_number`. That somebody has come to the wedding stays `travel_segments.arrived_at`, a fact of its own.
 - **Rooms people sleep in, built as (phase 3 slice 5b, D-383).** `room_allocations`, `room_allocation_occupants` and `household_stays`, migration `20270212000000_rooming` (expand only). Changed from the draft: a room names no block. Rooms of one kind are held for overlapping nights in several rows, and which of them a room is taken from says nothing; what holds is the count (next point). Wing and floor are the hotel's words, a number is optional, and `kept_for` keeps a room back, with nobody in it. The requests of a household are its own (`household_stays.wishes`), not those of a room, so that they are known before there is one. A room taken off the board is `cancelled` and keeps its row; somebody who leaves a room leaves no row, and `audit_events` says who was in it.
 - **No more rooms than are held** (GP-11, D-383). On every night the rooms of one kind on the board are at most `rooms_blocked - rooms_released` of the rows held for that night. It is checked in the wedding's lock on both sides: when a room comes, changes its nights or kind, and when rooms held are changed or given back. A room with `is_apart` was booked beside those and is not counted; the page the hotel's list is taken from says how many of them there are, for the file has names, dates and the kind of room only.
 - **The list a hotel gets, built as (phase 3 slice 5d, D-385).** `rooming_lists`, migration `20270213000000_rooming_lists` (expand only). A row is one list of one hotel's confirmed rooms as somebody downloaded it. `rooms_json` keeps, for each room, its id, kind and nights and the ids of its guests, never a name, so that nothing of a guest who is erased stays in it. What changed since the hotel got its last one is that beside the rooms of today, and is stored nowhere. `given_to`, `given_at` and `given_by` are written together, once, when the hotel has it; the database refuses one without the others. The numbers the family reads are counted at each read.
@@ -2296,7 +2343,8 @@ Notes:
 - **Seats** (D-388). Everybody but an infant takes one. A car takes no more than it has, cannot be made smaller than the fullest of its rides, and is out on one ride at a time, which may end after midnight. A guest is in one car each way: put in another, they leave the first, and a ride nobody is in any more is called off. All of it is checked in the wedding's lock.
 - **A journey that changes after its car was planned** (AC-11.3, D-388). `planned_date` and `planned_time` are the guest's journey as it was when they were put in the car. At each read they are held against the journey as it is expected now, with its delay: on another day or at another time it is `moved`, on none it is `off`, and that is stored nowhere; for somebody who is here it is nothing. Saving the ride plans it for the journeys as they are, which settles it. `change_told_at` is when the hospitality team was told, of that or of somebody who no longer comes; it is emptied when all is as it should be again.
 - **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments`, `transfer_passengers` and `room_allocation_occupants`.
-- `guest_departures` is the closure evidence that every staying guest has checked out and left; the closure checklist item "departures" reads it (module O).
+- **Who has gone home, built as (phase 4 slice 6a, D-424).** `guest_departures`, migration `20270303000000_departures_and_lost_property` (expand only). A row says of one guest that they left or that they never came, and who said it when; there is one of each guest that stands, and taking it back marks it deleted. Changed from the draft: no room, no car and no time of checking out, which the room and the ride say themselves. **Who is still here is worked out at each read**: everybody in a room or on a journey home who comes, or who was checked in whatever they answered, and has no such row. Somebody whose room is checked out counts as gone without one, unless a journey takes them home today or later, so that nobody at the desk presses twice. A row is refused before the wedding's first day, or that of a room given before it. The closing list's "departures" reads the same (module O).
+- **What was found, built as (phase 4 slice 6a, D-425).** `lost_and_found_items`, in the same migration. `claimed_by_guest_id` or `claimed_by_name`, never both, stands exactly while something is claimed or returned, `outcome` exactly while it went elsewhere, and `settled_at` exactly once it is settled; the database holds all three to the status. The way back from returned is claimed, with its owner, and from disposed logged. Changed from the draft: the day it was found and no hour; `kept_at`, which is what whoever is asked for it wants to know; and up to three photos, which are the media module's like those of an incident (`media_assets`, owner `lost_item`). A guest who is erased leaves the item as it is, and only whose it was is emptied. Neither the family nor a guest reads any of it.
 
 ---
 
@@ -2381,7 +2429,7 @@ Notes:
 
 ## 15. Module M — Tasks, staffing and incidents
 
-Covers SPEC §3 "Tasks/risk" (task, dependency, staff assignment, incident, resolution). Resolves audit GP-30 (staffing). Incident updates use the generic `comments` table (module I).
+Covers SPEC §3 "Tasks/risk" (task, dependency, staff assignment, incident, resolution). Resolves audit GP-30 (staffing). What is said and done about an incident is its own table, `incident_updates` (D-411).
 
 ```mermaid
 erDiagram
@@ -2398,7 +2446,11 @@ erDiagram
     wedding_projects ||--o{ incidents : logs
     functions |o--o{ incidents : during
     users |o--o{ incidents : assigned_to
-    incidents ||--o{ comments : updates
+    incidents ||--o{ incident_updates : tells
+    incidents ||--o{ incident_photos : shows
+    media_assets ||--o| incident_photos : is_the_picture_of
+    wedding_projects ||--o{ phone_changes : hears_later
+    users ||--o{ phone_changes : made_on_their_phone
 
     tasks {
         uuid id PK
@@ -2438,6 +2490,10 @@ erDiagram
         datetime shift_end
         string status "enum planned / confirmed / on_duty / off_duty / cancelled"
         text notes
+        datetime told_at "when they were last told of it"
+        datetime on_duty_at "nullable"
+        datetime off_duty_at "nullable"
+        int version
     }
     incidents {
         uuid id PK
@@ -2450,13 +2506,48 @@ erDiagram
         string severity "enum low / medium / high / critical"
         string category "guest, vendor, venue, safety, transport, other"
         string status "enum open / assigned / in_progress / escalated / resolved / closed"
-        uuid assigned_user_id FK
-        uuid escalated_to_user_id FK
+        datetime open_since "since when it is nobody's, by the server's clock"
+        uuid assigned_user_id FK "one of AMPM's, or"
+        string assigned_name "a name for somebody who is not"
+        string assigned_phone "nullable; beside a name only"
+        datetime next_check_at "nullable; when whoever has it looks again"
         datetime escalated_at
         datetime resolved_at
+        uuid resolved_by FK
         text resolution_notes "required before resolved when severity is critical (SPEC section 7)"
         datetime closed_at
         bool client_visible "default false"
+        int version
+    }
+    incident_updates {
+        uuid id PK
+        uuid incident_id FK
+        string kind "enum reported / given / started / went_up / note / fixed / closed / reopened"
+        datetime happened_at
+        uuid author_user_id FK "null for the system"
+        string to_name "whom it was given to"
+        text body "what was written, or what fixed it"
+    }
+    incident_photos {
+        uuid id PK "made where it was taken; the media asset's id too"
+        uuid incident_id FK
+        datetime taken_at
+        uuid taken_by FK
+        datetime deleted_at "taken off again"
+    }
+    phone_changes {
+        uuid id PK "the phone's own"
+        uuid project_id FK
+        uuid user_id FK
+        string kind "check_mark / cue_move / cues_shift / shift_move / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark / guests_in"
+        uuid record_id "the check, cue, shift, incident, task, journey or function"
+        datetime happened_at
+        string outcome "enum applied / clashed / refused"
+        string stands "where the record stood when it clashed"
+        text message "what whoever made it was told"
+        json request "what was sent; null once applied"
+        datetime looked_at
+        uuid looked_by FK
     }
 ```
 
@@ -2466,7 +2557,11 @@ Notes:
 - **Left out of `tasks`** and to be added by the slice that needs them: `is_milestone` and `client_visible` (a client's milestones are functions and approvals), `entity_type` with `entity_id` (budgets, module 3, is the first to raise tasks about its own records) and `checklist_item_id` (closure, module 6).
 - One live link joins two tasks (the partial unique index `task_dependencies_one_live_pair`); a chain that comes back to its own start is refused when the link is made.
 - Overdue tasks, unconfirmed vendors, unpaid milestones and incomplete readiness checks are dashboard queries over these tables (SPEC §8); no extra tables are needed. **Built for the first three (6a, D-340)**, by India's day. A task is late while it is open and its day has passed; a milestone while it is not paid or let go and its day has passed, for its amount less what came in on it. A vendor is late to confirm from `configurations.vendors.confirmation.daysBefore` (30) days before its work until the day itself, which is its function's, or the wedding's first: each one the family chose and that has not signed, and once each kind of work with vendors to choose from and none chosen.
-- Critical incidents follow the escalation rules held in `configurations` (for example escalate to the project lead after 15 minutes unassigned).
+- **Shifts (`staff_assignments`), built in phase 4 slice 2c (D-409).** One person of the wedding's team, from when to when, at one function or at none. Two at once and a day over `wedding_day.roster` hours are warned of where they are shown and refused nowhere, so there is no exclusion constraint. `confirmed` means that whoever is on it was sent the times as they stand; a change makes it `planned` again. `told_at` says when they last heard of it: a planned shift with one is a changed one, and a cancelled shift with one still has to be told, which empties it. Nobody deletes a row: a shift is taken off by its status.
+- **Incidents, built in phase 4 slice 3a (D-411).** `open` while nobody has it and only then; whoever has it is one of AMPM's people or a name with a number, never both (checks in the migration). A `high` or `critical` one that is still nobody's after the minutes of configuration `wedding_day.incidents` goes up to the Super Admins, counted from `open_since`, which is the server's own time of the report or of its coming back, never the time a phone gives. There is no `escalated_to_user_id`: every Super Admin hears of it. A critical one that is fixed has `resolution_notes`, by a check.
+- **What is said and done about an incident (`incident_updates`, D-411)** is one line for each, written once, with the time it happened. The talk is among them, so incidents have no thread in `comments`.
+- **Photos of an incident (`incident_photos`), built in phase 4 slice 4e (D-416).** A photo gets its id where it is taken, and its `media_assets` row (`owner_type` `incident`, internal for good) has the same one, so that one sent twice after a bad signal is there once, and one taken off doesn't come back. Its bytes are scanned, turned upright, stripped of everything a camera writes about it, the place among it, and kept at 2,560 px at most; at most ten an incident. Adding one doesn't raise the incident's `version`: nobody's change to its words is refused for a photo.
+- **What a phone changed without a signal (`phone_changes`), built in phase 4 slice 4b (D-413).** One row for each change a phone sent, once it is decided, under the id the phone gave it: sent twice, it is answered from here. It is `applied`, or `clashed` because the record stood somewhere else than the phone saw (`stands`), or `refused`. The change itself is written where every such change is, with its audit event; what was sent is kept here only where it was not taken, by a check. `record_id` names a record of seven tables and so has no foreign key. Nothing is kept of a change to a wedding its maker has nothing to do with. Whoever runs the wedding reads the ones that weren't taken until somebody has looked at them (`looked_at`, `looked_by`, D-415).
 
 ---
 
@@ -2491,7 +2586,7 @@ erDiagram
         string owner_type "the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339)"
         uuid owner_id
         string title
-        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement / bank_details, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)"
+        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement / closing_statement / bank_details, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)"
         string storage_key "RESTRICTED, private object storage"
         string mime_type
         int size_bytes
@@ -2506,7 +2601,7 @@ erDiagram
     }
     media_assets {
         uuid id PK
-        string owner_type "enum hotel / destination / vendor / design_version / invitation_version / project / cms / hotel_info_request (D-197)"
+        string owner_type "enum hotel / destination / vendor / design_version / invitation_version / project / cms / hotel_info_request (D-197) / incident (D-416)"
         uuid owner_id
         string kind "enum image / video"
         string storage_key "RESTRICTED"
@@ -2585,51 +2680,88 @@ erDiagram
     wedding_projects ||--o| checklists : closure
     documents |o--o{ checklist_items : evidence
     wedding_projects ||--o{ client_feedback : rated_by
+    wedding_projects ||--o| wedding_galleries : photos_at
+    wedding_projects ||--o| wedding_archivings : put_away_by
 
     checklist_templates {
         uuid id PK
         string template_key UK "function_readiness, project_closure"
         string entity_type "enum function / project"
         string name
-        json items_json "ordered items with is_required"
+        json items_json "ordered: title, isRequired, ownerName, minutesBefore"
         bool is_active
     }
     checklists {
         uuid id PK
+        uuid project_id FK
         uuid template_id FK
         string entity_type "enum function / project"
-        uuid entity_id
-        string name
-        string status "enum not_started / in_progress / blocked / complete / complete_with_exception"
+        uuid function_id FK "nullable: null for the wedding's own"
     }
     checklist_items {
         uuid id PK
         uuid checklist_id FK
-        string item_key "e.g. departures, lost_and_found, vendor_completion, final_accounts"
+        string item_key "nullable; what a closing item is checked against"
         string title
+        int position
         bool is_required
-        string status "enum pending / done / not_applicable / exception"
-        uuid completed_by FK
-        datetime completed_at
-        text exception_reason
-        uuid exception_authorised_by FK
-        uuid evidence_document_id FK
+        uuid owner_user_id FK "nullable"
+        string owner_name "nullable, somebody who is not of AMPM"
+        datetime due_at "nullable, a moment somebody chose"
+        int minutes_before "nullable, counted from the function"
+        string status "enum pending / blocked / done / not_applicable"
+        text blocked_reason "nullable"
+        uuid completed_by FK "nullable"
+        datetime completed_at "nullable"
+        int version
+        string exception_status "nullable enum asked / allowed / refused / ended"
+        text exception_reason "nullable"
+        text exception_cover "nullable, what covers for it meanwhile"
+        datetime exception_until "nullable"
+        uuid exception_asked_by FK "nullable"
+        datetime exception_asked_at "nullable"
+        text exception_answer "nullable"
+        uuid exception_answered_by FK "nullable"
+        datetime exception_answered_at "nullable"
+        uuid done_with_item_id FK "nullable, the production item whose test ticked it"
     }
     client_feedback {
         uuid id PK
         uuid project_id FK
         uuid submitted_by_user_id FK
-        int overall_rating
-        text comments_text
+        int overall_rating "1 to 5"
+        text comments_text "nullable, what to keep doing"
         bool consent_to_publish
         datetime submitted_at
+    }
+    wedding_galleries {
+        uuid id PK
+        uuid project_id FK "unique"
+        string url "an https address"
+        string note "nullable"
+    }
+    wedding_archivings {
+        uuid id PK
+        uuid project_id FK "unique"
+        uuid asked_by FK "nullable, who asked to archive it"
+        datetime asked_at "nullable"
+        uuid refused_by FK "nullable, the Super Admin who said not yet"
+        datetime refused_at "nullable"
+        string refused_reason "nullable"
+        uuid again_by FK "nullable, the Super Admin who let its family read it again"
+        datetime again_at "nullable"
+        string again_reason "nullable"
     }
 ```
 
 Notes:
 
+- **Checks before a function, built as (phase 4 slice 1a, D-401).** Migration `20270220000000_checklists` (expand only), which plants AMPM's own list of ten checks. A function is given a copy of the list once; an edit of the template reaches the functions that come after it. A check has an owner on the wedding's team or a typed name, never both, and a time somebody chose or so many minutes before its function starts (noon while that has no time), so it moves with the function. How far a list is was dropped as a column: it is worked out from its items (core `readinessOf`), and `functions.readiness_status` is written with each change of one. `version` counts a check's changes, so a phone that was without a signal is known to have seen an older one. CHECKs hold one owner and one time, the reason to a stuck check, who and when to a done one, and that a required check is never left out.
+- **Leave to go live without a check, built as (phase 4 slice 1b, D-402).** Migration `20270221000000_check_exceptions` (expand only): the last exception of a check stands on the check itself, whole or not at all, answered exactly once it is no longer asked, and only of a required check that is still open; what came before it is in the audit log. An allowed one holds until its time: `isExcepted` (core) is asked at that moment wherever it matters, and the job `readiness.exceptions_end` writes it down as ended within five minutes, which puts the function's readiness back.
 - **Readiness** (SPEC §7): a function cannot reach `ready` until every `is_required` item is `done` or carries an `exception` with `exception_authorised_by` set to a user holding the readiness-exception permission.
-- **Closure** (SPEC §7, §12): the project-closure checklist's required items are backed by data: `departures` checks `guest_departures`, `lost_and_found` checks no `logged` or `claimed` items remain, `vendor_completion` checks every active `vendor_assignments` row has `completion_confirmed_at`, `final_accounts` checks `project_final_accounts.status = approved`. The project moves to `closed` only when the checklist is `complete` or `complete_with_exception`.
+- **The closing list, built as (phase 4 slice 6c, D-427).** Migration `20270305000000_closing_list` (expand only). A wedding has one list with `entity_type` project and at most one row per `item_key`, made with the first write; the eight keys are core's `closingKey`, not a template's. Six are asked of the wedding's records at every reading and once more as it closes: `departures` (nobody who stays is still here), `lost_and_found` (nothing is logged or claimed), `vendors_finished` (every vendor the family chose has `completion_confirmed_at`), `vendors_paid` (no supplier's bill has a rest), `last_invoice` (no milestone is without an invoice) and `final_account` (approved, and says what the records say). `photos_delivered` and `feedback_asked` are ticked by hand. So a done row may count as open again. An exception of these items has no `exception_until`, since a wedding is closed for good; a CHECK keeps the time for a function's checks alone. Closing writes `wedding_projects.closed_at` and `client_access_until`: the end of the last day in India, so many months later as `wedding_day.closing` says; opening it again empties both.
+- **After the wedding, built as (phase 4 slice 6d, D-428).** Migration `20270306000000_after_the_wedding` (expand only). `wedding_galleries` is at most one row per wedding: one https address and a line beside it, put in while the wedding is in `closure`. AMPM stores none of the photos, and taking the link away only sets `deleted_at` (D-434, migration `20270308000000_gallery_taken_away`), and the next link takes its place in the same row. `client_feedback` is one row per wedding and person who signs in for the family, written once and never changed: `consent_to_publish` says that AMPM may quote it without names, and is only ever what they ticked. It is written from the start of closing to the end of the time the family can read the wedding. The members of the wedding who may read `closure.client_feedback` do so, and Sales and the Super Admin on every wedding.
+- **The end of the three months, built as (phase 4 slice 6e, D-429).** Migration `20270307000000_wedding_archivings` (expand only). A closed wedding stays `closed`: archived is `archived_at` and `archived_by` on it, both or neither. `wedding_archivings` is at most one row per wedding and holds the last asking, the last "not yet" and the last time its family was let in again, each whole or not at all; what came before is in the audit log. Archiving takes the family's members off the wedding (`status` removed, `project_members.archived_at` set), and nothing else: no record is changed or deleted. Letting them read it again brings back exactly those whom archiving took off, moves `client_access_until` and clears `archived_at`; opening the wedding again does the same and forgets what was asked. The job `closing.reading_ends` tells the family `remindDays` before their last day and from the day after it the Project Manager, and once it is asked for the Super Admins. **How long guests' details are kept** (A-17) is counted from the day the wedding was closed, and never goes past 12 months after its last day, which is what the guests' own page tells them.
 
 ---
 
@@ -2763,6 +2895,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | function_types, functions | F | 2 | Events within the wedding | internal_notes |
 | function_programme_items | F | 2 | Shared programme | — |
 | run_of_show_items | F | 4 | Internal cue sheet with actual times | whole table |
+| run_of_show_versions | F | 4 | The cue sheet as each version was sent to the crew | whole table |
 | budget_categories, budget_lines | G | 2 | Estimate, approved, actual; internal cost | internal_cost_estimate, internal_cost_actual, internal_notes |
 | cost_entries | G | 2 | Internal actual costs | whole table |
 | contracts | G | 2 | Client, vendor and hotel contracts | vendor and hotel rows |
@@ -2785,6 +2918,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | family_groups | J | 3 | Invited households | internal_notes |
 | guests | J | 3 | One row per person | allergies_text, accessibility_needs, internal_notes |
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
+| function_check_ins | J | 4 | Who came into a function, and when | — |
 | wedding_guest_settings | J | 3 | How one wedding asks its guests | — |
 | guest_calls | J | 3 | One call to a household that had not answered | note |
 | rsvp_tokens, rsvp_responses | J | 3 | Tokenised links and submission log | token_hash |
@@ -2803,11 +2937,16 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | tasks, task_dependencies | M | 2 | Accountability and milestones | — |
 | staff_assignments | M | 4 | On-site rosters | — |
 | incidents | M | 4 | Event-day issues and escalation | whole table by default |
+| incident_updates | M | 4 | What was said and done about an incident, line by line | whole table |
+| incident_photos | M | 4 | What was photographed of an incident | whole table |
+| phone_changes | M | 4 | What became of changes a phone made without a signal | request, message |
 | documents, document_access_links | N | 1 | Files with versions and expiring links | storage_key |
 | media_assets | N | 1 | Images and videos with rights | storage_key |
 | identity_documents | N | 3 | Conditional identity capture | whole table |
 | checklist_templates, checklists, checklist_items | O | 4 | Readiness and closure | — |
 | client_feedback | O | 4 | Post-wedding feedback | — |
+| wedding_galleries | O | 4 | Where a family's photos and film are | — |
+| wedding_archivings | O | 4 | Asking to put a closed wedding away, and letting its family read it again | — |
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 

@@ -270,8 +270,11 @@ export class ApprovalsRepository {
   }
 
   /** Each kind of record a wedding's family was asked about, with every status its approvals stand at. */
-  asked(projectId: string): Promise<{ recordType: ApprovalRecordType; status: ApprovalStatus }[]> {
-    return this.prisma.approval.findMany({
+  asked(
+    projectId: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<{ recordType: ApprovalRecordType; status: ApprovalStatus }[]> {
+    return tx.approval.findMany({
       where: { AND: [READABLE, { projectId, status: { not: "superseded" } }] },
       distinct: ["recordType", "status"],
       select: { recordType: true, status: true },

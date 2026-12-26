@@ -22,6 +22,8 @@ export interface PhoneRowProps {
   readonly isAlert?: boolean | undefined;
   /** At the end of the row: an amount, a count. */
   readonly trailing?: ReactNode;
+  /** What stands at the end is pressed by itself, so a screen reader stops there after the row's words. */
+  readonly hasButtons?: boolean | undefined;
   /** The page it opens, or what it does here; left out for a row that is only read. */
   readonly press?: PressTarget | undefined;
   /** What a screen reader hears for the row. */
@@ -61,12 +63,32 @@ function Words({ title, detail, standing, isAlert }: WordsProps) {
  *     trailing={<MoneyText amount={amount} />} press={link(href)} label="Kapoor & Shah, …" isFirst testID="owed-row" />
  */
 export function PhoneRow(props: PhoneRowProps) {
-  const { leading, title, detail, standing, isAlert, trailing, press, label, testID } = props;
+  const { leading, title, detail, standing, isAlert, trailing, hasButtons, press, label } = props;
+  const { testID } = props;
   const box = cn("flex-row items-center gap-3 py-3", !props.isFirst && "border-t border-subtle");
-  const content = (
+  const words = (
     <>
       {leading}
       <Words title={title} detail={detail} standing={standing} isAlert={isAlert} />
+    </>
+  );
+  if (hasButtons) {
+    return (
+      <View className={box} testID={testID}>
+        <View
+          accessible
+          accessibilityLabel={label}
+          className="min-w-0 flex-1 flex-row items-center gap-3"
+        >
+          {words}
+        </View>
+        {trailing}
+      </View>
+    );
+  }
+  const content = (
+    <>
+      {words}
       {trailing}
     </>
   );

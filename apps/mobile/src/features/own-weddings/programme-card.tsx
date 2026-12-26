@@ -43,7 +43,7 @@ function Name({ fn, className }: FunctionProps & { readonly className: string })
 function Standing({ fn, toDecide }: FunctionProps) {
   return (
     <Row gap={2}>
-      <Icon name={toDecide ? "stamp" : functionStatus(fn.status).icon} size="sm" />
+      <Icon name={toDecide ? "stamp" : functionStatus(fn).icon} size="sm" />
       <Text weight="bold" className="flex-1">
         {toDecide ? decideWords(toDecide) : standingWords(fn)}
       </Text>
@@ -78,7 +78,7 @@ function PhoneRow({ fn, toDecide }: FunctionProps) {
 
 function DeskStanding({ fn, toDecide }: FunctionProps) {
   if (fn.status === "cancelled") return <Standing fn={fn} />;
-  const { label, icon } = functionStatus(fn.status);
+  const { label, icon } = functionStatus(fn);
   return (
     <>
       {fn.guestEstimate === null ? null : (

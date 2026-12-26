@@ -39,13 +39,17 @@ export class InvoiceCosts {
     private readonly audit: AuditService,
   ) {}
 
-  /** The line each of these invoices is on; one that is on none is not in the answer. */
+  /** The line each of these invoices is on; one that is on none, or on one that was taken off, is not in the answer. */
   async linesOf(
     invoiceIds: readonly string[],
     tx?: HeldBudget["tx"],
-  ): Promise<ReadonlyMap<string, InvoiceCostRow["line"]>> {
+  ): Promise<ReadonlyMap<string, Omit<InvoiceCostRow["line"], "deletedAt">>> {
     const rows = await this.entries.fromInvoices(invoiceIds, tx);
-    return new Map(rows.flatMap(({ invoiceId, line }) => (invoiceId ? [[invoiceId, line]] : [])));
+    return new Map(
+      rows.flatMap(({ invoiceId, line: { deletedAt, ...line } }) =>
+        invoiceId && deletedAt === null ? [[invoiceId, line]] : [],
+      ),
+    );
   }
 
   /** Makes this the cost of the invoice: a new one, the same one put right or moved to another line, or none. */

@@ -157,8 +157,8 @@ describe("Wedding status (e2e)", () => {
     const mine = () => suite.call(people.subject, "get", "/projects/weddings");
     const name = `${TAG} Message`;
     const days = { dateFrom: `${YEAR}-11-20`, dateTo: `${YEAR}-11-22`, datesTentative: true };
-    const place = { destination: null, primaryHotel: null };
-    const view = { id, name, status: "setup", holdMessage: null, ...days, ...place };
+    const rest = { destination: null, primaryHotel: null, closedOn: null, readUntil: null };
+    const view = { id, name, status: "setup", holdMessage: null, ...days, ...rest };
     expect((await mine()).body.data).toEqual({ items: [view] });
     await hold("local:pm", id);
     const res = await mine();

@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-26 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-27 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -20,26 +20,26 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 23 | 158 | 72 | 10 | 7 |
+| A — Identity, access and administration | 23 | 159 | 72 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 170 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
-| F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
-| H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
+| F — Functions, programme and run-of-show | 5 | 58 | 22 | 30 | 1 |
+| G — Budget and finance | 7 | 88 | 30 | 52 | 31 |
+| H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
+| J — Invitations, guests and RSVP | 14 | 167 | 62 | 19 | 7 |
+| K — Rooms, travel and transport | 12 | 116 | 60 | 58 | 5 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
-| M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
+| M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
+| O — Checklists, closure and feedback | 6 | 57 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **140** | **1546** | **605** | **640** | **160** |
+| **Total** | **147** | **1638** | **625** | **642** | **199** |
 
-Fields by visibility class: INTERNAL 682, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 733, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -192,9 +192,10 @@ Created at stage: **Project setup** · Default editor: SA; PM (a); SM for client
 | `can_view_finance` | true or false; configuration, true for representatives pending Q4 |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates the client finance serialisers (P-2) |
 | `can_approve` | true or false; configuration, true for representatives |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates approval decisions and vendor selections |
 | `can_read_identity` | only for a role that opens identity documents once it is let: RG (P-5) |  | SA | INTERNAL | Optional | Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392) |
-| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23) |
+| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429) |
 | `invited_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `archived_at` | timestamp (UTC); nullable; taken off as the wedding was archived, so it can be put back (D-429) |  | SYS | INTERNAL | System | Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429) |
 
 ### `auth_tokens`
 
@@ -1218,7 +1219,7 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 | `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `archived_at` | timestamp (UTC); A-24, set on AMPM approval (Q23) |  | SYS | INTERNAL | System | — |
 | `archived_by` (FK) | references users; nullable; the approving user (Q23) |  | SYS (acting user) | CLIENT | System | — |
-| `client_access_until` | timestamp (UTC); closed_at plus three months (Q23) |  | SYS at closure (closed_at plus the configured window); SA override | CLIENT | System | Client memberships removed after this date (A-23) |
+| `client_access_until` | timestamp (UTC); closed_at plus three months (Q23) |  | SYS at closure: the end, in India, of the day so many months later as wedding_day.closing says (D-427) | CLIENT | System | Client memberships removed after this date (A-23) |
 | `internal_notes` | text, up to 10,000 characters |  | SA; SM (create); PM (a) | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `project_hotels`
@@ -1303,7 +1304,9 @@ Created at stage: **Planning** · Default editor: PM (a); SA; CD (a) for theme a
 | `dress_code` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a) confirms; PM (a) and SA cancel | CLIENT | At creation | Cancelled is final and keeps the record, its date and its programme (AC-07.4) |
 | `cancelled_at` | timestamp (UTC); nullable; set with cancelled and with no other status (D-313) |  | SYS | CLIENT | System | Set when it is cancelled; the family sees it (D-313) |
-| `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live and completed by PM (a) | CLIENT | System | ready needs every required item done or excepted (A-26) |
+| `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live by PM (a), HL (a) and SA; completed by PM (a) and SA | CLIENT | System | ready needs every required item done or excepted (A-26) |
+| `went_live_at` | timestamp (UTC); nullable; exactly while live or completed (D-419) |  | SYS | CLIENT | System | Set when it goes live; taken back with it (D-419) |
+| `ended_at` | timestamp (UTC); nullable; exactly while completed (D-419) |  | SYS | CLIENT | System | Set when it is over; taken back with it (D-419) |
 | `readiness_exception_note` | text, up to 10,000 characters; documented authorised exception (SPEC section 7) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | INTERNAL | When an exception is authorised | — |
 | `readiness_exception_by` (FK) | references users |  | SYS (authorising user) | INTERNAL | System | — |
 | `logistics_notes` | text, up to 10,000 characters; INTERNAL, how the function is run (D-313) |  | PM (a); SA; HL (a) | INTERNAL | Optional | How it is run: left out of the family's page (CP-23, D-313) |
@@ -1330,18 +1333,36 @@ Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA; VC (
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `function_id` (FK) | references functions |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
-| `sequence` | integer, 0 or more; unique within its parent |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
+| `sequence` | integer, 0 or more; unique within its parent; two at the same minute |  | SYS | INTERNAL | At creation | Settles two at the same minute; the clock settles the rest (D-407) |
 | `planned_start` | timestamp (UTC) |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `planned_end` | timestamp (UTC); not before planned_start |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `cue` | string, up to 255 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
-| `description` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `owner_user_id` (FK) | references users |  | PM (a); HL (a) | INTERNAL | At creation | Owner sees the cue on the live view |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `status` | one of the listed options | pending, in_progress, done, skipped | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | Live execution view; skipped cues reported |
-| `actual_start` | timestamp (UTC) |  | HL (a); PM (a) on the day | INTERNAL | Optional | Live timeline and post-event report |
-| `actual_end` | timestamp (UTC) |  | HL (a); PM (a) on the day | INTERNAL | Optional | Live timeline and post-event report |
+| `cue` | string, up to 255 characters; what happens |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `notes` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
+| `owner_user_id` (FK) | one of AMPM's who reads the wedding's run of show; never with owner_name |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Whoever calls the cue says where it is, whatever their role (D-407) |
+| `owner_name` | up to 120 characters; never with owner_user_id |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Somebody who is not AMPM's, such as the hotel's kitchen |
+| `vendor_assignment_id` (FK) | a vendor the family has chosen, of the same wedding |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Opens the cue to the Vendor Coordinator |
+| `programme_item_id` (FK) | references see data model; nullable, the line it was taken from |  | SYS | INTERNAL | Optional | The line of the programme it was taken from, which is taken once |
+| `status` | one of the listed options | pending, in_progress, done, skipped | Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | Live execution view; skipped cues reported |
+| `actual_start` | timestamp (UTC) |  | SYS from the move to in_progress | INTERNAL | Optional | Live timeline and post-event report |
+| `actual_end` | timestamp (UTC) |  | SYS from the move to done or skipped | INTERNAL | Optional | Live timeline and post-event report |
+| `skip_reason` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | When skipped | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Counts up with each change; a phone that saw an older one is refused |
+
+### `run_of_show_versions`
+
+Created at stage: **Pre-production** · Default editor: SYS · Default visibility: INTERNAL · Written when the run of show is sent to the crew; never changed after (D-407)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | At creation | — |
+| `function_id` (FK) | references functions |  | SYS | INTERNAL | At creation | — |
+| `version` | integer from 1; unique within the function |  | SYS | INTERNAL | At creation | — |
+| `cues` | the cues as they were read when it was sent |  | SYS | INTERNAL | At creation | What Creative and the RSVP team read until the function begins; what is new since is worked out from it |
+| `sent_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | At creation | — |
 
 ---
 
@@ -1463,21 +1484,26 @@ Created at stage: **Planning onwards** · Default editor: FA; SA; VC (a) and HT 
 
 ### `project_final_accounts`
 
-Created at stage: **Closure** · Default editor: FA; SA; PM (a) compiles · Default visibility: INTERNAL · Assumptions: A-4 (Q4), P-3 (Q4) · one row per project
+Created at stage: **Closure** · Default editor: FA; SA; PM (a) prepares · Default visibility: RESTRICTED-FINANCE · Assumptions: A-4 (Q4), P-3 (Q4), D-426 · one row per wedding, made as its account is first prepared; a family reads its own closing statement, never this
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA; PM (a) compiles | INTERNAL | At creation | — |
-| `total_client_billed` | numeric(14,2), 0 or more |  | SYS | CLIENT (closing statement) | Optional | Sum of issued client invoices |
-| `total_client_paid` | numeric(14,2), 0 or more |  | SYS | CLIENT (closing statement) | Optional | Sum of succeeded inbound payments |
-| `total_vendor_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Optional | Sum of vendor cost entries |
-| `total_hotel_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Optional | Sum of hotel cost entries |
-| `margin_amount` | billed minus vendor and hotel cost |  | SYS | RESTRICTED-FINANCE | Optional | Margin report (FA, SA only) |
-| `status` | one of the listed options | draft, reconciled, approved, closed | FA; SA; PM (a) compiles | INTERNAL | At creation | approved is required before the project can close (permission-matrix §7) |
-| `reconciled_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `approved_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `document_id` (FK) | references see data model |  | FA; SA; PM (a) compiles | INTERNAL | Optional | — |
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
+| `project_id` (FK) | references wedding_projects; one per wedding |  | FA; SA; PM (a) prepares | RESTRICTED-FINANCE | At creation | — |
+| `status` | whoever prepared it does not approve it, unless finance.final_account says so or they are SA | draft, reconciled, approved | PM (a), FA and SA prepare; FA and SA approve and send back | RESTRICTED-FINANCE | At creation | reconciled tells Finance and the Super Admins; approved opens the family's closing statement and is required before the wedding can close (permission-matrix §7) |
+| `total_client_billed` | numeric(14,2), 0 or more; as it was prepared; null while it is a draft, as the next four |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the client's standing invoices |
+| `total_client_paid` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: what arrived, less what was given back |
+| `total_hotel_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of the lines bought from a hotel |
+| `total_vendor_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of the lines bought from a vendor |
+| `total_other_cost` | numeric(14,2), 0 or more; ; the lines on neither side |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of every other line |
+| `reconciled_by` (FK) | references users; who prepared it |  | SYS | RESTRICTED-FINANCE | System | Set as it is prepared |
+| `reconciled_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | System | Set as it is prepared |
+| `approved_by` (FK) | references users |  | SYS | RESTRICTED-FINANCE | System | Set as it is approved, emptied as that is taken back |
+| `approved_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | System | Set as it is approved, emptied as that is taken back |
+| `returned_by` (FK) | references users; who sent it back; gone once it is prepared again |  | SYS | RESTRICTED-FINANCE | System | Set as it goes back, emptied as it is prepared again |
+| `returned_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | Optional | Set as it goes back, emptied as it is prepared again |
+| `return_reason` | string, up to 300 characters |  | FA; SA; PM (a) prepares | RESTRICTED-NOTES | Before it goes back to draft | — |
+| `version` | integer, 0 or more |  | FA; SA; PM (a) prepares | RESTRICTED-FINANCE | Optional | — |
 
 ---
 
@@ -1640,40 +1666,43 @@ Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks 
 
 ### `artist_bookings`
 
-Created at stage: **Pre-production** · Default editor: VC; PM (a); SA · Default visibility: INTERNAL · Assumptions: A-4 (Q4) for the fee
+Created at stage: **Pre-production** · Default editor: VC; PM (a); SA · Default visibility: INTERNAL · Assumptions: A-4 (Q4) for the fee, D-405
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions |  | VC; PM (a); SA | INTERNAL | At creation | — |
-| `artist_name` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | At creation | — |
-| `performance_type` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `slot_start` | timestamp (UTC) |  | VC; PM (a) | CLIENT | Optional | Run-of-show cue created |
-| `slot_end` | timestamp (UTC); after slot_start; within the function |  | VC; PM (a) | CLIENT | Optional | — |
-| `status` | one of the listed options | enquiry, held, confirmed, performed, cancelled | VC; PM (a); SA | INTERNAL | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
-| `technical_rider_document_id` (FK) | references documents |  | VC; PM (a); SA | INTERNAL | Optional | Production readiness item |
-| `hospitality_requirements` | text, up to 10,000 characters |  | VC; PM (a); SA | INTERNAL | Optional | — |
-| `travel_arrangements` | text, up to 10,000 characters |  | VC; PM (a); SA | INTERNAL | Optional | — |
-| `fee_internal` | numeric(14,2), 0 or more |  | VC; PM (a); SA | RESTRICTED-FINANCE | Optional | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `function_id` (FK) | references functions; of the same wedding |  | VC; PM (a); SA | INTERNAL | At creation | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family has chosen |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `performance` | string, up to 160 characters |  | VC; PM (a); SA | INTERNAL | At creation | — |
+| `artist_name` | string, up to 160 characters |  | VC; PM (a); SA | INTERNAL | When held, confirmed or performed, unless a vendor is named | — |
+| `starts_at` | timestamp (UTC); nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `ends_at` | timestamp (UTC); after starts_at |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `status` | one of the listed options | enquiry, held, confirmed, performed, cancelled | VC; PM (a); SA | INTERNAL | At creation | Per §7 |
+| `hospitality` | text, up to 10,000 characters; nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `travel` | text, up to 10,000 characters; nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `fee_internal` | 0 to 100 crore rupees; routes of its own |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
 
 ### `production_items`
 
-Created at stage: **Pre-production** · Default editor: VC; HL (a); PM (a); SA · Default visibility: INTERNAL
+Created at stage: **Pre-production** · Default editor: VC; HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-405
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `function_id` (FK) | references functions |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `function_id` (FK) | references functions; of the same wedding |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family has chosen |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
 | `category` | one of the listed options | sound, lighting, stage, led, tent, props, sfx, power, other | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `description` | text, up to 10,000 characters |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `quantity` | integer, 1 or more |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `status` | one of the listed options | planned, ordered, delivered, installed, tested, struck | VC; HL (a); PM (a); SA | INTERNAL | At creation | tested feeds the readiness checklist; struck recorded at closure |
-| `owner_user_id` (FK) | references users |  | PM (a); HL (a) | INTERNAL | At creation | — |
-| `checklist_item_id` (FK) | references checklist_items; nullable, links to a readiness item |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | Links the item to a readiness check |
-| `notes` | text, up to 10,000 characters |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `description` | string, up to 160 characters |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `quantity` | integer, 1 to 9,999 |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | planned, ordered, delivered, installed, tested, struck | VC; HL (a); PM (a); SA | INTERNAL | At creation | Per §7; once everything linked to a check is tested, the check is done |
+| `owner_user_id` (FK) | on the wedding's team, with a role that reads production items |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `checklist_item_id` (FK) | a check of the same function |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `ready_by` | timestamp (UTC); nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `notes` | text, up to 10,000 characters; nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
 
 ---
 
@@ -1933,6 +1962,21 @@ Created at stage: **Guest operations (on invite)** · Default editor: RG (a); PM
 | `response_source` | one of the listed options | self_service, ampm_call, client, import | SYS | INTERNAL | System | — |
 | `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
 
+### `function_check_ins`
+
+Created at stage: **Live** · Default editor: RG (a); HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), T-11 · unique on guest_id and function_id while not taken back; changes no reply (D-422)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with both ids, as attendance has them |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `guest_id` (FK) | on this wedding's guest list |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | goes ahead, and its own day has begun |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `came_at` | timestamp (UTC); when they came, though it was sent later |  | SYS | INTERNAL | At creation | When it was pressed, though a phone sent it later; pressed twice, the first stands |
+| `checked_in_by` (FK) | references users |  | SYS | INTERNAL | At creation | — |
+| `deleted_at` | timestamp (UTC); taken back: a press by mistake |  | SYS (when the action happens) | INTERNAL | System | Set when it is taken back |
+| `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+
 ### `wedding_guest_settings`
 
 Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7) · one for each wedding that has set anything
@@ -2086,7 +2130,9 @@ Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a)
 | `is_apart` | true or false; not one of those the hotel holds |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Not counted against the rooms held; the page of the hotel's list says how many |
 | `kept_for` | string, up to 100 characters; none while somebody is in the room |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Nobody is put in it while it is set |
 | `notes` | string, up to 1,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
-| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
+| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms, checks in and out; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
+| `checked_in_at` | from check_in_date to check_out_date, by India's calendar; there exactly while checked_in or checked_out |  | HL (a); SA | CLIENT for the client's own guests | System | When the hotel's desk gave them the key; emptied when it is taken back (D-423) |
+| `checked_out_at` | not before checked_in_at; there exactly while checked_out |  | HL (a); SA | CLIENT for the client's own guests | Optional | When they gave it back; emptied when that is taken back (D-423) |
 | `allocated_by` (FK) | references users |  | System | CLIENT for the client's own guests | At creation | Who changed it last; they look again when the wedding's day or place changes |
 
 ### `room_allocation_occupants`
@@ -2211,37 +2257,37 @@ Created at stage: **Guest operations** · Default editor: HL (a); PM (a); SA · 
 
 ### `guest_departures`
 
-Created at stage: **Live / closure** · Default editor: HL (a); RG (a); SA · Default visibility: INTERNAL
+Created at stage: **Live / closure** · Default editor: HL (a); RG (a); SA · Default visibility: INTERNAL · Assumptions: D-424 · one of each guest that stands; taking it back marks it deleted
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
-| `guest_id` (FK) | references guests |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
-| `room_allocation_id` (FK) | references room_allocations; nullable |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
-| `transfer_id` (FK) | references transfers; nullable |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
-| `checked_out_at` | timestamp (UTC) |  | HL (a) | INTERNAL | Optional | Closure checklist departures item |
-| `departure_confirmed` | true or false |  | HL (a); RG (a); SA | INTERNAL | At creation | All staying guests confirmed completes the departures item |
-| `confirmed_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `notes` | text, up to 10,000 characters |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects; with the guest's, so both are of one wedding |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
+| `guest_id` (FK) | a guest of the same wedding; refused before the wedding's first day, or that of a room given before it |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
+| `outcome` | left or never_came | left, never_came | HL (a); RG (a); SA | INTERNAL | At creation | Nobody who is still here completes the closing list's departures |
+| `noted_at` | timestamp (UTC) |  | System | INTERNAL | At creation | — |
+| `noted_by` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
 
 ### `lost_and_found_items`
 
-Created at stage: **Live** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL
+Created at stage: **Live** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-425 · up to three photos each, kept by the media module; the photos of a wedding share one limit
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `project_id` (FK) | references wedding_projects |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `description` | text, up to 10,000 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `found_at` | timestamp (UTC) |  | HL (a) | INTERNAL | At creation | — |
-| `found_location` | string, up to 255 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `description` | string, 1 to 200 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `found_location` | string, 1 to 120 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `found_on` | date, today at the latest |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `kept_at` | string, up to 120 characters |  | SYS (when the action happens) | INTERNAL | System | — |
 | `found_by_user_id` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
-| `photo_media_id` (FK) | references media_assets |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `status` | one of the listed options | logged, claimed, returned, disposed | HL (a); PM (a); SA | INTERNAL | At creation | logged or claimed items block the closure item until returned or disposed |
-| `claimed_by_guest_id` (FK) | references guests |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `returned_at` | timestamp (UTC) |  | HL (a) | INTERNAL | Before status returned | — |
+| `status` | one of the listed options | logged, claimed, returned, disposed | HL (a); PM (a); SA | INTERNAL | At creation | logged or claimed items block the closing list's lost and found until they are returned or disposed |
+| `claimed_by_guest_id` (FK) | a guest of the same wedding |  | HL (a); PM (a); SA | SENSITIVE-GUEST | Optional | Emptied when the guest is erased; the item stays |
+| `claimed_by_name` | string, up to 120 characters; only without a guest |  | HL (a); PM (a); SA | SENSITIVE-GUEST | Optional | — |
+| `outcome` | string, 1 to 300 characters |  | HL (a); PM (a); SA | INTERNAL | Before status disposed | — |
+| `settled_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When it was given back or went elsewhere; empty again once that is taken back |
+| `version` | integer, 0 or more |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
 
 ---
 
@@ -2369,43 +2415,97 @@ Created at stage: **Any** · Default editor: PM (a); SA; task creator · Default
 
 ### `staff_assignments`
 
-Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: GP-30
+Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: GP-30 · Whoever is on it reads it once its times were sent (D-409)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
-| `user_id` (FK) | references see data model |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `on_site_role` | string, up to 255 characters; function_lead, hospitality_desk, vendor_liaison, transport, floater |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding; none for somebody who is there for all of it |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
+| `user_id` (FK) | on the wedding's team, with a role that reads its own shifts |  | PM (a); HL (a); SA | INTERNAL | At creation | Given to somebody else once it was told, it is taken off the first and written anew |
+| `on_site_role` | one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
 | `shift_start` | timestamp (UTC) |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `shift_end` | timestamp (UTC); after shift_start; no overlapping shifts for one user |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `status` | one of the listed options | planned, confirmed, on_duty, off_duty, cancelled | PM (a); HL (a); SA | INTERNAL | At creation | on_duty set from the live view |
+| `shift_end` | timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | planned, confirmed, on_duty, off_duty, cancelled | SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty | INTERNAL | At creation | Sending the times makes it confirmed; a change makes it planned again |
 | `notes` | text, up to 10,000 characters |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
+| `told_at` | timestamp (UTC); when they were last told of it |  | SYS | INTERNAL | System | When whoever is on it was last told; empty once they were told that they are off it |
+| `on_duty_at` | timestamp (UTC); nullable |  | SYS from the move to on_duty | INTERNAL | System | — |
+| `off_duty_at` | timestamp (UTC); nullable |  | SYS from the move to off_duty | INTERNAL | System | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Counts up with each change; a phone that saw an older one is refused |
 
 ### `incidents`
 
-Created at stage: **Live** · Default editor: Reporter; assignee; PM (a); HL (a); SA · Default visibility: RESTRICTED-NOTES; title and status CLIENT when client_visible · Assumptions: SPEC §7 critical rule
+Created at stage: **Live** · Default editor: Reporter; assignee; PM (a); HL (a); SA · Default visibility: RESTRICTED-NOTES; title and status CLIENT when client_visible · Assumptions: SPEC §7 critical rule · Whoever reads incidents may report one; whoever runs the wedding changes it (D-411)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
 | `project_id` (FK) | references wedding_projects |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `function_id` (FK) | a function of the same wedding; none for one at no function |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
 | `reported_by` (FK) | references users |  | SYS (acting user) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `reported_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
+| `reported_at` | timestamp (UTC); never later than when it is sent |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `description` | text, up to 10,000 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
-| `severity` | one of the listed options | low, medium, high, critical | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | critical starts the escalation timer (permission-matrix §8) |
-| `category` | string, up to 255 characters; guest, vendor, venue, safety, transport, other |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
-| `status` | one of the listed options | open, assigned, in_progress, escalated, resolved, closed | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | Per §7; resolved requires resolution_notes when critical |
-| `assigned_user_id` (FK) | references users |  | PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Assignee notified |
-| `escalated_to_user_id` (FK) | references users |  | SYS per escalation rules; PM (a) | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
-| `escalated_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
-| `resolved_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `description` | text, up to 10,000 characters |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `severity` | one of the listed options | low, medium, high, critical | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | high and critical go up by themselves when nobody has them (configuration wedding_day.incidents) |
+| `category` | one of guest, vendor, venue, safety, transport, other |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | — |
+| `status` | one of the listed options | open, assigned, in_progress, escalated, resolved, closed | Per permission-matrix §7; SYS for going up by itself | RESTRICTED-NOTES; title and status CLIENT when client_visible | At creation | resolved requires resolution_notes when critical |
+| `open_since` | timestamp (UTC); since when it is nobody's, by the server's clock |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | When the server heard of it, or when it came back with nobody on it |
+| `assigned_user_id` (FK) | on the wedding's team with a role that reads incidents, or a Super Admin |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Assignee notified |
+| `assigned_name` | for somebody who is not AMPM's; never with an assigned user |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `assigned_phone` | only beside a name |  | PM (a); HL (a); SA; the reporter at first | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | — |
+| `next_check_at` | timestamp (UTC); nullable; when whoever has it looks again |  | PM (a); HL (a); SA; the assignee | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | Empty again once it is fixed |
+| `escalated_at` | timestamp (UTC) |  | SYS from the move to escalated | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `resolved_at` | timestamp (UTC) |  | SYS from the move to resolved | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `resolved_by` (FK) | references users |  | SYS from the move to resolved | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
 | `resolution_notes` | text, up to 10,000 characters; required before resolved when severity is critical (SPEC section 7) |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Before status resolved when severity is critical | — |
-| `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
-| `client_visible` | true or false; default false |  | Reporter; assignee; PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `closed_at` | timestamp (UTC) |  | SYS from the move to closed | RESTRICTED-NOTES; title and status CLIENT when client_visible | System | — |
+| `client_visible` | true or false; default false |  | PM (a); HL (a); SA | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `version` | integer, 0 or more |  | SYS | RESTRICTED-NOTES; title and status CLIENT when client_visible | Optional | Counts up with each change; a phone that saw an older one is refused |
+
+### `incident_updates`
+
+Created at stage: **Live** · Default editor: SYS with each step; anybody who reads incidents for a note · Default visibility: RESTRICTED-NOTES · Assumptions: SPEC §7 critical rule · Written once and never changed (D-411)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-NOTES | System | — |
+| `incident_id` (FK) | references see data model |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | At creation | — |
+| `kind` | one of reported, given, started, went_up, note, fixed, closed, reopened | reported, given, started, went_up, note, fixed, closed, reopened | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | At creation | — |
+| `happened_at` | timestamp (UTC); never later than when it is sent |  | SYS (when the action happens) | RESTRICTED-NOTES | At creation | — |
+| `author_user_id` (FK) | references users; null for the system |  | SYS | RESTRICTED-NOTES | System | Empty for what the system did |
+| `to_name` | string, up to 255 characters; whom it was given to |  | SYS | RESTRICTED-NOTES | Optional | The name it was given to, as it was then |
+| `body` | text, up to 10,000 characters; what was written, or what fixed it |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | For a note, and for the fix of a critical one | — |
+
+### `incident_photos`
+
+Created at stage: **Live** · Default editor: Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off · Default visibility: INTERNAL · Assumptions: T-11, AC-14.5 · At most ten an incident; the picture is the media asset with the same id (D-416)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | a UUID made where it is taken; the same one twice is one photo |  | Whoever takes it | INTERNAL | System | — |
+| `incident_id` (FK) | references see data model |  | Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off | INTERNAL | At creation | — |
+| `taken_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | At creation | By the phone's clock, put right by the server's when it is sent; never later than that |
+| `taken_by` (FK) | references users |  | SYS | INTERNAL | At creation | Whoever is signed in; a photo that says it is somebody else's is not taken |
+| `deleted_at` | timestamp (UTC); taken off again |  | Whoever took it; PM (a); HL (a); SA | INTERNAL | System | Set when it is taken off; it doesn't come back by being sent again |
+
+### `phone_changes`
+
+Created at stage: **Live** · Default editor: SYS, once a change sent by a phone is decided · Default visibility: RESTRICTED-NOTES · Assumptions: T-11, AC-33.3 · Written once; only whoever runs the wedding lets a clash go (D-413)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated; the phone's own |  | SYS | RESTRICTED-NOTES | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `user_id` (FK) | references see data model |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `kind` | one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `record_id` | a record of the wedding, of the table its kind names |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `happened_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES | At creation | By the phone's clock, put right by the server's when it is sent |
+| `outcome` | one of applied, clashed, refused | applied, clashed, refused | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `stands` | string, up to 255 characters; where the record stood when it clashed |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Where it clashed | Where the record stood, or who had it |
+| `message` | text, up to 10,000 characters; what whoever made it was told |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Optional | What whoever made it was told |
+| `request` | valid JSON matching the registered schema; what was sent; null once applied |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Unless it was applied | Emptied never: an applied change is not written here at all |
+| `looked_at` | timestamp (UTC) |  | SA; PM (a) | RESTRICTED-NOTES | System | When whoever runs the wedding let the clash go |
+| `looked_by` (FK) | references users |  | SYS | RESTRICTED-NOTES | System | — |
 
 ---
 
@@ -2423,7 +2523,7 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `owner_id` | must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, closing_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters; private object storage |  | SYS | SECRET | At creation | — |
 | `mime_type` | the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload |  | SYS | Per the visibility field | At creation | — |
 | `size_bytes` | integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB) |  | SYS | Per the visibility field | At creation | — |
@@ -2443,7 +2543,7 @@ Created at stage: **Any** · Default editor: HT (hotels); VC (vendors); CD (a) (
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | Per the visibility field | System | — |
-| `owner_type` | one of the listed options; (D-197) | hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
+| `owner_type` | one of the listed options; (D-197) / incident (D-416) | hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `owner_id` | UUID |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `kind` | one of the listed options | image, video | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters |  | SYS | SECRET | At creation | — |
@@ -2510,7 +2610,7 @@ Created at stage: **System on share** · Default editor: SYS on share; the creat
 
 ### `checklist_templates`
 
-Created at stage: **Configuration** · Default editor: SA · Default visibility: INTERNAL
+Created at stage: **Configuration** · Default editor: SA · Default visibility: INTERNAL · Assumptions: D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
@@ -2518,53 +2618,94 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | `template_key` (unique) | lowercase snake_case; unique; function_readiness, project_closure |  | SA | INTERNAL | At creation | — |
 | `entity_type` | one of the listed options | function, project | SA | INTERNAL | At creation | — |
 | `name` | string, up to 255 characters |  | SA | INTERNAL | At creation | — |
-| `items_json` | ordered items with item_key, title and is_required |  | SA | INTERNAL | At creation | — |
+| `items_json` | ordered items with title, isRequired, ownerName and minutesBefore; 60 at most, no two of one name |  | SA | INTERNAL | At creation | — |
 | `is_active` | true or false |  | SA | INTERNAL | Optional | — |
 
 ### `checklists`
 
-Created at stage: **System on function or project creation** · Default editor: SYS · Default visibility: INTERNAL
+Created at stage: **Execution preparation** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `template_id` (FK) | references checklist_templates |  | SYS | INTERNAL | At creation | — |
-| `entity_type` | one of the listed options | function, project | SYS | INTERNAL | At creation | — |
-| `entity_id` | UUID |  | SYS | INTERNAL | At creation | — |
-| `name` | string, up to 255 characters |  | SYS | INTERNAL | At creation | — |
-| `status` | one of the listed options | not_started, in_progress, blocked, complete, complete_with_exception | SYS | INTERNAL | At creation | Derived from the items; drives function readiness and project closure |
+| `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `template_id` (FK) | references checklist_templates |  | SYS | INTERNAL | Optional | — |
+| `entity_type` | one of the listed options | function, project | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding; one list each |  | PM (a); HL (a); SA | INTERNAL | When entity_type is function | — |
 
 ### `checklist_items`
 
-Created at stage: **System from template** · Default editor: PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) · Default visibility: INTERNAL · Assumptions: P-8 (Q10)
+Created at stage: **From the template, or added** · Default editor: PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) · Default visibility: INTERNAL · Assumptions: P-8 (Q10), D-401
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `checklist_id` (FK) | references checklists |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `item_key` | string, up to 255 characters; e.g. departures, lost_and_found, vendor_completion, final_accounts |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `title` | string, up to 255 characters |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `is_required` | true or false |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | — |
-| `status` | one of the listed options | pending, done, not_applicable, exception | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | At creation | done or exception on every required item completes the checklist; closure items are verified against data (data-model §17) |
-| `completed_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `completed_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
-| `exception_reason` | text, up to 10,000 characters |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | When status is exception | — |
-| `exception_authorised_by` (FK) | references users |  | SYS (authorising user holding the exception permission) | INTERNAL | When status is exception | — |
-| `evidence_document_id` (FK) | references documents |  | PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15) | INTERNAL | For closure items where the template demands evidence | — |
+| `checklist_id` (FK) | references checklists |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
+| `item_key` | closing items only, one of core's closingKey, once on a list: what is checked against the data (data-model §17, D-427) |  | SYS | INTERNAL | Optional | — |
+| `title` | string, up to 160 characters |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | — |
+| `position` | integer, 0 or more |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `is_required` | true or false |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | At creation | Only SA makes a required check optional or takes it away |
+| `owner_user_id` (FK) | on the wedding's team, with a role that reads checks; not with owner_name |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `owner_name` | string, up to 120 characters; not with owner_user_id |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
+| `due_at` | timestamp (UTC); takes the place of minutes_before |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | Past it and open, the check is late |
+| `minutes_before` | minutes, 0 or more; from the template |  | System | INTERNAL | Optional | — |
+| `status` | one of the listed options | pending, blocked, done, not_applicable | PM (a); HL (a); CD (a); VC (a); RG (a); SA | INTERNAL | At creation | Per §7; the function's readiness_status follows |
+| `blocked_reason` | string, up to 1,000 characters |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | When status is blocked | — |
+| `completed_by` (FK) | references users; nullable |  | SYS | INTERNAL | When status is done | — |
+| `completed_at` | when it really happened, never in the future |  | SYS | INTERNAL | When status is done | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
+| `exception_status` | string, up to 255 characters; nullable enum asked / allowed / refused / ended |  | PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it | INTERNAL | Optional | Per §7; allowed with time left, the check holds nothing up |
+| `exception_reason` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
+| `exception_cover` | string, up to 1,000 characters |  | Whoever asks | INTERNAL | With an exception | — |
+| `exception_until` | timestamp (UTC), in the future; null for a closing item (D-427) |  | Whoever asks; SA with the answer | INTERNAL | With an exception of a function's check | — |
+| `exception_asked_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
+| `exception_asked_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | With an exception | — |
+| `exception_answer` | string, up to 1,000 characters |  | SA | INTERNAL | Once it is answered | — |
+| `exception_answered_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
+| `exception_answered_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | Once it is answered | — |
+| `done_with_item_id` (FK) | only of a done check |  | SYS | INTERNAL | Optional | The production item whose test ticked it |
 
 ### `client_feedback`
 
-Created at stage: **Closure (client)** · Default editor: CO, CA · Default visibility: CLIENT · Assumptions: A-24 (Q24)
+Created at stage: **Closure (client)** · Default editor: CO, CA · Default visibility: CLIENT · Assumptions: A-24 (Q24), D-428 · one row per wedding and person, written once and never changed; each of the family reads their own, the team reads all of them
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `project_id` (FK) | references wedding_projects |  | CO, CA | CLIENT | At creation | — |
-| `submitted_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
-| `overall_rating` | integer 1 to 5 |  | CO, CA | CLIENT | At creation | — |
-| `comments_text` | text, up to 10,000 characters |  | CO, CA | CLIENT | Optional | — |
-| `consent_to_publish` | true or false |  | CO, CA | CLIENT | Optional | Allows use in showcase content |
-| `submitted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `submitted_by_user_id` (FK) | references users |  | SYS | CLIENT | System | — |
+| `overall_rating` | integer 1 to 5 |  | CO, CA | CLIENT | At creation | Tells the team of the wedding that they answered |
+| `comments_text` | string, up to 2,000 characters |  | CO, CA | CLIENT | Optional | — |
+| `consent_to_publish` | false unless they ticked it |  | CO, CA | CLIENT | Optional | AMPM may quote it, without their names |
+| `submitted_at` | timestamp (UTC) |  | SYS | CLIENT | System | — |
+
+### `wedding_galleries`
+
+Created at stage: **Closure** · Default editor: PM (a); SA · Default visibility: CLIENT · Assumptions: D-428 · at most one row per wedding, changed only while it is in closure; AMPM stores none of the photos; the line beside the link has up to 200 characters
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
+| `project_id` (FK) | references wedding_projects; unique |  | PM (a); SA | CLIENT | At creation | — |
+| `url` | an https address without a name or password in it, up to 2,048 characters |  | PM (a); SA | CLIENT | At creation | The first one tells the family that their photos are ready |
+| `note` | string, up to 255 characters; nullable |  | PM (a); SA | CLIENT | Optional | — |
+
+### `wedding_archivings`
+
+Created at stage: **Closure** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: A-23 (Q23), D-429 · at most one row per wedding, written only once its family read it to the end; the last of each kind, whole or not at all
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; unique |  | SYS | INTERNAL | At creation | — |
+| `asked_by` (FK) | references users; nullable, who asked to archive it |  | SYS (acting user) | INTERNAL | System | The PM (a) or the SA; tells the Super Admins, once per asking |
+| `asked_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `refused_by` (FK) | references users; nullable, the Super Admin who said not yet |  | SYS (acting user) | INTERNAL | System | The SA; tells whoever asked, with why, and takes the asking away |
+| `refused_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `refused_reason` | string, 1 to 255 characters |  | SA | INTERNAL | Optional | — |
+| `again_by` (FK) | references users; nullable, the Super Admin who let its family read it again |  | SYS (acting user) | INTERNAL | System | The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them |
+| `again_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `again_reason` | string, 1 to 255 characters; never shown to the family |  | SA | INTERNAL | Optional | — |
 
 ---
 

@@ -4,6 +4,7 @@ import { approvalsPolicy } from "./approvals.js";
 import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
+import { dayPhonePolicy } from "./day-phone.js";
 import { familyBudgetPolicy } from "./family-budget-view.js";
 import { guestRemindersPolicy } from "./guest-reminders.js";
 import { guestTiers } from "./guest-settings.js";
@@ -16,6 +17,10 @@ import { marginTargetPolicy } from "./report-costs.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { retentionPolicy } from "./retention.js";
 import { roomReleasePolicy } from "./room-blocks.js";
+import { finalAccountPolicy } from "./final-account.js";
+import { incidentPolicy } from "./incidents.js";
+import { closingPolicy } from "./closing-list.js";
+import { rosterPolicy } from "./roster.js";
 import { serviceKey } from "./service-agreements.js";
 import { vendorAvailabilityPolicy } from "./vendor-availability.js";
 import { vendorConfirmationPolicy } from "./wedding-late.js";
@@ -283,10 +288,17 @@ export const CONFIG_REGISTRY = {
   "guests.reminders": entry(guestRemindersPolicy, guestRemindersPolicy.parse({})),
   // D-382: how long before rooms go back to a hotel the wedding's team is told.
   "rooms.release": entry(roomReleasePolicy, roomReleasePolicy.parse({})),
+  "wedding_day.roster": entry(rosterPolicy, rosterPolicy.parse({})),
+  "wedding_day.incidents": entry(incidentPolicy, incidentPolicy.parse({})),
+  "wedding_day.phone": entry(dayPhonePolicy, dayPhonePolicy.parse({})),
+  // D-427: how long a family reads its wedding after it closed.
+  "wedding_day.closing": entry(closingPolicy, closingPolicy.parse({})),
   // D-395: how long guests, their identity documents and enquiries are kept before a Super Admin is asked to let them go.
   "retention.periods": entry(retentionPolicy, retentionPolicy.parse({})),
   // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
   "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
+  // D-426: whether whoever prepares a wedding's final account may approve it too.
+  "finance.final_account": entry(finalAccountPolicy, finalAccountPolicy.parse({})),
 };
 
 /** A known configuration key. */

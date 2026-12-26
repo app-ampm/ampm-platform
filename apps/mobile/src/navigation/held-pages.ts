@@ -27,6 +27,9 @@ export function askHeldPage(leave: () => void): boolean {
   return page !== undefined;
 }
 
+/** Whether a page is held: something on it isn't saved. */
+export const isPageHeld = (): boolean => heldPages.length > 0;
+
 /** Lets every held page go: whoever leaves for sign-in has been asked, or their session has ended. */
 export function letGoOfHeldPages(): void {
   for (const page of [...heldPages]) page.letGo();

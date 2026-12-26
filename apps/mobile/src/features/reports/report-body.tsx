@@ -9,7 +9,7 @@ import { Callout, EmptyState, QueryErrorState, Stack, type DataTableColumn } fro
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { WEDDING_NOT_FOUND } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import type { StaffAreaKey } from "@/navigation/staff-area-list";
+import type { StaffAreaKey } from "@/navigation/staff-area.types";
 import { hasStaffArea } from "@/navigation/staff-areas";
 import { TeamLookContext } from "@/navigation/team-look";
 

@@ -37,6 +37,11 @@ export interface PermissionRequirement {
    */
   readonly subject?: Subject | undefined;
   /**
+   * Records of several subjects on one route (the items of a closing list): a grant limited to any of these may pass.
+   * Declare it only when the handler asks for each record whether the caller has it (`mayOnClosing`).
+   */
+  readonly subjects?: readonly Subject[] | undefined;
+  /**
    * A grant limited to what hotels sell, or to what vendors do (the Hotel team's "RU hotel lines"), may pass
    * here. Declare it only when the handler narrows to the caller's own sides (`budgetReach`), so they reach
    * those lines and no others. A caller whose grant reaches every record passes without it.
@@ -132,7 +137,7 @@ export const Audited = (options: AuditedOptions) =>
 export const SelfAudited = () => SetMetadata(AUDITED, { kind: "self" } satisfies AuditMarker);
 
 /**
- * Marks a mutating handler that is deliberately not audited, with a reason — a dev spike, or system
+ * Marks a mutating handler that is deliberately not audited, with a reason — system
  * housekeeping that is not a §9 internal-user action. The reason keeps the exemption a reviewed choice.
  */
 export const AuditExempt = (reason: string) =>

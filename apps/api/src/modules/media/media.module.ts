@@ -9,6 +9,8 @@ import { MediaIntakePurgeService } from "./media-intake-purge.service.js";
 import { MediaIntakeService } from "./media-intake.service.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaService } from "./media.service.js";
+import { PhotoStore } from "./photo-store.service.js";
+import { RecordPhotos } from "./record-photos.service.js";
 import { RecordPicturesRepository } from "./record-pictures.repository.js";
 import { RecordPictures } from "./record-pictures.service.js";
 
@@ -27,6 +29,7 @@ import { RecordPictures } from "./record-pictures.service.js";
     MediaIntakePurgeService,
     MediaService,
     MediaUploadService,
+    PhotoStore,
     MediaIntakeService,
     MediaRepository,
     MediaIntakeRepository,
@@ -34,16 +37,18 @@ import { RecordPictures } from "./record-pictures.service.js";
     MediaAdoptionRepository,
     RecordPictures,
     RecordPicturesRepository,
+    RecordPhotos,
   ],
   // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3); MediaAdoptionService
   // moves the adopted ones onto their hotel (D-200); RecordPictures keeps a record's own, which are shown to a
-  // family when the record is and never one by one (D-336).
+  // family when the record is and never one by one (D-336); RecordPhotos keeps what the team takes for itself (D-416).
   exports: [
     MediaService,
     MediaIntakeService,
     MediaAdoptionService,
     MediaIntakePurgeService,
     RecordPictures,
+    RecordPhotos,
   ],
 })
 export class MediaModule {}

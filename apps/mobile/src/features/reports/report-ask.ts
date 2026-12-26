@@ -31,7 +31,7 @@ function firstDay(days: FunnelWindow, now: Date): string | undefined {
 }
 
 /** The reports that can be about one wedding alone. */
-const ABOUT_ONE: readonly WeddingReport[] = ["answers", "guests", "vendors"];
+const ABOUT_ONE: readonly WeddingReport[] = ["answers", "guests", "vendors", "functions"];
 
 /** Whether a report can be narrowed to one wedding, which its page then offers. */
 export const canBeAboutOne = (report: WeddingReport): boolean => ABOUT_ONE.includes(report);

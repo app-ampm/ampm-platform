@@ -44,6 +44,26 @@ describe("what is late in a line, on the team's home", () => {
   });
 });
 
+describe("checks that are late (D-401)", () => {
+  const oldest = { title: "Fire permit", function: "Sangeet", dueAt: "2026-11-05T12:30:00.000Z" };
+
+  it("are named while there is one, and counted when there are more, opening the wedding's checks", () => {
+    const href = { pathname: "/weddings/[projectId]/readiness", params: { projectId: WEDDING_ID } };
+    expect(lateSummary({ ...NOTHING_LATE, checks: { count: 2, oldest } })).toBe("Two late checks");
+    expect(line({ checks: { count: 1, oldest } })).toEqual({
+      key: "checks",
+      title: "Fire permit",
+      detail: "Before the Sangeet, was due 5 Nov, 18:00",
+      href,
+    });
+    expect(line({ checks: { count: 2, oldest } })).toMatchObject({
+      title: "Two checks are late",
+      detail: "Fire permit (Sangeet) was due 5 Nov, 18:00",
+      href,
+    });
+  });
+});
+
 describe("what is late on a wedding's own page", () => {
   it("has a row for each part that has something, and none for the rest", () => {
     expect(lines(LATE).map(({ key }) => key)).toEqual(["tasks", "payments", "vendors"]);

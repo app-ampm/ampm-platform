@@ -5,6 +5,8 @@ import { canTransition } from "@ampm/policy";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useMayOnWedding, useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 
+import { useMayCheckIn } from "./use-may-check-in";
+
 const ROOMING = "rooms.room_allocations_occupants";
 /** The rooming list is a report, with a right of its own to take it away (§5.16). */
 const LISTS = "reports.rooming_list_arrival_or";
@@ -21,6 +23,8 @@ export interface RoomingPermissions {
   readonly canChange: boolean;
   readonly canConfirm: boolean;
   readonly canTakeOff: boolean;
+  /** Say that a room's guests have its key, or left, once the wedding day is switched on. */
+  readonly canCheckIn: boolean;
   /** Read what each hotel was given of the rooms. */
   readonly canReadLists: boolean;
   /** Download a hotel's list, and write down that it has it. */
@@ -29,8 +33,8 @@ export interface RoomingPermissions {
 
 /**
  * What the person may do with the rooms of one wedding (permission-matrix §5.11 and §7, D-383): the RSVP team and
- * Hospitality put people in them, the Project Manager changes them, Hospitality says yes and takes the list for the
- * hotel, and the Hotel team reads.
+ * Hospitality put people in them, the Project Manager changes them, Hospitality says yes, takes the list for the hotel
+ * and checks their guests in, and the Hotel team reads.
  * Without a wedding, or on a finished one, nothing but reading. The server decides.
  *
  *   const { canAdd, canConfirm } = useRoomingPermissions(wedding);
@@ -42,6 +46,7 @@ export function useRoomingPermissions(
   const access = useStaffAccess();
   const mayOn = useMayOnWedding();
   const principal = useWeddingPrincipal()(wedding ?? null);
+  const mayCheckIn = useMayCheckIn(wedding?.id ?? "");
   const canOpen = guests.rooms.canRead;
   const isOpen = wedding !== undefined && wedding.status !== "closed";
   const mayWith = (key: string): boolean => canOpen && isOpen && mayOn(key)(wedding);
@@ -58,6 +63,7 @@ export function useRoomingPermissions(
     canChange: may("update"),
     canConfirm: mayMove("proposed", "confirmed"),
     canTakeOff: mayMove("proposed", "cancelled"),
+    canCheckIn: canOpen && isOpen && mayCheckIn,
     canReadLists: canOpen && access.holds(`${LISTS}.read`),
     canTakeLists: mayWith(`${LISTS}.export`),
   };

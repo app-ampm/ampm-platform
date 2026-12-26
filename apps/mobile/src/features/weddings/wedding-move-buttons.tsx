@@ -5,6 +5,16 @@ import { stillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import type { WeddingVerb } from "./wedding-moves";
 
+/** The moves that are never the page's gold button, in the order they are offered. */
+const QUIET: readonly { readonly verb: WeddingVerb; readonly label: string }[] = [
+  { verb: "start-approvals", label: "Start approvals" },
+  { verb: "mark-ready", label: "Mark as ready" },
+  { verb: "go-live", label: "Go live" },
+  { verb: "start-closing", label: "Start closing" },
+  { verb: "hold", label: "Put on hold" },
+  { verb: "take-back", label: "Take it back" },
+];
+
 export interface WeddingMoveButtonsProps {
   readonly wedding: WeddingProjectStaffView;
   readonly onMove: (verb: WeddingVerb) => void;
@@ -12,9 +22,9 @@ export interface WeddingMoveButtonsProps {
 }
 
 /**
- * Start planning, start the approvals and put on hold, for those who may (D-307, D-318). Starting to plan is
- * the page's gold button once nothing is left to settle. Resuming and getting ready have their place on the
- * band that says the wedding is on hold, or that its key approvals are in.
+ * Where the wedding goes next and putting it on hold, for those who may (D-307, D-318, D-419). Starting to plan is the
+ * page's gold button once nothing is left to settle. Resuming and getting ready have their place on the band that says
+ * the wedding is on hold, or that its key approvals are in.
  */
 export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMoveButtonsProps) {
   const moves = useWeddingPermissions().movesOf(wedding);
@@ -31,26 +41,17 @@ export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMove
           Start planning
         </Button>
       ) : null}
-      {moves.includes("start-approvals") ? (
+      {QUIET.filter(({ verb }) => moves.includes(verb)).map(({ verb, label }) => (
         <Button
-          variant="secondary"
+          key={verb}
+          variant={verb === "take-back" ? "ghost" : "secondary"}
           size={size}
-          onPress={() => onMove("start-approvals")}
-          testID="wedding-start-approvals"
+          onPress={() => onMove(verb)}
+          testID={`wedding-${verb}`}
         >
-          Start approvals
+          {label}
         </Button>
-      ) : null}
-      {moves.includes("hold") ? (
-        <Button
-          variant="secondary"
-          size={size}
-          onPress={() => onMove("hold")}
-          testID="wedding-hold"
-        >
-          Put on hold
-        </Button>
-      ) : null}
+      ))}
     </Row>
   );
 }

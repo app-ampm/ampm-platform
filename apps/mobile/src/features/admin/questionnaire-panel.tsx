@@ -7,13 +7,15 @@ import {
   type LeadQuestionnaireTemplate,
   type QuestionnaireQuestion,
 } from "@ampm/core";
-import { Button, Row, Text, useToast } from "@ampm/ui";
+import { Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
+import { ListSaveBar } from "./list-save-bar";
+import { rowActions } from "./ordered-list";
 import { QuestionSheet, type QuestionSheetTarget } from "./question-sheet";
-import { QuestionnaireQuestionRow, type QuestionRowActions } from "./questionnaire-question-row";
-import { moveQuestion, nextTemplate, sameQuestions, upsertQuestion } from "./questionnaire.edit";
+import { QuestionnaireQuestionRow } from "./questionnaire-question-row";
+import { nextTemplate, sameQuestions, upsertQuestion } from "./questionnaire.edit";
 import { RowsLoading } from "./rows-loading";
 
 const QUESTIONNAIRE_KEY = "crm.lead_questionnaire";
@@ -50,50 +52,6 @@ function useWorkingCopy(template: LeadQuestionnaireTemplate | null) {
   return { questions, setQuestions, dirty, commit, reset, saving: save.isPending };
 }
 
-type WorkingCopy = ReturnType<typeof useWorkingCopy>;
-
-function rowActions(copy: WorkingCopy, index: number, onEdit: () => void): QuestionRowActions {
-  const { questions, setQuestions } = copy;
-  return {
-    onEdit,
-    onUp: index > 0 ? () => setQuestions(moveQuestion(questions, index, -1)) : undefined,
-    onDown:
-      index < questions.length - 1
-        ? () => setQuestions(moveQuestion(questions, index, 1))
-        : undefined,
-    onRemove:
-      questions.length > 1
-        ? () => setQuestions(questions.filter((_, at) => at !== index))
-        : undefined,
-  };
-}
-
-/** Adding a question, and saving what changed: nothing is kept until it is saved. */
-function SaveBar({ copy, onAdd }: { readonly copy: WorkingCopy; readonly onAdd: () => void }) {
-  return (
-    <Row gap={2.5} wrap className="pt-1">
-      <Button variant="secondary" size="sm" icon="plus" onPress={onAdd} testID="question-add">
-        Add
-      </Button>
-      <Button
-        variant="ink"
-        size="sm"
-        disabled={!copy.dirty}
-        loading={copy.saving}
-        onPress={copy.commit}
-        testID="questionnaire-save"
-      >
-        Save the questions
-      </Button>
-      {copy.dirty ? (
-        <Button variant="link" size="sm" onPress={copy.reset} testID="questionnaire-discard">
-          Put them back as they were
-        </Button>
-      ) : null}
-    </Row>
-  );
-}
-
 /**
  * What Sales asks a new lead (Admin-Lists, TW-93, D-237): the Super Admin adds, rewords, moves and
  * removes questions in a working copy, then saves them all together as the next version. Answers already
@@ -118,11 +76,31 @@ export function QuestionnairePanel({ canEdit }: { readonly canEdit: boolean }) {
             key={question.key}
             question={question}
             position={index + 1}
-            actions={canEdit ? rowActions(copy, index, () => setTarget({ question })) : undefined}
+            actions={
+              canEdit
+                ? rowActions({
+                    items: copy.questions,
+                    setItems: copy.setQuestions,
+                    index,
+                    onEdit: () => setTarget({ question }),
+                  })
+                : undefined
+            }
           />
         ))}
       </View>
-      {canEdit ? <SaveBar copy={copy} onAdd={() => setTarget({ question: null })} /> : null}
+      {canEdit ? (
+        <ListSaveBar
+          saveLabel="Save the questions"
+          isChanged={copy.dirty}
+          isSaving={copy.saving}
+          onAdd={() => setTarget({ question: null })}
+          onSave={copy.commit}
+          onReset={copy.reset}
+          addID="question-add"
+          testID="questionnaire"
+        />
+      ) : null}
       <QuestionSheet
         target={target}
         takenKeys={copy.questions.map((question) => question.key)}

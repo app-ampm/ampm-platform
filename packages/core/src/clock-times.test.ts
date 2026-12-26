@@ -7,6 +7,7 @@ import {
   intoFunction,
   lastingWords,
   minutesOf,
+  momentInFunction,
   readTime,
   spokenSpan,
   spokenTime,
@@ -93,5 +94,24 @@ describe("how long something takes, and how far into the day it is", () => {
   it("counts from midnight", () => {
     expect(minutesOf("00:00")).toBe(0);
     expect(minutesOf("13:05")).toBe(785);
+  });
+});
+
+describe("the moment of a line of a programme", () => {
+  const sangeet = { functionDate: "2027-02-13", startTime: "19:30" };
+  const at = (time: string, fn = sangeet) => momentInFunction(fn, time).toISOString();
+
+  it("is on the function's own day, or the morning after it", () => {
+    expect(at("19:30")).toBe("2027-02-13T14:00:00.000Z");
+    expect(at("14:00")).toBe("2027-02-13T08:30:00.000Z");
+    expect(at("00:30")).toBe("2027-02-13T19:00:00.000Z");
+  });
+
+  it("is on its day for one that starts early, or has no start yet", () => {
+    const haldi = { functionDate: "2027-02-13", startTime: "05:00" };
+    expect(at("04:30", haldi)).toBe("2027-02-12T23:00:00.000Z");
+    expect(momentInFunction({ ...haldi, startTime: null }, "09:00").toISOString()).toBe(
+      "2027-02-13T03:30:00.000Z",
+    );
   });
 });

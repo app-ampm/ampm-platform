@@ -71,20 +71,28 @@ async function upsertWedding(prisma: PrismaClient, wedding: SeedWedding): Promis
   });
 }
 
+type SeedSeat = Pick<Prisma.ProjectMemberUncheckedCreateInput, "projectRole"> &
+  Partial<Prisma.ProjectMemberUncheckedCreateInput>;
+
+/** Seats somebody on a sample wedding, or puts them back on it. */
+export async function joinWedding(
+  prisma: Prisma.TransactionClient,
+  projectId: string,
+  userId: string,
+  role: SeedSeat,
+): Promise<void> {
+  await prisma.projectMember.upsert({
+    where: { projectId_userId: { projectId, userId } },
+    update: { status: "active" },
+    create: { ...role, projectId, userId, status: "active", acceptedAt: new Date() },
+  });
+}
+
 /** Seeds the wedding and its members; run after Rhea's account and the hotels exist. */
 export async function seedWedding(prisma: PrismaClient, wedding: SeedWedding): Promise<void> {
   await upsertWedding(prisma, wedding);
   const { projectId, leadUserId, clientUserId } = wedding;
-  const join = (
-    userId: string,
-    role: Pick<Prisma.ProjectMemberUncheckedCreateInput, "projectRole"> &
-      Partial<Prisma.ProjectMemberUncheckedCreateInput>,
-  ) =>
-    prisma.projectMember.upsert({
-      where: { projectId_userId: { projectId, userId } },
-      update: { status: "active" },
-      create: { ...role, projectId, userId, status: "active", acceptedAt: new Date() },
-    });
+  const join = (userId: string, role: SeedSeat) => joinWedding(prisma, projectId, userId, role);
   await join(leadUserId, { projectRole: "project_lead" });
   const { staffUserId, vendorsUserId, hotelUserId, guestsUserIds } = wedding;
   for (const staff of [staffUserId, vendorsUserId, hotelUserId, ...guestsUserIds]) {

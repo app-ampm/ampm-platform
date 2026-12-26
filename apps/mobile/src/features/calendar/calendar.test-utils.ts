@@ -38,6 +38,19 @@ export const WEDDING_DAY: EntryOf<"wedding"> = {
   wedding: KAPOOR,
 };
 
+/** The reader's own shift, which starts before the function it is at. */
+export const SHIFT: EntryOf<"shift"> = {
+  kind: "shift",
+  id: id("0009"),
+  day: "2026-11-14",
+  time: "16:00",
+  until: "01:00",
+  title: "Sangeet",
+  role: "function_lead",
+  isMine: true,
+  wedding: KAPOOR,
+};
+
 export const VISIT: EntryOf<"visit"> = {
   kind: "visit",
   id: id("0003"),

@@ -7,6 +7,12 @@ import { z } from "zod";
  */
 export const DEVICE_ID_HEADER = "x-ampm-device";
 
+/**
+ * On what the phone app asks by itself while nobody is using it (D-415): AMPM answers it as ever, and doesn't count it as
+ * use, so that a tablet left open is signed out in its time.
+ */
+export const UNATTENDED_HEADER = "x-ampm-unattended";
+
 /** A device id: 22 to 64 URL-safe characters (the apps send 32 random bytes, base64url). */
 export const deviceId = z.string().regex(/^[A-Za-z0-9_-]{22,64}$/);
 

@@ -1,5 +1,6 @@
 import { WEDDINGS_FEATURE } from "../features";
 import { GUESTS_FEATURE } from "../guests-feature";
+import { WEDDING_DAY_FEATURE } from "../wedding-day-feature";
 import { STAFF_PUSHED_CHANNELS, type NotificationTopic } from "./topic";
 
 /** The team's topics about the weddings it runs, each offered while its part of AMPM is on. */
@@ -70,6 +71,73 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     channels: ["in_app", "push"],
     mandatory: true,
     feature: GUESTS_FEATURE,
+  },
+  {
+    key: "wedding_day",
+    audiences: ["staff"],
+    label: "The wedding day",
+    description:
+      "When a wedding of yours is ready, live or neither after all, when a check before a function is stuck, when somebody asks to go live without one, when that is answered, when its time is over, when there is a new run of show, and when your own times are sent.",
+    eventTypes: [
+      "wedding.ready.team",
+      "wedding.live.team",
+      "wedding.not_ready.team",
+      "wedding.not_live.team",
+      "readiness.check_stuck",
+      "readiness.exception_asked",
+      "readiness.exception_answered",
+      "readiness.exception_ended",
+      "run_of_show.sent",
+      "roster.sent",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
+  },
+  {
+    key: "incidents",
+    audiences: ["staff"],
+    label: "Incidents at a wedding",
+    description:
+      "When something needs fixing at a wedding you run, when one is given to you, when one goes up to the Super Admins, and when there is news of one you reported or have.",
+    eventTypes: [
+      "incidents.reported",
+      "incidents.serious",
+      "incidents.given",
+      "incidents.went_up",
+      "incidents.said",
+      "incidents.fixed",
+      "incidents.reopened",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
+  },
+  {
+    key: "closing",
+    audiences: ["staff"],
+    label: "Closing a wedding",
+    description:
+      "When a wedding of yours is over and there is something to settle, when its final account waits for a yes, has one or comes back, when somebody asks to close it with something still open and when that is answered, when it is closed or opened again, when its family says how it was, when they no longer read it, and when somebody asks to archive it and what becomes of that.",
+    eventTypes: [
+      "wedding.closing.team",
+      "final_account.prepared",
+      "final_account.approved",
+      "final_account.returned",
+      "closing.exception_asked",
+      "closing.exception_answered",
+      "closing.exception_ended",
+      "wedding.closed.team",
+      "wedding.reopened.team",
+      "wedding.feedback_given",
+      "closing.reading_over",
+      "closing.archive_asked",
+      "closing.archive_refused",
+      "closing.archived",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
   },
   {
     key: "tasks",

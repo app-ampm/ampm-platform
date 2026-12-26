@@ -18,7 +18,7 @@ const ENTRY_SELECT = {
 
 const INVOICE_COST_SELECT = {
   ...ENTRY_SELECT,
-  line: { select: { id: true, title: true } },
+  line: { select: { id: true, title: true, deletedAt: true } },
 } as const satisfies Prisma.CostEntrySelect;
 
 /** A cost that came from an invoice, with the line it is on. */

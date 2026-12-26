@@ -81,7 +81,7 @@ export const KEY_ALIAS_GOLDEN: readonly AliasGolden[] = [
     holders: { SA: ALL, PM: ASSIGNED, FA: ALL },
   },
   {
-    // "A" for SA; PM "request only" holds nothing (Q10).
+    // "A" for SA; the others "request only" and hold nothing (Q10).
     line: 213,
     section: "5.6",
     label: "Readiness exceptions (Q10: Eva's authorised personnel only)",
@@ -162,7 +162,7 @@ export const KEY_ALIAS_GOLDEN: readonly AliasGolden[] = [
     },
   },
   {
-    line: 281,
+    line: 282,
     section: "5.11",
     label: "Room blocks, internal rate",
     key: "rooms.room_blocks_client_fields.read_internal_cost",

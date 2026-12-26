@@ -7,8 +7,16 @@ import {
   useStaffDashboard,
   useTaskOverview,
   useTeamCalendar,
+  useTeamToday,
+  isFeatureOn,
 } from "@ampm/api-client";
-import type { CalendarEntry, MeResponse, PaymentsViews } from "@ampm/core";
+import {
+  WEDDING_DAY_FEATURE,
+  type CalendarEntry,
+  type MeResponse,
+  type PaymentsViews,
+  type WeddingToday,
+} from "@ampm/core";
 
 import { CALENDAR_HREF } from "@/features/calendar/calendar.format";
 import { useInbox, type Inbox } from "@/features/inbox/use-inbox";
@@ -103,6 +111,14 @@ function useDueTasks(hasTasks: boolean) {
   };
 }
 
+/** What is on today at the weddings they open, once the wedding day is on. */
+function useToday(me: MeResponse, hasWeddings: boolean) {
+  const today = useTeamToday({ enabled: hasWeddings && isFeatureOn(me, WEDDING_DAY_FEATURE) });
+  const read = useRead(today);
+  const weddings: readonly WeddingToday[] = today.data?.weddings ?? [];
+  return { part: partOf(weddings, weddings.length > 0, [read]), isLoading: read.isLoading };
+}
+
 /** The parts under the figures, each with a page of its own. */
 function useBelow(pages: ReadonlySet<string>, now: Date) {
   const hasWeddings = pages.has("/weddings");
@@ -128,6 +144,8 @@ export interface TeamHome {
   /** Why the day itself could not be read; everything else waits for it. */
   readonly error: Error | null;
   readonly retryDay: () => void;
+  /** The weddings that are on today, before everything else. */
+  readonly today: HomePart<readonly WeddingToday[]>;
   /** Whether their work is the weddings they are on: their tasks come first then. */
   readonly isOnWeddings: boolean;
   readonly first: readonly FirstThing[];
@@ -161,6 +179,7 @@ export function useTeamHome(me: MeResponse, now: Date): TeamHome {
   const tasks = useDueTasks(pages.has("/tasks"));
   const money = useMoney(pages.has("/finance/weddings"));
   const below = useBelow(pages, now);
+  const today = useToday(me, pages.has("/weddings"));
   const facts = {
     kinds: listsRead(inbox),
     items: inbox.items,
@@ -175,10 +194,13 @@ export function useTeamHome(me: MeResponse, now: Date): TeamHome {
   const isNobodys = inbox.kinds.length === 0 && figures.length === 0 && !pages.has("/tasks");
   const reads = [tasks.reads.mine, tasks.reads.everyones, money.families.read];
   return {
-    isPending: day.isLoading || inbox.isPending || reads.some(({ isLoading }) => isLoading),
+    isPending: [day, today, { isLoading: inbox.isPending }, ...reads].some(
+      (each) => each.isLoading,
+    ),
     error: day.data ? null : day.error,
     retryDay: () => void day.refetch(),
     retryTasks: () => readAgain(reads),
+    today: today.part,
     isOnWeddings,
     first: firstThings(facts),
     figures,

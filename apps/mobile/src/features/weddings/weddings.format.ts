@@ -9,6 +9,8 @@ import {
 import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import { areDatesOpen } from "./dates-open";
+
 /*
  * The words of the wedding screens (TW-30 to TW-32): where a wedding stands, how far off it is, and what
  * each way of looking at the list holds. No fetching.
@@ -112,6 +114,42 @@ export const weddingInvitationsHref = (projectId: string): Href => ({
 /** The menus of a wedding: its tab of the page. */
 export const weddingMenusHref = (projectId: string): Href => ({
   pathname: "/weddings/[projectId]/menus",
+  params: { projectId },
+});
+
+/** The console of a wedding's day (TW-76). */
+export const weddingTodayHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/today",
+  params: { projectId },
+});
+
+/** What happens when at a wedding's functions (TW-73). */
+export const weddingRunOfShowHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/run-of-show",
+  params: { projectId },
+});
+
+/** Who of the team is where at a wedding, and when (TW-72). */
+export const weddingRosterHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/roster",
+  params: { projectId },
+});
+
+/** What goes wrong at a wedding, and who has it (TW-75). */
+export const weddingIncidentsHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/incidents",
+  params: { projectId },
+});
+
+/** Who performs at a wedding's functions, and what each stage needs (TW-64). */
+export const weddingProductionHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/production",
+  params: { projectId },
+});
+
+/** What has to be right before a wedding's functions go live (TW-74). */
+export const weddingReadinessHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/readiness",
   params: { projectId },
 });
 
@@ -261,7 +299,7 @@ export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): st
     wedding.name,
     whenAndWhere(wedding, now),
     startsIn(wedding, now),
-    wedding.datesTentative ? "dates not fixed" : null,
+    areDatesOpen(wedding) ? "dates not fixed" : null,
     weddingStatus(wedding.status).label,
     changesMark(wedding),
     `run by ${wedding.projectLead.name}`,

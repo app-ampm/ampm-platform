@@ -5,6 +5,7 @@ import { FAMILY_FILE_TYPES, type FamilyFile } from "@ampm/core";
 import { Button, EmptyState, Row, Skeleton, Stack } from "@ampm/ui";
 
 import { FileChips } from "@/features/files/file-chips";
+import { NeedsSignal } from "@/features/day-phone/needs-signal";
 import { LinkNote } from "@/features/files/link-note";
 import { SendFileSheet } from "@/features/files/send-file-sheet";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
@@ -94,6 +95,10 @@ export function FamilyFiles({ projectId }: { readonly projectId: string }) {
     );
   return (
     <>
+      <NeedsSignal>
+        This is the list of your files. Opening one, printing the programme or sending AMPM a file
+        needs a signal.
+      </NeedsSignal>
       <OwnFiles projectId={projectId} files={files.data.items} />
       <AddFile projectId={projectId} />
       <ProgrammeFiles projectId={projectId} />

@@ -7,6 +7,7 @@ import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { RosterModule } from "../roster/roster.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
 import { CalendarFeedsController } from "./calendar-feeds.controller.js";
@@ -24,6 +25,7 @@ import { TeamCalendarReads } from "./team-calendar.service.js";
     IdentityModule,
     ProjectsModule,
     FunctionsModule,
+    RosterModule,
     ConsultancyModule,
     TasksModule,
     WeddingPaymentsModule,

@@ -9,6 +9,7 @@ import { VisitDays } from "../consultancy/visit-days.service.js";
 import { FunctionDays } from "../functions/function-days.service.js";
 import type { WeddingOnCalendar } from "../projects/wedding-lists.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { ShiftDays } from "../roster/shift-days.service.js";
 import { TaskDays } from "../tasks/task-days.service.js";
 import { PaymentDays } from "../wedding-payments/payment-days.service.js";
 
@@ -16,6 +17,7 @@ import { PaymentDays } from "../wedding-payments/payment-days.service.js";
 const ORDER: readonly CalendarKind[] = [
   "wedding",
   "function",
+  "shift",
   "visit",
   "payment",
   "answer",
@@ -56,6 +58,7 @@ export class TeamCalendarReads {
   constructor(
     private readonly weddings: WeddingRecords,
     private readonly functions: FunctionDays,
+    private readonly shifts: ShiftDays,
     private readonly visits: VisitDays,
     private readonly tasks: TaskDays,
     private readonly payments: PaymentDays,
@@ -69,6 +72,7 @@ export class TeamCalendarReads {
     const due: CalendarAsk = { ...span, weddings: inHand };
     const [functions, ...others] = await Promise.all([
       this.functions.on(principal, every),
+      this.shifts.on(principal, every),
       this.visits.on(principal, every),
       this.tasks.on(principal, due),
       this.payments.on(principal, due),

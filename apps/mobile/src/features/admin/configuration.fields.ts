@@ -1,17 +1,20 @@
-import {
-  GUESTS_FEATURE,
-  hotelFormMode,
-  serviceKey,
-  TEAM_LOOK_FEATURE,
-  TEAM_LOOK_TRIAL,
-  WEDDINGS_FEATURE,
-} from "@ampm/core";
+import { hotelFormMode, serviceKey } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
-import { GUEST_REMINDERS, RETENTION_PERIODS, ROOM_RELEASE } from "./configuration-guests.fields";
+import { FEATURE_FLAGS } from "./configuration-features.fields";
+import {
+  GUEST_REMINDERS,
+  FAMILY_READS,
+  INCIDENT_MINUTES,
+  RETENTION_PERIODS,
+  ROOM_RELEASE,
+  PHONE_DAYS,
+  ROSTER_LIMIT,
+} from "./configuration-guests.fields";
 import {
   BANK_DETAILS,
   FAMILY_BUDGET_VIEW,
+  FINAL_ACCOUNT,
   LARGE_CHANGES,
   MARGIN_TARGET,
   PAYMENT_REMINDERS,
@@ -22,8 +25,6 @@ import {
  * only make a field's message friendly; the key's own `@ampm/core` schema, which the API enforces on the
  * write, re-checks every assembled value (configuration.edit.ts). A key with no entry stays read-only.
  */
-
-export const FLAG_MAP_PATH = "flags";
 
 const HOTEL_FORM_POLICY: readonly ConfigEditField[] = [
   {
@@ -99,21 +100,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
     { path: "whatsapp", label: "WhatsApp", kind: "boolean" },
     { path: "push", label: "Phone alert", kind: "boolean" },
   ],
-  "feature.flags": [
-    {
-      path: FLAG_MAP_PATH,
-      label: "Parts of AMPM",
-      kind: "flagMap",
-      options: [WEDDINGS_FEATURE, GUESTS_FEATURE, TEAM_LOOK_TRIAL, TEAM_LOOK_FEATURE],
-      optionHelp: {
-        [WEDDINGS_FEATURE]: "Plan weddings in AMPM. Each family gets pages of its own.",
-        [GUESTS_FEATURE]: "Needs Weddings on too. We are still building it.",
-        [TEAM_LOOK_TRIAL]: "Try it first. Nobody else sees it.",
-        [TEAM_LOOK_FEATURE]: "Clients see no change.",
-      },
-      help: "One that isn’t here is off.",
-    },
-  ],
+  "feature.flags": FEATURE_FLAGS,
   "subscription.policy": [
     {
       path: "expiryNoticeDays",
@@ -254,9 +241,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "finance.bank_details": BANK_DETAILS,
   "budget.family_view": FAMILY_BUDGET_VIEW,
   "finance.margin_target": MARGIN_TARGET,
+  "finance.final_account": FINAL_ACCOUNT,
   "weddings.large_changes": LARGE_CHANGES,
   "guests.reminders": GUEST_REMINDERS,
   "rooms.release": ROOM_RELEASE,
+  "wedding_day.roster": ROSTER_LIMIT,
+  "wedding_day.incidents": INCIDENT_MINUTES,
+  "wedding_day.phone": PHONE_DAYS,
+  "wedding_day.closing": FAMILY_READS,
   "retention.periods": RETENTION_PERIODS,
   "vendors.availability": [
     {
@@ -297,7 +289,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       label: "We warn you under, in GB",
       kind: "int",
       min: 10,
-      help: "More than the number above.",
+      help: "More than the number above. While a wedding is live, we warn you at twice this.",
     },
   ],
   // D-188 §6: a Super Admin switches the hotel form's mode here, and sets its limits and addresses.

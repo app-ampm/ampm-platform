@@ -17,6 +17,7 @@
 #   WEB_HTTPDOCS         docroot on the box (defaults per target, below)
 #   EXPO_PUBLIC_API_URL  the API base the UI calls (defaults per target, below)
 #   EXPO_PUBLIC_SITE_URL the public website, whose /access-help the sign-in screens link to (D-230)
+#   AMPM_HOTFIX="why"    put the production portal out though a wedding is live (deploy/wedding-freeze.sh)
 #   AMPM_WEB_RETARGET=1  allow switching a docroot from one target to the other (done once, deliberately)
 set -euo pipefail
 
@@ -58,6 +59,18 @@ if [[ -n "$marker" && "$marker" != "$AMPM_WEB_TARGET" && "${AMPM_WEB_RETARGET:-}
   exit 3
 fi
 
+# The portal waits for the end of a live wedding as the API does (T-14, D-431): the box is asked before anything
+# is built. A tree from before that script has none, and says so. AMPM_HOTFIX="why" lets an urgent fix through.
+if [[ "$AMPM_WEB_TARGET" == production ]]; then
+  # shellcheck disable=SC2029  # the reason is quoted here, for the box's shell.
+  "${SSH[@]}" "$WEB_SSH" "cd '$VHOST/ampm-prod' && if [ -f deploy/wedding-freeze.sh ]; then
+    AMPM_HOTFIX=$(printf '%q' "${AMPM_HOTFIX:-}") bash deploy/wedding-freeze.sh
+  else echo 'WARNING: this box cannot say whether a wedding is live' >&2; fi" || {
+    echo "Nothing was built or replaced." >&2
+    exit 4
+  }
+fi
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 # The app imports @ampm/core and @ampm/policy through their package exports, which point at the compiled
@@ -77,6 +90,13 @@ env -u EXPO_PUBLIC_DEMO -u EXPO_PUBLIC_DEV_ACCESS_TOKEN -u EXPO_PUBLIC_IDENTITY_
   EXPO_NO_DOTENV=1 EXPO_PUBLIC_API_URL="$API_URL" EXPO_PUBLIC_SITE_URL="$SITE_URL" "${BUILD_ENV[@]}" \
   pnpm exec expo export --platform web --output-dir dist --clear
 
+# What it replaces is kept, so that deploy/roll-back-prod.sh --portal can put it back in one command.
+keep_portal() {
+  # shellcheck disable=SC2029
+  "${SSH[@]}" "$WEB_SSH" "bash -s -- $1 '$HTTPDOCS' '$VHOST/ampm-prod-state'" <"$ROOT/deploy/keep-portal.sh"
+}
+if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal before; fi
+
 echo "Syncing dist/ -> $WEB_SSH:$HTTPDOCS ..."
 # --delete prunes stale assets, but NEVER the box's hand-placed control files, which live outside the
 # export and must survive every deploy: .htaccess (the [P] proxy to /_api, the SPA fallback, the
@@ -88,6 +108,7 @@ rsync -az --delete-after -e "$RSYNC_RSH" \
   dist/ "$WEB_SSH:$HTTPDOCS/"
 # shellcheck disable=SC2029
 "${SSH[@]}" "$WEB_SSH" "printf '%s\n' '$AMPM_WEB_TARGET' > '$HTTPDOCS/.ampm-target'"
+if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal after; fi
 
 # The /_api proxy + SPA fallback live only in the box's .htaccess (references:
 # deploy/app-ampmverse/htaccess.production.example and htaccess.example). Warn loudly if it is missing.

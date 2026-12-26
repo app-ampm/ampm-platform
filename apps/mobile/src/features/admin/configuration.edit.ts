@@ -4,6 +4,7 @@ import {
   isConfigKey,
   TEAM_LOOK_FEATURE,
   TEAM_LOOK_TRIAL,
+  WEDDING_DAY_FEATURE,
 } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
@@ -57,6 +58,7 @@ export function configEditFields(key: string): readonly ConfigEditField[] {
 const OPTION_WORDS: Readonly<Record<string, string>> = {
   test_only: "Only in tests",
   [GUESTS_FEATURE]: "Guest lists",
+  [WEDDING_DAY_FEATURE]: "The wedding day",
   [TEAM_LOOK_TRIAL]: "New menu for Super Admins",
   [TEAM_LOOK_FEATURE]: "New menu for the whole team",
 };

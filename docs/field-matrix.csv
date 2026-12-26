@@ -63,9 +63,10 @@ A,project_members,Project setup,client_side,string,,"bride, groom",one of the li
 A,project_members,Project setup,can_view_finance,bool,,,"true or false; configuration, true for representatives pending Q4",SA; PM (a); SM for client members,CLIENT,Optional,Gates the client finance serialisers (P-2),"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_approve,bool,,,"true or false; configuration, true for representatives",SA; PM (a); SM for client members,CLIENT,Optional,Gates approval decisions and vendor selections,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_read_identity,bool,,,only for a role that opens identity documents once it is let: RG (P-5),SA,INTERNAL,Optional,Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392),"A-5 (Q5), P-2 (Q5)"
-A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)","A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429)","A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,invited_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,archived_at,datetime,,,"timestamp (UTC); nullable; taken off as the wedding was archived, so it can be put back (D-429)",SYS,INTERNAL,System,"Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429)","A-5 (Q5), P-2 (Q5)"
 A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-13 (Q13)
 A,auth_tokens,System,user_id,uuid,FK,,references see data model,SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed",one of the listed options; (D-341),SYS,INTERNAL,At creation,—,A-13 (Q13)
@@ -709,7 +710,7 @@ E,wedding_projects,Project setup,status_before_hold,string,,,Never on_hold or cl
 E,wedding_projects,Project setup,closed_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,archived_at,datetime,,,"timestamp (UTC); A-24, set on AMPM approval (Q23)",SYS,INTERNAL,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,archived_by,uuid,FK,,references users; nullable; the approving user (Q23),SYS (acting user),CLIENT,System,—,"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
-E,wedding_projects,Project setup,client_access_until,datetime,,,timestamp (UTC); closed_at plus three months (Q23),SYS at closure (closed_at plus the configured window); SA override,CLIENT,System,Client memberships removed after this date (A-23),"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
+E,wedding_projects,Project setup,client_access_until,datetime,,,timestamp (UTC); closed_at plus three months (Q23),"SYS at closure: the end, in India, of the day so many months later as wedding_day.closing says (D-427)",CLIENT,System,Client memberships removed after this date (A-23),"A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,wedding_projects,Project setup,internal_notes,text,,,"text, up to 10,000 characters",SA; SM (create); PM (a),RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-16 (Q16), A-18 (Q18), A-23 (Q23), A-28 (AM-8), SPEC §5 example rows"
 E,project_hotels,Project setup,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-18 (Q18)
 E,project_hotels,Project setup,project_id,uuid,FK,,references wedding_projects,PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
@@ -755,7 +756,9 @@ F,functions,Planning,theme,string,,,"string, up to 255 characters",PM (a); SA; C
 F,functions,Planning,dress_code,string,,,"string, up to 255 characters",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,CLIENT,Optional,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,status,string,,"planned, confirmed, cancelled",one of the listed options; (A-26),PM (a) confirms; PM (a) and SA cancel,CLIENT,At creation,"Cancelled is final and keeps the record, its date and its programme (AC-07.4)","A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,cancelled_at,datetime,,,timestamp (UTC); nullable; set with cancelled and with no other status (D-313),SYS,CLIENT,System,Set when it is cancelled; the family sees it (D-313),"A-26 (AM-3), AM-2, P-8 (Q10)"
-F,functions,Planning,readiness_status,string,,"not_started, in_progress, blocked, ready, live, completed",one of the listed options; derived from checklist (A-26),SYS from the readiness checklist; live and completed by PM (a),CLIENT,System,ready needs every required item done or excepted (A-26),"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,readiness_status,string,,"not_started, in_progress, blocked, ready, live, completed",one of the listed options; derived from checklist (A-26),"SYS from the readiness checklist; live by PM (a), HL (a) and SA; completed by PM (a) and SA",CLIENT,System,ready needs every required item done or excepted (A-26),"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,went_live_at,datetime,,,timestamp (UTC); nullable; exactly while live or completed (D-419),SYS,CLIENT,System,Set when it goes live; taken back with it (D-419),"A-26 (AM-3), AM-2, P-8 (Q10)"
+F,functions,Planning,ended_at,datetime,,,timestamp (UTC); nullable; exactly while completed (D-419),SYS,CLIENT,System,Set when it is over; taken back with it (D-419),"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,readiness_exception_note,text,,,"text, up to 10,000 characters; documented authorised exception (SPEC section 7)",PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics,INTERNAL,When an exception is authorised,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,readiness_exception_by,uuid,FK,,references users,SYS (authorising user),INTERNAL,System,—,"A-26 (AM-3), AM-2, P-8 (Q10)"
 F,functions,Planning,logistics_notes,text,,,"text, up to 10,000 characters; INTERNAL, how the function is run (D-313)",PM (a); SA; HL (a),INTERNAL,Optional,"How it is run: left out of the family's page (CP-23, D-313)","A-26 (AM-3), AM-2, P-8 (Q10)"
@@ -768,18 +771,29 @@ F,function_programme_items,Planning,title,string,,,"string, up to 255 characters
 F,function_programme_items,Planning,description,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,
 F,function_programme_items,Planning,client_visible,bool,,,"true or false; default true for one who may share, false for HL (a) (D-313)",PM (a); SA (the share right),CLIENT when client_visible,Optional,Shared programme for the client and guests; sharing is audited,
 F,run_of_show_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,function_id,uuid,FK,,references functions,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,sequence,int,,,"integer, 0 or more; unique within its parent",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,sequence,int,,,"integer, 0 or more; unique within its parent; two at the same minute",SYS,INTERNAL,At creation,Settles two at the same minute; the clock settles the rest (D-407),A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,planned_start,datetime,,,timestamp (UTC),PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,planned_end,datetime,,,timestamp (UTC); not before planned_start,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,cue,string,,,"string, up to 255 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,description,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,owner_user_id,uuid,FK,,references users,PM (a); HL (a),INTERNAL,At creation,Owner sees the cue on the live view,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,status,string,,"pending, in_progress, done, skipped",one of the listed options,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,Live execution view; skipped cues reported,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,cue,string,,,"string, up to 255 characters; what happens",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,owner_user_id,uuid,FK,,one of AMPM's who reads the wedding's run of show; never with owner_name,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,"Whoever calls the cue says where it is, whatever their role (D-407)",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,owner_name,string,,,up to 120 characters; never with owner_user_id,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,"Somebody who is not AMPM's, such as the hotel's kitchen",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,vendor_assignment_id,uuid,FK,,"a vendor the family has chosen, of the same wedding",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,Opens the cue to the Vendor Coordinator,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,programme_item_id,uuid,FK,,"references see data model; nullable, the line it was taken from",SYS,INTERNAL,Optional,"The line of the programme it was taken from, which is taken once",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,status,string,,"pending, in_progress, done, skipped",one of the listed options,Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,Live execution view; skipped cues reported,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),SYS from the move to in_progress,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),SYS from the move to done or skipped,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,skip_reason,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,When skipped,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Counts up with each change; a phone that saw an older one is refused,A-1 (Q1) offline read cache
+F,run_of_show_versions,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
+F,run_of_show_versions,Pre-production,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,function_id,uuid,FK,,references functions,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,version,int,,,integer from 1; unique within the function,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,cues,json,,,the cues as they were read when it was sent,SYS,INTERNAL,At creation,What Creative and the RSVP team read until the function begins; what is new since is worked out from it,
+F,run_of_show_versions,Pre-production,sent_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
+F,run_of_show_versions,Pre-production,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,At creation,—,
 G,budget_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 G,budget_categories,Configuration,category_key,string,UK,,unique; made from the name and never changed,SYS,CLIENT,At creation,—,
 G,budget_categories,Configuration,name,string,,,"string, up to 255 characters",SA; FA,CLIENT,At creation,—,
@@ -852,17 +866,22 @@ G,invoices,Planning onwards,sent_at,datetime,,,timestamp (UTC); when it went to 
 G,invoices,Planning onwards,document_id,uuid,FK,,"references documents; a PDF, or a picture of a received one",FA; SA; VC (a) and HT write down received invoices of their own side,CLIENT when direction is issued_to_client and it is sent; RESTRICTED-FINANCE otherwise,Before it goes to the family,Each new file is the next version of the document,"A-16 (Q16), GP-17, GP-18, D-325"
 G,invoices,Planning onwards,cancel_reason,text,,,"text, up to 10,000 characters",FA; SA; VC (a) and HT write down received invoices of their own side,RESTRICTED-FINANCE,Before status cancelled,—,"A-16 (Q16), GP-17, GP-18, D-325"
 G,invoices,Planning onwards,internal_notes,text,,,"text, up to 10,000 characters",FA; SA; VC (a) and HT write down received invoices of their own side,RESTRICTED-FINANCE,Optional,"Never serialised to client, guest or demo principals","A-16 (Q16), GP-17, GP-18, D-325"
-G,project_final_accounts,Closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,project_id,uuid,FK,,references wedding_projects,FA; SA; PM (a) compiles,INTERNAL,At creation,—,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,total_client_billed,decimal,,,"numeric(14,2), 0 or more",SYS,CLIENT (closing statement),Optional,Sum of issued client invoices,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,total_client_paid,decimal,,,"numeric(14,2), 0 or more",SYS,CLIENT (closing statement),Optional,Sum of succeeded inbound payments,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,total_vendor_cost,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,Optional,Sum of vendor cost entries,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,total_hotel_cost,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,Optional,Sum of hotel cost entries,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,margin_amount,decimal,,,billed minus vendor and hotel cost,SYS,RESTRICTED-FINANCE,Optional,"Margin report (FA, SA only)","A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,status,string,,"draft, reconciled, approved, closed",one of the listed options,FA; SA; PM (a) compiles,INTERNAL,At creation,approved is required before the project can close (permission-matrix §7),"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,reconciled_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,approved_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-4 (Q4), P-3 (Q4)"
-G,project_final_accounts,Closure,document_id,uuid,FK,,references see data model,FA; SA; PM (a) compiles,INTERNAL,Optional,—,"A-4 (Q4), P-3 (Q4)"
+G,project_final_accounts,Closure,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,project_id,uuid,FK,,references wedding_projects; one per wedding,FA; SA; PM (a) prepares,RESTRICTED-FINANCE,At creation,—,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,status,string,,"draft, reconciled, approved","whoever prepared it does not approve it, unless finance.final_account says so or they are SA","PM (a), FA and SA prepare; FA and SA approve and send back",RESTRICTED-FINANCE,At creation,reconciled tells Finance and the Super Admins; approved opens the family's closing statement and is required before the wedding can close (permission-matrix §7),"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,total_client_billed,decimal,,,"numeric(14,2), 0 or more; as it was prepared; null while it is a draft, as the next four",SYS,RESTRICTED-FINANCE,Unless it is a draft,Kept as it is prepared: the client's standing invoices,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,total_client_paid,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,Unless it is a draft,"Kept as it is prepared: what arrived, less what was given back","A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,total_hotel_cost,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,Unless it is a draft,Kept as it is prepared: the cost entries of the lines bought from a hotel,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,total_vendor_cost,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,Unless it is a draft,Kept as it is prepared: the cost entries of the lines bought from a vendor,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,total_other_cost,decimal,,,"numeric(14,2), 0 or more; ; the lines on neither side",SYS,RESTRICTED-FINANCE,Unless it is a draft,Kept as it is prepared: the cost entries of every other line,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,reconciled_by,uuid,FK,,references users; who prepared it,SYS,RESTRICTED-FINANCE,System,Set as it is prepared,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,reconciled_at,datetime,,,timestamp (UTC),SYS,RESTRICTED-FINANCE,System,Set as it is prepared,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,approved_by,uuid,FK,,references users,SYS,RESTRICTED-FINANCE,System,"Set as it is approved, emptied as that is taken back","A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,approved_at,datetime,,,timestamp (UTC),SYS,RESTRICTED-FINANCE,System,"Set as it is approved, emptied as that is taken back","A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,returned_by,uuid,FK,,references users; who sent it back; gone once it is prepared again,SYS,RESTRICTED-FINANCE,System,"Set as it goes back, emptied as it is prepared again","A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,returned_at,datetime,,,timestamp (UTC),SYS,RESTRICTED-FINANCE,Optional,"Set as it goes back, emptied as it is prepared again","A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,return_reason,text,,,"string, up to 300 characters",FA; SA; PM (a) prepares,RESTRICTED-NOTES,Before it goes back to draft,—,"A-4 (Q4), P-3 (Q4), D-426"
+G,project_final_accounts,Closure,version,int,,,"integer, 0 or more",FA; SA; PM (a) prepares,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4), P-3 (Q4), D-426"
 H,vendor_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 H,vendor_categories,Configuration,category_key,string,UK,,"lowercase snake_case; unique; decor, photography, videography, sound_light, artists, catering, tents_props, sfx, transport, other",SYS,CLIENT,At creation,Made from the name when it is added; never changes,
 H,vendor_categories,Configuration,name,string,,,"string, up to 255 characters",SA; VC,CLIENT,At creation,—,
@@ -962,29 +981,32 @@ H,vendor_deliverables,Approvals,delivered_by,uuid,FK,,references users; who saw 
 H,vendor_deliverables,Approvals,accepted_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
 H,vendor_deliverables,Approvals,accepted_by,uuid,FK,,references users,SYS,INTERNAL,System,—,
 H,vendor_deliverables,Approvals,to_put_right,text,,,"Up to 2,000 characters",PM (a),INTERNAL,When sent back,—,
-H,artist_bookings,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,function_id,uuid,FK,,references functions,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,artist_name,string,,,"string, up to 255 characters",VC; PM (a); SA,CLIENT,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,performance_type,string,,,"string, up to 255 characters",VC; PM (a); SA,CLIENT,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,slot_start,datetime,,,timestamp (UTC),VC; PM (a),CLIENT,Optional,Run-of-show cue created,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,slot_end,datetime,,,timestamp (UTC); after slot_start; within the function,VC; PM (a),CLIENT,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,status,string,,"enquiry, held, confirmed, performed, cancelled",one of the listed options,VC; PM (a); SA,INTERNAL,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,technical_rider_document_id,uuid,FK,,references documents,VC; PM (a); SA,INTERNAL,Optional,Production readiness item,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,hospitality_requirements,text,,,"text, up to 10,000 characters",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,travel_arrangements,text,,,"text, up to 10,000 characters",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,fee_internal,decimal,,,"numeric(14,2), 0 or more",VC; PM (a); SA,RESTRICTED-FINANCE,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,currency,string,,,"ISO 4217 code, default INR (A-16)",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,production_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-H,production_items,Pre-production,function_id,uuid,FK,,references functions,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,
-H,production_items,Pre-production,category,string,,"sound, lighting, stage, led, tent, props, sfx, power, other",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,description,text,,,"text, up to 10,000 characters",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,quantity,int,,,"integer, 1 or more",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,status,string,,"planned, ordered, delivered, installed, tested, struck",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,tested feeds the readiness checklist; struck recorded at closure,
-H,production_items,Pre-production,owner_user_id,uuid,FK,,references users,PM (a); HL (a),INTERNAL,At creation,—,
-H,production_items,Pre-production,checklist_item_id,uuid,FK,,"references checklist_items; nullable, links to a readiness item",VC; HL (a); PM (a); SA,INTERNAL,Optional,Links the item to a readiness check,
-H,production_items,Pre-production,notes,text,,,"text, up to 10,000 characters",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,
+H,artist_bookings,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,project_id,uuid,FK,,references wedding_projects,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,function_id,uuid,FK,,references functions; of the same wedding,VC; PM (a); SA,INTERNAL,At creation,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,vendor_assignment_id,uuid,FK,,a vendor of the same wedding the family has chosen,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,performance,string,,,"string, up to 160 characters",VC; PM (a); SA,INTERNAL,At creation,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,artist_name,string,,,"string, up to 160 characters",VC; PM (a); SA,INTERNAL,"When held, confirmed or performed, unless a vendor is named",—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,starts_at,datetime,,,timestamp (UTC); nullable,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,ends_at,datetime,,,timestamp (UTC); after starts_at,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,status,string,,"enquiry, held, confirmed, performed, cancelled",one of the listed options,VC; PM (a); SA,INTERNAL,At creation,Per §7,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,hospitality,text,,,"text, up to 10,000 characters; nullable",VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,travel,text,,,"text, up to 10,000 characters; nullable",VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,fee_internal,decimal,,,0 to 100 crore rupees; routes of its own,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,"A-4 (Q4) for the fee, D-405"
+H,production_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-405
+H,production_items,Pre-production,project_id,uuid,FK,,references wedding_projects,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,function_id,uuid,FK,,references functions; of the same wedding,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,vendor_assignment_id,uuid,FK,,a vendor of the same wedding the family has chosen,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,category,string,,"sound, lighting, stage, led, tent, props, sfx, power, other",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,description,string,,,"string, up to 160 characters",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,quantity,int,,,"integer, 1 to 9,999",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,status,string,,"planned, ordered, delivered, installed, tested, struck",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,"Per §7; once everything linked to a check is tested, the check is done",D-405
+H,production_items,Pre-production,owner_user_id,uuid,FK,,"on the wedding's team, with a role that reads production items",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,checklist_item_id,uuid,FK,,a check of the same function,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,ready_by,datetime,,,timestamp (UTC); nullable,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,notes,text,,,"text, up to 10,000 characters; nullable",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,D-405
 I,design_items,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 I,design_items,Planning,project_id,uuid,FK,,references wedding_projects,CD (a); PM (a); SA,CLIENT when client_visible,At creation,—,
 I,design_items,Planning,function_id,uuid,FK,,references functions; nullable,CD (a); PM (a); SA,CLIENT when client_visible,Optional,—,
@@ -1144,6 +1166,14 @@ J,guest_function_attendance,Guest operations (on invite),status,string,,"no_resp
 J,guest_function_attendance,Guest operations (on invite),responded_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),response_source,string,,"self_service, ampm_call, client, import",one of the listed options,SYS,INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),updated_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-7 (Q7), GP-13"
+J,function_check_ins,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,project_id,uuid,FK,,"references wedding_projects; with both ids, as attendance has them",RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,guest_id,uuid,FK,,on this wedding's guest list,RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,function_id,uuid,FK,,"goes ahead, and its own day has begun",RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,came_at,datetime,,,"timestamp (UTC); when they came, though it was sent later",SYS,INTERNAL,At creation,"When it was pressed, though a phone sent it later; pressed twice, the first stands","A-7 (Q7), T-11"
+J,function_check_ins,Live,checked_in_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,deleted_at,datetime,,,timestamp (UTC); taken back: a press by mistake,SYS (when the action happens),INTERNAL,System,Set when it is taken back,"A-7 (Q7), T-11"
+J,function_check_ins,Live,updated_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-7 (Q7), T-11"
 J,wedding_guest_settings,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,project_id,uuid,FK,,references wedding_projects; unique,RG (a); PM (a); SA,INTERNAL,At creation,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,reply_by,date,,,no later than the wedding's first day,RG (a); PM (a); SA,INTERNAL,Optional,—,A-7 (Q7)
@@ -1238,7 +1268,9 @@ K,room_allocations,Guest operations,is_step_free,bool,,,true or false,HL (a); RG
 K,room_allocations,Guest operations,is_apart,bool,,,true or false; not one of those the hotel holds,HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Not counted against the rooms held; the page of the hotel's list says how many,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,kept_for,string,,,"string, up to 100 characters; none while somebody is in the room",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,Nobody is put in it while it is set,"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,notes,text,,,"string, up to 1,000 characters",HL (a); RG (a); PM (a); SA,CLIENT for the client's own guests,Optional,—,"A-19 (Q19), GP-11, D-383"
-K,room_allocations,Guest operations,status,string,,"requested, proposed, confirmed, checked_in, checked_out, cancelled",one of the listed options,"HL (a) confirms; HL (a), PM (a), SA take off",CLIENT for the client's own guests,At creation,Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,status,string,,"requested, proposed, confirmed, checked_in, checked_out, cancelled",one of the listed options,"HL (a) confirms, checks in and out; HL (a), PM (a), SA take off",CLIENT for the client's own guests,At creation,Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality,"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,checked_in_at,datetime,,,"from check_in_date to check_out_date, by India's calendar; there exactly while checked_in or checked_out",HL (a); SA,CLIENT for the client's own guests,System,When the hotel's desk gave them the key; emptied when it is taken back (D-423),"A-19 (Q19), GP-11, D-383"
+K,room_allocations,Guest operations,checked_out_at,datetime,,,not before checked_in_at; there exactly while checked_out,HL (a); SA,CLIENT for the client's own guests,Optional,When they gave it back; emptied when that is taken back (D-423),"A-19 (Q19), GP-11, D-383"
 K,room_allocations,Guest operations,allocated_by,uuid,FK,,references users,System,CLIENT for the client's own guests,At creation,Who changed it last; they look again when the wedding's day or place changes,"A-19 (Q19), GP-11, D-383"
 K,room_allocation_occupants,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT for the client's own guests,System,—,
 K,room_allocation_occupants,Guest operations,project_id,uuid,FK,,"references wedding_projects; with the room's and the guest's, so both are of one wedding",HL (a); RG (a); SA,CLIENT for the client's own guests,At creation,—,
@@ -1304,26 +1336,26 @@ K,transfer_passengers,Guest operations,guest_id,uuid,FK,,"a guest of the same we
 K,transfer_passengers,Guest operations,planned_date,date,,,date; nullable; of their journey when the car was planned,System,INTERNAL,Optional,The day of their journey when the ride was saved; another one now flags the seat,D-388
 K,transfer_passengers,Guest operations,planned_time,time,,,time of day in the project time zone; nullable,System,INTERNAL,Optional,The same for its time,D-388
 K,transfer_passengers,Guest operations,change_told_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled,D-388
-K,guest_departures,Live / closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,guest_departures,Live / closure,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); SA,INTERNAL,At creation,—,
-K,guest_departures,Live / closure,guest_id,uuid,FK,,references guests,HL (a); RG (a); SA,INTERNAL,At creation,—,
-K,guest_departures,Live / closure,room_allocation_id,uuid,FK,,references room_allocations; nullable,HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,guest_departures,Live / closure,transfer_id,uuid,FK,,references transfers; nullable,HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,guest_departures,Live / closure,checked_out_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,Optional,Closure checklist departures item,
-K,guest_departures,Live / closure,departure_confirmed,bool,,,true or false,HL (a); RG (a); SA,INTERNAL,At creation,All staying guests confirmed completes the departures item,
-K,guest_departures,Live / closure,confirmed_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
-K,guest_departures,Live / closure,notes,text,,,"text, up to 10,000 characters",HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,lost_and_found_items,Live,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,function_id,uuid,FK,,references functions; nullable,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,description,text,,,"text, up to 10,000 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_location,string,,,"string, up to 255 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_by_user_id,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,
-K,lost_and_found_items,Live,photo_media_id,uuid,FK,,references media_assets,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,status,string,,"logged, claimed, returned, disposed",one of the listed options,HL (a); PM (a); SA,INTERNAL,At creation,logged or claimed items block the closure item until returned or disposed,
-K,lost_and_found_items,Live,claimed_by_guest_id,uuid,FK,,references guests,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,returned_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,Before status returned,—,
+K,guest_departures,Live / closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-424
+K,guest_departures,Live / closure,project_id,uuid,FK,,"references wedding_projects; with the guest's, so both are of one wedding",HL (a); RG (a); SA,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,guest_id,uuid,FK,,"a guest of the same wedding; refused before the wedding's first day, or that of a room given before it",HL (a); RG (a); SA,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,outcome,string,,"left, never_came",left or never_came,HL (a); RG (a); SA,INTERNAL,At creation,Nobody who is still here completes the closing list's departures,D-424
+K,guest_departures,Live / closure,noted_at,datetime,,,timestamp (UTC),System,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,noted_by,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,D-424
+K,lost_and_found_items,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-425
+K,lost_and_found_items,Live,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,function_id,uuid,FK,,a function of the same wedding,HL (a); PM (a); SA,INTERNAL,Optional,—,D-425
+K,lost_and_found_items,Live,description,string,,,"string, 1 to 200 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,found_location,string,,,"string, 1 to 120 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,found_on,date,,,"date, today at the latest",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,kept_at,string,,,"string, up to 120 characters",SYS (when the action happens),INTERNAL,System,—,D-425
+K,lost_and_found_items,Live,found_by_user_id,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,status,string,,"logged, claimed, returned, disposed",one of the listed options,HL (a); PM (a); SA,INTERNAL,At creation,logged or claimed items block the closing list's lost and found until they are returned or disposed,D-425
+K,lost_and_found_items,Live,claimed_by_guest_id,uuid,FK,,a guest of the same wedding,HL (a); PM (a); SA,SENSITIVE-GUEST,Optional,Emptied when the guest is erased; the item stays,D-425
+K,lost_and_found_items,Live,claimed_by_name,string,,,"string, up to 120 characters; only without a guest",HL (a); PM (a); SA,SENSITIVE-GUEST,Optional,—,D-425
+K,lost_and_found_items,Live,outcome,string,,,"string, 1 to 300 characters",HL (a); PM (a); SA,INTERNAL,Before status disposed,—,D-425
+K,lost_and_found_items,Live,settled_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When it was given back or went elsewhere; empty again once that is taken back,D-425
+K,lost_and_found_items,Live,version,int,,,"integer, 0 or more",HL (a); PM (a); SA,INTERNAL,Optional,—,D-425
 L,menus,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 L,menus,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
 L,menus,Planning,function_id,uuid,FK,,a function of the same wedding that goes ahead; fixed once the family was shown the menu,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
@@ -1393,37 +1425,70 @@ M,task_dependencies,Any,task_id,uuid,FK,,references tasks,PM (a); SA; task creat
 M,task_dependencies,Any,depends_on_task_id,uuid,FK,,references tasks in the same project; no cycles,PM (a); SA; task creator,INTERNAL,At creation,Dependent task cannot start before the prerequisite completes,
 M,staff_assignments,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,GP-30
 M,staff_assignments,Pre-production,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,function_id,uuid,FK,,references functions; nullable,PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
-M,staff_assignments,Pre-production,user_id,uuid,FK,,references see data model,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,on_site_role,string,,,"string, up to 255 characters; function_lead, hospitality_desk, vendor_liaison, transport, floater",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
+M,staff_assignments,Pre-production,function_id,uuid,FK,,a function of the same wedding; none for somebody who is there for all of it,PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
+M,staff_assignments,Pre-production,user_id,uuid,FK,,"on the wedding's team, with a role that reads its own shifts",PM (a); HL (a); SA,INTERNAL,At creation,"Given to somebody else once it was told, it is taken off the first and written anew",GP-30
+M,staff_assignments,Pre-production,on_site_role,string,,,"one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
 M,staff_assignments,Pre-production,shift_start,datetime,,,timestamp (UTC),PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,shift_end,datetime,,,timestamp (UTC); after shift_start; no overlapping shifts for one user,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,status,string,,"planned, confirmed, on_duty, off_duty, cancelled",one of the listed options,PM (a); HL (a); SA,INTERNAL,At creation,on_duty set from the live view,GP-30
+M,staff_assignments,Pre-production,shift_end,datetime,,,"timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
+M,staff_assignments,Pre-production,status,string,,"planned, confirmed, on_duty, off_duty, cancelled",one of the listed options,SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty,INTERNAL,At creation,Sending the times makes it confirmed; a change makes it planned again,GP-30
 M,staff_assignments,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
+M,staff_assignments,Pre-production,told_at,datetime,,,timestamp (UTC); when they were last told of it,SYS,INTERNAL,System,When whoever is on it was last told; empty once they were told that they are off it,GP-30
+M,staff_assignments,Pre-production,on_duty_at,datetime,,,timestamp (UTC); nullable,SYS from the move to on_duty,INTERNAL,System,—,GP-30
+M,staff_assignments,Pre-production,off_duty_at,datetime,,,timestamp (UTC); nullable,SYS from the move to off_duty,INTERNAL,System,—,GP-30
+M,staff_assignments,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Counts up with each change; a phone that saw an older one is refused,GP-30
 M,incidents,Live,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
 M,incidents,Live,project_id,uuid,FK,,references wedding_projects,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
-M,incidents,Live,function_id,uuid,FK,,references functions; nullable,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
+M,incidents,Live,function_id,uuid,FK,,a function of the same wedding; none for one at no function,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
 M,incidents,Live,reported_by,uuid,FK,,references users,SYS (acting user),RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
-M,incidents,Live,reported_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
+M,incidents,Live,reported_at,datetime,,,timestamp (UTC); never later than when it is sent,SYS (when the action happens),RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
 M,incidents,Live,title,string,,,"string, up to 255 characters",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
-M,incidents,Live,description,text,,,"text, up to 10,000 characters",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
-M,incidents,Live,severity,string,,"low, medium, high, critical",one of the listed options,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,critical starts the escalation timer (permission-matrix §8),SPEC §7 critical rule
-M,incidents,Live,category,string,,,"string, up to 255 characters; guest, vendor, venue, safety, transport, other",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
-M,incidents,Live,status,string,,"open, assigned, in_progress, escalated, resolved, closed",one of the listed options,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,Per §7; resolved requires resolution_notes when critical,SPEC §7 critical rule
-M,incidents,Live,assigned_user_id,uuid,FK,,references users,PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,Assignee notified,SPEC §7 critical rule
-M,incidents,Live,escalated_to_user_id,uuid,FK,,references users,SYS per escalation rules; PM (a),RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
-M,incidents,Live,escalated_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
-M,incidents,Live,resolved_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
+M,incidents,Live,description,text,,,"text, up to 10,000 characters",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
+M,incidents,Live,severity,string,,"low, medium, high, critical",one of the listed options,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,high and critical go up by themselves when nobody has them (configuration wedding_day.incidents),SPEC §7 critical rule
+M,incidents,Live,category,string,,,"one of guest, vendor, venue, safety, transport, other",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
+M,incidents,Live,status,string,,"open, assigned, in_progress, escalated, resolved, closed",one of the listed options,Per permission-matrix §7; SYS for going up by itself,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,resolved requires resolution_notes when critical,SPEC §7 critical rule
+M,incidents,Live,open_since,datetime,,,"timestamp (UTC); since when it is nobody's, by the server's clock",SYS,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,"When the server heard of it, or when it came back with nobody on it",SPEC §7 critical rule
+M,incidents,Live,assigned_user_id,uuid,FK,,"on the wedding's team with a role that reads incidents, or a Super Admin",PM (a); HL (a); SA; the reporter at first,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,Assignee notified,SPEC §7 critical rule
+M,incidents,Live,assigned_name,string,,,for somebody who is not AMPM's; never with an assigned user,PM (a); HL (a); SA; the reporter at first,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
+M,incidents,Live,assigned_phone,string,,,only beside a name,PM (a); HL (a); SA; the reporter at first,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule
+M,incidents,Live,next_check_at,datetime,,,timestamp (UTC); nullable; when whoever has it looks again,PM (a); HL (a); SA; the assignee,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,Empty again once it is fixed,SPEC §7 critical rule
+M,incidents,Live,escalated_at,datetime,,,timestamp (UTC),SYS from the move to escalated,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
+M,incidents,Live,resolved_at,datetime,,,timestamp (UTC),SYS from the move to resolved,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
+M,incidents,Live,resolved_by,uuid,FK,,references users,SYS from the move to resolved,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
 M,incidents,Live,resolution_notes,text,,,"text, up to 10,000 characters; required before resolved when severity is critical (SPEC section 7)",Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Before status resolved when severity is critical,—,SPEC §7 critical rule
-M,incidents,Live,closed_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
-M,incidents,Live,client_visible,bool,,,true or false; default false,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,Sharing change audited; switches the client serialiser,SPEC §7 critical rule
+M,incidents,Live,closed_at,datetime,,,timestamp (UTC),SYS from the move to closed,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
+M,incidents,Live,client_visible,bool,,,true or false; default false,PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,Sharing change audited; switches the client serialiser,SPEC §7 critical rule
+M,incidents,Live,version,int,,,"integer, 0 or more",SYS,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,Counts up with each change; a phone that saw an older one is refused,SPEC §7 critical rule
+M,incident_updates,Live,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-NOTES,System,—,SPEC §7 critical rule
+M,incident_updates,Live,incident_id,uuid,FK,,references see data model,SYS with each step; anybody who reads incidents for a note,RESTRICTED-NOTES,At creation,—,SPEC §7 critical rule
+M,incident_updates,Live,kind,string,,"reported, given, started, went_up, note, fixed, closed, reopened","one of reported, given, started, went_up, note, fixed, closed, reopened",SYS with each step; anybody who reads incidents for a note,RESTRICTED-NOTES,At creation,—,SPEC §7 critical rule
+M,incident_updates,Live,happened_at,datetime,,,timestamp (UTC); never later than when it is sent,SYS (when the action happens),RESTRICTED-NOTES,At creation,—,SPEC §7 critical rule
+M,incident_updates,Live,author_user_id,uuid,FK,,references users; null for the system,SYS,RESTRICTED-NOTES,System,Empty for what the system did,SPEC §7 critical rule
+M,incident_updates,Live,to_name,string,,,"string, up to 255 characters; whom it was given to",SYS,RESTRICTED-NOTES,Optional,"The name it was given to, as it was then",SPEC §7 critical rule
+M,incident_updates,Live,body,text,,,"text, up to 10,000 characters; what was written, or what fixed it",SYS with each step; anybody who reads incidents for a note,RESTRICTED-NOTES,"For a note, and for the fix of a critical one",—,SPEC §7 critical rule
+M,incident_photos,Live,id,uuid,PK,,a UUID made where it is taken; the same one twice is one photo,Whoever takes it,INTERNAL,System,—,"T-11, AC-14.5"
+M,incident_photos,Live,incident_id,uuid,FK,,references see data model,"Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off",INTERNAL,At creation,—,"T-11, AC-14.5"
+M,incident_photos,Live,taken_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,At creation,"By the phone's clock, put right by the server's when it is sent; never later than that","T-11, AC-14.5"
+M,incident_photos,Live,taken_by,uuid,FK,,references users,SYS,INTERNAL,At creation,Whoever is signed in; a photo that says it is somebody else's is not taken,"T-11, AC-14.5"
+M,incident_photos,Live,deleted_at,datetime,,,timestamp (UTC); taken off again,Whoever took it; PM (a); HL (a); SA,INTERNAL,System,Set when it is taken off; it doesn't come back by being sent again,"T-11, AC-14.5"
+M,phone_changes,Live,id,uuid,PK,,"UUID v7, generated; the phone's own",SYS,RESTRICTED-NOTES,System,—,"T-11, AC-33.3"
+M,phone_changes,Live,project_id,uuid,FK,,references wedding_projects,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,user_id,uuid,FK,,references see data model,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,kind,string,,,"one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,record_id,uuid,,,"a record of the wedding, of the table its kind names","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,happened_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES,At creation,"By the phone's clock, put right by the server's when it is sent","T-11, AC-33.3"
+M,phone_changes,Live,outcome,string,,"applied, clashed, refused","one of applied, clashed, refused","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,stands,string,,,"string, up to 255 characters; where the record stood when it clashed","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Where it clashed,"Where the record stood, or who had it","T-11, AC-33.3"
+M,phone_changes,Live,message,text,,,"text, up to 10,000 characters; what whoever made it was told","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Optional,What whoever made it was told,"T-11, AC-33.3"
+M,phone_changes,Live,request,json,,,valid JSON matching the registered schema; what was sent; null once applied,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Unless it was applied,Emptied never: an applied change is not written here at all,"T-11, AC-33.3"
+M,phone_changes,Live,looked_at,datetime,,,timestamp (UTC),SA; PM (a),RESTRICTED-NOTES,System,When whoever runs the wedding let the clash go,"T-11, AC-33.3"
+M,phone_changes,Live,looked_by,uuid,FK,,references users,SYS,RESTRICTED-NOTES,System,—,"T-11, AC-33.3"
 N,documents,Any,id,uuid,PK,,"UUID v7, generated",SYS,Per the visibility field,System,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,project_id,uuid,FK,,references wedding_projects; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,account_id,uuid,FK,,references client_accounts; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,owner_type,string,,,"string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,owner_id,uuid,,,"must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,title,string,,,"string, up to 255 characters","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
-N,documents,Any,document_type,string,,"proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details","one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
+N,documents,Any,document_type,string,,"proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, closing_statement, bank_details","one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)","Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,storage_key,string,,,"string, up to 255 characters; private object storage",SYS,SECRET,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,mime_type,string,,,"the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload",SYS,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,size_bytes,int,,,"integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB)",SYS,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
@@ -1436,7 +1501,7 @@ N,documents,Any,intake_file_id,uuid,,,UUID; the hotel form file it was kept for 
 N,documents,Any,retention_class,string,,,"string, up to 255 characters; A-17",SYS from document_type; SA override,Per the visibility field,At creation,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,retention_until,datetime,,,timestamp (UTC),SYS,Per the visibility field,Optional,Retention job deletes the file after this date (A-17),"A-17 (Q17), A-14 (Q14)"
 N,media_assets,Any,id,uuid,PK,,"UUID v7, generated",SYS,Per the visibility field,System,—,GP-20 (Q9)
-N,media_assets,Any,owner_type,string,,"hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request",one of the listed options; (D-197),"HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase)",Per the visibility field,At creation,—,GP-20 (Q9)
+N,media_assets,Any,owner_type,string,,"hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request",one of the listed options; (D-197) / incident (D-416),"HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase)",Per the visibility field,At creation,—,GP-20 (Q9)
 N,media_assets,Any,owner_id,uuid,,,UUID,"HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase)",Per the visibility field,At creation,—,GP-20 (Q9)
 N,media_assets,Any,kind,string,,"image, video",one of the listed options,"HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase)",Per the visibility field,At creation,—,GP-20 (Q9)
 N,media_assets,Any,storage_key,string,,,"string, up to 255 characters",SYS,SECRET,At creation,—,GP-20 (Q9)
@@ -1482,36 +1547,63 @@ N,document_access_links,System on share,max_downloads,int,,,"integer, 1 or more"
 N,document_access_links,System on share,download_count,int,,,system counter,SYS,INTERNAL,Optional,—,
 N,document_access_links,System on share,created_by,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,
 N,document_access_links,System on share,revoked_at,datetime,,,timestamp (UTC),Creator; SA,INTERNAL,System,—,
-O,checklist_templates,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-O,checklist_templates,Configuration,template_key,string,UK,,"lowercase snake_case; unique; function_readiness, project_closure",SA,INTERNAL,At creation,—,
-O,checklist_templates,Configuration,entity_type,string,,"function, project",one of the listed options,SA,INTERNAL,At creation,—,
-O,checklist_templates,Configuration,name,string,,,"string, up to 255 characters",SA,INTERNAL,At creation,—,
-O,checklist_templates,Configuration,items_json,json,,,"ordered items with item_key, title and is_required",SA,INTERNAL,At creation,—,
-O,checklist_templates,Configuration,is_active,bool,,,true or false,SA,INTERNAL,Optional,—,
-O,checklists,System on function or project creation,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-O,checklists,System on function or project creation,template_id,uuid,FK,,references checklist_templates,SYS,INTERNAL,At creation,—,
-O,checklists,System on function or project creation,entity_type,string,,"function, project",one of the listed options,SYS,INTERNAL,At creation,—,
-O,checklists,System on function or project creation,entity_id,uuid,,,UUID,SYS,INTERNAL,At creation,—,
-O,checklists,System on function or project creation,name,string,,,"string, up to 255 characters",SYS,INTERNAL,At creation,—,
-O,checklists,System on function or project creation,status,string,,"not_started, in_progress, blocked, complete, complete_with_exception",one of the listed options,SYS,INTERNAL,At creation,Derived from the items; drives function readiness and project closure,
-O,checklist_items,System from template,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,P-8 (Q10)
-O,checklist_items,System from template,checklist_id,uuid,FK,,references checklists,PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,At creation,—,P-8 (Q10)
-O,checklist_items,System from template,item_key,string,,,"string, up to 255 characters; e.g. departures, lost_and_found, vendor_completion, final_accounts",PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,At creation,—,P-8 (Q10)
-O,checklist_items,System from template,title,string,,,"string, up to 255 characters",PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,At creation,—,P-8 (Q10)
-O,checklist_items,System from template,is_required,bool,,,true or false,PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,At creation,—,P-8 (Q10)
-O,checklist_items,System from template,status,string,,"pending, done, not_applicable, exception",one of the listed options,PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,At creation,done or exception on every required item completes the checklist; closure items are verified against data (data-model §17),P-8 (Q10)
-O,checklist_items,System from template,completed_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,P-8 (Q10)
-O,checklist_items,System from template,completed_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,P-8 (Q10)
-O,checklist_items,System from template,exception_reason,text,,,"text, up to 10,000 characters",PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,When status is exception,—,P-8 (Q10)
-O,checklist_items,System from template,exception_authorised_by,uuid,FK,,references users,SYS (authorising user holding the exception permission),INTERNAL,When status is exception,—,P-8 (Q10)
-O,checklist_items,System from template,evidence_document_id,uuid,FK,,references documents,PM (a); HL (a); VC; FA; SA per item (permission-matrix §5.15),INTERNAL,For closure items where the template demands evidence,—,P-8 (Q10)
-O,client_feedback,Closure (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-24 (Q24)
-O,client_feedback,Closure (client),project_id,uuid,FK,,references wedding_projects,"CO, CA",CLIENT,At creation,—,A-24 (Q24)
-O,client_feedback,Closure (client),submitted_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,A-24 (Q24)
-O,client_feedback,Closure (client),overall_rating,int,,,integer 1 to 5,"CO, CA",CLIENT,At creation,—,A-24 (Q24)
-O,client_feedback,Closure (client),comments_text,text,,,"text, up to 10,000 characters","CO, CA",CLIENT,Optional,—,A-24 (Q24)
-O,client_feedback,Closure (client),consent_to_publish,bool,,,true or false,"CO, CA",CLIENT,Optional,Allows use in showcase content,A-24 (Q24)
-O,client_feedback,Closure (client),submitted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,A-24 (Q24)
+O,checklist_templates,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-401
+O,checklist_templates,Configuration,template_key,string,UK,,"lowercase snake_case; unique; function_readiness, project_closure",SA,INTERNAL,At creation,—,D-401
+O,checklist_templates,Configuration,entity_type,string,,"function, project",one of the listed options,SA,INTERNAL,At creation,—,D-401
+O,checklist_templates,Configuration,name,string,,,"string, up to 255 characters",SA,INTERNAL,At creation,—,D-401
+O,checklist_templates,Configuration,items_json,json,,,"ordered items with title, isRequired, ownerName and minutesBefore; 60 at most, no two of one name",SA,INTERNAL,At creation,—,D-401
+O,checklist_templates,Configuration,is_active,bool,,,true or false,SA,INTERNAL,Optional,—,D-401
+O,checklists,Execution preparation,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-401
+O,checklists,Execution preparation,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA,INTERNAL,At creation,—,D-401
+O,checklists,Execution preparation,template_id,uuid,FK,,references checklist_templates,SYS,INTERNAL,Optional,—,D-401
+O,checklists,Execution preparation,entity_type,string,,"function, project",one of the listed options,PM (a); HL (a); SA,INTERNAL,At creation,—,D-401
+O,checklists,Execution preparation,function_id,uuid,FK,,a function of the same wedding; one list each,PM (a); HL (a); SA,INTERNAL,When entity_type is function,—,D-401
+O,checklist_items,"From the template, or added",id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",checklist_id,uuid,FK,,references checklists,PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,At creation,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",item_key,string,,,"closing items only, one of core's closingKey, once on a list: what is checked against the data (data-model §17, D-427)",SYS,INTERNAL,Optional,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",title,string,,,"string, up to 160 characters",PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,At creation,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",position,int,,,"integer, 0 or more",PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,Optional,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",is_required,bool,,,true or false,PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,At creation,Only SA makes a required check optional or takes it away,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",owner_user_id,uuid,FK,,"on the wedding's team, with a role that reads checks; not with owner_name",PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,Optional,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",owner_name,string,,,"string, up to 120 characters; not with owner_user_id",PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,Optional,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",due_at,datetime,,,timestamp (UTC); takes the place of minutes_before,PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,Optional,"Past it and open, the check is late","P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",minutes_before,int,,,"minutes, 0 or more; from the template",System,INTERNAL,Optional,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",status,string,,"pending, blocked, done, not_applicable",one of the listed options,PM (a); HL (a); CD (a); VC (a); RG (a); SA,INTERNAL,At creation,Per §7; the function's readiness_status follows,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",blocked_reason,text,,,"string, up to 1,000 characters",PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15),INTERNAL,When status is blocked,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",completed_by,uuid,FK,,references users; nullable,SYS,INTERNAL,When status is done,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",completed_at,datetime,,,"when it really happened, never in the future",SYS,INTERNAL,When status is done,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_status,string,,,"string, up to 255 characters; nullable enum asked / allowed / refused / ended","PM (a), HL (a), CD (a), VC (a), RG (a), SA ask; SA answers; SYS ends it",INTERNAL,Optional,"Per §7; allowed with time left, the check holds nothing up","P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_reason,text,,,"string, up to 1,000 characters",Whoever asks,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_cover,text,,,"string, up to 1,000 characters",Whoever asks,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_until,datetime,,,"timestamp (UTC), in the future; null for a closing item (D-427)",Whoever asks; SA with the answer,INTERNAL,With an exception of a function's check,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_asked_by,uuid,FK,,references users; nullable,SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_asked_at,datetime,,,timestamp (UTC); nullable,SYS,INTERNAL,With an exception,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answer,text,,,"string, up to 1,000 characters",SA,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answered_by,uuid,FK,,references users; nullable,SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",exception_answered_at,datetime,,,timestamp (UTC); nullable,SYS,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",done_with_item_id,uuid,FK,,only of a done check,SYS,INTERNAL,Optional,The production item whose test ticked it,"P-8 (Q10), D-401"
+O,client_feedback,Closure (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-24 (Q24), D-428"
+O,client_feedback,Closure (client),project_id,uuid,FK,,references wedding_projects,"CO, CA",CLIENT,At creation,—,"A-24 (Q24), D-428"
+O,client_feedback,Closure (client),submitted_by_user_id,uuid,FK,,references users,SYS,CLIENT,System,—,"A-24 (Q24), D-428"
+O,client_feedback,Closure (client),overall_rating,int,,,integer 1 to 5,"CO, CA",CLIENT,At creation,Tells the team of the wedding that they answered,"A-24 (Q24), D-428"
+O,client_feedback,Closure (client),comments_text,text,,,"string, up to 2,000 characters","CO, CA",CLIENT,Optional,—,"A-24 (Q24), D-428"
+O,client_feedback,Closure (client),consent_to_publish,bool,,,false unless they ticked it,"CO, CA",CLIENT,Optional,"AMPM may quote it, without their names","A-24 (Q24), D-428"
+O,client_feedback,Closure (client),submitted_at,datetime,,,timestamp (UTC),SYS,CLIENT,System,—,"A-24 (Q24), D-428"
+O,wedding_galleries,Closure,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,D-428
+O,wedding_galleries,Closure,project_id,uuid,FK,,references wedding_projects; unique,PM (a); SA,CLIENT,At creation,—,D-428
+O,wedding_galleries,Closure,url,string,,,"an https address without a name or password in it, up to 2,048 characters",PM (a); SA,CLIENT,At creation,The first one tells the family that their photos are ready,D-428
+O,wedding_galleries,Closure,note,string,,,"string, up to 255 characters; nullable",PM (a); SA,CLIENT,Optional,—,D-428
+O,wedding_archivings,Closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,project_id,uuid,FK,,references wedding_projects; unique,SYS,INTERNAL,At creation,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,asked_by,uuid,FK,,"references users; nullable, who asked to archive it",SYS (acting user),INTERNAL,System,"The PM (a) or the SA; tells the Super Admins, once per asking","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,asked_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_by,uuid,FK,,"references users; nullable, the Super Admin who said not yet",SYS (acting user),INTERNAL,System,"The SA; tells whoever asked, with why, and takes the asking away","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_reason,string,,,"string, 1 to 255 characters",SA,INTERNAL,Optional,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_by,uuid,FK,,"references users; nullable, the Super Admin who let its family read it again",SYS (acting user),INTERNAL,System,"The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_reason,string,,,"string, 1 to 255 characters; never shown to the family",SA,INTERNAL,Optional,—,"A-23 (Q23), D-429"
 P,cms_pages,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,PUBLIC when published,System,—,A-12 (Q12)
 P,cms_pages,Configuration,slug,string,UK,,"lowercase letters, digits and hyphens; unique; home, how_it_works, services, about, contact",SA; SM,PUBLIC when published,At creation,—,A-12 (Q12)
 P,cms_pages,Configuration,title,string,,,"string, up to 255 characters",SA; SM,PUBLIC when published,At creation,—,A-12 (Q12)

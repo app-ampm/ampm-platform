@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { uuidv7, type CarRequest } from "@ampm/core";
+import { type CarRequest } from "@ampm/core";
 
+import { newId } from "../../../db/new-id.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 
@@ -33,7 +34,7 @@ export class CarsRepository {
   }
 
   async add(projectId: string, car: CarRequest, actorId: string, tx: Tx): Promise<string> {
-    const id = uuidv7();
+    const id = newId();
     await tx.vehicle.create({ data: { id, projectId, ...toStore(car), createdBy: actorId } });
     return id;
   }

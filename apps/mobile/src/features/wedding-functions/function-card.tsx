@@ -22,7 +22,7 @@ export interface FunctionCardProps {
 
 /** Where it stands, and for how many: an icon with its word, never the card's colour alone. */
 function Foot({ fn }: { readonly fn: WeddingFunction }) {
-  const { label, icon } = functionStatus(fn.status);
+  const { label, icon } = functionStatus(fn);
   return (
     <Row gap={3} justify="between" className="mt-auto pt-3">
       <Row gap={2}>

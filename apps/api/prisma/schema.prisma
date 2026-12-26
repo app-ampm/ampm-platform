@@ -438,6 +438,32 @@ model User {
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
+  checksOwned               ChecklistItem[]          @relation("CheckOwner")
+  checksCompleted           ChecklistItem[]          @relation("CheckCompleter")
+  exceptionsAsked           ChecklistItem[]          @relation("CheckExceptionAsker")
+  exceptionsAnswered        ChecklistItem[]          @relation("CheckExceptionAnswerer")
+  productionOwned           ProductionItem[]
+  cuesCalled                RunOfShowItem[]
+  runsOfShowSent            RunOfShowVersion[]
+  staffAssignments          StaffAssignment[]
+  incidentsReported         Incident[]               @relation("IncidentReporter")
+  incidentsHeld             Incident[]               @relation("IncidentHolder")
+  incidentsFixed            Incident[]               @relation("IncidentFixer")
+  phoneChanges              PhoneChange[]            @relation("PhoneChangeMaker")
+  phoneChangesLookedAt      PhoneChange[]            @relation("PhoneChangeLooker")
+  incidentUpdates           IncidentUpdate[]
+  incidentPhotos            IncidentPhoto[]
+  departuresNoted           GuestDeparture[]
+  thingsFound               LostItem[]
+  accountsPrepared          ProjectFinalAccount[]    @relation("FinalAccountPrepared")
+  accountsApproved          ProjectFinalAccount[]    @relation("FinalAccountApproved")
+  accountsReturned          ProjectFinalAccount[]    @relation("FinalAccountReturned")
+  archivedWeddings          WeddingProject[]         @relation("WeddingArchiver")
+  archivingsAsked           WeddingArchiving[]       @relation("ArchivingAsked")
+  archivingsRefused         WeddingArchiving[]       @relation("ArchivingRefused")
+  readingsOpened            WeddingArchiving[]       @relation("ReadingOpened")
+  weddingFeedback           ClientFeedback[]
+  guestsCheckedIn           FunctionCheckIn[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -619,6 +645,8 @@ model ProjectMember {
   status          MembershipStatus @default(invited)
   invitedAt       DateTime?        @map("invited_at") @db.Timestamptz(6)
   acceptedAt      DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  /// Taken off as their wedding was archived (D-429): who comes back when the family reads it again, and nobody else.
+  archivedAt      DateTime?        @map("archived_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -629,6 +657,7 @@ model ProjectMember {
   user    User           @relation(fields: [userId], references: [id])
   project WeddingProject @relation(fields: [projectId], references: [id])
 
+  // CHECK in raw SQL (20270307000000): `archived_at` only on a place that was taken off.
   @@unique([projectId, userId])
   @@index([projectId, status])
   @@index([userId, status])
@@ -696,6 +725,7 @@ model WeddingProject {
   primaryHotel            Hotel?            @relation(fields: [primaryHotelId], references: [id], onDelete: Restrict)
   primaryServiceAgreement ServiceAgreement? @relation("PrimaryAgreement", fields: [primaryServiceAgreementId], references: [id], onDelete: Restrict)
   projectLead             User              @relation(fields: [projectLeadUserId], references: [id])
+  archiver                User?             @relation("WeddingArchiver", fields: [archivedBy], references: [id])
 
   members           ProjectMember[]
   hotels            ProjectHotel[]
@@ -729,11 +759,24 @@ model WeddingProject {
   vehicles          Vehicle[]
   transfers         Transfer[]
   roomBlocks        RoomBlock[]
+  checklists        Checklist[]
+  artists           ArtistBooking[]
+  production        ProductionItem[]
+  cues              RunOfShowItem[]
+  shifts            StaffAssignment[]
+  incidents         Incident[]
+  phoneChanges      PhoneChange[]
+  runsOfShow        RunOfShowVersion[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
   guestLinks        RsvpToken[]
   guestHelp         GuestSupportRequest[]
+  lostThings        LostItem[]
+  finalAccount      ProjectFinalAccount?
+  gallery           WeddingGallery?
+  feedback          ClientFeedback[]
+  archiving         WeddingArchiving?
   invitationBatches InvitationBatch[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
@@ -886,6 +929,9 @@ model WeddingFunction {
   status          FunctionStatus          @default(planned)
   cancelledAt     DateTime?               @map("cancelled_at") @db.Timestamptz(6)
   readinessStatus FunctionReadinessStatus @default(not_started) @map("readiness_status")
+  /// When it really began and ended, as it was moved on the day (D-419).
+  wentLiveAt      DateTime?               @map("went_live_at") @db.Timestamptz(6)
+  endedAt         DateTime?               @map("ended_at") @db.Timestamptz(6)
   logisticsNotes  String?                 @map("logistics_notes") @db.Text
   internalNotes   String?                 @map("internal_notes") @db.Text
 
@@ -906,13 +952,23 @@ model WeddingFunction {
   changes        WeddingChange[]
   vendorOptions  VendorAssignment[]
   deliverables   VendorDeliverable[]
+  artists        ArtistBooking[]
+  production     ProductionItem[]
+  cues           RunOfShowItem[]
+  shifts         StaffAssignment[]
+  incidents      Incident[]
+  runsOfShow     RunOfShowVersion[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
+  checkIns       FunctionCheckIn[]
+  lostThings     LostItem[]
   menus          Menu[]
   headcounts     MenuHeadcount[]
+  checklist      Checklist?
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
-  // estimate, and a cancelled function has its date and no other does.
+  // estimate, and a cancelled function has its date and no other does. And (20270228000000): one that is live or over
+  // is confirmed and has the moment it went live, one that is over the moment it ended, and no other has either.
   // The pair a record names to show that its function is one of its own wedding's (tasks, budget lines).
   @@unique([id, projectId])
   @@index([projectId, functionDate])
@@ -941,6 +997,7 @@ model FunctionProgrammeItem {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   weddingFunction WeddingFunction @relation(fields: [functionId], references: [id])
+  cues            RunOfShowItem[]
 
   @@index([functionId])
   @@index([deletedAt])
@@ -3319,6 +3376,8 @@ enum MediaOwnerType {
   project
   cms
   hotel_info_request
+  incident
+  lost_item
 }
 
 enum MediaKind {
@@ -3416,6 +3475,7 @@ enum DocumentType {
   beverage_menu
   floor_plan
   budget_statement
+  closing_statement
   bank_details
   guest_list
   reference
@@ -4679,6 +4739,10 @@ model VendorAssignment {
   contracts       Contract[]
   invoices        Invoice[]
   deliverables    VendorDeliverable[]
+  /// The acts it brings, and the things it puts up (TW-64).
+  artists         ArtistBooking[]
+  production      ProductionItem[]
+  cues            RunOfShowItem[]
   proposals       VendorProposal[]
   budgetLines     BudgetLine[]
   /// The menus it cooks.
@@ -5255,11 +5319,14 @@ model Guest {
   project    WeddingProject            @relation(fields: [projectId], references: [id])
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   attendance GuestFunctionAttendance[]
+  checkIns   FunctionCheckIn[]
   sleepsIn   RoomAllocationOccupant[]
   travels    TravelSegmentGuest[]
   rides      TransferPassenger[]
   messages   InvitationRecipient[]
   identity   IdentityDocument[]
+  departures GuestDeparture[]
+  lostThings LostItem[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
   // for each household (partial unique), and the list's own order (partial index). One who was erased holds nothing
@@ -5299,6 +5366,235 @@ model GuestFunctionAttendance {
   @@index([functionId, projectId, status])
   @@index([deletedAt])
   @@map("guest_function_attendance")
+}
+
+/// A guest who came into a function (phase 4 slice 5d, D-422). Apart from the replies: it changes none, and no number a hotel
+/// was given. Taking it back puts the row away.
+model FunctionCheckIn {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  functionId  String   @map("function_id") @db.Uuid
+  guestId     String   @map("guest_id") @db.Uuid
+  /// When they came, which a phone without a signal tells later.
+  cameAt      DateTime @map("came_at") @db.Timestamptz(6)
+  checkedInBy String   @map("checked_in_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so a guest only comes into a function of their own wedding.
+  guest           Guest           @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  checker         User            @relation(fields: [checkedInBy], references: [id])
+
+  // Raw SQL (20270301000000): a guest is in at a function once.
+  @@index([functionId, projectId])
+  @@index([guestId, projectId])
+  @@index([checkedInBy])
+  @@map("function_check_ins")
+}
+
+/// Keep in step with core `finalAccountStatus`.
+enum FinalAccountStatus {
+  draft
+  reconciled
+  approved
+}
+
+/// What a wedding came to in the end (TW-84, D-426). The totals are kept as they were when it was prepared; what they are
+/// now is added up at each read, and the margin is worked out from them.
+model ProjectFinalAccount {
+  id                String             @id @default(uuid(7)) @db.Uuid
+  projectId         String             @unique @map("project_id") @db.Uuid
+  status            FinalAccountStatus @default(draft)
+  totalClientBilled Decimal?           @map("total_client_billed") @db.Decimal(14, 2)
+  totalClientPaid   Decimal?           @map("total_client_paid") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE, all three: what was spent on the budget's lines, by whom each is bought from.
+  totalHotelCost    Decimal?           @map("total_hotel_cost") @db.Decimal(14, 2)
+  totalVendorCost   Decimal?           @map("total_vendor_cost") @db.Decimal(14, 2)
+  totalOtherCost    Decimal?           @map("total_other_cost") @db.Decimal(14, 2)
+  preparedBy        String?            @map("reconciled_by") @db.Uuid
+  preparedAt        DateTime?          @map("reconciled_at") @db.Timestamptz(6)
+  approvedBy        String?            @map("approved_by") @db.Uuid
+  approvedAt        DateTime?          @map("approved_at") @db.Timestamptz(6)
+  /// Who sent it back, and why, until it is prepared again.
+  returnedBy        String?            @map("returned_by") @db.Uuid
+  returnedAt        DateTime?          @map("returned_at") @db.Timestamptz(6)
+  returnReason      String?            @map("return_reason") @db.VarChar(300)
+  version           Int                @default(1)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  project  WeddingProject @relation(fields: [projectId], references: [id])
+  preparer User?          @relation("FinalAccountPrepared", fields: [preparedBy], references: [id])
+  approver User?          @relation("FinalAccountApproved", fields: [approvedBy], references: [id])
+  returner User?          @relation("FinalAccountReturned", fields: [returnedBy], references: [id])
+
+  // CHECKs in raw SQL (20270304000000): the totals and who prepared it exactly while it is no draft, who approved it
+  // exactly while it is approved, and who sent it back only with why, and only while it is a draft.
+  @@index([preparedBy])
+  @@index([approvedBy])
+  @@index([returnedBy])
+  @@map("project_final_accounts")
+}
+
+/// Where a wedding's photos and film are (CP-41, D-428): an address the team typed in. AMPM keeps none of them.
+model WeddingGallery {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  projectId String  @unique @map("project_id") @db.Uuid
+  url       String  @db.VarChar(2048)
+  note      String? @db.VarChar(200)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  /// The team took the link away; the next one takes its place.
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+
+  // CHECK in raw SQL (20270306000000): an https address.
+  @@map("wedding_galleries")
+}
+
+/// What one of a family told AMPM once its wedding was over (CP-40, A-24, D-428). Written once, and never changed.
+model ClientFeedback {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  submittedBy String   @map("submitted_by_user_id") @db.Uuid
+  rating      Int      @map("overall_rating") @db.SmallInt
+  keepDoing   String?  @map("comments_text") @db.VarChar(2000)
+  /// AMPM may quote it, without their names: only what they ticked.
+  mayQuote    Boolean  @default(false) @map("consent_to_publish")
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(6)
+
+  project   WeddingProject @relation(fields: [projectId], references: [id])
+  submitter User           @relation(fields: [submittedBy], references: [id])
+
+  // CHECK in raw SQL (20270306000000): one to five.
+  @@unique([projectId, submittedBy])
+  @@index([submittedBy])
+  @@map("client_feedback")
+}
+
+/// What was asked last about a closed wedding whose family has read it to the end, and what a Super Admin said (TW-45, Q23,
+/// D-429). One row per wedding, made as it is first asked; what came before is in the audit log. That it is archived stands
+/// on the wedding itself.
+model WeddingArchiving {
+  id        String @id @default(uuid(7)) @db.Uuid
+  projectId String @unique @map("project_id") @db.Uuid
+
+  askedBy       String?   @map("asked_by") @db.Uuid
+  askedAt       DateTime? @map("asked_at") @db.Timestamptz(6)
+  /// "Not yet": it stands until somebody asks again.
+  refusedBy     String?   @map("refused_by") @db.Uuid
+  refusedAt     DateTime? @map("refused_at") @db.Timestamptz(6)
+  refusedReason String?   @map("refused_reason") @db.VarChar(255)
+  /// The family was let in again after its time.
+  againBy       String?   @map("again_by") @db.Uuid
+  againAt       DateTime? @map("again_at") @db.Timestamptz(6)
+  againReason   String?   @map("again_reason") @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  asker   User?          @relation("ArchivingAsked", fields: [askedBy], references: [id])
+  refuser User?          @relation("ArchivingRefused", fields: [refusedBy], references: [id])
+  opener  User?          @relation("ReadingOpened", fields: [againBy], references: [id])
+
+  // CHECKs in raw SQL (20270307000000): who and when together, and why with a refusal and a reading.
+  @@map("wedding_archivings")
+}
+
+/// What the team says of a guest who goes home. Keep in step with core `departureOutcome`.
+enum DepartureOutcome {
+  left
+  never_came
+}
+
+/// Who has left, as somebody of the team said it (TW-55, D-424). Whoever left because their room was checked out has no
+/// row: that is read from the room.
+model GuestDeparture {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  projectId String           @map("project_id") @db.Uuid
+  guestId   String           @map("guest_id") @db.Uuid
+  outcome   DepartureOutcome
+  /// When it was said.
+  notedAt   DateTime         @map("noted_at") @db.Timestamptz(6)
+  notedBy   String           @map("noted_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a departure is of the guest's own wedding.
+  guest Guest @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  noter User  @relation(fields: [notedBy], references: [id])
+
+  // Raw SQL (20270303000000): one of each guest that stands.
+  @@index([projectId])
+  @@index([guestId, projectId])
+  @@index([notedBy])
+  @@map("guest_departures")
+}
+
+/// Keep in step with core `lostItemStatus`.
+enum LostItemStatus {
+  logged
+  claimed
+  returned
+  disposed
+}
+
+/// Something found at a wedding (TW-45, D-425). Its photos are the media module's.
+model LostItem {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  projectId  String         @map("project_id") @db.Uuid
+  functionId String?        @map("function_id") @db.Uuid
+  what       String         @map("description") @db.VarChar(200)
+  place      String         @map("found_location") @db.VarChar(120)
+  foundOn    DateTime       @map("found_on") @db.Date
+  /// Who has it, or where it is.
+  keptAt     String?        @map("kept_at") @db.VarChar(120)
+  foundBy    String         @map("found_by_user_id") @db.Uuid
+  status     LostItemStatus @default(logged)
+  /// Whose it is, or who took it: a guest of the wedding, else a name.
+  ownerId    String?        @map("claimed_by_guest_id") @db.Uuid
+  ownerName  String?        @map("claimed_by_name") @db.VarChar(120)
+  /// What became of something that went elsewhere.
+  outcome    String?        @db.VarChar(300)
+  /// When it was given back or went elsewhere.
+  settledAt  DateTime?      @map("settled_at") @db.Timestamptz(6)
+  version    Int            @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// Both pairs, so that a function and a guest are of the item's own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           Guest?           @relation(fields: [ownerId, projectId], references: [id, projectId], onDelete: Restrict)
+  finder          User             @relation(fields: [foundBy], references: [id])
+
+  // CHECKs in raw SQL (20270303000000): one owner exactly while it is claimed or returned, an outcome exactly while it
+  // went elsewhere, and a time exactly once it is settled.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([ownerId, projectId])
+  @@index([foundBy])
+  @@index([deletedAt])
+  @@map("lost_and_found_items")
 }
 
 /// How a household told AMPM; `web` is a guest's own link.
@@ -5977,6 +6273,9 @@ model RoomAllocation {
   keptFor        String?              @map("kept_for") @db.VarChar(100)
   notes          String?              @db.Text
   status         RoomAllocationStatus @default(proposed)
+  /// Since when its guests are there, and when they left (D-423).
+  checkedInAt    DateTime?            @map("checked_in_at") @db.Timestamptz(6)
+  checkedOutAt   DateTime?            @map("checked_out_at") @db.Timestamptz(6)
   /// Who gave it out last.
   allocatedBy    String?              @map("allocated_by") @db.Uuid
 
@@ -5993,6 +6292,7 @@ model RoomAllocation {
   occupants    RoomAllocationOccupant[]
 
   // Raw SQL (20270212000000): one night at least, no negative number of extra beds, and a name for whoever it is kept for.
+  // Raw SQL (20270302000000): the times of a check-in and a check-out exactly while it stands there.
   // The pair somebody in it names to show that both are of one wedding.
   @@unique([id, projectId])
   @@index([projectId, status])
@@ -6277,4 +6577,578 @@ model TransferPassenger {
   @@index([guestId, projectId])
   @@index([deletedAt])
   @@map("transfer_passengers")
+}
+
+/// What a checklist is of: one function, before it goes live, or the wedding, before it is closed.
+enum ChecklistEntity {
+  function
+  project
+
+  @@map("checklist_entity")
+}
+
+/// AMPM's own list of checks, copied to each function it is given to (module F, data-model §17, D-401).
+model ChecklistTemplate {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  /// "function_readiness" or "project_closure".
+  templateKey String          @unique @map("template_key") @db.VarChar(64)
+  entityType  ChecklistEntity @map("entity_type")
+  name        String          @db.VarChar(255)
+  /// Core `checklistTemplate`: what is checked, whether it must be, whose it is and how long before.
+  itemsJson   Json            @map("items_json") @db.JsonB
+  isActive    Boolean         @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  checklists Checklist[]
+
+  @@index([deletedAt])
+  @@map("checklist_templates")
+}
+
+/// The checks of one function, or of a wedding's closing. How far they are is worked out from them, never kept here;
+/// a function's own `readiness_status` is written with each change of one.
+model Checklist {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  projectId  String          @map("project_id") @db.Uuid
+  templateId String?         @map("template_id") @db.Uuid
+  entityType ChecklistEntity @map("entity_type")
+  /// Null for the wedding's own.
+  functionId String?         @map("function_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject     @relation(fields: [projectId], references: [id])
+  template        ChecklistTemplate? @relation(fields: [templateId], references: [id])
+  /// The pair, so that a function's checks are of its own wedding.
+  weddingFunction WeddingFunction?   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  items           ChecklistItem[]
+
+  // Raw SQL (20270220000000): a function goes with its kind, and a wedding is closed by one list.
+  @@unique([functionId, projectId])
+  @@index([projectId])
+  @@index([templateId])
+  @@index([deletedAt])
+  @@map("checklists")
+}
+
+/// Where a check stands (permission-matrix §7). Keep in step with core `checkStatus` and policy `readiness_check`.
+enum CheckExceptionStatus {
+  asked
+  allowed
+  refused
+  ended
+
+  @@map("check_exception_status")
+}
+
+enum ChecklistItemStatus {
+  pending
+  blocked
+  done
+  not_applicable
+
+  @@map("checklist_item_status")
+}
+
+/// One check: what has to be right, who sees to it, and by when.
+model ChecklistItem {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  checklistId   String              @map("checklist_id") @db.Uuid
+  /// Which item of a wedding's closing list this is ("departures", core `closingKey`); null for a function's check.
+  itemKey       String?             @map("item_key") @db.VarChar(64)
+  title         String              @db.VarChar(255)
+  position      Int
+  isRequired    Boolean             @default(true) @map("is_required")
+  /// Somebody of AMPM's, or a name typed in for somebody who is not, never both.
+  ownerUserId   String?             @map("owner_user_id") @db.Uuid
+  ownerName     String?             @map("owner_name") @db.VarChar(255)
+  /// A moment somebody chose, or so many minutes before the function starts, never both.
+  dueAt         DateTime?           @map("due_at") @db.Timestamptz(6)
+  minutesBefore Int?                @map("minutes_before")
+  status        ChecklistItemStatus @default(pending)
+  blockedReason String?             @map("blocked_reason") @db.Text
+  completedBy   String?             @map("completed_by") @db.Uuid
+  completedAt   DateTime?           @map("completed_at") @db.Timestamptz(6)
+  /// Goes up by one with each change, so a phone that was without a signal is known to have seen an older one.
+  version       Int                 @default(1)
+
+  /// Leave to go live with this check still open (D-402); null while nobody asked, and again once the check is done.
+  exceptionStatus     CheckExceptionStatus? @map("exception_status")
+  exceptionReason     String?               @map("exception_reason") @db.Text
+  exceptionCover      String?               @map("exception_cover") @db.Text
+  /// Null for an item of a closing: a wedding is closed for good (D-427).
+  exceptionUntil      DateTime?             @map("exception_until") @db.Timestamptz(6)
+  exceptionAskedBy    String?               @map("exception_asked_by") @db.Uuid
+  exceptionAskedAt    DateTime?             @map("exception_asked_at") @db.Timestamptz(6)
+  exceptionAnswer     String?               @map("exception_answer") @db.Text
+  exceptionAnsweredBy String?               @map("exception_answered_by") @db.Uuid
+  exceptionAnsweredAt DateTime?             @map("exception_answered_at") @db.Timestamptz(6)
+
+  /// The thing whose test ticked it (AC-13.4, D-405); null when somebody marked it.
+  doneWithItemId String? @map("done_with_item_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  checklist Checklist @relation(fields: [checklistId], references: [id])
+  owner     User?     @relation("CheckOwner", fields: [ownerUserId], references: [id])
+  completer User?     @relation("CheckCompleter", fields: [completedBy], references: [id])
+  asker     User?     @relation("CheckExceptionAsker", fields: [exceptionAskedBy], references: [id])
+  answerer  User?     @relation("CheckExceptionAnswerer", fields: [exceptionAnsweredBy], references: [id])
+
+  /// What stands behind it, and the one of them that ticked it.
+  things   ProductionItem[] @relation("CheckThings")
+  doneWith ProductionItem?  @relation("CheckDoneWith", fields: [doneWithItemId], references: [id])
+
+  // Raw SQL (20270220000000): one owner and one time at most, a reason exactly while it is stuck, who and when exactly
+  // once it is done, and a required check is never left out. 20270221000000: an exception whole or not at all, answered
+  // exactly once it is no longer asked, and only of a required check that is still open. 20270222000000: a thing
+  // stands behind a done check alone. 20270305000000: a closing item once on its list, whose exception has no end.
+  @@index([checklistId, position])
+  @@index([ownerUserId])
+  @@index([completedBy])
+  @@index([exceptionAskedBy])
+  @@index([exceptionAnsweredBy])
+  @@index([doneWithItemId])
+  @@index([deletedAt])
+  @@map("checklist_items")
+}
+
+/// How far an act is. Keep in step with core `artistStatus` and policy `artist_booking`.
+enum ArtistStatus {
+  enquiry
+  held
+  confirmed
+  performed
+  cancelled
+
+  @@map("artist_status")
+}
+
+/// Keep in step with core `productionCategory`.
+enum ProductionCategory {
+  sound
+  lighting
+  stage
+  led
+  tent
+  props
+  sfx
+  power
+  other
+
+  @@map("production_category")
+}
+
+/// Where a thing is. Keep in step with core `productionStatus` and policy `production_item`.
+enum ProductionStatus {
+  planned
+  ordered
+  delivered
+  installed
+  tested
+  struck
+
+  @@map("production_status")
+}
+
+/// One act of a function (data-model §10, TW-64, D-405): an artist, a band, or a dance of the family's own. INTERNAL,
+/// and what it is paid is RESTRICTED-FINANCE. Its rider and other papers are documents it owns.
+model ArtistBooking {
+  id                 String       @id @default(uuid(7)) @db.Uuid
+  projectId          String       @map("project_id") @db.Uuid
+  functionId         String       @map("function_id") @db.Uuid
+  /// The vendor of the wedding that brings it; null for the family's own, or while nobody is found.
+  vendorAssignmentId String?      @map("vendor_assignment_id") @db.Uuid
+  performance        String       @db.VarChar(255)
+  artistName         String?      @map("artist_name") @db.VarChar(255)
+  startsAt           DateTime?    @map("starts_at") @db.Timestamptz(6)
+  endsAt             DateTime?    @map("ends_at") @db.Timestamptz(6)
+  status             ArtistStatus @default(enquiry)
+  hospitality        String?      @db.Text
+  travel             String?      @db.Text
+  /// RESTRICTED-FINANCE: read and written by routes of its own, in the wedding's currency.
+  feeInternal        Decimal?     @map("fee_internal") @db.Decimal(14, 2)
+  version            Int          @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pairs, so that an act is of its own wedding's function and vendor.
+  weddingFunction WeddingFunction   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // CHECKs in raw SQL (20270222000000): an end has a start before it, one that is held, booked or done says who, and a
+  // fee is never negative.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([deletedAt])
+  @@map("artist_bookings")
+}
+
+/// One thing a function's stage, light, sound or power needs (data-model §10, TW-64, AC-13.4, D-405). INTERNAL.
+model ProductionItem {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  projectId          String             @map("project_id") @db.Uuid
+  functionId         String             @map("function_id") @db.Uuid
+  vendorAssignmentId String?            @map("vendor_assignment_id") @db.Uuid
+  category           ProductionCategory
+  description        String             @db.VarChar(255)
+  quantity           Int                @default(1)
+  status             ProductionStatus   @default(planned)
+  ownerUserId        String?            @map("owner_user_id") @db.Uuid
+  /// The check of its function it stands behind: done once everything behind it is tested.
+  checklistItemId    String?            @map("checklist_item_id") @db.Uuid
+  readyBy            DateTime?          @map("ready_by") @db.Timestamptz(6)
+  notes              String?            @db.Text
+  version            Int                @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pairs, so that a thing is for its own wedding's function and from its own vendor.
+  weddingFunction WeddingFunction   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User?             @relation(fields: [ownerUserId], references: [id])
+  check           ChecklistItem?    @relation("CheckThings", fields: [checklistItemId], references: [id])
+  ticked          ChecklistItem[]   @relation("CheckDoneWith")
+
+  // CHECK in raw SQL (20270222000000): one of a thing at least.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([ownerUserId])
+  @@index([checklistItemId])
+  @@index([deletedAt])
+  @@map("production_items")
+}
+
+/// Where a cue is on the night (permission-matrix §7).
+enum CueStatus {
+  pending
+  in_progress
+  done
+  skipped
+}
+
+/// One moment of a function's run of show (data-model §8, TW-73, D-407): AMPM's own sheet. INTERNAL.
+model RunOfShowItem {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  functionId         String    @map("function_id") @db.Uuid
+  /// Settles the order of two at the same minute; the clock settles the rest.
+  sequence           Int
+  plannedStart       DateTime  @map("planned_start") @db.Timestamptz(6)
+  plannedEnd         DateTime? @map("planned_end") @db.Timestamptz(6)
+  cue                String    @db.VarChar(255)
+  notes              String?   @db.Text
+  /// Who calls it: one of AMPM's, or a name for somebody who is not; never both.
+  ownerUserId        String?   @map("owner_user_id") @db.Uuid
+  ownerName          String?   @map("owner_name") @db.VarChar(120)
+  vendorAssignmentId String?   @map("vendor_assignment_id") @db.Uuid
+  /// The line of the programme it was taken from, which is taken once.
+  programmeItemId    String?   @map("programme_item_id") @db.Uuid
+  status             CueStatus @default(pending)
+  actualStart        DateTime? @map("actual_start") @db.Timestamptz(6)
+  actualEnd          DateTime? @map("actual_end") @db.Timestamptz(6)
+  skipReason         String?   @map("skip_reason") @db.Text
+  version            Int       @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject         @relation(fields: [projectId], references: [id])
+  /// The pairs, so that a cue is of its own wedding's function and vendor.
+  weddingFunction WeddingFunction        @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment?      @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User?                  @relation(fields: [ownerUserId], references: [id])
+  programmeItem   FunctionProgrammeItem? @relation(fields: [programmeItemId], references: [id])
+
+  // CHECKs in raw SQL (20270223000000): an end is not before its start, one caller at most, and a skipped cue says why.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([ownerUserId])
+  @@index([programmeItemId])
+  @@index([deletedAt])
+  @@map("run_of_show_items")
+}
+
+/// A run of show as it was sent to the crew (D-407): written once and never changed. INTERNAL.
+model RunOfShowVersion {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  functionId String   @map("function_id") @db.Uuid
+  version    Int
+  /// The cues as the crew reads them (`sentCue` in packages/core).
+  cues       Json     @db.JsonB
+  sentBy     String?  @map("sent_by") @db.Uuid
+  sentAt     DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  project         WeddingProject  @relation(fields: [projectId], references: [id])
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  sender          User?           @relation(fields: [sentBy], references: [id])
+
+  @@unique([functionId, version])
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([sentBy])
+  @@map("run_of_show_versions")
+}
+
+/// Where a shift is (D-409): confirmed once whoever is on it was sent its times as they stand.
+enum ShiftStatus {
+  planned
+  confirmed
+  on_duty
+  off_duty
+  cancelled
+
+  @@map("shift_status")
+}
+
+/// Somebody of AMPM's at a wedding, from when to when (module M, TW-72, D-409). INTERNAL.
+model StaffAssignment {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  projectId  String      @map("project_id") @db.Uuid
+  /// Null for somebody who is there for the whole wedding.
+  functionId String?     @map("function_id") @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  /// What they are there for (`onSiteRole` in packages/core).
+  onSiteRole String      @map("on_site_role") @db.VarChar(40)
+  shiftStart DateTime    @map("shift_start") @db.Timestamptz(6)
+  shiftEnd   DateTime    @map("shift_end") @db.Timestamptz(6)
+  status     ShiftStatus @default(planned)
+  notes      String?     @db.Text
+  /// When they were last told of it; null while they know nothing of it, and once they were told that they are off it.
+  toldAt     DateTime?   @map("told_at") @db.Timestamptz(6)
+  onDutyAt   DateTime?   @map("on_duty_at") @db.Timestamptz(6)
+  offDutyAt  DateTime?   @map("off_duty_at") @db.Timestamptz(6)
+  version    Int         @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that a shift is at a function of its own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  user            User             @relation(fields: [userId], references: [id])
+
+  // CHECK in raw SQL (20270224000000): it ends after it starts. Two at once are warned of, never refused.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([userId, shiftStart])
+  @@index([deletedAt])
+  @@map("staff_assignments")
+}
+
+/// How bad an incident is (D-411). Keep in step with core `incidentSeverity`.
+enum IncidentSeverity {
+  low
+  medium
+  high
+  critical
+
+  @@map("incident_severity")
+}
+
+/// Where an incident is (permission-matrix §7): open while nobody has it.
+enum IncidentStatus {
+  open
+  assigned
+  in_progress
+  escalated
+  resolved
+  closed
+
+  @@map("incident_status")
+}
+
+/// Something that went wrong at a wedding (module M, TW-75, D-411). RESTRICTED-NOTES; the family reads the title of one
+/// that is shown to them, and whether it is fixed.
+model Incident {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  projectId        String           @map("project_id") @db.Uuid
+  /// Null for one that happened at no function.
+  functionId       String?          @map("function_id") @db.Uuid
+  /// `incidentCategory` in packages/core.
+  category         String           @db.VarChar(40)
+  severity         IncidentSeverity
+  title            String           @db.VarChar(200)
+  description      String?          @db.Text
+  status           IncidentStatus   @default(open)
+  reportedByUserId String           @map("reported_by") @db.Uuid
+  /// When it happened, as whoever reported it says.
+  reportedAt       DateTime         @map("reported_at") @db.Timestamptz(6)
+  /// Since when it is nobody's, by the server's own clock: what the minutes before it goes up are counted from.
+  openSince        DateTime         @default(now()) @map("open_since") @db.Timestamptz(6)
+  /// Who has it: one of AMPM's, or a name with a number for somebody who is not; never both.
+  assignedUserId   String?          @map("assigned_user_id") @db.Uuid
+  assignedName     String?          @map("assigned_name") @db.VarChar(120)
+  assignedPhone    String?          @map("assigned_phone") @db.VarChar(32)
+  nextCheckAt      DateTime?        @map("next_check_at") @db.Timestamptz(6)
+  escalatedAt      DateTime?        @map("escalated_at") @db.Timestamptz(6)
+  resolvedAt       DateTime?        @map("resolved_at") @db.Timestamptz(6)
+  resolvedByUserId String?          @map("resolved_by") @db.Uuid
+  resolutionNotes  String?          @map("resolution_notes") @db.Text
+  closedAt         DateTime?        @map("closed_at") @db.Timestamptz(6)
+  clientVisible    Boolean          @default(false) @map("client_visible")
+  version          Int              @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that an incident is at a function of its own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  reporter        User             @relation("IncidentReporter", fields: [reportedByUserId], references: [id])
+  holder          User?            @relation("IncidentHolder", fields: [assignedUserId], references: [id])
+  fixer           User?            @relation("IncidentFixer", fields: [resolvedByUserId], references: [id])
+  updates         IncidentUpdate[]
+  photos          IncidentPhoto[]
+
+  // CHECKs in raw SQL (20270225000000): one holder at most, none while it is open and one while somebody is on it; a
+  // number only beside a name; and a critical one that is fixed says what fixed it.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([status, openSince])
+  @@index([reportedByUserId])
+  @@index([assignedUserId])
+  @@index([resolvedByUserId])
+  @@index([deletedAt])
+  @@map("incidents")
+}
+
+/// What a line of an incident tells. Keep in step with core `incidentLineKind`.
+enum IncidentUpdateKind {
+  reported
+  given
+  started
+  went_up
+  note
+  fixed
+  closed
+  reopened
+
+  @@map("incident_update_kind")
+}
+
+/// What became of a change a phone made without a signal. Keep in step with core `phoneChangeOutcome`.
+enum PhoneChangeOutcome {
+  applied
+  clashed
+  refused
+
+  @@map("phone_change_outcome")
+}
+
+/// A change somebody made on their phone on a wedding's day and sent when there was a signal (AC-33.2, AC-33.3, D-413),
+/// written once it is decided, so that one sent twice is answered as before. RESTRICTED-NOTES.
+model PhoneChange {
+  /// The phone's own.
+  id         String             @id @db.Uuid
+  projectId  String             @map("project_id") @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  /// Keep in step with core `phoneChange`.
+  kind       String             @db.VarChar(40)
+  /// The check, the cue, the incident, the task or the journey.
+  recordId   String             @map("record_id") @db.Uuid
+  /// By the phone's clock, put right by the server's.
+  happenedAt DateTime           @map("happened_at") @db.Timestamptz(6)
+  outcome    PhoneChangeOutcome
+  /// Where the record stood, or who had it, when this clashed.
+  stands     String?            @db.VarChar(255)
+  /// What whoever made it was told.
+  message    String?            @db.Text
+  /// What was sent, kept only where it was not taken.
+  request    Json?
+
+  /// Who looked at a clash and let it go.
+  lookedAt DateTime? @map("looked_at") @db.Timestamptz(6)
+  lookedBy String?   @map("looked_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  user    User           @relation("PhoneChangeMaker", fields: [userId], references: [id])
+  looker  User?          @relation("PhoneChangeLooker", fields: [lookedBy], references: [id])
+
+  // CHECK in raw SQL (20270226000000): what was sent is there exactly where it was not taken.
+  @@index([projectId, outcome])
+  @@index([userId])
+  @@index([lookedBy])
+  @@map("phone_changes")
+}
+
+/// One thing said or done about an incident (D-411): written once and never changed. RESTRICTED-NOTES.
+model IncidentUpdate {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  incidentId   String             @map("incident_id") @db.Uuid
+  kind         IncidentUpdateKind
+  /// When it happened, which a phone without a signal tells later.
+  happenedAt   DateTime           @map("happened_at") @db.Timestamptz(6)
+  /// Null for what the system did.
+  authorUserId String?            @map("author_user_id") @db.Uuid
+  /// Whom it was given to, by the name they had then.
+  toName       String?            @map("to_name") @db.VarChar(255)
+  body         String?            @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  incident Incident @relation(fields: [incidentId], references: [id])
+  author   User?    @relation(fields: [authorUserId], references: [id])
+
+  @@index([incidentId, happenedAt])
+  @@index([authorUserId])
+  @@map("incident_updates")
+}
+
+/// A photo of an incident, under the id whoever took it gave it (D-416). The picture itself is the media asset with the
+/// same id and `owner_type = incident`.
+model IncidentPhoto {
+  id            String   @id @db.Uuid
+  incidentId    String   @map("incident_id") @db.Uuid
+  /// When it was taken, which a phone without a signal tells later.
+  takenAt       DateTime @map("taken_at") @db.Timestamptz(6)
+  takenByUserId String   @map("taken_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  incident Incident @relation(fields: [incidentId], references: [id])
+  taker    User     @relation(fields: [takenByUserId], references: [id])
+
+  @@index([incidentId, takenAt])
+  @@index([takenByUserId])
+  @@map("incident_photos")
 }

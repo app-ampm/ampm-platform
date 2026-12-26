@@ -88,14 +88,14 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 #### AC-33.5 Local data is protected
 - **Type and priority.** Security on native builds, P1, first release, automated.
 - **Steps.** Inspect the app's local store on a device after use; sign out; inspect again.
-- **Expected.** The store is encrypted at rest; only the user's role-scoped data is present; the store is wiped on sign-out.
-- **References.** Architecture §0a (Q1).
+- **Expected.** The store is encrypted at rest with a key that never leaves the phone, and an app built without the cipher keeps nothing; only the user's role-scoped data is present; the file and its key go on sign-out, at once and without a signal too. A sign-in that AMPM ended takes away all it answered, and only what its owner did and AMPM hasn't heard of waits for them; nobody else is shown it. What is kept can't be read after 72 hours without AMPM (setting `wedding_day.phone`), nor by turning the phone's clock back.
+- **References.** Architecture §0a (Q1); D-412. Automated in `apps/mobile/src/lib/day-store/` (`day-file.native.test.ts`, `day-keeper.test.ts`, `day-keeper.changes.test.ts`) and `apps/mobile/src/navigation/sign-out.test.tsx`.
 
 #### AC-33.6 Offline state and pending changes are visible
 - **Type and priority.** End to end on native builds, P1, first release, automated.
 - **Steps.** Go offline; make three changes; observe the indicator; reconnect.
-- **Expected.** The app shows an offline banner and the count of pending changes; after reconnect the count drains to zero and each change appears on the server with its original time; no change is lost.
-- **References.** TW-73, TW-74, TW-76 (Q1).
+- **Expected.** The app shows an offline banner and the count of pending changes; after reconnect the count drains to zero and each change appears on the server with its original time; no change is lost. A sign-out while some wait asks first. On the phone app a sign-in lasts up to three days while it is used, and says so before it ends.
+- **References.** TW-73, TW-74, TW-76 (Q1); D-414, D-415. Automated in `strip-words.test.ts`, `sent-card.test.tsx` and `updates-question-host.test.tsx` of `apps/mobile/src/features/day-phone/`, and in `apps/api/test/phone-sign-in.e2e-spec.ts`; airplane mode itself is walked by hand on an iPhone and an Android phone.
 
 ### AC-37 Live chat alongside tracked requests (Q20)
 
@@ -230,11 +230,11 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-07 Multiple functions with independent vendors, schedules, budgets, approvals | SPEC §12 | AC-07.1 to AC-07.5 | 4, 5 | TW-34, TW-35, TW-36, TW-38 | 2 |
 | AC-08 Vendor shortlist permits fewer than five, does not require ten | SPEC §12 | AC-08.1 to AC-08.5 | 4 | TW-38, CP-26 | 2 |
 | AC-09 Approval refers to the exact version; revisions do not overwrite | SPEC §12 | AC-09.1 to AC-09.7 | 4, 5 | TW-39, TW-40, CP-27, CP-29, CP-34, CP-30 | 2 |
-| AC-10 Self-service and assisted RSVP update the same database without duplicates | SPEC §12 | AC-10.1 to AC-10.13 | 7 | GR-01 to GR-09, TW-51, TW-53, TW-54 | 3 |
+| AC-10 Self-service and assisted RSVP update the same database without duplicates | SPEC §12 | AC-10.1 to AC-10.14 | 7 | GR-01 to GR-09, TW-51, TW-53, TW-54 | 3 |
 | AC-11 Attendance changes update totals and flag downstream impacts | SPEC §12 | AC-11.1 to AC-11.6 | 7, 8 | TW-52, TW-35, TW-55, TW-56, CP-33 | 3 |
 | AC-12 Unauthorised users cannot reach restricted data by URL, API or file link | SPEC §12 | AC-12.1 to AC-12.10 | 11 | all | 1 |
 | AC-13 Readiness cannot complete without checks or an authorised exception | SPEC §12 | AC-13.1 to AC-13.5 | 9 | TW-74, TW-64 | 4 |
-| AC-14 Incidents assigned, escalated, closed with notes | SPEC §12 | AC-14.1 to AC-14.5 | 9 | TW-75, TW-76 | 4 |
+| AC-14 Incidents assigned, escalated, closed with notes | SPEC §12 | AC-14.1 to AC-14.6 | 9 | TW-75, TW-76 | 4 |
 | AC-15 Closure checks departures, lost and found, vendor completion, reconciliation | SPEC §12 | AC-15.1 to AC-15.8 | 10, 12 | TW-45, TW-55, TW-63, TW-84, CP-40, CP-41 | 4 |
 | AC-16 Responsive and accessible interfaces | SPEC §10, T-12, W-3 | AC-16.1 to AC-16.4 | — | key screens | 1, 3, 5 |
 | AC-17 Secure authentication | SPEC §10, A-13 | AC-17.1 to AC-17.9 | 11 | AUTH-01 to AUTH-05 | 1 |
@@ -249,11 +249,11 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-26 Clear errors, duplicate-submission prevention, form recovery | SPEC §10 | AC-26.1 to AC-26.3 | — | PUB-06, CP-07, GR-06 | 1, 3 |
 | AC-27 Retention, deletion and privacy | SPEC §10, GP-40, GP-44 | AC-27.1 to AC-27.5 | 10 | PUB-06, GR-01, TW-95 | 1, 3, 4 |
 | AC-28 Integration boundaries | SPEC §10, architecture §10 | AC-28.1 to AC-28.5 | 1, 7 | — | 1, 3 |
-| AC-29 Notifications and automation | SPEC §8, permission-matrix §8 | AC-29.1 to AC-29.9 | all | CP-39, TW-94 | 1 to 4 |
+| AC-29 Notifications and automation | SPEC §8, permission-matrix §8 | AC-29.1 to AC-29.10 | all | CP-39, TW-72, TW-94 | 1 to 4 |
 | AC-30 Reports and exports | SPEC §9, permission-matrix §5.16 | AC-30.1 to AC-30.4 | — | TW-83 | 2 to 5 |
 | AC-31 Status transitions and guards | SPEC §7, permission-matrix §7 | AC-31.1 to AC-31.3 | all | — | 1 to 4 |
 | AC-32 Entitlement resolution and downgrades | GP-1, permission-matrix §3 | AC-32.1 to AC-32.4 | 12 | CP-01, CP-20, CP-41 | 1, 2, 4 |
-| AC-33 Offline behaviour on event day | GP-34, T-11 | AC-33.1 to AC-33.6 | 9 | TW-73, TW-74, TW-76 | first release |
+| AC-33 Offline behaviour on event day | GP-34, T-11 | AC-33.1 to AC-33.7 | 9 | TW-73, TW-74, TW-76, CP-20 | first release |
 | AC-34 Performance and capacity | T-12, A-15 | AC-34.1 to AC-34.5 | 2, 7 | CP-04, GR-03, TW-36 | 1 to 5 |
 | AC-35 Imports | GP-22 | AC-35.1 to AC-35.4 | 7 | TW-25, TW-58, CP-31 | 1, 3 |
 | AC-36 Finance integrity | A-4, GP-17, GP-18 | AC-36.1 to AC-36.6 | 3, 4, 10 | TW-36, TW-81, TW-84, CP-24, CP-25 | 2, 4 |
@@ -695,7 +695,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P2, Phase 2 and 4, automated.
 - **Steps.** Create programme items and cue-sheet items on Sangeet; fetch Reception's tabs.
 - **Expected.** Reception shows none of them; the client sees only `client_visible` programme items; run-of-show routes are absent for clients.
-- **References.** TW-35, TW-73, CP-23.
+- **References.** TW-35, TW-73, CP-23; D-407. The run of show automated in `apps/api/test/run-of-show.e2e-spec.ts` and `apps/api/test/cue-moves.e2e-spec.ts`; the page in `apps/mobile/src/features/run-of-show/run-of-show-page.test.tsx`.
 
 #### AC-07.4 Cancelling a function keeps its records
 - **Type and priority.** API integration, P2, Phase 2, automated.
@@ -858,6 +858,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** The identity block is absent when disabled and present when enabled; the passport upload stores a `documents` row in the restricted store, an `identity_documents` row with `masked_reference` of four characters and `retention_until` of checkout plus 30 days; the Aadhaar upload is refused with an explanation; RG without the grant receives no identity panel (404 on the route); RG with the grant and SA succeed and each read writes an audit event with `restricted_read`; the SA read triggers the alert.
 - **References.** GR-05, TW-33, TW-51; A-8, P-5, V-7 (Q8); AC-21; D-392. The server's part is automated in `apps/api/test/identity-documents.e2e-spec.ts` and `apps/api/test/identity-openings.e2e-spec.ts` (slice 7a); what a guest sends in `apps/api/test/rsvp-identity.e2e-spec.ts` and, on their page with axe, in `apps/web/e2e/rsvp-identity.spec.ts`; the team's panel in `apps/mobile/src/features/identity/household-identity-panel.test.tsx` (slice 7b, D-393). GR-05 is the page /rsvp/identity here, reached from GR-07.
 
+#### AC-10.14 A room is checked in and out at the hotel's desk
+- **Type and priority.** End to end, P1, Phase 4, automated.
+- **Principal.** HL (a), SA; PM, RG, HT and FA refused.
+- **Steps.** Check in a confirmed room on the day it opens with the number the hotel gives; check it out; take each back; try it the day before, after the last morning, with nobody in it, with another room's number, and from a page that saw it stand otherwise; open the guest's identity document that day and the next.
+- **Expected.** The room keeps both times and its number; each press is in the audit log; every refused try changes nothing; the room is not changed or taken off the board while its guests are there; Hospitality opens the document until the end of the day of the check-in, and never later than without it.
+- **References.** Flow 8; TW-55, TW-56; permission-matrix §7 and notes 31 and 36; D-423. Automated in `apps/api/test/room-desk.e2e-spec.ts`, `apps/api/src/modules/identity-documents/guest-check-in.spec.ts` and `apps/mobile/src/features/rooming/room-desk.test.tsx`.
+
 #### AC-10.10 Reminders respect cadence and opt-in
 - **Type and priority.** Job test, P2, Phase 3, automated.
 - **Principal.** SYS.
@@ -871,7 +878,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 3, automated.
 - **Steps.** Change three guests from attending to not attending for Reception; read the function, its headcount and its menu again.
 - **Expected.** Function totals on TW-32, TW-52 and CP-33 decrease by three; the numbers beside the function's menu decrease by the same, in the food categories of those guests; `menu_headcounts.guaranteed_count` unchanged.
-- **References.** Flow 7; TW-52, CP-33, TW-35; SPEC §8; D-359, D-378. As built there is no job: the numbers are counted from the answers at each read, and belong to the function. Automated for the menu in `apps/api/test/menus-facts.e2e-spec.ts` (AC-11.1) and on its page in `apps/mobile/src/features/wedding-menus/menu-screen.test.tsx`, for the headcount in `apps/api/test/guest-replies.e2e-spec.ts`; for the number given to the hotel in `apps/api/test/given-numbers.e2e-spec.ts` (D-381).
+- **References.** Flow 7; TW-52, CP-33, TW-35; SPEC §8; D-359, D-378. As built there is no job: the numbers are counted from the answers at each read, and belong to the function. Automated for the menu in `apps/api/test/menus-facts.e2e-spec.ts` (AC-11.1) and on its page in `apps/mobile/src/features/wedding-menus/menu-screen.test.tsx`, for the headcount in `apps/api/test/guest-replies.e2e-spec.ts`; for the number given to the hotel in `apps/api/test/given-numbers.e2e-spec.ts` (D-381). Who comes into the room moves neither the answers nor the numbers: `apps/api/test/check-ins.e2e-spec.ts` (D-422).
 
 #### AC-11.2 A rooming change is flagged and hospitality notified
 - **Type and priority.** Job test, P1, Phase 3, automated.
@@ -972,33 +979,33 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Principal.** PM (a).
 - **Steps.** Leave one required readiness item pending; attempt to set the function `live`.
-- **Expected.** `readiness_status` is `in_progress`; the transition returns 409 naming the item; TW-74 shows the gate explanation.
-- **References.** Flow 9; TW-74; SPEC §7, §12.
+- **Expected.** `readiness_status` is `in_progress`; the transition returns 409 naming the item; TW-74 shows the gate explanation. An exception whose time is up refuses in the same way, whether or not the job has written it down as ended. Setting it live takes the wedding live with it; each move has a way back, with a reason (D-419).
+- **References.** Flow 9; TW-74; SPEC §7, §12. Automated in `apps/api/test/day-moves.e2e-spec.ts`; the page in `apps/mobile/src/features/wedding-readiness/wedding-readiness-page.test.tsx` (D-404) and `function-moves.test.tsx` beside it.
 
 #### AC-13.2 Exception authority
 - **Type and priority.** Generated authorisation suite plus API, P1, Phase 4, automated.
-- **Principal.** HL (a); PM (a); SA.
-- **Steps.** HL requests an exception; HL attempts to authorise it; PM (a) attempts to authorise it; SA (Eva's authorised personnel) authorises with a reason.
-- **Expected.** HL's and PM's authorisation attempts return 403; SA's succeeds; the item is `exception` with `exception_authorised_by`, the reason, the time and the resulting status; readiness becomes `ready`; audit events written.
+- **Principal.** HL (a); PM (a); SA; SYS.
+- **Steps.** HL asks for an exception, with why, what covers for it and until when; HL attempts to allow it; PM (a) attempts to allow it; SA (Eva's authorised personnel) allows it with a reason; its time passes.
+- **Expected.** HL's and PM's attempts return 403; SA's succeeds; the check keeps its status and has the exception with who asked, who answered, the reason, the time; readiness becomes `ready`, and goes back once the time is up, with a notice to whoever sees to the check and whoever runs the wedding; audit events written. Automated in `apps/api/test/check-exceptions.e2e-spec.ts` (D-402).
 - **References.** P-8 changed (Q10); TW-74.
 
 #### AC-13.3 Readiness derives automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Steps.** Complete every required item.
 - **Expected.** `readiness_status` becomes `ready` without a manual step; marking one item blocked turns it `blocked`.
-- **References.** A-26 (AM-3); data-model §8 notes.
+- **References.** A-26 (AM-3); data-model §8 notes; D-401. Automated in `apps/api/test/readiness.e2e-spec.ts`; the rule itself in `packages/core/src/readiness.test.ts`.
 
 #### AC-13.4 Production item status feeds the checklist
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Steps.** Link a production item to a readiness item; set the production item `tested`.
-- **Expected.** The checklist item becomes `done` with the production item as evidence.
-- **References.** TW-64, TW-74.
+- **Expected.** The checklist item becomes `done` with the production item as evidence, once everything linked to it is tested; it opens again when one of them no longer is, and a check marked by hand never does.
+- **References.** TW-64, TW-74; D-405. Automated in `apps/api/test/production.e2e-spec.ts`; that no answer carries an artist's fee is there too.
 
 #### AC-13.5 Readiness board works offline
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).
 - **Steps.** Load TW-74, go offline, complete an item, go online.
 - **Expected.** The board stays readable; the completion queues with an indicator; it syncs and readiness recalculates; a conflicting server-side change wins for the status and is logged.
-- **References.** T-11, W-10; AC-33.
+- **References.** T-11, W-10; AC-33; D-414. Automated in `apps/mobile/src/features/day-phone/day-pages.test.tsx` and `apps/api/test/phone-changes.e2e-spec.ts`.
 
 ### AC-14 Incidents can be assigned, escalated and closed with resolution notes
 
@@ -1007,31 +1014,37 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** Report an incident with severity high from TW-76; PM assigns it.
 - **Expected.** Status `open` then `assigned`; assignee notified; the incident appears on TW-76 with its timer; the client sees nothing.
-- **References.** Flow 9; TW-75, TW-76.
+- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`, and the console with its timer in `apps/mobile/src/features/day-console/day-console-page.test.tsx` (D-421).
 
 #### AC-14.2 Critical incidents escalate automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Steps.** Report a critical incident; leave it unassigned; advance the clock past the configured minutes; run the escalation job.
-- **Expected.** Status `escalated`; `escalated_to_user_id` per the configured chain; notifications to the chain and the project lead; a second run does not re-escalate.
-- **References.** Permission-matrix §8; TW-95.
+- **Expected.** Status `escalated`; every Super Admin and whoever runs the wedding are told; a second run does not re-escalate. The same for a high one after its own minutes; a low or medium one never goes up by itself.
+- **References.** Permission-matrix §8; TW-95; D-411. Automated in `apps/api/test/incidents-going-up.e2e-spec.ts`.
 
 #### AC-14.3 Critical resolution requires notes
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Resolve a critical incident without notes; then with notes; close it.
-- **Expected.** 400 naming `resolution_notes`; then `resolved` with `resolved_at`; `closed` by PM (a); audit on each transition.
-- **References.** SPEC §7; permission-matrix §7 incident.
+- **Expected.** 400 naming the words on what fixed it (`text`); then `resolved` with `resolved_at`; `closed` by PM (a); audit on each transition.
+- **References.** SPEC §7; permission-matrix §7 incident; D-411. Automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`.
 
 #### AC-14.4 Client visibility is off by default
 - **Type and priority.** Schema assertion, P1, Phase 4, automated.
 - **Steps.** Fetch client routes with an open incident; set `client_visible` true; fetch again.
 - **Expected.** Nothing first; then title and status only, never description or notes.
-- **References.** Permission-matrix §4; TW-75.
+- **References.** Permission-matrix §4; TW-75; D-411. Automated in `apps/api/test/incidents-going-up.e2e-spec.ts`.
 
 #### AC-14.5 Offline incident report
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).
 - **Steps.** Go offline on TW-76; report an incident; go online.
 - **Expected.** The report queues and syncs with the original `reported_at`; escalation timing uses the server receipt time and is noted in the log.
-- **References.** T-11; AC-33.
+- **References.** T-11; AC-33; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx` and `apps/api/test/phone-changes.e2e-spec.ts`.
+
+#### AC-14.6 Photos of an incident
+- **Type and priority.** API integration and component, P1, Phase 4, automated.
+- **Steps.** On a phone without a signal report an incident and take a photo of it; go online. Send the same photo again. Take it off as somebody else of the team, then as whoever took it. Send an eleventh, and a PDF.
+- **Expected.** The report goes first, then the photo, with the time it was taken. It is there once. What is kept of it says nothing of where it was taken. Only whoever took it, or whoever runs the wedding, takes it off, and it doesn't come back. The eleventh and the PDF are refused, and whoever sent them reads why. The family never sees one. Until AMPM has it, the phone keeps the photo in its encrypted file alone.
+- **References.** T-11; D-416. Automated in `apps/api/test/incident-photos.e2e-spec.ts`, `packages/api-client/src/photo-sender.test.ts`, `apps/mobile/src/lib/day-store/day-keeper.photos.test.ts` and `apps/mobile/src/features/incidents/incident-photos.test.tsx`.
 
 ### AC-15 Closure checks departure, lost-and-found, vendor completion and financial reconciliation
 
@@ -1040,49 +1053,57 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a); HL (a).
 - **Steps.** Move the project to `closure`; attempt to complete the departures item with two staying guests not confirmed departed; confirm them on TW-55; retry.
 - **Expected.** 409 naming the two guests; then success.
+- **Automated in** `apps/api/test/closing-list.e2e-spec.ts` (6c, D-427), with AC-15.2 and AC-15.3: a tick is refused with the names of what is open, and one whose records changed afterwards counts as open again. Each role reads its own items alone, and somebody of the same role on another wedding gets a 404.
+- **The data (6a, D-424).** Of a wedding with two guests who stay, both stand on their day of departure; one is said to have gone, the other never to have come; both are taken back and said again. A guest whose room is checked out counts as gone without a press, unless a journey still takes them home that day or later. Nobody can be said to have gone before the wedding began.
 - **References.** Flow 10; TW-45, TW-55; data-model §17 notes.
 
 #### AC-15.2 Lost and found item
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Steps.** Log an item; attempt the closure item; mark it returned; retry.
 - **Expected.** 409 then success.
-- **References.** TW-45; data-model §13.
+- **The data (6a, D-425).** Something found is written down with a photo, kept for a guest, given back, and taken back again with its owner still there; it goes elsewhere only with a line that says where. A fourth photo is refused. The RSVP team reads it and changes nothing; the creative team, the family and a guest get a 404. Erasing the guest empties whose it was and leaves the item.
+- **References.** TW-45; data-model §13. Automated in `apps/api/test/closing-list.e2e-spec.ts` (the item) and `lost-property.e2e-spec.ts` (what was found).
 
 #### AC-15.3 Vendor completion item
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Leave one deliverable unaccepted; attempt the item; accept it; retry.
 - **Expected.** 409 naming the vendor; once everything is accepted and a contract is signed, the Project Manager's "They're done" sets `completion_confirmed_at`; then success.
-- **References.** TW-63, TW-45; data-model §10 notes; D-335. The vendor's side, before there is a closure checklist, is automated in `apps/api/test/vendor-deliverables.e2e-spec.ts`.
+- **References.** TW-63, TW-45; data-model §10 notes; D-335. Automated in `apps/api/test/closing-list.e2e-spec.ts` (the item) and `vendor-deliverables.e2e-spec.ts` (the vendor's side).
 
 #### AC-15.4 Final accounts item
 - **Type and priority.** End to end, P1, Phase 4, automated.
 - **Principal.** PM (a); FA.
 - **Steps.** Attempt the item with final accounts in draft; FA reconciles and approves on TW-84; retry.
+- **The item (6c, D-427).** Automated in `apps/api/test/closing-money.e2e-spec.ts`: the unpaid bill, the milestone without an invoice and the account each hold up their own item, until they are settled. A bill on no line stops the approval and the closing, and a budget line that carries a cost stays (D-434).
 - **Expected.** 409 then success; totals equal the sums of client invoices, inbound payments and cost entries; margin equals billed minus cost; margin absent from the client closing statement.
+- **The account (6b, D-426).** Automated in `apps/api/test/final-account.e2e-spec.ts`: it is refused before the wedding is in closure, while a milestone has no invoice, and while a supplier's bill is on no line; the figures are the sums; whoever prepared it cannot approve it unless the setting says so or they are a Super Admin; it goes back with a reason; a later cost asks for it to be prepared again; another invoice takes the family's statement away until it is approved again, and a cost does not (D-434); the family reads only that a statement is there, and its PDF holds no cost and no margin (`closing-content.spec.ts`).
 - **References.** TW-84; AC-36.5.
 
 #### AC-15.5 Closing the project
 - **Type and priority.** End to end, P1, Phase 4, automated.
 - **Steps.** With the checklist complete and final accounts approved, close the project.
 - **Expected.** Status `closed`, `closed_at` set, `client_access_until` equal to `closed_at` plus the configured window; feedback request sent; CP-41 banner shown; every record count unchanged (no deletion).
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): it is refused while something is open, with what it is; closed, the family reads to the end of the last day in India of the months in `wedding_day.closing`, is told so, and nothing can be changed; a Super Admin opens it again with why, and the Project Manager gets a 403; something that is found at the moment somebody presses Close is not closed over (D-434). `apps/api/test/after-the-wedding.e2e-spec.ts` (6d, D-428): the family has the link to its photos and is told of it once, each of them says once how it was, and a closed wedding is read with its days, asks for help, and takes no question. The pages are in `apps/mobile/src/features/after-wedding/after-home.test.tsx` and `features/closing/family-side.test.tsx`.
 - **References.** Flow 10; TW-45, CP-41, CP-40; A-23, U-8 (Q23).
 
 #### AC-15.6 Closure with an exception
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Principal.** HL (a); PM (a).
-- **Steps.** HL requests an exception on the lost-and-found item; PM authorises; close.
-- **Expected.** Checklist `complete_with_exception`; project closes; the exception and authoriser are recorded.
+- **Steps.** HL asks for an exception on the lost-and-found item; PM attempts to allow it; SA allows it with a reason; close.
+- **Expected.** The PM's attempt returns 403 (Q10); the project closes with that item open; the exception and who allowed it are recorded.
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): also a no, one taken back by either side, and the final account, which can never be left out.
 - **References.** P-8; SPEC §7 closure.
 
 #### AC-15.7 Access window ends and reopening is restricted
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Principal.** SYS; CO; PM (a); SA.
-- **Steps.** Advance the clock past `client_access_until`; run the retention job; sign in as CO; PM attempts to reopen; SA reopens.
-- **Expected.** Client memberships `removed`; CO signs in and sees no projects with a contact route; PM receives 403; SA's reopen succeeds with an audit event.
-- **References.** Flow 12; permission-matrix §7 wedding project; A-23.
+- **Steps.** Advance the clock past `client_access_until`; run the daily job; sign in as CO; PM asks to archive; PM tries to say yes and to reopen; SA archives, lets the family read again, and reopens.
+- **Expected.** Nothing is archived without the SA's yes; then client memberships `removed`; CO signs in and sees no projects with a contact route; PM receives 403; reading again gives back exactly the members it took off, for the days configured; SA's reopen succeeds with an audit event.
+- **References.** Flow 10 and 12; permission-matrix §7 wedding project and note 52; A-23; D-429.
+- **Automated in** `apps/api/test/archiving-a-wedding.e2e-spec.ts` (6e, D-429), `apps/mobile/src/features/closing/archiving-panel.test.tsx` and `apps/mobile/src/features/after-wedding/past-weddings-card.test.tsx`; reopening is held by `apps/api/test/closing-a-wedding.e2e-spec.ts`.
 
 #### AC-15.8 Retention after closure requires approval
-- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17). Built with phase 3 (7d, D-395): the time is counted from the wedding's last day until closing a wedding is built.
+- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17). Built with phase 3 (7d, D-395); since 6e of phase 4 a wedding's guests are counted from the day it was closed, and never past 12 months after its last day (D-429).
 - **Steps.** Configure retention periods in minutes; close the project; run the retention job past each threshold; as SA approve the identity-document proposal and reject the guest-data proposal.
 - **Expected.** The job creates deletion proposals and deletes nothing; after approval the identity files are deleted and references nulled with audit events; the rejected proposal leaves guest data intact; nothing is ever deleted without an approval record.
 - **References.** A-17 (Q17); permission-matrix §8 and note 38; AC-27; D-395. Automated in `apps/api/test/retention.e2e-spec.ts`, which moves the weddings into the past instead of shortening the times: the job proposes and deletes nothing, a "keep it longer" leaves the guests as they are until its day, a yes deletes the files, and one that was cut off is finished by the next run. The page is held by `apps/mobile/src/features/retention/clean-ups-screen.test.tsx`.
@@ -1146,7 +1167,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-17.5 Session timeouts and revocation
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Idle a staff session 12 hours and a client session 30 days by clock; change a user's roles; disable a user.
-- **Expected.** Expired sessions require sign-in; role change and disable end sessions at the next request.
+- **Expected.** Expired sessions require sign-in, also on a tablet that was only left open (D-415); role change and disable end sessions at the next request.
 - **References.** Architecture §6 sessions.
 
 #### AC-17.6 Password storage
@@ -1413,12 +1434,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Operations, P2, Phase 5, manual.
 - **Steps.** Walk the runbook for a simulated exposure of a guest export.
 - **Expected.** Roles, timings and notification templates exist and were exercised; the drill is recorded.
+- **Walked at gate G4 (D-433).** A rooming list with three made-up guests, on a local copy. The runbook gained what it lacked, and its table of drills holds this one: `deploy/app-ampmverse/runbooks/breach.md`.
 - **References.** Architecture §11.
 
 #### AC-27.5 Logs contain no personal data
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Run the full end-to-end suite; scan application logs for the seed's names, phones, emails and tokens.
 - **Expected.** None found.
+- **As built (gate G4, D-433).** Every API end-to-end test does it: `apps/api/test/log-watch.ts` keeps what the server logs at its most talkative and, after each test, looks through it for email addresses, phone numbers, sign-ins and the full names that are in the database by then. One line that names somebody fails the test that wrote it. That the watch sees what it should is held by `log-watch.e2e-spec.ts`.
 - **References.** Architecture §11 logging.
 
 ### AC-28 Integration boundaries (SPEC §10; architecture §10)
@@ -1464,8 +1487,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-29.2 Material change creates review tasks
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Say what a change request costs on a line of the budget that is under contract; accept it.
-- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. Cues join with the run of show (Phase 4).
-- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`.
+- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. The cues of a run of show and the shifts of the roster are among them (D-407, D-409).
+- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`; for cues in `apps/api/test/run-of-show.e2e-spec.ts` and for shifts in `apps/api/test/roster.e2e-spec.ts`.
 
 #### AC-29.3 Room and transfer changes notify logistics
 - **Type and priority.** Covered by AC-11.2 and AC-11.3.
@@ -1497,22 +1520,28 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-29.9 Identity retention deletion audited
 - **Type and priority.** Covered by AC-15.8.
 
+#### AC-29.10 Everyone hears of their own times
+- **Type and priority.** API integration, P1, Phase 4, automated.
+- **Steps.** Put four people on shifts of a wedding, two of them at once, one with a shift at another wedding; send everyone their times; change one shift, take one off, give one to somebody else, and send again.
+- **Expected.** Nobody but whoever writes the roster sees a shift before it is sent. Each sending tells only those for whom something is new, the one who was taken off among them. Creative, the Vendor Coordinator and the RSVP team read their own shifts and no others; no answer names the other wedding.
+- **References.** TW-72; GP-30; D-409. Automated in `apps/api/test/roster.e2e-spec.ts`; the warnings in `packages/core/src/roster.test.ts`; the page in `apps/mobile/src/features/roster/roster-page.test.tsx`; their calendar and the paper in `apps/api/test/roster-times.e2e-spec.ts` (D-410).
+
 ### AC-30 Reports and exports (SPEC §9; permission-matrix §5.16)
 
 #### AC-30.1 Every report in SPEC §9 exists and computes from the seed
 - **Type and priority.** API integration, P1, Phase 2 to 5, automated.
 - **Steps.** Run each report against the seed with known expected totals.
 - **Expected.** Totals and counts match the seed exactly; filters apply.
-- **References.** TW-83; D-342, D-377. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2 and `guest-reports.e2e-spec.ts` for the guests'.
+- **References.** TW-83; D-342, D-377. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2, `guest-reports.e2e-spec.ts` for the guests' and `day-reports.e2e-spec.ts` for the two on running and closing weddings (D-430).
 
 #### AC-30.2 Report permissions
 - **Type and priority.** Generated authorisation suite, P1, automated.
 - **Steps.** Run each report as every role.
 - **Expected.** Exactly the roles in permission-matrix §5.16 succeed; others 404.
-- **References.** V-16. Automated in `apps/api/test/reports.e2e-spec.ts` and `apps/api/test/guest-reports.e2e-spec.ts`, and for the matrix in `packages/policy/src/reports.test.ts`.
+- **References.** V-16. Automated in `apps/api/test/reports.e2e-spec.ts`, `guest-reports.e2e-spec.ts` and `day-reports.e2e-spec.ts`, and for the matrix in `packages/policy/src/reports.test.ts`.
 
 #### AC-30.3 Export class filtering
-- **Type and priority.** Covered by AC-12.6; the guests' report in `apps/api/test/guest-reports.e2e-spec.ts`.
+- **Type and priority.** Covered by AC-12.6; the guests' report in `apps/api/test/guest-reports.e2e-spec.ts`, and the margin on closing weddings in `day-reports.e2e-spec.ts`.
 
 #### AC-30.4 Rooming list export for hotels
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -1544,7 +1573,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated from permission-matrix §3, P1, Phase 1 onward, automated.
 - **Steps.** Seed an account in each row of §3; compute entitlements; fetch the representative route for each module column.
 - **Expected.** Exactly the documented access per cell.
-- **References.** Permission-matrix §3; GP-1. The module set of every row is held in `packages/policy/src/entitlements.test.ts`. The wedding's four rows are also asked over HTTP in `apps/api/test/weddings-entitlements.e2e-spec.ts` (7a, D-344).
+- **References.** Permission-matrix §3; GP-1. The module set of every row is held in `packages/policy/src/entitlements.test.ts`. The wedding's four rows are also asked over HTTP in `apps/api/test/weddings-entitlements.e2e-spec.ts` (7a, D-344), and what a family does on a closed wedding in `apps/api/test/after-the-wedding.e2e-spec.ts` (6d of Phase 4, D-428).
 
 #### AC-32.2 Downgrade is read-only before removal
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -1566,26 +1595,32 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-33.1 Read caches
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Open TW-73, TW-74, TW-76 and the arrivals list online; go offline; navigate between them.
-- **Expected.** All readable from cache with the "offline since" indicator; no errors.
-- **References.** T-11, W-10 (Q1).
+- **Expected.** All readable from cache with the "offline since" indicator; no errors. A page nobody opened before is there too.
+- **References.** T-11, W-10 (Q1); D-414. Automated in `apps/mobile/src/features/day-phone/day-pages.test.tsx`.
 
 #### AC-33.2 Queued mutations sync in order
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline: start a cue, end it, report an incident; go online.
 - **Expected.** Three queued changes applied in order with their original timestamps; indicator returns to synced.
-- **References.** Architecture §4 row 21.
+- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts`, `apps/api/test/phone-changes.e2e-spec.ts` and `phone-changes-once.e2e-spec.ts` (a list that comes twice is done once, D-414); on screen in `apps/mobile/src/features/run-of-show/live-panel.test.tsx` (start, done, five minutes late, skip with a reason, undo last, D-420).
 
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline device marks a cue done while another user online skips it; reconnect.
-- **Expected.** The server status stands (skipped), the offline change is logged as a conflict visible to the project lead, notes merge last-writer-wins.
-- **References.** T-11.
+- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes`, and whoever runs the wedding reads it on the wedding's page (who, what, when, what stood by then) until they have seen it. A note written about an incident is an addition, so it is never lost to somebody else's.
+- **References.** T-11; D-413, D-415. Automated in `apps/api/test/phone-changes.e2e-spec.ts`, `apps/api/test/phone-clashes.e2e-spec.ts` and `apps/mobile/src/features/phone-clashes/clashes-panel.test.tsx`.
 
-#### AC-33.4 Nothing client-visible is cached on staff devices beyond the project
-- **Type and priority.** Security, P2, Phase 4, automated.
-- **Steps.** Inspect the service-worker cache after use.
-- **Expected.** Only the assigned project's execution data; cleared on sign-out.
-- **References.** Architecture §11.
+#### AC-33.4 A phone keeps only its owner's weddings, near their day
+- **Type and priority.** Security, P1, Phase 4, automated.
+- **Steps.** Sign in on a phone as a Project Manager on three weddings: one next month, one this week, one that ended four days ago. Open pages of each, its budget too. Look at what the phone keeps. Take the person off the wedding, and open the app again.
+- **Expected.** Only this week's wedding is kept, from seven days before it to two days after, and of it only what its day is run by and the role reads: never prices, budgets, approvals, talks or documents. A Super Admin's phone keeps the weddings they are on the team of, not all. A wedding whose team they left goes the next time the phone hears from AMPM, and at the end of its days even without it. A browser and a demo prospect's app keep nothing.
+- **References.** Architecture §11; D-412. Automated in `apps/api/test/day-phone.e2e-spec.ts`, `packages/api-client/src/kept-paths.test.ts` and `apps/mobile/src/lib/day-store/day-keeper.test.ts`.
+
+#### AC-33.7 A family's wedding opens without a signal
+- **Type and priority.** Security and component, P1, Phase 4, automated.
+- **Steps.** Sign in on a phone as one of the two who represent a family, in the week of their wedding. Wait a moment, cut the signal, and close and open the app. Open a function, the files, the guests and what is settled. Try to approve a design and to say that a payment is made.
+- **Expected.** The home says that the wedding still opens, with each function and a tick where its programme is on the phone; those pages open, to read. The phone holds only this wedding, from seven days before it to two days after: never the budget, payments, approvals, talks or who is in a household. Approving and saying it's paid can't be pressed, and say that they need a signal. The team's address answers a family 404, and the family's answers the team 404.
+- **References.** CP-20; D-417. Automated in `apps/mobile/src/features/day-phone/family-pages.test.tsx`, `packages/api-client/src/kept-own-paths.test.ts` and `apps/api/test/day-phone.e2e-spec.ts`.
 
 ### AC-34 Performance and capacity (T-12; A-15; V-5)
 
@@ -1612,6 +1647,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Steps.** Queue 20,000 notifications at once against the provider sandboxes.
 - **Expected.** Drained within 20 minutes; no job lost; dead-letter queue empty.
 - **References.** Architecture §9; V-2; D-372. The queue is automated in `apps/api/src/jobs/bullmq.throughput.redis.spec.ts`. Resend allows 10 emails a second for the whole account, so guests' messages go at 8 (`GUEST_MESSAGES_PER_SECOND`): the 20 minutes need a raised limit and 17 a second.
+
+#### AC-34.6 A wedding's evening on many phones
+- **Type and priority.** Performance and correctness, P1, Phase 4, automated.
+- **Steps.** Run the profile: twelve of the crew on one live wedding for a minute, 300 households through four doors, 40 moments of the run of show and what goes wrong; every third phone has no signal for two fifths of it, and sends its first list twice.
+- **Expected.** 95% of replies under 400 ms, none refused. Every change is known once and at the time it was pressed, each planned clash is shown, and somebody not on the wedding is told that nothing is there.
+- **References.** Flow 9; TW-71 to TW-75; D-413, D-433. Automated in `apps/api/scripts/day-load.ts` (`pnpm --filter api load:day`), run at gate G4 and by hand after a change to how phones send what they kept. It refuses any database whose name does not end in `_load`.
 
 #### AC-34.5 Database growth
 - **Type and priority.** Capacity, P3, Phase 5, manual.
@@ -1754,8 +1795,9 @@ flowchart LR
 
 - **Two generated suites** keep the documents and the code honest: a change to the permission matrix or the field matrix without a matching code change fails the build, and a code change that widens access without a matrix change fails too (V-16).
 - **Every acceptance criterion maps to automated tests** except the operational drills (AC-22, AC-27.4), the manual accessibility pass (AC-16.3) and the capacity projection (AC-34.5).
-- **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions.
-- **Release gating** follows architecture §12: pull request gate, automatic staging deploy, full pack before a tagged release, and no production deploy while any wedding is live (T-14).
+- **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions. Flows 9, 10 and 12 are walked as one wedding, by everybody who works on it and its family, from the first check to the archived record, in `apps/api/test/whole-wedding.e2e-spec.ts` (D-432).
+- **Two sample weddings** come with `pnpm --filter api db:seed`: Rhea and Aarav's, being planned, and its closed sister, Naina and Kabir's, held 41 days before the seed ran, with everything a finished wedding keeps. `apps/api/test/sample-closed-wedding.e2e-spec.ts` holds that its money adds up, that nothing on it can be changed and that its family reads nothing internal (D-432).
+- **Release gating** follows architecture §12: pull request gate, automatic staging deploy, full pack before a tagged release, and no production deploy while any wedding is live (T-14). `deploy/wedding-freeze.test.sh` proves the refusal, the urgent fix that is written down and the way back that is never refused; `metrics.e2e-spec.ts` proves that a demo's wedding does not count (D-431).
 
 ---
 

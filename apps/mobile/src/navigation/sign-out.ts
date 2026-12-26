@@ -1,50 +1,75 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
-import { useSignOut as useServerSignOut } from "@ampm/api-client";
+import { useApiClient, useSignOut as useServerSignOut } from "@ampm/api-client";
 
 import { env } from "@/lib/env";
 import { PUSH_PHONE } from "@/lib/push/push-phone";
-import { setAccessToken } from "@/lib/session";
+import { dropSession, getAccessToken, setAccessToken } from "@/lib/session";
 
-import { askHeldPage } from "./held-pages";
+import { askHeldPage, isPageHeld } from "./held-pages";
 import { leaveForSignIn } from "./leave-for-sign-in";
+import { askAboutUpdates } from "./updates-question";
+
+/** Leaves for sign-in, asking nobody, once `end` has let go of the session, with nothing of it left on the pages. */
+function useLeaving(end: () => void): () => void {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  return () => {
+    void PUSH_PHONE.forget();
+    end();
+    queryClient.clear();
+    leaveForSignIn(router);
+  };
+}
+
+/** A page with something unsaved on it asks first. */
+const unlessHeld = (leave: () => void): void => {
+  if (!askHeldPage(leave)) leave();
+};
 
 /**
  * Signs out: stops pushes on this phone, which works without a connection, so the previous person's
- * never reach the next one (D-246); ends the session (AMPM's server-side session and its token, or the
- * local dev-login token); clears (not just invalidates) the cached server data so the next person never
+ * never reach the next one (D-246); lets go of the token and of what the phone kept with it, at once and
+ * whether or not AMPM can be reached (D-412), then ends AMPM's session with that token; clears (not just invalidates) the cached server data so the next person never
  * sees the previous one's, and returns to sign-in. A page with something unsaved on it asks first,
- * whichever page this was pressed on. Used by the account screen and the staff rail, and through
- * `useGoToSignIn` by the screens a 401 sends back to sign-in; screens keep no sign-out of their own.
+ * whichever page this was pressed on; so does a phone with updates on it that AMPM hasn't got, once for both (D-415).
+ * Used by the account screen and the staff rail; screens keep no sign-out of their own.
  *
  *   const signOut = useSignOut();
  *   <Button variant="secondary" onPress={signOut}>Sign out</Button>
  */
 export function useSignOut(): () => void {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const serverSignOut = useServerSignOut();
-  const leave = (): void => {
-    queryClient.clear();
-    leaveForSignIn(router);
-  };
-  const signOut = (): void => {
-    void PUSH_PHONE.forget();
-    if (env.EXPO_PUBLIC_IDENTITY_PROVIDER === "ampm") {
-      // End the server-side session with the token first (best effort), then drop it here (D-142).
-      void serverSignOut
-        .mutateAsync()
-        .catch(() => undefined)
-        .finally(() => {
-          setAccessToken(null);
-        });
-    } else {
-      setAccessToken(null);
-    }
-    leave();
+  const { mutateAsync } = useServerSignOut();
+  const { held } = useApiClient();
+  const leave = useLeaving(() => {
+    const accessToken = getAccessToken();
+    setAccessToken(null);
+    if (accessToken === null || env.EXPO_PUBLIC_IDENTITY_PROVIDER !== "ampm") return;
+    // Best effort: a session nobody can use any more also ends by itself (D-142).
+    void mutateAsync({ accessToken }).catch(() => undefined);
+  });
+  const askFirst = (count: number | null): void => {
+    const isAsked = count !== 0 && askAboutUpdates({ count, hasPage: isPageHeld(), leave });
+    if (!isAsked) unlessHeld(leave);
   };
   return () => {
-    if (!askHeldPage(signOut)) signOut();
+    if (held === undefined) return unlessHeld(leave);
+    const pressedBy = getAccessToken();
+    void held.unsent().then((count) => {
+      // Somebody else may have signed in while the phone's file was asked.
+      if (getAccessToken() === pressedBy) askFirst(count);
+    });
   };
+}
+
+/**
+ * The way back to sign-in from a session AMPM has ended: there is nothing to sign out of, and what its owner did without a
+ * signal waits for them (D-413).
+ *
+ *   const leave = useLeaveEndedSession();
+ */
+export function useLeaveEndedSession(): () => void {
+  const leave = useLeaving(dropSession);
+  return () => unlessHeld(leave);
 }

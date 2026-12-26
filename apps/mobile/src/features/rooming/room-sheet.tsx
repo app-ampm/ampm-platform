@@ -1,11 +1,14 @@
-import type { RoomOnBoard, RoomPerson } from "@ampm/core";
+import { indiaDay, type RoomOnBoard, type RoomPerson } from "@ampm/core";
 import { Button, Row, Sheet, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { RowList } from "@/components/row-list";
+import { useMinute } from "@/features/inbox/use-minute";
 import { useLast } from "@/features/weddings/use-last";
 import { stayLine } from "@/features/wedding-rooms/rooms.format";
 
+import { DeskButtons, type DeskButtonsProps } from "./desk-buttons";
+import { deskWords } from "./room-desk.format";
 import {
   bedsWords,
   isGivenOut,
@@ -31,6 +34,8 @@ export interface RoomSheetProps {
   readonly onEdit: (room: RoomOnBoard) => void;
   readonly onMove: (room: RoomOnBoard, person: RoomPerson) => void;
   readonly onTakeOff: (room: RoomOnBoard) => void;
+  /** Its guests stand at the hotel's desk. */
+  readonly onCheckIn: (room: RoomOnBoard) => void;
 }
 
 interface PersonProps {
@@ -107,8 +112,9 @@ function People({ room, canChange, onMove, onTakeOut }: PeopleProps) {
 const fact = (key: string, label: string, value: string | null): readonly FactRow[] =>
   value === null ? [] : [{ key, label, value }];
 
-function factsOf(room: RoomOnBoard, hotelName: string | undefined): readonly FactRow[] {
+function factsOf(room: RoomOnBoard, hotelName: string | undefined, now: Date): readonly FactRow[] {
   return [
+    ...fact("desk", "At the hotel", deskWords(room, now)),
     ...fact("place", "Where", [placeWords(room), hotelName].filter(Boolean).join(", ")),
     ...fact("nights", "Nights", stayLine(room)),
     ...fact("beds", "Beds taken", bedsWords(room)),
@@ -122,19 +128,24 @@ function factsOf(room: RoomOnBoard, hotelName: string | undefined): readonly Fac
 
 interface ActionsProps extends Pick<RoomSheetProps, "rights" | "onEdit" | "onTakeOff"> {
   readonly room: RoomOnBoard;
+  /** Whether it is still the board's: once its guests have come, only the hotel's desk moves it. */
+  readonly canChange: boolean;
+  /** Left out for whoever does not check guests in. */
+  readonly desk: DeskButtonsProps | undefined;
   readonly isPending: boolean;
   readonly onConfirm: () => void;
   readonly onTakeOut: (leaving: readonly RoomPerson[]) => void;
 }
 
-/** The one thing to do about it: whoever does not come leaves it, and then it can be confirmed. */
+/** The one thing to do about it: whoever does not come leaves it, then it is confirmed, and then its guests come. */
 function MainAction({
   room,
   rights,
+  desk,
   isPending,
   onConfirm,
   onTakeOut,
-}: Pick<ActionsProps, "room" | "rights" | "isPending" | "onConfirm" | "onTakeOut">) {
+}: Omit<ActionsProps, "canChange" | "onEdit" | "onTakeOff">) {
   const leavers = leaversOf(room);
   const single = leavers.length === 1 ? leavers[0]?.name : undefined;
   const main = { fullWidth: true, loading: isPending } as const;
@@ -145,6 +156,7 @@ function MainAction({
       </Button>
     );
   }
+  if (desk && room.status === "confirmed") return <DeskButtons {...desk} isMain />;
   const canConfirm = rights.canConfirm && room.status === "proposed" && isGivenOut(room);
   if (!canConfirm || roomFault(room)) return null;
   return (
@@ -155,7 +167,8 @@ function MainAction({
 }
 
 function Actions(props: ActionsProps) {
-  const { room, rights, onEdit, onTakeOff } = props;
+  const { room, rights, canChange, desk, onEdit, onTakeOff } = props;
+  if (!canChange) return desk ? <DeskButtons {...desk} isMain /> : null;
   return (
     <Stack gap={2}>
       <MainAction {...props} />
@@ -189,12 +202,14 @@ function Actions(props: ActionsProps) {
  */
 export function RoomSheet(props: RoomSheetProps) {
   const { projectId, hotelName, rights, withoutRoom = [], onClose } = props;
-  const { onEdit, onMove, onTakeOff } = props;
+  const { onEdit, onMove, onTakeOff, onCheckIn } = props;
+  const now = useMinute();
   const room = useLast(props.room);
   const { takeOut, confirm, isPending } = useRoomChanges(projectId);
   if (!room) return null;
   const canChange = rights.canChange && ["proposed", "confirmed"].includes(room.status);
   const fault = roomFault(room);
+  const desk = rights.canCheckIn ? { projectId, room, today: indiaDay(now), onCheckIn } : undefined;
   return (
     <Sheet
       open={props.room !== null}
@@ -202,9 +217,9 @@ export function RoomSheet(props: RoomSheetProps) {
       asksBeforeClosing={false}
       title={roomName(room)}
       footer={
-        canChange ? (
+        canChange || desk ? (
           <Actions
-            {...{ room, rights, isPending, onEdit, onTakeOff }}
+            {...{ room, rights, canChange, desk, isPending, onEdit, onTakeOff }}
             onConfirm={() => confirm([room])}
             onTakeOut={(leaving) => takeOut(room, leaving)}
           />
@@ -219,7 +234,7 @@ export function RoomSheet(props: RoomSheetProps) {
           <Text key={line}>{line}</Text>
         ))}
         <People {...{ room, canChange, onMove }} onTakeOut={(person) => takeOut(room, [person])} />
-        <FactRows items={factsOf(room, hotelName)} />
+        <FactRows items={factsOf(room, hotelName, now)} />
       </Stack>
     </Sheet>
   );

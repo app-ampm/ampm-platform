@@ -1,10 +1,25 @@
 import { Injectable } from "@nestjs/common";
-import type { PricedLine, SpentLine } from "@ampm/core";
+import {
+  sumBudget,
+  type KeptFigures,
+  type Money,
+  type PricedLine,
+  type SpentLine,
+} from "@ampm/core";
 
 import { toClientMoney, toInternalMoney } from "../../common/money.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { sumOfCosts } from "./budget-lines.view.js";
-import { BudgetStandingsRepository, type PricedLineRow } from "./budget-standings.repository.js";
+import {
+  BudgetStandingsRepository,
+  type PricedLineRow,
+  type SpentLineRow,
+} from "./budget-standings.repository.js";
+
+/** What a wedding's budget came to in the end. */
+export type SettledBudget = Pick<KeptFigures, "hotelCost" | "vendorCost" | "otherCost"> & {
+  readonly agreed: Money;
+};
 
 const priced = (amount: Prisma.Decimal | null) => (amount === null ? null : toClientMoney(amount));
 
@@ -47,5 +62,25 @@ export class BudgetStandings {
       cost: row.internalCostEstimate === null ? null : toInternalMoney(row.internalCostEstimate),
       spent: sumOfCosts(row.costEntries),
     }));
+  }
+
+  /**
+   * What the family of one wedding approved, and what was spent on its lines by whom each is bought from, for its final
+   * account (D-426). RESTRICTED-FINANCE.
+   */
+  async settled(projectId: string, tx?: Prisma.TransactionClient): Promise<SettledBudget> {
+    const lines = await this.lines.spent(projectId, tx);
+    const from = (side: SpentLineRow["side"]) =>
+      sumOfCosts(lines.filter((line) => line.side === side).flatMap((line) => line.costEntries));
+    const approved = lines.map((line) => ({
+      estimate: null,
+      approved: priced(line.approvedAmount),
+    }));
+    return {
+      agreed: sumBudget(approved).approved,
+      hotelCost: from("hotel"),
+      vendorCost: from("vendor"),
+      otherCost: from(null),
+    };
   }
 }

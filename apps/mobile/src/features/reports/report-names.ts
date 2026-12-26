@@ -51,6 +51,18 @@ export const REPORT_NAMES: Readonly<Record<WeddingReport, ReportName>> = {
     rows: "Each vendor on a wedding",
     none: "No vendors here yet",
   },
+  functions: {
+    title: "How functions are run",
+    line: "What is checked, what the crew was sent, and when each began",
+    rows: "Function by function",
+    none: "No function is planned yet",
+  },
+  closing: {
+    title: "What is still open",
+    line: "Late tasks, incidents, and what is left before a wedding is closed",
+    rows: "Wedding by wedding",
+    none: "No weddings here yet",
+  },
   "hotel-requests": {
     title: "Requests to hotels",
     line: "What clients asked for, and what became of it",

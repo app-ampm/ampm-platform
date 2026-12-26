@@ -55,7 +55,7 @@ export function recordScope(principal: Principal, scope: Scope): RecordScope {
   return { where: memberOf, isDemo: principal.type === "demo", visibilities };
 }
 
-/** A record as the scope sees it, for stores that are not Prisma (the spike's map) and for tests. */
+/** A record as the scope sees it, for stores that are not Prisma and for tests. */
 export interface ScopedRecord {
   readonly projectId: string;
   readonly ownerId?: string | undefined;

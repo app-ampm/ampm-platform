@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useSayPaid } from "@ampm/api-client";
+import { useIsOnline, useSayPaid } from "@ampm/api-client";
 import { isAppError, type FamilyMilestone } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
@@ -14,13 +14,14 @@ export interface SayPaidProps {
 
 /**
  * "I’ve paid" on a payment that waits (Portal-Budget, D-326). It asks once, then tells AMPM's Finance team where to
- * look; it moves no money and settles nothing. Gone once they have said it.
+ * look; it moves no money and settles nothing. Gone once they have said it; it needs a signal (D-417).
  *
  *   <SayPaid milestone={milestone} reference={reference} />
  */
 export function SayPaid({ milestone, reference }: SayPaidProps) {
   const said = useSayPaid(milestone.id);
   const toast = useToast();
+  const isOnline = useIsOnline();
   const [isAsking, setAsking] = useState(false);
   if (milestone.status !== "invoiced" || milestone.saidPaidAt) return null;
   const left = leftToPay(milestone);
@@ -38,8 +39,13 @@ export function SayPaid({ milestone, reference }: SayPaidProps) {
     });
   return (
     <>
-      <Button variant="secondary" onPress={() => setAsking(true)} testID="payment-say-paid">
-        I’ve paid
+      <Button
+        variant="secondary"
+        disabled={!isOnline}
+        onPress={() => setAsking(true)}
+        testID="payment-say-paid"
+      >
+        {isOnline ? "I’ve paid" : "Saying it’s paid needs a signal"}
       </Button>
       <ConfirmSheet
         open={isAsking}

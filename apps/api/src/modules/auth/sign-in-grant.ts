@@ -9,8 +9,9 @@ import type { CredentialRecord } from "./credentials.repository.js";
 import { NewDeviceNotices } from "./new-device-notice.service.js";
 
 /**
- * How long a staff access token lives. The server-side session (D-033) also ends after 12 hours idle
- * and on any revocation, so this is the ceiling, not the usual lifetime.
+ * How long a staff access token lives in a browser; on the phone app it may be longer (`StaffSignInLength`). The
+ * server-side session (D-033) also ends after 12 hours idle and on any revocation, so this is the ceiling, not the usual
+ * lifetime.
  */
 export const STAFF_TOKEN_TTL = "12h";
 
@@ -29,8 +30,7 @@ export const CLIENT_TOKEN_TTL = "30d";
 export const UNREMEMBERED_CLIENT_TOKEN_TTL = "12h";
 
 /** The token lifetimes a grant may carry. */
-export type GrantTtl =
-  typeof STAFF_TOKEN_TTL | typeof CLIENT_TOKEN_TTL | typeof UNREMEMBERED_CLIENT_TOKEN_TTL;
+export type GrantTtl = `${number}h` | typeof CLIENT_TOKEN_TTL;
 
 /** The fields a grant needs: who the token is for, and the subject it carries. */
 export type GrantUser = Pick<

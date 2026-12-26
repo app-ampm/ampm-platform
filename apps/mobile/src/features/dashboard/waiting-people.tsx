@@ -7,7 +7,7 @@ import { Panel } from "@/components/panel";
 import { inboxSpoken, waitedFor, type InboxItem } from "@/features/inbox/inbox.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { HomeMore } from "./home-more";
+import { PanelMore } from "@/components/panel-more";
 
 /** How many it names; the inbox has the rest. */
 const PEOPLE_SHOWN = 4;
@@ -52,7 +52,7 @@ export function WaitingPeople({ title, items, inboxHref, now }: WaitingPeoplePro
   return (
     <Panel
       title={title}
-      trailing={<HomeMore label="Inbox" href={inboxHref} testID="home-waiting-all" />}
+      trailing={<PanelMore label="Inbox" href={inboxHref} testID="home-waiting-all" />}
       className="gap-1"
       testID="home-waiting"
     >

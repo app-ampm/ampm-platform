@@ -1,37 +1,22 @@
 import {
-  clientAmount,
-  formatAmount,
   formatDay,
   indiaDay,
-  isPaymentLate,
   type BudgetLineClientView,
   type ClientBudget,
-  type FamilyMilestone,
   type FamilyPayments,
   type Money,
-  type PaymentMethod,
 } from "@ampm/core";
 
 import type { PdfFigure } from "../../../pdf/pdf-sheet.js";
 import type { PdfRow, PdfTable } from "../../../pdf/pdf-table.js";
+import { add, milestonesTable, NONE, NOT_YET, price, receivedTable } from "./payment-tables.js";
 
 /*
  * What a family's budget statement says (CP-24, D-326), as words that are ready to print. It is made from the two
  * answers the family reads on its own pages and from nothing else, so it can never say more than they do (AC-36.1).
  */
 
-const NONE = "–";
-const NOT_YET = "Not yet";
-const THE_REST = "The rest";
 const WHOLE_WEDDING = "The whole wedding";
-
-const METHOD: Readonly<Record<PaymentMethod, string>> = {
-  gateway: "Online",
-  bank_transfer: "Bank transfer",
-  upi: "UPI",
-  cheque: "Cheque",
-  cash: "Cash",
-};
 
 export interface StatementOf {
   /** The wedding's name, as the family reads it. */
@@ -52,12 +37,6 @@ export interface StatementContent {
   readonly received: PdfTable | null;
   readonly foot: string;
 }
-
-const price = ({ minor }: Pick<Money, "minor">): string => formatAmount(clientAmount(minor));
-const add = (amounts: readonly Money[]): Money => ({
-  minor: amounts.reduce((sum, { minor }) => sum + minor, 0),
-  currency: "INR",
-});
 
 /** What a line says is planned, and what is approved, in the columns that are shown. */
 function amountsOf(
@@ -108,62 +87,6 @@ function linesTable(budget: ClientBudget): PdfTable | null {
       ...groups,
       { kind: "total", cells: sumRow("In all", total.planned, price(total.approved)) },
     ],
-  };
-}
-
-function standing(milestone: FamilyMilestone, now: Date): string {
-  const { status, received } = milestone;
-  if (status === "paid") return "Paid";
-  if (status === "waived") return "Nothing to pay";
-  if (received.minor > 0) return `${price(received)} paid`;
-  if (status === "pending") return NOT_YET;
-  return isPaymentLate(milestone, now) ? "Late" : "To pay";
-}
-
-function milestonesTable(milestones: readonly FamilyMilestone[], now: Date): PdfTable | null {
-  if (milestones.length === 0) return null;
-  const rows = milestones.map((milestone): PdfRow => {
-    const { name, invoice, dueDate, amount } = milestone;
-    return {
-      cells: [
-        name,
-        dueDate ? formatDay(dueDate) : NONE,
-        amount ? price(amount) : THE_REST,
-        standing(milestone, now),
-      ],
-      ...(invoice ? { detail: `Invoice ${invoice.number}` } : {}),
-    };
-  });
-  return {
-    columns: [
-      { header: "Milestone", share: 4 },
-      { header: "Due", share: 2 },
-      { header: "Amount", share: 2, align: "right" },
-      { header: "Now", share: 2, align: "right" },
-    ],
-    rows,
-  };
-}
-
-/** Every payment AMPM has, the first first, with what it gave back of one. */
-function receivedTable(milestones: readonly FamilyMilestone[]): PdfTable | null {
-  const paid = milestones
-    .flatMap(({ name, payments }) => payments.map((payment) => ({ name, ...payment })))
-    .sort((one, other) => one.paidOn.localeCompare(other.paidOn));
-  if (paid.length === 0) return null;
-  const rows = paid.map(({ name, paidOn, method, amount, givenBack }): PdfRow => ({
-    cells: [formatDay(paidOn), name, METHOD[method], price(amount)],
-    ...(givenBack.minor > 0 ? { detail: `${price(givenBack)} given back` } : {}),
-  }));
-  const kept = add(milestones.map(({ received }) => received));
-  return {
-    columns: [
-      { header: "Paid on", share: 3 },
-      { header: "For", share: 3 },
-      { header: "How", share: 2 },
-      { header: "Amount", share: 2, align: "right" },
-    ],
-    rows: [...rows, { kind: "total", cells: ["Paid in all", "", "", price(kept)] }],
   };
 }
 

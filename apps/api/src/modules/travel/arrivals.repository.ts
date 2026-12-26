@@ -4,7 +4,8 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
-const RINGABLE = {
+/** Whom to ring of a home, as `whomToRing` chooses. */
+export const RINGABLE = {
   ...{ id: true, firstName: true, lastName: true, ageBand: true },
   ...{ phone: true, whatsappNumber: true },
 } as const satisfies Prisma.GuestSelect;

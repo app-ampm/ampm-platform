@@ -11,11 +11,24 @@ import { useSignIn, useSignInCode, useSignOut } from "./use-staff-sign-in";
 
 interface Seen {
   fn: ((variables?: unknown) => Promise<unknown>) | null;
-  readonly requests: { path: string; anonymous: boolean | undefined }[];
+  readonly requests: {
+    path: string;
+    anonymous: boolean | undefined;
+    accessToken?: string | undefined;
+  }[];
+  /** What a phone's client has and a browser's hasn't. */
+  held: object | undefined;
+  readonly bodies: unknown[];
+}
+
+interface SentWith {
+  readonly anonymous?: boolean;
+  readonly accessToken?: string;
+  readonly body?: unknown;
 }
 
 /** The function each hook handed to React Query, and every request it then made. */
-const seen = vi.hoisted((): Seen => ({ fn: null, requests: [] }));
+const seen = vi.hoisted((): Seen => ({ fn: null, requests: [], held: undefined, bodies: [] }));
 
 vi.mock("@tanstack/react-query", () => ({
   useMutation: (options: { mutationFn: (variables: unknown) => Promise<unknown> }) => {
@@ -30,8 +43,10 @@ vi.mock("@tanstack/react-query", () => ({
 
 vi.mock("../provider", () => ({
   useApiClient: () => ({
-    request: (path: string, options: { anonymous?: boolean }) => {
-      seen.requests.push({ path, anonymous: options.anonymous });
+    held: seen.held,
+    request: (path: string, { anonymous, accessToken, body }: SentWith) => {
+      seen.bodies.push(body);
+      seen.requests.push({ path, anonymous, ...(accessToken ? { accessToken } : {}) });
       return Promise.resolve(null);
     },
   }),
@@ -60,6 +75,20 @@ describe("AMPM's own sign-in hooks", () => {
   beforeEach(() => {
     seen.fn = null;
     seen.requests.length = 0;
+    seen.bodies.length = 0;
+    seen.held = undefined;
+  });
+
+  // It lasts longer there (D-415), and a browser says nothing of itself.
+  it.each([
+    ["the phone app", {}, { isOnPhone: true }],
+    ["a browser", undefined, {}],
+  ])("says that somebody signs in on %s", async (_where, held, said) => {
+    const given = { challenge: "c", code: "123456" };
+    seen.held = held;
+    useSignInCode();
+    await seen.fn?.(given);
+    expect(seen.bodies).toEqual([{ ...given, ...said }]);
   });
 
   // Whoever is signing in is nobody yet: a stale token from an earlier session must never go out.
@@ -69,9 +98,11 @@ describe("AMPM's own sign-in hooks", () => {
     expect(seen.requests).toEqual([{ path, anonymous: true }]);
   });
 
-  it("signs out with the session's own token", async () => {
+  it("signs out with the token of the session that ends, which the app holds no more", async () => {
     useSignOut();
-    await seen.fn?.();
-    expect(seen.requests).toEqual([{ path: "/auth/sign-out", anonymous: undefined }]);
+    await seen.fn?.({ accessToken: "gone-token" });
+    expect(seen.requests).toEqual([
+      { path: "/auth/sign-out", anonymous: undefined, accessToken: "gone-token" },
+    ]);
   });
 });

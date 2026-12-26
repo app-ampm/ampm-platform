@@ -29,6 +29,7 @@ const DEMO_CLIENTS: readonly SeededAccount[] = [
   // Rhea is an entitled client (hotel assistance), the Flow-2 client. Prasad is a prospect whose
   // assistance request is routed to Sales (P-7), so he is not a consultancy client.
   { email: "client@example.com", name: "Rhea Client", role: "Client" },
+  { email: "naina@example.com", name: "Naina Client", role: "Client, wedding over" },
   { email: "prospect@example.com", name: "Prasad Prospect", role: "Prospect" },
 ];
 

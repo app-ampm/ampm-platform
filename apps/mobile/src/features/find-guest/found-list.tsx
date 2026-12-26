@@ -1,5 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 
+import type { FunctionCheckIns } from "@ampm/core";
 import { Card, cn, Columns, ListItem, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { FoundCard } from "./found-card";
@@ -36,6 +37,9 @@ export interface FoundListProps {
   readonly projectId: string;
   readonly homes: readonly FoundHome[];
   readonly canMark: boolean;
+  /** Let them in at the function whose guests come now; none on any other day. */
+  readonly door?: FunctionCheckIns | undefined;
+  readonly canCheckIn: boolean;
   /** Under the last of them: the way to more. */
   readonly children?: ReactNode;
 }
@@ -44,9 +48,9 @@ export interface FoundListProps {
  * The households a search found (board Team-FindGuest). The only one is open at once; of several, the one that is pressed: in
  * its place on a phone, beside the list at a desk.
  *
- *   <FoundList {...{ projectId, homes, canMark }} />
+ *   <FoundList {...{ projectId, homes, canMark, door, canCheckIn }} />
  */
-export function FoundList({ projectId, homes, canMark, children }: FoundListProps) {
+export function FoundList({ projectId, homes, children, ...may }: FoundListProps) {
   const isDesk = useLayoutAt("lg");
   const [pressed, setPressed] = useState<string | null>(null);
   const [only] = homes.length === 1 ? homes : [];
@@ -54,7 +58,8 @@ export function FoundList({ projectId, homes, canMark, children }: FoundListProp
   const card = open ? (
     <FoundCard
       key={open.household.id}
-      {...{ projectId, canMark }}
+      projectId={projectId}
+      {...may}
       householdId={open.household.id}
       name={open.household.name}
     />

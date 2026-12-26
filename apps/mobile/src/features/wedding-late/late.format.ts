@@ -3,6 +3,7 @@ import {
   countWord,
   formatShortDay,
   listInWords,
+  type LateChecks,
   type LatePayments,
   type LateTasks,
   type LateWedding,
@@ -13,9 +14,11 @@ import type { Href } from "expo-router";
 
 import { lateWords, taskHref, tasksHref } from "@/features/tasks/tasks.format";
 import { priceText } from "@/features/wedding-budget/budget.format";
+import { dueMoment } from "@/features/wedding-readiness/readiness.format";
 import {
   weddingMilestoneHref,
   weddingPaymentsHref,
+  weddingReadinessHref,
   weddingVendorHref,
   weddingVendorsHref,
 } from "@/features/weddings/weddings.format";
@@ -48,11 +51,12 @@ const unpaid = ({ count, owed }: LatePayments): string =>
  * @example
  * lateSummary(late.items[0]); // "One late task"
  */
-export function lateSummary({ tasks, payments, vendors }: WeddingLate): string {
+export function lateSummary({ tasks, payments, vendors, checks }: WeddingLate): string {
   const parts = [
     tasks ? counted(tasks.count, "late task", "late tasks") : null,
     payments ? unpaid(payments) : null,
     vendors ? `${counted(vendors.length, "vendor", "vendors")} not confirmed` : null,
+    checks ? counted(checks.count, "late check", "late checks") : null,
   ];
   return capitalised(listInWords(parts.filter((part) => part !== null)));
 }
@@ -136,13 +140,30 @@ function vendorsLine(projectId: string, works: readonly UnconfirmedWork[], now: 
   };
 }
 
-/** What is late on one wedding, a row for each part that has something: its tasks, its payments, its vendors. */
+function checksLine(projectId: string, { count, oldest }: LateChecks, now: Date): LateLine {
+  const due = `was due ${dueMoment(oldest.dueAt, now)}`;
+  return {
+    key: "checks",
+    title: count === 1 ? oldest.title : capitalised(`${countWord(count)} checks are late`),
+    detail:
+      count === 1
+        ? `Before the ${oldest.function}, ${due}`
+        : `${oldest.title} (${oldest.function}) ${due}`,
+    href: weddingReadinessHref(projectId),
+  };
+}
+
+/**
+ * What is late on one wedding, a row for each part that has something: its tasks, its payments, its vendors, the checks
+ * before its functions.
+ */
 export function lateLines(projectId: string, late: WeddingLate, now: Date): readonly LateLine[] {
-  const { tasks, payments, vendors } = late;
+  const { tasks, payments, vendors, checks } = late;
   return [
     tasks ? tasksLine(projectId, tasks, now) : null,
     payments ? paymentsLine(projectId, payments, now) : null,
     vendors ? vendorsLine(projectId, vendors, now) : null,
+    checks ? checksLine(projectId, checks, now) : null,
   ].filter((line) => line !== null);
 }
 

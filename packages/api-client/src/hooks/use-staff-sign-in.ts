@@ -4,7 +4,7 @@ import {
   signInGrant,
   signInResponse,
   type Acknowledged,
-  type SignInCodeRequest,
+  type SignInCodeInput,
   type SignInGrant,
   type SignInRequest,
   type SignInResponse,
@@ -39,27 +39,39 @@ export function useSignIn() {
 
 /**
  * Step two (`POST /auth/sign-in/code`): the authenticator code, or a recovery code instead. Answers with
- * the access token; the caller stores it as the session.
+ * the access token; the caller stores it as the session. On the phone app it lasts for a wedding's days (D-415).
  *
  *   const { accessToken } = await useSignInCode().mutateAsync({ challenge, code });
  */
 export function useSignInCode() {
   const api = useApiClient();
-  return useMutation<SignInGrant, Error, SignInCodeRequest>({
+  return useMutation<SignInGrant, Error, SignInCodeInput>({
     mutationFn: (body) =>
       api.request("/auth/sign-in/code", {
         method: "POST",
-        body,
+        body: api.held ? { ...body, isOnPhone: true } : body,
         schema: signInGrant,
         anonymous: true,
       }),
   });
 }
 
-/** Ends the current session on the server (`POST /auth/sign-out`), with the session's own token. */
+/** How long the goodbye may take: nobody waits for it, and nothing is held for it. */
+const SIGN_OUT_PATIENCE_MS = 10_000;
+
+/**
+ * Ends a session on the server (`POST /auth/sign-out`) with its own token, which the app has let go of by then: what a
+ * phone keeps goes at once, whether or not AMPM can be reached.
+ *
+ *   useSignOut().mutate({ accessToken });
+ */
 export function useSignOut() {
   const api = useApiClient();
-  return useMutation<Acknowledged, Error, void>({
-    mutationFn: () => api.request("/auth/sign-out", { method: "POST", schema: acknowledged }),
+  return useMutation<Acknowledged, Error, { readonly accessToken: string }>({
+    mutationFn: ({ accessToken }) =>
+      api.request("/auth/sign-out", {
+        ...{ method: "POST", schema: acknowledged, patienceMs: SIGN_OUT_PATIENCE_MS },
+        accessToken,
+      }),
   });
 }

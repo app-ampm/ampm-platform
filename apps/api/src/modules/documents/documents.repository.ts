@@ -141,6 +141,15 @@ export class DocumentsRepository {
     });
   }
 
+  /** The live documents of several owners of one kind, newest first. */
+  listByOwners(ownerType: string, ownerIds: readonly string[]): Promise<DocumentRow[]> {
+    return this.prisma.document.findMany({
+      where: { ownerType, ownerId: { in: [...ownerIds] }, deletedAt: null },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: DOCUMENT_SELECT,
+    });
+  }
+
   /** These live documents, whoever owns them. */
   listById(ids: readonly string[]): Promise<DocumentRow[]> {
     return this.prisma.document.findMany({

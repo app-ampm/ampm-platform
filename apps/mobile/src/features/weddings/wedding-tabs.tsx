@@ -23,6 +23,15 @@ const IN_ORDER: readonly WeddingSection[] = [
   "people",
   "hotels",
   "rooms",
+  "today",
+  "run-of-show",
+  "check-in",
+  "roster",
+  "incidents",
+  "lost-and-found",
+  "production",
+  "readiness",
+  "closing",
 ];
 
 export interface WeddingTabsProps {

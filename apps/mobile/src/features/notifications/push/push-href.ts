@@ -6,11 +6,21 @@ import { audienceOf } from "@/navigation/routes";
 
 import { noticeCopy } from "../notices.format";
 
+const CLOSING = [
+  "wedding.closing.team",
+  "wedding.closed.team",
+  "wedding.reopened.team",
+  "wedding.feedback_given",
+];
+/** What a wedding came to, what may stay open as it closes, that it is over, closed or open again, how it was, and archiving it (D-426 to D-429). */
+const isAboutClosing = (templateKey: string): boolean =>
+  /^(final_account|closing)\./.test(templateKey) || CLOSING.includes(templateKey);
+
 /**
  * The team's pushes are about an enquiry, a lead, a wedding, a request or a task; each opens on its own screen,
  * and what a family says of its budget or a vendor, its payment, a design or an invitation, and a file it sent, on that
  * tab of its wedding; a guest who needs the team opens Guest help, a late reply the guests, and rooms or a pickup that
- * needs a look the rooming board or the travel page. An identity document that was opened opens the history.
+ * needs a look the rooming board or the travel page. A check before a function opens its wedding's checks. An identity document that was opened opens the history.
  */
 function staffHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
@@ -22,6 +32,11 @@ function staffHref({ templateKey, entityType, entityId }: PushData): Href | null
   if (templateKey === "menu.answered") return `/weddings/${entityId}/menus`;
   if (templateKey === "rooms.look_again") return `/guests/rooms?wedding=${entityId}`;
   if (templateKey === "travel.look_again") return `/guests/travel?wedding=${entityId}`;
+  if (templateKey.startsWith("roster.")) return `/weddings/${entityId}/roster`;
+  if (templateKey.startsWith("incidents.")) return `/weddings/${entityId}/incidents`;
+  if (templateKey.startsWith("run_of_show.")) return `/weddings/${entityId}/run-of-show`;
+  if (templateKey.startsWith("readiness.")) return `/weddings/${entityId}/readiness`;
+  if (isAboutClosing(templateKey)) return `/weddings/${entityId}/closing`;
   if (templateKey === "identity.opened") return "/admin/audit";
   if (templateKey.startsWith("rooms.")) return `/weddings/${entityId}/rooms`;
   if (templateKey === "guest.replied_late") return `/guests?wedding=${entityId}`;

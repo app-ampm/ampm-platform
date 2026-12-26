@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { checkingIn, keptUntil, type GuestNights } from "./guest-check-in.js";
 
-const nights = (guestId: string, checkIn: string, checkOut: string): GuestNights => ({
-  guestId,
-  checkIn,
-  checkOut,
-});
+const nights = (
+  guestId: string,
+  checkIn: string,
+  checkOut: string,
+  cameOn: string | null = null,
+): GuestNights => ({ guestId, checkIn, checkOut, cameOn });
 
 describe("who is checking in (permission-matrix §5.10)", () => {
   const asha = nights("asha", "2027-03-01", "2027-03-04");
@@ -20,6 +21,14 @@ describe("who is checking in (permission-matrix §5.10)", () => {
     ["2027-03-04", false],
   ])("on %s is %s, for a room that opens on 1 March", (today, isIn) => {
     expect(checkingIn([asha], today).has("asha")).toBe(isIn);
+  });
+
+  it("ends with the day they were checked in, and never later than without it (D-423)", () => {
+    const came = (day: string) => [nights("asha", "2027-03-01", "2027-03-04", day)];
+    expect(checkingIn(came("2027-03-01"), "2027-03-01").size).toBe(1);
+    expect(checkingIn(came("2027-03-01"), "2027-03-02").size).toBe(0);
+    expect(checkingIn(came("2027-03-02"), "2027-03-02").size).toBe(1);
+    expect(checkingIn(came("2027-03-03"), "2027-03-03").size).toBe(0);
   });
 
   it("is said of each guest, and of each room they move to", () => {

@@ -13,7 +13,10 @@ import { OfflineFrame } from "./offline-frame";
 import { withTeamLook } from "./team-look.fixtures";
 
 let mockPathname = "/portal";
-jest.mock("expo-router", () => ({ usePathname: () => mockPathname }));
+jest.mock("expo-router", () => ({
+  usePathname: () => mockPathname,
+  useRouter: () => ({ push: jest.fn() }),
+}));
 
 /** A page as every screen reads its data: loading, what went wrong, or what it holds. */
 function Page() {
@@ -122,12 +125,4 @@ describe("OfflineFrame", () => {
     });
     expect(screen.queryByTestId("offline-strip")).toBeNull();
   }, 10_000);
-
-  it("leaves the field notes to their own banner, which counts what the phone keeps", async () => {
-    mockPathname = "/field-notes";
-    await open(answering);
-    await screen.findByTestId("note");
-    await setOnline(false);
-    expect(screen.queryByTestId("offline-strip")).toBeNull();
-  });
 });
