@@ -23,6 +23,8 @@ export interface CarFormTarget {
   /** The car to change, or "new"; null while the sheet is closed. */
   readonly target: Car | "new" | null;
   readonly onClose: () => void;
+  /** What a saved car leads to; without it the sheet closes. */
+  readonly onSaved?: (() => void) | undefined;
 }
 
 const NO_ERRORS: CarErrors = {};
@@ -32,7 +34,7 @@ const NO_ERRORS: CarErrors = {};
  *
  *   const form = useCarForm({ projectId, cars, target: "new", onClose });
  */
-export function useCarForm({ projectId, cars, target, onClose }: CarFormTarget) {
+export function useCarForm({ projectId, cars, target, onClose, onSaved }: CarFormTarget) {
   const isOpen = target !== null;
   const opened = useAtOpening(isOpen, { target, cars });
   const car = opened.target === "new" ? null : opened.target;
@@ -40,7 +42,7 @@ export function useCarForm({ projectId, cars, target, onClose }: CarFormTarget) 
   const { draft, patch, showErrors, setShowErrors } = useSheetDraft(isOpen, source, draftFromCar);
   const add = useAddCar(projectId);
   const update = useChangeCar(projectId);
-  const send = useSheetChange(onClose);
+  const send = useSheetChange(onSaved ?? onClose);
   const checks = useBlockedSave(CAR_LABELS, CAR_FIELD_ORDER);
   const errors = checkCar(draft);
   const isPending = add.isPending || update.isPending;

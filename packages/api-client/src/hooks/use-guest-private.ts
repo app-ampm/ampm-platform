@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   guestNeedsWords,
   guestNotesRequest,
@@ -16,6 +16,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { householdsKey, householdsPath, useReadGuestsAgain, weddingGuestsPath } from "./guest-keys";
+import { guestSendingKey } from "./guest-message-keys";
 import { WEDDINGS_PATH } from "./wedding-keys";
 
 /*
@@ -112,10 +113,15 @@ export function useGuestSettings(projectId: string, { enabled = true }: PartOpti
 
 export function useWriteGuestSettings(projectId: string) {
   const api = useApiClient();
+  const queryClient = useQueryClient();
   const readAgain = useReadGuestsAgain(projectId);
   return useMutation<GuestSettings, Error, GuestSettingsInput>({
     mutationFn: (body) =>
       api.request(settingsPath(projectId), { method: "PUT", body, schema: guestSettings }),
-    onSettled: readAgain,
+    onSettled: () => {
+      readAgain();
+      // Without a phone nothing goes out, so what a batch would do is counted again.
+      void queryClient.invalidateQueries({ queryKey: guestSendingKey(projectId) });
+    },
   });
 }

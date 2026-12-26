@@ -199,7 +199,7 @@ describe("Sending an invitation to the guests (e2e)", () => {
       const invitationId = await guests.invitation(projectId);
       const res = await guests.batches(projectId, "post", "", { invitationId, ...ALL });
       expect(res.status).toBe(409);
-      expect(res.body.error.message).toContain("phone number");
+      expect(res.body.error.message).toContain("phone guests can ring");
       const empty = await guests.rsvpWedding("Nobody at all");
       const theirs = await guests.invitation(empty);
       const none = await guests.batches(empty, "post", "", { invitationId: theirs, ...ALL });

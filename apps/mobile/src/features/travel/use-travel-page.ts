@@ -51,11 +51,12 @@ export function useTravelPage(
   const [open, setOpen] = useState<OpenSheets>(NONE);
   const { days, day, setDay } = useShownDay(id, travel.data, cars.data);
   const openCars = (sheet: CarSheet | null): void => setOpen({ travel: null, cars: sheet });
-  /** A pickup for those of a trip; without one, for whoever still waits that day. */
+  /** A pickup for those of a trip; without one, for whoever still waits that day. The first car is asked for first. */
   const addPickup = (trip: Trip | null): void => {
     if (!cars.data || !day) return;
-    if (cars.data.cars.length === 0) return openCars({ sheet: "car", car: null });
-    openCars({ sheet: "ride-form", target: newRide(trip, day, cars.data) });
+    const target = newRide(trip, day, cars.data);
+    if (cars.data.cars.length === 0) return openCars({ sheet: "car", car: null, then: target });
+    openCars({ sheet: "ride-form", target });
   };
   return {
     id,

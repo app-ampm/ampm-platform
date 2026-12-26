@@ -180,6 +180,11 @@ async function removeTestInvitations(
   const ownerId = { in: rows.map(({ id }) => id) };
   await prisma.mediaAsset.deleteMany({ where: { ownerType: "invitation_version", ownerId } });
   await prisma.invitationVersion.deleteMany({ where: { invitation } });
+  // A wedding may be reminded with one of them.
+  await prisma.weddingGuestSettings.updateMany({
+    where: { project },
+    data: { reminderInvitationId: null, reminderHindiInvitationId: null },
+  });
   await prisma.invitation.deleteMany({ where: invitation });
 }
 

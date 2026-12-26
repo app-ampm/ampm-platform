@@ -162,7 +162,7 @@ function checkOf(
   people: number,
   households: readonly ImportHousehold[],
   known: readonly KnownGuest[],
-): Omit<GuestImportCheck, "problems" | "problemCount" | "lookalikes"> {
+): Omit<GuestImportCheck, "problems" | "problemCount" | "lookalikes" | "blankHouseholds"> {
   const guests = households.flatMap((household) => household.guests);
   const names = new Set(known.map(({ household }) => plainName(household)));
   const [largest] = households.toSorted((one, other) => other.guests.length - one.guests.length);
@@ -198,6 +198,7 @@ export function planImport(
   const problems = [...read.problems, ...built.flatMap((one) => one.problems)].toSorted(
     (one, other) => one.line - other.line,
   );
-  const check = { ...checkOf(table.rows.length, households, known), lookalikes };
+  const { blankHouseholds } = read;
+  const check = { ...checkOf(table.rows.length, households, known), lookalikes, blankHouseholds };
   return { households, check: { ...check, problems, problemCount: problems.length } };
 }

@@ -16,6 +16,9 @@ import { useGuestPermissions } from "./use-guest-permissions";
 import { useGuestWeddings } from "./use-guest-weddings";
 import { useShownWedding } from "./use-shown-wedding";
 
+/** Four in a row, as on the board; two where the menu leaves less room than a function's name and its arch need. */
+const CARDS = { columns: { base: 1, md: 2, lg: 4 }, narrowest: 244 } as const;
+
 interface FunctionsProps {
   readonly projectId: string;
   readonly functions: readonly FunctionHeadcount[];
@@ -36,7 +39,7 @@ function Functions({ projectId, functions }: FunctionsProps) {
   }
   return (
     <Stack gap={4.5}>
-      <Grid columns={{ base: 1, md: 2, lg: 4 }}>
+      <Grid {...CARDS}>
         {functions.map((fn) => (
           <FunctionHeadcountCard key={fn.id} projectId={projectId} fn={fn} />
         ))}
@@ -49,7 +52,7 @@ function Functions({ projectId, functions }: FunctionsProps) {
 
 function HeadcountLoading() {
   return (
-    <Grid columns={{ base: 1, md: 2, lg: 4 }} testID="headcount-loading">
+    <Grid {...CARDS} testID="headcount-loading">
       {["one", "two", "three", "four"].map((key) => (
         <Skeleton key={key} className="h-80 w-full rounded-3xl" />
       ))}

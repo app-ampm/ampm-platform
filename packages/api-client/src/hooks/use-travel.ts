@@ -21,7 +21,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorPages, type CursorListOptions } from "./use-cursor-list";
-import { travelKey, WEDDINGS_PATH } from "./wedding-keys";
+import { roomingKey, travelKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * How a wedding's guests come and go home (TW-56, D-386), and who of them is here (D-390). A write moves people between journeys and changes who has not
@@ -141,6 +141,8 @@ function useTravelWrite<Given>(projectId: string, write: (given: Given) => Trave
       // One that is not on screen is dropped, for a form starts from what it is told first.
       queryClient.removeQueries({ queryKey: [...queryKey, "homes"], type: "inactive" });
       void queryClient.invalidateQueries({ queryKey });
+      // The rooming board says who comes before their room starts.
+      void queryClient.invalidateQueries({ queryKey: roomingKey(projectId) });
     },
   });
 }

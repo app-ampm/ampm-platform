@@ -19,7 +19,8 @@ export type CarSheet =
   | { readonly sheet: "ride"; readonly rideId: string }
   | { readonly sheet: "ride-form"; readonly target: RideTarget }
   | { readonly sheet: "ride-off"; readonly own: CarRide }
-  | { readonly sheet: "car"; readonly car: Car | null }
+  /** With `then`, whom the new car was wanted for: their ride's form opens as soon as it is saved. */
+  | { readonly sheet: "car"; readonly car: Car | null; readonly then?: RideTarget }
   | { readonly sheet: "car-off"; readonly car: Car };
 
 interface AskProps<What> {
@@ -96,6 +97,9 @@ export function CarSheets({ projectId, journeys, cars, rights, open, onOpen }: C
   const onClose = (): void => onOpen(null);
   const shared = { projectId, onClose };
   const rideId = open?.sheet === "ride" ? open.rideId : null;
+  const then = open?.sheet === "car" ? open.then : undefined;
+  // A ride needs a car: after the first one is saved, its form waits until the page has read it.
+  const isRide = open?.sheet === "ride-form" && cars.cars.length > 0;
   return (
     <>
       <RideSheet
@@ -108,14 +112,12 @@ export function CarSheets({ projectId, journeys, cars, rights, open, onOpen }: C
         }
         onCallOff={rights.canRemove ? (own) => onOpen({ sheet: "ride-off", own }) : undefined}
       />
-      <RideFormSheet
-        {...{ ...shared, journeys, cars }}
-        target={open?.sheet === "ride-form" ? open.target : null}
-      />
+      <RideFormSheet {...{ ...shared, journeys, cars }} target={isRide ? open.target : null} />
       <CarFormSheet
         {...shared}
         cars={cars.cars}
         target={open?.sheet === "car" ? (open.car ?? "new") : null}
+        onSaved={then && (() => onOpen({ sheet: "ride-form", target: then }))}
         onRemove={rights.canRemove ? (car) => onOpen({ sheet: "car-off", car }) : undefined}
       />
       <RideOffSheet {...shared} what={open?.sheet === "ride-off" ? open.own : null} />

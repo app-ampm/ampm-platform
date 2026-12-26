@@ -8,6 +8,7 @@ import { CallsQueue } from "@/features/guest-calls/calls-queue";
 import { callsTitle } from "@/features/guest-calls/guest-calls.format";
 import { GuestWeddingPick } from "@/features/guests/guest-wedding-pick";
 import { GUESTS_OFF } from "@/features/guests/guests.format";
+import { PhoneNeeded } from "@/features/guests/phone-needed";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "@/features/guests/use-guest-weddings";
 import { useShownWedding } from "@/features/guests/use-shown-wedding";
@@ -92,8 +93,15 @@ function LinksBody({ projectId, view }: BodyProps) {
   }
   if (!projectId) return <Skeleton className="h-96 w-full rounded-3xl" testID="links-loading" />;
   if (view === "calls") return <CallsQueue key={projectId} projectId={projectId} />;
-  if (view === "shared") return <SharedLinks key={projectId} projectId={projectId} />;
-  if (view === "homes") return <HouseholdLinks key={projectId} projectId={projectId} />;
+  if (view === "shared" || view === "homes") {
+    const Links = view === "shared" ? SharedLinks : HouseholdLinks;
+    return (
+      <Stack gap={4.5} key={projectId}>
+        {links.canMake ? <PhoneNeeded projectId={projectId} /> : null}
+        <Links projectId={projectId} />
+      </Stack>
+    );
+  }
   const status = view === "failed" ? "failed" : "by_hand";
   return <MessagesPanel key={`${projectId}-${status}`} projectId={projectId} status={status} />;
 }

@@ -1,10 +1,14 @@
+import type { GuestSettings } from "@ampm/core";
+
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   failure,
+  GUEST_SETTINGS,
   ok,
   renderWithApi,
   TODAY,
+  WEDDING,
   WEDDING_ID,
   weddingSummaryFixture,
   written,
@@ -113,6 +117,28 @@ describe("sending an invitation (TW-41, D-373)", () => {
     expect(screen.getByTestId("batch-send")).toBeDisabled();
     await press("batch-again");
     await waitFor(() => expect(askedAt(api, "/check").at(-1)).toMatchObject({ again: true }));
+  });
+
+  it("lets the phone guests can ring be written there, and counts again once it is", async () => {
+    let settings: GuestSettings = { ...GUEST_SETTINGS, rsvpPhone: null };
+    const api = sendingApi(onIt("RG"), {
+      [`${WEDDING}/guest-settings`]: (init) => {
+        if (init?.method === "PUT") settings = GUEST_SETTINGS;
+        return ok(settings);
+      },
+      [`${BATCHES}/check`]: () =>
+        settings.rsvpPhone ? ok(checkFixture()) : failure("CONFLICT", 409, "Write the phone"),
+    });
+    await open(api);
+    expect(await screen.findByText("Guests have nobody to ring yet")).toBeOnTheScreen();
+    expect(screen.queryByTestId("batch-refusal")).toBeNull();
+    expect(screen.getByTestId("batch-send")).toBeDisabled();
+    await fireEvent.press(screen.getByText("Write the phone"));
+    await fireEvent.changeText(await screen.findByTestId("asking-phone"), "+911234567090");
+    await press("asking-save");
+    expect(await screen.findByTestId("batch-check")).toBeOnTheScreen();
+    expect(screen.queryByTestId("phone-needed")).toBeNull();
+    expect(screen.getByTestId("batch-send")).toBeEnabled();
   });
 
   it("asks whose words the households of both sides read, before it goes", async () => {

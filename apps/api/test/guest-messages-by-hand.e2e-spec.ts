@@ -1,4 +1,4 @@
-import type { GuestHandMessage } from "@ampm/core";
+import type { GuestHandMessage, GuestMessage } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startMessages, todayAt, type MessagesSuite } from "./guest-messages-suite.js";
@@ -53,6 +53,47 @@ describe("Messages sent by hand (e2e)", () => {
       reason: "wrong_number",
     });
     expect((await guests.byHand(projectId, id)).status).toBe(409);
+  });
+
+  it("lists a batch's homes by name, the newest batch first, and goes on past one sent meanwhile", async () => {
+    const { projectId, sen } = await guests.threeHomes("In order");
+    const phone = "+91 98765 00";
+    for (const [name, end] of [
+      ["Verma", "301"],
+      ["Ahuja", "302"],
+      ["Kapoor", "303"],
+    ] as const) {
+      const one = { firstName: "Tara", lastName: name, phone: `${phone}${end}` };
+      await guests.household(projectId, { name: `${name} family`, guests: [one] });
+    }
+    for (const title of ["The first", "The second"]) {
+      const invitationId = await guests.invitation(projectId, { title });
+      await guests.send(projectId, { invitationId, channel: "whatsapp" });
+    }
+    const page = async (cursor: string | null) => {
+      const query = `status=by_hand&limit=3${cursor ? `&cursor=${cursor}` : ""}`;
+      const team = guests.rsvp.subject;
+      const res = await guests.on(team, "get", projectId, `/guest-messages?${query}`);
+      expect(res.status).toBe(200);
+      return res.body.data as { items: GuestMessage[]; nextCursor: string | null };
+    };
+    const names = (items: readonly GuestMessage[]) =>
+      items.map(({ household, invitation }) => `${invitation.title}: ${household.name}`);
+
+    const first = await page(null);
+    expect(names(first.items)).toEqual([
+      "The second: Ahuja family",
+      "The second: Kapoor family",
+      "The second: Rao family",
+    ]);
+    await guests.byHand(projectId, first.nextCursor ?? "", { outcome: "sent" });
+    const second = await page(first.nextCursor);
+    expect(names(second.items)).toEqual([
+      "The second: Verma family",
+      "The first: Ahuja family",
+      "The first: Kapoor family",
+    ]);
+    expect((await page(sen.id)).items).toEqual([]);
   });
 
   it("hands nothing over for a stopped link, and is not for a message the mail server took", async () => {

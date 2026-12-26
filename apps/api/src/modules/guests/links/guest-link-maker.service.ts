@@ -18,7 +18,7 @@ import {
 type Tx = Prisma.TransactionClient;
 
 const NOBODY_TO_RING =
-  "Write the RSVP team’s phone number in the guest settings first. Guests ring it when they need help.";
+  "Write the phone guests can ring first, in “How guests are asked” on the guest list.";
 const WEDDING_OVER = "This wedding’s last day is over";
 
 /** Which link, for whom, and until when; null follows the wedding's last day. */

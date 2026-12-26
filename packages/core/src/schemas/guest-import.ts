@@ -125,6 +125,10 @@ const meaning = ({ field, functionId }: GuestImportPlannedColumn): string =>
 
 const isEachOnce = (values: readonly unknown[]): boolean => new Set(values).size === values.length;
 
+/** Many lists name a household on its first row alone; others leave it blank for somebody who comes on their own. */
+export const guestImportBlankHousehold = z.enum(["own", "above"]);
+export type GuestImportBlankHousehold = z.infer<typeof guestImportBlankHousehold>;
+
 /** How the file is to be read, the same for the check and for adding them: the server keeps none of it. */
 export const guestImportPlan = z
   .object({
@@ -149,6 +153,8 @@ export const guestImportPlan = z
     side: guestSide,
     /** The group of a household the file gives none. */
     tier: optionalText(60).default(null),
+    /** Where somebody is put whose household is blank below one that is not: with the row above, or on their own. */
+    blankHousehold: guestImportBlankHousehold.default("own"),
     /** What everybody in the file is asked to. */
     functionIds: guestFunctionIds.default([]),
     /** What to read in place of what the file says there; empty reads nothing. */
@@ -209,6 +215,8 @@ export const guestImportCheck = z
     withPhone: z.number().int(),
     /** The household with the most people, so one that is really several shows; null when nobody is added. */
     largest: z.object({ name: z.string(), guests: z.number().int() }).strict().nullable(),
+    /** The people whose household is blank below one that is not, whatever the plan says of them. */
+    blankHouseholds: z.number().int(),
     /** The households whose name is on the list already; they come in as households of their own. */
     householdsNamedAlike: z.number().int(),
     problems: z.array(guestImportProblem),

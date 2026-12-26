@@ -4,7 +4,7 @@ import { Panel } from "@/components/panel";
 
 import { FunctionPicks } from "./function-picks";
 import { isMatched } from "./guest-import-form";
-import { SIDE_OPTIONS } from "./guests.format";
+import { peopleWords, SIDE_OPTIONS } from "./guests.format";
 import { NONE } from "./household-form";
 import type { OpenImportForm } from "./use-guest-import-form";
 
@@ -14,6 +14,32 @@ interface PartProps {
 
 const unlessSaid = (isSaid: boolean): string | undefined =>
   isSaid ? "For those the file doesn’t say it of." : undefined;
+
+const BLANK_OPTIONS = [
+  { value: "above", label: "With the household above them" },
+  { value: "own", label: "On their own" },
+] as const;
+
+/** Asked only of a file with a household here and there: its first person's row alone may name it. */
+function BlankHouseholds({ form }: PartProps) {
+  const { draft, setDraft, errors, fieldRef, check } = form;
+  const count = check.data?.blankHouseholds ?? 0;
+  if (count === 0) return null;
+  return (
+    <Select
+      label="Where no household is written"
+      value={draft.blankHousehold}
+      options={BLANK_OPTIONS}
+      onChange={(blankHousehold) => setDraft({ ...draft, blankHousehold })}
+      placeholder="Choose where they belong"
+      helpText={`${peopleWords(count)} in this file`}
+      errorText={errors.blanks}
+      required
+      ref={fieldRef("blanks")}
+      testID="guest-import-blanks"
+    />
+  );
+}
 
 function SideAndGroup({ form }: PartProps) {
   const { draft, setDraft, errors, fieldRef, opened } = form;
@@ -64,7 +90,8 @@ function AskThemAll({ form }: PartProps) {
 }
 
 /**
- * What is said of everybody in the file at once: whose guests they are, their group, and what they are asked to. Where
+ * What is said of everybody in the file at once: whose guests they are, their group, what they are asked to, and what a
+ * household left blank means. Where
  * a column says it of a guest, that stands.
  *
  *   <ImportEveryonePanel form={form} />
@@ -73,6 +100,7 @@ export function ImportEveryonePanel({ form }: PartProps) {
   return (
     <Panel title="All of them" testID="guest-import-everyone">
       <Stack gap={4}>
+        <BlankHouseholds form={form} />
         <SideAndGroup form={form} />
         <AskThemAll form={form} />
       </Stack>

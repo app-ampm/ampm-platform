@@ -166,7 +166,7 @@ Table: `identity_documents`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| 8a | The whole journey walked on phone, tablet and web with a sample wedding, and its faults fixed. | Flows 7 and 8 |
+| 8a, built | The whole journey walked on phone, tablet and web with a sample wedding, and its faults fixed. The same journey is a test of ten steps, `apps/api/test/guest-journey.e2e-spec.ts`. (D-396) | Flows 7 and 8 |
 | 8b | Gate G3 on a copy of its own: the test pack and 1,500 replies in an hour. | AC-34.2, the G3 pack, scenario 11 |
 
 **Not in Phase 3:** hotel check-in and check-out, check-in at the door of a function, working without a signal, departures, and lost and found. They are Phase 4. The arrivals and find-a-guest screens come without their check-in buttons until then.

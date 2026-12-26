@@ -35,6 +35,7 @@ describe("the columns", () => {
       ],
       side: "both",
       tier: null,
+      blankHousehold: "own",
       functionIds: [],
       fixes: [],
       addAnyway: [],

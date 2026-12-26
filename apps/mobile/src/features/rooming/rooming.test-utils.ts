@@ -108,6 +108,7 @@ export const boardFixture = (overrides: Partial<WeddingRooming> = {}): WeddingRo
     { categoryId: HERITAGE_ID, checkIn: "2027-02-11", checkOut: "2027-02-15", rooms: 35 },
   ],
   rooms: [FULL, EMPTY, STEP_FREE, KEPT, LEFT, GARDEN],
+  daysWithoutRoom: [],
   ...overrides,
 });
 

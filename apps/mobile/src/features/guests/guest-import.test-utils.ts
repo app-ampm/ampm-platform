@@ -67,6 +67,7 @@ export const checkFixture = (overrides: Partial<GuestImportCheck> = {}): GuestIm
   leftOut: 0,
   withPhone: 151,
   largest: { name: "Sethi", guests: 6 },
+  blankHouseholds: 0,
   householdsNamedAlike: 0,
   problems: [],
   problemCount: 0,

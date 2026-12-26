@@ -19,6 +19,7 @@ import {
   boardFixture,
   FULL,
   LATA,
+  MEERA,
   ROHAN,
   roomingApi,
   teamMe,
@@ -64,6 +65,17 @@ describe("the rooming board (TW-55, D-383)", () => {
     await fireEvent.press(screen.getByText("Garden wing"));
     expect(screen.getByText("No number")).toBeOnTheScreen();
     expect(screen.queryByText("211")).toBeNull();
+  });
+
+  it("says who comes before their room starts, and opens it", async () => {
+    const day = { roomId: FULL.id, end: "comes_before", day: "2027-02-10" } as const;
+    const daysWithoutRoom = [ROHAN, MEERA].map(({ guestId }) => ({ ...day, guestId }));
+    await show(roomingApi(teamMe("RG"), { board: boardFixture({ daysWithoutRoom }) }));
+    expect(await screen.findByText("2 guests have a night without a room")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("See who"));
+    await fireEvent.press(await screen.findByTestId(`without-room-${FULL.id}`));
+    const said = "Rohan and Meera: they come on Wed 10 Feb, room 211 starts on Thu 11 Feb.";
+    expect(await screen.findByText(said)).toBeOnTheScreen();
   });
 
   it("shows one half at a time on a phone", async () => {

@@ -11,6 +11,9 @@ export interface PickedFile {
   readonly name: string;
 }
 
+/** Whether files can be picked here: in a browser, and not yet in a phone app. */
+export const CAN_PICK_FILES: boolean = false;
+
 /**
  * Pick one file to upload, constrained to `accept` (a file-input accept string such as "image/*",
  * "video/*" or "application/pdf,image/jpeg"). The web override (`pick-file.web.ts`) opens a file input;

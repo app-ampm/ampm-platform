@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { uuidv7, type RsvpAddedGuest, type RsvpGuestReply } from "@ampm/core";
+import type { RsvpAddedGuest, RsvpGuestReply } from "@ampm/core";
 
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { GuestPrivateRepository } from "../guest-private.repository.js";
+import { momentsApart } from "../moments-apart.js";
 import { answersOf, bothNeeds, type BroughtGuest } from "./rsvp-reply.js";
 import type { GuestAtWork } from "./rsvp-sessions.service.js";
 
@@ -82,7 +83,8 @@ export class RsvpReplyRepository {
     at: Date,
     tx: Tx,
   ): Promise<BroughtGuest[]> {
-    const people = added.map((guest) => ({ id: uuidv7(), ...guest }));
+    const next = momentsApart();
+    const people = added.map((guest) => ({ ...guest, ...next() }));
     if (people.length === 0) return [];
     await tx.guest.createMany({
       data: people.map(({ answers: _answers, ...guest }) => ({

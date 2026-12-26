@@ -25,6 +25,8 @@ export interface RoomSheetProps {
   readonly room: RoomOnBoard | null;
   readonly hotelName: string | undefined;
   readonly rights: RoomingPermissions;
+  /** Who of it comes before it starts, or goes home after it ends, a sentence each. */
+  readonly withoutRoom?: readonly string[] | undefined;
   readonly onClose: () => void;
   readonly onEdit: (room: RoomOnBoard) => void;
   readonly onMove: (room: RoomOnBoard, person: RoomPerson) => void;
@@ -186,7 +188,8 @@ function Actions(props: ActionsProps) {
  *   <RoomSheet projectId={projectId} room={room} rights={rights} onClose={close} {...opens} />
  */
 export function RoomSheet(props: RoomSheetProps) {
-  const { projectId, hotelName, rights, onClose, onEdit, onMove, onTakeOff } = props;
+  const { projectId, hotelName, rights, withoutRoom = [], onClose } = props;
+  const { onEdit, onMove, onTakeOff } = props;
   const room = useLast(props.room);
   const { takeOut, confirm, isPending } = useRoomChanges(projectId);
   if (!room) return null;
@@ -212,6 +215,9 @@ export function RoomSheet(props: RoomSheetProps) {
       <Stack gap={4}>
         {isGivenOut(room) ? <StatusChip {...roomStatus(room)} className="self-start" /> : null}
         {fault ? <Text weight="bold">{fault}</Text> : null}
+        {withoutRoom.map((line) => (
+          <Text key={line}>{line}</Text>
+        ))}
         <People {...{ room, canChange, onMove }} onTakeOut={(person) => takeOut(room, [person])} />
         <FactRows items={factsOf(room, hotelName)} />
       </Stack>

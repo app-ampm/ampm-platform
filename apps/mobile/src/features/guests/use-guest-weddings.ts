@@ -1,15 +1,16 @@
 import { useMemo } from "react";
 
 import { useWeddings } from "@ampm/api-client";
-import type { WeddingProjectSummary } from "@ampm/core";
+import { indiaDay, type WeddingProjectSummary } from "@ampm/core";
 
 import { useGuestPermissions } from "./use-guest-permissions";
+import { weddingsInOrder } from "./weddings-in-order";
 
 /** As many as one page of the list holds: far more than AMPM plans at a time. */
 const PAGE = { limit: 100 } as const;
 
 export interface GuestWeddings {
-  /** Those the person is on that are under way: the ones still to come first, the soonest first. */
+  /** Those the person is on that are under way: the next one first, and those that are over last. */
   readonly items: readonly WeddingProjectSummary[];
   readonly isPending: boolean;
   /** The name of one of them; undefined for a wedding that is not among them. */
@@ -21,7 +22,7 @@ export interface GuestWeddings {
  * read them.
  *
  *   const weddings = useGuestWeddings();
- *   weddings.items[0]; // the soonest, where the list opens
+ *   weddings.items[0]; // the next one, where the list opens
  */
 export function useGuestWeddings(options: { readonly enabled?: boolean } = {}): GuestWeddings {
   const { canOpen } = useGuestPermissions();
@@ -29,7 +30,7 @@ export function useGuestWeddings(options: { readonly enabled?: boolean } = {}): 
   const comingUp = useWeddings({ view: "coming_up", ...PAGE }, { enabled });
   const closing = useWeddings({ view: "closing", ...PAGE }, { enabled });
   const items = useMemo(
-    () => [...comingUp.items, ...closing.items],
+    () => weddingsInOrder([...comingUp.items, ...closing.items], indiaDay(new Date())),
     [comingUp.items, closing.items],
   );
   return {

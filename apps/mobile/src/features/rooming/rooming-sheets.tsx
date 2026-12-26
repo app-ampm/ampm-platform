@@ -3,6 +3,7 @@ import { ConfirmSheet } from "@ampm/ui";
 
 import { useLast } from "@/features/weddings/use-last";
 
+import { guestsWithoutRoom, linesOfRoom } from "./days-without-room";
 import { PlaceSheet, type Placing } from "./place-sheet";
 import { RoomingListsSheet } from "./rooming-lists-sheet";
 import { RoomFormSheet } from "./room-form-sheet";
@@ -10,6 +11,7 @@ import { RoomSheet } from "./room-sheet";
 import { inWords } from "./rooming.format";
 import { takeOffWords, useRoomChanges } from "./use-room-changes";
 import type { RoomingPermissions } from "./use-rooming-permissions";
+import { WithoutRoomSheet } from "./without-room-sheet";
 
 /** Which sheet is open, and on what: one at a time. */
 export type RoomingSheet =
@@ -17,6 +19,7 @@ export type RoomingSheet =
   | { readonly sheet: "form"; readonly target: RoomOnBoard | "new" }
   | { readonly sheet: "place"; readonly placing: Placing }
   | { readonly sheet: "take-off"; readonly room: RoomOnBoard }
+  | { readonly sheet: "without-room" }
   | { readonly sheet: "lists" };
 
 interface TakeOffProps {
@@ -65,6 +68,7 @@ function OpenedRoom({ projectId, board, rights, open, onOpen }: RoomingSheetsPro
       room={room}
       hotelName={board.hotels.length > 1 ? hotel?.name : undefined}
       rights={rights}
+      withoutRoom={linesOfRoom(guestsWithoutRoom(board), opened ?? "")}
       onClose={() => onOpen(null)}
       onEdit={(target) => onOpen({ sheet: "form", target })}
       onMove={(from, person) => onOpen({ sheet: "place", placing: { from, person } })}
@@ -84,6 +88,12 @@ export function RoomingSheets(props: RoomingSheetsProps) {
   return (
     <>
       <OpenedRoom {...props} />
+      <WithoutRoomSheet
+        groups={guestsWithoutRoom(board)}
+        isOpen={open?.sheet === "without-room"}
+        onRoom={(roomId) => onOpen({ sheet: "room", roomId })}
+        onClose={close}
+      />
       {wedding ? (
         <RoomFormSheet
           wedding={wedding}

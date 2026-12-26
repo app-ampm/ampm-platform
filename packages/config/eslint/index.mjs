@@ -51,6 +51,24 @@ export const answerLikeHintSelectors = [
   },
 ];
 
+// Hermes, the engine of both phone apps, has none of these (asked of it on 26 December 2026, SDK 58). A browser
+// and Node do, so the type check and every test pass, and the page crashes on a phone alone (D-396).
+export const phoneEngineSelectors = [
+  {
+    selector: "MemberExpression[property.name='toSorted']",
+    message: "The phone apps' engine has no toSorted: copy and sort, [...list].sort(…).",
+  },
+  {
+    selector: "MemberExpression[object.name='Array'][property.name='fromAsync']",
+    message: "The phone apps' engine has no Array.fromAsync: collect with a loop.",
+  },
+  {
+    selector:
+      "MemberExpression[object.name='Intl'][property.name=/^(PluralRules|ListFormat|RelativeTimeFormat|DisplayNames|Segmenter)$/]",
+    message: "The phone apps' engine has no such Intl part: use the words in packages/core.",
+  },
+];
+
 const CODE = ["apps/**/*.{ts,tsx,js,mjs,cjs}", "packages/**/*.{ts,tsx,js,mjs,cjs}"];
 
 export const ampm = defineConfig([
@@ -137,6 +155,22 @@ export const ampm = defineConfig([
       "**/*.config.*.{js,cjs,mjs,ts}",
     ],
     rules: { "import-x/no-default-export": "off" },
+  },
+  {
+    // What a phone runs: the app itself and the packages it carries.
+    files: [
+      "apps/mobile/src/**/*.{ts,tsx}",
+      "packages/{core,policy,ui,api-client}/src/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        hexColourSelector,
+        ...arbitraryValueSelectors,
+        ...answerLikeHintSelectors,
+        ...phoneEngineSelectors,
+      ],
+    },
   },
   {
     // The tokens package is where colours are written down, and its generator talks on stdout.

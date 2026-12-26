@@ -3,6 +3,7 @@ import {
   type DietaryPreference,
   type GuestAgeBand,
   type GuestFunction,
+  type GuestImportBlankHousehold,
   type GuestImportField,
   type GuestImportPlan,
   type GuestImportPlannedColumn,
@@ -71,6 +72,8 @@ export interface ReadRows {
   /** Everybody who has a name. */
   readonly rows: readonly ImportRow[];
   readonly problems: readonly GuestImportProblem[];
+  /** How many of them have a blank household below one that is not. */
+  readonly blankHouseholds: number;
 }
 
 const NO_NAME = "There is no name here. Write one.";
@@ -215,10 +218,26 @@ const inOrder = (columns: readonly GuestImportPlannedColumn[]): GuestImportPlann
 
 const placeKey = (line: number, column: number): string => `${line}:${column}`;
 
+const isNamed = ({ guest }: ImportRow): boolean => guest.firstName !== "";
+
+/** Puts whoever has a blank household in that of the row above, if they are to be; answers how many there are. */
+function lookAbove(rows: readonly ImportRow[], blank: GuestImportBlankHousehold): number {
+  let above: string | null = null;
+  let count = 0;
+  for (const row of rows) {
+    if (row.household !== null) above = row.household;
+    else if (above !== null) {
+      if (isNamed(row)) count += 1;
+      if (blank === "above") row.household = above;
+    }
+  }
+  return count;
+}
+
 /** What each row says, with the team's own words in place of the file's where they put something right. */
 export function readRows(
   { rows }: FileTable,
-  plan: Pick<GuestImportPlan, "columns" | "fixes" | "functionIds">,
+  plan: Pick<GuestImportPlan, "columns" | "fixes" | "functionIds" | "blankHousehold">,
   offers: ImportOffers,
 ): ReadRows {
   const columns = inOrder(plan.columns);
@@ -235,7 +254,7 @@ export function readRows(
     if (name === null && !faults.some(({ column }) => column === nameColumn)) {
       faults.unshift({ column: nameColumn, text: "", message: NO_NAME });
     }
-    const isNameless = row.guest.firstName === "";
+    const isNameless = !isNamed(row);
     const problems = faults.map((fault) => ({
       line: from.line,
       name,
@@ -245,8 +264,11 @@ export function readRows(
     return { row, problems };
   };
   const all = rows.map(read);
+  const said = all.map(({ row }) => row);
   return {
-    rows: all.flatMap(({ row }) => (row.guest.firstName === "" ? [] : [row])),
+    // The row a household is named on may have no guest of its own.
+    blankHouseholds: lookAbove(said, plan.blankHousehold),
+    rows: said.filter(isNamed),
     problems: all.flatMap(({ problems }) => problems),
   };
 }

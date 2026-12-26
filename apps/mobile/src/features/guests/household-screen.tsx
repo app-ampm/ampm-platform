@@ -81,7 +81,7 @@ function HouseholdParts({ household }: PageProps) {
   const { canEdit, needs } = useGuestPermissions();
   const options = useHouseholdOptions(household.projectId, { enabled: canEdit });
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start">
+    <Columns ratios={[1.75, 1]} at="xl" gap={4.5} align="start">
       <Stack key="people" gap={4.5}>
         <HouseholdPeople household={household} functions={options.data?.functions ?? []} />
         {needs.canRead ? (

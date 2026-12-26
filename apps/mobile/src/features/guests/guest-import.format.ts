@@ -10,6 +10,7 @@ import type {
 import type { Href } from "expo-router";
 
 import {
+  asksOfBlanks,
   heldBack,
   LEAVE_OUT,
   type ColumnChoice,
@@ -135,8 +136,17 @@ function phonesLine({ guests, withPhone }: GuestImportCheck): LookLine {
   };
 }
 
-function householdsLine(check: GuestImportCheck, isGrouped: boolean): LookLine {
-  const { households, largest } = check;
+function householdsLine(check: GuestImportCheck, draft: ImportDraft): LookLine {
+  const { households, largest, blankHouseholds } = check;
+  const isGrouped = isMatched(draft, "household");
+  if (asksOfBlanks(draft, check)) {
+    return {
+      key: "households",
+      isSettled: false,
+      title: `${are(blankHouseholds, "person has", "people have")} no household written`,
+      detail: "Say where they belong, under “All of them”.",
+    };
+  }
   return {
     key: "households",
     isSettled: isGrouped,
@@ -168,7 +178,7 @@ export function lookLines(
   const lines: (LookLine | null)[] = [
     namesLine(people, check),
     // With everybody held back there is nobody to count yet.
-    check.guests === 0 ? null : householdsLine(check, isMatched(draft, "household")),
+    check.guests === 0 ? null : householdsLine(check, draft),
     check.guests === 0 ? null : phonesLine(check),
     problemCount === 0
       ? null
