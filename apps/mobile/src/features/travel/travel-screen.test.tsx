@@ -1,5 +1,6 @@
 import type { StaffRoleCode } from "@ampm/core";
 
+import { everyAnswer } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -54,7 +55,7 @@ describe("how the guests come and go home (TW-56, D-386)", () => {
     await show(travelApi(teamMe("RG")));
     expect(await flight()).toBeOnTheScreen();
     expect(
-      screen.getByText("Ananya & Kabir. 4 guests have said how they come. 5 have not."),
+      await screen.findByText("Ananya & Kabir. 4 guests have said how they come. 5 have not."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Arriving Friday 12 February")).toBeOnTheScreen();
     expect(screen.getByText("3 people, 2 households")).toBeOnTheScreen();
@@ -231,9 +232,11 @@ describe("writing down how a family comes", () => {
 
 describe("whose page it is", () => {
   const offered = async (role: StaffRoleCode) => {
-    await show(travelApi(teamMe(role)));
+    const page = <TravelScreen weddingId={WEDDING_ID} />;
+    const client = await renderWithApi(page, travelApi(teamMe(role)).fetch);
     await fireEvent.press(await flight());
     await screen.findByTestId("trip-sheet");
+    await everyAnswer(client);
     return {
       canChange: screen.queryByTestId(`trip-change-${RAOS.id}`) !== null,
       seesUntold: screen.queryByTestId("untold") !== null,

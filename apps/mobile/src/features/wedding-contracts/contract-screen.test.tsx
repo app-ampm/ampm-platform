@@ -4,7 +4,7 @@ import type { MeResponse, WeddingContract } from "@ampm/core";
 import { pickFile } from "@ampm/ui";
 import type * as UiModule from "@ampm/ui";
 
-import { failure } from "../../test/api";
+import { everyAnswer, failure } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HALL } from "../wedding-budget/wedding-budget.test-utils";
@@ -146,7 +146,7 @@ describe("what may be done about it (permission-matrix §5.7 and §7)", () => {
     const client = await renderWithApi(pageOf(contract), contractsApi(me, answers).fetch);
     // Who is reading decides them: nothing may still be on its way, and then the page is drawn from it.
     await screen.findByTestId("contract-status");
-    await waitFor(() => expect(client.isFetching()).toBe(0));
+    await everyAnswer(client);
     await waitFor(() => expect(buttons()).toEqual(may));
     expect(screen.queryByTestId("contract-file-attach") !== null).toBe(may.length > 0);
   });

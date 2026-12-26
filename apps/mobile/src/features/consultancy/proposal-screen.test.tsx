@@ -170,7 +170,7 @@ describe("ProposalScreen (CP-10)", () => {
     await fireEvent.changeText(await screen.findByTestId("proposal-comment-field"), "And parking?");
     mockWindow.width = 844;
     // Any change to the page reads the window again, and the comments move to the left column.
-    await fireEvent.press(screen.getByTestId("proposal-decline"));
+    await fireEvent.press(await screen.findByTestId("proposal-decline"));
     expect(screen.getByTestId("proposal-comment-field")).toHaveDisplayValue("And parking?");
   });
 

@@ -78,7 +78,7 @@ describe("one request, for the team (TW-42, D-321)", () => {
       const facts = within(screen.getByTestId("request-facts"));
       expect(facts.getByText("The hotel")).toBeOnTheScreen();
       expect(facts.getByText("Priya Manager")).toBeOnTheScreen();
-      expect(facts.getByTestId("request-open-wedding")).toBeOnTheScreen();
+      expect(await facts.findByTestId("request-open-wedding")).toBeOnTheScreen();
       const notes = within(screen.getByTestId("request-notes"));
       expect(await notes.findByText(NOTE.body)).toBeOnTheScreen();
       expect(notes.getByText("Zoya Creative, yesterday")).toBeOnTheScreen();

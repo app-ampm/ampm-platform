@@ -4,7 +4,7 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { ApiProvider } from "@ampm/api-client";
 import type { ErrorDetail } from "@ampm/core";
 
-import { renderWithProviders } from "./render";
+import { act, renderWithProviders, waitFor } from "./render";
 
 /*
  * The API side of the screen tests, shared by every feature: the QueryClient, the render under an
@@ -63,6 +63,20 @@ export async function renderWithApi(
     </ApiProvider>,
   );
   return queryClient;
+}
+
+/**
+ * Waits until every answer asked for has come, for a test about what is not there: a page that reads several things
+ * shows the first of them before it knows the rest.
+ *
+ *   await everyAnswer(await renderWithApi(<TravelScreen />, api.fetch));
+ */
+export async function everyAnswer(queryClient: QueryClient): Promise<void> {
+  do {
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    // An answer reaches the page a moment after the cache has it, and can make the page ask for more.
+    await act(() => new Promise<void>((done) => setTimeout(done, 0)));
+  } while (queryClient.isFetching() > 0);
 }
 
 /** An API that never answers, for a test about what stands round the pages and reads who is signed in. */

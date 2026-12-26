@@ -29,7 +29,7 @@ const show = async (role: StaffRoleCode, api: WeddingsApi = arrivalsApi(teamMe(r
   return api;
 };
 const row = (journey: { readonly id: string }) => screen.findByTestId(`arrival-${journey.id}`);
-const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
+const press = async (name: string) => fireEvent.press(await screen.findByRole("button", { name }));
 /** Every household on the list, top to bottom. */
 const order = () =>
   screen
@@ -46,10 +46,12 @@ beforeEach(() => {
 describe("the day the guests come (TW-56, D-390)", () => {
   it("has who comes with their time, their room and their car", async () => {
     await show("HL");
-    expect(await row(RAO_FLIGHT)).toHaveProp(
-      "accessibilityLabel",
-      expect.stringContaining("6E 2131 from Mumbai. Room 214; Lake Suite, no number yet, Van 1"),
-    );
+    // The rooms and the cars are read by themselves, and come a moment after the row.
+    expect(
+      await screen.findByLabelText(
+        /6E 2131 from Mumbai\. Room 214; Lake Suite, no number yet, Van 1/,
+      ),
+    ).toBe(await row(RAO_FLIGHT));
     expect(
       screen.getByText("Ananya & Kabir. Nobody is here yet. 4 are still to come."),
     ).toBeOnTheScreen();
@@ -89,8 +91,8 @@ describe("the day the guests come (TW-56, D-390)", () => {
     const api = await show("HL");
     await fireEvent.press(await row(RAO_FLIGHT));
     const sheet = await screen.findByTestId("arrival-sheet");
-    expect(within(sheet).getByText("Sunita Rao")).toBeOnTheScreen();
-    expect(within(sheet).getByRole("button", { name: "Call Mahesh" })).toBeOnTheScreen();
+    expect(await within(sheet).findByText("Sunita Rao")).toBeOnTheScreen();
+    expect(await within(sheet).findByRole("button", { name: "Call Mahesh" })).toBeOnTheScreen();
     expect(within(sheet).getByText("Lake Suite, no number yet")).toBeOnTheScreen();
     await press("It comes at another time");
     expect(await screen.findByText(/^It was to come at 10:40\. .*3 people, 2 house/)).toBeVisible();

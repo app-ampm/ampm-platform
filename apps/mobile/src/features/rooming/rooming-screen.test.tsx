@@ -1,5 +1,6 @@
 import type { StaffRoleCode } from "@ampm/core";
 
+import { everyAnswer } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -55,7 +56,9 @@ describe("the rooming board (TW-55, D-383)", () => {
     expect(full.getByText("2 of 3")).toBeOnTheScreen();
     expect(full.getByText("Rohan, Meera and Ved")).toBeOnTheScreen();
     expect(
-      screen.getByText("Ananya & Kabir. 3 of 47 rooms given out. 5 guests have no room yet."),
+      await screen.findByText(
+        "Ananya & Kabir. 3 of 47 rooms given out. 5 guests have no room yet.",
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByText("Rao family, 4")).toBeOnTheScreen();
     expect(screen.getByText("The ground floor, please")).toBeOnTheScreen();
@@ -118,9 +121,11 @@ describe("whose board it is", () => {
   /** What a role is offered on the board, and in a room that is given out. */
   const offered = async (role: StaffRoleCode) => {
     const board = boardFixture({ rooms: [{ ...FULL, status: "proposed" }] });
-    const api = await show(roomingApi(teamMe(role), { board }));
+    const api = roomingApi(teamMe(role), { board });
+    const client = await renderWithApi(<RoomingScreen weddingId={WEDDING_ID} />, api.fetch);
     await fireEvent.press(await roomsAre());
     await screen.findByTestId("room-sheet");
+    await everyAnswer(client);
     const has = (testID: string) => screen.queryByTestId(testID) !== null;
     return {
       add: has("rooming-add"),
@@ -180,6 +185,6 @@ describe("whose board it is", () => {
       }),
     );
     expect(await roomsAre()).toBeOnTheScreen();
-    expect(screen.getByText("Ananya & Kabir. 3 of 47 rooms given out.")).toBeOnTheScreen();
+    expect(await screen.findByText("Ananya & Kabir. 3 of 47 rooms given out.")).toBeOnTheScreen();
   });
 });

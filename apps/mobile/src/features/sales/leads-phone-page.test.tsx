@@ -78,5 +78,5 @@ it("has who looks after them and picking behind the filters", async () => {
   expect(screen.getByTestId("leads-filter-owner")).toBeOnTheScreen();
   expect(screen.queryByTestId("leads-closed-filter")).toBeNull();
   await fireEvent.press(await screen.findByRole("button", { name: "Pick several leads" }));
-  expect(screen.getByTestId("leads-list")).toBeOnTheScreen();
+  expect(await screen.findByTestId("leads-list")).toBeOnTheScreen();
 });

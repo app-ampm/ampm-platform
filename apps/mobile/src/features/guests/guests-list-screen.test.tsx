@@ -216,6 +216,7 @@ describe("many guests at once (AC-23.3)", () => {
       ok({ changed: 0 }),
     ];
     await show(guestsApi(guestsMe(["RG"]), { [functions]: () => answers.shift() ?? ok({}) }));
+    await screen.findByTestId("guests-table");
     await press("guests-pick");
     await press("guests-bulk-shown");
     await askThemToSangeet();

@@ -2,7 +2,7 @@ import type { MeResponse, VendorWorkSummary } from "@ampm/core";
 
 import { setToday } from "../../test/clock";
 import { InNewLook } from "../../test/new-look";
-import { fireEvent, screen, within } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { papersToLookAt } from "./vendor-papers";
 import { VendorsListScreen } from "./vendors-list-screen";
 import {
@@ -157,7 +157,8 @@ describe("on a phone", () => {
   });
 
   it("still lists them when what they do for AMPM could not be read", async () => {
-    await open(weddingsMe(["VC"]), { [WORK]: () => failure("internal", 500) });
+    const api = await open(weddingsMe(["VC"]), { [WORK]: () => failure("internal", 500) });
+    await waitFor(() => expect(api.sent.some(({ path }) => path === WORK)).toBe(true));
     expect(await screen.findByTestId(`vendor-row-${FRAMES_ID}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("vendors-papers")).toBeNull();
   });

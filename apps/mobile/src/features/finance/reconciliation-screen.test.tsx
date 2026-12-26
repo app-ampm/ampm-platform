@@ -114,7 +114,9 @@ describe("ReconciliationScreen (TW-80, D-239)", () => {
     const api = fakeReconciliationApi(["FA"]);
     await renderWithApi(<ReconciliationScreen />, api.fetch);
     expect(await screen.findByText("Kapoor wedding")).toBeOnTheScreen();
-    expect(screen.getByTestId("recon-matched")).toHaveTextContent(/^13 of 14 payments matched/);
+    expect(await screen.findByTestId("recon-matched")).toHaveTextContent(
+      /^13 of 14 payments matched/,
+    );
     expect(
       within(screen.getByTestId(`recon-item-${ITEM_ID}`)).getByText("Doesn’t match"),
     ).toBeOnTheScreen();
@@ -171,7 +173,7 @@ describe("the bank check in the team's new look (D-363)", () => {
     expect(table.getByText("₹4,500")).toBeOnTheScreen();
     expect(table.getByText("₹4,999, paid")).toBeOnTheScreen();
     expect(screen.getByText("Only the team sees this")).toBeOnTheScreen();
-    const wrong = within(screen.getByTestId("recon-open-differs"));
+    const wrong = within(await screen.findByTestId("recon-open-differs"));
     expect(wrong.getByText("1")).toBeOnTheScreen();
     await fireEvent.press(table.getByRole("button", { name: /^Doesn’t match: Kapoor wedding/ }));
     expect(await screen.findByTestId("recon-note")).toBeOnTheScreen();

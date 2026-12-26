@@ -1,5 +1,6 @@
 import type { StaffRoleCode, WeddingCars } from "@ampm/core";
 
+import { everyAnswer } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -65,8 +66,9 @@ async function show({ role = "HL", cars = carsFixture(), answer }: Shown = {}) {
       [`${RIDES}/${RAO_RIDE.id}`]: saved,
     },
   });
-  await renderWithApi(<TravelScreen weddingId={WEDDING_ID} />, api.fetch);
+  const client = await renderWithApi(<TravelScreen weddingId={WEDDING_ID} />, api.fetch);
   await screen.findByTestId("cars");
+  await everyAnswer(client);
   return api;
 }
 

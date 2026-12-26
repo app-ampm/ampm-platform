@@ -1,4 +1,10 @@
-import { render, type RenderOptions } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  type RenderOptions,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 import type { ReactElement, ReactNode } from "react";
 
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
@@ -19,6 +25,16 @@ function Providers({ children }: { children: ReactNode }) {
  */
 export function renderWithProviders(ui: ReactElement, options?: RenderOptions) {
   return render(ui, { wrapper: Providers, ...options });
+}
+
+/**
+ * Presses what may only be read at first: a row can be on the page before the answer that says it may be pressed.
+ *
+ *   await pressWhenReady("room-edit");
+ */
+export async function pressWhenReady(testID: string): Promise<void> {
+  await waitFor(() => expect(screen.getByTestId(testID)).toBeEnabled());
+  await fireEvent.press(screen.getByTestId(testID));
 }
 
 export * from "@testing-library/react-native";

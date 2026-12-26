@@ -1,5 +1,5 @@
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { fireEvent, pressWhenReady as press, screen, waitFor, within } from "../../test/render";
 import {
   failure,
   ok,
@@ -44,7 +44,6 @@ const show = async (api: WeddingsApi) => {
   return api;
 };
 const roomsAre = () => screen.findByTestId(`room-${FULL.id}`);
-const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const type = async (testID: string, text: string) =>
   fireEvent.changeText(await screen.findByTestId(testID), text);
 const choose = async (testID: string, name: string | RegExp) => {
@@ -189,6 +188,8 @@ describe("a room that is opened", () => {
       body: { guestIds: [ROHAN.guestId], isMove: true },
     };
     await waitForSent(api, moved);
+    // The sheet covers the board until the move has its answer.
+    await waitFor(() => expect(screen.queryByText("Move Rohan Kapoor")).toBeNull());
     await fireEvent.press(await roomsAre());
     await press(`room-take-out-${MEERA.guestId}`);
     await waitForSent(api, moved, {
@@ -301,7 +302,7 @@ describe("rooms on the board", () => {
     );
     expect(await screen.findByTestId("rooming-none")).toBeOnTheScreen();
     expect(screen.queryByTestId("rooming-add")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Add rooms" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Add rooms" }));
     expect(await screen.findByTestId("room-form-sheet")).toBeOnTheScreen();
     view.clear();
   });
