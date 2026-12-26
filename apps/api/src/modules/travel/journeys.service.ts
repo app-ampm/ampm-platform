@@ -12,6 +12,7 @@ import {
   type TravelDirection,
 } from "@ampm/core";
 
+import type { FromList } from "../../common/as-seen.js";
 import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
@@ -35,7 +36,7 @@ export interface JourneyAt {
 }
 
 /** They are here, or not after all; from a phone's list with the time it was pressed (D-413). */
-export interface JourneyArrival extends JourneyArrivedRequest {
+export interface JourneyArrival extends JourneyArrivedRequest, FromList {
   readonly happenedAt?: string;
 }
 
@@ -125,9 +126,10 @@ export class Journeys {
     principal: Principal,
     access: Access,
     at: JourneyAt,
-    { isHere, happenedAt }: JourneyArrival,
+    { isHere, happenedAt, writeDown }: JourneyArrival,
   ): Promise<Journey[]> {
     return this.write(principal, access, at.projectId, async (write) => {
+      await writeDown?.(write.tx);
       const row = await this.open(at, write.tx);
       if (row.direction !== "arrival") throw errors.notFound();
       if (isHere === (row.arrivedAt !== null)) return [row.id];

@@ -34,6 +34,15 @@ describe("OfflineBanner", () => {
     expect(screen.getByTestId("banner")).toHaveTextContent(title);
   });
 
+  it("has another icon where it tells of something else that waits", async () => {
+    const title = "2 updates are still being sent.";
+    await renderWithProviders(
+      <OfflineBanner icon="cloud-check" title={title} description="" testID="banner" />,
+    );
+    expect(screen.getByTestId("banner")).toHaveTextContent(title);
+    expect(screen.queryByLabelText(uiCopy.offlineBanner.title)).toBeNull();
+  });
+
   it("takes its strings as props", async () => {
     await renderWithProviders(
       <OfflineBanner queuedCount={2} title="No Wi-Fi" description="Nothing is lost." />,

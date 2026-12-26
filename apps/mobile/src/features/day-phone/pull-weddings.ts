@@ -5,6 +5,9 @@ import {
   KEPT_WEDDINGS_PATH,
   keptPartsFor,
   keptPath,
+  keptUnder,
+  programmePath,
+  readsProgrammes,
   taskPath,
   tasksSearch,
   type ApiClient,
@@ -12,9 +15,12 @@ import {
 import {
   addDays,
   indiaDay,
+  isAppError,
   keptWeddings,
   taskList,
+  weddingFunctionList,
   weddingTravel,
+  type ErrorCode,
   type KeptWedding,
   type KeptWeddings,
   type MeResponse,
@@ -46,6 +52,20 @@ async function read({ api, signal }: Pull, path: string): Promise<unknown> {
   }
 }
 
+/** What is read under one part of a wedding, from what the part itself answered. */
+function under(pull: Pull, kept: KeptWedding, part: string, data: unknown): readonly string[] {
+  const { id } = kept.wedding;
+  if (part === "/travel") {
+    const arrivals = `${keptPath(id, part)}/arrivals`;
+    return arrivalDays(data, kept, pull.now).map((date) => `${arrivals}?date=${date}`);
+  }
+  if (part !== "/functions" || !readsProgrammes(pull.me)) return [];
+  const functions = weddingFunctionList.safeParse(data).data?.items ?? [];
+  return functions
+    .filter(({ status }) => status !== "cancelled")
+    .map((fn) => programmePath(id, fn.id));
+}
+
 /** The days of the arrivals page a phone may be asked for: yesterday's, for the flight that lands after midnight, on. */
 function arrivalDays(travel: unknown, { until }: KeptWedding, now: Date): readonly string[] {
   const journeys = weddingTravel.safeParse(travel).data?.journeys ?? [];
@@ -56,30 +76,25 @@ function arrivalDays(travel: unknown, { until }: KeptWedding, now: Date): readon
 
 async function pullOne(pull: Pull, kept: KeptWedding): Promise<void> {
   const { id } = kept.wedding;
-  const parts = keptPartsFor(pull.me);
   // A part that was theirs yesterday, or that is switched off since, is asked for no more and so never refused.
-  await pull.keeper.keepOnlyParts(
-    id,
-    parts.map((part) => keptPath(id, part)),
-  );
-  for (const part of parts) {
+  await pull.keeper.keepOnlyParts(id, keptUnder(id, pull.me));
+  for (const part of keptPartsFor(pull.me)) {
     const data = await read(pull, keptPath(id, part));
-    if (part !== "/travel") continue;
-    for (const date of arrivalDays(data, kept, pull.now)) {
-      await read(pull, `${keptPath(id, part)}/arrivals?date=${date}`);
-    }
+    for (const path of under(pull, kept, part, data)) await read(pull, path);
   }
 }
 
 const NONE: KeptWeddings = { weddings: [], closesAfterHours: 1 };
 
-/** The weddings to keep now: none at all where AMPM says that this isn't theirs to ask. */
+const NOT_THEIRS: readonly ErrorCode[] = ["not_found", "forbidden"];
+
+/** The weddings to keep now: none at all where AMPM says that this isn't theirs to ask; any other answer says nothing. */
 async function namedNow(api: ApiClient, signal: AbortSignal): Promise<KeptWeddings> {
   try {
     return await api.request(KEPT_WEDDINGS_PATH, { schema: keptWeddings, signal });
   } catch (error) {
-    if (signal.aborted || isUnanswered(error)) throw error;
-    return NONE;
+    if (!signal.aborted && isAppError(error) && NOT_THEIRS.includes(error.code)) return NONE;
+    throw error;
   }
 }
 

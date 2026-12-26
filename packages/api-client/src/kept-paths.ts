@@ -36,6 +36,7 @@ export type KeptPart = (typeof WEDDING_PARTS)[number]["part"];
 const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const OF_A_WEDDING = new RegExp(`^${WEDDINGS_PATH}/(${UUID})(/[a-z-]+)?$`);
 const ARRIVALS = new RegExp(`^${WEDDINGS_PATH}/(${UUID})/travel/arrivals\\?date=[\\d-]{10}$`);
+const ONE_FUNCTION = new RegExp(`^(${WEDDINGS_PATH}/(${UUID})/functions)/(${UUID})(/programme)?$`);
 const ONE_TASK = new RegExp(`^/tasks/${UUID}$`);
 
 /** The address of one part of a wedding. */
@@ -56,13 +57,49 @@ export function keptPartsFor(me: MeResponse): readonly KeptPart[] {
   ).map(({ part }) => part);
 }
 
+/** Whether they read what happens at a function, line by line. */
+export const readsProgrammes = (me: MeResponse): boolean =>
+  staffAccessFor(me).holds("functions.programme_items.read");
+
+/** The address of what happens at one function. */
+export const programmePath = (projectId: string, functionId: string): string =>
+  `${keptPath(projectId, "/functions")}/${functionId}/programme`;
+
+/**
+ * Every address under a wedding that is this person's to keep, as patterns with a `*` for what differs: its parts, and
+ * what is read under two of them.
+ *
+ * @example
+ * keptUnder(wedding.id, me); // ["/projects-admin/weddings/0192…", "/projects-admin/weddings/0192…/functions", …]
+ */
+export function keptUnder(projectId: string, me: MeResponse): readonly string[] {
+  return keptPartsFor(me).flatMap((part) => {
+    const path = keptPath(projectId, part);
+    if (part === "/travel") return [path, `${path}/arrivals*`];
+    return part === "/functions" && readsProgrammes(me)
+      ? [path, programmePath(projectId, "*")]
+      : [path];
+  });
+}
+
+/** Where one function is among those of its wedding: it is read from the list, never kept twice. */
+export function oneFunctionAt(
+  path: string,
+): { readonly listPath: string; readonly functionId: string } | null {
+  const [, listPath, , functionId, programme] = ONE_FUNCTION.exec(path) ?? [];
+  if (listPath === undefined || functionId === undefined || programme !== undefined) return null;
+  return { listPath, functionId };
+}
+
 /** Whether an address is one task's, which says in its answer which wedding it is of. */
 export const isOneTask = (path: string): boolean => ONE_TASK.test(path);
 
 /** The wedding an address is under, where it is one a phone may keep; null for every other address. */
 export function weddingAt(path: string): string | null {
   const [, projectId, part = ""] = OF_A_WEDDING.exec(path) ?? [];
-  if (projectId === undefined) return ARRIVALS.exec(path)?.[1] ?? null;
+  if (projectId === undefined) {
+    return ARRIVALS.exec(path)?.[1] ?? ONE_FUNCTION.exec(path)?.[2] ?? null;
+  }
   return WEDDING_PARTS.some((each) => each.part === part) ? projectId : null;
 }
 

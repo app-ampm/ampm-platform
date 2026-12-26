@@ -21,9 +21,12 @@ const mark = (n: number, check: number): PhoneChange => ({
   body: { status: "done", blockedReason: null },
 });
 
-const take = vi.fn(async (_who: Principal, _change: PhoneChange): Promise<void> => undefined);
+type WriteDown = (tx: never) => Promise<void>;
+const take = vi.fn(async (_who: Principal, _change: PhoneChange, writeDown: WriteDown) =>
+  writeDown("tx" as never),
+);
 const keepWords = vi.fn(async () => undefined);
-const add = vi.fn(async (_row: object): Promise<void> => undefined);
+const add = vi.fn(async (_row: object, _tx?: unknown): Promise<boolean> => true);
 const error = vi.fn();
 const changes = new PhoneChanges(
   { readable: async () => ({}) } as unknown as WeddingRecords,
@@ -31,8 +34,9 @@ const changes = new PhoneChanges(
   { find: async () => null, add } as unknown as PhoneChangesRepository,
   { error } as unknown as AppLogger,
 );
-const send = async (...sent: readonly PhoneChange[]) => {
-  const request = { sentAt: NOW.toISOString(), changes: [...sent] };
+const send = async (...sent: readonly PhoneChange[]) => sendAs(id(9), ...sent);
+const sendAs = async (madeBy: string, ...sent: readonly PhoneChange[]) => {
+  const request = { sentAt: NOW.toISOString(), madeBy, changes: [...sent] };
   const { answers } = await changes.take(PRINCIPAL, request, NOW);
   return answers.map(({ outcome }) => outcome);
 };
@@ -64,6 +68,19 @@ describe("a phone's changes, one after another (D-413)", () => {
       { outcome: "applied" },
     ]);
     expect(add.mock.calls[2]?.[0]).not.toHaveProperty("request");
+    // One that is made is written down in the transaction that makes it, and nowhere else.
+    expect(add.mock.calls.map(([, tx]) => tx)).toEqual([undefined, undefined, "tx"]);
+  });
+
+  it("makes one that was sent twice at once only once, and answers it the next time", async () => {
+    add.mockResolvedValueOnce(false);
+    expect(await send(mark(1, 5), mark(2, 6))).toEqual(["later", "applied"]);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("takes nothing of a list that comes with somebody else's sign-in", async () => {
+    expect(await sendAs(id(7), mark(1, 5), mark(2, 6))).toEqual(["later", "later"]);
+    expect(take).not.toHaveBeenCalled();
   });
 
   it("asks later again where AMPM is only busy", async () => {

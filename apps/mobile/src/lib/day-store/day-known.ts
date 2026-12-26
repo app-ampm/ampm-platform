@@ -65,3 +65,7 @@ export function heardAgain(known: DayKnown, now: Date): DayKnown | null {
 /** The weddings to be read now: one whose days are over goes, even if AMPM couldn't say so. */
 export const weddingsNow = (known: DayKnown, now: Date): DayKnown["weddings"] =>
   known.weddings.filter(({ until }) => until >= indiaDay(now));
+
+/** Whether a wedding is among them. */
+export const keepsNow = (known: DayKnown, projectId: string | null, now: Date): boolean =>
+  weddingsNow(known, now).some(({ wedding }) => wedding.id === projectId);

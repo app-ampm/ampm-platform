@@ -52,16 +52,24 @@ export function getAccessToken(): string | null {
  */
 const TOKEN_KEY = provider === "ampm" ? "ampm.accessToken" : "ampm.devToken";
 
-/** Holds the token, here and on the device; a new one is stored only once `wiped`. */
-function hold(token: string | null, persistence: TokenPersistence, wiped?: Promise<unknown>): void {
+/** In place of a token, from the moment its owner signs out until all that the phone kept for them is gone. */
+const SIGNING_OUT = "signing-out";
+
+/**
+ * Holds the token, here and on the device, where `meanwhile` stands for it until the phone let go of what it kept. A
+ * phone that couldn't keeps no new one: whoever signs in does so again after a restart, and never finds another's.
+ */
+function hold(
+  token: string | null,
+  persistence: TokenPersistence,
+  wiped: Promise<boolean> | undefined,
+  meanwhile: string | null = null,
+): void {
   localToken = token;
-  if (token === null || !wiped) storeToken(TOKEN_KEY, token, persistence);
-  else {
-    storeToken(TOKEN_KEY, null, persistence);
-    void wiped.then(() => {
-      if (localToken === token) storeToken(TOKEN_KEY, token, persistence);
-    });
-  }
+  storeToken(TOKEN_KEY, wiped ? meanwhile : token, wiped ? "device" : persistence);
+  void wiped?.then((isGone) => {
+    if (isGone && localToken === token) storeToken(TOKEN_KEY, token, persistence);
+  });
   emit();
 }
 
@@ -79,7 +87,8 @@ export function setAccessToken(
   token: string | null,
   persistence: TokenPersistence = "device",
 ): void {
-  hold(token, persistence, token === null ? DAY_KEEPER?.forget() : DAY_KEEPER?.signedOut());
+  if (token === null) hold(null, persistence, DAY_KEEPER?.forget(), SIGNING_OUT);
+  else hold(token, persistence, DAY_KEEPER?.signedOut());
 }
 
 /**
@@ -99,8 +108,9 @@ export async function restoreLocalSession(): Promise<void> {
   if (localToken !== null) return;
   const token = await readStoredToken(TOKEN_KEY);
   if (localToken !== null) return;
+  // The app may have been closed before the last goodbye was over.
+  if (token === SIGNING_OUT) return setAccessToken(null);
   if (token === null) {
-    // The app may have been closed before the last goodbye was over.
     void DAY_KEEPER?.signedOut();
     return;
   }

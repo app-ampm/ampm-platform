@@ -6,13 +6,13 @@ import {
   isIncidentSerious,
   MAX_INCIDENTS,
   type IncidentCreateRequest,
-  type IncidentHolderSent,
   type IncidentNoteRequest,
   type IncidentUpdateRequest,
   type WeddingIncidents,
 } from "@ampm/core";
 import { can } from "@ampm/policy";
 
+import type { FromList } from "../../common/as-seen.js";
 import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
@@ -26,7 +26,7 @@ import { IncidentBoard } from "./incident-board.service.js";
 import { IncidentHolders, type StoredIncidentHolder } from "./incident-holders.service.js";
 import { INCIDENT, INCIDENTS } from "./incident-keys.js";
 import { IncidentNotices } from "./incident-notices.js";
-import { IncidentRecord, type IncidentAt } from "./incident-record.service.js";
+import { IncidentRecord, type IncidentAt, type IncidentStep } from "./incident-record.service.js";
 import {
   IncidentsRepository,
   type IncidentLineData,
@@ -36,7 +36,7 @@ import {
 type Terms = Required<IncidentUpdateRequest>;
 
 /** The id a phone gave what it made without a signal (D-413): the same one sent twice is made once. */
-interface Given {
+interface Given extends FromList {
   readonly id?: string;
 }
 
@@ -84,11 +84,14 @@ export class Incidents {
     request: IncidentCreateRequest & Given,
   ): Promise<WeddingIncidents> {
     await this.records.requireOpen(principal, access, projectId);
-    const { severity, functionId, holder, id } = request;
+    const { severity, functionId, id, writeDown } = request;
     const actorId = staffId(principal);
-    const held = await this.holders.toStored(projectId, holder);
+    const held = writeDown
+      ? await this.holders.ifThere(projectId, request.holder)
+      : await this.holders.toStored(projectId, request.holder);
     const isNew = await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
+      await writeDown?.(tx);
       const known = id && (await this.incidents.find({ projectId, incidentId: id }, tx));
       if (known && known.reportedByUserId === actorId) return false;
       if (functionId) await this.functions.requireOne(projectId, functionId, tx);
@@ -98,7 +101,7 @@ export class Incidents {
       await this.add({ projectId, actorId, tx }, request, held);
       return true;
     });
-    if (isNew) await this.tellOfNew({ projectId, actorId }, severity, holder);
+    if (isNew) await this.tellOfNew({ projectId, actorId }, severity, held.assignedUserId);
     return this.board.read(projectId);
   }
 
@@ -136,17 +139,19 @@ export class Incidents {
     principal: Principal,
     access: Access,
     at: IncidentAt,
-    { text, happenedAt, id }: IncidentNoteRequest & Given,
+    { text, happenedAt, id, writeDown }: IncidentNoteRequest & Given,
   ): Promise<WeddingIncidents> {
     const { projectId } = at;
     await this.records.requireOpen(principal, access, projectId);
     const actorId = staffId(principal);
-    const when = whenItHappened(happenedAt, new Date());
-    const { row, isChanged } = await this.record.write(at, actorId, ({ updates }) => {
+    const change = ({ updates, reportedAt }: IncidentRow): IncidentStep | null => {
       if (id !== undefined && updates.some((line) => line.id === id)) return null;
+      const when = whenItHappened(happenedAt, new Date(), reportedAt);
       const line = { kind: "note", happenedAt: when, authorUserId: actorId, body: text } as const;
-      return { patch: {}, line: { ...line, ...(id && { id }) }, before: {}, after: { note: true } };
-    });
+      const after = { note: true, happenedAt: when.toISOString() };
+      return { patch: {}, line: { ...line, ...(id && { id }) }, before: {}, after };
+    };
+    const { row, isChanged } = await this.record.write(at, actorId, change, writeDown);
     if (isChanged) await this.notices.said({ projectId, actorId }, row);
     return this.board.read(projectId);
   }
@@ -154,11 +159,11 @@ export class Incidents {
   /** Writes a new one with its first lines, in the transaction that holds the wedding. */
   private async add(
     { projectId, actorId, tx }: Write,
-    { holder, happenedAt, id, ...said }: IncidentCreateRequest & Given,
+    { happenedAt, id, holder: _asked, writeDown: _written, ...said }: IncidentCreateRequest & Given,
     { toName, ...who }: StoredIncidentHolder,
   ): Promise<void> {
     const at = whenItHappened(happenedAt, new Date());
-    const status = holder ? "assigned" : "open";
+    const status = toName ? "assigned" : "open";
     const row = { ...said, ...who, status, reportedByUserId: actorId, reportedAt: at } as const;
     const incidentId = await this.incidents.add(
       projectId,
@@ -173,15 +178,15 @@ export class Incidents {
     ];
     await this.incidents.addLines(incidentId, lines, tx);
     const event = { action: "create", entityType: INCIDENT, entityId: incidentId } as const;
-    await this.audit.record({ ...event, projectId, after: { ...said, status } }, tx);
+    const after = { ...said, status, happenedAt: at.toISOString() };
+    await this.audit.record({ ...event, projectId, after }, tx);
   }
 
   private async tellOfNew(
     by: { readonly projectId: string; readonly actorId: string },
     severity: IncidentCreateRequest["severity"],
-    holder: IncidentHolderSent | null,
+    holderId: string | null,
   ): Promise<void> {
-    const holderId = holder && "userId" in holder ? holder.userId : null;
     await this.notices.reported(by, severity, holderId);
     if (holderId) await this.notices.given(by, holderId);
   }

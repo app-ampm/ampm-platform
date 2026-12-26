@@ -1,79 +1,29 @@
 import { randomUUID } from "node:crypto";
 
-import type { Incident, PhoneChange, PhoneChangeAnswer, WeddingReadiness } from "@ampm/core";
+import type { Incident } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { incidentsOf } from "./incidents-suite.js";
-import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
-import type { Login } from "./weddings-suite.js";
-
-const PM = "local:pm";
-const MINUTE_MS = 60_000;
-/** So many minutes ago, as a phone writes it down. */
-const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE_MS).toISOString();
-
-type Method = Parameters<WeddingDaySuite["on"]>[1];
-/** A change without what every one of them has. */
-type Told<Change> = Change extends PhoneChange
-  ? Omit<Change, "id" | "projectId" | "happenedAt"> & { id?: string; happenedAt?: string }
-  : never;
+import {
+  ago,
+  LONG_THERE,
+  MINUTE_MS,
+  PM,
+  startPhoneChanges,
+  type PhoneChangesSuite,
+} from "./phone-changes-suite.js";
 
 /** What somebody did on a phone without a signal, once it reaches AMPM (AC-33.2, AC-33.3, D-413). */
 describe("changes a phone made without a signal (e2e)", () => {
-  let day: WeddingDaySuite;
-  let at: { projectId: string; functionId: string };
-  let hospitality: Login;
-
-  const change = (told: Told<PhoneChange>, projectId = at.projectId) =>
-    ({ id: randomUUID(), projectId, happenedAt: ago(20), ...told }) as PhoneChange;
-  const post = (subject: string, changes: readonly object[], sentAt = ago(0)) =>
-    day.suite.call(subject, "post", "/day-phone/changes", { sentAt, changes });
-  const send = async (subject: string, ...changes: readonly object[]) => {
-    const res = await post(subject, changes);
-    expect(res.status, JSON.stringify(res.body)).toBe(200);
-    return res.body.data.answers as PhoneChangeAnswer[];
-  };
-  const outcomes = async (subject: string, ...changes: readonly object[]) =>
-    (await send(subject, ...changes)).map(({ outcome }) => outcome);
-  const written = (id: string) => day.suite.prisma.phoneChange.findUnique({ where: { id } });
-  const does = async (method: Method, path: string, body?: object) => {
-    const res = await day.on(PM, method, at.projectId, path, body);
-    expect(res.status, JSON.stringify(res.body)).toBeLessThan(300);
-    return res.body.data;
-  };
-  /** A new cue of the function, as it then stands. */
-  const cue = async (title: string) => {
-    const startsAt = ago(-60);
-    const rest = { endsAt: null, notes: null, caller: null, vendorOptionId: null };
-    await does("post", "/run-of-show/cues", {
-      functionId: at.functionId,
-      title,
-      startsAt,
-      ...rest,
-    });
-    return day.suite.prisma.runOfShowItem.findFirstOrThrow({
-      where: { projectId: at.projectId, cue: title },
-    });
-  };
-  const check = async (title: string) => {
-    const path = `/readiness/functions/${at.functionId}/checks`;
-    const { functions } = (await does("post", path, { title })) as WeddingReadiness;
-    const found = functions[0]?.checks?.find((each) => each.title === title);
-    if (!found) throw new Error("no check was added");
-    return found;
-  };
-  const checkNow = (id: string) =>
-    day.suite.prisma.checklistItem.findUniqueOrThrow({ where: { id } });
+  let phone: PhoneChangesSuite;
 
   beforeAll(async () => {
-    day = await startWeddingDay("E2E-PhoneChanges");
-    hospitality = await day.suite.staff("Hanna", "hospitality");
-    at = await day.dayWedding("Changes", hospitality);
-    await day.startChecks(at.projectId);
+    phone = await startPhoneChanges("E2E-PhoneChanges");
   });
-  afterAll(() => day.suite.close());
+  afterAll(() => phone.day.suite.close());
 
   it("are made in their order, each at the time it really happened", async () => {
+    const { day, at, change, outcomes, written, cue } = phone;
     const doors = await cue("Doors open");
     const report = change({
       kind: "incident_report",
@@ -115,6 +65,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("don't win over what somebody else decided meanwhile, and are written down", async () => {
+    const { day, change, send, written, does, cue } = phone;
     const { id: recordId, version } = await cue("Entry of the couple");
     const skipped = { status: "skipped", skipReason: "They are late", version };
     await does("put", `/run-of-show/cues/${recordId}/status`, skipped);
@@ -134,6 +85,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("hold where the record still stands as the phone saw it, whatever else was changed", async () => {
+    const { change, outcomes, does, check, checkNow } = phone;
     const { id: recordId } = await check("Generator tested");
     await does("patch", `/readiness/checks/${recordId}`, { title: "Both generators tested" });
     const done = { status: "done", blockedReason: null } as const;
@@ -150,6 +102,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("keep the words of an incident that somebody else fixed first", async () => {
+    const { day, at, change, outcomes } = phone;
     const { report, move, now } = incidentsOf(day, at);
     const holder = { name: "The hotel", phone: null };
     const incident: Incident = await report({ title: "A pipe leaks", holder });
@@ -171,6 +124,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("give an incident only where nobody else has it meanwhile", async () => {
+    const { day, at, change, outcomes, written } = phone;
     const { report, now } = incidentsOf(day, at);
     const incident = await report({ title: "No water on table 9" });
     const give = (name: string, seen: { userId: null; name: string; phone: null } | null) =>
@@ -187,6 +141,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("move a task and mark an arrival, at the time of it", async () => {
+    const { day, at, hospitality, change, outcomes } = phone;
     const { suite } = day;
     const { projectId } = at;
     const ownerUserId = hospitality.userId;
@@ -196,6 +151,7 @@ describe("changes a phone made without a signal (e2e)", () => {
       projectId,
     });
     const { id: taskId } = made.body.data;
+    await suite.prisma.task.update({ where: { id: taskId }, data: LONG_THERE });
     const household = await day.household(projectId, { name: "Rao family" });
     const journey = await suite.prisma.travelSegment.create({
       data: {
@@ -228,6 +184,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("need the permission of their own page, and a wedding that is theirs", async () => {
+    const { day, at, change, post, send, outcomes, written, cue } = phone;
     const { id: recordId } = await cue("Dinner is served");
     const move = change({
       ...{ kind: "cue_move", recordId, seen: "pending" },
@@ -257,6 +214,7 @@ describe("changes a phone made without a signal (e2e)", () => {
   });
 
   it("that can't be read are refused one by one, and a phone's clock is put right", async () => {
+    const { at, change, post, check, checkNow } = phone;
     const { id: recordId } = await check("Stage lit");
     const old = { id: randomUUID(), kind: "check_done", projectId: at.projectId };
     const pressed = ago(-50);

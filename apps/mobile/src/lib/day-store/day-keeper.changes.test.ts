@@ -66,7 +66,10 @@ describe("a change made on the phone", () => {
     await keeper.decided([
       { id: put?.change.id ?? "", outcome: "applied", message: null, isTold: false },
     ]);
-    expect(await kept(INCIDENTS)).toEqual(NONE);
+    // The signal may go again before the page is read anew: it is still there, and waits no more.
+    expect(await kept(INCIDENTS)).toMatchObject({ incidents: [{ id: put?.change.id }] });
+    expect(await waiting()).toEqual([]);
+    await hear(INCIDENTS, NONE);
     expect(file.text()).not.toContain("The lights");
   });
 
@@ -91,6 +94,63 @@ describe("a change made on the phone", () => {
     expect((await keeper.waiting())?.changes).toMatchObject([{ body: { title: "Three" } }]);
     expect(file.text()).not.toContain("One");
     expect(file.text()).toContain("You are no longer on it");
+  });
+});
+
+describe("how the phone's own list stands", () => {
+  const words = { outcome: "refused", message: "Kabir fixed it first", isTold: false } as const;
+
+  it("has the name of what waits and of what wasn't taken, until its maker has read why", async () => {
+    await hear(INCIDENTS, NONE);
+    const first = await keeper.put(report("A pipe leaks"));
+    const recordId = first?.change.id ?? "";
+    const note = await keeper.put({
+      ...{ kind: "incident_note", projectId: WEDDING_ID, recordId },
+      body: { text: "The carpet is wet" },
+    });
+    const named = { name: "A pipe leaks", wedding: weddingSummaryFixture().name };
+    expect(await keeper.standing()).toEqual({
+      heardAt: "2027-02-10T06:00:00.000Z",
+      waiting: [first, note].map((each) => ({
+        ...named,
+        id: each?.change.id,
+        change: each?.change,
+      })),
+      notTaken: [],
+    });
+    await keeper.decided([{ id: recordId, ...words }]);
+    const { waiting: left, notTaken } = (await keeper.standing()) ?? {};
+    expect(left).toHaveLength(1);
+    expect(notTaken).toMatchObject([{ id: recordId, message: "Kabir fixed it first", ...named }]);
+    // What still waits is not let go of by reading it.
+    await keeper.seen([recordId, note?.change.id ?? ""]);
+    expect(await keeper.standing()).toMatchObject({
+      waiting: [{ id: note?.change.id }],
+      notTaken: [],
+    });
+  });
+
+  it("keeps only the words of one whose wedding is no longer kept", async () => {
+    const put = await keeper.put(report("Mr Rao, table 4, felt faint"));
+    const id = put?.change.id ?? "";
+    await keeper.learn(ME.principal.userId, { ...NAMED, weddings: [] });
+    expect(file.text()).toContain('"category');
+    await keeper.decided([{ id, ...words }]);
+    expect(file.text()).not.toContain("category");
+    expect((await keeper.standing())?.notTaken).toEqual([
+      {
+        id,
+        change: null,
+        wedding: null,
+        name: "Mr Rao, table 4, felt faint",
+        message: words.message,
+      },
+    ]);
+  });
+
+  it("is nobody's before the phone knows whose it is", async () => {
+    await keeper.forget();
+    expect(await keeper.standing()).toBeNull();
   });
 });
 
@@ -140,7 +200,27 @@ describe("what waits when a session ends", () => {
     expect(file.text()).not.toContain("The lights");
     await keeper.learn(OTHER_ID, NAMED);
     await keeper.put(report("The generator stopped"));
-    await keeper.forget();
+    expect(await keeper.forget()).toBe(true);
     expect(file.state.hasFile).toBe(false);
+  });
+
+  it("goes when they sign out though somebody signs in at once", async () => {
+    await keeper.put(report("The lights went out"));
+    const all = await Promise.all([keeper.forget(), keeper.signedOut()]);
+    expect(all).toEqual([false, true]);
+    expect(file.state.hasFile).toBe(false);
+  });
+
+  it("is still there when the file couldn't be opened for a while, and nobody is told that it went", async () => {
+    await keeper.put(report("The lights went out"));
+    const { open } = file;
+    file = { ...file, open: () => Promise.reject(new Error("disk full")) };
+    reopen();
+    expect(await keeper.signedOut()).toBe(false);
+    expect(onTrouble).toHaveBeenCalled();
+    onTrouble.mockClear();
+    file = { ...file, open };
+    reopen();
+    expect(await waiting()).toEqual(["incident_report"]);
   });
 });

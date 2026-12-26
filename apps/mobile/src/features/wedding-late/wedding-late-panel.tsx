@@ -2,9 +2,9 @@ import { View } from "react-native";
 
 import { useWeddingLate } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { SectionError } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartError } from "@/features/day-phone/part-error";
 
 import { LateRow } from "./late-row";
 import { LATE_TITLE, lateLines } from "./late.format";
@@ -23,9 +23,7 @@ export function WeddingLatePanel({
 }) {
   const late = useWeddingLate(wedding.id);
   if (late.isError && !late.data) {
-    return (
-      <SectionError title={LATE_TITLE} error={late.error} onRetry={() => void late.refetch()} />
-    );
+    return <PartError title={LATE_TITLE} error={late.error} onRetry={() => void late.refetch()} />;
   }
   const lines = late.data ? lateLines(wedding.id, late.data, new Date()) : [];
   if (lines.length === 0) return null;

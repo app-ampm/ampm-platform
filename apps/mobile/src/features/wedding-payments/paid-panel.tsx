@@ -1,8 +1,9 @@
 import { useWeddingPayments } from "@ampm/api-client";
 import { clientAmount, type WeddingPayments, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, MoneyText, ProgressBar, SectionError, Text } from "@ampm/ui";
+import { Button, MoneyText, ProgressBar, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartError } from "@/features/day-phone/part-error";
 import { priceText } from "@/features/wedding-budget/budget.format";
 import { weddingPaymentsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -41,7 +42,7 @@ export function PaidPanel({ wedding }: { readonly wedding: WeddingProjectStaffVi
   if (!canRead) return null;
   if (payments.isError) {
     return (
-      <SectionError title={TITLE} error={payments.error} onRetry={() => void payments.refetch()} />
+      <PartError title={TITLE} error={payments.error} onRetry={() => void payments.refetch()} />
     );
   }
   if (!payments.data || payments.data.milestones.length === 0) return null;

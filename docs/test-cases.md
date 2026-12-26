@@ -95,7 +95,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** End to end on native builds, P1, first release, automated.
 - **Steps.** Go offline; make three changes; observe the indicator; reconnect.
 - **Expected.** The app shows an offline banner and the count of pending changes; after reconnect the count drains to zero and each change appears on the server with its original time; no change is lost.
-- **References.** TW-73, TW-74, TW-76 (Q1).
+- **References.** TW-73, TW-74, TW-76 (Q1); D-414. Automated in `apps/mobile/src/features/day-phone/strip-words.test.ts` and `sent-card.test.tsx`; airplane mode itself is walked by hand on an iPhone and an Android phone.
 
 ### AC-37 Live chat alongside tracked requests (Q20)
 
@@ -998,7 +998,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).
 - **Steps.** Load TW-74, go offline, complete an item, go online.
 - **Expected.** The board stays readable; the completion queues with an indicator; it syncs and readiness recalculates; a conflicting server-side change wins for the status and is logged.
-- **References.** T-11, W-10; AC-33.
+- **References.** T-11, W-10; AC-33; D-414. Automated in `apps/mobile/src/features/day-phone/day-pages.test.tsx` and `apps/api/test/phone-changes.e2e-spec.ts`.
 
 ### AC-14 Incidents can be assigned, escalated and closed with resolution notes
 
@@ -1031,7 +1031,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).
 - **Steps.** Go offline on TW-76; report an incident; go online.
 - **Expected.** The report queues and syncs with the original `reported_at`; escalation timing uses the server receipt time and is noted in the log.
-- **References.** T-11; AC-33.
+- **References.** T-11; AC-33; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx` and `apps/api/test/phone-changes.e2e-spec.ts`.
 
 ### AC-15 Closure checks departure, lost-and-found, vendor completion and financial reconciliation
 
@@ -1572,14 +1572,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-33.1 Read caches
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Open TW-73, TW-74, TW-76 and the arrivals list online; go offline; navigate between them.
-- **Expected.** All readable from cache with the "offline since" indicator; no errors.
-- **References.** T-11, W-10 (Q1).
+- **Expected.** All readable from cache with the "offline since" indicator; no errors. A page nobody opened before is there too.
+- **References.** T-11, W-10 (Q1); D-414. Automated in `apps/mobile/src/features/day-phone/day-pages.test.tsx`.
 
 #### AC-33.2 Queued mutations sync in order
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline: start a cue, end it, report an incident; go online.
 - **Expected.** Three queued changes applied in order with their original timestamps; indicator returns to synced.
-- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts` and `apps/api/test/phone-changes.e2e-spec.ts`.
+- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts`, `apps/api/test/phone-changes.e2e-spec.ts` and `phone-changes-once.e2e-spec.ts` (a list that comes twice is done once, D-414).
 
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.

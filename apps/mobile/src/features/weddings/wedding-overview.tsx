@@ -7,6 +7,7 @@ import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
 import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { NeedsSignal } from "@/features/day-phone/needs-signal";
 import { OpenGuestsButton } from "@/features/guests/open-guests-button";
 import { useHeadcountFact } from "@/features/guests/use-headcount-fact";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
@@ -179,6 +180,9 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
           <Notes wedding={wedding} />
         </Stack>
       </Columns>
+      <NeedsSignal>
+        What is late, the money, the hotel enquiries and the family’s answers need a signal.
+      </NeedsSignal>
     </Stack>
   );
 }

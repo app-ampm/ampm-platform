@@ -1,9 +1,10 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 
 import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
 import { createDayLane } from "./day-lane";
 import { withKeptAnswers, type KeptDay } from "./kept-answers";
 import { createKeptRefresh } from "./kept-refresh";
+import { STANDING_QUERY_KEY } from "./hooks/use-phone-standing";
 
 /** The client of a phone that keeps its owner's weddings, and what goes on beside its pages. */
 export interface PhoneClient {
@@ -41,8 +42,10 @@ export const phoneOf =
     const lane = createDayLane({ client: reads, day, queries });
     const start = (): (() => void) => {
       const stop = lane.start();
+      const lookAgain = () => void queries.invalidateQueries({ queryKey: STANDING_QUERY_KEY });
+      const unwatch = onlineManager.subscribe(lookAgain);
       const unhear = day.subscribe((news) => {
-        if (news.kind !== "gone") return;
+        if (news.kind !== "gone") return lookAgain();
         const { projectId } = news;
         void queries.resetQueries({
           predicate: ({ queryKey }) => projectId === null || queryKey.includes(projectId),
@@ -50,8 +53,9 @@ export const phoneOf =
       });
       return () => {
         stop();
+        unwatch();
         unhear();
       };
     };
-    return { client: { ...reads, change: lane.make }, start };
+    return { client: { ...reads, change: lane.make, held: day }, start };
   };

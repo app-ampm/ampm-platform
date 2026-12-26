@@ -30,12 +30,20 @@ describe("what a phone keeps of a change (D-413)", () => {
   });
 
   it("goes with others even where one of them can't be read", () => {
-    const request = { sentAt: AT, changes: [{ id: id(4), kind: "check_done" }] };
+    const request = { madeBy: id(6), sentAt: AT, changes: [{ id: id(4), kind: "check_done" }] };
     expect(phoneChangesRequest.parse(request)).toEqual(request);
     const many = Array.from({ length: PHONE_CHANGES_AT_ONCE + 1 }, () => ({ id: id(5) }));
-    expect(phoneChangesRequest.safeParse({ sentAt: AT, changes: many }).success).toBe(false);
-    expect(phoneChangesRequest.safeParse({ sentAt: AT, changes: [{ kind: "x" }] }).success).toBe(
-      false,
-    );
+    expect(
+      phoneChangesRequest.safeParse({ madeBy: id(6), sentAt: AT, changes: many }).success,
+    ).toBe(false);
+    expect(
+      phoneChangesRequest.safeParse({ madeBy: id(6), sentAt: AT, changes: [{ kind: "x" }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it("says whose it is, or it isn't taken at all", () => {
+    const changes = [{ id: id(4), kind: "check_done" }];
+    expect(phoneChangesRequest.safeParse({ sentAt: AT, changes }).success).toBe(false);
   });
 });

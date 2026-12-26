@@ -23,6 +23,11 @@ async function keyOf(mayMake: boolean): Promise<string | null> {
 
 let opened: SQLite.SQLiteDatabase | null = null;
 
+/** What SQLite says of a file that is damaged, or that its key isn't the one of: nobody will ever read it. */
+const UNREADABLE = /error code (?:11|26)\b|not a database|malformed/i;
+const isUnreadable = (error: unknown): boolean =>
+  error instanceof Error && UNREADABLE.test(error.message);
+
 const deleteFile = (): Promise<void> => SQLite.deleteDatabaseAsync(FILE).catch(() => undefined);
 
 /** Opens the file with its key: false where this build has no SQLCipher. Throws when the key isn't the file's. */
@@ -49,6 +54,9 @@ async function openWith(key: string): Promise<SQLite.SQLiteDatabase | null> {
   return null;
 }
 
+/** Never SQLite's own error, which could say what was asked of the file, its key included. */
+const couldNotOpen = (): Error => new Error("The file of the wedding day could not be opened");
+
 const asked = (database: SQLite.SQLiteDatabase): SqlDatabase => ({
   exec: (sql) => database.execAsync(sql),
   run: async (sql, values = []) => void (await database.runAsync(sql, [...values])),
@@ -61,12 +69,12 @@ export const DAY_FILE: DayFile = {
     if (key === null) return null;
     try {
       opened = await openWith(key);
-    } catch {
-      // It can't be read with the key this phone has, so nobody ever will: begin again.
+    } catch (error) {
+      // Full, or busy: it can be opened another time, and what waits in it to be sent is still there then.
+      if (!isUnreadable(error)) throw couldNotOpen();
       await deleteFile();
       opened = await openWith(key).catch(() => {
-        // Never the error itself, which could say what was asked of the file, its key included.
-        throw new Error("The file of the wedding day could not be opened");
+        throw couldNotOpen();
       });
     }
     return opened && asked(opened);

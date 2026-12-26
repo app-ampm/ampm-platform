@@ -7,9 +7,10 @@ const VERSIONS: readonly string[] = [
   `CREATE TABLE answers (path TEXT PRIMARY KEY NOT NULL, project_id TEXT, body TEXT NOT NULL);
    CREATE INDEX answers_of_project ON answers (project_id);
    CREATE TABLE facts (name TEXT PRIMARY KEY NOT NULL, body TEXT NOT NULL);`,
-  // In the order they were made; `message` is there once AMPM didn't take one, until its maker has read it.
+  // In the order they were made, with the name of what each is of; `message` is there once AMPM didn't take one, until
+  // its maker has read it.
   `CREATE TABLE changes (made INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE,
-     owner_id TEXT NOT NULL, body TEXT NOT NULL, message TEXT);`,
+     owner_id TEXT NOT NULL, body TEXT NOT NULL, name TEXT, message TEXT);`,
 ];
 
 const versionRow = z.object({ user_version: z.number() });

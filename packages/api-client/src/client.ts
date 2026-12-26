@@ -11,6 +11,8 @@ import {
 } from "@ampm/core";
 import type { ZodType } from "zod";
 
+import type { KeptDay } from "./kept-answers";
+
 export interface ApiClientOptions {
   readonly baseUrl: string;
   /** The current access token, or null when signed out. */
@@ -123,6 +125,8 @@ export interface ApiClient {
    * (`throughPhone`, D-413). Null where the phone doesn't keep the wedding it is of.
    */
   readonly change?: ((made: NewPhoneChange) => Promise<ThroughPhone | null>) | undefined;
+  /** On such a phone: how its own list stands (`usePhoneStanding`). */
+  readonly held?: Pick<KeptDay, "standing" | "seen"> | undefined;
   request<T>(path: string, options: RequestOptions<T>): Promise<T>;
   get<T>(path: string, schema: ZodType<T>, signal?: AbortSignal): Promise<T>;
   /**

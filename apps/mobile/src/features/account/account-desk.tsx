@@ -17,6 +17,7 @@ import {
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { SentCard } from "@/features/day-phone/sent-card";
 import { channelsLine, topicCopy } from "@/features/notifications/preferences.format";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
@@ -131,6 +132,7 @@ export function AccountDesk({ me }: { readonly me: MeResponse }) {
     <Columns ratios={[1, 1]} gap={5.5} align="start" testID="account-columns">
       <Stack gap={5.5}>
         <You me={me} />
+        <SentCard />
         {isClient ? <PlanSection me={me} /> : null}
         {hasWeddingsCard ? <WeddingsCard memberships={me.memberships} /> : null}
       </Stack>

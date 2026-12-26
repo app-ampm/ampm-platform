@@ -94,6 +94,8 @@ export const phoneChangesRequest = z
   .object({
     /** What the phone's clock says now, which puts the times it kept right. */
     sentAt: isoDateTime,
+    /** Whose list it is. AMPM takes nothing of one that comes with somebody else's sign-in. */
+    madeBy: uuid,
     changes: z
       .array(z.looseObject({ id: uuid }))
       .min(1)

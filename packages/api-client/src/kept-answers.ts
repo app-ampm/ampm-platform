@@ -11,6 +11,7 @@ import {
 import { z } from "zod";
 
 import type { ApiClient, RequestOptions } from "./client";
+import { KEPT_PATIENCE_MS } from "./patience";
 
 /** One reading of an address the app may keep the answer of. */
 export interface KeptRead {
@@ -43,6 +44,26 @@ export interface DecidedChange extends PhoneChangeAnswer {
   readonly isTold: boolean;
 }
 
+/** One change as whoever made it reads of it. */
+export interface KeptChange {
+  readonly id: string;
+  /** Null for one that this version of the app can't read any more. */
+  readonly change: PhoneChange | null;
+  /** What it is of, as its page called it, and the wedding; null where the phone doesn't know. */
+  readonly name: string | null;
+  readonly wedding: string | null;
+}
+
+/** What is still to be said of a phone's own list, for whoever holds it. */
+export interface PhoneStanding {
+  /** When AMPM last answered. */
+  readonly heardAt: string;
+  /** What AMPM hasn't got yet, the oldest first. */
+  readonly waiting: readonly KeptChange[];
+  /** What it didn't take while nobody was there to be told, with its words. */
+  readonly notTaken: readonly (KeptChange & { readonly message: string })[];
+}
+
 /** Something about what is kept that the pages must hear of. */
 export type KeptNews =
   /** Something waits that didn't, or waits no more. */
@@ -59,6 +80,10 @@ export interface KeptDay extends KeptAnswers {
   /** Null while nobody it could be of is known to be signed in. */
   readonly waiting: () => Promise<WaitingChanges | null>;
   readonly decided: (answers: readonly DecidedChange[]) => Promise<unknown>;
+  /** How the list stands; null while it is nobody's. */
+  readonly standing: () => Promise<PhoneStanding | null>;
+  /** Whoever made these has read that they weren't taken. */
+  readonly seen: (ids: readonly string[]) => Promise<unknown>;
   /** AMPM says that nobody is signed in any more. */
   readonly signedOut: () => void;
   readonly subscribe: (told: (news: KeptNews) => void) => () => void;
@@ -70,9 +95,6 @@ export interface KeptOptions {
   /** The session's own token was refused, whatever was asked with it. */
   readonly onSignedOut?: (() => void) | undefined;
 }
-
-/** How long a page waits for an answer while it has a kept one: a bad signal is worse than none. */
-export const KEPT_PATIENCE_MS = 6_000;
 
 /** No answer at all, or none while AMPM starts again. Any other failure is an answer of its own. */
 const OUT_OF_REACH: readonly ErrorCode[] = ["network_error", "unavailable"];

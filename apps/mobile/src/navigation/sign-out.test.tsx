@@ -32,10 +32,12 @@ function SessionOver() {
 
 beforeEach(() => jest.clearAllMocks());
 
+const SIGNED_IN = "signed-in";
+
 describe("useSignOut", () => {
   it("stops pushes on the phone and leaves, with no connection", async () => {
     const forget = jest.spyOn(PUSH_PHONE, "forget");
-    setAccessToken("signed-in-token");
+    setAccessToken(SIGNED_IN);
     await renderWithApi(<SignOut />, offlineFetch);
     await fireEvent.press(screen.getByText("Sign out"));
     expect(forget).toHaveBeenCalledTimes(1);
@@ -44,7 +46,7 @@ describe("useSignOut", () => {
   });
 
   it("lets go of the token and all the phone keeps before AMPM is told, with the token it had", async () => {
-    setAccessToken("signed-in-token");
+    setAccessToken(SIGNED_IN);
     const heldWhenTold: (string | null)[] = [];
     const told = jest.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
       heldWhenTold.push(getAccessToken());
@@ -57,14 +59,14 @@ describe("useSignOut", () => {
     expect(heldWhenTold).toEqual([null]);
     expect(String(told.mock.calls[0]?.[0])).toContain("/auth/sign-out");
     expect(told.mock.calls[0]?.[1]?.headers).toMatchObject({
-      authorization: "Bearer signed-in-token",
+      authorization: `Bearer ${SIGNED_IN}`,
     });
   });
 });
 
 describe("useGoToSignIn", () => {
   it("drops a token AMPM refuses, and keeps what its owner did that AMPM hasn't heard of", async () => {
-    setAccessToken("refused-token");
+    setAccessToken(SIGNED_IN);
     mockKeeper.signedOut.mockClear();
     const told = jest.fn((_input: RequestInfo | URL) => offlineFetch(""));
     await renderWithApi(<SessionOver />, told);

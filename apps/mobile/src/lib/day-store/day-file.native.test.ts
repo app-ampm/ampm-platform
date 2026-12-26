@@ -73,6 +73,17 @@ it("begins again with a file its key can't open, and never says the key when tha
   );
 });
 
+it("leaves a file alone that only couldn't be opened now: what waits in it is still to be sent", async () => {
+  database.getFirstAsync.mockRejectedValueOnce(
+    new Error("Error code 13: database or disk is full"),
+  );
+  await expect(DAY_FILE.open(true)).rejects.toThrow(
+    "The file of the wedding day could not be opened",
+  );
+  expect(database.closeAsync).toHaveBeenCalled();
+  expect(sqlite.deleteDatabaseAsync).not.toHaveBeenCalled();
+});
+
 it("leaves the file alone while the phone is locked and its key can't be read", async () => {
   secure.getItemAsync.mockRejectedValue(new Error("User interaction is not allowed"));
   await expect(DAY_FILE.open(true)).rejects.toThrow();

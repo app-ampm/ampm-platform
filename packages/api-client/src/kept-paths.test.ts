@@ -2,7 +2,14 @@ import { GUESTS_FEATURE, type MeResponse } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
 import { isKeptList } from "./kept-lists";
-import { keptPartsFor, keptPath, weddingOf } from "./kept-paths";
+import {
+  keptPartsFor,
+  keptPath,
+  keptUnder,
+  oneFunctionAt,
+  programmePath,
+  weddingOf,
+} from "./kept-paths";
 
 const ID = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const TASK = "0192f3a0-7d3e-7b1a-9c2f-0000000000b1";
@@ -43,6 +50,15 @@ describe("what of a wedding a phone keeps (D-412)", () => {
     expect(weddingOf(`/tasks/${TASK}`, { id: TASK })).toBeNull();
   });
 
+  it("is one function and what happens at it, and nothing else of a function", () => {
+    const one = `${base}/functions/${TASK}`;
+    expect(weddingOf(one, null)).toBe(ID);
+    expect(weddingOf(programmePath(ID, TASK), null)).toBe(ID);
+    expect(weddingOf(`${one}/status`, null)).toBeNull();
+    expect(oneFunctionAt(one)).toEqual({ listPath: `${base}/functions`, functionId: TASK });
+    expect(oneFunctionAt(programmePath(ID, TASK))).toBeNull();
+  });
+
   it("knows the lists it puts together from everything else", () => {
     expect(isKeptList("/projects-admin/weddings?view=coming_up&limit=50")).toBe(true);
     expect(isKeptList("/tasks/overview?who=mine")).toBe(true);
@@ -66,5 +82,11 @@ describe("what a phone asks for ahead", () => {
     expect(keptPartsFor(me("PM"))).not.toContain("/travel");
     expect(keptPartsFor(me("PM", [GUESTS_FEATURE]))).toContain("/travel");
     expect(keptPartsFor(me("FA"))).not.toContain("/readiness");
+  });
+
+  it("goes under two of the parts: each function's programme, and the days of the arrivals", () => {
+    const under = keptUnder(ID, me("PM", [GUESTS_FEATURE])).filter((path) => path.includes("*"));
+    expect(under).toEqual([programmePath(ID, "*"), `${base}/travel/arrivals*`]);
+    expect(keptUnder(ID, me("PM")).filter((path) => path.includes("arrivals"))).toEqual([]);
   });
 });

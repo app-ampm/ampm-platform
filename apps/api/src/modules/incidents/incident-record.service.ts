@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { errors, MAX_INCIDENT_LINES } from "@ampm/core";
 
+import type { FromList } from "../../common/as-seen.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
@@ -41,15 +42,20 @@ export class IncidentRecord {
     private readonly audit: AuditService,
   ) {}
 
-  /** Answers with the incident as it was, and whether anything changed: `change` gives null when nothing had to. */
+  /**
+   * Answers with the incident as it was, and whether anything changed: `change` gives null when nothing had to. One from
+   * a phone's list is written down with it.
+   */
   write(
     at: IncidentAt,
     actorId: string | null,
     change: (row: IncidentRow) => IncidentStep | null,
+    writeDown?: FromList["writeDown"],
   ): Promise<{ readonly row: IncidentRow; readonly isChanged: boolean }> {
     const { projectId, incidentId } = at;
     return this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
+      await writeDown?.(tx);
       const row = await this.incidents.find(at, tx);
       if (!row) throw errors.notFound();
       const step = change(row);

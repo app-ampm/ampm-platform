@@ -8,6 +8,7 @@ import {
   type PhoneChangeOf,
 } from "@ampm/core";
 
+import type { FromList } from "../../common/as-seen.js";
 import type { Access } from "../../common/request-context.js";
 import { PERMISSION, type PermissionRequirement } from "../../policy/decorators.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -41,15 +42,26 @@ const ROUTES: Readonly<Record<PhoneChangeKind, object>> = {
   arrival_mark: TravelController.prototype.arrived,
 };
 
+type WriteDown = NonNullable<FromList["writeDown"]>;
+interface Maker {
+  readonly principal: Principal;
+  readonly access: Access;
+}
+/** What every service is told of a change from a phone's list: when it was made, and how it is written down. */
+interface FromPhone {
+  readonly happenedAt: string;
+  readonly writeDown: WriteDown;
+}
 type Taker<Kind extends PhoneChangeKind> = (
-  who: { readonly principal: Principal; readonly access: Access },
+  maker: Maker,
   change: PhoneChangeOf<Kind>,
+  from: FromPhone,
 ) => Promise<unknown>;
 type Takers = { readonly [Kind in PhoneChangeKind]: Taker<Kind> };
 
 /**
  * Makes a change from a phone's list the way its page would (D-413): with the permission of its own route and by the same
- * service, which holds it to where the record stood on the phone in place of the version.
+ * service, which holds it to where the record stood on the phone in place of the version, and writes it down with it.
  */
 @Injectable()
 export class PhoneChangeTakers {
@@ -67,11 +79,12 @@ export class PhoneChangeTakers {
   async take<Kind extends PhoneChangeKind>(
     principal: Principal,
     change: PhoneChangeOf<Kind> & { readonly kind: Kind },
+    writeDown: WriteDown,
   ): Promise<void> {
     await this.assertSwitchedOn(change.kind);
     const access = this.accessTo(principal, change.kind, change.projectId);
     const taker: Taker<Kind> = this.takers[change.kind];
-    await taker({ principal, access }, change);
+    await taker({ principal, access }, change, { happenedAt: change.happenedAt, writeDown });
   }
 
   /** Puts the words of a move that clashed among the incident's lines: what somebody wrote is never lost. */
@@ -84,39 +97,33 @@ export class PhoneChangeTakers {
   }
 
   private readonly takers: Takers = {
-    check_mark: ({ principal, access }, { projectId, recordId, seen, happenedAt, body }) =>
-      this.marks.mark(
-        principal,
-        access,
-        { projectId, checkId: recordId },
-        { ...body, seen, happenedAt },
-      ),
-    cue_move: ({ principal, access }, { projectId, recordId, seen, happenedAt, body }) =>
-      this.cues.move(
-        principal,
-        access,
-        { projectId, cueId: recordId },
-        { ...body, seen, happenedAt },
-      ),
-    incident_report: ({ principal, access }, { id, projectId, happenedAt, body }) =>
-      this.incidents.report(principal, access, projectId, { ...body, happenedAt, id }),
-    incident_note: ({ principal, access }, { id, projectId, recordId, happenedAt, body }) => {
-      const at = { projectId, incidentId: recordId };
-      return this.incidents.note(principal, access, at, { ...body, happenedAt, id });
+    check_mark: ({ principal, access }, { projectId, recordId, seen, body }, from) => {
+      const at = { projectId, checkId: recordId };
+      return this.marks.mark(principal, access, at, { ...body, seen, ...from });
     },
-    incident_move: ({ principal, access }, { projectId, recordId, seen, happenedAt, body }) => {
-      const at = { projectId, incidentId: recordId };
-      return this.moves.move(principal, access, at, { ...body, seen, happenedAt });
+    cue_move: ({ principal, access }, { projectId, recordId, seen, body }, from) => {
+      const at = { projectId, cueId: recordId };
+      return this.cues.move(principal, access, at, { ...body, seen, ...from });
     },
-    incident_give: ({ principal, access }, { projectId, recordId, seen, happenedAt, body }) => {
+    incident_report: ({ principal, access }, { id, projectId, body }, from) =>
+      this.incidents.report(principal, access, projectId, { ...body, id, ...from }),
+    incident_note: ({ principal, access }, { id, projectId, recordId, body }, from) => {
       const at = { projectId, incidentId: recordId };
-      return this.moves.give(principal, access, at, { ...body, seen, happenedAt });
+      return this.incidents.note(principal, access, at, { ...body, id, ...from });
     },
-    task_move: ({ principal }, { projectId, recordId, seen, happenedAt, body }) =>
-      this.tasks.move(principal, recordId, { ...body, made: { projectId, seen, happenedAt } }),
-    arrival_mark: ({ principal, access }, { projectId, recordId, happenedAt, body }) => {
+    incident_move: ({ principal, access }, { projectId, recordId, seen, body }, from) => {
+      const at = { projectId, incidentId: recordId };
+      return this.moves.move(principal, access, at, { ...body, seen, ...from });
+    },
+    incident_give: ({ principal, access }, { projectId, recordId, seen, body }, from) => {
+      const at = { projectId, incidentId: recordId };
+      return this.moves.give(principal, access, at, { ...body, seen, ...from });
+    },
+    task_move: ({ principal }, { projectId, recordId, seen, body }, from) =>
+      this.tasks.move(principal, recordId, { ...body, made: { projectId, seen, ...from } }),
+    arrival_mark: ({ principal, access }, { projectId, recordId, body }, from) => {
       const at = { projectId, journeyId: recordId };
-      return this.journeys.arrive(principal, access, at, { ...body, happenedAt });
+      return this.journeys.arrive(principal, access, at, { ...body, ...from });
     },
   };
 

@@ -1,10 +1,12 @@
 import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { errors, type NewPhoneChange, type PhoneChange, type PhoneChangeAnswer } from "@ampm/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
-import type { ApiClient } from "./client";
+import { createApiClient, type ApiClient } from "./client";
 import { createDayLane, SEND_AGAIN_MS } from "./day-lane";
-import { KEPT_PATIENCE_MS, type DecidedChange, type KeptDay, type KeptNews } from "./kept-answers";
+import type { DecidedChange, KeptDay, KeptNews } from "./kept-answers";
+import { KEPT_PATIENCE_MS } from "./patience";
 
 /* D-413: what is done on a phone goes through one list, in order, and whoever did it hears what became of it. */
 
@@ -20,6 +22,8 @@ const listeners = new Set<(news: KeptNews) => void>();
 const tell = () => listeners.forEach((each) => each({ kind: "changes" }));
 const day: KeptDay = {
   open: async () => null,
+  standing: async () => null,
+  seen: async () => undefined,
   signedOut: () => undefined,
   put: async (made) => {
     if (!isKept) return null;
@@ -44,7 +48,7 @@ const day: KeptDay = {
 type Decide = (change: { readonly id: string }) => Partial<PhoneChangeAnswer>;
 let decide: Decide;
 let sends: string[][];
-const request = vi.fn(async (_path: string, options: { readonly body?: unknown }) => {
+const answered = async (_path: string, options: { readonly body?: unknown }) => {
   const { changes } = options.body as { readonly changes: readonly { readonly id: string }[] };
   sends.push(changes.map((change) => change.id));
   return {
@@ -53,7 +57,18 @@ const request = vi.fn(async (_path: string, options: { readonly body?: unknown }
       ...decide(change),
     })),
   };
-});
+};
+const request = vi.fn(answered);
+/** One as it lies on the phone from before. */
+const noted = (n: number, recordId: number) =>
+  ({ ...note(`Note ${n}`), id: id(n), recordId: id(recordId) }) as PhoneChange;
+/** A proxy's own page: AMPM never read what was sent. */
+const pageOfAProxy = async () => {
+  const fetch = async () => new Response("<html>", { status: 403 });
+  return createApiClient({ baseUrl: "https://api", fetch })
+    .request("/", { schema: z.unknown() })
+    .catch((error: unknown) => error);
+};
 const laneOf = () => {
   const client = { request } as unknown as ApiClient;
   return createDayLane({ client, day, queries: new QueryClient() });
@@ -149,5 +164,72 @@ describe("what waits", () => {
     const { length } = sends;
     await vi.advanceTimersByTimeAsync(SEND_AGAIN_MS);
     expect(sends).toHaveLength(length);
+  });
+
+  it("is sent as its owner's, so that AMPM takes none of it from anybody else", async () => {
+    await laneOf().make(note("One"));
+    expect(request.mock.calls[0]?.[1].body).toMatchObject({ madeBy: id(800) });
+  });
+
+  it("is sent once where the phone can't write down what became of it", async () => {
+    const decided = vi.spyOn(day, "decided").mockResolvedValue(undefined);
+    list.push(noted(1, 901));
+    const stop = laneOf().start();
+    await settle();
+    expect(sends).toEqual([[id(1)]]);
+    stop();
+    decided.mockRestore();
+  });
+});
+
+describe("a list that is refused whole", () => {
+  /** Fails every request with `failing` in it. */
+  const refuse = (failing: string, error: unknown) =>
+    request.mockImplementation(async (path, options) => {
+      const { changes } = options.body as { readonly changes: readonly { readonly id: string }[] };
+      if (!changes.some((change) => change.id === failing)) return answered(path, options);
+      sends.push(changes.map((change) => change.id));
+      throw error;
+    });
+  const sendAll = async () => {
+    const stop = laneOf().start();
+    await settle();
+    stop();
+  };
+  afterEach(() => request.mockImplementation(answered));
+
+  it("goes one by one, and only the one it was about isn't taken", async () => {
+    list.push(noted(1, 901), noted(2, 902), noted(3, 903));
+    refuse(id(2), errors.validation([{ path: "changes.1.id", message: "Not an id" }]));
+    await sendAll();
+    expect(sends).toEqual([[id(1), id(2), id(3)], [id(1)], [id(2)], [id(3)]]);
+    expect(told.map(({ outcome }) => outcome)).toEqual(["applied", "refused", "applied"]);
+    expect(told[1]).toMatchObject({ message: /couldn’t read this/, isTold: false });
+  });
+
+  it("keeps what something on the way won't let through, with what follows on it, and sends the rest", async () => {
+    list.push(noted(1, 901), noted(2, 902), noted(3, 901));
+    refuse(id(1), await pageOfAProxy());
+    await sendAll();
+    expect(told.map((each) => each.id)).toEqual([id(2)]);
+    expect(list.map((each) => each.id)).toEqual([id(1), id(3)]);
+  });
+
+  it("waits as it is when nothing gets through, when nobody is signed in, or while it is switched off", async () => {
+    const all = Array.from({ length: 9 }, (_, n) => noted(n + 1, 900 + n));
+    const page = await pageOfAProxy();
+    const failures = [page, errors.unauthenticated(), errors.notFound(), errors.rateLimited()];
+    const asked: number[] = [];
+    for (const failure of failures) {
+      [list, sends] = [[...all], []];
+      request.mockImplementation(async (_path, options) => {
+        sends.push(Object.keys(options.body as object));
+        throw failure;
+      });
+      await sendAll();
+      asked.push(sends.length);
+    }
+    expect(asked).toEqual([4, 1, 1, 1]);
+    expect(told).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { Controller, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
 import {
+  errors,
   phoneChangesRequest,
   type KeptWeddings,
   type PhoneChangesAnswer,
@@ -39,16 +40,19 @@ export class DayPhoneController {
     return this.kept.list(principal, access);
   }
 
-  /** Takes what was done on the phone, in the order it was done (D-413). Each change asks for its own permission. */
+  /**
+   * Takes what was done on the phone, in the order it was done (D-413). Each change asks for its own permission, and the
+   * route for none: somebody who was taken off everything still hears what became of what they did.
+   */
   @Post("changes")
   @HttpCode(200)
   @RateLimit({ name: "day_phone.changes", limit: 120, windowMs: 60_000, failClosed: false })
-  @RequirePermission("projects.wedding_projects.read", { acrossProjects: true })
   @SelfAudited()
   take(
     @ZodBody(phoneChangesRequest) body: PhoneChangesRequest,
     @CurrentPrincipal() principal: Principal,
   ): Promise<PhoneChangesAnswer> {
+    if (principal.type !== "staff") throw errors.notFound();
     return this.changes.take(principal, body);
   }
 }

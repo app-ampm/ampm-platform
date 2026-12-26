@@ -1,0 +1,89 @@
+import type { KeptChange, PhoneStanding } from "@ampm/api-client";
+import type { PhoneChange } from "@ampm/core";
+
+import { WEDDING_ID } from "@/features/weddings/weddings.test-utils";
+
+import { changeLine, sinceWords } from "./change-words";
+import { stripWords } from "./strip-words";
+
+/* AC-33.1 and AC-33.6: what a phone says of the signal, and of what it still has to send. */
+
+const at = (day: number, hour: number, minute: number) => new Date(2027, 1, day, hour, minute);
+const NOW = at(13, 21, 4);
+const id = (n: number) => `0192f1a0-0000-7000-8000-00000000000${n}`;
+
+const kept = (
+  change: Partial<PhoneChange> | null,
+  extra: Partial<KeptChange> = {},
+): KeptChange => ({
+  ...{ id: id(1), name: "Fire permit", wedding: "Rhea & Aarav" },
+  change: change && ({ projectId: WEDDING_ID, happenedAt: at(13, 14, 5), ...change } as never),
+  ...extra,
+});
+const done = kept({ kind: "check_mark", body: { status: "done", blockedReason: null } } as never);
+
+const standing = (waiting = 0, notTaken = 0): PhoneStanding => ({
+  heardAt: at(13, 14, 5).toISOString(),
+  waiting: Array.from({ length: waiting }, () => done),
+  notTaken: Array.from({ length: notTaken }, () => ({ ...done, message: "Theirs stands." })),
+});
+const say = (isOnline: boolean, list: PhoneStanding | null, isSlow = false) =>
+  stripWords({ isOnline, standing: list, isSlow, now: NOW })?.title;
+
+describe("the strip over every page", () => {
+  it("says since when there is no signal, and how much waits for one", () => {
+    expect(say(false, standing())).toBe("No signal since 14:05. Your weddings still open.");
+    expect(say(false, standing(1))).toBe("No signal since 14:05. 1 update saved on this phone.");
+    expect(say(false, standing(3))).toBe("No signal since 14:05. 3 updates saved on this phone.");
+  });
+
+  it("names another day, and says as before where nothing is kept", () => {
+    const yesterday = { ...standing(), heardAt: at(12, 23, 40).toISOString() };
+    expect(say(false, yesterday)).toMatch(/^No signal since Yesterday, 23:40\./);
+    expect(say(false, null)).toBe("No signal. What’s open stays open.");
+  });
+
+  it("says with a signal only what isn't as it should be", () => {
+    expect(say(true, standing())).toBeUndefined();
+    expect(say(true, null)).toBeUndefined();
+    expect(say(true, standing(2))).toBeUndefined();
+    expect(say(true, standing(2), true)).toBe("2 updates are still being sent.");
+    expect(say(true, standing(2, 1), true)).toBe("1 update wasn’t taken.");
+  });
+});
+
+describe("one change as a line", () => {
+  it("says when it was, of what, on which wedding, and what was done", () => {
+    expect(changeLine(done, NOW)).toEqual({
+      ...{ key: id(1), label: "14:05", title: "Fire permit" },
+      detail: "Marked done, Rhea & Aarav",
+    });
+    expect(sinceWords(at(11, 9, 0).toISOString(), NOW)).toBe("11 Feb 2027, 09:00");
+  });
+
+  it("has AMPM's words where it wasn't taken, and goes without a name it doesn't know", () => {
+    const given = kept({ kind: "incident_give" }, { name: null, wedding: null });
+    expect(changeLine(given, NOW, "Theirs stands.")).toMatchObject({
+      ...{ title: "An incident", detail: "Given to somebody. Theirs stands." },
+    });
+  });
+
+  it("says of one that can't be read any more only what is known of it", () => {
+    const gone = changeLine(kept(null, { wedding: null }), NOW, "You are no longer on it.");
+    expect(gone).toMatchObject({ title: "Fire permit", detail: "You are no longer on it." });
+    const unnamed = changeLine(kept(null, { name: null }), NOW);
+    expect(unnamed.title).toBe("Something this version of the app can’t show");
+  });
+
+  it.each([
+    [{ kind: "cue_move", body: { status: "in_progress", skipReason: null } }, "Started"],
+    [{ kind: "incident_report" }, "Reported"],
+    [{ kind: "incident_note" }, "Written about"],
+    [{ kind: "incident_move", body: { status: "resolved", text: "Tape" } }, "Marked fixed"],
+    [{ kind: "task_move", body: { status: "completed" } }, "Marked done"],
+    [{ kind: "arrival_mark", body: { isHere: true } }, "Marked as here"],
+    [{ kind: "arrival_mark", body: { isHere: false } }, "Marked as not here yet"],
+  ])("puts %j in plain words", (change, words) => {
+    expect(changeLine(kept(change as never, { wedding: null }), NOW).detail).toBe(words);
+  });
+});

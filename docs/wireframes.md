@@ -1428,6 +1428,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **States.** Offline: cached cues readable, actions queued, banner with the count of queued updates.
 **Rules.** Never client-visible.
 **As built (2b of Phase 4, D-407, D-408).** The editor is the wedding's page "Run of show", /weddings/[projectId]/run-of-show, one function at a time, opening on the one going on or the next to come. Moments stand in the order of their times, so there is nothing to drag; a moment's form asks for clock times and the day follows from the function. Beside the sheet stand what is new since the crew's version and the moments that overlap; an overlap stops nothing. "Move the times" moves what is still to come, all of it or from one moment on. Creative and the RSVP team see the version they were sent. The live view is slice 5b.
+**Without a signal (4c of Phase 4, D-414).** A strip over every page of the phone app says since when, and how many updates are saved on the phone; the person's own page (/account) lists them, and those that weren't taken with the reason. The first page opens on the weddings the phone keeps. Every page of the wedding's day opens though nobody opened it before; a page with parts that need a signal says so in one line.
 **Phase and references.** 4 · T-11, U-7 (Q1).
 
 ```text

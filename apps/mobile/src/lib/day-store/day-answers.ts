@@ -39,12 +39,12 @@ export class DayAnswers {
     return this.db.run(sql, [projectId, JSON.stringify(paths)]);
   }
 
-  /** Lets go of a wedding's own parts but these, with the days of the arrivals where the journeys go. */
-  keepOnlyParts(projectId: string, paths: readonly string[]): Promise<void> {
+  /** Lets go of what is under a wedding but these, each a pattern with a `*` for what differs. */
+  keepOnlyParts(projectId: string, patterns: readonly string[]): Promise<void> {
     const sql = `DELETE FROM answers WHERE project_id = ? AND path NOT GLOB '/tasks/*'
       AND NOT EXISTS (SELECT 1 FROM json_each(?) AS part
-        WHERE answers.path = part.value OR answers.path GLOB part.value || '/arrivals*')`;
-    return this.db.run(sql, [projectId, JSON.stringify(paths)]);
+        WHERE answers.path GLOB part.value)`;
+    return this.db.run(sql, [projectId, JSON.stringify(patterns)]);
   }
 
   async clear(): Promise<void> {

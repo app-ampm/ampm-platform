@@ -34,7 +34,7 @@ const INCIDENT = {
   clientVisible: true,
   version: true,
   updates: {
-    orderBy: [{ happenedAt: "asc" }, { id: "asc" }],
+    orderBy: [{ happenedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     select: { id: true, kind: true, happenedAt: true, author: NAME, toName: true, body: true },
   },
 } as const satisfies Prisma.IncidentSelect;

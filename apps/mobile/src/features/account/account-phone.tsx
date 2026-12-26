@@ -1,6 +1,7 @@
 import { listInWords, type MeResponse } from "@ampm/core";
 import { Text } from "@ampm/ui";
 
+import { SentCard } from "@/features/day-phone/sent-card";
 import { otherStaffAreas } from "@/navigation/staff-areas";
 import { otherStaffPlaces } from "@/navigation/staff-places";
 import { hasTeamLook } from "@/navigation/team-look";
@@ -71,6 +72,7 @@ export function AccountPhone({ me }: { readonly me: MeResponse }) {
   return (
     <>
       <PersonHeading me={me} />
+      <SentCard />
       {me.principal.type === "staff" ? <StaffPages me={me} /> : <ClientPages me={me} />}
       <SignOutButton />
     </>

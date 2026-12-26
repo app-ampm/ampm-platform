@@ -2,9 +2,10 @@ import { useState } from "react";
 
 import { useStaffAccess, useStaffEnquiries, useWeddingOpenRecords } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button, SectionError, Skeleton } from "@ampm/ui";
+import { Button, Skeleton } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartError } from "@/features/day-phone/part-error";
 import { EnquiryList } from "@/features/accounts/account-enquiries";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -60,11 +61,7 @@ export function WeddingEnquiries({ wedding }: WeddingProps) {
   const title = "Hotel enquiries";
   if (enquiries.isError) {
     return (
-      <SectionError
-        title={title}
-        error={enquiries.error}
-        onRetry={() => void enquiries.refetch()}
-      />
+      <PartError title={title} error={enquiries.error} onRetry={() => void enquiries.refetch()} />
     );
   }
   return (

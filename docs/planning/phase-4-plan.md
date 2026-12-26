@@ -120,7 +120,7 @@ Table: a new one for the changes phones send in and what became of each.
 |---|---|---|
 | 4a, built (D-412) | An encrypted store on the phone, holding only the person's own weddings near their day and only what their role reads. It is wiped at sign-out and when they leave the wedding. The trial is removed. Needs a new build of the app, which also brings the camera. | AC-33.4 (rewritten), AC-33.5 |
 | 4b, built (D-413) | Changes made without a signal: sent in order, once, with the time they really happened. The server's status wins, notes are kept, and every clash is written down. | AC-33.2, AC-33.3 |
-| 4c | Switched on for checks, the run of show, incidents, tasks and arrivals, with a line that says since when there is no signal and how many updates wait. | AC-13.5, AC-14.5, AC-33.1, AC-33.6 |
+| 4c, built (D-414) | Switched on for checks, the run of show, incidents, tasks and arrivals, with a line that says since when there is no signal and how many updates wait. | AC-13.5, AC-14.5, AC-33.1, AC-33.6 |
 | 4d | A sign-in that lasts a wedding day. Signing out with updates still waiting asks first. The list of clashes, for whoever runs the wedding. | AC-33.3 on screen, items 1 and 2 |
 | 4e | Photos of an incident, taken on the phone and sent when there is a signal. The family's wedding opens without a signal too, to read; approving and paying need one. (CP-20's offline state) | The board App-Offline, tested on the phone's store |
 

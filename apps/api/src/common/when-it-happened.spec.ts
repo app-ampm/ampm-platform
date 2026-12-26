@@ -14,6 +14,13 @@ describe("whenItHappened", () => {
     expect(whenItHappened(undefined, NOW)).toBe(NOW);
     expect(whenItHappened("2027-02-13T15:20:00.000Z", NOW)).toBe(NOW);
   });
+
+  it("is never before what it is about was there", () => {
+    const madeAt = new Date("2027-02-13T14:30:00.000Z");
+    expect(whenItHappened("1999-01-01T00:00:00.000Z", NOW, madeAt)).toBe(madeAt);
+    const told = "2027-02-13T14:45:00.000Z";
+    expect(whenItHappened(told, NOW, madeAt).toISOString()).toBe(told);
+  });
 });
 
 describe("byOurClock", () => {

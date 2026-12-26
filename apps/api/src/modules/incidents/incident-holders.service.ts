@@ -36,6 +36,24 @@ export class IncidentHolders {
     projectId: string,
     holder: IncidentHolderSent | null,
   ): Promise<StoredIncidentHolder> {
+    const held = await this.find(projectId, holder);
+    if (held) return held;
+    const message = "Choose someone who is on this wedding";
+    throw errors.validation([{ path: "holder", message }]);
+  }
+
+  /** The same for one reported without a signal (D-413): it is nobody's where whoever was chosen has left meanwhile. */
+  async ifThere(
+    projectId: string,
+    holder: IncidentHolderSent | null,
+  ): Promise<StoredIncidentHolder> {
+    return (await this.find(projectId, holder)) ?? NOBODY;
+  }
+
+  private async find(
+    projectId: string,
+    holder: IncidentHolderSent | null,
+  ): Promise<StoredIncidentHolder | null> {
     if (!holder) return NOBODY;
     if ("name" in holder) {
       const { name, phone } = holder;
@@ -46,10 +64,6 @@ export class IncidentHolders {
       this.staff.people(SUPER_ADMIN_ALERT_ROLES),
     ]);
     const person = [...team, ...seniors].find(({ id }) => id === holder.userId);
-    if (!person) {
-      const message = "Choose someone who is on this wedding";
-      throw errors.validation([{ path: "holder", message }]);
-    }
-    return { ...NOBODY, assignedUserId: person.id, toName: person.name };
+    return person ? { ...NOBODY, assignedUserId: person.id, toName: person.name } : null;
   }
 }

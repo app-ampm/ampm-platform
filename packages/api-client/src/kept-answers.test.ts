@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { createApiClient } from "./client";
-import { KEPT_PATIENCE_MS, withKeptAnswers, type KeptRead } from "./kept-answers";
+import { withKeptAnswers, type KeptRead } from "./kept-answers";
+import { KEPT_PATIENCE_MS } from "./patience";
 
 /* D-412: a page read without a signal shows what was last answered, and nothing the reader was refused. */
 

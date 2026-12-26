@@ -1,4 +1,9 @@
-import { keptList, type WaitingChanges } from "@ampm/api-client";
+import {
+  keptList,
+  type KeptChange,
+  type PhoneStanding,
+  type WaitingChanges,
+} from "@ampm/api-client";
 import {
   isKind,
   taskDetail,
@@ -7,6 +12,9 @@ import {
   type PhoneChange,
   type TaskDetail,
 } from "@ampm/core";
+
+import type { StoredChange } from "./day-changes";
+import type { DayKnown } from "./day-known";
 
 /** What a list is put together from. */
 export interface ListParts {
@@ -39,4 +47,26 @@ export function listFrom(path: string, { kept, tasks, waiting, now }: ListParts)
       .filter(({ wedding }) => wedding !== null && ids.has(wedding.id))
       .map((task) => movedBy(task, changes)),
   });
+}
+
+/**
+ * What is still to be said of the phone's own list, with the name of the wedding each is of.
+ *
+ * @example
+ * standingFrom(known, await changes.all(known.ownerId)).waiting.length; // 3
+ */
+export function standingFrom(known: DayKnown, stored: readonly StoredChange[]): PhoneStanding {
+  const weddingOf = ({ change }: StoredChange): string | null =>
+    known.weddings.find(({ wedding }) => wedding.id === change?.projectId)?.wedding.name ?? null;
+  const shown = (each: StoredChange): KeptChange => ({
+    ...{ id: each.id, change: each.change, name: each.name },
+    wedding: weddingOf(each),
+  });
+  return {
+    heardAt: new Date(known.heardAt).toISOString(),
+    waiting: stored.filter(({ message }) => message === null).map(shown),
+    notTaken: stored.flatMap((each) =>
+      each.message === null ? [] : [{ ...shown(each), message: each.message }],
+    ),
+  };
 }

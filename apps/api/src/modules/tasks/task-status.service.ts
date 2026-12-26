@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { errors, type TaskDetail, type TaskMoveRequest, type TaskStatus } from "@ampm/core";
 import { canMoveTask, hasTransition } from "@ampm/policy";
 
-import { ChangedMeanwhile } from "../../common/as-seen.js";
+import { ChangedMeanwhile, type FromList } from "../../common/as-seen.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -18,7 +18,7 @@ export type TaskMove = TaskMoveRequest & {
     readonly projectId: string;
     readonly seen: TaskStatus;
     readonly happenedAt: string;
-  };
+  } & FromList;
 };
 
 const ENTITY = "task";
@@ -90,9 +90,10 @@ export class TaskStatusService {
     const actorId = staffId(principal);
     let isMoved = false;
     const moved = await this.access.change(principal, id, "read", async (row, tx) => {
+      await made?.writeDown?.(tx);
       if (isDone(row, request)) return row;
       assertMoves(principal, row, status);
-      const when = whenItHappened(made?.happenedAt, new Date());
+      const when = whenItHappened(made?.happenedAt, new Date(), row.createdAt);
       const closedAt = CLOSING.includes(status) ? when : null;
       const patch: TaskPatch = { status, blockedReason, closedAt };
       const changed = await this.repository.update(id, patch, actorId, tx);
@@ -103,7 +104,7 @@ export class TaskStatusService {
           entityId: id,
           projectId: row.projectId ?? undefined,
           before: { status: row.status, blockedReason: row.blockedReason },
-          after: { status, blockedReason },
+          after: { status, blockedReason, ...(made && { happenedAt: when.toISOString() }) },
         },
         tx,
       );

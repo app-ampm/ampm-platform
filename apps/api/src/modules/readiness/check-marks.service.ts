@@ -66,11 +66,12 @@ export class CheckMarks {
     const actorId = staffId(principal);
     const { status, blockedReason } = request;
     const { row, isChanged } = await this.record.write(at, async (row, tx) => {
+      await request.writeDown?.(tx);
       // Sent twice, or marked by two people at once: it stands as both of them have it.
       if (row.status === status && row.blockedReason === blockedReason) return null;
       assertAsSeen(row, request, CHANGED);
       if (row.status !== status) assertMoves(principal, at.projectId, row, status);
-      const when = whenItHappened(request.happenedAt, new Date());
+      const when = whenItHappened(request.happenedAt, new Date(), row.createdAt);
       await this.checks.update(at.checkId, toMark(request, actorId, when), actorId, tx);
       return {
         action: "update",

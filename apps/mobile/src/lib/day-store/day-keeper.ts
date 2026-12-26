@@ -4,38 +4,36 @@ import {
   isKeptList,
   isOneTask,
   keptPath,
+  oneFunctionAt,
   weddingAt,
   weddingOf,
-  type DecidedChange,
   type KeptDay,
   type KeptNews,
   type KeptRead,
-  type WaitingChanges,
 } from "@ampm/api-client";
 import {
   meResponse,
-  phoneChange,
-  timedUuid,
   WEDDING_DAY_FEATURE,
   WEDDINGS_FEATURE,
   type AppError,
   type KeptWeddings,
   type MeResponse,
-  type NewPhoneChange,
 } from "@ampm/core";
 
 import type { DayFile } from "./day-file.types";
 import {
   dayKnown,
   heardAgain,
+  keepsNow,
   laterThan,
   newlyKnown,
-  ownerOf,
   standingOf,
   weddingsNow,
   type DayKnown,
 } from "./day-known";
 import { listFrom } from "./day-lists";
+import { ownList, waitingOf } from "./day-own-list";
+import { keptAt } from "./day-reads";
 import { DayVault, type DayTables } from "./day-vault";
 
 const ME = "/me";
@@ -67,17 +65,28 @@ export interface DayKeeperOptions {
 export class DayKeeper implements KeptDay {
   private readonly vault: DayVault;
   private readonly now: () => Date;
-  private readonly random: () => string;
   private tables: DayTables | null = null;
   private known: DayKnown | null = null;
   /** The lists AMPM answered since the app started: a part of one never takes its place. */
   private readonly whole = new Set<string>();
   private readonly listeners = new Set<(news: KeptNews) => void>();
+  /** Its owner signed out: everything goes, whoever signs in meanwhile. */
+  private mustForget = false;
+  readonly put: KeptDay["put"];
+  readonly waiting: KeptDay["waiting"];
+  readonly decided: KeptDay["decided"];
+  readonly standing: KeptDay["standing"];
+  readonly seen: KeptDay["seen"];
 
   constructor({ file, random, now, onTrouble }: DayKeeperOptions) {
     this.vault = new DayVault(file, onTrouble ?? (() => undefined));
     this.now = now ?? (() => new Date());
-    this.random = random;
+    const list = ownList({
+      ...{ random, now: this.now, within: (work) => this.next(work) },
+      tell: () => this.tell({ kind: "changes" }),
+    });
+    ({ put: this.put, waiting: this.waiting, decided: this.decided } = list);
+    ({ standing: this.standing, seen: this.seen } = list);
   }
 
   readonly open = async (path: string): Promise<KeptRead | null> => {
@@ -92,30 +101,6 @@ export class DayKeeper implements KeptDay {
     };
   };
 
-  readonly put = async (made: NewPhoneChange) =>
-    (await this.next(async ({ changes }, known) => {
-      const now = this.now();
-      if (standingOf(known, now) !== "open" || !this.keeps(made.projectId)) return null;
-      const stamped = {
-        ...{ id: timedUuid(this.random(), now.getTime()), happenedAt: now.toISOString() },
-        ...made,
-      };
-      const change = phoneChange.safeParse(stamped).data;
-      if (change === undefined) return null;
-      await changes.add(known.ownerId, change);
-      this.tell({ kind: "changes" });
-      return { change, by: ownerOf(known) };
-    })) ?? null;
-
-  readonly waiting = async (): Promise<WaitingChanges | null> =>
-    (await this.next(async (_tables, known) => this.waitingOf(known))) ?? null;
-
-  readonly decided = (answers: readonly DecidedChange[]): Promise<unknown> =>
-    this.next(async ({ changes }) => {
-      for (const answer of answers) await changes.decided(answer);
-      if (answers.length > 0) this.tell({ kind: "changes" });
-    });
-
   readonly subscribe = (told: (news: KeptNews) => void): (() => void) => {
     this.listeners.add(told);
     return () => void this.listeners.delete(told);
@@ -128,9 +113,9 @@ export class DayKeeper implements KeptDay {
       await this.keepOnly({ ...known, weddings, closesAfterHours });
     });
 
-  /** Lets go of a wedding's parts but these: the others are no longer its owner's to read. */
-  readonly keepOnlyParts = (projectId: string, paths: readonly string[]) =>
-    this.next(({ answers }) => answers.keepOnlyParts(projectId, paths));
+  /** Lets go of what is under a wedding but these (`keptUnder`): the rest is no longer its owner's to read. */
+  readonly keepOnlyParts = (projectId: string, patterns: readonly string[]) =>
+    this.next(({ answers }) => answers.keepOnlyParts(projectId, patterns));
 
   /** Lets go of a wedding's tasks but these: done, or somebody else's now. */
   readonly keepOnlyTasks = (projectId: string, paths: readonly string[]) =>
@@ -144,18 +129,25 @@ export class DayKeeper implements KeptDay {
 
   /**
    * Lets go of the answers: nobody is signed in any more, or somebody has just signed in. What waits to be sent stays for
-   * whoever made it, and nobody else is shown it.
+   * whoever made it, and nobody else is shown it. Answers whether they are gone.
    */
-  readonly signedOut = (): Promise<unknown> => {
-    this.vault.turn += 1;
-    return this.vault.next(this.vault.turn, () => this.shut());
+  readonly signedOut = (): Promise<boolean> => this.letGo();
+
+  /** Forgets everything, and takes the file and its key away: its owner signed out. Answers whether it is gone. */
+  readonly forget = (): Promise<boolean> => {
+    this.mustForget = true;
+    return this.letGo();
   };
 
-  /** Forgets everything, and takes the file and its key away: its owner signed out. */
-  readonly forget = (): Promise<unknown> => {
+  private async letGo(): Promise<boolean> {
     this.vault.turn += 1;
-    return this.vault.next(this.vault.turn, () => this.empty());
-  };
+    const isGone = await this.vault.next(this.vault.turn, async () => {
+      await (this.mustForget ? this.empty() : this.shut());
+      this.mustForget = false;
+      return true;
+    });
+    return isGone === true;
+  }
 
   /** Does something with the file while it is known whose it is. */
   private next<T>(work: (tables: DayTables, known: DayKnown) => Promise<T>) {
@@ -185,12 +177,17 @@ export class DayKeeper implements KeptDay {
 
   private async keepOnly(known: DayKnown): Promise<void> {
     await this.know(known);
-    await this.tables?.answers.keepOnly(known.weddings.map(({ wedding }) => wedding.id));
+    const ids = known.weddings.map(({ wedding }) => wedding.id);
+    await this.tables?.answers.keepOnly(ids);
+    await this.tables?.changes.keepWordsOnly(ids);
   }
 
-  /** Lets go of the answers, and of the file with them unless something in it waits to be sent. */
+  /**
+   * Lets go of the answers, and of the file with them unless something in it waits to be sent. One that can't be opened
+   * now may be another time, and what waits in it is then still there.
+   */
   private async shut(): Promise<void> {
-    const tables = await this.opened(false).catch(() => null);
+    const tables = await this.opened(false);
     const wasOpen = this.known !== null;
     if (tables && (await tables.changes.hasAny())) {
       this.whole.clear();
@@ -216,27 +213,20 @@ export class DayKeeper implements KeptDay {
     if (standing !== "open") return null;
     await this.know(laterThan(this.known, now));
     if (path === ME) return (await tables.answers.at(ME)) ?? null;
-    const waiting = await this.waitingOf(this.known);
+    const waiting = await waitingOf(tables, this.known);
     if (isKeptList(path)) {
       if (this.whole.has(path)) return null;
       const [kept, all] = [weddingsNow(this.known, now), await tables.answers.tasks()];
       const data = listFrom(path, { kept, tasks: all, waiting, now });
       return data === null ? null : { data };
     }
-    const kept = await tables.answers.at(path);
+    const kept = await keptAt(path, tables.answers);
     if (!kept || !this.keeps(weddingOf(path, kept.data))) return null;
     return { data: answerWith(path, kept.data, waiting) };
   }
 
-  private async waitingOf(known: DayKnown): Promise<WaitingChanges> {
-    const by = ownerOf(known);
-    const waiting = await this.tables?.changes.waiting(known.ownerId);
-    return { ...(waiting ?? { changes: [], toSend: [] }), by };
-  }
-
   private keeps(projectId: string | null): boolean {
-    const now = this.known ? weddingsNow(this.known, this.now()) : [];
-    return now.some(({ wedding }) => wedding.id === projectId);
+    return this.known !== null && keepsNow(this.known, projectId, this.now());
   }
 
   private async answered(path: string, data: unknown): Promise<unknown> {
@@ -245,9 +235,10 @@ export class DayKeeper implements KeptDay {
     const tables = await this.opened(false);
     if (tables === null || this.known === null) return undefined;
     await this.know(heardAgain(this.known, this.now()));
-    const waiting = await this.waitingOf(this.known);
+    const waiting = await waitingOf(tables, this.known);
     if (isKeptList(path)) return answerWith(path, data, waiting);
     const projectId = weddingOf(path, data);
+    if (oneFunctionAt(path) !== null) return undefined;
     if (this.keeps(projectId)) await tables.answers.put(path, projectId, data);
     else await tables.answers.drop(path);
     return answerWith(path, data, waiting);

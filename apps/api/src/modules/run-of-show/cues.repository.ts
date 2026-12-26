@@ -24,6 +24,7 @@ const CUE = {
   actualEnd: true,
   skipReason: true,
   version: true,
+  createdAt: true,
 } as const satisfies Prisma.RunOfShowItemSelect;
 
 export type CueRow = Prisma.RunOfShowItemGetPayload<{ select: typeof CUE }>;

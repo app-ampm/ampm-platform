@@ -93,6 +93,8 @@ describe("Readiness checks (e2e)", () => {
 
   it("are marked by all who work on them, with who and when it really was", async () => {
     const sound = await one("Sound check");
+    const createdAt = new Date(Date.now() - 60 * 60_000);
+    await day.suite.prisma.checklistItem.update({ where: { id: sound.id }, data: { createdAt } });
     const happenedAt = new Date(Date.now() - 20 * 60_000).toISOString();
     const res = await mark(day.rsvp.subject, sound, { status: "done", happenedAt });
     expect(res.status, JSON.stringify(res.body)).toBe(200);

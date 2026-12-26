@@ -2,9 +2,10 @@ import { View } from "react-native";
 
 import { useWeddingChanges } from "@ampm/api-client";
 import { MONEY_CHANGES, type WeddingChange, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, cn, Row, SectionError, Stack, Text } from "@ampm/ui";
+import { Button, cn, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartError } from "@/features/day-phone/part-error";
 import { taskHref } from "@/features/tasks/tasks.format";
 import { teamRequestHref } from "@/features/wedding-requests/queue.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -90,7 +91,7 @@ export function ChangesPanel({ wedding, isOfMoney = false }: ChangesPanelProps) 
   const changes = useWeddingChanges(wedding.id);
   if (changes.isError && !changes.data) {
     return (
-      <SectionError
+      <PartError
         title="Changes to look at"
         error={changes.error}
         onRetry={() => void changes.refetch()}

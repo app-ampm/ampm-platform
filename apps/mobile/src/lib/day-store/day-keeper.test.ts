@@ -2,6 +2,7 @@ import { errors, type AppError, type KeptWeddings, type MeResponse } from "@ampm
 import { keptPath } from "@ampm/api-client";
 
 import { WEDDING_ID, weddingSummaryFixture } from "@/features/weddings/weddings.test-utils";
+import { SANGEET } from "@/features/wedding-functions/wedding-functions.test-utils";
 import { dayMe } from "@/features/wedding-readiness/readiness.test-utils";
 
 import { DayKeeper } from "./day-keeper";
@@ -96,7 +97,7 @@ describe("what a phone keeps", () => {
     await hear(INCIDENTS, { incidents: [] });
     await hear(travel, { journeys: [] });
     await hear(`${travel}/arrivals?date=2027-02-12`, { homes: [] });
-    await keeper.keepOnlyParts(WEDDING_ID, [RECORD, travel]);
+    await keeper.keepOnlyParts(WEDDING_ID, [RECORD, travel, `${travel}/arrivals*`]);
     expect(await kept(INCIDENTS)).toBeUndefined();
     expect(await kept(`${travel}/arrivals?date=2027-02-12`)).toEqual({ homes: [] });
     await keeper.keepOnlyParts(WEDDING_ID, [RECORD]);
@@ -241,6 +242,19 @@ describe("the lists it puts together", () => {
     expect(await kept(MINE)).toMatchObject({ items: [{ id: TASK_ID }] });
     await keeper.keepOnlyTasks(WEDDING_ID, []);
     expect(await kept(MINE)).toMatchObject({ items: [] });
+  });
+
+  it("reads one function from the list of them, and keeps none by itself", async () => {
+    await signIn(ME, WEDDING_ID);
+    const functions = keptPath(WEDDING_ID, "/functions");
+    await hear(functions, { items: [SANGEET] });
+    await hear(`${functions}/${SANGEET.id}`, { ...SANGEET, name: "Read by itself" });
+    expect(await kept(`${functions}/${SANGEET.id}`)).toMatchObject({ name: SANGEET.name });
+    expect(await kept(`${functions}/${OTHER_ID}`)).toBeUndefined();
+    expect(file.text()).not.toContain("Read by itself");
+    const programme = `${functions}/${SANGEET.id}/programme`;
+    await hear(programme, { items: [] });
+    expect(await kept(programme)).toEqual({ items: [] });
   });
 
   it("never take the place of the whole list the page already has", async () => {

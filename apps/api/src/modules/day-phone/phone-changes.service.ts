@@ -33,6 +33,10 @@ interface Decision {
   readonly stands: string | null;
 }
 const refused = (message: string): Decision => ({ outcome: "refused", message, stands: null });
+const APPLIED: Decision = { outcome: "applied", message: null, stands: null };
+
+/** Ends the transaction of a change that was sent twice at once, and that the other one has just made. */
+class MadeAlready extends Error {}
 
 /** Why a change can never be made; null for a fault that may be gone when it is sent again. */
 function reasonOf(error: unknown): string | null {
@@ -51,7 +55,8 @@ function wordsOf({ code, message, details }: AppError): string | null {
 /**
  * Takes what a phone did without a signal (AC-33.2, AC-33.3, D-413): one after another, each once, with the time it was
  * done at. Where somebody else was faster their change stands, and this one is written down beside it. A change that
- * could not be decided is answered `later`, and so is everything after it on the same record.
+ * could not be decided is answered `later`, and so is everything after it on the same record, and all of a list that
+ * comes with somebody else's sign-in.
  */
 @Injectable()
 export class PhoneChanges {
@@ -64,9 +69,10 @@ export class PhoneChanges {
 
   async take(
     principal: Principal,
-    { sentAt, changes }: PhoneChangesRequest,
+    { sentAt, madeBy, changes }: PhoneChangesRequest,
     now = new Date(),
   ): Promise<PhoneChangesAnswer> {
+    if (madeBy !== staffId(principal)) return { answers: changes.map(later) };
     const answers: PhoneChangeAnswer[] = [];
     const undecided = new Set<string>();
     for (const sent of changes) {
@@ -88,18 +94,24 @@ export class PhoneChanges {
   private async one(principal: Principal, change: PhoneChange): Promise<PhoneChangeAnswer> {
     const { id, kind } = change;
     try {
-      const known = await this.changes.find(id);
-      if (known) {
-        const isTheirs = known.userId === staffId(principal);
-        const { outcome, message } = isTheirs ? known : refused(NOT_TAKEN);
-        return { id, outcome, message };
-      }
-      const { outcome, message } = await this.decide(principal, change);
+      const { outcome, message } =
+        (await this.decided(principal, id)) ?? (await this.decide(principal, change));
       return { id, outcome, message };
     } catch (error) {
+      // The other one's answer is there now, and this one gets it when the phone asks again.
+      if (error instanceof MadeAlready) return later(change);
       this.logger.error("day_phone.change_undecided", { kind, change: id }, error);
       return later(change);
     }
+  }
+
+  /** What became of one that was sent before; nothing is told of somebody else's. */
+  private async decided(
+    principal: Principal,
+    id: string,
+  ): Promise<Pick<Decision, "outcome" | "message"> | null> {
+    const known = await this.changes.find(id);
+    return known && known.userId !== staffId(principal) ? refused(NOT_TAKEN) : known;
   }
 
   /** Makes it, and writes down what became of it: nothing of one for a wedding they have nothing to do with. */
@@ -111,21 +123,19 @@ export class PhoneChanges {
       throw error;
     }
     const decision = await this.make(principal, change);
-    const { id, projectId, kind, happenedAt } = change;
-    await this.changes.add({
-      ...{ id, projectId, kind, ...decision },
-      userId: staffId(principal),
-      recordId: recordOf(change),
-      happenedAt: new Date(happenedAt),
-      ...(decision.outcome === "applied" ? {} : { request: change }),
-    });
+    if (decision.outcome !== "applied") {
+      await this.changes.add({ ...rowOf(principal, change, decision), request: change });
+    }
     return decision;
   }
 
   private async make(principal: Principal, change: PhoneChange): Promise<Decision> {
     try {
-      await this.takers.take(principal, change);
-      return { outcome: "applied", message: null, stands: null };
+      await this.takers.take(principal, change, async (tx) => {
+        const isFirst = await this.changes.add(rowOf(principal, change, APPLIED), tx);
+        if (!isFirst) throw new MadeAlready();
+      });
+      return APPLIED;
     } catch (error) {
       if (error instanceof ChangedMeanwhile) {
         await this.keepWords(principal, change);
@@ -147,4 +157,13 @@ export class PhoneChanges {
   }
 }
 
-const later = ({ id }: PhoneChange): PhoneChangeAnswer => ({ id, outcome: "later", message: null });
+const later = ({ id }: { readonly id: string }): PhoneChangeAnswer => ({
+  ...{ id, outcome: "later", message: null },
+});
+
+const rowOf = (principal: Principal, change: PhoneChange, decision: Decision) => ({
+  ...{ id: change.id, projectId: change.projectId, kind: change.kind, ...decision },
+  userId: staffId(principal),
+  recordId: recordOf(change),
+  happenedAt: new Date(change.happenedAt),
+});

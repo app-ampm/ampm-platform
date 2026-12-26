@@ -1,0 +1,58 @@
+import {
+  isKind,
+  taskDetail,
+  weddingIncidents,
+  weddingReadiness,
+  weddingRunOfShow,
+  weddingTravel,
+  type PhoneChange,
+} from "@ampm/core";
+
+import { keptPath } from "./kept-paths";
+import { taskPath } from "./hooks/use-tasks";
+
+/** Where a change shows, and what it is of can be read. */
+export function readAt(change: PhoneChange): string {
+  const { kind, projectId } = change;
+  if (kind === "task_move") return taskPath(change.recordId);
+  if (kind === "check_mark") return keptPath(projectId, "/readiness");
+  if (kind === "cue_move") return keptPath(projectId, "/run-of-show");
+  return keptPath(projectId, kind === "arrival_mark" ? "/travel" : "/incidents");
+}
+
+const titleOf = (
+  all: readonly { readonly id: string; readonly title: string }[] | undefined,
+  id: string,
+): string | null => all?.find((each) => each.id === id)?.title ?? null;
+
+/**
+ * What a change is of, by the name its page has for it: the check, the moment, the incident, the task or the household.
+ * Null where the answer it is looked up in doesn't say.
+ *
+ * @example
+ * nameIn(change, readiness); // "Fire permit"
+ */
+export function nameIn(change: PhoneChange, data: unknown): string | null {
+  if (isKind(change, "incident_report")) return change.body.title;
+  const id = change.recordId;
+  if (change.kind === "task_move") return taskDetail.safeParse(data).data?.title ?? null;
+  if (change.kind === "check_mark") {
+    const functions = weddingReadiness.safeParse(data).data?.functions;
+    return titleOf(
+      functions?.flatMap(({ checks }) => checks ?? []),
+      id,
+    );
+  }
+  if (change.kind === "cue_move") {
+    const functions = weddingRunOfShow.safeParse(data).data?.functions;
+    return titleOf(
+      functions?.flatMap(({ cues }) => cues ?? []),
+      id,
+    );
+  }
+  if (change.kind === "arrival_mark") {
+    const journeys = weddingTravel.safeParse(data).data?.journeys;
+    return journeys?.find((journey) => journey.id === id)?.household.name ?? null;
+  }
+  return titleOf(weddingIncidents.safeParse(data).data?.incidents, id);
+}

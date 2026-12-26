@@ -20,7 +20,7 @@ import { IncidentBoard } from "./incident-board.service.js";
 import { IncidentHolders, type StoredIncidentHolder } from "./incident-holders.service.js";
 import { INCIDENT } from "./incident-keys.js";
 import { IncidentNotices } from "./incident-notices.js";
-import { IncidentRecord, type IncidentAt } from "./incident-record.service.js";
+import { IncidentRecord, type IncidentAt, type IncidentStep } from "./incident-record.service.js";
 import type { IncidentPatch, IncidentRow } from "./incidents.repository.js";
 
 /** Either from a page or from a phone's list, which saw who had it, or where it was. */
@@ -90,7 +90,7 @@ export class IncidentMoves {
     const held = await this.holders.toStored(projectId, request.holder);
     const nextCheckAt = request.nextCheckAt === null ? null : new Date(request.nextCheckAt);
     let isNew = false;
-    await this.record.write(at, actorId, (row) => {
+    const change = (row: IncidentRow): IncidentStep | null => {
       isNew = !isTheirs(row, held);
       if (!isNew && row.nextCheckAt?.getTime() === nextCheckAt?.getTime()) return null;
       assertHeldAsSeen(row, request);
@@ -100,14 +100,18 @@ export class IncidentMoves {
       // The same person at another time: it stays where it is.
       if (!isNew) return { patch: { nextCheckAt }, before, after };
       const { toName, ...who } = held;
-      const happenedAt = whenItHappened(request.happenedAt, new Date());
+      const happenedAt = whenItHappened(request.happenedAt, new Date(), row.reportedAt);
       return {
         patch: { ...who, status: "assigned", nextCheckAt },
         line: { kind: "given", happenedAt, authorUserId: actorId, toName },
         before: { ...before, status: row.status, holder: row.holder?.name ?? row.assignedName },
-        after: { ...after, status: "assigned", holder: toName },
+        after: {
+          ...after,
+          ...{ status: "assigned", holder: toName, happenedAt: happenedAt.toISOString() },
+        },
       };
-    });
+    };
+    await this.record.write(at, actorId, change, request.writeDown);
     if (isNew) await this.notices.given({ projectId, actorId }, held.assignedUserId);
     return this.board.read(projectId);
   }
@@ -123,12 +127,12 @@ export class IncidentMoves {
     await this.records.requireOpen(principal, access, projectId);
     const actorId = staffId(principal);
     const { status, text } = request;
-    const { row, isChanged } = await this.record.write(at, actorId, (row) => {
+    const change = (row: IncidentRow): IncidentStep | null => {
       if (isThere(row, request)) return null;
       assertAsSeen(row, request);
       assertMoves(principal, projectId, row, request);
       const now = new Date();
-      const when = whenItHappened(request.happenedAt, now);
+      const when = whenItHappened(request.happenedAt, now, row.reportedAt);
       const move = moveOf(status);
       const line = { happenedAt: when, authorUserId: actorId, body: text };
       return {
@@ -137,7 +141,8 @@ export class IncidentMoves {
         before: { status: row.status },
         after: { status, text, happenedAt: when.toISOString() },
       };
-    });
+    };
+    const { row, isChanged } = await this.record.write(at, actorId, change, request.writeDown);
     if (isChanged) await this.tell({ projectId, actorId }, status, row);
     return this.board.read(projectId);
   }

@@ -13,7 +13,10 @@ import { OfflineFrame } from "./offline-frame";
 import { withTeamLook } from "./team-look.fixtures";
 
 let mockPathname = "/portal";
-jest.mock("expo-router", () => ({ usePathname: () => mockPathname }));
+jest.mock("expo-router", () => ({
+  usePathname: () => mockPathname,
+  useRouter: () => ({ push: jest.fn() }),
+}));
 
 /** A page as every screen reads its data: loading, what went wrong, or what it holds. */
 function Page() {

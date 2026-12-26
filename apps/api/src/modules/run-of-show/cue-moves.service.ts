@@ -62,13 +62,14 @@ export class CueMoves {
     await this.records.requireOpen(principal, access, projectId);
     await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
+      await request.writeDown?.(tx);
       const row = await this.cues.find(projectId, cueId, tx);
       if (!row) throw errors.notFound();
       this.assertTheirs(principal, projectId, row);
       if (isThere(row, request)) return;
       assertAsSeen(row, request);
       this.assertMoves(principal, projectId, { row, to: request.status });
-      const when = whenItHappened(request.happenedAt, new Date());
+      const when = whenItHappened(request.happenedAt, new Date(), row.createdAt);
       await this.cues.update(cueId, patchOf(row, request, when), staffId(principal), tx);
       const event = { action: "update", entityType: CUE, entityId: cueId } as const;
       const { status, skipReason } = request;

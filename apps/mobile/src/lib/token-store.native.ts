@@ -19,11 +19,13 @@ export async function readStoredToken(key: string): Promise<string | null> {
   }
 }
 
-/** Keeps the token as chosen, or forgets it (`null`). The secure store is asynchronous; nothing waits. */
+let last: Promise<void> = Promise.resolve();
+
+/** Keeps the token as chosen, or forgets it (`null`), one after another. The secure store is asynchronous; nothing waits. */
 export function storeToken(key: string, token: string | null, persistence: TokenPersistence): void {
   const write = async (): Promise<void> => {
     await SecureStore.deleteItemAsync(key);
     if (token !== null && persistence === "device") await SecureStore.setItemAsync(key, token);
   };
-  void write().catch(() => undefined);
+  last = last.then(write).catch(() => undefined);
 }
