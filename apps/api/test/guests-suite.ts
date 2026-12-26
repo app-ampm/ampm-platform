@@ -72,7 +72,8 @@ export async function startGuests(tag: string): Promise<GuestsSuite> {
     },
     showFamily: async (projectId, isShownToFamily = true, subject = rsvp.subject) => {
       const { data } = (await on(subject, "get", projectId, "/guest-settings")).body;
-      const next = { ...(data as GuestSettings), isShownToFamily };
+      const { canAskIdentity: _readOnly, ...settings } = data as GuestSettings;
+      const next = { ...settings, isShownToFamily };
       expect((await on(subject, "put", projectId, "/guest-settings", next)).status).toBe(200);
     },
     household: async (projectId, extra = {}) => {

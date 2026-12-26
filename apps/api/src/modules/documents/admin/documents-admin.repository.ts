@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import type { DocumentsAdminQuery, DocumentVisibility } from "@ampm/core";
+import type { DocumentAdminView, DocumentsAdminQuery, DocumentVisibility } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
-import { Prisma, type DocumentType } from "../../../generated/prisma/client.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 
 /** One file as the list reads it: its latest live version, never the storage key (SECRET). */
 export interface DocumentAdminRow {
   readonly id: string;
   readonly title: string;
-  readonly documentType: DocumentType;
+  readonly documentType: DocumentAdminView["documentType"];
   readonly ownerType: string;
   readonly ownerId: string;
   readonly mimeType: string;
@@ -33,8 +33,11 @@ export type AccessLinkRow = Prisma.DocumentAccessLinkGetPayload<{ select: typeof
 /** How many of a file's links the detail shows, newest first. */
 const LINK_LIMIT = 20;
 const ALWAYS = Prisma.sql`TRUE`;
-/** Not a file of the wedding a demo prospect looks around, which no member of staff meets (D-316, D-344). */
-const NOT_A_DEMOS = Prisma.sql`NOT EXISTS (
+/**
+ * Not a file of the wedding a demo prospect looks around, which no member of staff meets (D-316, D-344), and never a
+ * guest's identity document: whoever may open one does it on that guest's own page, on the record (D-392).
+ */
+const LISTED = Prisma.sql`d.document_type::text <> 'identity' AND NOT EXISTS (
   SELECT 1 FROM wedding_projects p WHERE p.id = d.project_id AND p.is_demo)`;
 
 function listFilters(query: DocumentsAdminQuery): Prisma.Sql {
@@ -86,7 +89,7 @@ export class DocumentsAdminRepository {
         d.version_number AS "versionNumber", d.visibility::text AS "visibility", d.created_at AS "createdAt",
         ${openLinks(now)} AS "activeLinks"
       FROM documents d
-      WHERE d.deleted_at IS NULL AND ${NOT_A_DEMOS}
+      WHERE d.deleted_at IS NULL AND ${LISTED}
         AND NOT EXISTS (SELECT 1 FROM documents n WHERE n.previous_version_id = d.id AND n.deleted_at IS NULL)
         AND ${listFilters(query)} AND ${afterCursor(query.cursor)}
       ORDER BY d.created_at DESC, d.id DESC
@@ -103,7 +106,7 @@ export class DocumentsAdminRepository {
         d.owner_id AS "ownerId", d.mime_type AS "mimeType", d.size_bytes AS "sizeBytes",
         d.version_number AS "versionNumber", d.visibility::text AS "visibility", d.created_at AS "createdAt",
         ${openLinks(now)} AS "activeLinks"
-      FROM documents d WHERE d.id = ${id}::uuid AND d.deleted_at IS NULL AND ${NOT_A_DEMOS}`;
+      FROM documents d WHERE d.id = ${id}::uuid AND d.deleted_at IS NULL AND ${LISTED}`;
     return rows[0] ?? null;
   }
 

@@ -281,6 +281,7 @@ export async function removeTestGuests(
   await prisma.vehicle.deleteMany({ where: { project } });
   await prisma.travelSegmentGuest.deleteMany({ where: { segment: { project } } });
   await prisma.travelSegment.deleteMany({ where: { project } });
+  await prisma.identityDocument.deleteMany({ where: { project } });
   await prisma.guest.deleteMany({ where: { project } });
   await prisma.familyGroup.deleteMany({ where: { project } });
   await prisma.weddingGuestSettings.deleteMany({ where: { project } });
@@ -292,7 +293,7 @@ async function removeTestFiles(
   where: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
   const rows = await prisma.weddingProject.findMany({ where, select: { id: true } });
-  const ownerType = { in: ["wedding_file", "wedding_project", "function"] };
+  const ownerType = { in: ["wedding_file", "wedding_project", "function", "identity_document"] };
   const document = { ownerType, projectId: { in: rows.map(({ id }) => id) } };
   await prisma.documentAccessLink.deleteMany({ where: { document } });
   await prisma.document.updateMany({ where: document, data: { previousVersionId: null } });

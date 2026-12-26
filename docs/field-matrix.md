@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
+| A — Identity, access and administration | 22 | 144 | 68 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 168 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
@@ -29,17 +29,17 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
+| J — Invitations, guests and RSVP | 13 | 157 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
-| N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
+| N — Documents, media and identity documents | 4 | 64 | 30 | 0 | 21 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **139** | **1522** | **602** | **640** | **156** |
+| **Total** | **139** | **1527** | **601** | **640** | **159** |
 
-Fields by visibility class: INTERNAL 662, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 664, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -191,6 +191,7 @@ Created at stage: **Project setup** · Default editor: SA; PM (a); SM for client
 | `client_side` | one of the listed options; for client representatives (Q5) | bride, groom | SA; PM (a); SM for client members | CLIENT | Optional | — |
 | `can_view_finance` | true or false; configuration, true for representatives pending Q4 |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates the client finance serialisers (P-2) |
 | `can_approve` | true or false; configuration, true for representatives |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates approval decisions and vendor selections |
+| `can_read_identity` | only for a role that opens identity documents once it is let: RG (P-5) |  | SA | INTERNAL | Optional | Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392) |
 | `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23) |
 | `invited_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
@@ -1920,6 +1921,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · 
 | `rsvp_hours` | string, up to 255 characters; when somebody answers |  | RG (a); PM (a); SA | INTERNAL | Optional | — |
 | `asks_travel` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Shows the guest the travel page |
 | `asks_rooms` | true or false; default false |  | RG (a); PM (a); SA | INTERNAL | Optional | Asks the guest about a room |
+| `asks_identity` | only where the restricted store is set up (D-392) |  | SA; RG (a) and PM (a) may only turn it off | INTERNAL | Optional | Lets a guest's identity document be taken (AC-10.9) |
 | `shown_to_family_at` | timestamp (UTC); nullable, since when the family reads who comes; nothing before |  | SYS (when the action happens) | INTERNAL | System | Set the first time the team shows the family who is coming; the family reads its guests only while it is set (D-377) |
 | `reminder_invitation_id` (FK) | A reminder the family agreed to; empty while no reminder goes by itself (D-375) |  | RG (a); SA | INTERNAL | Optional | Sent to the homes that have not answered, on the days of configuration guests.reminders |
 | `reminder_hindi_invitation_id` (FK) | Only beside a reminder for everybody |  | RG (a); SA | INTERNAL | Optional | — |
@@ -2448,14 +2450,17 @@ Created at stage: **Guest operations (conditional)** · Default editor: RG (a) w
 | `guest_id` (FK) | references guests |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | — |
 | `project_id` (FK) | references wedding_projects |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | — |
 | `document_type` | passport, voter_id, driving_licence or other; aadhaar is rejected (A-8) | passport, voter_id, driving_licence, other | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | — |
+| `other_name` | up to 60 characters; never an Aadhaar card, however it is spelt |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | When document_type is other | — |
 | `masked_reference` | last 4 characters only; the full number is never stored |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | — |
-| `issuing_country` | string, up to 255 characters |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | Optional | — |
+| `issuing_country` | string, up to 255 characters; nullable |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | Optional | — |
 | `expiry_date` | date; not in the past at collection |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | Optional | — |
-| `file_document_id` (FK) | references documents; stored in the restricted bucket |  | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | Restricted bucket; every read audited |
+| `file_document_id` (FK) | references documents; nullable, unique; its file, in the restricted store |  | SYS | RESTRICTED-IDENTITY | Optional | Sealed in the restricted store; every read audited and told to the Super Admins |
 | `purpose` | one of the listed options | hotel_checkin, visa, travel | RG (a) with explicit grant; GU for the own document; SA break-glass | RESTRICTED-IDENTITY | At creation | — |
 | `consent_at` | timestamp (UTC) |  | SYS | RESTRICTED-IDENTITY | At creation | — |
+| `consent_notice` | string, up to 255 characters; nullable; the version of the words the guest agreed to, null when the team wrote the yes down |  | SYS | RESTRICTED-IDENTITY | When the guest sent it | — |
+| `received_at` | timestamp (UTC); nullable; when its file came, null while it is on its way |  | SYS | RESTRICTED-IDENTITY | Optional | Set when its file has come; the one kept before is taken out of reach |
 | `collected_by` (FK) | references users; nullable, null when uploaded by the guest |  | SYS (acting user) | RESTRICTED-IDENTITY | System | — |
-| `retention_until` | timestamp (UTC); nullable; set only when AMPM approves deletion (Q8, Q17) |  | SYS: checkout plus 30 days | RESTRICTED-IDENTITY | System | Deletion job removes the file and nulls the reference |
+| `retention_until` | date; nullable; from this day its deletion may be proposed (Q8, Q17) |  | SYS: checkout plus 30 days | RESTRICTED-IDENTITY | System, when its file comes | From this day its deletion may be proposed; a Super Admin approves it (Q17) |
 | `deletion_approved_by` (FK) | references users; nullable; AMPM approval record (Q17) |  | SYS (acting user) | RESTRICTED-IDENTITY | System | — |
 
 ### `document_access_links`

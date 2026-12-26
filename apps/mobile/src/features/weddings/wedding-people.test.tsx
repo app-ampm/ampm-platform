@@ -41,6 +41,8 @@ const PRIYA: WeddingTeamMember = {
   roleNames: ["Project Manager"],
   canLead: true,
   seesEveryWedding: false,
+  mayBeGivenIdentity: false,
+  readsIdentity: false,
 };
 const ZOYA: WeddingTeamMember = {
   userId: ZOYA_ID,
@@ -49,6 +51,8 @@ const ZOYA: WeddingTeamMember = {
   roleNames: ["Production"],
   canLead: false,
   seesEveryWedding: false,
+  mayBeGivenIdentity: false,
+  readsIdentity: false,
 };
 const RAKESH: WeddingRepresentative = {
   userId: RAKESH_ID,

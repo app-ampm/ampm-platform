@@ -2,6 +2,7 @@ import { parseEnv } from "@ampm/core";
 import { z } from "zod";
 
 import { fields, type EnvFields } from "./env.fields.js";
+import { restrictedStoreIssues } from "./env.restricted-store.js";
 
 // The API's configuration, read once here and nowhere else (code.md): the settings are declared in
 // env.fields.ts, and the rules below hold them together (what production refuses, what each provider needs).
@@ -328,6 +329,7 @@ const schema = fields.superRefine((value, ctx) => {
     ...pushIssues(value),
     ...jobIssues(value),
     ...botCheckIssues(value),
+    ...restrictedStoreIssues(value),
     ...paymentIssues(value),
     ...storageIssues(value),
     ...antivirusIssues(value),

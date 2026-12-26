@@ -53,7 +53,7 @@ flowchart TB
     gh --> vps
 ```
 
-Files live in S3 in Mumbai, not on the box: the media bucket behind a content network with signed links, and the restricted identity-document bucket under its own key with every read audited (architecture §3, §11). MinIO on the VPS is possible but adds a second thing to back up; it is not the default.
+Files live in S3 in Mumbai, not on the box: the media bucket behind a content network with signed links, and the restricted identity-document bucket under its own key with every read audited (architecture §3, §11). *Since then: AMPM left AWS (D-168); files are on the box, and identity documents in an encrypted folder of their own there (D-392; [production-setup.md](../../deploy/app-ampmverse/production-setup.md), "Identity documents").* MinIO on the VPS is possible but adds a second thing to back up; it is not the default.
 
 ## 2. Sizing
 
@@ -96,7 +96,7 @@ Twenty concurrent weddings, two hundred hotels and a few thousand users are smal
 - SSH on key only, no root login, from a short allowlist of addresses where the provider's firewall permits; fail2ban; `ufw` default deny, allowing 22, 80, 443.
 - Docker: no socket exposed; images pinned by tag and digest; containers non-root; read-only filesystems; `no-new-privileges`; resource limits; log driver with rotation.
 - PostgreSQL and Redis on the internal Compose network only, never published; passwords from secrets; TLS inside the box is unnecessary, outside the box everything is TLS.
-- Full-disk or volume encryption where the provider supports it; the backup repository encrypted by pgBackRest; the identity-document bucket under its own KMS key with access only from the API's role.
+- Full-disk or volume encryption where the provider supports it; the backup repository encrypted by pgBackRest; the identity-document bucket under its own KMS key with access only from the API's role (since D-392: a folder whose files the API seals with a key of its own).
 - Secrets: `sops` and `age`; nothing in environment files committed; rotation yearly and on any suspicion; the runbook names every secret and where it is used.
 - Caddy: automatic TLS, HSTS, security headers, rate limits; the API's own rate limits behind it.
 - Audit: SSH logins and sudo logged and shipped off the box (journald to the monitoring service); the platform's own audit stays in `audit_events`.

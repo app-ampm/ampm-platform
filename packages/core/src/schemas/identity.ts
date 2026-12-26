@@ -18,6 +18,8 @@ export const membership = z.object({
   clientSide: clientSide.nullable(),
   canViewFinance: z.boolean(),
   canApprove: z.boolean(),
+  /** May open its guests' identity documents (P-5, D-392); an API older than the app says nothing of it. */
+  canReadIdentity: z.boolean().default(false),
 });
 export type Membership = z.infer<typeof membership>;
 

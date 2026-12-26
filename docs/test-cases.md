@@ -855,8 +855,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** GU; RG (a) with and without the grant; SA.
 - **Steps.** With identity capture disabled, open GR-05; enable it on TW-33; reopen; upload a passport image with consent; attempt an upload labelled Aadhaar with a fictitious number; as RG without the grant open TW-51; as RG with the grant view the document; as SA view it.
-- **Expected.** The identity block is absent when disabled and present when enabled; the passport upload stores a `documents` row in the restricted bucket, an `identity_documents` row with `masked_reference` of four characters and `retention_until` of checkout plus 30 days; the Aadhaar upload is refused with an explanation; RG without the grant receives no identity panel (404 on the route); RG with the grant and SA succeed and each read writes an audit event with `restricted_read`; the SA read triggers the alert.
-- **References.** GR-05, TW-33, TW-51; A-8, P-5, V-7 (Q8); AC-21.
+- **Expected.** The identity block is absent when disabled and present when enabled; the passport upload stores a `documents` row in the restricted store, an `identity_documents` row with `masked_reference` of four characters and `retention_until` of checkout plus 30 days; the Aadhaar upload is refused with an explanation; RG without the grant receives no identity panel (404 on the route); RG with the grant and SA succeed and each read writes an audit event with `restricted_read`; the SA read triggers the alert.
+- **References.** GR-05, TW-33, TW-51; A-8, P-5, V-7 (Q8); AC-21; D-392. The server's part is automated in `apps/api/test/identity-documents.e2e-spec.ts` and `apps/api/test/identity-openings.e2e-spec.ts` (slice 7a); the two screens come with slice 7b.
 
 #### AC-10.10 Reminders respect cadence and opt-in
 - **Type and priority.** Job test, P2, Phase 3, automated.
@@ -963,8 +963,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** SA.
 - **Steps.** Read an identity document and an internal cost field outside Finance.
-- **Expected.** Both succeed; each writes an audit event with `restricted_read`; the identity read raises the alert notification to the configured recipients.
-- **References.** P-5; permission-matrix §9.
+- **Expected.** Both succeed; each writes an audit event with `restricted_read`; the identity read asks for a reason, keeps it with the event and tells every Super Admin (or the one who read, when there is no other).
+- **References.** P-5; permission-matrix §9 and note 36; D-392. The identity read is automated in `apps/api/test/identity-openings.e2e-spec.ts`.
 
 ### AC-13 Production readiness cannot be completed without required checks or an authorised exception
 
@@ -1204,7 +1204,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-19.2 At rest
 - **Type and priority.** Infrastructure, P1, Phase 1, automated (Terraform compliance).
 - **Steps.** Evaluate the infrastructure plan.
-- **Expected.** Database, storage buckets, volumes and backups encrypted with the three customer-managed keys; the restricted bucket uses its own key; public access blocked on every bucket.
+- **Expected.** Database, storage buckets, volumes and backups encrypted with the three customer-managed keys; the restricted store uses its own key; public access blocked on every bucket.
 - **References.** T-2, T-7 row 19.
 
 #### AC-19.3 Secrets handling
@@ -1725,7 +1725,7 @@ One synthetic seed (V-15) shared by every suite, versioned with the code:
 | Accounts | Subscriber-only account with saved hotels and two enquiries at different statuses; engaged account with one project; expired subscriber; suspended account; demo account |
 | Sample wedding | Code AMPM-2027-014, four functions, budget lines in every status, vendor options in every status, proposals with superseded versions, designs with pinned comments, menus with headcounts, invitations sent, 168 households and 412 guests with attendance in every status, room blocks and allocations, travel segments and transfers, tasks, incidents, readiness checklists in every state, a closure checklist |
 | Vendors | Twelve vendors across categories with availability windows, quotes, contracts, deliverables, one blacklisted |
-| Documents and media | Files at each visibility; an identity document for one guest in the restricted bucket; the antivirus test file; an image with location metadata; one video |
+| Documents and media | Files at each visibility; an identity document for one guest in the restricted store; the antivirus test file; an image with location metadata; one video |
 | Configuration | Verification age 30 days, material threshold 10 percent, escalation chain, reminder cadence 7 and 14 days, retention periods set to minutes for retention tests, access window 12 months, identity capture enabled on the sample wedding |
 
 Fixtures are loaded by a single idempotent command; every suite starts from a clean load. No fixture contains real names, numbers, addresses or images.

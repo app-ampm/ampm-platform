@@ -218,6 +218,17 @@ The check after the copy (the fourth line) must print no path, then the number o
 
 **The second layer, off the box.** The VPS provider's daily disk backup copies the whole disk off the server, so it covers the loss of the server, which the snapshots cannot. It cannot be seen or checked from the box. The developer confirms in the provider's panel that it is on, that it runs daily and when it last ran, and records that in HF-G5's notes. Restoring it brings back the whole disk as it was at that backup.
 
+### Identity documents (D-392), not set up
+
+A wedding can ask its guests for a passport or a voter ID only once the server has a safe place for them. It has none today, on purpose: the switch does not show, and a request to keep one is refused. Set it up only when a real wedding needs it and AMPM has a backup outside this server.
+
+1. **Make the folder** beside the ordinary store, never inside it: `ampm-prod-restricted` at the vhost root, owned by uid 1000, mode 700 (made and handed over by a throwaway container, as in section 3). `backup-media.sh` copies `ampm-prod-storage` alone, so no nightly snapshot ever holds one of these files.
+2. **Make the key** with `openssl rand -base64 32` and put it in `app.env` as `RESTRICTED_STORE_KEY`. Use it for nothing else. **Keep a copy in AMPM's password manager first: without the key every document in the store is lost.** It is not rotated: files sealed with the old key would not open.
+3. **Mount the folder** into the API and the worker at `/data/restricted`, and set `RESTRICTED_STORE_DIR: /data/restricted`. Both settings or neither; the API does not start with one of them, with a folder that shares the ordinary one's, or with the key of the staff's authenticators.
+4. **Check** that the Super Admin sees "Ask for an identity document" under "How guests are asked", with a made-up wedding, a made-up guest and a made-up picture.
+
+What the provider's daily disk backup holds: the sealed files and, on the same disk, the key. Whoever has that copy can open them, as whoever has the server can. A copy taken off the server by AMPM itself should leave the key out.
+
 ## 6. Disk space (D-177)
 
 Every store sits on the one filesystem, `/dev/sda1` (193 GB): the media store and its snapshots, the WAL archive, the pgBackRest repository, the dumps, nginx's client-body temporary directory and Docker's data. On 24 Nov 2026 it had 35 GB free, down from 49 GB the day before. Each deploy's image build grows Docker's build cache, which stood at 23.5 GB, 15.4 GB of it reclaimable; images took 13.5 GB.

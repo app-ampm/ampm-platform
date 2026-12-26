@@ -47,6 +47,7 @@ function staff(roles: StaffRole[], projectIds: string[] = []): Principal {
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     })),
     roles,
   };

@@ -131,6 +131,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Pickup needs another look",
     when: "When somebody with a seat in a car no longer comes, or travels at another time, to the wedding’s hospitality team",
   },
+  "identity.opened": {
+    name: "Identity document opened",
+    when: "Each time somebody opens a guest’s identity document, to every Super Admin",
+  },
   "guest.replied_late": {
     name: "Reply after the last day",
     when: "When a guest replies after the wedding’s last day to answer, to its RSVP team, at most once an hour",

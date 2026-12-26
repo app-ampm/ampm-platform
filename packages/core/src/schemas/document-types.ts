@@ -35,6 +35,7 @@ export const DOCUMENT_TYPES = [
   "guest_list",
   "reference",
   "calendar",
+  "identity",
 ] as const;
 
 export const documentType = z.enum(DOCUMENT_TYPES);
@@ -60,6 +61,7 @@ const DOCUMENT_TYPE_LABEL: Readonly<Record<DocumentType, string>> = {
   guest_list: "Guest list",
   reference: "Picture or idea",
   calendar: "Calendar",
+  identity: "Identity document",
 };
 
 /**
@@ -117,6 +119,8 @@ export const DOCUMENT_TYPE_RULES: Readonly<Record<DocumentType, DocumentKindCaps
   reference: PDF_AND_IMAGES,
   // The days of a wedding for a phone's calendar, which AMPM writes (D-339).
   calendar: { ics: 1 * MIB },
+  // A guest's passport or licence, kept apart from every other file (D-392): one picture or page, so a smaller cap.
+  identity: { pdf: 10 * MIB, jpeg: 10 * MIB, png: 10 * MIB },
 };
 
 /**

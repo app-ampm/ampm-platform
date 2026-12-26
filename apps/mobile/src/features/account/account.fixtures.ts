@@ -33,6 +33,7 @@ export const STAFF: MeResponse = {
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     },
   ],
   entitlements: NO_ENTITLEMENTS,
@@ -61,6 +62,7 @@ export const CLIENT: MeResponse = {
       clientSide: "bride",
       canViewFinance: false,
       canApprove: true,
+      canReadIdentity: false,
     },
   ],
   entitlements: {

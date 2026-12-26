@@ -28,7 +28,8 @@ import { refusalFor } from "./refusal.js";
  * subject, and the access it leaves names the subject; its refusals are 404s for the same reason. One
  * limited to a side (hotel lines, vendor lines) passes the same way on a route that narrows to it. A
  * grant that reaches only the caller's own weddings passes on a route that names none where the route
- * says it narrows to them (`acrossProjects`), and leaves the scope `assigned`.
+ * says it narrows to them (`acrossProjects`), and leaves the scope `assigned`. One that needs a moment, such as a
+ * guest checking in, passes where the route says it finds that out itself (`checks`).
  *
  * @example
  * // policy.module.ts, after AuthGuard has put the principal on the request context:
@@ -51,7 +52,7 @@ export class PermissionGuard implements CanActivate {
     if (!principal) throw errors.unauthenticated();
     const projectId = projectOf(context.switchToHttp().getRequest<Request>(), requirement);
     const caller = toPolicyPrincipal(principal);
-    const target = { projectId, fields: requirement.fields };
+    const target = { projectId, fields: requirement.fields, checks: requirement.checks };
     const decision = decideBeforeRead(caller, requirement.key, target);
     const store = requestContext.get();
     if (decision.allowed && decision.scope && store) {

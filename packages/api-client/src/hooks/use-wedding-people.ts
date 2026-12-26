@@ -113,6 +113,26 @@ export function useRemoveFromWeddingTeam(projectId: string) {
 }
 
 /**
+ * Let one of the team open the guests' identity documents on this wedding, or no longer (P-5, D-392). The Super Admin's
+ * alone, and only for one whose role works with them (`mayBeGivenIdentity`).
+ *
+ *   const allow = useLetOpenIdentity(wedding.id);
+ *   allow.mutate({ userId, isAllowed: true });
+ */
+export function useLetOpenIdentity(projectId: string) {
+  const api = useApiClient();
+  return useMutation<WeddingTeam, Error, { readonly userId: string; readonly isAllowed: boolean }>({
+    mutationFn: ({ userId, isAllowed }) =>
+      api.request(`${peoplePath(projectId, "team")}/${userId}/identity`, {
+        method: "PUT",
+        body: { isAllowed },
+        schema: weddingTeam,
+      }),
+    ...useKeepTeam(projectId),
+  });
+}
+
+/**
  * The two who sign in for a wedding's family, the bride's side first.
  *
  *   const family = useWeddingFamily(wedding.id, { enabled: canReadFamily });

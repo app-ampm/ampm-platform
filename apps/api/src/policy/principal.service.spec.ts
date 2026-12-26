@@ -104,6 +104,7 @@ describe("PrincipalService", () => {
     clientSide: "bride" as const,
     canViewFinance: true,
     canApprove: true,
+    canReadIdentity: false,
   };
   const standing = (status: WeddingState["status"], clientAccessUntil: Date | null = null) => ({
     status,

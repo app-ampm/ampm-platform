@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { indiaDay, type GuestMessageReason, type GuestSettings } from "@ampm/core";
+import { indiaDay, type GuestMessageReason } from "@ampm/core";
 
 import { AppLogger } from "../../../common/logger.service.js";
 import { PrismaService } from "../../../db/prisma.service.js";
@@ -7,7 +7,7 @@ import { isoDay } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
-import { GuestSettingsRepository } from "../guest-settings.repository.js";
+import { GuestSettingsRepository, type StoredGuestSettings } from "../guest-settings.repository.js";
 import { GuestLinkMaker } from "../links/guest-link-maker.service.js";
 import { GuestBatchesRepository, type BatchRow } from "./guest-batches.repository.js";
 import { GuestHomesRepository, isUnanswered, type HomeRow } from "./guest-homes.repository.js";
@@ -41,7 +41,7 @@ interface Outgoing extends Held {
 interface Step {
   readonly batch: BatchRow;
   readonly wedding: string;
-  readonly settings: GuestSettings | null;
+  readonly settings: StoredGuestSettings | null;
   readonly outgoing: readonly Outgoing[];
 }
 

@@ -251,6 +251,7 @@ erDiagram
         string client_side "enum bride / groom, for client representatives (Q5)"
         bool can_view_finance "configuration, true for representatives pending Q4"
         bool can_approve "configuration, true for representatives"
+        bool can_read_identity "default false; may open the guests' identity documents, as far as their role goes (P-5, D-392)"
         string status "enum invited / active / removed"
         datetime invited_at
         datetime accepted_at
@@ -1998,6 +1999,7 @@ erDiagram
         string rsvp_hours "when somebody answers"
         bool asks_travel "default false"
         bool asks_rooms "default false"
+        bool asks_identity "default false; asks the guests for an identity document (A-8, D-392)"
         datetime shown_to_family_at "nullable, since when the family reads who comes; nothing before"
         uuid reminder_invitation_id FK "nullable, the reminder that goes by itself; none goes while it is empty"
         uuid reminder_hindi_invitation_id FK "nullable, the one for homes that read Hindi"
@@ -2507,14 +2509,17 @@ erDiagram
         uuid guest_id FK
         uuid project_id FK
         string document_type "enum passport / voter_id / driving_licence / other, Aadhaar excluded (A-8)"
+        string other_name "nullable; what it is, set only with document_type other"
         string masked_reference "last four characters only"
-        string issuing_country
-        date expiry_date
-        uuid file_document_id FK "stored in the restricted bucket"
+        string issuing_country "nullable"
+        date expiry_date "nullable"
+        uuid file_document_id FK "nullable, unique; its file, in the restricted store"
         string purpose "enum hotel_checkin / visa / travel"
         datetime consent_at
+        string consent_notice "nullable; the version of the words the guest agreed to, null when the team wrote the yes down"
+        datetime received_at "nullable; when its file came, null while it is on its way"
         uuid collected_by FK "nullable, null when uploaded by the guest"
-        datetime retention_until "nullable; set only when AMPM approves deletion (Q8, Q17)"
+        date retention_until "nullable; from this day its deletion may be proposed (Q8, Q17)"
         uuid deletion_approved_by FK "nullable; AMPM approval record (Q17)"
     }
     document_access_links {
@@ -2534,7 +2539,8 @@ Notes:
 - **Access follows the owning record.** Reading a document requires permission on `owner_type`/`owner_id`; `visibility` further narrows it. Download URLs are short-lived signed links (`document_access_links`), never permanent paths (SPEC §10, §12).
 - **Media rights** (GP-20). Only `rights_status = owned`, `licensed` or `consent_obtained` may be set to `client`, `demo` or `public` visibility; the API rejects the rest.
 - **Safe uploads** (AC-20, AC-24). A `media_assets` row is downloadable only when `scan_status = clean`; the media worker scans on upload (fail-closed — `pending` and `rejected` never mint a signed link), strips image metadata, and generates the `thumbnail_key` and `web_key` derivatives (the client is served the derivative, never the original). `mime_type` is detected by content and `size_bytes` is bounded by the `configurations` media limits.
-- **Identity documents** (A-8) live in a separate restricted bucket with its own key, are never included in exports, and every read writes an `audit_events` row with `action = restricted_read`. A retention job deletes the file and nulls `file_document_id` after `retention_until`.
+- **Identity documents** (A-8) live in a restricted store with its own key, are never included in exports, and every read writes an `audit_events` row with `action = restricted_read`. A retention job proposes the deletion of a file from `retention_until`, and nulls `file_document_id` once a Super Admin has agreed (Q17; slice 7c).
+- **Identity documents, built as (phase 3 slice 7a, D-392).** The restricted store is a folder of its own on AMPM's server (`RESTRICTED_STORE_DIR`), outside the ordinary files and their nightly snapshots. Every file in it is sealed with AES-256-GCM under a key of its own (`RESTRICTED_STORE_KEY`) and bound to its place, so nobody reads one from the disk, and one that was changed or moved does not open. Without both settings there is no such store, and no wedding can ask. The file is a `documents` row of type `identity`, `owner_type = identity_document`, titled "Identity document" whoever's it is; its bytes never go to the ordinary store, and the Super Admin's list of every file leaves it out. A document is written down first and its file follows, so nothing said of it is ever in a web address; until then it is on its way (`received_at` null), and a guest has at most one on its way beside at most one kept. A new one takes the place of the old, which is soft-deleted and keeps its sealed file until its deletion is agreed. `retention_until` is thirty days after the guest leaves their last room, or after the wedding for one with no room (R12). Its link opens once, within five minutes.
 - **Document content** (D-187 §2 and §3). A document's kind is decided from its bytes by the hand-written content checks (`apps/api/src/modules/documents/content/`), and `mime_type` is the detected kind's type, never the uploader's. Each `document_type` takes the kinds in `DOCUMENT_TYPE_RULES` (`packages/core`), each with its own cap: a `fact_sheet` takes a PDF (20 MiB) or a PowerPoint presentation, slide show or template, including the older .ppt (25 MiB); a `menu` (the food menu) or a `beverage_menu` takes a PDF, JPEG or PNG (20 MiB) or an Excel workbook or template, including the older .xls (10 MiB); every other type, `floor_plan` included, a PDF, JPEG or PNG (20 MiB). The checks refuse Word files, macros, embedded objects and external links in Office files, scripts and attachments in PDFs, a PDF that needs a password to open (a permission-locked one passes), and polyglots. A JPEG or PNG is kept re-encoded, upright and without its metadata.
 - **A wedding's own files** (5d, D-339) are `documents` rows with `owner_type = wedding_file` and the wedding as owner: a contract, a guest list, a schedule, a floor plan, a menu, a picture or idea, or another file. A new one is `internal`; sharing makes its newest version `client`, and taking it back makes every version `internal` again. The family opens the newest version that is `client`, so a newer one can be prepared without their knowing. What the family sends is `client` from the start and stays as they sent it. Up to 300 files for a wedding, and 30 versions of one. Files that hang on a record (a contract, an invoice, a bill, a vendor's price or quote) stay there; the wedding's list asks each of those modules which of them this reader may open. The programme as a PDF or a calendar file is a row owned by the function or the wedding, made when it is asked for, and the last one is kept while nothing in it has changed.
 - **A hotel's documents** (D-187 §6) are `documents` rows with `owner_type = hotel`, `visibility = internal` and one of `fact_sheet`, `menu`, `beverage_menu`, `floor_plan` or `other`. A replacement is a new row that names the version it follows in `previous_version_id` and takes the next `version_number`; only the latest version of a chain is a live document; a document keeps at most 50 versions, and a hotel holds at most 100 live documents. Removing a document soft-deletes every version of it. The library's routes reach only those five types: a row the hotel owns of any other type is answered 404, as if absent. Access to them and to their expiring links follows permission-matrix §5.3 "Hotel documents", not §5.14's first and last rows. The previous release cannot read the three new types, so a rollback past it soft-deletes the `hotel` documents first.

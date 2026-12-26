@@ -32,6 +32,7 @@ export function staffPrincipal(
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     })),
     roles,
     resolvedGrants: grants.size > 0 ? grants : undefined,

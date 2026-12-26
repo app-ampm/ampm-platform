@@ -4,6 +4,7 @@ import {
   useAddToWeddingTeam,
   useAddWeddingRepresentative,
   useInviteRepresentativeAgain,
+  useLetOpenIdentity,
   useRemoveFromWeddingTeam,
   useRemoveWeddingRepresentative,
 } from "./use-wedding-people";
@@ -57,12 +58,14 @@ describe("the people on a wedding", () => {
     const asked = { kind: "contact", contactId: ZOYA, clientSide: "bride" };
     await useOptionsOf(useAddToWeddingTeam).mutationFn(ZOYA);
     await useOptionsOf(useRemoveFromWeddingTeam).mutationFn(ZOYA);
+    await useOptionsOf(useLetOpenIdentity).mutationFn({ userId: ZOYA, isAllowed: true });
     await useOptionsOf(useAddWeddingRepresentative).mutationFn(asked);
     await useOptionsOf(useInviteRepresentativeAgain).mutationFn(ZOYA);
     await useOptionsOf(useRemoveWeddingRepresentative).mutationFn(ZOYA);
     expect(seen.request.mock.calls).toMatchObject([
       [`${PATH}/team`, { method: "POST", body: { userId: ZOYA } }],
       [`${PATH}/team/${ZOYA}`, { method: "DELETE" }],
+      [`${PATH}/team/${ZOYA}/identity`, { method: "PUT", body: { isAllowed: true } }],
       [`${PATH}/family`, { method: "POST", body: asked }],
       [`${PATH}/family/${ZOYA}/invite-again`, { method: "POST" }],
       [`${PATH}/family/${ZOYA}`, { method: "DELETE" }],

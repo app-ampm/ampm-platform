@@ -1,4 +1,10 @@
-import type { Entitlements, PolicyPrincipal, RoleGrant, StaffRole } from "@ampm/policy";
+import {
+  identityGrants,
+  type Entitlements,
+  type PolicyPrincipal,
+  type RoleGrant,
+  type StaffRole,
+} from "@ampm/policy";
 import type { CustomRoleRef, Membership } from "@ampm/core";
 
 /** Step 2 of the pipeline: who is calling, from the API's records (architecture §6). */
@@ -64,5 +70,8 @@ export function toPolicyPrincipal(principal: Principal): PolicyPrincipal {
     roles: principal.type === "staff" ? principal.roles : undefined,
     resolvedGrants: principal.type === "staff" ? principal.resolvedGrants : undefined,
     projectIds: principal.memberships.map((m) => m.projectId),
+    explicitGrants: identityGrants(
+      principal.memberships.filter((m) => m.canReadIdentity).map((m) => m.projectId),
+    ),
   };
 }

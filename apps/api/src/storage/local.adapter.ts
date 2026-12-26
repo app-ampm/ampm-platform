@@ -19,6 +19,8 @@ export class LocalStorageAdapter implements StorageAdapter {
   constructor(
     private readonly baseDir: string,
     private readonly signingSecret: string,
+    /** Its folders and files are the API's own user's alone, as the store of identity documents wants (D-392). */
+    private readonly isPrivate = false,
   ) {}
 
   /**
@@ -31,10 +33,10 @@ export class LocalStorageAdapter implements StorageAdapter {
    */
   async putObject(key: string, body: Buffer, _contentType: string): Promise<void> {
     const path = this.resolveKey(key);
-    await mkdir(dirname(path), { recursive: true });
+    await mkdir(dirname(path), { recursive: true, ...(this.isPrivate && { mode: 0o700 }) });
     const temporary = `${path}.${randomUUID()}.tmp`;
     try {
-      await writeFile(temporary, body, { flag: "wx" });
+      await writeFile(temporary, body, { flag: "wx", ...(this.isPrivate && { mode: 0o600 }) });
       await rename(temporary, path);
     } catch (error) {
       // Best effort: the write's own error is the one to pass on.

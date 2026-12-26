@@ -84,6 +84,7 @@ describe("the phone's Menu", () => {
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     } as const;
     await renderMenu({ ...withTeamLook({ roles: ["PM"] }), memberships: [membership] });
     expect(screen.queryByTestId("weddings")).toBeNull();

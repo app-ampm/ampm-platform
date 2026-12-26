@@ -1122,6 +1122,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Facts (name, dates, tentative, destination, hotels with roles, external venues with contacts (RESTRICTED-CONTACT), guest estimate, time zone, currency, hold reason); Access window default from TW-95; Members (staff: project role; client users: client role, finance flag, approval flag, invite new); Access (client access window after closure); Guest data (identity capture enabled, purpose text shown to guests, travel information requested: yes, no, by tier); Danger zone (on hold, reopen by SA).
 **Fields.** `wedding_projects`, `project_members`, `project_hotels`, `external_venues`, `configurations` scope project.
 **Actions.** Save; Invite; Remove member (audited); Toggle identity capture (W-9).
+**Identity documents, as built (7a, D-392).** On the People tab, "Change" beside one of the RSVP team has "Let them open identity documents" for the Super Admin, and the row then says "Opens identity documents". It is there while the guests are switched on. "How guests are asked", on the guest list, has "Ask for an identity document": the Super Admin turns it on, where AMPM's store for them is set up, and whoever sets the rest may turn it off.
 **Phase and references.** 2 · A-5, A-8, A-18, A-23 (Q5, Q8, Q18, Q23).
 
 ### TW-34 Functions list and editor
@@ -1656,7 +1657,7 @@ A mobile-first wizard reached only through a tokenised link (A-7, P-4, W-6). No 
 **Fields.** `travel_segments` (`booked_by = guest`), `guest_support_requests` type travel for pickups, `identity_documents` (masked reference computed server-side), `documents` for tickets.
 **Actions.** Continue; Skip for now (travel can be added later through the same link).
 **States.** Identity block absent unless enabled; upload failures explain file type and size limits.
-**Rules.** Aadhaar numbers are refused on upload (A-8, GP-41). Files go to the restricted bucket; the guest sees only "received" afterwards.
+**Rules.** Aadhaar numbers are refused on upload (A-8, GP-41). Files go to the restricted store; the guest sees only "received" afterwards.
 **As built (6b, D-387).** `/rsvp/travel`, from the board Rsvp-5-Travel: "The way there" and "The way home", each with three tiles (flight, train, by road) and then what the ticket says: its number, the day, the time, and whether they want to be picked up or taken there. Only the day is needed, and only once a way is chosen; "We don't know yet" takes it back. Then "Do you need a room?", with their wishes in their own words, or the rooms kept for them with the hotel, the nights and who of them sleeps there. It is one journey each way for everybody who comes; whoever travels apart is sent to the RSVP team (GR-09). The page is a step of the reply only where the wedding asks for journeys or rooms and somebody comes, and all of it may be left open. After the reply the same page tells the rest, each part once: what AMPM has is shown, and only the team changes it. Left out: no ticket to upload, no place they come from, and nothing of identity documents until 7b.
 **Phase and references.** 3 · A-8, P-5, W-9 (Q7, Q8).
 

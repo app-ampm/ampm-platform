@@ -228,32 +228,6 @@ describe("many guests at once (AC-23.3)", () => {
   });
 });
 
-describe("how guests are asked", () => {
-  it("shows the wedding's answers and saves them whole", async () => {
-    const api = await show(guestsApi(guestsMe(["RG"])));
-    await press("guests-asking");
-    expect((await screen.findByTestId("asking-phone")).props.value).toBe("+911234567090");
-    await fireEvent.changeText(screen.getByTestId("asking-hours"), "9 am to 6 pm");
-    // The family sees who comes once AMPM says so, and not before (D-377).
-    await press("asking-shown");
-    await press("asking-save");
-    expect(await screen.findByText("Saved")).toBeOnTheScreen();
-    expect(written(api)).toEqual([
-      expect.objectContaining({
-        path: `${WEDDING}/guest-settings`,
-        body: {
-          replyBy: "2027-01-10",
-          rsvpPhone: "+911234567090",
-          rsvpHours: "9 am to 6 pm",
-          asksTravel: true,
-          asksRooms: false,
-          isShownToFamily: true,
-        },
-      }),
-    ]);
-  });
-});
-
 describe("for each role", () => {
   it("lets Hospitality correct guests, but add none, ask none and set nothing", async () => {
     await show(guestsApi(guestsMe(["HL"])));

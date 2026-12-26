@@ -18,7 +18,7 @@ const MIB = 1024 * 1024;
 const PDF_JPEG_PNG_20 = { pdf: 20 * MIB, jpeg: 20 * MIB, png: 20 * MIB };
 
 describe("DOCUMENT_TYPES", () => {
-  it("lists every stored type, the hotel library's (D-187 §3) and a wedding's (D-326, D-339) too", () => {
+  it("lists every stored type, the hotel library's (D-187 §3) and a wedding's (D-326, D-339, D-392) too", () => {
     expect(DOCUMENT_TYPES).toEqual([
       "proposal",
       "contract",
@@ -39,6 +39,7 @@ describe("DOCUMENT_TYPES", () => {
       "guest_list",
       "reference",
       "calendar",
+      "identity",
     ]);
     expect(documentType.options).toEqual(DOCUMENT_TYPES);
   });
@@ -87,6 +88,7 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
       "guest_list",
       "budget_statement",
       "calendar",
+      "identity",
     ];
     const others = DOCUMENT_TYPES.filter((type) => !own.includes(type));
     expect(others).toContain("floor_plan");
@@ -99,6 +101,10 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
 
   it("takes a calendar as a calendar file alone, since AMPM writes it too (D-339)", () => {
     expect(DOCUMENT_TYPE_RULES.calendar).toEqual({ ics: MIB });
+  });
+
+  it("takes a guest's identity document as a picture or a PDF of 10 MiB (D-392)", () => {
+    expect(DOCUMENT_TYPE_RULES.identity).toEqual({ pdf: 10 * MIB, jpeg: 10 * MIB, png: 10 * MIB });
   });
 
   it("names only kinds the content checks decide, never a media-only kind", () => {

@@ -6,6 +6,7 @@ import {
   DOCUMENT_TYPE_RULES,
   documentTypeKinds,
   errors,
+  IDENTITY_ERRORS,
   isAppError,
   type ContentKind,
   type DocumentLinkView,
@@ -27,7 +28,11 @@ import {
   type DocumentImageFormat,
   type ImageProcessor,
 } from "../../storage/image.processor.js";
-import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
+import {
+  RESTRICTED_STORE,
+  STORAGE_ADAPTER,
+  type StorageAdapter,
+} from "../../storage/storage.types.js";
 import { inspectContent } from "./content/inspect-content.js";
 import { downloadFileName } from "./document-content.js";
 import {
@@ -44,6 +49,14 @@ const LINK_TTL_MS = 15 * 60 * 1000;
  * its own download and print buttons; the 15-minute expiry still bounds the link.
  */
 const LINK_MAX_DOWNLOADS = 5;
+
+/** How long a link lasts and how often it opens, where an owner wants less than a document's own. */
+export interface LinkLimits {
+  readonly ttlMs: number;
+  readonly maxDownloads: number;
+}
+
+const LINK_LIMITS: LinkLimits = { ttlMs: LINK_TTL_MS, maxDownloads: LINK_MAX_DOWNLOADS };
 
 /** The image kinds a document keeps re-encoded, each in the format it came in (D-187 §3). */
 const IMAGE_FORMATS: Readonly<Partial<Record<ContentKind, DocumentImageFormat>>> = {
@@ -74,9 +87,13 @@ export interface StoreDocumentInput {
   readonly storageKey?: string | undefined;
 }
 
-/** A document has an uploader, or is the hotel form's file it keeps (D-197 §1): never neither. */
+/**
+ * A document has an uploader, or is the hotel form's file it keeps (D-197 §1), or is a guest's own identity document,
+ * whose record says who sent it (D-392).
+ */
 function requireUploader(input: StoreDocumentInput, actorId: string | null): void {
-  if (actorId === null && input.intakeFileId === undefined) {
+  const isFromOutside = input.intakeFileId !== undefined || input.documentType === "identity";
+  if (actorId === null && !isFromOutside) {
     throw errors.internal("A document needs an uploader or the hotel form's file it keeps");
   }
 }
@@ -97,6 +114,13 @@ export interface DocumentBlob {
 
 const sha256 = (value: string | Buffer): string => createHash("sha256").update(value).digest("hex");
 
+/** What `store` runs in its transaction once the row is written: the caller's own rows for the document. */
+export type AttachDocument = (
+  document: DocumentRow,
+  tx: Prisma.TransactionClient,
+  kept: KeptContent,
+) => Promise<void>;
+
 /**
  * Module N documents (data-model §16, D-132): store a file for an owning record and serve it only
  * through a minted, expiring access link. The caller (the owning module's service) has already checked
@@ -107,15 +131,9 @@ const sha256 = (value: string | Buffer): string => createHash("sha256").update(v
  * document has no quarantine state. An image is then re-encoded without its metadata through the shared
  * image queue, and those are the bytes kept, sized and checksummed, under the detected kind's type. The
  * bytes are written first, then the row, its audit and the caller's attach step commit in one
- * transaction; if that fails the bytes are removed again.
+ * transaction; if that fails the bytes are removed again. A guest's identity document goes through all of it and is
+ * kept in the restricted store instead (`storeOf`, D-392).
  */
-/** What `store` runs in its transaction once the row is written: the caller's own rows for the document. */
-export type AttachDocument = (
-  document: DocumentRow,
-  tx: Prisma.TransactionClient,
-  kept: KeptContent,
-) => Promise<void>;
-
 @Injectable()
 export class DocumentsService {
   constructor(
@@ -125,6 +143,7 @@ export class DocumentsService {
     @Inject(AV_SCANNER) private readonly scanner: AvScanner,
     @Inject(IMAGE_PROCESSOR) private readonly images: ImageProcessor,
     private readonly logger: AppLogger,
+    @Inject(RESTRICTED_STORE) private readonly restricted: StorageAdapter | null,
   ) {}
 
   async store(
@@ -133,6 +152,7 @@ export class DocumentsService {
     attach: AttachDocument,
   ): Promise<DocumentRow> {
     requireUploader(input, actorId);
+    const storage = this.storeOf(input.documentType);
     const kind = await this.validate(input);
     const bytes = await this.keptBytes(input.bytes, kind);
     const previous = await this.previousVersion(input);
@@ -145,16 +165,13 @@ export class DocumentsService {
       projectId: input.projectId,
       title: input.title,
       documentType: input.documentType,
-      storageKey,
-      mimeType,
-      sizeBytes: bytes.length,
-      checksum,
+      ...{ storageKey, mimeType, sizeBytes: bytes.length, checksum },
       versionNumber: previous ? previous.versionNumber + 1 : 1,
       previousVersionId: previous?.id ?? null,
       intakeFileId: input.intakeFileId ?? null,
       visibility: input.visibility ?? "internal",
     };
-    await this.storage.putObject(storageKey, bytes, mimeType);
+    await storage.putObject(storageKey, bytes, mimeType);
     try {
       return await this.repo.transaction(async (tx) => {
         const row = await this.repo.create(data, actorId, tx);
@@ -164,7 +181,7 @@ export class DocumentsService {
       });
     } catch (error) {
       // Nothing committed, so keep no bytes: an orphan object would outlive every record that names it.
-      await this.storage.deleteObject(storageKey);
+      await storage.deleteObject(storageKey);
       throw error;
     }
   }
@@ -198,21 +215,26 @@ export class DocumentsService {
   }
 
   /**
-   * Mint a 15-minute link to a document of this owner: its `document_access_links` row and the audit of
+   * Mint a 15-minute link, or a shorter one, to a document of this owner: its `document_access_links` row and the audit of
    * who opened access to which document commit together (security.md: a minted access is recorded).
    */
-  async mintLink(id: string, owner: DocumentOwner, actorId: string): Promise<DocumentLinkView> {
+  async mintLink(
+    id: string,
+    owner: DocumentOwner,
+    actorId: string,
+    { ttlMs, maxDownloads }: LinkLimits = LINK_LIMITS,
+  ): Promise<DocumentLinkView> {
     const document = await this.repo.findOwned(id, owner);
     if (!document) throw errors.notFound();
     const token = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + LINK_TTL_MS);
+    const expiresAt = new Date(Date.now() + ttlMs);
     const link = await this.repo.transaction(async (tx) => {
       const row = await this.repo.createLink(
         {
           documentId: document.id,
           tokenHash: sha256(token),
           expiresAt,
-          maxDownloads: LINK_MAX_DOWNLOADS,
+          maxDownloads,
         },
         actorId,
         tx,
@@ -226,7 +248,7 @@ export class DocumentsService {
           after: {
             documentId: document.id,
             expiresAt: expiresAt.toISOString(),
-            maxDownloads: LINK_MAX_DOWNLOADS,
+            maxDownloads,
           },
           maskImages: false,
         },
@@ -245,10 +267,17 @@ export class DocumentsService {
     const blob = await this.repo.blobOf(link.documentId);
     if (!blob) throw errors.notFound();
     return {
-      bytes: await this.storage.getObject(blob.storageKey),
+      bytes: await this.storeOf(blob.documentType).getObject(blob.storageKey),
       mimeType: blob.mimeType,
       fileName: downloadFileName(blob.documentType, blob.versionNumber, blob.mimeType),
     };
+  }
+
+  /** Where a document of this type is kept: a guest's identity document in the restricted store, or nowhere (D-392). */
+  private storeOf(documentType: DocumentType): StorageAdapter {
+    if (documentType !== "identity") return this.storage;
+    if (!this.restricted) throw errors.unavailable(IDENTITY_ERRORS.noStore);
+    return this.restricted;
   }
 
   /** The document a replacement follows, on the same owner; null for a first version. */

@@ -1,14 +1,16 @@
-import { Controller, Delete, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, Post, Put, UseGuards } from "@nestjs/common";
 import {
   uuid,
   weddingRepresentativeAddRequest,
   weddingTeamAddRequest,
+  weddingTeamIdentityRequest,
   type WeddingFamily,
   type WeddingFamilyInviteResponse,
   type WeddingFamilyOptionList,
   type WeddingRepresentativeAddRequest,
   type WeddingTeam,
   type WeddingTeamAddRequest,
+  type WeddingTeamIdentityRequest,
   type WeddingTeamOptionList,
 } from "@ampm/core";
 import { z } from "zod";
@@ -90,6 +92,19 @@ export class WeddingPeopleController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingTeam> {
     return this.team.remove(principal, access, projectId, userId);
+  }
+
+  /** The permission is given by whoever changes what a role may do, not by whoever puts people on a team (P-5). */
+  @Put("team/:userId/identity")
+  @RequirePermission("admin.roles.update")
+  @SelfAudited()
+  letOpenIdentity(
+    @ZodParams(personParam) ref: PersonParam,
+    @ZodBody(weddingTeamIdentityRequest) { isAllowed }: WeddingTeamIdentityRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingTeam> {
+    return this.team.letOpenIdentity(principal, access, ref, isAllowed);
   }
 
   @Get("family")

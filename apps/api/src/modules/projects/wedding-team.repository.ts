@@ -31,6 +31,8 @@ export interface TeamMemberRow extends StaffPerson {
   readonly isLead: boolean;
   /** The keys of the same roles ("creative"), which say what they do whatever AMPM calls the role. */
   readonly roleKeys: readonly string[];
+  /** The Super Admin let them open the guests' identity documents here, as far as their role goes (D-392). */
+  readonly canReadIdentity: boolean;
 }
 
 /** Names alone; a deleted role grants nothing, so it names nobody's work. */
@@ -121,13 +123,19 @@ export class WeddingTeamRepository {
         user: { deletedAt: null },
       },
       orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
-      select: { id: true, projectRole: true, user: { select: STAFF_PERSON } },
+      select: {
+        id: true,
+        projectRole: true,
+        canReadIdentity: true,
+        user: { select: STAFF_PERSON },
+      },
     });
-    const rows = members.map(({ id, projectRole, user }) => ({
+    const rows = members.map(({ id, projectRole, canReadIdentity, user }) => ({
       membershipId: id,
       isLead: projectRole === "project_lead",
       ...toPerson(user),
       roleKeys: user.roles.map(({ role }) => role.roleKey),
+      canReadIdentity,
     }));
     return [...rows.filter(({ isLead }) => isLead), ...rows.filter(({ isLead }) => !isLead)];
   }
@@ -160,12 +168,31 @@ export class WeddingTeamRepository {
 
   /**
    * Takes someone off the wedding, team or family, unless they run it: their access ends with the row,
-   * which every request reads. False when there was no such place to end, and nothing is written.
+   * which every request reads, and whoever comes back later opens no identity document until they are let again. False
+   * when there was no such place to end, and nothing is written.
    */
   async leave(id: string, actorId: string, tx: Prisma.TransactionClient): Promise<boolean> {
     const { count } = await tx.projectMember.updateMany({
       where: { id, projectRole: { not: "project_lead" }, deletedAt: null },
-      data: { status: "removed", deletedAt: new Date(), updatedBy: actorId },
+      data: {
+        status: "removed",
+        deletedAt: new Date(),
+        canReadIdentity: false,
+        updatedBy: actorId,
+      },
+    });
+    return count === 1;
+  }
+
+  /** Lets a member of the team open the guests' identity documents, or no longer (D-392). */
+  async letReadIdentity(
+    id: string,
+    { canReadIdentity, actorId }: { readonly canReadIdentity: boolean; readonly actorId: string },
+    tx: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const { count } = await tx.projectMember.updateMany({
+      where: { id, status: "active", deletedAt: null },
+      data: { canReadIdentity, updatedBy: actorId },
     });
     return count === 1;
   }

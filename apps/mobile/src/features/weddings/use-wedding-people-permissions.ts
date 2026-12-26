@@ -1,4 +1,5 @@
-import type { WeddingProjectStaffView } from "@ampm/core";
+import { isFeatureOn, useMe, useStaffAccess } from "@ampm/api-client";
+import { GUESTS_FEATURE, type WeddingProjectStaffView } from "@ampm/core";
 
 import { useMayOnWedding } from "./use-wedding-permissions";
 
@@ -14,6 +15,8 @@ export interface WeddingPeoplePermissions {
     readonly canRemove: boolean;
     /** Give the wedding to someone on its team to run. */
     readonly canHandOver: boolean;
+    /** Let somebody open the guests' identity documents: whoever changes what a role may do (P-5, D-392). */
+    readonly canLetIdentity: boolean;
   };
   readonly family: {
     readonly canRead: boolean;
@@ -33,6 +36,8 @@ export function useWeddingPeoplePermissions(
   wedding: WeddingProjectStaffView,
 ): WeddingPeoplePermissions {
   const mayOn = useMayOnWedding();
+  const access = useStaffAccess();
+  const isGuestListOn = isFeatureOn(useMe().data, GUESTS_FEATURE);
   const may = (key: string): boolean => mayOn(key)(wedding);
   const isOpen = wedding.status !== "closed";
   const team = {
@@ -40,6 +45,7 @@ export function useWeddingPeoplePermissions(
     canAdd: isOpen && may(`${TEAM}.create`),
     canRemove: may(`${TEAM}.delete`),
     canHandOver: isOpen && may("projects.wedding_projects.update"),
+    canLetIdentity: isGuestListOn && access.can("admin.roles.update"),
   };
   const family = {
     canRead: may(`${FAMILY}.read`),

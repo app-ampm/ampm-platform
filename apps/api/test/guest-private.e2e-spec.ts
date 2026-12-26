@@ -148,11 +148,16 @@ describe("A guest's private parts (e2e)", () => {
       rsvpHours: null,
       asksTravel: false,
       asksRooms: false,
+      asksIdentity: false,
       isShownToFamily: false,
     };
 
     it("asks nothing but the answer until somebody sets more", async () => {
-      expect((await on(host.subject, "get", projectId, path)).body.data).toEqual(settings);
+      expect((await on(host.subject, "get", projectId, path)).body.data).toEqual({
+        ...settings,
+        // Its store is not set up here (D-392).
+        canAskIdentity: false,
+      });
       const { dateFrom } = await guests.suite.prisma.weddingProject.findUniqueOrThrow({
         where: { id: projectId },
         select: { dateFrom: true },
@@ -160,7 +165,8 @@ describe("A guest's private parts (e2e)", () => {
       const firstDay = dateFrom.toISOString().slice(0, 10);
       const next = { ...settings, replyBy: firstDay, rsvpPhone: "98200 11226", asksTravel: true };
       const written = await on(rsvp(), "put", projectId, path, next);
-      expect(written.body.data).toEqual({ ...next, rsvpPhone: "+919820011226" });
+      const said = { ...next, rsvpPhone: "+919820011226", canAskIdentity: false };
+      expect(written.body.data).toEqual(said);
       expect((await on(host.subject, "get", projectId, path)).body.data).toEqual(written.body.data);
 
       const late = { ...next, replyBy: `${Number(firstDay.slice(0, 4)) + 1}-01-01` };

@@ -27,6 +27,8 @@ export interface GuestPermissions {
   readonly canRemove: boolean;
   /** Until when a wedding asks, and whom its guests ring: whoever puts guests on the list. */
   readonly canSetAsking: boolean;
+  /** Begin to ask for an identity document; whoever sets the rest may only stop it (D-392). */
+  readonly canAskIdentity: boolean;
   /** What a guest is allergic to, and what helps them get about. */
   readonly needs: GuestPartPermission;
   /** What only the team reads. */
@@ -83,6 +85,7 @@ export function useGuestPermissions(): GuestPermissions {
     canEdit: may(`${GUESTS}.update`),
     canRemove: may(`${GUESTS}.delete`),
     canSetAsking: may(`${GUESTS}.create`),
+    canAskIdentity: isOpen && access.can("admin.roles.update"),
     needs: part(NEEDS),
     notes: part(NOTES),
     replies: part(ATTENDANCE),

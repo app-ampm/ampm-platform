@@ -6,6 +6,8 @@ import { faultsOf } from "@/lib/faults-of";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
+import { useGuestPermissions } from "./use-guest-permissions";
+
 export interface GuestAskingSheetProps {
   readonly projectId: string;
   readonly isOpen: boolean;
@@ -18,6 +20,7 @@ const draftFrom = (settings: GuestSettings | undefined) => ({
   rsvpHours: settings?.rsvpHours ?? "",
   asksTravel: settings?.asksTravel ?? false,
   asksRooms: settings?.asksRooms ?? false,
+  asksIdentity: settings?.asksIdentity ?? false,
   isShownToFamily: settings?.isShownToFamily ?? false,
 });
 
@@ -70,6 +73,25 @@ function WhenAndWhom({ draft, patch, errors }: Form) {
   );
 }
 
+/**
+ * Asking for an identity document (D-392): the Super Admin's to turn on, where AMPM has a safe place for them, and
+ * anyone's to turn off who sets the rest.
+ */
+function AskIdentity({ draft, patch, settings }: Form) {
+  const { canAskIdentity } = useGuestPermissions();
+  const { asksIdentity = false, canAskIdentity: hasStore = false } = settings.data ?? {};
+  if (!asksIdentity && !(canAskIdentity && hasStore)) return null;
+  return (
+    <Toggle
+      label="Ask for an identity document"
+      description="A passport, a voter ID or a driving licence, never an Aadhaar card. Only those you let can open one."
+      value={draft.asksIdentity}
+      onValueChange={(next) => patch({ asksIdentity: next })}
+      testID="asking-identity"
+    />
+  );
+}
+
 function AskingFields(form: Form) {
   const { draft, patch, settings } = form;
   if (settings.isError) {
@@ -97,6 +119,7 @@ function AskingFields(form: Form) {
         onValueChange={(asksRooms) => patch({ asksRooms })}
         testID="asking-rooms"
       />
+      <AskIdentity {...form} />
       <Toggle
         label="Show the family who is coming"
         description="Names, functions and replies. Never a phone, or what somebody told us about their food or health."

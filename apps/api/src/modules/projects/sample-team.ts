@@ -3,7 +3,8 @@ import type { TeamMemberRow } from "./wedding-team.repository.js";
 /** One invented person at AMPM, by the keys of the roles they would hold. */
 const person = (last: number, name: string, roleKey: string, isLead = false): TeamMemberRow => {
   const id = `0192f3a0-7d3e-7b1a-9c2f-00000000053${last}`;
-  return { id, membershipId: id, name, isLead, roleNames: [], roleKeys: [roleKey] };
+  const roles = { roleNames: [], roleKeys: [roleKey] };
+  return { id, membershipId: id, name, isLead, ...roles, canReadIdentity: false };
 };
 
 /**

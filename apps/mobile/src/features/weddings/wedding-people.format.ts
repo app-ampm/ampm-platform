@@ -27,6 +27,10 @@ export const sideName = (side: ClientSide): string => `the ${side}’s side`;
 export const teamRoles = ({ roleNames }: Pick<WeddingTeamMember, "roleNames">): string =>
   roleNames.join(", ") || "No role yet";
 
+/** What one of a wedding's team does, and whether they were let open its guests' identity documents (D-392). */
+export const teamLine = (member: WeddingTeamMember): string =>
+  member.readsIdentity ? `${teamRoles(member)}. Opens identity documents` : teamRoles(member);
+
 /**
  * Who a representative is, and their side where that does not say it.
  *

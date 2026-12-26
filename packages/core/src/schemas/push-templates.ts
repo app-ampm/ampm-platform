@@ -143,6 +143,10 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "rooms.release_near": push("Rooms go back to a hotel soon", "Open the rooms to see which."),
   "rooms.look_again": push("Rooms need another look", "Open the rooms to put it right."),
   "travel.look_again": push("A pickup needs another look", "Open the travel page to put it right."),
+  "identity.opened": push(
+    "Somebody opened an identity document",
+    "Open the history to see who it was.",
+  ),
   "vendor.sent": push("AMPM has vendors for you to look at", "Open it to see their work."),
   "vendor.reminder": push("AMPM is waiting to hear who you like", "Open it to choose."),
   "vendor.message": push("AMPM wrote to you about a vendor", "Open it to read it and write back."),

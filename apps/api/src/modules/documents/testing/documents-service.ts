@@ -32,6 +32,8 @@ export interface DocumentsHarness {
   readonly calls: string[];
   readonly written: DocumentWriteData[];
   readonly stored: Map<string, Buffer>;
+  /** What is in the store of identity documents, where the harness has one (D-392). */
+  readonly sealed: Map<string, Buffer>;
   readonly images: ImageProcessor;
   readonly logged: LoggedEvent[];
 }
@@ -39,6 +41,7 @@ export interface DocumentsHarness {
 export interface HarnessOptions {
   readonly reencode?: ImageProcessor["reencode"];
   readonly verdict?: "clean" | "rejected";
+  readonly hasRestrictedStore?: boolean;
 }
 
 /** A documents service over mocks: nothing stored before, every scan `verdict` (clean by default). */
@@ -56,13 +59,9 @@ export function documentsHarness(options: HarnessOptions = {}): DocumentsHarness
     }),
   } as unknown as DocumentsRepository;
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService;
-  const storage = {
-    putObject: vi.fn(async (key: string, bytes: Buffer, mimeType: string) => {
-      calls.push(`put ${mimeType}`);
-      stored.set(key, bytes);
-    }),
-    deleteObject: vi.fn(async (key: string) => void stored.delete(key)),
-  } as unknown as StorageAdapter;
+  const sealed = new Map<string, Buffer>();
+  const storage = storeMock(calls, stored);
+  const restricted = options.hasRestrictedStore ? storeMock(calls, sealed) : null;
   const scanner = {
     scan: vi.fn(async (bytes: Buffer) => {
       calls.push(`scan ${bytes.length}`);
@@ -71,8 +70,19 @@ export function documentsHarness(options: HarnessOptions = {}): DocumentsHarness
   } as unknown as AvScanner;
   const images = imageMock(calls, options.reencode ?? (async (bytes: Buffer) => bytes));
   const logger = recordingLogger(logged);
-  const service = new DocumentsService(repo, audit, storage, scanner, images, logger);
-  return { service, calls, written, stored, images, logged };
+  const service = new DocumentsService(repo, audit, storage, scanner, images, logger, restricted);
+  return { service, calls, written, stored, sealed, images, logged };
+}
+
+/** A store whose objects are in `kept`, each put recorded in `calls`. */
+function storeMock(calls: string[], kept: Map<string, Buffer>): StorageAdapter {
+  return {
+    putObject: vi.fn(async (key: string, bytes: Buffer, mimeType: string) => {
+      calls.push(`put ${mimeType}`);
+      kept.set(key, bytes);
+    }),
+    deleteObject: vi.fn(async (key: string) => void kept.delete(key)),
+  } as unknown as StorageAdapter;
 }
 
 /** An image processor whose re-encode is `reencode`, recorded in `calls`. */

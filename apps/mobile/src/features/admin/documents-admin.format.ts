@@ -1,16 +1,15 @@
 import {
   DOCUMENT_OWNER_TYPES,
-  DOCUMENT_TYPES,
   documentOwnerLabel,
   documentTypeLabel,
   documentVisibility,
   fileSizeText,
   formatMoment,
+  listedDocumentType,
   type DocumentAccessLinkView,
   type DocumentAdminView,
   type DocumentLinkStatus,
   type DocumentOwnerType,
-  type DocumentType,
   type DocumentVisibility,
 } from "@ampm/core";
 import type { SelectOption, StatusTone } from "@ampm/ui";
@@ -82,7 +81,7 @@ export function documentSummary(document: DocumentAdminView): string {
 }
 
 export type OwnerFilter = DocumentOwnerType | "all";
-export type TypeFilter = DocumentType | "all";
+export type TypeFilter = DocumentAdminView["documentType"] | "all";
 export type VisibilityFilter = DocumentVisibility | "all";
 
 export const OWNER_OPTIONS: readonly SelectOption<OwnerFilter>[] = [
@@ -92,7 +91,7 @@ export const OWNER_OPTIONS: readonly SelectOption<OwnerFilter>[] = [
 
 export const TYPE_OPTIONS: readonly SelectOption<TypeFilter>[] = [
   { value: "all", label: "Every kind" },
-  ...DOCUMENT_TYPES.map((type) => ({ value: type, label: documentTypeLabel(type) })),
+  ...listedDocumentType.options.map((type) => ({ value: type, label: documentTypeLabel(type) })),
 ];
 
 export const VISIBILITY_OPTIONS: readonly SelectOption<VisibilityFilter>[] = [

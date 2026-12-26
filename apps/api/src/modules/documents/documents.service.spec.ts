@@ -93,3 +93,36 @@ describe("DocumentsService.store: images in documents are re-encoded (D-187 §3)
     expect([calls, stored.size]).toEqual([[`scan ${PDF.length}`], 0]);
   });
 });
+
+describe("DocumentsService.store: a guest's identity document (D-392)", () => {
+  const keep = (service: DocumentsService, attach: () => Promise<void> = async () => undefined) =>
+    service.store(storeInput(JPEG, "identity"), null, attach);
+
+  it("goes to the restricted store alone, checked and cleaned as any other", async () => {
+    const { service, calls, stored, sealed } = documentsHarness({ hasRestrictedStore: true });
+    await keep(service);
+    expect(calls).toEqual([`scan ${JPEG.length}`, "reencode jpeg", "put image/jpeg"]);
+    expect([stored.size, sealed.size]).toEqual([0, 1]);
+  });
+
+  it("is refused where there is no such store, before anything looks at it", async () => {
+    const { service, calls, stored } = documentsHarness();
+    await expect(keep(service)).rejects.toMatchObject({ code: "unavailable" });
+    expect([calls, stored.size]).toEqual([[], 0]);
+  });
+
+  it("leaves nothing behind when its record is refused", async () => {
+    const { service, sealed } = documentsHarness({ hasRestrictedStore: true });
+    const refuse = async () => {
+      throw errors.conflict("no longer waited for");
+    };
+    await expect(keep(service, refuse)).rejects.toMatchObject({ code: "conflict" });
+    expect(sealed.size).toBe(0);
+  });
+
+  it("alone may come from nobody who signs in", async () => {
+    const { service } = documentsHarness({ hasRestrictedStore: true });
+    const contract = storeInput(PDF, "contract");
+    await expect(service.store(contract, null, async () => undefined)).rejects.toThrow("uploader");
+  });
+});

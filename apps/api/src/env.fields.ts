@@ -198,6 +198,19 @@ export const fields = z.object({
     .default("false")
     .transform((value) => value === "true"),
   /**
+   * The restricted store (security.md, the third of its keys; D-392): where guests' identity documents are kept, each
+   * sealed with RESTRICTED_STORE_KEY, base64 of 32 random bytes. Both or neither: without them no wedding can ask for
+   * one. The folder is outside STORAGE_LOCAL_DIR, so no snapshot of the ordinary files holds one, and the key is no
+   * other setting's. Whoever loses the key loses every document in the store.
+   */
+  RESTRICTED_STORE_DIR: z.string().min(1).optional(),
+  RESTRICTED_STORE_KEY: z
+    .string()
+    .refine((value) => Buffer.from(value, "base64").length === 32, {
+      message: "must be base64 of exactly 32 bytes (openssl rand -base64 32)",
+    })
+    .optional(),
+  /**
    * The upload antivirus scan (AC-20.3; security.md: no file is downloadable before it passes). `stub`
    * flags only the EICAR test string: development, tests and CI, refused in production below (the C1
    * pattern). `clamav` streams each upload to clamd (the `clamav` Compose service) over TCP; no verdict
