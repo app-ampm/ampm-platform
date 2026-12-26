@@ -25,6 +25,11 @@ describe("a person's calendar on their phone (D-341)", () => {
         ...{ kind: "function", id: "f1", title: "Sangeet", typeKey: "sangeet" },
         ...{ time: "19:30", until: "01:00", isConfirmed: true },
       } as CalendarEntry,
+      {
+        ...at,
+        ...{ kind: "shift", id: "s1", title: "Sangeet", role: "function_lead" },
+        ...{ time: "16:00", until: "01:00" },
+      } as CalendarEntry,
       { ...at, ...visit, kind: "visit", id: "v1", title: "The Lake Palace", time: "11:00" },
       { ...at, kind: "payment", id: "p1", title: "The second part" },
       { ...at, kind: "answer", id: "a1", title: "The mandap" },
@@ -34,6 +39,7 @@ describe("a person's calendar on their phone (D-341)", () => {
     expect(titles(entries)).toEqual([
       "Wedding day\\, Rhea & Aarav",
       "Sangeet\\, Rhea & Aarav",
+      "Your shift: Sangeet\\, Rhea & Aarav",
       "Visit\\, The Lake Palace",
       "Payment due: The second part\\, Rhea & Aarav",
       "Answer due: The mandap\\, Rhea & Aarav",

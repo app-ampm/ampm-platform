@@ -1416,6 +1416,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** PM (a), HL (a), SA edit; staff see their own shifts. **Template.** T1 and week view.
 **Regions.** Per function: user, on-site role, shift start and end, status; overlap warnings; Publish roster (notifies).
 **Fields.** `staff_assignments`.
+**As built (2c and 2d of Phase 4, D-409, D-410).** The wedding's page "Staff roster", /weddings/[projectId]/roster: a line for each person, a column for each function, their times in its colour, and a column for shifts at no function where there are any. A press on a time opens its form, a press on "Off" puts them on it. Two places at once and a day over AMPM's limit are said in the gold band, with one press that gives a shift to somebody who is free; nothing is refused. "Send everyone their times" tells only those for whom something is new. The server prints it for those who write it. Creative, the Vendor Coordinator and the RSVP team have their own times here, on Today and in the calendar once they are sent.
 **Phase and references.** 4.
 
 ### TW-73 Run-of-show editor and live view

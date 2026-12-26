@@ -20,6 +20,7 @@ import {
   weddingReadinessHref,
   weddingRequestsHref,
   weddingRoomsHref,
+  weddingRosterHref,
   weddingVendorsHref,
 } from "./weddings.format";
 
@@ -103,6 +104,13 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "clock",
     group: DAY,
     hrefOf: weddingRunOfShowHref,
+  },
+  {
+    value: "roster",
+    label: "Staff roster",
+    icon: "users",
+    group: DAY,
+    hrefOf: weddingRosterHref,
   },
   {
     value: "production",

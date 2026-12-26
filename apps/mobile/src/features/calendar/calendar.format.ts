@@ -16,6 +16,7 @@ import {
   weddingFunctionHref,
   weddingHref,
   weddingMilestoneHref,
+  weddingRosterHref,
 } from "@/features/weddings/weddings.format";
 
 import { isWithin, type CalendarPeriod } from "./calendar-period";
@@ -40,6 +41,7 @@ export const CALENDAR_SHOWS: readonly { readonly show: CalendarShow; readonly la
 
 const GROUP: Readonly<Record<CalendarKind, "weddings" | "visits" | "due">> = {
   function: "weddings",
+  shift: "weddings",
   wedding: "weddings",
   visit: "visits",
   task: "due",
@@ -57,6 +59,7 @@ export function isShown(entry: CalendarEntry, show: CalendarShow): boolean {
 /** The mark beside what is not a function, which has its own colour. */
 export const ENTRY_ICONS: Readonly<Record<Exclude<CalendarKind, "function">, IconName>> = {
   wedding: "heart",
+  shift: "users",
   visit: "map-pin",
   task: "clock",
   payment: "clock",
@@ -70,6 +73,8 @@ export function entryHref(entry: CalendarEntry): Href {
       return weddingFunctionHref(entry.wedding.id, entry.id);
     case "wedding":
       return weddingHref(entry.id);
+    case "shift":
+      return weddingRosterHref(entry.wedding.id);
     case "visit":
       return { pathname: "/enquiries/[id]", params: { id: entry.enquiryId } };
     case "task":
@@ -92,6 +97,8 @@ export function entryWords(entry: CalendarEntry): string {
       return `${title}, ${entry.wedding.name}`;
     case "wedding":
       return title;
+    case "shift":
+      return [`Your shift, ${title}`, time].filter(Boolean).join(", ");
     case "visit":
       return [`Visit, ${title}`, time].filter(Boolean).join(", ");
     case "task":
@@ -115,6 +122,8 @@ export function entryDetail(entry: CalendarEntry): string {
     }
     case "wedding":
       return "A day of the wedding";
+    case "shift":
+      return `Your shift until ${entry.until}, ${entry.wedding.name}`;
     case "visit":
       return unlessSure(`Hotel visit with ${entry.client}`, entry.isConfirmed);
     case "task": {

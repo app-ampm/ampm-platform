@@ -14,6 +14,7 @@ function titleOf(entry: CalendarEntry): string {
   const { kind, title, wedding } = entry;
   if (kind === "function") return ofWedding(title, wedding);
   if (kind === "wedding") return `Wedding day, ${title}`;
+  if (kind === "shift") return ofWedding(`Your shift: ${title}`, wedding);
   if (kind === "visit") return `Visit, ${title}`;
   if (kind === "payment") return ofWedding(`Payment due: ${title}`, wedding);
   if (kind === "answer") return ofWedding(`Answer due: ${title}`, wedding);
@@ -21,7 +22,12 @@ function titleOf(entry: CalendarEntry): string {
 }
 
 /** What happens takes a person's time; what is due by then does not. */
-const HAPPENS: ReadonlySet<CalendarEntry["kind"]> = new Set(["function", "wedding", "visit"]);
+const HAPPENS: ReadonlySet<CalendarEntry["kind"]> = new Set([
+  "function",
+  "shift",
+  "wedding",
+  "visit",
+]);
 
 function toEvent(entry: CalendarEntry): CalendarEvent {
   const { kind, id, day, time } = entry;
@@ -30,7 +36,11 @@ function toEvent(entry: CalendarEntry): CalendarEvent {
     // Steady, so that a day that moves moves on the phone too. A wedding has one for each of its days.
     id: `${kind === "wedding" ? `${kind}-${id}-${day}` : `${kind}-${id}`}@ampm`,
     title: titleOf(entry),
-    when: calendarWhen({ day, time, until: kind === "function" ? entry.until : null }),
+    when: calendarWhen({
+      day,
+      time,
+      until: kind === "function" || kind === "shift" ? entry.until : null,
+    }),
     place: null,
     notes: [],
     isCertain: isEvent ? entry.isConfirmed : true,

@@ -21,6 +21,16 @@ const SHIFT = {
   version: true,
 } as const satisfies Prisma.StaffAssignmentSelect;
 
+const ON_CALENDAR = {
+  id: true,
+  projectId: true,
+  onSiteRole: true,
+  shiftStart: true,
+  shiftEnd: true,
+  weddingFunction: { select: { name: true } },
+} as const satisfies Prisma.StaffAssignmentSelect;
+
+export type ShiftOnCalendar = Prisma.StaffAssignmentGetPayload<{ select: typeof ON_CALENDAR }>;
 export type ShiftRow = Prisma.StaffAssignmentGetPayload<{ select: typeof SHIFT }>;
 
 /** A shift as it is written. */
@@ -45,6 +55,12 @@ const TO_TELL = {
   ...STANDING,
   OR: [{ status: "planned" }, { status: "cancelled", toldAt: { not: null } }],
 } as const satisfies Prisma.StaffAssignmentWhereInput;
+/** What whoever is on it knows of: it was sent once, and they were not taken off since. */
+const KNOWN_TO_THEM = {
+  ...STANDING,
+  status: { not: "cancelled" },
+  OR: [{ status: { not: "planned" } }, { toldAt: { not: null } }],
+} as const satisfies Prisma.StaffAssignmentWhereInput;
 const IN_ORDER = [{ shiftStart: "asc" }, { shiftEnd: "asc" }, { id: "asc" }] as const;
 
 /** Queries on `staff_assignments`. The caller has shown that it reaches the wedding. */
@@ -60,16 +76,26 @@ export class ShiftsRepository {
 
   /** Somebody's own shifts at the wedding, once they know of them. */
   own(projectId: string, userId: string): Promise<ShiftRow[]> {
+    const where = { projectId, userId, ...KNOWN_TO_THEM };
+    return this.prisma.staffAssignment.findMany({ where, orderBy: [...IN_ORDER], select: SHIFT });
+  }
+
+  /** The same at some weddings, of those that start within some days. */
+  ownBetween(
+    projectIds: readonly string[],
+    userId: string,
+    { from, to }: { readonly from: Date; readonly to: Date },
+  ): Promise<ShiftOnCalendar[]> {
+    const where = {
+      projectId: { in: [...projectIds] },
+      userId,
+      ...KNOWN_TO_THEM,
+      shiftStart: { gte: from, lt: to },
+    };
     return this.prisma.staffAssignment.findMany({
-      where: {
-        projectId,
-        userId,
-        ...STANDING,
-        status: { not: "cancelled" },
-        OR: [{ status: { not: "planned" } }, { toldAt: { not: null } }],
-      },
+      where,
       orderBy: [...IN_ORDER],
-      select: SHIFT,
+      select: ON_CALENDAR,
     });
   }
 

@@ -7,6 +7,7 @@ const PAPER: PaperOf = {
   function: {
     id: "0192f1a0-0000-7000-8000-000000000001",
     name: "Sangeet",
+    typeKey: "sangeet",
     functionDate: "2027-02-13",
     startTime: "19:30",
     venue: "Lakeside Lawn",

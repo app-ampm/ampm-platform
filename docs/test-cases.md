@@ -1501,7 +1501,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Put four people on shifts of a wedding, two of them at once, one with a shift at another wedding; send everyone their times; change one shift, take one off, give one to somebody else, and send again.
 - **Expected.** Nobody but whoever writes the roster sees a shift before it is sent. Each sending tells only those for whom something is new, the one who was taken off among them. Creative, the Vendor Coordinator and the RSVP team read their own shifts and no others; no answer names the other wedding.
-- **References.** TW-72; GP-30; D-409. Automated in `apps/api/test/roster.e2e-spec.ts`; the warnings in `packages/core/src/roster.test.ts`.
+- **References.** TW-72; GP-30; D-409. Automated in `apps/api/test/roster.e2e-spec.ts`; the warnings in `packages/core/src/roster.test.ts`; the page in `apps/mobile/src/features/roster/roster-page.test.tsx`; their calendar and the paper in `apps/api/test/roster-times.e2e-spec.ts` (D-410).
 
 ### AC-30 Reports and exports (SPEC §9; permission-matrix §5.16)
 

@@ -89,6 +89,7 @@ export const sangeet = (checks: readonly ReadinessCheck[] | null): FunctionCheck
   function: {
     id: SANGEET_ID,
     name: "Sangeet",
+    typeKey: "sangeet",
     functionDate: "2027-02-13",
     startTime: "19:30",
     venue: "Lakeside Lawn",
@@ -100,6 +101,7 @@ export const haldi = (checks: readonly ReadinessCheck[] | null): FunctionChecks 
   function: {
     id: HALDI_ID,
     name: "Haldi",
+    typeKey: "haldi",
     functionDate: "2027-02-12",
     startTime: null,
     venue: null,

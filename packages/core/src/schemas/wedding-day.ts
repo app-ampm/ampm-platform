@@ -12,6 +12,8 @@ export const dayFunction = z
   .object({
     id: uuid,
     name: z.string(),
+    /** Its kind, which gives it its colour: "sangeet". */
+    typeKey: z.string(),
     functionDate: z.iso.date(),
     startTime: z.string().nullable(),
     venue: z.string().nullable(),

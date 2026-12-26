@@ -1,5 +1,6 @@
 import type { WeddingProjectStaffView } from "@ampm/core";
 
+import { useRosterPermissions } from "@/features/roster/use-roster-permissions";
 import { useRunOfShowPermissions } from "@/features/run-of-show/use-run-of-show-permissions";
 import { useApprovalPermissions } from "@/features/wedding-approvals/use-approval-permissions";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
@@ -45,6 +46,7 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     hotels: useWeddingPlacesPermissions(wedding).canOpen,
     rooms: useRoomPermissions(wedding).canOpen,
     "run-of-show": useRunOfShowPermissions(wedding).canOpen,
+    roster: useRosterPermissions(wedding).canOpen,
     production: useProductionPermissions(wedding).canOpen,
     readiness: useReadinessPermissions(wedding).canOpen,
   };

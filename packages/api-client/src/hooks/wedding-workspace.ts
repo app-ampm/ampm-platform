@@ -61,6 +61,7 @@ export * from "./use-menus"; // what is served at its functions (TW-35, D-378)
 export * from "./use-menu-versions"; // each version of a menu, and showing it to the family
 export * from "./use-client-menus"; // the family's own view of them (CP-34, D-380)
 export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6, D-381)
+export * from "./use-roster"; // who is where at a wedding, and when (TW-72, D-409)
 export * from "./use-run-of-show"; // what happens when at a function (TW-73, D-407)
 export * from "./use-production"; // who performs, and what a stage needs (TW-64, D-405)
 export * from "./use-readiness"; // what has to be right before a function (TW-74, D-401)

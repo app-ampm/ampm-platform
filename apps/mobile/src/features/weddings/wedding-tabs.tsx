@@ -24,6 +24,7 @@ const IN_ORDER: readonly WeddingSection[] = [
   "hotels",
   "rooms",
   "run-of-show",
+  "roster",
   "production",
   "readiness",
 ];

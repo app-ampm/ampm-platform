@@ -10,6 +10,9 @@ export const readinessKey = (projectId: string) =>
 /** What happens when at its functions, and what the crew was sent of it (D-407). */
 export const runOfShowKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "run-of-show"] as const;
+/** Who of AMPM's is where at it, and when (D-409). */
+export const rosterKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "roster"] as const;
 /** Who performs at its functions and what each stage needs; what an act is paid hangs under it (D-405). */
 export const productionKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "production"] as const;

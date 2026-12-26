@@ -8,6 +8,7 @@ import type { VisitDays } from "../consultancy/visit-days.service.js";
 import type { FunctionDays } from "../functions/function-days.service.js";
 import type { WeddingOnCalendar } from "../projects/wedding-lists.repository.js";
 import type { WeddingRecords } from "../projects/wedding-records.service.js";
+import type { ShiftDays } from "../roster/shift-days.service.js";
 import type { TaskDays } from "../tasks/task-days.service.js";
 import type { PaymentDays } from "../wedding-payments/payment-days.service.js";
 import { TeamCalendarReads } from "./team-calendar.service.js";
@@ -37,6 +38,7 @@ function reads(weddings: readonly object[], parts: Record<string, CalendarEntry[
   const service = new TeamCalendarReads(
     records as unknown as WeddingRecords,
     part("functions") as unknown as FunctionDays,
+    part("shifts") as unknown as ShiftDays,
     part("visits") as unknown as VisitDays,
     part("tasks") as unknown as TaskDays,
     part("payments") as unknown as PaymentDays,
@@ -70,7 +72,8 @@ describe("the team's calendar (D-341)", () => {
     const { service, asked } = reads([wedding("sharma", "2027-04-21", "2027-04-21"), over]);
     await service.between(PM, APRIL);
     const ids = (name: string) => [...(asked[name]?.weddings.keys() ?? [])];
-    for (const name of ["functions", "visits"]) expect(ids(name)).toEqual(["sharma", "mehta"]);
+    for (const name of ["functions", "shifts", "visits"])
+      expect(ids(name)).toEqual(["sharma", "mehta"]);
     for (const name of ["tasks", "payments", "answers"]) expect(ids(name)).toEqual(["sharma"]);
     expect(asked["tasks"]).toMatchObject(APRIL);
   });

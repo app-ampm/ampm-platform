@@ -16,6 +16,7 @@ import {
   DEPOSIT,
   NOVEMBER,
   SANGEET,
+  SHIFT,
   VISIT,
   WEDDING_DAY,
 } from "./calendar.test-utils";
@@ -42,6 +43,21 @@ describe("the words of the calendar", () => {
     expect(entryDetail(VISIT)).toBe("Hotel visit with The Sharma wedding. Not confirmed yet");
     expect(entryDetail(CHAIRS)).toBe("Your task, Ananya & Kabir");
     expect(entryDetail({ ...CHAIRS, isMine: false, wedding: null })).toBe("Priya Manager’s task");
+  });
+
+  it("has somebody's own shift among the weddings, and opens the roster it is on (D-410)", () => {
+    expect(entryWords(SHIFT)).toBe("Your shift, Sangeet, 16:00");
+    expect(entrySpoken(SHIFT, TODAY)).toBe(
+      "16:00, Sangeet. Your shift until 01:00, Kapoor and Shah",
+    );
+    expect(isShown(SHIFT, "weddings")).toBe(true);
+    expect(entryHref(SHIFT)).toEqual({
+      pathname: "/weddings/[projectId]/roster",
+      params: { projectId: SHIFT.wedding.id },
+    });
+    // A shift and the function it is at are one wedding.
+    const november = periodOf("month", TODAY);
+    expect(periodSummary([SANGEET, SHIFT], november, TODAY)).toBe("One wedding this month");
   });
 
   it("calls late only what was due by a day that has passed", () => {

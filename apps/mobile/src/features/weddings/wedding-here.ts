@@ -21,6 +21,7 @@ export const WEDDING_SECTIONS = [
   "approvals",
   "requests",
   "run-of-show",
+  "roster",
   "production",
   "readiness",
 ] as const;

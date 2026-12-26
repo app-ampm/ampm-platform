@@ -121,6 +121,12 @@ export const weddingRunOfShowHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** Who of the team is where at a wedding, and when (TW-72). */
+export const weddingRosterHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/roster",
+  params: { projectId },
+});
+
 /** Who performs at a wedding's functions, and what each stage needs (TW-64). */
 export const weddingProductionHref = (projectId: string): Href => ({
   pathname: "/weddings/[projectId]/production",

@@ -17,6 +17,7 @@ export const startOf = (row: {
 export const toDayFunction = (row: WeddingFunctionRow): DayFunction => ({
   id: row.id,
   name: row.name,
+  typeKey: row.functionType.typeKey,
   ...startOf(row),
   venue: venueNamed(row)?.name ?? null,
 });

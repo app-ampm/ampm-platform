@@ -4,6 +4,7 @@ import {
   shiftMoveRequest,
   shiftUpdateRequest,
   uuid,
+  type DocumentLinkView,
   type ShiftCreateRequest,
   type ShiftMoveRequest,
   type ShiftUpdateRequest,
@@ -22,6 +23,7 @@ import {
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { SHIFTS } from "./roster-keys.js";
+import { RosterFiles } from "./roster-files.service.js";
 import { Roster } from "./roster.service.js";
 import { ShiftMoves } from "./shift-moves.service.js";
 import { Shifts, type ShiftAt } from "./shifts.service.js";
@@ -40,6 +42,7 @@ export class RosterController {
     private readonly roster: Roster,
     private readonly shifts: Shifts,
     private readonly moves: ShiftMoves,
+    private readonly files: RosterFiles,
   ) {}
 
   // Opens to whoever reads only their own shifts too, and the service gives them those.
@@ -86,6 +89,18 @@ export class RosterController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<WeddingRoster> {
     return this.moves.move(principal, at, body);
+  }
+
+  /** The roster made into a PDF as it stands, and a 15-minute link to it. */
+  @Post("link")
+  @RequirePermission(`${SHIFTS}.update`, HERE)
+  @SelfAudited()
+  link(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<DocumentLinkView> {
+    return this.files.link(principal, access, projectId);
   }
 
   /** Send everyone their times: those for whom something is new. */

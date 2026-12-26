@@ -21,6 +21,18 @@ export const onSiteRole = z.enum([
 ]);
 export type OnSiteRole = z.infer<typeof onSiteRole>;
 
+/** What each is called, on the roster's page, on paper and in a calendar alike. */
+export const ON_SITE_ROLE_WORDS: Readonly<Record<OnSiteRole, string>> = {
+  function_lead: "Function lead",
+  hospitality_desk: "Hospitality desk",
+  guests: "Guests",
+  vendor_liaison: "Vendors",
+  production: "Production",
+  design: "Design",
+  transport: "Cars",
+  floater: "Where needed",
+};
+
 /** Where a shift is: `confirmed` once whoever is on it was sent its times as they stand. */
 export const shiftStatus = z.enum(["planned", "confirmed", "on_duty", "off_duty", "cancelled"]);
 export type ShiftStatus = z.infer<typeof shiftStatus>;

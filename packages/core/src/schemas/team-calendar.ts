@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTime, uuid } from "./common";
+import { onSiteRole } from "./roster";
 
 /*
  * The team's calendar (TW-02, D-341): what is on over some days, of the weddings the reader opens and of their own
@@ -81,8 +82,20 @@ export const calendarPayment = ofWedding.extend({ kind: z.literal("payment") });
 /** The day a family was asked to answer by. */
 export const calendarAnswer = ofWedding.extend({ kind: z.literal("answer") });
 
+/**
+ * The reader's own shift at a wedding, once they were sent it (D-409); its title is the function's name, or what they are
+ * there for. Only while the wedding day is on: an older app does not know the kind.
+ */
+export const calendarShift = ofWedding.extend({
+  kind: z.literal("shift"),
+  /** The next morning's when it is no later than the start. */
+  until: clock,
+  role: onSiteRole,
+});
+
 export const calendarEntry = z.discriminatedUnion("kind", [
   calendarFunction,
+  calendarShift,
   calendarWeddingDay,
   calendarVisit,
   calendarTask,
