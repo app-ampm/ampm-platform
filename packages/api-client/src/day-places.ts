@@ -9,6 +9,7 @@ import {
   withArrivalMarked,
   withCheckMarked,
   withCueMoved,
+  withCuesShifted,
   withIncidentChanged,
   withTaskMoved,
   type DayPerson,
@@ -46,8 +47,12 @@ type Put<Data> = (data: Data, change: PhoneChange, by: DayPerson) => Data;
 
 const onReadiness: Put<WeddingReadiness> = (data, change, by) =>
   isKind(change, "check_mark") ? withCheckMarked(data, change, by.name) : data;
-const onSheets: Put<WeddingRunOfShow> = (data, change) =>
-  isKind(change, "cue_move") ? withCueMoved(data, change) : data;
+const onSheets: Put<WeddingRunOfShow> = (data, change) => {
+  if (isKind(change, "cues_shift")) return withCuesShifted(data, change);
+  return isKind(change, "cue_move") ? withCueMoved(data, change) : data;
+};
+const isOfSheets = (kind: PhoneChange["kind"]): boolean =>
+  kind === "cue_move" || kind === "cues_shift";
 const onIncidents: Put<WeddingIncidents> = (data, change, by) =>
   isKind(change, "incident_report", "incident_note", "incident_move", "incident_give")
     ? withIncidentChanged(data, change, by)
@@ -105,7 +110,7 @@ export function showChange(queries: QueryClient, change: PhoneChange, by: DayPer
     queries.setQueryData<Data>(queryKey, (old) => old && put(old, change, by));
   };
   if (change.kind === "check_mark") return show(readinessKey(projectId), onReadiness);
-  if (change.kind === "cue_move") return show(runOfShowKey(projectId), onSheets);
+  if (isOfSheets(change.kind)) return show(runOfShowKey(projectId), onSheets);
   if (change.kind === "arrival_mark") return show([...travelKey(projectId), "all"], onTravel);
   if (change.kind !== "task_move") return show(incidentsKey(projectId), onIncidents);
   show(taskKey(change.recordId), onTask);
@@ -121,7 +126,7 @@ function keysOf(kind: PhoneChange["kind"], projectId: string): readonly QueryKey
   if (kind === "check_mark") {
     return [readinessKey(projectId), functionsKey(projectId), LATE_QUERY_KEY];
   }
-  if (kind === "cue_move") return [runOfShowKey(projectId)];
+  if (isOfSheets(kind)) return [runOfShowKey(projectId)];
   if (kind === "arrival_mark") return [travelKey(projectId), roomingKey(projectId)];
   return [kind === "task_move" ? TASKS_QUERY_KEY : incidentsKey(projectId)];
 }

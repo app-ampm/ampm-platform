@@ -47,7 +47,8 @@ export const functionLine = (fn: DayFunction): string =>
 /** How far a moment is from the day its time belongs to at this function, in minutes; none for one that is where it should be. */
 function awayFrom({ startsAt }: Pick<SentCue, "startsAt">, fn: DayFunction): number {
   const belongs = momentInFunction(fn, indiaClock(startsAt)).getTime();
-  return (belongs - Date.parse(startsAt)) / MINUTE_MS;
+  // A clock says no seconds, so they put nothing on another day.
+  return belongs / MINUTE_MS - Math.floor(Date.parse(startsAt) / MINUTE_MS);
 }
 
 /** The day of a moment, where its time alone would be read wrongly: neither the function's own nor the small hours after. */
@@ -66,9 +67,17 @@ const CUE_LOOKS: Readonly<Record<Exclude<CueStatus, "pending">, StandingLook>> =
   skipped: { label: "Skipped", tone: "neutral", icon: "x" },
 };
 
-/** Where a moment is on the night; null while it is to come. */
-export const cueLook = ({ status }: Pick<Cue, "status">): StandingLook | null =>
-  status === "pending" ? null : CUE_LOOKS[status];
+/** Where a moment is on the night, and when it was over; null while it is to come. */
+export function cueLook({
+  status,
+  endedAt = null,
+}: Pick<Cue, "status"> & Partial<Pick<Cue, "endedAt">>): StandingLook | null {
+  if (status === "pending") return null;
+  const look = CUE_LOOKS[status];
+  return status === "done" && endedAt
+    ? { ...look, label: `${look.label} ${indiaClock(endedAt)}` }
+    : look;
+}
 
 /** What is new on the sheet since the crew's version, and which moments overlap. */
 export function sheetNews({ cues, sent }: FunctionRunOfShow) {

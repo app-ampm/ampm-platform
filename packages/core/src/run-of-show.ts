@@ -93,8 +93,8 @@ export interface CueTimes<Moment> {
 }
 
 /**
- * When a cue began and was over once it is moved: one that starts isn't over, and one that was skipped before it began,
- * or that is back to come, has neither.
+ * When a cue began and was over once it is moved: one that starts isn't over, one that turns out not to be over keeps the
+ * time it began, and one that was skipped before it began, or that is back to come, has neither.
  *
  * @example
  * cueTimesAfter({ startedAt: null }, "in_progress", now); // { startedAt: now, endedAt: null }
@@ -104,7 +104,7 @@ export function cueTimesAfter<Moment>(
   to: CueStatus,
   when: Moment,
 ): CueTimes<Moment> {
-  if (to === "in_progress") return { startedAt: when, endedAt: null };
+  if (to === "in_progress") return { startedAt: startedAt ?? when, endedAt: null };
   const isBack = to === "pending" || (to === "skipped" && startedAt === null);
   return isBack ? { startedAt: null, endedAt: null } : { startedAt, endedAt: when };
 }

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   cueChanges,
+  cuesToShift,
   errors,
   MAX_CUES,
   momentInFunction,
@@ -8,6 +9,7 @@ import {
   type WeddingRunOfShow,
 } from "@ampm/core";
 
+import { ChangedMeanwhile, type FromList } from "../../common/as-seen.js";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { clockTime } from "../../db/stored-times.js";
@@ -51,6 +53,15 @@ function fromLine(line: ProgrammeItemRow, row: WeddingFunctionRow): CueData {
     plannedEnd: end && end >= plannedStart ? end : null,
     programmeItemId: line.id,
   };
+}
+
+/** The times moved, from a page or from a phone's list. */
+export type CueShift = CueShiftRequest & Pick<FromList, "writeDown">;
+
+/** Two who press "5 min late" at once mean the same five minutes: the second is told that it is done (D-420). */
+function assertStartsAt({ plannedStart }: CueRow, seen: string): void {
+  if (plannedStart.getTime() === Date.parse(seen)) return;
+  throw new ChangedMeanwhile(plannedStart.toISOString(), "Somebody moved the times meanwhile");
 }
 
 /** What is done with a function's sheet as a whole (TW-73, D-407). */
@@ -97,12 +108,14 @@ export class Sheets {
     principal: Principal,
     access: Access,
     at: SheetAt,
-    { minutes, fromCueId }: CueShiftRequest,
+    { minutes, fromCueId, seen, writeDown }: CueShift,
   ): Promise<WeddingRunOfShow> {
     await this.write(principal, access, at, async (sheet, _row, tx) => {
-      const from = fromCueId === null ? 0 : sheet.findIndex(({ id }) => id === fromCueId);
-      if (from < 0) throw errors.notFound();
-      const coming = sheet.slice(from).filter(({ status }) => status === "pending");
+      await writeDown?.(tx);
+      const from = sheet.find(({ id }) => id === fromCueId);
+      if (fromCueId !== null && !from) throw errors.notFound();
+      if (from && seen !== null) assertStartsAt(from, seen);
+      const coming = cuesToShift(sheet, { fromCueId });
       if (coming.length === 0) throw errors.conflict("Nothing on it is still to come");
       for (const { id, plannedStart, plannedEnd } of coming) {
         const patch = {

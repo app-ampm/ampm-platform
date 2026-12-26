@@ -118,7 +118,11 @@ function Functions({
   const on = { projectId, may, now, open: setOpen };
   return (
     <Stack gap={4.5} testID="wedding-readiness">
-      <PartHeading title={TITLE} standing={readyWords(functions)} add={add} />
+      <PartHeading
+        title={TITLE}
+        standing={readyWords(functions)}
+        add={add && { ...add, isQuiet: gold !== null }}
+      />
       {may.canAllow ? (
         <ExceptionCards
           asked={askedFor(functions)}

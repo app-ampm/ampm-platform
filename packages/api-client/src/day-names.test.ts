@@ -12,6 +12,7 @@ describe("where a change shows on what a phone keeps (D-413)", () => {
   it.each([
     ["check_mark", `${OF}/readiness`],
     ["cue_move", `${OF}/run-of-show`],
+    ["cues_shift", `${OF}/run-of-show`],
     ["incident_report", `${OF}/incidents`],
     ["incident_note", `${OF}/incidents`],
     ["incident_move", `${OF}/incidents`],
@@ -30,7 +31,10 @@ describe("what a change is of", () => {
   });
 
   it("is unknown where the page was never read, or has something else on it", () => {
-    for (const kind of ["check_mark", "cue_move", "arrival_mark", "task_move"] as const) {
+    for (const kind of [
+      ...(["check_mark", "cue_move", "cues_shift"] as const),
+      ...(["arrival_mark", "task_move"] as const),
+    ]) {
       expect(nameIn(change(kind), undefined)).toBeNull();
       expect(nameIn(change(kind), { functions: "none" })).toBeNull();
     }

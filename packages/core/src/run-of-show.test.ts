@@ -72,7 +72,10 @@ describe("what is sent about a cue", () => {
     const skipped = cueMoveRequest.safeParse({ status: "skipped", version: 1, skipReason: " " });
     expect(skipped.error?.issues[0]).toMatchObject({ path: ["skipReason"] });
     expect(cueShiftRequest.safeParse({ minutes: 0 }).success).toBe(false);
-    expect(cueShiftRequest.parse({ minutes: -15 })).toEqual({ minutes: -15, fromCueId: null });
+    expect(cueShiftRequest.parse({ minutes: -15 })).toMatchObject({
+      minutes: -15,
+      fromCueId: null,
+    });
   });
 
   it("changes something, and never ends before it starts", () => {
@@ -97,5 +100,7 @@ describe("when a cue began and was over (D-407)", () => {
     expect(from(before, "skipped")).toEqual([before, at]);
     expect(from(null, "skipped")).toEqual([null, null]);
     expect(from(before, "pending")).toEqual([null, null]);
+    // Not over after all: it began when it began (D-420).
+    expect(from(before, "in_progress")).toEqual([before, null]);
   });
 });

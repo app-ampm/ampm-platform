@@ -8,7 +8,7 @@ import {
   useReportIncident,
 } from "./use-incidents";
 import { useMarkCheck } from "./use-readiness";
-import { useMoveCue } from "./use-run-of-show";
+import { useMoveCue, useShiftCues } from "./use-run-of-show";
 import { useMoveTask } from "./use-tasks";
 import { useMarkArrived } from "./use-travel";
 
@@ -85,6 +85,16 @@ describe("what a phone's list is given", () => {
       {
         ...{ kind: "cue_move", ...of, seen: "pending" },
         body: { status: "skipped", skipReason: "It rains" },
+      },
+    ],
+    [
+      "the times from a cue on, held to when it began (D-420)",
+      () => useShiftCues(WEDDING),
+      { functions: [{ cues: [{ id: ONE, startsAt: "2027-02-13T15:30:00.000Z" }] }] },
+      { functionId: WEDDING, shift: { minutes: 5, fromCueId: ONE } },
+      {
+        ...{ kind: "cues_shift", ...of, seen: "2027-02-13T15:30:00.000Z" },
+        body: { functionId: WEDDING, minutes: 5 },
       },
     ],
     [

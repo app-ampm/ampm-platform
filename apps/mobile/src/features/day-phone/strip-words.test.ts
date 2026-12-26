@@ -104,6 +104,8 @@ describe("one change as a line", () => {
 
   it.each([
     [{ kind: "cue_move", body: { status: "in_progress", skipReason: null } }, "Started"],
+    [{ kind: "cues_shift", body: { minutes: 5 } }, "Moved 5 minutes later"],
+    [{ kind: "cues_shift", body: { minutes: -5 } }, "Moved 5 minutes earlier"],
     [{ kind: "incident_report" }, "Reported"],
     [{ kind: "incident_note" }, "Written about"],
     [{ kind: "incident_move", body: { status: "resolved", text: "Tape" } }, "Marked fixed"],

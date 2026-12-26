@@ -84,6 +84,32 @@ describe("changes a phone made without a signal (e2e)", () => {
     expect((await send(PM, mine))[0]).toEqual(answer);
   });
 
+  it("move the evening on by five minutes once, though two phones say so (D-420)", async () => {
+    const { day, at, change, outcomes, written, cue } = phone;
+    const speech = await cue("Speeches");
+    const song = await cue("First song");
+    const { functionId } = at;
+    const late = (seen: Date) =>
+      change({
+        ...{ kind: "cues_shift", recordId: speech.id, seen: seen.toISOString() },
+        body: { functionId, minutes: 5 },
+      });
+    const mine = late(speech.plannedStart);
+    const theirs = late(speech.plannedStart);
+    expect(await outcomes(PM, mine, theirs)).toEqual(["applied", "clashed"]);
+    const startOf = async (id: string) =>
+      (await day.suite.prisma.runOfShowItem.findUniqueOrThrow({ where: { id } })).plannedStart;
+    const after = (start: Date) => new Date(start.getTime() + 5 * MINUTE_MS);
+    expect(await startOf(speech.id)).toEqual(after(speech.plannedStart));
+    expect(await startOf(song.id)).toEqual(after(song.plannedStart));
+    expect(await written(theirs.id)).toMatchObject({
+      ...{ outcome: "clashed", stands: after(speech.plannedStart).toISOString() },
+    });
+    // Whoever only calls moments doesn't move the evening's times.
+    const vendors = await day.suite.staff("Vik", "vendor_coordinator", at.projectId);
+    expect(await outcomes(vendors.subject, late(after(speech.plannedStart)))).toEqual(["refused"]);
+  });
+
   it("hold where the record still stands as the phone saw it, whatever else was changed", async () => {
     const { change, outcomes, does, check, checkNow } = phone;
     const { id: recordId } = await check("Generator tested");

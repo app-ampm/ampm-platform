@@ -86,6 +86,15 @@ describe("updates from phones that weren't taken", () => {
     );
   });
 
+  it("say when the moment was by then, where two moved the times at once (D-420)", async () => {
+    const seen = "2027-02-13T14:30:00.000Z";
+    const body = { functionId: id(7), minutes: 5 };
+    const stands = "2027-02-13T14:35:00.000Z";
+    await open([clash(4, { kind: "cues_shift", seen, body }, { stands })]);
+    expect(await screen.findByText("Moved 5 minutes later by Hanna Roy, 14:05")).toBeOnTheScreen();
+    expect(screen.getByText(/It was at 20:05 by then\.$/)).toBeOnTheScreen();
+  });
+
   it("go once somebody has looked", async () => {
     const api = await open([ENTRY]);
     expect(await screen.findByText("One update from a phone wasn’t taken")).toBeOnTheScreen();

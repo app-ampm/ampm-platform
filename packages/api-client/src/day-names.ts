@@ -16,7 +16,7 @@ export function readAt(change: PhoneChange): string {
   const { kind, projectId } = change;
   if (kind === "task_move") return taskPath(change.recordId);
   if (kind === "check_mark") return keptPath(projectId, "/readiness");
-  if (kind === "cue_move") return keptPath(projectId, "/run-of-show");
+  if (kind === "cue_move" || kind === "cues_shift") return keptPath(projectId, "/run-of-show");
   return keptPath(projectId, kind === "arrival_mark" ? "/travel" : "/incidents");
 }
 
@@ -43,7 +43,7 @@ export function nameIn(change: PhoneChange, data: unknown): string | null {
       id,
     );
   }
-  if (change.kind === "cue_move") {
+  if (change.kind === "cue_move" || change.kind === "cues_shift") {
     const functions = weddingRunOfShow.safeParse(data).data?.functions;
     return titleOf(
       functions?.flatMap(({ cues }) => cues ?? []),

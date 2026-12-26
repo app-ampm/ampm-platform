@@ -57,6 +57,12 @@ describe("the words of a run of show (D-407, D-408)", () => {
     expect(yourVersion(HALDI_SHEET, NOW)).toMatch(/^Nothing is sent yet/);
   });
 
+  it("put a moment on its own day whatever its seconds are", () => {
+    const seconds = { ...DOORS, startsAt: "2027-02-13T13:00:42.120Z" };
+    expect(leftBehind(sheetOf({ cues: [seconds] }))).toBeNull();
+    expect(strangeDay(seconds, SHEET.function, NOW)).toBeNull();
+  });
+
   it("say the day of a moment only where its time would be read wrongly", () => {
     expect(strangeDay(DOORS, fn, NOW)).toBeNull();
     expect(strangeDay(CARS, fn, NOW)).toBeNull();

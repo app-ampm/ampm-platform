@@ -15,6 +15,8 @@ export interface RunOfShowPermissions {
   readonly canWrite: boolean;
   /** Change a moment they see. */
   readonly canChange: boolean;
+  /** Say where a moment is on the night: whoever may change it, and whoever calls it. */
+  readonly canMove: (isTheirs: boolean) => boolean;
   /** Take a moment off; whoever may not skips it on the night. */
   readonly canRemove: boolean;
   /** They are given the moments of vendors only. */
@@ -39,10 +41,12 @@ export function useRunOfShowPermissions(
     can(principal, `${CUES}.${action}`, { projectId: wedding.id, fields });
   const isOpen = wedding.status !== "closed";
   const canOpen = may("read", VENDOR_CUES);
+  const canChange = isOpen && may("update", VENDOR_CUES);
   return {
     canOpen,
     canWrite: isOpen && may("create"),
-    canChange: isOpen && may("update", VENDOR_CUES),
+    canChange,
+    canMove: (isTheirs) => canChange || (isOpen && canOpen && isTheirs),
     canRemove: isOpen && may("delete"),
     isVendorsOnly: canOpen && !may("read"),
   };

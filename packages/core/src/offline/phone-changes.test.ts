@@ -8,6 +8,7 @@ import {
   withArrivalMarked,
   withCheckMarked,
   withCueMoved,
+  withCuesShifted,
   withTaskMoved,
 } from "./phone-changes";
 
@@ -106,6 +107,50 @@ describe("a cue moved without a signal", () => {
     const moved = sheets([{ ...cue, status: "skipped", skipReason: "Late" }]);
     expect(withCueMoved(moved, move("pending", "done"))).toEqual(moved);
     expect(withCueMoved(sheets(null), move("pending", "done"))).toEqual(sheets(null));
+  });
+});
+
+describe("the times moved without a signal (D-420)", () => {
+  const at = (clock: string) => `2027-02-13T${clock}:00.000Z`;
+  const cue = (n: number, startsAt: string, extra: Partial<Cue> = {}): Cue => ({
+    ...{ id: id(n), title: `Moment ${n}`, startsAt, endsAt: null, notes: null, caller: null },
+    ...{ vendor: null, status: "pending", startedAt: null, endedAt: null, skipReason: null },
+    version: 1,
+    ...extra,
+  });
+  const sheets = (...cues: Cue[]): WeddingRunOfShow => {
+    const { function: fn } = readiness().functions[0]!;
+    const sheet = { function: fn, isLive: true, cues, sent: null, programmeLeft: 0 };
+    return { people: [], vendors: [], functions: [sheet] };
+  };
+  const shift = (seen: string, minutes = 5, functionId = id(7)) => ({
+    ...{ ...made, kind: "cues_shift" as const, recordId: id(2), seen },
+    body: { functionId, minutes },
+  });
+  const night = sheets(
+    cue(1, at("14:00"), { status: "in_progress" }),
+    cue(2, at("14:30"), { endsAt: at("15:00") }),
+    cue(3, at("15:00")),
+  );
+  const times = (now: WeddingRunOfShow) =>
+    now.functions[0]?.cues?.map(({ startsAt, endsAt }) => [startsAt, endsAt]);
+
+  it("are those of what is to come from that moment on, and come back the same way", () => {
+    const late = withCuesShifted(night, shift(at("14:30")));
+    expect(times(late)).toEqual([
+      [at("14:00"), null],
+      [at("14:35"), at("15:05")],
+      [at("15:05"), null],
+    ]);
+    expect(withCuesShifted(late, shift(at("14:35"), -5))).toEqual(night);
+  });
+
+  it("stay where somebody else moved them first, on another function and on a sheet only sent", () => {
+    expect(withCuesShifted(night, shift(at("14:35")))).toEqual(night);
+    expect(withCuesShifted(night, shift(at("14:30"), 5, id(6)))).toEqual(night);
+    const [sheet] = night.functions;
+    const sent = { ...night, functions: [{ ...sheet!, cues: null }] };
+    expect(withCuesShifted(sent, shift(at("14:30")))).toEqual(sent);
   });
 });
 

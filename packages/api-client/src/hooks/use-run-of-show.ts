@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   documentLinkView,
   weddingRunOfShow,
+  type Cue,
   type CueCreateInput,
   type CueMoveInput,
   type CueShiftInput,
@@ -23,12 +24,22 @@ import { runOfShowKey, WEDDINGS_PATH } from "./wedding-keys";
 
 const pathOf = (projectId: string): string => `${WEDDINGS_PATH}/${projectId}/run-of-show`;
 
-/** The sheet of each function, as the reader has it: their own to work on, or the version they were sent. */
+/** How often a sheet is read again while its function goes on and somebody watches it. */
+const LIVE_EVERY_MS = 20_000;
+const isAnyOn = (sheets: WeddingRunOfShow | undefined): boolean =>
+  sheets?.functions.some(({ function: fn }) => fn.wentLiveAt !== null && fn.endedAt === null) ??
+  false;
+
+/**
+ * The sheet of each function, as the reader has it: their own to work on, or the version they were sent. While one of
+ * them goes on it is read again every twenty seconds, since everybody at it works on the same sheet (D-420).
+ */
 export function useRunOfShow(projectId: string) {
   const api = useApiClient();
   return useQuery<WeddingRunOfShow>({
     queryKey: runOfShowKey(projectId),
     queryFn: ({ signal }) => api.get(pathOf(projectId), weddingRunOfShow, signal),
+    refetchInterval: ({ state }) => (isAnyOn(state.data) ? LIVE_EVERY_MS : false),
   });
 }
 
@@ -38,6 +49,9 @@ interface SheetWrite {
   readonly path: string;
   readonly body?: object;
 }
+
+const cuesOf = (shown: WeddingRunOfShow | undefined): readonly Cue[] =>
+  shown?.functions.flatMap(({ cues }) => cues ?? []) ?? [];
 
 /** The same as a phone's list has it, from what the page shows. */
 type AsChange<Given> = (given: Given, shown: WeddingRunOfShow | undefined) => NewPhoneChange | null;
@@ -99,7 +113,7 @@ export const useMoveCue = (projectId: string) =>
     projectId,
     ({ cueId, move }) => ({ method: "PUT", path: `/cues/${cueId}/status`, body: move }),
     ({ cueId, move: { status, skipReason = null } }, shown) => {
-      const cue = shown?.functions.flatMap(({ cues }) => cues ?? []).find(({ id }) => id === cueId);
+      const cue = cuesOf(shown).find(({ id }) => id === cueId);
       if (!cue) return null;
       const of = { projectId, recordId: cueId, seen: cue.status };
       return { kind: "cue_move", ...of, body: { status, skipReason } };
@@ -121,13 +135,25 @@ export interface CueShift {
   readonly functionId: string;
   readonly shift: CueShiftInput;
 }
-/** Move what is still to come, earlier or later: from one moment on, or all of it. */
+/**
+ * Move what is still to come, earlier or later: from one moment on, or all of it. From one moment on, it works without a
+ * signal on a phone that keeps the wedding (D-420).
+ */
 export const useShiftCues = (projectId: string) =>
-  useSheetWrite<CueShift>(projectId, ({ functionId, shift }) => ({
-    method: "POST",
-    path: `/functions/${functionId}/shift`,
-    body: shift,
-  }));
+  useSheetWrite<CueShift>(
+    projectId,
+    ({ functionId, shift }) => ({
+      method: "POST",
+      path: `/functions/${functionId}/shift`,
+      body: shift,
+    }),
+    ({ functionId, shift: { minutes, fromCueId = null } }, shown) => {
+      const from = cuesOf(shown).find(({ id }) => id === fromCueId);
+      if (!from) return null;
+      const of = { projectId, recordId: from.id, seen: from.startsAt };
+      return { kind: "cues_shift", ...of, body: { functionId, minutes } };
+    },
+  );
 
 /** Send a function's sheet to the crew as its next version, by the function's id. */
 export const useSendRunOfShow = (projectId: string) =>

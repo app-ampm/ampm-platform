@@ -158,6 +158,9 @@ describe("The run of show (e2e)", () => {
     expect((await shift({ minutes: -15 })).status).toBe(201);
     expect(await starts()).toEqual([EVENING, `${YEAR}-11-21T14:50:00.000Z`]);
     expect((await sheet(wedding.projectId))[1]?.endsAt).toBe(`${YEAR}-11-21T15:50:00.000Z`);
+    // Held to when the moment began on the screen: a second press of the same minutes is refused (D-420).
+    const late = { minutes: 5, fromCueId: dinner.id, seen: "2020-01-01T00:00:00.000Z" };
+    expect((await shift(late)).status).toBe(409);
     expect((await shift({ minutes: 0 })).status).toBe(400);
     expect((await shift({ minutes: 5, fromCueId: NOBODY })).status).toBe(404);
   });

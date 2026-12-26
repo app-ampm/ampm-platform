@@ -1,3 +1,4 @@
+import { cuesToShift } from "../live-sheet";
 import { isExcepted, readinessOf } from "../readiness";
 import { cueTimesAfter } from "../run-of-show";
 import type { JourneysChanged, WeddingTravel } from "../schemas/travel";
@@ -81,6 +82,34 @@ export const withCueMoved = (
     cues: sheet.cues?.map((cue) => movedCue(cue, change)) ?? null,
   })),
 });
+
+const MINUTE_MS = 60_000;
+const movedBy = (iso: string, minutes: number): string =>
+  new Date(Date.parse(iso) + minutes * MINUTE_MS).toISOString();
+
+/** A wedding's run of show with the times of one function moved, from the cue on that began when it was seen to. */
+export function withCuesShifted(
+  sheets: WeddingRunOfShow,
+  { recordId, seen, body: { functionId, minutes } }: PhoneChangeOf<"cues_shift">,
+): WeddingRunOfShow {
+  const functions = sheets.functions.map((sheet) => {
+    const from = sheet.cues?.find(({ id }) => id === recordId);
+    const isAsSeen = from !== undefined && Date.parse(from.startsAt) === Date.parse(seen);
+    if (sheet.function.id !== functionId || !sheet.cues || !isAsSeen) return sheet;
+    const moving = new Set(cuesToShift(sheet.cues, { fromCueId: recordId }).map(({ id }) => id));
+    const cues = sheet.cues.map((cue) =>
+      moving.has(cue.id)
+        ? {
+            ...cue,
+            startsAt: movedBy(cue.startsAt, minutes),
+            endsAt: cue.endsAt && movedBy(cue.endsAt, minutes),
+          }
+        : cue,
+    );
+    return { ...sheet, cues };
+  });
+  return { ...sheets, functions };
+}
 
 const isClosed = (status: TaskSummary["status"]): boolean =>
   status === "completed" || status === "cancelled";

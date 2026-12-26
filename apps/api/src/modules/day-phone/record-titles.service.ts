@@ -29,7 +29,8 @@ export class RecordTitles {
     travel: TravelRepository,
   ) {
     this.by = {
-      ...{ check_mark: checks, cue_move: cues, task_move: tasks, arrival_mark: travel },
+      ...{ check_mark: checks, cue_move: cues, cues_shift: cues },
+      ...{ task_move: tasks, arrival_mark: travel },
       ...{ incident_report: incidents, incident_note: incidents },
       ...{ incident_move: incidents, incident_give: incidents },
     };

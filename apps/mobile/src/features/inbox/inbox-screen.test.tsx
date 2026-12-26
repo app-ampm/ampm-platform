@@ -131,7 +131,7 @@ describe("the Inbox's list of everyone who waits", () => {
   });
 
   it("lets a chat turn late while the page stays open, though nothing new was read", async () => {
-    const everyMinute = jest.spyOn(globalThis, "setInterval");
+    const everyMinute = jest.spyOn(globalThis, "setTimeout");
     await open(MANAGER, {
       [CHATS]: () => page({ ...LATE_CHAT, lastMessageAt: "2026-11-06T06:29:00.000Z" }),
     });

@@ -2513,7 +2513,7 @@ erDiagram
         uuid id PK "the phone's own"
         uuid project_id FK
         uuid user_id FK
-        string kind "check_mark / cue_move / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark"
+        string kind "check_mark / cue_move / cues_shift / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark"
         uuid record_id "the check, cue, incident, task or journey"
         datetime happened_at
         string outcome "enum applied / clashed / refused"

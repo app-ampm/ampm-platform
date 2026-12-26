@@ -2,22 +2,27 @@ import { useState, type ReactNode } from "react";
 
 import { View } from "react-native";
 
-import { useMe, useTakeProgramme } from "@ampm/api-client";
-import type { Cue, FunctionRunOfShow, SentCue } from "@ampm/core";
+import { useTakeProgramme } from "@ampm/api-client";
+import type { Cue, FunctionRunOfShow } from "@ampm/core";
 import { Button, Row, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import type { CueTarget } from "./cue-form";
+import { cueDoors } from "./cue-doors";
 import { CueHeader, CueRow } from "./cue-row";
+import { countLine } from "./live.format";
 import { crewWords, yourVersion } from "./run-of-show.format";
+import { useIsTheirs } from "./use-is-theirs";
+import type { LivePresses } from "./use-live-presses";
 import type { RunOfShowPermissions } from "./use-run-of-show-permissions";
 
 /** Which sheet is open, and on what. */
 export type OpenSheet =
   | { readonly sheet: "cue"; readonly target: CueTarget }
   | { readonly sheet: "remove"; readonly target: Cue }
+  | { readonly sheet: "skip"; readonly target: Cue }
   | { readonly sheet: "shift"; readonly target: FunctionRunOfShow }
   | { readonly sheet: "send"; readonly target: FunctionRunOfShow };
 
@@ -27,12 +32,8 @@ export interface FunctionSheetProps {
   readonly may: RunOfShowPermissions;
   readonly now: Date;
   readonly open: (sheet: OpenSheet) => void;
-}
-
-/** Whether the reader is the one who calls a moment. */
-function useIsTheirs(): (cue: SentCue) => boolean {
-  const userId = useMe().data?.principal.userId;
-  return ({ caller }) => caller?.userId !== undefined && caller?.userId === userId;
+  /** What is pressed on the night; nothing is while the function is still to come. */
+  readonly presses: LivePresses | null;
 }
 
 /** Put the programme's lines on the sheet, for as long as some are not there. */
@@ -93,10 +94,11 @@ interface MomentsProps {
   readonly standing: string;
   readonly empty: string;
   readonly isEmpty: boolean;
+  readonly isOnTheNight?: boolean | undefined;
   readonly children: ReactNode;
 }
 
-function Moments({ standing, empty, isEmpty, children }: MomentsProps) {
+function Moments({ standing, empty, isEmpty, isOnTheNight = false, children }: MomentsProps) {
   return (
     <>
       <Text tone="muted">{standing}</Text>
@@ -104,7 +106,7 @@ function Moments({ standing, empty, isEmpty, children }: MomentsProps) {
         <Text>{empty}</Text>
       ) : (
         <View>
-          <CueHeader />
+          <CueHeader isOnTheNight={isOnTheNight} />
           {children}
         </View>
       )}
@@ -122,29 +124,31 @@ function nothingYet({ entry, may }: Pick<FunctionSheetProps, "entry" | "may">): 
 
 /** The sheet for whoever works on it: a moment unfolds to what can be done with it. */
 function Written(props: FunctionSheetProps) {
-  const { entry, may, now, open } = props;
+  const { entry, now } = props;
   const { function: fn } = entry;
   const cues = entry.cues ?? [];
   const isTheirs = useIsTheirs();
   const [openId, setOpenId] = useState<string | null>(null);
-  const doorsOf = (cue: Cue) =>
-    may.canChange || may.canRemove
-      ? {
-          isOpen: openId === cue.id,
-          onToggle: () => setOpenId(openId === cue.id ? null : cue.id),
-          onChange: may.canChange
-            ? () => open({ sheet: "cue", target: { function: fn, cue } })
-            : undefined,
-          onRemove: may.canRemove ? () => open({ sheet: "remove", target: cue }) : undefined,
-        }
-      : undefined;
+  const doorsOf = (cue: Cue) => {
+    const buttons = cueDoors(props, cue, isTheirs(cue));
+    if (buttons.length === 0) return undefined;
+    const isOpen = openId === cue.id;
+    return { isOpen, onToggle: () => setOpenId(isOpen ? null : cue.id), buttons };
+  };
+  const standing = entry.isLive ? countLine(cues) : crewWords(entry, now);
   return (
-    <Moments standing={crewWords(entry, now)} empty={nothingYet(props)} isEmpty={cues.length === 0}>
+    <Moments
+      standing={standing}
+      empty={nothingYet(props)}
+      isEmpty={cues.length === 0}
+      isOnTheNight={entry.isLive}
+    >
       {cues.map((cue) => (
         <CueRow
           key={cue.id}
           {...{ cue, now, function: fn }}
           isTheirs={isTheirs(cue)}
+          isOnTheNight={entry.isLive}
           doors={doorsOf(cue)}
         />
       ))}

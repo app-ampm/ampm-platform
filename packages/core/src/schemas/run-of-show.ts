@@ -23,7 +23,8 @@ export type CueStatus = z.infer<typeof cueStatus>;
 export const MAX_CUES = 200;
 const TITLE_MAX = 255;
 const TEXT_MAX = 2000;
-const REASON_MAX = 1000;
+/** The most that is written on why a cue is skipped. */
+export const CUE_REASON_MAX = 1000;
 /** The furthest a sheet moves at once, in minutes: two years, for a wedding that changed its days. */
 export const CUE_SHIFT_MOST = 2 * 366 * 24 * 60;
 
@@ -117,7 +118,7 @@ export const cueUpdateRequest = cueFields
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type CueUpdateRequest = z.infer<typeof cueUpdateRequest>;
 
-const moveFields = { status: cueStatus, skipReason: optionalText(REASON_MAX).default(null) };
+const moveFields = { status: cueStatus, skipReason: optionalText(CUE_REASON_MAX).default(null) };
 
 function saysWhySkipped(
   { status, skipReason }: { status: CueStatus; skipReason: string | null },
@@ -139,16 +140,24 @@ export const cueMoveRequest = z
 export type CueMoveRequest = z.infer<typeof cueMoveRequest>;
 export type CueMoveInput = z.input<typeof cueMoveRequest>;
 
+const shiftMinutes = z
+  .number()
+  .int()
+  .min(-CUE_SHIFT_MOST)
+  .max(CUE_SHIFT_MOST)
+  .refine((minutes) => minutes !== 0, "Say by how much");
+
+/** How far what is to come at a function moves: all of it that a phone without a signal keeps (D-420). */
+export const cueShifting = z.object({ functionId: uuid, minutes: shiftMinutes }).strict();
+export type CueShifting = z.infer<typeof cueShifting>;
+
 /** Move what is still to come by some minutes, earlier or later: from one cue on, or all of it. */
 export const cueShiftRequest = z
   .object({
-    minutes: z
-      .number()
-      .int()
-      .min(-CUE_SHIFT_MOST)
-      .max(CUE_SHIFT_MOST)
-      .refine((minutes) => minutes !== 0, "Say by how much"),
+    minutes: shiftMinutes,
     fromCueId: uuid.nullable().default(null),
+    /** When that cue began on the screen it was moved on: two who press at once move the evening once (D-420). */
+    seen: isoDateTime.nullable().default(null),
   })
   .strict();
 export type CueShiftRequest = z.infer<typeof cueShiftRequest>;

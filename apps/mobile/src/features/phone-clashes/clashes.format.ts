@@ -1,6 +1,7 @@
 import {
   capitalised,
   countWord,
+  indiaClock,
   isKind,
   type CheckStatus,
   type CueStatus,
@@ -58,6 +59,7 @@ function stoodWords({ change, stands }: PhoneClash): string | null {
   if (change.kind === "incident_give") {
     return stands === "Nobody has it" ? "Nobody had it by then." : `${stands} had it by then.`;
   }
+  if (change.kind === "cues_shift") return `It was at ${indiaClock(stands)} by then.`;
   const word = STANDS[change.kind]?.[stands];
   return word === undefined ? null : `It was already ${word}.`;
 }
@@ -81,6 +83,7 @@ function hrefOf({ change }: PhoneClash): Href | null {
     case "check_mark":
       return weddingReadinessHref(projectId);
     case "cue_move":
+    case "cues_shift":
       return weddingRunOfShowHref(projectId);
     case "task_move":
       return taskHref(change.recordId);

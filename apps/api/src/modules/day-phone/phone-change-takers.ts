@@ -22,6 +22,7 @@ import { CheckMarks } from "../readiness/check-marks.service.js";
 import { ReadinessController } from "../readiness/readiness.controller.js";
 import { CueMoves } from "../run-of-show/cue-moves.service.js";
 import { RunOfShowController } from "../run-of-show/run-of-show.controller.js";
+import { Sheets } from "../run-of-show/sheets.service.js";
 import { TaskStatusService } from "../tasks/task-status.service.js";
 import { TasksController } from "../tasks/tasks.controller.js";
 import { Journeys } from "../travel/journeys.service.js";
@@ -34,6 +35,7 @@ const { report, note, move: moveIncident, give } = IncidentsController.prototype
 const ROUTES: Readonly<Record<PhoneChangeKind, object>> = {
   check_mark: mark,
   cue_move: RunOfShowController.prototype.move,
+  cues_shift: RunOfShowController.prototype.shift,
   incident_report: report,
   incident_note: note,
   incident_move: moveIncident,
@@ -70,6 +72,7 @@ export class PhoneChangeTakers {
     private readonly config: ConfigService,
     private readonly marks: CheckMarks,
     private readonly cues: CueMoves,
+    private readonly sheets: Sheets,
     private readonly incidents: Incidents,
     private readonly moves: IncidentMoves,
     private readonly tasks: TaskStatusService,
@@ -104,6 +107,11 @@ export class PhoneChangeTakers {
     cue_move: ({ principal, access }, { projectId, recordId, seen, body }, from) => {
       const at = { projectId, cueId: recordId };
       return this.cues.move(principal, access, at, { ...body, seen, ...from });
+    },
+    cues_shift: ({ principal, access }, { projectId, recordId, seen, body }, { writeDown }) => {
+      const { functionId, minutes } = body;
+      const shift = { minutes, fromCueId: recordId, seen, writeDown };
+      return this.sheets.shift(principal, access, { projectId, functionId }, shift);
     },
     incident_report: ({ principal, access }, { id, projectId, body }, from) =>
       this.incidents.report(principal, access, projectId, { ...body, id, ...from }),

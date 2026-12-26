@@ -132,7 +132,7 @@ Table: a new one for guests checked in at a function.
 | Slice | Delivers | Proves |
 |---|---|---|
 | 5a, built (D-419) | The moves of the day, in the API and on the wedding's page and the Checks page: a wedding ready and live, a function live and finished, each with a way back that needs a reason. A function with an open check is refused, and the answer names the check. | AC-13.1 |
-| 5b | The live run of show on a phone, a tablet and a desk: now and next, "done", "5 minutes late", "skip" with a reason, and "undo last". (TW-73, TW-76) | AC-33.2 on screen |
+| 5b, built (D-420) | The live run of show on a phone, a tablet and a desk: now and next, "done", "5 minutes late", "skip" with a reason, and "undo last". (TW-73, TW-76) | AC-33.2 on screen |
 | 5c | The day's console: cues, incidents, who is on duty, arrivals and guests in the room together, and Today for each person. Going on and off duty. (TW-76, TW-01) | AC-14.1 on the console |
 | 5d | Checking guests in at a function, one by one or the household at once, with "181 of 236 are in". It never changes a reply. Works without a signal. (TW-50) | The count, tested against the replies |
 | 5e | Checking in and out of the hotel from the arrivals and rooms pages, with a way back. Hospitality opens an identity document at check-in only, and each opening is written down as today. (TW-55, TW-56) | Flow 8's last steps |

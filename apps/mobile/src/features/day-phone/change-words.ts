@@ -8,6 +8,7 @@ import type { FactListItem } from "@ampm/ui";
 const A_RECORD: Readonly<Record<PhoneChange["kind"], string>> = {
   check_mark: "A check",
   cue_move: "A moment of the run of show",
+  cues_shift: "The times of the run of show",
   incident_report: "An incident",
   incident_note: "An incident",
   incident_move: "An incident",
@@ -50,6 +51,11 @@ const TASK: Readonly<Record<PhoneChangeOf<"task_move">["body"]["status"], string
   cancelled: "Cancelled",
 };
 
+const shiftWords = (minutes: number): string => {
+  const by = Math.abs(minutes) === 1 ? "a minute" : `${Math.abs(minutes)} minutes`;
+  return minutes > 0 ? `Moved ${by} later` : `Moved ${by} earlier`;
+};
+
 /** What was done, as the page it was done on says it: "Marked done". */
 export function whatWasDone(change: PhoneChange): string {
   switch (change.kind) {
@@ -57,6 +63,8 @@ export function whatWasDone(change: PhoneChange): string {
       return CHECK[change.body.status];
     case "cue_move":
       return CUE[change.body.status];
+    case "cues_shift":
+      return shiftWords(change.body.minutes);
     case "incident_report":
       return "Reported";
     case "incident_note":

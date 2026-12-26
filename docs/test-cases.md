@@ -1585,7 +1585,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline: start a cue, end it, report an incident; go online.
 - **Expected.** Three queued changes applied in order with their original timestamps; indicator returns to synced.
-- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts`, `apps/api/test/phone-changes.e2e-spec.ts` and `phone-changes-once.e2e-spec.ts` (a list that comes twice is done once, D-414).
+- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts`, `apps/api/test/phone-changes.e2e-spec.ts` and `phone-changes-once.e2e-spec.ts` (a list that comes twice is done once, D-414); on screen in `apps/mobile/src/features/run-of-show/live-panel.test.tsx` (start, done, five minutes late, skip with a reason, undo last, D-420).
 
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.

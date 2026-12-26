@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { indiaClock, type Cue, type DayFunction, type SentCue } from "@ampm/core";
 import { cn, focusRingStyles, pressableRowStyles, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
-import { DoorButtons } from "@/features/wedding-day/door-buttons";
+import { DoorButtons, type Door } from "@/features/wedding-day/door-buttons";
 
 import { cueLook, strangeDay, whoseCue } from "./run-of-show.format";
 
@@ -14,10 +14,17 @@ const COLUMNS = {
   what: "min-w-0 md:w-2/5",
   who: "md:w-1/5",
   notes: "md:flex-1",
+  // On the night every row keeps the room, so that the columns stay under each other.
+  standing: "md:w-28 md:items-end",
 } as const;
 
+export interface CueHeaderProps {
+  /** Whether the rows say where each moment is. */
+  readonly isOnTheNight: boolean;
+}
+
 /** The names of the columns, over a wide list; a phone's rows say it themselves. */
-export function CueHeader() {
+export function CueHeader({ isOnTheNight }: CueHeaderProps) {
   return (
     <Row gap={4} className="hidden pb-2 md:flex" aria-hidden>
       <Text tone="muted" weight="bold" className={cn("text-sm", COLUMNS.when)}>
@@ -34,30 +41,33 @@ export function CueHeader() {
           Notes
         </Text>
       </View>
+      {isOnTheNight ? <View className={COLUMNS.standing} /> : null}
     </Row>
   );
 }
 
 export interface CueRowProps {
   /** As it stands on the sheet, or as it was sent. */
-  readonly cue: SentCue & Partial<Pick<Cue, "status">>;
+  readonly cue: SentCue & Partial<Pick<Cue, "status" | "endedAt" | "skipReason">>;
   readonly function: DayFunction;
   readonly now: Date;
   /** Whether the reader is the one who calls it. */
   readonly isTheirs: boolean;
+  /** Whether its function has begun, so that its rows say where each moment is. */
+  readonly isOnTheNight?: boolean | undefined;
   /** What can be done with it; undefined for a row that is only read. */
   readonly doors?:
     | {
         readonly isOpen: boolean;
         readonly onToggle: () => void;
-        readonly onChange: (() => void) | undefined;
-        readonly onRemove: (() => void) | undefined;
+        readonly buttons: readonly Door[];
       }
     | undefined;
 }
 
 function Words({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
   const until = cue.endsAt ? `Until ${indiaClock(cue.endsAt)}` : null;
+  const { notes, skipReason } = cue;
   const whose = isTheirs ? cue.vendor?.name : whoseCue(cue);
   return (
     <View className={COLUMNS.words}>
@@ -74,7 +84,8 @@ function Words({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
         {whose ? <Text>{whose}</Text> : null}
       </View>
       <View className={COLUMNS.notes}>
-        {cue.notes ? <Text tone="muted">{cue.notes}</Text> : null}
+        {notes ? <Text tone="muted">{notes}</Text> : null}
+        {skipReason ? <Text weight="bold">{`Skipped: ${skipReason}`}</Text> : null}
       </View>
     </View>
   );
@@ -83,7 +94,7 @@ function Words({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
 function Moment(props: CueRowProps) {
   const { cue, now } = props;
   const day = strangeDay(cue, props.function, now);
-  const look = cueLook({ status: cue.status ?? "pending" });
+  const look = cueLook({ status: cue.status ?? "pending", endedAt: cue.endedAt ?? null });
   return (
     <>
       <View className={COLUMNS.when}>
@@ -93,7 +104,9 @@ function Moment(props: CueRowProps) {
         {day ? <Text className="text-sm text-alert">{day}</Text> : null}
       </View>
       <Words cue={cue} isTheirs={props.isTheirs} />
-      {look ? <StatusChip size="sm" {...look} /> : null}
+      {look || props.isOnTheNight ? (
+        <View className={COLUMNS.standing}>{look ? <StatusChip size="sm" {...look} /> : null}</View>
+      ) : null}
     </>
   );
 }
@@ -107,7 +120,7 @@ const BOX = "min-h-12 flex-row items-center gap-4 border-t border-subtle py-2.5"
 /**
  * One moment of a run of show: when, what happens, who calls it and the notes; pressed, it shows what can be done with it.
  *
- *   <CueRow cue={cue} function={fn} now={now} isTheirs={false} doors={{ isOpen, onToggle, onChange, onRemove }} />
+ *   <CueRow cue={cue} function={fn} now={now} isTheirs={false} doors={{ isOpen, onToggle, buttons }} />
  */
 export function CueRow(props: CueRowProps) {
   const { cue, doors } = props;
@@ -119,11 +132,7 @@ export function CueRow(props: CueRowProps) {
       </View>
     );
   }
-  const { isOpen, onToggle, onChange, onRemove } = doors;
-  const buttons = [
-    { key: "change", label: "Change", onPress: onChange },
-    { key: "remove", label: "Take it off", onPress: onRemove },
-  ];
+  const { isOpen, onToggle, buttons } = doors;
   return (
     <Stack testID={testID}>
       <Pressable
