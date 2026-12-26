@@ -3,7 +3,18 @@ import { Module } from "@nestjs/common";
 import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
+import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { CarsWrite } from "./cars/cars-write.js";
+import { CarsController } from "./cars/cars.controller.js";
+import { CarsRepository } from "./cars/cars.repository.js";
+import { Cars } from "./cars/cars.service.js";
+import { RideChangesRepository } from "./cars/ride-changes.repository.js";
+import { RideChanges } from "./cars/ride-changes.service.js";
+import { RideNotices } from "./cars/ride-notices.js";
+import { RidesRepository } from "./cars/rides.repository.js";
+import { Rides } from "./cars/rides.service.js";
+import { WeddingCarsService } from "./cars/wedding-cars.service.js";
 import { GuestJourneys } from "./guest-journeys.service.js";
 import { Journeys } from "./journeys.service.js";
 import { TravelController } from "./travel.controller.js";
@@ -11,14 +22,30 @@ import { TravelRepository } from "./travel.repository.js";
 import { TravelService } from "./travel.service.js";
 
 /**
- * Module K — how a wedding's guests travel (phase 3, D-386), behind the `guests` feature switch. It owns
- * `travel_segments`, the journeys of its households, with who is on each. The review of large changes stands on it, to
- * find the journeys one touches, and a household's own page, which says how it travels (D-387).
+ * Module K — how a wedding's guests travel (phase 3, D-386, D-388), behind the `guests` feature switch. It owns
+ * `travel_segments`, the journeys of its households, with who is on each; and under `cars/` `vehicles` and `transfers`,
+ * the wedding's cars and who rides in them. The review of large changes stands on it, to find the journeys and rides one
+ * touches, and a household's own page, which says how it travels (D-387).
  */
 @Module({
-  imports: [PolicyModule, ConfigModule, ProjectsModule],
-  controllers: [TravelController],
-  providers: [GuestsFeatureGuard, TravelRepository, TravelService, Journeys, GuestJourneys],
-  exports: [TravelRepository, GuestJourneys],
+  imports: [PolicyModule, ConfigModule, NotificationModule, ProjectsModule],
+  controllers: [TravelController, CarsController],
+  providers: [
+    GuestsFeatureGuard,
+    TravelRepository,
+    TravelService,
+    Journeys,
+    GuestJourneys,
+    CarsRepository,
+    RidesRepository,
+    WeddingCarsService,
+    CarsWrite,
+    Cars,
+    Rides,
+    RideChangesRepository,
+    RideNotices,
+    RideChanges,
+  ],
+  exports: [TravelRepository, GuestJourneys, RidesRepository],
 })
 export class TravelModule {}

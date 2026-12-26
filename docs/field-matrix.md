@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 156 | 57 | 19 | 7 |
-| K — Rooms, travel and transport | 12 | 115 | 59 | 53 | 3 |
+| K — Rooms, travel and transport | 12 | 111 | 58 | 53 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **139** | **1523** | **603** | **637** | **156** |
+| **Total** | **139** | **1519** | **602** | **637** | **156** |
 
-Fields by visibility class: INTERNAL 666, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 662, CLIENT 604, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2138,50 +2138,46 @@ Created at stage: **Guest operations** · Default editor: RG (a); HL (a); SA · 
 
 ### `vehicles`
 
-Created at stage: **Pre-production** · Default editor: HL (a); SA · Default visibility: INTERNAL
+Created at stage: **Guest operations** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-388 · marked deleted once it has no ride left
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | HL (a); SA | INTERNAL | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | HL (a); SA | INTERNAL | Optional | — |
-| `vehicle_type` | string, up to 255 characters |  | HL (a); SA | INTERNAL | At creation | — |
-| `registration_number` | vehicle registration format |  | HL (a); SA | INTERNAL | Optional | — |
-| `seat_capacity` | integer, 1 or more |  | HL (a); SA | INTERNAL | At creation | Passenger count validated against it |
-| `driver_name` | string, up to 255 characters |  | HL (a); SA | INTERNAL | Optional | — |
-| `driver_phone` | E.164 format, default +91 |  | HL (a); SA | RESTRICTED-CONTACT | Optional | — |
-| `status` | one of the listed options | planned, available, in_service, released | HL (a); SA | INTERNAL | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `project_id` (FK) | references wedding_projects |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `name` | string, 1 to 40 characters, no other car of the wedding with that name |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `seat_capacity` | integer, 1 to 60, for guests; never fewer than the people of one of its rides |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `registration_number` | string, up to 20 characters |  | HL (a); PM (a); SA | INTERNAL | Optional | Kept in capitals |
+| `driver_name` | string, up to 80 characters |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `driver_phone` | a full phone number, kept in E.164 |  | HL (a); PM (a); SA | RESTRICTED-CONTACT | Optional | Sent only to those who may change the cars; the audit log keeps only that there is one |
 
 ### `transfers`
 
-Created at stage: **Pre-production** · Default editor: HL (a); SA · Default visibility: INTERNAL
+Created at stage: **Guest operations** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-388 · one time a car goes out; called off, or with nobody in it any more, it is marked deleted
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | HL (a); SA | INTERNAL | At creation | — |
-| `vehicle_id` (FK) | references vehicles; nullable |  | HL (a); SA | INTERNAL | Optional | — |
-| `transfer_type` | one of the listed options | airport_pickup, airport_drop, venue_shuttle, other | HL (a); SA | INTERNAL | At creation | — |
-| `pickup_location` | string, up to 255 characters |  | HL (a); SA | INTERNAL | At creation | — |
-| `drop_location` | string, up to 255 characters |  | HL (a); SA | INTERNAL | At creation | — |
-| `scheduled_at` | timestamp (UTC) |  | HL (a) | INTERNAL | At creation | — |
-| `actual_departure_at` | timestamp (UTC) |  | HL (a) on the day | INTERNAL | Optional | — |
-| `actual_arrival_at` | timestamp (UTC) |  | HL (a) on the day | INTERNAL | Optional | — |
-| `status` | one of the listed options | planned, assigned, en_route, completed, cancelled | HL (a); SA | INTERNAL | At creation | Per §7; changes notify hospitality and RSVP staff (SPEC §8) |
-| `coordinator_user_id` (FK) | references users |  | HL (a) | INTERNAL | Optional | — |
-| `notes` | text, up to 10,000 characters |  | HL (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `vehicle_id` (FK) | a car of the same wedding, not out on another ride then |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `direction` | arrival or departure | arrival, departure | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `transfer_date` | date |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `transfer_time` | a time of the day, HH:MM, on the wedding's clock |  | HL (a); PM (a); SA | INTERNAL | At creation | When the car is there for its guests |
+| `duration_minutes` | integer, 15 to 720 |  | HL (a); PM (a); SA | INTERNAL | At creation | How long the car is away, so that it is not planned twice |
+| `notes` | string, up to 300 characters |  | HL (a); PM (a); SA | INTERNAL | Optional | The audit log keeps only that there is one |
 
 ### `transfer_passengers`
 
-Created at stage: **Pre-production** · Default editor: HL (a); SA · Default visibility: INTERNAL; the guest sees the own pickup time · passengers never exceed the vehicle seat_capacity
+Created at stage: **Guest operations** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-388 · never more than the car has seats, a baby taking none; a guest is in one car each way
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL; the guest sees the own pickup time | System | — |
-| `transfer_id` (FK) | references transfers |  | HL (a); SA | INTERNAL; the guest sees the own pickup time | At creation | — |
-| `guest_id` (FK) | references guests |  | HL (a); SA | INTERNAL; the guest sees the own pickup time | At creation | — |
-| `travel_segment_id` (FK) | references travel_segments; nullable |  | HL (a); SA | INTERNAL; the guest sees the own pickup time | Optional | — |
-| `status` | one of the listed options | assigned, boarded, no_show | HL (a); SA | INTERNAL; the guest sees the own pickup time | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with the ride's and the guest's, so both are of one wedding |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `transfer_id` (FK) | references transfers |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `guest_id` (FK) | a guest of the same wedding, not taken off the list when the ride is saved |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `planned_date` | date; nullable; of their journey when the car was planned |  | System | INTERNAL | Optional | The day of their journey when the ride was saved; another one now flags the seat |
+| `planned_time` | time of day in the project time zone; nullable |  | System | INTERNAL | Optional | The same for its time |
+| `change_told_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled |
 
 ### `guest_departures`
 

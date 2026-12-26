@@ -127,6 +127,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Rooms need another look",
     when: "When somebody with a room no longer comes, or somebody else changes a confirmed room, to the wedding’s hospitality team",
   },
+  "travel.look_again": {
+    name: "Pickup needs another look",
+    when: "When somebody with a seat in a car no longer comes, or travels at another time, to the wedding’s hospitality team",
+  },
   "guest.replied_late": {
     name: "Reply after the last day",
     when: "When a guest replies after the wedding’s last day to answer, to its RSVP team, at most once an hour",

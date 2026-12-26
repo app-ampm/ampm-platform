@@ -105,7 +105,7 @@ describe("Guests in a large change (e2e)", () => {
     expect(await looks()).toEqual(["Menu: Sangeet dinner", "Menu: Brunch buffet"]);
   });
 
-  it("asks whoever wrote down how guests travel to look at it, but not one they called off", async () => {
+  it("asks whoever planned how guests travel, and their cars, to look at it, but not one called off", async () => {
     const { suite } = changes;
     const { id: guestId, familyGroupId: householdId } = await suite.prisma.guest.findFirstOrThrow({
       where: { projectId, deletedAt: null },
@@ -123,9 +123,17 @@ describe("Guests in a large change (e2e)", () => {
     await travel("arrival");
     const home = await travel("departure");
     expect((await suite.call(SA, "post", `${at}/${home}/cancel`)).status).toBe(200);
+    const cars = `${WEDDINGS}/${projectId}/cars`;
+    const van = { name: "Van 1", seats: 6, registration: "", driverName: "", driverPhone: "" };
+    const [car] = (await suite.call(SA, "post", cars, van)).body.data.cars;
+    const when = { date: `${YEAR}-11-19`, time: "13:05", minutes: 60 };
+    const ride = { carId: car.id, direction: "arrival", ...when, notes: null, guestIds: [guestId] };
+    expect((await suite.call(SA, "post", `${cars}/rides`, ride)).status).toBe(201);
     await changes.edit(projectId, { dateTo: `${YEAR}-11-28` }, "", SA);
     const { steps } = await changes.look(projectId, await newest(), await suite.userId(SA));
-    expect(steps.map(({ title }) => title)).toContain("Travel: 1 journey of guests");
+    const titles = steps.map(({ title }) => title);
+    expect(titles).toContain("Travel: 1 journey of guests");
+    expect(titles).toContain("Cars: 1 ride for guests");
   });
 
   it("asks whoever held rooms to look at those the hotel still keeps, and whoever gave them out at those", async () => {

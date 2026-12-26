@@ -21,6 +21,18 @@ export const COMES = Prisma.sql`EXISTS (SELECT 1 FROM guest_function_attendance 
   JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
   WHERE a.guest_id = g.id AND a.is_invited AND a.status = 'attending' AND a.deleted_at IS NULL)`;
 
+/**
+ * In raw SQL, that the guest `g` is off the guest list, or said no to all they are asked to. One who has something left to
+ * answer, or was asked to nothing yet, may still come.
+ */
+export const NO_LONGER_COMES = Prisma.sql`(g.deleted_at IS NOT NULL OR (
+  EXISTS (SELECT 1 FROM guest_function_attendance a
+    JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
+    WHERE a.guest_id = g.id AND a.is_invited AND a.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM guest_function_attendance a
+    JOIN functions f ON f.id = a.function_id AND f.deleted_at IS NULL AND f.status <> 'cancelled'
+    WHERE a.guest_id = g.id AND a.is_invited AND a.deleted_at IS NULL AND a.status <> 'not_attending')))`;
+
 /** A guest as this reader sees them: whether they still come is a right of its own (`answersInReach`). */
 export const placedGuest = (answers: Answers) =>
   ({

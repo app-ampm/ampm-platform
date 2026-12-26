@@ -2106,11 +2106,9 @@ erDiagram
     travel_segments ||--o{ travel_segment_guests : carries
     guests ||--o{ travel_segment_guests : "is on"
     wedding_projects ||--o{ vehicles : fleet
-    vendor_assignments |o--o{ vehicles : supplied_by
-    vehicles |o--o{ transfers : runs
+    vehicles ||--o{ transfers : runs
     transfers ||--o{ transfer_passengers : carries
     guests ||--o{ transfer_passengers : rides
-    travel_segments |o--o{ transfer_passengers : connects
     guests ||--o{ guest_departures : departs
     wedding_projects ||--o{ lost_and_found_items : logs
 
@@ -2200,34 +2198,30 @@ erDiagram
     vehicles {
         uuid id PK
         uuid project_id FK
-        uuid vendor_assignment_id FK "nullable"
-        string vehicle_type
-        string registration_number
-        int seat_capacity
-        string driver_name
-        string driver_phone
-        string status "enum planned / available / in_service / released"
+        string name "Van 3"
+        int seat_capacity "for guests, at least 1"
+        string registration_number "nullable"
+        string driver_name "nullable"
+        string driver_phone "nullable"
     }
     transfers {
         uuid id PK
         uuid project_id FK
-        uuid vehicle_id FK "nullable"
-        string transfer_type "enum airport_pickup / airport_drop / venue_shuttle / other"
-        string pickup_location
-        string drop_location
-        datetime scheduled_at
-        datetime actual_departure_at
-        datetime actual_arrival_at
-        string status "enum planned / assigned / en_route / completed / cancelled"
-        uuid coordinator_user_id FK
-        text notes
+        uuid vehicle_id FK
+        string direction "enum arrival / departure"
+        date transfer_date
+        time transfer_time "on the clock where the wedding is"
+        int duration_minutes "at least 1"
+        string notes "nullable"
     }
     transfer_passengers {
         uuid id PK
+        uuid project_id FK "with the ride's and the guest's, so both are of one wedding"
         uuid transfer_id FK
         uuid guest_id FK
-        uuid travel_segment_id FK "nullable"
-        string status "enum assigned / boarded / no_show"
+        date planned_date "nullable; of their journey when the car was planned"
+        time planned_time "nullable"
+        datetime change_told_at "nullable"
     }
     guest_departures {
         uuid id PK
@@ -2264,10 +2258,13 @@ Notes:
 - **Beds.** Everybody but an infant needs one. A room has as many as its category sleeps (`max_occupancy`), and its extra beds; more people than that are refused. Nobody has two rooms on one night.
 - **Whether somebody in a room still comes** is worked out from their answers at each read and stored nowhere. `dropped_told_at` is when the hospitality team was told that they do not, and is emptied when they come after all.
 - **Change history** for room allocations (SPEC §7) comes from `audit_events`; no separate history table. It keeps ids, nights and statuses, and that there are notes, a wish or somebody a room is kept for, never the words.
-- **How they come and go home, built as (phase 3 slice 6a, D-386).** `travel_segments` and `travel_segment_guests`, migration `20270214000000_travel` (expand only). A row is one journey of one household, with those of it who are on it, for a family travels together more often than apart; the draft had a row for each guest. A guest has one arrival and one departure that stand: put on another one, they leave the first, and a journey nobody is on any more is `cancelled` and keeps its row. Several households on one flight are several rows; which of them share a flight is read from its number, day and time (`tripsOf` in core), and stored nowhere. The day is always known, the time and the number often not. The time is the clock on the wall at the wedding, kept without a zone. Changed from the draft: a car, a bus and a drive of their own are all `road`; no airline beside the number; no booking and no ticket, which nobody asked for; no journeys between two places of the wedding, which are the transfers. Arrived and late come with the page for the day itself (6d).
+- **How they come and go home, built as (phase 3 slice 6a, D-386).** `travel_segments` and `travel_segment_guests`, migration `20270214000000_travel` (expand only). A row is one journey of one household, with those of it who are on it, for a family travels together more often than apart; the draft had a row for each guest. A guest has one arrival and one departure that stand: put on another one, they leave the first, and a journey nobody is on any more is `cancelled` and keeps its row. Several households on one flight are several rows; which of them share a flight is read from its number, day and time (`tripsOf` in core), and stored nowhere. The day is always known, the time and the number often not. The time is the clock on the wall at the wedding, kept without a zone. Changed from the draft: a car, a bus and a drive of their own are all `road`; no airline beside the number; no booking and no ticket, which nobody asked for; no journeys between two places of the wedding, which are the transfers. Arrived and late come with the page for the day itself (6e).
 - **What the guests tell of it themselves (phase 3 slice 6b, D-387)** goes into the same rows: a journey for each way with everybody of the household who comes on it, and `needs_room` and their wishes in `household_stays`, with no person as its author. The reply's snapshot (`payload_json`) does not repeat them, as they can also come later through the same link: the journeys and the stay are the only place they are kept.
 - **Whether somebody on a journey still comes** is worked out from their answers at each read, as in a room, and stored nowhere. A change of the wedding's days leaves every journey as it is and has them looked at again (D-347).
-- **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments` joined to `transfer_passengers` and `room_allocation_occupants`.
+- **The cars and who rides in them, built as (phase 3 slice 6c, D-388).** `vehicles`, `transfers` and `transfer_passengers`, migration `20270215000000_cars` (expand only). A car has a name the team calls it by, its seats and its driver; a ride is one time that it goes out: when it is there for its guests, how long it is away, and who is in it. The two directions are those of a journey, for a car meets people who arrive or takes those who leave; a shuttle between two places of the wedding is not planned here. Changed from the draft: no vendor behind a car and no type, which nobody asked for; no place to meet and to go, which the journey and the wedding say; no status of a ride, since one that is called off is marked deleted, and whether it has left or is back belongs to the day itself (Phase 4); no link to the journey, for the car follows the guest and a guest has one journey each way.
+- **Seats** (D-388). Everybody but an infant takes one. A car takes no more than it has, cannot be made smaller than the fullest of its rides, and is out on one ride at a time, which may end after midnight. A guest is in one car each way: put in another, they leave the first, and a ride nobody is in any more is called off. All of it is checked in the wedding's lock.
+- **A journey that changes after its car was planned** (AC-11.3, D-388). `planned_date` and `planned_time` are the guest's journey as it was when they were put in the car. At each read they are held against the journey as it is now: on another day or at another time it is `moved`, on none it is `off`, and that is stored nowhere. Saving the ride plans it for the journeys as they are, which settles it. `change_told_at` is when the hospitality team was told, of that or of somebody who no longer comes; it is emptied when all is as it should be again.
+- **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments`, `transfer_passengers` and `room_allocation_occupants`.
 - `guest_departures` is the closure evidence that every staying guest has checked out and left; the closure checklist item "departures" reads it (module O).
 
 ---
