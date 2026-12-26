@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 
-import { useGuestHelpCounts, useMe } from "@ampm/api-client";
+import { useGuestHelpCounts } from "@ampm/api-client";
 import type { GuestHelpCounts, GuestHelpView } from "@ampm/core";
 import { EmptyState, FilterChip, Screen, ScreenHeader, ScrollRow, Skeleton, Stack } from "@ampm/ui";
 
 import { GuestWeddingPick } from "@/features/guests/guest-wedding-pick";
-import { GUESTS_OFF, NOT_THEIR_GUESTS } from "@/features/guests/guests.format";
+import { GuestsGate, type GuestsUnread } from "@/features/guests/guests-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "@/features/guests/use-guest-weddings";
 import { useShownWedding } from "@/features/guests/use-shown-wedding";
@@ -67,11 +67,6 @@ interface BodyProps {
 }
 
 function HelpBody({ projectId, view }: BodyProps) {
-  const { isOff, help } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
-  if (isMeKnown && !help.canRead) {
-    return <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />;
-  }
   if (projectId === null) {
     return (
       <EmptyState
@@ -84,6 +79,20 @@ function HelpBody({ projectId, view }: BodyProps) {
   }
   if (!projectId) return <Skeleton className="h-96 w-full rounded-3xl" testID="help-loading" />;
   return <HelpQueue key={projectId} projectId={projectId} view={view} />;
+}
+
+interface GatedProps extends BodyProps {
+  /** Why their weddings could not be read. */
+  readonly unread: GuestsUnread | null;
+}
+
+function GatedHelp({ unread, ...body }: GatedProps) {
+  const { help } = useGuestPermissions();
+  return (
+    <GuestsGate canOpen={help.canRead} unread={unread} signIn="Sign in to see who needs help">
+      <HelpBody {...body} />
+    </GuestsGate>
+  );
 }
 
 export interface GuestHelpScreenProps {
@@ -102,7 +111,7 @@ export function GuestHelpScreen({ weddingId, tabBar }: GuestHelpScreenProps) {
   const [view, setView] = useState<GuestHelpView>("open");
   const { help } = useGuestPermissions();
   const weddings = useGuestWeddings();
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const counts = useGuestHelpCounts(projectId ?? "", {
     enabled: Boolean(projectId) && help.canRead,
   });
@@ -122,7 +131,7 @@ export function GuestHelpScreen({ weddingId, tabBar }: GuestHelpScreenProps) {
       }
       testID="guest-help"
     >
-      <HelpBody projectId={projectId} view={view} />
+      <GatedHelp {...{ projectId, unread, view }} />
     </Screen>
   );
 }

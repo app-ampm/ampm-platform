@@ -4,7 +4,6 @@ import {
   useGuestCounts,
   useGuests,
   useHouseholdOptions,
-  useMe,
   type CursorListResult,
 } from "@ampm/api-client";
 import type { GuestListItem, HouseholdOptions } from "@ampm/core";
@@ -24,14 +23,18 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { guestImportHref } from "./guest-import.format";
 import { guestFilterCount, guestsMatchingOf, NO_GUEST_FILTERS } from "./guest-filters";
+import { GuestsGate } from "./guests-gate";
 import { GuestsHeader } from "./guests-header";
 import { GuestsRows } from "./guests-rows";
 import { GuestsTable } from "./guests-table";
 import { GuestsToolbar } from "./guests-toolbar";
-import { GUESTS_OFF, householdHref, newHouseholdHref, NOT_THEIR_GUESTS } from "./guests.format";
+import { householdHref, newHouseholdHref } from "./guests.format";
 import { useGuestPermissions } from "./use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "./use-guest-weddings";
 import { useGuestsState, type GuestsOpenAt, type GuestsState } from "./use-guests-state";
+
+/** Over the way to sign in, whichever part of the page could not be read. */
+const SIGN_IN = "Sign in to view the guests";
 
 interface BodyProps {
   readonly guests: CursorListResult<GuestListItem>;
@@ -95,7 +98,7 @@ function GuestsBody({ guests, state, weddings, options }: BodyProps) {
         error={guests.error}
         onRetry={guests.refetch}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view the guests" }}
+        signIn={{ title: SIGN_IN }}
       />
     );
   }
@@ -155,8 +158,7 @@ export interface GuestsListScreenProps extends GuestsOpenAt {
  *   <GuestsListScreen weddingId={wedding} tabBar={<AppTabBar />} />
  */
 export function GuestsListScreen({ tabBar, ...opensAt }: GuestsListScreenProps) {
-  const { isOff, canOpen } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
+  const { canOpen } = useGuestPermissions();
   const weddings = useGuestWeddings();
   const state = useGuestsState(weddings, opensAt);
   const { counts, guests, options } = useShownGuests(state);
@@ -166,14 +168,12 @@ export function GuestsListScreen({ tabBar, ...opensAt }: GuestsListScreenProps) 
       tabBar={tabBar}
       header={<GuestsHeader state={state} weddings={weddings} counts={counts} />}
     >
-      {isMeKnown && !canOpen ? (
-        <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />
-      ) : (
+      <GuestsGate canOpen={canOpen} unread={state.unread} signIn={SIGN_IN}>
         <Stack gap={4.5}>
           <GuestsToolbar state={state} counts={counts} options={options} shown={guests.items} />
           <GuestsBody guests={guests} state={state} weddings={weddings} options={options} />
         </Stack>
-      )}
+      </GuestsGate>
     </Screen>
   );
 }
