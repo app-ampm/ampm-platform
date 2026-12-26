@@ -44,7 +44,8 @@ const beforeTheChange = (cue: SentCue): SentCue =>
     ? { ...cue, startsAt: new Date(Date.parse(cue.startsAt) + 15 * 60_000).toISOString() }
     : cue;
 
-const CUE = {
+/** What a cue is read with to be sent. */
+export const CUE = {
   include: {
     owner: { select: { name: true } },
     assignment: { select: { vendor: { select: { name: true } } } },

@@ -1,5 +1,6 @@
 import type { ClientFunction } from "@ampm/core";
 
+import { setToday } from "../../test/clock";
 import {
   familySentence,
   functionSpoken,
@@ -12,6 +13,8 @@ import { SANGEET } from "./own-weddings.fixtures";
 
 const fn = (over: Partial<ClientFunction> = {}): ClientFunction => ({ ...SANGEET, ...over });
 const OFF = fn({ status: "cancelled", cancelledAt: "2026-12-20T06:30:00.000Z" });
+
+beforeEach(() => setToday("2026-12-22T06:30:00.000Z"));
 
 describe("when a function is, as a family says it (CP-22)", () => {
   it("has its day and its time, or that the time is to come", () => {
@@ -43,6 +46,9 @@ describe("whether it is going ahead", () => {
   it("says so, or since when it is off (AC-07.4)", () => {
     expect(standingWords(fn())).toBe("Planned");
     expect(standingWords(OFF)).toBe("Cancelled on 20 Dec 2026");
+    setToday("2027-02-20T06:30:00.000Z");
+    expect(standingWords(fn())).toBe("Over");
+    setToday("2026-12-22T06:30:00.000Z");
     expect(functionSpoken(fn())).toBe(
       "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",
     );

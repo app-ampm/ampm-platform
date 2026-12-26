@@ -1,9 +1,12 @@
 import {
+  addDays,
   capitalised,
   countWord,
   dayOfWeek,
+  endsNextDay,
   formatDay,
   formatDayRange,
+  indiaDay,
   isIsoDate,
   type FunctionStatus,
   type FunctionVenue,
@@ -31,8 +34,21 @@ const STATUS: Readonly<Record<FunctionStatus, StatusLook>> = {
   cancelled: { label: "Cancelled", tone: "neutral", icon: "x-circle" },
 };
 
+/** What it says once it was: that it was confirmed is no news any more. */
+const OVER: StatusLook = { label: "Over", tone: "neutral", icon: "check" };
+
+type Standing = Pick<WeddingFunction, "status" | "functionDate" | "startTime" | "endTime">;
+
+/** From the morning after the day it ends on, so that one which runs late never says so while it goes on. */
+function isOver({ functionDate, startTime, endTime }: Standing, now: Date): boolean {
+  const isPastMidnight = startTime !== null && endTime !== null && endsNextDay(startTime, endTime);
+  return indiaDay(now) > (isPastMidnight ? addDays(functionDate, 1) : functionDate);
+}
+
 /** Where a function stands, as its chip or its card reads. */
-export const functionStatus = (status: FunctionStatus): StatusLook => STATUS[status];
+export function functionStatus(fn: Standing, now: Date = new Date()): StatusLook {
+  return fn.status !== "cancelled" && isOver(fn, now) ? OVER : STATUS[fn.status];
+}
 
 /** What a function that is not there means, or one of a wedding that is not this person's. */
 export const FUNCTION_NOT_FOUND = {
@@ -77,7 +93,7 @@ export const guestWords = (guests: number): string =>
 
 /** What a screen reader hears for a function of a list, whose day is the heading over it. */
 export function functionSummary(fn: WeddingFunction): string {
-  const { label } = functionStatus(fn.status);
+  const { label } = functionStatus(fn);
   return [fn.name, timeWords(fn), venueWords(fn), label].filter(Boolean).join(", ");
 }
 

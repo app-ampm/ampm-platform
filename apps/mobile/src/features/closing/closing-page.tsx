@@ -47,7 +47,13 @@ export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
       />
       {archiving.canRead ? <ArchivingPanel projectId={wedding.id} may={archiving} /> : null}
       <Columns ratios={[1.2, 1]} align="start">
-        {list.canRead ? <ClosingListPart projectId={wedding.id} may={list} /> : null}
+        {list.canRead ? (
+          <ClosingListPart
+            projectId={wedding.id}
+            may={list}
+            isClosed={wedding.status === "closed"}
+          />
+        ) : null}
         {account.canRead ? <FinalAccountPanel wedding={wedding} may={account} /> : null}
       </Columns>
       <FamilySide projectId={wedding.id} may={family} />

@@ -21,6 +21,7 @@ import { WeddingDays } from "@/features/wedding-functions/wedding-days";
 import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { areDatesOpen } from "./dates-open";
 import { stillToSettle, type StillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
@@ -102,7 +103,7 @@ function Facts({ wedding }: WeddingProps) {
       key: "dates",
       label: "Dates",
       value: weddingDays(wedding),
-      detail: wedding.datesTentative ? "Not fixed yet" : undefined,
+      detail: areDatesOpen(wedding) ? "Not fixed yet" : undefined,
     },
     { key: "place", label: "Place", value: wedding.destination?.name ?? null },
     { key: "hotel", label: "Hotel", value: wedding.primaryHotel?.name ?? null },

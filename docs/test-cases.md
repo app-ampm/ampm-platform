@@ -1787,7 +1787,8 @@ flowchart LR
 
 - **Two generated suites** keep the documents and the code honest: a change to the permission matrix or the field matrix without a matching code change fails the build, and a code change that widens access without a matrix change fails too (V-16).
 - **Every acceptance criterion maps to automated tests** except the operational drills (AC-22, AC-27.4), the manual accessibility pass (AC-16.3) and the capacity projection (AC-34.5).
-- **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions.
+- **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions. Flows 9, 10 and 12 are walked as one wedding, by everybody who works on it and its family, from the first check to the archived record, in `apps/api/test/whole-wedding.e2e-spec.ts` (D-432).
+- **Two sample weddings** come with `pnpm --filter api db:seed`: Rhea and Aarav's, being planned, and its closed sister, Naina and Kabir's, held 41 days before the seed ran, with everything a finished wedding keeps. `apps/api/test/sample-closed-wedding.e2e-spec.ts` holds that its money adds up, that nothing on it can be changed and that its family reads nothing internal (D-432).
 - **Release gating** follows architecture §12: pull request gate, automatic staging deploy, full pack before a tagged release, and no production deploy while any wedding is live (T-14). `deploy/wedding-freeze.test.sh` proves the refusal, the urgent fix that is written down and the way back that is never refused; `metrics.e2e-spec.ts` proves that a demo's wedding does not count (D-431).
 
 ---

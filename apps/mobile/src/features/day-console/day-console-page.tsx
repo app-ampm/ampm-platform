@@ -56,13 +56,15 @@ function OtherParts(props: ConsolePartProps & { readonly data: WeddingRunOfShow 
   const incidents = useIncidentPermissions(wedding);
   const travel = useTravelPermissions(wedding);
   const door = useCheckInPermissions(wedding);
+  // Once the wedding is closed nobody is due any more.
+  const isOver = wedding.status === "closed";
   return (
     <>
       <TodaysFunctions projectId={wedding.id} functions={todaysFunctions(data.functions, now)} />
       {door.canOpen ? <DoorPanel {...part} /> : null}
       {incidents.canOpen ? <IncidentsPanel {...part} /> : null}
-      {readsAll ? <DutyPanel {...part} /> : null}
-      {travel.canOpen ? <ArrivingPanel {...part} /> : null}
+      {readsAll && !isOver ? <DutyPanel {...part} /> : null}
+      {travel.canOpen && !isOver ? <ArrivingPanel {...part} /> : null}
     </>
   );
 }

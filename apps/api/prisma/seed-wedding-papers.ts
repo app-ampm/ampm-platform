@@ -23,7 +23,12 @@ const SIGNED = [
   ["Three days of photography and film", 7],
 ] as const;
 
-async function paper(kind: string, title: string, lines: readonly string[]): Promise<Buffer> {
+/** A sample paper: its kind over its title, and a line or two. */
+export async function samplePaper(
+  kind: string,
+  title: string,
+  lines: readonly string[],
+): Promise<Buffer> {
   const sheet = new PdfSheet({ title, madeOn: new Date(), foot: "A sample, for trying AMPM out" });
   sheet.masthead(kind);
   sheet.title(title);
@@ -40,8 +45,8 @@ type Kept = Pick<
   >;
 
 /** Keeps a file as an uploaded one is kept, and answers its id. */
-async function keep(
-  prisma: PrismaClient,
+export async function keepSampleFile(
+  prisma: Prisma.TransactionClient,
   projectId: string,
   bytes: Buffer,
   kept: Kept,
@@ -75,10 +80,10 @@ async function sign(
     select: { id: true, vendorAssignmentId: true },
   });
   if (!contract) return;
-  const documentId = await keep(
+  const documentId = await keepSampleFile(
     prisma,
     projectId,
-    await paper("Contract", title, ["This is a sample. It binds nobody."]),
+    await samplePaper("Contract", title, ["This is a sample. It binds nobody."]),
     {
       ownerType: "contract",
       ownerId: contract.id,
@@ -118,29 +123,43 @@ async function seedFiles(prisma: PrismaClient, wedding: SeedWedding): Promise<vo
   } as const;
   const drawn = await sharp(Buffer.from(lawn)).jpeg().toBuffer();
   const first = { ...plan, visibility: "client", createdAt: ago(8) } as const;
-  const previousVersionId = await keep(prisma, projectId, drawn, first);
+  const previousVersionId = await keepSampleFile(prisma, projectId, drawn, first);
   const turned = await sharp(drawn).flop().toBuffer();
   const newer = { ...plan, visibility: "internal", createdAt: ago(1) } as const;
-  await keep(prisma, projectId, turned, { ...newer, versionNumber: 2, previousVersionId });
+  await keepSampleFile(prisma, projectId, turned, {
+    ...newer,
+    versionNumber: 2,
+    previousVersionId,
+  });
   const pages = { ownerType: "wedding_file", ownerId: projectId, mimeType: PDF } as const;
   const coaches = ["Two coaches stop at the east gate.", "The band unloads at the kitchen door."];
-  await keep(prisma, projectId, await paper("For the team", "Where the coaches stop", coaches), {
-    ...pages,
-    title: "Where the coaches stop",
-    documentType: "other",
-    visibility: "internal",
-    uploadedBy: leadUserId,
-    createdAt: ago(5),
-  });
+  await keepSampleFile(
+    prisma,
+    projectId,
+    await samplePaper("For the team", "Where the coaches stop", coaches),
+    {
+      ...pages,
+      title: "Where the coaches stop",
+      documentType: "other",
+      visibility: "internal",
+      uploadedBy: leadUserId,
+      createdAt: ago(5),
+    },
+  );
   const songs = ["The cousins’ medley, about six minutes.", "Something slow for the grandparents."];
-  await keep(prisma, projectId, await paper("From Rhea", "Songs for the family dances", songs), {
-    ...pages,
-    title: "Songs for the family dances",
-    documentType: "other",
-    visibility: "client",
-    uploadedBy: clientUserId,
-    createdAt: ago(3),
-  });
+  await keepSampleFile(
+    prisma,
+    projectId,
+    await samplePaper("From Rhea", "Songs for the family dances", songs),
+    {
+      ...pages,
+      title: "Songs for the family dances",
+      documentType: "other",
+      visibility: "client",
+      uploadedBy: clientUserId,
+      createdAt: ago(3),
+    },
+  );
 }
 
 /** Seeds them; run after the wedding's contracts, its budget and its vendors. */

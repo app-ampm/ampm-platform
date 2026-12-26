@@ -172,6 +172,8 @@ describe("closing a wedding (AC-15.5, D-427)", () => {
     await show(closed, { status: "closed" });
     expect(await screen.findByText("Closed on 19 Feb 2027")).toBeOnTheScreen();
     expect(screen.getByText("Until 19 May 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Settled before it was closed")).toBeOnTheScreen();
+    expect(screen.queryByText("Before you can close")).toBeNull();
     expect(screen.queryByTestId("closing-reopen")).toBeNull();
     expect(screen.getByTestId("closing-departures-tick")).toBeDisabled();
     await screen.unmount();

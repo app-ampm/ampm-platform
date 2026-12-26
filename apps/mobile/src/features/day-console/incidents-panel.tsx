@@ -29,6 +29,31 @@ function whomToCall(
   return all.find(({ id }) => id === leadId) ?? seniors.find(canCall);
 }
 
+interface FootProps extends Pick<ConsolePartProps, "wedding"> {
+  readonly known: WeddingIncidents;
+}
+
+/** Reporting one, and the lead's number. Of a closed wedding there is nothing left to call about. */
+function Foot({ wedding, known }: FootProps) {
+  const { isMe } = useIncidentPermissions(wedding);
+  const isOver = wedding.status === "closed";
+  const lead = isOver ? undefined : whomToCall(known, wedding.projectLead.id, isMe);
+  return (
+    <Row gap={2.5} wrap>
+      <ReportButton wedding={wedding} />
+      {lead ? (
+        <RingButton
+          name={shortName(lead.name)}
+          phone={lead.phone}
+          size="md"
+          isNamed
+          testID="console-call-lead"
+        />
+      ) : null}
+    </Row>
+  );
+}
+
 /**
  * What is still to fix, the worst first and with how long it is open (TW-76, AC-14.1), the way to report one, and the
  * wedding's lead to call.
@@ -37,7 +62,6 @@ function whomToCall(
  */
 export function IncidentsPanel({ wedding, now }: ConsolePartProps) {
   const link = usePageLink();
-  const { isMe } = useIncidentPermissions(wedding);
   const { data, error, refetch } = useIncidents(wedding.id);
   if (!data) {
     if (!error) return <Skeleton className="h-40 w-full rounded-3xl" />;
@@ -45,7 +69,6 @@ export function IncidentsPanel({ wedding, now }: ConsolePartProps) {
   }
   const { open } = incidentsInOrder(data.incidents);
   const href = weddingIncidentsHref(wedding.id);
-  const lead = whomToCall(data, wedding.projectLead.id, isMe);
   return (
     <Panel
       title={open.length > 0 ? `${TITLE}: ${open.length} open` : TITLE}
@@ -64,18 +87,7 @@ export function IncidentsPanel({ wedding, now }: ConsolePartProps) {
           />
         ))}
       </RowList>
-      <Row gap={2.5} wrap>
-        <ReportButton wedding={wedding} />
-        {lead ? (
-          <RingButton
-            name={shortName(lead.name)}
-            phone={lead.phone}
-            size="md"
-            isNamed
-            testID="console-call-lead"
-          />
-        ) : null}
-      </Row>
+      <Foot wedding={wedding} known={data} />
     </Panel>
   );
 }

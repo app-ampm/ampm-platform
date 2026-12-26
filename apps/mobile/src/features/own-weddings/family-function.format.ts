@@ -26,9 +26,9 @@ export function functionWhen({
   return startTime === null ? `${day}, time to come` : `${day}, ${spokenTime(startTime)}`;
 }
 
-/** Whether it is going ahead: "Planned", "Confirmed", "Cancelled on 3 Nov 2026". */
-export function standingWords({ status, cancelledAt }: ClientFunction): string {
-  return cancelledAt ? cancelledWords(cancelledAt) : functionStatus(status).label;
+/** Whether it is going ahead: "Planned", "Confirmed", "Cancelled on 3 Nov 2026"; and "Over" once it was. */
+export function standingWords(fn: ClientFunction): string {
+  return fn.cancelledAt ? cancelledWords(fn.cancelledAt) : functionStatus(fn).label;
 }
 
 /** What something designed for it says on its card while it waits for the family: "The sangeet stage, to decide". */

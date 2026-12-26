@@ -70,7 +70,11 @@ const asPriya = (me: MeResponse): MeResponse => ({
   principal: { ...me.principal, userId: EVENING.person.id },
 });
 
-const open = async (me: MeResponse, routes: Parameters<typeof weddingsApi>[1] = {}) => {
+const open = async (
+  me: MeResponse,
+  routes: Parameters<typeof weddingsApi>[1] = {},
+  status: "live" | "closed" = "live",
+) => {
   const roster = () => ok(rosterFixture({ shifts: [EVENING, KABIRS] }));
   const api = weddingsApi(me, {
     [RUN_OF_SHOW]: () => ok(runOfShowFixture()),
@@ -81,7 +85,7 @@ const open = async (me: MeResponse, routes: Parameters<typeof weddingsApi>[1] = 
     [statusOf(KABIRS)]: roster,
     ...routes,
   });
-  await renderWithApi(<DayConsolePage wedding={weddingFixture({ status: "live" })} />, api.fetch);
+  await renderWithApi(<DayConsolePage wedding={weddingFixture({ status })} />, api.fetch);
   await screen.findByTestId("day-console");
   return api;
 };
@@ -212,5 +216,19 @@ describe("who is in the room, on the console (D-422)", () => {
     await open(dayMe("PM"), inside);
     expect(await screen.findByTestId("console-functions")).toBeOnTheScreen();
     expect(screen.queryByTestId("door-card")).toBeNull();
+  });
+});
+
+describe("the console of a wedding that is closed (D-432)", () => {
+  it("has nobody due any more, and nobody to call", async () => {
+    const calm = () => ok(incidentsFixture({ incidents: [] }));
+    await open(dayMe("HL"), { [INCIDENTS]: calm });
+    expect(await screen.findByTestId("console-call-lead")).toBeOnTheScreen();
+    await screen.unmount();
+    await open(dayMe("PM"), { [INCIDENTS]: calm }, "closed");
+    expect(await screen.findByText("Nothing is open.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("console-call-lead")).toBeNull();
+    expect(screen.queryByTestId("console-duty")).toBeNull();
+    expect(screen.queryByTestId("live-report")).toBeNull();
   });
 });

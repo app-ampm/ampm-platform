@@ -9,6 +9,8 @@ import {
 import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import { areDatesOpen } from "./dates-open";
+
 /*
  * The words of the wedding screens (TW-30 to TW-32): where a wedding stands, how far off it is, and what
  * each way of looking at the list holds. No fetching.
@@ -297,7 +299,7 @@ export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): st
     wedding.name,
     whenAndWhere(wedding, now),
     startsIn(wedding, now),
-    wedding.datesTentative ? "dates not fixed" : null,
+    areDatesOpen(wedding) ? "dates not fixed" : null,
     weddingStatus(wedding.status).label,
     changesMark(wedding),
     `run by ${wedding.projectLead.name}`,

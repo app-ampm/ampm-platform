@@ -5,6 +5,8 @@ import { startWeddings, WEDDINGS, YEAR, type WeddingsSuite } from "./weddings-su
 const TAG = "E2E-Weddings";
 /** Rhea's seeded wedding: the seeded project manager and creative are on it. */
 const SEEDED = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
+/** Naina's, which the same team ran five weeks ago. */
+const CLOSED = "0192f3a0-7d3e-7b1a-9c2f-0000000000a2";
 
 /**
  * Weddings as staff list, read and edit them (TW-30, TW-32): who reaches which (AC-06.4), who reads the
@@ -53,7 +55,7 @@ describe("Weddings (e2e)", () => {
     const managers = await listed("local:pm");
     expect(managers).toEqual(expect.arrayContaining([SEEDED, ours]));
     expect(managers).not.toContain(theirs);
-    expect(await listed("local:cd")).toEqual([SEEDED]);
+    expect(await listed("local:cd")).toEqual([CLOSED, SEEDED]);
   });
 
   it("answers 404 for a wedding out of reach, as for one that does not exist (AC-06.4)", async () => {

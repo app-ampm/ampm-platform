@@ -17,6 +17,7 @@ import type { ListPermissions } from "./use-closing-permissions";
 
 export interface ClosingListPanelProps {
   readonly projectId: string;
+  readonly title: string;
   readonly list: ClosingList;
   readonly may: ListPermissions;
 }
@@ -73,9 +74,9 @@ function useDoors({ projectId, may }: Pick<ClosingListPanelProps, "projectId" | 
  * What has to be settled before a wedding is closed (Admin-Closing, TW-45, D-427): the reader's own items, each with what is
  * still open of it, and how many of all of them are settled.
  *
- *   <ClosingListPanel projectId={wedding.id} list={list} may={may.list} />
+ *   <ClosingListPanel projectId={wedding.id} title="Before you can close" list={list} may={may.list} />
  */
-export function ClosingListPanel({ projectId, list, may }: ClosingListPanelProps) {
+export function ClosingListPanel({ projectId, title, list, may }: ClosingListPanelProps) {
   const [openKey, setOpenKey] = useState<ClosingKey | null>(null);
   const [asked, setAsked] = useState<ClosingItem | null>(null);
   const [answered, setAnswered] = useState<LeaveAnswer | null>(null);
@@ -83,7 +84,7 @@ export function ClosingListPanel({ projectId, list, may }: ClosingListPanelProps
   const { items, settled, total } = list;
   return (
     <Panel
-      title="Before you can close"
+      title={title}
       trailing={
         <Text weight="bold" tone="muted" testID="closing-count">{`${settled} of ${total}`}</Text>
       }

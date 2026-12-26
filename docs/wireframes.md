@@ -563,7 +563,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `functions` client fields.
 **Actions.** Open (CP-23). **States.** Function cancelled: shown struck through with the date it was cancelled.
 **Rules.** Readiness status and internal notes absent.
-**Phase and references.** 2.
+**As built (7c of Phase 4, D-432).** From the morning after it, a function says "Over" where it said "Planned" or "Confirmed", to the family and to the team; a cancelled one stays cancelled. A wedding that is going on or over no longer says that its dates are not fixed.
+**Phase and references.** 2, 4 · D-432.
 
 ### CP-23 Function workspace
 **Purpose.** One function's shared plan (SPEC §2.3 "function workspaces").

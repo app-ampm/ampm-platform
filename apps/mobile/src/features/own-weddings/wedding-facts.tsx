@@ -6,6 +6,7 @@ import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
 import { guestWords } from "@/features/wedding-functions/functions.format";
+import { areDatesOpen } from "@/features/weddings/dates-open";
 import { useIsChatClient } from "@/navigation/client-chat";
 
 /** "250 guests", and that it is a guess while nobody has confirmed it. */
@@ -23,7 +24,7 @@ function factsOf(wedding: ClientWeddingDetail): readonly FactRow[] {
       key: "dates",
       label: "Dates",
       value: formatDayRange(wedding.dateFrom, wedding.dateTo),
-      detail: wedding.datesTentative ? "Not fixed yet, they may still move" : undefined,
+      detail: areDatesOpen(wedding) ? "Not fixed yet, they may still move" : undefined,
     },
     { key: "place", label: "Place", value: wedding.destination?.name ?? "Not chosen yet" },
     { key: "guests", label: "Guests", ...guestFact(wedding) },

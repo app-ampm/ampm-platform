@@ -12,6 +12,7 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { areDatesOpen } from "./dates-open";
 import { changesMark, isNow, startsIn, weddingRowSummary, whenAndWhere } from "./weddings.format";
 
 /** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
@@ -36,7 +37,7 @@ export function WeddingMarks({
   const changes = changesMark(wedding);
   return (
     <>
-      {wedding.datesTentative ? (
+      {areDatesOpen(wedding) ? (
         <Text tone="muted" className={className}>
           Dates not fixed
         </Text>

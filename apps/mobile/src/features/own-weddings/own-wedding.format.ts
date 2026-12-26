@@ -11,6 +11,7 @@ import {
 } from "@ampm/core";
 import type { Href } from "expo-router";
 
+import { areDatesOpen } from "@/features/weddings/dates-open";
 import { representativeRole } from "@/features/weddings/wedding-people.format";
 
 /*
@@ -164,13 +165,11 @@ export function countdown(
 }
 
 /** "12–14 Feb 2027", and that it is not fixed while it may still move. */
-export function weddingDates({
-  dateFrom,
-  dateTo,
-  datesTentative,
-}: Dates & Pick<ClientWeddingView, "datesTentative">): string {
-  const days = formatDayRange(dateFrom, dateTo);
-  return datesTentative ? `${days}, not fixed yet` : days;
+export function weddingDates(
+  wedding: Dates & Pick<ClientWeddingView, "datesTentative" | "status">,
+): string {
+  const days = formatDayRange(wedding.dateFrom, wedding.dateTo);
+  return areDatesOpen(wedding) ? `${days}, not fixed yet` : days;
 }
 
 type Place = Pick<ClientWeddingView, "destination" | "primaryHotel">;
