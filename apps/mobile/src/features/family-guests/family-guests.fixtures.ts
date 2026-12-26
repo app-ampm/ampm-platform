@@ -3,7 +3,9 @@ import type {
   ClientHousehold,
   ClientHouseholdDetail,
   ClientHouseholdRooms,
+  ClientHouseholdTravel,
   ClientRoomNumbers,
+  ClientTravelNumbers,
   MeResponse,
 } from "@ampm/core";
 
@@ -108,6 +110,32 @@ export const KAPOOR_ROOMS: ClientHouseholdRooms = {
   ],
 };
 
+/** The first flights have landed; four of the eleven who told are still to come. */
+export const TRAVEL_NUMBERS: ClientTravelNumbers = {
+  ...{ told: 11, untold: 240, here: 7 },
+  days: [
+    { date: "2027-02-11", arriving: 7, leaving: 0 },
+    { date: "2027-02-12", arriving: 4, leaving: 1 },
+    { date: "2027-02-15", arriving: 0, leaving: 10 },
+  ],
+};
+
+export const KAPOOR_TRAVEL: ClientHouseholdTravel = {
+  standing: "waiting",
+  journeys: [
+    {
+      ...{ id: id("d1"), direction: "arrival", mode: "flight", city: "Mumbai" },
+      ...{ date: "2027-02-11", time: "10:40", isHere: true, people: ["Meera Kapoor"] },
+    },
+    {
+      ...{ id: id("d2"), direction: "departure", mode: "road", city: null },
+      ...{ date: "2027-02-15", time: null, isHere: false },
+      people: ["Meera Kapoor", "Rohan Kapoor"],
+    },
+  ],
+};
+
+export const TRAVEL_PATH = `/projects/weddings/${OWN_WEDDING.id}/travel`;
 export const ROOMS_PATH = `/projects/weddings/${OWN_WEDDING.id}/rooms`;
 export const GUESTS_PATH = `/projects/weddings/${OWN_WEDDING.id}/guests`;
 
@@ -116,6 +144,7 @@ export interface GuestsShown {
   readonly numbers?: ClientGuestNumbers | null;
   readonly households?: readonly ClientHousehold[];
   readonly rooms?: ClientRoomNumbers;
+  readonly travel?: ClientTravelNumbers;
   readonly extra?: Readonly<Record<string, Handler>>;
 }
 
@@ -130,6 +159,7 @@ export function familyGuestsApi({
   numbers = NUMBERS,
   households = [KAPOOR, NAIR],
   rooms = ROOM_NUMBERS,
+  travel = TRAVEL_NUMBERS,
   extra = {},
 }: GuestsShown = {}): { readonly fetch: typeof fetch; readonly asked: readonly URL[] } {
   const asked: URL[] = [];
@@ -138,6 +168,8 @@ export function familyGuestsApi({
     [`GET ${GUESTS_PATH}`]: data({ numbers }),
     [`GET ${GUESTS_PATH}/households`]: data({ items: households, nextCursor: null }),
     [`GET ${GUESTS_PATH}/households/${KAPOOR.id}`]: data(KAPOORS),
+    [`GET ${TRAVEL_PATH}`]: data({ numbers: travel }),
+    [`GET ${TRAVEL_PATH}/households/${KAPOOR.id}`]: data(KAPOOR_TRAVEL),
     [`GET ${ROOMS_PATH}`]: data({ numbers: rooms }),
     [`GET ${ROOMS_PATH}/households/${KAPOOR.id}`]: data(KAPOOR_ROOMS),
     ...extra,

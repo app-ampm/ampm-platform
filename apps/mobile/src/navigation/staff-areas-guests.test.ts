@@ -30,6 +30,7 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
     for (const role of ["SA", "PM", "RG"] as const) {
       expect(guestPages(role)).toEqual([
         "Guest list",
+        "Find a guest",
         "Headcount",
         "Rooms",
         "Travel",
@@ -41,7 +42,7 @@ describe("Guests in the menu, behind a switch of its own (D-354, D-357)", () => 
       ]);
     }
     expect(guestPages("HL")).toEqual([
-      ...["Guest list", "Headcount", "Rooms", "Travel", "Arrivals", "Guest help"],
+      ...["Guest list", "Find a guest", "Headcount", "Rooms", "Travel", "Arrivals", "Guest help"],
     ]);
     for (const role of ["SM", "HT", "CD", "VC", "FA"] as const) {
       expect(guestPages(role)).toBeUndefined();

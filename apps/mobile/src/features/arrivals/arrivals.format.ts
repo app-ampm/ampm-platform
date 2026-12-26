@@ -59,7 +59,7 @@ export const homeWords = ({ journey }: Arriving): string =>
   `${journey.household.name}, ${countOf([journey])}`;
 
 /** Where they sleep: "Rooms 213 and 214"; "Deluxe room, no number yet" until the hotel gives it one. */
-export function roomWords(rooms: readonly ArrivalRoom[]): string | null {
+export function roomWords(rooms: readonly Pick<ArrivalRoom, "number" | "kind">[]): string | null {
   const numbers = rooms.flatMap(({ number }) => number ?? []);
   const kinds = [...new Set(rooms.filter(({ number }) => number === null).map(({ kind }) => kind))];
   const known =

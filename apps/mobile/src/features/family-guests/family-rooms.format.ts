@@ -4,13 +4,14 @@ import type {
   ClientRoomKind,
   ClientRoomNumbers,
 } from "@ampm/core";
-import type { IconName, SharePart, StatusTone } from "@ampm/ui";
+import type { SharePart } from "@ampm/ui";
 
 import type { FactRow } from "@/components/fact-rows";
 import { peopleWords } from "@/features/guests/guests.format";
 import { stayLine } from "@/features/wedding-rooms/rooms.format";
 
 import { childrenWords } from "./family-guests.format";
+import type { HouseholdStanding } from "./household-part";
 
 /* The words of where a wedding's guests sleep, as its own family reads them (CP-31, CP-32, D-385). No fetching. */
 
@@ -95,14 +96,8 @@ export function kindRows(kinds: readonly ClientRoomKind[]): readonly FactRow[] {
   }));
 }
 
-interface RoomStanding {
-  readonly label: string;
-  readonly tone: StatusTone;
-  readonly icon: IconName;
-}
-
 /** Whether a household has where to sleep; nothing for one of whom nobody comes. */
-export const ROOM_STANDINGS: Readonly<Record<ClientHouseholdStanding, RoomStanding | null>> = {
+export const ROOM_STANDINGS: Readonly<Record<ClientHouseholdStanding, HouseholdStanding | null>> = {
   given: { label: "They have a room", tone: "success", icon: "check" },
   waiting: { label: "No room yet", tone: "warning", icon: "clock" },
   elsewhere: { label: "They sleep somewhere else", tone: "neutral", icon: "home" },

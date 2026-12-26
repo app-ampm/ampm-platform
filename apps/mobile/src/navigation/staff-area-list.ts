@@ -250,6 +250,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     feature: GUESTS_FEATURE,
     pages: [
       { label: "Guest list", href: "/guests", permission: null },
+      { label: "Find a guest", href: "/guests/find", permission: null },
       { label: "Headcount", href: "/guests/headcount", permission: "guests.attendance.read" },
       {
         label: "Rooms",

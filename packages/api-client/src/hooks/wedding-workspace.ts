@@ -82,4 +82,5 @@ export * from "./use-guest-messages"; // what each household was sent, and the m
 export * from "./use-guest-reminders"; // the reminders that go out by themselves (TW-41, D-375)
 export * from "./use-client-guests"; // the family's own view of who comes (CP-31 to CP-33, D-377)
 export * from "./use-client-rooms"; // and of where they sleep (CP-31, CP-32, D-385)
+export * from "./use-client-travel"; // and of how they travel (CP-31, CP-32, D-391)
 export * from "./use-guest-calls"; // whom to call, and what came of each call (TW-53, D-375)

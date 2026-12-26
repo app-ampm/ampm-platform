@@ -23,7 +23,7 @@ const reflector = new Reflector();
 const PATH = "path";
 const FAMILY = /^(projects\/weddings\/|approvals\/:|client-requests\/:)/;
 /** Those behind the guests' own switch, which only their own half turns on. */
-const OF_GUESTS = /\/:projectId\/(guests|menus|rooms)/;
+const OF_GUESTS = /\/:projectId\/(guests|menus|rooms|travel)/;
 
 /** Every address of a family's wedding that names a record, as the controllers declare them: a new one joins by itself. */
 const routes: readonly Route[] = controllerRoutes()

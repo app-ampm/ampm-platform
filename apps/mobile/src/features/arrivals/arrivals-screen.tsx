@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Screen, Skeleton, Stack } from "@ampm/ui";
+import { Button, Screen, Skeleton, Stack } from "@ampm/ui";
 
+import { findGuestHref } from "@/features/find-guest/find-guest.format";
 import { GuestPartGate } from "@/features/guests/guest-part-gate";
 import { GuestPartHeader } from "@/features/guests/guest-part-header";
 import { useGuestWeddings } from "@/features/guests/use-guest-weddings";
 import { useShownWedding } from "@/features/guests/use-shown-wedding";
 import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ArrivalsBody } from "./arrivals-body";
 import { arrivalsStanding } from "./arrivals.format";
@@ -24,6 +26,22 @@ function ArrivalsLoading() {
       <Skeleton className="h-12 w-full rounded-full" />
       <Skeleton className="h-80 w-full rounded-3xl" />
     </Stack>
+  );
+}
+
+/** To anybody of the wedding, whether they come today or not. */
+function FindGuest({ projectId }: { readonly projectId: string }) {
+  const link = usePageLink();
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon="search"
+      {...link(findGuestHref(projectId))}
+      testID="arrivals-find"
+    >
+      Find a guest
+    </Button>
   );
 }
 
@@ -58,6 +76,7 @@ export function ArrivalsScreen({ weddingId, tabBar }: ArrivalsScreenProps) {
           {...{ weddings, projectId }}
           standing={travel.data && arrivalsStanding(travel.data)}
           onWedding={choose}
+          actions={travel.data && projectId ? <FindGuest projectId={projectId} /> : undefined}
         />
       }
     >

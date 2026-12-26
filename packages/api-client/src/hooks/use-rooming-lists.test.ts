@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { useClientHouseholdRooms, useClientRooms } from "./use-client-rooms";
+import { useClientHouseholdTravel, useClientTravel } from "./use-client-travel";
 import { useGiveRoomingList, useRoomingLists, useTakeRoomingList } from "./use-rooming-lists";
 
 /* The hotel's list and the family's rooms (D-385): where each is asked for, and what a write has read again. */
@@ -11,7 +12,6 @@ const HOTEL = "0192f1a0-0000-7000-8000-0000000e0003";
 const LIST = "0192f1a0-0000-7000-8000-0000000e0004";
 const LISTS = `/projects-admin/weddings/${WEDDING}/rooming-lists`;
 const LISTS_KEY = ["projects-admin", "weddings", WEDDING, "rooms", "lists"];
-const ROOMS = `/projects/weddings/${WEDDING}/rooms`;
 
 interface Mutation {
   readonly mutationFn: (given: unknown) => Promise<unknown>;
@@ -102,12 +102,19 @@ it("writes down who has a list, and shows the answer at once", async () => {
   expect(seen.again).toEqual([LISTS_KEY]);
 });
 
-it("reads the family's rooms beside its guests, a household's once it is open", async () => {
-  const numbers = useOptionsOf<Query>(() => useClientRooms(WEDDING));
-  const household = useOptionsOf<Query>(() => useClientHouseholdRooms(WEDDING, HOME));
-  for (const { queryFn } of [numbers, household]) await queryFn({});
-  expect(seen.asked).toEqual([ROOMS, `${ROOMS}/households/${HOME}`]);
-  expect(household.queryKey.slice(0, numbers.queryKey.length)).toEqual(numbers.queryKey);
-  expect(useOptionsOf<Query>(() => useClientRooms("")).enabled).toBe(false);
-  expect(useOptionsOf<Query>(() => useClientHouseholdRooms(WEDDING, null)).enabled).toBe(false);
-});
+it.each([
+  ["rooms", useClientRooms, useClientHouseholdRooms],
+  ["travel", useClientTravel, useClientHouseholdTravel],
+] as const)(
+  "reads the family's %s beside its guests, a household's once it is open",
+  async (name, useNumbers, useHousehold) => {
+    const numbers = useOptionsOf<Query>(() => useNumbers(WEDDING));
+    const household = useOptionsOf<Query>(() => useHousehold(WEDDING, HOME));
+    for (const { queryFn } of [numbers, household]) await queryFn({});
+    const path = `/projects/weddings/${WEDDING}/${name}`;
+    expect(seen.asked).toEqual([path, `${path}/households/${HOME}`]);
+    expect(household.queryKey.slice(0, numbers.queryKey.length)).toEqual(numbers.queryKey);
+    expect(useOptionsOf<Query>(() => useNumbers("")).enabled).toBe(false);
+    expect(useOptionsOf<Query>(() => useHousehold(WEDDING, null)).enabled).toBe(false);
+  },
+);

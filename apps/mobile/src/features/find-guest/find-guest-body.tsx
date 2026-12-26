@@ -1,0 +1,133 @@
+import { useState } from "react";
+
+import { useGuests, useMe } from "@ampm/api-client";
+import type { WeddingProjectSummary } from "@ampm/core";
+import {
+  EmptyState,
+  LoadMore,
+  QueryErrorState,
+  Skeleton,
+  Stack,
+  type QueryErrorStateProps,
+} from "@ampm/ui";
+
+import { SearchField } from "@/components/search-field";
+import { GUESTS_OFF, NOT_THEIR_GUESTS } from "@/features/guests/guests.format";
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
+import { useGoToSignIn } from "@/navigation/sign-in";
+
+import { foundHomes } from "./found-homes";
+import { FoundList } from "./found-list";
+
+/** Enough for one name; more come at a press. */
+const FOUND_AT_ONCE = 30;
+
+interface FoundProps {
+  readonly projectId: string;
+  readonly words: string;
+  readonly wedding: WeddingProjectSummary | undefined;
+}
+
+function NotRead({ error, onRetry }: Pick<QueryErrorStateProps, "error" | "onRetry">) {
+  const goToSignIn = useGoToSignIn();
+  return (
+    <QueryErrorState
+      {...{ error, onRetry }}
+      onSignIn={goToSignIn}
+      signIn={{ title: "Sign in to find a guest" }}
+    />
+  );
+}
+
+/** Whom the words find, the households in the order of their names. */
+function Found({ projectId, words, wedding }: FoundProps) {
+  const { canChange } = useTravelPermissions(wedding);
+  const guests = useGuests(
+    { projectId, search: words, sort: "household", limit: FOUND_AT_ONCE },
+    { keepPreviousData: true },
+  );
+  if (guests.isError) return <NotRead error={guests.error} onRetry={guests.refetch} />;
+  if (guests.isPending)
+    return <Skeleton className="h-40 w-full rounded-xl" testID="found-loading" />;
+  const homes = foundHomes(guests.items);
+  if (homes.length === 0) {
+    return (
+      <EmptyState
+        reason="noMatch"
+        title="Nobody like that is on the list"
+        description="Try part of a name, the family’s name or a few digits of their number."
+        testID="found-none"
+      />
+    );
+  }
+  return (
+    <FoundList {...{ projectId, homes }} canMark={canChange}>
+      <LoadMore
+        hasMore={guests.hasMore}
+        loading={guests.isLoadingMore}
+        failed={guests.loadMoreError}
+        onLoadMore={guests.loadMore}
+        testID="found-more"
+      />
+    </FoundList>
+  );
+}
+
+function Search({ projectId, wedding }: Omit<FoundProps, "words">) {
+  const [words, setWords] = useState("");
+  return (
+    <Stack gap={4.5}>
+      <SearchField
+        autoFocus
+        label="Find a guest"
+        hint="Name, family or mobile number"
+        onSearch={setWords}
+        testID="find-guest-search"
+      />
+      {words === "" ? (
+        <EmptyState
+          icon="search"
+          title="Who are you looking for?"
+          description="You see where they sleep, how they come, what they eat and whom to ring."
+          testID="find-guest-start"
+        />
+      ) : (
+        <Found {...{ projectId, words, wedding }} />
+      )}
+    </Stack>
+  );
+}
+
+export interface FindGuestBodyProps {
+  /** Null for somebody on no wedding, undefined until their weddings are read. */
+  readonly projectId: string | null | undefined;
+  readonly wedding: WeddingProjectSummary | undefined;
+}
+
+/**
+ * The search and whom it found, or why there is nothing to search. Another wedding starts it anew.
+ *
+ *   <FindGuestBody projectId={projectId} wedding={wedding} />
+ */
+export function FindGuestBody({ projectId, wedding }: FindGuestBodyProps) {
+  const { isOff, canOpen } = useGuestPermissions();
+  const isMeKnown = useMe().data !== undefined;
+  if (isMeKnown && !canOpen) {
+    return <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />;
+  }
+  if (projectId === null) {
+    return (
+      <EmptyState
+        icon="heart"
+        title="No wedding yet"
+        description="You find its guests here once you are on a wedding’s team."
+        testID="find-guest-no-wedding"
+      />
+    );
+  }
+  if (!projectId) {
+    return <Skeleton className="h-12 w-full rounded-full" testID="find-guest-loading" />;
+  }
+  return <Search key={projectId} {...{ projectId, wedding }} />;
+}

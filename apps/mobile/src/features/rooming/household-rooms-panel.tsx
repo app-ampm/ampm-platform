@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { useHouseholdRooms, useSetHouseholdStay } from "@ampm/api-client";
-import type { Household, HouseholdRooms, RoomNeed, RoomOnBoard } from "@ampm/core";
+import type { Household, HouseholdRooms } from "@ampm/core";
 import { Button, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
@@ -10,21 +10,15 @@ import { PartGate } from "@/components/part-gate";
 import { optionsOf } from "@/features/guests/guests.format";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
-import { stayLine } from "@/features/wedding-rooms/rooms.format";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { placeWords, roomingHref, roomName, roomStatus } from "./rooming.format";
+import { NEED_WORDS, noRoomWords, roomFact } from "./room-facts";
+import { roomingHref } from "./rooming.format";
 
 const TITLE = "Where they sleep";
 const WISHES_MAX = 500;
-
-const NEED_WORDS: Readonly<Record<RoomNeed, string>> = {
-  unknown: "They have not said",
-  yes: "They need a room",
-  no: "They sleep elsewhere",
-};
 
 export interface HouseholdRoomsPanelProps {
   readonly household: Pick<Household, "id" | "projectId" | "name">;
@@ -95,13 +89,6 @@ function StaySheet(props: StaySheetProps) {
   );
 }
 
-const roomFact = (room: RoomOnBoard): FactRow => ({
-  key: room.id,
-  label: `${roomName(room)}, ${roomStatus(room).label.toLowerCase()}`,
-  value: room.people.map(({ name }) => name).join(", "),
-  detail: `${placeWords(room)}. ${stayLine(room)}`,
-});
-
 function EditStay({ onPress }: { readonly onPress: () => void }) {
   return (
     <Button
@@ -131,9 +118,7 @@ function RoomsRead({
       trailing={canWrite ? <EditStay onPress={() => setOpen(true)} /> : undefined}
       testID="household-rooms"
     >
-      {rooms.rooms.length === 0 ? (
-        <Text tone="muted">{`No room yet. ${NEED_WORDS[rooms.needsRoom]}.`}</Text>
-      ) : null}
+      {rooms.rooms.length === 0 ? <Text tone="muted">{noRoomWords(rooms)}</Text> : null}
       <FactRows isStacked items={[...rooms.rooms.map(roomFact), ...wishes]} />
       <Button
         variant="link"

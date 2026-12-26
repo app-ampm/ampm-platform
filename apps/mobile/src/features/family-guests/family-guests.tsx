@@ -10,6 +10,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { AskRsvpTeam } from "./ask-rsvp-team";
 import { invitedLine, replyParts } from "./family-guests.format";
 import { FamilyRooms } from "./family-rooms";
+import { FamilyTravel } from "./family-travel";
 import { FunctionBars } from "./function-bars";
 import { GuestTiles } from "./guest-tiles";
 import { HouseholdsCard } from "./households-card";
@@ -36,7 +37,7 @@ interface ShownProps {
 }
 
 interface NumbersProps extends ShownProps {
-  /** Their own wedding; the sample one has no rooms to read. */
+  /** Their own wedding; the sample one has no rooms and no journeys to read. */
   readonly isTheirs: boolean;
 }
 
@@ -47,6 +48,7 @@ function Numbers({ projectId, numbers, isTheirs }: NumbersProps) {
     <Stack gap={4.5} className="min-w-0 flex-1">
       <FunctionBars functions={numbers.functions} />
       <GuestTiles numbers={numbers} />
+      {isTheirs ? <FamilyTravel projectId={projectId} /> : null}
       {isTheirs ? <FamilyRooms projectId={projectId} /> : null}
       {isWide ? null : <AskRsvpTeam projectId={projectId} fullWidth />}
       <Text tone="muted" align={isWide ? "left" : "center"}>
@@ -79,7 +81,7 @@ function ShownGuests({ projectId, numbers }: ShownProps) {
 
 /**
  * Who comes to the family's wedding (CP-31, CP-33, App-Guests and Portal-Guests, D-377): how many, to which function,
- * what each household said, and how many rooms are given out. Only to read, and there once AMPM shows it.
+ * what each household said, on which day they come, and how many rooms are given out. Only to read, and there once AMPM shows it.
  *
  *   <FamilyGuests projectId={wedding.id} />
  */
