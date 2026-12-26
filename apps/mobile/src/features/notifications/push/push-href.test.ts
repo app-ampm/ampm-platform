@@ -44,6 +44,7 @@ describe("pushHref", () => {
     ["rooms.look_again", "wedding_project", `/guests/rooms?wedding=${ID}`],
     ["travel.look_again", "wedding_project", `/guests/travel?wedding=${ID}`],
     ["guest.asked", "wedding_project", `/guests/help?wedding=${ID}`],
+    ["identity.opened", "wedding_project", "/admin/audit"],
     ["guest.replied_late", "wedding_project", `/guests?wedding=${ID}`],
     ["file.added", "wedding_project", `/weddings/${ID}/files`],
     ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],

@@ -15,7 +15,7 @@ import { PersonRow } from "./person-row";
 import { RepresentativeSheet } from "./representative-sheet";
 import { AddToTeamSheet, TeamMemberSheet } from "./team-sheets";
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
-import { openSides, representativeRole, teamRoles, waitingWords } from "./wedding-people.format";
+import { openSides, representativeRole, teamLine, waitingWords } from "./wedding-people.format";
 
 interface WeddingProps {
   readonly wedding: WeddingProjectStaffView;
@@ -27,7 +27,8 @@ function Team({ wedding }: WeddingProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [changing, setChanging] = useState<WeddingTeamMember | null>(null);
   const canChange = (member: WeddingTeamMember): boolean =>
-    !member.isLead && (may.canRemove || (may.canHandOver && member.canLead));
+    (may.canLetIdentity && member.mayBeGivenIdentity) ||
+    (!member.isLead && (may.canRemove || (may.canHandOver && member.canLead)));
   return (
     <>
       <ListPanel
@@ -40,7 +41,7 @@ function Team({ wedding }: WeddingProps) {
           <PersonRow
             key={member.userId}
             name={member.name}
-            role={teamRoles(member)}
+            role={teamLine(member)}
             chip={member.isLead ? "Runs it" : undefined}
             isFirst={index === 0}
             onChange={canChange(member) ? () => setChanging(member) : undefined}

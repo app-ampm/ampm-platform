@@ -32,6 +32,7 @@ export interface PrincipalRecord {
     readonly clientSide: "bride" | "groom" | null;
     readonly canViewFinance: boolean;
     readonly canApprove: boolean;
+    readonly canReadIdentity: boolean;
   }[];
 }
 
@@ -109,6 +110,7 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
         clientSide: m.clientSide,
         canViewFinance: m.canViewFinance,
         canApprove: m.canApprove,
+        canReadIdentity: m.canReadIdentity,
       })),
     };
   }

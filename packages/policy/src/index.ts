@@ -117,6 +117,13 @@ export { canMoveRequest, canRequest, looksAfterRequest, requestReach } from "./c
 export type { RequestAction, RequestFacts, RequestPeople, RequestReach } from "./client-requests";
 export { canMoveTask, canTask, taskReach } from "./tasks";
 export type { TaskAction, TaskPeople, TaskReach } from "./tasks";
+export {
+  canGiveIdentity,
+  IDENTITY_DOCUMENTS,
+  identityGrants,
+  identityWay,
+  mayBeGivenIdentity,
+} from "./identity-documents";
 export { STATUS_MACHINES } from "./statuses";
 export type { ActorPrincipal, StatusMachine } from "./statuses";
 export { resolveClientEntitlements, weddingRequestTypes } from "./entitlements";

@@ -64,7 +64,7 @@ describe("notification topics", () => {
     expect(isLockedOn(undefined, "email")).toBe(false);
   });
 
-  it("pushes what waits on a person, never account messages, reports or alerts", () => {
+  it("pushes what waits on a person, and an identity document that was opened, never other alerts or reports", () => {
     const pushed = NOTIFICATION_TOPICS.filter((topic) => topic.channels.includes("push"));
     expect(pushed.map((topic) => topic.key)).toEqual([
       "plan",
@@ -75,6 +75,7 @@ describe("notification topics", () => {
       "enquiries",
       "weddings",
       "guests",
+      "identity_documents",
       "tasks",
       "leads",
     ]);

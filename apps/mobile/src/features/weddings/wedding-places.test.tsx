@@ -100,6 +100,7 @@ const ON_IT: Partial<MeResponse> = {
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     },
   ],
 };

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { GuestSettings } from "@ampm/core";
+import type { GuestSettingsRequest } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { isoDay, storedDay } from "../../db/stored-times.js";
@@ -7,12 +7,15 @@ import type { Prisma } from "../../generated/prisma/client.js";
 
 type Tx = Prisma.TransactionClient;
 
+/** What one wedding has set; whether AMPM can keep identity documents at all is not a wedding's. */
+export type StoredGuestSettings = GuestSettingsRequest;
+
 /** Queries on `wedding_guest_settings`, one row for each wedding that has set anything. */
 @Injectable()
 export class GuestSettingsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async find(projectId: string, tx: Tx = this.prisma): Promise<GuestSettings | null> {
+  async find(projectId: string, tx: Tx = this.prisma): Promise<StoredGuestSettings | null> {
     const row = await tx.weddingGuestSettings.findUnique({
       where: { projectId },
       select: {
@@ -21,6 +24,7 @@ export class GuestSettingsRepository {
         rsvpHours: true,
         asksTravel: true,
         asksRooms: true,
+        asksIdentity: true,
         shownToFamilyAt: true,
       },
     });
@@ -38,10 +42,15 @@ export class GuestSettingsRepository {
     return (await this.find(projectId))?.isShownToFamily ?? false;
   }
 
+  /** Whether its guests are asked for an identity document (AC-10.9). */
+  async asksIdentity(projectId: string): Promise<boolean> {
+    return (await this.find(projectId))?.asksIdentity ?? false;
+  }
+
   /** Writes all of it, and answers the row's id. What the family sees keeps the day it began. */
   async write(
     projectId: string,
-    { replyBy, isShownToFamily, ...rest }: GuestSettings,
+    { replyBy, isShownToFamily, ...rest }: StoredGuestSettings,
     actorId: string,
     tx: Tx,
   ): Promise<string> {

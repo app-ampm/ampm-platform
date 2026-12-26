@@ -86,6 +86,16 @@ class Routes {
   @RequirePermission("budget.invoices_received_vendors_hotels.read", { acrossProjects: true })
   listBillsUnnarrowed(): void {}
 
+  // §5.10: Hospitality reads one "check-in only", and the handler finds out who is checking in (D-392).
+  @RequirePermission("guests.identity_documents.read", {
+    projectParam: "projectId",
+    checks: ["check_in", "break_glass"],
+  })
+  readIdentity(): void {}
+
+  @RequirePermission("guests.identity_documents.read", { projectParam: "projectId" })
+  readIdentityUnchecked(): void {}
+
   open(): void {}
 }
 
@@ -96,6 +106,7 @@ function membership(projectId: string): Membership {
     clientSide: null,
     canViewFinance: false,
     canApprove: false,
+    canReadIdentity: false,
   };
 }
 
@@ -313,5 +324,22 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["HT"], []), "readBudget").access?.scope).toBe("all");
     expect(run(staff(["VC"]), "readBudget").access?.scope).toBe("assigned");
     expect(run(staff(["VC"], []), "readBudget").status).toBe(404);
+  });
+
+  it("§5.10, D-392: passes a grant that needs a moment only where the route finds that moment out", () => {
+    for (const role of ["SA", "HL"] as const) {
+      expect(run(staff([role]), "readIdentity").allowed, role).toBe(true);
+      expect(run(staff([role]), "readIdentityUnchecked").status, role).toBe(404);
+    }
+    expect(run(staff(["HL"], []), "readIdentity").status).toBe(404);
+    expect(run(staff(["PM"]), "readIdentity").status).toBe(404);
+  });
+
+  it("§5.10, P-5: passes one of the RSVP team on the wedding they were let on, and no other", () => {
+    const memberships = [{ ...membership(MEMBER), canReadIdentity: true }, membership(OTHER)];
+    const given: StaffPrincipal = { ...staff(["RG"], []), memberships };
+    expect(run(given, "readIdentityUnchecked").allowed).toBe(true);
+    expect(run(given, "readIdentityUnchecked", OTHER).status).toBe(404);
+    expect(run(staff(["RG"]), "readIdentity").status).toBe(404);
   });
 });

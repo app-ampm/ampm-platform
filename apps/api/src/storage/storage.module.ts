@@ -6,14 +6,16 @@ import { AV_SCANNER, StubAvScanner, type AvScanner } from "./av-scanner.js";
 import { ClamAvScanner } from "./clamav-scanner.js";
 import { IMAGE_PROCESSOR, SharpImageProcessor } from "./image.processor.js";
 import { LocalStorageAdapter } from "./local.adapter.js";
-import { STORAGE_ADAPTER, type StorageAdapter } from "./storage.types.js";
+import { SealedStorageAdapter } from "./sealed.adapter.js";
+import { RESTRICTED_STORE, STORAGE_ADAPTER, type StorageAdapter } from "./storage.types.js";
 
 /**
  * One storage adapter per provider behind one port (api.md); the environment picks it. `local` is the
  * dev/staging filesystem store (refused in production by env.ts); the S3 bucket + CDN arrives in feature
  * 6.4. Global so any module (media, documents) injects STORAGE_ADAPTER without importing. The antivirus
  * scanner every upload path shares is chosen here too, by AV_PROVIDER, and so is the image processor
- * (sharp), whose one queue media derivatives and document images share (D-187).
+ * (sharp), whose one queue media derivatives and document images share (D-187). The restricted store of identity
+ * documents is apart from all of it, sealed under a key of its own, and absent where it is not set up (D-392).
  */
 @Global()
 @Module({
@@ -26,6 +28,20 @@ import { STORAGE_ADAPTER, type StorageAdapter } from "./storage.types.js";
           return new LocalStorageAdapter(env.STORAGE_LOCAL_DIR, env.MEDIA_SIGNING_SECRET ?? "");
         throw new Error("the S3 storage adapter is wired in feature 6.4");
       },
+    },
+    {
+      provide: RESTRICTED_STORE,
+      inject: [ENV],
+      useFactory: ({
+        RESTRICTED_STORE_DIR: dir,
+        RESTRICTED_STORE_KEY: key,
+      }: Env): StorageAdapter | null =>
+        dir && key
+          ? new SealedStorageAdapter(
+              new LocalStorageAdapter(dir, "", true),
+              Buffer.from(key, "base64"),
+            )
+          : null,
     },
     {
       provide: AV_SCANNER,
@@ -44,6 +60,6 @@ import { STORAGE_ADAPTER, type StorageAdapter } from "./storage.types.js";
     },
     { provide: IMAGE_PROCESSOR, useClass: SharpImageProcessor },
   ],
-  exports: [STORAGE_ADAPTER, AV_SCANNER, IMAGE_PROCESSOR],
+  exports: [STORAGE_ADAPTER, RESTRICTED_STORE, AV_SCANNER, IMAGE_PROCESSOR],
 })
 export class StorageModule {}

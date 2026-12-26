@@ -26,3 +26,9 @@ export interface StorageAdapter {
 }
 
 export const STORAGE_ADAPTER = Symbol("STORAGE_ADAPTER");
+
+/**
+ * The restricted store (security.md; D-392), a `StorageAdapter` for identity documents alone, or null where it is not
+ * set up. Nothing falls back to the ordinary store.
+ */
+export const RESTRICTED_STORE = Symbol("RESTRICTED_STORE");

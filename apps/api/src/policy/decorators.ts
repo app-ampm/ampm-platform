@@ -1,5 +1,5 @@
 import { createParamDecorator, type ExecutionContext, SetMetadata } from "@nestjs/common";
-import type { FieldGroup, Subject } from "@ampm/policy";
+import type { Check, FieldGroup, Subject } from "@ampm/policy";
 
 import { type Access, requestContext } from "../common/request-context.js";
 import type { AuditAction } from "../generated/prisma/client.js";
@@ -49,6 +49,12 @@ export interface PermissionRequirement {
    * others, or puts them on the wedding it creates.
    */
   readonly acrossProjects?: boolean | undefined;
+  /**
+   * Moments the handler finds out for itself before it answers (a guest who is checking in, the Super Admin's own
+   * way): a grant that needs one of them passes here. Declare one only when the handler then decides with what it
+   * found (`identityWay`), since the guard has not seen it.
+   */
+  readonly checks?: readonly Check[] | undefined;
 }
 
 /**

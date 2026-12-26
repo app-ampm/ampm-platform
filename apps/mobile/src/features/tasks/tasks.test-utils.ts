@@ -36,6 +36,7 @@ export const onBothWeddings = (me: MeResponse = priyasMe()): MeResponse => ({
     clientSide: null,
     canViewFinance: false,
     canApprove: false,
+    canReadIdentity: false,
   })),
 });
 

@@ -82,6 +82,7 @@ describe("toClientWeddingDetail (CP-21)", () => {
     name,
     isLead,
     roleKeys,
+    canReadIdentity: false,
     roleNames: roleKeys.map((key) => `The ${key} role`),
   });
 

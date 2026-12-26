@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { errors, type WeddingTeam, type WeddingTeamOptionList } from "@ampm/core";
+import { mayBeGivenIdentity, roleFromKey } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -9,10 +10,14 @@ import { staffId, type Principal } from "../../policy/principal.types.js";
 import { LEAD_KEY } from "./wedding-checks.service.js";
 import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingProjectsRepository, type WeddingRow } from "./wedding-projects.repository.js";
-import { WeddingTeamRepository } from "./wedding-team.repository.js";
+import { WeddingTeamRepository, type TeamMemberRow } from "./wedding-team.repository.js";
 
 /** Whoever may open a wedding may be put on one. */
 const OPEN_KEY = "projects.wedding_projects.read";
+
+/** Whether their role opens identity documents once they are let. */
+const mayBeGiven = ({ roleKeys }: TeamMemberRow): boolean =>
+  mayBeGivenIdentity(roleKeys.flatMap((key) => roleFromKey(key) ?? []));
 
 /**
  * AMPM's people on a wedding (TW-33, D-309). A role that works on its own weddings only reaches one by
@@ -110,6 +115,33 @@ export class WeddingTeamService {
     return this.view(projectId);
   }
 
+  /** Lets one of the team open the guests' identity documents on this wedding, or no longer (P-5, D-392). */
+  async letOpenIdentity(
+    principal: Principal,
+    access: Access,
+    { projectId, userId }: { readonly projectId: string; readonly userId: string },
+    isAllowed: boolean,
+  ): Promise<WeddingTeam> {
+    await this.require(principal, access, projectId);
+    const member = (await this.team.members(projectId)).find(({ id }) => id === userId);
+    if (!member) throw errors.notFound();
+    if (isAllowed && !mayBeGiven(member)) {
+      throw errors.conflict(`${member.name}’s role doesn’t work with identity documents`);
+    }
+    if (member.canReadIdentity === isAllowed) return this.view(projectId);
+    await this.prisma.$transaction(async (tx) => {
+      const next = { canReadIdentity: isAllowed, actorId: staffId(principal) };
+      if (!(await this.team.letReadIdentity(member.membershipId, next, tx))) {
+        throw errors.conflict("This team changed meanwhile; reload it");
+      }
+      const of = { entityType: "project_member", entityId: member.membershipId, projectId };
+      const before = { userId, canReadIdentity: !isAllowed };
+      const after = { userId, canReadIdentity: isAllowed };
+      await this.audit.record({ action: "update", ...of, before, after }, tx);
+    });
+    return this.view(projectId);
+  }
+
   private async view(projectId: string): Promise<WeddingTeam> {
     const members = await this.team.members(projectId);
     const ids = members.map(({ id }) => id);
@@ -120,13 +152,15 @@ export class WeddingTeamService {
     const canLead = new Set(leads.map(({ id }) => id));
     const seesEvery = new Set(everywhere.map(({ id }) => id));
     return {
-      items: members.map(({ id, name, isLead, roleNames }) => ({
-        userId: id,
-        name,
-        isLead,
-        roleNames: [...roleNames],
-        canLead: canLead.has(id),
-        seesEveryWedding: seesEvery.has(id),
+      items: members.map((member) => ({
+        userId: member.id,
+        name: member.name,
+        isLead: member.isLead,
+        roleNames: [...member.roleNames],
+        canLead: canLead.has(member.id),
+        seesEveryWedding: seesEvery.has(member.id),
+        mayBeGivenIdentity: mayBeGiven(member),
+        readsIdentity: mayBeGiven(member) && member.canReadIdentity,
       })),
     };
   }

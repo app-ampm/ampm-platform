@@ -15,7 +15,8 @@ interface GuestEvent {
     | "guest_support_request"
     | "invitation_batch"
     | "invitation_recipient"
-    | "guest_call";
+    | "guest_call"
+    | "identity_document";
   readonly entityId: string;
   readonly projectId: string;
   /** Which fields, how many people, or whose rows: never what was written. */
@@ -24,7 +25,8 @@ interface GuestEvent {
 
 /**
  * The history of the guest list (permission-matrix §9). It names the fields that changed and never their values, so
- * no guest's name, number or allergy outlives them there when their data is taken off (Q8, slice 7c).
+ * no guest's name, number or allergy outlives them there when their data is taken off (Q8, slice 7c). An identity
+ * document's opening also says why it was opened (D-392).
  */
 @Injectable()
 export class GuestAudit {

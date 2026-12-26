@@ -61,6 +61,17 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     feature: GUESTS_FEATURE,
   },
   {
+    key: "identity_documents",
+    audiences: ["staff"],
+    label: "Identity documents",
+    description:
+      "When somebody opens a guest’s identity document. Only the Super Admin is told, each time.",
+    eventTypes: ["identity.opened"],
+    channels: ["in_app", "push"],
+    mandatory: true,
+    feature: GUESTS_FEATURE,
+  },
+  {
     key: "tasks",
     audiences: ["staff"],
     label: "Tasks",

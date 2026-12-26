@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 
 import {
   useAddToWeddingTeam,
+  useLetOpenIdentity,
   useMe,
   useRemoveFromWeddingTeam,
   useUpdateWedding,
@@ -116,6 +117,35 @@ function HandOver({ wedding, member, onClose }: MemberProps) {
   );
 }
 
+/** Lets them open the guests' identity documents on this wedding, or no longer (P-5, D-392). */
+function LetOpenIdentity({ wedding, member, onClose }: MemberProps) {
+  const allow = useLetOpenIdentity(wedding.id);
+  const change = useSheetChange(onClose);
+  const isAllowed = !member.readsIdentity;
+  return (
+    <ChangeStep
+      label={
+        isAllowed ? "Let them open identity documents" : "Stop them opening identity documents"
+      }
+      what={
+        isAllowed
+          ? "Guests’ passports and voter IDs, on this wedding only. We tell every Super Admin each time one is opened."
+          : "They open guests’ passports and voter IDs on this wedding. That ends at once."
+      }
+      isLoading={allow.isPending}
+      onPress={() =>
+        change(allow, { userId: member.userId, isAllowed }, () => ({
+          title: isAllowed
+            ? `${member.name} can open identity documents`
+            : `${member.name} can’t open identity documents any more`,
+          tone: "success",
+        }))
+      }
+      testID="team-identity"
+    />
+  );
+}
+
 /** Taking yourself off closes the page you are on, unless you see every wedding. */
 function TakeOff({ wedding, member, onClose }: MemberProps) {
   const router = useRouter();
@@ -149,7 +179,8 @@ export interface TeamMemberSheetProps extends SheetTarget {
 
 /**
  * What can be changed about one of the team (Admin-Members' "Change"): give them the wedding to run, or
- * take them off it. Never opened for whoever runs it: that is changed by giving it to someone else.
+ * take them off it, or let them open identity documents. Whoever runs it has only the last: the rest is changed by
+ * giving it to someone else.
  *
  *   <TeamMemberSheet wedding={wedding} member={member} onClose={close} />
  */
@@ -161,10 +192,15 @@ export function TeamMemberSheet({ wedding, member, onClose }: TeamMemberSheetPro
       {shown ? (
         <Stack gap={5}>
           <Text weight="bold">{teamRoles(shown)}</Text>
-          {team.canHandOver && shown.canLead ? (
+          {team.canLetIdentity && shown.mayBeGivenIdentity ? (
+            <LetOpenIdentity wedding={wedding} member={shown} onClose={onClose} />
+          ) : null}
+          {team.canHandOver && shown.canLead && !shown.isLead ? (
             <HandOver wedding={wedding} member={shown} onClose={onClose} />
           ) : null}
-          {team.canRemove ? <TakeOff wedding={wedding} member={shown} onClose={onClose} /> : null}
+          {team.canRemove && !shown.isLead ? (
+            <TakeOff wedding={wedding} member={shown} onClose={onClose} />
+          ) : null}
         </Stack>
       ) : null}
     </Sheet>

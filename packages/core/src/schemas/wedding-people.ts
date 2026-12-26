@@ -27,6 +27,10 @@ export const weddingTeamMember = z.object({
   canLead: z.boolean(),
   /** Their role opens every wedding, so taking them off the team does not close this one to them. */
   seesEveryWedding: z.boolean(),
+  /** Their role opens a guest's identity documents once the Super Admin lets them on this wedding (P-5, D-392). */
+  mayBeGivenIdentity: z.boolean(),
+  /** And they were let. */
+  readsIdentity: z.boolean(),
 });
 export type WeddingTeamMember = z.infer<typeof weddingTeamMember>;
 
@@ -42,6 +46,10 @@ export type WeddingTeamOptionList = z.infer<typeof weddingTeamOptionList>;
 
 export const weddingTeamAddRequest = z.object({ userId: uuid }).strict();
 export type WeddingTeamAddRequest = z.infer<typeof weddingTeamAddRequest>;
+
+/** Lets one of them open the guests' identity documents, or no longer. */
+export const weddingTeamIdentityRequest = z.object({ isAllowed: z.boolean() }).strict();
+export type WeddingTeamIdentityRequest = z.infer<typeof weddingTeamIdentityRequest>;
 
 /** One of the two who sign in for the family. */
 export const weddingRepresentative = z.object({

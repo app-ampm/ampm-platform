@@ -64,6 +64,9 @@ export function documentOwnerLabel(ownerType: string): string {
   return known.success ? OWNER_LABEL[known.data] : ownerType;
 }
 
+/** The types the list may hold: every one but a guest's identity document, which no list of files names (D-392). */
+export const listedDocumentType = documentType.exclude(["identity"]);
+
 export const documentVisibility = z.enum(["internal", "client", "guest", "public"]);
 export type DocumentVisibility = z.infer<typeof documentVisibility>;
 
@@ -71,7 +74,7 @@ export type DocumentVisibility = z.infer<typeof documentVisibility>;
 export const documentsAdminQuery = cursorQuery
   .extend({
     ownerType: documentOwnerType.optional(),
-    documentType: documentType.optional(),
+    documentType: listedDocumentType.optional(),
     visibility: documentVisibility.optional(),
     q: z.string().trim().min(1).max(100).optional(),
   })
@@ -83,7 +86,7 @@ export const documentAdminView = z
   .object({
     id: uuid,
     title: z.string(),
-    documentType,
+    documentType: listedDocumentType,
     ownerType: z.string(),
     ownerId: uuid,
     mimeType: z.string(),

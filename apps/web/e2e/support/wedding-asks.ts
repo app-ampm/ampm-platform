@@ -17,7 +17,8 @@ export async function askTravel(
   const write = async (body: Record<string, unknown>) => {
     await staffCall(path, settings, { method: "PUT", body });
   };
-  const { data: before } = await staffCall(path, settings);
+  // Whether AMPM can keep identity documents is read with the rest, and never written (D-392).
+  const { canAskIdentity: _readOnly, ...before } = (await staffCall(path, settings)).data;
   await write({ ...before, asksTravel: isAsked, asksRooms: isAsked });
   return () => write(before);
 }

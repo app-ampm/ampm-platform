@@ -127,6 +127,7 @@ export * from "./rsvp-travel"; // how they come, go home and sleep, by their own
 export * from "./rsvp-reply"; // what a household sends once (GR-03, GR-04, GR-06, GR-09, D-365)
 export * from "./guest-invites";
 export * from "./guest-private"; // a guest's allergies and needs, and the team's notes: each read alone (AC-10.7, D-354)
+export * from "./identity-documents"; // and what proves who a guest is, each opening on the record (AC-10.9, D-392)
 export * from "./guest-replies"; // what a household answered, as the team writes it down (AC-10.2, D-359)
 export * from "./guest-settings"; // how a wedding asks its guests, and the groups they are in (D-354)
 export * from "./record-pictures"; // the pictures of what a family is shown version by version

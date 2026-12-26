@@ -32,6 +32,7 @@ const ASSIGNED_PM: StaffPrincipal = {
       clientSide: null,
       canViewFinance: false,
       canApprove: false,
+      canReadIdentity: false,
     },
   ],
 };

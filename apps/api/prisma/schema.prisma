@@ -613,6 +613,8 @@ model ProjectMember {
   clientSide     ClientSide?      @map("client_side")
   canViewFinance Boolean          @default(false) @map("can_view_finance")
   canApprove     Boolean          @default(false) @map("can_approve")
+  /// May open the guests' identity documents, as far as their role goes (P-5, D-392). The Super Admin gives it.
+  canReadIdentity Boolean         @default(false) @map("can_read_identity")
   status         MembershipStatus @default(invited)
   invitedAt      DateTime?        @map("invited_at") @db.Timestamptz(6)
   acceptedAt     DateTime?        @map("accepted_at") @db.Timestamptz(6)
@@ -721,6 +723,7 @@ model WeddingProject {
   roomingLists      RoomingList[]
   householdStays    HouseholdStay[]
   travelSegments    TravelSegment[]
+  identityDocuments IdentityDocument[]
   vehicles          Vehicle[]
   transfers         Transfer[]
   roomBlocks        RoomBlock[]
@@ -3354,6 +3357,8 @@ enum DocumentType {
   guest_list
   reference
   calendar
+  /// A guest's passport or licence, in a store of its own (D-392).
+  identity
 }
 
 enum DocumentVisibility {
@@ -3388,7 +3393,7 @@ model Document {
   previousVersionId String?            @map("previous_version_id") @db.Uuid
   visibility        DocumentVisibility @default(internal)
   // Null only for a file a hotel person sent through the hotel form, which `intake_file_id` then names
-  // (a CHECK, D-197 §1).
+  // (a CHECK, D-197 §1), and for a guest's own identity document (D-392).
   uploadedBy        String?            @map("uploaded_by") @db.Uuid
   intakeFileId      String?            @map("intake_file_id") @db.Uuid
   retentionClass    String?            @map("retention_class") @db.VarChar(255)
@@ -3408,6 +3413,7 @@ model Document {
   vendorAnswers   VendorAssignment[]
   vendorQuotes    VendorQuote[]
   vendorProposals VendorProposal[]
+  identity        IdentityDocument?
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -3416,6 +3422,70 @@ model Document {
   @@index([intakeFileId])
   @@index([deletedAt])
   @@map("documents")
+}
+
+/// Keep in step with core `identityDocumentKind`. An Aadhaar card is never one of them (A-8).
+enum IdentityDocumentKind {
+  passport
+  voter_id
+  driving_licence
+  other
+
+  @@map("identity_document_kind")
+}
+
+enum IdentityDocumentPurpose {
+  hotel_checkin
+  visa
+  travel
+
+  @@map("identity_document_purpose")
+}
+
+/// What proves who a guest is (data-model.md §16, AC-10.9, D-392). RESTRICTED-IDENTITY, the whole table: whoever may
+/// open one is said in `packages/policy` (`identityWay`), and each opening is a `restricted_read` event and an alert.
+/// Its file is a `documents` row of type `identity`, whose bytes are in the restricted store alone.
+model IdentityDocument {
+  id             String                  @id @default(uuid(7)) @db.Uuid
+  projectId      String                  @map("project_id") @db.Uuid
+  guestId        String                  @map("guest_id") @db.Uuid
+  kind           IdentityDocumentKind    @map("document_type")
+  /// What it is, of a kind AMPM has no name for.
+  otherName      String?                 @map("other_name") @db.VarChar(60)
+  /// The last four characters of its number; the number itself is never kept.
+  reference      String                  @map("masked_reference") @db.VarChar(4)
+  issuingCountry String?                 @map("issuing_country") @db.VarChar(60)
+  expiresOn      DateTime?               @map("expiry_date") @db.Date
+  /// Null until its file has come, and again once that was deleted.
+  fileDocumentId String?                 @unique @map("file_document_id") @db.Uuid
+  purpose        IdentityDocumentPurpose @default(hotel_checkin)
+  consentAt      DateTime                @map("consent_at") @db.Timestamptz(6)
+  /// The words the guest agreed to; null where the team wrote their yes down.
+  consentNotice  String?                 @map("consent_notice") @db.VarChar(64)
+  /// When its file came; null while it is only said to be on its way.
+  receivedAt     DateTime?               @map("received_at") @db.Timestamptz(6)
+  /// Whoever of the team took it; null when the guest sent it.
+  collectedBy    String?                 @map("collected_by") @db.Uuid
+  /// From this day the retention job may propose to delete it. Nothing goes by itself (Q17).
+  retentionUntil DateTime?               @map("retention_until") @db.Date
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  guest   Guest          @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  file    Document?      @relation(fields: [fileDocumentId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270217000000): four letters or numbers of its number, a name only for another kind, no file before it
+  // came; and one kept and one on its way for each guest (partial uniques).
+  @@index([guestId, projectId])
+  @@index([projectId])
+  @@index([retentionUntil])
+  @@index([deletedAt])
+  @@map("identity_documents")
 }
 
 /// A minted, expiring access link to a document (data-model.md §16). One row per download request; the
@@ -5118,6 +5188,7 @@ model Guest {
   travels    TravelSegmentGuest[]
   rides      TransferPassenger[]
   messages   InvitationRecipient[]
+  identity   IdentityDocument[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
   // for each household (partial unique), and the list's own order (partial index).
@@ -5496,6 +5567,8 @@ model WeddingGuestSettings {
   rsvpHours                 String?    @map("rsvp_hours") @db.VarChar(255)
   asksTravel                Boolean    @default(false) @map("asks_travel")
   asksRooms                 Boolean    @default(false) @map("asks_rooms")
+  /// Guests are asked for an identity document (AC-10.9, D-392). The Super Admin alone turns it on.
+  asksIdentity              Boolean    @default(false) @map("asks_identity")
   /// The reminder that goes out by itself (D-375), and the one for homes that read Hindi; none goes while it is null.
   reminderInvitationId      String?    @map("reminder_invitation_id") @db.Uuid
   reminderHindiInvitationId String?    @map("reminder_hindi_invitation_id") @db.Uuid

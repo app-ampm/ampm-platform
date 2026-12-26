@@ -200,6 +200,14 @@ export class RoomingRepository {
     });
   }
 
+  /** The nights each of these people sleeps in a room given to them, one row for each room. */
+  nightsOf(projectId: string, guestIds: readonly string[]) {
+    return this.prisma.roomAllocationOccupant.findMany({
+      where: { projectId, deletedAt: null, guestId: { in: [...guestIds] }, room: ON_BOARD },
+      select: { guestId: true, room: { select: { checkInDate: true, checkOutDate: true } } },
+    });
+  }
+
   /** How many rooms each of the team gave out, for whoever looks again at a large change (D-327). */
   async standing(
     projectId: string,

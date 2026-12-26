@@ -60,6 +60,9 @@ x-prod-env: &prod-env
   STORAGE_PROVIDER: local
   STORAGE_LOCAL_DIR: /data/storage
   STORAGE_LOCAL_PERSISTENT: "true"
+  # Guests' identity documents (D-392), NOT set up: no wedding can ask for one until production-setup.md, "Identity
+  # documents", is done. Then: this folder, mounted from ampm-prod-restricted, and RESTRICTED_STORE_KEY in app.env.
+  # RESTRICTED_STORE_DIR: /data/restricted
   # Every upload is scanned by clamd (the base file's clamav service, AC-20.3) before it is stored, and
   # production refuses the stub scanner: redeploy-prod.sh stops early when compose.box.yml lacks these.
   AV_PROVIDER: clamav

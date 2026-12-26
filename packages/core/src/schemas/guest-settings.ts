@@ -18,6 +18,10 @@ export const guestSettings = z
     rsvpHours: z.string().nullable(),
     asksTravel: z.boolean(),
     asksRooms: z.boolean(),
+    /** Guests are asked for an identity document (AC-10.9). Only the Super Admin turns it on. */
+    asksIdentity: z.boolean(),
+    /** Whether AMPM can keep one: its store for them is set up (D-392). */
+    canAskIdentity: z.boolean(),
     /** The family reads how many come and what each household said (CP-31, D-377). */
     isShownToFamily: z.boolean(),
   })
@@ -32,6 +36,7 @@ export const guestSettingsRequest = z
     rsvpHours: optionalText(255),
     asksTravel: z.boolean(),
     asksRooms: z.boolean(),
+    asksIdentity: z.boolean(),
     isShownToFamily: z.boolean(),
   })
   .strict();

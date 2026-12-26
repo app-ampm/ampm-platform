@@ -19,6 +19,7 @@ const membership: Membership = {
   clientSide: null,
   canViewFinance: false,
   canApprove: false,
+  canReadIdentity: false,
 };
 
 function staff(roles: StaffRole[]): StaffPrincipal {

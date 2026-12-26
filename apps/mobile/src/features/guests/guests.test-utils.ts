@@ -5,6 +5,7 @@ import type {
   GuestHeadcount,
   GuestInvited,
   GuestListItem,
+  GuestSettings,
   Household,
   HouseholdOptions,
   MeResponse,
@@ -253,6 +254,18 @@ const ONE_HOUSEHOLD: Readonly<Record<string, Route>> = {
   [`${WEDDING}/guests/${MEERA_ID}/notes`]: () => ok({ internalNotes: null }),
 };
 
+/** How the wedding asks, as somebody set it. */
+export const GUEST_SETTINGS: GuestSettings = {
+  replyBy: "2027-01-10",
+  rsvpPhone: "+911234567090",
+  rsvpHours: "10 am to 7 pm",
+  asksTravel: true,
+  asksRooms: false,
+  asksIdentity: false,
+  canAskIdentity: false,
+  isShownToFamily: false,
+};
+
 /** What the list, its counts and a wedding's own answers are. */
 const THE_LIST: Readonly<Record<string, Route>> = {
   [GUESTS]: () => ok({ items: [rohanListed, lataListed], nextCursor: null }),
@@ -277,15 +290,7 @@ const THE_LIST: Readonly<Record<string, Route>> = {
         },
       ],
     }),
-  [`${WEDDING}/guest-settings`]: () =>
-    ok({
-      replyBy: "2027-01-10",
-      rsvpPhone: "+911234567090",
-      rsvpHours: "10 am to 7 pm",
-      asksTravel: true,
-      asksRooms: false,
-      isShownToFamily: false,
-    }),
+  [`${WEDDING}/guest-settings`]: () => ok(GUEST_SETTINGS),
 };
 
 /** The API for the guest screens, where no wedding is closing; `routes` replaces or adds a path's answer. */

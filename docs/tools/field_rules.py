@@ -68,6 +68,8 @@ TABLES["project_members"] = T(
     project_role=F(automation="Drives project-scoped permissions; change audited"),
     can_view_finance=F(automation="Gates the client finance serialisers (P-2)"),
     can_approve=F(automation="Gates approval decisions and vendor selections"),
+    can_read_identity=F(editor="SA", visibility="INTERNAL", validation="only for a role that opens identity documents once it is let: RG (P-5)",
+                        automation="Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392)"),
     status=F(automation="removed revokes access at once, and ends a representative's sign-in unless it is the client's own "
                         "or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)"),
 )
@@ -1264,6 +1266,8 @@ TABLES["wedding_guest_settings"] = T(
     rsvp_phone=F(validation="E.164 format, default +91"),
     asks_travel=F(automation="Shows the guest the travel page"),
     asks_rooms=F(automation="Asks the guest about a room"),
+    asks_identity=F(editor="SA; RG (a) and PM (a) may only turn it off", validation="only where the restricted store is set up (D-392)",
+                    automation="Lets a guest's identity document be taken (AC-10.9)"),
     shown_to_family_at=F(automation="Set the first time the team shows the family who is coming; the family reads its guests only while it is set (D-377)"),
     reminder_invitation_id=F(editor="RG (a); SA", validation="A reminder the family agreed to; empty while no reminder goes by itself (D-375)", automation="Sent to the homes that have not answered, on the days of configuration guests.reminders"),
     reminder_hindi_invitation_id=F(editor="RG (a); SA", validation="Only beside a reminder for everybody"),
@@ -1571,13 +1575,16 @@ TABLES["media_assets"] = T(
 )
 TABLES["identity_documents"] = T(
     "Guest operations (conditional)", "RG (a) with explicit grant; GU for the own document; SA break-glass", table_class="RESTRICTED-IDENTITY",
-    required=["guest_id", "project_id", "document_type", "masked_reference", "file_document_id", "purpose", "consent_at", "retention_until"],
+    required=["guest_id", "project_id", "document_type", "masked_reference", "purpose", "consent_at"],
     assumptions="A-8 (Q8), P-5 (Q8), GP-41",
     document_type=F(validation="passport, voter_id, driving_licence or other; aadhaar is rejected (A-8)"),
+    other_name=F(required="When document_type is other", validation="up to 60 characters; never an Aadhaar card, however it is spelt"),
     masked_reference=F(validation="last 4 characters only; the full number is never stored"),
-    file_document_id=F(automation="Restricted bucket; every read audited"),
+    file_document_id=F(editor=SYS, automation="Sealed in the restricted store; every read audited and told to the Super Admins"),
+    consent_notice=F(editor=SYS, required="When the guest sent it"),
+    received_at=F(editor=SYS, automation="Set when its file has come; the one kept before is taken out of reach"),
     consent_at=F(editor=SYS, required="At creation"),
-    retention_until=F(editor="SYS: checkout plus 30 days", required="System", automation="Deletion job removes the file and nulls the reference"),
+    retention_until=F(editor="SYS: checkout plus 30 days", required="System, when its file comes", automation="From this day its deletion may be proposed; a Super Admin approves it (Q17)"),
     expiry_date=F(validation="date; not in the past at collection"),
 )
 TABLES["document_access_links"] = T(
