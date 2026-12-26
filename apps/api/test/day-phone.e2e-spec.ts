@@ -82,6 +82,13 @@ describe("the weddings a phone keeps (e2e)", () => {
     expect(new Date(signInEndsAt ?? 0).getTime()).toBeGreaterThan(Date.now());
   });
 
+  it("is in no phone's or browser's own cache, and neither is any answer whose route says nothing (D-418)", async () => {
+    for (const path of [LIST, "/me", "/projects-admin/weddings"]) {
+      const { headers } = await day.suite.call(PM, "get", path);
+      expect(headers["cache-control"], path).toBe("no-store");
+    }
+  });
+
   it("is each side's own to ask, and nobody's while the wedding day is switched off", async () => {
     const projectId = await wedding("Sides", 1);
     const { subject } = await day.suite.family("sides", projectId);

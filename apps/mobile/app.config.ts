@@ -1,5 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
-import { withInfoPlist } from "expo/config-plugins";
+import { withAppDelegate, withInfoPlist } from "expo/config-plugins";
 
 /**
  * Build variants of the one store app (D-152). app.json describes the store app itself, whose id
@@ -81,9 +81,33 @@ function withStandardEncryption(config: ExpoConfig): ExpoConfig {
   return { ...config, ios: { ...config.ios, infoPlist } };
 }
 
+/** Where the app's own work starts in Expo's AppDelegate.swift. */
+const IOS_START = "    let delegate = ReactNativeDelegate()\n";
+const NO_WEB_CACHE = `    // Answers are kept in the encrypted file of the wedding day alone (D-412, D-418).
+    URLCache.shared.removeAllCachedResponses()
+    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
+`;
+
+/**
+ * iOS keeps the answers of the API in a plain file of its own unless it is told not to. It is turned off before
+ * anything is asked for, and what an earlier build left in it goes (D-418). Android's networking has no such file.
+ */
+function withoutWebCache(config: Partial<ExpoConfig>): Partial<ExpoConfig> {
+  const named = { ...config, name: config.name ?? "AMPM", slug: config.slug ?? "ampm" };
+  return withAppDelegate(named, (ios) => {
+    const { contents } = ios.modResults;
+    if (contents.includes(NO_WEB_CACHE)) return ios;
+    if (!contents.includes(IOS_START)) {
+      throw new Error("Expo's AppDelegate.swift starts in another way: move the web cache's lines");
+    }
+    ios.modResults.contents = contents.replace(IOS_START, `${NO_WEB_CACHE}${IOS_START}`);
+    return ios;
+  });
+}
+
 export default ({ config: appJson }: ConfigContext): ExpoConfig => {
   const variant = readVariant(process.env.APP_VARIANT);
-  const config = withPush(appJson, variant);
+  const config = withoutWebCache(withPush(appJson, variant));
   const name = config.name ?? "AMPM";
   const slug = config.slug ?? "ampm";
   if (variant === "production") return withoutUnusedPermissions({ ...config, name, slug });

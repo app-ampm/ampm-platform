@@ -84,6 +84,8 @@ export function configureHttp(app: NestExpressApplication): void {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Frame-Options", "DENY");
+    // A phone's or a browser's own cache is a plain file: no answer is kept there unless its route says so (D-418).
+    res.setHeader("Cache-Control", "no-store");
     next();
   });
   app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
