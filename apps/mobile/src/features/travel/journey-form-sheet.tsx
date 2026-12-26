@@ -1,4 +1,4 @@
-import type { Journey, TravelMode, Traveller } from "@ampm/core";
+import { TRAVEL_MODE_WORDS, type Journey, type TravelMode, type Traveller } from "@ampm/core";
 import {
   Button,
   Checkbox,
@@ -16,16 +16,16 @@ import {
 
 import { standingWords } from "@/features/rooming/rooming.format";
 
-import { MODE_WORDS, WAYS } from "./travel.format";
+import { WAYS } from "./travel.format";
 import { useJourneyForm, type JourneyForm, type JourneyFormTarget } from "./use-journey-form";
 
 const NUMBER_MAX = 20;
 const PLACE_MAX = 80;
 const NOTES_MAX = 500;
 const TWO = { base: 1, md: 2, lg: 2, xl: 2 } as const;
-const MODES = (Object.keys(MODE_WORDS) as TravelMode[]).map((value) => ({
+const MODES = (Object.keys(TRAVEL_MODE_WORDS) as TravelMode[]).map((value) => ({
   value,
-  label: MODE_WORDS[value],
+  label: TRAVEL_MODE_WORDS[value],
 }));
 
 interface FieldsProps {

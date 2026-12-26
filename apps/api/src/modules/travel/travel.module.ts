@@ -5,10 +5,12 @@ import { PolicyModule } from "../../policy/policy.module.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { GuestsModule } from "../guests/guests.module.js";
 import { CarsWrite } from "./cars/cars-write.js";
 import { CarsController } from "./cars/cars.controller.js";
 import { CarsRepository } from "./cars/cars.repository.js";
 import { Cars } from "./cars/cars.service.js";
+import { DriversSheets } from "./cars/drivers-sheet.service.js";
 import { RideChangesRepository } from "./cars/ride-changes.repository.js";
 import { RideChanges } from "./cars/ride-changes.service.js";
 import { RideNotices } from "./cars/ride-notices.js";
@@ -28,7 +30,7 @@ import { TravelService } from "./travel.service.js";
  * touches, and a household's own page, which says how it travels (D-387).
  */
 @Module({
-  imports: [PolicyModule, ConfigModule, NotificationModule, ProjectsModule],
+  imports: [PolicyModule, ConfigModule, NotificationModule, ProjectsModule, GuestsModule],
   controllers: [TravelController, CarsController],
   providers: [
     GuestsFeatureGuard,
@@ -42,6 +44,7 @@ import { TravelService } from "./travel.service.js";
     CarsWrite,
     Cars,
     Rides,
+    DriversSheets,
     RideChangesRepository,
     RideNotices,
     RideChanges,

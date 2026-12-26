@@ -2,7 +2,7 @@ import { useBooksFile } from "@ampm/api-client";
 import { isAppError, type BooksQuery } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import { downloadWorkbook } from "@/features/admin/download-workbook";
+import { downloadBase64 } from "@/features/admin/download-base64";
 
 /** Why a file did not come: in the server's words when there is too much for one, else that it failed. */
 const refusalOf = (error: Error): string =>
@@ -24,7 +24,7 @@ export function useKeepBooks() {
     if (file.isPending) return;
     file.mutate(days, {
       onSuccess: ({ fileName, workbook, rowCount }) => {
-        downloadWorkbook(fileName, workbook);
+        downloadBase64(fileName, workbook, "excel");
         const rows = `${rowCount} ${rowCount === 1 ? "row" : "rows"}`;
         toast.show({ title: `Downloaded ${rows}`, tone: "success" });
       },

@@ -153,15 +153,7 @@ export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
 export { clientRequestTitle } from "./client-request-title";
 export { TASK_WHENS, taskWeekEnds, taskWhen } from "./task-days";
 export type { TaskWhen } from "./task-days";
-export {
-  CLOCK_TIME,
-  endsAfter,
-  endsNextDay,
-  intoFunction,
-  readTime,
-  spokenSpan,
-  spokenTime,
-} from "./clock-times";
+export * from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";
 export { csvCell, csvText } from "./csv";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";

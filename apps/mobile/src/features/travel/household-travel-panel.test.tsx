@@ -1,5 +1,8 @@
+import type { WeddingCars } from "@ampm/core";
+
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { carsFixture } from "../cars/cars.test-utils";
 import { renderWithApi, TODAY, WEDDING_ID, written } from "../guests/guests.test-utils";
 import { teamMe } from "../rooming/rooming.test-utils";
 import { HouseholdTravelPanel } from "./household-travel-panel";
@@ -18,8 +21,8 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
 }));
 
-async function show(home = homeFixture(), canWrite = true) {
-  const api = travelApi(teamMe("RG"), { homes: { [RAOS.id]: home } });
+async function show(home = homeFixture(), canWrite = true, cars?: WeddingCars) {
+  const api = travelApi(teamMe("RG"), { homes: { [RAOS.id]: home }, ...(cars && { cars }) });
   const household = { ...RAOS, projectId: WEDDING_ID };
   await renderWithApi(
     <HouseholdTravelPanel household={household} canWrite={canWrite} />,
@@ -40,7 +43,9 @@ describe("how a household travels (TW-51, D-386)", () => {
     expect(await panel.findByText("Coming, 6E 2131 from Mumbai")).toBeOnTheScreen();
     expect(panel.getByText("Friday 12 February, 10:40")).toBeOnTheScreen();
     expect(panel.getByText("Going home, 6E 2132 to Mumbai")).toBeOnTheScreen();
-    expect(panel.getByText("Anil Rao, Sunita Rao. Take them with a car")).toBeOnTheScreen();
+    expect(
+      await panel.findByText("Anil Rao, Sunita Rao. Take them with a car. No car yet"),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId(`journey-edit-${RAO_FLIGHT.id}`)).toBeNull();
     expect(screen.queryByTestId("household-travel-add-arrival")).toBeNull();
     await fireEvent.press(screen.getByTestId("household-travel-all"));
@@ -48,6 +53,11 @@ describe("how a household travels (TW-51, D-386)", () => {
       pathname: "/guests/travel",
       params: { wedding: WEDDING_ID },
     });
+  });
+
+  it("names the car that meets them (D-389)", async () => {
+    await show(homeFixture({ journeys: [RAO_FLIGHT] }), true, carsFixture());
+    expect(await screen.findByText(/Van 1, Mahesh/)).toBeOnTheScreen();
   });
 
   it("offers only the ways somebody has not told yet", async () => {

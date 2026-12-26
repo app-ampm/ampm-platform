@@ -1,4 +1,4 @@
-import { dayOfWeek, type Journey, type Trip } from "@ampm/core";
+import { dayOfWeek, journeyName, type Journey, type Trip } from "@ampm/core";
 import { Button, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
@@ -9,7 +9,7 @@ import { useLast } from "@/features/weddings/use-last";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { fieldWords } from "./journey-form";
-import { journeyName, timeWords, WAYS } from "./travel.format";
+import { timeWords, WAYS } from "./travel.format";
 
 interface HomeOnTripProps {
   readonly projectId: string;
@@ -76,14 +76,19 @@ export interface TripSheetProps {
   readonly trip: Trip | null;
   readonly onClose: () => void;
   readonly onChange: ((journey: Journey) => void) | undefined;
+  /** Its cars in one line, where those are read: "Van 3, Suresh". */
+  readonly car?: string | null | undefined;
+  /** Sends a car for them; left out for whoever may only read. */
+  readonly onGive?: ((trip: Trip) => void) | undefined;
 }
 
 /**
- * One flight, train or drive with every household on it (TW-56, D-386).
+ * One flight, train or drive with every household on it, and the cars that meet them (TW-56, D-386).
  *
  *   <TripSheet projectId={projectId} trip={trip} onClose={close} onChange={change} />
  */
-export function TripSheet({ projectId, trip, onClose, onChange }: TripSheetProps) {
+export function TripSheet(props: TripSheetProps) {
+  const { projectId, trip, onClose, onChange, car, onGive } = props;
   const shown = useLast(trip);
   const [first] = shown?.journeys ?? [];
   if (!shown || !first) return null;
@@ -92,10 +97,23 @@ export function TripSheet({ projectId, trip, onClose, onChange }: TripSheetProps
       open={trip !== null}
       onClose={onClose}
       title={first.mode === "road" ? `${WAYS[first.direction].tab} by road` : journeyName(first)}
+      footer={
+        onGive ? (
+          <Button
+            fullWidth
+            variant="secondary"
+            icon="car"
+            onPress={() => onGive(shown)}
+            testID="trip-give"
+          >
+            Give them a car
+          </Button>
+        ) : undefined
+      }
       testID="trip-sheet"
     >
       <Stack gap={3}>
-        <FactRows items={factsOf(first)} />
+        <FactRows items={[...factsOf(first), ...fact("car", "Car", car ?? null)]} />
         <RowList>
           {shown.journeys.map((journey) => (
             <HomeOnTrip key={journey.id} {...{ projectId, journey, onChange }} />

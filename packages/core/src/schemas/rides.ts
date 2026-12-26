@@ -82,6 +82,16 @@ export const carRequest = z
 export type CarRequest = z.infer<typeof carRequest>;
 export type CarInput = z.input<typeof carRequest>;
 
+/** Every ride of one day, for the drivers (D-389). */
+export const driversSheetRequest = z.object({ date: z.iso.date() }).strict();
+export type DriversSheetRequest = z.infer<typeof driversSheetRequest>;
+
+/** A day's sheet as a PDF in base64. */
+export const driversSheetFile = z
+  .object({ fileName: z.string(), pdf: z.string(), rideCount: z.number().int() })
+  .strict();
+export type DriversSheetFile = z.infer<typeof driversSheetFile>;
+
 /** A ride, whole: what is sent is how it then is, and whoever is on it was looked at again. */
 export const rideRequest = z
   .object({

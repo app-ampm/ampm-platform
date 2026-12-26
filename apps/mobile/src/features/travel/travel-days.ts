@@ -1,4 +1,4 @@
-import { tripsOf, type Journey, type TravelDirection, type Trip } from "@ampm/core";
+import { tripsOf, type Journey, type Ride, type TravelDirection, type Trip } from "@ampm/core";
 
 /** One day on which guests travel, with what lands or leaves on it. */
 export interface TravelDay {
@@ -6,9 +6,12 @@ export interface TravelDay {
   readonly trips: Readonly<Record<TravelDirection, readonly Trip[]>>;
 }
 
-/** The days on which somebody travels, the first of them first. */
-export function travelDays(journeys: readonly Journey[]): readonly TravelDay[] {
-  const dates = [...new Set(journeys.map(({ date }) => date))].sort();
+/** The days on which somebody travels or a car goes out, the first of them first: one leaves at night for the next day. */
+export function travelDays(
+  journeys: readonly Journey[],
+  rides: readonly Pick<Ride, "date">[] = [],
+): readonly TravelDay[] {
+  const dates = [...new Set([...journeys, ...rides].map(({ date }) => date))].sort();
   return dates.map((date) => {
     const way = (direction: TravelDirection): readonly Trip[] =>
       tripsOf(journeys.filter((each) => each.date === date && each.direction === direction));

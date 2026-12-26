@@ -38,3 +38,12 @@ describe("tripWith", () => {
     expect(tripWith([TRAIN], RAO_FLIGHT.id)).toBeNull();
   });
 });
+
+it("has a day on which only a car goes out, the evening before a flight at night (D-389)", () => {
+  const night = { ...GOING_HOME, time: "02:10" };
+  const days = travelDays([night], [{ date: "2027-02-14" }, { date: "2027-02-15" }]);
+  expect(days.map(({ date, trips }) => [date, trips.departure.length])).toEqual([
+    ["2027-02-14", 0],
+    ["2027-02-15", 1],
+  ]);
+});

@@ -41,7 +41,7 @@ const show = async (api: WeddingsApi) => {
   return api;
 };
 const FLIGHT =
-  "10:40. 6E2131 from Mumbai. 3 people, 2 households. Pickup for 2. Lata Joshi is not coming";
+  "10:40. 6E2131 from Mumbai. 3 people, 2 households. No car yet. Lata Joshi is not coming";
 const flight = () => screen.findByRole("button", { name: FLIGHT });
 beforeEach(() => {
   setToday(TODAY);

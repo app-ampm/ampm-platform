@@ -2,7 +2,7 @@ import { useTakeRoomingList } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import { downloadWorkbook } from "@/features/admin/download-workbook";
+import { downloadBase64 } from "@/features/admin/download-base64";
 
 /**
  * Save the list of a hotel's rooms as an Excel file, to send it (AC-30.4, D-385). Only the website version can, so
@@ -18,7 +18,7 @@ export function useTakeList(projectId: string) {
     if (file.isPending) return;
     file.mutate(hotelId, {
       onSuccess: ({ fileName, workbook }) => {
-        downloadWorkbook(fileName, workbook);
+        downloadBase64(fileName, workbook, "excel");
         toast.show({ title: "Downloaded. Send it to the hotel.", tone: "success" });
       },
       onError: (error) =>

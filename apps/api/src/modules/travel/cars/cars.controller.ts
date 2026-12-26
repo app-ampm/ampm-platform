@@ -1,9 +1,12 @@
 import { Controller, Delete, Get, HttpCode, Post, Put, UseGuards } from "@nestjs/common";
 import {
   carRequest,
+  driversSheetRequest,
   rideRequest,
   uuid,
   type CarRequest,
+  type DriversSheetFile,
+  type DriversSheetRequest,
   type RideRequest,
   type WeddingCars,
 } from "@ampm/core";
@@ -19,8 +22,9 @@ import {
 } from "../../../policy/decorators.js";
 import { GuestsFeatureGuard } from "../../../policy/guests-feature.guard.js";
 import type { Principal } from "../../../policy/principal.types.js";
-import { CARS } from "../travel-keys.js";
+import { CARS, MANIFEST } from "../travel-keys.js";
 import { Cars, type CarAt } from "./cars.service.js";
+import { DriversSheets } from "./drivers-sheet.service.js";
 import { Rides, type RideAt } from "./rides.service.js";
 import { WeddingCarsService } from "./wedding-cars.service.js";
 
@@ -42,6 +46,7 @@ export class CarsController {
     private readonly all: WeddingCarsService,
     private readonly cars: Cars,
     private readonly rides: Rides,
+    private readonly sheets: DriversSheets,
   ) {}
 
   @Get()
@@ -65,6 +70,20 @@ export class CarsController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingCars> {
     return this.cars.add(principal, access, projectId, body);
+  }
+
+  /** A day of the cars as a PDF for the drivers: a manifest (§5.16), for whoever may take one out of AMPM. */
+  @Post("drivers-sheet")
+  @HttpCode(200)
+  @RequirePermission(`${MANIFEST}.export`, HERE)
+  @SelfAudited()
+  driversSheet(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @ZodBody(driversSheetRequest) { date }: DriversSheetRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<DriversSheetFile> {
+    return this.sheets.take(principal, access, projectId, date);
   }
 
   @Post("rides")
