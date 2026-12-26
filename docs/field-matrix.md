@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 14 | 167 | 62 | 19 | 7 |
-| K — Rooms, travel and transport | 12 | 116 | 58 | 58 | 3 |
+| K — Rooms, travel and transport | 12 | 116 | 60 | 58 | 5 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **145** | **1618** | **621** | **640** | **184** |
+| **Total** | **145** | **1618** | **623** | **640** | **186** |
 
-Fields by visibility class: INTERNAL 730, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 728, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -2251,37 +2251,37 @@ Created at stage: **Guest operations** · Default editor: HL (a); PM (a); SA · 
 
 ### `guest_departures`
 
-Created at stage: **Live / closure** · Default editor: HL (a); RG (a); SA · Default visibility: INTERNAL
+Created at stage: **Live / closure** · Default editor: HL (a); RG (a); SA · Default visibility: INTERNAL · Assumptions: D-424 · one of each guest that stands; taking it back marks it deleted
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
-| `guest_id` (FK) | references guests |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
-| `room_allocation_id` (FK) | references room_allocations; nullable |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
-| `transfer_id` (FK) | references transfers; nullable |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
-| `checked_out_at` | timestamp (UTC) |  | HL (a) | INTERNAL | Optional | Closure checklist departures item |
-| `departure_confirmed` | true or false |  | HL (a); RG (a); SA | INTERNAL | At creation | All staying guests confirmed completes the departures item |
-| `confirmed_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `notes` | text, up to 10,000 characters |  | HL (a); RG (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects; with the guest's, so both are of one wedding |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
+| `guest_id` (FK) | a guest of the same wedding; refused before the wedding's first day, or that of a room given before it |  | HL (a); RG (a); SA | INTERNAL | At creation | — |
+| `outcome` | left or never_came | left, never_came | HL (a); RG (a); SA | INTERNAL | At creation | Nobody who is still here completes the closing list's departures |
+| `noted_at` | timestamp (UTC) |  | System | INTERNAL | At creation | — |
+| `noted_by` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
 
 ### `lost_and_found_items`
 
-Created at stage: **Live** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL
+Created at stage: **Live** · Default editor: HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-425 · up to three photos each, kept by the media module; the photos of a wedding share one limit
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `project_id` (FK) | references wedding_projects |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `description` | text, up to 10,000 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `found_at` | timestamp (UTC) |  | HL (a) | INTERNAL | At creation | — |
-| `found_location` | string, up to 255 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `description` | string, 1 to 200 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `found_location` | string, 1 to 120 characters |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `found_on` | date, today at the latest |  | HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `kept_at` | string, up to 120 characters |  | SYS (when the action happens) | INTERNAL | System | — |
 | `found_by_user_id` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
-| `photo_media_id` (FK) | references media_assets |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `status` | one of the listed options | logged, claimed, returned, disposed | HL (a); PM (a); SA | INTERNAL | At creation | logged or claimed items block the closure item until returned or disposed |
-| `claimed_by_guest_id` (FK) | references guests |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
-| `returned_at` | timestamp (UTC) |  | HL (a) | INTERNAL | Before status returned | — |
+| `status` | one of the listed options | logged, claimed, returned, disposed | HL (a); PM (a); SA | INTERNAL | At creation | logged or claimed items block the closing list's lost and found until they are returned or disposed |
+| `claimed_by_guest_id` (FK) | a guest of the same wedding |  | HL (a); PM (a); SA | SENSITIVE-GUEST | Optional | Emptied when the guest is erased; the item stays |
+| `claimed_by_name` | string, up to 120 characters; only without a guest |  | HL (a); PM (a); SA | SENSITIVE-GUEST | Optional | — |
+| `outcome` | string, 1 to 300 characters |  | HL (a); PM (a); SA | INTERNAL | Before status disposed | — |
+| `settled_at` | timestamp (UTC); nullable |  | System | INTERNAL | System | When it was given back or went elsewhere; empty again once that is taken back |
+| `version` | integer, 0 or more |  | HL (a); PM (a); SA | INTERNAL | Optional | — |
 
 ---
 

@@ -1,4 +1,4 @@
-import type { AddIncidentPhoto } from "@ampm/api-client";
+import type { TakenPicture } from "@ampm/api-client";
 import type { IconName } from "@ampm/ui";
 
 export type PhotoSource = "camera" | "library";
@@ -11,4 +11,4 @@ export interface PhotoWay {
 }
 
 /** Null where nothing was taken or picked after all. */
-export type TakePhoto = (source: PhotoSource) => Promise<AddIncidentPhoto["picture"] | null>;
+export type TakePhoto = (source: PhotoSource) => Promise<TakenPicture | null>;

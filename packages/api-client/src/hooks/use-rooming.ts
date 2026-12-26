@@ -20,7 +20,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorPages, type CursorListOptions } from "./use-cursor-list";
-import { arrivalsKey, roomingKey, WEDDINGS_PATH } from "./wedding-keys";
+import { arrivalsKey, departuresKey, roomingKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * Who sleeps where at a wedding (TW-55, D-383). A write answers with the rooms it touched, which stand on the board at
@@ -158,7 +158,7 @@ export interface RoomDeskChange extends RoomDeskInput {
 
 /**
  * Check a room in or out, or take either back (TW-56, D-423). Refused when the room has moved since it was seen. The
- * arrivals are read again too: they say which room it is, and the desk gives its number.
+ * arrivals are read again too, for they say which room it is and the desk gives its number, and so is who has left.
  *
  *   desk.mutateAsync({ roomId, seen: "confirmed", status: "checked_in", number: "214" });
  */
@@ -166,7 +166,7 @@ export const useMoveRoomAtDesk = (projectId: string) =>
   useRoomsWrite<RoomDeskChange>(
     projectId,
     ({ roomId, ...body }) => ({ method: "PUT", path: `/${roomId}/desk`, body }),
-    [arrivalsKey(projectId)],
+    [arrivalsKey(projectId), departuresKey(projectId)],
   );
 
 /** The rooms one household sleeps in, and what it said of where it stays. */

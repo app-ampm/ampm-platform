@@ -1,12 +1,6 @@
 import { closestRoute } from "./routes";
-import {
-  ADMIN_CONSOLE,
-  INBOX,
-  STAFF_AREAS,
-  type StaffArea,
-  type StaffAreaKey,
-  type StaffAreaPath,
-} from "./staff-area-list";
+import { ADMIN_CONSOLE, INBOX, STAFF_AREAS } from "./staff-area-list";
+import type { StaffArea, StaffAreaKey, StaffAreaPath } from "./staff-area.types";
 
 /*
  * Where the workspace's areas live. Every page of the app asks this, a client's too, so who may open an area is kept

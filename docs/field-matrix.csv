@@ -1330,26 +1330,26 @@ K,transfer_passengers,Guest operations,guest_id,uuid,FK,,"a guest of the same we
 K,transfer_passengers,Guest operations,planned_date,date,,,date; nullable; of their journey when the car was planned,System,INTERNAL,Optional,The day of their journey when the ride was saved; another one now flags the seat,D-388
 K,transfer_passengers,Guest operations,planned_time,time,,,time of day in the project time zone; nullable,System,INTERNAL,Optional,The same for its time,D-388
 K,transfer_passengers,Guest operations,change_told_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled,D-388
-K,guest_departures,Live / closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,guest_departures,Live / closure,project_id,uuid,FK,,references wedding_projects,HL (a); RG (a); SA,INTERNAL,At creation,—,
-K,guest_departures,Live / closure,guest_id,uuid,FK,,references guests,HL (a); RG (a); SA,INTERNAL,At creation,—,
-K,guest_departures,Live / closure,room_allocation_id,uuid,FK,,references room_allocations; nullable,HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,guest_departures,Live / closure,transfer_id,uuid,FK,,references transfers; nullable,HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,guest_departures,Live / closure,checked_out_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,Optional,Closure checklist departures item,
-K,guest_departures,Live / closure,departure_confirmed,bool,,,true or false,HL (a); RG (a); SA,INTERNAL,At creation,All staying guests confirmed completes the departures item,
-K,guest_departures,Live / closure,confirmed_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
-K,guest_departures,Live / closure,notes,text,,,"text, up to 10,000 characters",HL (a); RG (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-K,lost_and_found_items,Live,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,function_id,uuid,FK,,references functions; nullable,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,description,text,,,"text, up to 10,000 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_location,string,,,"string, up to 255 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,
-K,lost_and_found_items,Live,found_by_user_id,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,
-K,lost_and_found_items,Live,photo_media_id,uuid,FK,,references media_assets,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,status,string,,"logged, claimed, returned, disposed",one of the listed options,HL (a); PM (a); SA,INTERNAL,At creation,logged or claimed items block the closure item until returned or disposed,
-K,lost_and_found_items,Live,claimed_by_guest_id,uuid,FK,,references guests,HL (a); PM (a); SA,INTERNAL,Optional,—,
-K,lost_and_found_items,Live,returned_at,datetime,,,timestamp (UTC),HL (a),INTERNAL,Before status returned,—,
+K,guest_departures,Live / closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-424
+K,guest_departures,Live / closure,project_id,uuid,FK,,"references wedding_projects; with the guest's, so both are of one wedding",HL (a); RG (a); SA,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,guest_id,uuid,FK,,"a guest of the same wedding; refused before the wedding's first day, or that of a room given before it",HL (a); RG (a); SA,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,outcome,string,,"left, never_came",left or never_came,HL (a); RG (a); SA,INTERNAL,At creation,Nobody who is still here completes the closing list's departures,D-424
+K,guest_departures,Live / closure,noted_at,datetime,,,timestamp (UTC),System,INTERNAL,At creation,—,D-424
+K,guest_departures,Live / closure,noted_by,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,D-424
+K,lost_and_found_items,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-425
+K,lost_and_found_items,Live,project_id,uuid,FK,,references wedding_projects,HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,function_id,uuid,FK,,a function of the same wedding,HL (a); PM (a); SA,INTERNAL,Optional,—,D-425
+K,lost_and_found_items,Live,description,string,,,"string, 1 to 200 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,found_location,string,,,"string, 1 to 120 characters",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,found_on,date,,,"date, today at the latest",HL (a); PM (a); SA,INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,kept_at,string,,,"string, up to 120 characters",SYS (when the action happens),INTERNAL,System,—,D-425
+K,lost_and_found_items,Live,found_by_user_id,uuid,FK,,references users,SYS (acting user),INTERNAL,At creation,—,D-425
+K,lost_and_found_items,Live,status,string,,"logged, claimed, returned, disposed",one of the listed options,HL (a); PM (a); SA,INTERNAL,At creation,logged or claimed items block the closing list's lost and found until they are returned or disposed,D-425
+K,lost_and_found_items,Live,claimed_by_guest_id,uuid,FK,,a guest of the same wedding,HL (a); PM (a); SA,SENSITIVE-GUEST,Optional,Emptied when the guest is erased; the item stays,D-425
+K,lost_and_found_items,Live,claimed_by_name,string,,,"string, up to 120 characters; only without a guest",HL (a); PM (a); SA,SENSITIVE-GUEST,Optional,—,D-425
+K,lost_and_found_items,Live,outcome,string,,,"string, 1 to 300 characters",HL (a); PM (a); SA,INTERNAL,Before status disposed,—,D-425
+K,lost_and_found_items,Live,settled_at,datetime,,,timestamp (UTC); nullable,System,INTERNAL,System,When it was given back or went elsewhere; empty again once that is taken back,D-425
+K,lost_and_found_items,Live,version,int,,,"integer, 0 or more",HL (a); PM (a); SA,INTERNAL,Optional,—,D-425
 L,menus,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 L,menus,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,
 L,menus,Planning,function_id,uuid,FK,,a function of the same wedding that goes ahead; fixed once the family was shown the menu,PM (a); VC (a); SA,CLIENT when client_visible,At creation,—,

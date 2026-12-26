@@ -19,9 +19,11 @@ export function travelDays(
   });
 }
 
-/** The day the page opens on: today, or the next on which somebody travels, or the last once all is over. */
-export const openingDay = (days: readonly TravelDay[], today: string): TravelDay | undefined =>
-  days.find(({ date }) => date >= today) ?? days.at(-1);
+/** The day a page opens on: today, or the next on which somebody travels, or the last once all is over. */
+export const openingDay = <Day extends { readonly date: string }>(
+  days: readonly Day[],
+  today: string,
+): Day | undefined => days.find(({ date }) => date >= today) ?? days.at(-1);
 
 /** The flight, train or drive a journey is on, as it now stands. */
 export const tripWith = (journeys: readonly Journey[], journeyId: string): Trip | null =>

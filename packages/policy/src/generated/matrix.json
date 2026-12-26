@@ -16368,6 +16368,130 @@
       "system": false,
       "actors": [],
       "condition": null
+    },
+    {
+      "entity": "lost_and_found_item",
+      "from": [
+        "logged"
+      ],
+      "to": [
+        "claimed",
+        "returned",
+        "disposed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "lost_and_found_item",
+      "from": [
+        "claimed"
+      ],
+      "to": [
+        "logged",
+        "returned",
+        "disposed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "lost_and_found_item",
+      "from": [
+        "returned"
+      ],
+      "to": [
+        "claimed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "lost_and_found_item",
+      "from": [
+        "disposed"
+      ],
+      "to": [
+        "logged"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
     }
   ]
 }

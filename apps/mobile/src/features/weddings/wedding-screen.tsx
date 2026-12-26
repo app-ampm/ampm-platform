@@ -27,6 +27,7 @@ import { WeddingInvitations } from "@/features/wedding-invitations/wedding-invit
 import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
 import { IncidentsPage } from "@/features/incidents/incidents-page";
+import { LostPropertyPage } from "@/features/lost-property/lost-property-page";
 import { RosterPage } from "@/features/roster/roster-page";
 import { CheckInPage } from "@/features/check-ins/check-in-page";
 import { DayConsolePage } from "@/features/day-console/day-console-page";
@@ -86,6 +87,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "check-in") return <CheckInPage wedding={wedding} />;
   if (section === "roster") return <RosterPage wedding={wedding} />;
   if (section === "incidents") return <IncidentsPage wedding={wedding} />;
+  if (section === "lost-and-found") return <LostPropertyPage wedding={wedding} />;
   if (section === "production") return <WeddingProductionPage wedding={wedding} />;
   if (section === "readiness") return <WeddingReadinessPage wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;

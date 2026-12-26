@@ -453,6 +453,8 @@ model User {
   phoneChangesLookedAt      PhoneChange[]            @relation("PhoneChangeLooker")
   incidentUpdates           IncidentUpdate[]
   incidentPhotos            IncidentPhoto[]
+  departuresNoted           GuestDeparture[]
+  thingsFound               LostItem[]
   guestsCheckedIn           FunctionCheckIn[]
 
   @@index([userType, status])
@@ -758,6 +760,7 @@ model WeddingProject {
   guestSettings     WeddingGuestSettings?
   guestLinks        RsvpToken[]
   guestHelp         GuestSupportRequest[]
+  lostThings        LostItem[]
   invitationBatches InvitationBatch[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
@@ -942,6 +945,7 @@ model WeddingFunction {
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
   checkIns       FunctionCheckIn[]
+  lostThings     LostItem[]
   menus          Menu[]
   headcounts     MenuHeadcount[]
   checklist      Checklist?
@@ -3357,6 +3361,7 @@ enum MediaOwnerType {
   cms
   hotel_info_request
   incident
+  lost_item
 }
 
 enum MediaKind {
@@ -5303,6 +5308,8 @@ model Guest {
   rides      TransferPassenger[]
   messages   InvitationRecipient[]
   identity   IdentityDocument[]
+  departures GuestDeparture[]
+  lostThings LostItem[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
   // for each household (partial unique), and the list's own order (partial index). One who was erased holds nothing
@@ -5370,6 +5377,90 @@ model FunctionCheckIn {
   @@index([guestId, projectId])
   @@index([checkedInBy])
   @@map("function_check_ins")
+}
+
+/// What the team says of a guest who goes home. Keep in step with core `departureOutcome`.
+enum DepartureOutcome {
+  left
+  never_came
+}
+
+/// Who has left, as somebody of the team said it (TW-55, D-424). Whoever left because their room was checked out has no
+/// row: that is read from the room.
+model GuestDeparture {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  projectId String           @map("project_id") @db.Uuid
+  guestId   String           @map("guest_id") @db.Uuid
+  outcome   DepartureOutcome
+  /// When it was said.
+  notedAt   DateTime         @map("noted_at") @db.Timestamptz(6)
+  notedBy   String           @map("noted_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a departure is of the guest's own wedding.
+  guest Guest @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  noter User  @relation(fields: [notedBy], references: [id])
+
+  // Raw SQL (20270303000000): one of each guest that stands.
+  @@index([projectId])
+  @@index([guestId, projectId])
+  @@index([notedBy])
+  @@map("guest_departures")
+}
+
+/// Keep in step with core `lostItemStatus`.
+enum LostItemStatus {
+  logged
+  claimed
+  returned
+  disposed
+}
+
+/// Something found at a wedding (TW-45, D-425). Its photos are the media module's.
+model LostItem {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  projectId  String         @map("project_id") @db.Uuid
+  functionId String?        @map("function_id") @db.Uuid
+  what       String         @map("description") @db.VarChar(200)
+  place      String         @map("found_location") @db.VarChar(120)
+  foundOn    DateTime       @map("found_on") @db.Date
+  /// Who has it, or where it is.
+  keptAt     String?        @map("kept_at") @db.VarChar(120)
+  foundBy    String         @map("found_by_user_id") @db.Uuid
+  status     LostItemStatus @default(logged)
+  /// Whose it is, or who took it: a guest of the wedding, else a name.
+  ownerId    String?        @map("claimed_by_guest_id") @db.Uuid
+  ownerName  String?        @map("claimed_by_name") @db.VarChar(120)
+  /// What became of something that went elsewhere.
+  outcome    String?        @db.VarChar(300)
+  /// When it was given back or went elsewhere.
+  settledAt  DateTime?      @map("settled_at") @db.Timestamptz(6)
+  version    Int            @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// Both pairs, so that a function and a guest are of the item's own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           Guest?           @relation(fields: [ownerId, projectId], references: [id, projectId], onDelete: Restrict)
+  finder          User             @relation(fields: [foundBy], references: [id])
+
+  // CHECKs in raw SQL (20270303000000): one owner exactly while it is claimed or returned, an outcome exactly while it
+  // went elsewhere, and a time exactly once it is settled.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([ownerId, projectId])
+  @@index([foundBy])
+  @@index([deletedAt])
+  @@map("lost_and_found_items")
 }
 
 /// How a household told AMPM; `web` is a guest's own link.

@@ -1053,12 +1053,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a); HL (a).
 - **Steps.** Move the project to `closure`; attempt to complete the departures item with two staying guests not confirmed departed; confirm them on TW-55; retry.
 - **Expected.** 409 naming the two guests; then success.
+- **The data (6a, D-424).** Of a wedding with two guests who stay, both stand on their day of departure; one is said to have gone, the other never to have come; both are taken back and said again. A guest whose room is checked out counts as gone without a press, unless a journey still takes them home that day or later. Nobody can be said to have gone before the wedding began.
 - **References.** Flow 10; TW-45, TW-55; data-model §17 notes.
 
 #### AC-15.2 Lost and found item
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Steps.** Log an item; attempt the closure item; mark it returned; retry.
 - **Expected.** 409 then success.
+- **The data (6a, D-425).** Something found is written down with a photo, kept for a guest, given back, and taken back again with its owner still there; it goes elsewhere only with a line that says where. A fourth photo is refused. The RSVP team reads it and changes nothing; the creative team, the family and a guest get a 404. Erasing the guest empties whose it was and leaves the item.
 - **References.** TW-45; data-model §13.
 
 #### AC-15.3 Vendor completion item

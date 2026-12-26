@@ -39,6 +39,12 @@ export const travelKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "travel"] as const;
 /** What whoever meets the guests of each day has to know of them: the rooms change it too. */
 export const arrivalsKey = (projectId: string) => [...travelKey(projectId), "arrivals"] as const;
+/** Who of its guests has gone home, and who is still here (D-424): their rooms and their journeys change it too. */
+export const departuresKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "departures"] as const;
+/** What was found at it, and who took it back (D-425). */
+export const lostPropertyKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "lost-property"] as const;
 /** Everything read about the tasks hangs under this. */
 export const TASKS_QUERY_KEY = ["tasks"] as const;
 export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;

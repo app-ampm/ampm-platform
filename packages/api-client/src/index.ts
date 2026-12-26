@@ -13,6 +13,7 @@ export { ApiProvider, createQueryClient, useApiClient } from "./provider";
 export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export * from "./kept"; // what a phone keeps and does without a signal (D-412, D-413)
 export { useMediaUrl } from "./hooks/use-media-url";
+export type { TakenPicture } from "./picture-bytes"; // a photo that was just taken or picked
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
 export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)
 export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)

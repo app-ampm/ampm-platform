@@ -149,7 +149,7 @@ describe("what is changed", () => {
     expect(seen.again).toEqual([KEY]);
   });
 
-  it("moves one at the hotel's desk, and has the arrivals read again with the board (D-423)", async () => {
+  it("moves one at the hotel's desk, and has who comes and goes read again with the board (D-423)", async () => {
     const { mutationFn, onSettled } = useOptionsOf<Mutation>(() => useMoveRoomAtDesk(WEDDING));
     const body = { status: "checked_in", seen: "confirmed", number: "214" };
     await mutationFn({ roomId: ROOM, ...body });
@@ -159,6 +159,7 @@ describe("what is changed", () => {
     expect(seen.again).toEqual([
       KEY,
       ["projects-admin", "weddings", WEDDING, "travel", "arrivals"],
+      ["projects-admin", "weddings", WEDDING, "departures"],
     ]);
   });
 

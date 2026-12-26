@@ -1,20 +1,16 @@
 import { useState } from "react";
 
-import { useMediaUrl, useRemoveIncidentPhoto } from "@ampm/api-client";
-import type { IncidentPhoto } from "@ampm/core";
+import { useMediaUrl } from "@ampm/api-client";
 import { Button, PictureViewer, Row, Stack, Text } from "@ampm/ui";
 
-import { useSheetChange } from "@/features/weddings/use-sheet-change";
-
-import { photoWords } from "./photos.words";
-
-export interface PhotoViewerProps {
-  readonly projectId: string;
-  readonly incidentId: string;
+export interface PhotoWindowProps {
   /** Null while none is looked at. */
-  readonly photo: IncidentPhoto | null;
-  /** Whether it is theirs to take off. */
-  readonly canTakeOff: boolean;
+  readonly photo: { readonly id: string; readonly webUrl: string } | null;
+  readonly alt: string;
+  readonly caption?: string | undefined;
+  /** Takes it off for good; undefined for whoever may not. */
+  readonly onTakeOff: (() => void) | undefined;
+  readonly isPending: boolean;
   readonly onClose: () => void;
 }
 
@@ -60,32 +56,25 @@ function TakeOff({ isPending, onTakeOff }: TakeOffProps) {
 }
 
 /**
- * One photo of an incident over the whole window, with who took it and the way to take it off.
+ * One photo of a record over the whole window, with the way to take it off.
  *
- *   <PhotoViewer {...{ projectId, incidentId, photo, canTakeOff }} onClose={close} />
+ *   <PhotoWindow {...{ photo, alt, isPending }} onTakeOff={takeOff} onClose={close} />
  */
-export function PhotoViewer(props: PhotoViewerProps) {
-  const { projectId, incidentId, photo, canTakeOff, onClose } = props;
+export function PhotoWindow(props: PhotoWindowProps) {
+  const { photo, alt, caption, onTakeOff, isPending, onClose } = props;
   const resolve = useMediaUrl();
-  const remove = useRemoveIncidentPhoto(projectId);
-  const change = useSheetChange(onClose);
   if (photo === null) return null;
-  const takeOff = (): void => {
-    if (remove.isPending) return;
-    const said = { title: "The photo is off", tone: "success" } as const;
-    change(remove, { incidentId, photoId: photo.id }, () => said);
-  };
   return (
     <PictureViewer
       open
       onClose={onClose}
       source={{ uri: resolve(photo.webUrl) ?? undefined }}
-      alt={`Photo by ${photo.by.name}`}
-      caption={photoWords(photo, new Date())}
+      alt={alt}
+      caption={caption}
       cachePolicy="memory"
       testID="photo-viewer"
     >
-      {canTakeOff ? <TakeOff isPending={remove.isPending} onTakeOff={takeOff} /> : null}
+      {onTakeOff ? <TakeOff isPending={isPending} onTakeOff={onTakeOff} /> : null}
     </PictureViewer>
   );
 }

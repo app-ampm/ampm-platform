@@ -11,6 +11,11 @@ export async function removeTestDay(
 ): Promise<void> {
   await prisma.phoneChange.deleteMany({ where: { project } });
   await prisma.functionCheckIn.deleteMany({ where: { weddingFunction: { project } } });
+  await prisma.guestDeparture.deleteMany({ where: { guest: { project } } });
+  const things = await prisma.lostItem.findMany({ where: { project }, select: { id: true } });
+  const ofThings = { ownerType: "lost_item", ownerId: { in: things.map(({ id }) => id) } } as const;
+  await prisma.mediaAsset.deleteMany({ where: ofThings });
+  await prisma.lostItem.deleteMany({ where: { project } });
   await prisma.incidentUpdate.deleteMany({ where: { incident: { project } } });
   const photos = await prisma.incidentPhoto.findMany({ where: { incident: { project } } });
   await prisma.mediaAsset.deleteMany({ where: { id: { in: photos.map(({ id }) => id) } } });

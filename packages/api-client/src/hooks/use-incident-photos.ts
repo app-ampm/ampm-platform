@@ -7,7 +7,7 @@ import {
 } from "@ampm/core";
 
 import type { ThroughPhone } from "../client";
-import { bytesOf } from "../picture-bytes";
+import { bodyOf, type TakenPicture } from "../picture-bytes";
 import { useApiClient } from "../provider";
 import { isThroughPhone } from "../through-phone";
 import { useMe } from "./use-me";
@@ -34,12 +34,11 @@ export function incidentPhotoPath(
   return said ? `${path}?${new URLSearchParams({ ...said }).toString()}` : path;
 }
 
-/** A photo somebody has just taken or picked: a file in a browser, a JPEG as text on a phone. */
 export interface AddIncidentPhoto {
   readonly incidentId: string;
   /** A random UUID made for it, so that one that is sent twice is there once. */
   readonly photoId: string;
-  readonly picture: { readonly file: BodyInit } | { readonly base64: string };
+  readonly picture: TakenPicture;
 }
 
 /**
@@ -65,9 +64,8 @@ export function useAddIncidentPhoto(projectId: string) {
         { projectId, incidentId, photoId },
         { takenAt, sentAt: takenAt, madeBy },
       );
-      const body = "file" in picture ? picture.file : bytesOf(picture.base64);
       const contentType = "application/octet-stream";
-      return api.upload(path, { body, contentType, schema: weddingIncidents });
+      return api.upload(path, { body: bodyOf(picture), contentType, schema: weddingIncidents });
     },
     onSuccess: (incidents) => {
       if (!isThroughPhone(incidents)) queryClient.setQueryData(queryKey, incidents);

@@ -751,6 +751,16 @@ The assignee is whoever calls the cue. VC (a) moves the cues of vendors only. A 
 
 The assignee is whoever is on the shift. A shift is taken off by its status, so that whoever was on it hears of it too (D-409).
 
+### Lost property
+| From | To | Who |
+|---|---|---|
+| logged | claimed, returned or disposed | PM (a), HL (a), SA |
+| claimed | logged, returned or disposed | PM (a), HL (a), SA |
+| returned | claimed | PM (a), HL (a), SA |
+| disposed | logged | PM (a), HL (a), SA |
+
+Claimed and returned name a guest of the wedding or somebody else by name, and disposed says what became of it (D-425).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -875,3 +885,5 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 45. **Photos of an incident** (TW-75, D-416). It stands behind the `wedding_day` switch. Whoever may write about an incident (`tasks.incidents.create`) adds photos to it, and everybody of the team who reads incidents sees them, through links of 15 minutes; the family never does. Whoever took one takes it off, and so does whoever runs the wedding (`tasks.incidents.update`).
 46. **The moves of the wedding day** (TW-32, TW-74, AC-13.1, §7, D-419). They stand behind the `wedding_day` switch. The Project Manager and the Super Admin make all of them: a wedding ready and live, a function live and over, and one step back from each with a reason, which stays in the audit log. Hospitality sets a function live as well, on that function's day alone (from midnight in India, or six hours before it starts when that is earlier, until six the next morning), and takes that back. A function goes live only when it is confirmed, its wedding is getting ready, ready or live, and none of its required checks is open at that moment; the refusal names them. The System sets the wedding live with the first of its functions that is. The routes of a function are reached with `functions.readiness_checklist_items.update`, and §7 decides among those who hold it.
 47. **Who is in the room** (TW-50, §5.10, D-422). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, and the Project Manager, the RSVP team and Hospitality on the wedding, see whom each function expects and who is in, and put guests in or take that back, from the function's own day on. The right shows the wedding's guests by name, with their household, their kind of food and what they answered; never a number, an allergy or a note, which keep rows of their own. Nothing here changes a reply, and nobody else of the team or the family reads it.
+48. **Who has left** (TW-55, §5.11, D-424). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, Hospitality and the RSVP team on the wedding say that guests have left or never came, and take it back, from the wedding's first day on; the Project Manager reads it. On the list is whoever sleeps in one of the wedding's rooms or has a journey home, and still comes. Somebody whose last room was checked out has left too, unless AMPM knows a journey home that is still to come. The number to ring follows the right to read guests, and the room the right to read rooms.
+49. **Lost property** (TW-45, §5.11, §7, D-425). It stands behind the `wedding_day` switch. The Super Admin and Hospitality on the wedding write down what was found; they and the Project Manager change it, photograph it, and say whose it is, who took it back or what became of it; the RSVP team reads it. Whose it is can only be chosen from the guests by a reader of guests; anybody else is a typed name. A photo is the team's alone, through links of 15 minutes, and nothing of it is shown to a family or a guest.

@@ -5,6 +5,7 @@ import { GuestListRecord } from "../guests/guest-list.record.js";
 import { GuestLinksRecord } from "../guests/links/guest-links.record.js";
 import { GuestMessagesRecord } from "../guests/messages/guest-messages.record.js";
 import { IdentityRecord } from "../identity-documents/identity.record.js";
+import { LostPropertyRecord } from "../lost-property/lost-property.record.js";
 import { RoomingRecord } from "../rooms/board/rooming.record.js";
 import { TravelRecord } from "../travel/travel.record.js";
 
@@ -22,6 +23,7 @@ export const EVERY_RECORD = [
   GuestCallsRecord,
   RoomingRecord,
   TravelRecord,
+  LostPropertyRecord,
   IdentityRecord,
 ] as const;
 

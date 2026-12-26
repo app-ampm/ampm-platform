@@ -10,6 +10,7 @@ import { GuestLinksModule } from "../guests/guest-links.module.js";
 import { GuestMessagesModule } from "../guests/guest-messages.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
 import { IdentityDocumentsModule } from "../identity-documents/identity-documents.module.js";
+import { LostPropertyModule } from "../lost-property/lost-property.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { RoomsModule } from "../rooms/rooms.module.js";
 import { TravelModule } from "../travel/travel.module.js";
@@ -37,6 +38,7 @@ import { WeddingGuestsRetention } from "./wedding-guests.retention.js";
     GuestCallsModule,
     RoomsModule,
     TravelModule,
+    LostPropertyModule,
     IdentityDocumentsModule,
   ],
   controllers: [GuestDataController],

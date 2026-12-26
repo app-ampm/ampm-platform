@@ -25,14 +25,14 @@ import {
   KABIR,
   NOW,
 } from "./incidents.test-utils";
-import { takePhoto } from "./take-photo";
+import { takePhoto } from "@/features/record-photos/take-photo";
 
 /* D-416: what was photographed of an incident, by anybody who may write about it. */
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
 }));
-jest.mock("./take-photo", () => ({
+jest.mock("@/features/record-photos/take-photo", () => ({
   PHOTO_WAYS: [{ source: "camera", label: "Take a photo", icon: "camera" }],
   takePhoto: jest.fn(async () => ({ base64: "/9j/4A==" })),
 }));

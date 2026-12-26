@@ -78,4 +78,11 @@ export const DAY_MACHINES: Readonly<Record<string, StatusMachine>> = {
     statuses: ["planned", "confirmed", "on_duty", "off_duty", "cancelled"],
     actors: { assignee: ["staff"] },
   },
+  // Something found at the wedding (D-425).
+  lost_and_found_item: {
+    ...PLAIN,
+    heading: "Lost property",
+    terminal: [],
+    statuses: ["logged", "claimed", "returned", "disposed"],
+  },
 };

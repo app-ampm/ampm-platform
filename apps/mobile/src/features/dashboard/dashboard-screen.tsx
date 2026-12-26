@@ -20,7 +20,7 @@ import { useYoursToday } from "@/features/tasks/yours-today";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
-import type { StaffAreaKey } from "@/navigation/staff-area-list";
+import type { StaffAreaKey } from "@/navigation/staff-area.types";
 import { hasStaffArea, staffAreasFor } from "@/navigation/staff-areas";
 import { hasTeamLook } from "@/navigation/team-look";
 

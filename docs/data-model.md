@@ -2293,27 +2293,27 @@ erDiagram
     }
     guest_departures {
         uuid id PK
-        uuid project_id FK
+        uuid project_id FK "with the guest's, so both are of one wedding"
         uuid guest_id FK
-        uuid room_allocation_id FK "nullable"
-        uuid transfer_id FK "nullable"
-        datetime checked_out_at
-        bool departure_confirmed
-        uuid confirmed_by FK
-        text notes
+        string outcome "enum left / never_came"
+        datetime noted_at
+        uuid noted_by FK
     }
     lost_and_found_items {
         uuid id PK
         uuid project_id FK
-        uuid function_id FK "nullable"
-        text description
-        datetime found_at
+        uuid function_id FK "nullable; with project_id"
+        string description
         string found_location
+        date found_on
+        string kept_at "nullable"
         uuid found_by_user_id FK
-        uuid photo_media_id FK
         string status "enum logged / claimed / returned / disposed"
-        uuid claimed_by_guest_id FK
-        datetime returned_at
+        uuid claimed_by_guest_id FK "nullable; with project_id"
+        string claimed_by_name "nullable; only without a guest"
+        string outcome "nullable; what became of one that went elsewhere"
+        datetime settled_at "nullable"
+        int version
     }
 ```
 
@@ -2336,7 +2336,8 @@ Notes:
 - **Seats** (D-388). Everybody but an infant takes one. A car takes no more than it has, cannot be made smaller than the fullest of its rides, and is out on one ride at a time, which may end after midnight. A guest is in one car each way: put in another, they leave the first, and a ride nobody is in any more is called off. All of it is checked in the wedding's lock.
 - **A journey that changes after its car was planned** (AC-11.3, D-388). `planned_date` and `planned_time` are the guest's journey as it was when they were put in the car. At each read they are held against the journey as it is expected now, with its delay: on another day or at another time it is `moved`, on none it is `off`, and that is stored nowhere; for somebody who is here it is nothing. Saving the ride plans it for the journeys as they are, which settles it. `change_told_at` is when the hospitality team was told, of that or of somebody who no longer comes; it is emptied when all is as it should be again.
 - **Manifests** (SPEC §9 "arrival/departure manifests") are reports over `travel_segments`, `transfer_passengers` and `room_allocation_occupants`.
-- `guest_departures` is the closure evidence that every staying guest has checked out and left; the closure checklist item "departures" reads it (module O).
+- **Who has gone home, built as (phase 4 slice 6a, D-424).** `guest_departures`, migration `20270303000000_departures_and_lost_property` (expand only). A row says of one guest that they left or that they never came, and who said it when; there is one of each guest that stands, and taking it back marks it deleted. Changed from the draft: no room, no car and no time of checking out, which the room and the ride say themselves. **Who is still here is worked out at each read**: everybody in a room or on a journey home who comes, or who was checked in whatever they answered, and has no such row. Somebody whose room is checked out counts as gone without one, unless a journey takes them home today or later, so that nobody at the desk presses twice. A row is refused before the wedding's first day, or that of a room given before it. The closing list's "departures" reads the same (module O).
+- **What was found, built as (phase 4 slice 6a, D-425).** `lost_and_found_items`, in the same migration. `claimed_by_guest_id` or `claimed_by_name`, never both, stands exactly while something is claimed or returned, `outcome` exactly while it went elsewhere, and `settled_at` exactly once it is settled; the database holds all three to the status. The way back from returned is claimed, with its owner, and from disposed logged. Changed from the draft: the day it was found and no hour; `kept_at`, which is what whoever is asked for it wants to know; and up to three photos, which are the media module's like those of an incident (`media_assets`, owner `lost_item`). A guest who is erased leaves the item as it is, and only whose it was is emptied. Neither the family nor a guest reads any of it.
 
 ---
 

@@ -2,6 +2,7 @@ import type { IconName } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { checkInHref } from "@/features/check-ins/check-ins.format";
+import { lostPropertyHref } from "@/features/lost-property/lost-property.format";
 
 import type { WeddingSection } from "./wedding-here";
 import {
@@ -136,6 +137,13 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "siren",
     group: DAY,
     hrefOf: weddingIncidentsHref,
+  },
+  {
+    value: "lost-and-found",
+    label: "Lost and found",
+    icon: "key",
+    group: DAY,
+    hrefOf: lostPropertyHref,
   },
   {
     value: "production",

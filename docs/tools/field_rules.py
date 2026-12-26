@@ -1492,15 +1492,25 @@ TABLES["transfer_passengers"] = T(
     change_told_at=F(editor="System", automation="When the hospitality team was told that they no longer come or travel otherwise; empty again once that is settled"),
 )
 TABLES["guest_departures"] = T(
-    "Live / closure", "HL (a); RG (a); SA", "INTERNAL", required=["project_id", "guest_id", "departure_confirmed"],
-    checked_out_at=F(editor="HL (a)", automation="Closure checklist departures item"),
-    departure_confirmed=F(automation="All staying guests confirmed completes the departures item"),
+    "Live / closure", "HL (a); RG (a); SA", "INTERNAL", required=["project_id", "guest_id", "outcome", "noted_at", "noted_by"],
+    assumptions="D-424", note="one of each guest that stands; taking it back marks it deleted",
+    guest_id=F(validation="a guest of the same wedding; refused before the wedding's first day, or that of a room given before it"),
+    outcome=F(validation="left or never_came", automation="Nobody who is still here completes the closing list's departures"),
+    noted_at=F(editor="System"),
 )
 TABLES["lost_and_found_items"] = T(
-    "Live", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "description", "found_at", "found_location", "found_by_user_id", "status"],
-    found_at=F(editor="HL (a)", required="At creation"),
-    status=F(automation="logged or claimed items block the closure item until returned or disposed"),
-    returned_at=F(editor="HL (a)", required="Before status returned"),
+    "Live", "HL (a); PM (a); SA", "INTERNAL", required=["project_id", "description", "found_on", "found_location", "found_by_user_id", "status"],
+    assumptions="D-425", note="up to three photos each, kept by the media module; the photos of a wedding share one limit",
+    function_id=F(validation="a function of the same wedding"),
+    description=F(validation="string, 1 to 200 characters"),
+    found_location=F(validation="string, 1 to 120 characters"),
+    found_on=F(validation="date, today at the latest"),
+    kept_at=F(validation="string, up to 120 characters"),
+    status=F(automation="logged or claimed items block the closing list's lost and found until they are returned or disposed"),
+    claimed_by_guest_id=F(visibility="SENSITIVE-GUEST", validation="a guest of the same wedding", automation="Emptied when the guest is erased; the item stays"),
+    claimed_by_name=F(visibility="SENSITIVE-GUEST", validation="string, up to 120 characters; only without a guest"),
+    outcome=F(required="Before status disposed", validation="string, 1 to 300 characters"),
+    settled_at=F(editor="System", automation="When it was given back or went elsewhere; empty again once that is taken back"),
 )
 
 # ---------------------------------------------------------------- Module L — menus

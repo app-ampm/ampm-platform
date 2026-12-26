@@ -5,7 +5,7 @@ import { useWaitingChats } from "@/features/chat-console/use-waiting-chats";
 import { dueNow } from "@/features/tasks/tasks.format";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
-import type { StaffAreaKey } from "./staff-area-list";
+import type { StaffAreaKey } from "./staff-area.types";
 import { hasStaffArea } from "./staff-areas";
 
 /** Once a minute is often enough for a number in the menu. */

@@ -2,6 +2,7 @@
 
 export * from "./check-ins";
 export * from "./day-of-function";
+export * from "./departures";
 export * from "./duty";
 export * from "./incidents";
 export * from "./live-sheet";

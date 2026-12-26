@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import { PolicyModule } from "../../policy/policy.module.js";
+import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
@@ -20,6 +21,9 @@ import { RideNotices } from "./cars/ride-notices.js";
 import { RidesRepository } from "./cars/rides.repository.js";
 import { Rides } from "./cars/rides.service.js";
 import { WeddingCarsService } from "./cars/wedding-cars.service.js";
+import { DeparturesController } from "./departures/departures.controller.js";
+import { DeparturesRepository } from "./departures/departures.repository.js";
+import { Departures } from "./departures/departures.service.js";
 import { ClientTravelController } from "./family/client-travel.controller.js";
 import { ClientTravelService } from "./family/client-travel.service.js";
 import { GuestJourneys } from "./guest-journeys.service.js";
@@ -34,7 +38,8 @@ import { TravelService } from "./travel.service.js";
  * `travel_segments`, the journeys of its households, with who is on each; and under `cars/` `vehicles` and `transfers`,
  * the wedding's cars and who rides in them. `family/` is what the wedding's own family reads (D-391). The review of large changes stands on it, to find the journeys and rides one
  * touches, and a household's own page, which says how it travels (D-387). Where those who come sleep is the rooms
- * module's to say (D-390).
+ * module's to say (D-390). Under `departures/` it owns `guest_departures`, who has gone home again, behind `wedding_day`
+ * too (D-424); closing a wedding asks it who is still here.
  */
 @Module({
   imports: [
@@ -45,15 +50,18 @@ import { TravelService } from "./travel.service.js";
     GuestsModule,
     RoomsModule,
   ],
-  controllers: [TravelController, CarsController, ClientTravelController],
+  controllers: [TravelController, CarsController, DeparturesController, ClientTravelController],
   providers: [
     GuestsFeatureGuard,
+    WeddingDayGuard,
     TravelRepository,
     TravelService,
     Journeys,
     ArrivalsRepository,
     Arrivals,
     GuestJourneys,
+    DeparturesRepository,
+    Departures,
     CarsRepository,
     RidesRepository,
     WeddingCarsService,
@@ -67,6 +75,6 @@ import { TravelService } from "./travel.service.js";
     ClientTravelService,
     TravelRecord,
   ],
-  exports: [TravelRepository, GuestJourneys, RidesRepository, TravelRecord, Journeys],
+  exports: [TravelRepository, GuestJourneys, RidesRepository, TravelRecord, Journeys, Departures],
 })
 export class TravelModule {}
