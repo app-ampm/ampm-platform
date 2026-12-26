@@ -2,7 +2,6 @@ import { useCallback, type ReactNode } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 
 import { useStaffEnquiries } from "@ampm/api-client";
-import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { EmptyState, Screen, useLayoutAt } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
@@ -12,14 +11,21 @@ import { EnquiriesSplit } from "./enquiries-split";
 import { EnquiryPaneLoading } from "./enquiry-pane-loading";
 import { EnquiryQueueList } from "./enquiry-queue-list";
 import { EnquiryQueuePanel } from "./enquiry-queue-panel";
-import { enquiryHref, queueQuery, type QueueFilter, type QueueStage } from "./queue-filter";
+import {
+  enquiryHref,
+  parseQueueAssignee,
+  parseQueueStage,
+  queueQuery,
+  type QueueFilter,
+  type QueueParam,
+} from "./queue-filter";
 
 export interface StaffEnquiriesListScreenProps {
   readonly tabBar?: ReactNode;
   /** The `stage` search param: the list shows only that pipeline stage. */
-  readonly stage?: QueueStage | null;
+  readonly stage?: QueueParam;
   /** The `assignee` search param: only the reader's open enquiries, or the open ones nobody holds. */
-  readonly assignee?: HotelEnquiryAssigneeFilter | null;
+  readonly assignee?: QueueParam;
 }
 
 /**
@@ -32,11 +38,13 @@ export interface StaffEnquiriesListScreenProps {
  */
 export function StaffEnquiriesListScreen({
   tabBar,
-  stage = null,
-  assignee = null,
+  stage: stageParam,
+  assignee: assigneeParam,
 }: StaffEnquiriesListScreenProps) {
   const link = usePageLink();
   const isSplit = useLayoutAt("lg");
+  const stage = parseQueueStage(stageParam);
+  const assignee = parseQueueAssignee(assigneeParam);
   const filter: QueueFilter = { stage, assignee };
   const enquiries = useStaffEnquiries(queueQuery(stage, assignee));
   useOpenFirstBesideQueue(isSplit, enquiries.data?.items[0]?.id, filter);

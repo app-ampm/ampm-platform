@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-import type { HotelStaffFreshness } from "@ampm/core";
 import { Screen, ScreenHeader } from "@ampm/ui";
 
 import { useIsNewLook } from "@/navigation/use-is-new-look";
 
+import { parseFreshness, type FreshnessParam } from "./hotel-catalogue-filters";
 import { HotelsOldPage } from "./hotels-old-page";
 import { HotelsPage } from "./hotels-page";
 import { TableLoading } from "./table-card";
@@ -12,7 +12,7 @@ import { TableLoading } from "./table-card";
 export interface HotelsListScreenProps {
   readonly tabBar?: ReactNode;
   /** The `freshness` search param (TW-21; the dashboard's card opens `stale`), or null for none. */
-  readonly freshness?: HotelStaffFreshness | null;
+  readonly freshness?: FreshnessParam;
 }
 
 /**
@@ -22,7 +22,8 @@ export interface HotelsListScreenProps {
  *
  *   <HotelsListScreen tabBar={<AppTabBar />} />
  */
-export function HotelsListScreen({ tabBar, freshness = null }: HotelsListScreenProps) {
+export function HotelsListScreen({ tabBar, freshness: param }: HotelsListScreenProps) {
+  const freshness = parseFreshness(param);
   const isNewLook = useIsNewLook();
   if (isNewLook === null) {
     return (

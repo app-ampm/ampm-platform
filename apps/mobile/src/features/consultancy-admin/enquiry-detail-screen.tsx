@@ -2,7 +2,6 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { Screen, useLayoutAt } from "@ampm/ui";
 
 import { BACK_TO_INBOX } from "@/navigation/from-inbox";
@@ -14,14 +13,20 @@ import type { WayBack } from "./enquiry-frame";
 import { BACK_TO_QUEUE } from "./enquiry-heading";
 import { EnquiryPane } from "./enquiry-pane";
 import { EnquiryQueuePanel } from "./enquiry-queue-panel";
-import { queueHref, type QueueFilter, type QueueStage } from "./queue-filter";
+import {
+  parseQueueAssignee,
+  parseQueueStage,
+  queueHref,
+  type QueueFilter,
+  type QueueParam,
+} from "./queue-filter";
 
 export interface StaffEnquiryDetailScreenProps {
   readonly enquiryId: string;
   /** The queue's stage filter, carried in the address beside the open enquiry. */
-  readonly stage?: QueueStage | null;
+  readonly stage?: QueueParam;
   /** The queue's owner filter, carried the same way. */
-  readonly assignee?: HotelEnquiryAssigneeFilter | null;
+  readonly assignee?: QueueParam;
   /** Opened from the Inbox's Everything, where the arrow goes back to. */
   readonly isFromInbox?: boolean | undefined;
 }
@@ -36,13 +41,15 @@ export interface StaffEnquiryDetailScreenProps {
  */
 export function StaffEnquiryDetailScreen({
   enquiryId,
-  stage = null,
-  assignee = null,
+  stage: stageParam,
+  assignee: assigneeParam,
   isFromInbox = false,
 }: StaffEnquiryDetailScreenProps) {
   const isSplit = useLayoutAt("lg");
   const isPhone = !useLayoutAt("md");
   const router = useRouter();
+  const stage = parseQueueStage(stageParam);
+  const assignee = parseQueueAssignee(assigneeParam);
   const filter: QueueFilter = { stage, assignee };
   const back: WayBack = isFromInbox
     ? { onPress: () => router.dismissTo(INBOX), label: BACK_TO_INBOX }
