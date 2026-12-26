@@ -443,6 +443,8 @@ model User {
   exceptionsAsked           ChecklistItem[]          @relation("CheckExceptionAsker")
   exceptionsAnswered        ChecklistItem[]          @relation("CheckExceptionAnswerer")
   productionOwned           ProductionItem[]
+  cuesCalled                RunOfShowItem[]
+  runsOfShowSent            RunOfShowVersion[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -737,6 +739,8 @@ model WeddingProject {
   checklists        Checklist[]
   artists           ArtistBooking[]
   production        ProductionItem[]
+  cues              RunOfShowItem[]
+  runsOfShow        RunOfShowVersion[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
@@ -916,6 +920,8 @@ model WeddingFunction {
   deliverables   VendorDeliverable[]
   artists        ArtistBooking[]
   production     ProductionItem[]
+  cues           RunOfShowItem[]
+  runsOfShow     RunOfShowVersion[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
   menus          Menu[]
@@ -952,6 +958,7 @@ model FunctionProgrammeItem {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   weddingFunction WeddingFunction @relation(fields: [functionId], references: [id])
+  cues            RunOfShowItem[]
 
   @@index([functionId])
   @@index([deletedAt])
@@ -4693,6 +4700,7 @@ model VendorAssignment {
   /// The acts it brings, and the things it puts up (TW-64).
   artists         ArtistBooking[]
   production      ProductionItem[]
+  cues            RunOfShowItem[]
   proposals       VendorProposal[]
   budgetLines     BudgetLine[]
   /// The menus it cooks.
@@ -6555,4 +6563,80 @@ model ProductionItem {
   @@index([checklistItemId])
   @@index([deletedAt])
   @@map("production_items")
+}
+
+/// Where a cue is on the night (permission-matrix §7).
+enum CueStatus {
+  pending
+  in_progress
+  done
+  skipped
+}
+
+/// One moment of a function's run of show (data-model §8, TW-73, D-407): AMPM's own sheet. INTERNAL.
+model RunOfShowItem {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  functionId         String    @map("function_id") @db.Uuid
+  /// Settles the order of two at the same minute; the clock settles the rest.
+  sequence           Int
+  plannedStart       DateTime  @map("planned_start") @db.Timestamptz(6)
+  plannedEnd         DateTime? @map("planned_end") @db.Timestamptz(6)
+  cue                String    @db.VarChar(255)
+  notes              String?   @db.Text
+  /// Who calls it: one of AMPM's, or a name for somebody who is not; never both.
+  ownerUserId        String?   @map("owner_user_id") @db.Uuid
+  ownerName          String?   @map("owner_name") @db.VarChar(120)
+  vendorAssignmentId String?   @map("vendor_assignment_id") @db.Uuid
+  /// The line of the programme it was taken from, which is taken once.
+  programmeItemId    String?   @map("programme_item_id") @db.Uuid
+  status             CueStatus @default(pending)
+  actualStart        DateTime? @map("actual_start") @db.Timestamptz(6)
+  actualEnd          DateTime? @map("actual_end") @db.Timestamptz(6)
+  skipReason         String?   @map("skip_reason") @db.Text
+  version            Int       @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject         @relation(fields: [projectId], references: [id])
+  /// The pairs, so that a cue is of its own wedding's function and vendor.
+  weddingFunction WeddingFunction        @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment?      @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User?                  @relation(fields: [ownerUserId], references: [id])
+  programmeItem   FunctionProgrammeItem? @relation(fields: [programmeItemId], references: [id])
+
+  // CHECKs in raw SQL (20270223000000): an end is not before its start, one caller at most, and a skipped cue says why.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([ownerUserId])
+  @@index([programmeItemId])
+  @@index([deletedAt])
+  @@map("run_of_show_items")
+}
+
+/// A run of show as it was sent to the crew (D-407): written once and never changed. INTERNAL.
+model RunOfShowVersion {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  functionId String   @map("function_id") @db.Uuid
+  version    Int
+  /// The cues as the crew reads them (`sentCue` in packages/core).
+  cues       Json     @db.JsonB
+  sentBy     String?  @map("sent_by") @db.Uuid
+  sentAt     DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  project         WeddingProject  @relation(fields: [projectId], references: [id])
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  sender          User?           @relation(fields: [sentBy], references: [id])
+
+  @@unique([functionId, version])
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([sentBy])
+  @@map("run_of_show_versions")
 }

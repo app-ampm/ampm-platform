@@ -8,6 +8,8 @@ import type { GoldenTransition } from "./transitions-types";
 const WHO_CHECK = ["PM (a)", "HL (a)", "CD (a)", "VC (a)", "RG (a)", "SA"] as const;
 const WHO_LEAVES_OUT = ["PM (a)", "HL (a)", "SA"] as const;
 const WHO_ACTS = ["PM (a)", "VC", "SA"] as const;
+const WHO_CUES = ["PM (a)", "HL (a)", "VC (a)", "SA"] as const;
+const STAFF_ONLY = ["staff"] as const;
 const WHO_THINGS = ["PM (a)", "VC", "HL (a)", "SA"] as const;
 
 /**
@@ -156,5 +158,38 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     from: ["struck"],
     to: ["planned", "ordered", "delivered", "installed", "tested"],
     movers: WHO_THINGS,
+  },
+  // Run-of-show cue
+  {
+    line: 723,
+    entity: "run_show_item",
+    from: ["pending"],
+    to: ["in_progress", "done", "skipped"],
+    movers: WHO_CUES,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 724,
+    entity: "run_show_item",
+    from: ["in_progress"],
+    to: ["pending", "done", "skipped"],
+    movers: WHO_CUES,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 725,
+    entity: "run_show_item",
+    from: ["done"],
+    to: ["pending", "in_progress", "skipped"],
+    movers: WHO_CUES,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 726,
+    entity: "run_show_item",
+    from: ["skipped"],
+    to: ["pending", "in_progress", "done"],
+    movers: WHO_CUES,
+    actors: { assignee: STAFF_ONLY },
   },
 ];

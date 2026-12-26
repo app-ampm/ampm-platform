@@ -26,4 +26,10 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "readiness",
     "beside",
   ),
+  "run_of_show.sent": say(
+    "There is a new run of show",
+    "Open it to see what happens when, what is new since the last one, and what you call.",
+    "runOfShow",
+    "beside",
+  ),
 };

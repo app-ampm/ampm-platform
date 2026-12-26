@@ -1,3 +1,5 @@
+import { indiaMoment } from "./dates";
+
 /*
  * Times of day at a wedding (module F, slice 1f): "19:30" on the clock where the wedding is, with no day and
  * no zone. A function belongs to one day and may run past its midnight, so an end earlier on the clock than
@@ -8,6 +10,7 @@
 export const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const DAY = 24 * 60;
+const MINUTE_MS = 60_000;
 /** The longest something that runs past midnight may last. Longer than this is a slip of the hand. */
 const LONGEST_PAST_MIDNIGHT = 16 * 60;
 /** How long before a function starts its own programme may begin: guests arriving, the room being set. */
@@ -69,6 +72,22 @@ export function endsNextDay(start: string, end: string): boolean {
 export function intoFunction(time: string, functionStart: string | null): number {
   const turn = functionStart === null ? TURN_WITH_NO_START : minutesOf(functionStart) - LEAD;
   return (minutesOf(time) - turn + 2 * DAY) % DAY;
+}
+
+/**
+ * The moment a line of a function's programme is at, as `intoFunction` puts it in order: 00:30 at a Sangeet that starts
+ * at 19:30 is the next morning's.
+ *
+ * @example
+ * momentInFunction({ functionDate: "2027-02-13", startTime: "19:30" }, "00:30"); // 2027-02-13T19:00:00.000Z
+ */
+export function momentInFunction(
+  { functionDate, startTime }: { readonly functionDate: string; readonly startTime: string | null },
+  time: string,
+): Date {
+  const turn = startTime === null ? TURN_WITH_NO_START : minutesOf(startTime) - LEAD;
+  const minutes = turn + intoFunction(time, startTime);
+  return new Date(indiaMoment(functionDate, "00:00").getTime() + minutes * MINUTE_MS);
 }
 
 /** "19:30", "19.30", "1930", "9": hours and minutes on the 24-hour clock, or the hour alone. */

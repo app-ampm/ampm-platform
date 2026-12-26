@@ -25,7 +25,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
-| F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
+| F — Functions, programme and run-of-show | 5 | 56 | 22 | 28 | 1 |
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **140** | **1562** | **599** | **636** | **160** |
+| **Total** | **141** | **1573** | **604** | **636** | **160** |
 
-Fields by visibility class: INTERNAL 702, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 713, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1330,18 +1330,36 @@ Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA; VC (
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `function_id` (FK) | references functions |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
-| `sequence` | integer, 0 or more; unique within its parent |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
+| `sequence` | integer, 0 or more; unique within its parent; two at the same minute |  | SYS | INTERNAL | At creation | Settles two at the same minute; the clock settles the rest (D-407) |
 | `planned_start` | timestamp (UTC) |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `planned_end` | timestamp (UTC); not before planned_start |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `cue` | string, up to 255 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
-| `description` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `owner_user_id` (FK) | references users |  | PM (a); HL (a) | INTERNAL | At creation | Owner sees the cue on the live view |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
-| `status` | one of the listed options | pending, in_progress, done, skipped | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | Live execution view; skipped cues reported |
-| `actual_start` | timestamp (UTC) |  | HL (a); PM (a) on the day | INTERNAL | Optional | Live timeline and post-event report |
-| `actual_end` | timestamp (UTC) |  | HL (a); PM (a) on the day | INTERNAL | Optional | Live timeline and post-event report |
+| `cue` | string, up to 255 characters; what happens |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | — |
 | `notes` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | — |
+| `owner_user_id` (FK) | one of AMPM's who reads the wedding's run of show; never with owner_name |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Whoever calls the cue says where it is, whatever their role (D-407) |
+| `owner_name` | up to 120 characters; never with owner_user_id |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Somebody who is not AMPM's, such as the hotel's kitchen |
+| `vendor_assignment_id` (FK) | a vendor the family has chosen, of the same wedding |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | Optional | Opens the cue to the Vendor Coordinator |
+| `programme_item_id` (FK) | references see data model; nullable, the line it was taken from |  | SYS | INTERNAL | Optional | The line of the programme it was taken from, which is taken once |
+| `status` | one of the listed options | pending, in_progress, done, skipped | Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | At creation | Live execution view; skipped cues reported |
+| `actual_start` | timestamp (UTC) |  | SYS from the move to in_progress | INTERNAL | Optional | Live timeline and post-event report |
+| `actual_end` | timestamp (UTC) |  | SYS from the move to done or skipped | INTERNAL | Optional | Live timeline and post-event report |
+| `skip_reason` | text, up to 10,000 characters |  | PM (a); HL (a); SA; VC (a) for vendor cues | INTERNAL | When skipped | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Counts up with each change; a phone that saw an older one is refused |
+
+### `run_of_show_versions`
+
+Created at stage: **Pre-production** · Default editor: SYS · Default visibility: INTERNAL · Written when the run of show is sent to the crew; never changed after (D-407)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | At creation | — |
+| `function_id` (FK) | references functions |  | SYS | INTERNAL | At creation | — |
+| `version` | integer from 1; unique within the function |  | SYS | INTERNAL | At creation | — |
+| `cues` | the cues as they were read when it was sent |  | SYS | INTERNAL | At creation | What Creative and the RSVP team read until the function begins; what is new since is worked out from it |
+| `sent_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | At creation | — |
 
 ---
 

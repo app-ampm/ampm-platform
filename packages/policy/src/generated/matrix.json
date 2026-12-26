@@ -15633,6 +15633,158 @@
       "system": false,
       "actors": [],
       "condition": null
+    },
+    {
+      "entity": "run_show_item",
+      "from": [
+        "pending"
+      ],
+      "to": [
+        "in_progress",
+        "done",
+        "skipped"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), VC (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "run_show_item",
+      "from": [
+        "in_progress"
+      ],
+      "to": [
+        "pending",
+        "done",
+        "skipped"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), VC (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "run_show_item",
+      "from": [
+        "done"
+      ],
+      "to": [
+        "pending",
+        "in_progress",
+        "skipped"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), VC (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "run_show_item",
+      "from": [
+        "skipped"
+      ],
+      "to": [
+        "pending",
+        "in_progress",
+        "done"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), VC (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
     }
   ]
 }

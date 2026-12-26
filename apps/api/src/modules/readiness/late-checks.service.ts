@@ -5,7 +5,8 @@ import { can } from "@ampm/policy";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { ChecksRepository, type OpenCheckRow } from "./checks.repository.js";
-import { dueOf, startOf } from "./checks.view.js";
+import { startOf } from "../functions/day-function.view.js";
+import { dueOf } from "./checks.view.js";
 import { CHECKS } from "./readiness-keys.js";
 
 type Late = LateChecks["oldest"];

@@ -16,9 +16,11 @@ import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
+import { ChosenVendors } from "../vendors/options/chosen-vendors.service.js";
 import { ItemChecks } from "./item-checks.service.js";
 import {
   ProductionItemsRepository,
@@ -70,6 +72,8 @@ export class ProductionItems {
     private readonly records: WeddingRecords,
     private readonly items: ProductionItemsRepository,
     private readonly production: Production,
+    private readonly functions: StandingFunctions,
+    private readonly vendors: ChosenVendors,
     private readonly readers: TeamReaders,
     private readonly checks: ChecksRepository,
     private readonly itemChecks: ItemChecks,
@@ -87,7 +91,7 @@ export class ProductionItems {
     await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
       const at = { projectId, functionId };
-      await this.production.requireFunction(projectId, functionId, tx);
+      await this.functions.requireOne(projectId, functionId, tx);
       await this.assertLinks(at, terms, tx);
       if ((await this.items.count(functionId, tx)) >= MAX_PRODUCTION_ITEMS) {
         throw errors.conflict(`A function has ${MAX_PRODUCTION_ITEMS} things at most`);
@@ -196,7 +200,7 @@ export class ProductionItems {
     { vendorOptionId, checkId }: ProductionItemUpdateRequest,
     tx: Tx,
   ): Promise<void> {
-    await this.production.assertVendor(projectId, vendorOptionId, tx);
+    await this.vendors.assertOne(projectId, vendorOptionId, tx);
     if (!checkId) return;
     const check = await this.checks.find(projectId, checkId, tx);
     if (check?.checklist.functionId === functionId) return;

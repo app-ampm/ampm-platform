@@ -147,6 +147,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Exception is over",
     when: "When the time of an exception is up or a Super Admin takes it back, to whoever sees to the check and whoever runs the wedding",
   },
+  "run_of_show.sent": {
+    name: "New run of show",
+    when: "When a run of show is sent, to everyone on the wedding who reads it",
+  },
   "identity.opened": {
     name: "Identity document opened",
     when: "Each time somebody opens a guest’s identity document, to every Super Admin",

@@ -1,7 +1,14 @@
 import { z } from "zod";
 
 import { isoDateTime, optionalText, storableText, uuid } from "./common";
-import { dayChange, dayFunction, dayPerson, seenVersion } from "./wedding-day";
+import {
+  dayChange,
+  dayFunction,
+  dayHolder,
+  dayHolderSent,
+  dayPerson,
+  seenVersion,
+} from "./wedding-day";
 import { functionReadiness } from "./wedding-functions";
 
 /*
@@ -20,10 +27,6 @@ const NAME_MAX = 120;
 const REASON_MAX = 1000;
 /** Half a year before the function: further away than anything is checked. */
 const MINUTES_BEFORE_MOST = 180 * 24 * 60;
-
-/** Who sees to a check: somebody of AMPM's, or a name typed in for somebody who is not, such as the hotel. */
-export const checkOwner = z.object({ userId: uuid.nullable(), name: z.string() }).strict();
-export type CheckOwner = z.infer<typeof checkOwner>;
 
 export const checkExceptionStatus = z.enum(["asked", "allowed", "refused", "ended"]);
 export type CheckExceptionStatus = z.infer<typeof checkExceptionStatus>;
@@ -56,7 +59,8 @@ export const readinessCheck = z
     title: z.string(),
     /** Its function does not go live while this is open. */
     isRequired: z.boolean(),
-    owner: checkOwner.nullable(),
+    /** Who sees to it. */
+    owner: dayHolder.nullable(),
     dueAt: isoDateTime.nullable(),
     status: checkStatus,
     /** What it is stuck on. */
@@ -100,18 +104,10 @@ export const readinessStartRequest = z
   .strict();
 export type ReadinessStartRequest = z.infer<typeof readinessStartRequest>;
 
-const ownerSent = z
-  .union([
-    z.object({ userId: uuid }).strict(),
-    z.object({ name: storableText().min(1).max(NAME_MAX) }).strict(),
-  ])
-  .nullable();
-export type CheckOwnerSent = z.infer<typeof ownerSent>;
-
 const checkFields = {
   title: storableText().min(1, "Say what is checked").max(TITLE_MAX),
   isRequired: z.boolean(),
-  owner: ownerSent,
+  owner: dayHolderSent,
   dueAt: isoDateTime.nullable(),
 };
 

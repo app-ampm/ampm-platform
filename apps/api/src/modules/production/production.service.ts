@@ -1,15 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { errors, isVendorGoingAhead, type WeddingProduction } from "@ampm/core";
+import type { WeddingProduction } from "@ampm/core";
 import { can } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
-import type { Prisma } from "../../generated/prisma/client.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
-import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
+import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
-import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
+import { ChosenVendors } from "../vendors/options/chosen-vendors.service.js";
 import { ArtistFiles } from "./artist-files.service.js";
 import { ArtistsRepository } from "./artists.repository.js";
 import { ProductionItemsRepository } from "./production-items.repository.js";
@@ -24,12 +23,12 @@ import { toFunctionProduction } from "./production.view.js";
 export class Production {
   constructor(
     private readonly records: WeddingRecords,
-    private readonly functions: WeddingFunctionsRepository,
+    private readonly functions: StandingFunctions,
     private readonly artists: ArtistsRepository,
     private readonly items: ProductionItemsRepository,
     private readonly files: ArtistFiles,
     private readonly checks: ChecksRepository,
-    private readonly options: VendorOptionsRepository,
+    private readonly vendors: ChosenVendors,
     private readonly readers: TeamReaders,
   ) {}
 
@@ -50,51 +49,15 @@ export class Production {
       this.items.list(projectId),
       this.checks.byFunction(projectId),
       changes ? this.readers.on(projectId, `${PRODUCTION}.read`) : [],
-      changes ? this.vendorsOf(projectId) : [],
+      changes ? this.vendors.on(projectId) : [],
     ]);
     const files = await this.files.of(artists.map(({ id }) => id));
-    const standing = rows.filter(({ status }) => status !== "cancelled");
     return {
-      functions: standing.map((row) =>
+      functions: rows.map((row) =>
         toFunctionProduction(row, { artists, items, files, checks: checks.get(row.id) ?? [] }),
       ),
       people,
       vendors,
     };
-  }
-
-  /** A function of the wedding that goes ahead, for something new on it. */
-  async requireFunction(
-    projectId: string,
-    functionId: string,
-    tx: Prisma.TransactionClient,
-  ): Promise<void> {
-    const row = await this.functions.find(projectId, functionId, tx);
-    if (!row) throw errors.notFound();
-    if (row.status === "cancelled") throw errors.conflict("This function is cancelled");
-  }
-
-  /** Refuses, on its field, a vendor the family has not chosen. */
-  async assertVendor(
-    projectId: string,
-    optionId: string | null | undefined,
-    tx: Prisma.TransactionClient,
-  ): Promise<void> {
-    if (!optionId) return;
-    const option = await this.options.find(projectId, optionId, tx);
-    if (option && isVendorGoingAhead(option.status)) return;
-    const message = "Choose a vendor the family has chosen";
-    throw errors.validation([{ path: "vendorOptionId", message }]);
-  }
-
-  private async vendorsOf(projectId: string): Promise<WeddingProduction["vendors"]> {
-    const options = await this.options.list(projectId);
-    return options
-      .filter(({ status }) => isVendorGoingAhead(status))
-      .map(({ id, vendor, category }) => ({
-        optionId: id,
-        name: vendor.name,
-        category: category.name,
-      }));
   }
 }

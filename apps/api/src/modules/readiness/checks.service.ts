@@ -3,23 +3,24 @@ import {
   errors,
   MAX_CHECKS,
   type CheckCreateRequest,
-  type CheckOwnerSent,
+  type DayHolderSent,
   type CheckUpdateRequest,
   type WeddingReadiness,
 } from "@ampm/core";
 import { can } from "@ampm/policy";
 
+import { toHolder } from "../../common/day-holder.js";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
-import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
+import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { CheckRecord, type CheckAt } from "./check-record.service.js";
 import { ChecksRepository, type CheckAtRow, type CheckPatch } from "./checks.repository.js";
-import { NO_EXCEPTION, toOwner } from "./checks.view.js";
+import { NO_EXCEPTION } from "./checks.view.js";
 import { FunctionStanding, type FunctionAt } from "./function-standing.service.js";
 import { CHECK, CHECKS, EXCEPTIONS } from "./readiness-keys.js";
 import { Readiness } from "./readiness.service.js";
@@ -41,7 +42,7 @@ const imageOf = (row: CheckAtRow) => ({
 /** The fields of an edit as they are stored; a time somebody chooses takes the place of the template's. */
 const toPatch = ({ owner, dueAt, ...rest }: CheckUpdateRequest): CheckPatch => ({
   ...rest,
-  ...(owner === undefined ? {} : toOwner(owner)),
+  ...(owner === undefined ? {} : toHolder(owner)),
   // Only a required check needs leave to stay open.
   ...(rest.isRequired === false ? NO_EXCEPTION : {}),
   ...(dueAt === undefined ? {} : { dueAt: dueAt && new Date(dueAt), minutesBefore: null }),
@@ -57,7 +58,7 @@ export class Checks {
   constructor(
     private readonly prisma: PrismaService,
     private readonly records: WeddingRecords,
-    private readonly functions: WeddingFunctionsRepository,
+    private readonly functions: StandingFunctions,
     private readonly checks: ChecksRepository,
     private readonly readers: TeamReaders,
     private readonly record: CheckRecord,
@@ -80,7 +81,7 @@ export class Checks {
       const listId = await this.listOf(at, tx);
       const { owner, dueAt, ...rest } = request;
       const due = { dueAt: dueAt === null ? null : new Date(dueAt), minutesBefore: null };
-      const data = { ...rest, ...toOwner(owner), ...due };
+      const data = { ...rest, ...toHolder(owner), ...due };
       const id = await this.checks.add(listId, data, staffId(principal), tx);
       await this.standing.settle(at, tx);
       const event = { action: "create", entityType: CHECK, entityId: id } as const;
@@ -121,9 +122,7 @@ export class Checks {
   /** The list a new check goes on: its function's own, once it was given its checks. */
   private async listOf(at: FunctionAt, tx: Prisma.TransactionClient): Promise<string> {
     const { projectId, functionId } = at;
-    const row = await this.functions.find(projectId, functionId, tx);
-    if (!row) throw errors.notFound();
-    if (row.status === "cancelled") throw errors.conflict("This function is cancelled");
+    await this.functions.requireOne(projectId, functionId, tx);
     const list = await this.checks.ofFunction(functionId, tx);
     if (!list) throw errors.conflict("Give this function its checks first");
     if (list.items.length >= MAX_CHECKS) {
@@ -137,7 +136,7 @@ export class Checks {
     throw errors.forbidden(KEEP_REQUIRED);
   }
 
-  private async assertOwner(projectId: string, owner: CheckOwnerSent): Promise<void> {
+  private async assertOwner(projectId: string, owner: DayHolderSent): Promise<void> {
     if (!owner || !("userId" in owner)) return;
     await this.readers.assertOne(projectId, OWNER, owner.userId);
   }

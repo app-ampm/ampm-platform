@@ -947,12 +947,24 @@ TABLES["function_programme_items"] = T(
 )
 TABLES["run_of_show_items"] = T(
     "Pre-production", "PM (a); HL (a); SA; VC (a) for vendor cues", "INTERNAL",
-    required=["function_id", "sequence", "planned_start", "cue", "owner_user_id", "status"], assumptions="A-1 (Q1) offline read cache",
+    required=["project_id", "function_id", "sequence", "planned_start", "cue", "status"], assumptions="A-1 (Q1) offline read cache",
+    sequence=F(editor=SYS, automation="Settles two at the same minute; the clock settles the rest (D-407)"),
     planned_end=F(validation="timestamp (UTC); not before planned_start"),
-    owner_user_id=F(editor="PM (a); HL (a)", required="At creation", automation="Owner sees the cue on the live view"),
-    actual_start=F(editor="HL (a); PM (a) on the day", automation="Live timeline and post-event report"),
-    actual_end=F(editor="HL (a); PM (a) on the day", automation="Live timeline and post-event report"),
-    status=F(automation="Live execution view; skipped cues reported"),
+    owner_user_id=F(validation="one of AMPM's who reads the wedding's run of show; never with owner_name", automation="Whoever calls the cue says where it is, whatever their role (D-407)"),
+    owner_name=F(validation="up to 120 characters; never with owner_user_id", automation="Somebody who is not AMPM's, such as the hotel's kitchen"),
+    vendor_assignment_id=F(validation="a vendor the family has chosen, of the same wedding", automation="Opens the cue to the Vendor Coordinator"),
+    programme_item_id=F(editor=SYS, automation="The line of the programme it was taken from, which is taken once"),
+    actual_start=F(editor="SYS from the move to in_progress", automation="Live timeline and post-event report"),
+    actual_end=F(editor="SYS from the move to done or skipped", automation="Live timeline and post-event report"),
+    status=F(editor="Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues", automation="Live execution view; skipped cues reported"),
+    skip_reason=F(required="When skipped"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
+)
+TABLES["run_of_show_versions"] = T(
+    "Pre-production", SYS, "INTERNAL",
+    required=["project_id", "function_id", "version", "cues", "sent_at"], note="Written when the run of show is sent to the crew; never changed after (D-407)",
+    version=F(validation="integer from 1; unique within the function"),
+    cues=F(validation="the cues as they were read when it was sent", automation="What Creative and the RSVP team read until the function begins; what is new since is worked out from it"),
 )
 
 # ---------------------------------------------------------------- Module G — budget and finance

@@ -11,6 +11,7 @@ import { MediaModule } from "../media/media.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ClientVendorOptionsController } from "./options/client-vendor-options.controller.js";
 import { ClientVendorOptionsService } from "./options/client-vendor-options.service.js";
+import { ChosenVendors } from "./options/chosen-vendors.service.js";
 import { OptionWrites } from "./options/option-writes.service.js";
 import { VendorAnswersOnBehalf } from "./options/vendor-answers-on-behalf.service.js";
 import { UnconfirmedVendorsRepository } from "./options/unconfirmed-vendors.repository.js";
@@ -101,6 +102,7 @@ import { VendorsService } from "./vendors.service.js";
     VendorAvailabilityReads,
     VendorAvailabilityService,
     VendorOptionsRepository,
+    ChosenVendors,
     OptionWrites,
     VendorOptionChecks,
     VendorOptionDaysReads,
@@ -123,6 +125,8 @@ import { VendorsService } from "./vendors.service.js";
   // What it brings, and the papers AMPM has with it, are kept above this module too (D-335).
   exports: [
     VendorOptionsRepository,
+    // Whom an act, a thing or a moment of the day may stand for (phase 4).
+    ChosenVendors,
     VendorOptionsReads,
     OptionWrites,
     VendorOptionChecks,

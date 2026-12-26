@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isoDateTime, uuid } from "./common";
+import { isoDateTime, storableText, uuid } from "./common";
 
 /*
  * What every page of the wedding day shares (phase 4): the function a thing is for, the people it may be given to, and
@@ -22,6 +22,26 @@ export type DayFunction = z.infer<typeof dayFunction>;
 /** Somebody of AMPM's on the wedding. */
 export const dayPerson = z.object({ id: uuid, name: z.string() }).strict();
 export type DayPerson = z.infer<typeof dayPerson>;
+
+const HOLDER_NAME_MAX = 120;
+
+/** Whose something is: somebody of AMPM's, or a name typed in for somebody who is not, such as the hotel. */
+export const dayHolder = z.object({ userId: uuid.nullable(), name: z.string() }).strict();
+export type DayHolder = z.infer<typeof dayHolder>;
+
+export const dayHolderSent = z
+  .union([
+    z.object({ userId: uuid }).strict(),
+    z.object({ name: storableText().min(1).max(HOLDER_NAME_MAX) }).strict(),
+  ])
+  .nullable();
+export type DayHolderSent = z.infer<typeof dayHolderSent>;
+
+/** A vendor of the wedding, by the option it was chosen as. */
+export const dayVendor = z.object({ optionId: uuid, name: z.string() }).strict();
+export type DayVendor = z.infer<typeof dayVendor>;
+/** One something may be given to, with what it is there for. */
+export const dayVendorChoice = dayVendor.extend({ category: z.string() }).strict();
 
 /** The version of a record a change was made on. It goes up by one with each. */
 export const seenVersion = z.number().int().positive();

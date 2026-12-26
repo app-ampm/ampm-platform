@@ -1,16 +1,14 @@
 import type {
   ArtistBooking,
   ArtistFile,
-  DayFunction,
   DayVendor,
   FunctionProduction,
   ProductionItem,
 } from "@ampm/core";
 
 import type { DocumentRow } from "../documents/documents.repository.js";
+import { toDayFunction } from "../functions/day-function.view.js";
 import type { WeddingFunctionRow } from "../functions/wedding-functions.repository.js";
-import { venueNamed } from "../functions/wedding-functions.view.js";
-import { startOf } from "../readiness/checks.view.js";
 import type { ArtistRow } from "./artists.repository.js";
 import type { ProductionItemRow } from "./production-items.repository.js";
 
@@ -57,14 +55,6 @@ export const toProductionItem = (row: ProductionItemRow): ProductionItem => ({
   readyBy: row.readyBy?.toISOString() ?? null,
   notes: row.notes,
   version: row.version,
-});
-
-/** A function as the pages of the day head their parts. */
-export const toDayFunction = (row: WeddingFunctionRow): DayFunction => ({
-  id: row.id,
-  name: row.name,
-  ...startOf(row),
-  venue: venueNamed(row)?.name ?? null,
 });
 
 /** What stands on one function's part of the page. */

@@ -768,18 +768,29 @@ F,function_programme_items,Planning,title,string,,,"string, up to 255 characters
 F,function_programme_items,Planning,description,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,
 F,function_programme_items,Planning,client_visible,bool,,,"true or false; default true for one who may share, false for HL (a) (D-313)",PM (a); SA (the share right),CLIENT when client_visible,Optional,Shared programme for the client and guests; sharing is audited,
 F,run_of_show_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,function_id,uuid,FK,,references functions,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,sequence,int,,,"integer, 0 or more; unique within its parent",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,sequence,int,,,"integer, 0 or more; unique within its parent; two at the same minute",SYS,INTERNAL,At creation,Settles two at the same minute; the clock settles the rest (D-407),A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,planned_start,datetime,,,timestamp (UTC),PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,planned_end,datetime,,,timestamp (UTC); not before planned_start,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,cue,string,,,"string, up to 255 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,description,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,owner_user_id,uuid,FK,,references users,PM (a); HL (a),INTERNAL,At creation,Owner sees the cue on the live view,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,status,string,,"pending, in_progress, done, skipped",one of the listed options,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,Live execution view; skipped cues reported,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
-F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,cue,string,,,"string, up to 255 characters; what happens",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,—,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,owner_user_id,uuid,FK,,one of AMPM's who reads the wedding's run of show; never with owner_name,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,"Whoever calls the cue says where it is, whatever their role (D-407)",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,owner_name,string,,,up to 120 characters; never with owner_user_id,PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,"Somebody who is not AMPM's, such as the hotel's kitchen",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,vendor_assignment_id,uuid,FK,,"a vendor the family has chosen, of the same wedding",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,Opens the cue to the Vendor Coordinator,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,programme_item_id,uuid,FK,,"references see data model; nullable, the line it was taken from",SYS,INTERNAL,Optional,"The line of the programme it was taken from, which is taken once",A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,status,string,,"pending, in_progress, done, skipped",one of the listed options,Whoever calls it; PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,At creation,Live execution view; skipped cues reported,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),SYS from the move to in_progress,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),SYS from the move to done or skipped,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,skip_reason,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,When skipped,—,A-1 (Q1) offline read cache
+F,run_of_show_items,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Counts up with each change; a phone that saw an older one is refused,A-1 (Q1) offline read cache
+F,run_of_show_versions,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
+F,run_of_show_versions,Pre-production,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,function_id,uuid,FK,,references functions,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,version,int,,,integer from 1; unique within the function,SYS,INTERNAL,At creation,—,
+F,run_of_show_versions,Pre-production,cues,json,,,the cues as they were read when it was sent,SYS,INTERNAL,At creation,What Creative and the RSVP team read until the function begins; what is new since is worked out from it,
+F,run_of_show_versions,Pre-production,sent_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
+F,run_of_show_versions,Pre-production,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,At creation,—,
 G,budget_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 G,budget_categories,Configuration,category_key,string,UK,,unique; made from the name and never changed,SYS,CLIENT,At creation,—,
 G,budget_categories,Configuration,name,string,,,"string, up to 255 characters",SA; FA,CLIENT,At creation,—,

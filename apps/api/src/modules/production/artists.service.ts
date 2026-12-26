@@ -18,7 +18,9 @@ import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { ChosenVendors } from "../vendors/options/chosen-vendors.service.js";
 import { ArtistsRepository, type ArtistData, type ArtistRow } from "./artists.repository.js";
 import { ARTIST } from "./production-keys.js";
 import { Production } from "./production.service.js";
@@ -70,6 +72,8 @@ export class Artists {
     private readonly records: WeddingRecords,
     private readonly artists: ArtistsRepository,
     private readonly production: Production,
+    private readonly functions: StandingFunctions,
+    private readonly vendors: ChosenVendors,
     private readonly audit: AuditService,
   ) {}
 
@@ -83,8 +87,8 @@ export class Artists {
     assertTerms(terms, "enquiry");
     await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
-      await this.production.requireFunction(projectId, functionId, tx);
-      await this.production.assertVendor(projectId, terms.vendorOptionId, tx);
+      await this.functions.requireOne(projectId, functionId, tx);
+      await this.vendors.assertOne(projectId, terms.vendorOptionId, tx);
       if ((await this.artists.count(functionId, tx)) >= MAX_ARTISTS) {
         throw errors.conflict(`A function has ${MAX_ARTISTS} acts at most`);
       }
@@ -108,7 +112,7 @@ export class Artists {
       if (!isChanged({ before, after })) return;
       const next = { ...termsOf(row), ...after };
       assertTerms(next, row.status);
-      await this.production.assertVendor(at.projectId, after.vendorOptionId, tx);
+      await this.vendors.assertOne(at.projectId, after.vendorOptionId, tx);
       await this.artists.update(row.id, toStored(next), staffId(principal), tx);
       const event = { action: "update", entityType: ARTIST, entityId: row.id } as const;
       await this.audit.record({ ...event, projectId: at.projectId, before, after }, tx);

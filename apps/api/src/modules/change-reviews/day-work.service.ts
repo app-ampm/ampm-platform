@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { ProductionWork } from "../production/production-work.service.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
+import { CuesRepository } from "../run-of-show/cues.repository.js";
 import type { TouchedWork } from "./touched-work.types.js";
 
 type Tx = Prisma.TransactionClient;
@@ -23,6 +24,7 @@ export class DayWork {
   constructor(
     private readonly checks: ChecksRepository,
     private readonly production: ProductionWork,
+    private readonly cues: CuesRepository,
   ) {}
 
   /** Of one function, or of every one that is still to come. */
@@ -30,6 +32,7 @@ export class DayWork {
     return [
       ...(await this.functionChecks(projectId, functionId, tx)),
       ...(await this.stages(projectId, functionId, tx)),
+      ...(await this.runsOfShow(projectId, functionId, tx)),
     ];
   }
 
@@ -56,6 +59,19 @@ export class DayWork {
     return rows.map(({ functionName, acts, things }) => ({
       ownerId: null,
       title: `Stage of the ${functionName}: ${stagedOf(acts, things)}`,
+    }));
+  }
+
+  /** Every cue has its own day and time, and none moves by itself (AC-29.2, D-407). */
+  private async runsOfShow(
+    projectId: string,
+    functionId: string | null,
+    tx: Tx,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.cues.standing(projectId, functionId, tx);
+    return rows.map(({ functionName, cues }) => ({
+      ownerId: null,
+      title: `Run of show of the ${functionName}: ${cues} ${cues === 1 ? "moment" : "moments"}`,
     }));
   }
 }

@@ -1,0 +1,124 @@
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../../db/prisma.service.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+
+type Tx = Prisma.TransactionClient;
+
+const CUE = {
+  id: true,
+  functionId: true,
+  sequence: true,
+  plannedStart: true,
+  plannedEnd: true,
+  cue: true,
+  notes: true,
+  ownerUserId: true,
+  ownerName: true,
+  owner: { select: { name: true } },
+  vendorAssignmentId: true,
+  assignment: { select: { vendor: { select: { name: true } } } },
+  programmeItemId: true,
+  status: true,
+  actualStart: true,
+  actualEnd: true,
+  skipReason: true,
+  version: true,
+} as const satisfies Prisma.RunOfShowItemSelect;
+
+export type CueRow = Prisma.RunOfShowItemGetPayload<{ select: typeof CUE }>;
+
+/** A cue as it is written. */
+export type CueData = Pick<
+  Prisma.RunOfShowItemUncheckedCreateInput,
+  | "cue"
+  | "plannedStart"
+  | "plannedEnd"
+  | "notes"
+  | "ownerUserId"
+  | "ownerName"
+  | "vendorAssignmentId"
+  | "programmeItemId"
+>;
+export type CuePatch = Partial<CueData> &
+  Pick<
+    Prisma.RunOfShowItemUncheckedUpdateInput,
+    "status" | "actualStart" | "actualEnd" | "skipReason" | "deletedAt"
+  >;
+
+/** The function a cue is of. */
+export interface SheetAt {
+  readonly projectId: string;
+  readonly functionId: string;
+}
+
+const STANDING = { deletedAt: null } as const;
+/** The clock is the order; two at the same minute stand as they were written. */
+const IN_ORDER = [{ plannedStart: "asc" }, { sequence: "asc" }] as const;
+
+/** Queries on `run_of_show_items`. The caller has shown that it reaches the wedding. */
+@Injectable()
+export class CuesRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Every cue of the wedding, function by function as the caller sorts them. */
+  list(projectId: string): Promise<CueRow[]> {
+    return this.prisma.runOfShowItem.findMany({
+      where: { projectId, ...STANDING },
+      orderBy: [...IN_ORDER],
+      select: CUE,
+    });
+  }
+
+  /** One function's sheet. */
+  sheet({ projectId, functionId }: SheetAt, tx: Tx): Promise<CueRow[]> {
+    return tx.runOfShowItem.findMany({
+      where: { projectId, functionId, ...STANDING },
+      orderBy: [...IN_ORDER],
+      select: CUE,
+    });
+  }
+
+  find(projectId: string, id: string, tx: Tx): Promise<CueRow | null> {
+    return tx.runOfShowItem.findFirst({ where: { id, projectId, ...STANDING }, select: CUE });
+  }
+
+  async add(
+    at: SheetAt & { readonly sequence: number },
+    cue: CueData,
+    createdBy: string,
+    tx: Tx,
+  ): Promise<string> {
+    const data = { ...at, ...cue, createdBy };
+    return (await tx.runOfShowItem.create({ data, select: { id: true } })).id;
+  }
+
+  /** Changes a cue and counts its version up. The wedding is held, so nothing comes in between. */
+  async update(id: string, patch: CuePatch, updatedBy: string, tx: Tx): Promise<void> {
+    const data = { ...patch, updatedBy, version: { increment: 1 } };
+    await tx.runOfShowItem.update({ where: { id }, data });
+  }
+
+  /** How many cues each function has that is still to come, after a large change of the wedding (D-327). */
+  async standing(
+    projectId: string,
+    functionId: string | null,
+    tx: Tx,
+  ): Promise<{ readonly functionName: string; readonly cues: number }[]> {
+    const rows = await tx.weddingFunction.findMany({
+      where: {
+        projectId,
+        ...(functionId ? { id: functionId } : {}),
+        ...STANDING,
+        status: { not: "cancelled" },
+        cues: { some: { ...STANDING, status: "pending" } },
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: {
+        name: true,
+        _count: { select: { cues: { where: { ...STANDING, status: "pending" } } } },
+      },
+    });
+    return rows.map(({ name, _count }) => ({ functionName: name, cues: _count.cues }));
+  }
+}

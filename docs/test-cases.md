@@ -695,7 +695,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P2, Phase 2 and 4, automated.
 - **Steps.** Create programme items and cue-sheet items on Sangeet; fetch Reception's tabs.
 - **Expected.** Reception shows none of them; the client sees only `client_visible` programme items; run-of-show routes are absent for clients.
-- **References.** TW-35, TW-73, CP-23.
+- **References.** TW-35, TW-73, CP-23; D-407. The run of show automated in `apps/api/test/run-of-show.e2e-spec.ts` and `apps/api/test/cue-moves.e2e-spec.ts`.
 
 #### AC-07.4 Cancelling a function keeps its records
 - **Type and priority.** API integration, P2, Phase 2, automated.
@@ -1464,8 +1464,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-29.2 Material change creates review tasks
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Say what a change request costs on a line of the budget that is under contract; accept it.
-- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. Cues join with the run of show (Phase 4).
-- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`.
+- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. The cues of a run of show are among them (D-407).
+- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`; for cues in `apps/api/test/run-of-show.e2e-spec.ts`.
 
 #### AC-29.3 Room and transfer changes notify logistics
 - **Type and priority.** Covered by AC-11.2 and AC-11.3.

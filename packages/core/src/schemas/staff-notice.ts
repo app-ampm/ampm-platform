@@ -16,6 +16,7 @@ export type StaffNoticeSubject =
   | "guest_help"
   | "history"
   | "readiness"
+  | "runOfShow"
   | "clean_ups"
   | "files"
   | "request"

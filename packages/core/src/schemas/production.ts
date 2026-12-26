@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { money, isoDateTime, optionalText, storableText, uuid } from "./common";
-import { dayChange, dayFunction, dayPerson } from "./wedding-day";
+import { dayChange, dayFunction, dayPerson, dayVendor, dayVendorChoice } from "./wedding-day";
 
 /*
  * Who performs at a wedding's functions, and what a stage needs (module H, TW-64, AC-13.4, D-405). All of it is the
@@ -44,10 +44,6 @@ const NAME_MAX = 160;
 const TEXT_MAX = 2000;
 /** The most an act is paid, in paise: a hundred crore rupees, which the column holds. */
 export const ARTIST_FEE_MOST = 100_000_000_000;
-
-/** A vendor of the wedding, by the option it was chosen as. */
-export const dayVendor = z.object({ optionId: uuid, name: z.string() }).strict();
-export type DayVendor = z.infer<typeof dayVendor>;
 
 /** A paper kept with an act: its rider, a list of songs, a track. */
 export const artistFile = z
@@ -119,7 +115,7 @@ export const weddingProduction = z
     functions: z.array(functionProduction),
     /** Whom a thing may be given to, and which vendors may bring one; nobody for those who only read. */
     people: z.array(dayPerson),
-    vendors: z.array(dayVendor.extend({ category: z.string() }).strict()),
+    vendors: z.array(dayVendorChoice),
   })
   .strict();
 export type WeddingProduction = z.infer<typeof weddingProduction>;

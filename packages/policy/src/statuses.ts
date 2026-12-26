@@ -6,47 +6,10 @@
  * qualifier they do not define; canTransition() refuses a status outside them. Node runs the
  * generator on this file with type stripping: type imports only.
  */
-import type { Actor } from "./matrix";
-import type { PrincipalType } from "./roles";
+import { DAY_MACHINES } from "./statuses-day.ts";
+import { PLAIN, type StatusMachine } from "./status-machine.ts";
 
-/**
- * A principal that may be one of a record's people.
- *
- * @example
- * const requesters: readonly ActorPrincipal[] = ["client", "guest", "demo"];
- */
-export type ActorPrincipal = Exclude<PrincipalType, "system">;
-
-/**
- * One record's statuses as §7 moves them.
- *
- * @example
- * STATUS_MACHINES["incident"]?.sets["open state"]; // ["open", "assigned", "in_progress"]
- */
-export interface StatusMachine {
-  /** The §7 heading the machine's rows sit under; two machines may share one. */
-  readonly heading: string;
-  /** The `status` enumeration of the table (data-model.md). */
-  readonly statuses: readonly string[];
-  /** Named subsets, by the words after "any" or the whole cell ("derived"). */
-  readonly sets: Readonly<Record<string, readonly string[]>>;
-  /** A parenthesised qualifier → the record kind a row is limited to (`client_requests.request_type`). */
-  readonly kinds: Readonly<Record<string, string>>;
-  /** A From-cell prefix that selects this machine under a shared heading ("readiness:"). */
-  readonly prefix: string | null;
-  /**
-   * Outcomes a plain "any" does not reach. The record leaves them only by a row that names them
-   * ("closed → closure", SA only), so "any → on_hold" cannot reopen a closed wedding (AC-15.7).
-   */
-  readonly terminal: readonly string[];
-  /**
-   * Who each of the record's people §7 names may be ("The requester" of a client request is a
-   * client, guest or demo principal, §6 line 374); the generator stops on a person not bound here.
-   */
-  readonly actors: Readonly<Partial<Record<Actor, readonly ActorPrincipal[]>>>;
-}
-
-const PLAIN = { sets: {}, kinds: {}, prefix: null, actors: {} } as const;
+export type { ActorPrincipal, StatusMachine } from "./status-machine.ts";
 
 /**
  * The machines by entity, the `entity` canTransition() takes.
@@ -304,64 +267,5 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: ["stopped"],
     statuses: ["open", "stopped"],
   },
-  guest_support_request: {
-    ...PLAIN,
-    heading: "Guest help request",
-    terminal: ["closed"],
-    statuses: ["open", "resolved", "closed"],
-  },
-  // Its versions decide where a menu stands too (D-378).
-  menu: {
-    ...PLAIN,
-    heading: "Menu",
-    terminal: [],
-    statuses: ["draft", "review", "approved", "closed"],
-  },
-  menu_version: {
-    ...PLAIN,
-    heading: "Menu version",
-    terminal: ["superseded", "withdrawn"],
-    statuses: [
-      "draft",
-      "shared",
-      "revision_requested",
-      "approved",
-      "rejected",
-      "superseded",
-      "withdrawn",
-    ],
-  },
-  // That rooms went back is read from their numbers, never a status (D-382).
-  room_block: {
-    ...PLAIN,
-    heading: "Room block",
-    terminal: [],
-    statuses: ["requested", "held", "contracted"],
-  },
-  // An item of a function's checklist (D-401); the closing list's items follow §5.15 instead.
-  readiness_check: {
-    ...PLAIN,
-    heading: "Readiness check",
-    terminal: [],
-    statuses: ["pending", "blocked", "done", "not_applicable"],
-  },
-  // What lets a function go live with that check still open (D-402); "none" is a check nobody asked one for.
-  check_exception: {
-    ...PLAIN,
-    heading: "Exception to a check",
-    terminal: [],
-    statuses: ["none", "asked", "allowed", "refused", "ended"],
-  },
-  artist_booking: {
-    ...PLAIN,
-    heading: "Artist booking",
-    terminal: [],
-    statuses: ["enquiry", "held", "confirmed", "performed", "cancelled"],
-  },
-  production_item: {
-    ...PLAIN,
-    heading: "Production item",
-    terminal: [],
-    statuses: ["planned", "ordered", "delivered", "installed", "tested", "struck"],
-  },
+  ...DAY_MACHINES,
 };

@@ -22,47 +22,47 @@ interface Golden {
 }
 
 const GOLDEN: readonly Golden[] = [
-  { line: 772, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
-  { line: 773, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
-  { line: 774, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
-  { line: 775, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
+  { line: 782, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
+  { line: 783, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
+  { line: 784, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
+  { line: 785, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
   {
-    line: 776,
+    line: 786,
     key: "consultancy.proposals.read_internal_amount",
     allowed: ["SA", "HT", "PM", "FA"],
   },
   // §10 names PM for the scoped key; SA holds the unscoped one (§5.5 line 202).
-  { line: 777, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
+  { line: 787, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
   // The scope suffix does not change the row: lines 642 and 643 decide alike (§5.7 line 222; HT
   // and VC hold it for their side's lines only).
-  { line: 778, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
-  { line: 779, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
+  { line: 788, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
+  { line: 789, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
   // §5.7 line 224 also gives PM "R (a)", which §10's holder list leaves out.
-  { line: 780, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
-  { line: 781, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
+  { line: 790, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
+  { line: 791, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
   {
-    line: 782,
+    line: 792,
     key: "guests.identity_documents.read:assigned",
     allowed: ["RG", "HL"],
     facts: { checks: ["check_in"] },
     grant: true,
   },
   {
-    line: 783,
+    line: 793,
     key: "guests.identity_documents.read",
     allowed: ["SA"],
     facts: { checks: ["break_glass"] },
   },
-  { line: 784, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
+  { line: 794, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
   // §10 still names PM; §5.6 line 213 (Q10) leaves the authorisation to SA alone (AC-13.2).
-  { line: 785, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
+  { line: 795, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
   {
-    line: 786,
+    line: 796,
     key: "projects.close:assigned",
     allowed: ["SA", "PM"],
     facts: { checks: ["closure_ready"] },
   },
-  { line: 787, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
+  { line: 797, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
 ];
 
 function member(role: StaffRole, golden: Golden): PolicyPrincipal {

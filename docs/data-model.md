@@ -1358,6 +1358,8 @@ erDiagram
     external_venues |o--o{ functions : held_at
     functions ||--o{ function_programme_items : programme
     functions ||--o{ run_of_show_items : cue_sheet
+    functions ||--o{ run_of_show_versions : sent_to_the_crew
+    function_programme_items |o--o{ run_of_show_items : taken_from
     vendor_assignments |o--o{ run_of_show_items : executed_by
     functions ||--o| checklists : readiness
 
@@ -1401,18 +1403,31 @@ erDiagram
     }
     run_of_show_items {
         uuid id PK
+        uuid project_id FK
         uuid function_id FK
-        int sequence
+        int sequence "two at the same minute"
         datetime planned_start
         datetime planned_end
-        string cue
-        text description
-        uuid owner_user_id FK
+        string cue "what happens"
+        text notes
+        uuid owner_user_id FK "nullable, who calls it"
+        string owner_name "or somebody who is not AMPM's"
         uuid vendor_assignment_id FK "nullable"
+        uuid programme_item_id FK "nullable, the line it was taken from"
         string status "enum pending / in_progress / done / skipped"
         datetime actual_start
         datetime actual_end
-        text notes
+        text skip_reason
+        int version
+    }
+    run_of_show_versions {
+        uuid id PK
+        uuid project_id FK
+        uuid function_id FK
+        int version "unique within the function"
+        json cues "as they were sent, never changed"
+        uuid sent_by FK
+        datetime sent_at
     }
 ```
 
@@ -1425,7 +1440,8 @@ Notes:
 - **The family** reads every function without `logistics_notes`, `internal_notes` and the readiness, and only the programme lines with `client_visible`. Sharing a line is a right of its own (permission-matrix §5.6 "S"), so a line written by a Hospitality Lead starts as the team's own.
 - `function_types` come with their migration, not the seed, so every database has the seven. A retired type stays on the functions that have it.
 - The two `readiness_exception_*` columns come with the readiness checklist.
-- Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show").
+- Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show"). A cue may be taken from a line of the programme, once; after that each has its own words and times.
+- **The run of show (D-407).** The order is the clock's; `sequence` only settles two at the same minute. Whoever calls a cue is one of AMPM's who reads the sheet (`owner_user_id`) or a name (`owner_name`), never both. Sending the sheet writes the next `run_of_show_versions` row, which is never changed: Creative and the RSVP team read that until the function begins, and what is new since is worked out from it (`cueChanges` in `packages/core`). No cue moves by itself when a function's day or time changes: a large change lists them (D-327).
 - `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set by the project manager on the day.
 - Budget lines, vendor assignments, menus, design items, tasks, incidents and production items all reference `functions.id` optionally, so a function's workspace is a filtered view of those tables.
 
@@ -2782,6 +2798,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | function_types, functions | F | 2 | Events within the wedding | internal_notes |
 | function_programme_items | F | 2 | Shared programme | — |
 | run_of_show_items | F | 4 | Internal cue sheet with actual times | whole table |
+| run_of_show_versions | F | 4 | The cue sheet as each version was sent to the crew | whole table |
 | budget_categories, budget_lines | G | 2 | Estimate, approved, actual; internal cost | internal_cost_estimate, internal_cost_actual, internal_notes |
 | cost_entries | G | 2 | Internal actual costs | whole table |
 | contracts | G | 2 | Client, vendor and hotel contracts | vendor and hotel rows |
