@@ -123,11 +123,13 @@ export * from "./guest-help"; // whom the list does not know, for the RSVP team 
 export * from "./rsvp"; // a guest's own page (GR-01, GR-02, GR-08, D-364)
 export * from "./rsvp-refusals"; // and what it is refused with
 export * from "./rsvp-notice"; // the privacy notice a guest is shown (AC-27.1, D-365)
+export * from "./rsvp-identity"; // a grown-up's identity document, by their own hand (AC-10.9, D-393)
 export * from "./rsvp-travel"; // how they come, go home and sleep, by their own word (GR-05, D-387)
 export * from "./rsvp-reply"; // what a household sends once (GR-03, GR-04, GR-06, GR-09, D-365)
 export * from "./guest-invites";
 export * from "./guest-private"; // a guest's allergies and needs, and the team's notes: each read alone (AC-10.7, D-354)
 export * from "./identity-documents"; // and what proves who a guest is, each opening on the record (AC-10.9, D-392)
+export * from "./identity-draft"; // the same, as a form holds it before it is sent (D-393)
 export * from "./guest-replies"; // what a household answered, as the team writes it down (AC-10.2, D-359)
 export * from "./guest-settings"; // how a wedding asks its guests, and the groups they are in (D-354)
 export * from "./record-pictures"; // the pictures of what a family is shown version by version

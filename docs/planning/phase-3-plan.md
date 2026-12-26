@@ -158,7 +158,7 @@ Table: `identity_documents`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | 7a, built | An encrypted store with its own key, a permission given person by person, and every opening written down and told to the Super Admins. (D-392) | AC-10.9, AC-12.10 |
-| 7b | Asking for a document on the guest's page and showing it on the household page. | AC-10.9 on screen |
+| 7b, built | Asking for a document on a guest's page of its own, after the reply, and showing it on the household page. (D-393) | AC-10.9 on screen |
 | 7c | Everything held about one guest, as a file; erasing one guest while keeping the counts; and proposals to delete, which a Super Admin approves. | AC-27.2, AC-27.3 |
 
 ### Module 8 · End to end and gate G3

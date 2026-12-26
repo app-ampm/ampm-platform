@@ -1,7 +1,7 @@
 /*
- * Photos are made smaller in the browser before they are sent (plan §4.5): the longest side at most
- * 2,560 px, turned the way the camera held it. Drawing through a canvas also leaves the camera's metadata
- * (location, device) behind; the API strips it again from what it keeps.
+ * Photos are made smaller in the browser before they are sent (the hotel form's, plan §4.5; a guest's ID, D-393): the
+ * longest side at most 2,560 px, turned the way the camera held it. Drawing through a canvas also leaves the camera's
+ * metadata (location, device) behind; the API strips it again from what it keeps.
  */
 
 /** The longest side a photo is sent at. */

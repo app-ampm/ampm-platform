@@ -1,56 +1,12 @@
-import {
-  documentTypeLabel,
-  fileSizeText,
-  WEDDING_FILE_TITLE_MAX,
-  type WeddingFileType,
-} from "@ampm/core";
-import { Button, Input, Row, Sheet, Stack, Text, useUnsavedField, type PickedFile } from "@ampm/ui";
+import { documentTypeLabel, WEDDING_FILE_TITLE_MAX, type WeddingFileType } from "@ampm/core";
+import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
 
-import { FieldAlert } from "@/features/hotels-admin/field-alert";
 import { documentTypeTakes } from "@/features/hotels-admin/hotel-documents.format";
 import { MediaOptionPicker } from "@/features/hotels-admin/media-option-picker";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 
+import { ChosenFile } from "./chosen-file";
 import { useSendFile, type SendFileForm, type SendFileTarget } from "./use-send-file";
-
-interface ChosenFileProps {
-  readonly label: string;
-  readonly file: PickedFile | null;
-  readonly takes: string | null;
-  readonly errorText: string | undefined;
-  readonly onChoose: () => void;
-}
-
-/** The file's name and size, the button that picks one, and what is wrong with it. */
-function ChosenFile({ label, file, takes, errorText, onChoose }: ChosenFileProps) {
-  const choose = useUnsavedField(file, onChoose);
-  return (
-    <Stack gap={2}>
-      <Text variant="label">{label}</Text>
-      <Row gap={3} justify="between">
-        <Text
-          tone={file ? "primary" : "muted"}
-          numberOfLines={2}
-          className="min-w-0 flex-1"
-          testID="send-file-name"
-        >
-          {file ? `${file.name}, ${fileSizeText(file.sizeBytes)}` : (takes ?? "No file chosen")}
-        </Text>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="paperclip"
-          onPress={choose}
-          accessibilityLabel={file ? "Choose another file" : "Choose a file"}
-          testID="send-file-choose"
-        >
-          {file ? "Change" : "Choose a file"}
-        </Button>
-      </Row>
-      {errorText ? <FieldAlert text={errorText} testID="send-file-error" /> : null}
-    </Stack>
-  );
-}
 
 export interface SendFileSheetProps<T extends WeddingFileType, Answer> extends SendFileTarget<
   T,
@@ -90,6 +46,7 @@ function Fields<T extends WeddingFileType>({ form, types }: FieldsProps<T>) {
         takes={draft.type && documentTypeTakes(draft.type)}
         errorText={errors.file}
         onChoose={form.choose}
+        testID="send-file"
       />
       <Input
         label={labels.title}

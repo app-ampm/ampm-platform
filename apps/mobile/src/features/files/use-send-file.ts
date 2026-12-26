@@ -1,8 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
-import { contentKindAccept, documentTypeKinds, isAppError, type WeddingFileType } from "@ampm/core";
-import { pickFile, useToast, type PickedFile } from "@ampm/ui";
+import type { WeddingFileType } from "@ampm/core";
 
 import { uploadRefusalMessage } from "@/features/hotels-admin/document-upload.form";
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
@@ -13,10 +12,12 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import {
   checkFileDraft,
   draftOfFile,
+  isAboutTheFile,
   withFile,
   type FileDraft,
   type FollowedFile,
 } from "./send-file-form";
+import { useChooseFile } from "./use-choose-file";
 
 export interface FileToSend<T extends WeddingFileType> {
   readonly type: T;
@@ -49,21 +50,6 @@ function useCloseIfShown(isOpen: boolean, onClose: () => void): () => void {
     if (isShown.current) onClose();
   };
 }
-
-/** Picks a file of the kinds this one may be, or of any of them until that is said. A phone app has no dialog yet. */
-function useChooseFile(types: readonly WeddingFileType[]) {
-  const toast = useToast();
-  return async (): Promise<PickedFile | null> => {
-    const kinds = new Set(types.flatMap((type) => documentTypeKinds(type)));
-    const picked = await pickFile(contentKindAccept([...kinds]));
-    if (!picked) toast.show({ title: "Add files from the website", tone: "info" });
-    return picked;
-  };
-}
-
-/** Whether a refusal is about the file that was sent, to be read under it; else it is about the page being out of date. */
-const isAboutTheFile = (error: Error): boolean =>
-  isAppError(error) && error.code !== "not_found" && error.code !== "conflict";
 
 /**
  * The state, the checks and the sending of a file for a wedding. The server types it by what is in it and scans it; what

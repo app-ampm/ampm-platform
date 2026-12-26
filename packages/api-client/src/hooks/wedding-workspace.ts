@@ -73,6 +73,7 @@ export * from "./use-client-files"; // what the family opens of them, and its pr
 export * from "./use-guests"; // its guests, in lists, and who is asked to what (phase 3, TW-50)
 export * from "./use-households"; // each household and its people (TW-51)
 export * from "./use-guest-private"; // what few people read of them, and how the wedding asks them
+export * from "./use-household-identity"; // what proves who they are, each opening on the record (TW-51, D-393)
 export * from "./use-guest-import"; // guests from a family's own file (TW-58, D-360)
 export * from "./use-guest-replies"; // what each household answered, and how many come (TW-52)
 export * from "./use-guest-help"; // the guests who need the team, each with an owner (TW-57, D-370)

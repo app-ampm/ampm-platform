@@ -100,6 +100,9 @@ const RSVP_ROUTES = [
   "travel",
   "ask",
   "leave",
+  // RsvpIdentityController: what it is, then its picture.
+  "start",
+  "receive",
 ];
 const RSVP_FAILS_OPEN = "leave";
 
@@ -143,7 +146,7 @@ describe("rate-limit coverage: every route a non-staff caller reaches is limited
 
   const routesOf = (controller: string) => routes.filter(({ cls }) => cls.name === controller);
   const form = routesOf("HotelFormController");
-  const guests = routesOf("RsvpController");
+  const guests = [...routesOf("RsvpController"), ...routesOf("RsvpIdentityController")];
 
   it("discovers the hotel form's and the guests' public routes", () => {
     expect(form.map((route) => route.handler).sort()).toEqual([...HOTEL_FORM_ROUTES].sort());

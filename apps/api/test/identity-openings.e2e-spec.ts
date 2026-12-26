@@ -38,6 +38,7 @@ describe("Opening an identity document (e2e)", () => {
       reference: "A123",
       issuingCountry: "India",
       expiresOn: PASSPORT.expiresOn,
+      isPicture: true,
     });
     const lasts = Date.parse(opened.link.expiresAt) - Date.now();
     expect(lasts).toBeLessThanOrEqual(5 * 60 * 1000);

@@ -95,6 +95,7 @@ export const HOUSEHOLD: RsvpHousehold = {
   sentAt: null,
   travel: null,
   rooms: null,
+  identity: null,
   wedding: WEDDING,
   contact: CONTACT,
 };

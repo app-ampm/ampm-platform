@@ -1,8 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
-  IDENTITY_ERRORS,
-  indiaDay,
   type HouseholdIdentity,
   type IdentityDocumentRequest,
   type IdentityDocumentStarted,
@@ -19,6 +17,7 @@ import { IdentityCheckIns } from "./identity-check-ins.service.js";
 import { IdentityDocumentsRepository } from "./identity-documents.repository.js";
 import { IdentityFiles } from "./identity-files.service.js";
 import { identityView } from "./identity-documents.view.js";
+import { requireInDate } from "./require-in-date.js";
 
 interface HouseholdRef {
   readonly projectId: string;
@@ -83,7 +82,7 @@ export class IdentityDocuments {
   ): Promise<IdentityDocumentStarted> {
     await this.records.requireOpen(principal, access, projectId);
     await this.requireAsked(projectId);
-    requireInDate(said);
+    requireInDate(said, "expiresOn");
     return this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
       if (!(await this.repo.hasGuest(projectId, guestId, tx))) throw errors.notFound();
@@ -107,7 +106,8 @@ export class IdentityDocuments {
     await this.requireAsked(ref.projectId);
     const waiting = await this.repo.waiting(ref.projectId, ref.documentId);
     if (!waiting) throw errors.notFound();
-    await this.files.receive({ ...ref, ...waiting }, await readFile(), staffId(principal));
+    const sender = { actorId: staffId(principal) };
+    await this.files.receive({ ...ref, ...waiting }, await readFile(), sender);
     return { id: ref.documentId };
   }
 
@@ -115,10 +115,4 @@ export class IdentityDocuments {
     if (await this.settings.asksIdentity(projectId)) return;
     throw errors.conflict("This wedding does not ask its guests for an identity document");
   }
-}
-
-/** One that has run out proves nothing at a hotel, and is not worth keeping. */
-function requireInDate({ expiresOn }: IdentityDocumentRequest): void {
-  if (expiresOn === null || expiresOn >= indiaDay(new Date())) return;
-  throw errors.validation([{ path: "expiresOn", message: IDENTITY_ERRORS.expired }]);
 }

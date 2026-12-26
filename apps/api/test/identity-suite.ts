@@ -1,7 +1,3 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import { addDays, indiaDay, type OpenedIdentityDocument } from "@ampm/core";
 import request from "supertest";
 import { expect } from "vitest";
@@ -9,6 +5,7 @@ import { expect } from "vitest";
 import { LocalIdentityAdapter } from "../src/identity/local.adapter.js";
 import { jpeg } from "./designs-suite.js";
 import { NOBODY } from "./functions-suite.js";
+import { setUpStores, type TestStores } from "./restricted-store.js";
 import { startRooming, type RoomingSuite } from "./rooming-suite.js";
 import type { Login } from "./weddings-suite.js";
 
@@ -56,8 +53,7 @@ export interface IdentitySuite {
   readonly rooming: RoomingSuite;
   /** On the RSVP team of every scene, and let open identity documents there. */
   readonly given: Login;
-  /** Every file in the restricted store, and every one in the ordinary store, by its path. */
-  files(): Promise<{ readonly restricted: string[]; readonly ordinary: string[] }>;
+  readonly files: TestStores["files"];
   scene(): Promise<IdentityScene>;
   /** Follows an opened document's link, as whoever holds it. */
   follow(opened: OpenedIdentityDocument): request.Test;
@@ -66,11 +62,6 @@ export interface IdentitySuite {
     id: string,
   ): Promise<{ actorUserId: string | null; projectId: string | null; afterJson: unknown }[]>;
   close(): Promise<void>;
-}
-
-async function filesIn(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
-  return entries.filter((entry) => entry.isFile()).map((e) => join(e.parentPath, e.name));
 }
 
 /**
@@ -82,11 +73,7 @@ async function filesIn(dir: string): Promise<string[]> {
  * beforeAll(async () => (identity = await startIdentity("E2E-Identity")));
  */
 export async function startIdentity(tag: string): Promise<IdentitySuite> {
-  const restricted = await mkdtemp(join(tmpdir(), "ampm-restricted-"));
-  const ordinary = await mkdtemp(join(tmpdir(), "ampm-ordinary-"));
-  process.env["STORAGE_LOCAL_DIR"] = ordinary;
-  process.env["RESTRICTED_STORE_DIR"] = restricted;
-  process.env["RESTRICTED_STORE_KEY"] = Buffer.alloc(32, 5).toString("base64");
+  const stores = await setUpStores();
   const rooming = await startRooming(tag);
   const { prisma, app } = rooming.suite;
   const given = await rooming.suite.staff("trusted", "rsvp_team");
@@ -96,10 +83,7 @@ export async function startIdentity(tag: string): Promise<IdentitySuite> {
   return {
     rooming,
     given,
-    files: async () => ({
-      restricted: await filesIn(restricted),
-      ordinary: await filesIn(ordinary),
-    }),
+    files: stores.files,
     scene: async () => {
       number += 1;
       const wedding = await rooming.hosted(`Identity ${number}`);
@@ -120,10 +104,7 @@ export async function startIdentity(tag: string): Promise<IdentitySuite> {
       }),
     close: async () => {
       await rooming.suite.close();
-      delete process.env["RESTRICTED_STORE_DIR"];
-      delete process.env["RESTRICTED_STORE_KEY"];
-      await rm(restricted, { recursive: true, force: true });
-      await rm(ordinary, { recursive: true, force: true });
+      await stores.close();
     },
   };
 }

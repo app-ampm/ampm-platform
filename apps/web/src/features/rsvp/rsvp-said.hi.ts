@@ -1,5 +1,6 @@
 import {
   GUEST_PHONE_REFUSAL,
+  IDENTITY_ERRORS,
   RSVP_ERRORS,
   RSVP_FOOD_REFUSAL,
   RSVP_LONG_NAME_REFUSAL,
@@ -18,7 +19,7 @@ import { TRAVEL_HI } from "./travel-copy.hi";
  * is, so each is found here by its English words, which come from the same constants.
  */
 
-const { replied, changed, notice } = RSVP_REPLY_REFUSAL_MESSAGES;
+const { replied, changed, notice, received } = RSVP_REPLY_REFUSAL_MESSAGES;
 const { no_session, session_expired, not_confirmed, link_closed } = RSVP_SESSION_REFUSAL_MESSAGES;
 
 const SAID: ReadonlyMap<string, string> = new Map([
@@ -41,6 +42,16 @@ const SAID: ReadonlyMap<string, string> = new Map([
   [replied, "आपका जवाब हमारे पास पहले से है। उसे बदलने के लिए RSVP टीम से कहें।"],
   [changed, "आपका निमंत्रण बदल गया है। उसे फिर देखें, फिर अपना जवाब भेजें।"],
   [notice, "यह पेज बदल गया है। आगे बढ़ने के लिए अपना लिंक फिर खोलें।"],
+  [received, "यह हमारे पास पहले से है। इसे बदलने के लिए RSVP टीम से कहें।"],
+  [
+    IDENTITY_ERRORS.aadhaar,
+    "AMPM आधार कार्ड कभी नहीं लेता। उसकी जगह पासपोर्ट, वोटर कार्ड या ड्राइविंग लाइसेंस भेजें।",
+  ],
+  [IDENTITY_ERRORS.kind, "चुनें कि आप क्या भेज रहे हैं"],
+  [IDENTITY_ERRORS.otherName, "लिखें कि यह कौन सा पहचान पत्र है"],
+  [IDENTITY_ERRORS.reference, "सिर्फ़ आख़िरी चार अक्षर या अंक लिखें, पूरा नंबर कभी नहीं"],
+  [IDENTITY_ERRORS.expired, "इस पहचान पत्र की तारीख़ निकल चुकी है। वह भेजें जो अभी मान्य हो।"],
+  [IDENTITY_ERRORS.consent, "हम इसे तभी रख सकते हैं जब वे सहमत हों"],
   [RSVP_NAME_REFUSAL, "अपना नाम लिखें"],
   [RSVP_LONG_NAME_REFUSAL, "छोटा नाम लिखें"],
   [RSVP_FOOD_REFUSAL, "चुनें कि वे क्या खाते हैं"],

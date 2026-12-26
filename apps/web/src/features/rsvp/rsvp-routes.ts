@@ -10,6 +10,7 @@ export const RSVP_ROUTES = {
   travel: "/rsvp/travel",
   check: "/rsvp/check",
   done: "/rsvp/done",
+  identity: "/rsvp/identity",
   ask: "/rsvp/ask",
 } as const;
 

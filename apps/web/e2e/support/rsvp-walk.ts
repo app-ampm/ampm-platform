@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import type { GuestHousehold } from "./guests-api";
 import { SITE_URL } from "./local-api";
+import { madeUpPassport } from "./made-up-passport";
 
 /*
  * A guest's way through every page of a reply (GR-01 to GR-09), in either language, stopping at each for the test to look
@@ -36,6 +37,13 @@ const EN = {
   ask: "Ask the RSVP team",
   send: "Send our reply",
   onTheList: "All three of you are on the list.",
+  sendId: "Send the ID",
+  whose: "Whose ID is it?",
+  kind: "What are you sending?",
+  passport: "Passport",
+  lastFour: "Last 4 characters of its number",
+  agrees: /agrees that AMPM keeps this ID/u,
+  gotIt: "We have Rohan’s ID. Now the next one.",
   correct: "Ask for a correction",
   message: "Your message",
   sendMessage: "Send to the RSVP team",
@@ -75,6 +83,13 @@ const HI: typeof EN = {
   ask: "RSVP टीम से पूछें",
   send: "हमारा जवाब भेजें",
   onTheList: "आप तीनों के नाम सूची में हैं।",
+  sendId: "पहचान पत्र भेजें",
+  whose: "यह किसका पहचान पत्र है?",
+  kind: "आप क्या भेज रहे हैं?",
+  passport: "पासपोर्ट",
+  lastFour: "उसके नंबर के आख़िरी 4 अक्षर",
+  agrees: /AMPM इसे चेक-इन के लिए रखे/u,
+  gotIt: "Rohan का पहचान पत्र हमें मिल गया है। अब अगला।",
   correct: "RSVP टीम को बताएँ",
   message: "आपका संदेश",
   sendMessage: "RSVP टीम को भेजें",
@@ -166,7 +181,31 @@ async function toCheck({ page, language, look }: Walk): Promise<void> {
   await look("the check");
 }
 
-/** A whole reply on a wedding that asks for the journey and the room, with a question before it and a correction after it. */
+/** An ID for the hotel: with nothing said, filled in, and sent; and back to the thank you. */
+async function sendId({ page, language, look }: Walk): Promise<void> {
+  const words = WALK_WORDS[language];
+  await page.getByRole("link", { name: words.sendId }).click();
+  await press(page, words.sendId);
+  await expect(page.getByLabel(words.whose)).toBeFocused();
+  await look("an ID, nothing said");
+  await page.getByLabel(words.whose).selectOption({ label: "Rohan" });
+  await page.getByLabel(words.kind).selectOption({ label: words.passport });
+  await page.getByLabel(words.lastFour).fill("A123");
+  await page.locator('input[type="file"]').setInputFiles(await madeUpPassport(page));
+  await page.getByRole("checkbox", { name: words.agrees }).check();
+  await look("an ID, filled in");
+  await press(page, words.sendId);
+  await expect(page.getByText(words.gotIt)).toBeFocused();
+  await expect(page.getByLabel(words.lastFour)).toHaveValue("");
+  await look("an ID is sent");
+  await page.goBack();
+  await expect(page.getByText(words.onTheList)).toBeVisible();
+}
+
+/**
+ * A whole reply on a wedding that asks for the journey, the room and an ID, with a question before it, and an ID and a
+ * correction after it.
+ */
 export async function walkReply(walk: Walk): Promise<void> {
   const { page, language, look } = walk;
   const words = WALK_WORDS[language];
@@ -180,6 +219,7 @@ export async function walkReply(walk: Walk): Promise<void> {
   await press(page, words.send);
   await expect(page.getByText(words.onTheList)).toBeVisible();
   await look("the thank you");
+  await sendId(walk);
   await page.getByRole("link", { name: words.correct }).click();
   await page.getByLabel(words.message).fill("Meera isn’t coming.");
   await press(page, words.sendMessage);

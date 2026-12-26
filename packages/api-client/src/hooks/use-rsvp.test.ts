@@ -68,6 +68,27 @@ describe("rsvpCalls", () => {
   });
 });
 
+describe("an identity document", () => {
+  it("says what it is, then sends its picture to the id that answered, with the guest’s session", async () => {
+    const id = "0192f1a0-0000-7000-8000-0000000000d1";
+    const request = vi.fn(async () => ({ id }));
+    const upload = vi.fn(async (_path: string, _options: unknown) => ({ name: "The Kapoors" }));
+    const calls = rsvpCalls({ request, upload } as unknown as ApiClient);
+    const file = new Blob(["a picture"]);
+    const document = { kind: "passport", otherName: null, reference: "A123" };
+    const rest = { issuingCountry: null, expiresOn: null, hasConsent: true as const };
+    const body = { guestId: id, noticeVersion: "1", document: { ...document, ...rest } };
+    const answer = await calls.identity({ sessionToken: SESSION, body, file });
+    expect(answer).toEqual({ name: "The Kapoors" });
+    const started = { method: "POST", body, accessToken: SESSION };
+    expect(request).toHaveBeenCalledWith("/rsvp/identity", expect.objectContaining(started));
+    expect(upload).toHaveBeenCalledWith(
+      `/rsvp/identity/${id}/file`,
+      expect.objectContaining({ body: file, accessToken: SESSION }),
+    );
+  });
+});
+
 describe("the household", () => {
   it("is not asked for before somebody said it is theirs", () => {
     const options = rsvpHouseholdQueryOptions(client().api, null);

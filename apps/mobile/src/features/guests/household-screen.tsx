@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
-import { useHouseholdOptions } from "@ampm/api-client";
+import { useHouseholdOptions, useIdentityAccess } from "@ampm/api-client";
 import type { Household } from "@ampm/core";
 import { Button, Columns, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { HouseholdCallsPanel } from "@/features/guest-calls/household-calls-panel";
 import { HouseholdSendingPanel } from "@/features/guest-links/household-sending-panel";
+import { HouseholdIdentityPanel } from "@/features/identity/household-identity-panel";
 import { HouseholdRoomsPanel } from "@/features/rooming/household-rooms-panel";
 import { HouseholdTravelPanel } from "@/features/travel/household-travel-panel";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -52,8 +53,32 @@ function HouseholdHeader({ household }: PageProps) {
 }
 
 /** The page's parts, those its reader may have: what few people read is not even asked for otherwise. */
+/** Whom AMPM writes to, where they sleep and how they come; and the parts that few people read. */
+function HouseholdSide({ household }: PageProps) {
+  const { notes, rooms, travel, canReadReplyLog, calls } = useGuestPermissions();
+  const identity = useIdentityAccess(household.projectId);
+  return (
+    <Stack gap={4.5}>
+      <HouseholdContactPanel household={household} />
+      <HouseholdSendingPanel household={household} />
+      {rooms.canRead ? (
+        <HouseholdRoomsPanel household={household} canWrite={rooms.canWrite} />
+      ) : null}
+      {travel.canRead ? (
+        <HouseholdTravelPanel household={household} canWrite={travel.canWrite} />
+      ) : null}
+      {canReadReplyLog ? <HouseholdRepliesPanel household={household} /> : null}
+      {calls.canRead ? <HouseholdCallsPanel household={household} /> : null}
+      {identity.canOpen ? <HouseholdIdentityPanel household={household} /> : null}
+      {notes.canRead ? (
+        <HouseholdNotesPanel household={household} canWrite={notes.canWrite} />
+      ) : null}
+    </Stack>
+  );
+}
+
 function HouseholdParts({ household }: PageProps) {
-  const { canEdit, needs, notes, rooms, travel, canReadReplyLog, calls } = useGuestPermissions();
+  const { canEdit, needs } = useGuestPermissions();
   const options = useHouseholdOptions(household.projectId, { enabled: canEdit });
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start">
@@ -63,21 +88,7 @@ function HouseholdParts({ household }: PageProps) {
           <HouseholdNeedsPanel household={household} canWrite={needs.canWrite} />
         ) : null}
       </Stack>
-      <Stack key="side" gap={4.5}>
-        <HouseholdContactPanel household={household} />
-        <HouseholdSendingPanel household={household} />
-        {rooms.canRead ? (
-          <HouseholdRoomsPanel household={household} canWrite={rooms.canWrite} />
-        ) : null}
-        {travel.canRead ? (
-          <HouseholdTravelPanel household={household} canWrite={travel.canWrite} />
-        ) : null}
-        {canReadReplyLog ? <HouseholdRepliesPanel household={household} /> : null}
-        {calls.canRead ? <HouseholdCallsPanel household={household} /> : null}
-        {notes.canRead ? (
-          <HouseholdNotesPanel household={household} canWrite={notes.canWrite} />
-        ) : null}
-      </Stack>
+      <HouseholdSide key="side" household={household} />
     </Columns>
   );
 }
@@ -88,7 +99,8 @@ export interface HouseholdScreenProps extends HouseholdRef {
 
 /**
  * TW-51, one household of a wedding (Admin-Household, D-357, D-359): who is invited, to what and what they answered,
- * whom AMPM writes to; and, each for the few who may read it, its replies, what its people need and what the team notes.
+ * whom AMPM writes to; and, each for the few who may read it, its replies, what its people need, what proves who they are and what the team
+ * notes.
  *
  *   <HouseholdScreen projectId={projectId} householdId={householdId} tabBar={<AppTabBar />} />
  */
