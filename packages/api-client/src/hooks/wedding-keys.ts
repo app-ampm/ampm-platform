@@ -37,5 +37,7 @@ export const travelKey = (projectId: string) =>
 /** Everything read about the tasks hangs under this. */
 export const TASKS_QUERY_KEY = ["tasks"] as const;
 export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;
+/** What is on today at the weddings somebody opens, with their own times (D-421). */
+export const TEAM_TODAY_QUERY_KEY = [...WEDDINGS_QUERY_KEY, "today"] as const;
 /** What is late on the weddings, which a task that is done changes too. */
 export const LATE_QUERY_KEY = [...TASKS_QUERY_KEY, "late"] as const;

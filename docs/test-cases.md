@@ -1007,7 +1007,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** Report an incident with severity high from TW-76; PM assigns it.
 - **Expected.** Status `open` then `assigned`; assignee notified; the incident appears on TW-76 with its timer; the client sees nothing.
-- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`.
+- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`, and the console with its timer in `apps/mobile/src/features/day-console/day-console-page.test.tsx` (D-421).
 
 #### AC-14.2 Critical incidents escalate automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.

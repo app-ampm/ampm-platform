@@ -99,6 +99,38 @@ export class ShiftsRepository {
     });
   }
 
+  /** Somebody's own at some weddings that touch these hours, and any they are still on. */
+  ownDuring(
+    projectIds: readonly string[],
+    userId: string,
+    { from, to }: { readonly from: Date; readonly to: Date },
+  ): Promise<(ShiftRow & { readonly projectId: string })[]> {
+    return this.prisma.staffAssignment.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        userId,
+        AND: [
+          KNOWN_TO_THEM,
+          { OR: [{ shiftStart: { lt: to }, shiftEnd: { gt: from } }, { status: "on_duty" }] },
+        ],
+      },
+      orderBy: [...IN_ORDER],
+      select: { ...SHIFT, projectId: true },
+    });
+  }
+
+  /** What these are called: whoever is on them. */
+  async titles(
+    projectId: string,
+    ids: readonly string[],
+  ): Promise<{ id: string; title: string }[]> {
+    const rows = await this.prisma.staffAssignment.findMany({
+      where: { id: { in: [...ids] }, projectId, ...STANDING },
+      select: { id: true, user: { select: { name: true } } },
+    });
+    return rows.map(({ id, user }) => ({ id, title: user.name }));
+  }
+
   /** When these people are at other weddings, within some days. */
   elsewhere(
     projectId: string,

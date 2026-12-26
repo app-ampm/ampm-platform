@@ -1,8 +1,10 @@
+import { dutyTimesAfter } from "../duty";
 import { cuesToShift } from "../live-sheet";
 import { isExcepted, readinessOf } from "../readiness";
 import { cueTimesAfter } from "../run-of-show";
 import type { JourneysChanged, WeddingTravel } from "../schemas/travel";
 import type { PhoneChange, PhoneChangeOf } from "../schemas/phone-changes";
+import type { Shift } from "../schemas/roster";
 import type { Cue, WeddingRunOfShow } from "../schemas/run-of-show";
 import type { FunctionChecks, ReadinessCheck, WeddingReadiness } from "../schemas/readiness";
 import type { TaskSummary } from "../schemas/tasks";
@@ -110,6 +112,19 @@ export function withCuesShifted(
   });
   return { ...sheets, functions };
 }
+
+/** A wedding's roster, or what is on today, with somebody on duty, gone, or back. */
+export const withShiftMoved = <Shown extends { readonly shifts: readonly Shift[] }>(
+  shown: Shown,
+  { recordId, seen, happenedAt, body: { status } }: PhoneChangeOf<"shift_move">,
+): Shown & { shifts: Shift[] } => ({
+  ...shown,
+  shifts: shown.shifts.map((shift) =>
+    shift.id === recordId && shift.status === seen
+      ? { ...shift, ...dutyTimesAfter(shift, status, happenedAt), status }
+      : shift,
+  ),
+});
 
 const isClosed = (status: TaskSummary["status"]): boolean =>
   status === "completed" || status === "cancelled";

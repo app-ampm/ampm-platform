@@ -80,6 +80,18 @@ export class CuesRepository {
     });
   }
 
+  /** What somebody calls at these functions and is still to come, the soonest first. */
+  callsOf(
+    functionIds: readonly string[],
+    ownerUserId: string,
+  ): Promise<(CueRow & { readonly projectId: string })[]> {
+    return this.prisma.runOfShowItem.findMany({
+      where: { functionId: { in: [...functionIds] }, ownerUserId, status: "pending", ...STANDING },
+      orderBy: [{ plannedStart: "asc" }, { id: "asc" }],
+      select: { ...CUE, projectId: true },
+    });
+  }
+
   /** What these are called; one that is gone isn't there. */
   async titles(
     projectId: string,

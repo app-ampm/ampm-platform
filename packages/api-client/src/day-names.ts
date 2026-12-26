@@ -3,6 +3,7 @@ import {
   taskDetail,
   weddingIncidents,
   weddingReadiness,
+  weddingRoster,
   weddingRunOfShow,
   weddingTravel,
   type PhoneChange,
@@ -17,6 +18,7 @@ export function readAt(change: PhoneChange): string {
   if (kind === "task_move") return taskPath(change.recordId);
   if (kind === "check_mark") return keptPath(projectId, "/readiness");
   if (kind === "cue_move" || kind === "cues_shift") return keptPath(projectId, "/run-of-show");
+  if (kind === "shift_move") return keptPath(projectId, "/roster");
   return keptPath(projectId, kind === "arrival_mark" ? "/travel" : "/incidents");
 }
 
@@ -26,7 +28,8 @@ const titleOf = (
 ): string | null => all?.find((each) => each.id === id)?.title ?? null;
 
 /**
- * What a change is of, by the name its page has for it: the check, the moment, the incident, the task or the household.
+ * What a change is of, by the name its page has for it: the check, the moment, whoever is on the shift, the incident, the
+ * task or the household.
  * Null where the answer it is looked up in doesn't say.
  *
  * @example
@@ -49,6 +52,10 @@ export function nameIn(change: PhoneChange, data: unknown): string | null {
       functions?.flatMap(({ cues }) => cues ?? []),
       id,
     );
+  }
+  if (change.kind === "shift_move") {
+    const shifts = weddingRoster.safeParse(data).data?.shifts;
+    return shifts?.find((shift) => shift.id === id)?.person.name ?? null;
   }
   if (change.kind === "arrival_mark") {
     const journeys = weddingTravel.safeParse(data).data?.journeys;

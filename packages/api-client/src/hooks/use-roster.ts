@@ -3,14 +3,20 @@ import {
   documentLinkView,
   weddingRoster,
   type DocumentLinkView,
+  type Shift,
   type ShiftCreateInput,
   type ShiftMoveRequest,
+  type ShiftStatus,
   type ShiftUpdateRequest,
   type WeddingRoster,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
-import { rosterKey, WEDDINGS_PATH } from "./wedding-keys";
+import { isThroughPhone, throughPhone } from "../through-phone";
+import type { LiveReadOptions } from "./use-travel";
+
+import { rosterKey, TEAM_TODAY_QUERY_KEY, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * Who of AMPM's is where at a wedding, and when (TW-72, D-409). Each write answers with all of it: the whole roster for
@@ -20,11 +26,12 @@ import { rosterKey, WEDDINGS_PATH } from "./wedding-keys";
 const pathOf = (projectId: string): string => `${WEDDINGS_PATH}/${projectId}/roster`;
 
 /** The wedding's roster, or the reader's own times on it. */
-export function useRoster(projectId: string) {
+export function useRoster(projectId: string, { refetchInterval }: LiveReadOptions = {}) {
   const api = useApiClient();
   return useQuery<WeddingRoster>({
     queryKey: rosterKey(projectId),
     queryFn: ({ signal }) => api.get(pathOf(projectId), weddingRoster, signal),
+    refetchInterval: refetchInterval ?? false,
   });
 }
 
@@ -85,6 +92,42 @@ export const useMoveShift = (projectId: string) =>
     path: `/shifts/${shiftId}/status`,
     body: move,
   }));
+
+export interface DutyMark {
+  /** The shift as it is on the screen. */
+  readonly shift: Pick<Shift, "id" | "status" | "version">;
+  readonly status: Extract<ShiftStatus, "on_duty" | "off_duty" | "confirmed">;
+}
+/**
+ * Say that somebody is there, or that they went (D-421): the reader of themselves, or whoever writes the roster of anybody.
+ * It works without a signal on a phone that keeps the wedding.
+ *
+ *   const mark = useMarkDuty(wedding.id);
+ *   mark.mutate({ shift, status: "on_duty" });
+ */
+export function useMarkDuty(projectId: string) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<WeddingRoster | ThroughPhone, Error, DutyMark>({
+    mutationFn: async ({ shift: { id, status: seen, version }, status }) => {
+      const of = { kind: "shift_move", projectId, recordId: id, seen } as const;
+      const onPhone = await throughPhone(api, () => ({ ...of, body: { status } }));
+      if (onPhone) return onPhone;
+      const path = `${pathOf(projectId)}/shifts/${id}/status`;
+      const body = { status, version };
+      return api.request(path, { method: "PUT", body, schema: weddingRoster });
+    },
+    onSuccess: (roster) => {
+      if (isThroughPhone(roster)) return;
+      queryClient.setQueryData(rosterKey(projectId), roster);
+      void queryClient.invalidateQueries({ queryKey: TEAM_TODAY_QUERY_KEY });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: rosterKey(projectId) });
+      void queryClient.invalidateQueries({ queryKey: TEAM_TODAY_QUERY_KEY });
+    },
+  });
+}
 
 /** Send everyone their times: those for whom something is new. */
 export const useSendTimes = (projectId: string) =>

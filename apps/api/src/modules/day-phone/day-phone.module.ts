@@ -6,6 +6,7 @@ import { ConfigModule } from "../admin/config/config.module.js";
 import { IncidentsModule } from "../incidents/incidents.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ReadinessModule } from "../readiness/readiness.module.js";
+import { RosterModule } from "../roster/roster.module.js";
 import { RunOfShowModule } from "../run-of-show/run-of-show.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
 import { TravelModule } from "../travel/travel.module.js";
@@ -26,6 +27,7 @@ import { RecordTitles } from "./record-titles.service.js";
     ProjectsModule,
     ReadinessModule,
     RunOfShowModule,
+    RosterModule,
     IncidentsModule,
     TasksModule,
     TravelModule,

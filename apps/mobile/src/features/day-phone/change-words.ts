@@ -9,6 +9,7 @@ const A_RECORD: Readonly<Record<PhoneChange["kind"], string>> = {
   check_mark: "A check",
   cue_move: "A moment of the run of show",
   cues_shift: "The times of the run of show",
+  shift_move: "A shift",
   incident_report: "An incident",
   incident_note: "An incident",
   incident_move: "An incident",
@@ -32,6 +33,14 @@ const CUE: Readonly<Record<PhoneChangeOf<"cue_move">["body"]["status"], string>>
   done: "Finished",
   skipped: "Skipped",
   pending: "Put back",
+};
+
+const SHIFT: Readonly<Record<PhoneChangeOf<"shift_move">["body"]["status"], string>> = {
+  on_duty: "Here",
+  off_duty: "Gone",
+  confirmed: "Not here yet",
+  planned: "Put back",
+  cancelled: "Taken off",
 };
 
 const INCIDENT: Readonly<Record<PhoneChangeOf<"incident_move">["body"]["status"], string>> = {
@@ -65,6 +74,8 @@ export function whatWasDone(change: PhoneChange): string {
       return CUE[change.body.status];
     case "cues_shift":
       return shiftWords(change.body.minutes);
+    case "shift_move":
+      return SHIFT[change.body.status];
     case "incident_report":
       return "Reported";
     case "incident_note":

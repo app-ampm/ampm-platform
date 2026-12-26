@@ -20,6 +20,8 @@ import { IncidentsController } from "../incidents/incidents.controller.js";
 import { Incidents } from "../incidents/incidents.service.js";
 import { CheckMarks } from "../readiness/check-marks.service.js";
 import { ReadinessController } from "../readiness/readiness.controller.js";
+import { RosterController } from "../roster/roster.controller.js";
+import { ShiftMoves } from "../roster/shift-moves.service.js";
 import { CueMoves } from "../run-of-show/cue-moves.service.js";
 import { RunOfShowController } from "../run-of-show/run-of-show.controller.js";
 import { Sheets } from "../run-of-show/sheets.service.js";
@@ -36,6 +38,7 @@ const ROUTES: Readonly<Record<PhoneChangeKind, object>> = {
   check_mark: mark,
   cue_move: RunOfShowController.prototype.move,
   cues_shift: RunOfShowController.prototype.shift,
+  shift_move: RosterController.prototype.move,
   incident_report: report,
   incident_note: note,
   incident_move: moveIncident,
@@ -73,6 +76,7 @@ export class PhoneChangeTakers {
     private readonly marks: CheckMarks,
     private readonly cues: CueMoves,
     private readonly sheets: Sheets,
+    private readonly shifts: ShiftMoves,
     private readonly incidents: Incidents,
     private readonly moves: IncidentMoves,
     private readonly tasks: TaskStatusService,
@@ -113,6 +117,8 @@ export class PhoneChangeTakers {
       const shift = { minutes, fromCueId: recordId, seen, writeDown };
       return this.sheets.shift(principal, access, { projectId, functionId }, shift);
     },
+    shift_move: ({ principal }, { projectId, recordId, seen, body }, from) =>
+      this.shifts.move(principal, { projectId, shiftId: recordId }, { ...body, seen, ...from }),
     incident_report: ({ principal, access }, { id, projectId, body }, from) =>
       this.incidents.report(principal, access, projectId, { ...body, id, ...from }),
     incident_note: ({ principal, access }, { id, projectId, recordId, body }, from) => {

@@ -8,6 +8,7 @@ import {
   useReportIncident,
 } from "./use-incidents";
 import { useMarkCheck } from "./use-readiness";
+import { useMarkDuty } from "./use-roster";
 import { useMoveCue, useShiftCues } from "./use-run-of-show";
 import { useMoveTask } from "./use-tasks";
 import { useMarkArrived } from "./use-travel";
@@ -96,6 +97,13 @@ describe("what a phone's list is given", () => {
         ...{ kind: "cues_shift", ...of, seen: "2027-02-13T15:30:00.000Z" },
         body: { functionId: WEDDING, minutes: 5 },
       },
+    ],
+    [
+      "somebody on duty",
+      () => useMarkDuty(WEDDING),
+      undefined,
+      { shift: { id: ONE, status: "confirmed", version: 3 }, status: "on_duty" },
+      { kind: "shift_move", ...of, seen: "confirmed", body: { status: "on_duty" } },
     ],
     [
       "a report",

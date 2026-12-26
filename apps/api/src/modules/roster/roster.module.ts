@@ -41,6 +41,7 @@ import { Shifts } from "./shifts.service.js";
     ShiftMoves,
   ],
   // A large change of the wedding lists what is still to come (D-327); the calendar shows somebody their own (D-341).
-  exports: [ShiftsRepository, ShiftDays],
+  // What a phone kept of them is made by the list of its changes (D-421).
+  exports: [ShiftsRepository, ShiftDays, ShiftMoves],
 })
 export class RosterModule {}

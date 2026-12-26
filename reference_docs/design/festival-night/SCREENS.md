@@ -151,12 +151,12 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, as Admin-Tasks. Ticking with no signal waits for Phase 4; `/field-notes` is the trial of it |
 | [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` | Built in Phase 3, 6f: /guests/find, with their room, their journey and their food. Checking in at a function, the code and working with no signal wait for Phase 4 |
 | [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` | Built in Phase 3, 6e: /guests/arrivals, with the cars beside the list. Working with no signal waits for Phase 4 |
-| [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |
+| [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` | Built in Phase 4, 5c: the cards of the weddings that are on today, first on /home, `features/dashboard/weddings-today.tsx` (D-421). |
 | [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` | Built in Phase 4, 5b: over the sheet of /weddings/[projectId]/run-of-show while its function goes on, `features/run-of-show/live-panel.tsx` (D-420). |
 | [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` | The same page on a phone, without "Call hotel" (D-404). |
 | [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: `features/wedding-readiness/ask-exception-sheet.tsx` and `answer-exception-sheet.tsx`. |
 | [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: a sheet on the wedding’s incidents, `features/incidents/report-sheet.tsx` (D-411). Its photo is added on the incident once it is reported, so that the sheet stays short (4e, D-416); that it waits without a signal is said by the strip over every page (4c). |
-| [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` |  |
+| [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` | Built in Phase 4, 5c: /weddings/[projectId]/today, `features/day-console/day-console-page.tsx` (D-421). |
 
 ## Guest RSVP: waits for its module
 

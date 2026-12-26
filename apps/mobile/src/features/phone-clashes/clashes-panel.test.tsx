@@ -95,6 +95,15 @@ describe("updates from phones that weren't taken", () => {
     expect(screen.getByText(/It was at 20:05 by then\.$/)).toBeOnTheScreen();
   });
 
+  it("says that somebody had gone by then, with the way to the roster", async () => {
+    const body = { status: "off_duty" };
+    await open([
+      clash(5, { kind: "shift_move", seen: "on_duty", body }, { stands: "cancelled", of: "Zoya" }),
+    ]);
+    expect(await screen.findByText("Gone by Hanna Roy, 14:05")).toBeOnTheScreen();
+    expect(screen.getByText(/It was already taken off\.$/)).toBeOnTheScreen();
+  });
+
   it("go once somebody has looked", async () => {
     const api = await open([ENTRY]);
     expect(await screen.findByText("One update from a phone wasn’t taken")).toBeOnTheScreen();

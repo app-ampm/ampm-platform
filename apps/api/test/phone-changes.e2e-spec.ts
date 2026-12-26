@@ -84,6 +84,32 @@ describe("changes a phone made without a signal (e2e)", () => {
     expect((await send(PM, mine))[0]).toEqual(answer);
   });
 
+  it("say that somebody was there, by themselves and by whoever writes the roster (D-421)", async () => {
+    const { day, at, change, outcomes, written, hospitality } = phone;
+    const shift = await day.suite.prisma.staffAssignment.create({
+      data: {
+        ...{ ...at, userId: hospitality.userId, onSiteRole: "guests", status: "confirmed" },
+        shiftStart: new Date(ago(60)),
+        shiftEnd: new Date(ago(-60)),
+        createdBy: await day.suite.userId(PM),
+        ...LONG_THERE,
+      },
+    });
+    const move = { kind: "shift_move", recordId: shift.id, seen: "confirmed" } as const;
+    const here = change({ ...move, body: { status: "on_duty" } });
+    expect(await outcomes(hospitality.subject, here)).toEqual(["applied"]);
+    const now = () =>
+      day.suite.prisma.staffAssignment.findUniqueOrThrow({ where: { id: shift.id } });
+    expect(await now()).toMatchObject({ status: "on_duty", version: 2 });
+    expect((await now()).onDutyAt?.toISOString()).toBe(here.happenedAt);
+    // The Project Manager's tablet said the same a little later; and nobody else may say it at all.
+    const same = change({ ...move, body: { status: "on_duty" } });
+    expect(await outcomes(PM, same)).toEqual(["applied"]);
+    const gone = change({ ...move, seen: "confirmed", body: { status: "cancelled" } });
+    expect(await outcomes(PM, gone)).toEqual(["clashed"]);
+    expect(await written(gone.id)).toMatchObject({ stands: "on_duty", recordId: shift.id });
+  });
+
   it("move the evening on by five minutes once, though two phones say so (D-420)", async () => {
     const { day, at, change, outcomes, written, cue } = phone;
     const speech = await cue("Speeches");

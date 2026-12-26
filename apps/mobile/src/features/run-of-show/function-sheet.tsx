@@ -34,6 +34,8 @@ export interface FunctionSheetProps {
   readonly open: (sheet: OpenSheet) => void;
   /** What is pressed on the night; nothing is while the function is still to come. */
   readonly presses: LivePresses | null;
+  /** How wide it stands beside what is on its left. */
+  readonly className?: string | undefined;
 }
 
 /** Put the programme's lines on the sheet, for as long as some are not there. */
@@ -178,7 +180,7 @@ function Sent({ entry, now }: FunctionSheetProps) {
 export function FunctionSheet(props: FunctionSheetProps) {
   const { entry, may } = props;
   return (
-    <Panel title="What happens when" className="lg:flex-1" testID="run-of-show-sheet">
+    <Panel title="What happens when" className={props.className} testID="run-of-show-sheet">
       {entry.cues === null ? <Sent {...props} /> : <Written {...props} />}
       {may.canWrite ? <SheetButtons {...props} /> : null}
     </Panel>

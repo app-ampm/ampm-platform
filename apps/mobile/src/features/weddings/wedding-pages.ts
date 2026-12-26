@@ -17,6 +17,7 @@ import {
   weddingPeopleHref,
   weddingProductionHref,
   weddingRunOfShowHref,
+  weddingTodayHref,
   weddingReadinessHref,
   weddingRequestsHref,
   weddingRoomsHref,
@@ -98,6 +99,13 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "message",
     group: FAMILY,
     hrefOf: weddingRequestsHref,
+  },
+  {
+    value: "today",
+    label: "On the day",
+    icon: "activity",
+    group: DAY,
+    hrefOf: weddingTodayHref,
   },
   {
     value: "run-of-show",

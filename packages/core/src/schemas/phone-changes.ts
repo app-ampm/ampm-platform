@@ -11,6 +11,7 @@ import {
   incidentWriting,
 } from "./incidents";
 import { checkMarking, checkStatus } from "./readiness";
+import { shiftMoving, shiftStatus } from "./roster";
 import { cueMoving, cueShifting, cueStatus } from "./run-of-show";
 import { taskMoveRequest, taskStatus } from "./tasks";
 
@@ -44,6 +45,8 @@ export const checkMarked = ofRecord("check_mark", checkStatus, checkMarking);
 export const cueMoved = ofRecord("cue_move", cueStatus, cueMoving);
 /** The times of a function's sheet moved on or back, from one cue on; `seen` is when that one began on the screen. */
 export const cuesShifted = ofRecord("cues_shift", isoDateTime, cueShifting);
+/** Somebody on duty, gone, or back. */
+export const shiftMoved = ofRecord("shift_move", shiftStatus, shiftMoving);
 export const incidentReported = addition("incident_report", incidentReport);
 export const incidentWritten = addition("incident_note", incidentWriting)
   .extend({ recordId: uuid })
@@ -61,6 +64,7 @@ export const phoneChange = z.discriminatedUnion("kind", [
   checkMarked,
   cueMoved,
   cuesShifted,
+  shiftMoved,
   incidentReported,
   incidentWritten,
   incidentMoved,
@@ -71,7 +75,7 @@ export const phoneChange = z.discriminatedUnion("kind", [
 export type PhoneChange = z.infer<typeof phoneChange>;
 export const phoneChangeKind = z.enum([
   ...["check_mark", "cue_move", "cues_shift", "incident_report", "incident_note"],
-  ...["incident_move", "incident_give", "task_move", "arrival_mark"],
+  ...["incident_move", "incident_give", "shift_move", "task_move", "arrival_mark"],
 ] as const satisfies readonly PhoneChange["kind"][]);
 export type PhoneChangeKind = PhoneChange["kind"];
 /** One kind of change: `PhoneChangeOf<"cue_move">`. */

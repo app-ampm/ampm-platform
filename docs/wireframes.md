@@ -808,6 +808,7 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Actions.** Each card links to its list; quick actions: New lead (SM), New enquiry (HT), Report incident (any staff on a live project).
 **States.** New staff member with no assignments: a card explaining that a Project Manager adds them to weddings.
 **As built (6a, D-340).** "What is late" stands under the first card at a desk and under "Yours today" on a phone: a row for each wedding that has something late, the soonest first, in words ("Four late tasks, ₹12,50,000 not paid and two vendors not confirmed") with how far off the wedding is, and it opens the wedding. It shows the first five, then all when asked, and is not there while nothing is late. Each part is there only for who reads it.
+**The weddings that are on today (5c of Phase 4, D-421, board Team-Today).** A card for each wedding with a function today, or one still going on, stands first, in that function's colour: the wedding, its functions with their time and place, "You call next" once it goes on, the reader's own times with "I'm here", and "Open the day", which goes to TW-76. On a phone without a signal the wedding opens on the same page.
 **Phase and references.** 1 (cards arrive with their modules) · W-2, D-340.
 
 ```text
@@ -1419,6 +1420,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Per function: user, on-site role, shift start and end, status; overlap warnings; Publish roster (notifies).
 **Fields.** `staff_assignments`.
 **As built (2c and 2d of Phase 4, D-409, D-410).** The wedding's page "Staff roster", /weddings/[projectId]/roster: a line for each person, a column for each function, their times in its colour, and a column for shifts at no function where there are any. A press on a time opens its form, a press on "Off" puts them on it. Two places at once and a day over AMPM's limit are said in the gold band, with one press that gives a shift to somebody who is free; nothing is refused. "Send everyone their times" tells only those for whom something is new. The server prints it for those who write it. Creative, the Vendor Coordinator and the RSVP team have their own times here, on Today and in the calendar once they are sent.
+**On and off duty (5c, D-421).** From three hours before their shift somebody says "I'm here", then "I'm done", with a way back for a press by mistake; also on TW-76 and on Today, and without a signal. Whoever writes the roster can say it for them on TW-76.
 **Phase and references.** 4.
 
 ### TW-73 Run-of-show editor and live view
@@ -1473,7 +1475,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** PM (a), HL (a), SA; on-duty staff. **Template.** T8.
 **Regions.** Today's functions with readiness and live status; current cues (from TW-73); arrivals and transfers in the next hour (from TW-56); open incidents by severity; staff on duty; quick actions (report incident, call lead); sync indicator.
 **Fields.** `functions`, `run_of_show_items`, `travel_segments`, `transfers`, `incidents`, `staff_assignments`.
-**Phase and references.** 4 · T-11, T-14.
+**As built (5c of Phase 4, D-421, board Team-Console).** The wedding's page "On the day", /weddings/[projectId]/today, put together from the pages it shows, so nobody reads a part here that they could not open there. The reader's own times come first with "I'm here". While a function goes on, its live card (TW-73) stands beside the cue sheet; before, a card says which one is next, in how long, and how many of its checks are done. Under them: today's functions, the open incidents with how long each has been open, "Report an incident" and "Call" the wedding's lead, who arrives within the hour for whoever reads the travel, and who is on duty for whoever writes the roster, those who should be here and haven't said so first. A part that could not be read says so by itself.
+**Phase and references.** 4 · T-11, T-14, D-421.
 
 ```text
 +----------------------------------------------------------------------+

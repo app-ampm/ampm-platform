@@ -3,6 +3,7 @@ import type { PhoneChangeKind } from "@ampm/core";
 
 import { IncidentsRepository } from "../incidents/incidents.repository.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
+import { ShiftsRepository } from "../roster/shifts.repository.js";
 import { CuesRepository } from "../run-of-show/cues.repository.js";
 import { TasksRepository } from "../tasks/tasks.repository.js";
 import { TravelRepository } from "../travel/travel.repository.js";
@@ -24,13 +25,14 @@ export class RecordTitles {
   constructor(
     checks: ChecksRepository,
     cues: CuesRepository,
+    shifts: ShiftsRepository,
     incidents: IncidentsRepository,
     tasks: TasksRepository,
     travel: TravelRepository,
   ) {
     this.by = {
       ...{ check_mark: checks, cue_move: cues, cues_shift: cues },
-      ...{ task_move: tasks, arrival_mark: travel },
+      ...{ shift_move: shifts, task_move: tasks, arrival_mark: travel },
       ...{ incident_report: incidents, incident_note: incidents },
       ...{ incident_move: incidents, incident_give: incidents },
     };

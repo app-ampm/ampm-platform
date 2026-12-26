@@ -30,6 +30,7 @@ import { WEDDING_PAGES, type WeddingPage } from "./wedding-pages";
  *   useWeddingPages(wedding).map(({ label }) => label); // ["Overview", "Functions", "People", …]
  */
 export function useWeddingPages(wedding: WeddingProjectStaffView): readonly WeddingPage[] {
+  const runOfShow = useRunOfShowPermissions(wedding);
   const canOpen: Readonly<Record<WeddingSection, boolean>> = {
     overview: true,
     functions: useFunctionPermissions(wedding).canOpen,
@@ -46,7 +47,9 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     people: useWeddingPeoplePermissions(wedding).canOpen,
     hotels: useWeddingPlacesPermissions(wedding).canOpen,
     rooms: useRoomPermissions(wedding).canOpen,
-    "run-of-show": useRunOfShowPermissions(wedding).canOpen,
+    // Whoever has the run of show has the day's console, with the parts of it that are theirs.
+    today: runOfShow.canOpen,
+    "run-of-show": runOfShow.canOpen,
     roster: useRosterPermissions(wedding).canOpen,
     incidents: useIncidentPermissions(wedding).canOpen,
     production: useProductionPermissions(wedding).canOpen,

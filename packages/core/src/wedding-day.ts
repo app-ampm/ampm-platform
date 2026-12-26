@@ -1,6 +1,7 @@
 /* What is worked out about a wedding's own days, on the server, on a page and on a phone without a signal alike. */
 
 export * from "./day-of-function";
+export * from "./duty";
 export * from "./incidents";
 export * from "./live-sheet";
 export * from "./readiness";

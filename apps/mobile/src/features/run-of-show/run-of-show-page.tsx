@@ -185,7 +185,7 @@ function OneFunction({ wedding, data, entry, may, now, asked, ask }: OneFunction
             onSkip={(target) => ask({ sheet: "skip", target })}
           />
         ) : null}
-        <FunctionSheet {...at} now={now} presses={isOn ? presses : null} />
+        <FunctionSheet {...at} {...{ now }} presses={isOn ? presses : null} className="lg:flex-1" />
         <SideCards {...at} />
       </View>
       <Sheets {...{ projectId, data, may, open: asked, presses, onClose: () => ask(null) }} />

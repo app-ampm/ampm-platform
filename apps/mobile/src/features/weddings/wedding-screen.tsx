@@ -28,6 +28,7 @@ import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
 import { IncidentsPage } from "@/features/incidents/incidents-page";
 import { RosterPage } from "@/features/roster/roster-page";
+import { DayConsolePage } from "@/features/day-console/day-console-page";
 import { RunOfShowPage } from "@/features/run-of-show/run-of-show-page";
 import { WeddingProductionPage } from "@/features/wedding-production/wedding-production-page";
 import { WeddingReadinessPage } from "@/features/wedding-readiness/wedding-readiness-page";
@@ -79,6 +80,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "files") return <WeddingFiles wedding={wedding} />;
   if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
   if (section === "rooms") return <WeddingRooms wedding={wedding} />;
+  if (section === "today") return <DayConsolePage wedding={wedding} />;
   if (section === "run-of-show") return <RunOfShowPage wedding={wedding} />;
   if (section === "roster") return <RosterPage wedding={wedding} />;
   if (section === "incidents") return <IncidentsPage wedding={wedding} />;

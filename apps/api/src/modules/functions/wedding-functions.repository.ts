@@ -136,6 +136,23 @@ export class WeddingFunctionsRepository {
     });
   }
 
+  /** Those of one day at some weddings, and any that still goes on from the night before. */
+  today(
+    projectIds: readonly string[],
+    day: string,
+  ): Promise<(WeddingFunctionRow & { readonly projectId: string })[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        status: { not: "cancelled" },
+        deletedAt: null,
+        OR: [{ functionDate: storedDay(day) }, { wentLiveAt: { not: null }, endedAt: null }],
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: { ...FUNCTION_SELECT, projectId: true },
+    });
+  }
+
   find(
     projectId: string,
     id: string,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { weddingReadiness, type ReadinessCheck, type WeddingReadiness } from "../schemas/readiness";
+import type { Shift } from "../schemas/roster";
 import type { Cue, WeddingRunOfShow } from "../schemas/run-of-show";
 import type { Journey } from "../schemas/travel";
 import {
@@ -9,6 +10,7 @@ import {
   withCheckMarked,
   withCueMoved,
   withCuesShifted,
+  withShiftMoved,
   withTaskMoved,
 } from "./phone-changes";
 
@@ -177,5 +179,32 @@ describe("a task and an arrival without a signal", () => {
     expect([isKind(again, "arrival_mark"), isKind(again, "task_move", "cue_move")]).toEqual([
       ...[true, false],
     ]);
+  });
+});
+
+describe("somebody on duty without a signal", () => {
+  const theirs = (n: number, extra: Partial<Shift> = {}): Shift => ({
+    ...{ id: id(n), person: { id: id(6), name: "Asha" }, functionId: null, role: "floater" },
+    ...{ startsAt: "2027-02-13T14:00:00.000Z", endsAt: "2027-02-13T19:00:00.000Z", notes: null },
+    ...{ status: "confirmed", isToTell: false, onDutyAt: null, offDutyAt: null, version: 1 },
+    ...extra,
+  });
+  const move = (seen: Shift["status"], status: Shift["status"]) => ({
+    ...{ ...made, kind: "shift_move" as const, recordId: id(1), seen },
+    body: { status },
+  });
+
+  it("is there since they said so, and theirs is the only shift that moves", () => {
+    const now = withShiftMoved({ shifts: [theirs(1), theirs(2)] }, move("confirmed", "on_duty"));
+    expect(now.shifts).toEqual([theirs(1, { status: "on_duty", onDutyAt: AT }), theirs(2)]);
+    const gone = withShiftMoved(now, move("on_duty", "off_duty"));
+    expect(gone.shifts[0]).toMatchObject({ onDutyAt: AT, offDutyAt: AT });
+    const back = withShiftMoved(now, move("on_duty", "confirmed"));
+    expect(back.shifts[0]).toEqual(theirs(1));
+  });
+
+  it("stays as it is where it stands otherwise by now", () => {
+    const shown = { shifts: [theirs(1, { status: "off_duty" })] };
+    expect(withShiftMoved(shown, move("confirmed", "on_duty"))).toEqual(shown);
   });
 });

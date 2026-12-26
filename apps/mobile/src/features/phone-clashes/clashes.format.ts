@@ -7,6 +7,7 @@ import {
   type CueStatus,
   type IncidentStatus,
   type PhoneClash,
+  type ShiftStatus,
   type TaskStatus,
 } from "@ampm/core";
 import type { Href } from "expo-router";
@@ -17,6 +18,7 @@ import { taskHref } from "@/features/tasks/tasks.format";
 import {
   weddingIncidentsHref,
   weddingReadinessHref,
+  weddingRosterHref,
   weddingRunOfShowHref,
 } from "@/features/weddings/weddings.format";
 
@@ -37,10 +39,21 @@ const TASK: Readonly<Record<TaskStatus, string>> = {
   ...{ completed: "done", cancelled: "cancelled" },
 };
 
+const SHIFT: Readonly<Record<ShiftStatus, string>> = {
+  ...{ planned: "back to come", confirmed: "back to come", cancelled: "taken off" },
+  ...{ on_duty: "on", off_duty: "over" },
+};
+
 /** Where a record stood, by the kind of change; an arrival and what is only added are never overtaken. */
 const STANDS: Partial<
   Record<NonNullable<PhoneClash["change"]>["kind"], Readonly<Record<string, string>>>
-> = { check_mark: CHECK, cue_move: CUE, incident_move: INCIDENT, task_move: TASK };
+> = {
+  check_mark: CHECK,
+  cue_move: CUE,
+  incident_move: INCIDENT,
+  shift_move: SHIFT,
+  task_move: TASK,
+};
 
 /**
  * The heading over them.
@@ -85,6 +98,8 @@ function hrefOf({ change }: PhoneClash): Href | null {
     case "cue_move":
     case "cues_shift":
       return weddingRunOfShowHref(projectId);
+    case "shift_move":
+      return weddingRosterHref(projectId);
     case "task_move":
       return taskHref(change.recordId);
     case "arrival_mark":

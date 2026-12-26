@@ -8,11 +8,13 @@ import {
   ON_SITE_ROLE_WORDS,
   onSiteRole,
   type CalendarEntry,
+  type Shift,
 } from "@ampm/core";
 
 import type { CalendarAsk } from "../../calendar/calendar-ask.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
+import { toOwnShift } from "./roster.view.js";
 import { ShiftsRepository, type ShiftOnCalendar } from "./shifts.repository.js";
 
 const MIDNIGHT = "00:00";
@@ -37,6 +39,23 @@ export class ShiftDays {
       const wedding = weddings.get(row.projectId);
       return wedding ? [{ ...toEntry(row), wedding }] : [];
     });
+  }
+
+  /** The same of today, as the roster has them, by the wedding: whoever is on one says that they are there (D-421). */
+  async today(
+    principal: Principal,
+    projectIds: readonly string[],
+    day: string,
+  ): Promise<ReadonlyMap<string, readonly Shift[]>> {
+    if (principal.type !== "staff" || projectIds.length === 0) return new Map();
+    const span = { from: indiaMoment(day, MIDNIGHT), to: indiaMoment(addDays(day, 1), MIDNIGHT) };
+    const rows = await this.shifts.ownDuring(projectIds, principal.userId, span);
+    return new Map(
+      projectIds.map((id) => [
+        id,
+        rows.filter(({ projectId }) => projectId === id).map(toOwnShift),
+      ]),
+    );
   }
 }
 

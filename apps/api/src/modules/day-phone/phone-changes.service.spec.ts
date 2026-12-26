@@ -93,7 +93,7 @@ describe("what each kind of change asks for", () => {
   const unused = undefined as never;
   const takers = new PhoneChangeTakers(
     ...([new Reflector(), unused, unused, unused, unused] as const),
-    ...([unused, unused, unused, unused] as const),
+    ...([unused, unused, unused, unused, unused] as const),
   );
 
   it("is the permission of its own route", () => {
@@ -103,6 +103,7 @@ describe("what each kind of change asks for", () => {
       check_mark: "functions.readiness_checklist_items.update",
       cue_move: "functions.run_show_items.read",
       cues_shift: "functions.run_show_items.create",
+      shift_move: "tasks.staff_assignments.read",
       incident_report: "tasks.incidents.create",
       incident_note: "tasks.incidents.create",
       incident_move: "tasks.incidents.read",

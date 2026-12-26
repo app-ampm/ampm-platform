@@ -112,8 +112,12 @@ export const shiftUpdateRequest = shiftFields
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type ShiftUpdateRequest = z.infer<typeof shiftUpdateRequest>;
 
+/** Where a shift goes, whatever its mover saw of it: all of it that a phone without a signal keeps. */
+export const shiftMoving = z.object({ status: shiftStatus }).strict();
+export type ShiftMoving = z.infer<typeof shiftMoving>;
+
 /** Say where a shift is. Who may say what is §7's, and that its times were sent is nobody's to say. */
-export const shiftMoveRequest = z.object({ status: shiftStatus, ...dayChange }).strict();
+export const shiftMoveRequest = shiftMoving.extend(dayChange).strict();
 export type ShiftMoveRequest = z.infer<typeof shiftMoveRequest>;
 
 /** How the roster warns (D-409). */

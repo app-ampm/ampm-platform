@@ -115,6 +115,12 @@ export const weddingMenusHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** The console of a wedding's day (TW-76). */
+export const weddingTodayHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/today",
+  params: { projectId },
+});
+
 /** What happens when at a wedding's functions (TW-73). */
 export const weddingRunOfShowHref = (projectId: string): Href => ({
   pathname: "/weddings/[projectId]/run-of-show",

@@ -5,8 +5,10 @@ import type { WeddingProjectStaffView, WeddingRoster } from "@ampm/core";
 import { Button, EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { useOpenLink } from "@/features/hotels-admin/use-open-link";
+import { useMinute } from "@/features/inbox/use-minute";
 import { PartHeading } from "@/features/shown-versions/part-heading";
 
+import { MyDuty } from "./my-duty";
 import { OwnShifts } from "./own-shifts";
 import type { ShiftTarget } from "./roster-form";
 import { RosterNotes } from "./roster-notes";
@@ -114,10 +116,13 @@ function WholeRoster({ projectId, roster, canWrite }: WholeProps) {
   );
 }
 
-function OwnRoster({ roster }: { readonly roster: WeddingRoster }) {
+function OwnRoster({ projectId, roster }: Pick<WholeProps, "projectId" | "roster">) {
+  const { shifts, functions } = roster;
+  const now = useMinute();
   return (
     <Stack gap={4.5} testID="wedding-roster">
       <PartHeading title={TITLE} />
+      <MyDuty {...{ projectId, shifts, functions, now }} />
       <OwnShifts roster={roster} />
     </Stack>
   );
@@ -130,7 +135,7 @@ function OpenRoster({ wedding }: RosterPageProps) {
     if (!isError) return <RosterLoading />;
     return <SectionError title={TITLE} error={error} onRetry={() => void refetch()} />;
   }
-  if (!readsAll) return <OwnRoster roster={data} />;
+  if (!readsAll) return <OwnRoster projectId={wedding.id} roster={data} />;
   return <WholeRoster projectId={wedding.id} roster={data} canWrite={canWrite} />;
 }
 

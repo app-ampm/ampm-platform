@@ -106,6 +106,8 @@ describe("one change as a line", () => {
     [{ kind: "cue_move", body: { status: "in_progress", skipReason: null } }, "Started"],
     [{ kind: "cues_shift", body: { minutes: 5 } }, "Moved 5 minutes later"],
     [{ kind: "cues_shift", body: { minutes: -5 } }, "Moved 5 minutes earlier"],
+    [{ kind: "shift_move", body: { status: "on_duty" } }, "Here"],
+    [{ kind: "shift_move", body: { status: "off_duty" } }, "Gone"],
     [{ kind: "incident_report" }, "Reported"],
     [{ kind: "incident_note" }, "Written about"],
     [{ kind: "incident_move", body: { status: "resolved", text: "Tape" } }, "Marked fixed"],

@@ -25,6 +25,7 @@ import { MoneyDue } from "./money-due";
 import { nextToAnswer } from "./team-home.format";
 import { useTeamHome, type TeamHome as Home } from "./use-team-home";
 import { WaitingPeople } from "./waiting-people";
+import { WeddingsToday } from "./weddings-today";
 
 /** The page's columns at a desk: what is coming, and what is the person's own. */
 const RATIOS = [1.6, 1];
@@ -194,6 +195,7 @@ export function TeamHome({ me }: { readonly me: MeResponse }) {
   return (
     <Stack gap={5} testID="team-home">
       <Missing home={home} />
+      <WeddingsToday part={home.today} now={now} />
       <Opening home={home} />
       {needsFigures(home) ? <HomeFigures figures={home.figures} /> : null}
       <Below home={home} me={me} now={now} />

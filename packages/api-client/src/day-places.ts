@@ -4,6 +4,7 @@ import {
   taskList,
   weddingIncidents,
   weddingReadiness,
+  weddingRoster,
   weddingRunOfShow,
   weddingTravel,
   withArrivalMarked,
@@ -11,13 +12,16 @@ import {
   withCueMoved,
   withCuesShifted,
   withIncidentChanged,
+  withShiftMoved,
   withTaskMoved,
   type DayPerson,
   type PhoneChange,
   type TaskDetail,
   type TaskList,
+  type TeamToday,
   type WeddingIncidents,
   type WeddingReadiness,
+  type WeddingRoster,
   type WeddingRunOfShow,
   type WeddingTravel,
 } from "@ampm/core";
@@ -30,9 +34,11 @@ import {
   LATE_QUERY_KEY,
   readinessKey,
   roomingKey,
+  rosterKey,
   runOfShowKey,
   taskKey,
   TASKS_QUERY_KEY,
+  TEAM_TODAY_QUERY_KEY,
   travelKey,
 } from "./hooks/wedding-keys";
 import type { WaitingChanges } from "./kept-answers";
@@ -51,6 +57,13 @@ const onSheets: Put<WeddingRunOfShow> = (data, change) => {
   if (isKind(change, "cues_shift")) return withCuesShifted(data, change);
   return isKind(change, "cue_move") ? withCueMoved(data, change) : data;
 };
+const onRoster: Put<WeddingRoster> = (data, change) =>
+  isKind(change, "shift_move") ? withShiftMoved(data, change) : data;
+const onToday = (today: TeamToday, change: PhoneChange): TeamToday => ({
+  weddings: today.weddings.map((each) =>
+    isKind(change, "shift_move") ? withShiftMoved(each, change) : each,
+  ),
+});
 const isOfSheets = (kind: PhoneChange["kind"]): boolean =>
   kind === "cue_move" || kind === "cues_shift";
 const onIncidents: Put<WeddingIncidents> = (data, change, by) =>
@@ -80,6 +93,7 @@ const ON_TASKS = placed(taskList, onTasks);
 const OF_A_WEDDING = [
   { part: "/readiness", put: placed(weddingReadiness, onReadiness) },
   { part: "/run-of-show", put: placed(weddingRunOfShow, onSheets) },
+  { part: "/roster", put: placed(weddingRoster, onRoster) },
   { part: "/incidents", put: placed(weddingIncidents, onIncidents) },
   { part: "/travel", put: placed(weddingTravel, onTravel) },
 ] as const;
@@ -111,6 +125,10 @@ export function showChange(queries: QueryClient, change: PhoneChange, by: DayPer
   };
   if (change.kind === "check_mark") return show(readinessKey(projectId), onReadiness);
   if (isOfSheets(change.kind)) return show(runOfShowKey(projectId), onSheets);
+  if (change.kind === "shift_move") {
+    show(rosterKey(projectId), onRoster);
+    return show(TEAM_TODAY_QUERY_KEY, onToday);
+  }
   if (change.kind === "arrival_mark") return show([...travelKey(projectId), "all"], onTravel);
   if (change.kind !== "task_move") return show(incidentsKey(projectId), onIncidents);
   show(taskKey(change.recordId), onTask);
@@ -126,7 +144,8 @@ function keysOf(kind: PhoneChange["kind"], projectId: string): readonly QueryKey
   if (kind === "check_mark") {
     return [readinessKey(projectId), functionsKey(projectId), LATE_QUERY_KEY];
   }
-  if (isOfSheets(kind)) return [runOfShowKey(projectId)];
+  if (isOfSheets(kind)) return [runOfShowKey(projectId), TEAM_TODAY_QUERY_KEY];
+  if (kind === "shift_move") return [rosterKey(projectId), TEAM_TODAY_QUERY_KEY];
   if (kind === "arrival_mark") return [travelKey(projectId), roomingKey(projectId)];
   return [kind === "task_move" ? TASKS_QUERY_KEY : incidentsKey(projectId)];
 }

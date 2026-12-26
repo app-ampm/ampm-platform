@@ -85,6 +85,7 @@ export * from "./wedding-day"; // what the pages of the wedding day share (phase
 export * from "./production";
 export * from "./run-of-show"; // what happens when at a function (TW-73, D-407)
 export * from "./roster"; // who is where, and from when to when (TW-72, D-409)
+export * from "./team-today"; // what is on today, and what of it is the reader's (TW-01, D-421)
 export * from "./incidents"; // what goes wrong, and what fixed it (TW-75, D-411)
 export * from "./day-moves"; // a wedding and its functions going live, and back (D-419)
 export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)

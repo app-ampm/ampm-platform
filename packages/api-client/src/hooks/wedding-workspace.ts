@@ -64,6 +64,7 @@ export * from "./use-given-numbers"; // the numbers the hotel was given (AC-09.6
 export * from "./use-incidents"; // what goes wrong at a wedding, and who has it (TW-75, D-411)
 export * from "./use-incident-photos"; // and what was photographed of it (D-416)
 export * from "./use-phone-clashes"; // what phones sent of it that wasn't taken (AC-33.3, D-415)
+export * from "./use-team-today"; // what is on today, and what of it is the reader's (TW-01, D-421)
 export * from "./use-roster"; // who is where at a wedding, and when (TW-72, D-409)
 export * from "./use-run-of-show"; // what happens when at a function (TW-73, D-407)
 export * from "./use-production"; // who performs, and what a stage needs (TW-64, D-405)
