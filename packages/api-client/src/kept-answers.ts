@@ -1,14 +1,23 @@
 import { onlineManager } from "@tanstack/react-query";
-import { isAppError, type AppError, type ErrorCode } from "@ampm/core";
+import {
+  isAppError,
+  type AppError,
+  type DayPerson,
+  type ErrorCode,
+  type NewPhoneChange,
+  type PhoneChange,
+  type PhoneChangeAnswer,
+} from "@ampm/core";
 import { z } from "zod";
 
 import type { ApiClient, RequestOptions } from "./client";
 
 /** One reading of an address the app may keep the answer of. */
 export interface KeptRead {
-  /** What was last answered there, as it came; null where nothing is kept or may be read any more. */
+  /** What was last answered there, with what waits to be sent; null where nothing is kept or may be read any more. */
   readonly last: { readonly data: unknown } | null;
-  readonly answered: (data: unknown) => void;
+  /** Keeps an answer. Gives it back with what was changed on this phone and AMPM hasn't heard of; undefined for as it is. */
+  readonly answered: (data: unknown) => Promise<unknown>;
   readonly refused: (error: AppError) => void;
 }
 
@@ -21,9 +30,45 @@ export interface KeptAnswers {
   readonly open: (path: string) => Promise<KeptRead | null>;
 }
 
+/** What waits to be sent, the oldest first, and who made it. */
+export interface WaitingChanges {
+  readonly changes: readonly PhoneChange[];
+  readonly by: DayPerson;
+  /** The same as they were kept, one that this version of the app can't read any more included. */
+  readonly toSend: readonly { readonly id: string }[];
+}
+
+/** What became of a change, and whether whoever made it was there to be told. */
+export interface DecidedChange extends PhoneChangeAnswer {
+  readonly isTold: boolean;
+}
+
+/** Something about what is kept that the pages must hear of. */
+export type KeptNews =
+  /** Something waits that didn't, or waits no more. */
+  | { readonly kind: "changes" }
+  /** A wedding is no longer to be read here, or none is: nobody is signed in, or too long has passed without a signal. */
+  | { readonly kind: "gone"; readonly projectId: string | null };
+
+/** All that a phone keeps of its owner's weddings: AMPM's answers (D-412), and the changes made on it (D-413). */
+export interface KeptDay extends KeptAnswers {
+  /** Keeps a change until AMPM has decided it. Null where this phone doesn't keep its wedding, or can't write it down. */
+  readonly put: (
+    made: NewPhoneChange,
+  ) => Promise<{ readonly change: PhoneChange; readonly by: DayPerson } | null>;
+  /** Null while nobody it could be of is known to be signed in. */
+  readonly waiting: () => Promise<WaitingChanges | null>;
+  readonly decided: (answers: readonly DecidedChange[]) => Promise<unknown>;
+  /** AMPM says that nobody is signed in any more. */
+  readonly signedOut: () => void;
+  readonly subscribe: (told: (news: KeptNews) => void) => () => void;
+}
+
 export interface KeptOptions {
   /** An answer from what is kept was shown: it is to be read again as soon as AMPM can be reached. */
   readonly onOld?: (() => void) | undefined;
+  /** The session's own token was refused, whatever was asked with it. */
+  readonly onSignedOut?: (() => void) | undefined;
 }
 
 /** How long a page waits for an answer while it has a kept one: a bad signal is worse than none. */
@@ -34,6 +79,38 @@ const OUT_OF_REACH: readonly ErrorCode[] = ["network_error", "unavailable"];
 
 const anything = z.unknown();
 
+/** A read that falls back on what is kept. */
+async function readKept<T>(
+  client: ApiClient,
+  kept: KeptAnswers,
+  path: string,
+  options: RequestOptions<T>,
+  onOld: KeptOptions["onOld"],
+): Promise<T> {
+  const opened = await kept.open(path).catch(() => null);
+  if (opened === null) return client.request(path, options);
+  const held = options.isFresh || !opened.last ? null : options.schema.safeParse(opened.last.data);
+  const old = held?.success ? { data: held.data } : null;
+  const showOld = (shown: { readonly data: T }): T => {
+    onOld?.();
+    return shown.data;
+  };
+  if (old && !onlineManager.isOnline()) return showOld(old);
+  let data: unknown;
+  try {
+    const patienceMs = old ? KEPT_PATIENCE_MS : options.patienceMs;
+    data = await client.request(path, { ...options, schema: anything, patienceMs });
+  } catch (error) {
+    if (options.signal?.aborted || !isAppError(error)) throw error;
+    if (!OUT_OF_REACH.includes(error.code)) opened.refused(error);
+    else if (old) return showOld(old);
+    throw error;
+  }
+  const answer = options.schema.parse(data);
+  const withWaiting = options.schema.safeParse(await opened.answered(data));
+  return withWaiting.success ? withWaiting.data : answer;
+}
+
 /**
  * A client whose reads fall back on what the app keeps when AMPM can't be reached. What is known to be out of reach isn't
  * asked for first. A kept answer that this version of the app can't read counts as none.
@@ -43,38 +120,32 @@ const anything = z.unknown();
 export function withKeptAnswers(
   client: ApiClient,
   kept: KeptAnswers,
-  { onOld }: KeptOptions = {},
+  { onOld, onSignedOut }: KeptOptions = {},
 ): ApiClient {
-  async function read<T>(path: string, options: RequestOptions<T>): Promise<T> {
-    const opened = await kept.open(path).catch(() => null);
-    if (opened === null) return client.request(path, options);
-    const held =
-      options.isFresh || !opened.last ? null : options.schema.safeParse(opened.last.data);
-    const old = held?.success ? { data: held.data } : null;
-    const showOld = (shown: { readonly data: T }): T => {
-      onOld?.();
-      return shown.data;
-    };
-    if (old && !onlineManager.isOnline()) return showOld(old);
-    let data: unknown;
+  /** Tells when it is the session itself that was refused, and not somebody still signing in. */
+  const heeded = async <T>(asked: Promise<T>): Promise<T> => {
     try {
-      const patienceMs = old ? KEPT_PATIENCE_MS : options.patienceMs;
-      data = await client.request(path, { ...options, schema: anything, patienceMs });
+      return await asked;
     } catch (error) {
-      if (options.signal?.aborted || !isAppError(error)) throw error;
-      if (!OUT_OF_REACH.includes(error.code)) opened.refused(error);
-      else if (old) return showOld(old);
+      if (isAppError(error) && error.code === "unauthenticated") onSignedOut?.();
       throw error;
     }
-    const answer = options.schema.parse(data);
-    opened.answered(data);
-    return answer;
-  }
-
-  const request = <T>(path: string, options: RequestOptions<T>): Promise<T> => {
-    const isRead = options.method === undefined || options.method === "GET";
-    const isTheirs = options.anonymous !== true && options.accessToken === undefined;
-    return isRead && isTheirs ? read(path, options) : client.request(path, options);
   };
-  return { ...client, request, get: (path, schema, signal) => request(path, { schema, signal }) };
+  const request = <T>(path: string, options: RequestOptions<T>): Promise<T> => {
+    const isTheirs = options.anonymous !== true && options.accessToken === undefined;
+    if (!isTheirs) return client.request(path, options);
+    const isRead = options.method === undefined || options.method === "GET";
+    return heeded(
+      isRead ? readKept(client, kept, path, options, onOld) : client.request(path, options),
+    );
+  };
+  return {
+    ...client,
+    request,
+    get: (path, schema, signal) => request(path, { schema, signal }),
+    upload: (path, options) => {
+      const sent = client.upload(path, options);
+      return options.accessToken === undefined ? heeded(sent) : sent;
+    },
+  };
 }

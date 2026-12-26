@@ -14,7 +14,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { readTasksAgain } from "./use-tasks";
-import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
+import { functionsKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * A wedding's functions as its team works them (TW-34, TW-35). One write answers with the function as it then
@@ -23,8 +23,7 @@ import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
  */
 
 /** Everything read about one wedding's functions hangs under this, its programmes included. */
-export const functionsKey = (projectId: string) =>
-  [...WEDDINGS_QUERY_KEY, projectId, "functions"] as const;
+export { functionsKey } from "./wedding-keys";
 export const functionsPath = (projectId: string) => `${WEDDINGS_PATH}/${projectId}/functions`;
 
 interface ReadOptions {

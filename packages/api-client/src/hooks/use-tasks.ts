@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   taskDetail,
   taskList,
@@ -7,6 +13,7 @@ import {
   taskRemoved,
   type TaskCreateInput,
   type TaskDetail,
+  type TaskList,
   type TaskListInput,
   type TaskMoveRequest,
   type TaskOptions,
@@ -17,9 +24,11 @@ import {
   type TaskUpdateRequest,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
+import { isThroughPhone, throughPhone } from "../through-phone";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
-import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
+import { taskKey, TASKS_QUERY_KEY, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * The team's tasks (TW-70, TW-71): what is to do, by whom and when. What each reader sees is the server's to
@@ -28,8 +37,7 @@ import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
  */
 
 /** Everything read about the tasks hangs under this. */
-export const TASKS_QUERY_KEY = ["tasks"] as const;
-export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;
+export { taskKey, TASKS_QUERY_KEY } from "./wedding-keys";
 export const taskPath = (taskId: string) => `/tasks/${taskId}`;
 
 /** Which tasks to list; the pages are the list's own. */
@@ -121,22 +129,30 @@ interface TaskWrite {
   readonly body?: object;
 }
 
-/** One write that answers with the task, put on its page as it is answered. */
-export function useTaskWrite<Given>(write: (given: Given) => TaskWrite) {
-  const api = useApiClient();
+/** Something done to a task that answers with it, put on its page as it is answered. */
+function useTaskChange<Given, Answer extends TaskDetail | ThroughPhone>(
+  send: (given: Given) => Promise<Answer>,
+) {
   const queryClient = useQueryClient();
-  return useMutation<TaskDetail, Error, Given>({
-    mutationFn: (given) => {
-      const { path, ...sent } = write(given);
-      return api.request(`/tasks${path}`, { ...sent, schema: taskDetail });
-    },
+  return useMutation<Answer, Error, Given>({
+    mutationFn: send,
     onSuccess: (task) => {
+      if (isThroughPhone(task)) return;
       queryClient.setQueryData(taskKey(task.id), task);
       if (!task.looksAgainAt) return;
       // The list of weddings says how many of their changes somebody has still to look at.
       void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
     },
     onSettled: () => readTasksAgain(queryClient),
+  });
+}
+
+/** One write that answers with the task. */
+export function useTaskWrite<Given>(write: (given: Given) => TaskWrite) {
+  const api = useApiClient();
+  return useTaskChange<Given, TaskDetail>((given) => {
+    const { path, ...sent } = write(given);
+    return api.request(`/tasks${path}`, { ...sent, schema: taskDetail });
   });
 }
 
@@ -162,18 +178,37 @@ export function useUpdateTask(taskId: string) {
 /** A move of one task among those on screen. */
 export type TaskMove = TaskMoveRequest & { readonly taskId: string };
 
+/** A task as the pages show it: its own page's, or one of a list's. */
+function shownTask(queryClient: QueryClient, taskId: string): TaskSummary | TaskDetail | undefined {
+  const own = queryClient.getQueryData<TaskDetail>(taskKey(taskId));
+  if (own) return own;
+  const lists = queryClient.getQueriesData<InfiniteData<TaskList>>({
+    queryKey: [...TASKS_QUERY_KEY, "list"],
+  });
+  const tasks = lists.flatMap(([, list]) => list?.pages.flatMap(({ items }) => items) ?? []);
+  return tasks.find(({ id }) => id === taskId);
+}
+
 /**
- * Move a task along: start it, mark it stuck with the reason, finish it, open it again, or cancel it.
+ * Move a task along: start it, mark it stuck with the reason, finish it, open it again, or cancel it. One of a wedding
+ * the phone keeps moves without a signal too (D-413).
  *
  *   const move = useMoveTask();
  *   move.mutate({ taskId: task.id, status: "completed" });
  */
 export function useMoveTask() {
-  return useTaskWrite<TaskMove>(({ taskId, ...body }) => ({
-    method: "POST",
-    path: `/${taskId}/status`,
-    body,
-  }));
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useTaskChange<TaskMove, TaskDetail | ThroughPhone>(async ({ taskId, ...body }) => {
+    const onPhone = await throughPhone(api, () => {
+      const task = shownTask(queryClient, taskId);
+      if (!task?.wedding) return null;
+      const of = { projectId: task.wedding.id, recordId: taskId, seen: task.status };
+      return { kind: "task_move", ...of, body };
+    });
+    if (onPhone) return onPhone;
+    return api.request(`${taskPath(taskId)}/status`, { method: "POST", body, schema: taskDetail });
+  });
 }
 
 /** Take off a task given out by mistake, before anyone starts it. */

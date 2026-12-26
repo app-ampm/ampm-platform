@@ -17,10 +17,11 @@ const noSignal = () => Promise.reject(new TypeError("Network request failed"));
 
 const sent = vi.fn<typeof fetch>();
 const open = vi.fn<(path: string) => Promise<KeptRead | null>>();
-const [answered, refused, onAnswered, onOld] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+const answered = vi.fn(async (_data: unknown): Promise<unknown> => undefined);
+const [refused, onAnswered, onOld, onSignedOut] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
 const client = () => {
   const direct = createApiClient({ baseUrl: "http://api.test", fetch: sent, onAnswered });
-  return withKeptAnswers(direct, { open }, { onOld });
+  return withKeptAnswers(direct, { open }, { onOld, onSignedOut });
 };
 const holds = (last: KeptRead["last"]) => open.mockResolvedValue({ last, answered, refused });
 
@@ -39,6 +40,13 @@ describe("a read with something kept behind it", () => {
     await expect(client().get(PATH, schema)).resolves.toEqual({ name: "new" });
     expect(answered).toHaveBeenCalledWith({ name: "new", more: 1 });
     expect(onOld).not.toHaveBeenCalled();
+  });
+
+  it("shows an answer with what waits on the phone, where that can be read", async () => {
+    answered.mockResolvedValueOnce({ name: "new, and changed here" });
+    await expect(client().get(PATH, schema)).resolves.toEqual({ name: "new, and changed here" });
+    answered.mockResolvedValueOnce({ name: 5 });
+    await expect(client().get(PATH, schema)).resolves.toEqual({ name: "new" });
   });
 
   it("shows what is kept when there is no answer, to be read again; and says so when nothing is", async () => {
@@ -104,5 +112,31 @@ describe("a request with nothing kept behind it", () => {
     await expect(fresh).rejects.toMatchObject({ code: "network_error" });
     await expect(client().get(PATH, schema, AbortSignal.abort())).rejects.toThrow();
     expect(onOld).not.toHaveBeenCalled();
+  });
+});
+
+describe("a session that is over", () => {
+  const over = () => answer({ error: { code: "unauthenticated", message: "Sign in" } }, 401);
+
+  it("is told of whatever was asked with its token, kept or not", async () => {
+    sent.mockImplementation(over);
+    open.mockResolvedValue(null);
+    await expect(client().get("/leads", schema)).rejects.toMatchObject({ code: "unauthenticated" });
+    await expect(client().request("/leads", { method: "POST", schema })).rejects.toThrow();
+    const file = { body: "x", contentType: "text/plain", schema };
+    await expect(client().upload("/files", file)).rejects.toThrow();
+    expect(onSignedOut).toHaveBeenCalledTimes(3);
+  });
+
+  it("isn't meant by a sign-in that is refused, or by any other refusal", async () => {
+    sent.mockImplementation(over);
+    const signIn = { method: "POST", schema } as const;
+    await expect(
+      client().request("/auth/sign-in", { ...signIn, anonymous: true }),
+    ).rejects.toThrow();
+    await expect(client().request("/form", { ...signIn, accessToken: "hfs" })).rejects.toThrow();
+    sent.mockImplementation(() => answer({ error: { code: "forbidden", message: "No" } }, 403));
+    await expect(client().get(PATH, schema)).rejects.toMatchObject({ code: "forbidden" });
+    expect(onSignedOut).not.toHaveBeenCalled();
   });
 });

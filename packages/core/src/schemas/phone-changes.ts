@@ -73,6 +73,10 @@ export type PhoneChangeOf<Kind extends PhoneChangeKind> = Extract<
   { readonly kind: Kind }
 >;
 
+type Unmade<Change> = Change extends PhoneChange ? Omit<Change, "id" | "happenedAt"> : never;
+/** A change as a page makes it, before the phone gives it its id and its time. */
+export type NewPhoneChange = Unmade<PhoneChange>;
+
 /**
  * The record a change is of: what it reports, for an incident nobody knew of before.
  *

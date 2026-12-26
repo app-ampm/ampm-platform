@@ -16,6 +16,7 @@ const KEPT = {
 
 const learn = jest.fn(async () => undefined);
 const keepOnlyTasks = jest.fn(async () => undefined);
+const keepOnlyParts = jest.fn(async () => undefined);
 const answers: Record<string, unknown> = {};
 const request = jest.fn(async (path: string): Promise<unknown> => {
   const answer = path in answers ? answers[path] : {};
@@ -25,7 +26,13 @@ const request = jest.fn(async (path: string): Promise<unknown> => {
 const asked = () => request.mock.calls.map(([path]) => path);
 const pull = (me: MeResponse, signal = new AbortController().signal) => {
   const api = { request } as unknown as ApiClient;
-  return pullWeddings({ api, keeper: { learn, keepOnlyTasks }, me, signal, now: NOW });
+  return pullWeddings({
+    api,
+    keeper: { learn, keepOnlyParts, keepOnlyTasks },
+    me,
+    signal,
+    now: NOW,
+  });
 };
 
 beforeEach(() => {

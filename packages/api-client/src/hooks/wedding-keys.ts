@@ -4,6 +4,9 @@ export const WEDDINGS_PATH = "/projects-admin/weddings";
 export const WEDDINGS_QUERY_KEY = ["projects-admin", "weddings"] as const;
 /** What the create screen asks; outside WEDDINGS_QUERY_KEY, since an edit to a wedding changes none of it. */
 export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as const;
+/** Its functions; each one's own, and what a new one may be, hang under it. */
+export const functionsKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "functions"] as const;
 /** What has to be right before a wedding's functions go live (D-401). */
 export const readinessKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "readiness"] as const;
@@ -28,3 +31,8 @@ export const roomingKey = (projectId: string) =>
 /** The journeys of a wedding's guests, who has not said how they come, and each household's own hang under this (D-386). */
 export const travelKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "travel"] as const;
+/** Everything read about the tasks hangs under this. */
+export const TASKS_QUERY_KEY = ["tasks"] as const;
+export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;
+/** What is late on the weddings, which a task that is done changes too. */
+export const LATE_QUERY_KEY = [...TASKS_QUERY_KEY, "late"] as const;

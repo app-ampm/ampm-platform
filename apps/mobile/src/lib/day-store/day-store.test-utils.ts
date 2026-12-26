@@ -15,8 +15,8 @@ const { DatabaseSync } = jest.requireActual<{
 
 /** The day's file on the SQLite Node has: the same statements as on a phone, without the cipher. */
 export interface TestFile extends DayFile {
-  /** Whether there is a file now, and how often one was made. */
-  readonly state: { hasFile: boolean; made: number };
+  /** Whether there is a file now, how often one was made, and whether it won't go. */
+  readonly state: { hasFile: boolean; made: number; isStuck: boolean };
   /** Everything written in it, as one text, for what must not be there. */
   readonly text: () => string;
 }
@@ -35,7 +35,7 @@ const asked = (database: NodeDatabase): SqlDatabase => ({
  */
 export function testFile(): TestFile {
   let database: NodeDatabase | null = null;
-  const state = { hasFile: false, made: 0 };
+  const state = { hasFile: false, made: 0, isStuck: false };
   return {
     state,
     open: async (mayMake) => {
@@ -48,10 +48,14 @@ export function testFile(): TestFile {
       return asked(database);
     },
     remove: async () => {
+      if (state.isStuck) throw new Error("still there");
       database?.close();
       database = null;
       state.hasFile = false;
     },
-    text: () => JSON.stringify(database?.prepare("SELECT * FROM answers").all() ?? []),
+    text: () =>
+      ["answers", "changes", "facts"]
+        .map((table) => JSON.stringify(database?.prepare(`SELECT * FROM ${table}`).all() ?? []))
+        .join(),
   };
 }

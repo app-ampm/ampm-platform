@@ -56,10 +56,22 @@ export function useSignInCode() {
   });
 }
 
-/** Ends the current session on the server (`POST /auth/sign-out`), with the session's own token. */
+/** How long the goodbye may take: nobody waits for it, and nothing is held for it. */
+const SIGN_OUT_PATIENCE_MS = 10_000;
+
+/**
+ * Ends a session on the server (`POST /auth/sign-out`) with its own token, which the app has let go of by then: what a
+ * phone keeps goes at once, whether or not AMPM can be reached.
+ *
+ *   useSignOut().mutate({ accessToken });
+ */
 export function useSignOut() {
   const api = useApiClient();
-  return useMutation<Acknowledged, Error, void>({
-    mutationFn: () => api.request("/auth/sign-out", { method: "POST", schema: acknowledged }),
+  return useMutation<Acknowledged, Error, { readonly accessToken: string }>({
+    mutationFn: ({ accessToken }) =>
+      api.request("/auth/sign-out", {
+        ...{ method: "POST", schema: acknowledged, patienceMs: SIGN_OUT_PATIENCE_MS },
+        accessToken,
+      }),
   });
 }

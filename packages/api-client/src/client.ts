@@ -7,6 +7,7 @@ import {
   MAX_RETRY_AFTER_SECONDS,
   type ApiEnvelope,
   type ErrorCode,
+  type NewPhoneChange,
 } from "@ampm/core";
 import type { ZodType } from "zod";
 
@@ -110,7 +111,18 @@ interface Answered {
   readonly envelope: ApiEnvelope<unknown> | null;
 }
 
+/** What became of a change that went through the phone's own list (D-413). */
+export interface ThroughPhone {
+  /** AMPM hasn't got it yet: it is kept on this phone, and goes out when there is a signal. */
+  readonly isWaiting: boolean;
+}
+
 export interface ApiClient {
+  /**
+   * On a phone that keeps its owner's weddings: makes a change through the phone's own list, with or without a signal
+   * (`throughPhone`, D-413). Null where the phone doesn't keep the wedding it is of.
+   */
+  readonly change?: ((made: NewPhoneChange) => Promise<ThroughPhone | null>) | undefined;
   request<T>(path: string, options: RequestOptions<T>): Promise<T>;
   get<T>(path: string, schema: ZodType<T>, signal?: AbortSignal): Promise<T>;
   /**
@@ -283,11 +295,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   ): Promise<T> {
     const wait = startWait(patienceMs, init.signal);
     let response: Response;
+    let envelope: ApiEnvelope<unknown> | null;
     try {
-      response = await doFetch(`${base}${path}`, {
-        ...init,
-        ...(wait ? { signal: wait.signal } : {}),
-      });
+      const signal = wait ? { signal: wait.signal } : {};
+      response = await doFetch(`${base}${path}`, { ...init, ...signal });
+      envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
+      // A bad signal can stall after the first line of an answer: half of one is none.
+      if (wait?.signal.aborted) throw errors.network();
     } catch {
       if (!init.signal?.aborted) options.onAnswered?.(false);
       throw errors.network();
@@ -297,7 +311,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     options.onAnswered?.(true);
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
     if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
-    const envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
     const retryAfter = response.headers.get("retry-after");
     return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
   }

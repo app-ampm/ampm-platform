@@ -11,9 +11,7 @@ export { createErrorReporter, watchUncaughtErrors } from "./error-reporter"; // 
 export type { ErrorReporter, ErrorReporterOptions } from "./error-reporter";
 export { ApiProvider, createQueryClient, useApiClient } from "./provider";
 export type { ApiProviderProps, QueryClientOptions } from "./provider";
-export * from "./kept-paths"; // what a phone keeps for when there is no signal (D-412)
-export { isKeptList, keptList, type KeptRecords } from "./kept-lists";
-export type { KeptAnswers, KeptRead } from "./kept-answers";
+export * from "./kept"; // what a phone keeps and does without a signal (D-412, D-413)
 export { useMediaUrl } from "./hooks/use-media-url";
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
 export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)

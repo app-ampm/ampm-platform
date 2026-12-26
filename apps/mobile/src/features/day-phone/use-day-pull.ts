@@ -14,6 +14,19 @@ export const PULL_EVERY_MS = 15 * MINUTE_MS;
 /** Somebody who looks at their phone every minute doesn't have everything read every minute. */
 export const PULL_GAP_MS = 5 * MINUTE_MS;
 
+/** Has what is over by now let go of, signal or not, while the app stays open. */
+function useDayEnds(keeper: DayKeeper): void {
+  useEffect(() => {
+    const look = (): void => void keeper.look();
+    const timer = setInterval(look, PULL_EVERY_MS);
+    const looked = AppState.addEventListener("change", (state) => state === "active" && look());
+    return () => {
+      clearInterval(timer);
+      looked.remove();
+    };
+  }, [keeper]);
+}
+
 /**
  * Keeps what the phone holds of its owner's weddings close to what AMPM has: as they come in, each time the signal is
  * back, when they look at the app again, and now and then while it stays open.
@@ -22,6 +35,7 @@ export function useDayPull(keeper: DayKeeper, me: MeResponse): void {
   const api = useApiClient();
   const isOnline = useIsOnline();
   const who = useRef(me);
+  useDayEnds(keeper);
   useEffect(() => {
     who.current = me;
   }, [me]);

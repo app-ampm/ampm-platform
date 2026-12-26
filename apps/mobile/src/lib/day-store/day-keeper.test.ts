@@ -5,6 +5,7 @@ import { WEDDING_ID, weddingSummaryFixture } from "@/features/weddings/weddings.
 import { dayMe } from "@/features/wedding-readiness/readiness.test-utils";
 
 import { DayKeeper } from "./day-keeper";
+import type { DayFile } from "./day-file.types";
 import { testFile, type TestFile } from "./day-store.test-utils";
 
 /* D-412: what the phone keeps, for whom and for how long. */
@@ -31,8 +32,12 @@ let at = START;
 let file: TestFile;
 let keeper: DayKeeper;
 const onTrouble = jest.fn();
+let made = 0;
+const random = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
+const keeperOf = (on: DayFile) =>
+  new DayKeeper({ file: on, random, now: () => new Date(at), onTrouble });
 /** The app as it is when it is opened again: the same file, and nothing remembered. */
-const reopen = () => (keeper = new DayKeeper({ file, now: () => new Date(at), onTrouble }));
+const reopen = () => (keeper = keeperOf(file));
 
 const hear = async (path: string, data: unknown) => (await keeper.open(path))?.answered(data);
 const refuse = async (path: string, error: AppError) => (await keeper.open(path))?.refused(error);
@@ -72,7 +77,7 @@ describe("what a phone keeps", () => {
     await signIn(client, WEDDING_ID);
     await signIn({ ...ME, features: ["weddings"] }, WEDDING_ID);
     expect(await kept("/me")).toBeUndefined();
-    expect(file.state).toEqual({ hasFile: false, made: 0 });
+    expect(file.state).toMatchObject({ hasFile: false, made: 0 });
   });
 
   it("lets go of a wedding AMPM no longer names, and of what it refuses", async () => {
@@ -83,6 +88,25 @@ describe("what a phone keeps", () => {
     expect(await kept(keptPath(OTHER_ID, "/roster"))).toBeUndefined();
     await keeper.learn(MY_ID, named(OTHER_ID));
     expect(await kept(INCIDENTS)).toBeUndefined();
+  });
+
+  it("lets go of a part that is no longer its owner's, and tells of a wedding that is gone", async () => {
+    await signIn(ME, WEDDING_ID, OTHER_ID);
+    const travel = keptPath(WEDDING_ID, "/travel");
+    await hear(INCIDENTS, { incidents: [] });
+    await hear(travel, { journeys: [] });
+    await hear(`${travel}/arrivals?date=2027-02-12`, { homes: [] });
+    await keeper.keepOnlyParts(WEDDING_ID, [RECORD, travel]);
+    expect(await kept(INCIDENTS)).toBeUndefined();
+    expect(await kept(`${travel}/arrivals?date=2027-02-12`)).toEqual({ homes: [] });
+    await keeper.keepOnlyParts(WEDDING_ID, [RECORD]);
+    expect(file.text()).not.toContain("arrivals");
+    const told = jest.fn();
+    keeper.subscribe(told);
+    await refuse(RECORD, errors.forbidden());
+    await refuse(RECORD, errors.forbidden());
+    expect(await kept(RECORD)).toBeUndefined();
+    expect(told.mock.calls).toEqual([[{ kind: "gone", projectId: WEDDING_ID }]]);
   });
 
   it("lets go of all of a wedding whose own record is refused", async () => {
@@ -129,6 +153,33 @@ describe("whose it is", () => {
     expect(await kept(INCIDENTS)).toBeUndefined();
     await keeper.learn(MY_ID, named(WEDDING_ID));
     expect(await kept(LIST)).toEqual({ items: [], nextCursor: null });
+  });
+});
+
+describe("a wipe", () => {
+  it("is tried again before anything is read, where the file wouldn't go", async () => {
+    await signIn(ME, WEDDING_ID);
+    file.state.isStuck = true;
+    await keeper.forget();
+    expect(await kept("/me")).toBeUndefined();
+    expect(onTrouble).toHaveBeenCalled();
+    onTrouble.mockClear();
+    file.state.isStuck = false;
+    await signIn(ME, WEDDING_ID);
+    expect(file.state).toMatchObject({ hasFile: true, made: 2 });
+  });
+
+  it("comes by itself once the time is over, and the pages are told once", async () => {
+    await signIn(ME, WEDDING_ID);
+    const told = jest.fn();
+    keeper.subscribe(told);
+    await keeper.look();
+    expect(told).not.toHaveBeenCalled();
+    at = START + 73 * HOUR;
+    await keeper.look();
+    await keeper.look();
+    expect(told.mock.calls).toEqual([[{ kind: "gone", projectId: null }]]);
+    expect(file.state.hasFile).toBe(false);
   });
 });
 
@@ -203,7 +254,7 @@ describe("the lists it puts together", () => {
 
 it("goes on without the file when it can't be read, and tells of it", async () => {
   const broken = { ...file, open: () => Promise.reject(new Error("disk full")) };
-  keeper = new DayKeeper({ file: broken, now: () => new Date(at), onTrouble });
+  keeper = keeperOf(broken);
   await hear("/me", ME);
   expect(await kept("/me")).toBeUndefined();
   expect(onTrouble).toHaveBeenCalled();

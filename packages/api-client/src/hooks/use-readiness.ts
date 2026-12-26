@@ -9,14 +9,15 @@ import {
   type CheckUpdateRequest,
   type ExceptionAnswerRequest,
   type ExceptionAskRequest,
+  type NewPhoneChange,
   type ReadinessStartRequest,
   type WeddingReadiness,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
-import { functionsKey } from "./use-wedding-functions";
-import { LATE_QUERY_KEY } from "./use-wedding-late";
-import { readinessKey, WEDDINGS_PATH } from "./wedding-keys";
+import { isThroughPhone, throughPhone } from "../through-phone";
+import { functionsKey, LATE_QUERY_KEY, readinessKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * What has to be right before a wedding's functions go live (TW-74, D-401, D-402). Each write answers with all of it.
@@ -43,18 +44,30 @@ interface ReadinessWrite {
   readonly body?: object;
 }
 
+/** The same as a phone's list has it, from what the page shows. */
+type AsChange<Given> = (given: Given, shown: WeddingReadiness | undefined) => NewPhoneChange | null;
+
 /** One write, put on the page as it is answered; a refused one has it read again. */
-function useReadinessWrite<Given>(projectId: string, write: (given: Given) => ReadinessWrite) {
+function useReadinessWrite<Given>(
+  projectId: string,
+  write: (given: Given) => ReadinessWrite,
+  asChange: AsChange<Given> = () => null,
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   const queryKey = readinessKey(projectId);
-  return useMutation<WeddingReadiness, Error, Given>({
-    mutationFn: (given) => {
+  return useMutation<WeddingReadiness | ThroughPhone, Error, Given>({
+    mutationFn: async (given) => {
+      const onPhone = await throughPhone(api, () =>
+        asChange(given, queryClient.getQueryData(queryKey)),
+      );
+      if (onPhone) return onPhone;
       const { path, ...sent } = write(given);
       const address = `${WEDDINGS_PATH}/${projectId}/readiness${path}`;
       return api.request(address, { ...sent, schema: weddingReadiness });
     },
     onSuccess: (readiness) => {
+      if (isThroughPhone(readiness)) return;
       queryClient.setQueryData(queryKey, readiness);
       // A function says how ready it is, and a check that is done is late no more.
       void queryClient.invalidateQueries({ queryKey: functionsKey(projectId) });
@@ -109,13 +122,19 @@ export interface CheckMark {
   readonly mark: CheckMarkInput;
 }
 
-/** Say where a check stands. */
+/** Say where a check stands; it works without a signal on a phone that keeps the wedding (D-413). */
 export const useMarkCheck = (projectId: string) =>
-  useReadinessWrite<CheckMark>(projectId, ({ checkId, mark }) => ({
-    method: "PUT",
-    path: `/checks/${checkId}/status`,
-    body: mark,
-  }));
+  useReadinessWrite<CheckMark>(
+    projectId,
+    ({ checkId, mark }) => ({ method: "PUT", path: `/checks/${checkId}/status`, body: mark }),
+    ({ checkId, mark: { status, blockedReason = null } }, shown) => {
+      const checks = shown?.functions.flatMap((each) => each.checks ?? []);
+      const check = checks?.find(({ id }) => id === checkId);
+      if (!check) return null;
+      const of = { projectId, recordId: checkId, seen: check.status };
+      return { kind: "check_mark", ...of, body: { status, blockedReason } };
+    },
+  );
 
 export interface ExceptionWish {
   readonly checkId: string;

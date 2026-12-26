@@ -88,8 +88,8 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 #### AC-33.5 Local data is protected
 - **Type and priority.** Security on native builds, P1, first release, automated.
 - **Steps.** Inspect the app's local store on a device after use; sign out; inspect again.
-- **Expected.** The store is encrypted at rest with a key that never leaves the phone, and an app built without the cipher keeps nothing; only the user's role-scoped data is present; the file and its key go on sign-out. What is kept can't be read after 72 hours without AMPM (setting `wedding_day.phone`), nor by turning the phone's clock back.
-- **References.** Architecture §0a (Q1); D-412. Automated in `apps/mobile/src/lib/day-store/` (`day-file.native.test.ts`, `day-keeper.test.ts`).
+- **Expected.** The store is encrypted at rest with a key that never leaves the phone, and an app built without the cipher keeps nothing; only the user's role-scoped data is present; the file and its key go on sign-out, at once and without a signal too. A sign-in that AMPM ended takes away all it answered, and only what its owner did and AMPM hasn't heard of waits for them; nobody else is shown it. What is kept can't be read after 72 hours without AMPM (setting `wedding_day.phone`), nor by turning the phone's clock back.
+- **References.** Architecture §0a (Q1); D-412. Automated in `apps/mobile/src/lib/day-store/` (`day-file.native.test.ts`, `day-keeper.test.ts`, `day-keeper.changes.test.ts`) and `apps/mobile/src/navigation/sign-out.test.tsx`.
 
 #### AC-33.6 Offline state and pending changes are visible
 - **Type and priority.** End to end on native builds, P1, first release, automated.
@@ -1579,13 +1579,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline: start a cue, end it, report an incident; go online.
 - **Expected.** Three queued changes applied in order with their original timestamps; indicator returns to synced.
-- **References.** Architecture §4 row 21.
+- **References.** Architecture §4 row 21; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx`, `packages/api-client/src/day-lane.test.ts` and `apps/api/test/phone-changes.e2e-spec.ts`.
 
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline device marks a cue done while another user online skips it; reconnect.
-- **Expected.** The server status stands (skipped), the offline change is logged as a conflict visible to the project lead, notes merge last-writer-wins.
-- **References.** T-11.
+- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes` for whoever runs the wedding. A note written about an incident is an addition, so it is never lost to somebody else's.
+- **References.** T-11; D-413. Automated in `apps/api/test/phone-changes.e2e-spec.ts`.
 
 #### AC-33.4 A phone keeps only its owner's weddings, near their day
 - **Type and priority.** Security, P1, Phase 4, automated.

@@ -1,19 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  incidentReport,
   weddingIncidents,
   type IncidentCreateInput,
   type IncidentGiveRequest,
   type IncidentMoveRequest,
   type IncidentNoteRequest,
   type IncidentUpdateRequest,
+  type NewPhoneChange,
   type WeddingIncidents,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
+import { isThroughPhone, throughPhone } from "../through-phone";
 import { incidentsKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
- * What goes wrong at a wedding, who has it and what fixed it (TW-75, D-411). Each write answers with all of them.
+ * What goes wrong at a wedding, who has it and what fixed it (TW-75, D-411). Each write answers with all of them. One is
+ * reported, written about, moved and given without a signal too, on a phone that keeps the wedding (D-413).
  */
 
 const pathOf = (projectId: string): string => `${WEDDINGS_PATH}/${projectId}/incidents`;
@@ -38,16 +43,33 @@ interface IncidentWrite {
   readonly body: object;
 }
 
-function useIncidentWrite<Given>(projectId: string, write: (given: Given) => IncidentWrite) {
+/** The same as a phone's list has it, from what the page shows. */
+type AsChange<Given> = (given: Given, shown: WeddingIncidents | undefined) => NewPhoneChange | null;
+
+/** An incident as the page shows it, for a change that says where it stood. */
+const shownAs = (shown: WeddingIncidents | undefined, incidentId: string) =>
+  shown?.incidents.find(({ id }) => id === incidentId);
+
+function useIncidentWrite<Given>(
+  projectId: string,
+  write: (given: Given) => IncidentWrite,
+  asChange: AsChange<Given> = () => null,
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   const queryKey = incidentsKey(projectId);
-  return useMutation<WeddingIncidents, Error, Given>({
-    mutationFn: (given) => {
+  return useMutation<WeddingIncidents | ThroughPhone, Error, Given>({
+    mutationFn: async (given) => {
+      const onPhone = await throughPhone(api, () =>
+        asChange(given, queryClient.getQueryData(queryKey)),
+      );
+      if (onPhone) return onPhone;
       const { path, ...sent } = write(given);
       return api.request(`${pathOf(projectId)}${path}`, { ...sent, schema: weddingIncidents });
     },
-    onSuccess: (incidents) => void queryClient.setQueryData(queryKey, incidents),
+    onSuccess: (incidents) => {
+      if (!isThroughPhone(incidents)) queryClient.setQueryData(queryKey, incidents);
+    },
     onError: () => void queryClient.invalidateQueries({ queryKey }),
   });
 }
@@ -59,7 +81,14 @@ function useIncidentWrite<Given>(projectId: string, write: (given: Given) => Inc
  *   report.mutate({ functionId, category: "venue", severity: "high", title, description: null, holder: null });
  */
 export const useReportIncident = (projectId: string) =>
-  useIncidentWrite<IncidentCreateInput>(projectId, (body) => ({ method: "POST", path: "", body }));
+  useIncidentWrite<IncidentCreateInput>(
+    projectId,
+    (body) => ({ method: "POST", path: "", body }),
+    ({ happenedAt: _, ...said }) => {
+      const body = incidentReport.safeParse(said).data;
+      return body ? { kind: "incident_report", projectId, body } : null;
+    },
+  );
 
 export interface IncidentEdit {
   readonly incidentId: string;
@@ -79,11 +108,16 @@ export interface IncidentGiving {
 }
 /** Give one to somebody, whoever had it before. */
 export const useGiveIncident = (projectId: string) =>
-  useIncidentWrite<IncidentGiving>(projectId, ({ incidentId, give }) => ({
-    method: "PUT",
-    path: `/${incidentId}/holder`,
-    body: give,
-  }));
+  useIncidentWrite<IncidentGiving>(
+    projectId,
+    ({ incidentId, give }) => ({ method: "PUT", path: `/${incidentId}/holder`, body: give }),
+    ({ incidentId, give: { holder, nextCheckAt } }, shown) => {
+      const seen = shownAs(shown, incidentId)?.holder;
+      if (seen === undefined) return null;
+      const body = { holder, nextCheckAt };
+      return { kind: "incident_give", projectId, recordId: incidentId, seen, body };
+    },
+  );
 
 export interface IncidentMove {
   readonly incidentId: string;
@@ -91,11 +125,16 @@ export interface IncidentMove {
 }
 /** Say where one is: somebody is on it, it goes up, it is fixed, closed, or back. */
 export const useMoveIncident = (projectId: string) =>
-  useIncidentWrite<IncidentMove>(projectId, ({ incidentId, move }) => ({
-    method: "PUT",
-    path: `/${incidentId}/status`,
-    body: move,
-  }));
+  useIncidentWrite<IncidentMove>(
+    projectId,
+    ({ incidentId, move }) => ({ method: "PUT", path: `/${incidentId}/status`, body: move }),
+    ({ incidentId, move: { status, text } }, shown) => {
+      const seen = shownAs(shown, incidentId)?.status;
+      if (seen === undefined) return null;
+      const body = { status, text };
+      return { kind: "incident_move", projectId, recordId: incidentId, seen, body };
+    },
+  );
 
 export interface IncidentNote {
   readonly incidentId: string;
@@ -103,8 +142,11 @@ export interface IncidentNote {
 }
 /** Write something down about one, for everybody who reads it. */
 export const useNoteIncident = (projectId: string) =>
-  useIncidentWrite<IncidentNote>(projectId, ({ incidentId, note }) => ({
-    method: "POST",
-    path: `/${incidentId}/notes`,
-    body: note,
-  }));
+  useIncidentWrite<IncidentNote>(
+    projectId,
+    ({ incidentId, note }) => ({ method: "POST", path: `/${incidentId}/notes`, body: note }),
+    ({ incidentId: recordId, note: { text } }) => ({
+      ...{ kind: "incident_note", projectId, recordId },
+      body: { text },
+    }),
+  );

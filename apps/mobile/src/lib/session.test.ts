@@ -3,6 +3,11 @@ import * as SecureStore from "expo-secure-store";
 import { act, renderHook } from "../test/render";
 import { getAccessToken, restoreLocalSession, setAccessToken, useIsSignedIn } from "./session";
 
+const mockSignedOut = jest.fn(async (): Promise<unknown> => undefined);
+jest.mock("./day-store/keeper", () => ({
+  DAY_KEEPER: { forget: async () => undefined, signedOut: () => mockSignedOut() },
+}));
+
 // Jest runs the app as iOS, so the session keeps its token in the secure store (token-store.native).
 const getItem = jest.mocked(SecureStore.getItemAsync);
 const setItem = jest.mocked(SecureStore.setItemAsync);
@@ -40,6 +45,26 @@ describe("keeping the token on the device (D-231)", () => {
     expect(deleteItem).toHaveBeenCalledWith("ampm.devToken");
     expect(setItem).not.toHaveBeenCalled();
     expect(getAccessToken()).toBe("this-visit");
+  });
+});
+
+describe("what the phone kept of the weddings (D-412, D-413)", () => {
+  it("goes before a new token is stored, so that nobody finds it under another's", async () => {
+    let wiped = (): void => undefined;
+    const gone = new Promise<void>((resolve) => (wiped = resolve));
+    mockSignedOut.mockReturnValueOnce(gone);
+    setAccessToken("next-person");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(setItem).not.toHaveBeenCalled();
+    wiped();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(setItem).toHaveBeenCalledWith("ampm.devToken", "next-person");
+  });
+
+  it("goes at a start with nobody signed in: the last goodbye may not have been over", async () => {
+    getItem.mockResolvedValueOnce(null);
+    await restoreLocalSession();
+    expect(mockSignedOut).toHaveBeenCalledTimes(1);
   });
 });
 

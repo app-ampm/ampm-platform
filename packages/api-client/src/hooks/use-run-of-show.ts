@@ -7,10 +7,13 @@ import {
   type CueShiftInput,
   type CueUpdateRequest,
   type DocumentLinkView,
+  type NewPhoneChange,
   type WeddingRunOfShow,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
+import { isThroughPhone, throughPhone } from "../through-phone";
 import { runOfShowKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
@@ -36,16 +39,29 @@ interface SheetWrite {
   readonly body?: object;
 }
 
-function useSheetWrite<Given>(projectId: string, write: (given: Given) => SheetWrite) {
+/** The same as a phone's list has it, from what the page shows. */
+type AsChange<Given> = (given: Given, shown: WeddingRunOfShow | undefined) => NewPhoneChange | null;
+
+function useSheetWrite<Given>(
+  projectId: string,
+  write: (given: Given) => SheetWrite,
+  asChange: AsChange<Given> = () => null,
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   const queryKey = runOfShowKey(projectId);
-  return useMutation<WeddingRunOfShow, Error, Given>({
-    mutationFn: (given) => {
+  return useMutation<WeddingRunOfShow | ThroughPhone, Error, Given>({
+    mutationFn: async (given) => {
+      const onPhone = await throughPhone(api, () =>
+        asChange(given, queryClient.getQueryData(queryKey)),
+      );
+      if (onPhone) return onPhone;
       const { path, ...sent } = write(given);
       return api.request(`${pathOf(projectId)}${path}`, { ...sent, schema: weddingRunOfShow });
     },
-    onSuccess: (sheets) => void queryClient.setQueryData(queryKey, sheets),
+    onSuccess: (sheets) => {
+      if (!isThroughPhone(sheets)) queryClient.setQueryData(queryKey, sheets);
+    },
     onError: () => void queryClient.invalidateQueries({ queryKey }),
   });
 }
@@ -74,13 +90,21 @@ export interface CueMove {
   readonly cueId: string;
   readonly move: CueMoveInput;
 }
-/** Say where a moment is: on, over, skipped with the reason, or back to come. */
+/**
+ * Say where a moment is: on, over, skipped with the reason, or back to come. It works without a signal on a phone that
+ * keeps the wedding (D-413).
+ */
 export const useMoveCue = (projectId: string) =>
-  useSheetWrite<CueMove>(projectId, ({ cueId, move }) => ({
-    method: "PUT",
-    path: `/cues/${cueId}/status`,
-    body: move,
-  }));
+  useSheetWrite<CueMove>(
+    projectId,
+    ({ cueId, move }) => ({ method: "PUT", path: `/cues/${cueId}/status`, body: move }),
+    ({ cueId, move: { status, skipReason = null } }, shown) => {
+      const cue = shown?.functions.flatMap(({ cues }) => cues ?? []).find(({ id }) => id === cueId);
+      if (!cue) return null;
+      const of = { projectId, recordId: cueId, seen: cue.status };
+      return { kind: "cue_move", ...of, body: { status, skipReason } };
+    },
+  );
 
 /** Take a moment off, by its id. */
 export const useRemoveCue = (projectId: string) =>

@@ -11,7 +11,16 @@ import { useSignIn, useSignInCode, useSignOut } from "./use-staff-sign-in";
 
 interface Seen {
   fn: ((variables?: unknown) => Promise<unknown>) | null;
-  readonly requests: { path: string; anonymous: boolean | undefined }[];
+  readonly requests: {
+    path: string;
+    anonymous: boolean | undefined;
+    accessToken?: string | undefined;
+  }[];
+}
+
+interface SentWith {
+  readonly anonymous?: boolean;
+  readonly accessToken?: string;
 }
 
 /** The function each hook handed to React Query, and every request it then made. */
@@ -30,8 +39,8 @@ vi.mock("@tanstack/react-query", () => ({
 
 vi.mock("../provider", () => ({
   useApiClient: () => ({
-    request: (path: string, options: { anonymous?: boolean }) => {
-      seen.requests.push({ path, anonymous: options.anonymous });
+    request: (path: string, { anonymous, accessToken }: SentWith) => {
+      seen.requests.push({ path, anonymous, ...(accessToken ? { accessToken } : {}) });
       return Promise.resolve(null);
     },
   }),
@@ -69,9 +78,11 @@ describe("AMPM's own sign-in hooks", () => {
     expect(seen.requests).toEqual([{ path, anonymous: true }]);
   });
 
-  it("signs out with the session's own token", async () => {
+  it("signs out with the token of the session that ends, which the app holds no more", async () => {
     useSignOut();
-    await seen.fn?.();
-    expect(seen.requests).toEqual([{ path: "/auth/sign-out", anonymous: undefined }]);
+    await seen.fn?.({ accessToken: "gone-token" });
+    expect(seen.requests).toEqual([
+      { path: "/auth/sign-out", anonymous: undefined, accessToken: "gone-token" },
+    ]);
   });
 });

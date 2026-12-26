@@ -1,10 +1,20 @@
+import { isThroughPhone } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
+
+/** Said in place of a change's own words while AMPM hasn't got it: nobody has been told, and nothing is certain yet. */
+export const WAITS_FOR_SIGNAL: ToastOptions = {
+  title: "Kept on this phone. It goes out when there’s a signal",
+  tone: "info",
+};
+
+/** Whether what was done waits on this phone for a signal (D-413). */
+export const isWaiting = (answer: unknown): boolean => isThroughPhone(answer) && answer.isWaiting;
 
 /**
  * Sends the change a sheet on the wedding's page makes, about a person, a hotel or a venue: says how it
  * went and closes the sheet; `said` gives null where the page shows it by itself, as a ticked step does.
- * A refusal says why and leaves it open; `isShown` answers true for one the
+ * What waits on a phone for a signal is said in words of its own (D-413). A refusal says why and leaves it open; `isShown` answers true for one the
  * form has put on its own fields.
  *
  *   const change = useSheetChange(onClose);
@@ -19,7 +29,7 @@ export function useSheetChange(onClose: () => void) {
     isShown: (error: Error) => boolean = () => false,
   ): void => {
     const saved = (answer: Answer): void => {
-      const words = said(answer);
+      const words = isWaiting(answer) ? WAITS_FOR_SIGNAL : said(answer);
       if (words) toast.show(words);
       onClose();
     };

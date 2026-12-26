@@ -16,6 +16,7 @@ import {
   taskList,
   weddingTravel,
   type KeptWedding,
+  type KeptWeddings,
   type MeResponse,
 } from "@ampm/core";
 
@@ -29,7 +30,7 @@ const anything = z.unknown();
 
 export interface Pull {
   readonly api: ApiClient;
-  readonly keeper: Pick<DayKeeper, "learn" | "keepOnlyTasks">;
+  readonly keeper: Pick<DayKeeper, "learn" | "keepOnlyParts" | "keepOnlyTasks">;
   readonly me: MeResponse;
   readonly signal: AbortSignal;
   readonly now: Date;
@@ -56,12 +57,29 @@ function arrivalDays(travel: unknown, { until }: KeptWedding, now: Date): readon
 async function pullOne(pull: Pull, kept: KeptWedding): Promise<void> {
   const { id } = kept.wedding;
   const parts = keptPartsFor(pull.me);
+  // A part that was theirs yesterday, or that is switched off since, is asked for no more and so never refused.
+  await pull.keeper.keepOnlyParts(
+    id,
+    parts.map((part) => keptPath(id, part)),
+  );
   for (const part of parts) {
     const data = await read(pull, keptPath(id, part));
     if (part !== "/travel") continue;
     for (const date of arrivalDays(data, kept, pull.now)) {
       await read(pull, `${keptPath(id, part)}/arrivals?date=${date}`);
     }
+  }
+}
+
+const NONE: KeptWeddings = { weddings: [], closesAfterHours: 1 };
+
+/** The weddings to keep now: none at all where AMPM says that this isn't theirs to ask. */
+async function namedNow(api: ApiClient, signal: AbortSignal): Promise<KeptWeddings> {
+  try {
+    return await api.request(KEPT_WEDDINGS_PATH, { schema: keptWeddings, signal });
+  } catch (error) {
+    if (signal.aborted || isUnanswered(error)) throw error;
+    return NONE;
   }
 }
 
@@ -86,7 +104,7 @@ export async function pullWeddings(pull: Pull): Promise<void> {
   const { api, keeper, me, signal } = pull;
   if (!keepsWeddings(me)) return;
   try {
-    const named = await api.request(KEPT_WEDDINGS_PATH, { schema: keptWeddings, signal });
+    const named = await namedNow(api, signal);
     await keeper.learn(me.principal.userId, named);
     for (const kept of named.weddings) {
       await pullOne(pull, kept);

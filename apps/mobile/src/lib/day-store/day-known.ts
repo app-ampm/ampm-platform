@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { dayPhonePolicy, indiaDay, keptWedding, uuid } from "@ampm/core";
+import { dayPhonePolicy, indiaDay, keptWedding, uuid, type DayPerson } from "@ampm/core";
 
 const HOUR_MS = 60 * 60_000;
 const MINUTE_MS = 60_000;
@@ -11,6 +11,8 @@ const CLOCK_SLACK_MS = 5 * MINUTE_MS;
 export const dayKnown = z.object({
   /** Whose it is: nobody else is ever shown it. */
   ownerId: uuid,
+  /** As what they did without a signal is shown to them until AMPM has it. */
+  ownerName: z.string(),
   weddings: z.array(keptWedding),
   closesAfterHours: z.number().positive(),
   /** When AMPM last answered, and the latest the phone's clock has stood at. */
@@ -20,12 +22,21 @@ export const dayKnown = z.object({
 export type DayKnown = z.infer<typeof dayKnown>;
 
 /** Somebody's phone that has just heard who they are, and not yet which weddings it keeps. */
-export const newlyKnown = (ownerId: string, now: Date): DayKnown => ({
-  ownerId,
+export const newlyKnown = (
+  { userId, name }: { readonly userId: string; readonly name: string },
+  now: Date,
+): DayKnown => ({
+  ownerId: userId,
+  ownerName: name,
   weddings: [],
   closesAfterHours: dayPhonePolicy.parse({}).closesAfterHours,
   heardAt: now.getTime(),
   latestAt: now.getTime(),
+});
+
+export const ownerOf = ({ ownerId, ownerName }: DayKnown): DayPerson => ({
+  id: ownerId,
+  name: ownerName,
 });
 
 /**

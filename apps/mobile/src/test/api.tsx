@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement, type ReactNode } from "react";
 
-import { ApiProvider } from "@ampm/api-client";
+import { ApiProvider, phoneOf, type KeptDay } from "@ampm/api-client";
 import type { ErrorDetail } from "@ampm/core";
 
 import { act, renderWithProviders, waitFor } from "./render";
@@ -44,6 +44,8 @@ export function createTestQueryClient({ staleTime }: TestQueryClientOptions = {}
 export interface RenderWithApiOptions {
   /** A client the test made (to seed or watch the cache); a fresh test client otherwise. */
   readonly queryClient?: QueryClient | undefined;
+  /** What a phone keeps of its owner's weddings; none otherwise, as in a browser. */
+  readonly kept?: KeptDay | undefined;
 }
 
 /**
@@ -55,10 +57,15 @@ export interface RenderWithApiOptions {
 export async function renderWithApi(
   ui: ReactElement,
   fetchImpl: typeof fetch,
-  { queryClient = createTestQueryClient() }: RenderWithApiOptions = {},
+  { queryClient = createTestQueryClient(), kept }: RenderWithApiOptions = {},
 ): Promise<QueryClient> {
   await renderWithProviders(
-    <ApiProvider baseUrl={TEST_API_BASE} fetch={fetchImpl} queryClient={queryClient}>
+    <ApiProvider
+      baseUrl={TEST_API_BASE}
+      fetch={fetchImpl}
+      queryClient={queryClient}
+      phone={kept && phoneOf(kept)}
+    >
       {ui}
     </ApiProvider>,
   );

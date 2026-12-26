@@ -15,11 +15,14 @@ import {
   type JourneyLateRequest,
   type JourneysChanged,
   type JourneyUpdateInput,
+  type NewPhoneChange,
   type TravelDirection,
   type WeddingTravel,
 } from "@ampm/core";
 
+import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
+import { isThroughPhone, throughPhone } from "../through-phone";
 import { useCursorPages, type CursorListOptions } from "./use-cursor-list";
 import { roomingKey, travelKey, WEDDINGS_PATH } from "./wedding-keys";
 
@@ -120,16 +123,25 @@ interface TravelWrite {
   readonly body?: object;
 }
 
-function useTravelWrite<Given>(projectId: string, write: (given: Given) => TravelWrite) {
+function useTravelWrite<Given>(
+  projectId: string,
+  write: (given: Given) => TravelWrite,
+  /** The same as a phone's list has it (D-413). */
+  asChange: (given: Given) => NewPhoneChange | null = () => null,
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
-  return useMutation<JourneysChanged, Error, Given>({
-    mutationFn: (given) => {
+  return useMutation<JourneysChanged | ThroughPhone, Error, Given>({
+    mutationFn: async (given) => {
+      const onPhone = await throughPhone(api, () => asChange(given));
+      if (onPhone) return onPhone;
       const { path, ...sent } = write(given);
       return api.request(`${travelPath(projectId)}${path}`, { ...sent, schema: journeysChanged });
     },
     // At once, before all of it is read again: somebody who marks a busload as here sees each go as it is pressed.
-    onSuccess: ({ journeys }) => {
+    onSuccess: (answer) => {
+      if (isThroughPhone(answer)) return;
+      const { journeys } = answer;
       const changed = new Map(journeys.map((journey) => [journey.id, journey]));
       queryClient.setQueryData<WeddingTravel>(allKey(projectId), (old) => {
         const now = old?.journeys.map((each) => changed.get(each.id) ?? each) ?? [];
@@ -174,13 +186,16 @@ export interface JourneyArrived extends JourneyArrivedRequest {
   readonly journeyId: string;
 }
 
-/** Say that those on it are here, or that this was pressed by mistake. */
+/**
+ * Say that those on it are here, or that this was pressed by mistake; without a signal too, on a phone that keeps the
+ * wedding (D-413).
+ */
 export const useMarkArrived = (projectId: string) =>
-  useTravelWrite<JourneyArrived>(projectId, ({ journeyId, ...body }) => ({
-    method: "POST",
-    path: `/${journeyId}/arrived`,
-    body,
-  }));
+  useTravelWrite<JourneyArrived>(
+    projectId,
+    ({ journeyId, ...body }) => ({ method: "POST", path: `/${journeyId}/arrived`, body }),
+    ({ journeyId: recordId, ...body }) => ({ kind: "arrival_mark", projectId, recordId, body }),
+  );
 
 export interface JourneyLate extends JourneyLateRequest {
   readonly journeyId: string;

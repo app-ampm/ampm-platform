@@ -3,9 +3,21 @@ import { Button } from "@ampm/ui";
 import { PUSH_PHONE } from "@/lib/push/push-phone";
 import { getAccessToken, setAccessToken } from "@/lib/session";
 
-import { offlineFetch, renderWithApi } from "../test/api";
-import { fireEvent, screen } from "../test/render";
+import { offlineFetch, ok, renderWithApi } from "../test/api";
+import { fireEvent, screen, waitFor } from "../test/render";
+import { useGoToSignIn } from "./sign-in";
 import { useSignOut } from "./sign-out";
+
+const mockKeeper = {
+  forget: jest.fn(async () => undefined),
+  signedOut: jest.fn(async () => undefined),
+};
+jest.mock("@/lib/day-store/keeper", () => ({
+  get DAY_KEEPER() {
+    return mockKeeper;
+  },
+}));
+jest.mock("@/lib/env", () => ({ env: { EXPO_PUBLIC_IDENTITY_PROVIDER: "ampm" } }));
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }) }));
@@ -13,6 +25,12 @@ jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }) })
 function SignOut() {
   return <Button onPress={useSignOut()}>Sign out</Button>;
 }
+
+function SessionOver() {
+  return <Button onPress={useGoToSignIn()}>Sign in again</Button>;
+}
+
+beforeEach(() => jest.clearAllMocks());
 
 describe("useSignOut", () => {
   it("stops pushes on the phone and leaves, with no connection", async () => {
@@ -22,6 +40,39 @@ describe("useSignOut", () => {
     await fireEvent.press(screen.getByText("Sign out"));
     expect(forget).toHaveBeenCalledTimes(1);
     expect(getAccessToken()).toBeNull();
+    expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("lets go of the token and all the phone keeps before AMPM is told, with the token it had", async () => {
+    setAccessToken("signed-in-token");
+    const heldWhenTold: (string | null)[] = [];
+    const told = jest.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      heldWhenTold.push(getAccessToken());
+      return ok({ acknowledged: true });
+    });
+    await renderWithApi(<SignOut />, told);
+    await fireEvent.press(screen.getByText("Sign out"));
+    expect(mockKeeper.forget).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(told).toHaveBeenCalledTimes(1));
+    expect(heldWhenTold).toEqual([null]);
+    expect(String(told.mock.calls[0]?.[0])).toContain("/auth/sign-out");
+    expect(told.mock.calls[0]?.[1]?.headers).toMatchObject({
+      authorization: "Bearer signed-in-token",
+    });
+  });
+});
+
+describe("useGoToSignIn", () => {
+  it("drops a token AMPM refuses, and keeps what its owner did that AMPM hasn't heard of", async () => {
+    setAccessToken("refused-token");
+    mockKeeper.signedOut.mockClear();
+    const told = jest.fn((_input: RequestInfo | URL) => offlineFetch(""));
+    await renderWithApi(<SessionOver />, told);
+    await fireEvent.press(screen.getByText("Sign in again"));
+    expect(getAccessToken()).toBeNull();
+    expect(mockKeeper.signedOut).toHaveBeenCalledTimes(1);
+    expect(mockKeeper.forget).not.toHaveBeenCalled();
+    expect(told).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });
 });

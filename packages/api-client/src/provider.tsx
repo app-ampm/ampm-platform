@@ -11,8 +11,7 @@ import { isAppError } from "@ampm/core";
 
 import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
-import { withKeptAnswers, type KeptAnswers } from "./kept-answers";
-import { createKeptRefresh } from "./kept-refresh";
+import type { ConnectPhone } from "./day-phone";
 import { isUnanswered } from "./unanswered";
 
 const ApiContext = createContext<ApiClient | null>(null);
@@ -41,7 +40,9 @@ export interface QueryClientOptions {
 
 const A_DAY_MS = 24 * 60 * 60_000;
 
-const NEVER_RETRIED = ["unauthenticated", "forbidden", "not_found", "validation_failed"];
+/** What was read is nothing for this reader any more. */
+const REFUSALS = ["unauthenticated", "forbidden", "not_found"];
+const NEVER_RETRIED = [...REFUSALS, "validation_failed"];
 
 /**
  * A page already open stays as it was when reading it again gets no answer: its query keeps the data and
@@ -52,6 +53,12 @@ function keepWhatWasRead(error: Error, query: Query<unknown, unknown>): void {
   const isLoadingMore = query.state.fetchMeta?.fetchMore !== undefined;
   if (query.state.data === undefined || !isUnanswered(error) || isLoadingMore) return;
   query.setState({ status: "success", error: null });
+}
+
+/** On a phone, which holds what was read all day, a refusal takes that away as well, and not only its page's place. */
+function letGoOfRefused(error: Error, query: Query<unknown, unknown>): void {
+  if (!isAppError(error) || !REFUSALS.includes(error.code)) return;
+  query.setState({ data: undefined, status: "error", error });
 }
 
 /**
@@ -75,7 +82,12 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
   // in a timer, which a fast double press beats, so tell it in the same turn instead (D-268).
   notifyManager.setScheduler(queueMicrotask);
   return new QueryClient({
-    queryCache: new QueryCache({ onError: keepWhatWasRead }),
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        keepWhatWasRead(error, query);
+        if (options.holdsAnswers) letGoOfRefused(error, query);
+      },
+    }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -93,8 +105,8 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
 export interface ApiProviderProps extends Omit<ApiClientOptions, "onAnswered"> {
   readonly children: ReactNode;
   readonly queryClient?: QueryClient | undefined;
-  /** What a phone keeps for when there is no signal (D-412); a browser keeps nothing. */
-  readonly kept?: KeptAnswers | null | undefined;
+  /** What a phone keeps for when there is no signal (D-412, D-413); a browser keeps nothing. */
+  readonly phone?: ConnectPhone | null | undefined;
 }
 
 /** The connection watch of one app: it asks the API's health check, which is open to everyone. */
@@ -108,23 +120,25 @@ function useConnectionWatch(baseUrl: string, fetchImpl: typeof fetch | undefined
   return watch;
 }
 
-export function ApiProvider({ children, queryClient, kept, ...options }: ApiProviderProps) {
-  const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds } = options;
+/** The client every page reads through: a phone's own where it keeps its owner's weddings. */
+function useClient(props: ApiProviderProps, queries: QueryClient): ApiClient {
+  const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, phone } = props;
   const { heard } = useConnectionWatch(baseUrl, fetchImpl);
+  const { client, start } = useMemo(() => {
+    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, onAnswered: heard };
+    return phone ? phone({ asked, queries }) : { client: createApiClient(asked), start: null };
+  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, phone, queries]);
+  useEffect(() => start?.(), [start]);
+  return client;
+}
+
+export function ApiProvider(props: ApiProviderProps) {
+  const { children, queryClient, phone, baseUrl, getAccessToken } = props;
   const queries = useMemo(
-    () => queryClient ?? createQueryClient({ holdsAnswers: Boolean(kept) }),
-    [queryClient, kept],
+    () => queryClient ?? createQueryClient({ holdsAnswers: Boolean(phone) }),
+    [queryClient, phone],
   );
-  const client = useMemo(() => {
-    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds };
-    if (!kept) return createApiClient({ ...asked, onAnswered: heard });
-    const { onOld, onReached } = createKeptRefresh(() => void queries.invalidateQueries());
-    const onAnswered = (isAnswered: boolean): void => {
-      heard(isAnswered);
-      if (isAnswered) onReached();
-    };
-    return withKeptAnswers(createApiClient({ ...asked, onAnswered }), kept, { onOld });
-  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, kept, queries]);
+  const client = useClient(props, queries);
   const connection = useMemo(() => ({ baseUrl, getAccessToken }), [baseUrl, getAccessToken]);
   return (
     <ApiContext.Provider value={client}>

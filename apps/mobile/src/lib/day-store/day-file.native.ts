@@ -75,8 +75,11 @@ export const DAY_FILE: DayFile = {
     const database = opened;
     opened = null;
     await database?.closeAsync().catch(() => undefined);
-    // The key first: without it the file is noise, even if it could not be deleted.
-    await SecureStore.deleteItemAsync(KEY, HERE_ONLY);
-    await deleteFile();
+    // The key first: without it the file is noise, even if it could not be deleted. Neither waits for the other.
+    const [key] = await Promise.allSettled([
+      SecureStore.deleteItemAsync(KEY, HERE_ONLY),
+      deleteFile(),
+    ]);
+    if (key.status === "rejected") throw new Error("The key of the wedding day is still there");
   },
 };
