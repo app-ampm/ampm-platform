@@ -3,6 +3,7 @@ import type { ReadinessCheck, WeddingReadiness } from "@ampm/core";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { holderOptions } from "@/features/wedding-day/holder-draft";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -13,7 +14,6 @@ import {
   checkChanges,
   checkErrors,
   draftFromCheck,
-  ownerOptions,
   type CheckErrors,
 } from "./check-form";
 
@@ -69,7 +69,7 @@ export function useCheckForm({ projectId, people, target, onClose }: CheckSheetP
     functionName: opened?.functionName ?? "",
     draft,
     patch,
-    owners: ownerOptions(people, check),
+    owners: holderOptions(people, check?.owner),
     errors: showErrors ? errors : NO_ERRORS,
     fieldRef: checks.fieldRef,
     isPending,

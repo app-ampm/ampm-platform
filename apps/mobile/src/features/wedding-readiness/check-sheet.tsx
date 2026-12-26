@@ -1,41 +1,26 @@
-import { Button, Checkbox, Input, Select, Sheet, Stack } from "@ampm/ui";
+import { Button, Checkbox, Input, Sheet, Stack } from "@ampm/ui";
 
+import { HolderFields } from "@/features/wedding-day/holder-fields";
 import { MomentFields } from "@/features/wedding-day/moment-fields";
 
-import { CHECK_LABELS as LABELS, SOMEBODY_ELSE } from "./check-form";
+import { CHECK_LABELS as LABELS } from "./check-form";
 import { useCheckForm, type CheckForm, type CheckSheetProps } from "./use-check-form";
 
 const TITLE_MAX = 160;
-const NAME_MAX = 120;
-const SEARCH_FROM = 8;
 
 function OwnerFields({ form }: { readonly form: CheckForm }) {
   const { draft, patch, owners, errors, fieldRef } = form;
   return (
-    <>
-      <Select
-        label="Who sees to it"
-        value={draft.owner}
-        options={owners}
-        onChange={(owner) => patch({ owner })}
-        searchable={owners.length > SEARCH_FROM}
-        searchLabel="Find a person"
-        testID="check-owner"
-      />
-      {draft.owner === SOMEBODY_ELSE ? (
-        <Input
-          label={LABELS.ownerName}
-          required
-          placeholder="e.g. The hotel’s banquet manager"
-          value={draft.ownerName}
-          onChangeText={(ownerName) => patch({ ownerName })}
-          errorText={errors.ownerName}
-          maxLength={NAME_MAX}
-          ref={fieldRef("ownerName")}
-          testID="check-owner-name"
-        />
-      ) : null}
-    </>
+    <HolderFields
+      label="Who sees to it"
+      nameLabel={LABELS.ownerName}
+      draft={draft}
+      onChange={patch}
+      options={owners}
+      errorText={errors.ownerName}
+      nameRef={fieldRef("ownerName")}
+      testID="check-owner"
+    />
   );
 }
 

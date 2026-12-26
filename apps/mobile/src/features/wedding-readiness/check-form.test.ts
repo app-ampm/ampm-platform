@@ -1,11 +1,6 @@
-import {
-  checkBody,
-  checkChanges,
-  checkErrors,
-  draftFromCheck,
-  ownerOptions,
-  SOMEBODY_ELSE,
-} from "./check-form";
+import { holderOptions, SOMEBODY_ELSE } from "@/features/wedding-day/holder-draft";
+
+import { checkBody, checkChanges, checkErrors, draftFromCheck } from "./check-form";
 import { answerBody, answerDraft, answerErrors, askDraft, askErrors } from "./exception-form";
 import {
   exceptionFixture,
@@ -64,7 +59,7 @@ describe("a check's form (D-401)", () => {
 
   it("offers whoever has it now, though they left the wedding", () => {
     const gone = { ...SOUND, owner: { userId: "gone", name: "Zoya Former" } };
-    const labels = ownerOptions(people, gone).map(({ label }) => label);
+    const labels = holderOptions(people, gone.owner).map(({ label }) => label);
     expect(labels).toEqual([
       "Nobody yet",
       "Priya Manager",
@@ -72,7 +67,7 @@ describe("a check's form (D-401)", () => {
       "Zoya Former",
       "Somebody else",
     ]);
-    expect(ownerOptions(people, SOUND)).toHaveLength(4);
+    expect(holderOptions(people, SOUND.owner)).toHaveLength(4);
   });
 });
 

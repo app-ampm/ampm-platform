@@ -10,17 +10,13 @@ import {
   type ArtistCreateInput,
   type ArtistUpdateRequest,
   type DayFunction,
-  type WeddingProduction,
 } from "@ampm/core";
-import type { SelectOption } from "@ampm/ui";
 
 import { changedEntries, textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { rupeesFault } from "@/features/wedding-budget/budget-line-form";
+import { chosenVendor, NO_VENDOR } from "@/features/wedding-day/vendor-choice";
 
 /* What the form for an act holds and sends (TW-64, D-405). Its times are India's, as its function's are. No fetching. */
-
-/** No vendor of the wedding brings it: a choice like the others. */
-export const NO_VENDOR = "none";
 
 /** The function an act is for, and the act itself, or "new" for one more. */
 export interface ActTarget {
@@ -72,23 +68,6 @@ export function draftFromAct(target: ActTarget | null): ActDraft {
   };
 }
 
-/** The wedding's vendors, the one chosen now though it is on the wedding no more, or none of them. */
-export function vendorOptions(
-  vendors: WeddingProduction["vendors"],
-  now: ArtistBooking["vendor"],
-): readonly SelectOption<string>[] {
-  const isGone = now !== null && !vendors.some(({ optionId }) => optionId === now.optionId);
-  return [
-    { value: NO_VENDOR, label: "No vendor" },
-    ...vendors.map(({ optionId, name, category }) => ({
-      value: optionId,
-      label: name,
-      description: category,
-    })),
-    ...(isGone ? [{ value: now.optionId, label: now.name }] : []),
-  ];
-}
-
 const clockFault = (time: string): string | undefined =>
   time.trim() === "" || CLOCK_TIME.test(time) ? undefined : "Enter a time, such as 22:30";
 
@@ -113,8 +92,6 @@ function slotSent({ day, from, until }: ActDraft) {
 }
 
 const textSent = (value: string): string | null => textOrNull(withoutNul(value));
-export const chosenVendor = (vendor: string): string | null =>
-  vendor === NO_VENDOR ? null : vendor;
 
 /** What a new act sends, once the draft has passed its checks. */
 export const actBody = (draft: ActDraft): Omit<ArtistCreateInput, "functionId"> => ({

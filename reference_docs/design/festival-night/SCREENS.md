@@ -124,7 +124,7 @@ No API and no route yet.
 | [Admin-Rooms](screens/pictures/Admin-Rooms.jpg) ([html](screens/html/Admin-Rooms.html)) | TW-55 | `rooms-travel` |  |
 | [Admin-Travel](screens/pictures/Admin-Travel.jpg) ([html](screens/html/Admin-Travel.html)) | TW-56 | `rooms-travel` |  |
 | [Admin-Production](screens/pictures/Admin-Production.jpg) ([html](screens/html/Admin-Production.html)) | TW-64 | `run-of-show` | Built in Phase 4, 1e: /weddings/[projectId]/production, `features/wedding-production/wedding-production-page.tsx`, on every screen; the timeline of tests is the order of the stage needs (D-406). |
-| [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` |  |
+| [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` | Built in Phase 4, 2b: /weddings/[projectId]/run-of-show, `features/run-of-show/run-of-show-page.tsx`; "On the night" comes with the live view, 5b (D-408). |
 | [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: /weddings/[projectId]/readiness, `features/wedding-readiness/wedding-readiness-page.tsx`; AMPM's own list on /admin/reference-data, `features/admin/checklist-template-panel.tsx` (D-404). |
 | [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` |  |
 | [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` |  |

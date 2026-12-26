@@ -695,7 +695,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P2, Phase 2 and 4, automated.
 - **Steps.** Create programme items and cue-sheet items on Sangeet; fetch Reception's tabs.
 - **Expected.** Reception shows none of them; the client sees only `client_visible` programme items; run-of-show routes are absent for clients.
-- **References.** TW-35, TW-73, CP-23; D-407. The run of show automated in `apps/api/test/run-of-show.e2e-spec.ts` and `apps/api/test/cue-moves.e2e-spec.ts`.
+- **References.** TW-35, TW-73, CP-23; D-407. The run of show automated in `apps/api/test/run-of-show.e2e-spec.ts` and `apps/api/test/cue-moves.e2e-spec.ts`; the page in `apps/mobile/src/features/run-of-show/run-of-show-page.test.tsx`.
 
 #### AC-07.4 Cancelling a function keeps its records
 - **Type and priority.** API integration, P2, Phase 2, automated.

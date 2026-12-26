@@ -20,8 +20,7 @@ import {
   textOrNull,
   withoutNul,
 } from "@/features/hotels-admin/hotel-form-fields";
-
-import { chosenVendor, NO_VENDOR } from "./act-form";
+import { chosenVendor, NO_VENDOR } from "@/features/wedding-day/vendor-choice";
 
 /* What the form for a thing a stage needs holds and sends (TW-64, D-405). Its time is India's. No fetching. */
 

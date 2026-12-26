@@ -52,9 +52,10 @@ export function cueChanges(sent: readonly AnyCue[], sheet: readonly AnyCue[]): C
 }
 
 /** Two cues that are on at once, and from when to when. */
-export interface CueOverlap {
-  readonly first: string;
-  readonly second: string;
+export interface CueOverlap<Item extends AnyCue> {
+  readonly first: Item;
+  /** The one that starts while the first is on. */
+  readonly second: Item;
   readonly from: string;
   readonly until: string;
 }
@@ -63,9 +64,9 @@ export interface CueOverlap {
  * The cues that start while another is still on, as far as anybody wrote when it ends. One that says no end is a moment.
  *
  * @example
- * cueOverlaps(sheet); // [{ first: "Dinner", second: "The couple’s photos", from: "…T15:30…", until: "…T15:45…" }]
+ * cueOverlaps(sheet); // [{ first: dinner, second: photos, from: "…T15:30…", until: "…T15:45…" }]
  */
-export function cueOverlaps(sheet: readonly AnyCue[]): CueOverlap[] {
+export function cueOverlaps<Item extends AnyCue>(sheet: readonly Item[]): CueOverlap<Item>[] {
   return sheet.flatMap((cue, index) => {
     const { endsAt } = cue;
     if (endsAt === null) return [];
@@ -73,11 +74,11 @@ export function cueOverlaps(sheet: readonly AnyCue[]): CueOverlap[] {
     return sheet
       .slice(index + 1)
       .filter(({ startsAt }) => Date.parse(startsAt) < until)
-      .map((next): CueOverlap => {
+      .map((next): CueOverlap<Item> => {
         const isInside = next.endsAt !== null && Date.parse(next.endsAt) < until;
         return {
-          first: cue.title,
-          second: next.title,
+          first: cue,
+          second: next,
           from: next.startsAt,
           until: isInside && next.endsAt !== null ? next.endsAt : endsAt,
         };

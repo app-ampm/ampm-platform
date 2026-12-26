@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Patch, Post, Put, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, Patch, Post, Put, UseGuards } from "@nestjs/common";
 import {
   cueCreateRequest,
   cueMoveRequest,
@@ -9,6 +9,7 @@ import {
   type CueMoveRequest,
   type CueShiftRequest,
   type CueUpdateRequest,
+  type DocumentLinkView,
   type WeddingRunOfShow,
 } from "@ampm/core";
 import { z } from "zod";
@@ -27,6 +28,7 @@ import { CueMoves } from "./cue-moves.service.js";
 import type { SheetAt } from "./cues.repository.js";
 import { Cues, type CueAt } from "./cues.service.js";
 import { CUES, VENDOR_CUES } from "./run-of-show-keys.js";
+import { RunOfShowFiles } from "./run-of-show-files.service.js";
 import { RunOfShow } from "./run-of-show.service.js";
 import { Sheets } from "./sheets.service.js";
 
@@ -48,6 +50,7 @@ export class RunOfShowController {
     private readonly cues: Cues,
     private readonly moves: CueMoves,
     private readonly sheets: Sheets,
+    private readonly files: RunOfShowFiles,
   ) {}
 
   @Get()
@@ -140,5 +143,17 @@ export class RunOfShowController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingRunOfShow> {
     return this.sheets.send(principal, access, at);
+  }
+  /** The sheet as a PDF. A POST, because each link is a recorded access of its own, and a file may be made for it. */
+  @Post("functions/:functionId/link")
+  @HttpCode(201)
+  @RequirePermission(`${CUES}.read`, VENDORS_TOO)
+  @SelfAudited()
+  link(
+    @ZodParams(functionParam) at: SheetAt,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<DocumentLinkView> {
+    return this.files.link(principal, access, at);
   }
 }

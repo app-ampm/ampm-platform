@@ -4,12 +4,14 @@ import { PolicyModule } from "../../policy/policy.module.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
+import { DocumentsModule } from "../documents/documents.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
 import { CueMoves } from "./cue-moves.service.js";
 import { CuesRepository } from "./cues.repository.js";
 import { Cues } from "./cues.service.js";
+import { RunOfShowFiles } from "./run-of-show-files.service.js";
 import { RunOfShowNotices } from "./run-of-show-notices.js";
 import { RunOfShowController } from "./run-of-show.controller.js";
 import { RunOfShow } from "./run-of-show.service.js";
@@ -26,6 +28,7 @@ import { Sheets } from "./sheets.service.js";
     PolicyModule,
     ConfigModule,
     NotificationModule,
+    DocumentsModule,
     ProjectsModule,
     FunctionsModule,
     VendorsModule,
@@ -37,6 +40,7 @@ import { Sheets } from "./sheets.service.js";
     SheetsRepository,
     RunOfShow,
     RunOfShowNotices,
+    RunOfShowFiles,
     Cues,
     CueMoves,
     Sheets,

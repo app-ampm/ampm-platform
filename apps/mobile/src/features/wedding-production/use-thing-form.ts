@@ -3,10 +3,10 @@ import type { FunctionProduction, ProductionItem, WeddingProduction } from "@amp
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { vendorOptions } from "@/features/wedding-day/vendor-choice";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { vendorOptions } from "./act-form";
 import {
   checkOptions,
   draftFromThing,

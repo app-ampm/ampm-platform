@@ -42,6 +42,7 @@ export const dayVendor = z.object({ optionId: uuid, name: z.string() }).strict()
 export type DayVendor = z.infer<typeof dayVendor>;
 /** One something may be given to, with what it is there for. */
 export const dayVendorChoice = dayVendor.extend({ category: z.string() }).strict();
+export type DayVendorChoice = z.infer<typeof dayVendorChoice>;
 
 /** The version of a record a change was made on. It goes up by one with each. */
 export const seenVersion = z.number().int().positive();

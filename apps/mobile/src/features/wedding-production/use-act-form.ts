@@ -3,6 +3,7 @@ import type { WeddingProduction } from "@ampm/core";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { vendorOptions } from "@/features/wedding-day/vendor-choice";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -14,7 +15,6 @@ import {
   actErrors,
   actOf,
   draftFromAct,
-  vendorOptions,
   type ActErrors,
   type ActTarget,
 } from "./act-form";

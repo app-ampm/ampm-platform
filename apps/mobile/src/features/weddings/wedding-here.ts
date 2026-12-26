@@ -20,6 +20,7 @@ export const WEDDING_SECTIONS = [
   "payments",
   "approvals",
   "requests",
+  "run-of-show",
   "production",
   "readiness",
 ] as const;

@@ -1,13 +1,7 @@
+import { NO_VENDOR, vendorOptions } from "@/features/wedding-day/vendor-choice";
+
 import { sangeet } from "../wedding-readiness/readiness.test-utils";
-import {
-  actBody,
-  actChanges,
-  actErrors,
-  draftFromAct,
-  feeFault,
-  NO_VENDOR,
-  vendorOptions,
-} from "./act-form";
+import { actBody, actChanges, actErrors, draftFromAct, feeFault } from "./act-form";
 import { DHOL, DJ, GENERATOR, GOLD_SOUND, MICS, SOUND_CHECK } from "./production.test-utils";
 import {
   checkOptions,

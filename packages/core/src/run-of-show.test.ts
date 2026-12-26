@@ -52,7 +52,7 @@ describe("the cues that run into one another", () => {
   it("are those that start while one that says its end is still on", () => {
     const photos = cue(3, { title: "Photos", startsAt: "2027-02-13T13:00:00.000Z" });
     expect(cueOverlaps([DOORS, DINNER, photos, SONG])).toEqual([
-      { first: "Dinner", second: "Photos", from: photos.startsAt, until: DINNER.endsAt },
+      { first: DINNER, second: photos, from: photos.startsAt, until: DINNER.endsAt },
     ]);
     const short = { ...photos, endsAt: "2027-02-13T13:05:00.000Z" };
     expect(cueOverlaps([DINNER, short])[0]?.until).toBe(short.endsAt);

@@ -215,6 +215,21 @@ describe("The run of show (e2e)", () => {
     });
   });
 
+  it("is printed as its reader has it, and only by them", async () => {
+    const wedding = await day.dayWedding("E2E-Cues Paper", creative);
+    const { projectId } = wedding;
+    const path = `${PAGE}/functions/${wedding.functionId}/link`;
+    const print = (who: string) => day.on(who, "post", projectId, path, {});
+    expect(messageOf(await print(PM))).toMatch(/nothing on it to print/);
+    await add({ functionId: wedding.functionId, notes: "Lights at half" }, projectId);
+    const link = await print(PM);
+    expect(link.status, JSON.stringify(link.body)).toBe(201);
+    expect(link.body.data.url).toEqual(expect.any(String));
+    // Creative has been sent nothing, so there is nothing of it for them to print.
+    expect((await print(creative.subject)).status).toBe(409);
+    expect((await print(hospitality.subject)).status).toBe(404);
+  });
+
   it("gives whoever runs the wedding a look at the run of show when the day moves (AC-29.2)", async () => {
     const wedding = await day.dayWedding("E2E-Cues Moved");
     await add({ functionId: wedding.functionId }, wedding.projectId);

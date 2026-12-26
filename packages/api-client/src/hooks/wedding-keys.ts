@@ -7,6 +7,9 @@ export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as co
 /** What has to be right before a wedding's functions go live (D-401). */
 export const readinessKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "readiness"] as const;
+/** What happens when at its functions, and what the crew was sent of it (D-407). */
+export const runOfShowKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "run-of-show"] as const;
 /** Who performs at its functions and what each stage needs; what an act is paid hangs under it (D-405). */
 export const productionKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "production"] as const;
