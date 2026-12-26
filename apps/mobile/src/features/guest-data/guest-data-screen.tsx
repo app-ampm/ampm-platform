@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
 
 import type { FoundGuest } from "@ampm/core";
-import { EmptyState, Screen } from "@ampm/ui";
+import { Screen } from "@ampm/ui";
 
 import { SettingsHeader } from "@/features/admin/settings-header";
-import { GUESTS_OFF } from "@/features/guests/guests.format";
+import { GuestsGate } from "@/features/guests/guests-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 
 import { EraseGuestConfirm } from "./erase-guest-confirm";
@@ -58,11 +58,9 @@ export function GuestDataScreen({ tabBar }: GuestDataScreenProps) {
         />
       }
     >
-      {isOff ? (
-        <EmptyState {...GUESTS_OFF} testID="guests-off" />
-      ) : (
+      <GuestsGate canOpen={!isOff} signIn="Sign in to find a guest">
         <FoundGuests words={words} onOpen={chosen.choose} />
-      )}
+      </GuestsGate>
       <GuestDataSheet
         guest={chosen.shown}
         onClose={() => chosen.choose(null)}

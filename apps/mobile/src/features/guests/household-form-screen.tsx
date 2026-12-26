@@ -12,6 +12,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 
 import { GuestWeddingPick } from "./guest-wedding-pick";
+import { GuestsUnreadState } from "./guests-gate";
 import { GUESTS_OFF, guestsHref, householdHref } from "./guests.format";
 import { NONE } from "./household-form";
 import { HouseholdFormFields } from "./household-form-fields";
@@ -32,6 +33,8 @@ const NO_WEDDINGS = {
   title: "No wedding to add guests to",
   description: "You are not on a wedding that is under way.",
 } as const;
+
+const SIGN_IN = "Sign in to add a household";
 
 interface EditPageProps {
   readonly household: Household;
@@ -154,6 +157,8 @@ function NewHousehold({ weddingId }: { readonly weddingId: string | undefined })
     >
       {weddings.isPending ? (
         <Skeleton className="h-64 w-full rounded-3xl" testID="household-form-loading" />
+      ) : weddings.unread ? (
+        <GuestsUnreadState unread={weddings.unread} signIn={SIGN_IN} />
       ) : (
         <EmptyState {...NO_WEDDINGS} testID="household-no-wedding" />
       )}
@@ -207,7 +212,7 @@ export function HouseholdFormScreen({ household, weddingId }: HouseholdFormScree
   return (
     <FormGate
       title="Add a household"
-      signInTitle="Sign in to add a household"
+      signInTitle={SIGN_IN}
       home="/guests"
       closed={isMeKnown && !canCreate ? closed : undefined}
     >

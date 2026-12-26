@@ -1,25 +1,16 @@
 import type { ReactNode } from "react";
 
-import { useMe } from "@ampm/api-client";
-import { EmptyState, QueryErrorState, type EmptyStateProps } from "@ampm/ui";
+import { EmptyState, type EmptyStateProps } from "@ampm/ui";
 
-import { useGoToSignIn } from "@/navigation/sign-in";
+import { GuestsGate, GuestsUnreadState, type GuestsUnread } from "./guests-gate";
 
-import { GUESTS_OFF } from "./guests.format";
-import { useGuestPermissions } from "./use-guest-permissions";
-
-export interface GuestPartGateProps<Part> {
-  readonly query: {
+interface PartProps<Part> {
+  readonly query: GuestsUnread & {
     readonly data: Part | undefined;
     readonly isError: boolean;
-    readonly error: unknown;
-    readonly refetch: () => unknown;
   };
   /** Null for somebody on no wedding, undefined until their weddings are read. */
   readonly projectId: string | null | undefined;
-  readonly canOpen: boolean;
-  /** What a role reads that has no such page. */
-  readonly notTheirs: Pick<EmptyStateProps, "icon" | "title" | "description">;
   /** What will show here once they are on a wedding's team: "The rooms show here". */
   readonly shows: string;
   /** Over the way to sign in again: "Sign in to view the rooms". */
@@ -30,20 +21,8 @@ export interface GuestPartGateProps<Part> {
   readonly testID: string;
 }
 
-/**
- * What a page about the guests of one wedding shows, or why there is nothing to show: it is switched off, it is not
- * theirs, they are on no wedding yet, or it could not be read.
- *
- *   <GuestPartGate query={rooming} {...{ projectId, canOpen, notTheirs }} …>{(board) => <Board … />}</GuestPartGate>
- */
-export function GuestPartGate<Part>(props: GuestPartGateProps<Part>) {
-  const { query, projectId, canOpen, notTheirs, shows, signIn, loading, children, testID } = props;
-  const { isOff } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
-  const goToSignIn = useGoToSignIn();
-  if (isMeKnown && !canOpen) {
-    return <EmptyState {...(isOff ? GUESTS_OFF : notTheirs)} testID="guests-off" />;
-  }
+function GuestPart<Part>(props: PartProps<Part>) {
+  const { query, projectId, shows, signIn, loading, children, testID } = props;
   if (projectId === null) {
     return (
       <EmptyState
@@ -56,12 +35,28 @@ export function GuestPartGate<Part>(props: GuestPartGateProps<Part>) {
   }
   if (query.data !== undefined && projectId) return children(query.data, projectId);
   if (!query.isError) return loading;
+  return <GuestsUnreadState unread={query} signIn={signIn} />;
+}
+
+export interface GuestPartGateProps<Part> extends PartProps<Part> {
+  readonly canOpen: boolean;
+  /** What a role reads that has no such page. */
+  readonly notTheirs: Pick<EmptyStateProps, "icon" | "title" | "description">;
+  /** Why their weddings could not be read, from `useShownWedding`. */
+  readonly unread: GuestsUnread | null;
+}
+
+/**
+ * What a page about the guests of one wedding shows, or why there is nothing to show: nobody is signed in, it is
+ * switched off, it is not theirs, they are on no wedding yet, or it could not be read.
+ *
+ *   <GuestPartGate query={rooming} {...{ projectId, unread, canOpen, notTheirs }} …>{(board) => <Board … />}</GuestPartGate>
+ */
+export function GuestPartGate<Part>(props: GuestPartGateProps<Part>) {
+  const { canOpen, notTheirs, unread, ...part } = props;
   return (
-    <QueryErrorState
-      error={query.error}
-      onRetry={() => void query.refetch()}
-      onSignIn={goToSignIn}
-      signIn={{ title: signIn }}
-    />
+    <GuestsGate {...{ canOpen, notTheirs, unread }} signIn={part.signIn}>
+      <GuestPart {...part} />
+    </GuestsGate>
   );
 }

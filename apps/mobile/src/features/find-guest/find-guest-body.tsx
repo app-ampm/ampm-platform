@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useGuests, useMe } from "@ampm/api-client";
+import { useGuests } from "@ampm/api-client";
 import type { WeddingProjectSummary } from "@ampm/core";
 import {
   EmptyState,
@@ -12,7 +12,7 @@ import {
 } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
-import { GUESTS_OFF, NOT_THEIR_GUESTS } from "@/features/guests/guests.format";
+import { GuestsGate, type GuestsUnread } from "@/features/guests/guests-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -99,23 +99,13 @@ function Search({ projectId, wedding }: Omit<FoundProps, "words">) {
   );
 }
 
-export interface FindGuestBodyProps {
+interface OpenProps {
   /** Null for somebody on no wedding, undefined until their weddings are read. */
   readonly projectId: string | null | undefined;
   readonly wedding: WeddingProjectSummary | undefined;
 }
 
-/**
- * The search and whom it found, or why there is nothing to search. Another wedding starts it anew.
- *
- *   <FindGuestBody projectId={projectId} wedding={wedding} />
- */
-export function FindGuestBody({ projectId, wedding }: FindGuestBodyProps) {
-  const { isOff, canOpen } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
-  if (isMeKnown && !canOpen) {
-    return <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />;
-  }
+function OpenBody({ projectId, wedding }: OpenProps) {
   if (projectId === null) {
     return (
       <EmptyState
@@ -130,4 +120,23 @@ export function FindGuestBody({ projectId, wedding }: FindGuestBodyProps) {
     return <Skeleton className="h-12 w-full rounded-full" testID="find-guest-loading" />;
   }
   return <Search key={projectId} {...{ projectId, wedding }} />;
+}
+
+export interface FindGuestBodyProps extends OpenProps {
+  /** Why their weddings could not be read. */
+  readonly unread: GuestsUnread | null;
+}
+
+/**
+ * The search and whom it found, or why there is nothing to search. Another wedding starts it anew.
+ *
+ *   <FindGuestBody {...{ projectId, unread, wedding }} />
+ */
+export function FindGuestBody({ unread, ...open }: FindGuestBodyProps) {
+  const { canOpen } = useGuestPermissions();
+  return (
+    <GuestsGate {...{ canOpen, unread }} signIn="Sign in to find a guest">
+      <OpenBody {...open} />
+    </GuestsGate>
+  );
 }

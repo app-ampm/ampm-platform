@@ -22,7 +22,7 @@ export interface FindGuestScreenProps {
  */
 export function FindGuestScreen({ weddingId, tabBar }: FindGuestScreenProps) {
   const weddings = useGuestWeddings();
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   return (
     <Screen
       width="wide"
@@ -37,7 +37,7 @@ export function FindGuestScreen({ weddingId, tabBar }: FindGuestScreenProps) {
       }
     >
       <FindGuestBody
-        projectId={projectId}
+        {...{ projectId, unread }}
         wedding={weddings.items.find(({ id }) => id === projectId)}
       />
     </Screen>

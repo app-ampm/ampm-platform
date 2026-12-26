@@ -43,7 +43,7 @@ export interface TravelScreenProps {
 export function TravelScreen({ weddingId, tabBar }: TravelScreenProps) {
   const { canOpen } = useTravelPermissions(undefined);
   const weddings = useGuestWeddings({ enabled: canOpen });
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const page = useTravelPage(
     projectId,
     weddings.items.find(({ id }) => id === projectId),
@@ -65,7 +65,7 @@ export function TravelScreen({ weddingId, tabBar }: TravelScreenProps) {
     >
       <GuestPartGate
         query={travel}
-        {...{ projectId, canOpen }}
+        {...{ projectId, canOpen, unread }}
         notTheirs={NOT_THEIRS}
         shows="The guests’ travel shows here"
         signIn="Sign in to view the travel"

@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from "react";
 
-import { useHomesToCall, useMe } from "@ampm/api-client";
+import { useHomesToCall } from "@ampm/api-client";
 import type { HomesToCallPage } from "@ampm/core";
 import { EmptyState, FilterChip, Screen, ScreenHeader, ScrollRow, Skeleton, Stack } from "@ampm/ui";
 
 import { CallsQueue } from "@/features/guest-calls/calls-queue";
 import { callsTitle } from "@/features/guest-calls/guest-calls.format";
 import { GuestWeddingPick } from "@/features/guests/guest-wedding-pick";
-import { GUESTS_OFF } from "@/features/guests/guests.format";
+import { GuestsGate, type GuestsUnread } from "@/features/guests/guests-gate";
 import { PhoneNeeded } from "@/features/guests/phone-needed";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "@/features/guests/use-guest-weddings";
@@ -76,11 +76,7 @@ interface BodyProps {
 }
 
 function LinksBody({ projectId, view }: BodyProps) {
-  const { isOff, links } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
-  if (isMeKnown && !links.canRead) {
-    return <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIRS)} testID="links-not-theirs" />;
-  }
+  const { links } = useGuestPermissions();
   if (projectId === null) {
     return (
       <EmptyState
@@ -106,6 +102,26 @@ function LinksBody({ projectId, view }: BodyProps) {
   return <MessagesPanel key={`${projectId}-${status}`} projectId={projectId} status={status} />;
 }
 
+interface GatedProps extends BodyProps {
+  /** Why their weddings could not be read. */
+  readonly unread: GuestsUnread | null;
+}
+
+function GatedLinks({ unread, ...body }: GatedProps) {
+  const { links } = useGuestPermissions();
+  return (
+    <GuestsGate
+      canOpen={links.canRead}
+      notTheirs={NOT_THEIRS}
+      unread={unread}
+      signIn="Sign in to view the calls and links"
+      testID="links-not-theirs"
+    >
+      <LinksBody {...body} />
+    </GuestsGate>
+  );
+}
+
 export interface GuestLinksScreenProps {
   /** The wedding the address names; else the page opens on the soonest. */
   readonly weddingId?: string | undefined;
@@ -124,7 +140,7 @@ export function GuestLinksScreen({ weddingId, show, tabBar }: GuestLinksScreenPr
   const [view, setView] = useState<LinksView>(() => linksViewOf(show));
   const { links, calls } = useGuestPermissions();
   const weddings = useGuestWeddings();
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const isCalls = view === "calls";
   // The same list the page shows, for how many are on it.
   const { first } = useHomesToCall(projectId ?? "", "now", {
@@ -146,7 +162,7 @@ export function GuestLinksScreen({ weddingId, show, tabBar }: GuestLinksScreenPr
       }
       testID="guest-links"
     >
-      <LinksBody projectId={projectId} view={view} />
+      <GatedLinks {...{ projectId, unread, view }} />
     </Screen>
   );
 }
