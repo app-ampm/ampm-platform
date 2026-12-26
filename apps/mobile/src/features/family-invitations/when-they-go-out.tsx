@@ -36,7 +36,7 @@ export function WhenTheyGoOut({ projectId, invitations }: WhenTheyGoOutProps) {
             trailing={<StatusChip {...whenChip(invitation)} />}
             showChevron
             {...link(familyInvitationHref(projectId, invitation.id))}
-            accessibilityLabel={invitationSpoken(invitation, readerId, new Date())}
+            accessibilityLabel={`${invitationSpoken(invitation, readerId, new Date())}, ${whenChip(invitation).label}`}
             testID={`invitation-when-${invitation.id}`}
           />
         ))}

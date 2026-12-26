@@ -95,7 +95,7 @@ export function MenuFacts(props: MenuFactsProps) {
       variant="link"
       size="sm"
       {...link(weddingFunctionHref(wedding.id, menu.function.id))}
-      accessibilityLabel={`See the function ${menu.function.name}`}
+      accessibilityLabel={`See it: the function ${menu.function.name}`}
       testID="menu-function-open"
     >
       See it

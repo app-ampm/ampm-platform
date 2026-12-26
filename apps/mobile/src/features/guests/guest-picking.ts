@@ -2,6 +2,7 @@ import type { GuestFunction, GuestListItem } from "@ampm/core";
 import type { PageLink } from "@ampm/ui";
 
 import { guestRowSummary } from "./guests.format";
+import { replyLook } from "./replies.format";
 import type { PickedGuests } from "./use-guests-state";
 
 /* What the guests' table and a phone's rows share: the guests, where a row leads, and picking several. */
@@ -25,12 +26,16 @@ export interface GuestsListProps {
 export const isPicked = ({ picked }: GuestPicking, guestId: string): boolean =>
   picked === "everyone" || picked.includes(guestId);
 
-/** A row's spoken name: the guest, after what a press does to them while some are being picked. */
+/**
+ * A row's spoken name: the guest and where their reply stands, after what a press does to them while some are being
+ * picked.
+ */
 export function guestRowLabel(
   guest: GuestListItem,
   { picking, weddingOf }: Pick<GuestsListProps, "picking" | "weddingOf">,
 ): string {
   const summary = guestRowSummary(guest, weddingOf?.(guest.projectId));
-  if (!picking) return summary;
-  return `${isPicked(picking, guest.id) ? "Picked" : "Pick"}. ${summary}`;
+  const said = guest.invitedTo ? `${summary}. Reply: ${replyLook(guest.invitedTo).label}` : summary;
+  if (!picking) return said;
+  return `${isPicked(picking, guest.id) ? "Picked" : "Pick"}. ${said}`;
 }

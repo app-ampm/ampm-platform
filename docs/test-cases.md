@@ -836,7 +836,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** GU of household A.
 - **Steps.** Ask for household B by its id in the address and in the query; ask the team's routes with the guest's session.
 - **Expected.** No route takes the id of a household or a guest: 404 for the address, and household A whatever the query says; 401 on the team's routes; no row changed. The answer has no allergies, notes, phone numbers or other household.
-- **References.** P-4; architecture §6; D-364, D-365. Automated in `apps/api/test/rsvp.e2e-spec.ts`; the write, a reply naming household B's guests refused whole, in `apps/api/test/rsvp-reply.e2e-spec.ts`.
+- **References.** P-4; architecture §6; D-364, D-365. Automated in `apps/api/test/rsvp.e2e-spec.ts`; the write, a reply naming household B's guests refused whole, in `apps/api/test/rsvp-reply.e2e-spec.ts`. That no answer to a guest, the family or a hotel holds a word it should not, with every private cell of a wedding planted, in `apps/api/test/guest-secrets.e2e-spec.ts` (D-397).
 
 #### AC-10.7 Dietary required, allergies optional and sensitive
 - **Type and priority.** API integration, P1, Phase 3, automated.
@@ -1509,17 +1509,17 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, automated.
 - **Steps.** Run each report as every role.
 - **Expected.** Exactly the roles in permission-matrix §5.16 succeed; others 404.
-- **References.** V-16.
+- **References.** V-16. Automated in `apps/api/test/reports.e2e-spec.ts` and `apps/api/test/guest-reports.e2e-spec.ts`, and for the matrix in `packages/policy/src/reports.test.ts`.
 
 #### AC-30.3 Export class filtering
-- **Type and priority.** Covered by AC-12.6.
+- **Type and priority.** Covered by AC-12.6; the guests' report in `apps/api/test/guest-reports.e2e-spec.ts`.
 
 #### AC-30.4 Rooming list export for hotels
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Principal.** HL (a).
 - **Steps.** Export the rooming list.
 - **Expected.** Names, dates and room category only; no contact, dietary, identity or internal fields; audit event with row count.
-- **References.** TW-55; permission-matrix §5.16; D-385. Automated in `apps/api/test/rooming-lists.e2e-spec.ts`; what the family reads of the rooms in `apps/api/test/client-rooms.e2e-spec.ts`.
+- **References.** TW-55; permission-matrix §5.16; D-385. Automated in `apps/api/test/rooming-lists.e2e-spec.ts`; what the family reads of the rooms in `apps/api/test/client-rooms.e2e-spec.ts`; that the list holds nothing else of a planted wedding in `apps/api/test/guest-secrets.e2e-spec.ts` (D-397).
 
 ### AC-31 Status transitions and guards (SPEC §7; permission-matrix §7)
 
@@ -1599,7 +1599,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Performance, P1, Phase 3, automated.
 - **Steps.** Run the profile: 1,500 guest submissions within one hour, peak 10 per second, with the recalculation job running.
 - **Expected.** Submission p95 under 800 ms; no duplicate rows; headcounts consistent within 60 seconds of the last submission.
-- **References.** Flow 7; GR-03, GR-06; V-5 (Q15).
+- **References.** Flow 7; GR-03, GR-06; V-5 (Q15); D-397. Automated in `apps/api/scripts/rsvp-load.ts` (`pnpm --filter api load:rsvp`), run at gate G3 and by hand after a change to the guest pages' limits. As built there is no recalculation job: the numbers are counted at each read, and the RSVP team reads them throughout.
 
 #### AC-34.3 Team workspace mixed load
 - **Type and priority.** Performance, P2, Phase 2, automated.

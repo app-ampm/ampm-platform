@@ -10,12 +10,16 @@ import { SIGN_IN_KEYS, type SignInKeys } from "../../../identity/sign-in-keys.js
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** How often somebody may say who they are (D-364), beyond the route's own limit for their network. */
+/**
+ * How often somebody may say who they are (D-364), beyond the route's own limit for their network. One link may be the
+ * whole wedding's, so it takes twice the largest guest list in an hour (R14, AC-34.2, D-397): a try needs the name and
+ * the number of one person together, so what stops a guesser is the limit on the number and on the network.
+ */
 export const RSVP_FIND_LIMITS = {
   networkPerDay: 500,
   phonePerHour: 10,
   phonePerDay: 30,
-  linkPerHour: 600,
+  linkPerHour: 3000,
 } as const;
 
 /** How often a household may write to the RSVP team (D-365). */

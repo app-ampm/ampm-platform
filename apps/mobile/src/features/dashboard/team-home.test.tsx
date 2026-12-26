@@ -4,7 +4,7 @@ import { setAccessToken } from "@/lib/session";
 import { RECORDED_ROLES, type RecordedRole } from "@/navigation/staff-menu-record.fixtures";
 import { withTeamLook } from "@/navigation/team-look.fixtures";
 
-import { failure, ok, renderWithApi, type Route } from "../../test/api";
+import { everyAnswer, failure, ok, renderWithApi, type Route } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ANANYA, onBothWeddings } from "../tasks/tasks.test-utils";
@@ -49,13 +49,11 @@ const someone = (person: Person, hasWeddings = true): MeResponse =>
 
 async function open(me: MeResponse, routes: Readonly<Record<string, Route>> = {}) {
   const api = homeApi(me, routes);
-  await renderWithApi(<DashboardScreen />, api.fetch);
-  await waitFor(() => {
-    expect(screen.queryByTestId("home-loading")).toBeNull();
-    expect(screen.queryByTestId("home-below-loading")).toBeNull();
-    expect(screen.queryByTestId("dashboard-loading")).toBeNull();
-  });
-  return api;
+  const client = await renderWithApi(<DashboardScreen />, api.fetch);
+  await waitFor(() =>
+    expect(screen.queryAllByTestId(/^(home|home-below|dashboard)-loading$/)).toEqual([]),
+  );
+  return { ...api, client };
 }
 
 /** The parts of the page, top to bottom, each by its short name. */
@@ -276,7 +274,7 @@ describe("when something cannot be read", () => {
 
   it("keeps the page while it is read again, rather than starting over", async () => {
     let answer: Route = broken;
-    await open(someone({ roles: ["SA"] }), {
+    const { client } = await open(someone({ roles: ["SA"] }), {
       [CHATS]: (init) => answer(init),
       [LATE_WEDDINGS]: broken,
     });
@@ -290,13 +288,14 @@ describe("when something cannot be read", () => {
     expect(screen.getByTestId("team-home")).toBeOnTheScreen();
     expect(screen.getByText("The chats are missing here")).toBeOnTheScreen();
     answer = () => ok({ items: [LATE_CHAT], nextCursor: null });
+    await everyAnswer(client);
     await fireEvent.press(screen.getAllByRole("button", { name: /^Try again/ })[0]!);
     expect(await screen.findByText("Answer Sana Qureshi")).toBeOnTheScreen();
     expect(screen.queryByText("The chats are missing here")).toBeNull();
   });
 
   it("says so for the days, the money, what is late, the requests and the tasks", async () => {
-    await open(someone({ roles: ["SA"] }), {
+    const { client } = await open(someone({ roles: ["SA"] }), {
       [CALENDAR]: broken,
       [FAMILIES]: broken,
       [LATE_WEDDINGS]: broken,
@@ -304,6 +303,7 @@ describe("when something cannot be read", () => {
       "/tasks/overview": broken,
       "/tasks": broken,
     });
+    await everyAnswer(client);
     expect(screen.getByText("The families’ requests are missing here")).toBeOnTheScreen();
     expect(screen.getByText("The count of tasks is missing here")).toBeOnTheScreen();
     expect(screen.getByText("The next 14 days")).toBeOnTheScreen();

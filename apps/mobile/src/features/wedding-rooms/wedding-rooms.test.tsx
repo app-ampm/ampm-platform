@@ -165,7 +165,7 @@ describe("the rooms held for a wedding (TW-55, D-382)", () => {
     const api = roomsApi(teamMe("HT"), { ourRate: null });
     await renderWithApi(page, api.fetch);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "What AMPM pays for Heritage room" }),
+      await screen.findByRole("button", { name: "Add AMPM’s rate for Heritage room" }),
     );
     await type("rooms-our-rate", "9200");
     await press("rooms-our-rate-submit");

@@ -7,9 +7,9 @@ import type { Client } from "pg";
  * (AC-34.3).
  */
 
-export interface LoadPerson {
+export interface LoadPerson<Role extends string = LoadRole> {
   readonly id: string;
-  readonly role: LoadRole;
+  readonly role: Role;
   /** What their sign-in names them by. */
   readonly subject: string;
   /** Which weddings are theirs, by their place in the list. */
@@ -46,7 +46,7 @@ export function loadStaff(weddings: number): readonly LoadPerson[] {
 /** Writes them with their role, and puts each on the team of their weddings. */
 export async function writeStaff(
   db: Client,
-  staff: readonly LoadPerson[],
+  staff: readonly LoadPerson<string>[],
   weddingIds: readonly string[],
 ): Promise<void> {
   for (const { id, role, subject, weddings } of staff) {

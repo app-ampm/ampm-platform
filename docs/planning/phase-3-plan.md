@@ -1,6 +1,6 @@
 # Phase 3 plan: guests, replies, rooms and travel
 
-**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started 25 December. Slice 1a is built; nothing is switched on.
+**Date:** 24 December 2026, updated 25 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** built, and gate G3 passed on 26 December. Nothing is live or switched on.
 
 Phase 3 takes a wedding from "the family has approved the plan" to "AMPM knows who is coming, what they eat, where they sleep and when they land". Guests reply from a private link, without an account or a password.
 
@@ -167,7 +167,7 @@ Table: `identity_documents`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | 8a, built | The whole journey walked on phone, tablet and web with a sample wedding, and its faults fixed. The same journey is a test of ten steps, `apps/api/test/guest-journey.e2e-spec.ts`. (D-396) | Flows 7 and 8 |
-| 8b | Gate G3 on a copy of its own: the test pack and 1,500 replies in an hour. | AC-34.2, the G3 pack, scenario 11 |
+| 8b, built | Gate G3 on a copy of its own: the test pack, 1,500 replies in an hour, and a wedding with every private cell planted. Its results are in section 9. (D-397) | AC-34.2, the G3 pack, scenario 11 |
 
 **Not in Phase 3:** hotel check-in and check-out, check-in at the door of a function, working without a signal, departures, and lost and found. They are Phase 4. The arrivals and find-a-guest screens come without their check-in buttons until then.
 
@@ -260,3 +260,34 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 - No phone number, allergy, identity document, internal note or room rate appears in any family or guest response where it does not belong, proven on the responses themselves.
 - 1,500 replies in an hour, ten a second at the peak, with 95% answered in under 800 milliseconds.
 - `pnpm check`, the API e2e suite and the generated authorisation suite are green on every slice.
+
+## 9. Gate G3, 26 December 2026
+
+Run on copies of its own on the developer's Mac, never on production. Every person and wedding in it is made up.
+
+| What was checked | Result |
+|---|---|
+| Flows 7 and 8, walked on the web at three widths, an iPhone, an iPad and an Android phone | They run from the family's file to the arrivals. The faults found are fixed (D-396) |
+| The same journey as a test of ten steps | Passes, `apps/api/test/guest-journey.e2e-spec.ts` |
+| AC-34.2: 1,500 households in an hour, ten a second at the peak | 13,333 answers, no error; 95% of replies in under 51 ms (limit 800). The slowest took 3 s, with the whole test suite running on the same computer |
+| The same 1,500 in two and a half minutes, ten a second throughout | 7,857 answers; 95% of replies in under 41 ms, the slowest 77 ms |
+| Nothing there twice, and the numbers right | One reply for each household, though one in 20 pressed Send twice and one in 50 sent from a second tab. The headcount is what the guests said, read right after the last of them |
+| Scenario 11: another household, and the team's list | 404 for another household, 401 on the team's addresses, no row changed (AC-10.6) |
+| No phone, allergy, note, identity document, driver or rate where it does not belong | Every private cell of a wedding was given a value of its own. None came back to a guest, the family or the hotel (`apps/api/test/guest-secrets.e2e-spec.ts`) |
+| One family and another's wedding | Every address of a family's answers 404, by a test that finds the addresses itself |
+| WCAG 2.1 AA by axe: 28 pages at three widths, and the sheets that open over them, 46 on a phone and 51 on a desk | One fault, fixed: the list of allergies was not a list to a screen reader. One kind of finding left, on purpose: links whose spoken name says more than their text |
+| Spoken names against the words on the screen | Six fixed. The main one: a row of the guest list never said the guest's reply |
+| The whole suite | 1,867 API end-to-end tests, 3,656 API unit tests, 6,214 app tests, 1,026 of the component kit, 753 of the website and 13,176 of the shared packages pass |
+
+**What the gate found:** one link for a whole wedding turned guests away after 600 tries in an hour. Of 1,000 households that came through it, 400 were told to try again later. It now takes 3,000 an hour. The limits on one number and one network, which are what stops a guesser, stay as they were.
+
+To run the load test again, see the head of `apps/api/scripts/rsvp-load.ts`. It refuses any database whose name does not end in `_load`.
+
+**Not covered**
+
+- A screen reader on a real phone, by hand (AC-16.3).
+- Every line of Hindi, read by somebody at AMPM ([the sheet of both languages](../guest-pages-hindi.md)).
+- WhatsApp and SMS, which run against a stand-in until AMPM chooses a provider (R15).
+- AMPM's own pilot wedding.
+
+**Before real guests:** AMPM's approval of the privacy wording (R12), and a phone number guests can ring. Identity documents also wait for a backup outside the server.

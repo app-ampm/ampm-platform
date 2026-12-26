@@ -80,6 +80,7 @@ function RowButton({ label, spoken, onPress, isQuiet = false, testID }: RowButto
 function Actions({ block, ourRate, onChange, onGiveBack, onSetOurRate }: RoomBlockRowProps) {
   const { name } = block.category;
   if (!onChange && !onSetOurRate) return null;
+  const rateWords = ourRate ? "Change AMPM’s rate" : "Add AMPM’s rate";
   return (
     <Row gap={2} wrap>
       <RowButton
@@ -95,8 +96,8 @@ function Actions({ block, ourRate, onChange, onGiveBack, onSetOurRate }: RoomBlo
         testID={`rooms-${block.id}-give-back`}
       />
       <RowButton
-        label={ourRate ? "Change AMPM’s rate" : "Add AMPM’s rate"}
-        spoken={`What AMPM pays for ${name}`}
+        label={rateWords}
+        spoken={`${rateWords} for ${name}`}
         onPress={onSetOurRate}
         isQuiet
         testID={`rooms-${block.id}-our-rate`}

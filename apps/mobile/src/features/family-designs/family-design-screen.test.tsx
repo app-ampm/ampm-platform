@@ -173,6 +173,8 @@ describe("the comments on it (AC-09.5)", () => {
     await type("design-comment-text", "A metre is right");
     await press("design-comment-sheet-confirm");
     await waitFor(() => expect(sent).toHaveLength(1));
+    // The next can be sent once the first has its answer, which closes the sheet.
+    await waitFor(() => expect(screen.queryByText("Answer Kabir")).toBeNull());
     await type("design-comment-all-field", "Lovely");
     await fireEvent.press(screen.getByRole("button", { name: "Send your comment" }));
     await waitFor(() => expect(sent).toHaveLength(2));

@@ -1,6 +1,6 @@
 import type { Journey, StaffRoleCode } from "@ampm/core";
 
-import { ok } from "../../test/api";
+import { everyAnswer, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { renderWithApi, TODAY, WEDDING_ID, written } from "../guests/guests.test-utils";
@@ -30,9 +30,10 @@ async function open(journeys: Journey[], role: StaffRoleCode = "RG") {
   const late = `${TRAVEL}/${first?.id}/late`;
   const routes = { [late]: () => ok({ journeys: [] }) };
   const api = travelApi(teamMe(role), { travel: travelFixture({ journeys }), routes });
-  await renderWithApi(<TravelScreen weddingId={WEDDING_ID} />, api.fetch);
+  const client = await renderWithApi(<TravelScreen weddingId={WEDDING_ID} />, api.fetch);
   await fireEvent.press(await screen.findByRole("button", { name: /6E ?213/ }));
   const sheet = within(await screen.findByTestId("trip-sheet"));
+  await everyAnswer(client);
   return { api, sheet };
 }
 

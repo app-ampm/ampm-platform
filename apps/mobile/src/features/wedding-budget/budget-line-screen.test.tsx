@@ -1,6 +1,6 @@
 import type { BudgetLineInternalView } from "@ampm/core";
 
-import { failure, ok } from "../../test/api";
+import { everyAnswer, failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -165,7 +165,7 @@ describe("what each role may do with it (permission-matrix §5.7)", () => {
     const client = await renderWithApi(pageOf(line), budgetApi(weddingsMe([role])).fetch);
     // Who is reading decides them: nothing may still be on its way, and then the page is drawn from it.
     await screen.findByTestId("budget-line-status");
-    await waitFor(() => expect(client.isFetching()).toBe(0));
+    await everyAnswer(client);
     await waitFor(() => expect(buttons()).toEqual(may));
   });
 

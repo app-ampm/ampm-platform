@@ -45,7 +45,7 @@ beforeEach(() => {
 describe("a day's sheet for the drivers (D-389)", () => {
   it("is taken for the day on show", async () => {
     const api = await show("HL");
-    await fireEvent.press(screen.getByRole("button", { name: "Print for drivers" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Print for drivers" }));
     expect(await screen.findByText("Downloaded. Print it for the drivers.")).toBeOnTheScreen();
     expect(written(api)).toEqual([
       expect.objectContaining({ path: SHEET, method: "POST", body: { date: FIRST_DAY } }),
@@ -66,7 +66,7 @@ describe("a day's sheet for the drivers (D-389)", () => {
   it("says why there is none, and saves nothing", async () => {
     const said = "No car goes out on Friday 12 February";
     await show("HL", () => failure("conflict", 409, said));
-    await fireEvent.press(screen.getByTestId("travel-print"));
+    await fireEvent.press(await screen.findByTestId("travel-print"));
     expect(await screen.findByText(said)).toBeOnTheScreen();
     expect(mockDownload).not.toHaveBeenCalled();
   });
