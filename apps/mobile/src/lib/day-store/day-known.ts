@@ -4,9 +4,12 @@ import {
   dayPhonePolicy,
   indiaDay,
   isoDateTime,
+  keptOwnWedding,
   keptWedding,
   uuid,
   type DayPerson,
+  type KeptOwnWedding,
+  type KeptWeddings,
 } from "@ampm/core";
 
 const HOUR_MS = 60 * 60_000;
@@ -21,6 +24,8 @@ export const dayKnown = z.object({
   /** As what they did without a signal is shown to them until AMPM has it. */
   ownerName: z.string(),
   weddings: z.array(keptWedding),
+  /** Those of a family, on the phone of one of theirs (D-417): the team's are never among them. */
+  own: z.array(keptOwnWedding).default([]),
   closesAfterHours: z.number().positive(),
   /** When their sign-in ends; null until AMPM has said. */
   signInEndsAt: isoDateTime.nullable().default(null),
@@ -30,6 +35,16 @@ export const dayKnown = z.object({
 });
 export type DayKnown = z.infer<typeof dayKnown>;
 
+/** What AMPM says of the weddings to keep now: the team's, or a family's own. */
+export type ToldToKeep = KeptWeddings & { readonly own?: KeptOwnWedding[] | undefined };
+
+/** The same phone, once AMPM has said that. */
+export const withTold = (known: DayKnown, { own = [], ...told }: ToldToKeep): DayKnown => ({
+  ...known,
+  ...told,
+  own,
+});
+
 /** Somebody's phone that has just heard who they are, and not yet which weddings it keeps. */
 export const newlyKnown = (
   { userId, name }: { readonly userId: string; readonly name: string },
@@ -38,6 +53,7 @@ export const newlyKnown = (
   ownerId: userId,
   ownerName: name,
   weddings: [],
+  own: [],
   closesAfterHours: dayPhonePolicy.parse({}).closesAfterHours,
   signInEndsAt: null,
   heardAt: now.getTime(),
@@ -72,10 +88,26 @@ export function heardAgain(known: DayKnown, now: Date): DayKnown | null {
   return isNews ? { ...known, heardAt: at, latestAt: at } : null;
 }
 
-/** The weddings to be read now: one whose days are over goes, even if AMPM couldn't say so. */
-export const weddingsNow = (known: DayKnown, now: Date): DayKnown["weddings"] =>
-  known.weddings.filter(({ until }) => until >= indiaDay(now));
+/** The weddings a phone keeps, the team's or a family's own. */
+export type WeddingsKept = Pick<DayKnown, "weddings" | "own">;
 
-/** Whether a wedding is among them. */
+/** Those to be read now: one whose days are over goes, even if AMPM couldn't say so. */
+export function weddingsNow({ weddings, own }: WeddingsKept, now: Date): WeddingsKept {
+  const isNow = ({ until }: { readonly until: string }): boolean => until >= indiaDay(now);
+  return { weddings: weddings.filter(isNow), own: own.filter(isNow) };
+}
+
+/** What each of them is called, by its id. */
+export const namesOf = ({ weddings, own }: WeddingsKept): ReadonlyMap<string, string> =>
+  new Map([...weddings, ...own].map(({ wedding }) => [wedding.id, wedding.name]));
+
+/** The same without one of them. */
+export const without = (known: DayKnown, projectId: string): DayKnown => ({
+  ...known,
+  weddings: known.weddings.filter(({ wedding }) => wedding.id !== projectId),
+  own: known.own.filter(({ wedding }) => wedding.id !== projectId),
+});
+
+/** Whether a wedding is among those to be read now. */
 export const keepsNow = (known: DayKnown, projectId: string | null, now: Date): boolean =>
-  weddingsNow(known, now).some(({ wedding }) => wedding.id === projectId);
+  projectId !== null && namesOf(weddingsNow(known, now)).has(projectId);

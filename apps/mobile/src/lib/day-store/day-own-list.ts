@@ -1,7 +1,7 @@
 import { answerWith, readAt, weddingOf, type DecidedChange, type KeptDay } from "@ampm/api-client";
 import { phoneChange, timedUuid, type NewPhoneChange } from "@ampm/core";
 
-import { keepsNow, ownerOf, standingOf, type DayKnown } from "./day-known";
+import { keepsNow, namesOf, ownerOf, standingOf, type DayKnown } from "./day-known";
 import { standingFrom } from "./day-lists";
 import { ownPhotos } from "./day-own-photos";
 import { nameOf } from "./day-reads";
@@ -47,7 +47,7 @@ export function ownList({ within, random, now, tell }: OwnListOptions) {
         if (each.outcome === "applied") await putOnKept(tables, known, each);
         await tables.changes.decided(each);
       }
-      await tables.changes.keepWordsOnly(known.weddings.map(({ wedding }) => wedding.id));
+      await tables.changes.keepWordsOnly([...namesOf(known).keys()]);
       if (all.length > 0) tell();
     });
   const list: Pick<KeptDay, "put" | "waiting" | "decided" | "photos" | "standing" | "seen"> = {
@@ -58,7 +58,8 @@ export function ownList({ within, random, now, tell }: OwnListOptions) {
     standing: async () =>
       (await within(async ({ changes, photos }, known) => {
         const { ownerId } = known;
-        return standingFrom(known, await changes.all(ownerId), await photos.all(ownerId));
+        const list = { changes: await changes.all(ownerId), photos: await photos.all(ownerId) };
+        return standingFrom(known, list, now());
       })) ?? null,
     seen: (ids) =>
       within(async ({ changes, photos }, { ownerId }) => {

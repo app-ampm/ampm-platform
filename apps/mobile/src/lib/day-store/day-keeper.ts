@@ -1,9 +1,8 @@
 import {
   answerWith,
-  isFeatureOn,
+  isAWedding,
   isKeptList,
   isOneTask,
-  keptPath,
   oneFunctionAt,
   weddingAt,
   weddingOf,
@@ -11,14 +10,7 @@ import {
   type KeptNews,
   type KeptRead,
 } from "@ampm/api-client";
-import {
-  meResponse,
-  WEDDING_DAY_FEATURE,
-  WEDDINGS_FEATURE,
-  type AppError,
-  type KeptWeddings,
-  type MeResponse,
-} from "@ampm/core";
+import { meResponse, type AppError } from "@ampm/core";
 
 import type { DayFile } from "./day-file.types";
 import {
@@ -26,25 +18,24 @@ import {
   heardAgain,
   keepsNow,
   laterThan,
+  namesOf,
   newlyKnown,
   standingOf,
   weddingsNow,
+  without,
+  withTold,
   type DayKnown,
+  type ToldToKeep,
 } from "./day-known";
 import { listFrom } from "./day-lists";
 import { ownList } from "./day-own-list";
 import { keptAt } from "./day-reads";
 import { DayVault, type DayTables } from "./day-vault";
 import { waitingOf } from "./day-waiting";
+import { keepsWeddings } from "./keeps-weddings";
 
 const ME = "/me";
 const KNOWN = "known";
-
-/** Whether this person's phone keeps their weddings: the team's do, while the wedding day is switched on. */
-export const keepsWeddings = (me: MeResponse): boolean =>
-  me.principal.type === "staff" &&
-  isFeatureOn(me, WEDDINGS_FEATURE) &&
-  isFeatureOn(me, WEDDING_DAY_FEATURE);
 
 export interface DayKeeperOptions {
   readonly file: DayFile;
@@ -57,8 +48,8 @@ export interface DayKeeperOptions {
 
 /**
  * What the phone keeps of its owner's weddings for when there is no signal, in an encrypted file: the answers AMPM gave to
- * them (D-412), what they changed that AMPM hasn't decided yet (D-413) and the photos it hasn't got (D-416). Nothing is kept for a client, for a wedding
- * AMPM doesn't name, or for longer than AMPM says; nothing is shown to anybody but whose it is.
+ * them (D-412), what they changed that AMPM hasn't decided yet (D-413) and the photos it hasn't got (D-416). Nothing is
+ * kept of a wedding AMPM doesn't name, or for longer than AMPM says; nothing is shown to anybody but whose it is.
  *
  *   const keeper = new DayKeeper({ file: DAY_FILE, random: () => uuid.v4() });
  *   <ApiProvider phone={phoneOf(keeper)}>
@@ -109,11 +100,13 @@ export class DayKeeper implements KeptDay {
   };
 
   /** Keeps the weddings AMPM names, and lets go of every other one. */
-  readonly learn = (ownerId: string, told: KeptWeddings) =>
+  readonly learn = (ownerId: string, told: ToldToKeep) =>
     this.next(async (_tables, known) => {
       if (known.ownerId !== ownerId) return;
-      await this.keepOnly({ ...known, ...told });
-      if (known.signInEndsAt !== told.signInEndsAt) this.tell({ kind: "changes" });
+      const now = withTold(known, told);
+      await this.keepOnly(now);
+      const isSame = namesOf(known).size === namesOf(now).size;
+      if (!isSame || known.signInEndsAt !== now.signInEndsAt) this.tell({ kind: "changes" });
     });
 
   /** Lets go of what is under a wedding but these (`keptUnder`): the rest is no longer its owner's to read. */
@@ -189,7 +182,7 @@ export class DayKeeper implements KeptDay {
 
   private async keepOnly(known: DayKnown): Promise<void> {
     await this.know(known);
-    const ids = known.weddings.map(({ wedding }) => wedding.id);
+    const ids = [...namesOf(known).keys()];
     await this.tables?.answers.keepOnly(ids);
     await this.tables?.changes.keepWordsOnly(ids);
   }
@@ -284,10 +277,9 @@ export class DayKeeper implements KeptDay {
     if (!isRefusal) return;
     await (await this.opened(false))?.answers.drop(path);
     const projectId = weddingAt(path);
-    if (this.known === null || projectId === null || path !== keptPath(projectId, "")) return;
-    const { weddings } = this.known;
-    const left = weddings.filter(({ wedding }) => wedding.id !== projectId);
-    await this.keepOnly({ ...this.known, weddings: left });
-    if (left.length < weddings.length) this.tell({ kind: "gone", projectId });
+    if (this.known === null || projectId === null || !isAWedding(path)) return;
+    const wasKept = namesOf(this.known).has(projectId);
+    await this.keepOnly(without(this.known, projectId));
+    if (wasKept) this.tell({ kind: "gone", projectId });
   }
 }

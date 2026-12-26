@@ -22,6 +22,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { AccountAvatar } from "./account-avatar";
 import { HomeChatButton } from "./home-chat-button";
 import { useWaitingCard } from "./use-waiting-card";
+import { useIsWithoutTheDay, WeddingWithoutSignal } from "./wedding-without-signal";
 
 /** The functions in their colours: tiles across a phone, cards in rows on anything wider. */
 function Functions({ wedding }: { readonly wedding: ClientWeddingView }) {
@@ -133,14 +134,17 @@ export interface WeddingHomeProps {
  * The client's home once AMPM plans their wedding (CP-20, Main and Portal-Home, D-315): the couple's names
  * under the palace and the days left on the moon, then what waits for their answer, the functions in their
  * colours, and who at AMPM runs it. While it is being set up it says what is coming; on hold or finished, it
- * says so first. Finding a hotel keeps its own tab.
+ * says so first. On a phone that is cut off before it could read the day, what it keeps of the wedding (D-417). Finding
+ * a hotel keeps its own tab.
  */
 export function WeddingHome({ me, weddings, tabBar }: WeddingHomeProps) {
   const { isWide } = useWindowClass();
+  const isWithoutTheDay = useIsWithoutTheDay();
   const [chosenId, setChosenId] = useState<string | null>(null);
   const wedding =
     weddings.find(({ id }) => id === chosenId) ?? mainWedding(weddings) ?? weddings[0];
   const choice = <WeddingChoice weddings={weddings} chosenId={wedding.id} onChoose={setChosenId} />;
+  if (isWithoutTheDay) return <WeddingWithoutSignal {...{ wedding, choice, tabBar }} />;
   const home = { me, wedding, choice };
   return isWide ? <DeskHome {...home} /> : <PhoneHome {...home} tabBar={tabBar} />;
 }

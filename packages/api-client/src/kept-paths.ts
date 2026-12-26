@@ -2,11 +2,12 @@ import { GUESTS_FEATURE, taskDetail, type MeResponse } from "@ampm/core";
 
 import { isFeatureOn } from "./features";
 import { WEDDINGS_PATH } from "./hooks/wedding-keys";
+import { ownWeddingAt, OWN_WEDDINGS_PATH } from "./kept-own-paths";
 import { staffAccessFor } from "./staff-access";
 
 /*
- * What of a wedding a phone keeps (D-412), by the address it is read at. An address that is not here is never kept:
- * prices, budgets, approvals, talks and documents need a signal.
+ * What of a wedding a phone of the team's keeps (D-412), by the address it is read at. An address that is not here, or
+ * among the family's (`kept-own-paths.ts`), is never kept: prices, budgets, approvals, talks and documents need a signal.
  */
 
 /** Where the phone asks which weddings it keeps now. */
@@ -37,6 +38,7 @@ const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const OF_A_WEDDING = new RegExp(`^${WEDDINGS_PATH}/(${UUID})(/[a-z-]+)?$`);
 const ARRIVALS = new RegExp(`^${WEDDINGS_PATH}/(${UUID})/travel/arrivals\\?date=[\\d-]{10}$`);
 const ONE_FUNCTION = new RegExp(`^(${WEDDINGS_PATH}/(${UUID})/functions)/(${UUID})(/programme)?$`);
+const A_WEDDING = new RegExp(`^(?:${WEDDINGS_PATH}|${OWN_WEDDINGS_PATH})/${UUID}$`);
 const ONE_TASK = new RegExp(`^/tasks/${UUID}$`);
 
 /** The address of one part of a wedding. */
@@ -94,8 +96,13 @@ export function oneFunctionAt(
 /** Whether an address is one task's, which says in its answer which wedding it is of. */
 export const isOneTask = (path: string): boolean => ONE_TASK.test(path);
 
+/** Whether an address is a wedding's own: once that is refused, nothing under it may be kept any more. */
+export const isAWedding = (path: string): boolean => A_WEDDING.test(path);
+
 /** The wedding an address is under, where it is one a phone may keep; null for every other address. */
-export function weddingAt(path: string): string | null {
+export const weddingAt = (path: string): string | null => teamWeddingAt(path) ?? ownWeddingAt(path);
+
+function teamWeddingAt(path: string): string | null {
   const [, projectId, part = ""] = OF_A_WEDDING.exec(path) ?? [];
   if (projectId === undefined) {
     return ARRIVALS.exec(path)?.[1] ?? ONE_FUNCTION.exec(path)?.[2] ?? null;

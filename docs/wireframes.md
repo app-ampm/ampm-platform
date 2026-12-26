@@ -520,6 +520,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **States.** Setup status: a welcome card listing what AMPM is preparing. On hold: banner with the reason the client may see (copy from PM). Closed: CP-41 banner.
 **Rules.** Finance card absent without the flag (W-5). Countdown only with dates (W-12). No readiness, internal cost, staff notes.
 **As built (7a, D-344).** One gold card says the one thing that waits for them, the most pressing first: what needs their yes, a question AMPM asked back, an invoice to pay, an agreement to accept, a vendor to choose, then a hotel's proposal that is not part of the wedding. An invoice, an agreement and a vendor are not asked for while the wedding is on hold.
+**Without a signal (phase 4 slice 4e, D-417).** Near the wedding's days the family's phone app keeps the wedding, its functions with what happens at each, the list of their files and the guests' numbers. Cut off before it could read the day, the home says "Your wedding still opens", with the functions a press away and a tick on those whose programme is on the phone. It is there to read: approving and paying need a signal, and their buttons say so.
 **Phase and references.** 2 · A-5, W-5, W-12 (Q5, Q4).
 
 ```text

@@ -1,10 +1,12 @@
+import { onlineManager } from "@tanstack/react-query";
+
 import type { ClientDesignDetail } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
 
 import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { familyDesignsHref } from "../own-weddings/own-wedding.format";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { jsonResponse, ME_DEMO } from "../portal/portal.fixtures";
@@ -261,4 +263,15 @@ describe("the sample of a demo (D-316)", () => {
     expect(screen.queryByTestId("design-sample")).toBeNull();
     expect(screen.getByTestId("settled")).toBeOnTheScreen();
   });
+});
+
+it("takes no answer without a signal, so nothing is approved by accident (D-417)", async () => {
+  const { sent } = await show(STAGE);
+  await act(async () => onlineManager.setOnline(false));
+  const yes = screen.getByRole("button", { name: "Your answer needs a signal" });
+  expect(yes).toBeDisabled();
+  await fireEvent.press(yes);
+  expect(sent.map(({ path }) => path)).not.toContain(DECISION);
+  await act(async () => onlineManager.setOnline(true));
+  expect(screen.getByTestId("design-accept")).toBeEnabled();
 });

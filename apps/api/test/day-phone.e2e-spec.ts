@@ -1,10 +1,11 @@
-import { addDays, indiaDay, type KeptWeddings } from "@ampm/core";
+import { addDays, indiaDay, type KeptOwnWeddings, type KeptWeddings } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
 import type { Login } from "./weddings-suite.js";
 
 const LIST = "/day-phone/weddings";
+const OWN = "/day-phone/own-weddings";
 const PM = "local:pm";
 const today = indiaDay(new Date());
 
@@ -65,10 +66,32 @@ describe("the weddings a phone keeps (e2e)", () => {
     expect(await ids(subject)).toEqual([]);
   });
 
-  it("isn't there for a family, nor while the wedding day is switched off", async () => {
-    expect((await day.suite.call("local:client", "get", LIST)).status).toBe(404);
+  it("keeps a family's own for the same days, as they read it and no more (D-417)", async () => {
+    const projectId = await wedding("Family", -4);
+    const later = await wedding("Family later", 8);
+    const { subject } = await day.suite.family("kept", projectId, later);
+    const res = await day.suite.call(subject, "get", OWN);
+    expect(res.status).toBe(200);
+    const { weddings, closesAfterHours, signInEndsAt } = res.body.data as KeptOwnWeddings;
+    expect(weddings.map(({ wedding: { id } }) => id)).toEqual([projectId]);
+    expect(weddings[0]).toMatchObject({ from: addDays(today, -11), until: today });
+    const read = await day.suite.call(subject, "get", "/projects/weddings");
+    const asRead = (read.body.data as { items: { id: string }[] }).items;
+    expect(weddings[0]?.wedding).toEqual(asRead.find(({ id }) => id === projectId));
+    expect(closesAfterHours).toBe(72);
+    expect(new Date(signInEndsAt ?? 0).getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it("is each side's own to ask, and nobody's while the wedding day is switched off", async () => {
+    const projectId = await wedding("Sides", 1);
+    const { subject } = await day.suite.family("sides", projectId);
+    const isGone = async (who: string, path: string) =>
+      expect((await day.suite.call(who, "get", path)).status).toBe(404);
+    await isGone(subject, LIST);
+    for (const who of [PM, "local:admin", "local:demo"]) await isGone(who, OWN);
     await day.weddingDay(false);
-    expect((await day.suite.call(PM, "get", LIST)).status).toBe(404);
+    await isGone(PM, LIST);
+    await isGone(subject, OWN);
     await day.weddingDay(true);
   });
 });

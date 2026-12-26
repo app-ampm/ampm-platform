@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { clientWeddingView } from "./client-weddings";
 import { isoDateTime } from "./common";
 import { weddingProjectSummary } from "./wedding-projects";
 
@@ -36,3 +37,13 @@ export const keptWeddings = z
   })
   .strict();
 export type KeptWeddings = z.infer<typeof keptWeddings>;
+
+/** A wedding that its own family's phone keeps, as they read it, and the days it is kept (D-417). */
+export const keptOwnWedding = z
+  .object({ wedding: clientWeddingView, from: isoDate, until: isoDate })
+  .strict();
+export type KeptOwnWedding = z.infer<typeof keptOwnWedding>;
+
+/** The weddings a family representative's phone keeps now: one, in all but a few cases. */
+export const keptOwnWeddings = keptWeddings.extend({ weddings: z.array(keptOwnWedding) });
+export type KeptOwnWeddings = z.infer<typeof keptOwnWeddings>;

@@ -70,7 +70,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Q3 Zoom call before purchase | `lead_activities.activity_type` gains `call_request` |
 | Q12 no website editing | Module P (`cms_pages`, `cms_showcase_items`) is retained as dormant and not built |
 | Q16 no GST invoices from the platform | `invoices` holds the number, days, total and PDF of an invoice made elsewhere; no GST columns and no `invoice_lines` (D-325) |
-| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412). What is changed without a signal waits in the same file; `phone_changes` says what became of each once it is sent (D-413) |
+| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412), a family's phone too (D-417). What is changed without a signal waits in the same file; `phone_changes` says what became of each once it is sent (D-413) |
 
 ## 1. Conventions
 

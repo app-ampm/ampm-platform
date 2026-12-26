@@ -1,4 +1,4 @@
-import type { TaskDetail, TaskList, WeddingProjectSummary } from "@ampm/core";
+import type { ClientWeddingView, TaskDetail, TaskList, WeddingProjectSummary } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
 import { tasksSearch } from "./hooks/use-tasks";
@@ -35,7 +35,7 @@ const THEIRS = task(23, { owner: MEERA });
 const OTHER = task(24, { wedding: { id: ANYA.id, name: ANYA.name }, dueDate: null });
 
 const kept: KeptRecords = {
-  ...{ weddings: [RHEA, ANYA], userId: KABIR.id, now: NOW },
+  ...{ weddings: [RHEA, ANYA], own: [], userId: KABIR.id, now: NOW },
   tasks: [task(25), OTHER, DONE, THEIRS, URGENT, LATE],
 };
 const idsOf = (path: string) =>
@@ -55,6 +55,12 @@ describe("the weddings a phone lists without a signal (D-412)", () => {
     expect(keptList(weddingsPath({ cursor: ID(5) }), kept)).toBeNull();
     expect(keptList("/projects-admin/weddings?view=lost", kept)).toBeNull();
     expect(keptList("/leads", kept)).toBeNull();
+  });
+
+  it("are a family's own on theirs, and never the team's among them (D-417)", () => {
+    const own = [{ id: RHEA.id, name: RHEA.name } as ClientWeddingView];
+    expect(keptList("/projects/weddings", { ...kept, weddings: [], own })).toEqual({ items: own });
+    expect(keptList("/projects/weddings", kept)).toEqual({ items: [] });
   });
 });
 

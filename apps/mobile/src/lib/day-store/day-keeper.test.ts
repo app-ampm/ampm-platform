@@ -1,6 +1,8 @@
 import { errors, type AppError, type KeptWeddings, type MeResponse } from "@ampm/core";
-import { keptPath } from "@ampm/api-client";
+import { keptOwnPath, keptPath } from "@ampm/api-client";
 
+import { FAMILY_ME, KEPT_OWN } from "@/features/day-phone/family.test-utils";
+import { OWN_WEDDING } from "@/features/own-weddings/own-weddings.fixtures";
 import { WEDDING_ID, weddingSummaryFixture } from "@/features/weddings/weddings.test-utils";
 import { SANGEET } from "@/features/wedding-functions/wedding-functions.test-utils";
 import { dayMe } from "@/features/wedding-readiness/readiness.test-utils";
@@ -87,12 +89,30 @@ describe("what a phone keeps", () => {
     expect(file.text()).not.toContain("other");
   });
 
-  it("is nothing at all for a client, or while the wedding day is switched off", async () => {
+  it("is nothing at all for a client AMPM plans no wedding for, or while the wedding day is switched off", async () => {
     const client = { ...ME, principal: { ...ME.principal, type: "client" as const } };
     await signIn(client, WEDDING_ID);
     await signIn({ ...ME, features: ["weddings"] }, WEDDING_ID);
     expect(await kept("/me")).toBeUndefined();
     expect(file.state).toMatchObject({ hasFile: false, made: 0 });
+  });
+
+  it("is a family's own wedding on theirs, until AMPM says that it isn't theirs any more (D-417)", async () => {
+    const [record, files] = [
+      keptOwnPath(OWN_WEDDING.id, ""),
+      keptOwnPath(OWN_WEDDING.id, "/files"),
+    ];
+    await hear("/me", FAMILY_ME);
+    const { weddings: own, ...rest } = KEPT_OWN;
+    await keeper.learn(FAMILY_ME.principal.userId, { ...rest, weddings: [], own });
+    await hear(files, { items: [] });
+    reopen();
+    expect(await kept(files)).toEqual({ items: [] });
+    expect(await kept("/projects/weddings")).toEqual({ items: [OWN_WEDDING] });
+    expect((await keeper.standing())?.opens).toBe(1);
+    await refuse(record, errors.notFound());
+    expect(await kept(files)).toBeUndefined();
+    expect((await keeper.standing())?.opens).toBe(0);
   });
 
   it("lets go of a wedding AMPM no longer names, and of what it refuses", async () => {

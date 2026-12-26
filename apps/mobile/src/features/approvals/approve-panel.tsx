@@ -1,3 +1,4 @@
+import { useIsOnline } from "@ampm/api-client";
 import type { ClientApproval } from "@ampm/core";
 import { Button, Callout, Columns, Row, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
 
@@ -54,13 +55,15 @@ function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
 /**
  * The answer to one version of something AMPM shared (App-Approve, Portal-Approve): yes, the page's gold
  * action; what should change; or no. On a wedding it says who else can answer and what a yes does, and for
- * someone whose answer isn't wanted, whose is. It takes its colours from the card or the ground it stands on.
+ * someone whose answer isn't wanted, whose is. Without a signal there is no yes, so nothing is approved by accident
+ * (D-417). It takes its colours from the card or the ground it stands on.
  *
  *   <ApprovePanel recordId={proposal.id} approval={approval} readerId={me} yes={{ label: "Accept", … }} … />
  */
 export function ApprovePanel(props: ApprovePanelProps) {
   const { approval, readerId, yes, testID } = props;
   const { isWide } = useWindowClass();
+  const isOnline = useIsOnline();
   if (approval === undefined)
     return <Skeleton className="h-28 w-full" testID={`${testID}-asking`} />;
   const turn = approval ? othersTurn(approval, readerId) : null;
@@ -74,8 +77,14 @@ export function ApprovePanel(props: ApprovePanelProps) {
   const { label, ...press } = yes;
   return (
     <Stack gap={isWide ? 3.5 : 2.5}>
-      <Button size={isWide ? "lg" : "md"} fullWidth {...press} testID={`${testID}-accept`}>
-        {label}
+      <Button
+        size={isWide ? "lg" : "md"}
+        fullWidth
+        disabled={!isOnline}
+        {...press}
+        testID={`${testID}-accept`}
+      >
+        {isOnline ? label : "Your answer needs a signal"}
       </Button>
       <OtherAnswers {...props} />
       {approval ? (

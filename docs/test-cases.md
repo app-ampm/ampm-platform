@@ -253,7 +253,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-30 Reports and exports | SPEC §9, permission-matrix §5.16 | AC-30.1 to AC-30.4 | — | TW-83 | 2 to 5 |
 | AC-31 Status transitions and guards | SPEC §7, permission-matrix §7 | AC-31.1 to AC-31.3 | all | — | 1 to 4 |
 | AC-32 Entitlement resolution and downgrades | GP-1, permission-matrix §3 | AC-32.1 to AC-32.4 | 12 | CP-01, CP-20, CP-41 | 1, 2, 4 |
-| AC-33 Offline behaviour on event day | GP-34, T-11 | AC-33.1 to AC-33.6 | 9 | TW-73, TW-74, TW-76 | first release |
+| AC-33 Offline behaviour on event day | GP-34, T-11 | AC-33.1 to AC-33.7 | 9 | TW-73, TW-74, TW-76, CP-20 | first release |
 | AC-34 Performance and capacity | T-12, A-15 | AC-34.1 to AC-34.5 | 2, 7 | CP-04, GR-03, TW-36 | 1 to 5 |
 | AC-35 Imports | GP-22 | AC-35.1 to AC-35.4 | 7 | TW-25, TW-58, CP-31 | 1, 3 |
 | AC-36 Finance integrity | A-4, GP-17, GP-18 | AC-36.1 to AC-36.6 | 3, 4, 10 | TW-36, TW-81, TW-84, CP-24, CP-25 | 2, 4 |
@@ -1596,8 +1596,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-33.4 A phone keeps only its owner's weddings, near their day
 - **Type and priority.** Security, P1, Phase 4, automated.
 - **Steps.** Sign in on a phone as a Project Manager on three weddings: one next month, one this week, one that ended four days ago. Open pages of each, its budget too. Look at what the phone keeps. Take the person off the wedding, and open the app again.
-- **Expected.** Only this week's wedding is kept, from seven days before it to two days after, and of it only what its day is run by and the role reads: never prices, budgets, approvals, talks or documents. A Super Admin's phone keeps the weddings they are on the team of, not all. A wedding whose team they left goes the next time the phone hears from AMPM, and at the end of its days even without it. A browser and a client's app keep nothing.
+- **Expected.** Only this week's wedding is kept, from seven days before it to two days after, and of it only what its day is run by and the role reads: never prices, budgets, approvals, talks or documents. A Super Admin's phone keeps the weddings they are on the team of, not all. A wedding whose team they left goes the next time the phone hears from AMPM, and at the end of its days even without it. A browser and a demo prospect's app keep nothing.
 - **References.** Architecture §11; D-412. Automated in `apps/api/test/day-phone.e2e-spec.ts`, `packages/api-client/src/kept-paths.test.ts` and `apps/mobile/src/lib/day-store/day-keeper.test.ts`.
+
+#### AC-33.7 A family's wedding opens without a signal
+- **Type and priority.** Security and component, P1, Phase 4, automated.
+- **Steps.** Sign in on a phone as one of the two who represent a family, in the week of their wedding. Wait a moment, cut the signal, and close and open the app. Open a function, the files, the guests and what is settled. Try to approve a design and to say that a payment is made.
+- **Expected.** The home says that the wedding still opens, with each function and a tick where its programme is on the phone; those pages open, to read. The phone holds only this wedding, from seven days before it to two days after: never the budget, payments, approvals, talks or who is in a household. Approving and saying it's paid can't be pressed, and say that they need a signal. The team's address answers a family 404, and the family's answers the team 404.
+- **References.** CP-20; D-417. Automated in `apps/mobile/src/features/day-phone/family-pages.test.tsx`, `packages/api-client/src/kept-own-paths.test.ts` and `apps/api/test/day-phone.e2e-spec.ts`.
 
 ### AC-34 Performance and capacity (T-12; A-15; V-5)
 

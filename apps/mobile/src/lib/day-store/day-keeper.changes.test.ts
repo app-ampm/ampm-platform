@@ -129,6 +129,7 @@ describe("how the phone's own list stands", () => {
     expect(await keeper.standing()).toEqual({
       heardAt: "2027-02-10T06:00:00.000Z",
       signInEndsAt: null,
+      opens: 1,
       waiting: [first, note].map((each) => ({
         ...named,
         id: each?.change.id,

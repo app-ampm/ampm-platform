@@ -22,7 +22,8 @@ const kept = (
 });
 const done = kept({ kind: "check_mark", body: { status: "done", blockedReason: null } } as never);
 
-const standing = (waiting = 0, notTaken = 0): PhoneStanding => ({
+const standing = (waiting = 0, notTaken = 0, opens = 2): PhoneStanding => ({
+  opens,
   heardAt: at(13, 14, 5).toISOString(),
   signInEndsAt: null,
   waiting: Array.from({ length: waiting }, () => done),
@@ -36,6 +37,11 @@ describe("the strip over every page", () => {
     expect(say(false, standing())).toBe("No signal since 14:05. Your weddings still open.");
     expect(say(false, standing(1))).toBe("No signal since 14:05. 1 update saved on this phone.");
     expect(say(false, standing(3))).toBe("No signal since 14:05. 3 updates saved on this phone.");
+  });
+
+  it("says that a wedding opens only where one does (D-417)", () => {
+    expect(say(false, standing(0, 0, 1))).toBe("No signal since 14:05. Your wedding still opens.");
+    expect(say(false, standing(0, 0, 0))).toBe("No signal since 14:05. What’s open stays open.");
   });
 
   it("names another day, and says as before where nothing is kept", () => {

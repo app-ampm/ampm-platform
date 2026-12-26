@@ -6,6 +6,8 @@ import {
   taskWhen,
   WEDDING_VIEW_STATUSES,
   weddingProjectListQuery,
+  type ClientWeddingList,
+  type ClientWeddingView,
   type TaskCounts,
   type TaskDetail,
   type TaskList,
@@ -17,6 +19,7 @@ import {
 } from "@ampm/core";
 
 import { WEDDINGS_PATH } from "./hooks/wedding-keys";
+import { OWN_WEDDINGS_PATH } from "./kept-own-paths";
 
 /*
  * Lists a phone puts together from what it keeps (D-412): a list is asked for in many ways, and only the records
@@ -26,6 +29,8 @@ import { WEDDINGS_PATH } from "./hooks/wedding-keys";
 /** What the phone has to put a list together from. */
 export interface KeptRecords {
   readonly weddings: readonly WeddingProjectSummary[];
+  /** Those of a family, on the phone of one of theirs (D-417). */
+  readonly own: readonly ClientWeddingView[];
   /** The tasks kept with those weddings, in full. */
   readonly tasks: readonly TaskDetail[];
   readonly userId: string;
@@ -59,6 +64,11 @@ function weddingsPage(
   );
   return { items, nextCursor: null };
 }
+
+/** A family's own weddings, as many as are kept: they are asked for in one way only. */
+const ownWeddings = (_asked: URLSearchParams, { own }: KeptRecords): ClientWeddingList => ({
+  items: [...own],
+});
 
 const CLOSED: readonly TaskSummary["status"][] = ["completed", "cancelled"];
 const isClosed = ({ status }: Pick<TaskSummary, "status">): boolean => CLOSED.includes(status);
@@ -95,14 +105,14 @@ const inOrder = (a: TaskSummary, b: TaskSummary): number =>
   a.id.localeCompare(b.id);
 
 /** The reader's own tasks: only those are all kept, so everyone's can't be listed. */
-const own = ({ tasks, userId }: KeptRecords): TaskSummary[] =>
+const ownTasks = ({ tasks, userId }: KeptRecords): TaskSummary[] =>
   tasks.filter(({ owner }) => owner.id === userId).map(summaryOf);
 
 function tasksPage(asked: URLSearchParams, kept: KeptRecords): TaskList | null {
   const query = taskListQuery.safeParse(Object.fromEntries(asked)).data;
   if (query?.who !== "mine" || query.cursor !== undefined) return null;
   const { projectId, state, when, q } = query;
-  const items = own(kept).filter(
+  const items = ownTasks(kept).filter(
     (task) =>
       isInState(task, state) &&
       isDue(task, when, kept.now) &&
@@ -119,7 +129,7 @@ function tasksOverview(asked: URLSearchParams, kept: KeptRecords): TaskOverview 
   if (query?.who !== "mine") return null;
   const counts = { ...NONE };
   const weddings = new Map<string, TaskOverview["weddings"][number]>();
-  for (const task of own(kept).filter((each) => !isClosed(each))) {
+  for (const task of ownTasks(kept).filter((each) => !isClosed(each))) {
     const when = taskWhen(task.dueDate, kept.now);
     if (isAsked(query.projectId, task.wedding?.id)) counts[when] += 1;
     if (task.wedding === null) continue;
@@ -132,6 +142,7 @@ function tasksOverview(asked: URLSearchParams, kept: KeptRecords): TaskOverview 
 
 const LISTS = new Map<string, (asked: URLSearchParams, kept: KeptRecords) => unknown>([
   [WEDDINGS_PATH, weddingsPage],
+  [OWN_WEDDINGS_PATH, ownWeddings],
   ["/tasks", tasksPage],
   ["/tasks/overview", tasksOverview],
 ]);
@@ -148,7 +159,7 @@ export const isKeptList = (path: string): boolean => LISTS.has(parted(path)[0]);
  * A list answered from what is kept, in the shape AMPM answers it; null where the kept records can't say.
  *
  * @example
- * keptList("/tasks?who=mine&limit=100", { weddings, tasks, userId, now: new Date() });
+ * keptList("/tasks?who=mine&limit=100", { weddings, own: [], tasks, userId, now: new Date() });
  */
 export function keptList(path: string, kept: KeptRecords): unknown {
   const [base, search] = parted(path);

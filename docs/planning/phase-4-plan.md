@@ -122,7 +122,7 @@ Table: a new one for the changes phones send in and what became of each.
 | 4b, built (D-413) | Changes made without a signal: sent in order, once, with the time they really happened. The server's status wins, notes are kept, and every clash is written down. | AC-33.2, AC-33.3 |
 | 4c, built (D-414) | Switched on for checks, the run of show, incidents, tasks and arrivals, with a line that says since when there is no signal and how many updates wait. | AC-13.5, AC-14.5, AC-33.1, AC-33.6 |
 | 4d, built (D-415) | A sign-in that lasts a wedding day. Signing out with updates still waiting asks first. The list of clashes, for whoever runs the wedding. | AC-33.3 on screen, items 1 and 2 |
-| 4e | Photos of an incident, taken on the phone and sent when there is a signal. The family's wedding opens without a signal too, to read; approving and paying need one. (CP-20's offline state) | The board App-Offline, tested on the phone's store |
+| 4e, built (D-416, D-417) | Photos of an incident, taken on the phone and sent when there is a signal. The family's wedding opens without a signal too, to read; approving and paying need one. (CP-20's offline state) | The board App-Offline, tested on the phone's store |
 
 ### Module 5 · The day itself
 

@@ -8,7 +8,7 @@ export const STANDING_QUERY_KEY = ["on-this-phone"] as const;
 
 /**
  * How the phone's own list stands: what waits for a signal, and what wasn't taken while nobody was looking (D-413). Null
- * in a browser, for a client, and until the phone knows whose it is.
+ * in a browser, for a demo prospect, and until the phone knows whose it is.
  *
  * @example
  * const standing = usePhoneStanding();

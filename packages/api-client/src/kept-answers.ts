@@ -87,6 +87,8 @@ export interface PhoneStanding {
   readonly heardAt: string;
   /** When whoever is signed in has to sign in again, however much they use the app; null until AMPM has said. */
   readonly signInEndsAt: string | null;
+  /** How many weddings open without a signal now. */
+  readonly opens: number;
   /** What AMPM hasn't got yet, the oldest first. */
   readonly waiting: readonly KeptChange[];
   /** What it didn't take while nobody was there to be told, with its words. */

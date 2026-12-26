@@ -33,6 +33,12 @@ export interface StripWords {
 const updates = (count: number, one: string, many: string): string =>
   count === 1 ? `1 update ${one}` : `${count} updates ${many}`;
 
+/** What is safe on a phone that waits for nothing, by how many weddings really open on it. */
+function openWords(opens: number): string {
+  if (opens === 0) return "What’s open stays open.";
+  return opens === 1 ? "Your wedding still opens." : "Your weddings still open.";
+}
+
 /**
  * What the strip over every page says of the signal, of what waits for it (AC-33.1, AC-33.6) and of a sign-in that is
  * about to end (D-415), or null while there is nothing to say.
@@ -52,7 +58,7 @@ export function stripWords(phone: PhoneNow): StripWords | null {
     }
     const kept =
       waiting === 0
-        ? "Your weddings still open."
+        ? openWords(standing.opens)
         : `${updates(waiting, "saved on this phone", "saved on this phone")}.`;
     const since = sinceWords(standing.heardAt, now);
     return { title: `No signal since ${since}. ${kept}`, icon, more: waiting > 0 ? "Look" : null };

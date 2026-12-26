@@ -2,12 +2,14 @@ import { Controller, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
 import {
   errors,
   phoneChangesRequest,
+  type KeptOwnWeddings,
   type KeptWeddings,
   type PhoneChangesAnswer,
   type PhoneChangesRequest,
 } from "@ampm/core";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
+import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import type { Access } from "../../common/request-context.js";
 import { ZodBody } from "../../common/zod.js";
 import {
@@ -38,6 +40,13 @@ export class DayPhoneController {
     @CurrentAccess() access: Access,
   ): Promise<KeptWeddings> {
     return this.kept.list(principal, access);
+  }
+
+  /** The same for a family's own phone (D-417): the service answers for their weddings, and 404s everyone else. */
+  @Get("own-weddings")
+  @RateLimit(CLIENT_READS)
+  ownWeddings(@CurrentPrincipal() principal: Principal): Promise<KeptOwnWeddings> {
+    return this.kept.forFamily(principal);
   }
 
   /**

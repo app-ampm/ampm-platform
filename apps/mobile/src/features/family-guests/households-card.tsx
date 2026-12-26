@@ -16,6 +16,8 @@ import {
 
 import { Panel } from "@/components/panel";
 import { SearchField } from "@/components/search-field";
+import { NeedsSignal } from "@/features/day-phone/needs-signal";
+import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { SIDE_WORDS } from "@/features/guests/guests.format";
 
 import {
@@ -106,6 +108,9 @@ export function HouseholdsCard({ projectId }: { readonly projectId: string }) {
     const found = REPLY_PICKS.find((each) => each.value === value);
     if (found) setPick(found.value);
   }, []);
+  // Who is in each is never kept on a phone (D-417).
+  const isMissing = useIsCutOff() && households.items.length === 0;
+  if (isMissing) return <NeedsSignal>Who is in each household needs a signal.</NeedsSignal>;
   return (
     <Panel title="Households" testID="households-card">
       <SearchField label="Search households" hint="A family or a name" onSearch={setSearch} />

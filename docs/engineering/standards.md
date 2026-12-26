@@ -129,6 +129,8 @@ What is changed without a signal goes through one list (D-413). A hook gives `th
 
 Photos of an incident wait beside the list in a table of their own and go out by themselves after it (D-416): `packages/api-client/src/photo-sender.ts` sends them, `apps/mobile/src/lib/day-store/day-photos.ts` keeps them. The camera leaves its file in the clear, so `take-photo.native.ts` deletes it as soon as it is read.
 
+A family's phone keeps their own wedding in the same file (D-417), only to read: `GET /day-phone/own-weddings` names it, `packages/api-client/src/kept-own-paths.ts` has its addresses, and `pull-own-weddings.ts` reads them ahead. Nothing they do waits on the phone: an answer or "I've paid" is refused at once without a signal, by a button that says so.
+
 Four rules keep that list whole (D-414), and a new kind follows them. The answer to a change is written in the transaction that makes the change: the service that makes it calls `writeDown` of its `FromList` first thing, so a list that comes twice is done once. The list says whose it is (`madeBy`), and AMPM takes it from nobody else. A list that AMPM can't read is sent one change at a time (`day-sender.ts`), so one never holds back the rest. And what could only not be opened is never thrown away: the file goes when it is damaged, or when its owner signs out, which is marked first (`SIGNING_OUT` in `apps/mobile/src/lib/session.ts`) and finished at the next start if the app was closed in the middle.
 
 ### 2.7 Bootstrap plan (the first sprint, with Claude Code)
