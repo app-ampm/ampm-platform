@@ -131,7 +131,7 @@ describe("what it is, and which version", () => {
 describe("the comments on it (AC-09.5)", () => {
   it("are numbered as their pins are, with what was answered under them", async () => {
     await show(STAGE);
-    const lanterns = within(screen.getByTestId(`thread-${LANTERNS.id}`));
+    const lanterns = within(await screen.findByTestId(`thread-${LANTERNS.id}`));
     const mark = { name: "Show comment 1 on the picture" };
     expect(lanterns.getByRole("button", mark)).toBeOnTheScreen();
     expect(lanterns.getByText("They can, by a metre.")).toBeOnTheScreen();
@@ -196,7 +196,7 @@ describe("the comments on it (AC-09.5)", () => {
     const versions = STAGE.versions.map((version) => ({ ...version, canComment: false }));
     await show({ ...STAGE, versions });
     await pictureIsUp("From the lawn");
-    expect(screen.getByTestId(`thread-${LANTERNS.id}`)).toBeOnTheScreen();
+    expect(await screen.findByTestId(`thread-${LANTERNS.id}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("picture-places", { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByTestId(`thread-reply-${LANTERNS.id}`)).toBeNull();
     expect(screen.queryByTestId("design-comment-all")).toBeNull();

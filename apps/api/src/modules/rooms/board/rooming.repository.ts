@@ -2,7 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { uuidv7, type RoomAllocationStatus } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { isoDay } from "../../../db/stored-times.js";
+import type { Prisma, TravelDirection } from "../../../generated/prisma/client.js";
 import type { Answers } from "../../guests/guest-rows.js";
 import { placedGuest } from "../../guests/who-comes.js";
 
@@ -27,7 +28,12 @@ const seen = (answers: Answers) =>
     category: { select: { id: true, name: true, maxOccupancy: true } },
     occupants: {
       where: { deletedAt: null },
-      orderBy: [{ isPrimaryOccupant: "desc" }, { id: "asc" }],
+      // Whose name the room is under, then the others as their household has them.
+      orderBy: [
+        { isPrimaryOccupant: "desc" },
+        { guest: { isGroupPrimary: "desc" } },
+        { guestId: "asc" },
+      ],
       select: {
         guest: { select: placedGuest(answers) },
       },
@@ -64,6 +70,13 @@ export interface RoomPlace {
   readonly number: string | null;
   readonly dates: { readonly from: Date; readonly to: Date };
   readonly isApart: boolean;
+}
+
+/** One way of one guest. */
+export interface Journey {
+  readonly guestId: string;
+  readonly direction: TravelDirection;
+  readonly day: string;
 }
 
 /** Queries on `room_allocations` and who is in them. The caller has shown that it reaches the wedding. */
@@ -206,6 +219,23 @@ export class RoomingRepository {
       where: { projectId, deletedAt: null, guestId: { in: [...guestIds] }, room: ON_BOARD },
       select: { guestId: true, room: { select: { checkInDate: true, checkOutDate: true } } },
     });
+  }
+
+  /** Who comes and who goes home on which day, from this one on. The journeys are the travel module's (D-386). */
+  async journeysFrom(projectId: string, day: Date): Promise<Journey[]> {
+    const rows = await this.prisma.travelSegmentGuest.findMany({
+      where: {
+        projectId,
+        deletedAt: null,
+        segment: { deletedAt: null, status: "planned", travelDate: { gte: day } },
+      },
+      select: { guestId: true, segment: { select: { direction: true, travelDate: true } } },
+    });
+    return rows.map(({ guestId, segment }) => ({
+      guestId,
+      direction: segment.direction,
+      day: isoDay(segment.travelDate),
+    }));
   }
 
   /** How many rooms each of the team gave out, for whoever looks again at a large change (D-327). */

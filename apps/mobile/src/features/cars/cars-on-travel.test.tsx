@@ -216,6 +216,18 @@ describe("the wedding's cars", () => {
     );
   });
 
+  it("lead on to the flight the first was wanted for (D-396)", async () => {
+    const saved = carsFixture({ rides: [] });
+    const api = await show({ cars: { cars: [], rides: [] }, answer: () => ok(saved) });
+    const [first] = await screen.findAllByRole("button", { name: /^Give .+ a car$/ });
+    if (first) await fireEvent.press(first);
+    await fireEvent.changeText(await screen.findByTestId("car-seats"), "12");
+    await fireEvent.press(screen.getByTestId("car-save"));
+    await fireEvent.press(await screen.findByTestId("ride-save"));
+    await waitFor(() => expect(written(api).map(({ path }) => path)).toEqual([CARS, RIDES]));
+    expect(written(api)[1]?.body).toMatchObject({ carId: expect.any(String) });
+  });
+
   it("are changed, and taken off after a question", async () => {
     const api = await show();
     await fireEvent.press(screen.getByTestId(`car-${VAN_1.id}`));

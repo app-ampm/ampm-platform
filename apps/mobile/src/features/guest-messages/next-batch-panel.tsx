@@ -3,6 +3,7 @@ import type { GuestBatch, InvitationListItem, InvitationWords } from "@ampm/core
 import { Button, Callout, ConfirmSheet, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PhoneNeeded, useIsPhoneNeeded } from "@/features/guests/phone-needed";
 import { SideSwitch } from "@/features/invitations/side-switch";
 import { useSide } from "@/features/invitations/use-side";
 import { WordsCard } from "@/features/invitations/words-card";
@@ -58,10 +59,12 @@ function whenWords(sendAt: string): string {
 }
 
 /** What sending it would do, as the server counted it. */
-function WhatItDoes({ form }: FormProps) {
+function WhatItDoes({ form, projectId }: FormProps & { readonly projectId: string }) {
   const { check, refusal, isCounting, isWhole } = form;
+  const isPhoneNeeded = useIsPhoneNeeded(projectId);
   if (!isWhole)
     return <Text tone="muted">Choose the day and the time to see whom it reaches.</Text>;
+  if (isPhoneNeeded) return <PhoneNeeded projectId={projectId} />;
   if (refusal) return <Callout kind="warning" title={refusal} testID="batch-refusal" />;
   if (!check) {
     return isCounting ? <Skeleton className="h-16 w-full" testID="batch-counting" /> : null;
@@ -142,7 +145,7 @@ export function NextBatchPanel({ projectId, invitation, onSent }: NextBatchPanel
         {isError && !data ? (
           <SectionError title="The words" error={error} onRetry={() => void refetch()} />
         ) : null}
-        <WhatItDoes form={form} />
+        <WhatItDoes form={form} projectId={projectId} />
         <SendIt form={form} title={invitation.title} />
       </Stack>
     </Panel>

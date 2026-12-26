@@ -175,7 +175,8 @@ describe("what is changed", () => {
     const sent = expect.objectContaining({ method, ...(body && { body }) });
     expect(seen.request).toHaveBeenCalledWith(`${TRAVEL}${path}`, sent);
     onSettled();
-    expect(seen.again).toEqual([KEY]);
+    // The rooming board says who comes before their room starts.
+    expect(seen.again).toEqual([KEY, [...KEY.slice(0, 3), "rooms"]]);
     // A form opened next must not begin from who travelled before.
     expect(seen.dropped).toEqual([{ queryKey: [...KEY, "homes"], type: "inactive" }]);
   });

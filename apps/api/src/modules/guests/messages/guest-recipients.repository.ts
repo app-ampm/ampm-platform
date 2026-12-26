@@ -51,7 +51,10 @@ export interface MessageStep {
 export class GuestRecipientsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** One page, the newest first: the ids are made in the order of time. */
+  /**
+   * One page: the newest batch first, and within it the homes in the order the batch was made in, by their names. The ids
+   * are made in the order of time.
+   */
   async list(
     projectId: string,
     { batchId, householdId, status, cursor, limit }: GuestMessagesQuery,
@@ -63,14 +66,29 @@ export class GuestRecipientsRepository {
         ...(batchId && { batchId }),
         ...(householdId && { familyGroupId: householdId }),
         ...(status && { status }),
-        ...(cursor && { id: { lt: cursor } }),
+        ...(await this.after(projectId, cursor)),
       },
-      orderBy: { id: "desc" },
+      orderBy: [{ batchId: "desc" }, { id: "asc" }],
       take: limit + 1,
       select: MESSAGE,
     });
     const rows = found.slice(0, limit);
     return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+  }
+
+  /** What comes after the last of a page, also when that one has left the list since: somebody sent it by hand. */
+  private async after(
+    projectId: string,
+    cursor: string | undefined,
+  ): Promise<Prisma.InvitationRecipientWhereInput> {
+    if (cursor === undefined) return {};
+    const last = await this.prisma.invitationRecipient.findFirst({
+      where: { id: cursor, projectId },
+      select: { batchId: true },
+    });
+    if (!last) return { id: { in: [] } };
+    const { batchId } = last;
+    return { OR: [{ batchId: { lt: batchId } }, { batchId, id: { gt: cursor } }] };
   }
 
   find(projectId: string, id: string, tx: Tx = this.prisma): Promise<MessageRow | null> {

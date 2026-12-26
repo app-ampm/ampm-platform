@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
   nightsMeet,
   ROOMS_ON_BOARD_MOST,
   roomStayFaults,
@@ -14,16 +15,20 @@ import { canTransition, hasTransition } from "@ampm/policy";
 
 import { changesOf, isChanged } from "../../../common/changes.js";
 import type { Access } from "../../../common/request-context.js";
+import { storedDay } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import { listReach } from "../../../policy/list-reach.js";
 import { toPolicyPrincipal, type Principal } from "../../../policy/principal.types.js";
 import { fullName } from "../../guests/guest-name.js";
 import { answersInReach } from "../../guests/guest-reach.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
+import { TRAVEL } from "../../travel/travel-keys.js";
 import { ROOM } from "../room-keys.js";
 import { RoomKinds } from "../room-kinds.service.js";
 import { assertBeds, RoomChanges, type BoardWrite } from "./room-changes.service.js";
 import { RoomCover } from "./room-cover.service.js";
-import { RoomingRepository, type RoomRow } from "./rooming.repository.js";
+import { daysWithoutRoom } from "./days-without-room.js";
+import { RoomingRepository, type Journey, type RoomRow } from "./rooming.repository.js";
 import {
   inBoardOrder,
   isSameRoom,
@@ -67,10 +72,11 @@ export class RoomingBoard {
   async read(principal: Principal, access: Access, projectId: string): Promise<WeddingRooming> {
     await this.records.require(principal, access, projectId);
     const answers = answersInReach(principal);
-    const [hotels, held, rows] = await Promise.all([
+    const [hotels, held, rows, journeys] = await Promise.all([
       this.kinds.at(projectId),
       this.cover.held(projectId),
       this.rooms.list(projectId, answers),
+      this.journeysFor(principal, projectId),
     ]);
     const rooms = rows.map((row) => toRoomOnBoard(row, answers !== null));
     return {
@@ -85,7 +91,14 @@ export class RoomingBoard {
         rooms,
         hotels.map(({ id }) => id),
       ),
+      daysWithoutRoom: daysWithoutRoom(rooms, journeys),
     };
+  }
+
+  /** The journeys still to come, for whoever reads them: how guests travel is a right of its own. */
+  private async journeysFor(principal: Principal, projectId: string): Promise<Journey[]> {
+    if (listReach(principal, `${TRAVEL}.read`) === null) return [];
+    return this.rooms.journeysFrom(projectId, storedDay(indiaDay(new Date())));
   }
 
   add(

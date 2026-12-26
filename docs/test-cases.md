@@ -1647,8 +1647,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 3, automated.
 - **Principal.** RG (a). The family sends the file and the team brings it in: the list is the RSVP team's (Q7).
 - **Steps.** Upload 412 guests in 168 households with functions and dietary columns. Match the columns, look at what the file would add, then add them. Then a file with somebody of the list, and with somebody twice.
-- **Expected.** Nothing is on the list before the last step. Households and guests created with `source` import; attendance rows created as no_response for invited functions. Somebody with the mobile, the email, or the name and household of another is flagged and left out unless the team ticks them, and never merged. A cell that cannot be read is named and can be put right there; without that the guest is added without it, and a row without a name is left out. The same file is added once, by whoever read it, within 24 hours.
-- **References.** TW-58; Q7; D-360. Automated in `apps/api/test/guest-import.e2e-spec.ts` and the app's `guest-import-screen.test.tsx`.
+- **Expected.** Nothing is on the list before the last step. Households and guests created with `source` import; attendance rows created as no_response for invited functions. Somebody with the mobile, the email, or the name and household of another is flagged and left out unless the team ticks them, and never merged. A cell that cannot be read is named and can be put right there; without that the guest is added without it, and a row without a name is left out. Where a household is blank below one that is not, the file is not added before somebody says whether that person belongs with the row above or comes on their own. The same file is added once, by whoever read it, within 24 hours.
+- **References.** TW-58; Q7; D-360, D-396. Automated in `apps/api/test/guest-import.e2e-spec.ts`, `apps/api/src/modules/guests/import/import-blank-households.spec.ts` and the app's `guest-import-screen.test.tsx`.
 
 #### AC-35.3 Guest import by the RSVP team
 - **Type and priority.** API integration, P1, Phase 3, automated.

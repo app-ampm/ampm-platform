@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { RoomDrops } from "../src/modules/rooms/board/room-drops.service.js";
 import { NOBODY } from "./functions-suite.js";
-import { startRooming, type RoomingSuite } from "./rooming-suite.js";
+import { NIGHTS, startRooming, type RoomingSuite } from "./rooming-suite.js";
 import { YEAR } from "./weddings-suite.js";
 
 const PM = "local:pm";
@@ -51,6 +51,17 @@ describe("People in rooms (e2e)", () => {
     const [forHotels] = (await rooming.read(wedding.id, HT)).rooms;
     expect(forHotels?.people.map(({ standing }) => standing)).toEqual([null, null]);
     expect((await rooming.board(HT, "get", wedding.id, "/waiting")).status).toBe(403);
+  });
+
+  it("are named after the one it is booked under as their household has them", async () => {
+    const wedding = await rooming.hosted("In order");
+    const names = ["Rohan", "Meera", "Anil", "Tara"];
+    const { guestIds } = await rooming.coming(wedding, "Sethi family", names);
+    const [room = ""] = await roomIds(wedding.id, ["212"], { extraBeds: 2 });
+    const [rohan, meera, anil, tara] = guestIds as [string, string, string, string];
+    const res = await put(wedding.id, room, [anil, tara, meera, rohan]);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(namesIn(res.body.data.rooms[0])).toEqual(["Anil", "Rohan", "Meera", "Tara"]);
   });
 
   it("are no more than the beds, where a baby takes none", async () => {
@@ -112,6 +123,29 @@ describe("People in rooms (e2e)", () => {
     await put(wedding.id, room, guestIds);
     const keep = await rooming.board(rsvp, "patch", wedding.id, `/${room}`, { keptFor: "Dev" });
     expect(keep.body.error.details[0].path).toBe("keptFor");
+  });
+
+  it("who come before their room starts are named, to whoever reads how they travel (D-396)", async () => {
+    const wedding = await rooming.hosted("Early");
+    const { id } = wedding;
+    const { id: householdId, guestIds } = await rooming.coming(wedding, "Rao", ["Vikram", "Nisha"]);
+    const [roomId = ""] = await roomIds(id, ["211"]);
+    expect((await put(id, roomId, guestIds)).status).toBe(200);
+    const day = `${YEAR}-11-18`;
+    const told = await rooming.on(rsvp, "post", id, "/travel", {
+      ...{ householdId, guestIds: guestIds.slice(0, 1), direction: "arrival", mode: "road" },
+      ...{ number: null, from: null, to: null, date: day, time: null, needsPickup: false },
+      notes: null,
+    });
+    expect(told.status, JSON.stringify(told.body)).toBe(201);
+    const early = { roomId, guestId: guestIds[0], end: "comes_before", day };
+    expect((await rooming.read(id)).daysWithoutRoom).toEqual([early]);
+    expect((await rooming.read(id, HT)).daysWithoutRoom).toEqual([]);
+
+    expect((await rooming.hold(id, { checkIn: day, checkOut: NIGHTS.checkIn })).status).toBe(201);
+    const longer = await rooming.board(rsvp, "patch", id, `/${roomId}`, { checkIn: day });
+    expect(longer.status, JSON.stringify(longer.body)).toBe(200);
+    expect((await rooming.read(id)).daysWithoutRoom).toEqual([]);
   });
 
   it("who come and have no room are listed by home, until they have one or need none", async () => {

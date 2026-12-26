@@ -1,5 +1,5 @@
-import { Children, isValidElement, type ReactNode } from "react";
-import { View, type ViewProps } from "react-native";
+import { Children, isValidElement, useState, type ReactNode } from "react";
+import { View, type LayoutChangeEvent, type ViewProps } from "react-native";
 
 import { useBreakpoint } from "../../hooks/use-breakpoint";
 import { useIsClient } from "../../hooks/use-is-client";
@@ -21,8 +21,16 @@ export interface GridProps extends Omit<ViewProps, "children"> {
   readonly columns?: GridColumns | undefined;
   /** Between the cells, across and down (default 4.5: the mocks' 18). */
   readonly gap?: Gap | undefined;
+  /**
+   * The least a cell reads well at, in points. The columns follow the window, and beside a menu the page is narrower
+   * than that: where so many cells do not fit it, the grid takes half as many.
+   */
+  readonly narrowest?: number | undefined;
   readonly className?: string;
 }
+
+/** Points in one step of the gap scale. */
+const STEP = 4;
 
 function useColumnCount(columns: GridColumns | undefined): number {
   const isClient = useIsClient();
@@ -33,6 +41,25 @@ function useColumnCount(columns: GridColumns | undefined): number {
   if (!atLeast("lg")) return Math.max(1, md);
   const lg = columns?.lg ?? 3;
   return Math.max(1, atLeast("xl") ? (columns?.xl ?? lg) : lg);
+}
+
+interface Fit {
+  readonly narrowest: number | undefined;
+  readonly gap: Gap;
+}
+
+/** `count` columns, or half and half again while they are narrower than they may be. The measure is the grid's own. */
+function useFittingCount(count: number, { narrowest, gap }: Fit) {
+  const [room, setRoom] = useState<number>();
+  if (narrowest === undefined) return { count, measure: undefined };
+  const measure = {
+    onLayout: ({ nativeEvent }: LayoutChangeEvent) => setRoom(nativeEvent.layout.width),
+  };
+  if (room === undefined) return { count, measure };
+  const widthOf = (cells: number): number => (room - (cells - 1) * gap * STEP) / cells;
+  let fitting = count;
+  while (fitting > 1 && widthOf(fitting) < narrowest) fitting = Math.ceil(fitting / 2);
+  return { count: fitting, measure };
 }
 
 /** The children in rows of `count`; the last row is padded so every cell keeps the same width. */
@@ -54,11 +81,11 @@ function rowsOf(cells: readonly ReactNode[], count: number): (ReactNode | null)[
  *     {photos.map((photo) => <MediaTile key={photo.id} photo={photo} />)}
  *   </Grid>
  */
-export function Grid({ children, columns, gap = 4.5, className, ...rest }: GridProps) {
-  const count = useColumnCount(columns);
+export function Grid({ children, columns, gap = 4.5, narrowest, className, ...rest }: GridProps) {
+  const { count, measure } = useFittingCount(useColumnCount(columns), { narrowest, gap });
   const cells = Children.toArray(children);
   return (
-    <View className={cn("flex-col", gapClass[gap], className)} {...rest}>
+    <View className={cn("flex-col", gapClass[gap], className)} {...rest} {...measure}>
       {rowsOf(cells, count).map((row, rowIndex) => (
         <View key={rowIndex} className={cn("flex-row items-stretch", gapClass[gap])}>
           {row.map((cell, cellIndex) => (

@@ -213,6 +213,26 @@ describe("Grid", () => {
     expect(screen.getByTestId("same").children).toHaveLength(2);
   });
 
+  it("takes half as many where the page itself has no room for them, as beside a menu", async () => {
+    mockWindow.width = 1280;
+    await renderWithProviders(
+      <Grid columns={{ lg: 4 }} narrowest={240} testID="cards">
+        {["Haldi", "Sangeet", "Wedding", "Reception"].map((name) => (
+          <Text key={name}>{name}</Text>
+        ))}
+      </Grid>,
+    );
+    const takes = async (width: number) => {
+      await fireEvent(screen.getByTestId("cards"), "layout", {
+        nativeEvent: { layout: { width } },
+      });
+      return screen.getByTestId("cards").children.length;
+    };
+    expect(await takes(1100)).toBe(1);
+    expect(await takes(900)).toBe(2);
+    expect(await takes(400)).toBe(4);
+  });
+
   it("is one column on a phone", async () => {
     mockWindow.width = 390;
     await renderWithProviders(

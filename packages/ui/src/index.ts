@@ -19,7 +19,7 @@ export { isHiddenFromVoiceOver } from "./lib/accessibility-hidden";
 export type { VoiceOverHiding } from "./lib/accessibility-hidden";
 export type { VariantProps } from "./lib/variants";
 export { AnimatedView } from "./lib/animated-view";
-export { pickFile } from "./lib/pick-file";
+export { CAN_PICK_FILES, pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
 export { archPath, garland } from "./lib/shapes";

@@ -1,5 +1,5 @@
 import { GUEST_IMPORT_EXAMPLE, GUEST_IMPORT_MAX_ROWS } from "@ampm/core";
-import { Button, Callout, Row, Stack, Text } from "@ampm/ui";
+import { Button, Callout, CAN_PICK_FILES, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { useCsvDownload } from "@/features/hotels-admin/use-csv-download";
@@ -63,7 +63,13 @@ export function ImportFilePanel({ form }: PartProps) {
             {refusal}
           </Callout>
         ) : null}
-        <FileButtons form={form} />
+        {CAN_PICK_FILES ? (
+          <FileButtons form={form} />
+        ) : (
+          <Text weight="extrabold" testID="guest-import-elsewhere">
+            To choose the file, open AMPM in a browser.
+          </Text>
+        )}
         <Text tone="muted" className="text-md">
           We never take Aadhaar or another identity number. A column of them is left out as the file
           is read.

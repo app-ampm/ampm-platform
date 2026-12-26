@@ -15,12 +15,14 @@ import {
 } from "../guest-messages/guest-messages.test-utils";
 import {
   failure,
+  GUEST_SETTINGS,
   guestsMe,
   ok,
   OTHER_WEDDING_ID,
   renderWithApi,
   TODAY,
   TWO_WEDDINGS,
+  WEDDING,
   WEDDING_ID,
   weddingSummaryFixture,
   type WeddingsApi,
@@ -112,6 +114,14 @@ describe("the links guests answer from (TW-54, D-373)", () => {
     await press("shared-make-wedding");
     expect(await screen.findByText("The link is ready")).toBeOnTheScreen();
     expect(wrote(api)).toEqual([["POST", LINKS, { scope: "wedding" }]]);
+  });
+
+  it("says that guests have nobody to ring, before a link is made for them", async () => {
+    const settings = { ...GUEST_SETTINGS, rsvpPhone: null };
+    await open(linksApi(onIt("RG"), { [`${WEDDING}/guest-settings`]: () => ok(settings) }));
+    expect(await screen.findByTestId("phone-needed")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("Write the phone"));
+    expect(await screen.findByTestId("asking-phone")).toBeOnTheScreen();
   });
 
   it("shows a link to copy, and stops it once it is said twice", async () => {

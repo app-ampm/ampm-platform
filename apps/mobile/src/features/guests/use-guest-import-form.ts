@@ -15,7 +15,13 @@ import { uploadRefusalMessage } from "@/features/hotels-admin/document-upload.fo
 import { useFieldFocus } from "@/features/hotels-admin/use-field-focus";
 import type { useBlockedSaveToast } from "@/features/hotels-admin/use-sheet-form";
 
-import { draftOfImport, hasQuestions, planOf, type ImportDraft } from "./guest-import-form";
+import {
+  asksOfBlanks,
+  draftOfImport,
+  hasQuestions,
+  planOf,
+  type ImportDraft,
+} from "./guest-import-form";
 import type { ImportStep } from "./guest-import.format";
 
 const ACCEPT = `${contentKindAccept(["xlsx"])},text/csv,.csv`;
@@ -77,16 +83,27 @@ function useAdding(projectId: string) {
 }
 
 /** What the columns' step needs before the next one, in the order it asks. */
-const NEEDED = { names: "The guests’ names", side: "Whose guests they are" } as const;
-const ORDER = ["names", "side"] as const;
+const NEEDED = {
+  names: "The guests’ names",
+  blanks: "Where no household is written",
+  side: "Whose guests they are",
+} as const;
+const ORDER = ["names", "blanks", "side"] as const;
+type Missing = Readonly<Record<keyof typeof NEEDED, string | undefined>>;
+const NOTHING_MISSING: Missing = { names: undefined, blanks: undefined, side: undefined };
 
-const missingOf = (hasNames: boolean, hasSide: boolean) => ({
+const missingOf = (
+  hasNames: boolean,
+  draft: ImportDraft | null,
+  checked: GuestImportCheck | undefined,
+): Missing => ({
   names: hasNames ? undefined : "Say which column has the guests’ names",
-  side: hasSide ? undefined : "Choose whose guests they are",
+  blanks: draft && checked && asksOfBlanks(draft, checked) ? "Choose where they belong" : undefined,
+  side: draft?.side ? undefined : "Choose whose guests they are",
 });
 
 /** Which step stands open, and how the way on and back run past a step with nothing in it. */
-function useSteps(checked: GuestImportCheck | undefined, missing: ReturnType<typeof missingOf>) {
+function useSteps(checked: GuestImportCheck | undefined, missing: Missing) {
   const [step, setStep] = useState<ImportStep>("file");
   const [showErrors, setShowErrors] = useState(false);
   const { fieldRef, focusField } = useFieldFocus<keyof typeof NEEDED>();
@@ -107,7 +124,7 @@ function useSteps(checked: GuestImportCheck | undefined, missing: ReturnType<typ
     if (step === "match") setStep("file");
     else setStep(step === "add" && asks ? "fix" : "match");
   };
-  const errors = showErrors ? missing : missingOf(true, true);
+  const errors = showErrors ? missing : NOTHING_MISSING;
   return { step, setStep, setShowErrors, errors, fieldRef, next, previous };
 }
 
@@ -121,7 +138,7 @@ export function useGuestImportForm(projectId: string) {
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [opened, setOpened] = useState<OpenedFile | null>(null);
   const { plan, check, checked } = useChecked(projectId, opened, draft);
-  const missing = missingOf(plan !== null, Boolean(draft?.side));
+  const missing = missingOf(plan !== null, draft, checked);
   const { setStep, setShowErrors, ...steps } = useSteps(checked, missing);
   const { result, setResult, add, isAdding } = useAdding(projectId);
   const source = useFile(projectId, (next) => {

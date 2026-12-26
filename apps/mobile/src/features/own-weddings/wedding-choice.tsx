@@ -11,12 +11,7 @@ export interface WeddingChoiceProps {
 export function WeddingChoice({ weddings, chosenId, onChoose }: WeddingChoiceProps) {
   if (weddings.length < 2) return null;
   return (
-    <ScrollRow
-      bleeds
-      className="md:mx-0"
-      accessibilityLabel="Your weddings"
-      testID="wedding-choice"
-    >
+    <ScrollRow bleeds accessibilityLabel="Your weddings" testID="wedding-choice">
       {weddings.map(({ id, name }) => (
         <FilterChip
           key={id}

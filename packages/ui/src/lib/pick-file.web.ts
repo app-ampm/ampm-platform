@@ -2,6 +2,8 @@ import type { PickedFile } from "./pick-file";
 
 export type { PickedFile } from "./pick-file";
 
+export const CAN_PICK_FILES: boolean = true;
+
 /**
  * Pick one file on the web through a hidden file input (the staff workspace is the Expo web export),
  * constrained to `accept`. Resolves with the chosen file, or null if none was picked. The input is

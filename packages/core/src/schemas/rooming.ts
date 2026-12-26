@@ -100,6 +100,22 @@ export const heldRooms = z
   })
   .strict();
 
+/**
+ * A day somebody is at the wedding while their rooms are not theirs: they come before the first night, or go home after
+ * the last (D-396). Some sleep elsewhere first, so the team is told, and nothing is stopped by it.
+ */
+export const dayWithoutRoom = z
+  .object({
+    /** The first of their rooms, or the last. */
+    roomId: uuid,
+    guestId: uuid,
+    end: z.enum(["comes_before", "leaves_after"]),
+    /** When they come, or go home. */
+    day: z.iso.date(),
+  })
+  .strict();
+export type DayWithoutRoom = z.infer<typeof dayWithoutRoom>;
+
 export const weddingRooming = z
   .object({
     /** The wedding's hotels, the main one first, with the kinds of room each has. */
@@ -107,6 +123,8 @@ export const weddingRooming = z
     held: z.array(heldRooms),
     /** By hotel, wing, floor and number. Rooms that were taken off are not among them. */
     rooms: z.array(roomOnBoard),
+    /** From today on, the earliest first; none for a reader who may not see how guests travel. */
+    daysWithoutRoom: z.array(dayWithoutRoom),
   })
   .strict();
 export type WeddingRooming = z.infer<typeof weddingRooming>;

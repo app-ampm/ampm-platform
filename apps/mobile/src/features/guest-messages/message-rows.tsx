@@ -27,13 +27,16 @@ interface MessageRowProps {
   /** Undefined where a press would lead nowhere new. */
   readonly press: PressTarget | undefined;
   readonly now: Date;
+  /** Where it is, under the words: beside them it cuts the invitation's name short in a household's side column. */
+  readonly isNarrow: boolean;
 }
 
 const ROW = "flex-row items-center gap-3.5 rounded-2xl px-3 py-3";
 
-function MessageRow({ title, message, press, now }: MessageRowProps) {
+function MessageRow({ title, message, press, now, isNarrow }: MessageRowProps) {
   const line = messageLine(message, now);
   const chip = messageChip(message);
+  const mark = <StatusChip {...chip} size="sm" />;
   const words = (
     <>
       <View className="min-w-0 flex-1 gap-0.5">
@@ -43,8 +46,9 @@ function MessageRow({ title, message, press, now }: MessageRowProps) {
         <Text tone="muted" className="text-md">
           {line}
         </Text>
+        {isNarrow ? <View className="self-start pt-1">{mark}</View> : null}
       </View>
-      <StatusChip {...chip} size="sm" />
+      {isNarrow ? null : mark}
     </>
   );
   if (!press) return <View className={ROW}>{words}</View>;
@@ -97,6 +101,7 @@ export function MessageRows({ projectId, messages, by = "household" }: MessageRo
             message={message}
             press={pressOf(message)}
             now={now}
+            isNarrow={isOfHousehold}
           />
         ))}
       </RowList>

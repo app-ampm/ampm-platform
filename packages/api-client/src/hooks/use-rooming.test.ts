@@ -73,7 +73,12 @@ function useOptionsOf<Options>(useHook: () => unknown): Options {
 
 const room = (id: string, extra: Partial<RoomOnBoard> = {}): RoomOnBoard =>
   ({ id, status: "proposed", people: [], number: null, ...extra }) as unknown as RoomOnBoard;
-const board = (rooms: RoomOnBoard[]): WeddingRooming => ({ hotels: [], held: [], rooms });
+const board = (rooms: RoomOnBoard[]): WeddingRooming => ({
+  hotels: [],
+  held: [],
+  rooms,
+  daysWithoutRoom: [],
+});
 
 afterEach(() => {
   seen.again = [];

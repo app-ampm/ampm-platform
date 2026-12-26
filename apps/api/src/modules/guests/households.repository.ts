@@ -3,6 +3,7 @@ import type { GuestCreateRequest } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { momentsApart } from "./moments-apart.js";
 import { wholeHousehold, type Answers, type HouseholdRow } from "./guest-rows.js";
 
 type Tx = Prisma.TransactionClient;
@@ -59,20 +60,16 @@ export class HouseholdsRepository {
   ): Promise<{ readonly id: string; readonly guestIds: string[] }> {
     const by = { projectId, source: "ampm_entry", createdBy: actorId } as const;
     const { id } = await tx.familyGroup.create({ data: { ...data, ...by }, select: { id: true } });
-    const now = Date.now();
-    const rows = await tx.guest.createManyAndReturn({
-      // A moment apart, so they are read back in the order they were typed.
-      data: guests.map(({ functionIds: _askedTo, ...guest }, index) => ({
-        ...guest,
-        ...by,
-        familyGroupId: id,
-        isGroupPrimary: index === 0,
-        createdAt: new Date(now + index),
-      })),
-      select: { id: true, createdAt: true },
-    });
-    rows.sort((one, other) => one.createdAt.getTime() - other.createdAt.getTime());
-    return { id, guestIds: rows.map((row) => row.id) };
+    const next = momentsApart();
+    const people = guests.map(({ functionIds: _askedTo, ...guest }, index) => ({
+      ...guest,
+      ...by,
+      ...next(),
+      familyGroupId: id,
+      isGroupPrimary: index === 0,
+    }));
+    await tx.guest.createMany({ data: people });
+    return { id, guestIds: people.map((person) => person.id) };
   }
 
   async update(id: string, patch: Partial<HouseholdData>, actorId: string, tx: Tx): Promise<void> {

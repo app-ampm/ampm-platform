@@ -8,12 +8,21 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { GuestListItem, HouseholdOptions } from "@ampm/core";
-import { EmptyState, LoadMore, QueryErrorState, Screen, Stack, useLayoutAt } from "@ampm/ui";
+import {
+  CAN_PICK_FILES,
+  EmptyState,
+  LoadMore,
+  QueryErrorState,
+  Screen,
+  Stack,
+  useLayoutAt,
+} from "@ampm/ui";
 
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { guestImportHref } from "./guest-import.format";
 import { guestFilterCount, guestsMatchingOf, NO_GUEST_FILTERS } from "./guest-filters";
 import { GuestsHeader } from "./guests-header";
 import { GuestsRows } from "./guests-rows";
@@ -31,40 +40,46 @@ interface BodyProps {
   readonly options: HouseholdOptions | undefined;
 }
 
-/** Nothing to list: nobody matches, or nobody on the list yet, with the way to the first. */
-function GuestsEmpty({ state }: Pick<BodyProps, "state">) {
+/** Nobody on the list yet, with the ways to the first: the family's file where one can be picked, or a household. */
+function NobodyYet({ projectId }: { readonly projectId: string | null }) {
   const link = usePageLink();
   const { canCreate } = useGuestPermissions();
-  const hasFilters = guestFilterCount(state.filters) > 0;
-  if (state.search !== "" || state.side !== null || hasFilters) {
-    return (
-      <EmptyState
-        reason="noMatch"
-        title="No guests match"
-        description="Try part of a name or a mobile number, or fewer filters."
-        action={
-          hasFilters
-            ? { label: "Clear filters", onPress: () => state.setFilters(NO_GUEST_FILTERS) }
-            : undefined
-        }
-        testID="guests-none-match"
-      />
-    );
-  }
-  const add = { label: "Add a household", variant: "primary" } as const;
+  const bringIn = { label: "Import guests", ...link(guestImportHref(projectId)) };
+  const add = { label: "Add a household", ...link(newHouseholdHref(projectId)) };
+  const [first, second] = CAN_PICK_FILES ? [bringIn, add] : [add];
   return (
     <EmptyState
       icon="users"
       title="Nobody on the list yet"
       description={
         canCreate
-          ? "Add the first household: the people who are invited, and answer, together."
+          ? "Add the first household: the people who are invited, and answer, together. A family’s file brings in many at once."
           : "Guests show here once the RSVP team adds them."
       }
-      action={
-        canCreate ? { ...add, ...link(newHouseholdHref(state.projectId ?? null)) } : undefined
-      }
+      action={canCreate ? { ...first, variant: "primary" } : undefined}
+      secondaryAction={canCreate ? second : undefined}
       testID="guests-none-yet"
+    />
+  );
+}
+
+/** Nothing to list: nobody matches, or nobody on the list yet. */
+function GuestsEmpty({ state }: Pick<BodyProps, "state">) {
+  const hasFilters = guestFilterCount(state.filters) > 0;
+  if (state.search === "" && state.side === null && !hasFilters) {
+    return <NobodyYet projectId={state.projectId ?? null} />;
+  }
+  return (
+    <EmptyState
+      reason="noMatch"
+      title="No guests match"
+      description="Try part of a name or a mobile number, or fewer filters."
+      action={
+        hasFilters
+          ? { label: "Clear filters", onPress: () => state.setFilters(NO_GUEST_FILTERS) }
+          : undefined
+      }
+      testID="guests-none-match"
     />
   );
 }

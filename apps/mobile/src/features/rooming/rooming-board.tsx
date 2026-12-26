@@ -13,6 +13,7 @@ import { Halves } from "@/features/guests/halves";
 import { weddingRoomsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { guestsWithoutRoom } from "./days-without-room";
 import { RoomFloors } from "./room-floors";
 import { roomsFor } from "./room-groups";
 import { RoomlessPanel } from "./roomless-panel";
@@ -20,6 +21,7 @@ import { roomFault, roomName } from "./rooming.format";
 import type { RoomingSheet } from "./rooming-sheets";
 import { useRoomChanges } from "./use-room-changes";
 import type { RoomingPermissions } from "./use-rooming-permissions";
+import { WithoutRoomNote } from "./without-room-note";
 
 export interface RoomingBoardProps {
   readonly projectId: string;
@@ -156,7 +158,13 @@ export function RoomingBoard(props: RoomingBoardProps) {
   return (
     <Stack gap={4.5}>
       {rights.canChange ? (
-        <LookAgain rooms={board.rooms} onFix={(roomId) => onOpen({ sheet: "room", roomId })} />
+        <>
+          <LookAgain rooms={board.rooms} onFix={(roomId) => onOpen({ sheet: "room", roomId })} />
+          <WithoutRoomNote
+            groups={guestsWithoutRoom(board)}
+            onOpen={() => onOpen({ sheet: "without-room" })}
+          />
+        </>
       ) : null}
       <Halves
         halves={[

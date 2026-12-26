@@ -3,7 +3,6 @@ import {
   errors,
   GUEST_IMPORT_TTL_HOURS,
   guestImportColumnKind,
-  uuidv7,
   type GuestImportResult,
 } from "@ampm/core";
 import { z } from "zod";
@@ -11,6 +10,7 @@ import { z } from "zod";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { fullName } from "../guest-name.js";
+import { momentsApart } from "../moments-apart.js";
 import type { FileTable } from "./import-file.js";
 import type { ImportHousehold, KnownGuest } from "./import-plan.js";
 
@@ -135,13 +135,8 @@ export class GuestImportRepository {
     tx: Tx,
   ): Promise<AddedHousehold[]> {
     const by = { projectId, source: "import", createdBy: actorId } as const;
-    const now = Date.now();
-    let place = 0;
-    // A moment apart, so the list and each household read in the order of the file.
-    const next = () => {
-      const at = now + place++;
-      return { id: uuidv7(at), createdAt: new Date(at) };
-    };
+    // The list and each household read in the order of the file.
+    const next = momentsApart();
     const added = households.map(({ guests, ...household }) => {
       const group = { ...household, ...by, ...next() };
       const people = guests.map(({ functionIds: _askedTo, ...guest }, index) => ({

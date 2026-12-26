@@ -1,5 +1,6 @@
 import { Text } from "react-native";
 
+import type * as UiModule from "@ampm/ui";
 import { pickFile } from "@ampm/ui";
 
 import type { Route } from "../../test/api";
@@ -29,7 +30,12 @@ import {
   type WeddingsApi,
 } from "./guests.test-utils";
 
-jest.mock("@ampm/ui", () => ({ ...jest.requireActual("@ampm/ui"), pickFile: jest.fn() }));
+jest.mock("@ampm/ui", () => ({
+  ...jest.requireActual("@ampm/ui"),
+  pickFile: jest.fn(),
+  CAN_PICK_FILES: true,
+}));
+const ui = jest.requireMock<typeof UiModule>("@ampm/ui");
 
 const PAGES = {
   "guests/index": () => <Text>The guests</Text>,
@@ -64,6 +70,7 @@ const plansSent = (of: WeddingsApi) =>
 
 beforeEach(() => {
   setToday(TODAY);
+  jest.replaceProperty(ui, "CAN_PICK_FILES", true);
   jest.mocked(pickFile).mockReset().mockResolvedValue(PICKED);
 });
 
@@ -100,6 +107,27 @@ describe("bringing in a family's file (TW-58, D-360)", () => {
     expect(plansSent(of).at(-1)).toEqual(last?.body);
     await press("guest-import-open-list");
     await waitFor(() => expect(app.getPathname()).toBe("/guests"));
+  });
+
+  it("asks where people without a household belong, before it goes on", async () => {
+    const of = api({ [CHECK]: () => ok(checkFixture({ blankHouseholds: 44 })) });
+    await open(of);
+    await press("guest-import-choose");
+    expect(await screen.findByText("44 people have no household written")).toBeOnTheScreen();
+    await choose("guest-import-side", "bride");
+    await next("Next, add them");
+    expect((await screen.findAllByText(/Choose where they belong/)).length).toBeGreaterThan(0);
+    await choose("guest-import-blanks", "above");
+    await next("Next, add them");
+    expect(await screen.findByTestId("guest-import-summary")).toBeOnTheScreen();
+    expect(plansSent(of).at(-1)).toMatchObject({ blankHousehold: "above" });
+  });
+
+  it("asks nothing of a file that says every household, or none", async () => {
+    await open(api());
+    await press("guest-import-choose");
+    expect(await screen.findByText("62 households")).toBeOnTheScreen();
+    expect(screen.queryByTestId("guest-import-blanks")).toBeNull();
   });
 
   it("AC-35.4: has nothing to choose for Aadhaar, and takes allergies only once somebody says so", async () => {
@@ -226,10 +254,12 @@ describe("when it does not go through", () => {
   });
 
   it("tells a phone app where files are added", async () => {
-    jest.mocked(pickFile).mockResolvedValue(null);
+    jest.replaceProperty(ui, "CAN_PICK_FILES", false);
     await open(api());
-    await press("guest-import-choose");
-    expect(await screen.findByText("Add files from the website")).toBeOnTheScreen();
+    expect(await screen.findByTestId("guest-import-elsewhere")).toHaveTextContent(
+      "To choose the file, open AMPM in a browser.",
+    );
+    expect(screen.queryByTestId("guest-import-choose")).toBeNull();
   });
 });
 

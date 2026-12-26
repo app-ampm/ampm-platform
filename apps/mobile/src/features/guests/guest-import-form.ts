@@ -1,4 +1,5 @@
 import type {
+  GuestImportBlankHousehold,
   GuestImportCheck,
   GuestImportColumn,
   GuestImportField,
@@ -24,6 +25,8 @@ export interface ImportDraft {
   readonly choices: Readonly<Record<number, ColumnChoice>>;
   readonly side: GuestSide | null;
   readonly tier: string;
+  /** Where whoever has a blank household goes; null until somebody says, which only a file with such rows asks. */
+  readonly blankHousehold: GuestImportBlankHousehold | null;
   /** What everybody in the file is asked to. */
   readonly functionIds: readonly string[];
   readonly fixes: readonly ImportFix[];
@@ -45,6 +48,7 @@ export const draftOfImport = (
   choices: Object.fromEntries(columns.map((column) => [column.index, choiceOf(column)])),
   side: before?.side ?? null,
   tier: before?.tier ?? NONE,
+  blankHousehold: null,
   functionIds: before?.functionIds ?? [],
   fixes: [],
   addAnyway: [],
@@ -105,14 +109,21 @@ export function planOf(draft: ImportDraft): GuestImportPlanInput | null {
     columns,
     side: draft.side ?? "both",
     tier: draft.tier === NONE ? null : draft.tier,
+    blankHousehold: draft.blankHousehold ?? "own",
     functionIds: [...draft.functionIds],
     fixes: [...draft.fixes],
-    addAnyway: draft.addAnyway.toSorted((one, other) => one - other),
+    addAnyway: [...draft.addAnyway].sort((one, other) => one - other),
   };
 }
 
 export const isMatched = ({ choices }: ImportDraft, field: ColumnChoice): boolean =>
   Object.values(choices).includes(field);
+
+/** Whether the file leaves households blank, and nobody has said yet what that means. */
+export const asksOfBlanks = (
+  { blankHousehold }: ImportDraft,
+  { blankHouseholds }: Pick<GuestImportCheck, "blankHouseholds">,
+): boolean => blankHouseholds > 0 && blankHousehold === null;
 
 export const hasQuestions = ({ problemCount, lookalikes }: GuestImportCheck): boolean =>
   problemCount > 0 || lookalikes.length > 0;

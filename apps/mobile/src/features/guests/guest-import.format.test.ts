@@ -56,6 +56,20 @@ describe("what the file looks like", () => {
     expect(households?.detail).toMatch(/each guest is on their own/);
   });
 
+  it("counts no households until it is said where people without one belong", () => {
+    const check = checkFixture({ blankHouseholds: 44 });
+    const households = (of: typeof draft) =>
+      lookLines(file, check, of).find(({ key }) => key === "households");
+    expect(households(draft)).toMatchObject({
+      isSettled: false,
+      title: "44 people have no household written",
+    });
+    expect(households({ ...draft, blankHousehold: "above" })).toMatchObject({
+      isSettled: true,
+      title: "62 households",
+    });
+  });
+
   it("counts no households or mobiles while everybody is held back", () => {
     const none = checkFixture({ guests: 0, households: 0, withPhone: 0, largest: null });
     expect(titles(file, { ...none, householdsNamedAlike: 1 }, draft)).toEqual([

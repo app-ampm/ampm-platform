@@ -130,7 +130,7 @@ describe("The links a team hands out (e2e)", () => {
       const bare = await rsvp.guestWedding("No number");
       const res = await rsvp.on(team(), "post", bare, "/guest-links", { scope: "wedding" });
       expect(res.status).toBe(409);
-      expect(res.body.error.message).toContain("RSVP team’s phone number");
+      expect(res.body.error.message).toContain("phone guests can ring");
     });
 
     it("opens no later than the wedding, and refuses a day that is over", async () => {
