@@ -257,6 +257,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         permission: "rooms.room_allocations_occupants.read",
       },
       { label: "Travel", href: "/guests/travel", permission: "rooms.travel_segments.read" },
+      { label: "Arrivals", href: "/guests/arrivals", permission: "rooms.travel_segments.read" },
       {
         label: "Guest help",
         href: "/guests/help",

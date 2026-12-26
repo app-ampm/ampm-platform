@@ -1,6 +1,11 @@
 import {
+  addDays,
+  arrivalCounts,
+  expectedAt,
   hasLeft,
   journeyWithCity,
+  lateWords,
+  shortDayOfWeek,
   stillTravelling,
   type Journey,
   type Traveller,
@@ -8,6 +13,7 @@ import {
   type Trip,
   type WeddingTravel,
 } from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { guestsWords, householdsWords, peopleWords } from "@/features/guests/guests.format";
@@ -59,6 +65,59 @@ export function leftWords({ journeys }: Pick<Trip, "journeys">): string | null {
   return left.length === 1 ? `${left[0]?.name} is not coming` : `${left.length} are not coming`;
 }
 
+/** A word beside a flight or a household: how late it is, or that they are here. */
+export interface JourneyWord {
+  readonly key: "late" | "here";
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
+/** How late those on it are who are not here yet; null while it is on time as far as anybody knows. */
+const lateOf = (journeys: readonly Journey[]): number | null =>
+  journeys.find(({ arrivedAt, lateBy }) => arrivedAt === null && lateBy !== null)?.lateBy ?? null;
+
+/**
+ * What is new of a flight, a train or a drive on its day (D-390): "40 min late", and who of it is here, "Here" or
+ * "3 of 7 here". Nothing while all is as it was planned.
+ */
+export function newsOf(journeys: readonly Journey[]): readonly JourneyWord[] {
+  const late = lateOf(journeys);
+  const { here } = arrivalCounts(journeys);
+  const count = countOf(journeys);
+  const isAll = here === count;
+  return [
+    ...(late === null
+      ? []
+      : [{ key: "late", label: lateWords(late), tone: late > 0 ? "danger" : "info" } as const]),
+    ...(here === 0
+      ? []
+      : [
+          {
+            key: "here",
+            label: isAll ? "Here" : `${here} of ${count} here`,
+            tone: "success",
+          } as const,
+        ]),
+  ];
+}
+
+/** When it is expected now: "11:20", "00:10 on Sat 13 Feb" once it is another day's; null while nobody knows a time. */
+export function expectedWords(journey: Pick<Journey, "date" | "time" | "lateBy">): string | null {
+  const { date, time } = expectedAt(journey);
+  if (time === null) return null;
+  return date === journey.date ? time : `${time} on ${shortDayOfWeek(date)}`;
+}
+
+/**
+ * Whether it can be told that this is late: on its day, the evening before and the morning after. A flight that is put off
+ * long before is one at another time.
+ */
+export const isLateNews = (
+  { date, time, arrivedAt }: Pick<Journey, "date" | "time" | "arrivedAt">,
+  today: string,
+): boolean =>
+  time !== null && arrivedAt === null && date >= addDays(today, -1) && date <= addDays(today, 1);
+
 /** One line of the day, as a screen reader says it: with its cars, or who asked for one while those are not read. */
 export function tripSummary(trip: Trip, car: string | null = null): string {
   const [first] = trip.journeys;
@@ -68,6 +127,7 @@ export function tripSummary(trip: Trip, car: string | null = null): string {
     timeWords(first),
     journeyWithCity(first),
     whoWords(trip),
+    ...newsOf(trip.journeys).map(({ label }) => label),
     car ?? (pickup && `Pickup ${pickup.toLowerCase()}`),
     leftWords(trip),
   ]

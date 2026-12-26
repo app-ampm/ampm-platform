@@ -15,6 +15,7 @@ import { tripCarSummary } from "@/features/cars/cars.format";
 import { carsOfTrip } from "@/features/cars/trip-cars";
 import { peopleWords } from "@/features/guests/guests.format";
 
+import { JourneyNews } from "./journey-news";
 import type { TravelDay } from "./travel-days";
 import {
   countOf,
@@ -66,6 +67,7 @@ const TRIP: Column = {
               {city}
             </Text>
           ) : null}
+          <JourneyNews journeys={trip.journeys} className="mt-1" />
         </Stack>
       );
     }),

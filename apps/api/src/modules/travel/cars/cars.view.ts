@@ -3,7 +3,13 @@ import type { Car, JourneyChange, Ride, Rider } from "@ampm/core";
 import { clockTime, isoDay } from "../../../db/stored-times.js";
 import { toPlacedPerson } from "../../guests/who-comes.js";
 import type { CarRow } from "./cars.repository.js";
-import { isSameTime, journeyThatWay, type JourneyTime, type RideRow } from "./rides.repository.js";
+import {
+  isHere,
+  isSameTime,
+  journeyThatWay,
+  type JourneyTime,
+  type RideRow,
+} from "./rides.repository.js";
 
 /** What this reader sees of the cars, beyond what everybody who reads them does. */
 export interface CarsReader {
@@ -44,6 +50,8 @@ export const toRide = (row: RideRow, { readsAnswers }: CarsReader): Ride => ({
   notes: row.notes,
   people: row.passengers.map(({ guest, ...planned }): Rider => ({
     ...toPlacedPerson(guest, readsAnswers),
-    change: changeOf(planned, journeyThatWay(guest, row.direction)),
+    change: isHere(guest, row.direction)
+      ? null
+      : changeOf(planned, journeyThatWay(guest, row.direction)),
   })),
 });

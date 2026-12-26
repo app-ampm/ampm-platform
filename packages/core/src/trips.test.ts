@@ -13,6 +13,8 @@ const journey = (id: string, change: Partial<Journey> = {}): Journey => ({
   to: null,
   date: "2027-02-12",
   time: "13:05",
+  lateBy: null,
+  arrivedAt: null,
   needsPickup: false,
   notes: null,
   status: "planned",

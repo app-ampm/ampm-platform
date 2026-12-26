@@ -1,8 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { uuidv7, type RideRequest, type TravelDirection } from "@ampm/core";
+import {
+  expectedAt,
+  uuidv7,
+  type Journey,
+  type RideRequest,
+  type TravelDirection,
+} from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
-import { storedDay, storedTime } from "../../../db/stored-times.js";
+import { clockTime, isoDay, storedDay, storedTime } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { Answers } from "../../guests/guest-rows.js";
 import { placedGuest } from "../../guests/who-comes.js";
@@ -18,7 +24,7 @@ const ON_JOURNEYS = {
     segment: {
       select: {
         ...{ direction: true, mode: true, number: true, fromPlace: true, toPlace: true },
-        ...{ travelDate: true, travelTime: true },
+        ...{ travelDate: true, travelTime: true, lateMinutes: true, arrivedAt: true },
       },
     },
   },
@@ -170,11 +176,30 @@ const asText = ({ plannedDate, plannedTime }: JourneyTime): string =>
 export const isSameTime = (one: JourneyTime, other: JourneyTime): boolean =>
   asText(one) === asText(other);
 
-/** Somebody's journey that way. */
+type RiderSegment = RiderRow["travels"][number]["segment"];
+
+/** When somebody's flight or train is expected as it now stands: one that is late is one at another time (D-390). */
+export const expectedOf = (own: RiderSegment): Pick<Journey, "date" | "time"> =>
+  expectedAt({
+    date: isoDay(own.travelDate),
+    time: own.travelTime && clockTime(own.travelTime),
+    lateBy: own.lateMinutes,
+  });
+
+const segmentThatWay = ({ travels }: Pick<RiderRow, "travels">, wanted: TravelDirection) =>
+  travels.find(({ segment }) => segment.direction === wanted)?.segment;
+
+/** Somebody's journey that way, as a ride remembers it. */
 export function journeyThatWay(
-  { travels }: Pick<RiderRow, "travels">,
+  rider: Pick<RiderRow, "travels">,
   wanted: TravelDirection,
 ): JourneyTime {
-  const own = travels.find(({ segment }) => segment.direction === wanted)?.segment;
-  return { plannedDate: own?.travelDate ?? null, plannedTime: own?.travelTime ?? null };
+  const own = segmentThatWay(rider, wanted);
+  if (!own) return { plannedDate: null, plannedTime: null };
+  const { date, time } = expectedOf(own);
+  return { plannedDate: storedDay(date), plannedTime: time === null ? null : storedTime(time) };
 }
+
+/** Whether they are here already, so that nothing about their seat is left to look at. */
+export const isHere = (rider: Pick<RiderRow, "travels">, wanted: TravelDirection): boolean =>
+  (segmentThatWay(rider, wanted)?.arrivedAt ?? null) !== null;

@@ -147,7 +147,8 @@ Tables: `travel_segments`, `travel_segment_guests`, `vehicles`, `transfers`, `tr
 | 6b, built | The guest's travel and room page, shown only when the wedding asks for it: with the reply, or later through the same link. Each part is told once, then the team changes it. The page shows a confirmed room with its hotel and nights. (GR-05; D-387) | |
 | 6c, built | The wedding's cars and their rides, in the API: seats are counted, a car is out on one ride at a time, and a guest is in one car each way. A journey that is called off or moves flags the seat, and the hospitality team hears it once. A large change of the wedding lists the rides. (TW-56; D-388) | AC-11.3 |
 | 6d, built | The cars on the travel page: which car meets whom, who has none yet, a day of the cars, and a sheet for the drivers. A household's page names its car. (TW-56, TW-51; D-389) | AC-11.3 on screen |
-| 6e | Today's arrivals, finding a guest and the passenger list, on the phone. What the family reads of its guests' journeys. | |
+| 6e, built | The day the guests come, on a phone and at a desk: who is here, who is due and which flight is late, by time and by the car that meets them, with one press to say that a household is here. The cars follow a flight that is late. (TW-56; D-390) | AC-11.3 on the day |
+| 6f | Finding any guest of the wedding by name or number, on the phone. What the family reads of its guests' journeys. | |
 
 ### Module 7 · Identity documents and one person's data
 

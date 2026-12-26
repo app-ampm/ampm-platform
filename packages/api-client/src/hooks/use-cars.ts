@@ -9,6 +9,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import type { LiveReadOptions } from "./use-travel";
 import { travelKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
@@ -22,13 +23,14 @@ const carsPath = (projectId: string): string => `${WEDDINGS_PATH}/${projectId}/c
 /** Every car by name and every ride, the soonest first. Asked only for whoever may read them. */
 export function useWeddingCars(
   projectId: string,
-  { enabled = true }: { readonly enabled?: boolean } = {},
+  { enabled = true, refetchInterval }: LiveReadOptions = {},
 ) {
   const api = useApiClient();
   return useQuery<WeddingCars>({
     queryKey: carsKey(projectId),
     queryFn: ({ signal }) => api.get(carsPath(projectId), weddingCars, signal),
     enabled,
+    refetchInterval: refetchInterval ?? false,
   });
 }
 

@@ -60,6 +60,14 @@ describe("how a household travels (TW-51, D-386)", () => {
     expect(await screen.findByText(/Van 1, Mahesh/)).toBeOnTheScreen();
   });
 
+  it("says that they are here, and changes how they came no more (D-390)", async () => {
+    const here = { ...RAO_FLIGHT, arrivedAt: "2027-02-12T05:22:00.000Z" };
+    await show(homeFixture({ journeys: [here, GOING_HOME] }));
+    expect(await screen.findByText(/^Here\. Anil Rao, Sunita Rao/)).toBeOnTheScreen();
+    expect(screen.queryByTestId(`journey-edit-${RAO_FLIGHT.id}`)).toBeNull();
+    expect(screen.getByTestId(`journey-edit-${GOING_HOME.id}`)).toBeOnTheScreen();
+  });
+
   it("offers only the ways somebody has not told yet", async () => {
     const everybody = { ...RAO_FLIGHT, people: homeFixture().people };
     await show(homeFixture({ journeys: [everybody] }));

@@ -46,6 +46,12 @@ describe("the cars of a trip (D-389)", () => {
     expect(hasCars(trip(RAO_FLIGHT, JOSHI_FLIGHT), carsFixture())).toBe(false);
   });
 
+  it("has nobody wait who is here already (D-390)", () => {
+    const here = { ...WANTING, arrivedAt: "2027-02-12T05:22:00.000Z" };
+    expect(carsOfTrip(trip(here), carsFixture()).waiting).toBe(0);
+    expect(hasCars(trip(RAO_FLIGHT, here), carsFixture())).toBe(true);
+  });
+
   it("leaves out the ride of a car that is gone, and those the other way", () => {
     expect(carsOfTrip(trip(RAO_FLIGHT), carsFixture({ cars: [] })).rides).toEqual([]);
     const home = { ...RAO_RIDE, direction: "departure" as const };

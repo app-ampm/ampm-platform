@@ -9,13 +9,14 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import type { JourneyTarget } from "./journey-form";
 import { JourneyFormSheet } from "./journey-form-sheet";
-
+import { LateSheet } from "./late-sheet";
 import { TripSheet } from "./trip-sheet";
 import { tripWith } from "./travel-days";
 
 /** Which sheet is open, and on what: one at a time. */
 export type TravelSheet =
   | { readonly sheet: "trip"; readonly journeyId: string }
+  | { readonly sheet: "late"; readonly journeyId: string }
   | { readonly sheet: "form"; readonly target: JourneyTarget }
   | { readonly sheet: "call-off"; readonly journey: Journey };
 
@@ -68,7 +69,9 @@ export interface TravelSheetsProps {
  */
 export function TravelSheets(props: TravelSheetsProps) {
   const { projectId, journeys, canChange, cars, onGive, open, onOpen } = props;
-  const trip = open?.sheet === "trip" ? tripWith(journeys, open.journeyId) : null;
+  const tripOf = (sheet: "trip" | "late") =>
+    open?.sheet === sheet ? tripWith(journeys, open.journeyId) : null;
+  const trip = tripOf("trip");
   const close = (): void => onOpen(null);
   return (
     <>
@@ -83,7 +86,9 @@ export function TravelSheets(props: TravelSheetsProps) {
             ? (journey) => onOpen({ sheet: "form", target: { ...journey, journey } })
             : undefined
         }
+        onLate={canChange ? ({ id }) => onOpen({ sheet: "late", journeyId: id }) : undefined}
       />
+      <LateSheet projectId={projectId} trip={tripOf("late")} onClose={close} />
       <JourneyFormSheet
         projectId={projectId}
         target={open?.sheet === "form" ? open.target : null}

@@ -52,6 +52,8 @@ export const journeyFixture = (overrides: Partial<Journey> = {}): Journey => ({
   to: "Udaipur",
   date: FIRST_DAY,
   time: "10:40",
+  lateBy: null,
+  arrivedAt: null,
   needsPickup: true,
   notes: null,
   status: "planned",

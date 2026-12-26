@@ -294,8 +294,9 @@ describe("its other states", () => {
 
   it("leads to the first household while nobody is on the list", async () => {
     await show(guestsApi(guestsMe(["RG"]), { [GUESTS]: () => ok(NONE) }));
-    await fireEvent.press(await screen.findByTestId("guests-add"));
-    expect(screen.getByTestId("guests-none-yet")).toBeOnTheScreen();
+    // The button is there before the list has answered.
+    expect(await screen.findByTestId("guests-none-yet")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("guests-add"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/guests/new",
       params: { wedding: WEDDING_ID },

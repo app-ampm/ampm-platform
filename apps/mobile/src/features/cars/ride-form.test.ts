@@ -37,6 +37,16 @@ const names = (of: RideSource, direction = of.target?.direction ?? "arrival") =>
   ridersToPick(of, direction).map(({ name }) => name);
 
 describe("whom a car may be sent for (D-389)", () => {
+  it("has nobody who is here already, but for one who is in it (D-390)", () => {
+    const here = { ...RAO_FLIGHT, arrivedAt: "2027-02-12T05:22:00.000Z" };
+    const journeys = [here, JOSHIS_WANT];
+    expect(names(source({ target: { ...FLIGHT, trip: journeys }, journeys }))).toEqual([
+      "Nikhil Joshi",
+    ]);
+    const own = source({ target: changeOfRide(RAO_RIDE, journeys), journeys, cars: carsFixture() });
+    expect(names(own)).toContain("Anil Rao");
+  });
+
   it("has everybody on the flight who still comes, whoever asked for a car", () => {
     expect(names(source())).toEqual(["Anil Rao", "Sunita Rao", "Nikhil Joshi"]);
     const quiet = { ...FLIGHT, trip: [JOSHI_FLIGHT] };
@@ -122,6 +132,11 @@ describe("a new pickup", () => {
     [
       { ...GOING_HOME, mode: "road" as const },
       { date: "2027-02-15", time: "19:05" },
+    ],
+    // One that is late is met when it comes now (D-390).
+    [
+      { ...RAO_FLIGHT, time: "23:30", lateBy: 40 },
+      { date: "2027-02-13", time: "00:10" },
     ],
   ])("is there as they land, and in good time before they leave", (journey, when) => {
     expect(whenFor(journey)).toEqual(when);

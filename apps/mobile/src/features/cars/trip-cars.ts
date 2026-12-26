@@ -37,7 +37,7 @@ export const ridesByGuest = (
 export interface TripCars {
   /** The rides that somebody on it has, each once, by the name of their car. */
   readonly rides: readonly CarRide[];
-  /** How many asked for a car and have none. */
+  /** How many asked for a car, have none and are not here yet. */
   readonly waiting: number;
   /** Somebody of theirs in a car no longer comes, or travels at another time than their car was planned for. */
   readonly isAmiss: boolean;
@@ -58,7 +58,7 @@ export function carsOfTrip({ journeys }: Pick<Trip, "journeys">, cars: WeddingCa
     .filter(({ ride }) => rideIds.has(ride.id))
     .sort((one, other) => one.car.name.localeCompare(other.car.name, "en", { numeric: true }));
   const waiting = journeys
-    .filter(({ needsPickup }) => needsPickup)
+    .filter(({ needsPickup, arrivedAt }) => needsPickup && arrivedAt === null)
     .flatMap(stillTravelling)
     .filter(({ guestId }) => !byGuest.has(guestId)).length;
   const isAmiss = rides.some(({ ride }) =>
@@ -67,8 +67,11 @@ export function carsOfTrip({ journeys }: Pick<Trip, "journeys">, cars: WeddingCa
   return { rides, waiting, isAmiss };
 }
 
-/** Whether everybody on it who still comes has a car, so that there is nobody left to send one for. */
+/** Whether everybody on it who still comes has a car or is here, so that there is nobody left to send one for. */
 export function hasCars({ journeys }: Pick<Trip, "journeys">, cars: WeddingCars): boolean {
   const byGuest = ridesByGuest(cars, journeys[0]?.direction ?? "arrival");
-  return journeys.flatMap(stillTravelling).every(({ guestId }) => byGuest.has(guestId));
+  return journeys
+    .filter(({ arrivedAt }) => arrivedAt === null)
+    .flatMap(stillTravelling)
+    .every(({ guestId }) => byGuest.has(guestId));
 }

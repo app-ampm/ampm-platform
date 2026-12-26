@@ -1,13 +1,20 @@
 import { Controller, Get, HttpCode, Patch, Post, UseGuards } from "@nestjs/common";
 import {
+  arrivalsQuery,
   homesWithoutTravelQuery,
   journeyAddRequest,
+  journeyArrivedRequest,
+  journeyLateRequest,
   journeyUpdateRequest,
   uuid,
+  type ArrivalsDay,
+  type ArrivalsQuery,
   type HomesWithoutTravelPage,
   type HomesWithoutTravelQuery,
   type HouseholdTravel,
   type JourneyAddRequest,
+  type JourneyArrivedRequest,
+  type JourneyLateRequest,
   type JourneysChanged,
   type JourneyUpdateRequest,
   type WeddingTravel,
@@ -24,6 +31,7 @@ import {
 } from "../../policy/decorators.js";
 import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { Arrivals } from "./arrivals.service.js";
 import { Journeys, type JourneyAt } from "./journeys.service.js";
 import { TRAVEL } from "./travel-keys.js";
 import type { HomeAt } from "./travel.repository.js";
@@ -38,7 +46,8 @@ const HERE = { projectParam: "projectId" } as const;
 
 /**
  * Who comes and leaves when, and by what (TW-56, permission-matrix §5.11, D-386), behind the `guests` switch. Everybody
- * on a journey is a guest by name, never with a number or a need.
+ * on a journey is a guest by name, never with a need. Only the list of who comes on one day has a number to ring, for those
+ * who may read the guests (D-390).
  */
 @Controller("projects-admin/weddings/:projectId/travel")
 @UseGuards(GuestsFeatureGuard)
@@ -46,6 +55,7 @@ export class TravelController {
   constructor(
     private readonly travel: TravelService,
     private readonly journeys: Journeys,
+    private readonly arrivals: Arrivals,
   ) {}
 
   @Get()
@@ -82,6 +92,18 @@ export class TravelController {
     return this.travel.waiting(principal, access, projectId, query);
   }
 
+  /** Whom of each home to ring that comes on one day, and where they sleep. */
+  @Get("arrivals")
+  @RequirePermission(`${TRAVEL}.read`, HERE)
+  ofDay(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @ZodQuery(arrivalsQuery) { date }: ArrivalsQuery,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<ArrivalsDay> {
+    return this.arrivals.day(principal, access, projectId, date);
+  }
+
   @Get("homes/:householdId")
   @RequirePermission(`${TRAVEL}.read`, HERE)
   ofHome(
@@ -102,6 +124,32 @@ export class TravelController {
     @CurrentAccess() access: Access,
   ): Promise<JourneysChanged> {
     return { journeys: await this.journeys.update(principal, access, at, body) };
+  }
+
+  @Post(":journeyId/arrived")
+  @HttpCode(200)
+  @RequirePermission(`${TRAVEL}.update`, HERE)
+  @SelfAudited()
+  async arrived(
+    @ZodParams(journeyParam) at: JourneyAt,
+    @ZodBody(journeyArrivedRequest) body: JourneyArrivedRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<JourneysChanged> {
+    return { journeys: await this.journeys.arrive(principal, access, at, body) };
+  }
+
+  @Post(":journeyId/late")
+  @HttpCode(200)
+  @RequirePermission(`${TRAVEL}.update`, HERE)
+  @SelfAudited()
+  async late(
+    @ZodParams(journeyParam) at: JourneyAt,
+    @ZodBody(journeyLateRequest) body: JourneyLateRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<JourneysChanged> {
+    return { journeys: await this.journeys.delay(principal, access, at, body) };
   }
 
   @Post(":journeyId/cancel")

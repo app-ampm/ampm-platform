@@ -8,7 +8,8 @@ import {
 /** The pickers' "no filter" value. */
 export const ANY = "any";
 
-type Param = string | string[] | undefined;
+/** The `freshness` search param as the address has it; null and nothing are both none. */
+export type FreshnessParam = string | string[] | null | undefined;
 
 /** The catalogue's filters beside the freshness, which lives in the address (`?freshness=`). */
 export interface CatalogueFilters {
@@ -61,7 +62,7 @@ export const STATUS_LABELS = { draft: "Draft", active: "Active", inactive: "Inac
  * @example
  * parseFreshness(["any_stale"]); // "any_stale"
  */
-export function parseFreshness(param: Param): HotelStaffFreshness | null {
+export function parseFreshness(param: FreshnessParam): HotelStaffFreshness | null {
   const parsed = hotelStaffFreshness.safeParse(Array.isArray(param) ? param[0] : param);
   return parsed.success ? parsed.data : null;
 }

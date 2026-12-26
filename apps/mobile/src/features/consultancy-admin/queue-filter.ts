@@ -35,23 +35,25 @@ export function queueQuery(
  * The queue's filters live in the address (`/enquiries?stage=proposal&assignee=me`, kept on
  * `/enquiries/[id]?stage=proposal&assignee=me` beside it), so a refresh, a shared link or Back keeps
  * them: the pipeline stage, and who holds the enquiry (the reader's own open ones, or the open ones
- * nobody holds). The routes read the params and hand the screens parsed values; these helpers parse
- * them, write them and carry them onto the paths the queue opens.
+ * nobody holds). The routes hand the screens the params as they stand, and the screens parse them here: a
+ * route is in the first file of the portal, and what a parser knows of enquiries is not (D-351). These
+ * helpers also write the params and carry them onto the paths the queue opens.
  */
 
-type Param = string | string[] | undefined;
+/** A search param as the address has it; null and nothing are both none. */
+export type QueueParam = string | string[] | null | undefined;
 
-const first = (value: Param): string | undefined => (Array.isArray(value) ? value[0] : value);
+const first = (value: QueueParam) => (Array.isArray(value) ? value[0] : value);
 
 /** The `stage` search param as a stage, or null for none (or one the API would not know). */
-export function parseQueueStage(value: Param): QueueStage | null {
+export function parseQueueStage(value: QueueParam): QueueStage | null {
   if (first(value) === "waiting") return "waiting";
   const parsed = hotelEnquiryStage.safeParse(first(value));
   return parsed.success ? parsed.data : null;
 }
 
 /** The `assignee` search param (`me` or `unassigned`), or null for everyone's. */
-export function parseQueueAssignee(value: Param): HotelEnquiryAssigneeFilter | null {
+export function parseQueueAssignee(value: QueueParam): HotelEnquiryAssigneeFilter | null {
   const parsed = hotelEnquiryAssigneeFilter.safeParse(first(value));
   return parsed.success ? parsed.data : null;
 }

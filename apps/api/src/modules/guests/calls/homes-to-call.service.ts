@@ -12,7 +12,6 @@ import { listReach } from "../../../policy/list-reach.js";
 import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
-import { fullName } from "../guest-name.js";
 import { GUESTS } from "../guest-reach.js";
 import { GuestSettingsRepository } from "../guest-settings.repository.js";
 import {
@@ -21,6 +20,7 @@ import {
   type HomeAsks,
 } from "../messages/guest-asks.repository.js";
 import { GuestMessageClock } from "../messages/guest-message-clock.js";
+import { whomToRing } from "../whom-to-ring.js";
 import { callCursor, homesAfter, inCallOrder, type CallPlace } from "./call-order.js";
 import { GuestCallsRepository, type LastCall } from "./guest-calls.repository.js";
 import { HomesToCallRepository, type ListedHomeRow } from "./homes-to-call.repository.js";
@@ -32,20 +32,12 @@ interface CallableHome extends CallPlace {
   readonly last: LastCall | undefined;
 }
 
-/** Whom of a home to ask for: the first adult who has a number, else the main contact. */
-function whomToAsk({ guests }: ListedHomeRow): Pick<HomeToCall, "to" | "phone"> {
-  const numberOf = (guest: ListedHomeRow["guests"][number]) => guest.phone ?? guest.whatsappNumber;
-  const adults = guests.filter(({ ageBand }) => ageBand === "adult");
-  const who = adults.find((guest) => numberOf(guest) !== null) ?? adults[0] ?? guests[0];
-  return who ? { to: fullName(who), phone: numberOf(who) } : { to: null, phone: null };
-}
-
 function toHome(row: ListedHomeRow, home: CallableHome, seesGuests: boolean): HomeToCall {
   const { id, name, side, language, guests, links } = row;
   return {
     household: { id, name, side, language },
     people: guests.length,
-    ...(seesGuests ? whomToAsk(row) : { to: null, phone: null }),
+    ...(seesGuests ? whomToRing(guests) : { to: null, phone: null }),
     reason: home.reason,
     from: home.from,
     askedAt: home.asks.askedAt?.toISOString() ?? null,

@@ -1,8 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
+  lateFrom,
+  tripsOf,
   type Journey,
   type JourneyAddRequest,
+  type JourneyArrivedRequest,
+  type JourneyLateRequest,
   type JourneyUpdateRequest,
   type TravelDirection,
 } from "@ampm/core";
@@ -10,6 +15,7 @@ import {
 import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { clockTime, isoDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
@@ -35,6 +41,10 @@ interface Write {
 }
 
 const GONE = "One of these guests is no longer in this household. Look at it again.";
+const NOT_THEIR_DAY = "They come on another day. If they came early, change their day first.";
+const NO_TIME = "Nobody has written down their time yet. Put that in first.";
+const HERE =
+  "They are here already. Say that they are not here yet before you change how they come.";
 const idsOn = (row: JourneyRow): string[] => row.travellers.map(({ guest }) => guest.id);
 const isSameList = (one: readonly string[], other: readonly string[]): boolean =>
   one.length === other.length && one.every((id) => other.includes(id));
@@ -78,14 +88,17 @@ export class Journeys {
     { guestIds, ...request }: JourneyUpdateRequest,
   ): Promise<Journey[]> {
     return this.write(principal, access, projectId, async (write) => {
-      const row = await this.open({ projectId, journeyId }, write.tx);
+      const row = await this.toChange({ projectId, journeyId }, write.tx);
       const before = journeyAsSent(row);
       const changed = changesOf<Omit<JourneyUpdateRequest, "guestIds">>(before, request);
       const people = guestIds && !isSameList(guestIds, idsOn(row)) ? guestIds : null;
       const left = people ? await this.change(row, people, write) : [];
       if (!isChanged(changed)) return [journeyId, ...left];
       const after: JourneySent = { ...before, ...changed.after };
-      await this.travel.update(journeyId, journeyToStore(after), write.actorId, write.tx);
+      // How late it is was said of the time it had.
+      const isRetimed = after.date !== before.date || after.time !== before.time;
+      const stored = { ...journeyToStore(after), ...(isRetimed && { lateMinutes: null }) };
+      await this.travel.update(journeyId, stored, write.actorId, write.tx);
       const images = { before: asRecorded(before), after: asRecorded(after) };
       await this.record({ action: "update", journeyId, ...images }, write);
       return [journeyId, ...left];
@@ -95,9 +108,53 @@ export class Journeys {
   /** Calls one off: its people have then not said how they travel. */
   cancel(principal: Principal, access: Access, at: JourneyAt): Promise<Journey[]> {
     return this.write(principal, access, at.projectId, async (write) => {
-      const row = await this.open(at, write.tx);
+      const row = await this.toChange(at, write.tx);
       await this.callOff(row, write);
       return [row.id];
+    });
+  }
+
+  /** Says that those on it are here, or takes that back (D-390). Pressed twice, the first time stands. */
+  arrive(
+    principal: Principal,
+    access: Access,
+    at: JourneyAt,
+    { isHere }: JourneyArrivedRequest,
+  ): Promise<Journey[]> {
+    return this.write(principal, access, at.projectId, async (write) => {
+      const row = await this.open(at, write.tx);
+      if (row.direction !== "arrival") throw errors.notFound();
+      if (isHere === (row.arrivedAt !== null)) return [row.id];
+      if (isHere && isoDay(row.travelDate) > indiaDay(new Date())) {
+        throw errors.conflict(NOT_THEIR_DAY);
+      }
+      const arrivedAt = isHere ? new Date() : null;
+      await this.travel.setArrived(row.id, arrivedAt, write.actorId, write.tx);
+      const images = { before: { arrivedAt: row.arrivedAt }, after: { arrivedAt } };
+      await this.record({ action: "update", journeyId: row.id, ...images }, write);
+      return [row.id];
+    });
+  }
+
+  /** Says when a flight, a train or a drive is expected now, for every household on it that is not here yet (D-390). */
+  delay(
+    principal: Principal,
+    access: Access,
+    at: JourneyAt,
+    { time }: JourneyLateRequest,
+  ): Promise<Journey[]> {
+    return this.write(principal, access, at.projectId, async (write) => {
+      const row = await this.toChange(at, write.tx);
+      if (row.travelTime === null) throw errors.conflict(NO_TIME);
+      const lateBy = time === null ? null : lateFrom(clockTime(row.travelTime), time);
+      const together = await this.togetherWith(row, write);
+      const changed = together.filter((each) => each.lateBy !== lateBy);
+      for (const { id: journeyId, lateBy: was } of changed) {
+        await this.travel.setLate(journeyId, lateBy, write.actorId, write.tx);
+        const images = { before: { lateBy: was }, after: { lateBy } };
+        await this.record({ action: "update", journeyId, ...images }, write);
+      }
+      return [row.id, ...changed.map(({ id }) => id).filter((id) => id !== row.id)];
     });
   }
 
@@ -127,6 +184,22 @@ export class Journeys {
     return row;
   }
 
+  /** One whose people are not here yet: how somebody came is not changed after they did. */
+  private async toChange(at: JourneyAt, tx: Tx): Promise<JourneyRow> {
+    const row = await this.open(at, tx);
+    assertNotHere(row);
+    return row;
+  }
+
+  /** The journeys on the same flight or train, its own among them, but for those whose people are here. */
+  private async togetherWith(row: JourneyRow, { projectId, tx }: Write): Promise<Journey[]> {
+    const rows = await this.travel.list(projectId, null, undefined, tx);
+    const trip = tripsOf(rows.map((each) => toJourney(each, false))).find(({ journeys }) =>
+      journeys.some(({ id }) => id === row.id),
+    );
+    return (trip?.journeys ?? []).filter(({ arrivedAt }) => arrivedAt === null);
+  }
+
   /** Puts other people on a journey, and answers with those they left for it. */
   private async change(row: JourneyRow, guestIds: string[], write: Write): Promise<string[]> {
     const home = { projectId: write.projectId, householdId: row.household.id };
@@ -143,6 +216,7 @@ export class Journeys {
   ): Promise<string[]> {
     const theirs = await this.travel.journeysOf(write.projectId, going, write.tx);
     for (const row of theirs) {
+      assertNotHere(row);
       const staying = row.travellers
         .filter(({ guest }) => guest.deletedAt === null && !going.guestIds.includes(guest.id))
         .map(({ guest }) => guest.id);
@@ -185,6 +259,10 @@ export class Journeys {
   ): Promise<void> {
     return this.audit.record({ entityType: JOURNEY, entityId, projectId, ...event }, tx);
   }
+}
+
+function assertNotHere({ arrivedAt }: Pick<JourneyRow, "arrivedAt">): void {
+  if (arrivedAt !== null) throw errors.conflict(HERE);
 }
 
 const asRecorded = ({ notes, ...journey }: JourneySent) => ({
