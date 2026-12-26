@@ -22,6 +22,7 @@ import { reportUncaughtErrors } from "@/lib/uncaught-errors";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
 import { OfflineFrame } from "@/navigation/offline-frame";
+import { PageInFront } from "@/navigation/page-in-front";
 import { PageToasts } from "@/navigation/page-toasts";
 
 SplashScreen.preventAutoHideAsync();
@@ -30,6 +31,20 @@ reportUncaughtErrors();
 // A crash outside every screen (providers, chrome, demo banner) replaces this layout with AppCrash;
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
 export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
+
+/** The pages, and what stands round them all: each may open a sheet, which goes with the page in front. */
+function Pages() {
+  return (
+    <PageInFront>
+      <LegalConsentGate>
+        <DemoAccountFrame>
+          <AppStack />
+          <PushHost />
+        </DemoAccountFrame>
+      </LegalConsentGate>
+    </PageInFront>
+  );
+}
 
 export default function RootLayout() {
   const hasFonts = useAppFonts();
@@ -63,12 +78,7 @@ export default function RootLayout() {
             <View className="flex-1">
               <FirstPageAhead />
               <DemoBanner />
-              <LegalConsentGate>
-                <DemoAccountFrame>
-                  <AppStack />
-                  <PushHost />
-                </DemoAccountFrame>
-              </LegalConsentGate>
+              <Pages />
               {/* Over everything, from the splash screen's picture to the first screen. */}
               <Opening />
             </View>

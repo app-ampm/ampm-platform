@@ -6,6 +6,8 @@ import { createUnsavedFields } from "../../lib/unsaved-fields";
 import { LeaveQuestion } from "./leave-question";
 import { PageHoldContext } from "./page-hold";
 import { SheetFrame, type SheetFrameProps } from "./sheet-frame";
+import { useSheetPage } from "./sheet-page";
+import { WindowStackContext } from "./window-stack";
 
 export interface SheetProps extends SheetFrameProps {
   /**
@@ -34,26 +36,29 @@ function useSheetFields(open: boolean) {
   return { fields, isTouched };
 }
 
-/** Whether the sheet asks "Leave without saving?" just now, and what closing it and each answer do. */
+/**
+ * Whether the sheet asks "Leave without saving?" just now, and what closing it and each answer do. It asks
+ * as well once another page came in front of its own, over that page; whoever stays is taken back.
+ */
 function useLeaveQuestion(open: boolean, onClose: () => void, hasChanges: () => boolean) {
   const [isAsking, setIsAsking] = useState(false);
   if (isAsking && !open) setIsAsking(false);
-  const ask = (): void => {
+  const drop = (): void => setIsAsking(false);
+  const closeOrAsk = (): void => {
+    if (!hasChanges()) return onClose();
     // A phone's keyboard would cover the question. A browser gives the field its focus back itself.
     if (Platform.OS !== "web") Keyboard.dismiss();
     setIsAsking(true);
   };
-  const stay = (): void => setIsAsking(false);
+  const page = useSheetPage({ open, onCovered: closeOrAsk, isAsking, onBack: drop });
+  // Away, the question stands until the page is back: without it the sheet, and its words, would go.
+  const stay = page.isAway ? page.goBack : drop;
   const leave = (): void => {
-    setIsAsking(false);
+    drop();
     onClose();
   };
-  const close = (): void => {
-    if (isAsking) stay();
-    else if (hasChanges()) ask();
-    else onClose();
-  };
-  return { isAsking, stay, leave, close };
+  const close = isAsking ? stay : closeOrAsk;
+  return { isAsking, stay, leave, close, page };
 }
 
 /**
@@ -65,33 +70,39 @@ function useLeaveQuestion(open: boolean, onClose: () => void, hasChanges: () => 
  * Once a field in it has changed, those ask "Leave without saving?" first, so a stray press never costs
  * what was typed or ticked. The parent's own buttons and its `open` close it at once: a Cancel is meant.
  *
+ * It goes with its page: when a link or a notification brings another one in front, it closes, or asks
+ * first in the same way (`SheetPageContext`).
+ *
  *   <Sheet open={open} onClose={close} title="Edit note" footer={<Button onPress={save}>Save</Button>}>...</Sheet>
  *   <Sheet open={open} onClose={close} title="Filters" asksBeforeClosing={false}>...</Sheet>
  */
 export function Sheet({ open, onClose, asksBeforeClosing = true, ...frame }: SheetProps) {
   const { fields, isTouched } = useSheetFields(open);
   const PageHold = useContext(PageHoldContext);
-  const { isAsking, stay, leave, close } = useLeaveQuestion(
+  const { isAsking, stay, leave, close, page } = useLeaveQuestion(
     open,
     onClose,
     () => asksBeforeClosing && fields.hasChanges(),
   );
   return (
     <UnsavedFieldsContext value={fields}>
-      <SheetFrame
-        {...frame}
-        open={open}
-        onClose={close}
-        isAsking={isAsking}
-        question={
-          <LeaveQuestion
-            isOpen={open && isAsking}
-            onStay={stay}
-            onLeave={leave}
-            testID={frame.testID}
-          />
-        }
-      />
+      <WindowStackContext value={page.onWindowOver}>
+        <SheetFrame
+          {...frame}
+          open={page.isShown}
+          onClose={close}
+          onDismiss={page.onDismiss}
+          isAsking={isAsking}
+          question={
+            <LeaveQuestion
+              isOpen={open && isAsking}
+              onStay={stay}
+              onLeave={leave}
+              testID={frame.testID}
+            />
+          }
+        />
+      </WindowStackContext>
       {PageHold ? (
         <PageHold isHeld={open && asksBeforeClosing && isTouched} onBack={close} />
       ) : null}

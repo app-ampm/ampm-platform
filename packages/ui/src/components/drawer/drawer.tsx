@@ -4,7 +4,9 @@ import { Modal, View } from "react-native";
 import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { dialogName } from "../sheet/dialog-name";
+import { useSheetPage } from "../sheet/sheet-page";
 import { SheetScrim } from "../sheet/sheet-scrim";
+import { WindowStackContext } from "../sheet/window-stack";
 import { ToastLayer } from "../toast";
 
 export interface DrawerProps {
@@ -21,7 +23,8 @@ export interface DrawerProps {
 
 /**
  * Something tall opened over the page from the left: the whole menu, from its folded rail. As with
- * `Sheet`, focus stays inside while it is open, and the scrim, Escape and Android's back all close it.
+ * `Sheet`, focus stays inside while it is open, and the scrim, Escape and Android's back all close it, and so
+ * does another page that comes in front.
  *
  *   <Drawer open={isOpen} onClose={close} title="Menu" testID="menu">
  *     <NavRail items={areas} activeKey="home" onSelect={go} onToggleCollapsed={close} />
@@ -36,12 +39,14 @@ export function Drawer({
   testID,
 }: DrawerProps) {
   const reducedMotion = useReducedMotion();
+  const { isShown, onDismiss, onWindowOver } = useSheetPage({ open, onCovered: onClose });
   return (
     <Modal
-      visible={open}
+      visible={isShown}
       transparent
       animationType={reducedMotion ? "none" : "fade"}
       onRequestClose={onClose}
+      onDismiss={onDismiss}
       {...dialogName(title)}
       statusBarTranslucent
       testID={testID}
@@ -50,8 +55,10 @@ export function Drawer({
         <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
         {/* What VoiceOver reads, the messages with the panel; the scrim beside it is skipped. */}
         <View className="flex-1 flex-row" pointerEvents="box-none" accessibilityViewIsModal>
-          <View testID={testID ? `${testID}-panel` : undefined}>{children}</View>
-          <ToastLayer isOpen={open} />
+          <View testID={testID ? `${testID}-panel` : undefined}>
+            <WindowStackContext value={onWindowOver}>{children}</WindowStackContext>
+          </View>
+          <ToastLayer isOpen={isShown} />
         </View>
       </View>
     </Modal>

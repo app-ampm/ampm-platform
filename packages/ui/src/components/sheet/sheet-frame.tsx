@@ -32,6 +32,8 @@ interface QuestionProps {
   /** A question over the panel, in its window. */
   readonly question?: ReactNode | undefined;
   readonly isAsking?: boolean | undefined;
+  /** The window has slid away; iOS alone says so. */
+  readonly onDismiss?: (() => void) | undefined;
 }
 
 interface RoomProps {
@@ -128,6 +130,7 @@ export function SheetFrame({
   testID,
   question,
   isAsking = false,
+  onDismiss,
   ...content
 }: SheetFrameProps & QuestionProps) {
   const reducedMotion = useReducedMotion();
@@ -143,6 +146,7 @@ export function SheetFrame({
       animationType={animationType}
       onRequestClose={onClose}
       onShow={() => focusFirstField(dialog.current)}
+      onDismiss={onDismiss}
       {...dialogName(content.title)}
       statusBarTranslucent
       testID={testID}
