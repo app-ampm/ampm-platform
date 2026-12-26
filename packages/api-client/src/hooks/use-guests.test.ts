@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { guestSendingKey } from "./guest-message-keys";
 import {
   useGuestSettings,
   useHouseholdNeeds,
@@ -207,7 +208,6 @@ describe("what is changed", () => {
       `${HOMES}/${HOME}/notes`,
     ],
     ["a reply", () => useWriteReply(WEDDING, HOME), body, "POST", `${HOMES}/${HOME}/replies`],
-    ["settings", () => useWriteGuestSettings(WEDDING), body, "PUT", `${AT}/guest-settings`],
   ])(
     "%s, and reads the guests again whatever came of it",
     async (_what, useHook, given, method, at) => {
@@ -218,6 +218,15 @@ describe("what is changed", () => {
       expect(seen.again).toEqual([HOMES_KEY, LIST_KEY, ROOMS_KEY]);
     },
   );
+
+  it("settings, and reads the guests and what is sent to them again, as no link goes out without a phone", async () => {
+    const { mutationFn, onSettled } = useMutationOf(() => useWriteGuestSettings(WEDDING));
+    await mutationFn(body);
+    const sent = expect.objectContaining({ method: "PUT", body });
+    expect(seen.request).toHaveBeenCalledWith(`${AT}/guest-settings`, sent);
+    onSettled?.();
+    expect(seen.again).toEqual([HOMES_KEY, LIST_KEY, ROOMS_KEY, guestSendingKey(WEDDING)]);
+  });
 
   it("takes one person off", async () => {
     const { mutationFn, onSettled } = useMutationOf(() => useRemoveGuest(WEDDING));
