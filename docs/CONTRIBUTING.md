@@ -31,7 +31,7 @@ Review the diff against `CLAUDE.md` and every rule file; list each violation as 
 
 - Branches `feat|fix|chore/<short-name>`; Conventional Commits with a lowercase subject (`feat(ui): add Sheet`); small, focused commits.
 - lefthook runs Prettier and ESLint on staged files and commitlint on the message; the Claude Code hooks format and lint every file written and refuse to end a turn while `pnpm typecheck` fails; the checkpoint commits and pushes at the end of each turn.
-- CI (`.github/workflows/ci.yml`) installs, generates, checks formatting, runs `pnpm check` with a PostgreSQL service for the API's e2e tests, fails when `packages/policy/src/generated` drifts from `docs/permission-matrix.md`, and builds the web app and the API.
+- CI (`.github/workflows/ci.yml`) installs, generates, checks formatting, runs `pnpm check` with a PostgreSQL service for the API's e2e tests (in three parts, side by side), fails when `packages/policy/src/generated` drifts from `docs/permission-matrix.md`, and builds the web app and the API.
 - Never commit `.env*`, secrets, generated output (`dist/`, `apps/api/src/generated/`, `packages/tokens/dist/`) or real guest data; the seed and fixtures are synthetic.
 
 ## The website's end-to-end tests
