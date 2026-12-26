@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { ProductionWork } from "../production/production-work.service.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
+import { ShiftsRepository } from "../roster/shifts.repository.js";
 import { CuesRepository } from "../run-of-show/cues.repository.js";
 import type { TouchedWork } from "./touched-work.types.js";
 
@@ -25,6 +26,7 @@ export class DayWork {
     private readonly checks: ChecksRepository,
     private readonly production: ProductionWork,
     private readonly cues: CuesRepository,
+    private readonly shifts: ShiftsRepository,
   ) {}
 
   /** Of one function, or of every one that is still to come. */
@@ -33,6 +35,7 @@ export class DayWork {
       ...(await this.functionChecks(projectId, functionId, tx)),
       ...(await this.stages(projectId, functionId, tx)),
       ...(await this.runsOfShow(projectId, functionId, tx)),
+      ...(await this.staffing(projectId, functionId, tx)),
     ];
   }
 
@@ -72,6 +75,19 @@ export class DayWork {
     return rows.map(({ functionName, cues }) => ({
       ownerId: null,
       title: `Run of show of the ${functionName}: ${cues} ${cues === 1 ? "moment" : "moments"}`,
+    }));
+  }
+
+  /** Somebody is there from when to when, and has been told so (D-409). */
+  private async staffing(
+    projectId: string,
+    functionId: string | null,
+    tx: Tx,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.shifts.standing(projectId, functionId, tx);
+    return rows.map(({ functionName, shifts }) => ({
+      ownerId: null,
+      title: `Roster of the ${functionName ?? "whole wedding"}: ${shifts} ${shifts === 1 ? "shift" : "shifts"}`,
     }));
   }
 }

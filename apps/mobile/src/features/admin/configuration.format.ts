@@ -111,6 +111,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How many days before a hotel takes rooms back AMPM tells whoever runs the wedding and the Hotel team.",
   },
+  "wedding_day.roster": {
+    label: "A long day on the roster",
+    description:
+      "How many hours somebody of AMPM may work in a day of a wedding before its roster warns of it.",
+  },
   "retention.periods": {
     label: "How long we keep details",
     description:

@@ -1570,9 +1570,16 @@ TABLES["task_dependencies"] = T(
 )
 TABLES["staff_assignments"] = T(
     "Pre-production", "PM (a); HL (a); SA", "INTERNAL", required=["project_id", "user_id", "on_site_role", "shift_start", "shift_end", "status"],
-    assumptions="GP-30",
-    shift_end=F(validation="timestamp (UTC); after shift_start; no overlapping shifts for one user"),
-    status=F(automation="on_duty set from the live view"),
+    assumptions="GP-30", note="Whoever is on it reads it once its times were sent (D-409)",
+    function_id=F(validation="a function of the same wedding; none for somebody who is there for all of it"),
+    user_id=F(validation="on the wedding's team, with a role that reads its own shifts", automation="Given to somebody else once it was told, it is taken off the first and written anew"),
+    on_site_role=F(validation="one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater"),
+    shift_end=F(validation="timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused"),
+    status=F(editor="SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty", automation="Sending the times makes it confirmed; a change makes it planned again"),
+    told_at=F(editor=SYS, automation="When whoever is on it was last told; empty once they were told that they are off it"),
+    on_duty_at=F(editor="SYS from the move to on_duty"),
+    off_duty_at=F(editor="SYS from the move to off_duty"),
+    version=F(editor=SYS, automation="Counts up with each change; a phone that saw an older one is refused"),
 )
 TABLES["incidents"] = T(
     "Live", "Reporter; assignee; PM (a); HL (a); SA", "RESTRICTED-NOTES; title and status CLIENT when client_visible",

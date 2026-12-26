@@ -249,7 +249,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-26 Clear errors, duplicate-submission prevention, form recovery | SPEC §10 | AC-26.1 to AC-26.3 | — | PUB-06, CP-07, GR-06 | 1, 3 |
 | AC-27 Retention, deletion and privacy | SPEC §10, GP-40, GP-44 | AC-27.1 to AC-27.5 | 10 | PUB-06, GR-01, TW-95 | 1, 3, 4 |
 | AC-28 Integration boundaries | SPEC §10, architecture §10 | AC-28.1 to AC-28.5 | 1, 7 | — | 1, 3 |
-| AC-29 Notifications and automation | SPEC §8, permission-matrix §8 | AC-29.1 to AC-29.9 | all | CP-39, TW-94 | 1 to 4 |
+| AC-29 Notifications and automation | SPEC §8, permission-matrix §8 | AC-29.1 to AC-29.10 | all | CP-39, TW-72, TW-94 | 1 to 4 |
 | AC-30 Reports and exports | SPEC §9, permission-matrix §5.16 | AC-30.1 to AC-30.4 | — | TW-83 | 2 to 5 |
 | AC-31 Status transitions and guards | SPEC §7, permission-matrix §7 | AC-31.1 to AC-31.3 | all | — | 1 to 4 |
 | AC-32 Entitlement resolution and downgrades | GP-1, permission-matrix §3 | AC-32.1 to AC-32.4 | 12 | CP-01, CP-20, CP-41 | 1, 2, 4 |
@@ -1464,8 +1464,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-29.2 Material change creates review tasks
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Say what a change request costs on a line of the budget that is under contract; accept it.
-- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. The cues of a run of show are among them (D-407).
-- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`; for cues in `apps/api/test/run-of-show.e2e-spec.ts`.
+- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. The cues of a run of show and the shifts of the roster are among them (D-407, D-409).
+- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`; for cues in `apps/api/test/run-of-show.e2e-spec.ts` and for shifts in `apps/api/test/roster.e2e-spec.ts`.
 
 #### AC-29.3 Room and transfer changes notify logistics
 - **Type and priority.** Covered by AC-11.2 and AC-11.3.
@@ -1496,6 +1496,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-29.9 Identity retention deletion audited
 - **Type and priority.** Covered by AC-15.8.
+
+#### AC-29.10 Everyone hears of their own times
+- **Type and priority.** API integration, P1, Phase 4, automated.
+- **Steps.** Put four people on shifts of a wedding, two of them at once, one with a shift at another wedding; send everyone their times; change one shift, take one off, give one to somebody else, and send again.
+- **Expected.** Nobody but whoever writes the roster sees a shift before it is sent. Each sending tells only those for whom something is new, the one who was taken off among them. Creative, the Vendor Coordinator and the RSVP team read their own shifts and no others; no answer names the other wedding.
+- **References.** TW-72; GP-30; D-409. Automated in `apps/api/test/roster.e2e-spec.ts`; the warnings in `packages/core/src/roster.test.ts`.
 
 ### AC-30 Reports and exports (SPEC §9; permission-matrix §5.16)
 

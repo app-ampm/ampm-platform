@@ -2458,6 +2458,10 @@ erDiagram
         datetime shift_end
         string status "enum planned / confirmed / on_duty / off_duty / cancelled"
         text notes
+        datetime told_at "when they were last told of it"
+        datetime on_duty_at "nullable"
+        datetime off_duty_at "nullable"
+        int version
     }
     incidents {
         uuid id PK
@@ -2486,6 +2490,7 @@ Notes:
 - **Left out of `tasks`** and to be added by the slice that needs them: `is_milestone` and `client_visible` (a client's milestones are functions and approvals), `entity_type` with `entity_id` (budgets, module 3, is the first to raise tasks about its own records) and `checklist_item_id` (closure, module 6).
 - One live link joins two tasks (the partial unique index `task_dependencies_one_live_pair`); a chain that comes back to its own start is refused when the link is made.
 - Overdue tasks, unconfirmed vendors, unpaid milestones and incomplete readiness checks are dashboard queries over these tables (SPEC §8); no extra tables are needed. **Built for the first three (6a, D-340)**, by India's day. A task is late while it is open and its day has passed; a milestone while it is not paid or let go and its day has passed, for its amount less what came in on it. A vendor is late to confirm from `configurations.vendors.confirmation.daysBefore` (30) days before its work until the day itself, which is its function's, or the wedding's first: each one the family chose and that has not signed, and once each kind of work with vendors to choose from and none chosen.
+- **Shifts (`staff_assignments`), built in phase 4 slice 2c (D-409).** One person of the wedding's team, from when to when, at one function or at none. Two at once and a day over `wedding_day.roster` hours are warned of where they are shown and refused nowhere, so there is no exclusion constraint. `confirmed` means that whoever is on it was sent the times as they stand; a change makes it `planned` again. `told_at` says when they last heard of it: a planned shift with one is a changed one, and a cancelled shift with one still has to be told, which empties it. Nobody deletes a row: a shift is taken off by its status.
 - Critical incidents follow the escalation rules held in `configurations` (for example escalate to the project lead after 15 minutes unassigned).
 
 ---

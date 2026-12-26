@@ -32,4 +32,10 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "runOfShow",
     "beside",
   ),
+  "roster.sent": say(
+    "Your times at a wedding",
+    "Open them to see when you are needed and where. Something is new since you last heard.",
+    "roster",
+    "beside",
+  ),
 };

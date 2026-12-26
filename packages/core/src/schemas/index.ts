@@ -81,7 +81,8 @@ export * from "./function-types"; // the kinds of function a wedding may have, a
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
 export * from "./wedding-day"; // what the pages of the wedding day share (phase 4)
 export * from "./production";
-export * from "./run-of-show"; // who performs, and what a stage needs (TW-64, D-405)
+export * from "./run-of-show"; // what happens when at a function (TW-73, D-407)
+export * from "./roster"; // who is where, and from when to when (TW-72, D-409)
 export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)
 export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
 export * from "./budget-detail"; // one line's history, and lines from an accepted proposal (TW-37, D-323)

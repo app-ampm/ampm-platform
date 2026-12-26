@@ -42,6 +42,18 @@ export const ROOM_RELEASE: readonly ConfigEditField[] = [
   },
 ];
 
+/** How the roster of a wedding warns (D-409). */
+export const ROSTER_LIMIT: readonly ConfigEditField[] = [
+  {
+    path: "longestDayHours",
+    label: "Longest day for one of the team, in hours",
+    kind: "int",
+    min: 4,
+    max: 24,
+    help: "Hours worked, without the breaks. The roster warns above it and stops nothing.",
+  },
+];
+
 /** How long guests' details and old enquiries are kept (D-395): the first two never longer than the guests' page says. */
 export const RETENTION_PERIODS: readonly ConfigEditField[] = [
   {

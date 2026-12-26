@@ -114,6 +114,15 @@ describe("ruleGroups", () => {
     expect(draft("0").value).toBeUndefined();
   });
 
+  it("says how long a day on the roster may be before it warns (D-409)", () => {
+    const value = CONFIG_REGISTRY["wedding_day.roster"].default;
+    expect(valueOf("wedding_day.roster", value, "longestDayHours")).toBe("12 hours");
+    const draft = (longestDayHours: string) =>
+      validateConfigDraft("wedding_day.roster", { longestDayHours });
+    expect(draft("10").value).toEqual({ longestDayHours: 10 });
+    expect(draft("3").value).toBeUndefined();
+  });
+
   it("says how long details are kept, never longer than guests were told (D-395)", () => {
     const value = CONFIG_REGISTRY["retention.periods"].default;
     const shown = (path: string) => valueOf("retention.periods", value, path);

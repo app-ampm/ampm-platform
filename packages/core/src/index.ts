@@ -159,6 +159,7 @@ export { TASK_WHENS, taskWeekEnds, taskWhen } from "./task-days";
 export type { TaskWhen } from "./task-days";
 export * from "./clock-times";
 export * from "./run-of-show";
+export * from "./roster";
 export { capitalised, countWord, listInWords } from "./words";
 export { csvCell, csvText } from "./csv";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";

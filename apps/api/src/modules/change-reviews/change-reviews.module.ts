@@ -13,6 +13,7 @@ import { RoomsModule } from "../rooms/rooms.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ProductionModule } from "../production/production.module.js";
+import { RosterModule } from "../roster/roster.module.js";
 import { RunOfShowModule } from "../run-of-show/run-of-show.module.js";
 import { ReadinessModule } from "../readiness/readiness.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
@@ -52,6 +53,7 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     ReadinessModule,
     ProductionModule,
     RunOfShowModule,
+    RosterModule,
   ],
   controllers: [ChangesController],
   providers: [

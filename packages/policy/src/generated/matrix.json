@@ -15785,6 +15785,230 @@
         "assignee"
       ],
       "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "planned"
+      ],
+      "to": [
+        "confirmed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its times are sent",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its times are sent"
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "confirmed"
+      ],
+      "to": [
+        "planned"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when something of it is changed",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when something of it is changed"
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "planned",
+        "confirmed"
+      ],
+      "to": [
+        "on_duty"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "on_duty"
+      ],
+      "to": [
+        "off_duty"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "on_duty"
+      ],
+      "to": [
+        "confirmed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "off_duty"
+      ],
+      "to": [
+        "on_duty"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "The assignee, PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [
+        "assignee"
+      ],
+      "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "planned",
+        "confirmed"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "staff_assignment",
+      "from": [
+        "cancelled"
+      ],
+      "to": [
+        "planned"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
     }
   ]
 }

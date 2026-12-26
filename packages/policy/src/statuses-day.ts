@@ -70,4 +70,12 @@ export const DAY_MACHINES: Readonly<Record<string, StatusMachine>> = {
     statuses: ["pending", "in_progress", "done", "skipped"],
     actors: { assignee: ["staff"] },
   },
+  // Somebody's time at a wedding (D-409); its assignee is whoever is on it.
+  staff_assignment: {
+    ...PLAIN,
+    heading: "Shift",
+    terminal: [],
+    statuses: ["planned", "confirmed", "on_duty", "off_duty", "cancelled"],
+    actors: { assignee: ["staff"] },
+  },
 };

@@ -6,7 +6,8 @@ import type { GoldenTransition } from "./transitions-types";
  */
 
 const WHO_CHECK = ["PM (a)", "HL (a)", "CD (a)", "VC (a)", "RG (a)", "SA"] as const;
-const WHO_LEAVES_OUT = ["PM (a)", "HL (a)", "SA"] as const;
+/** Whoever runs the wedding: they leave a check out, and write the roster. */
+const WHO_RUNS_IT = ["PM (a)", "HL (a)", "SA"] as const;
 const WHO_ACTS = ["PM (a)", "VC", "SA"] as const;
 const WHO_CUES = ["PM (a)", "HL (a)", "VC (a)", "SA"] as const;
 const STAFF_ONLY = ["staff"] as const;
@@ -40,14 +41,14 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     entity: "readiness_check",
     from: ["pending", "blocked", "done"],
     to: ["not_applicable"],
-    movers: WHO_LEAVES_OUT,
+    movers: WHO_RUNS_IT,
   },
   {
     line: 682,
     entity: "readiness_check",
     from: ["not_applicable"],
     to: ["pending"],
-    movers: WHO_LEAVES_OUT,
+    movers: WHO_RUNS_IT,
   },
   // Exception to a check
   {
@@ -191,5 +192,54 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     to: ["pending", "in_progress", "done"],
     movers: WHO_CUES,
     actors: { assignee: STAFF_ONLY },
+  },
+  // Shift
+  { line: 733, entity: "staff_assignment", from: ["planned"], to: ["confirmed"], system: true },
+  { line: 734, entity: "staff_assignment", from: ["confirmed"], to: ["planned"], system: true },
+  {
+    line: 735,
+    entity: "staff_assignment",
+    from: ["planned", "confirmed"],
+    to: ["on_duty"],
+    movers: WHO_RUNS_IT,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 736,
+    entity: "staff_assignment",
+    from: ["on_duty"],
+    to: ["off_duty"],
+    movers: WHO_RUNS_IT,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 737,
+    entity: "staff_assignment",
+    from: ["on_duty"],
+    to: ["confirmed"],
+    movers: WHO_RUNS_IT,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 738,
+    entity: "staff_assignment",
+    from: ["off_duty"],
+    to: ["on_duty"],
+    movers: WHO_RUNS_IT,
+    actors: { assignee: STAFF_ONLY },
+  },
+  {
+    line: 739,
+    entity: "staff_assignment",
+    from: ["planned", "confirmed"],
+    to: ["cancelled"],
+    movers: WHO_RUNS_IT,
+  },
+  {
+    line: 740,
+    entity: "staff_assignment",
+    from: ["cancelled"],
+    to: ["planned"],
+    movers: WHO_RUNS_IT,
   },
 ];

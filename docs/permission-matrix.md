@@ -727,6 +727,20 @@ A check is done once everything linked to it is tested, and open again once one 
 
 The assignee is whoever calls the cue. VC (a) moves the cues of vendors only. A skipped cue says why (D-407).
 
+### Shift
+| From | To | Who |
+|---|---|---|
+| planned | confirmed | System, when its times are sent |
+| confirmed | planned | System, when something of it is changed |
+| planned or confirmed | on_duty | The assignee, PM (a), HL (a), SA |
+| on_duty | off_duty | The assignee, PM (a), HL (a), SA |
+| on_duty | confirmed | The assignee, PM (a), HL (a), SA |
+| off_duty | on_duty | The assignee, PM (a), HL (a), SA |
+| planned or confirmed | cancelled | PM (a), HL (a), SA |
+| cancelled | planned | PM (a), HL (a), SA |
+
+The assignee is whoever is on the shift. A shift is taken off by its status, so that whoever was on it hears of it too (D-409).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -845,3 +859,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 39. **The checks before a function goes live** (D-401). They stand behind a switch of their own inside the weddings' (`wedding_day` in `feature.flags`), and every route of the day answers 404 while either is off. The Project Manager and Hospitality on the wedding, and the Super Admin, give a function its checks, add one, change what one says, whose it is and by when, and take one away. All who work on them mark where one stands, the RSVP team among them, which AMPM's row let only read: the board has the headcount as theirs. A required check is never left out, and only the Super Admin takes one away or makes it optional, since that would let a function go live without it (AC-13.1). How ready a function is follows from its checks and is written by the System. AMPM's own list of them is one of its settings (§5.1). No family view carries a check. Whoever works on the checks may ask to go live without a required one, with why, what covers for it and until when; asking grants nothing, and only the Super Admin allows it, refuses it or takes it back, always with a reason (Q10, D-402). It holds until its time and no longer.
 40. **Who performs, and what a stage needs** (TW-64, D-405). They stand behind the `wedding_day` switch, with the rows of §5.8. The Super Admin, the Vendor Coordinator and whoever runs the wedding add an act, change it and move it; Hospitality adds, changes and moves things and reads the acts. Creative reads both. An act and a thing are taken away by whoever may delete them, the Super Admin; the others call an act off, or say that a thing was struck. What an act is paid is read and written by routes of its own with its own permission, and no other answer, notice or history line of the wedding carries it. A thing ticks the check it is linked to with the right its mover has to mark checks. No family reads any of it: what a family sees of an act is what the programme says.
 41. **The run of show** (TW-73, §5.6, D-407). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding write the sheet, take cues from the function's programme, move what is still to come, and send the sheet to the crew; the Super Admin and the Project Manager take a cue off, while Hospitality skips one. A Vendor Coordinator reads and changes the cues that stand for a vendor, and gives none of them away from its vendor. Creative and the RSVP team are given the version last sent until the function is live, and the live sheet from then on. Whoever calls a cue says where it is, whatever their role, and so does everyone who may change it. Whoever reads it prints it, and the paper holds what the page shows them. No answer, file or notice to a family or a guest carries a cue, or says that there is a run of show.
+42. **Who is where, and when** (TW-72, §5.13, D-409). It stands behind the `wedding_day` switch. The Super Admin and the Project Manager and Hospitality on the wedding put somebody of its team on a shift, change it, take them off and send everyone their times. They read all of it, and of somebody's times at another wedding only when they are, never which one. Creative, the Vendor Coordinator and the RSVP team read their own shifts, once these have been sent; Sales, the Hotel team and Finance have none. Nobody deletes a shift: it is taken off by its status, and one nobody was told of is gone from the page. Whoever is on a shift says when they come and go, and so does whoever writes the roster. Two shifts at once and a day over the limit of configuration `wedding_day.roster` are warned of and stop nothing.

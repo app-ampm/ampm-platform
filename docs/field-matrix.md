@@ -32,14 +32,14 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
-| M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
+| M — Tasks, staffing and incidents | 5 | 52 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **141** | **1573** | **604** | **636** | **160** |
+| **Total** | **141** | **1577** | **604** | **636** | **160** |
 
-Fields by visibility class: INTERNAL 713, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2390,19 +2390,23 @@ Created at stage: **Any** · Default editor: PM (a); SA; task creator · Default
 
 ### `staff_assignments`
 
-Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: GP-30
+Created at stage: **Pre-production** · Default editor: PM (a); HL (a); SA · Default visibility: INTERNAL · Assumptions: GP-30 · Whoever is on it reads it once its times were sent (D-409)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
-| `user_id` (FK) | references see data model |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `on_site_role` | string, up to 255 characters; function_lead, hospitality_desk, vendor_liaison, transport, floater |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | a function of the same wedding; none for somebody who is there for all of it |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
+| `user_id` (FK) | on the wedding's team, with a role that reads its own shifts |  | PM (a); HL (a); SA | INTERNAL | At creation | Given to somebody else once it was told, it is taken off the first and written anew |
+| `on_site_role` | one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
 | `shift_start` | timestamp (UTC) |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `shift_end` | timestamp (UTC); after shift_start; no overlapping shifts for one user |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
-| `status` | one of the listed options | planned, confirmed, on_duty, off_duty, cancelled | PM (a); HL (a); SA | INTERNAL | At creation | on_duty set from the live view |
+| `shift_end` | timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused |  | PM (a); HL (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | planned, confirmed, on_duty, off_duty, cancelled | SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty | INTERNAL | At creation | Sending the times makes it confirmed; a change makes it planned again |
 | `notes` | text, up to 10,000 characters |  | PM (a); HL (a); SA | INTERNAL | Optional | — |
+| `told_at` | timestamp (UTC); when they were last told of it |  | SYS | INTERNAL | System | When whoever is on it was last told; empty once they were told that they are off it |
+| `on_duty_at` | timestamp (UTC); nullable |  | SYS from the move to on_duty | INTERNAL | System | — |
+| `off_duty_at` | timestamp (UTC); nullable |  | SYS from the move to off_duty | INTERNAL | System | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Counts up with each change; a phone that saw an older one is refused |
 
 ### `incidents`
 

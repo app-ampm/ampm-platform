@@ -1407,13 +1407,17 @@ M,task_dependencies,Any,task_id,uuid,FK,,references tasks,PM (a); SA; task creat
 M,task_dependencies,Any,depends_on_task_id,uuid,FK,,references tasks in the same project; no cycles,PM (a); SA; task creator,INTERNAL,At creation,Dependent task cannot start before the prerequisite completes,
 M,staff_assignments,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,GP-30
 M,staff_assignments,Pre-production,project_id,uuid,FK,,references wedding_projects,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,function_id,uuid,FK,,references functions; nullable,PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
-M,staff_assignments,Pre-production,user_id,uuid,FK,,references see data model,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,on_site_role,string,,,"string, up to 255 characters; function_lead, hospitality_desk, vendor_liaison, transport, floater",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
+M,staff_assignments,Pre-production,function_id,uuid,FK,,a function of the same wedding; none for somebody who is there for all of it,PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
+M,staff_assignments,Pre-production,user_id,uuid,FK,,"on the wedding's team, with a role that reads its own shifts",PM (a); HL (a); SA,INTERNAL,At creation,"Given to somebody else once it was told, it is taken off the first and written anew",GP-30
+M,staff_assignments,Pre-production,on_site_role,string,,,"one of function_lead, hospitality_desk, guests, vendor_liaison, production, design, transport, floater",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
 M,staff_assignments,Pre-production,shift_start,datetime,,,timestamp (UTC),PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,shift_end,datetime,,,timestamp (UTC); after shift_start; no overlapping shifts for one user,PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
-M,staff_assignments,Pre-production,status,string,,"planned, confirmed, on_duty, off_duty, cancelled",one of the listed options,PM (a); HL (a); SA,INTERNAL,At creation,on_duty set from the live view,GP-30
+M,staff_assignments,Pre-production,shift_end,datetime,,,"timestamp (UTC); after shift_start, by 24 hours at most; two at once are warned of, never refused",PM (a); HL (a); SA,INTERNAL,At creation,—,GP-30
+M,staff_assignments,Pre-production,status,string,,"planned, confirmed, on_duty, off_duty, cancelled",one of the listed options,SYS for confirmed and back to planned; PM (a); HL (a); SA; whoever is on it for on_duty and off_duty,INTERNAL,At creation,Sending the times makes it confirmed; a change makes it planned again,GP-30
 M,staff_assignments,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA,INTERNAL,Optional,—,GP-30
+M,staff_assignments,Pre-production,told_at,datetime,,,timestamp (UTC); when they were last told of it,SYS,INTERNAL,System,When whoever is on it was last told; empty once they were told that they are off it,GP-30
+M,staff_assignments,Pre-production,on_duty_at,datetime,,,timestamp (UTC); nullable,SYS from the move to on_duty,INTERNAL,System,—,GP-30
+M,staff_assignments,Pre-production,off_duty_at,datetime,,,timestamp (UTC); nullable,SYS from the move to off_duty,INTERNAL,System,—,GP-30
+M,staff_assignments,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Counts up with each change; a phone that saw an older one is refused,GP-30
 M,incidents,Live,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-NOTES; title and status CLIENT when client_visible,System,—,SPEC §7 critical rule
 M,incidents,Live,project_id,uuid,FK,,references wedding_projects,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,At creation,—,SPEC §7 critical rule
 M,incidents,Live,function_id,uuid,FK,,references functions; nullable,Reporter; assignee; PM (a); HL (a); SA,RESTRICTED-NOTES; title and status CLIENT when client_visible,Optional,—,SPEC §7 critical rule

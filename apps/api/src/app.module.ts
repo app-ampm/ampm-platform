@@ -34,6 +34,7 @@ import { GuestDataModule } from "./modules/guest-data/guest-data.module.js";
 import { RetentionModule } from "./modules/retention/retention.module.js";
 import { IdentityDocumentsModule } from "./modules/identity-documents/identity-documents.module.js";
 import { ProductionModule } from "./modules/production/production.module.js";
+import { RosterModule } from "./modules/roster/roster.module.js";
 import { RunOfShowModule } from "./modules/run-of-show/run-of-show.module.js";
 import { ReadinessModule } from "./modules/readiness/readiness.module.js";
 import { RoomsModule } from "./modules/rooms/rooms.module.js";
@@ -111,6 +112,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     ReadinessModule,
     ProductionModule,
     RunOfShowModule,
+    RosterModule,
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,

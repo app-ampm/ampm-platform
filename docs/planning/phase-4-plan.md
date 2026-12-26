@@ -98,7 +98,7 @@ Tables: `run_of_show_items`, `staff_assignments`, and a new one for the versions
 |---|---|---|
 | 2a, built (D-407) | The run of show in the API: cues taken from the programme or written, each with who calls it. Sending it to the crew keeps that version. A large change of the wedding lists its cues. | AC-29.2 for cues |
 | 2b, built (D-408) | The editor: order, overlaps, "move everything by 15 minutes", what is new since the crew's version, and a sheet to print. The family never sees it. (TW-73) | The leak test for cues |
-| 2c | Shifts in the API: who is where, from when to when. It warns of two places at once and of a day over the limit AMPM sets. Everyone reads their own; whoever runs the wedding reads all. | The roster rules, tested role by role |
+| 2c, built (D-409) | Shifts in the API: who is where, from when to when. It warns of two places at once and of a day over the limit AMPM sets. Everyone reads their own; whoever runs the wedding reads all. | The roster rules, tested role by role |
 | 2d | The roster page, people against functions, "send everyone their times", and one's own shifts on Today and in the calendar. (TW-72) | The same, on screen |
 
 ### Module 3 · When something goes wrong

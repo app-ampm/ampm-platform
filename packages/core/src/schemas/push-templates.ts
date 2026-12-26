@@ -153,6 +153,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Open the checks to read it.",
   ),
   "run_of_show.sent": push("There is a new run of show", "Open it to see what is new."),
+  "roster.sent": push("Your times at a wedding", "Open them to see when you are needed."),
   "readiness.exception_ended": push("An exception is over", "Its check is open again."),
   "identity.opened": push(
     "Somebody opened an identity document",

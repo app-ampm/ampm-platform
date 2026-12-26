@@ -445,6 +445,7 @@ model User {
   productionOwned           ProductionItem[]
   cuesCalled                RunOfShowItem[]
   runsOfShowSent            RunOfShowVersion[]
+  staffAssignments          StaffAssignment[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -740,6 +741,7 @@ model WeddingProject {
   artists           ArtistBooking[]
   production        ProductionItem[]
   cues              RunOfShowItem[]
+  shifts            StaffAssignment[]
   runsOfShow        RunOfShowVersion[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -921,6 +923,7 @@ model WeddingFunction {
   artists        ArtistBooking[]
   production     ProductionItem[]
   cues           RunOfShowItem[]
+  shifts         StaffAssignment[]
   runsOfShow     RunOfShowVersion[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
@@ -6639,4 +6642,53 @@ model RunOfShowVersion {
   @@index([functionId, projectId])
   @@index([sentBy])
   @@map("run_of_show_versions")
+}
+
+/// Where a shift is (D-409): confirmed once whoever is on it was sent its times as they stand.
+enum ShiftStatus {
+  planned
+  confirmed
+  on_duty
+  off_duty
+  cancelled
+
+  @@map("shift_status")
+}
+
+/// Somebody of AMPM's at a wedding, from when to when (module M, TW-72, D-409). INTERNAL.
+model StaffAssignment {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  projectId  String      @map("project_id") @db.Uuid
+  /// Null for somebody who is there for the whole wedding.
+  functionId String?     @map("function_id") @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  /// What they are there for (`onSiteRole` in packages/core).
+  onSiteRole String      @map("on_site_role") @db.VarChar(40)
+  shiftStart DateTime    @map("shift_start") @db.Timestamptz(6)
+  shiftEnd   DateTime    @map("shift_end") @db.Timestamptz(6)
+  status     ShiftStatus @default(planned)
+  notes      String?     @db.Text
+  /// When they were last told of it; null while they know nothing of it, and once they were told that they are off it.
+  toldAt     DateTime?   @map("told_at") @db.Timestamptz(6)
+  onDutyAt   DateTime?   @map("on_duty_at") @db.Timestamptz(6)
+  offDutyAt  DateTime?   @map("off_duty_at") @db.Timestamptz(6)
+  version    Int         @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that a shift is at a function of its own wedding.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  user            User             @relation(fields: [userId], references: [id])
+
+  // CHECK in raw SQL (20270224000000): it ends after it starts. Two at once are warned of, never refused.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([userId, shiftStart])
+  @@index([deletedAt])
+  @@map("staff_assignments")
 }

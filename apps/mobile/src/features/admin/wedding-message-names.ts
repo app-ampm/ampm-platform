@@ -151,6 +151,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "New run of show",
     when: "When a run of show is sent, to everyone on the wedding who reads it",
   },
+  "roster.sent": {
+    name: "Your times at a wedding",
+    when: "When everyone is sent their times, to those of the wedding’s team for whom something is new",
+  },
   "identity.opened": {
     name: "Identity document opened",
     when: "Each time somebody opens a guest’s identity document, to every Super Admin",

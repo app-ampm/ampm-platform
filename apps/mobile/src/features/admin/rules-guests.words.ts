@@ -1,0 +1,58 @@
+import { count, days, daysBefore, howMany, neverAtZero } from "./rules.values";
+import type { RuleWords } from "./rules.words";
+
+/* The rules page's words for what is set about a wedding's guests and its day. */
+
+export const GUEST_RULES: readonly RuleWords[] = [
+  {
+    group: "guests",
+    setting: "guests.tiers",
+    path: "options",
+    name: "Groups of guests",
+    note: "What a wedding’s households are sorted into",
+    show: howMany("group", "groups"),
+  },
+  {
+    group: "guests",
+    setting: "guests.reminders",
+    path: "everyDays",
+    name: "A home that hasn’t answered is reminded after",
+    note: "Counted from its invitation, then from each reminder",
+    show: days,
+  },
+  {
+    group: "guests",
+    setting: "guests.reminders",
+    path: "times",
+    name: "Reminders before somebody calls",
+    note: "Only for a wedding whose reminders are switched on",
+    show: neverAtZero(count("reminder", "reminders")),
+  },
+  {
+    group: "guests",
+    setting: "guests.reminders",
+    path: "callAfterDays",
+    name: "We call a home that stays quiet after",
+    note: "Counted from its last reminder",
+    show: days,
+  },
+  {
+    group: "guests",
+    setting: "rooms.release",
+    path: "remindDaysBefore",
+    name: "We’re told that rooms go back to a hotel",
+    note: "Whoever runs the wedding and the Hotel team, once for each day they go back on",
+    show: daysBefore,
+  },
+];
+
+export const DAY_RULES: readonly RuleWords[] = [
+  {
+    group: "day",
+    setting: "wedding_day.roster",
+    path: "longestDayHours",
+    name: "A day is long for one of the team above",
+    note: "Hours worked, without the breaks. The roster warns and stops nothing",
+    show: count("hour", "hours"),
+  },
+];
