@@ -114,6 +114,25 @@ describe("ruleGroups", () => {
     expect(draft("0").value).toBeUndefined();
   });
 
+  it("says how long details are kept, never longer than guests were told (D-395)", () => {
+    const value = CONFIG_REGISTRY["retention.periods"].default;
+    const shown = (path: string) => valueOf("retention.periods", value, path);
+    expect(["identityDays", "guestMonths", "leadMonths", "proposeDaysBefore"].map(shown)).toEqual([
+      ...["30 days", "12 months", "24 months", "7 days before"],
+    ]);
+    const kept = {
+      identityDays: "30",
+      guestMonths: "12",
+      leadMonths: "24",
+      proposeDaysBefore: "7",
+    };
+    const draft = (changed: object) =>
+      validateConfigDraft("retention.periods", { ...kept, ...changed });
+    expect(draft({ leadMonths: "36" }).value).toEqual({ ...value, leadMonths: 36 });
+    expect(draft({ identityDays: "31" }).value).toBeUndefined();
+    expect(draft({ guestMonths: "13" }).value).toBeUndefined();
+  });
+
   it("says how early a vendor should have signed (D-340)", () => {
     const value = CONFIG_REGISTRY["vendors.confirmation"].default;
     expect(valueOf("vendors.confirmation", value, "daysBefore")).toBe("30 days before");

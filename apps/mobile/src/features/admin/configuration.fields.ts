@@ -8,7 +8,7 @@ import {
 } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
-import { GUEST_REMINDERS, ROOM_RELEASE } from "./configuration-guests.fields";
+import { GUEST_REMINDERS, RETENTION_PERIODS, ROOM_RELEASE } from "./configuration-guests.fields";
 import {
   BANK_DETAILS,
   FAMILY_BUDGET_VIEW,
@@ -257,6 +257,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "weddings.large_changes": LARGE_CHANGES,
   "guests.reminders": GUEST_REMINDERS,
   "rooms.release": ROOM_RELEASE,
+  "retention.periods": RETENTION_PERIODS,
   "vendors.availability": [
     {
       path: "maxAgeDays",

@@ -9,6 +9,7 @@ import { DocumentVersionsService } from "./document-versions.service.js";
 import { DocumentsController } from "./documents.controller.js";
 import { DocumentsRepository } from "./documents.repository.js";
 import { DocumentsService } from "./documents.service.js";
+import { GuestListFiles } from "./guest-list-files.service.js";
 import { SealedFiles } from "./sealed-files.service.js";
 
 /**
@@ -19,9 +20,9 @@ import { SealedFiles } from "./sealed-files.service.js";
  * (a hotel's documents, D-187 §6) lists and removes them through DocumentVersionsService; a hotel
  * information request's own documents are purged on an approved retention clean-up through
  * DocumentIntakePurgeService (Slice 14c), and a guest's identity documents, once somebody agreed to it, through
- * SealedFiles (D-394). The storage
- * adapter, the AV scanner and the image processor are global (StorageModule; ClamAV in production,
- * chosen by AV_PROVIDER).
+ * SealedFiles (D-394); a guest list sent as a file goes with the wedding's guests, through GuestListFiles (D-395). The
+ * storage adapter, the AV scanner and the image processor are global (StorageModule; ClamAV in production, chosen by
+ * AV_PROVIDER).
  */
 @Module({
   controllers: [DocumentsController, DocumentsAdminController],
@@ -31,6 +32,7 @@ import { SealedFiles } from "./sealed-files.service.js";
     DocumentReads,
     DocumentIntakePurgeService,
     SealedFiles,
+    GuestListFiles,
     DocumentsRepository,
     DocumentsAdminService,
     DocumentsAdminRepository,
@@ -41,6 +43,7 @@ import { SealedFiles } from "./sealed-files.service.js";
     DocumentReads,
     DocumentIntakePurgeService,
     SealedFiles,
+    GuestListFiles,
   ],
 })
 export class DocumentsModule {}

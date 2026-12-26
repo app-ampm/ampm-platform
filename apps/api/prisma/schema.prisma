@@ -434,6 +434,7 @@ model User {
   menuHeadcountsGiven       MenuHeadcount[]          @relation("MenuHeadcountGiver")
   roomingListsTaken         RoomingList[]            @relation("RoomingListTaker")
   roomingListsGiven         RoomingList[]            @relation("RoomingListGiver")
+  retentionDecided          RetentionProposal[]
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
@@ -721,6 +722,7 @@ model WeddingProject {
   menuHeadcounts    MenuHeadcount[]
   roomAllocations   RoomAllocation[]
   roomingLists      RoomingList[]
+  proposedToGo      RetentionProposal[]
   householdStays    HouseholdStay[]
   travelSegments    TravelSegment[]
   identityDocuments IdentityDocument[]
@@ -1272,6 +1274,62 @@ model JobRun {
   @@map("job_runs")
 }
 
+/// What is proposed to be deleted once it was kept long enough (Q8, Q17, D-395). Keep in step with core `retentionKind`.
+enum RetentionKind {
+  identity_documents
+  guests
+  leads
+
+  @@map("retention_kind")
+}
+
+/// `open` waits for an answer; `kept` stays until a day; `approved` goes, or went; `lapsed` no longer needs one.
+enum RetentionStatus {
+  open
+  kept
+  approved
+  lapsed
+
+  @@map("retention_status")
+}
+
+/// A proposal of the daily job to delete what was kept long enough, and what a Super Admin said to it (AC-15.8, AC-27.3).
+/// Nothing is deleted for its age without a row here that says who agreed and when, so a row is never deleted itself.
+model RetentionProposal {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  kind        RetentionKind
+  /// Of which wedding, for its guests and their documents; else of which enquiry.
+  projectId   String?         @map("project_id") @db.Uuid
+  leadId      String?         @map("lead_id") @db.Uuid
+  status      RetentionStatus @default(open)
+  /// The day by which it should be gone, as the rooms and the days of the wedding stand.
+  goesOn      DateTime        @map("goes_on") @db.Date
+  itemCount   Int             @map("item_count")
+  /// When the Super Admins last heard that its day has come and nobody has answered.
+  remindedAt  DateTime?       @map("reminded_at") @db.Timestamptz(6)
+  decidedBy   String?         @map("decided_by") @db.Uuid
+  decidedAt   DateTime?       @map("decided_at") @db.Timestamptz(6)
+  keptUntil   DateTime?       @map("kept_until") @db.Date
+  keptReason  String?         @map("kept_reason") @db.VarChar(300)
+  /// When all of it was gone, and how many that were; empty while an approved one is not finished.
+  finishedAt  DateTime?       @map("finished_at") @db.Timestamptz(6)
+  erasedCount Int?            @map("erased_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  lead    Lead?           @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  decider User?           @relation(fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270219000000): of a wedding or of an enquiry; one open for each; and what each status holds.
+  @@index([status, goesOn])
+  @@index([projectId])
+  @@index([leadId])
+  @@index([decidedBy])
+  @@map("retention_proposals")
+}
+
 // --- Module B: CRM (docs/data-model.md §4). Lead capture: the enquiry pipeline and follow-up. ---
 
 /// Where a lead came from (reference table, Super-Admin editable, data.md §1): the enquiry form and
@@ -1323,6 +1381,10 @@ model Lead {
   convertedAccountId   String?            @map("converted_account_id") @db.Uuid
   convertedAt          DateTime?          @map("converted_at") @db.Timestamptz(6)
   closedReason         String?            @map("closed_reason") @db.VarChar(255)
+  /// When it came to nothing: how long it is kept counts from here (A-17, D-395).
+  closedAt             DateTime?          @map("closed_at") @db.Timestamptz(6)
+  /// When all that said who it was from went, on a Super Admin's yes; the enquiry stays in the counts.
+  erasedAt             DateTime?          @map("erased_at") @db.Timestamptz(6)
   /// The suspected original when an enquiry matches an existing lead/account on capture (AC-01.6):
   /// a flag for Sales to merge, never an auto-merge.
   duplicateOfLeadId    String?            @map("duplicate_of_lead_id") @db.Uuid
@@ -1333,12 +1395,13 @@ model Lead {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  source           LeadSource     @relation(fields: [sourceId], references: [id])
-  owner            User?          @relation(fields: [ownerUserId], references: [id])
-  duplicateOf      Lead?          @relation("LeadDuplicate", fields: [duplicateOfLeadId], references: [id])
-  duplicates       Lead[]         @relation("LeadDuplicate")
+  source           LeadSource          @relation(fields: [sourceId], references: [id])
+  owner            User?               @relation(fields: [ownerUserId], references: [id])
+  duplicateOf      Lead?               @relation("LeadDuplicate", fields: [duplicateOfLeadId], references: [id])
+  duplicates       Lead[]              @relation("LeadDuplicate")
   activities       LeadActivity[]
   convertedAccount ClientAccount?
+  proposedToGo     RetentionProposal[]
 
   @@index([status])
   @@index([sourceId])

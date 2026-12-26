@@ -143,6 +143,20 @@ A,job_runs,Operational,detail_json,json,,,valid JSON matching the registered sch
 A,job_runs,Operational,error,string,,,"string, up to 255 characters; nullable; the sanitised failure message",SYS,INTERNAL,Optional,—,
 A,job_runs,Operational,started_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,
 A,job_runs,Operational,finished_at,datetime,,,timestamp (UTC); nullable until the run ends,SYS (when the action happens),INTERNAL,System,Set when the run ends,
+A,retention_proposals,Operational,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,kind,string,,"identity_documents, guests, leads",one of the listed options,SYS,INTERNAL,At creation,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,With kind identity_documents or guests,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,lead_id,uuid,FK,,references leads,SYS,INTERNAL,With kind leads,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,status,string,,"open, kept, approved, lapsed","open, kept, approved, lapsed; one open for each wedding and kind, or lead",SYS; SA approves or keeps,INTERNAL,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,goes_on,date,,,date; the day by which AMPM said it would be gone,SYS,INTERNAL,At creation,"A reminder to SA once a week from the day after, while it is open","A-17 (Q8, Q17)"
+A,retention_proposals,Operational,item_count,int,,,"integer, 0 or more; how many documents or guests it is about; 1 for a lead",SYS,INTERNAL,At creation,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,reminded_at,datetime,,,timestamp (UTC); nullable; when the Super Admins last heard that its day has passed,SYS (when the action happens),INTERNAL,System,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,decided_by,uuid,FK,,the database refuses either without it,SYS (acting user),INTERNAL,With status kept or approved,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,decided_at,datetime,,,timestamp (UTC); nullable; set with decided_by,SYS (when the action happens),INTERNAL,With decided_by,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,kept_until,date,,,"30, 90, 180 or 365 days from the answer",SA,INTERNAL,With status kept,Proposed again from this day,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,kept_reason,string,,,up to 300 characters,SA,INTERNAL,With status kept,—,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,finished_at,datetime,,,timestamp (UTC); nullable; when all that was agreed to was gone,SYS (when the action happens),INTERNAL,System,Set once all of it is gone; until then the daily job tries again,"A-17 (Q8, Q17)"
+A,retention_proposals,Operational,erased_count,int,,,"integer, 0 or more; nullable; how much went, set with finished_at",SYS,INTERNAL,With finished_at,—,"A-17 (Q8, Q17)"
 B,lead_sources,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 B,lead_sources,Configuration,source_key,string,UK,,"lowercase snake_case; unique; website, instagram, advertisement, referral, call, other",SA,INTERNAL,At creation,—,
 B,lead_sources,Configuration,name,string,,,"string, up to 255 characters",SA,INTERNAL,At creation,—,
@@ -169,6 +183,8 @@ B,leads,Lead,converted_account_id,uuid,FK,,references client_accounts,SYS,INTERN
 B,leads,Lead,converted_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,closed_reason,string,,,"string, up to 255 characters",SM; SA; SYS from the public enquiry form,INTERNAL,Before status closed,—,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,duplicate_of_lead_id,uuid,FK,,references leads,SYS,INTERNAL,Optional,"Set when an enquiry matches an existing lead or account; flagged for a Sales merge, never auto-merged (AC-01.6)","A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,closed_at,datetime,,,"timestamp (UTC); nullable; when it came to nothing, from which its keeping time is counted (D-395)",SYS,INTERNAL,"System, with status closed","Its keeping time counts from this day (AC-27.3, D-395)","A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,erased_at,datetime,,,the database refuses one that still says who it was from,SYS when SA agrees that it goes,INTERNAL,System,"The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395)","A-12 (Q12), GP-39 consent (Q17)"
 B,lead_activities,Lead,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,AM-15
 B,lead_activities,Lead,lead_id,uuid,FK,,references leads,SM; SA,INTERNAL,At creation,—,AM-15
 B,lead_activities,Lead,activity_type,string,,"call, email, whatsapp, meeting, consultation, demo, questionnaire, call_request, note","one of the listed options; (AM-15; call_request for the pre-purchase Zoom call, Q3)",SM; SA,INTERNAL,At creation,—,AM-15

@@ -37,10 +37,10 @@ describe("how long a document is kept (AC-10.9)", () => {
       nights("a", "2027-03-04", "2027-03-06"),
       nights("a", "2027-03-01", "2027-03-04"),
     ];
-    expect(keptUntil(rooms, "2027-03-05")).toBe("2027-04-05");
+    expect(keptUntil(rooms, "2027-03-05", 30)).toBe("2027-04-05");
   });
 
   it("is thirty days from the wedding's last day for a guest with no room", () => {
-    expect(keptUntil([], "2027-02-14")).toBe("2027-03-16");
+    expect(keptUntil([], "2027-02-14", 30)).toBe("2027-03-16");
   });
 });

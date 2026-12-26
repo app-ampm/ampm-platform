@@ -98,6 +98,15 @@ export const HOTEL_INTAKE_CONTRIBUTORS: RateLimitOptions = {
   failClosed: true,
 };
 
+/** What was kept long enough, looked at and decided on by a Super Admin (D-395). */
+export const RETENTION: RateLimitOptions = {
+  name: "retention",
+  limit: 60,
+  perIpLimit: 180,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
 /** The same for what AMPM holds of a wedding's guests (D-394): found, handed over and erased. */
 export const GUEST_DATA: RateLimitOptions = {
   name: "guests.data",

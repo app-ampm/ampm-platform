@@ -74,6 +74,7 @@ export * from "./use-guests"; // its guests, in lists, and who is asked to what 
 export * from "./use-households"; // each household and its people (TW-51)
 export * from "./use-guest-private"; // what few people read of them, and how the wedding asks them
 export * from "./use-guest-data"; // what AMPM holds of a guest who asks about it (AC-27.2, D-394)
+export * from "./use-retention"; // what was kept long enough, for the Super Admin's yes (AC-27.3, D-395)
 export * from "./use-household-identity"; // what proves who they are, each opening on the record (TW-51, D-393)
 export * from "./use-guest-import"; // guests from a family's own file (TW-58, D-360)
 export * from "./use-guest-replies"; // what each household answered, and how many come (TW-52)

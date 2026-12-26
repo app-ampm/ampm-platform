@@ -332,6 +332,7 @@ function buildPatch(request: LeadUpdateRequest): LeadUpdatePatch {
   if (request.status !== undefined) patch.status = request.status;
   if (request.ownerUserId !== undefined) patch.ownerUserId = request.ownerUserId;
   if (request.closedReason !== undefined) patch.closedReason = request.closedReason;
+  if (request.status === "closed") patch.closedAt = new Date();
   return patch;
 }
 

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { ClientAccountStatus } from "@ampm/core";
 
+import { ERASED } from "../../../common/guest-record.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 
@@ -152,6 +153,18 @@ export class DemoAccountsRepository {
     await tx.clientAccount.update({
       where: { id },
       data: { status: "closed", updatedBy: actorId },
+    });
+  }
+
+  /** Close the demo account of a lead that is erased (D-395), and forget who had it. */
+  async erase(id: string, actorId: string, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.clientAccount.update({
+      where: { id },
+      data: { name: ERASED, status: "closed", updatedBy: actorId },
+    });
+    await tx.accountContact.updateMany({
+      where: { accountId: id },
+      data: { name: ERASED, phone: null, email: null, updatedBy: actorId },
     });
   }
 

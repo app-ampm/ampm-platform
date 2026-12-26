@@ -71,6 +71,7 @@ export interface LeadUpdatePatch {
   status?: LeadStatus;
   ownerUserId?: string | null;
   closedReason?: string;
+  closedAt?: Date;
   convertedAccountId?: string;
   convertedAt?: Date;
   duplicateOfLeadId?: string;
@@ -145,7 +146,7 @@ export class LeadsRepository {
 
   async findById(id: string): Promise<LeadRow | null> {
     const lead = await this.prisma.lead.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, erasedAt: null },
       ...WITH_JOINS,
     });
     return lead ? toRow(lead) : null;
@@ -258,6 +259,7 @@ export class LeadsRepository {
       data: {
         status: "closed",
         closedReason: "merged",
+        closedAt: new Date(),
         duplicateOfLeadId: survivorId,
         updatedBy: actorId,
       },

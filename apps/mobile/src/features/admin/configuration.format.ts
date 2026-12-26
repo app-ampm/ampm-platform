@@ -111,6 +111,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How many days before a hotel takes rooms back AMPM tells whoever runs the wedding and the Hotel team.",
   },
+  "retention.periods": {
+    label: "How long we keep details",
+    description:
+      "How long AMPM keeps identity documents, a wedding’s guests and closed leads before it asks a Super Admin to delete them. Nothing goes by itself.",
+  },
   "vendors.availability": {
     label: "When a vendor’s dates are old",
     description:

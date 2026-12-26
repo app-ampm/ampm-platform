@@ -219,6 +219,16 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     mandatory: false,
   },
   {
+    key: "clean_ups",
+    audiences: ["staff"],
+    label: "Clean-ups",
+    description:
+      "When details of guests or old enquiries were kept as long as we said, and wait for a yes. Only the Super Admin is told.",
+    eventTypes: ["retention.due", "retention.late"],
+    channels: STAFF_CHANNELS,
+    mandatory: true,
+  },
+  {
     key: "system",
     audiences: ["staff"],
     label: "System alerts",

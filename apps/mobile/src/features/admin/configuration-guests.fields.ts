@@ -41,3 +41,39 @@ export const ROOM_RELEASE: readonly ConfigEditField[] = [
     help: "Counted back from the day a hotel takes back rooms nobody needs.",
   },
 ];
+
+/** How long guests' details and old enquiries are kept (D-395): the first two never longer than the guests' page says. */
+export const RETENTION_PERIODS: readonly ConfigEditField[] = [
+  {
+    path: "identityDays",
+    label: "Days we keep an identity document",
+    kind: "int",
+    min: 1,
+    max: 30,
+    help: "Counted from the day the guest leaves. We tell guests 30, so it can’t be more.",
+  },
+  {
+    path: "guestMonths",
+    label: "Months we keep a wedding’s guests",
+    kind: "int",
+    min: 1,
+    max: 12,
+    help: "Counted from the wedding’s last day. We tell guests 12, so it can’t be more.",
+  },
+  {
+    path: "leadMonths",
+    label: "Months we keep a closed lead",
+    kind: "int",
+    min: 1,
+    max: 60,
+    help: "Counted from the day somebody closed it.",
+  },
+  {
+    path: "proposeDaysBefore",
+    label: "Days before, when we ask you",
+    kind: "int",
+    min: 1,
+    max: 21,
+    help: "Nothing goes without your yes, so this is your time to answer.",
+  },
+];

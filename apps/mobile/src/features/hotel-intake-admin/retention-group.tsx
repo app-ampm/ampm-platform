@@ -1,9 +1,10 @@
 import { useState } from "react";
 
-import { Panel } from "@/components/panel";
 import { useApproveHotelIntakeRetention } from "@ampm/api-client";
-import type { HotelIntakeRetentionCandidate } from "@ampm/core";
 import { Button, Checkbox, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { useChoice } from "@/features/retention/use-choice";
 
 import { refusalMessage } from "./contributors.format";
 import {
@@ -15,32 +16,15 @@ import {
   type RetentionGroup,
 } from "./retention.format";
 
-/** The requests chosen in one category: each by its checkbox, or all at once. */
-function useChoice(candidates: readonly HotelIntakeRetentionCandidate[]) {
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
-  const live = candidates.filter((candidate) => chosen.has(candidate.requestId));
-  const toggle = (id: string, on: boolean): void =>
-    setChosen((current) => {
-      const next = new Set(current);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  const all = live.length === candidates.length;
-  const toggleAll = (): void =>
-    setChosen(all ? new Set() : new Set(candidates.map((candidate) => candidate.requestId)));
-  return { chosen, live, all, toggle, toggleAll, clear: () => setChosen(new Set()) };
-}
-
 /** One category's approval: the chosen requests, behind a confirm, then a toast of what it did. */
 function useGroupApproval(group: RetentionGroup) {
   const toast = useToast();
   const approve = useApproveHotelIntakeRetention();
-  const choice = useChoice(group.candidates);
+  const choice = useChoice(group.candidates.map(({ requestId }) => requestId));
   const [confirming, setConfirming] = useState(false);
   const confirm = (): void => {
     if (approve.isPending || choice.live.length === 0) return;
-    const requestIds = choice.live.map((candidate) => candidate.requestId);
+    const requestIds = [...choice.live];
     approve.mutate(
       { category: group.category, requestIds },
       {
@@ -74,7 +58,7 @@ function CandidateList({
       {group.candidates.map((candidate) => (
         <Checkbox
           key={candidate.requestId}
-          checked={state.choice.chosen.has(candidate.requestId)}
+          checked={state.choice.has(candidate.requestId)}
           onCheckedChange={(on) => state.choice.toggle(candidate.requestId, on)}
           label={candidateLabel(candidate)}
           description={candidateClears(candidate)}
@@ -101,7 +85,7 @@ function GroupButtons({
         onPress={state.choice.toggleAll}
         testID={`retention-all-${group.category}`}
       >
-        {state.choice.all ? "Choose none" : "Choose all"}
+        {state.choice.isAll ? "Choose none" : "Choose all"}
       </Button>
       <Button
         variant="ink"

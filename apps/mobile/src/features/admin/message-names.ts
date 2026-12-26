@@ -113,6 +113,14 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     when: "When a contact’s details are changed",
   },
   "hotels.rates_stale": { name: "Hotel rates out of date", when: "When hotel rates grow old" },
+  "retention.due": {
+    name: "Details can go soon",
+    when: "When something was kept as long as we said, to every Super Admin",
+  },
+  "retention.late": {
+    name: "Details kept too long",
+    when: "Once a week, while something past its day waits for a Super Admin",
+  },
   "system.disk_low": { name: "Server space is low", when: "When the server’s disk fills up" },
   "system.disk_critical": {
     name: "Server space has run out",

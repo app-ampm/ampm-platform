@@ -38,6 +38,7 @@ import {
   type PushTransport,
 } from "./push.adapter.js";
 import { SentMessagesRecord } from "./sent-messages.record.js";
+import { SentMessages } from "./sent-messages.service.js";
 import { smsTransportFor } from "./sms-transports.js";
 import { SmtpEmailAdapter, type MailTransport } from "./smtp-email.adapter.js";
 import { StaffAlertRecipients } from "./staff-alert-recipients.js";
@@ -119,7 +120,7 @@ export function buildAdapters(
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
  * (NoticeSender, D-265); a module that keeps its own record of whom it wrote to follows its messages
- * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394). Every principal reads their own in-app inbox at
+ * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394), and of an enquiry by SentMessages (D-395). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
  * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213). A
  * phone registers for pushes at `/me/push-device` (D-245).
@@ -133,6 +134,7 @@ export function buildAdapters(
     PushDeviceController,
   ],
   providers: [
+    SentMessages,
     SentMessagesRecord,
     { provide: NotificationRepository, useClass: PrismaNotificationRepository },
     {
@@ -167,6 +169,7 @@ export function buildAdapters(
     NotificationFollowers,
     NoticeSender,
     StaffAlertRecipients,
+    SentMessages,
     SentMessagesRecord,
   ],
 })

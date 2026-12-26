@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  ERASED,
   type GuestErasure,
   GuestRecord,
   type Held,
@@ -9,10 +8,7 @@ import {
 } from "../../common/guest-record.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { SealedFiles } from "../documents/sealed-files.service.js";
-
-/** Four characters, as the database wants them, that are of no document. */
-const NO_REFERENCE = "XXXX";
+import { IdentityErasure } from "./identity-erasure.service.js";
 
 /**
  * A guest's identity documents (D-394): `identity_documents`. RESTRICTED-IDENTITY goes into no file, so the one a guest
@@ -23,7 +19,7 @@ const NO_REFERENCE = "XXXX";
 export class IdentityRecord extends GuestRecord {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly files: SealedFiles,
+    private readonly erasure: IdentityErasure,
   ) {
     super();
   }
@@ -40,31 +36,6 @@ export class IdentityRecord extends GuestRecord {
     tx: Prisma.TransactionClient,
   ): Promise<void> {
     const guestId = { in: people.map((person) => person.guestId) };
-    const rows = await tx.identityDocument.findMany({
-      where: { projectId, guestId, erasedAt: null },
-      select: { id: true, fileDocumentId: true },
-    });
-    const these = { id: { in: rows.map(({ id }) => id) } };
-    await tx.identityDocument.updateMany({
-      where: { ...these, deletedAt: null },
-      data: { deletedAt: at },
-    });
-    await tx.identityDocument.updateMany({
-      where: { ...these, otherName: { not: null } },
-      data: { otherName: ERASED },
-    });
-    await tx.identityDocument.updateMany({
-      where: these,
-      data: { ...NOTHING, erasedAt: at, deletionApprovedBy: by, updatedBy: by },
-    });
-    const ids = rows.flatMap(({ fileDocumentId }) => fileDocumentId ?? []);
-    await this.files.erase({ ids, by, at }, tx);
+    await this.erasure.erase({ projectId, guestId }, { by, at }, tx);
   }
 }
-
-const NOTHING = {
-  reference: NO_REFERENCE,
-  issuingCountry: null,
-  expiresOn: null,
-  fileDocumentId: null,
-} as const satisfies Prisma.IdentityDocumentUncheckedUpdateManyInput;

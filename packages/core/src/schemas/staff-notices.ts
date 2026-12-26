@@ -55,6 +55,18 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   ...PAYMENT_STAFF_NOTICES,
   ...REQUEST_NOTICES,
   ...TASK_NOTICES,
+  "retention.due": say(
+    "Some details can go soon",
+    "We have kept them as long as we said we would. Open the clean-ups to say yes, or to keep them longer.",
+    "clean_ups",
+    "beside",
+  ),
+  "retention.late": say(
+    "Details are kept longer than we said",
+    "Their day has come and they still wait for your answer. Open the clean-ups to decide.",
+    "clean_ups",
+    "beside",
+  ),
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",
@@ -238,6 +250,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),
   guest_help: (id) => (id ? `/guests/help?wedding=${id}` : "/guests/help"),
   history: () => "/admin/audit",
+  clean_ups: () => "/admin/hotel-retention",
   payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
   request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
   task: (id) => (id ? `/tasks/${id}` : "/tasks"),

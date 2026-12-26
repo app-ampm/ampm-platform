@@ -8,10 +8,8 @@ import {
   type HeldGuest,
 } from "../../../common/guest-record.js";
 import { PrismaService } from "../../../db/prisma.service.js";
-import { Prisma } from "../../../generated/prisma/client.js";
-import { providerRefsFor } from "./email-delivery.repository.js";
-
-type Tx = Prisma.TransactionClient;
+import type { Prisma } from "../../../generated/prisma/client.js";
+import { SentMessages } from "./sent-messages.service.js";
 
 /**
  * What the sending itself keeps of a message to a guest (D-394): `notifications`, whose words and address go as soon as it
@@ -20,7 +18,10 @@ type Tx = Prisma.TransactionClient;
  */
 @Injectable()
 export class SentMessagesRecord extends GuestRecord {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly sent: SentMessages,
+  ) {
     super();
   }
 
@@ -37,18 +38,8 @@ export class SentMessagesRecord extends GuestRecord {
     return { parts: [{ title: "In our sending log", facts }] };
   }
 
-  async erase({ people }: GuestErasure, tx: Tx): Promise<void> {
-    const rows = await tx.notification.updateManyAndReturn({
-      where: { recipientType: "guest", recipientId: { in: people.map(({ guestId }) => guestId) } },
-      data: { data: Prisma.DbNull, recipientAddress: null },
-      select: { providerRef: true },
-    });
-    const refs = rows.flatMap(({ providerRef }) =>
-      providerRef ? providerRefsFor(providerRef) : [],
-    );
-    if (refs.length === 0) return;
-    await tx.$executeRaw`
-      UPDATE webhook_events SET payload = jsonb_set(payload, '{data,to}', '[]'::jsonb)
-      WHERE provider = 'resend' AND payload -> 'data' ->> 'message_id' = ANY(${refs}::text[])`;
+  erase({ people }: GuestErasure, tx: Prisma.TransactionClient): Promise<void> {
+    const recipientId = { in: people.map(({ guestId }) => guestId) };
+    return this.sent.forget({ recipientType: "guest", recipientId }, tx);
   }
 }

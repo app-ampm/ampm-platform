@@ -1,8 +1,8 @@
 import { teamScreen } from "@/areas/team";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 
-const RetentionScreen = teamScreen("RetentionScreen");
+const CleanUpsScreen = teamScreen("CleanUpsScreen");
 
 export default function HotelRetentionRoute() {
-  return <RetentionScreen tabBar={<AppTabBar />} />;
+  return <CleanUpsScreen tabBar={<AppTabBar />} />;
 }

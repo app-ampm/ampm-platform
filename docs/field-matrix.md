@@ -20,8 +20,8 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 22 | 144 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 168 | 61 | 92 | 27 |
+| A — Identity, access and administration | 23 | 158 | 72 | 10 | 7 |
+| B — CRM, subscriptions and commercial agreements | 15 | 170 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **139** | **1530** | **601** | **640** | **160** |
+| **Total** | **140** | **1546** | **605** | **640** | **160** |
 
-Fields by visibility class: INTERNAL 666, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 682, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -343,6 +343,27 @@ Created at stage: **Operational** · Default editor: SYS · Default visibility: 
 | `started_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `finished_at` | timestamp (UTC); nullable until the run ends |  | SYS (when the action happens) | INTERNAL | System | Set when the run ends |
 
+### `retention_proposals`
+
+Created at stage: **Operational** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: A-17 (Q8, Q17) · nothing kept long enough goes without a row here that says who agreed (D-395); read and answered by SA alone
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `kind` | one of the listed options | identity_documents, guests, leads | SYS | INTERNAL | At creation | — |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | With kind identity_documents or guests | — |
+| `lead_id` (FK) | references leads |  | SYS | INTERNAL | With kind leads | — |
+| `status` | open, kept, approved, lapsed; one open for each wedding and kind, or lead | open, kept, approved, lapsed | SYS; SA approves or keeps | INTERNAL | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `goes_on` | date; the day by which AMPM said it would be gone |  | SYS | INTERNAL | At creation | A reminder to SA once a week from the day after, while it is open |
+| `item_count` | integer, 0 or more; how many documents or guests it is about; 1 for a lead |  | SYS | INTERNAL | At creation | — |
+| `reminded_at` | timestamp (UTC); nullable; when the Super Admins last heard that its day has passed |  | SYS (when the action happens) | INTERNAL | System | — |
+| `decided_by` (FK) | the database refuses either without it |  | SYS (acting user) | INTERNAL | With status kept or approved | — |
+| `decided_at` | timestamp (UTC); nullable; set with decided_by |  | SYS (when the action happens) | INTERNAL | With decided_by | — |
+| `kept_until` | 30, 90, 180 or 365 days from the answer |  | SA | INTERNAL | With status kept | Proposed again from this day |
+| `kept_reason` | up to 300 characters |  | SA | INTERNAL | With status kept | — |
+| `finished_at` | timestamp (UTC); nullable; when all that was agreed to was gone |  | SYS (when the action happens) | INTERNAL | System | Set once all of it is gone; until then the daily job tries again |
+| `erased_count` | integer, 0 or more; nullable; how much went, set with finished_at |  | SYS | INTERNAL | With finished_at | — |
+
 ---
 
 ## 3. Module B — CRM, subscriptions and commercial agreements
@@ -386,6 +407,8 @@ Created at stage: **Lead** · Default editor: SM; SA; SYS from the public enquir
 | `converted_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `closed_reason` | string, up to 255 characters |  | SM; SA; SYS from the public enquiry form | INTERNAL | Before status closed | — |
 | `duplicate_of_lead_id` (FK) | references leads |  | SYS | INTERNAL | Optional | Set when an enquiry matches an existing lead or account; flagged for a Sales merge, never auto-merged (AC-01.6) |
+| `closed_at` | timestamp (UTC); nullable; when it came to nothing, from which its keeping time is counted (D-395) |  | SYS | INTERNAL | System, with status closed | Its keeping time counts from this day (AC-27.3, D-395) |
+| `erased_at` | the database refuses one that still says who it was from |  | SYS when SA agrees that it goes | INTERNAL | System | The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395) |
 
 ### `lead_activities`
 

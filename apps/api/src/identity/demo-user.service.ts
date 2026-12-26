@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { errors, type UserStatus } from "@ampm/core";
 
+import { ERASED } from "../common/guest-record.js";
 import { PrismaService } from "../db/prisma.service.js";
 import { Prisma } from "../generated/prisma/client.js";
 
@@ -80,6 +81,16 @@ export class DemoUserService {
       where: { id: userId },
       data: { status: "disabled", updatedBy: actorId },
     });
+  }
+
+  /** Disable the demo login of a lead that is erased (D-395), and forget who had it and on which phones. */
+  async erase(userId: string, actorId: string, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.user.update({
+      where: { id: userId, userType: "demo" },
+      data: { name: ERASED, phone: null, status: "disabled", updatedBy: actorId },
+    });
+    await tx.userDevice.deleteMany({ where: { userId } });
+    await tx.pushToken.deleteMany({ where: { userId } });
   }
 
   /**
