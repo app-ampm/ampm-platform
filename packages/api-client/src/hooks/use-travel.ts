@@ -24,7 +24,7 @@ import type { ThroughPhone } from "../client";
 import { useApiClient } from "../provider";
 import { isThroughPhone, throughPhone } from "../through-phone";
 import { useCursorPages, type CursorListOptions } from "./use-cursor-list";
-import { roomingKey, travelKey, WEDDINGS_PATH } from "./wedding-keys";
+import { arrivalsKey, roomingKey, travelKey, WEDDINGS_PATH } from "./wedding-keys";
 
 /*
  * How a wedding's guests come and go home (TW-56, D-386), and who of them is here (D-390). A write moves people between journeys and changes who has not
@@ -70,7 +70,7 @@ export function useArrivalsDay(
 ) {
   const api = useApiClient();
   return useQuery<ArrivalsDay>({
-    queryKey: [...travelKey(projectId), "arrivals", date],
+    queryKey: [...arrivalsKey(projectId), date],
     queryFn: ({ signal }) =>
       api.get(`${travelPath(projectId)}/arrivals?date=${date}`, arrivalsDay, signal),
     enabled,

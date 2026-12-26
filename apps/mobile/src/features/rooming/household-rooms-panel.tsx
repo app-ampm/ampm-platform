@@ -4,7 +4,7 @@ import { useHouseholdRooms, useSetHouseholdStay } from "@ampm/api-client";
 import type { Household, HouseholdRooms } from "@ampm/core";
 import { Button, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
 
-import { FactRows, type FactRow } from "@/components/fact-rows";
+import type { FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { optionsOf } from "@/features/guests/guests.format";
@@ -14,7 +14,8 @@ import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { NEED_WORDS, noRoomWords, roomFact } from "./room-facts";
+import { HomeRooms } from "./home-rooms";
+import { NEED_WORDS, noRoomWords } from "./room-facts";
 import { roomingHref } from "./rooming.format";
 
 const TITLE = "Where they sleep";
@@ -119,7 +120,7 @@ function RoomsRead({
       testID="household-rooms"
     >
       {rooms.rooms.length === 0 ? <Text tone="muted">{noRoomWords(rooms)}</Text> : null}
-      <FactRows isStacked items={[...rooms.rooms.map(roomFact), ...wishes]} />
+      <HomeRooms projectId={household.projectId} rooms={rooms.rooms} more={wishes} />
       <Button
         variant="link"
         size="sm"

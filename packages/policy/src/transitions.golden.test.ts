@@ -99,7 +99,7 @@ describe("§7 a plain 'any' reaches every status but the terminal ones", () => {
     ).not.toBeNull();
   });
 
-  it("§7 line 512: the requester does not withdraw a rejected, implemented or closed request", () => {
+  it("§7 line 514: the requester does not withdraw a rejected, implemented or closed request", () => {
     const mine = { ...onProject, requesterId: "c-1" };
     for (const from of ["rejected", "implemented", "closed"]) {
       expect(canTransition(client, "client_request", from, "withdrawn", mine)).toBeNull();
@@ -143,7 +143,7 @@ describe("§7 'any <qualifier>' rows never reach terminal states", () => {
 });
 
 describe("§7 client request", () => {
-  it("§7 lines 503-509: the assigned staff member reviews, questions and answers a request", () => {
+  it("§7 lines 505-511: the assigned staff member reviews, questions and answers a request", () => {
     const assignee = staff(["RG"]);
     const assigned = { assigneeId: "u-1" };
     expect(
@@ -175,7 +175,7 @@ describe("§7 client request", () => {
     ).toBeNull();
   });
 
-  it("§7 line 510: PM (a) or SA accept or reject a change request, not a question", () => {
+  it("§7 line 512: PM (a) or SA accept or reject a change request, not a question", () => {
     const pm = staff(["PM"]);
     const change = { ...onProject, kind: "change_request" };
     expect(canTransition(pm, "client_request", "under_review", "rejected", change)).not.toBeNull();
@@ -193,7 +193,7 @@ describe("§7 client request", () => {
     ).not.toBeNull();
   });
 
-  it("§7 line 512: the requester withdraws their own request", () => {
+  it("§7 line 514: the requester withdraws their own request", () => {
     expect(
       canTransition(client, "client_request", "submitted", "withdrawn", {
         ...onProject,
@@ -255,7 +255,7 @@ describe("§7 function readiness and subscriptions", () => {
 describe("§7 hotel information request (D-188 §2)", () => {
   const request = "hotel_info_request";
 
-  it("§7 lines 518 and 522: only the System submits, since a hotel's people act through the form", () => {
+  it("§7 lines 520 and 524: only the System submits, since a hotel's people act through the form", () => {
     for (const from of ["open", "changes_requested"]) {
       expect(canTransition(system, request, from, "submitted")).not.toBeNull();
       for (const role of ["SA", "HT", "SM", "PM"] as const) {
@@ -265,7 +265,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 lines 519-529: SA and HT review, request changes, merge and reject; SM and PM only read", () => {
+  it("§7 lines 521-531: SA and HT review, request changes, merge and reject; SM and PM only read", () => {
     const moves = [
       ["submitted", "in_review"],
       ["in_review", "submitted"],
@@ -287,7 +287,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     expect(canTransition(staff(["SA"]), request, "submitted", "merged")).toBeNull();
   });
 
-  it("§7 line 530: staff revoke an open request or one awaiting changes; the System when the hotel is deleted", () => {
+  it("§7 line 532: staff revoke an open request or one awaiting changes; the System when the hotel is deleted", () => {
     for (const from of ["open", "changes_requested"]) {
       expect(canTransition(staff(["HT"]), request, from, "revoked")).not.toBeNull();
       expect(canTransition(system, request, from, "revoked")).not.toBeNull();
@@ -295,7 +295,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 line 531: the System revokes a submitted or in-review request when the hotel is deleted, staff never", () => {
+  it("§7 line 533: the System revokes a submitted or in-review request when the hotel is deleted, staff never", () => {
     for (const from of ["submitted", "in_review"]) {
       expect(canTransition(system, request, from, "revoked"), from).not.toBeNull();
       for (const role of ["SA", "HT", "SM", "PM"] as const) {
@@ -315,7 +315,7 @@ describe("§7 hotel information request (D-188 §2)", () => {
     }
   });
 
-  it("§7 line 532: a merged request leaves merged only by reopening; rejected and revoked are final", () => {
+  it("§7 line 534: a merged request leaves merged only by reopening; rejected and revoked are final", () => {
     expect(canTransition(staff(["HT"]), request, "merged", "changes_requested")).not.toBeNull();
     for (const to of ["open", "submitted", "in_review", "rejected", "revoked"]) {
       expect(canTransition(staff(["SA"]), request, "merged", to), to).toBeNull();

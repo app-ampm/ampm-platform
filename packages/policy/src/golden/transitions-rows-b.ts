@@ -2,7 +2,7 @@ import { TRANSITIONS_OF_A_FUNCTION } from "./transitions-rows-function";
 import type { GoldenTransition } from "./transitions-types";
 
 /*
- * Golden table of §7, lines 447-513 of docs/permission-matrix.md, written by hand from the document,
+ * Golden table of §7, lines 447-515 of docs/permission-matrix.md, written by hand from the document,
  * line by line (src/transitions-rows.golden.test.ts). "any" is expanded here by hand: every status
  * but the machine's terminal ones and the target (AC-15.7: nothing leaves closed by "any"); "any
  * active", "any open state" and "derived" are the sets statuses.ts names after the document.
@@ -11,7 +11,7 @@ import type { GoldenTransition } from "./transitions-types";
 const STAFF_ONLY = ["staff"] as const;
 
 /**
- * The rows of §7 lines 447-513, in the document's order.
+ * The rows of §7 lines 447-515, in the document's order.
  *
  * @example
  * TRANSITIONS_434_TO_483.find((row) => row.line === 441)?.entity; // "vendor_assignment"
@@ -212,27 +212,41 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
   {
     line: 502,
     entity: "room_allocation",
+    from: ["checked_in"],
+    to: ["confirmed"],
+    movers: ["HL (a)", "SA"],
+  },
+  {
+    line: 503,
+    entity: "room_allocation",
+    from: ["checked_out"],
+    to: ["checked_in"],
+    movers: ["HL (a)", "SA"],
+  },
+  {
+    line: 504,
+    entity: "room_allocation",
     from: ["requested", "proposed", "confirmed", "checked_in"],
     to: ["cancelled"],
     movers: ["HL (a)", "PM (a)", "SA"],
   },
   // Client request
   {
-    line: 507,
+    line: 509,
     entity: "client_request",
     from: ["submitted"],
     to: ["under_review"],
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 508,
+    line: 510,
     entity: "client_request",
     from: ["under_review"],
     to: ["clarification_requested"],
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 509,
+    line: 511,
     entity: "client_request",
     from: ["under_review"],
     to: ["answered"],
@@ -240,7 +254,7 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 510,
+    line: 512,
     entity: "client_request",
     from: ["under_review"],
     to: ["accepted", "rejected"],
@@ -248,21 +262,21 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
     movers: ["PM (a)", "SA"],
   },
   {
-    line: 511,
+    line: 513,
     entity: "client_request",
     from: ["accepted"],
     to: ["implemented"],
     movers: ["PM (a)"],
   },
   {
-    line: 512,
+    line: 514,
     entity: "client_request",
     from: ["submitted", "under_review", "clarification_requested", "answered", "accepted"],
     to: ["withdrawn"],
     actors: { requester: ["client", "guest", "demo"] },
   },
   {
-    line: 513,
+    line: 515,
     entity: "client_request",
     from: ["under_review"],
     to: ["answered"],
@@ -270,7 +284,7 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 514,
+    line: 516,
     entity: "client_request",
     from: ["clarification_requested", "answered"],
     to: ["under_review"],
@@ -278,7 +292,7 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
     actors: { assignee: STAFF_ONLY },
   },
   {
-    line: 515,
+    line: 517,
     entity: "client_request",
     from: ["answered", "rejected", "implemented"],
     to: ["closed"],

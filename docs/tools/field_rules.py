@@ -1411,7 +1411,9 @@ TABLES["room_allocations"] = T(
     kept_for=F(validation="string, up to 100 characters; none while somebody is in the room", automation="Nobody is put in it while it is set"),
     notes=F(validation="string, up to 1,000 characters"),
     allocated_by=F(editor="System", automation="Who changed it last; they look again when the wedding's day or place changes"),
-    status=F(editor="HL (a) confirms; HL (a), PM (a), SA take off", automation="Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality"),
+    checked_in_at=F(editor="HL (a); SA", validation="from check_in_date to check_out_date, by India's calendar; there exactly while checked_in or checked_out", automation="When the hotel's desk gave them the key; emptied when it is taken back (D-423)"),
+    checked_out_at=F(editor="HL (a); SA", validation="not before checked_in_at; there exactly while checked_out", automation="When they gave it back; emptied when that is taken back (D-423)"),
+    status=F(editor="HL (a) confirms, checks in and out; HL (a), PM (a), SA take off", automation="Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality"),
 )
 TABLES["room_allocation_occupants"] = T(
     "Guest operations", "HL (a); RG (a); SA", "CLIENT for the client's own guests", required=["project_id", "room_allocation_id", "guest_id"],

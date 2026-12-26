@@ -77,7 +77,7 @@ function Home({ household, ...may }: HomeProps) {
     >
       <Text tone="muted">{homeStanding(household, stay.data)}</Text>
       <People household={household} door={may.door} canCheckIn={may.canCheckIn} />
-      {rooms.canRead ? <FoundRooms rooms={stay} /> : null}
+      {rooms.canRead ? <FoundRooms projectId={projectId} rooms={stay} /> : null}
       {travel.canRead ? (
         <FoundTravel
           household={household}

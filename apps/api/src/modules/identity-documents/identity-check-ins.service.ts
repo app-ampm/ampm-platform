@@ -17,6 +17,7 @@ export class IdentityCheckIns {
       guestId,
       checkIn: isoDay(room.checkInDate),
       checkOut: isoDay(room.checkOutDate),
+      cameOn: room.checkedInAt && indiaDay(room.checkedInAt),
     }));
   }
 

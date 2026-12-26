@@ -6048,6 +6048,9 @@ model RoomAllocation {
   keptFor        String?              @map("kept_for") @db.VarChar(100)
   notes          String?              @db.Text
   status         RoomAllocationStatus @default(proposed)
+  /// Since when its guests are there, and when they left (D-423).
+  checkedInAt    DateTime?            @map("checked_in_at") @db.Timestamptz(6)
+  checkedOutAt   DateTime?            @map("checked_out_at") @db.Timestamptz(6)
   /// Who gave it out last.
   allocatedBy    String?              @map("allocated_by") @db.Uuid
 
@@ -6064,6 +6067,7 @@ model RoomAllocation {
   occupants    RoomAllocationOccupant[]
 
   // Raw SQL (20270212000000): one night at least, no negative number of extra beds, and a name for whoever it is kept for.
+  // Raw SQL (20270302000000): the times of a check-in and a check-out exactly while it stands there.
   // The pair somebody in it names to show that both are of one wedding.
   @@unique([id, projectId])
   @@index([projectId, status])

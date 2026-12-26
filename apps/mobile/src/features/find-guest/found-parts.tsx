@@ -6,7 +6,8 @@ import { FactRows } from "@/components/fact-rows";
 import { useMarkHere } from "@/features/arrivals/use-mark-here";
 import { useCarPermissions } from "@/features/cars/use-car-permissions";
 import { useMinute } from "@/features/inbox/use-minute";
-import { noRoomWords, roomFact } from "@/features/rooming/room-facts";
+import { HomeRooms } from "@/features/rooming/home-rooms";
+import { noRoomWords } from "@/features/rooming/room-facts";
 import { journeyFact } from "@/features/travel/journey-fact";
 
 import { toMarkHere } from "./find-guest.format";
@@ -14,17 +15,19 @@ import { toMarkHere } from "./find-guest.format";
 /* The two parts of a found household that are read by themselves, each for whoever may (D-391). */
 
 export interface FoundRoomsProps {
+  readonly projectId: string;
   readonly rooms: ReturnType<typeof useHouseholdRooms>;
 }
 
-/** Where they sleep. Nothing stands there while it is asked for. */
-export function FoundRooms({ rooms: { data, isError, error, refetch } }: FoundRoomsProps) {
+/** Where they sleep, and at the hotel's desk the way to check them in. Nothing stands there while it is asked for. */
+export function FoundRooms({ projectId, rooms }: FoundRoomsProps) {
+  const { data, isError, error, refetch } = rooms;
   if (isError) {
     return <SectionError title="Their rooms" error={error} onRetry={() => void refetch()} />;
   }
   if (!data) return null;
   if (data.rooms.length === 0) return <Text tone="muted">{noRoomWords(data)}</Text>;
-  return <FactRows isStacked items={data.rooms.map(roomFact)} />;
+  return <HomeRooms projectId={projectId} rooms={data.rooms} />;
 }
 
 interface HereProps {

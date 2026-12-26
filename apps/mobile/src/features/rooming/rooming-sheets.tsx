@@ -5,6 +5,7 @@ import { useLast } from "@/features/weddings/use-last";
 
 import { guestsWithoutRoom, linesOfRoom } from "./days-without-room";
 import { PlaceSheet, type Placing } from "./place-sheet";
+import { RoomCheckInSheet } from "./room-check-in-sheet";
 import { RoomingListsSheet } from "./rooming-lists-sheet";
 import { RoomFormSheet } from "./room-form-sheet";
 import { RoomSheet } from "./room-sheet";
@@ -19,6 +20,7 @@ export type RoomingSheet =
   | { readonly sheet: "form"; readonly target: RoomOnBoard | "new" }
   | { readonly sheet: "place"; readonly placing: Placing }
   | { readonly sheet: "take-off"; readonly room: RoomOnBoard }
+  | { readonly sheet: "check-in"; readonly room: RoomOnBoard }
   | { readonly sheet: "without-room" }
   | { readonly sheet: "lists" };
 
@@ -73,7 +75,20 @@ function OpenedRoom({ projectId, board, rights, open, onOpen }: RoomingSheetsPro
       onEdit={(target) => onOpen({ sheet: "form", target })}
       onMove={(from, person) => onOpen({ sheet: "place", placing: { from, person } })}
       onTakeOff={(target) => onOpen({ sheet: "take-off", room: target })}
+      onCheckIn={(target) => onOpen({ sheet: "check-in", room: target })}
     />
+  );
+}
+
+/** What is asked about one room before it is done: that it comes off the board, and which number the desk gave. */
+function OfOneRoom({ projectId, open, onOpen }: RoomingSheetsProps) {
+  const roomOf = (sheet: "take-off" | "check-in") => (open?.sheet === sheet ? open.room : null);
+  const close = (): void => onOpen(null);
+  return (
+    <>
+      <TakeOffSheet projectId={projectId} room={roomOf("take-off")} onClose={close} />
+      <RoomCheckInSheet projectId={projectId} room={roomOf("check-in")} onClose={close} />
+    </>
   );
 }
 
@@ -108,11 +123,7 @@ export function RoomingSheets(props: RoomingSheetsProps) {
         rooms={board.rooms}
         onClose={close}
       />
-      <TakeOffSheet
-        projectId={projectId}
-        room={open?.sheet === "take-off" ? open.room : null}
-        onClose={close}
-      />
+      <OfOneRoom {...props} />
       <RoomingListsSheet
         projectId={projectId}
         isOpen={open?.sheet === "lists"}

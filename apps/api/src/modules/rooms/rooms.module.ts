@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { GuestsFeatureGuard } from "../../policy/guests-feature.guard.js";
 import { PolicyModule } from "../../policy/policy.module.js";
+import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
@@ -12,6 +13,8 @@ import { HouseholdRoomsRepository } from "./board/household-rooms.repository.js"
 import { HouseholdRoomsService } from "./board/household-rooms.service.js";
 import { RoomChanges } from "./board/room-changes.service.js";
 import { RoomCover } from "./board/room-cover.service.js";
+import { RoomDeskController } from "./board/room-desk.controller.js";
+import { RoomDesk } from "./board/room-desk.service.js";
 import { RoomDropsRepository } from "./board/room-drops.repository.js";
 import { RoomDrops } from "./board/room-drops.service.js";
 import { RoomPeople } from "./board/room-people.service.js";
@@ -37,7 +40,8 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
  * owns `room_blocks`, the rooms the hotels hold; under `board/` `room_allocations` with who is in them and
  * `household_stays`, what a household said of where it stays; and under `lists/` `rooming_lists`, what each hotel was
  * given of them. `family/` is what the wedding's own family reads. The hotels and their kinds of room are the hotels
- * module's, and the guests the guests module's.
+ * module's, and the guests the guests module's. That a room's guests have its key is said behind `wedding_day` too
+ * (`RoomDesk`, D-423).
  *
  * The review of large changes stands on it, to find the rooms one touches, and a household's own page, which says whether
  * it needs one (D-387).
@@ -54,11 +58,13 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
   controllers: [
     RoomBlocksController,
     RoomingController,
+    RoomDeskController,
     RoomingListsController,
     ClientRoomsController,
   ],
   providers: [
     GuestsFeatureGuard,
+    WeddingDayGuard,
     RoomKinds,
     RoomBlocksRepository,
     RoomBlocks,
@@ -70,6 +76,7 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
     RoomChanges,
     RoomingBoard,
     RoomPeople,
+    RoomDesk,
     HouseholdRoomsRepository,
     HouseholdRoomsService,
     GuestStays,

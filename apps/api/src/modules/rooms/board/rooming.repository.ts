@@ -26,6 +26,8 @@ const seen = (answers: Answers) =>
     keptFor: true,
     notes: true,
     status: true,
+    checkedInAt: true,
+    checkedOutAt: true,
     category: { select: { id: true, name: true, maxOccupancy: true } },
     occupants: {
       where: { deletedAt: null },
@@ -174,6 +176,16 @@ export class RoomingRepository {
     await tx.roomAllocation.updateMany({ where, data: { status, updatedBy: actorId } });
   }
 
+  /** What the hotel's desk did: where the room then stands, since when, and the number that was given with its key. */
+  async atDesk(
+    id: string,
+    desk: Pick<RoomRow, "status" | "checkedInAt" | "checkedOutAt" | "roomNumber">,
+    actorId: string,
+    tx: Tx,
+  ): Promise<void> {
+    await tx.roomAllocation.update({ where: { id }, data: { ...desk, updatedBy: actorId } });
+  }
+
   /**
    * Puts exactly these people in a room, the first of them the one it is booked under. Whoever stays keeps their row,
    * and with it that the team was told that they no longer come.
@@ -214,11 +226,14 @@ export class RoomingRepository {
     });
   }
 
-  /** The nights each of these people sleeps in a room given to them, one row for each room. */
+  /** The nights each of these people sleeps in a room given to them, one row for each room, with when they came to it. */
   nightsOf(projectId: string, guestIds: readonly string[]) {
     return this.prisma.roomAllocationOccupant.findMany({
       where: { projectId, deletedAt: null, guestId: { in: [...guestIds] }, room: ON_BOARD },
-      select: { guestId: true, room: { select: { checkInDate: true, checkOutDate: true } } },
+      select: {
+        guestId: true,
+        room: { select: { checkInDate: true, checkOutDate: true, checkedInAt: true } },
+      },
     });
   }
 

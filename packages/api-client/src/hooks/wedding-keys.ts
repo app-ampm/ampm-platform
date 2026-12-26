@@ -37,6 +37,8 @@ export const roomingKey = (projectId: string) =>
 /** The journeys of a wedding's guests, who has not said how they come, and each household's own hang under this (D-386). */
 export const travelKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "travel"] as const;
+/** What whoever meets the guests of each day has to know of them: the rooms change it too. */
+export const arrivalsKey = (projectId: string) => [...travelKey(projectId), "arrivals"] as const;
 /** Everything read about the tasks hangs under this. */
 export const TASKS_QUERY_KEY = ["tasks"] as const;
 export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;

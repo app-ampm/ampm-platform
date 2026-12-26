@@ -49,6 +49,8 @@ export function toRoomOnBoard(row: RoomRow, readsAnswers: boolean): RoomOnBoard 
     category: { id, name, sleeps },
     ...sent,
     status: row.status,
+    ...(row.checkedInAt && { checkedInAt: row.checkedInAt.toISOString() }),
+    ...(row.checkedOutAt && { checkedOutAt: row.checkedOutAt.toISOString() }),
     people: row.occupants.map(({ guest }) => toPlacedPerson(guest, readsAnswers)),
   };
 }

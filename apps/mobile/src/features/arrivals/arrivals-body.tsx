@@ -1,10 +1,11 @@
 import { useState } from "react";
 
-import type { WeddingTravel } from "@ampm/core";
+import type { RoomOnBoard, WeddingTravel } from "@ampm/core";
 import { Button, EmptyState, SectionError, Stack } from "@ampm/ui";
 
 import { PartGate } from "@/components/part-gate";
 import { Halves } from "@/features/guests/halves";
+import { RoomCheckInSheet } from "@/features/rooming/room-check-in-sheet";
 import { DayPick } from "@/features/travel/day-pick";
 import { LateSheet } from "@/features/travel/late-sheet";
 import { tripWith } from "@/features/travel/travel-days";
@@ -65,11 +66,10 @@ function Day({ page, date, onOpen }: DayProps) {
   );
 }
 
-/** Which sheet is open, and on whose journey. */
-interface OpenSheet {
-  readonly sheet: "home" | "late";
-  readonly journeyId: string;
-}
+/** Which sheet is open, and on whose journey or which room. */
+type OpenSheet =
+  | { readonly sheet: "home" | "late"; readonly journeyId: string }
+  | { readonly sheet: "check-in"; readonly room: RoomOnBoard };
 
 function Sheets(
   props: PartProps & {
@@ -80,7 +80,7 @@ function Sheets(
 ) {
   const { page, travel, open, onOpen } = props;
   const { id: projectId, arriving, canMark, today } = page;
-  const idOf = (sheet: OpenSheet["sheet"]) => (open?.sheet === sheet ? open.journeyId : null);
+  const idOf = (sheet: "home" | "late") => (open?.sheet === sheet ? open.journeyId : null);
   const lateId = idOf("late");
   const close = (): void => onOpen(null);
   return (
@@ -90,6 +90,12 @@ function Sheets(
         arriving={arriving.find(({ journey }) => journey.id === idOf("home")) ?? null}
         onClose={close}
         onLate={(journeyId) => onOpen({ sheet: "late", journeyId })}
+        onCheckIn={(room) => onOpen({ sheet: "check-in", room })}
+      />
+      <RoomCheckInSheet
+        projectId={projectId}
+        room={open?.sheet === "check-in" ? open.room : null}
+        onClose={close}
       />
       <LateSheet
         projectId={projectId}

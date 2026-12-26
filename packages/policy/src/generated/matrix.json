@@ -12988,6 +12988,58 @@
     {
       "entity": "room_allocation",
       "from": [
+        "checked_in"
+      ],
+      "to": [
+        "confirmed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HL (a), SA",
+      "roles": [
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "room_allocation",
+      "from": [
+        "checked_out"
+      ],
+      "to": [
+        "checked_in"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HL (a), SA",
+      "roles": [
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "room_allocation",
+      "from": [
         "requested",
         "proposed",
         "confirmed",

@@ -20,7 +20,7 @@ const demo: PolicyPrincipal = { type: "demo", userId: "u-1", projectIds: ["p-1"]
 const mine = { projectId: "p-1", requesterId: "u-1" };
 
 describe("§7 actors are bound to the principals the record allows", () => {
-  it("§7 line 512 with §6 line 374: a guest or the demo withdraws the request they submitted", () => {
+  it("§7 line 514 with §6 line 374: a guest or the demo withdraws the request they submitted", () => {
     for (const principal of [client, guest, demo]) {
       expect(
         canTransition(principal, "client_request", "submitted", "withdrawn", mine),
@@ -31,7 +31,7 @@ describe("§7 actors are bound to the principals the record allows", () => {
     expect(canTransition(guest, "client_request", "submitted", "withdrawn", theirs)).toBeNull();
   });
 
-  it("§7 line 512 with §5.9 line 256: a client request's requester is a client, guest or demo", () => {
+  it("§7 line 514 with §5.9 line 256: a client request's requester is a client, guest or demo", () => {
     expect(canTransition(staffMember, "client_request", "submitted", "withdrawn", mine)).toBeNull();
   });
 
@@ -50,7 +50,7 @@ describe("§7 actors are bound to the principals the record allows", () => {
     expect(canTransition(client, "approval", "draft", "submitted", mine)).toBeNull();
   });
 
-  it("§1 line 52, §7 line 512: a guest's request on another wedding is out of reach", () => {
+  it("§1 line 52, §7 line 514: a guest's request on another wedding is out of reach", () => {
     const elsewhere = { projectId: "p-9", requesterId: "u-1" };
     expect(canTransition(guest, "client_request", "submitted", "withdrawn", elsewhere)).toBeNull();
     expect(canTransition(client, "client_request", "submitted", "withdrawn", elsewhere)).toBeNull();

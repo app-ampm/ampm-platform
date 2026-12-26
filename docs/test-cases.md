@@ -230,7 +230,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-07 Multiple functions with independent vendors, schedules, budgets, approvals | SPEC §12 | AC-07.1 to AC-07.5 | 4, 5 | TW-34, TW-35, TW-36, TW-38 | 2 |
 | AC-08 Vendor shortlist permits fewer than five, does not require ten | SPEC §12 | AC-08.1 to AC-08.5 | 4 | TW-38, CP-26 | 2 |
 | AC-09 Approval refers to the exact version; revisions do not overwrite | SPEC §12 | AC-09.1 to AC-09.7 | 4, 5 | TW-39, TW-40, CP-27, CP-29, CP-34, CP-30 | 2 |
-| AC-10 Self-service and assisted RSVP update the same database without duplicates | SPEC §12 | AC-10.1 to AC-10.13 | 7 | GR-01 to GR-09, TW-51, TW-53, TW-54 | 3 |
+| AC-10 Self-service and assisted RSVP update the same database without duplicates | SPEC §12 | AC-10.1 to AC-10.14 | 7 | GR-01 to GR-09, TW-51, TW-53, TW-54 | 3 |
 | AC-11 Attendance changes update totals and flag downstream impacts | SPEC §12 | AC-11.1 to AC-11.6 | 7, 8 | TW-52, TW-35, TW-55, TW-56, CP-33 | 3 |
 | AC-12 Unauthorised users cannot reach restricted data by URL, API or file link | SPEC §12 | AC-12.1 to AC-12.10 | 11 | all | 1 |
 | AC-13 Readiness cannot complete without checks or an authorised exception | SPEC §12 | AC-13.1 to AC-13.5 | 9 | TW-74, TW-64 | 4 |
@@ -857,6 +857,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Steps.** With identity capture disabled, open GR-05; enable it on TW-33; reopen; upload a passport image with consent; attempt an upload labelled Aadhaar with a fictitious number; as RG without the grant open TW-51; as RG with the grant view the document; as SA view it.
 - **Expected.** The identity block is absent when disabled and present when enabled; the passport upload stores a `documents` row in the restricted store, an `identity_documents` row with `masked_reference` of four characters and `retention_until` of checkout plus 30 days; the Aadhaar upload is refused with an explanation; RG without the grant receives no identity panel (404 on the route); RG with the grant and SA succeed and each read writes an audit event with `restricted_read`; the SA read triggers the alert.
 - **References.** GR-05, TW-33, TW-51; A-8, P-5, V-7 (Q8); AC-21; D-392. The server's part is automated in `apps/api/test/identity-documents.e2e-spec.ts` and `apps/api/test/identity-openings.e2e-spec.ts` (slice 7a); what a guest sends in `apps/api/test/rsvp-identity.e2e-spec.ts` and, on their page with axe, in `apps/web/e2e/rsvp-identity.spec.ts`; the team's panel in `apps/mobile/src/features/identity/household-identity-panel.test.tsx` (slice 7b, D-393). GR-05 is the page /rsvp/identity here, reached from GR-07.
+
+#### AC-10.14 A room is checked in and out at the hotel's desk
+- **Type and priority.** End to end, P1, Phase 4, automated.
+- **Principal.** HL (a), SA; PM, RG, HT and FA refused.
+- **Steps.** Check in a confirmed room on the day it opens with the number the hotel gives; check it out; take each back; try it the day before, after the last morning, with nobody in it, with another room's number, and from a page that saw it stand otherwise; open the guest's identity document that day and the next.
+- **Expected.** The room keeps both times and its number; each press is in the audit log; every refused try changes nothing; the room is not changed or taken off the board while its guests are there; Hospitality opens the document until the end of the day of the check-in, and never later than without it.
+- **References.** Flow 8; TW-55, TW-56; permission-matrix §7 and notes 31 and 36; D-423. Automated in `apps/api/test/room-desk.e2e-spec.ts`, `apps/api/src/modules/identity-documents/guest-check-in.spec.ts` and `apps/mobile/src/features/rooming/room-desk.test.tsx`.
 
 #### AC-10.10 Reminders respect cadence and opt-in
 - **Type and priority.** Job test, P2, Phase 3, automated.

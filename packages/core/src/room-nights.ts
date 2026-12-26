@@ -17,6 +17,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const nightsOf = ({ checkIn, checkOut }: Stay): number =>
   Math.max(0, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / DAY_MS));
 
+/**
+ * Whether the hotel's desk may give out a room on this day: from the first night to the last morning (D-423).
+ *
+ * @example
+ * isDeskOpen({ checkIn: "2027-02-12", checkOut: "2027-02-15" }, "2027-02-15"); // true
+ */
+export const isDeskOpen = ({ checkIn, checkOut }: Stay, today: string): boolean =>
+  checkIn <= today && today <= checkOut;
+
 /** Rooms held at a hotel for some nights, as far as counting them goes. */
 export interface CountedRooms extends Stay {
   readonly rooms: number;

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { formatDay } from "@ampm/core";
+import { formatDay, indiaClock, indiaDay } from "@ampm/core";
 
 import {
   type GuestErasure,
@@ -24,15 +24,33 @@ const ROOM = {
   roomNumber: true,
   checkInDate: true,
   checkOutDate: true,
+  checkedInAt: true,
+  checkedOutAt: true,
   category: { select: { name: true, hotel: { select: { name: true } } } },
 } as const satisfies Prisma.RoomAllocationSelect;
 
 type Room = Prisma.RoomAllocationGetPayload<{ select: typeof ROOM }>;
 
-const roomLine = ({ roomNumber, checkInDate, checkOutDate, category }: Room): HeldFact => ({
-  label: `${category.name} at ${category.hotel.name}${roomNumber === null ? "" : `, room ${roomNumber}`}`,
-  value: `${formatDay(isoDay(checkInDate))} to ${formatDay(isoDay(checkOutDate))}`,
-});
+const on = (moment: Date): string => `${formatDay(indiaDay(moment))}, ${indiaClock(moment)}`;
+
+/** What the hotel's desk wrote down of a room (D-423). */
+const deskLine = ({ checkedInAt, checkedOutAt }: Room): string =>
+  [
+    checkedInAt && `You came to it on ${on(checkedInAt)}`,
+    checkedOutAt && `You left it on ${on(checkedOutAt)}`,
+  ]
+    .filter(Boolean)
+    .map((line) => `. ${line}`)
+    .join("");
+
+const roomLine = (room: Room): HeldFact => {
+  const { roomNumber, checkInDate, checkOutDate, category } = room;
+  const nights = `${formatDay(isoDay(checkInDate))} to ${formatDay(isoDay(checkOutDate))}`;
+  return {
+    label: `${category.name} at ${category.hotel.name}${roomNumber === null ? "" : `, room ${roomNumber}`}`,
+    value: `${nights}${deskLine(room)}`,
+  };
+};
 
 /**
  * Where a guest sleeps (D-394): `room_allocation_occupants` and `household_stays`. Whoever is erased is in no room any

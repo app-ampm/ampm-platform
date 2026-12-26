@@ -30,16 +30,16 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 14 | 167 | 62 | 19 | 7 |
-| K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
+| K — Rooms, travel and transport | 12 | 116 | 58 | 58 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **145** | **1616** | **621** | **638** | **184** |
+| **Total** | **145** | **1618** | **621** | **640** | **184** |
 
-Fields by visibility class: INTERNAL 730, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 730, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2124,7 +2124,9 @@ Created at stage: **Guest operations** · Default editor: HL (a); RG (a); PM (a)
 | `is_apart` | true or false; not one of those the hotel holds |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Not counted against the rooms held; the page of the hotel's list says how many |
 | `kept_for` | string, up to 100 characters; none while somebody is in the room |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | Nobody is put in it while it is set |
 | `notes` | string, up to 1,000 characters |  | HL (a); RG (a); PM (a); SA | CLIENT for the client's own guests | Optional | — |
-| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
+| `status` | one of the listed options | requested, proposed, confirmed, checked_in, checked_out, cancelled | HL (a) confirms, checks in and out; HL (a), PM (a), SA take off | CLIENT for the client's own guests | At creation | Per §7; every change audited (SPEC §7); a change by somebody else after it was confirmed takes it back to proposed and tells hospitality |
+| `checked_in_at` | from check_in_date to check_out_date, by India's calendar; there exactly while checked_in or checked_out |  | HL (a); SA | CLIENT for the client's own guests | System | When the hotel's desk gave them the key; emptied when it is taken back (D-423) |
+| `checked_out_at` | not before checked_in_at; there exactly while checked_out |  | HL (a); SA | CLIENT for the client's own guests | Optional | When they gave it back; emptied when that is taken back (D-423) |
 | `allocated_by` (FK) | references users |  | System | CLIENT for the client's own guests | At creation | Who changed it last; they look again when the wedding's day or place changes |
 
 ### `room_allocation_occupants`

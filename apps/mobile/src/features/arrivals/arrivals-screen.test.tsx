@@ -4,16 +4,26 @@ import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   failure,
+  ok,
   renderWithApi,
   WEDDING_ID,
   written,
   type WeddingsApi,
 } from "../guests/guests.test-utils";
-import { teamMe } from "../rooming/rooming.test-utils";
-import { JOSHI_FLIGHT, RAO_FLIGHT, TRAIN, TRAVEL } from "../travel/travel.test-utils";
+import {
+  BOARD,
+  FULL,
+  LAKE,
+  personFixture,
+  roomFixture,
+  teamMe,
+} from "../rooming/rooming.test-utils";
+import { ANIL, JOSHI_FLIGHT, RAO_FLIGHT, TRAIN, TRAVEL } from "../travel/travel.test-utils";
 import { ArrivalsScreen } from "./arrivals-screen";
 import { arrivalsApi } from "./arrivals.test-utils";
 
+const ANIL_IN = { ...personFixture("0101", ANIL.name), guestId: ANIL.guestId };
+const LAKE_NAMED = { id: LAKE.id, name: LAKE.name };
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
@@ -85,6 +95,37 @@ describe("the day the guests come (TW-56, D-390)", () => {
     await press("They’re not here yet");
     await waitFor(() => expect(written(api)[0]?.body).toEqual({ isHere: false }));
     expect(await screen.findByRole("button", { name: "Rao family: here" })).toBeOnTheScreen();
+  });
+
+  it("checks a household into its room at the hotel's desk, on the wedding's days (D-423)", async () => {
+    const me = teamMe("HL");
+    const theirs = { ...FULL, number: null, checkIn: "2027-02-12", people: [ANIL_IN] };
+    // Of the same household, and on another journey.
+    const others = roomFixture({ status: "confirmed", people: [personFixture("0999", "Dev Rao")] });
+    const desk = `${BOARD}/${theirs.id}/desk`;
+    const api = arrivalsApi(
+      { ...me, features: [...(me.features ?? []), "wedding_day"] },
+      {
+        routes: {
+          [`${BOARD}/homes/${RAO_FLIGHT.household.id}`]: () =>
+            ok({ needsRoom: "yes", wishes: null, hotels: [LAKE_NAMED], rooms: [theirs, others] }),
+          [desk]: () => ok({ rooms: [{ ...theirs, status: "checked_in", number: "214" }] }),
+        },
+      },
+    );
+    await show("HL", api);
+    await fireEvent.press(await row(RAO_FLIGHT));
+    expect(await screen.findByTestId(`desk-check-in-${theirs.id}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId(`desk-check-in-${others.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`desk-check-in-${theirs.id}`));
+    await fireEvent.changeText(await screen.findByTestId("check-in-number"), "214");
+    await press("They have the key");
+    await waitFor(() =>
+      expect(written(api)).toMatchObject([
+        { path: desk, body: { seen: "confirmed", status: "checked_in", number: "214" } },
+      ]),
+    );
+    expect(await screen.findByText("Room 214: checked in")).toBeOnTheScreen();
   });
 
   it("says whom to ring, and gives the whole flight a new time", async () => {
