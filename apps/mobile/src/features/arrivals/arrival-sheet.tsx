@@ -2,7 +2,7 @@ import { journeyWithCity, lateWords, stillTravelling } from "@ampm/core";
 import { Button, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
-import { RingButton } from "@/features/guest-calls/ring-button";
+import { RingButton } from "@/components/ring-button";
 import { householdHref } from "@/features/guests/guests.format";
 import { expectedWords, isLateNews, timeWords, travelHref } from "@/features/travel/travel.format";
 import { useLast } from "@/features/weddings/use-last";

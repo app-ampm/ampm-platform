@@ -12,13 +12,9 @@ import {
   TimeInput,
 } from "@ampm/ui";
 
-import {
-  isPastMidnight,
-  personOptions,
-  placeOptions,
-  ROLE_OPTIONS,
-  SHIFT_LABELS as LABELS,
-} from "./roster-form";
+import { placeOptions } from "@/features/wedding-day/place-choice";
+
+import { isPastMidnight, personOptions, ROLE_OPTIONS, SHIFT_LABELS as LABELS } from "./roster-form";
 import { placeOf } from "./roster.format";
 import { useShiftForm, type RosterShiftProps, type ShiftForm } from "./use-shift-form";
 

@@ -3,8 +3,8 @@ import { ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
+import { RingButton } from "@/components/ring-button";
 import { changeWords, comingOn, rideTitle } from "@/features/cars/cars.format";
-import { RingButton } from "@/features/guest-calls/ring-button";
 import { JourneyNews } from "@/features/travel/journey-news";
 import { newsOf, timeWords } from "@/features/travel/travel.format";
 

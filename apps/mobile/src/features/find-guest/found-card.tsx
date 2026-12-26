@@ -4,7 +4,7 @@ import { Button, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
-import { RingButton } from "@/features/guest-calls/ring-button";
+import { RingButton } from "@/components/ring-button";
 import { householdHref } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { usePageLink } from "@/navigation/use-page-link";

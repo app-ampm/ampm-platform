@@ -16,14 +16,12 @@ import {
 import type { SelectOption } from "@ampm/ui";
 
 import { changedEntries, textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
+import { NO_FUNCTION } from "@/features/wedding-day/place-choice";
 
 /*
  * What the form for a shift holds and sends (TW-72, D-410). Its day is asked, since the setting up is often the day before
  * the function; one that ends by an earlier clock than it starts ends the next morning. No fetching.
  */
-
-/** The value for a shift at no function, such as the desk for guests. */
-export const NO_FUNCTION = "none";
 
 /** The shift a sheet changes, or what a new one starts from. */
 export interface ShiftTarget {
@@ -153,13 +151,6 @@ export function personOptions(
       : []),
   ];
 }
-
-export const placeOptions = (
-  functions: readonly DayFunction[],
-): readonly SelectOption<string>[] => [
-  ...functions.map(({ id, name }) => ({ value: id, label: name })),
-  { value: NO_FUNCTION, label: "At no function", description: "Such as the desk for guests" },
-];
 
 export const ROLE_OPTIONS: readonly SelectOption<OnSiteRole>[] = onSiteRole.options.map(
   (value) => ({ value, label: ON_SITE_ROLE_WORDS[value] }),

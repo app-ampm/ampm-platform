@@ -1,3 +1,4 @@
+import { NO_FUNCTION } from "../wedding-day/place-choice";
 import {
   ownShift,
   rosterLine,
@@ -11,7 +12,6 @@ import {
 import {
   draftFromShift,
   isPastMidnight,
-  NO_FUNCTION,
   personOptions,
   shiftBody,
   shiftEdits,

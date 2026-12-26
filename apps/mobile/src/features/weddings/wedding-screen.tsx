@@ -26,6 +26,7 @@ import { WeddingFunctions } from "@/features/wedding-functions/wedding-functions
 import { WeddingInvitations } from "@/features/wedding-invitations/wedding-invitations";
 import { WeddingMenus } from "@/features/wedding-menus/wedding-menus";
 import { WeddingPayments } from "@/features/wedding-payments/wedding-payments";
+import { IncidentsPage } from "@/features/incidents/incidents-page";
 import { RosterPage } from "@/features/roster/roster-page";
 import { RunOfShowPage } from "@/features/run-of-show/run-of-show-page";
 import { WeddingProductionPage } from "@/features/wedding-production/wedding-production-page";
@@ -80,6 +81,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "rooms") return <WeddingRooms wedding={wedding} />;
   if (section === "run-of-show") return <RunOfShowPage wedding={wedding} />;
   if (section === "roster") return <RosterPage wedding={wedding} />;
+  if (section === "incidents") return <IncidentsPage wedding={wedding} />;
   if (section === "production") return <WeddingProductionPage wedding={wedding} />;
   if (section === "readiness") return <WeddingReadinessPage wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;

@@ -58,6 +58,7 @@ export * from "./components/link";
 export * from "./components/filter-chip";
 export * from "./components/segmented-control";
 export * from "./components/choice-row";
+export * from "./components/choice-tiles";
 
 // Forms.
 export * from "./components/input";

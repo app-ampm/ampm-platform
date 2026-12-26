@@ -13,6 +13,9 @@ export const runOfShowKey = (projectId: string) =>
 /** Who of AMPM's is where at it, and when (D-409). */
 export const rosterKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "roster"] as const;
+/** What goes wrong at it, and who has it (D-411). */
+export const incidentsKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "incidents"] as const;
 /** Who performs at its functions and what each stage needs; what an act is paid hangs under it (D-405). */
 export const productionKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "production"] as const;

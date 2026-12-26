@@ -3,10 +3,10 @@ import { Pressable, View } from "react-native";
 import type { HomesToCallShow, HomeToCall } from "@ampm/core";
 import { Avatar, cn, focusRingStyles, pressableRowStyles, Text } from "@ampm/ui";
 
+import { RingButton } from "@/components/ring-button";
 import { RowList } from "@/components/row-list";
 
 import { homeLine, rowEnd } from "./guest-calls.format";
-import { RingButton } from "./ring-button";
 
 export interface CallRowsProps {
   readonly homes: readonly HomeToCall[];

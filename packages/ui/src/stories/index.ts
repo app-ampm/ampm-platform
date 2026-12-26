@@ -7,6 +7,7 @@ import { stories as callout } from "../components/callout/callout.stories";
 import { stories as card } from "../components/card/card.stories";
 import { stories as chat } from "../components/chat/chat.stories";
 import { stories as choiceRow } from "../components/choice-row/choice-row.stories";
+import { stories as choiceTiles } from "../components/choice-tiles/choice-tiles.stories";
 import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
@@ -75,6 +76,7 @@ export const allStories: readonly StoryModule[] = [
   filterChip,
   segmentedControl,
   choiceRow,
+  choiceTiles,
   input,
   otpInput,
   toggle,

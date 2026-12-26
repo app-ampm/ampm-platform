@@ -1007,7 +1007,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** Report an incident with severity high from TW-76; PM assigns it.
 - **Expected.** Status `open` then `assigned`; assignee notified; the incident appears on TW-76 with its timer; the client sees nothing.
-- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`.
+- **References.** Flow 9; TW-75, TW-76; D-411. The API is automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`.
 
 #### AC-14.2 Critical incidents escalate automatically
 - **Type and priority.** Job test, P1, Phase 4, automated.
@@ -1019,7 +1019,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 4, automated.
 - **Steps.** Resolve a critical incident without notes; then with notes; close it.
 - **Expected.** 400 naming the words on what fixed it (`text`); then `resolved` with `resolved_at`; `closed` by PM (a); audit on each transition.
-- **References.** SPEC §7; permission-matrix §7 incident; D-411. Automated in `apps/api/test/incidents.e2e-spec.ts`.
+- **References.** SPEC §7; permission-matrix §7 incident; D-411. Automated in `apps/api/test/incidents.e2e-spec.ts`; the page in `apps/mobile/src/features/incidents/incidents-page.test.tsx`.
 
 #### AC-14.4 Client visibility is off by default
 - **Type and priority.** Schema assertion, P1, Phase 4, automated.

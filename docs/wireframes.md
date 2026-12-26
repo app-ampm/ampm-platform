@@ -1456,8 +1456,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Purpose.** Report, assign, escalate and resolve (SPEC §3 "incident, resolution").
 **Who.** Any project staff report; PM (a), HL (a), SA manage. **Template.** T1 with T7 detail.
 **Regions.** Log (title, description, severity, category, function); queue with timers; detail: assign, escalate, resolve (notes required when critical), close; updates thread; client-visible toggle (off by default).
-**Fields.** `incidents`, `comments`.
+**Fields.** `incidents`, `incident_updates`.
 **States.** Critical unassigned past the configured minutes: escalated automatically and highlighted.
+**As built (3a and 3b of Phase 4, D-411).** The wedding's page "Incidents", /weddings/[projectId]/incidents. The worst one that is open stands on a card under a band that says how bad it is, since when and from whom, gold for a high or critical one; beside it everything said and done so far, with its times. "Call …" rings whoever has it, and for one that can't wait a Super Admin too; "Write what fixed it" ends it. The others that are open are rows below, and a press puts one in the card's place; what was fixed is a table with who fixed it and in how long. "Report an incident" is a sheet for anybody on the wedding: what it is about and how bad it is are tiles, what happened is typed in one go and its first sentence names it, and where and who sees to it are filled in where they are known. Whoever runs the wedding gives one to one of the wedding's people, to a Super Admin or to a name with a number, and says when it is looked at again. The page reads itself again every half minute.
 **Phase and references.** 4.
 
 ### TW-76 Event-day console

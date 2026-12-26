@@ -109,7 +109,7 @@ Tables: `incidents`, `incident_updates`.
 | Slice | Delivers | Proves |
 |---|---|---|
 | 3a, built (D-411) | Incidents in the API: report, give to someone, escalate, resolve, close, reopen, with a thread. One that nobody takes in time goes up the chain by itself. The family sees nothing unless it is switched on for that incident, and then its title and status only. | AC-14.1 to AC-14.4, AC-29.5 |
-| 3b | Reporting from a phone in a few presses, and the incidents page with who has it, when to look again and what fixed it. Tap to call whoever has it. (TW-75) | AC-14.1, AC-14.3 on screen |
+| 3b, built (D-411) | Reporting from a phone in a few presses, and the incidents page with who has it, when to look again and what fixed it. Tap to call whoever has it. (TW-75) | AC-14.1, AC-14.3 on screen |
 
 ### Module 4 · Working without a signal
 

@@ -3,7 +3,7 @@ import { Button, Row, Sheet, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { RowList } from "@/components/row-list";
-import { RingButton } from "@/features/guest-calls/ring-button";
+import { RingButton } from "@/components/ring-button";
 import { StandingChip } from "@/features/rooming/standing-chip";
 import { useLast } from "@/features/weddings/use-last";
 
