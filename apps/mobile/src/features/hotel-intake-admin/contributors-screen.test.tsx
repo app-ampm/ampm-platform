@@ -6,6 +6,7 @@ import { ContributorsScreen } from "./contributors-screen";
 import {
   CONTRIBUTOR_ID,
   contributorFixture,
+  failure,
   ok,
   renderWithApi,
   routedFetch,
@@ -14,8 +15,9 @@ import {
 
 /* The Super Admin's contributor tool (Slice 14d, D-201). Synthetic data only. */
 
+const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: mockReplace, push: jest.fn() }),
 }));
 
 const BASE = `/admin/hotel-intake/contributors`;
@@ -122,6 +124,28 @@ describe("ContributorsScreen", () => {
     expect(await screen.findByRole("header", { name: "Details cleared" })).toBeOnTheScreen();
     expect(screen.getByTestId("contributor-export")).toBeOnTheScreen();
     expect(screen.queryByTestId("contributor-mask")).toBeNull();
+  });
+});
+
+describe("somebody whose session is over", () => {
+  const signedOut = () => failure("unauthenticated", 401);
+
+  it("is asked to sign in before they type anything", async () => {
+    await renderWithApi(<ContributorsScreen />, routedFetch({ "/me": signedOut }));
+    expect(await screen.findByText("Sign in to find people")).toBeOnTheScreen();
+    expect(screen.queryByText("Find someone")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("is asked to when a search is refused, too", async () => {
+    const me = withTeamLook({ roles: ["SA"] });
+    await renderWithApi(
+      <ContributorsScreen />,
+      routedFetch({ "/me": () => ok(me), [BASE]: signedOut }),
+    );
+    await fireEvent.changeText(screen.getByLabelText("Name or mobile"), "As");
+    expect(await screen.findByText("Sign in to find people")).toBeOnTheScreen();
   });
 });
 

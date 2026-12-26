@@ -1,6 +1,7 @@
 import type { HotelInfoRequestDetail, HotelInfoRequestSubmissionView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
+import { pendingFetch } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { RequestReviewScreen } from "./request-review-screen";
 import {
@@ -16,12 +17,13 @@ import {
   type FetchFn,
 } from "./info-requests.test-utils";
 
+const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),
     canGoBack: () => true,
-    replace: jest.fn(),
+    replace: mockReplace,
   }),
 }));
 
@@ -157,5 +159,57 @@ describe("RequestReviewScreen (TW-100)", () => {
     });
     await renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, fetch);
     expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
+  });
+});
+
+describe("who may open a hotel’s form", () => {
+  const refusal = "Your role can’t open this form";
+  const signedOut = () => failure("unauthenticated", 401);
+  const open = (routes: Parameters<typeof routedFetch>[0]) =>
+    renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, routedFetch(routes));
+
+  const staff = () => ok(staffMeFixture(["HT"]));
+  const submitted = () => ok(requestFullFixture({ status: "submitted" }));
+
+  it.each([
+    ["before the page opens", { "/me": signedOut }],
+    ["before the form is read", { "/me": staff, [REQUEST]: signedOut }],
+    [
+      "before the answers are read",
+      { "/me": staff, [REQUEST]: submitted, [`${REQUEST}/submission`]: signedOut },
+    ],
+  ])("asks to sign in when the session is over %s", async (_when, routes) => {
+    mockReplace.mockClear();
+    await open(routes);
+    expect(await screen.findByText("Sign in to read this form")).toBeOnTheScreen();
+    expect(screen.queryByText(refusal)).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("refuses nobody before it knows who they are", async () => {
+    await renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, pendingFetch);
+    expect(screen.getByTestId("review-loading", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText(refusal)).toBeNull();
+  });
+
+  it("still refuses a role that has no hotel forms, and asks for none", async () => {
+    const asked = jest.fn(submitted);
+    await open({ "/me": () => ok(staffMeFixture(["FA"])), [REQUEST]: asked });
+    expect(await screen.findByText(refusal)).toBeOnTheScreen();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("offers to try again when who is asking could not be read", async () => {
+    let isDown = true;
+    await open({
+      "/me": () => (isDown ? failure("internal", 500) : staff()),
+      [REQUEST]: () => ok(requestFullFixture({ status: "merged" })),
+      [`${REQUEST}/submission`]: () => ok(requestSubmissionFixture()),
+    });
+    const again = await screen.findByRole("button", { name: /try again/i });
+    isDown = false;
+    await fireEvent.press(again);
+    expect(await screen.findByTestId("review-reopen")).toBeOnTheScreen();
   });
 });
