@@ -45,6 +45,9 @@ export const departuresKey = (projectId: string) =>
 /** What was found at it, and who took it back (D-425). */
 export const lostPropertyKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "lost-property"] as const;
+/** What it came to in the end (D-426). */
+export const finalAccountKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "final-account"] as const;
 /** Everything read about the tasks hangs under this. */
 export const TASKS_QUERY_KEY = ["tasks"] as const;
 export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;

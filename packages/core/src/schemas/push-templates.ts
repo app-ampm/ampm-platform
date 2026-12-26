@@ -122,6 +122,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "One of your weddings hasn’t begun after all",
     "Open it to see where it stands.",
   ),
+  "wedding.closing.team": push("One of your weddings is over", "Open it to see what is left."),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),
   "approval.asked_again": push(
@@ -173,6 +174,9 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "incidents.said": push("There is news of an incident", "Open it to read it."),
   "incidents.fixed": push("An incident is fixed", "Open it to read what fixed it."),
   "incidents.reopened": push("An incident is back", "It was fixed and isn’t any more."),
+  "final_account.prepared": push("A final account waits for a yes", "Open it to look at it."),
+  "final_account.approved": push("A final account is approved", "What it came to is settled."),
+  "final_account.returned": push("A final account came back", "Open it to read why."),
   "roster.sent": push("Your times at a wedding", "Open them to see when you are needed."),
   "readiness.exception_ended": push("An exception is over", "Its check is open again."),
   "identity.opened": push(

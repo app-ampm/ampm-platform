@@ -1563,16 +1563,21 @@ erDiagram
     }
     project_final_accounts {
         uuid id PK
-        uuid project_id FK
-        decimal total_client_billed
+        uuid project_id FK "one per wedding"
+        string status "enum draft / reconciled / approved"
+        decimal total_client_billed "as it was prepared; null while it is a draft, as the next four"
         decimal total_client_paid
-        decimal total_vendor_cost "RESTRICTED"
         decimal total_hotel_cost "RESTRICTED"
-        decimal margin_amount "RESTRICTED"
-        string status "enum draft / reconciled / approved / closed"
-        uuid reconciled_by FK
+        decimal total_vendor_cost "RESTRICTED"
+        decimal total_other_cost "RESTRICTED; the lines on neither side"
+        uuid reconciled_by FK "who prepared it"
+        datetime reconciled_at
         uuid approved_by FK
-        uuid document_id FK
+        datetime approved_at
+        uuid returned_by FK "who sent it back; gone once it is prepared again"
+        datetime returned_at
+        text return_reason "RESTRICTED"
+        int version
     }
 ```
 
@@ -1582,7 +1587,8 @@ Notes:
 - **Invoices are split by direction**, not by dual amount columns. An invoice issued to the client is a client document; invoices received from vendors and hotels are internal cost evidence. This closes the leak path noted in audit GP-17.
 - **GST.** AMPM makes its invoices in its accounts software (Q16), and the platform keeps the number, the days, the total and the PDF. So there are no tax, GSTIN or HSN/SAC columns and no `invoice_lines` table (D-325): they come only if AMPM ever issues invoices from here.
 - **Variance** (SPEC §9) is computed as `actual_amount - approved_amount` for the client view, and what the line's `cost_entries` come to less `internal_cost_estimate` for the internal view; it is a report, not a column.
-- `project_final_accounts` is one row per project, created at closure and approved by Finance before the project can close (module O).
+- **What a wedding came to (6b, D-426).** `project_final_accounts` is one row per wedding, made the first time somebody prepares its account, which is while the wedding is in `closure`. Nothing in it is typed: what was billed and paid comes from the client's invoices and payments, what was spent from the `cost_entries` of the budget's lines, by the line's `side`. The row keeps those five totals as they stood when it was prepared; what is left, and its percentage, is worked out and never stored. A later invoice, payment or cost makes the figures of today differ from the kept ones, and the account has to be prepared and approved again before the wedding can be closed. It cannot be prepared while a milestone has no invoice and was not let go, or while a supplier's bill stands on no budget line, because a figure would be wrong. CHECKs hold the totals and the preparer to every status but `draft`, the approver to `approved`, and a returner with a reason to `draft`.
+- **The closing statement (6b, D-426).** A PDF of the client's invoices and payments and nothing else, owned by the wedding, of type `closing_statement`. The family can open it once the account is approved and still says the same as the invoices; the team can look at it as soon as the account is prepared.
 - **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `contract_id` with contracts (3c), `vendor_assignment_id` with module H.
 - **What a family reads of its budget (3e, D-326).** The lines the team shared, with their planned and approved amounts. What was spent is never among them, so `budget_lines` has no `actual_amount` for a client to read: an actual figure would be AMPM's cost. The setting `budget.family_view` can keep the planned amounts back too; the server then sends none, on the page, on a line, and in the statement (R7).
 - **What a change is measured against (3f, D-327).** `reviewed_amount` is the agreed amount the team last planned around. A new agreed amount that moves it by the line's limit, or all the lines together by the budget's, is a large change; several small ones count once they add up. When one is noted, `reviewed_amount` follows. No family route reads it.
@@ -2579,7 +2585,7 @@ erDiagram
         string owner_type "the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339)"
         uuid owner_id
         string title
-        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement / bank_details, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)"
+        string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan / budget_statement / closing_statement / bank_details, menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339)"
         string storage_key "RESTRICTED, private object storage"
         string mime_type
         int size_bytes

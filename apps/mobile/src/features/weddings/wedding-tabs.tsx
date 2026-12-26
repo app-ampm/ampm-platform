@@ -31,6 +31,7 @@ const IN_ORDER: readonly WeddingSection[] = [
   "lost-and-found",
   "production",
   "readiness",
+  "closing",
 ];
 
 export interface WeddingTabsProps {

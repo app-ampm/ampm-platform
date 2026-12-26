@@ -110,8 +110,8 @@ export const SANGEET_DETAIL: ClientFunctionDetail = {
 };
 
 /** `me` once AMPM plans their wedding and weddings are switched on. */
-export const onWedding = (me: MeResponse): MeResponse => ({
+export const onWedding = (me: MeResponse, features = ["weddings"]): MeResponse => ({
   ...me,
-  features: ["weddings"],
+  features,
   entitlements: { ...me.entitlements, modules: [...me.entitlements.modules, "wedding_workspace"] },
 });

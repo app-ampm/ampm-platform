@@ -2,6 +2,7 @@ import type { IconName } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { checkInHref } from "@/features/check-ins/check-ins.format";
+import { closingHref } from "@/features/closing/closing.format";
 import { lostPropertyHref } from "@/features/lost-property/lost-property.format";
 
 import type { WeddingSection } from "./wedding-here";
@@ -158,5 +159,12 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "list-checks",
     group: DAY,
     hrefOf: weddingReadinessHref,
+  },
+  {
+    value: "closing",
+    label: "Closing",
+    icon: "check-circle",
+    group: DAY,
+    hrefOf: closingHref,
   },
 ];

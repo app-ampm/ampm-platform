@@ -31,6 +31,7 @@ export const DOCUMENT_TYPES = [
   "beverage_menu",
   "floor_plan",
   "budget_statement",
+  "closing_statement",
   "bank_details",
   "guest_list",
   "reference",
@@ -57,6 +58,7 @@ const DOCUMENT_TYPE_LABEL: Readonly<Record<DocumentType, string>> = {
   beverage_menu: "Beverage menu",
   floor_plan: "Floor plan",
   budget_statement: "Budget statement",
+  closing_statement: "Closing statement",
   bank_details: "Bank details",
   guest_list: "Guest list",
   reference: "Picture or idea",
@@ -112,6 +114,8 @@ export const DOCUMENT_TYPE_RULES: Readonly<Record<DocumentType, DocumentKindCaps
   floor_plan: PDF_AND_IMAGES,
   // AMPM makes it itself (D-326), so it is only ever a PDF.
   budget_statement: { pdf: 20 * MIB },
+  // The same for what the wedding came to (D-426).
+  closing_statement: { pdf: 20 * MIB },
   // A cancelled cheque or the bank's letter (D-328).
   bank_details: PDF_AND_IMAGES,
   // Families keep theirs in a workbook as often as on paper.

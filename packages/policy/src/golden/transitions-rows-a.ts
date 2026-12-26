@@ -183,7 +183,13 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     movers: ["PM (a)", "SA"],
   },
   { line: 430, entity: "wedding_project", from: ["live"], to: ["ready"], movers: ["PM (a)", "SA"] },
-  { line: 431, entity: "wedding_project", from: ["live"], to: ["closure"], movers: ["PM (a)"] },
+  {
+    line: 431,
+    entity: "wedding_project",
+    from: ["live"],
+    to: ["closure"],
+    movers: ["PM (a)", "SA"],
+  },
   {
     line: 432,
     entity: "wedding_project",

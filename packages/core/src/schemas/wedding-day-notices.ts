@@ -80,4 +80,22 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "incidents",
     "beside",
   ),
+  "final_account.prepared": say(
+    "A final account waits for a yes",
+    "Somebody added up what a wedding came to. Open it to look at the figures and approve it.",
+    "closing",
+    "beside",
+  ),
+  "final_account.approved": say(
+    "A final account is approved",
+    "What the wedding came to is settled, and its family can open their closing statement.",
+    "closing",
+    "beside",
+  ),
+  "final_account.returned": say(
+    "A final account came back",
+    "Open it to read why, and prepare it again once that is put right.",
+    "closing",
+    "beside",
+  ),
 };

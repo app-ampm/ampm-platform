@@ -61,6 +61,16 @@ export const BANK_DETAILS: readonly ConfigEditField[] = [
   },
 ];
 
+/** Who approves what a wedding came to (D-426). */
+export const FINAL_ACCOUNT: readonly ConfigEditField[] = [
+  {
+    path: "secondPerson",
+    label: "Somebody else approves a final account",
+    kind: "boolean",
+    help: "Switch it off while one person does all of Finance. A Super Admin can always approve one.",
+  },
+];
+
 export const FAMILY_BUDGET_VIEW: readonly ConfigEditField[] = [
   {
     path: "showsPlanned",

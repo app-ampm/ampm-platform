@@ -10,6 +10,7 @@ import {
   type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
   type FamilyBudgetPolicy,
+  type FinalAccountPolicy,
   type LargeChangesPolicy,
   type FeatureFlags,
   type GuestRemindersPolicy,
@@ -93,6 +94,7 @@ export class ConfigService {
   get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
   get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
   get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
+  get(key: "finance.final_account"): Promise<FinalAccountPolicy>;
   get(key: "guests.tiers"): Promise<GuestTiers>;
   get(key: "guests.reminders"): Promise<GuestRemindersPolicy>;
   get(key: "rooms.release"): Promise<RoomReleasePolicy>;

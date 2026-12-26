@@ -18,6 +18,7 @@ const HREFS: Readonly<Record<StaffNoticeSubject, (id: string | null) => Href | n
   incidents: (id) => (id ? `/weddings/${id}/incidents` : "/weddings"),
   runOfShow: (id) => (id ? `/weddings/${id}/run-of-show` : "/weddings"),
   readiness: (id) => (id ? `/weddings/${id}/readiness` : "/weddings"),
+  closing: (id) => (id ? `/weddings/${id}/closing` : "/weddings"),
   travel: (id) => (id ? `/guests/travel?wedding=${id}` : "/guests/travel"),
   files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
   guests: (id) => (id ? `/guests?wedding=${id}` : "/guests"),

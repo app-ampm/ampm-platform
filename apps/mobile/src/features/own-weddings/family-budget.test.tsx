@@ -44,11 +44,13 @@ interface Given {
   readonly budget?: ClientBudget;
   readonly payments?: FamilyPayments;
   readonly me?: MeResponse;
+  readonly features?: string[] | undefined;
   readonly extra?: Readonly<Record<string, Handler>>;
 }
 
-function show({ budget = BUDGET, payments = PAYMENTS, me = ME_SUBSCRIBER, extra }: Given = {}) {
-  const api = portalApi(onWedding(me), {
+function show(given: Given = {}) {
+  const { budget = BUDGET, payments = PAYMENTS, me = ME_SUBSCRIBER, features, extra } = given;
+  const api = portalApi(onWedding(me, features), {
     "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
     [`GET ${AT}/budget`]: data(budget),
     [`GET ${AT}/payments`]: data(payments),
@@ -136,6 +138,35 @@ describe("the family's budget", () => {
     await fireEvent.press(await screen.findByTestId(button));
     await waitFor(() => expect(open).toHaveBeenCalledWith("http://api.test/documents/links/paper"));
     open.mockRestore();
+  });
+
+  const CLOSING = `${AT}/closing-statement`;
+  const over = (isReady: boolean, status = "closure") => ({
+    features: ["weddings", "wedding_day"],
+    extra: {
+      "GET /projects/weddings": data({ items: [{ ...OWN_WEDDING, status }] }),
+      [`GET ${CLOSING}`]: data({ isReady }),
+      [`POST ${CLOSING}/link`]: data({ url: "/documents/links/end", expiresAt: SAID_AT }),
+    },
+  });
+
+  it("has a closing statement once AMPM settled the account (D-426)", async () => {
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await show(over(true));
+    expect(await screen.findByText("Your closing statement is ready")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("closing-statement-open"));
+    await waitFor(() => expect(open).toHaveBeenCalledWith("http://api.test/documents/links/end"));
+    open.mockRestore();
+  });
+
+  it.each([
+    ["while its account isn’t settled", over(false)],
+    ["before the wedding is over", over(true, "live")],
+    ["while the wedding day is switched off", { ...over(true), features: undefined }],
+  ])("says nothing of one %s", async (_when, given) => {
+    await show(given);
+    await inside("family-budget");
+    expect(screen.queryByTestId("closing-statement")).toBeNull();
   });
 
   it("asks AMPM about it with a request of its own", async () => {

@@ -1,5 +1,5 @@
 import type { WeddingMove } from "@ampm/api-client";
-import type { WeddingProjectStaffView, WeddingProjectStatus } from "@ampm/core";
+import { indiaDay, type WeddingProjectStaffView, type WeddingProjectStatus } from "@ampm/core";
 import { canTransition, type PolicyPrincipal } from "@ampm/policy";
 
 import { stillToSettle } from "./still-to-settle";
@@ -18,8 +18,9 @@ export type WeddingVerb = WeddingMove["verb"];
  */
 export function openMoves(
   principal: PolicyPrincipal | null,
-  { id, status, hold }: Pick<WeddingProjectStaffView, "id" | "status" | "hold">,
+  { id, status, hold, dateTo }: Pick<WeddingProjectStaffView, "id" | "status" | "hold" | "dateTo">,
   isDayOn = false,
+  today = indiaDay(new Date()),
 ): readonly WeddingVerb[] {
   if (!principal) return [];
   const previousStatus = hold?.statusBefore;
@@ -31,18 +32,24 @@ export function openMoves(
   if (status === "setup" && may("planning")) moves.push("start-planning");
   if (status === "planning" && may("approvals")) moves.push("start-approvals");
   if (status === "approvals" && may("pre_production")) moves.push("get-ready");
-  if (isDayOn) moves.push(...dayMoves(status, may));
+  if (isDayOn) moves.push(...dayMoves(status, may, dateTo <= today));
   if (may("on_hold")) moves.push("hold");
   return moves;
 }
 
-/** Ready, live, and one step back from each. */
+/** Ready, live, one step back from each, and closing it from its last day on. */
 function dayMoves(
   status: WeddingProjectStatus,
   may: (to: WeddingProjectStatus) => boolean,
+  isLastDay: boolean,
 ): readonly WeddingVerb[] {
   if (status === "pre_production") return may("ready") ? ["mark-ready"] : [];
-  if (status === "live") return may("ready") ? ["take-back"] : [];
+  if (status === "live") {
+    return [
+      ...(isLastDay && may("closure") ? (["start-closing"] as const) : []),
+      ...(may("ready") ? (["take-back"] as const) : []),
+    ];
+  }
   if (status !== "ready") return [];
   return [
     ...(may("live") ? (["go-live"] as const) : []),
@@ -97,6 +104,13 @@ const FIXED_WORDS: Readonly<
       "It also goes live by itself with the first function you set live. The team is told; the family isn’t.",
     confirm: "Go live",
     done: "The wedding is live",
+  },
+  "start-closing": {
+    title: "Is this wedding over?",
+    description:
+      "It is once every function is. The team is told that what is left is to settle everything and close it; the family isn’t.",
+    confirm: "Start closing",
+    done: "What is left is to close it",
   },
 };
 

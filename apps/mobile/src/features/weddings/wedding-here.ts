@@ -28,6 +28,7 @@ export const WEDDING_SECTIONS = [
   "lost-and-found",
   "production",
   "readiness",
+  "closing",
 ] as const;
 export type WeddingSection = (typeof WEDDING_SECTIONS)[number];
 

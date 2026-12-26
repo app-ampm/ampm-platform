@@ -1074,6 +1074,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a); FA.
 - **Steps.** Attempt the item with final accounts in draft; FA reconciles and approves on TW-84; retry.
 - **Expected.** 409 then success; totals equal the sums of client invoices, inbound payments and cost entries; margin equals billed minus cost; margin absent from the client closing statement.
+- **The account (6b, D-426).** Automated in `apps/api/test/final-account.e2e-spec.ts`: it is refused before the wedding is in closure, while a milestone has no invoice, and while a supplier's bill is on no line; the figures are the sums; whoever prepared it cannot approve it unless the setting says so or they are a Super Admin; it goes back with a reason; a later cost asks for it to be prepared again and closes the family's statement; the family reads only that a statement is there, and its PDF holds no cost and no margin (`closing-content.spec.ts`).
 - **References.** TW-84; AC-36.5.
 
 #### AC-15.5 Closing the project

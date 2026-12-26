@@ -16,6 +16,8 @@ export interface AskWords {
   readonly isDestructive?: boolean | undefined;
   /** The field for a reason, where the step needs one: "Why it’s cancelled". */
   readonly why?: string | undefined;
+  /** The longest reason it takes, when that is less than the usual. */
+  readonly maxLength?: number | undefined;
 }
 
 export interface AskWhySheetProps {
@@ -66,7 +68,7 @@ export function AskWhySheet({ words, onClose, isPending, onConfirm, testID }: As
           value={draft.reason}
           onChangeText={(text) => patch({ reason: text })}
           multiline
-          maxLength={REASON_MAX}
+          maxLength={shown.maxLength ?? REASON_MAX}
           helpText="Only the team sees it"
           errorText={showErrors && isMissing ? "Say why" : undefined}
           testID={`${testID}-reason`}

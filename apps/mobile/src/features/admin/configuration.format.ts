@@ -86,6 +86,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How much of a wedding’s price we mean to keep. The report on margins says which weddings leave less. Families never see it.",
   },
+  "finance.final_account": {
+    label: "Who approves a final account",
+    description:
+      "Whether what a wedding came to in the end needs a yes from somebody else than whoever prepared it.",
+  },
   "budget.family_view": {
     label: "What a family sees of its budget",
     description:

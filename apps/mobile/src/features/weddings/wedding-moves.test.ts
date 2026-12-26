@@ -39,6 +39,16 @@ describe("openMoves (permission-matrix §7)", () => {
     expect(openMoves(staff("PM"), at("closed"), true)).toEqual([]);
   });
 
+  it("starts closing one that is live, from its last day on (D-426)", () => {
+    const live = weddingFixture({ status: "live", dateTo: "2027-02-14" });
+    const on = (day: string) => openMoves(staff("PM"), live, true, day);
+    expect(on("2027-02-13")).toEqual(["take-back", "hold"]);
+    expect(on("2027-02-14")).toEqual(["start-closing", "take-back", "hold"]);
+    expect(openMoves(staff("FA"), live, true, "2027-02-15")).toEqual([]);
+    expect(openMoves(staff("PM"), at("closure"), true)).toEqual(["hold"]);
+    expect(moveWords("start-closing", live).confirm).toBe("Start closing");
+  });
+
   it("only resumes one that is on hold, and leaves a finished one alone", () => {
     expect(openMoves(staff("PM"), held)).toEqual(["resume"]);
     expect(openMoves(staff("SA"), at("closed"))).toEqual([]);

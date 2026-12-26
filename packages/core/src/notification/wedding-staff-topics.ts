@@ -114,6 +114,22 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     feature: WEDDING_DAY_FEATURE,
   },
   {
+    key: "closing",
+    audiences: ["staff"],
+    label: "Closing a wedding",
+    description:
+      "When a wedding of yours is over and there is something to settle, and when its final account waits for a yes, has one or comes back.",
+    eventTypes: [
+      "wedding.closing.team",
+      "final_account.prepared",
+      "final_account.approved",
+      "final_account.returned",
+    ],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDING_DAY_FEATURE,
+  },
+  {
     key: "tasks",
     audiences: ["staff"],
     label: "Tasks",

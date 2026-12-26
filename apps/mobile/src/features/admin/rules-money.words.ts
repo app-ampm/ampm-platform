@@ -133,6 +133,14 @@ export const MONEY_RULES: readonly RuleWords[] = [
   },
   {
     group: "money",
+    setting: "finance.final_account",
+    path: "secondPerson",
+    name: "A final account is approved by somebody else",
+    note: "Than whoever prepared it",
+    show: yesNo,
+  },
+  {
+    group: "money",
     setting: "weddings.large_changes",
     path: "linePercent",
     name: "Others look again if a line moves by",

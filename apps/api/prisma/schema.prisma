@@ -455,6 +455,9 @@ model User {
   incidentPhotos            IncidentPhoto[]
   departuresNoted           GuestDeparture[]
   thingsFound               LostItem[]
+  accountsPrepared          ProjectFinalAccount[]    @relation("FinalAccountPrepared")
+  accountsApproved          ProjectFinalAccount[]    @relation("FinalAccountApproved")
+  accountsReturned          ProjectFinalAccount[]    @relation("FinalAccountReturned")
   guestsCheckedIn           FunctionCheckIn[]
 
   @@index([userType, status])
@@ -761,6 +764,7 @@ model WeddingProject {
   guestLinks        RsvpToken[]
   guestHelp         GuestSupportRequest[]
   lostThings        LostItem[]
+  finalAccount      ProjectFinalAccount?
   invitationBatches InvitationBatch[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
@@ -3459,6 +3463,7 @@ enum DocumentType {
   beverage_menu
   floor_plan
   budget_statement
+  closing_statement
   bank_details
   guest_list
   reference
@@ -5377,6 +5382,53 @@ model FunctionCheckIn {
   @@index([guestId, projectId])
   @@index([checkedInBy])
   @@map("function_check_ins")
+}
+
+/// Keep in step with core `finalAccountStatus`.
+enum FinalAccountStatus {
+  draft
+  reconciled
+  approved
+}
+
+/// What a wedding came to in the end (TW-84, D-426). The totals are kept as they were when it was prepared; what they are
+/// now is added up at each read, and the margin is worked out from them.
+model ProjectFinalAccount {
+  id                String             @id @default(uuid(7)) @db.Uuid
+  projectId         String             @unique @map("project_id") @db.Uuid
+  status            FinalAccountStatus @default(draft)
+  totalClientBilled Decimal?           @map("total_client_billed") @db.Decimal(14, 2)
+  totalClientPaid   Decimal?           @map("total_client_paid") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE, all three: what was spent on the budget's lines, by whom each is bought from.
+  totalHotelCost    Decimal?           @map("total_hotel_cost") @db.Decimal(14, 2)
+  totalVendorCost   Decimal?           @map("total_vendor_cost") @db.Decimal(14, 2)
+  totalOtherCost    Decimal?           @map("total_other_cost") @db.Decimal(14, 2)
+  preparedBy        String?            @map("reconciled_by") @db.Uuid
+  preparedAt        DateTime?          @map("reconciled_at") @db.Timestamptz(6)
+  approvedBy        String?            @map("approved_by") @db.Uuid
+  approvedAt        DateTime?          @map("approved_at") @db.Timestamptz(6)
+  /// Who sent it back, and why, until it is prepared again.
+  returnedBy        String?            @map("returned_by") @db.Uuid
+  returnedAt        DateTime?          @map("returned_at") @db.Timestamptz(6)
+  returnReason      String?            @map("return_reason") @db.VarChar(300)
+  version           Int                @default(1)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  project  WeddingProject @relation(fields: [projectId], references: [id])
+  preparer User?          @relation("FinalAccountPrepared", fields: [preparedBy], references: [id])
+  approver User?          @relation("FinalAccountApproved", fields: [approvedBy], references: [id])
+  returner User?          @relation("FinalAccountReturned", fields: [returnedBy], references: [id])
+
+  // CHECKs in raw SQL (20270304000000): the totals and who prepared it exactly while it is no draft, who approved it
+  // exactly while it is approved, and who sent it back only with why, and only while it is a draft.
+  @@index([preparedBy])
+  @@index([approvedBy])
+  @@index([returnedBy])
+  @@map("project_final_accounts")
 }
 
 /// What the team says of a guest who goes home. Keep in step with core `departureOutcome`.

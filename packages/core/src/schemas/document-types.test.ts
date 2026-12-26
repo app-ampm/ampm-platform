@@ -35,6 +35,7 @@ describe("DOCUMENT_TYPES", () => {
       "beverage_menu",
       "floor_plan",
       "budget_statement",
+      "closing_statement",
       "bank_details",
       "guest_list",
       "reference",
@@ -87,6 +88,7 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
       "beverage_menu",
       "guest_list",
       "budget_statement",
+      "closing_statement",
       "calendar",
       "identity",
     ];

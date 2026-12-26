@@ -43,9 +43,9 @@ describe("Going live (e2e)", () => {
     await day.finishChecks(made.projectId);
     return made;
   };
-  const toldLive = async (subject: string, entityId: string) => {
+  const told = async (templateKey: string, subject: string, entityId: string) => {
     const recipientId = await day.suite.userId(subject);
-    const where = { recipientId, templateKey: "wedding.live.team", entityId, channel: "in_app" };
+    const where = { recipientId, templateKey, entityId, channel: "in_app" };
     return day.suite.prisma.notification.count({ where: where as never });
   };
 
@@ -96,8 +96,8 @@ describe("Going live (e2e)", () => {
       beforeJson: { status: "pre_production" },
       afterJson: { status: "live", with: "its first function" },
     });
-    expect(await toldLive(hospitality.subject, at.projectId)).toBe(1);
-    expect(await toldLive(PM, at.projectId)).toBe(0);
+    expect(await told("wedding.live.team", hospitality.subject, at.projectId)).toBe(1);
+    expect(await told("wedding.live.team", PM, at.projectId)).toBe(0);
   });
 
   it("an exception holds until its time and not a moment longer (AC-13.2)", async () => {
@@ -221,6 +221,30 @@ describe("Going live (e2e)", () => {
     expect((await wedding(SA, projectId, "mark-ready")).status).toBe(409);
     expect((await wedding(PM, projectId, "go-live")).body.data.status).toBe("live");
     expect(messageOf(await wedding(PM, projectId, "go-live"))).toContain("live already");
+  });
+
+  it("a wedding is closed once every function of it is over, by its Project Manager or a Super Admin", async () => {
+    const at = await readyDay("Over");
+    const { projectId, functionId } = at;
+    expect(messageOf(await wedding(PM, projectId, "start-closing"))).toContain("isn’t live");
+    await move(PM, at, "go-live");
+    const going = await wedding(PM, projectId, "start-closing");
+    expect(going.status).toBe(409);
+    expect(messageOf(going)).toContain("isn’t over yet");
+    await move(PM, at, "finish");
+    // One that never went live here is over once its day is.
+    const { id: brunch } = await day.add(projectId, { startTime: "11:00", name: "Brunch" });
+    expect(messageOf(await wedding(PM, projectId, "start-closing"))).toBe("Brunch isn’t over yet");
+    const functionDate = new Date("2026-12-01");
+    await day.suite.prisma.weddingFunction.update({
+      where: { id: brunch },
+      data: { functionDate },
+    });
+    expect((await wedding(hospitality.subject, projectId, "start-closing")).status).toBe(403);
+    expect((await wedding(SA, projectId, "start-closing")).body.data.status).toBe("closure");
+    expect(messageOf(await wedding(PM, projectId, "start-closing"))).toContain("closed already");
+    expect(await told("wedding.closing.team", hospitality.subject, projectId)).toBe(1);
+    expect((await functionOf({ projectId, functionId })).readiness).toBe("completed");
   });
 
   it("is not there while the wedding day is switched off", async () => {

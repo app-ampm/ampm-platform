@@ -43,7 +43,7 @@ describe("§7 golden table: status transitions", () => {
     expect(ROWS.map((row) => [row.line, STATUS_MACHINES[row.entity]?.heading])).toEqual(
       document.map((row) => [row.line, row.heading]),
     );
-    expect(ROWS).toHaveLength(195);
+    expect(ROWS).toHaveLength(200);
   });
 
   for (const row of ROWS) {

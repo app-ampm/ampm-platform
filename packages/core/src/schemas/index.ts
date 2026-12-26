@@ -165,6 +165,7 @@ export * from "./rides"; // the cars of a wedding, and who rides in them (TW-56,
 export * from "./arrivals"; // the day the guests come: who is here, and who is late (TW-56, D-390)
 export * from "./departures"; // the days they go home: who has left, and who is still here (TW-55, D-424)
 export * from "./lost-property"; // what was found, and who took it back (TW-45, D-425)
+export * from "./final-account"; // what it came to in the end, prepared by one and approved by another (TW-84, D-426)
 export * from "./travel"; // who comes and leaves when, and by what (TW-56, D-386)
 export * from "./client-travel"; // how those of it travel, for its own family (CP-31, CP-32, D-391)
 export * from "./client-rooms"; // and what the wedding's own family reads of its rooms (CP-31, CP-32, D-385)

@@ -69,6 +69,19 @@ export class DayMovesController {
     return this.weddings.goLive(principal, access, projectId);
   }
 
+  /** Every function is over, and what is left is to close it (D-426). */
+  @Post("start-closing")
+  @HttpCode(200)
+  @RequirePermission(MOVES_WEDDING, HERE)
+  @SelfAudited()
+  startClosing(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.weddings.startClosing(principal, access, projectId);
+  }
+
   /** One step back, with why. */
   @Post("take-back")
   @HttpCode(200)

@@ -53,12 +53,14 @@ describe("useMoveWedding", () => {
     await mutationFn({ verb: "resume" });
     const back = { from: "live", reason: "Pressed by mistake" } as const;
     await mutationFn({ verb: "take-back", ...back });
+    await mutationFn({ verb: "start-closing" });
     const path = `/projects-admin/weddings/${PROJECT_ID}`;
     expect(seen.request.mock.calls).toMatchObject([
       [`${path}/hold`, { method: "POST", body: hold }],
       [`${path}/start-planning`, { method: "POST", body: {} }],
       [`${path}/resume`, { method: "POST", body: {} }],
       [`${path}/take-back`, { method: "POST", body: back }],
+      [`${path}/start-closing`, { method: "POST", body: {} }],
     ]);
   });
 

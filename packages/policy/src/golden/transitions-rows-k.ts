@@ -43,4 +43,40 @@ export const TRANSITIONS_AFTERWARDS: readonly GoldenTransition[] = [
     to: ["logged"],
     movers: WHO_KEEPS_IT,
   },
+  // Final account
+  {
+    line: 767,
+    entity: "final_account",
+    from: ["draft"],
+    to: ["reconciled"],
+    movers: ["PM (a)", "FA", "SA"],
+  },
+  {
+    line: 768,
+    entity: "final_account",
+    from: ["reconciled"],
+    to: ["approved"],
+    movers: ["FA", "SA"],
+  },
+  {
+    line: 769,
+    entity: "final_account",
+    from: ["reconciled"],
+    to: ["draft"],
+    movers: ["PM (a)", "FA", "SA"],
+  },
+  {
+    line: 770,
+    entity: "final_account",
+    from: ["approved"],
+    to: ["draft"],
+    movers: ["FA", "SA"],
+  },
+  {
+    line: 771,
+    entity: "final_account",
+    from: ["approved"],
+    to: ["reconciled"],
+    movers: ["PM (a)", "FA", "SA"],
+  },
 ];

@@ -1,12 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
   listInWords,
   type WeddingBackRequest,
   type WeddingProjectStaffView,
 } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
+import { isoDay } from "../../db/stored-times.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { StandingFunctions } from "../functions/standing-functions.service.js";
 import {
@@ -59,6 +61,17 @@ export class WeddingDayMoves {
     });
   }
 
+  /** Every function is over, so what is left is to close it (D-426). */
+  startClosing(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
+    return this.status.move(principal, access, id, ({ status }) => ({
+      to: standingAt("closure"),
+      refusal:
+        status === "closure" ? "This wedding is being closed already" : "This wedding isn’t live",
+      check: () => this.assertAllOver(id),
+      notice: "wedding.closing",
+    }));
+  }
+
   takeBack(
     principal: Principal,
     access: Access,
@@ -90,6 +103,20 @@ export class WeddingDayMoves {
     const names = listInWords(waiting.map(({ name }) => name));
     const are = waiting.length === 1 ? "isn’t" : "aren’t";
     throw errors.conflict(`${names} ${are} ready yet. Their checks say what is still open.`);
+  }
+
+  /** One that never went live here is over once its day is; one that did has to be finished. */
+  private async assertAllOver(projectId: string): Promise<void> {
+    const today = indiaDay(new Date());
+    const still = (await this.functions.list(projectId)).filter(
+      ({ readinessStatus, functionDate }) =>
+        readinessStatus === "live"
+          ? true
+          : readinessStatus !== "completed" && isoDay(functionDate) >= today,
+    );
+    if (still.length === 0) return;
+    const are = still.length === 1 ? "isn’t" : "aren’t";
+    throw errors.conflict(`${listInWords(still.map(({ name }) => name))} ${are} over yet`);
   }
 
   /** A wedding whose functions have begun is live, whatever it says of itself. */

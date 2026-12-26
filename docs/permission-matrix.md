@@ -428,7 +428,7 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | pre_production or ready | live | System, when its first function goes live |
 | ready | pre_production | PM (a), SA, with a reason |
 | live | ready | PM (a), SA, with a reason |
-| live | closure | PM (a) |
+| live | closure | PM (a), SA, once every function of it is over |
 | closure | closed | PM (a), SA, only when the closure checklist is complete and final accounts are approved by FA |
 | any | on_hold | PM (a), SA, with reason; approvals are paused |
 | on_hold | previous status | PM (a), SA |
@@ -761,6 +761,17 @@ The assignee is whoever is on the shift. A shift is taken off by its status, so 
 
 Claimed and returned name a guest of the wedding or somebody else by name, and disposed says what became of it (D-425).
 
+### Final account
+| From | To | Who |
+|---|---|---|
+| draft | reconciled | PM (a), FA, SA |
+| reconciled | approved | FA, SA |
+| reconciled | draft | PM (a), FA, SA |
+| approved | draft | FA, SA |
+| approved | reconciled | PM (a), FA, SA |
+
+Whoever prepared it does not approve it, unless the setting `finance.final_account` says that one person may. Going back to draft says why. An approved one is prepared again only when it says something else than it did then (D-426).
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -887,3 +898,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 47. **Who is in the room** (TW-50, §5.10, D-422). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, and the Project Manager, the RSVP team and Hospitality on the wedding, see whom each function expects and who is in, and put guests in or take that back, from the function's own day on. The right shows the wedding's guests by name, with their household, their kind of food and what they answered; never a number, an allergy or a note, which keep rows of their own. Nothing here changes a reply, and nobody else of the team or the family reads it.
 48. **Who has left** (TW-55, §5.11, D-424). It stands behind both switches, `wedding_day` and `guests`. The Super Admin, Hospitality and the RSVP team on the wedding say that guests have left or never came, and take it back, from the wedding's first day on; the Project Manager reads it. On the list is whoever sleeps in one of the wedding's rooms or has a journey home, and still comes. Somebody whose last room was checked out has left too, unless AMPM knows a journey home that is still to come. The number to ring follows the right to read guests, and the room the right to read rooms.
 49. **Lost property** (TW-45, §5.11, §7, D-425). It stands behind the `wedding_day` switch. The Super Admin and Hospitality on the wedding write down what was found; they and the Project Manager change it, photograph it, and say whose it is, who took it back or what became of it; the RSVP team reads it. Whose it is can only be chosen from the guests by a reader of guests; anybody else is a typed name. A photo is the team's alone, through links of 15 minutes, and nothing of it is shown to a family or a guest.
+50. **The final account** (TW-84, §5.7, §7, D-426). It stands behind the `wedding_day` switch. Finance, the Super Admin and the Project Manager on the wedding read what was billed, paid, spent and left of it, all of it worked out from the invoices, the payments and the budget's costs, and prepare the account once the wedding is over. Finance or the Super Admin approves it, never whoever prepared it unless a setting allows it. Nobody else of the team reads it, and no figure of it but the family's own invoices and payments is in the closing statement, which its family can open once the account is approved.

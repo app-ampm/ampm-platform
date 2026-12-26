@@ -10,6 +10,7 @@ const QUIET: readonly { readonly verb: WeddingVerb; readonly label: string }[] =
   { verb: "start-approvals", label: "Start approvals" },
   { verb: "mark-ready", label: "Mark as ready" },
   { verb: "go-live", label: "Go live" },
+  { verb: "start-closing", label: "Start closing" },
   { verb: "hold", label: "Put on hold" },
   { verb: "take-back", label: "Take it back" },
 ];

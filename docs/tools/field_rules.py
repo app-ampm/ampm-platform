@@ -1044,14 +1044,22 @@ TABLES["invoices"] = T(
     internal_notes=F(visibility="RESTRICTED-FINANCE"),
 )
 TABLES["project_final_accounts"] = T(
-    "Closure", "FA; SA; PM (a) compiles", "INTERNAL", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
-    note="one row per project",
-    total_client_billed=F(editor=SYS, visibility="CLIENT (closing statement)", automation="Sum of issued client invoices"),
-    total_client_paid=F(editor=SYS, visibility="CLIENT (closing statement)", automation="Sum of succeeded inbound payments"),
-    total_vendor_cost=F(editor=SYS, automation="Sum of vendor cost entries"),
-    total_hotel_cost=F(editor=SYS, automation="Sum of hotel cost entries"),
-    margin_amount=F(editor=SYS, validation="billed minus vendor and hotel cost", automation="Margin report (FA, SA only)"),
-    status=F(automation="approved is required before the project can close (permission-matrix §7)"),
+    "Closure", "FA; SA; PM (a) prepares", "RESTRICTED-FINANCE", required=["project_id", "status"], assumptions="A-4 (Q4), P-3 (Q4), D-426",
+    note="one row per wedding, made as its account is first prepared; a family reads its own closing statement, never this",
+    total_client_billed=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the client's standing invoices"),
+    total_client_paid=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: what arrived, less what was given back"),
+    total_hotel_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of the lines bought from a hotel"),
+    total_vendor_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of the lines bought from a vendor"),
+    total_other_cost=F(editor=SYS, required="Unless it is a draft", automation="Kept as it is prepared: the cost entries of every other line"),
+    status=F(editor="PM (a), FA and SA prepare; FA and SA approve and send back", validation="whoever prepared it does not approve it, unless finance.final_account says so or they are SA",
+             automation="reconciled tells Finance and the Super Admins; approved opens the family's closing statement and is required before the wedding can close (permission-matrix §7)"),
+    reconciled_by=F(editor=SYS, automation="Set as it is prepared"),
+    reconciled_at=F(editor=SYS, automation="Set as it is prepared"),
+    approved_by=F(editor=SYS, automation="Set as it is approved, emptied as that is taken back"),
+    approved_at=F(editor=SYS, automation="Set as it is approved, emptied as that is taken back"),
+    returned_by=F(editor=SYS, automation="Set as it goes back, emptied as it is prepared again"),
+    returned_at=F(editor=SYS, automation="Set as it goes back, emptied as it is prepared again"),
+    return_reason=F(required="Before it goes back to draft", validation="string, up to 300 characters"),
 )
 
 # ---------------------------------------------------------------- Module H — vendors, artists, production

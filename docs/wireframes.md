@@ -1536,10 +1536,11 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 
 ### TW-84 Final accounts
 **Purpose.** Reconcile and approve a wedding's accounts before closure (SPEC §3 "final account").
-**Who.** FA, SA; PM (a) read and compile. **Template.** T2.
-**Regions.** Totals (client billed and paid; vendor and hotel cost and margin RESTRICTED-FINANCE); reconciliation checks (all vendor invoices received, all client invoices paid or written off, all cost entries linked); status transitions (reconciled, approved); closing statement PDF (client-facing totals only).
+**Who.** FA, SA; PM (a) read and prepare. **Template.** T2.
+**Regions.** Totals (client billed and paid; vendor and hotel cost and margin RESTRICTED-FINANCE); what is missing before it can be prepared (a milestone without an invoice, a supplier's bill on no budget line); status transitions (reconciled, approved, back to draft with why); closing statement PDF (client-facing totals only).
 **Fields.** `project_final_accounts`, `invoices`, `payments`, `cost_entries`.
-**Phase and references.** 4 · A-4.
+**As built (6b, D-426).** The panel "Final account" on /weddings/[projectId]/closing, "Closing" in the wedding's menu (Admin-Closing). Its facts are Agreed, Invoiced, Paid and Still to come; under "Only the team sees this" stand what the hotels and the vendors cost, what is left with its percentage, and what AMPM still has to pay. Nothing is typed. "Prepare the final account" is there once the wedding is being closed and nothing is missing; each missing thing opens where it is put right. Somebody else approves it, or sends it back with why. When an invoice, a payment or a cost comes later, the panel says by how much it moved and asks to prepare it again. "See the family's statement" opens the PDF; the family has it on its own budget page once the account is approved.
+**Phase and references.** 4 · A-4, D-426.
 
 ### Settings
 

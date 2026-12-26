@@ -13,7 +13,8 @@ export type WeddingMoveNotice =
   | "wedding.ready"
   | "wedding.live"
   | "wedding.not_ready"
-  | "wedding.not_live";
+  | "wedding.not_live"
+  | "wedding.closing";
 
 /** Moves the family hears nothing of: what is asked of them comes as its own request (D-317). */
 const TEAM_ALONE: ReadonlySet<WeddingMoveNotice> = new Set([
@@ -23,6 +24,7 @@ const TEAM_ALONE: ReadonlySet<WeddingMoveNotice> = new Set([
   "wedding.live",
   "wedding.not_ready",
   "wedding.not_live",
+  "wedding.closing",
 ]);
 
 const FAILURE = "projects.wedding.notice_failed";

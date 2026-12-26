@@ -81,6 +81,8 @@ describe("ruleGroups", () => {
     const said = (percent: number) => valueOf("finance.margin_target", { percent }, "percent");
     expect(said(18)).toBe("18%");
     expect(said(0)).toBe("Not set");
+    const value = CONFIG_REGISTRY["finance.final_account"].default;
+    expect(valueOf("finance.final_account", value, "secondPerson")).toBe("Yes");
   });
 
   it("says how far a change goes before others look again (D-327)", () => {

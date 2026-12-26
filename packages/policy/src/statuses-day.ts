@@ -85,4 +85,11 @@ export const DAY_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: [],
     statuses: ["logged", "claimed", "returned", "disposed"],
   },
+  // What a wedding came to (D-426). That it still says the same is worked out, never a status.
+  final_account: {
+    ...PLAIN,
+    heading: "Final account",
+    terminal: [],
+    statuses: ["draft", "reconciled", "approved"],
+  },
 };

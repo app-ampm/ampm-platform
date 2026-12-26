@@ -26,7 +26,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 5 | 58 | 22 | 30 | 1 |
-| G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
+| G — Budget and finance | 7 | 88 | 30 | 52 | 31 |
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 14 | 167 | 62 | 19 | 7 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **145** | **1618** | **623** | **640** | **186** |
+| **Total** | **145** | **1623** | **623** | **638** | **199** |
 
-Fields by visibility class: INTERNAL 728, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 722, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -1483,21 +1483,26 @@ Created at stage: **Planning onwards** · Default editor: FA; SA; VC (a) and HT 
 
 ### `project_final_accounts`
 
-Created at stage: **Closure** · Default editor: FA; SA; PM (a) compiles · Default visibility: INTERNAL · Assumptions: A-4 (Q4), P-3 (Q4) · one row per project
+Created at stage: **Closure** · Default editor: FA; SA; PM (a) prepares · Default visibility: RESTRICTED-FINANCE · Assumptions: A-4 (Q4), P-3 (Q4), D-426 · one row per wedding, made as its account is first prepared; a family reads its own closing statement, never this
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA; PM (a) compiles | INTERNAL | At creation | — |
-| `total_client_billed` | numeric(14,2), 0 or more |  | SYS | CLIENT (closing statement) | Optional | Sum of issued client invoices |
-| `total_client_paid` | numeric(14,2), 0 or more |  | SYS | CLIENT (closing statement) | Optional | Sum of succeeded inbound payments |
-| `total_vendor_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Optional | Sum of vendor cost entries |
-| `total_hotel_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Optional | Sum of hotel cost entries |
-| `margin_amount` | billed minus vendor and hotel cost |  | SYS | RESTRICTED-FINANCE | Optional | Margin report (FA, SA only) |
-| `status` | one of the listed options | draft, reconciled, approved, closed | FA; SA; PM (a) compiles | INTERNAL | At creation | approved is required before the project can close (permission-matrix §7) |
-| `reconciled_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `approved_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
-| `document_id` (FK) | references see data model |  | FA; SA; PM (a) compiles | INTERNAL | Optional | — |
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
+| `project_id` (FK) | references wedding_projects; one per wedding |  | FA; SA; PM (a) prepares | RESTRICTED-FINANCE | At creation | — |
+| `status` | whoever prepared it does not approve it, unless finance.final_account says so or they are SA | draft, reconciled, approved | PM (a), FA and SA prepare; FA and SA approve and send back | RESTRICTED-FINANCE | At creation | reconciled tells Finance and the Super Admins; approved opens the family's closing statement and is required before the wedding can close (permission-matrix §7) |
+| `total_client_billed` | numeric(14,2), 0 or more; as it was prepared; null while it is a draft, as the next four |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the client's standing invoices |
+| `total_client_paid` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: what arrived, less what was given back |
+| `total_hotel_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of the lines bought from a hotel |
+| `total_vendor_cost` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of the lines bought from a vendor |
+| `total_other_cost` | numeric(14,2), 0 or more; ; the lines on neither side |  | SYS | RESTRICTED-FINANCE | Unless it is a draft | Kept as it is prepared: the cost entries of every other line |
+| `reconciled_by` (FK) | references users; who prepared it |  | SYS | RESTRICTED-FINANCE | System | Set as it is prepared |
+| `reconciled_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | System | Set as it is prepared |
+| `approved_by` (FK) | references users |  | SYS | RESTRICTED-FINANCE | System | Set as it is approved, emptied as that is taken back |
+| `approved_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | System | Set as it is approved, emptied as that is taken back |
+| `returned_by` (FK) | references users; who sent it back; gone once it is prepared again |  | SYS | RESTRICTED-FINANCE | System | Set as it goes back, emptied as it is prepared again |
+| `returned_at` | timestamp (UTC) |  | SYS | RESTRICTED-FINANCE | Optional | Set as it goes back, emptied as it is prepared again |
+| `return_reason` | string, up to 300 characters |  | FA; SA; PM (a) prepares | RESTRICTED-NOTES | Before it goes back to draft | — |
+| `version` | integer, 0 or more |  | FA; SA; PM (a) prepares | RESTRICTED-FINANCE | Optional | — |
 
 ---
 
@@ -2517,7 +2522,7 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197; wedding_file for one kept with a wedding itself, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `owner_id` | must exist; access follows the owning record; of a file kept with a wedding itself, the wedding (owner_type wedding_file, D-339) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
-| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `document_type` | one of the listed options; menu is the food menu (D-187), a budget statement is only ever made by AMPM (D-326), bank details are a vendor's (D-328) / guest_list / reference / calendar (D-339) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan, budget_statement, closing_statement, bank_details | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters; private object storage |  | SYS | SECRET | At creation | — |
 | `mime_type` | the kind detected from the bytes (D-187 §2), one the document_type takes in DOCUMENT_TYPE_RULES; file scanned on upload |  | SYS | Per the visibility field | At creation | — |
 | `size_bytes` | integer; within the cap DOCUMENT_TYPE_RULES gives the kind for the document_type (D-187 §3: 10, 20 or 25 MiB) |  | SYS | Per the visibility field | At creation | — |

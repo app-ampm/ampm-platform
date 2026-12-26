@@ -17,14 +17,20 @@ import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 export type WeddingMove =
   | {
       readonly verb:
-        "start-planning" | "start-approvals" | "get-ready" | "mark-ready" | "go-live" | "resume";
+        | "start-planning"
+        | "start-approvals"
+        | "get-ready"
+        | "mark-ready"
+        | "go-live"
+        | "start-closing"
+        | "resume";
     }
   | ({ readonly verb: "hold" } & WeddingHoldInput)
   | ({ readonly verb: "take-back" } & WeddingBackRequest);
 
 /**
  * Start planning a wedding, take it to the family's approvals, on to getting ready, ready and live, take one of the
- * last two back, put it on hold or resume it (`POST /projects-admin/weddings/:id/<verb>`, D-307, D-318, D-419). The
+ * last two back, start closing it (D-426), put it on hold or resume it (`POST /projects-admin/weddings/:id/<verb>`, D-307, D-318, D-419). The
  * answer is the wedding as it now stands. One that someone else moved first is refused, and read again, so the page
  * shows where it is.
  *

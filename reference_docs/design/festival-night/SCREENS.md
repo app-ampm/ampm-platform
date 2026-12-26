@@ -128,7 +128,7 @@ No API and no route yet.
 | [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: /weddings/[projectId]/readiness, `features/wedding-readiness/wedding-readiness-page.tsx`; AMPM's own list on /admin/reference-data, `features/admin/checklist-template-panel.tsx` (D-404). |
 | [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: /weddings/[projectId]/incidents, `features/incidents/incidents-page.tsx` (D-411). |
 | [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` | Built in Phase 4, 2d: /weddings/[projectId]/roster, `features/roster/roster-page.tsx` (D-410). |
-| [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` |  |
+| [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` | Built in Phase 4, 6b: /weddings/[projectId]/closing, `features/closing/closing-page.tsx`, with the final account (D-426). |
 
 ## Team app: in the code today
 

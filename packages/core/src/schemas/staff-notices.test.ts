@@ -64,6 +64,7 @@ describe("staff notices (D-250, D-253)", () => {
     expect(noticeEmailPath("travel.look_again", "w-1")).toBe("/guests/travel?wedding=w-1");
     expect(noticeEmailPath("readiness.exception_asked", "w-1")).toBe("/weddings/w-1/readiness");
     expect(noticeEmailPath("roster.sent", "w-1")).toBe("/weddings/w-1/roster");
+    expect(noticeEmailPath("final_account.prepared", "w-1")).toBe("/weddings/w-1/closing");
     expect(noticeEmailPath("incidents.serious", "w-1")).toBe("/weddings/w-1/incidents");
     expect(noticeEmailPath("run_of_show.sent", "w-1")).toBe("/weddings/w-1/run-of-show");
     expect(noticeEmailPath("guest.asked", "w-1")).toBe("/guests/help?wedding=w-1");

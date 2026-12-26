@@ -1,6 +1,7 @@
 import type { WeddingProjectStaffView } from "@ampm/core";
 
 import { useCheckInPermissions } from "@/features/check-ins/use-check-in-permissions";
+import { useClosingPermissions } from "@/features/closing/use-closing-permissions";
 import { useIncidentPermissions } from "@/features/incidents/use-incident-permissions";
 import { useLostPropertyPermissions } from "@/features/lost-property/use-lost-property-permissions";
 import { useRosterPermissions } from "@/features/roster/use-roster-permissions";
@@ -58,6 +59,7 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     "lost-and-found": useLostPropertyPermissions(wedding).canOpen,
     production: useProductionPermissions(wedding).canOpen,
     readiness: useReadinessPermissions(wedding).canOpen,
+    closing: useClosingPermissions(wedding).canOpen,
   };
   return WEDDING_PAGES.filter(({ value }) => canOpen[value]);
 }

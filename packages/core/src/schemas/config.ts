@@ -17,6 +17,7 @@ import { marginTargetPolicy } from "./report-costs.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { retentionPolicy } from "./retention.js";
 import { roomReleasePolicy } from "./room-blocks.js";
+import { finalAccountPolicy } from "./final-account.js";
 import { incidentPolicy } from "./incidents.js";
 import { rosterPolicy } from "./roster.js";
 import { serviceKey } from "./service-agreements.js";
@@ -293,6 +294,8 @@ export const CONFIG_REGISTRY = {
   "retention.periods": entry(retentionPolicy, retentionPolicy.parse({})),
   // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
   "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
+  // D-426: whether whoever prepares a wedding's final account may approve it too.
+  "finance.final_account": entry(finalAccountPolicy, finalAccountPolicy.parse({})),
 };
 
 /** A known configuration key. */

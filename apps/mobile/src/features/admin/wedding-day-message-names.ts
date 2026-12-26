@@ -71,4 +71,20 @@ export const WEDDING_DAY_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Your times at a wedding",
     when: "When everyone is sent their times, to those of the wedding’s team for whom something is new",
   },
+  "wedding.closing.team": {
+    name: "Wedding is over, to the team",
+    when: "When somebody starts to close a wedding someone is on",
+  },
+  "final_account.prepared": {
+    name: "Final account prepared",
+    when: "When a wedding’s final account waits for a yes, to Finance and every Super Admin",
+  },
+  "final_account.approved": {
+    name: "Final account approved",
+    when: "When a wedding’s final account is approved, to whoever runs the wedding and whoever prepared it",
+  },
+  "final_account.returned": {
+    name: "Final account sent back",
+    when: "When a wedding’s final account goes back, to whoever prepared it and, once it was approved, whoever runs the wedding",
+  },
 };

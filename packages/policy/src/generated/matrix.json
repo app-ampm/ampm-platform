@@ -11824,17 +11824,21 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "PM (a)",
+      "who": "PM (a), SA, once every function of it is over",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
       "system": false,
       "actors": [],
-      "condition": null
+      "condition": "once every function of it is over"
     },
     {
       "entity": "wedding_project",
@@ -16482,6 +16486,148 @@
         {
           "role": "HL",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "final_account",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "reconciled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), FA, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "final_account",
+      "from": [
+        "reconciled"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "FA, SA",
+      "roles": [
+        {
+          "role": "FA",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "final_account",
+      "from": [
+        "reconciled"
+      ],
+      "to": [
+        "draft"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), FA, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "final_account",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "draft"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "FA, SA",
+      "roles": [
+        {
+          "role": "FA",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "final_account",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "reconciled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), FA, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "FA",
+          "assigned": false
         },
         {
           "role": "SA",

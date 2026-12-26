@@ -590,7 +590,7 @@ flowchart TD
         i1["Departures: every staying guest checked out and confirmed (HL)"]
         i2["Lost and found: no logged or claimed items remain (HL)"]
         i3["Vendor completion: every active assignment confirmed (VC)"]
-        i4["Final accounts: reconciled by Finance, approved (FA) (TW-84)"]
+        i4["Final account: prepared by one person, approved by another (FA) (TW-84)"]
         i5["Closure review: documents and records complete (PM)"]
     end
     subgraph sys ["System"]
@@ -611,7 +611,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved → closed; project_members (client): active → removed after the window | Closure started (owners of items); final accounts approved (PM); project closed (client members, with the access window date); feedback request (client); access ending reminder (client) | Closing with an exception requires an authorised user and a reason (SPEC §7). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
+| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); project closed (client members, with the access window date); feedback request (client); access ending reminder (client) | Closing with an exception requires an authorised user and a reason (SPEC §7). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
 
 Acceptance mapping: SPEC §12 "closure checks departure, lost-and-found, vendor completion and financial reconciliation".
 

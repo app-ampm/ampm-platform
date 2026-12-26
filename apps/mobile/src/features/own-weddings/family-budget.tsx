@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { AskAboutMoney } from "./ask-about-money";
 import { BudgetCategories } from "./budget-categories";
+import { ClosingStatementCard } from "./closing-statement-card";
 import { waitingPayment } from "./family-money";
 import { MoneyOverview } from "./money-overview";
 import { OwnWeddingError } from "./own-wedding-error";
@@ -35,6 +36,7 @@ function BudgetPage({ projectId, budget, payments }: BudgetPageProps) {
         <MoneyOverview budget={budget} payments={payments} />
         {waiting ? <WaitingPaymentCard milestone={waiting} reference={reference} /> : null}
       </View>
+      <ClosingStatementCard projectId={projectId} />
       {budget.lines.length > 0 ? <BudgetCategories projectId={projectId} budget={budget} /> : null}
       {milestones.length > 0 ? (
         <Stack gap={3}>
