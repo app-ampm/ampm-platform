@@ -1,9 +1,10 @@
 import { useHeadcountNeeds } from "@ampm/api-client";
 import type { ComingGuestNeeds, FunctionHeadcount } from "@ampm/core";
-import { ListItem, Stack, Text } from "@ampm/ui";
+import { ListItem, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
+import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { householdHref, needsWords } from "./guests.format";
@@ -28,7 +29,7 @@ function NeedsList({ projectId, functions, guests }: NeedsListProps) {
       {guests.length === 0 ? (
         <Text>Nobody who comes has told us of any.</Text>
       ) : (
-        <Stack gap={0} role="list">
+        <RowList>
           {guests.map((guest, index) => (
             <ListItem
               key={guest.guestId}
@@ -42,7 +43,7 @@ function NeedsList({ projectId, functions, guests }: NeedsListProps) {
               testID={`headcount-need-${guest.guestId}`}
             />
           ))}
-        </Stack>
+        </RowList>
       )}
     </Panel>
   );

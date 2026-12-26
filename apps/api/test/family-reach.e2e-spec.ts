@@ -1,48 +1,25 @@
-import { RequestMethod } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { controllerRoutes, handlerOf } from "../src/policy/testing/controller-routes.js";
 import { newestOf } from "./designs-suite.js";
+import {
+  addressOf,
+  familyRoutes,
+  namedIn,
+  OF_GUESTS,
+  type FamilyRoute,
+  type Records,
+} from "./family-routes.js";
 import { startInvitations } from "./invitations-suite.js";
 import { startMenus } from "./menus-suite.js";
 import { startVendorProposals } from "./vendor-proposals-suite.js";
 import { weddingFilesOn } from "./wedding-files-suite.js";
 import type { Login, WeddingsSuite } from "./weddings-suite.js";
 
-/** What each part of an address stands for, for one wedding: ":designId" to the id of a design of its. */
-type Records = Readonly<Record<string, string>>;
-interface Route {
-  readonly method: "get" | "post";
-  /** "projects/weddings/:projectId/designs/:designId" */
-  readonly path: string;
-}
-
-const reflector = new Reflector();
-/** The metadata key Nest keeps a path under. */
-const PATH = "path";
-const FAMILY = /^(projects\/weddings\/|approvals\/:|client-requests\/:)/;
-/** Those behind the guests' own switch, which only their own half turns on. */
-const OF_GUESTS = /\/:projectId\/(guests|menus|rooms|travel)/;
-
-/** Every address of a family's wedding that names a record, as the controllers declare them: a new one joins by itself. */
-const routes: readonly Route[] = controllerRoutes()
-  .map((route) => ({
-    method: route.method === RequestMethod.GET ? ("get" as const) : ("post" as const),
-    path: [route.cls, handlerOf(route)]
-      .map((part) => reflector.get<string>(PATH, part))
-      .filter((part) => part !== "/")
-      .join("/"),
-  }))
-  .filter(({ path }) => FAMILY.test(path) && path.includes(":"));
-
 /** The records a request names: ["projectId", "designId"]. "None of these" names its vendors in its body. */
-const partsOf = ({ path }: Route) => [
-  ...[...path.matchAll(/:(\w+)/g)].map(([, name]) => name ?? ""),
-  ...(path.endsWith("/none") ? ["optionId"] : []),
+const partsOf = (route: FamilyRoute) => [
+  ...namedIn(route),
+  ...(route.path.endsWith("/none") ? ["optionId"] : []),
 ];
-const addressOf = ({ path }: Route, records: Records) =>
-  `/${path.replace(/:(\w+)/g, (_, name: string) => records[name] ?? "")}`;
 
 /** What a request must say to get as far as the record it is about. */
 const BODIES: readonly (readonly [RegExp, (records: Records) => object])[] = [
@@ -52,7 +29,7 @@ const BODIES: readonly (readonly [RegExp, (records: Records) => object])[] = [
   [/approvals\/:approvalId\/decision$/, () => ({ decision: "approved" })],
   [/(comments|messages)$/, () => ({ body: "Is it lit at night?" })],
 ];
-const bodyOf = ({ path }: Route, records: Records) =>
+const bodyOf = ({ path }: FamilyRoute, records: Records) =>
   BODIES.find(([at]) => at.test(path))?.[1](records);
 
 describe("One wedding's family and another's, of the same client account (e2e)", () => {
@@ -66,12 +43,13 @@ describe("One wedding's family and another's, of the same client account (e2e)",
     { theirs, other }: { readonly theirs: Login; readonly other: Login & { projectId: string } },
     isOfGuests = false,
   ): Promise<void> {
-    const reachable = routes.filter(
+    // The guests' own switch is on in their own half alone.
+    const reachable = familyRoutes.filter(
       (route) =>
         OF_GUESTS.test(route.path) === isOfGuests &&
         partsOf(route).every((name) => name in records),
     );
-    const ask = (who: Login, route: Route, of: Records) =>
+    const ask = (who: Login, route: FamilyRoute, of: Records) =>
       route.path.endsWith("/files") && route.method === "post"
         ? weddingFilesOn(suite).tryTheirAdd(who.subject, of["projectId"] ?? "")
         : suite.call(who.subject, route.method, addressOf(route, of), bodyOf(route, of));
@@ -179,7 +157,7 @@ describe("One wedding's family and another's, of the same client account (e2e)",
   it("AC-06.3: leaves no address of a family's out", () => {
     expect(tried.size).toBeGreaterThan(20);
     expect(
-      routes.map(({ method, path }) => `${method} ${path}`).filter((r) => !tried.has(r)),
+      familyRoutes.map(({ method, path }) => `${method} ${path}`).filter((r) => !tried.has(r)),
     ).toEqual([]);
   });
 });

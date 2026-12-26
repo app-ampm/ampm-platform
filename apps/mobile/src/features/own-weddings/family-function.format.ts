@@ -38,9 +38,8 @@ export const decideWords = (title: string): string => `${title}, to decide`;
 export function functionSpoken(fn: ClientFunction): string {
   const { name, functionDate, startTime, venue } = fn;
   const time = startTime === null ? "time to come" : spokenTime(startTime);
-  return [name, dayOfWeek(functionDate), time, venue?.name, standingWords(fn)]
-    .filter(Boolean)
-    .join(", ");
+  const where = venue?.name ?? "Venue to come";
+  return [name, dayOfWeek(functionDate), time, where, standingWords(fn)].join(", ");
 }
 
 /** Under a function's name: "Saturday 13 February, 7:30 pm to 1 am. Lakeside Lawn." */

@@ -47,6 +47,7 @@ describe("whether it is going ahead", () => {
       "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",
     );
     expect(functionSpoken(OFF)).toContain("Cancelled on 20 Dec 2026");
+    expect(functionSpoken(fn({ venue: null }))).toContain("7:30 pm, Venue to come, Planned");
   });
 
   it("counts only those still to happen among the home's", () => {

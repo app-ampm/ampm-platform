@@ -36,7 +36,7 @@ export const invitationSpoken = (
 ): string =>
   [
     invitation.title,
-    aboutLine(invitation),
+    aboutLine(invitation).replace(/\.$/, ""),
     cardChip(invitation, now).label,
     cardLine(invitation, readerId, now),
   ].join(", ");

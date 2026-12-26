@@ -79,6 +79,10 @@ describe("at a desk (Portal-Invites)", () => {
     const when = within(await screen.findByTestId("invitations-when"));
     expect(when.getByText("After your yes")).toBeOnTheScreen();
     expect(when.getByText("Not sent yet")).toBeOnTheScreen();
+    // Read aloud as it is shown, and without a full stop in the middle.
+    expect(when.getByRole("link", { name: /^Save the date, WhatsApp, .*, Not sent yet$/ })).toBe(
+      when.getByTestId(`invitation-when-${SAVE_THE_DATE.id}`),
+    );
     await fireEvent.press(when.getByTestId(`invitation-when-${SAVE_THE_DATE.id}`));
     expect(mockPush).toHaveBeenCalledWith(familyInvitationHref(OWN_WEDDING.id, SAVE_THE_DATE.id));
   });

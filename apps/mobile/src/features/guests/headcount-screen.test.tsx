@@ -72,7 +72,10 @@ describe("the headcount (TW-52)", () => {
 
   it("lists what those who come need, for whoever may read it, each leading to the household", async () => {
     await show(guestsApi(guestsMe(["RG"])));
-    const need = within(await screen.findByTestId(`headcount-need-${MEERA_ID}`));
+    const row = await screen.findByTestId(`headcount-need-${MEERA_ID}`);
+    const need = within(row);
+    // Counted by a screen reader as an item of the list, though it is a link itself.
+    expect(row.parent?.props["role"]).toBe("listitem");
     for (const words of ["Allergic to Peanuts", "Meera Kapoor, Kapoor", "Haldi"]) {
       expect(need.getByText(words)).toBeOnTheScreen();
     }

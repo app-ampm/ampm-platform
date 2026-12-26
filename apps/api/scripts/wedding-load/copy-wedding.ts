@@ -34,6 +34,7 @@ const BY_WEDDING = [
   "vendor_proposals",
   "vendor_deliverables",
   "payments",
+  "menus",
 ] as const;
 
 /** Records that hang on one of those by the column named here, whatever kind of record it is. */
@@ -42,6 +43,8 @@ const BY_RECORD = [
   ["approval_decisions", "approval_id"],
   ["design_versions", "design_item_id"],
   ["invitation_versions", "invitation_id"],
+  ["menu_versions", "menu_id"],
+  ["menu_items", "menu_version_id"],
   ["function_programme_items", "function_id"],
   ["task_steps", "task_id"],
   ["task_dependencies", "task_id"],

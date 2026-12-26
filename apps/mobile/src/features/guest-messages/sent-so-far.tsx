@@ -120,7 +120,7 @@ function DidNotArrive({
         variant="link"
         size="sm"
         {...link(guestLinksHref(projectId, "failed"))}
-        accessibilityLabel="See the messages that didn’t arrive"
+        accessibilityLabel="See them: the messages that didn’t arrive"
         testID="sent-failed-see"
       >
         See them

@@ -17,6 +17,17 @@ import { z } from "zod";
 
 import { loadEnv } from "../src/env.js";
 import { signInKeysFor } from "../src/identity/sign-in-keys.js";
+import {
+  ask,
+  failures,
+  inMs,
+  loadDatabaseUrl,
+  percentile,
+  slowest,
+  timesOf,
+  type Answer,
+  type Caller,
+} from "./load/answers.js";
 import { readWedding, writeCopy } from "./wedding-load/copy-wedding.js";
 import { askedBy, ROUNDS } from "./wedding-load/pages.js";
 import { loadStaff, writeStaff, type LoadPerson } from "./wedding-load/staff.js";
@@ -27,16 +38,7 @@ const RUN_SECONDS = Number(process.env["LOAD_SECONDS"] ?? 60);
 const LOOKS_MS = { least: 4000, most: 10_000 };
 const P95_LIMIT_MS = 400;
 
-const databaseUrl = process.env["DATABASE_URL"] ?? "";
-if (!new URL(databaseUrl).pathname.endsWith("_load"))
-  throw new Error("DATABASE_URL must name a database that ends in _load");
-const apiUrl = (process.env["API_URL"] ?? "http://localhost:3951").replace(/\/+$/, "");
-
-interface Answer {
-  readonly route: string;
-  readonly status: number;
-  readonly ms: number;
-}
+const databaseUrl = loadDatabaseUrl();
 
 /** A wedding to open, and one line of its budget. */
 const targetSchema = z.object({ wedding: z.uuid(), line: z.uuid() });
@@ -82,22 +84,6 @@ async function prepare(db: Client): Promise<Load> {
   return { weddings, staff };
 }
 
-/** Who asks: their sign-in, and a network of their own, or the limit on one network would stop the hundred. */
-interface Caller {
-  readonly token: string;
-  readonly address: string;
-}
-
-async function ask(path: string, { token, address }: Caller): Promise<Answer> {
-  const from = performance.now();
-  const answer = await fetch(`${apiUrl}${path}`, {
-    headers: { authorization: `Bearer ${token}`, "x-forwarded-for": address },
-  });
-  await answer.arrayBuffer();
-  const route = path.replaceAll(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ":id");
-  return { route, status: answer.status, ms: performance.now() - from };
-}
-
 const looks = (): number => LOOKS_MS.least + Math.random() * (LOOKS_MS.most - LOOKS_MS.least);
 
 /** One person's minute: page after page of their role, on their own weddings in turn. */
@@ -112,7 +98,7 @@ async function work(person: LoadPerson, caller: Caller, load: Load, until: numbe
     if (!page || !ids) break;
     const from = performance.now();
     answers.push(
-      ...(await Promise.all(askedBy(person.role, page, ids).map((path) => ask(path, caller)))),
+      ...(await Promise.all(askedBy(person.role, page, ids).map((path) => ask({ path }, caller)))),
     );
     pages.push(performance.now() - from);
     await sleep(looks());
@@ -120,51 +106,19 @@ async function work(person: LoadPerson, caller: Caller, load: Load, until: numbe
   return { answers, pages };
 }
 
-/** The answers in heaps, by what `nameOf` calls each. */
-function heaps(answers: readonly Answer[], nameOf: (answer: Answer) => string) {
-  const found = new Map<string, Answer[]>();
-  for (const answer of answers) {
-    const name = nameOf(answer);
-    found.set(name, [...(found.get(name) ?? []), answer]);
-  }
-  return [...found];
-}
-
-/** The time that so many in a hundred stayed under. */
-function percentile(times: readonly number[], part: number): number {
-  const sorted = [...times].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * part) - 1)] ?? 0;
-}
-
-const ms = (value: number): string => `${Math.round(value)} ms`.padStart(8);
-
 function report(answers: readonly Answer[], pages: readonly number[]): boolean {
-  const times = answers.map(({ ms: time }) => time);
+  const times = timesOf(answers);
   const failed = answers.filter(({ status }) => status >= 400);
-  const slowest = heaps(answers, ({ route }) => route)
-    .map(([route, all]) => ({
-      route,
-      count: all.length,
-      p95: percentile(
-        all.map((one) => one.ms),
-        0.95,
-      ),
-    }))
-    .sort((a, b) => b.p95 - a.p95)
-    .slice(0, 12);
   console.log(
     `${answers.length} answers in ${RUN_SECONDS} s, ${Math.round(answers.length / RUN_SECONDS)} a second`,
   );
   console.log(
-    `half under ${ms(percentile(times, 0.5))}, 95% under ${ms(percentile(times, 0.95))}, 99% under ${ms(percentile(times, 0.99))}`,
+    `half under ${inMs(percentile(times, 0.5))}, 95% under ${inMs(percentile(times, 0.95))}, 99% under ${inMs(percentile(times, 0.99))}`,
   );
   console.log(
-    `a whole page: half under ${ms(percentile(pages, 0.5))}, 95% under ${ms(percentile(pages, 0.95))}`,
+    `a whole page: half under ${inMs(percentile(pages, 0.5))}, 95% under ${inMs(percentile(pages, 0.95))}`,
   );
-  for (const { route, count, p95 } of slowest)
-    console.log(`${ms(p95)}  ${String(count).padStart(5)}  ${route}`);
-  for (const [what, all] of heaps(failed, ({ status, route }) => `${status} ${route}`))
-    console.log(`failed ${all.length} times: ${what}`);
+  for (const line of [...slowest(answers), ...failures(failed)]) console.log(line);
   return failed.length === 0 && percentile(times, 0.95) < P95_LIMIT_MS;
 }
 

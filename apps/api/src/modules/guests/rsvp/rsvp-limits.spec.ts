@@ -52,6 +52,17 @@ describe("looking for a household", () => {
     expect([...store.counts.values()]).toEqual([12, 12, 10, 10]);
   });
 
+  it("AC-34.2: lets the largest wedding answer in one hour from one link, each of them missing once", async () => {
+    const limits = limitsOn(new CountingStore());
+    const households = Array.from({ length: 1500 }, (_, at) => ({
+      ...{ ...ask, ip: `198.18.${Math.floor(at / 250)}.${at % 250}` },
+      phone: `+9190010${String(at).padStart(5, "0")}`,
+    }));
+    for (const who of [...households, ...households]) await limits.allowFind(who);
+    const next = { ...ask, phone: "+919876500009" };
+    await expect(limits.allowFind(next)).rejects.toMatchObject({ code: "rate_limited" });
+  });
+
   it("keeps no number in a key", async () => {
     const store = new CountingStore();
     await limitsOn(store).allowFind(ask);
