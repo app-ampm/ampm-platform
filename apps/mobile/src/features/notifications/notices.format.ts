@@ -34,6 +34,9 @@ const askedHref = (id: string | null, entityType: string | null): Href =>
 const requestHref = (id: string | null): Href =>
   id ? `/portal/wedding/requests/${id}` : "/portal/wedding/requests";
 
+/** The family's home, on the wedding a notice is about: what it has once that is over (CP-41). */
+const homeHref = (id: string | null): Href => (id ? `/portal?wedding=${id}` : "/portal");
+
 /** The family's own page of the wedding a notice is about (CP-21). */
 const weddingHref = (id: string | null): Href =>
   id ? `/portal/wedding?wedding=${id}` : "/portal/wedding";
@@ -159,10 +162,15 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Everything is where you left it.",
     href: weddingHref(entityId),
   }),
+  "wedding.photos_shared": (entityId) => ({
+    title: "Your wedding photos are ready",
+    body: "The link to them is on your home.",
+    href: homeHref(entityId),
+  }),
   "wedding.closed": (entityId) => ({
     title: "Your wedding is closed",
-    body: "Everything of it is still there to read and download. Open it to see until when.",
-    href: weddingHref(entityId),
+    body: "Everything of it is still there to read and download. Tell us how it was.",
+    href: homeHref(entityId),
   }),
   "approval.requested": (entityId, entityType) => ({
     title: "AMPM needs your answer",

@@ -28,6 +28,7 @@ const BODIES: readonly (readonly [RegExp, (records: Records) => object])[] = [
   [/vendors\/:optionId\/decision$/, () => ({ decision: "selected" })],
   [/approvals\/:approvalId\/decision$/, () => ({ decision: "approved" })],
   [/(comments|messages)$/, () => ({ body: "Is it lit at night?" })],
+  [/feedback$/, () => ({ rating: 1, keepDoing: null, mayQuote: false })],
 ];
 const bodyOf = ({ path }: FamilyRoute, records: Records) =>
   BODIES.find(([at]) => at.test(path))?.[1](records);

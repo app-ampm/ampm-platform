@@ -18,6 +18,8 @@ export const OWN_WEDDING: ClientWeddingView = {
   dateFrom: "2027-02-12",
   dateTo: "2027-02-14",
   datesTentative: false,
+  closedOn: null,
+  readUntil: null,
   destination: { id: id("d1"), name: "Udaipur" },
   primaryHotel: { id: id("a1"), name: "Raj Niwas Palace" },
 };

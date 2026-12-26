@@ -37,6 +37,7 @@ import { RetentionModule } from "./modules/retention/retention.module.js";
 import { IdentityDocumentsModule } from "./modules/identity-documents/identity-documents.module.js";
 import { ProductionModule } from "./modules/production/production.module.js";
 import { IncidentsModule } from "./modules/incidents/incidents.module.js";
+import { AfterwardsModule } from "./modules/afterwards/afterwards.module.js";
 import { ClosingModule } from "./modules/closing/closing.module.js";
 import { FinalAccountModule } from "./modules/final-account/final-account.module.js";
 import { LostPropertyModule } from "./modules/lost-property/lost-property.module.js";
@@ -122,6 +123,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     LostPropertyModule,
     FinalAccountModule,
     ClosingModule,
+    AfterwardsModule,
     DayPhoneModule,
     GuestLinksModule,
     GuestMessagesModule,

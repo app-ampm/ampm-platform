@@ -8,6 +8,7 @@ import type { WeddingVerb } from "@/features/weddings/wedding-moves";
 import { ClosingDays } from "./closing-days";
 import { ClosingHeading } from "./closing-heading";
 import { ClosingListPart } from "./closing-list-part";
+import { FamilySide } from "./family-side";
 import { FinalAccountPanel } from "./final-account-panel";
 import { useClosingPermissions } from "./use-closing-permissions";
 
@@ -23,13 +24,13 @@ function DaysOnceKnown({ projectId, isMine }: { projectId: string; isMine: boole
 }
 
 /**
- * What is left to settle once a wedding is over, what it came to, and closing it (Admin-Closing, TW-45, TW-84, D-426,
- * D-427). Everyone who settles something of it opens the page, with the items that are theirs.
+ * What is left to settle once a wedding is over, what it came to, what its family has and says, and closing it
+ * (Admin-Closing, TW-45, TW-84, D-426 to D-428). Everyone who settles something of it opens the page, with the items that are theirs.
  *
  *   <ClosingPage wedding={wedding} onMove={onMove} />
  */
 export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
-  const { canOpen, account, list } = useClosingPermissions(wedding);
+  const { canOpen, account, list, family } = useClosingPermissions(wedding);
   const canStart = useWeddingPermissions().movesOf(wedding).includes("start-closing");
   const isKnown = useMe().data !== undefined;
   if (!isKnown) return <Skeleton className="h-96 w-full rounded-3xl" testID="closing-loading" />;
@@ -47,6 +48,7 @@ export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
         {list.canRead ? <ClosingListPart projectId={wedding.id} may={list} /> : null}
         {account.canRead ? <FinalAccountPanel wedding={wedding} may={account} /> : null}
       </Columns>
+      <FamilySide projectId={wedding.id} may={family} />
       <DaysOnceKnown projectId={wedding.id} isMine={list.canRead} />
     </Stack>
   );

@@ -6,8 +6,13 @@ import { audienceOf } from "@/navigation/routes";
 
 import { noticeCopy } from "../notices.format";
 
-const CLOSING = ["wedding.closing.team", "wedding.closed.team", "wedding.reopened.team"];
-/** What a wedding came to, what may stay open as it closes, and that it is over, closed or open again (D-426, D-427). */
+const CLOSING = [
+  "wedding.closing.team",
+  "wedding.closed.team",
+  "wedding.reopened.team",
+  "wedding.feedback_given",
+];
+/** What a wedding came to, what may stay open as it closes, that it is over, closed or open again, and how it was (D-426 to D-428). */
 const isAboutClosing = (templateKey: string): boolean =>
   /^(final_account|closing)\./.test(templateKey) || CLOSING.includes(templateKey);
 

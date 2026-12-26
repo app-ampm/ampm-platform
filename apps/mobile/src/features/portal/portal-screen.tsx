@@ -17,6 +17,8 @@ import { WeddingHome } from "./wedding-home";
 export interface PortalScreenProps {
   /** The app's tab bar (the route passes it); Screen floats it over the content. */
   readonly tabBar?: ReactNode;
+  /** Which of their weddings the address names, for a client on more than one. */
+  readonly weddingId?: string | undefined;
 }
 
 interface HomeProps extends PortalScreenProps {
@@ -33,7 +35,7 @@ function HotelHome({ me, tabBar }: HomeProps) {
 }
 
 /** The wedding's own home, once their weddings are read; the hotels' for one taken off theirs since. */
-function OwnWeddingHome({ me, tabBar }: HomeProps) {
+function OwnWeddingHome({ me, weddingId, tabBar }: HomeProps) {
   const weddings = useClientWeddings();
   const goToSignIn = useGoToSignIn();
   if (weddings.isPending) {
@@ -56,7 +58,7 @@ function OwnWeddingHome({ me, tabBar }: HomeProps) {
   }
   const [first, ...others] = weddings.data.items;
   if (!first) return <HotelHome me={me} tabBar={tabBar} />;
-  return <WeddingHome me={me} weddings={[first, ...others]} tabBar={tabBar} />;
+  return <WeddingHome {...{ me, weddingId, tabBar }} weddings={[first, ...others]} />;
 }
 
 /**
@@ -67,7 +69,7 @@ function OwnWeddingHome({ me, tabBar }: HomeProps) {
  * before any page shows. While any other failure keeps `/me` unread, sign-out stays in reach under the
  * error: the navigation has no person to show.
  */
-export function PortalScreen({ tabBar }: PortalScreenProps) {
+export function PortalScreen({ tabBar, weddingId }: PortalScreenProps) {
   const me = useMe();
   const goToSignIn = useGoToSignIn();
   if (me.isPending) {
@@ -93,7 +95,7 @@ export function PortalScreen({ tabBar }: PortalScreenProps) {
   // A demo prospect gets DM-01's home: AMPM converts them when they are ready, so no plan page (D-206).
   if (me.data.principal.type === "demo") return <DemoHome me={me.data} tabBar={tabBar} />;
   return hasOwnWedding(me.data) ? (
-    <OwnWeddingHome me={me.data} tabBar={tabBar} />
+    <OwnWeddingHome me={me.data} weddingId={weddingId} tabBar={tabBar} />
   ) : (
     <HotelHome me={me.data} tabBar={tabBar} />
   );

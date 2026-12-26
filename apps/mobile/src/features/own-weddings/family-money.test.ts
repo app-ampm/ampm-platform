@@ -1,7 +1,13 @@
 import { categoryDrawing } from "./budget-art";
 import { ASKED, BUDGET, budgetOf, PALACE_LINE } from "./family-budget.fixtures";
 import { LATER, PAID_PART, PAYMENTS, TO_PAY } from "./family-payment.fixtures";
-import { categoryShares, moneyHeadline, moneyParts, waitingPayment } from "./family-money";
+import {
+  categoryShares,
+  familyAccount,
+  moneyHeadline,
+  moneyParts,
+  waitingPayment,
+} from "./family-money";
 
 const rupees = (amount: number) => ({ minor: amount * 100, currency: "INR" as const });
 const NOTHING = { milestones: [] };
@@ -76,6 +82,23 @@ describe("the payment that waits", () => {
     expect(waitingPayment([SAID, next])).toBe(next);
     expect(waitingPayment([SAID, LATER])).toBe(SAID);
     expect(waitingPayment([PAID_PART, LATER])).toBeNull();
+  });
+});
+
+describe("what it came to in the end (D-428)", () => {
+  it("counts what they were billed, and names what is still to pay", () => {
+    const account = familyAccount([PAID_PART, TO_PAY, LATER]);
+    expect(account).toMatchObject({ billed: 150_000_000, chip: { label: "₹6,50,000 left" } });
+    expect(account?.line).toBe("“Before the invitations go” is due 4 Jan 2027.");
+    expect(familyAccount([{ ...TO_PAY, dueDate: null }])?.line).toMatch(/is still to pay\.$/);
+  });
+
+  it("says when all of it is paid, and nothing where nobody was billed", () => {
+    expect(familyAccount([PAID_PART])).toMatchObject({
+      billed: 50_000_000,
+      chip: { label: "All paid", tone: "success" },
+    });
+    expect(familyAccount([LATER])).toBeNull();
   });
 });
 

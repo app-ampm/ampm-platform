@@ -38,6 +38,7 @@ import { stories as otpInput } from "../components/otp-input/otp-input.stories";
 import { stories as pageMenu } from "../components/page-menu/page-menu.stories";
 import { stories as photoPlaceholder } from "../components/photo-placeholder/photo-placeholder.stories";
 import { stories as progressBar } from "../components/progress-bar/progress-bar.stories";
+import { stories as rating } from "../components/rating/rating.stories";
 import { stories as queryErrorState } from "../components/query-error-state/query-error-state.stories";
 import { stories as screenHeader } from "../components/screen-header/screen-header.stories";
 import { stories as sectionError } from "../components/section-error/section-error.stories";
@@ -97,6 +98,7 @@ export const allStories: readonly StoryModule[] = [
   stat,
   avatar,
   progressBar,
+  rating,
   shareBar,
   garland,
   stepper,

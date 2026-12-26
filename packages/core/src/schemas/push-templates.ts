@@ -125,9 +125,11 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "wedding.closing.team": push("One of your weddings is over", "Open it to see what is left."),
   "wedding.closed.team": push("One of your weddings is closed", "Everything of it is settled."),
   "wedding.reopened.team": push("A closed wedding is open again", "Open it to see what is left."),
+  "wedding.feedback_given": push("A family told you how it was", "Open it to read what they said."),
+  "wedding.photos_shared": push("Your wedding photos are ready", "Open your home to see them."),
   "wedding.closed": push(
     "Your wedding is closed at AMPM",
-    "You can still read and download everything.",
+    "Tell us how it was. You can still read all of it.",
   ),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),

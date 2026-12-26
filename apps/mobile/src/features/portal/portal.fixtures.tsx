@@ -133,7 +133,8 @@ export const PLAN: PlanPublicView = {
 export const SUBSCRIPTION_ID = "018f0000-0000-7000-8000-0000000000b2";
 
 /** Answers one request: a response, or a rejection for a network failure. */
-export type Handler = () => Response | Promise<Response>;
+/** Answers one address; what was sent is there for a test that reads it. */
+export type Handler = (init?: RequestInit) => Response | Promise<Response>;
 
 function pathOf(input: string | URL | Request): string {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -144,7 +145,7 @@ function pathOf(input: string | URL | Request): string {
 export function apiFetch(handlers: Readonly<Record<string, Handler>>): typeof fetch {
   return async (input, init) => {
     const handler = handlers[`${init?.method ?? "GET"} ${pathOf(input)}`];
-    return handler ? handler() : failure("not_found", 404);
+    return handler ? handler(init) : failure("not_found", 404);
   };
 }
 

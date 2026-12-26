@@ -6,6 +6,7 @@ export * from "./day-of-function";
 export * from "./departures";
 export * from "./duty";
 export * from "./final-account";
+export * from "./gallery-site";
 export * from "./incidents";
 export * from "./live-sheet";
 export * from "./readiness";

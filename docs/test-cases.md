@@ -1083,7 +1083,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 4, automated.
 - **Steps.** With the checklist complete and final accounts approved, close the project.
 - **Expected.** Status `closed`, `closed_at` set, `client_access_until` equal to `closed_at` plus the configured window; feedback request sent; CP-41 banner shown; every record count unchanged (no deletion).
-- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): it is refused while something is open, with what it is; closed, the family reads to the end of the last day in India of the months in `wedding_day.closing`, is told so, and nothing can be changed; a Super Admin opens it again with why, and the Project Manager gets a 403.
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): it is refused while something is open, with what it is; closed, the family reads to the end of the last day in India of the months in `wedding_day.closing`, is told so, and nothing can be changed; a Super Admin opens it again with why, and the Project Manager gets a 403. `apps/api/test/after-the-wedding.e2e-spec.ts` (6d, D-428): the family has the link to its photos and is told of it once, each of them says once how it was, and a closed wedding is read with its days, asks for help, and takes no question. The pages are in `apps/mobile/src/features/after-wedding/after-home.test.tsx` and `features/closing/family-side.test.tsx`.
 - **References.** Flow 10; TW-45, CP-41, CP-40; A-23, U-8 (Q23).
 
 #### AC-15.6 Closure with an exception
@@ -1570,7 +1570,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated from permission-matrix §3, P1, Phase 1 onward, automated.
 - **Steps.** Seed an account in each row of §3; compute entitlements; fetch the representative route for each module column.
 - **Expected.** Exactly the documented access per cell.
-- **References.** Permission-matrix §3; GP-1. The module set of every row is held in `packages/policy/src/entitlements.test.ts`. The wedding's four rows are also asked over HTTP in `apps/api/test/weddings-entitlements.e2e-spec.ts` (7a, D-344).
+- **References.** Permission-matrix §3; GP-1. The module set of every row is held in `packages/policy/src/entitlements.test.ts`. The wedding's four rows are also asked over HTTP in `apps/api/test/weddings-entitlements.e2e-spec.ts` (7a, D-344), and what a family does on a closed wedding in `apps/api/test/after-the-wedding.e2e-spec.ts` (6d of Phase 4, D-428).
 
 #### AC-32.2 Downgrade is read-only before removal
 - **Type and priority.** API integration, P1, Phase 1, automated.

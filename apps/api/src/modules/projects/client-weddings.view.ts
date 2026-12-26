@@ -1,9 +1,10 @@
-import type {
-  ClientFamilyMember,
-  ClientTeamMember,
-  ClientTeamWork,
-  ClientWeddingDetail,
-  ClientWeddingView,
+import {
+  indiaDay,
+  type ClientFamilyMember,
+  type ClientTeamMember,
+  type ClientTeamWork,
+  type ClientWeddingDetail,
+  type ClientWeddingView,
 } from "@ampm/core";
 import { roleFromKey, type StaffRole } from "@ampm/policy";
 
@@ -37,6 +38,8 @@ export function toClientWeddingView(row: ClientWeddingRow): ClientWeddingView {
     dateFrom: isoDay(row.dateFrom),
     dateTo: isoDay(row.dateTo),
     datesTentative: row.datesTentative,
+    closedOn: row.closedAt && indiaDay(row.closedAt),
+    readUntil: row.clientAccessUntil && indiaDay(row.clientAccessUntil),
     destination: row.destination,
     primaryHotel: row.primaryHotel,
   };

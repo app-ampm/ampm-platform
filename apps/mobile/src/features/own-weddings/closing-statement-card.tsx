@@ -1,34 +1,8 @@
-import {
-  isFeatureOn,
-  useClientWeddings,
-  useClosingStatement,
-  useClosingStatementLink,
-  useMe,
-} from "@ampm/api-client";
-import { WEDDING_DAY_FEATURE, type WeddingProjectStatus } from "@ampm/core";
-import { Button, Card, Stack, Text } from "@ampm/ui";
+import { isFeatureOn, useClientWeddings, useClosingStatement, useMe } from "@ampm/api-client";
+import { isWeddingOver, WEDDING_DAY_FEATURE } from "@ampm/core";
+import { Card, Stack, Text } from "@ampm/ui";
 
-import { useOpenLink } from "@/features/hotels-admin/use-open-link";
-
-/** A wedding that is over; until then there is no account to ask for. */
-const OVER: readonly WeddingProjectStatus[] = ["closure", "closed"];
-
-function OpenStatement({ projectId }: { readonly projectId: string }) {
-  const link = useClosingStatementLink(projectId);
-  const open = useOpenLink(link.isPending, (callbacks) => link.mutate(undefined, callbacks));
-  return (
-    <Button
-      variant="secondary"
-      icon="download"
-      loading={link.isPending}
-      onPress={open}
-      accessibilityLabel="Open your closing statement, as a PDF"
-      testID="closing-statement-open"
-    >
-      Open the statement
-    </Button>
-  );
-}
+import { OpenStatement } from "./open-statement";
 
 /**
  * Once AMPM has settled a wedding's account, the family's statement of it: every invoice and every payment (CP-24, D-426).
@@ -39,7 +13,7 @@ function OpenStatement({ projectId }: { readonly projectId: string }) {
 export function ClosingStatementCard({ projectId }: { readonly projectId: string }) {
   const isOn = isFeatureOn(useMe().data, WEDDING_DAY_FEATURE);
   const wedding = useClientWeddings().data?.items.find(({ id }) => id === projectId);
-  const isOver = wedding !== undefined && OVER.includes(wedding.status);
+  const isOver = wedding !== undefined && isWeddingOver(wedding.status);
   const statement = useClosingStatement(projectId, { enabled: isOn && isOver });
   if (!isOn || !isOver || !statement.data?.isReady) return null;
   return (
@@ -50,7 +24,7 @@ export function ClosingStatementCard({ projectId }: { readonly projectId: string
         </Text>
         <Text tone="muted">Every invoice you had from AMPM and every payment you made.</Text>
       </Stack>
-      <OpenStatement projectId={projectId} />
+      <OpenStatement projectId={projectId} label="Open the statement" />
     </Card>
   );
 }

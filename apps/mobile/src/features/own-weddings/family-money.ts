@@ -1,6 +1,7 @@
 import {
   clientAmount,
   formatAmount,
+  formatDay,
   formatLongAmount,
   formatShortAmount,
   stillOwed,
@@ -100,6 +101,35 @@ export function moneyParts(
 export function waitingPayment(milestones: readonly FamilyMilestone[]): FamilyMilestone | null {
   const asked = milestones.filter(({ status }) => status === "invoiced");
   return asked.find(({ saidPaidAt }) => saidPaidAt === null) ?? asked[0] ?? null;
+}
+
+export interface FamilyAccount {
+  /** All that AMPM sent an invoice for. */
+  readonly billed: number;
+  readonly chip: { readonly label: string; readonly tone: "warning" | "success" };
+  /** What is still to come, or that nothing is. */
+  readonly line: string;
+}
+
+/**
+ * What a wedding came to for its family, from its invoices; null while there is none.
+ *
+ * @example
+ * familyAccount(milestones)?.chip.label; // "₹21,40,000 left"
+ */
+export function familyAccount(milestones: readonly FamilyMilestone[]): FamilyAccount | null {
+  const sent = milestones.filter(({ status }) => status === "invoiced" || status === "paid");
+  if (sent.length === 0) return null;
+  const billed = total(sent.map(({ amount }) => amount?.minor ?? 0));
+  const left = total(sent.map(({ amount, received }) => stillOwed(amount, received)?.minor ?? 0));
+  if (left === 0) {
+    const chip = { label: "All paid", tone: "success" } as const;
+    return { billed, chip, line: "Every invoice you had is paid." };
+  }
+  const next = waitingPayment(milestones);
+  const due = next?.dueDate ? ` is due ${formatDay(next.dueDate)}` : " is still to pay";
+  const chip = { label: `${full(left)} left`, tone: "warning" } as const;
+  return { billed, chip, line: `“${next?.name ?? "The last invoice"}”${due}.` };
 }
 
 type CategorySum = ClientBudget["byCategory"][number];

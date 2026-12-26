@@ -34,12 +34,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
+| O — Checklists, closure and feedback | 5 | 47 | 14 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **145** | **1623** | **623** | **638** | **199** |
+| **Total** | **146** | **1627** | **624** | **642** | **199** |
 
-Fields by visibility class: INTERNAL 722, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 722, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -2666,17 +2666,28 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 
 ### `client_feedback`
 
-Created at stage: **Closure (client)** · Default editor: CO, CA · Default visibility: CLIENT · Assumptions: A-24 (Q24)
+Created at stage: **Closure (client)** · Default editor: CO, CA · Default visibility: CLIENT · Assumptions: A-24 (Q24), D-428 · one row per wedding and person, written once and never changed; each of the family reads their own, the team reads all of them
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `project_id` (FK) | references wedding_projects |  | CO, CA | CLIENT | At creation | — |
-| `submitted_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
-| `overall_rating` | integer 1 to 5 |  | CO, CA | CLIENT | At creation | — |
-| `comments_text` | text, up to 10,000 characters |  | CO, CA | CLIENT | Optional | — |
-| `consent_to_publish` | true or false |  | CO, CA | CLIENT | Optional | Allows use in showcase content |
-| `submitted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `submitted_by_user_id` (FK) | references users |  | SYS | CLIENT | System | — |
+| `overall_rating` | integer 1 to 5 |  | CO, CA | CLIENT | At creation | Tells the team of the wedding that they answered |
+| `comments_text` | string, up to 2,000 characters |  | CO, CA | CLIENT | Optional | — |
+| `consent_to_publish` | false unless they ticked it |  | CO, CA | CLIENT | Optional | AMPM may quote it, without their names |
+| `submitted_at` | timestamp (UTC) |  | SYS | CLIENT | System | — |
+
+### `wedding_galleries`
+
+Created at stage: **Closure** · Default editor: PM (a); SA · Default visibility: CLIENT · Assumptions: D-428 · at most one row per wedding, changed only while it is in closure; AMPM stores none of the photos; the line beside the link has up to 200 characters
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
+| `project_id` (FK) | references wedding_projects; unique |  | PM (a); SA | CLIENT | At creation | — |
+| `url` | an https address without a name or password in it, up to 2,048 characters |  | PM (a); SA | CLIENT | At creation | The first one tells the family that their photos are ready |
+| `note` | string, up to 255 characters; nullable |  | PM (a); SA | CLIENT | Optional | — |
 
 ---
 

@@ -26,6 +26,9 @@ export const clientWeddingView = z.object({
   dateTo: z.iso.date(),
   /** The days are a guess still, and may move. */
   datesTentative: z.boolean(),
+  /** The day AMPM closed it, and the last day the family reads it; null while it is open (D-428). */
+  closedOn: z.iso.date().nullable(),
+  readUntil: z.iso.date().nullable(),
   destination: named.nullable(),
   primaryHotel: named.nullable(),
 });

@@ -67,6 +67,7 @@ const CLIENT_SELECT = {
   primaryHotel: NAMED,
   guestEstimate: true,
   guestEstimateConfirmed: true,
+  closedAt: true,
   clientAccessUntil: true,
   archivedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;

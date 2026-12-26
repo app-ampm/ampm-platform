@@ -111,6 +111,9 @@ export const uiCopy = {
   garland: {
     count: (done: number, steps: number) => `${done} of ${steps} done`,
   },
+  rating: {
+    given: (count: number, of: number) => `${count} out of ${of}`,
+  },
   moneyText: {
     // Spoken form of "₹16,000–24,000": screen readers read an en dash inconsistently.
     range: (low: string, high: string) => `${low} to ${high}`,

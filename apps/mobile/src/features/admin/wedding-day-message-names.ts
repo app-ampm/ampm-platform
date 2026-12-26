@@ -83,6 +83,10 @@ export const WEDDING_DAY_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding open again, to the team",
     when: "When a Super Admin opens a closed wedding again, to its team",
   },
+  "wedding.feedback_given": {
+    name: "Feedback from a family",
+    when: "When one of a family says how their wedding was, to those on it who read that",
+  },
   "closing.exception_asked": {
     name: "Asked to close with something open",
     when: "When somebody asks to close a wedding with something still open, to every Super Admin",

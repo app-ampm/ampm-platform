@@ -118,7 +118,7 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Closing a wedding",
     description:
-      "When a wedding of yours is over and there is something to settle, when its final account waits for a yes, has one or comes back, when somebody asks to close it with something still open and when that is answered, and when it is closed or opened again.",
+      "When a wedding of yours is over and there is something to settle, when its final account waits for a yes, has one or comes back, when somebody asks to close it with something still open and when that is answered, when it is closed or opened again, and when its family says how it was.",
     eventTypes: [
       "wedding.closing.team",
       "final_account.prepared",
@@ -129,6 +129,7 @@ export const WEDDING_STAFF_TOPICS: readonly NotificationTopic[] = [
       "closing.exception_ended",
       "wedding.closed.team",
       "wedding.reopened.team",
+      "wedding.feedback_given",
     ],
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,

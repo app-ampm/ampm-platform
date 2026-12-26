@@ -89,6 +89,7 @@ export * from "./team-today"; // what is on today, and what of it is the reader'
 export * from "./incidents"; // what goes wrong, and what fixed it (TW-75, D-411)
 export * from "./check-ins"; // who is in the room at a function (TW-50, D-422)
 export * from "./closing-list"; // what is settled before a wedding is closed (TW-45, D-427)
+export * from "./afterwards"; // what a family has once its wedding is over (CP-40, CP-41, D-428)
 export * from "./day-moves"; // a wedding and its functions going live, and back (D-419)
 export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)
 export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)

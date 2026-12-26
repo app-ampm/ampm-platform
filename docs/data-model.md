@@ -2679,6 +2679,7 @@ erDiagram
     wedding_projects ||--o| checklists : closure
     documents |o--o{ checklist_items : evidence
     wedding_projects ||--o{ client_feedback : rated_by
+    wedding_projects ||--o| wedding_galleries : photos_at
 
     checklist_templates {
         uuid id PK
@@ -2726,10 +2727,16 @@ erDiagram
         uuid id PK
         uuid project_id FK
         uuid submitted_by_user_id FK
-        int overall_rating
-        text comments_text
+        int overall_rating "1 to 5"
+        text comments_text "nullable, what to keep doing"
         bool consent_to_publish
         datetime submitted_at
+    }
+    wedding_galleries {
+        uuid id PK
+        uuid project_id FK "unique"
+        string url "an https address"
+        string note "nullable"
     }
 ```
 
@@ -2739,6 +2746,7 @@ Notes:
 - **Leave to go live without a check, built as (phase 4 slice 1b, D-402).** Migration `20270221000000_check_exceptions` (expand only): the last exception of a check stands on the check itself, whole or not at all, answered exactly once it is no longer asked, and only of a required check that is still open; what came before it is in the audit log. An allowed one holds until its time: `isExcepted` (core) is asked at that moment wherever it matters, and the job `readiness.exceptions_end` writes it down as ended within five minutes, which puts the function's readiness back.
 - **Readiness** (SPEC §7): a function cannot reach `ready` until every `is_required` item is `done` or carries an `exception` with `exception_authorised_by` set to a user holding the readiness-exception permission.
 - **The closing list, built as (phase 4 slice 6c, D-427).** Migration `20270305000000_closing_list` (expand only). A wedding has one list with `entity_type` project and at most one row per `item_key`, made with the first write; the eight keys are core's `closingKey`, not a template's. Six are asked of the wedding's records at every reading and once more as it closes: `departures` (nobody who stays is still here), `lost_and_found` (nothing is logged or claimed), `vendors_finished` (every vendor the family chose has `completion_confirmed_at`), `vendors_paid` (no supplier's bill has a rest), `last_invoice` (no milestone is without an invoice) and `final_account` (approved, and says what the records say). `photos_delivered` and `feedback_asked` are ticked by hand. So a done row may count as open again. An exception of these items has no `exception_until`, since a wedding is closed for good; a CHECK keeps the time for a function's checks alone. Closing writes `wedding_projects.closed_at` and `client_access_until`: the end of the last day in India, so many months later as `wedding_day.closing` says; opening it again empties both.
+- **After the wedding, built as (phase 4 slice 6d, D-428).** Migration `20270306000000_after_the_wedding` (expand only). `wedding_galleries` is at most one row per wedding: one https address and a line beside it, put in while the wedding is in `closure`. AMPM stores none of the photos, and taking the link away deletes the row, whose address stays in the audit log. `client_feedback` is one row per wedding and person who signs in for the family, written once and never changed: `consent_to_publish` says that AMPM may quote it without names, and is only ever what they ticked. It is written from the start of closing to the end of the time the family can read the wedding. The members of the wedding who may read `closure.client_feedback` do so, and Sales and the Super Admin on every wedding.
 
 ---
 
@@ -2922,6 +2930,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | identity_documents | N | 3 | Conditional identity capture | whole table |
 | checklist_templates, checklists, checklist_items | O | 4 | Readiness and closure | — |
 | client_feedback | O | 4 | Post-wedding feedback | — |
+| wedding_galleries | O | 4 | Where a family's photos and film are | — |
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 

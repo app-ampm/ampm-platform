@@ -1,6 +1,7 @@
 import { addDays, monthsAfter } from "./calendar";
 import { indiaMoment } from "./dates";
 import type { ClosingItem, ClosingKey } from "./schemas/closing-list";
+import type { WeddingProjectStatus } from "./schemas/wedding-projects";
 import { countWord, listInWords } from "./words";
 
 /* What decides whether a wedding can be closed (D-427). The server asks it as it closes, and the page shows the same. */
@@ -70,6 +71,15 @@ export const isClosingSettled = ({
 }: Pick<ClosingItem, "isTicked" | "open"> & {
   readonly exception: Pick<NonNullable<ClosingItem["exception"]>, "status"> | null;
 }): boolean => (isTicked && open === null) || exception?.status === "allowed";
+
+/**
+ * Whether a wedding is behind its family: AMPM is closing it, or has closed it.
+ *
+ * @example
+ * isWeddingOver("closure"); // true
+ */
+export const isWeddingOver = (status: WeddingProjectStatus): boolean =>
+  status === "closure" || status === "closed";
 
 /**
  * The last day a family reads its wedding, when it closes on this one.

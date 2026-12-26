@@ -781,7 +781,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Regions.** Rating (1 to 5), comments, consent to publish an excerpt.
 **Fields.** `client_feedback`.
 **Actions.** Submit (single submission).
-**Phase and references.** 4 · A-24 (Q24).
+**As built (6d of Phase 4, D-428, boards App-After and Portal-After).** It is a part of the family's home, not a page of its own, from the start of closing until they told AMPM: "How did we do?" with five marigolds, "What should we keep doing?" and "AMPM may quote this, without our names", which nobody ticks for them. Nothing is sent without a rating. Each of those who sign in for the family is asked once, and reads back what they wrote; it is never changed. Whoever closes the wedding asks them once more by a notice. The team reads it on the wedding's page "Closing".
+**Phase and references.** 4 · A-24 (Q24), D-428.
 
 ### CP-41 Closed project state
 **Purpose.** Make the read-only period explicit (A-23).
@@ -789,7 +790,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Regions.** Banner: "This wedding closed on <date>. Your access continues until <client_access_until>. Download anything you want to keep before then." Requests limited to support type. Feedback link until submitted.
 **Fields.** `wedding_projects.closed_at`, `client_access_until`.
 **Rules.** No edits, decisions or uploads.
-**Phase and references.** 4 · A-23, U-8 (Q23).
+**As built (6d of Phase 4, D-428, boards App-After and Portal-After).** From the start of closing the home is about what is over: "You did it, Rhea & Aarav", its days and functions, "Your photos" with the photographer's own link and the name of the site it opens, what the wedding came to with "See every line" and, once AMPM settled the account, "Download" for the closing statement, the feedback (CP-40), and "Something still open? Ask AMPM". On a phone it opens on the question while there are no photos yet. Once the wedding is closed it says until which day they can read it and to download what they want to keep; every other page of the wedding says when it closed and until when it is read. "We archive and delete" on the board is worded "you can't open your wedding here any more", because nothing is deleted before AMPM says so. While the wedding day is switched off the home stays as it was.
+**Phase and references.** 4 · A-23, U-8 (Q23), D-428.
 
 ---
 
@@ -1261,8 +1263,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `checklists`, `checklist_items`, `guest_departures`, `lost_and_found_items`, `vendor_assignments`, `project_final_accounts`, `wedding_projects`.
 **Actions.** Complete item; Request exception; Authorise exception (P-8); Close; Request feedback.
 **The list, as built (6c, D-427).** /weddings/[projectId]/closing, "Closing" in the wedding's menu (Admin-Closing). At the left "Before you can close" with "n of 8": every guest has left, what was found is given back, every vendor has finished, every supplier is paid, the last invoice is sent, the final account is approved, the family has its photos and film, the family was asked how it was. Each has a box, under its name what is still open by name or who ticked it and when, and whose it usually is; the box can be ticked only once nothing is open. A line that is pressed shows the way to where it is settled and "Ask to leave it open", with why and what happens with it instead; a Super Admin answers there, "It can stay open" or "It has to be settled", with a reason. Everybody has their own items alone. At the right is the final account (TW-84). "Close this wedding" stands locked beside the page's name until all eight are settled, and then asks once more; a Super Admin has "Open it again" on a closed one, with why. Three cards below say what closing does, until when the family reads the wedding, and that nothing is deleted after that before AMPM says so.
+**The family's side, as built (6d, D-428).** Under the list and the account stand "Their photos and film" and "What the family said". The first says which site the link opens and the line beside it, with "Put in the link", "Change" and "Take the link away" for the Project Manager and the Super Admin while the wedding is being closed; the family hears of the first link there is. The second has each of the family with their rating, their words, and whether they may be quoted; it is read by the Project Manager, Sales and the Super Admin, and it is all that Sales has of this page.
 **Lost and found, as built (6a, D-425).** /weddings/[projectId]/lost-and-found, "Lost and found" in the wedding's menu under the day. The title says how many things there are to give back, and under it how many of them nobody knows whose they are. Each has its first photo, what it is, where and at which function it was found, and whether it is kept for somebody; those that went back or went elsewhere stand in a table below. "Something was found" asks what it is, where it was, at which function and on which day (today, at the function that is on), and where it is kept; the thing opens then, so that its photos are added at once, three at most. From its sheet: "Give it back" and "Somebody says it's theirs" ask whose it is, a guest who is found by typing or anybody else by name; "It went elsewhere" asks what became of it; and each has its way back. Hospitality, the Project Manager and the Super Admin do all of it, the RSVP team reads it, and neither the family nor the guests see any of it.
-**Phase and references.** 4 · P-8, A-23, U-8 (Q10, Q23), D-425, D-427.
+**Phase and references.** 4 · P-8, A-23, U-8 (Q10, Q23), D-425, D-427, D-428.
 
 ### Guests
 

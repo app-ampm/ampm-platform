@@ -100,4 +100,5 @@ export * from "./use-guest-calls"; // whom to call, and what came of each call (
 export * from "./use-departures"; // who has gone home, and who is still here (TW-55, D-424)
 export * from "./use-lost-property"; // what was found at it, and who took it back (TW-45, D-425)
 export * from "./use-closing-list"; // what is settled before it is closed (TW-45, D-427)
+export * from "./use-afterwards"; // what its family has once it is over (CP-40, CP-41, D-428)
 export * from "./use-final-account"; // what it came to in the end, and the family's closing statement (TW-84, D-426)

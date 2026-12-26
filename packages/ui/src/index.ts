@@ -76,6 +76,7 @@ export * from "./components/status-chip";
 export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
+export * from "./components/rating";
 export * from "./components/garland";
 export * from "./components/stepper";
 

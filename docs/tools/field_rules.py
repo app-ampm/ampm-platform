@@ -1757,9 +1757,18 @@ TABLES["checklist_items"] = T(
     done_with_item_id=F(editor=SYS, validation="only of a done check", automation="The production item whose test ticked it"),
 )
 TABLES["client_feedback"] = T(
-    "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24)",
-    overall_rating=F(validation="integer 1 to 5"),
-    consent_to_publish=F(automation="Allows use in showcase content"),
+    "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24), D-428",
+    note="one row per wedding and person, written once and never changed; each of the family reads their own, the team reads all of them",
+    overall_rating=F(validation="integer 1 to 5", automation="Tells the team of the wedding that they answered"),
+    comments_text=F(validation="string, up to 2,000 characters"),
+    consent_to_publish=F(validation="false unless they ticked it", automation="AMPM may quote it, without their names"),
+    submitted_by_user_id=F(editor=SYS, required="System"),
+    submitted_at=F(editor=SYS, required="System"),
+)
+TABLES["wedding_galleries"] = T(
+    "Closure", "PM (a); SA", "CLIENT", required=["project_id", "url"], assumptions="D-428",
+    note="at most one row per wedding, changed only while it is in closure; AMPM stores none of the photos; the line beside the link has up to 200 characters",
+    url=F(validation="an https address without a name or password in it, up to 2,048 characters", automation="The first one tells the family that their photos are ready"),
 )
 
 # ---------------------------------------------------------------- Module P — public website content

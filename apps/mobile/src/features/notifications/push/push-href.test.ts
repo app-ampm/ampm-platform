@@ -49,6 +49,7 @@ describe("pushHref", () => {
     ["wedding.closing.team", "wedding_project", `/weddings/${ID}/closing`],
     ["closing.exception_asked", "wedding_project", `/weddings/${ID}/closing`],
     ["wedding.closed.team", "wedding_project", `/weddings/${ID}/closing`],
+    ["wedding.feedback_given", "wedding_project", `/weddings/${ID}/closing`],
     ["wedding.reopened.team", "wedding_project", `/weddings/${ID}/closing`],
     ["incidents.went_up", "wedding_project", `/weddings/${ID}/incidents`],
     ["run_of_show.sent", "wedding_project", `/weddings/${ID}/run-of-show`],

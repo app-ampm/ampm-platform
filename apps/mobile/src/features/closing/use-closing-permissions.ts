@@ -1,6 +1,7 @@
 import { isFeatureOn, useMe } from "@ampm/api-client";
 import {
   closingKey,
+  isWeddingOver,
   WEDDING_DAY_FEATURE,
   WEDDINGS_FEATURE,
   type ClosingKey,
@@ -32,8 +33,17 @@ export interface ListPermissions {
   readonly canReopen: boolean;
 }
 
+export interface FamilySidePermissions {
+  /** The link to the family's photos: put in only while the wedding is being closed. */
+  readonly canReadPhotos: boolean;
+  readonly canSetPhotos: boolean;
+  readonly canReadFeedback: boolean;
+}
+
 export interface ClosingPermissions {
   readonly canOpen: boolean;
+  /** What the family has, and says, once the wedding is over; nobody has any of it before (D-428). */
+  readonly family: FamilySidePermissions;
   readonly account: AccountPermissions;
   readonly list: ListPermissions;
 }
@@ -74,12 +84,23 @@ function listOf(principal: Holder, { id: projectId, status }: Wedding): ListPerm
   };
 }
 
+function familyOf(principal: Holder, { id: projectId, status }: Wedding): FamilySidePermissions {
+  const isReader = principal !== null && isWeddingOver(status);
+  const onPhotos = (action: "read" | "update"): boolean =>
+    isReader && mayOnClosing(principal, action, "photos_delivered", projectId);
+  return {
+    canReadPhotos: onPhotos("read"),
+    canSetPhotos: status === "closure" && onPhotos("update"),
+    canReadFeedback: isReader && can(principal, "closure.client_feedback.read", { projectId }),
+  };
+}
+
 /**
  * What the person may do about closing a wedding (permission-matrix §5.7, §5.15, §7, notes 50 and 51, D-426, D-427): every
  * role ticks the items it settles, Finance, the Super Admin and its Project Manager have the final account, and the last
- * two close it. The server decides.
+ * two close it. Sales reads what its family said of it. The server decides.
  *
- *   const { canOpen, account, list } = useClosingPermissions(wedding);
+ *   const { canOpen, account, list, family } = useClosingPermissions(wedding);
  */
 export function useClosingPermissions(wedding: Wedding): ClosingPermissions {
   const me = useMe().data;
@@ -87,5 +108,7 @@ export function useClosingPermissions(wedding: Wedding): ClosingPermissions {
   const known = useWeddingPrincipal()(wedding);
   const principal = isOn ? known : null;
   const [account, list] = [accountOf(principal, wedding), listOf(principal, wedding)];
-  return { canOpen: account.canRead || list.canRead, account, list };
+  const family = familyOf(principal, wedding);
+  const canOpen = account.canRead || list.canRead || family.canReadFeedback;
+  return { canOpen, account, list, family };
 }
