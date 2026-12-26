@@ -9,6 +9,7 @@ export async function removeTestDay(
   prisma: PrismaService,
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
+  await prisma.phoneChange.deleteMany({ where: { project } });
   await prisma.incidentUpdate.deleteMany({ where: { incident: { project } } });
   await prisma.incident.deleteMany({ where: { project } });
   await prisma.staffAssignment.deleteMany({ where: { project } });

@@ -449,6 +449,8 @@ model User {
   incidentsReported         Incident[]               @relation("IncidentReporter")
   incidentsHeld             Incident[]               @relation("IncidentHolder")
   incidentsFixed            Incident[]               @relation("IncidentFixer")
+  phoneChanges              PhoneChange[]            @relation("PhoneChangeMaker")
+  phoneChangesLookedAt      PhoneChange[]            @relation("PhoneChangeLooker")
   incidentUpdates           IncidentUpdate[]
 
   @@index([userType, status])
@@ -747,6 +749,7 @@ model WeddingProject {
   cues              RunOfShowItem[]
   shifts            StaffAssignment[]
   incidents         Incident[]
+  phoneChanges      PhoneChange[]
   runsOfShow        RunOfShowVersion[]
   households        FamilyGroup[]
   guests            Guest[]
@@ -6790,6 +6793,53 @@ enum IncidentUpdateKind {
   reopened
 
   @@map("incident_update_kind")
+}
+
+/// What became of a change a phone made without a signal. Keep in step with core `phoneChangeOutcome`.
+enum PhoneChangeOutcome {
+  applied
+  clashed
+  refused
+
+  @@map("phone_change_outcome")
+}
+
+/// A change somebody made on their phone on a wedding's day and sent when there was a signal (AC-33.2, AC-33.3, D-413),
+/// written once it is decided, so that one sent twice is answered as before. RESTRICTED-NOTES.
+model PhoneChange {
+  /// The phone's own.
+  id         String             @id @db.Uuid
+  projectId  String             @map("project_id") @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  /// Keep in step with core `phoneChange`.
+  kind       String             @db.VarChar(40)
+  /// The check, the cue, the incident, the task or the journey.
+  recordId   String             @map("record_id") @db.Uuid
+  /// By the phone's clock, put right by the server's.
+  happenedAt DateTime           @map("happened_at") @db.Timestamptz(6)
+  outcome    PhoneChangeOutcome
+  /// Where the record stood, or who had it, when this clashed.
+  stands     String?            @db.VarChar(255)
+  /// What whoever made it was told.
+  message    String?            @db.Text
+  /// What was sent, kept only where it was not taken.
+  request    Json?
+
+  /// Who looked at a clash and let it go.
+  lookedAt DateTime? @map("looked_at") @db.Timestamptz(6)
+  lookedBy String?   @map("looked_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  user    User           @relation("PhoneChangeMaker", fields: [userId], references: [id])
+  looker  User?          @relation("PhoneChangeLooker", fields: [lookedBy], references: [id])
+
+  // CHECK in raw SQL (20270226000000): what was sent is there exactly where it was not taken.
+  @@index([projectId, outcome])
+  @@index([userId])
+  @@index([lookedBy])
+  @@map("phone_changes")
 }
 
 /// One thing said or done about an incident (D-411): written once and never changed. RESTRICTED-NOTES.

@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { errors, type TaskDetail, type TaskMoveRequest, type TaskStatus } from "@ampm/core";
 import { canMoveTask, hasTransition } from "@ampm/policy";
 
+import { ChangedMeanwhile } from "../../common/as-seen.js";
+import { whenItHappened } from "../../common/when-it-happened.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { peopleOf, TaskAccess } from "./task-access.service.js";
@@ -9,6 +11,15 @@ import { TaskLinksRepository } from "./task-links.repository.js";
 import { TaskNotices } from "./task-notices.js";
 import { TasksRepository, type TaskPatch, type TaskRow } from "./tasks.repository.js";
 import { TasksService } from "./tasks.service.js";
+
+/** A move of a task. From a phone's list (D-413) it says of which wedding, where the task stood and when it was made. */
+export type TaskMove = TaskMoveRequest & {
+  readonly made?: {
+    readonly projectId: string;
+    readonly seen: TaskStatus;
+    readonly happenedAt: string;
+  };
+};
 
 const ENTITY = "task";
 const CLOSING: readonly TaskStatus[] = ["completed", "cancelled"];
@@ -33,6 +44,15 @@ const notTheirs = (to: TaskStatus): string =>
   to === "cancelled"
     ? "Only whoever gave this task out, the wedding's Project Manager or a Super Admin can cancel it"
     : "Only whoever does this task, the wedding's Project Manager or a Super Admin can move it";
+
+/** Whether a phone's move has nothing left to do. Refuses one of a task that stands otherwise than the phone saw. */
+function isDone(row: TaskRow, { status, blockedReason, made }: TaskMove): boolean {
+  if (made === undefined) return false;
+  if (row.projectId !== made.projectId) throw errors.notFound();
+  if (row.status === status && row.blockedReason === (blockedReason ?? null)) return true;
+  if (row.status !== made.seen) throw new ChangedMeanwhile(row.status);
+  return false;
+}
 
 /** The rules a move meets before it is written (permission-matrix §7, "Task"). */
 function assertMoves(principal: Principal, row: TaskRow, to: TaskStatus): void {
@@ -64,13 +84,16 @@ export class TaskStatusService {
     private readonly audit: AuditService,
   ) {}
 
-  async move(principal: Principal, id: string, request: TaskMoveRequest): Promise<TaskDetail> {
-    const { status } = request;
+  async move(principal: Principal, id: string, request: TaskMove): Promise<TaskDetail> {
+    const { status, made } = request;
     const blockedReason = request.blockedReason ?? null;
     const actorId = staffId(principal);
+    let isMoved = false;
     const moved = await this.access.change(principal, id, "read", async (row, tx) => {
+      if (isDone(row, request)) return row;
       assertMoves(principal, row, status);
-      const closedAt = CLOSING.includes(status) ? new Date() : null;
+      const when = whenItHappened(made?.happenedAt, new Date());
+      const closedAt = CLOSING.includes(status) ? when : null;
       const patch: TaskPatch = { status, blockedReason, closedAt };
       const changed = await this.repository.update(id, patch, actorId, tx);
       await this.audit.record(
@@ -84,9 +107,10 @@ export class TaskStatusService {
         },
         tx,
       );
+      isMoved = true;
       return changed;
     });
-    await this.tell(moved, actorId);
+    if (isMoved) await this.tell(moved, actorId);
     return this.tasks.detail(principal, moved);
   }
 

@@ -140,12 +140,19 @@ const incidentFields = z
   })
   .strict();
 
-const { version, happenedAt } = dayChange;
+const { happenedAt } = dayChange;
 
-/** Report one, with who sees to it where that is known. */
-export const incidentCreateRequest = incidentFields
-  .extend({ holder: incidentHolderSent.nullable(), happenedAt })
+/*
+ * Each of these is there twice: as it is asked of AMPM, and without the version and the time, which is all of it that a
+ * phone without a signal keeps (`phone-changes.ts`).
+ */
+
+export const incidentReport = incidentFields
+  .extend({ holder: incidentHolderSent.nullable() })
   .strict();
+export type IncidentReport = z.infer<typeof incidentReport>;
+/** Report one, with who sees to it where that is known. */
+export const incidentCreateRequest = incidentReport.extend({ happenedAt }).strict();
 export type IncidentCreateRequest = z.infer<typeof incidentCreateRequest>;
 export type IncidentCreateInput = z.input<typeof incidentCreateRequest>;
 
@@ -157,27 +164,28 @@ export const incidentUpdateRequest = incidentFields
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type IncidentUpdateRequest = z.infer<typeof incidentUpdateRequest>;
 
-/** Give it to somebody, whoever had it before. */
-export const incidentGiveRequest = z
-  .object({
-    holder: incidentHolderSent,
-    nextCheckAt: isoDateTime.nullable(),
-    version,
-    happenedAt,
-  })
+export const incidentGiving = z
+  .object({ holder: incidentHolderSent, nextCheckAt: isoDateTime.nullable() })
   .strict();
+export type IncidentGiving = z.infer<typeof incidentGiving>;
+/** Give it to somebody, whoever had it before. */
+export const incidentGiveRequest = incidentGiving.extend(dayChange).strict();
 export type IncidentGiveRequest = z.infer<typeof incidentGiveRequest>;
 
-/** Say where one is, with words where there are any: why it goes up or comes back, or what fixed it. */
-export const incidentMoveRequest = z
-  .object({ status: incidentStatus, text: optionalText(INCIDENT_TEXT_MAX), version, happenedAt })
+export const incidentMoving = z
+  .object({ status: incidentStatus, text: optionalText(INCIDENT_TEXT_MAX) })
   .strict();
+export type IncidentMoving = z.infer<typeof incidentMoving>;
+/** Say where one is, with words where there are any: why it goes up or comes back, or what fixed it. */
+export const incidentMoveRequest = incidentMoving.extend(dayChange).strict();
 export type IncidentMoveRequest = z.infer<typeof incidentMoveRequest>;
 
-/** Write something down about one, for everybody who reads it. */
-export const incidentNoteRequest = z
-  .object({ text: storableText().min(1).max(INCIDENT_TEXT_MAX), happenedAt })
+export const incidentWriting = z
+  .object({ text: storableText().min(1).max(INCIDENT_TEXT_MAX) })
   .strict();
+export type IncidentWriting = z.infer<typeof incidentWriting>;
+/** Write something down about one, for everybody who reads it. */
+export const incidentNoteRequest = incidentWriting.extend({ happenedAt }).strict();
 export type IncidentNoteRequest = z.infer<typeof incidentNoteRequest>;
 
 /** What the family reads of one, once somebody showed it to them: never what it says, who has it or how bad it is. */

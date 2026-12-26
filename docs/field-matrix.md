@@ -32,14 +32,14 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
-| M — Tasks, staffing and incidents | 6 | 64 | 25 | 0 | 29 |
+| M — Tasks, staffing and incidents | 7 | 76 | 31 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **142** | **1589** | **607** | **636** | **172** |
+| **Total** | **143** | **1601** | **613** | **636** | **184** |
 
-Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 51, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2450,6 +2450,25 @@ Created at stage: **Live** · Default editor: SYS with each step; anybody who re
 | `author_user_id` (FK) | references users; null for the system |  | SYS | RESTRICTED-NOTES | System | Empty for what the system did |
 | `to_name` | string, up to 255 characters; whom it was given to |  | SYS | RESTRICTED-NOTES | Optional | The name it was given to, as it was then |
 | `body` | text, up to 10,000 characters; what was written, or what fixed it |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | For a note, and for the fix of a critical one | — |
+
+### `phone_changes`
+
+Created at stage: **Live** · Default editor: SYS, once a change sent by a phone is decided · Default visibility: RESTRICTED-NOTES · Assumptions: T-11, AC-33.3 · Written once; only whoever runs the wedding lets a clash go (D-413)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated; the phone's own |  | SYS | RESTRICTED-NOTES | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `user_id` (FK) | references see data model |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `kind` | one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `record_id` | a record of the wedding, of the table its kind names |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `happened_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES | At creation | By the phone's clock, put right by the server's when it is sent |
+| `outcome` | one of applied, clashed, refused | applied, clashed, refused | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `stands` | string, up to 255 characters; where the record stood when it clashed |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Where it clashed | Where the record stood, or who had it |
+| `message` | text, up to 10,000 characters; what whoever made it was told |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Optional | What whoever made it was told |
+| `request` | valid JSON matching the registered schema; what was sent; null once applied |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | Unless it was applied | Emptied never: an applied change is not written here at all |
+| `looked_at` | timestamp (UTC) |  | SA; PM (a) | RESTRICTED-NOTES | System | When whoever runs the wedding let the clash go |
+| `looked_by` (FK) | references users |  | SYS | RESTRICTED-NOTES | System | — |
 
 ---
 

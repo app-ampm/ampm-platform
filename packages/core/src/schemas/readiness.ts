@@ -130,20 +130,30 @@ export const checkUpdateRequest = z
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type CheckUpdateRequest = z.infer<typeof checkUpdateRequest>;
 
+const markFields = {
+  status: checkStatus,
+  blockedReason: optionalText(REASON_MAX).default(null),
+};
+
+function saysWhy(
+  { status, blockedReason }: { status: CheckStatus; blockedReason: string | null },
+  ctx: z.RefinementCtx,
+): void {
+  if ((status === "blocked") === (blockedReason !== null)) return;
+  const message =
+    status === "blocked" ? "Say what it is stuck on" : "Only a stuck check has a reason";
+  ctx.addIssue({ code: "custom", path: ["blockedReason"], message });
+}
+
+/** Where a check is marked to stand, whatever its marker saw of it: all of it that a phone without a signal keeps. */
+export const checkMarking = z.object(markFields).strict().superRefine(saysWhy);
+export type CheckMarking = z.infer<typeof checkMarking>;
+
 /** Mark where a check stands. */
 export const checkMarkRequest = z
-  .object({
-    status: checkStatus,
-    blockedReason: optionalText(REASON_MAX).default(null),
-    ...dayChange,
-  })
+  .object({ ...markFields, ...dayChange })
   .strict()
-  .superRefine(({ status, blockedReason }, ctx) => {
-    if ((status === "blocked") === (blockedReason !== null)) return;
-    const message =
-      status === "blocked" ? "Say what it is stuck on" : "Only a stuck check has a reason";
-    ctx.addIssue({ code: "custom", path: ["blockedReason"], message });
-  });
+  .superRefine(saysWhy);
 export type CheckMarkRequest = z.infer<typeof checkMarkRequest>;
 export type CheckMarkInput = z.input<typeof checkMarkRequest>;
 

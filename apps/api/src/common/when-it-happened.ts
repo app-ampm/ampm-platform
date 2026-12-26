@@ -10,3 +10,18 @@ export function whenItHappened(happenedAt: string | undefined, now: Date): Date 
   const told = new Date(happenedAt);
   return told < now ? told : now;
 }
+
+/** Two clocks that differ by less than this are taken for the same, and so is a request that was long on its way. */
+const CLOCK_SLACK_MS = 2 * 60_000;
+
+/**
+ * A moment by a phone's clock, by the server's (D-413): a phone that is an hour ahead when it sends was so when somebody
+ * pressed, too.
+ *
+ * @example
+ * byOurClock("2027-02-13T15:05:00.000Z", "2027-02-13T16:00:00.000Z", now); // 14:05 when it is 15:00 here
+ */
+export function byOurClock(told: string, sentAt: string, now: Date): string {
+  const ahead = Date.parse(sentAt) - now.getTime();
+  return Math.abs(ahead) < CLOCK_SLACK_MS ? told : new Date(Date.parse(told) - ahead).toISOString();
+}

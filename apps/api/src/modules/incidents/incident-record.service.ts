@@ -26,7 +26,6 @@ export interface IncidentStep {
   readonly after: object;
 }
 
-export const CHANGED = "Somebody changed this meanwhile. Look at it again";
 const TOO_LONG = "That’s as much as one incident holds. Report what is new as another";
 
 /**

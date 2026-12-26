@@ -1,7 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type CueMoveRequest, type WeddingRunOfShow } from "@ampm/core";
+import {
+  cueTimesAfter,
+  errors,
+  type CueMoveRequest,
+  type CueStatus,
+  type WeddingRunOfShow,
+} from "@ampm/core";
 import { can, canTransition } from "@ampm/policy";
 
+import { assertAsSeen, ChangedMeanwhile, isFromList, type AsSeen } from "../../common/as-seen.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -13,15 +20,23 @@ import type { CueAt } from "./cues.service.js";
 import { CUE, CUES, VENDOR_CUES } from "./run-of-show-keys.js";
 import { RunOfShow } from "./run-of-show.service.js";
 
-const CHANGED = "Somebody changed this meanwhile. Look at it again";
+/** A move, from a page or from a phone's list. */
+export type CueMove = AsSeen<CueMoveRequest, CueStatus>;
 
 /** What a move writes: when it began and ended, as far as anybody said. */
-function patchOf(row: CueRow, { status, skipReason }: CueMoveRequest, when: Date): CuePatch {
-  const next = { status, skipReason: status === "skipped" ? skipReason : null };
-  if (status === "in_progress") return { ...next, actualStart: when, actualEnd: null };
-  if (status === "done") return { ...next, actualEnd: when };
-  const isBack = status === "pending" || row.actualStart === null;
-  return isBack ? { ...next, actualStart: null, actualEnd: null } : { ...next, actualEnd: when };
+function patchOf(row: CueRow, { status, skipReason }: CueMove, when: Date): CuePatch {
+  const { startedAt, endedAt } = cueTimesAfter({ startedAt: row.actualStart }, status, when);
+  const reason = status === "skipped" ? skipReason : null;
+  return { status, skipReason: reason, actualStart: startedAt, actualEnd: endedAt };
+}
+
+/** Whether it is there already. Two who skip it, each with their own reason, have not said the same. */
+function isThere(row: CueRow, request: CueMove): boolean {
+  if (row.status !== request.status) return false;
+  const { skipReason } = request;
+  const isOther = request.status === "skipped" && skipReason !== row.skipReason;
+  if (isFromList(request) && isOther) throw new ChangedMeanwhile(row.status);
+  return true;
 }
 
 /**
@@ -42,7 +57,7 @@ export class CueMoves {
     principal: Principal,
     access: Access,
     { projectId, cueId }: CueAt,
-    request: CueMoveRequest,
+    request: CueMove,
   ): Promise<WeddingRunOfShow> {
     await this.records.requireOpen(principal, access, projectId);
     await this.prisma.$transaction(async (tx) => {
@@ -50,8 +65,8 @@ export class CueMoves {
       const row = await this.cues.find(projectId, cueId, tx);
       if (!row) throw errors.notFound();
       this.assertTheirs(principal, projectId, row);
-      if (row.status === request.status) return;
-      if (row.version !== request.version) throw errors.conflict(CHANGED);
+      if (isThere(row, request)) return;
+      assertAsSeen(row, request);
       this.assertMoves(principal, projectId, { row, to: request.status });
       const when = whenItHappened(request.happenedAt, new Date());
       await this.cues.update(cueId, patchOf(row, request, when), staffId(principal), tx);
@@ -77,7 +92,7 @@ export class CueMoves {
   private assertMoves(
     principal: Principal,
     projectId: string,
-    { row, to }: { readonly row: CueRow; readonly to: CueMoveRequest["status"] },
+    { row, to }: { readonly row: CueRow; readonly to: CueStatus },
   ): void {
     const facts = { projectId, assigneeId: row.ownerUserId ?? undefined };
     if (canTransition(toPolicyPrincipal(principal), CUE, row.status, to, facts)) return;

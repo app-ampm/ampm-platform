@@ -1613,6 +1613,20 @@ TABLES["incident_updates"] = T(
     body=F(required="For a note, and for the fix of a critical one")
 )
 
+TABLES["phone_changes"] = T(
+    "Live", "SYS, once a change sent by a phone is decided", "RESTRICTED-NOTES",
+    required=["project_id", "user_id", "kind", "record_id", "happened_at", "outcome"], assumptions="T-11, AC-33.3", note="Written once; only whoever runs the wedding lets a clash go (D-413)",
+    kind=F(validation="one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark"),
+    record_id=F(validation="a record of the wedding, of the table its kind names"),
+    happened_at=F(automation="By the phone's clock, put right by the server's when it is sent"),
+    outcome=F(validation="one of applied, clashed, refused"),
+    stands=F(required="Where it clashed", automation="Where the record stood, or who had it"),
+    message=F(automation="What whoever made it was told"),
+    request=F(required="Unless it was applied", automation="Emptied never: an applied change is not written here at all"),
+    looked_at=F(editor="SA; PM (a)", automation="When whoever runs the wedding let the clash go"),
+    looked_by=F(editor=SYS)
+)
+
 # ---------------------------------------------------------------- Module N — documents, media, identity
 TABLES["documents"] = T(
     "Any", "Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)", "Per the visibility field",

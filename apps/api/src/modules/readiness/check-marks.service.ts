@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { errors, type CheckMarkRequest, type CheckStatus, type WeddingReadiness } from "@ampm/core";
 import { canTransition, hasTransition } from "@ampm/policy";
 
+import { assertAsSeen, type AsSeen } from "../../common/as-seen.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -12,6 +13,9 @@ import { CheckNotices } from "./check-notices.js";
 import { CheckRecord, type CheckAt } from "./check-record.service.js";
 import { CHECK } from "./readiness-keys.js";
 import { Readiness } from "./readiness.service.js";
+
+/** A mark, from a page or from a phone's list. */
+export type CheckMark = AsSeen<CheckMarkRequest, CheckStatus>;
 
 const REQUIRED = "A required check can't be left out. Ask for an exception instead";
 const CHANGED = "Somebody changed this check meanwhile. Look at it again";
@@ -31,11 +35,7 @@ function assertMoves(
 }
 
 /** A mark as it is stored: who and when only on a done one, and no exception on one that holds nothing up any more. */
-const toMark = (
-  { status, blockedReason }: CheckMarkRequest,
-  actorId: string,
-  when: Date,
-): CheckPatch => ({
+const toMark = ({ status, blockedReason }: CheckMark, actorId: string, when: Date): CheckPatch => ({
   status,
   blockedReason,
   doneWithItemId: null,
@@ -60,7 +60,7 @@ export class CheckMarks {
     principal: Principal,
     access: Access,
     at: CheckAt,
-    request: CheckMarkRequest,
+    request: CheckMark,
   ): Promise<WeddingReadiness> {
     await this.records.requireOpen(principal, access, at.projectId);
     const actorId = staffId(principal);
@@ -68,7 +68,7 @@ export class CheckMarks {
     const { row, isChanged } = await this.record.write(at, async (row, tx) => {
       // Sent twice, or marked by two people at once: it stands as both of them have it.
       if (row.status === status && row.blockedReason === blockedReason) return null;
-      if (row.version !== request.version) throw errors.conflict(CHANGED);
+      assertAsSeen(row, request, CHANGED);
       if (row.status !== status) assertMoves(principal, at.projectId, row, status);
       const when = whenItHappened(request.happenedAt, new Date());
       await this.checks.update(at.checkId, toMark(request, actorId, when), actorId, tx);

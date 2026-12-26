@@ -2,6 +2,7 @@ import {
   INCIDENT_TITLE_MAX,
   incidentSeverity,
   type Incident,
+  type IncidentLineKind,
   type IncidentPolicy,
   type IncidentSeverity,
   type IncidentStatus,
@@ -31,6 +32,21 @@ export const isIncidentOpen = (status: IncidentStatus): boolean => !FIXED.includ
  */
 export const isIncidentSerious = (severity: IncidentSeverity): boolean =>
   severity === "high" || severity === "critical";
+
+const LINE_KINDS: Readonly<Partial<Record<IncidentStatus, IncidentLineKind>>> = {
+  in_progress: "started",
+  escalated: "went_up",
+  resolved: "fixed",
+  closed: "closed",
+};
+
+/**
+ * What a move writes among an incident's lines. It doesn't move to `open` or `assigned` but by being opened again.
+ *
+ * @example
+ * lineKindOf("resolved"); // "fixed"
+ */
+export const lineKindOf = (to: IncidentStatus): IncidentLineKind => LINE_KINDS[to] ?? "reopened";
 
 /** How bad, as a number that sorts. */
 const weightOf = (severity: IncidentSeverity): number => incidentSeverity.options.indexOf(severity);

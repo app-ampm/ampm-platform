@@ -17,12 +17,13 @@ import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { IncidentBoard } from "./incident-board.service.js";
-import { IncidentHolders } from "./incident-holders.service.js";
+import { IncidentHolders, type StoredIncidentHolder } from "./incident-holders.service.js";
 import { INCIDENT, INCIDENTS } from "./incident-keys.js";
 import { IncidentNotices } from "./incident-notices.js";
 import { IncidentRecord, type IncidentAt } from "./incident-record.service.js";
@@ -33,6 +34,17 @@ import {
 } from "./incidents.repository.js";
 
 type Terms = Required<IncidentUpdateRequest>;
+
+/** The id a phone gave what it made without a signal (D-413): the same one sent twice is made once. */
+interface Given {
+  readonly id?: string;
+}
+
+interface Write {
+  readonly projectId: string;
+  readonly actorId: string;
+  readonly tx: Prisma.TransactionClient;
+}
 
 const TOO_MANY = `A wedding holds ${MAX_INCIDENTS} incidents at most`;
 const FIXED = "It is fixed. Open it again to change what it says";
@@ -69,33 +81,24 @@ export class Incidents {
     principal: Principal,
     access: Access,
     projectId: string,
-    request: IncidentCreateRequest,
+    request: IncidentCreateRequest & Given,
   ): Promise<WeddingIncidents> {
     await this.records.requireOpen(principal, access, projectId);
-    const { holder, happenedAt, ...said } = request;
+    const { severity, functionId, holder, id } = request;
     const actorId = staffId(principal);
-    const at = whenItHappened(happenedAt, new Date());
     const held = await this.holders.toStored(projectId, holder);
-    await this.prisma.$transaction(async (tx) => {
+    const isNew = await this.prisma.$transaction(async (tx) => {
       await this.records.hold(projectId, tx);
-      if (said.functionId) await this.functions.requireOne(projectId, said.functionId, tx);
+      const known = id && (await this.incidents.find({ projectId, incidentId: id }, tx));
+      if (known && known.reportedByUserId === actorId) return false;
+      if (functionId) await this.functions.requireOne(projectId, functionId, tx);
       if ((await this.incidents.count(projectId, tx)) >= MAX_INCIDENTS) {
         throw errors.conflict(TOO_MANY);
       }
-      const status = holder ? "assigned" : "open";
-      const { toName, ...who } = held;
-      const row = { ...said, ...who, status, reportedByUserId: actorId, reportedAt: at } as const;
-      const incidentId = await this.incidents.add(projectId, row, actorId, tx);
-      const line = { authorUserId: actorId, happenedAt: at };
-      const lines: IncidentLineData[] = [
-        { ...line, kind: "reported" },
-        ...(toName ? [{ ...line, kind: "given", toName } as const] : []),
-      ];
-      await this.incidents.addLines(incidentId, lines, tx);
-      const event = { action: "create", entityType: INCIDENT, entityId: incidentId } as const;
-      await this.audit.record({ ...event, projectId, after: { ...said, status } }, tx);
+      await this.add({ projectId, actorId, tx }, request, held);
+      return true;
     });
-    await this.tellOfNew({ projectId, actorId }, said.severity, holder);
+    if (isNew) await this.tellOfNew({ projectId, actorId }, severity, holder);
     return this.board.read(projectId);
   }
 
@@ -133,20 +136,44 @@ export class Incidents {
     principal: Principal,
     access: Access,
     at: IncidentAt,
-    { text, happenedAt }: IncidentNoteRequest,
+    { text, happenedAt, id }: IncidentNoteRequest & Given,
   ): Promise<WeddingIncidents> {
     const { projectId } = at;
     await this.records.requireOpen(principal, access, projectId);
     const actorId = staffId(principal);
     const when = whenItHappened(happenedAt, new Date());
-    const { row } = await this.record.write(at, actorId, () => ({
-      patch: {},
-      line: { kind: "note", happenedAt: when, authorUserId: actorId, body: text },
-      before: {},
-      after: { note: true },
-    }));
-    await this.notices.said({ projectId, actorId }, row);
+    const { row, isChanged } = await this.record.write(at, actorId, ({ updates }) => {
+      if (id !== undefined && updates.some((line) => line.id === id)) return null;
+      const line = { kind: "note", happenedAt: when, authorUserId: actorId, body: text } as const;
+      return { patch: {}, line: { ...line, ...(id && { id }) }, before: {}, after: { note: true } };
+    });
+    if (isChanged) await this.notices.said({ projectId, actorId }, row);
     return this.board.read(projectId);
+  }
+
+  /** Writes a new one with its first lines, in the transaction that holds the wedding. */
+  private async add(
+    { projectId, actorId, tx }: Write,
+    { holder, happenedAt, id, ...said }: IncidentCreateRequest & Given,
+    { toName, ...who }: StoredIncidentHolder,
+  ): Promise<void> {
+    const at = whenItHappened(happenedAt, new Date());
+    const status = holder ? "assigned" : "open";
+    const row = { ...said, ...who, status, reportedByUserId: actorId, reportedAt: at } as const;
+    const incidentId = await this.incidents.add(
+      projectId,
+      { ...row, ...(id && { id }) },
+      actorId,
+      tx,
+    );
+    const line = { authorUserId: actorId, happenedAt: at };
+    const lines: IncidentLineData[] = [
+      { ...line, kind: "reported" },
+      ...(toName ? [{ ...line, kind: "given", toName } as const] : []),
+    ];
+    await this.incidents.addLines(incidentId, lines, tx);
+    const event = { action: "create", entityType: INCIDENT, entityId: incidentId } as const;
+    await this.audit.record({ ...event, projectId, after: { ...said, status } }, tx);
   }
 
   private async tellOfNew(

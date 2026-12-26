@@ -117,14 +117,25 @@ export const cueUpdateRequest = cueFields
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type CueUpdateRequest = z.infer<typeof cueUpdateRequest>;
 
+const moveFields = { status: cueStatus, skipReason: optionalText(REASON_MAX).default(null) };
+
+function saysWhySkipped(
+  { status, skipReason }: { status: CueStatus; skipReason: string | null },
+  ctx: z.RefinementCtx,
+): void {
+  if (status !== "skipped" || skipReason !== null) return;
+  ctx.addIssue({ code: "custom", path: ["skipReason"], message: "Say why it is skipped" });
+}
+
+/** Where a cue goes, whatever its mover saw of it: all of it that a phone without a signal keeps. */
+export const cueMoving = z.object(moveFields).strict().superRefine(saysWhySkipped);
+export type CueMoving = z.infer<typeof cueMoving>;
+
 /** Say where a cue is: one that is skipped says why. */
 export const cueMoveRequest = z
-  .object({ status: cueStatus, skipReason: optionalText(REASON_MAX).default(null), ...dayChange })
+  .object({ ...moveFields, ...dayChange })
   .strict()
-  .superRefine(({ status, skipReason }, ctx) => {
-    if (status !== "skipped" || skipReason !== null) return;
-    ctx.addIssue({ code: "custom", path: ["skipReason"], message: "Say why it is skipped" });
-  });
+  .superRefine(saysWhySkipped);
 export type CueMoveRequest = z.infer<typeof cueMoveRequest>;
 export type CueMoveInput = z.input<typeof cueMoveRequest>;
 

@@ -46,6 +46,6 @@ import { Sheets } from "./sheets.service.js";
     Sheets,
   ],
   // A large change of the wedding lists what is still to come (D-327).
-  exports: [CuesRepository],
+  exports: [CuesRepository, CueMoves],
 })
 export class RunOfShowModule {}

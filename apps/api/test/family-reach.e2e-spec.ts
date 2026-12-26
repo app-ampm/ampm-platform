@@ -43,6 +43,9 @@ describe("One wedding's family and another's, of the same client account (e2e)",
     { theirs, other }: { readonly theirs: Login; readonly other: Login & { projectId: string } },
     isOfGuests = false,
   ): Promise<void> {
+    await suite.call("local:admin", "put", "/admin/configurations/feature.flags", {
+      value: { weddings: true, guests: isOfGuests, wedding_day: true },
+    });
     // The guests' own switch is on in their own half alone.
     const reachable = familyRoutes.filter(
       (route) =>

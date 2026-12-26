@@ -70,7 +70,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Q3 Zoom call before purchase | `lead_activities.activity_type` gains `call_request` |
 | Q12 no website editing | Module P (`cms_pages`, `cms_showcase_items`) is retained as dormant and not built |
 | Q16 no GST invoices from the platform | `invoices` holds the number, days, total and PDF of an invoice made elsewhere; no GST columns and no `invoice_lines` (D-325) |
-| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412). An offline change queue is a client-side store, mirrored by `audit_events` on sync (architecture §0a) |
+| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412). What is changed without a signal waits in the same file; `phone_changes` says what became of each once it is sent (D-413) |
 
 ## 1. Conventions
 
@@ -2419,6 +2419,8 @@ erDiagram
     functions |o--o{ incidents : during
     users |o--o{ incidents : assigned_to
     incidents ||--o{ incident_updates : tells
+    wedding_projects ||--o{ phone_changes : hears_later
+    users ||--o{ phone_changes : made_on_their_phone
 
     tasks {
         uuid id PK
@@ -2496,6 +2498,20 @@ erDiagram
         string to_name "whom it was given to"
         text body "what was written, or what fixed it"
     }
+    phone_changes {
+        uuid id PK "the phone's own"
+        uuid project_id FK
+        uuid user_id FK
+        string kind "check_mark / cue_move / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark"
+        uuid record_id "the check, cue, incident, task or journey"
+        datetime happened_at
+        string outcome "enum applied / clashed / refused"
+        string stands "where the record stood when it clashed"
+        text message "what whoever made it was told"
+        json request "what was sent; null once applied"
+        datetime looked_at
+        uuid looked_by FK
+    }
 ```
 
 Notes:
@@ -2507,6 +2523,7 @@ Notes:
 - **Shifts (`staff_assignments`), built in phase 4 slice 2c (D-409).** One person of the wedding's team, from when to when, at one function or at none. Two at once and a day over `wedding_day.roster` hours are warned of where they are shown and refused nowhere, so there is no exclusion constraint. `confirmed` means that whoever is on it was sent the times as they stand; a change makes it `planned` again. `told_at` says when they last heard of it: a planned shift with one is a changed one, and a cancelled shift with one still has to be told, which empties it. Nobody deletes a row: a shift is taken off by its status.
 - **Incidents, built in phase 4 slice 3a (D-411).** `open` while nobody has it and only then; whoever has it is one of AMPM's people or a name with a number, never both (checks in the migration). A `high` or `critical` one that is still nobody's after the minutes of configuration `wedding_day.incidents` goes up to the Super Admins, counted from `open_since`, which is the server's own time of the report or of its coming back, never the time a phone gives. There is no `escalated_to_user_id`: every Super Admin hears of it. A critical one that is fixed has `resolution_notes`, by a check.
 - **What is said and done about an incident (`incident_updates`, D-411)** is one line for each, written once, with the time it happened. The talk is among them, so incidents have no thread in `comments`.
+- **What a phone changed without a signal (`phone_changes`), built in phase 4 slice 4b (D-413).** One row for each change a phone sent, once it is decided, under the id the phone gave it: sent twice, it is answered from here. It is `applied`, or `clashed` because the record stood somewhere else than the phone saw (`stands`), or `refused`. The change itself is written where every such change is, with its audit event; what was sent is kept here only where it was not taken, by a check. `record_id` names a record of five tables and so has no foreign key. Nothing is kept of a change to a wedding its maker has nothing to do with.
 
 ---
 
@@ -2860,6 +2877,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | staff_assignments | M | 4 | On-site rosters | — |
 | incidents | M | 4 | Event-day issues and escalation | whole table by default |
 | incident_updates | M | 4 | What was said and done about an incident, line by line | whole table |
+| phone_changes | M | 4 | What became of changes a phone made without a signal | request, message |
 | documents, document_access_links | N | 1 | Files with versions and expiring links | storage_key |
 | media_assets | N | 1 | Images and videos with rights | storage_key |
 | identity_documents | N | 3 | Conditional identity capture | whole table |

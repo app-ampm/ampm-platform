@@ -67,6 +67,6 @@ import { TravelService } from "./travel.service.js";
     ClientTravelService,
     TravelRecord,
   ],
-  exports: [TravelRepository, GuestJourneys, RidesRepository, TravelRecord],
+  exports: [TravelRepository, GuestJourneys, RidesRepository, TravelRecord, Journeys],
 })
 export class TravelModule {}

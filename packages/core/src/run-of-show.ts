@@ -1,4 +1,4 @@
-import type { SentCue } from "./schemas/run-of-show";
+import type { CueStatus, SentCue } from "./schemas/run-of-show";
 
 /*
  * What is worked out from a run of show, on the server and on a phone alike (D-407): what is new since the crew's
@@ -84,4 +84,27 @@ export function cueOverlaps<Item extends AnyCue>(sheet: readonly Item[]): CueOve
         };
       });
   });
+}
+
+/** When a cue began and when it was over, as far as anybody said, in whatever the caller writes a moment in. */
+export interface CueTimes<Moment> {
+  readonly startedAt: Moment | null;
+  readonly endedAt: Moment | null;
+}
+
+/**
+ * When a cue began and was over once it is moved: one that starts isn't over, and one that was skipped before it began,
+ * or that is back to come, has neither.
+ *
+ * @example
+ * cueTimesAfter({ startedAt: null }, "in_progress", now); // { startedAt: now, endedAt: null }
+ */
+export function cueTimesAfter<Moment>(
+  { startedAt }: Pick<CueTimes<Moment>, "startedAt">,
+  to: CueStatus,
+  when: Moment,
+): CueTimes<Moment> {
+  if (to === "in_progress") return { startedAt: when, endedAt: null };
+  const isBack = to === "pending" || (to === "skipped" && startedAt === null);
+  return isBack ? { startedAt: null, endedAt: null } : { startedAt, endedAt: when };
 }

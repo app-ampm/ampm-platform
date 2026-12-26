@@ -14,6 +14,7 @@ import {
 
 import { changesOf, isChanged } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
+import { whenItHappened } from "../../common/when-it-happened.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { clockTime, isoDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -31,6 +32,11 @@ type Tx = Prisma.TransactionClient;
 export interface JourneyAt {
   readonly projectId: string;
   readonly journeyId: string;
+}
+
+/** They are here, or not after all; from a phone's list with the time it was pressed (D-413). */
+export interface JourneyArrival extends JourneyArrivedRequest {
+  readonly happenedAt?: string;
 }
 
 /** A change, with everything it needs to be written: who makes it, and in which transaction. */
@@ -119,16 +125,17 @@ export class Journeys {
     principal: Principal,
     access: Access,
     at: JourneyAt,
-    { isHere }: JourneyArrivedRequest,
+    { isHere, happenedAt }: JourneyArrival,
   ): Promise<Journey[]> {
     return this.write(principal, access, at.projectId, async (write) => {
       const row = await this.open(at, write.tx);
       if (row.direction !== "arrival") throw errors.notFound();
       if (isHere === (row.arrivedAt !== null)) return [row.id];
-      if (isHere && isoDay(row.travelDate) > indiaDay(new Date())) {
+      const when = whenItHappened(happenedAt, new Date());
+      if (isHere && isoDay(row.travelDate) > indiaDay(when)) {
         throw errors.conflict(NOT_THEIR_DAY);
       }
-      const arrivedAt = isHere ? new Date() : null;
+      const arrivedAt = isHere ? when : null;
       await this.travel.setArrived(row.id, arrivedAt, write.actorId, write.tx);
       const images = { before: { arrivedAt: row.arrivedAt }, after: { arrivedAt } };
       await this.record({ action: "update", journeyId: row.id, ...images }, write);

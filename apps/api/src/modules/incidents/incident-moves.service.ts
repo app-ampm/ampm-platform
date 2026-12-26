@@ -2,13 +2,16 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   isIncidentOpen,
+  lineKindOf,
   type IncidentGiveRequest,
+  type IncidentHolder,
   type IncidentMoveRequest,
   type IncidentStatus,
   type WeddingIncidents,
 } from "@ampm/core";
 import { canTransition, hasTransition } from "@ampm/policy";
 
+import { assertAsSeen, ChangedMeanwhile, isFromList, type AsSeen } from "../../common/as-seen.js";
 import type { Access } from "../../common/request-context.js";
 import { whenItHappened } from "../../common/when-it-happened.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -17,8 +20,12 @@ import { IncidentBoard } from "./incident-board.service.js";
 import { IncidentHolders, type StoredIncidentHolder } from "./incident-holders.service.js";
 import { INCIDENT } from "./incident-keys.js";
 import { IncidentNotices } from "./incident-notices.js";
-import { CHANGED, IncidentRecord, type IncidentAt } from "./incident-record.service.js";
-import type { IncidentLineData, IncidentPatch, IncidentRow } from "./incidents.repository.js";
+import { IncidentRecord, type IncidentAt } from "./incident-record.service.js";
+import type { IncidentPatch, IncidentRow } from "./incidents.repository.js";
+
+/** Either from a page or from a phone's list, which saw who had it, or where it was. */
+export type IncidentGive = AsSeen<IncidentGiveRequest, IncidentHolder | null>;
+export type IncidentMove = AsSeen<IncidentMoveRequest, IncidentStatus>;
 
 const REOPEN_FIRST = "It is fixed. Open it again first";
 const NOBODY_HAS_IT = "Nobody has it yet. Give it to somebody first";
@@ -55,13 +62,6 @@ const PATCHES: Readonly<Record<Move, (it: Happening) => IncidentPatch>> = {
     closedAt: null,
   }),
 };
-const LINES: Readonly<Record<Move, IncidentLineData["kind"]>> = {
-  in_progress: "started",
-  escalated: "went_up",
-  resolved: "fixed",
-  closed: "closed",
-  back: "reopened",
-};
 
 const moveOf = (status: IncidentStatus): Move =>
   status === "open" || status === "assigned" ? "back" : status;
@@ -82,7 +82,7 @@ export class IncidentMoves {
     principal: Principal,
     access: Access,
     at: IncidentAt,
-    request: IncidentGiveRequest,
+    request: IncidentGive,
   ): Promise<WeddingIncidents> {
     const { projectId } = at;
     await this.records.requireOpen(principal, access, projectId);
@@ -93,7 +93,7 @@ export class IncidentMoves {
     await this.record.write(at, actorId, (row) => {
       isNew = !isTheirs(row, held);
       if (!isNew && row.nextCheckAt?.getTime() === nextCheckAt?.getTime()) return null;
-      if (row.version !== request.version) throw errors.conflict(CHANGED);
+      assertHeldAsSeen(row, request);
       if (!isIncidentOpen(row.status)) throw errors.conflict(REOPEN_FIRST);
       const after = { nextCheckAt: request.nextCheckAt };
       const before = { nextCheckAt: row.nextCheckAt?.toISOString() ?? null };
@@ -117,15 +117,15 @@ export class IncidentMoves {
     principal: Principal,
     access: Access,
     at: IncidentAt,
-    request: IncidentMoveRequest,
+    request: IncidentMove,
   ): Promise<WeddingIncidents> {
     const { projectId } = at;
     await this.records.requireOpen(principal, access, projectId);
     const actorId = staffId(principal);
     const { status, text } = request;
     const { row, isChanged } = await this.record.write(at, actorId, (row) => {
-      if (row.status === status) return null;
-      if (row.version !== request.version) throw errors.conflict(CHANGED);
+      if (isThere(row, request)) return null;
+      assertAsSeen(row, request);
       assertMoves(principal, projectId, row, request);
       const now = new Date();
       const when = whenItHappened(request.happenedAt, now);
@@ -133,7 +133,7 @@ export class IncidentMoves {
       const line = { happenedAt: when, authorUserId: actorId, body: text };
       return {
         patch: { status, ...PATCHES[move]({ status, text, actorId, when, now }) },
-        line: { ...line, kind: LINES[move] },
+        line: { ...line, kind: lineKindOf(status) },
         before: { status: row.status },
         after: { status, text, happenedAt: when.toISOString() },
       };
@@ -160,12 +160,34 @@ const isTheirs = (row: IncidentRow, held: StoredIncidentHolder): boolean =>
   row.assignedName === held.assignedName &&
   row.assignedPhone === held.assignedPhone;
 
+/** The name of whoever has it, for a clash that says so. */
+const holderOf = (row: IncidentRow): string =>
+  row.holder?.name ?? row.assignedName ?? "Nobody has it";
+
+function assertHeldAsSeen(row: IncidentRow, request: IncidentGive): void {
+  if ("version" in request) return assertAsSeen(row, request);
+  const { seen } = request;
+  const isAsSeen =
+    row.assignedUserId === (seen?.userId ?? null) &&
+    (row.assignedUserId !== null || row.assignedName === (seen?.name ?? null));
+  if (!isAsSeen) throw new ChangedMeanwhile(holderOf(row));
+}
+
+/** Whether it is there already, with the same words where a phone's list brings any: two may fix one, each their way. */
+function isThere(row: IncidentRow, request: IncidentMove): boolean {
+  if (row.status !== request.status) return false;
+  const { text } = request;
+  const isSaid = text === null || row.updates.some(({ body }) => body === text);
+  if (isFromList(request) && !isSaid) throw new ChangedMeanwhile(row.status);
+  return true;
+}
+
 /** What a move needs before it is written: that it goes from there to here, whose it is to say, and its words. */
 function assertMoves(
   principal: Principal,
   projectId: string,
   row: IncidentRow,
-  { status: to, text }: IncidentMoveRequest,
+  { status: to, text }: IncidentMove,
 ): void {
   const { status: from, assignedUserId, assignedName, severity } = row;
   const isHeld = assignedUserId !== null || assignedName !== null;
@@ -175,7 +197,7 @@ function assertMoves(
   if (!hasTransition(INCIDENT, from, to) || (isBack && isIncidentOpen(from))) {
     throw errors.conflict("An incident doesn’t go from there to here");
   }
-  if (isBack && isHeld !== (to === "assigned")) throw errors.conflict(CHANGED);
+  if (isBack && isHeld !== (to === "assigned")) throw new ChangedMeanwhile(from);
   const facts = { projectId, ...(assignedUserId ? { assigneeId: assignedUserId } : {}) };
   if (!canTransition(toPolicyPrincipal(principal), INCIDENT, from, to, facts)) {
     throw errors.forbidden("This isn’t yours to say");

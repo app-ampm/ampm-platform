@@ -1447,6 +1447,18 @@ M,incident_updates,Live,happened_at,datetime,,,timestamp (UTC); never later than
 M,incident_updates,Live,author_user_id,uuid,FK,,references users; null for the system,SYS,RESTRICTED-NOTES,System,Empty for what the system did,SPEC §7 critical rule
 M,incident_updates,Live,to_name,string,,,"string, up to 255 characters; whom it was given to",SYS,RESTRICTED-NOTES,Optional,"The name it was given to, as it was then",SPEC §7 critical rule
 M,incident_updates,Live,body,text,,,"text, up to 10,000 characters; what was written, or what fixed it",SYS with each step; anybody who reads incidents for a note,RESTRICTED-NOTES,"For a note, and for the fix of a critical one",—,SPEC §7 critical rule
+M,phone_changes,Live,id,uuid,PK,,"UUID v7, generated; the phone's own",SYS,RESTRICTED-NOTES,System,—,"T-11, AC-33.3"
+M,phone_changes,Live,project_id,uuid,FK,,references wedding_projects,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,user_id,uuid,FK,,references see data model,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,kind,string,,,"one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,record_id,uuid,,,"a record of the wedding, of the table its kind names","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,happened_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES,At creation,"By the phone's clock, put right by the server's when it is sent","T-11, AC-33.3"
+M,phone_changes,Live,outcome,string,,"applied, clashed, refused","one of applied, clashed, refused","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,stands,string,,,"string, up to 255 characters; where the record stood when it clashed","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Where it clashed,"Where the record stood, or who had it","T-11, AC-33.3"
+M,phone_changes,Live,message,text,,,"text, up to 10,000 characters; what whoever made it was told","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Optional,What whoever made it was told,"T-11, AC-33.3"
+M,phone_changes,Live,request,json,,,valid JSON matching the registered schema; what was sent; null once applied,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,Unless it was applied,Emptied never: an applied change is not written here at all,"T-11, AC-33.3"
+M,phone_changes,Live,looked_at,datetime,,,timestamp (UTC),SA; PM (a),RESTRICTED-NOTES,System,When whoever runs the wedding let the clash go,"T-11, AC-33.3"
+M,phone_changes,Live,looked_by,uuid,FK,,references users,SYS,RESTRICTED-NOTES,System,—,"T-11, AC-33.3"
 N,documents,Any,id,uuid,PK,,"UUID v7, generated",SYS,Per the visibility field,System,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,project_id,uuid,FK,,references wedding_projects; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"
 N,documents,Any,account_id,uuid,FK,,references client_accounts; nullable,"Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT)",Per the visibility field,Optional,—,"A-17 (Q17), A-14 (Q14)"

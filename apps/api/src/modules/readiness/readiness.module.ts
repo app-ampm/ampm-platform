@@ -46,6 +46,6 @@ import { Readiness } from "./readiness.service.js";
     EndedExceptions,
     LateCheckReads,
   ],
-  exports: [LateCheckReads, ChecksRepository, CheckEvidence],
+  exports: [LateCheckReads, ChecksRepository, CheckEvidence, CheckMarks],
 })
 export class ReadinessModule {}

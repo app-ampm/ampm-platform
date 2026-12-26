@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { cueChanges, cueOverlaps } from "./run-of-show";
+import { cueChanges, cueOverlaps, cueTimesAfter } from "./run-of-show";
 import {
   cueMoveRequest,
   cueShiftRequest,
   cueTimesFault,
   cueUpdateRequest,
+  type CueStatus,
   type SentCue,
 } from "./schemas/run-of-show";
 
@@ -79,5 +80,22 @@ describe("what is sent about a cue", () => {
     expect(cueTimesFault(DOORS.startsAt, null)).toBeUndefined();
     expect(cueTimesFault(DOORS.startsAt, DOORS.startsAt)).toBeUndefined();
     expect(cueTimesFault(DINNER.startsAt, DOORS.startsAt)).toBe("It ends before it starts");
+  });
+});
+
+describe("when a cue began and was over (D-407)", () => {
+  it("follows where it goes", () => {
+    const [at, before] = ["2027-02-13T14:05:00.000Z", "2027-02-13T13:45:00.000Z"];
+    const from = (startedAt: string | null, to: CueStatus) => {
+      const times = cueTimesAfter({ startedAt }, to, at);
+      return [times.startedAt, times.endedAt];
+    };
+    expect(from(null, "in_progress")).toEqual([at, null]);
+    expect(from(before, "done")).toEqual([before, at]);
+    // Over without anybody having said that it began.
+    expect(from(null, "done")).toEqual([null, at]);
+    expect(from(before, "skipped")).toEqual([before, at]);
+    expect(from(null, "skipped")).toEqual([null, null]);
+    expect(from(before, "pending")).toEqual([null, null]);
   });
 });
