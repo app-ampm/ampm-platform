@@ -4,10 +4,12 @@ import { errors, type NewPhoneChange, type PhoneChangeAnswer } from "@ampm/core"
 import type { ApiClient, ThroughPhone } from "./client";
 import { showChange } from "./day-places";
 import { createSender, type Listeners } from "./day-sender";
-import type { KeptDay } from "./kept-answers";
+import type { KeptDay, NewPhonePhoto } from "./kept-answers";
 import { KEPT_PATIENCE_MS, within } from "./patience";
+import { createPhotoSender } from "./photo-sender";
 
 const NOT_TAKEN = "That wasn’t taken. Look at it again";
+const PHONE_IS_FULL = "This phone holds as many photos as it can. Take more once these are sent";
 /** What waits is tried again this often while AMPM can be reached. */
 export const SEND_AGAIN_MS = 30_000;
 
@@ -19,6 +21,8 @@ export interface DayLane {
    * doesn't keep its wedding: it is then sent the ordinary way.
    */
   readonly make: (made: NewPhoneChange) => Promise<ThroughPhone | null>;
+  /** Keeps a photo and sends it in its own time: nobody waits for one (D-416). Null as for `make`. */
+  readonly photo: (made: NewPhonePhoto) => Promise<ThroughPhone | null>;
   /** Sends what waits, now and whenever there is a signal. Answers how to stop. */
   readonly start: () => () => void;
 }
@@ -39,7 +43,14 @@ interface LaneOptions {
 export function createDayLane(options: LaneOptions): DayLane {
   const { day, queries } = options;
   const listeners: Listeners = new Map();
-  const send = createSender({ ...options, listeners });
+  const sendChanges = createSender({ ...options, listeners });
+  const sendPhotos = createPhotoSender(options);
+
+  /** The changes first: a photo may be of an incident that is among them. */
+  async function send(): Promise<void> {
+    await sendChanges();
+    void sendPhotos();
+  }
 
   async function make(made: NewPhoneChange): Promise<ThroughPhone | null> {
     const kept = await day.put(made);
@@ -56,6 +67,14 @@ export function createDayLane(options: LaneOptions): DayLane {
     return { isWaiting: false };
   }
 
+  async function photo(made: NewPhonePhoto): Promise<ThroughPhone | null> {
+    const kept = await day.photos.put(made);
+    if (kept === null) return null;
+    if (kept === "full") throw errors.conflict(PHONE_IS_FULL);
+    void send();
+    return { isWaiting: true };
+  }
+
   function start(): () => void {
     void send();
     const unwatch = onlineManager.subscribe((isOnline) => void (isOnline && send()));
@@ -69,5 +88,5 @@ export function createDayLane(options: LaneOptions): DayLane {
     };
   }
 
-  return { make, start };
+  return { make, photo, start };
 }

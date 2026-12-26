@@ -29,6 +29,7 @@ const incident = (title: string, extra: Partial<Incident>): Incident => ({
   nextCheckAt: null,
   goesUpAt: null,
   wentUpAt: null,
+  photos: [],
   fixedAt: null,
   fixedBy: null,
   fix: null,

@@ -1,35 +1,12 @@
-import {
-  answerWith,
-  readAt,
-  weddingOf,
-  type DecidedChange,
-  type KeptDay,
-  type WaitingChanges,
-} from "@ampm/api-client";
+import { answerWith, readAt, weddingOf, type DecidedChange, type KeptDay } from "@ampm/api-client";
 import { phoneChange, timedUuid, type NewPhoneChange } from "@ampm/core";
 
 import { keepsNow, ownerOf, standingOf, type DayKnown } from "./day-known";
 import { standingFrom } from "./day-lists";
+import { ownPhotos } from "./day-own-photos";
 import { nameOf } from "./day-reads";
 import type { DayTables } from "./day-vault";
-
-/** Does something with the file, in its turn, while it is known whose it is. */
-type Within = <T>(
-  work: (tables: DayTables, known: DayKnown) => Promise<T>,
-) => Promise<T | undefined>;
-
-export interface OwnListOptions {
-  readonly within: Within;
-  readonly random: () => string;
-  readonly now: () => Date;
-  /** Tells the pages that something waits which didn't, or waits no more. */
-  readonly tell: () => void;
-}
-
-/** What waits to be sent of what its owner did. */
-export async function waitingOf({ changes }: DayTables, known: DayKnown): Promise<WaitingChanges> {
-  return { ...(await changes.waiting(known.ownerId)), by: ownerOf(known) };
-}
+import { waitingOf, type OwnListOptions } from "./day-waiting";
 
 /**
  * Puts what AMPM took on the answer kept of it, before it leaves the list: the signal may go again before the page is
@@ -73,15 +50,21 @@ export function ownList({ within, random, now, tell }: OwnListOptions) {
       await tables.changes.keepWordsOnly(known.weddings.map(({ wedding }) => wedding.id));
       if (all.length > 0) tell();
     });
-  const list: Pick<KeptDay, "put" | "waiting" | "decided" | "standing" | "seen"> = {
+  const list: Pick<KeptDay, "put" | "waiting" | "decided" | "photos" | "standing" | "seen"> = {
     put: async (made) => (await put(made)) ?? null,
     waiting: async () => (await within(waitingOf)) ?? null,
     decided,
+    photos: ownPhotos({ within, random, now, tell }),
     standing: async () =>
-      (await within(async ({ changes }, known) =>
-        standingFrom(known, await changes.all(known.ownerId)),
-      )) ?? null,
-    seen: (ids) => within(({ changes }, { ownerId }) => changes.seen(ownerId, ids)),
+      (await within(async ({ changes, photos }, known) => {
+        const { ownerId } = known;
+        return standingFrom(known, await changes.all(ownerId), await photos.all(ownerId));
+      })) ?? null,
+    seen: (ids) =>
+      within(async ({ changes, photos }, { ownerId }) => {
+        await changes.seen(ownerId, ids);
+        await photos.seen(ownerId, ids);
+      }),
   };
   return list;
 }

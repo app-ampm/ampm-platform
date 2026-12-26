@@ -85,7 +85,16 @@ export function sinceWords(iso: string, now: Date): string {
 
 /** One change as a line: when, of what, what was done, and AMPM's words where it wasn't taken. */
 export function changeLine(kept: KeptChange, now: Date, message?: string): FactListItem {
-  const { id, change, name, wedding } = kept;
+  const { id, change, name, wedding, photo } = kept;
+  if (photo) {
+    const done = ["A photo", wedding].filter(Boolean).join(", ");
+    return {
+      key: id,
+      label: sinceWords(photo.takenAt, now),
+      title: name ?? recordName("incident_note"),
+      detail: message ? `${done}. ${message}` : done,
+    };
+  }
   if (change === null) {
     const title = name ?? "Something this version of the app can’t show";
     return { key: id, label: "Earlier", title, detail: message };

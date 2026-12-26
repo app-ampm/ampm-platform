@@ -21,6 +21,7 @@ const keeperWith = (unsent: KeptDay["unsent"]): KeptDay => ({
   ...{ open: async () => null, put: async () => null, waiting: async () => null },
   ...{ decided: async () => undefined, seen: async () => undefined, unsent },
   ...{ signedOut: () => undefined, subscribe: () => () => undefined, standing: async () => null },
+  photos: { put: async () => null, next: async () => null, decided: async () => undefined },
 });
 const open = async (count: number | null) => {
   await renderWithApi(

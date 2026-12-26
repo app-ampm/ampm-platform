@@ -48,6 +48,9 @@ export type IncidentLineKind = z.infer<typeof incidentLineKind>;
 
 export const MAX_INCIDENTS = 300;
 export const MAX_INCIDENT_LINES = 300;
+export const MAX_INCIDENT_PHOTOS = 10;
+/** The largest a photo of one may be as it is sent; AMPM keeps it smaller. */
+export const INCIDENT_PHOTO_MAX_BYTES = 15 * 1024 * 1024;
 export const INCIDENT_TITLE_MAX = 200;
 export const INCIDENT_TEXT_MAX = 4000;
 const NAME_MAX = 120;
@@ -69,6 +72,19 @@ export const incidentLine = z
   })
   .strict();
 export type IncidentLine = z.infer<typeof incidentLine>;
+
+/** What was photographed of one, for the team alone; its links last 15 minutes. */
+export const incidentPhoto = z
+  .object({
+    id: uuid,
+    by: dayPerson,
+    /** When it was taken, which is earlier than when it was sent after a time without a signal. */
+    at: isoDateTime,
+    thumbnailUrl: z.string(),
+    webUrl: z.string(),
+  })
+  .strict();
+export type IncidentPhoto = z.infer<typeof incidentPhoto>;
 
 /** Who has it: one of AMPM's, or a name with a number for somebody who is not. */
 export const incidentHolder = z
@@ -101,6 +117,8 @@ export const incident = z
     isShownToFamily: z.boolean(),
     /** Everything said and done, the first line first. */
     lines: z.array(incidentLine),
+    /** As they were taken, the first one first. */
+    photos: z.array(incidentPhoto),
     version: z.number().int().positive(),
   })
   .strict();
@@ -187,6 +205,18 @@ export type IncidentWriting = z.infer<typeof incidentWriting>;
 /** Write something down about one, for everybody who reads it. */
 export const incidentNoteRequest = incidentWriting.extend({ happenedAt }).strict();
 export type IncidentNoteRequest = z.infer<typeof incidentNoteRequest>;
+
+/** What is said of a photo beside its bytes, in the address they are sent to. */
+export const incidentPhotoSent = z
+  .object({
+    takenAt: isoDateTime,
+    /** What the phone's clock says now, which puts the time it kept right. */
+    sentAt: isoDateTime,
+    /** Whose it is: AMPM takes none that comes with somebody else's sign-in. */
+    madeBy: uuid,
+  })
+  .strict();
+export type IncidentPhotoSent = z.infer<typeof incidentPhotoSent>;
 
 /** What the family reads of one, once somebody showed it to them: never what it says, who has it or how bad it is. */
 export const clientIncident = z

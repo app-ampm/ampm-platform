@@ -234,7 +234,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 | AC-11 Attendance changes update totals and flag downstream impacts | SPEC §12 | AC-11.1 to AC-11.6 | 7, 8 | TW-52, TW-35, TW-55, TW-56, CP-33 | 3 |
 | AC-12 Unauthorised users cannot reach restricted data by URL, API or file link | SPEC §12 | AC-12.1 to AC-12.10 | 11 | all | 1 |
 | AC-13 Readiness cannot complete without checks or an authorised exception | SPEC §12 | AC-13.1 to AC-13.5 | 9 | TW-74, TW-64 | 4 |
-| AC-14 Incidents assigned, escalated, closed with notes | SPEC §12 | AC-14.1 to AC-14.5 | 9 | TW-75, TW-76 | 4 |
+| AC-14 Incidents assigned, escalated, closed with notes | SPEC §12 | AC-14.1 to AC-14.6 | 9 | TW-75, TW-76 | 4 |
 | AC-15 Closure checks departures, lost and found, vendor completion, reconciliation | SPEC §12 | AC-15.1 to AC-15.8 | 10, 12 | TW-45, TW-55, TW-63, TW-84, CP-40, CP-41 | 4 |
 | AC-16 Responsive and accessible interfaces | SPEC §10, T-12, W-3 | AC-16.1 to AC-16.4 | — | key screens | 1, 3, 5 |
 | AC-17 Secure authentication | SPEC §10, A-13 | AC-17.1 to AC-17.9 | 11 | AUTH-01 to AUTH-05 | 1 |
@@ -1032,6 +1032,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Steps.** Go offline on TW-76; report an incident; go online.
 - **Expected.** The report queues and syncs with the original `reported_at`; escalation timing uses the server receipt time and is noted in the log.
 - **References.** T-11; AC-33; D-413. Automated in `apps/mobile/src/features/day-phone/without-signal.test.tsx` and `apps/api/test/phone-changes.e2e-spec.ts`.
+
+#### AC-14.6 Photos of an incident
+- **Type and priority.** API integration and component, P1, Phase 4, automated.
+- **Steps.** On a phone without a signal report an incident and take a photo of it; go online. Send the same photo again. Take it off as somebody else of the team, then as whoever took it. Send an eleventh, and a PDF.
+- **Expected.** The report goes first, then the photo, with the time it was taken. It is there once. What is kept of it says nothing of where it was taken. Only whoever took it, or whoever runs the wedding, takes it off, and it doesn't come back. The eleventh and the PDF are refused, and whoever sent them reads why. The family never sees one. Until AMPM has it, the phone keeps the photo in its encrypted file alone.
+- **References.** T-11; D-416. Automated in `apps/api/test/incident-photos.e2e-spec.ts`, `packages/api-client/src/photo-sender.test.ts`, `apps/mobile/src/lib/day-store/day-keeper.photos.test.ts` and `apps/mobile/src/features/incidents/incident-photos.test.tsx`.
 
 ### AC-15 Closure checks departure, lost-and-found, vendor completion and financial reconciliation
 

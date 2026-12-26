@@ -11,6 +11,10 @@ const VERSIONS: readonly string[] = [
   // its maker has read it.
   `CREATE TABLE changes (made INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE,
      owner_id TEXT NOT NULL, body TEXT NOT NULL, name TEXT, message TEXT);`,
+  // Photos beside them, each a JPEG in base64 until AMPM has it or won't have it (D-416).
+  `CREATE TABLE photos (made INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE,
+     owner_id TEXT NOT NULL, project_id TEXT NOT NULL, incident_id TEXT NOT NULL,
+     taken_at TEXT NOT NULL, name TEXT, body TEXT, message TEXT);`,
 ];
 
 const versionRow = z.object({ user_version: z.number() });

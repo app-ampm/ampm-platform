@@ -155,7 +155,7 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` |  |
 | [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` | The same page on a phone, without "Call hotel" (D-404). |
 | [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` | Built in Phase 4, 1c: `features/wedding-readiness/ask-exception-sheet.tsx` and `answer-exception-sheet.tsx`. |
-| [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: a sheet on the wedding’s incidents, `features/incidents/report-sheet.tsx` (D-411). Its photo and its line without a signal come with module 4. |
+| [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` | Built in Phase 4, 3b: a sheet on the wedding’s incidents, `features/incidents/report-sheet.tsx` (D-411). Its photo is added on the incident once it is reported, so that the sheet stays short (4e, D-416); that it waits without a signal is said by the strip over every page (4c). |
 | [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` |  |
 
 ## Guest RSVP: waits for its module

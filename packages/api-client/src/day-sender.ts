@@ -1,16 +1,10 @@
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
-import {
-  isAppError,
-  PHONE_CHANGES_AT_ONCE,
-  phoneChangesAnswer,
-  type AppError,
-  type ErrorCode,
-  type PhoneChangeAnswer,
-} from "@ampm/core";
+import { PHONE_CHANGES_AT_ONCE, phoneChangesAnswer, type PhoneChangeAnswer } from "@ampm/core";
 
 import { isUnwordedFailure, type ApiClient } from "./client";
 import { readAgainAfter } from "./day-places";
 import type { KeptDay, WaitingChanges } from "./kept-answers";
+import { isRefusal } from "./refusals";
 
 const CHANGES_PATH = "/day-phone/changes";
 /** A whole batch on a bad signal takes longer than a page. */
@@ -20,17 +14,6 @@ const BATCH_LETTERS = 30_000;
 /** So many in a row that nobody let through: it isn't what they say, and the rest needn't be tried now. */
 const MOST_HELD = 3;
 const NOT_READ = "AMPM couldn’t read this. Do it again.";
-
-/** What AMPM answers to a list it won't have, whatever is sent again. Any other failure may be over the next time. */
-const REFUSALS: readonly ErrorCode[] = [
-  "validation_failed",
-  "forbidden",
-  "conflict",
-  "payload_too_large",
-  "unsupported_media_type",
-];
-const isRefusal = (error: unknown): error is AppError =>
-  isAppError(error) && REFUSALS.includes(error.code) && error.status !== 429;
 
 type Sent = WaitingChanges["toSend"][number];
 /** The record a change is of, as far as it can be read: what is done to it stays in its order. */

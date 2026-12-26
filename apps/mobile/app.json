@@ -21,7 +21,7 @@
         "tinted": "./assets/images/icon-tinted.png"
       },
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "The payment screen uses this to save a payment image to your photos. AMPM does not look at your photos.",
+        "NSPhotoLibraryUsageDescription": "The payment screen uses this to save a payment image to your photos. AMPM sees no photo but the ones you pick.",
         "NSPhotoLibraryAddUsageDescription": "The payment screen uses this to save a payment image to your photos. AMPM does not look at your photos.",
         "LSApplicationQueriesSchemes": [
           "tez",
@@ -84,6 +84,13 @@
       ],
       ["expo-sqlite", { "useSQLCipher": true }],
       ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "AMPM uses the camera to photograph what needs fixing at a wedding, for the team that sees to it.",
+          "microphonePermission": false
+        }
+      ],
       "expo-video",
       "expo-font",
       "expo-image",

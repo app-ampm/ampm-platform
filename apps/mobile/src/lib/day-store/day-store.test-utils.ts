@@ -54,7 +54,7 @@ export function testFile(): TestFile {
       state.hasFile = false;
     },
     text: () =>
-      ["answers", "changes", "facts"]
+      ["answers", "changes", "photos", "facts"]
         .map((table) => JSON.stringify(database?.prepare(`SELECT * FROM ${table}`).all() ?? []))
         .join(),
   };

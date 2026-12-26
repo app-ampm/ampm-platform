@@ -1613,6 +1613,15 @@ TABLES["incident_updates"] = T(
     body=F(required="For a note, and for the fix of a critical one")
 )
 
+TABLES["incident_photos"] = T(
+    "Live", "Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off", "INTERNAL",
+    required=["id", "incident_id", "taken_at", "taken_by"], assumptions="T-11, AC-14.5", note="At most ten an incident; the picture is the media asset with the same id (D-416)",
+    id=F(editor="Whoever takes it", validation="a UUID made where it is taken; the same one twice is one photo"),
+    taken_at=F(automation="By the phone's clock, put right by the server's when it is sent; never later than that"),
+    taken_by=F(editor=SYS, automation="Whoever is signed in; a photo that says it is somebody else's is not taken"),
+    deleted_at=F(editor="Whoever took it; PM (a); HL (a); SA", automation="Set when it is taken off; it doesn't come back by being sent again")
+)
+
 TABLES["phone_changes"] = T(
     "Live", "SYS, once a change sent by a phone is decided", "RESTRICTED-NOTES",
     required=["project_id", "user_id", "kind", "record_id", "happened_at", "outcome"], assumptions="T-11, AC-33.3", note="Written once; only whoever runs the wedding lets a clash go (D-413)",

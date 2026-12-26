@@ -40,6 +40,7 @@ const day: KeptDay = {
     list = list.filter((each) => !answers.some((answer) => answer.id === each.id));
     if (answers.length > 0) tell();
   },
+  photos: { put: async () => null, next: async () => null, decided: async () => undefined },
   subscribe: (heard) => {
     listeners.add(heard);
     return () => listeners.delete(heard);

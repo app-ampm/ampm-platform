@@ -62,6 +62,7 @@ export const incidentFixture = (overrides: Partial<Incident> = {}): Incident => 
     line("0202", { kind: "given", to: HOTEL.name, by: PRIYA.name }),
     line("0203", { kind: "note", text: "Power is off at the stage" }),
   ],
+  photos: [],
   version: 3,
   ...overrides,
 });

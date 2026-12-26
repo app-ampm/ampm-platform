@@ -6,6 +6,7 @@ import { Card, cn, FactList, Icon, Stack, Text } from "@ampm/ui";
 import { Panel } from "@/components/panel";
 
 import { IncidentActions, type IncidentActionsProps } from "./incident-actions";
+import { IncidentPhotos } from "./incident-photos";
 import { bandWords, incidentFacts, lineFacts, SEVERITY_LOOKS } from "./incidents.format";
 
 export interface OpenIncidentProps extends IncidentActionsProps {
@@ -38,7 +39,7 @@ function Band({ incident }: { readonly incident: Incident }) {
  *   <OpenIncident {...{ projectId, incident, functions, seniors, may }} onAsk={open} />
  */
 export function OpenIncident(props: OpenIncidentProps) {
-  const { incident, functions } = props;
+  const { projectId, incident, functions, may } = props;
   const now = new Date();
   return (
     <View className="gap-4.5 lg:flex-row lg:items-start" testID={`incident-${incident.id}`}>
@@ -50,6 +51,7 @@ export function OpenIncident(props: OpenIncidentProps) {
           </Text>
           {incident.description ? <Text>{incident.description}</Text> : null}
           <FactList items={incidentFacts(incident, functions, now)} />
+          <IncidentPhotos key={incident.id} {...{ projectId, incident, may }} />
           <IncidentActions {...props} />
         </Stack>
       </Card>

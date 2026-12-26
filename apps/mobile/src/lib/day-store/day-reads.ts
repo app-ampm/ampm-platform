@@ -1,5 +1,13 @@
-import { answerWith, nameIn, oneFunctionAt, readAt, type WaitingChanges } from "@ampm/api-client";
-import { weddingFunctionList, type PhoneChange } from "@ampm/core";
+import {
+  answerWith,
+  keptPath,
+  nameIn,
+  oneFunctionAt,
+  readAt,
+  type NewPhonePhoto,
+  type WaitingChanges,
+} from "@ampm/api-client";
+import { weddingFunctionList, weddingIncidents, type PhoneChange } from "@ampm/core";
 
 import type { DayAnswers } from "./day-answers";
 
@@ -24,4 +32,16 @@ export async function nameOf(
   const path = readAt(change);
   const kept = await answers.at(path);
   return nameIn(change, kept && answerWith(path, kept.data, waiting));
+}
+
+/** What the incident a photo is of is called, one that waits here itself among them. */
+export async function incidentName(
+  { projectId, incidentId }: Pick<NewPhonePhoto, "projectId" | "incidentId">,
+  answers: Kept,
+  waiting: WaitingChanges,
+): Promise<string | null> {
+  const path = keptPath(projectId, "/incidents");
+  const kept = await answers.at(path);
+  const all = weddingIncidents.safeParse(kept && answerWith(path, kept.data, waiting)).data;
+  return all?.incidents.find(({ id }) => id === incidentId)?.title ?? null;
 }

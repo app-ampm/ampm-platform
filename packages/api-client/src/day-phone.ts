@@ -63,5 +63,5 @@ export const phoneOf =
     };
     const { standing, seen } = day;
     const held = { standing, seen, unsent: () => within(FILE_PATIENCE_MS, day.unsent()) };
-    return { client: { ...reads, change: lane.make, held }, start };
+    return { client: { ...reads, change: lane.make, photo: lane.photo, held }, start };
   };

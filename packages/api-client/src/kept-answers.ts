@@ -44,6 +44,31 @@ export interface DecidedChange extends PhoneChangeAnswer {
   readonly isTold: boolean;
 }
 
+/** A photo of an incident as it is taken on a phone (D-416). */
+export interface NewPhonePhoto {
+  readonly projectId: string;
+  readonly incidentId: string;
+  /** The picture itself, as a JPEG in base64: that is how it lies in the phone's file. */
+  readonly base64: string;
+}
+
+/** One that waits for a signal. */
+export interface PhonePhoto extends NewPhonePhoto {
+  readonly id: string;
+  readonly takenAt: string;
+  readonly madeBy: string;
+}
+
+/** The photos taken on a phone that AMPM hasn't got yet, beside the list of changes: each is sent by itself. */
+export interface KeptPhotos {
+  /** `full` where the phone holds as many as it may; null where it doesn't keep the wedding, or can't write it down. */
+  readonly put: (made: NewPhonePhoto) => Promise<"kept" | "full" | null>;
+  /** The one that waits the longest, but for these; none of an incident that waits to be reported itself. */
+  readonly next: (passedOver: readonly string[]) => Promise<PhonePhoto | null>;
+  /** AMPM has it, or won't have it and says why. */
+  readonly decided: (id: string, refusal: string | null) => Promise<unknown>;
+}
+
 /** One change as whoever made it reads of it. */
 export interface KeptChange {
   readonly id: string;
@@ -52,6 +77,8 @@ export interface KeptChange {
   /** What it is of, as its page called it, and the wedding; null where the phone doesn't know. */
   readonly name: string | null;
   readonly wedding: string | null;
+  /** There for a photo, which is no change: of which incident, and when it was taken. */
+  readonly photo?: Pick<PhonePhoto, "incidentId" | "takenAt"> | undefined;
 }
 
 /** What is still to be said of a phone's own list, for whoever holds it. */
@@ -82,6 +109,7 @@ export interface KeptDay extends KeptAnswers {
   /** Null while nobody it could be of is known to be signed in. */
   readonly waiting: () => Promise<WaitingChanges | null>;
   readonly decided: (answers: readonly DecidedChange[]) => Promise<unknown>;
+  readonly photos: KeptPhotos;
   /** How the list stands; null while it is nobody's. */
   readonly standing: () => Promise<PhoneStanding | null>;
   /**

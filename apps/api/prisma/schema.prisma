@@ -452,6 +452,7 @@ model User {
   phoneChanges              PhoneChange[]            @relation("PhoneChangeMaker")
   phoneChangesLookedAt      PhoneChange[]            @relation("PhoneChangeLooker")
   incidentUpdates           IncidentUpdate[]
+  incidentPhotos            IncidentPhoto[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -3349,6 +3350,7 @@ enum MediaOwnerType {
   project
   cms
   hotel_info_request
+  incident
 }
 
 enum MediaKind {
@@ -6768,6 +6770,7 @@ model Incident {
   holder          User?            @relation("IncidentHolder", fields: [assignedUserId], references: [id])
   fixer           User?            @relation("IncidentFixer", fields: [resolvedByUserId], references: [id])
   updates         IncidentUpdate[]
+  photos          IncidentPhoto[]
 
   // CHECKs in raw SQL (20270225000000): one holder at most, none while it is open and one while somebody is on it; a
   // number only beside a name; and a critical one that is fixed says what fixed it.
@@ -6863,4 +6866,24 @@ model IncidentUpdate {
   @@index([incidentId, happenedAt])
   @@index([authorUserId])
   @@map("incident_updates")
+}
+
+/// A photo of an incident, under the id whoever took it gave it (D-416). The picture itself is the media asset with the
+/// same id and `owner_type = incident`.
+model IncidentPhoto {
+  id            String   @id @db.Uuid
+  incidentId    String   @map("incident_id") @db.Uuid
+  /// When it was taken, which a phone without a signal tells later.
+  takenAt       DateTime @map("taken_at") @db.Timestamptz(6)
+  takenByUserId String   @map("taken_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  incident Incident @relation(fields: [incidentId], references: [id])
+  taker    User     @relation(fields: [takenByUserId], references: [id])
+
+  @@index([incidentId, takenAt])
+  @@index([takenByUserId])
+  @@map("incident_photos")
 }

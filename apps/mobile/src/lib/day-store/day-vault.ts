@@ -1,11 +1,13 @@
 import { DayAnswers } from "./day-answers";
 import { DayChanges } from "./day-changes";
 import type { DayFile } from "./day-file.types";
+import { DayPhotos } from "./day-photos";
 import { bringUpToDate } from "./day-tables";
 
 export interface DayTables {
   readonly answers: DayAnswers;
   readonly changes: DayChanges;
+  readonly photos: DayPhotos;
 }
 
 /**
@@ -51,7 +53,11 @@ export class DayVault {
     if (database === null) return null;
     this.hasNothing = false;
     await bringUpToDate(database);
-    this.tables = { answers: new DayAnswers(database), changes: new DayChanges(database) };
+    this.tables = {
+      answers: new DayAnswers(database),
+      changes: new DayChanges(database),
+      photos: new DayPhotos(database),
+    };
     return this.tables;
   }
 

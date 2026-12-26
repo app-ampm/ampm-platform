@@ -11,6 +11,9 @@ export async function removeTestDay(
 ): Promise<void> {
   await prisma.phoneChange.deleteMany({ where: { project } });
   await prisma.incidentUpdate.deleteMany({ where: { incident: { project } } });
+  const photos = await prisma.incidentPhoto.findMany({ where: { incident: { project } } });
+  await prisma.mediaAsset.deleteMany({ where: { id: { in: photos.map(({ id }) => id) } } });
+  await prisma.incidentPhoto.deleteMany({ where: { incident: { project } } });
   await prisma.incident.deleteMany({ where: { project } });
   await prisma.staffAssignment.deleteMany({ where: { project } });
   await prisma.runOfShowVersion.deleteMany({ where: { project } });

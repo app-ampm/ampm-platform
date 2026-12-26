@@ -10,12 +10,13 @@ import {
 } from "../admin/notification/staff-alert-recipients.js";
 import { toDayFunction } from "../functions/day-function.view.js";
 import { StandingFunctions } from "../functions/standing-functions.service.js";
+import { RecordPictures } from "../media/record-pictures.service.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
 import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { INCIDENTS } from "./incident-keys.js";
-import { IncidentsRepository } from "./incidents.repository.js";
-import { toClientIncident, toIncident } from "./incidents.view.js";
+import { IncidentsRepository, type IncidentRow } from "./incidents.repository.js";
+import { toClientIncident, toIncident, type PhotoLinks } from "./incidents.view.js";
 
 /** The incidents of a wedding (TW-75, D-411): all of them for AMPM's own, and for the family what they are shown. */
 @Injectable()
@@ -28,6 +29,7 @@ export class IncidentBoard {
     private readonly staff: StaffAlertRecipients,
     private readonly families: ClientWeddingsService,
     private readonly config: ConfigService,
+    private readonly pictures: RecordPictures,
   ) {}
 
   async list(principal: Principal, access: Access, projectId: string): Promise<WeddingIncidents> {
@@ -44,8 +46,15 @@ export class IncidentBoard {
       this.staff.people(SUPER_ADMIN_ALERT_ROLES),
       this.config.get("wedding_day.incidents"),
     ]);
-    const incidents = rows.map((row) => toIncident(row, policy));
+    const links = await this.linksOf(rows);
+    const incidents = rows.map((row) => toIncident(row, policy, links));
     return { functions: functions.map(toDayFunction), incidents, people, seniors };
+  }
+
+  /** Fresh links to every photo of these; they last 15 minutes. */
+  private async linksOf(rows: readonly IncidentRow[]): Promise<PhotoLinks> {
+    const ids = rows.filter(({ photos }) => photos.length > 0).map(({ id }) => id);
+    return new Map((await this.pictures.list("incident", ids)).map((each) => [each.id, each]));
   }
 
   /** For the family: the title of each one they are shown, and whether it is fixed. */

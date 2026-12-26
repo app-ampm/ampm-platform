@@ -43,6 +43,7 @@ function keeperOf(first: PhoneStanding | null) {
       subscribe: () => () => undefined,
     },
     ...{ standing: async () => now, seen, unsent: async () => now?.waiting.length ?? 0 },
+    photos: { put: async () => null, next: async () => null, decided: async () => undefined },
   };
   return { kept, seen };
 }

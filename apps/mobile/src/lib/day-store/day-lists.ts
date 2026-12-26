@@ -15,6 +15,7 @@ import {
 
 import type { StoredChange } from "./day-changes";
 import type { DayKnown } from "./day-known";
+import type { StoredPhoto } from "./day-photos";
 
 /** What a list is put together from. */
 export interface ListParts {
@@ -50,18 +51,26 @@ export function listFrom(path: string, { kept, tasks, waiting, now }: ListParts)
 }
 
 /**
- * What is still to be said of the phone's own list, with the name of the wedding each is of.
+ * What is still to be said of the phone's own list and of its photos, with the name of the wedding each is of.
  *
  * @example
- * standingFrom(known, await changes.all(known.ownerId)).waiting.length; // 3
+ * standingFrom(known, await changes.all(known.ownerId), []).waiting.length; // 3
  */
-export function standingFrom(known: DayKnown, stored: readonly StoredChange[]): PhoneStanding {
-  const weddingOf = ({ change }: StoredChange): string | null =>
-    known.weddings.find(({ wedding }) => wedding.id === change?.projectId)?.wedding.name ?? null;
-  const shown = (each: StoredChange): KeptChange => ({
-    ...{ id: each.id, change: each.change, name: each.name },
-    wedding: weddingOf(each),
-  });
+export function standingFrom(
+  known: DayKnown,
+  changes: readonly StoredChange[],
+  photos: readonly StoredPhoto[],
+): PhoneStanding {
+  const weddingOf = (projectId: string | undefined): string | null =>
+    known.weddings.find(({ wedding }) => wedding.id === projectId)?.wedding.name ?? null;
+  const stored: readonly (KeptChange & Pick<StoredChange, "message">)[] = [
+    ...changes.map((each) => ({ ...each, wedding: weddingOf(each.change?.projectId) })),
+    ...photos.map(({ id, name, message, projectId, incidentId, takenAt }) => ({
+      ...{ id, name, message, change: null, wedding: weddingOf(projectId) },
+      photo: { incidentId, takenAt },
+    })),
+  ];
+  const shown = ({ message: _, ...each }: (typeof stored)[number]): KeptChange => each;
   return {
     heardAt: new Date(known.heardAt).toISOString(),
     signInEndsAt: known.signInEndsAt,

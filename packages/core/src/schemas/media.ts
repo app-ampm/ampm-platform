@@ -38,6 +38,7 @@ export const mediaOwnerType = z.enum([
   "invitation_version",
   "project",
   "cms",
+  "incident",
 ]);
 export type MediaOwnerType = z.infer<typeof mediaOwnerType>;
 

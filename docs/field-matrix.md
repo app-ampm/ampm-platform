@@ -32,14 +32,14 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
-| M — Tasks, staffing and incidents | 7 | 76 | 31 | 0 | 41 |
+| M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **143** | **1601** | **613** | **636** | **184** |
+| **Total** | **144** | **1606** | **616** | **636** | **184** |
 
-Fields by visibility class: INTERNAL 717, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 722, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2451,6 +2451,18 @@ Created at stage: **Live** · Default editor: SYS with each step; anybody who re
 | `to_name` | string, up to 255 characters; whom it was given to |  | SYS | RESTRICTED-NOTES | Optional | The name it was given to, as it was then |
 | `body` | text, up to 10,000 characters; what was written, or what fixed it |  | SYS with each step; anybody who reads incidents for a note | RESTRICTED-NOTES | For a note, and for the fix of a critical one | — |
 
+### `incident_photos`
+
+Created at stage: **Live** · Default editor: Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off · Default visibility: INTERNAL · Assumptions: T-11, AC-14.5 · At most ten an incident; the picture is the media asset with the same id (D-416)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | a UUID made where it is taken; the same one twice is one photo |  | Whoever takes it | INTERNAL | System | — |
+| `incident_id` (FK) | references see data model |  | Anybody who may write about an incident adds one; whoever took it, or PM (a), HL (a), SA takes it off | INTERNAL | At creation | — |
+| `taken_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | At creation | By the phone's clock, put right by the server's when it is sent; never later than that |
+| `taken_by` (FK) | references users |  | SYS | INTERNAL | At creation | Whoever is signed in; a photo that says it is somebody else's is not taken |
+| `deleted_at` | timestamp (UTC); taken off again |  | Whoever took it; PM (a); HL (a); SA | INTERNAL | System | Set when it is taken off; it doesn't come back by being sent again |
+
 ### `phone_changes`
 
 Created at stage: **Live** · Default editor: SYS, once a change sent by a phone is decided · Default visibility: RESTRICTED-NOTES · Assumptions: T-11, AC-33.3 · Written once; only whoever runs the wedding lets a clash go (D-413)
@@ -2506,7 +2518,7 @@ Created at stage: **Any** · Default editor: HT (hotels); VC (vendors); CD (a) (
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | Per the visibility field | System | — |
-| `owner_type` | one of the listed options; (D-197) | hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
+| `owner_type` | one of the listed options; (D-197) / incident (D-416) | hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `owner_id` | UUID |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `kind` | one of the listed options | image, video | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters |  | SYS | SECRET | At creation | — |

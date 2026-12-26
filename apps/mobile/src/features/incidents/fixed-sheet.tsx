@@ -4,11 +4,14 @@ import { useMoveIncident } from "@ampm/api-client";
 import { INCIDENT_TEXT_MAX, type DayFunction, type Incident } from "@ampm/core";
 import { Button, FactList, Input, Sheet, Stack, Text } from "@ampm/ui";
 
+import { MediaImage } from "@/components/media-image";
+import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { fixedWords, lineFacts, placeWords } from "./incidents.format";
+import { needSignal, photoWords } from "./photos.words";
 import type { IncidentPermissions } from "./use-incident-permissions";
 
 export interface FixedSheetProps {
@@ -83,6 +86,24 @@ function Footer({ fixed }: { readonly fixed: Fixed }) {
   );
 }
 
+/** Large enough to see without another window over the sheet. */
+function FixedPhotos({ photos }: Pick<Incident, "photos">) {
+  const isCutOff = useIsCutOff();
+  if (photos.length === 0) return null;
+  if (isCutOff) return <Text tone="muted">{needSignal(photos.length)}</Text>;
+  return photos.map((photo) => (
+    <Stack key={photo.id} gap={1.5}>
+      <MediaImage
+        uri={photo.webUrl}
+        alt={`Photo by ${photo.by.name}`}
+        cachePolicy="memory"
+        className="h-56 w-full"
+      />
+      <Text tone="muted">{photoWords(photo, new Date())}</Text>
+    </Stack>
+  ));
+}
+
 /**
  * One that was fixed, with everything that was done; whoever runs the wedding closes it, and whoever had it says that it
  * is back (TW-75, AC-14.3).
@@ -115,6 +136,7 @@ export function FixedSheet(props: FixedSheetProps) {
           <Text weight="bold">{[place, fixedWords(incident).how].filter(Boolean).join(". ")}</Text>
           {incident.description ? <Text>{incident.description}</Text> : null}
           <FactList items={lineFacts(incident, new Date())} testID="incident-fixed-lines" />
+          <FixedPhotos photos={incident.photos} />
         </Stack>
       ) : null}
     </Sheet>

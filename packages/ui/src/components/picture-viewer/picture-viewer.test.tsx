@@ -1,4 +1,5 @@
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { Text } from "../text";
 import { PictureViewer } from "./picture-viewer";
 
 const onClose = jest.fn();
@@ -11,7 +12,9 @@ const show = async (open: boolean) =>
       alt="The sangeet stage"
       caption="Seen from the lawn"
       testID="viewer"
-    />,
+    >
+      <Text>Take it off</Text>
+    </PictureViewer>,
   );
 
 describe("PictureViewer", () => {
@@ -19,6 +22,7 @@ describe("PictureViewer", () => {
     await show(true);
     expect(screen.getByLabelText("The sangeet stage")).toBeOnTheScreen();
     expect(screen.getByText("Seen from the lawn")).toBeOnTheScreen();
+    expect(screen.getByText("Take it off")).toBeOnTheScreen();
     const down = screen.getByTestId("picture-viewer-down");
     expect(down.props.scrollEnabled).toBe(false);
     await fireEvent.press(screen.getByRole("button", { name: "Make it larger" }));

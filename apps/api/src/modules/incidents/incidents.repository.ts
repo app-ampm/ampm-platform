@@ -37,6 +37,11 @@ const INCIDENT = {
     orderBy: [{ happenedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     select: { id: true, kind: true, happenedAt: true, author: NAME, toName: true, body: true },
   },
+  photos: {
+    where: { deletedAt: null },
+    orderBy: [{ takenAt: "asc" }, { id: "asc" }],
+    select: { id: true, takenAt: true, taker: { select: { id: true, name: true } } },
+  },
 } as const satisfies Prisma.IncidentSelect;
 
 export type IncidentRow = Prisma.IncidentGetPayload<{ select: typeof INCIDENT }>;
@@ -44,11 +49,11 @@ export type IncidentRow = Prisma.IncidentGetPayload<{ select: typeof INCIDENT }>
 /** An incident as it is written the first time. */
 export type IncidentData = Omit<
   Prisma.IncidentUncheckedCreateInput,
-  "projectId" | "createdBy" | "updates"
+  "projectId" | "createdBy" | "updates" | "photos"
 >;
 export type IncidentPatch = Omit<
   Prisma.IncidentUncheckedUpdateInput,
-  "id" | "projectId" | "version" | "updates"
+  "id" | "projectId" | "version" | "updates" | "photos"
 >;
 /** A line of it as it is written; who wrote it, null for the system. */
 export type IncidentLineData = Omit<Prisma.IncidentUpdateUncheckedCreateInput, "incidentId">;
@@ -86,7 +91,7 @@ export class IncidentsRepository {
     });
   }
 
-  find({ projectId, incidentId }: IncidentAt, tx: Tx): Promise<IncidentRow | null> {
+  find({ projectId, incidentId }: IncidentAt, tx: Tx = this.prisma): Promise<IncidentRow | null> {
     const where = { id: incidentId, projectId, ...STANDING };
     return tx.incident.findFirst({ where, select: INCIDENT });
   }

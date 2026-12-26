@@ -59,6 +59,7 @@ function reported(
       nextCheckAt: null,
       goesUpAt: null,
       wentUpAt: null,
+      photos: [],
       fixedAt: null,
       fixedBy: null,
       fix: null,

@@ -12,7 +12,7 @@ import {
 } from "@ampm/core";
 import type { ZodType } from "zod";
 
-import type { KeptDay } from "./kept-answers";
+import type { KeptDay, NewPhonePhoto } from "./kept-answers";
 
 export interface ApiClientOptions {
   readonly baseUrl: string;
@@ -111,6 +111,8 @@ export interface UploadOptions<T> {
    *   api.upload(path, { body: file, contentType, schema, accessToken, onProgress: (sent, total) => … })
    */
   readonly onProgress?: ((sentBytes: number, totalBytes: number) => void) | undefined;
+  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`). */
+  readonly patienceMs?: number | undefined;
 }
 
 /** What a sent request answered: its status and Retry-After, and its body read as JSON (null if not). */
@@ -133,6 +135,8 @@ export interface ApiClient {
    * (`throughPhone`, D-413). Null where the phone doesn't keep the wedding it is of.
    */
   readonly change?: ((made: NewPhoneChange) => Promise<ThroughPhone | null>) | undefined;
+  /** On such a phone: keeps a photo and sends it, now or when there is a signal (D-416). Null as for a change. */
+  readonly photo?: ((made: NewPhonePhoto) => Promise<ThroughPhone | null>) | undefined;
   /** On such a phone: how its own list stands (`usePhoneStanding`). */
   readonly held?: Pick<KeptDay, "standing" | "seen" | "unsent"> | undefined;
   request<T>(path: string, options: RequestOptions<T>): Promise<T>;
@@ -328,17 +332,16 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
   }
 
-  async function upload<T>(
-    path: string,
-    { body, contentType, schema, signal, accessToken, onProgress }: UploadOptions<T>,
-  ): Promise<T> {
+  async function upload<T>(path: string, sent: UploadOptions<T>): Promise<T> {
+    const { body, contentType, schema, signal, accessToken, onProgress, patienceMs } = sent;
     const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
       const { onAnswered } = options;
-      const sent = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
-      return settle(await sendWithProgress(sent), schema);
+      const upload = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
+      return settle(await sendWithProgress(upload), schema);
     }
-    return run(path, { method: "POST", headers, body, ...(signal ? { signal } : {}) }, schema);
+    const init = { method: "POST", headers, body, ...(signal ? { signal } : {}), patienceMs };
+    return run(path, init, schema);
   }
 
   async function request<T>(

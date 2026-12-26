@@ -32,9 +32,10 @@ import {
   type DayKnown,
 } from "./day-known";
 import { listFrom } from "./day-lists";
-import { ownList, waitingOf } from "./day-own-list";
+import { ownList } from "./day-own-list";
 import { keptAt } from "./day-reads";
 import { DayVault, type DayTables } from "./day-vault";
+import { waitingOf } from "./day-waiting";
 
 const ME = "/me";
 const KNOWN = "known";
@@ -56,7 +57,7 @@ export interface DayKeeperOptions {
 
 /**
  * What the phone keeps of its owner's weddings for when there is no signal, in an encrypted file: the answers AMPM gave to
- * them (D-412), and what they changed that AMPM hasn't decided yet (D-413). Nothing is kept for a client, for a wedding
+ * them (D-412), what they changed that AMPM hasn't decided yet (D-413) and the photos it hasn't got (D-416). Nothing is kept for a client, for a wedding
  * AMPM doesn't name, or for longer than AMPM says; nothing is shown to anybody but whose it is.
  *
  *   const keeper = new DayKeeper({ file: DAY_FILE, random: () => uuid.v4() });
@@ -75,6 +76,7 @@ export class DayKeeper implements KeptDay {
   readonly put: KeptDay["put"];
   readonly waiting: KeptDay["waiting"];
   readonly decided: KeptDay["decided"];
+  readonly photos: KeptDay["photos"];
   readonly standing: KeptDay["standing"];
   readonly seen: KeptDay["seen"];
 
@@ -86,7 +88,7 @@ export class DayKeeper implements KeptDay {
       tell: () => this.tell({ kind: "changes" }),
     });
     ({ put: this.put, waiting: this.waiting, decided: this.decided } = list);
-    ({ standing: this.standing, seen: this.seen } = list);
+    ({ photos: this.photos, standing: this.standing, seen: this.seen } = list);
   }
 
   readonly open = async (path: string): Promise<KeptRead | null> => {
@@ -130,7 +132,10 @@ export class DayKeeper implements KeptDay {
 
   /** Asked before a sign-out, which may come after AMPM has ended the session: nobody has to be known for it. */
   readonly unsent = async (): Promise<number | null> => {
-    const count = async () => (await this.opened(false))?.changes.unsent() ?? 0;
+    const count = async () => {
+      const tables = await this.opened(false);
+      return tables ? (await tables.changes.unsent()) + (await tables.photos.unsent()) : 0;
+    };
     return (await this.vault.next(this.vault.turn, count)) ?? null;
   };
 
@@ -196,7 +201,7 @@ export class DayKeeper implements KeptDay {
   private async shut(): Promise<void> {
     const tables = await this.opened(false);
     const wasOpen = this.known !== null;
-    if (tables && (await tables.changes.hasAny())) {
+    if (tables && ((await tables.changes.hasAny()) || (await tables.photos.hasAny()))) {
       this.whole.clear();
       this.known = null;
       await tables.answers.clear();
@@ -260,6 +265,7 @@ export class DayKeeper implements KeptDay {
     const tables = await this.opened(isKept);
     // Whoever had this phone before is somebody else, and what they left waiting isn't this person's.
     await tables?.changes.keepOnlyOf(userId);
+    await tables?.photos.keepOnlyOf(userId);
     if (!isKept) return this.shut();
     if (tables === null) return;
     const isMine = this.known?.ownerId === userId;
