@@ -128,6 +128,12 @@ export class DayKeeper implements KeptDay {
       if (standingOf(known, this.now()) === "over") await this.shut();
     });
 
+  /** Asked before a sign-out, which may come after AMPM has ended the session: nobody has to be known for it. */
+  readonly unsent = async (): Promise<number | null> => {
+    const count = async () => (await this.opened(false))?.changes.unsent() ?? 0;
+    return (await this.vault.next(this.vault.turn, count)) ?? null;
+  };
+
   /**
    * Lets go of the answers: nobody is signed in any more, or somebody has just signed in. What waits to be sent stays for
    * whoever made it, and nobody else is shown it. Answers whether they are gone.

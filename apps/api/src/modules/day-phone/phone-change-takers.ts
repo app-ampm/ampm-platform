@@ -81,7 +81,7 @@ export class PhoneChangeTakers {
     change: PhoneChangeOf<Kind> & { readonly kind: Kind },
     writeDown: WriteDown,
   ): Promise<void> {
-    await this.assertSwitchedOn(change.kind);
+    if (!(await this.isSwitchedOn(change.kind))) throw errors.notFound();
     const access = this.accessTo(principal, change.kind, change.projectId);
     const taker: Taker<Kind> = this.takers[change.kind];
     await taker({ principal, access }, change, { happenedAt: change.happenedAt, writeDown });
@@ -128,9 +128,8 @@ export class PhoneChangeTakers {
   };
 
   /** Guests have a switch of their own, and their arrivals go with it. */
-  private async assertSwitchedOn(kind: PhoneChangeKind): Promise<void> {
-    if (kind !== "arrival_mark") return;
-    if (!isGuestListOn(await this.config.getFresh("feature.flags"))) throw errors.notFound();
+  async isSwitchedOn(kind: PhoneChangeKind): Promise<boolean> {
+    return kind !== "arrival_mark" || isGuestListOn(await this.config.getFresh("feature.flags"));
   }
 
   private accessTo(principal: Principal, kind: PhoneChangeKind, projectId: string): Access {

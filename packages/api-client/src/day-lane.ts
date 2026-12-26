@@ -5,7 +5,7 @@ import type { ApiClient, ThroughPhone } from "./client";
 import { showChange } from "./day-places";
 import { createSender, type Listeners } from "./day-sender";
 import type { KeptDay } from "./kept-answers";
-import { KEPT_PATIENCE_MS } from "./patience";
+import { KEPT_PATIENCE_MS, within } from "./patience";
 
 const NOT_TAKEN = "That wasn’t taken. Look at it again";
 /** What waits is tried again this often while AMPM can be reached. */
@@ -27,19 +27,6 @@ interface LaneOptions {
   readonly client: ApiClient;
   readonly day: KeptDay;
   readonly queries: QueryClient;
-}
-
-/** Whichever is first: an answer, or null once `ms` have passed. */
-async function within<Answer>(ms: number, asked: Promise<Answer>): Promise<Answer | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const over = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), ms);
-  });
-  try {
-    return await Promise.race([asked, over]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /**

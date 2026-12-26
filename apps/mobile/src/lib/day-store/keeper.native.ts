@@ -2,6 +2,7 @@ import { uuid } from "expo";
 
 import { phoneOf, type ConnectPhone } from "@ampm/api-client";
 
+import { isAttended } from "@/lib/attended";
 import { errorReporter } from "@/lib/error-reporter";
 
 import { DAY_FILE } from "./day-file.native";
@@ -17,4 +18,4 @@ const keeper = new DayKeeper({
 export const DAY_KEEPER: DayKeeper | null = keeper;
 
 /** What makes the app's client a phone's: it reads what is kept, and changes what it keeps without a signal. */
-export const DAY_PHONE: ConnectPhone | null = phoneOf(keeper);
+export const DAY_PHONE: ConnectPhone | null = phoneOf(keeper, isAttended);

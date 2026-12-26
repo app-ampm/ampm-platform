@@ -193,7 +193,10 @@ describe("SessionService", () => {
     expect(row?.userId).toBe("user-1");
     expect(row?.idleTimeoutMinutes).toBe(12 * 60);
     expect(row?.lastSeenAt).toEqual(T0);
-    expect(audit.records).toEqual([{ action: "create", entityType: "session", entityId: row?.id }]);
+    const after = { expiresAt: row?.expiresAt.toISOString() };
+    expect(audit.records).toEqual([
+      { action: "create", entityType: "session", entityId: row?.id, after },
+    ]);
   });
 
   it("reuses the session on a later request and advances last-seen without a new audit", async () => {
@@ -278,6 +281,19 @@ describe("SessionService", () => {
     await service.touch(identity("tok-d"), demo, T0);
     expect(repository.byToken.get("tok-c")?.idleTimeoutMinutes).toBe(30 * 24 * 60);
     expect(repository.byToken.get("tok-d")?.idleTimeoutMinutes).toBe(30 * 24 * 60);
+  });
+
+  it("ends one that only the app itself uses, while nobody does (D-415)", async () => {
+    const { service, repository } = makeService();
+    const itself = { isAttended: false };
+    const at = (hour: number) => new Date(T0.getTime() + hour * 60 * 60_000);
+    await service.check(identity("tok-1"), staff, T0, itself);
+    await service.check(identity("tok-1"), staff, at(5), itself);
+    expect(repository.byToken.get("tok-1")?.lastSeenAt).toEqual(T0);
+    await service.check(identity("tok-1"), staff, at(6), { isAttended: true });
+    expect(repository.byToken.get("tok-1")?.lastSeenAt).toEqual(at(6));
+    const tooLate = service.check(identity("tok-1"), staff, at(19), itself);
+    await expect(tooLate).rejects.toMatchObject({ code: "unauthenticated" });
   });
 
   it("opens no session for the system principal", async () => {

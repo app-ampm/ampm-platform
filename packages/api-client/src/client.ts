@@ -5,6 +5,7 @@ import {
   errors,
   isApiFailure,
   MAX_RETRY_AFTER_SECONDS,
+  UNATTENDED_HEADER,
   type ApiEnvelope,
   type ErrorCode,
   type NewPhoneChange,
@@ -32,6 +33,13 @@ export interface ApiClientOptions {
    *   createApiClient({ baseUrl, onAnswered: watch.heard })
    */
   readonly onAnswered?: ((isAnswered: boolean) => void) | undefined;
+  /**
+   * On a phone: whether somebody is using the app. What it asks while nobody is says so (`x-ampm-unattended`), and
+   * doesn't keep the sign-in from ending when it isn't used (D-415).
+   *
+   *   createApiClient({ baseUrl, isAttended: () => Date.now() - lastTouch < QUARTER_HOUR })
+   */
+  readonly isAttended?: (() => boolean) | undefined;
 }
 
 /** The app's device id store: what it holds now, and keeping a new one. */
@@ -126,7 +134,7 @@ export interface ApiClient {
    */
   readonly change?: ((made: NewPhoneChange) => Promise<ThroughPhone | null>) | undefined;
   /** On such a phone: how its own list stands (`usePhoneStanding`). */
-  readonly held?: Pick<KeptDay, "standing" | "seen"> | undefined;
+  readonly held?: Pick<KeptDay, "standing" | "seen" | "unsent"> | undefined;
   request<T>(path: string, options: RequestOptions<T>): Promise<T>;
   get<T>(path: string, schema: ZodType<T>, signal?: AbortSignal): Promise<T>;
   /**
@@ -285,6 +293,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const headers: Record<string, string> = { accept: "application/json", ...extra };
     const device = options.deviceIds ? await options.deviceIds.read() : null;
     if (device) headers[DEVICE_ID_HEADER] = device;
+    if (options.isAttended?.() === false) headers[UNATTENDED_HEADER] = "1";
     if (anonymous) return headers;
     const token = accessToken ?? (options.getAccessToken ? await options.getAccessToken() : null);
     if (token) headers["authorization"] = `Bearer ${token}`;

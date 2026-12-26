@@ -23,7 +23,7 @@ export const dayKnown = z.object({
   weddings: z.array(keptWedding),
   closesAfterHours: z.number().positive(),
   /** When their sign-in ends; null until AMPM has said. */
-  signInEndsAt: isoDateTime.nullable(),
+  signInEndsAt: isoDateTime.nullable().default(null),
   /** When AMPM last answered, and the latest the phone's clock has stood at. */
   heardAt: z.number(),
   latestAt: z.number(),

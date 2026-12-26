@@ -44,7 +44,24 @@ export class SessionService {
       expiresAt: identity.expiresAt,
     });
     if (!created) return this.useExisting(session, principal, now);
-    await this.audit.record({ action: "create", entityType: "session", entityId: session.id });
+    const after = { expiresAt: session.expiresAt.toISOString() };
+    await this.audit.record({
+      ...{ action: "create", entityType: "session", entityId: session.id, after },
+    });
+  }
+
+  /**
+   * The check of one request: a dead session throws. What an app asks by itself while nobody is using it keeps no session
+   * alive (D-415); it opens one all the same, where the token has none yet.
+   */
+  async check(
+    identity: VerifiedIdentity,
+    principal: Principal,
+    now: Date,
+    { isAttended }: { readonly isAttended: boolean },
+  ): Promise<void> {
+    if (!isAttended && (await this.isLive(identity, principal, now))) return;
+    await this.touch(identity, principal, now);
   }
 
   /**

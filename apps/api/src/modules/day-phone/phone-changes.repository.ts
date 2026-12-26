@@ -40,19 +40,20 @@ export class PhoneChangesRepository {
     return count > 0;
   }
 
-  /** What wasn't taken of a wedding's and nobody has looked at yet, the newest first. */
-  notLookedAt(projectId: string): Promise<StoredRow[]> {
+  /** What of these kinds wasn't taken of a wedding's and nobody has looked at yet, the newest first. */
+  notLookedAt(projectId: string, kinds: readonly PhoneChangeKind[]): Promise<StoredRow[]> {
     return this.prisma.phoneChange.findMany({
-      where: { projectId, outcome: { not: "applied" }, lookedAt: null },
+      where: { projectId, kind: { in: [...kinds] }, outcome: { not: "applied" }, lookedAt: null },
       orderBy: [{ happenedAt: "desc" }, { id: "desc" }],
       take: AT_ONCE,
       select: NOT_TAKEN,
     });
   }
 
-  /** Whether one is a wedding's, and wasn't taken. */
-  async isOf(projectId: string, id: string): Promise<boolean> {
-    const where = { id, projectId, outcome: { not: "applied" } } as const;
+  /** Whether one is a wedding's, of these kinds, and wasn't taken. */
+  async isOf(projectId: string, id: string, kinds: readonly PhoneChangeKind[]): Promise<boolean> {
+    const kind = { in: [...kinds] };
+    const where = { id, projectId, kind, outcome: { not: "applied" } } as const;
     return (await this.prisma.phoneChange.count({ where })) > 0;
   }
 

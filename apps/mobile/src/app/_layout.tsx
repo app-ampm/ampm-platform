@@ -15,6 +15,7 @@ import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
 import { useAppFonts } from "@/lib/app-fonts";
+import { noteTouch } from "@/lib/attended";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DAY_PHONE } from "@/lib/day-store/keeper";
@@ -81,7 +82,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <OfflineFrame>
           <PageToasts>
-            <View className="flex-1">
+            <View className="flex-1" onTouchStart={noteTouch}>
               <FirstPageAhead />
               <DemoBanner />
               <Pages />

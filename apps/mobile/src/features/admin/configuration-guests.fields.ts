@@ -105,7 +105,7 @@ export const PHONE_DAYS: readonly ConfigEditField[] = [
     kind: "int",
     min: 12,
     max: 72,
-    help: "While they use it: after 12 hours without, they sign in again. In a browser it is always 12.",
+    help: "While they use it: after 12 hours without, they sign in again. In a browser it is always 12. A change counts from the next sign-in on.",
   },
 ];
 

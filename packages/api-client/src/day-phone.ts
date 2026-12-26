@@ -5,6 +5,10 @@ import { createDayLane } from "./day-lane";
 import { withKeptAnswers, type KeptDay } from "./kept-answers";
 import { createKeptRefresh } from "./kept-refresh";
 import { STANDING_QUERY_KEY } from "./hooks/use-phone-standing";
+import { within } from "./patience";
+
+/** A phone whose file doesn't answer by then is asked for no more: nobody waits for it to sign out. */
+const FILE_PATIENCE_MS = 1_500;
 
 /** The client of a phone that keeps its owner's weddings, and what goes on beside its pages. */
 export interface PhoneClient {
@@ -24,20 +28,20 @@ export type ConnectPhone = (options: PhoneOptions) => PhoneClient;
 
 /**
  * A client that reads what the phone keeps when AMPM can't be reached (D-412), and makes the changes of a wedding's day
- * through the phone's own list (D-413).
+ * through the phone's own list (D-413). `isAttended` says whether somebody is using the app.
  *
- *   export const DAY_PHONE = phoneOf(DAY_KEEPER);
+ *   export const DAY_PHONE = phoneOf(DAY_KEEPER, isAttended);
  *   <ApiProvider phone={DAY_PHONE}>
  */
 export const phoneOf =
-  (day: KeptDay): ConnectPhone =>
+  (day: KeptDay, isAttended?: ApiClientOptions["isAttended"]): ConnectPhone =>
   ({ asked, queries }) => {
     const { onOld, onReached } = createKeptRefresh(() => void queries.invalidateQueries());
     const onAnswered = (isAnswered: boolean): void => {
       asked.onAnswered?.(isAnswered);
       if (isAnswered) onReached();
     };
-    const direct = createApiClient({ ...asked, onAnswered });
+    const direct = createApiClient({ ...asked, onAnswered, isAttended });
     const reads = withKeptAnswers(direct, day, { onOld, onSignedOut: day.signedOut });
     const lane = createDayLane({ client: reads, day, queries });
     const start = (): (() => void) => {
@@ -57,5 +61,7 @@ export const phoneOf =
         unhear();
       };
     };
-    return { client: { ...reads, change: lane.make, held: day }, start };
+    const { standing, seen } = day;
+    const held = { standing, seen, unsent: () => within(FILE_PATIENCE_MS, day.unsent()) };
+    return { client: { ...reads, change: lane.make, held }, start };
   };

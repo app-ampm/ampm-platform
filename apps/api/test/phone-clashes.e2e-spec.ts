@@ -79,6 +79,32 @@ describe("updates from phones that weren't taken (e2e)", () => {
     expect((await auditsOf(suite, mine.id)).map(({ action }) => action)).toEqual(["update"]);
   });
 
+  it("say nothing of guests while guests are switched off", async () => {
+    const { day, at } = phone;
+    const { prisma, userId } = day.suite;
+    const [id, happenedAt] = [randomUUID(), new Date()];
+    const body = { isHere: true };
+    const request = { id, kind: "arrival_mark", projectId: at.projectId, recordId: id, body };
+    await prisma.phoneChange.create({
+      data: {
+        ...{ id, projectId: at.projectId, userId: await userId(PM), kind: "arrival_mark" },
+        ...{ recordId: id, happenedAt, outcome: "refused", message: "It is gone" },
+        request: { ...request, happenedAt: happenedAt.toISOString(), seen: false },
+      },
+    });
+    const has = async () => (await list()).some((each) => each.id === id);
+    expect(await has()).toBe(true);
+    const flags = (guests: boolean) =>
+      day.suite.call("local:admin", "put", "/admin/configurations/feature.flags", {
+        value: { weddings: true, guests, wedding_day: true },
+      });
+    expect((await flags(false)).status).toBe(200);
+    expect(await has()).toBe(false);
+    expect((await look(PM, id)).status).toBe(404);
+    await flags(true);
+    expect((await look(PM, id)).status).toBe(200);
+  });
+
   it("are for whoever runs the wedding, and of that wedding alone", async () => {
     const { day, at, hospitality, does } = phone;
     const mine = await clash("Dhol at the gate");

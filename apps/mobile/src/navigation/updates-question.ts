@@ -1,7 +1,7 @@
 /** Asked before a sign-out that would take updates with it which only this phone has (D-415). */
 export interface UpdatesQuestion {
-  /** How many of them wait. */
-  readonly count: number;
+  /** How many of them wait; null when the phone can't say. */
+  readonly count: number | null;
   /** Whether the page in front has something on it that isn't saved, which goes as well. */
   readonly hasPage: boolean;
   readonly leave: () => void;

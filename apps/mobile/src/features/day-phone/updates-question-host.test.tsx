@@ -16,27 +16,20 @@ const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }) }));
 
 const SIGNED_IN = "signed-in";
-const heardAt = "2027-02-13T08:35:00.000Z";
-const waiting = (count: number) =>
-  Array.from({ length: count }, (_, n) => ({
-    ...{ id: String(n), change: null, name: "Fire permit", wedding: null },
-  }));
-const keeperWith = (standing: KeptDay["standing"]): KeptDay => ({
+/** A phone on which nobody is known to be signed in any more: how many updates it has is all it can say. */
+const keeperWith = (unsent: KeptDay["unsent"]): KeptDay => ({
   ...{ open: async () => null, put: async () => null, waiting: async () => null },
-  ...{ decided: async () => undefined, seen: async () => undefined, standing },
-  ...{ signedOut: () => undefined, subscribe: () => () => undefined },
+  ...{ decided: async () => undefined, seen: async () => undefined, unsent },
+  ...{ signedOut: () => undefined, subscribe: () => () => undefined, standing: async () => null },
 });
-const open = async (count: number) => {
-  const standing = async () => ({
-    ...{ heardAt, signInEndsAt: null, waiting: waiting(count), notTaken: [] },
-  });
+const open = async (count: number | null) => {
   await renderWithApi(
     <>
       <SignOutButton />
       <UpdatesQuestionHost />
     </>,
     offlineFetch,
-    { kept: keeperWith(standing) },
+    { kept: keeperWith(async () => count) },
   );
   await fireEvent.press(screen.getByText("Sign out"));
 };
@@ -75,6 +68,23 @@ it("signs out at once where nothing waits", async () => {
   await open(0);
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/sign-in"));
   expect(getAccessToken()).toBeNull();
+});
+
+it("asks as well where the phone can't say what it has", async () => {
+  await open(null);
+  expect(await screen.findByText("Something may not have reached AMPM")).toBeOnTheScreen();
+  expect(getAccessToken()).toBe(SIGNED_IN);
+});
+
+it("leaves alone whoever signed in while the phone was asked", async () => {
+  let answer = (_count: number): void => undefined;
+  const asked = new Promise<number>((resolve) => (answer = resolve));
+  await renderWithApi(<SignOutButton />, offlineFetch, { kept: keeperWith(() => asked) });
+  await fireEvent.press(screen.getByText("Sign out"));
+  setAccessToken("somebody-else");
+  await act(async () => answer(0));
+  expect(getAccessToken()).toBe("somebody-else");
+  expect(mockReplace).not.toHaveBeenCalled();
 });
 
 it("asks once, also of a page with something unsaved on it", async () => {

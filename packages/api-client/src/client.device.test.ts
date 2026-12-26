@@ -57,3 +57,18 @@ describe("the device id (D-232)", () => {
     expect(seen[0]?.has("x-ampm-device")).toBe(false);
   });
 });
+
+describe("whether somebody is using the app (D-415)", () => {
+  it("is said of what a phone asks by itself, and of nothing else", async () => {
+    const seen: Headers[] = [];
+    let isAttended = true;
+    const options = { baseUrl: "https://api.test", fetch: fetchAnswering({}, seen) };
+    const api = createApiClient({ ...options, isAttended: () => isAttended });
+    await api.get("/me", schema);
+    isAttended = false;
+    await api.get("/me", schema);
+    await createApiClient(options).get("/me", schema);
+    const said = seen.map((headers) => headers.get("x-ampm-unattended"));
+    expect(said).toEqual([null, "1", null]);
+  });
+});

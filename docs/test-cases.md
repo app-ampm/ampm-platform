@@ -1146,7 +1146,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-17.5 Session timeouts and revocation
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Idle a staff session 12 hours and a client session 30 days by clock; change a user's roles; disable a user.
-- **Expected.** Expired sessions require sign-in; role change and disable end sessions at the next request.
+- **Expected.** Expired sessions require sign-in, also on a tablet that was only left open (D-415); role change and disable end sessions at the next request.
 - **References.** Architecture §6 sessions.
 
 #### AC-17.6 Password storage

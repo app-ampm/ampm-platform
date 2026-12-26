@@ -42,7 +42,7 @@ function keeperOf(first: PhoneStanding | null) {
       signedOut: () => undefined,
       subscribe: () => () => undefined,
     },
-    ...{ standing: async () => now, seen },
+    ...{ standing: async () => now, seen, unsent: async () => now?.waiting.length ?? 0 },
   };
   return { kept, seen };
 }

@@ -49,16 +49,17 @@ export function useSignOut(): () => void {
     // Best effort: a session nobody can use any more also ends by itself (D-142).
     void mutateAsync({ accessToken }).catch(() => undefined);
   });
-  const askFirst = (count: number): void => {
-    const isAsked = count > 0 && askAboutUpdates({ count, hasPage: isPageHeld(), leave });
+  const askFirst = (count: number | null): void => {
+    const isAsked = count !== 0 && askAboutUpdates({ count, hasPage: isPageHeld(), leave });
     if (!isAsked) unlessHeld(leave);
   };
   return () => {
     if (held === undefined) return unlessHeld(leave);
-    void held.standing().then(
-      (standing) => askFirst(standing?.waiting.length ?? 0),
-      () => askFirst(0),
-    );
+    const pressedBy = getAccessToken();
+    void held.unsent().then((count) => {
+      // Somebody else may have signed in while the phone's file was asked.
+      if (getAccessToken() === pressedBy) askFirst(count);
+    });
   };
 }
 

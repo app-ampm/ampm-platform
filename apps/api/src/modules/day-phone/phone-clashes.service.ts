@@ -3,6 +3,7 @@ import {
   errors,
   phoneChange,
   phoneChangeKind,
+  type PhoneChangeKind,
   type PhoneClash,
   type WeddingPhoneClashes,
 } from "@ampm/core";
@@ -44,11 +45,11 @@ export class PhoneClashes {
     projectId: string,
   ): Promise<WeddingPhoneClashes> {
     await this.records.require(principal, access, projectId);
-    const rows = await this.changes.notLookedAt(projectId);
-    const mine = rows.flatMap((row) => {
-      const kind = phoneChangeKind.safeParse(row.kind).data;
-      return kind && this.mayRead(principal, projectId, kind) ? [{ ...row, kind }] : [];
-    });
+    const rows = await this.changes.notLookedAt(
+      projectId,
+      await this.kindsOf(principal, projectId),
+    );
+    const mine = rows.map((row) => ({ ...row, kind: phoneChangeKind.parse(row.kind) }));
     const titles = await this.titles.of(projectId, mine);
     return { clashes: mine.map((row) => toClash(row, titles.get(row.recordId) ?? null)) };
   }
@@ -73,12 +74,22 @@ export class PhoneClashes {
           tx,
         );
       });
-    } else if (!(await this.changes.isOf(projectId, changeId))) throw errors.notFound();
+      return this.list(principal, access, projectId);
+    }
+    const kinds = await this.kindsOf(principal, projectId);
+    if (!(await this.changes.isOf(projectId, changeId, kinds))) throw errors.notFound();
     return this.list(principal, access, projectId);
   }
 
+  /** What they may be told of: nothing of guests while guests are switched off. */
+  private async kindsOf(principal: Principal, projectId: string): Promise<PhoneChangeKind[]> {
+    const theirs = phoneChangeKind.options.filter((k) => this.mayRead(principal, projectId, k));
+    const on = await Promise.all(theirs.map((kind) => this.takers.isSwitchedOn(kind)));
+    return theirs.filter((_, index) => on[index]);
+  }
+
   /** A role that runs weddings and reads no incidents, say, isn't told of them here either. */
-  private mayRead(principal: Principal, projectId: string, kind: NotTakenRow["kind"]): boolean {
+  private mayRead(principal: Principal, projectId: string, kind: PhoneChangeKind): boolean {
     const key = readKeyFor(this.takers.requirementOf(kind).key);
     return key !== null && can(toPolicyPrincipal(principal), key, { projectId });
   }

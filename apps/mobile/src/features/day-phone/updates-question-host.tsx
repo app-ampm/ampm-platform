@@ -6,17 +6,25 @@ import { ConfirmSheet } from "@ampm/ui";
 import { useLast } from "@/features/weddings/use-last";
 import { updatesQuestion, type UpdatesQuestion } from "@/navigation/updates-question";
 
-const titleOf = (count: number): string =>
-  count === 1 ? "One update hasn’t reached AMPM" : `${count} updates haven’t reached AMPM`;
+function titleOf(count: UpdatesQuestion["count"]): string {
+  if (count === null) return "Something may not have reached AMPM";
+  return count === 1 ? "One update hasn’t reached AMPM" : `${count} updates haven’t reached AMPM`;
+}
 
-function whatIsLost({ count, hasPage }: UpdatesQuestion, isOnline: boolean): string {
+function updatesLost(count: UpdatesQuestion["count"], isOnline: boolean): string {
+  if (count === null)
+    return "What AMPM hasn’t got yet is only on this phone, and signing out loses it.";
   const [are, them, theyAre] =
     count === 1 ? ["It is", "it", "it is"] : ["They are", "them", "they are"];
+  const wait = isOnline
+    ? `Stay signed in for a moment and ${theyAre} sent.`
+    : `Stay signed in and ${theyAre} sent as soon as there is a signal.`;
+  return `${are} only on this phone, and signing out loses ${them}. ${wait}`;
+}
+
+function whatIsLost({ count, hasPage }: UpdatesQuestion, isOnline: boolean): string {
   return [
-    `${are} only on this phone, and signing out loses ${them}.`,
-    isOnline
-      ? `Stay signed in for a moment and ${theyAre} sent.`
-      : `Stay signed in and ${theyAre} sent as soon as there is a signal.`,
+    updatesLost(count, isOnline),
     hasPage ? "What isn’t saved on the page you have open is lost too." : null,
   ]
     .filter(Boolean)

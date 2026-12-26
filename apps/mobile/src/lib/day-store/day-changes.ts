@@ -72,6 +72,12 @@ export class DayChanges {
     return this.db.run(sql, [JSON.stringify(projectIds)]);
   }
 
+  /** How many wait to be sent, whoever made them. */
+  async unsent(): Promise<number> {
+    const rows = await this.db.all("SELECT count(*) AS n FROM changes WHERE message IS NULL");
+    return z.array(z.object({ n: z.number() })).parse(rows)[0]?.n ?? 0;
+  }
+
   /** Whether anything is left that somebody has still to hear of. */
   async hasAny(): Promise<boolean> {
     return (await this.db.all("SELECT 1 FROM changes LIMIT 1")).length > 0;

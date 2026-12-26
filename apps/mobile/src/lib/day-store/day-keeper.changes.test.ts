@@ -80,6 +80,22 @@ describe("a change made on the phone", () => {
     expect(await keeper.put(report("Too late"))).toBeNull();
   });
 
+  it("is still counted once AMPM has ended the session, or was heard of too long ago", async () => {
+    await keeper.put(report("One"));
+    const second = await keeper.put(report("Two"));
+    const refusal = { outcome: "refused", message: "It is gone", isTold: false } as const;
+    await keeper.decided([{ id: second?.change.id ?? "", ...refusal }]);
+    expect(await keeper.unsent()).toBe(1);
+    await keeper.signedOut();
+    expect(await keeper.standing()).toBeNull();
+    expect(await keeper.unsent()).toBe(1);
+    at += 73 * 60 * 60_000;
+    reopen();
+    expect(await keeper.unsent()).toBe(1);
+    await keeper.forget();
+    expect(await keeper.unsent()).toBe(0);
+  });
+
   it("waits in the order it was made, and stays with AMPM's words when nobody was there to hear them", async () => {
     const tell = jest.fn();
     keeper.subscribe(tell);

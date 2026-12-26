@@ -23,6 +23,7 @@ const tell = () => listeners.forEach((each) => each({ kind: "changes" }));
 const day: KeptDay = {
   open: async () => null,
   standing: async () => null,
+  unsent: async () => 0,
   seen: async () => undefined,
   signedOut: () => undefined,
   put: async (made) => {

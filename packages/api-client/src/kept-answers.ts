@@ -84,6 +84,11 @@ export interface KeptDay extends KeptAnswers {
   readonly decided: (answers: readonly DecidedChange[]) => Promise<unknown>;
   /** How the list stands; null while it is nobody's. */
   readonly standing: () => Promise<PhoneStanding | null>;
+  /**
+   * How many changes only this phone has, also while nobody is known to be signed in: a session that ended leaves them.
+   * Null when the phone can't say.
+   */
+  readonly unsent: () => Promise<number | null>;
   /** Whoever made these has read that they weren't taken. */
   readonly seen: (ids: readonly string[]) => Promise<unknown>;
   /** AMPM says that nobody is signed in any more. */
