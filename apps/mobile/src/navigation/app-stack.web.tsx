@@ -9,6 +9,7 @@ import { KeptScreen } from "./kept-screen";
 import { navigationTheme } from "./navigation-theme";
 import { useGroundAt } from "./page-ground";
 import { PageHold } from "./page-hold";
+import { PageSheets } from "./page-sheets";
 import { PagesFrame } from "./pages-frame";
 import { ScreenCrash } from "./screen-crash";
 import { hasTeamLook } from "./team-look";
@@ -36,7 +37,8 @@ function useBrowserParts(ground: Ground): void {
  * classes only, after hydration. A screen that throws while drawing shows `ScreenCrash` in its place,
  * as on native (D-160). Every press of the menu is a step of the browser's history here
  * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn, and
- * `PageHold` keeps a page in place while a form over it has changes in it. The browser's tab takes each
+ * `PageHold` keeps a page in place while a form over it has changes in it. A page's sheets go with it when
+ * another comes in front (`PageSheets`). The browser's tab takes each
  * page's name. The pages of the open place, where the team's new menu has them in a row, lie over the whole
  * stack (`PagesFrame`).
  */
@@ -54,7 +56,9 @@ export function AppStack() {
             screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
             screenLayout={({ route, children }) => (
               <KeptScreen routeKey={route.key}>
-                <PageHoldContext value={PageHold}>{children}</PageHoldContext>
+                <PageHoldContext value={PageHold}>
+                  <PageSheets routeKey={route.key}>{children}</PageSheets>
+                </PageHoldContext>
               </KeptScreen>
             )}
             unstable_screenErrorBoundary={ScreenCrash}

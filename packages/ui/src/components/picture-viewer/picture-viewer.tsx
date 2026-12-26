@@ -7,6 +7,7 @@ import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { Button } from "../button";
 import { Image, type ImageProps } from "../image";
 import { dialogName } from "../sheet/dialog-name";
+import { useSheetPage } from "../sheet/sheet-page";
 import { Text } from "../text";
 import { ToastLayer } from "../toast";
 
@@ -94,23 +95,25 @@ function Window(props: PictureViewerProps) {
 
 /**
  * One picture over the whole window, to look at it closely (App-Approve's round button): whole at first, then larger and
- * moved about by scrolling. Escape and a phone's Back close it.
+ * moved about by scrolling. Escape, a phone's Back and another page that comes in front close it.
  *
  *   <PictureViewer open={isOpen} onClose={close} source={{ uri }} alt="The sangeet stage" />
  */
 export function PictureViewer(props: PictureViewerProps) {
   const { open, onClose, alt, testID } = props;
   const reducedMotion = useReducedMotion();
+  const { isShown, onDismiss } = useSheetPage({ open, onCovered: onClose });
   return (
     <Modal
-      visible={open}
+      visible={isShown}
       animationType={reducedMotion ? "none" : "fade"}
       onRequestClose={onClose}
+      onDismiss={onDismiss}
       {...dialogName(alt)}
       statusBarTranslucent
       testID={testID}
     >
-      <Window {...props} />
+      <Window {...props} open={isShown} />
     </Modal>
   );
 }
