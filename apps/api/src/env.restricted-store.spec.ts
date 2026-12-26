@@ -7,7 +7,7 @@ const key = (fill: number) => Buffer.alloc(32, fill).toString("base64");
 const base = {
   DATABASE_URL: "postgres://localhost:5432/ampm",
   IDENTITY_PROVIDER: "local",
-  IDENTITY_LOCAL_SECRET: "a-development-secret-that-is-32chars",
+  IDENTITY_LOCAL_SECRET: "x".repeat(32),
   STORAGE_LOCAL_DIR: "/data/storage",
 };
 const store = { RESTRICTED_STORE_DIR: "/restricted", RESTRICTED_STORE_KEY: key(3) };
