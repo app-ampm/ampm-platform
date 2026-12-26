@@ -991,8 +991,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-13.4 Production item status feeds the checklist
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Steps.** Link a production item to a readiness item; set the production item `tested`.
-- **Expected.** The checklist item becomes `done` with the production item as evidence.
-- **References.** TW-64, TW-74.
+- **Expected.** The checklist item becomes `done` with the production item as evidence, once everything linked to it is tested; it opens again when one of them no longer is, and a check marked by hand never does.
+- **References.** TW-64, TW-74; D-405. Automated in `apps/api/test/production.e2e-spec.ts`; that no answer carries an artist's fee is there too.
 
 #### AC-13.5 Readiness board works offline
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).

@@ -21,6 +21,8 @@ export interface WeddingDaySuite extends GuestsSuite {
   startChecks(projectId: string): Promise<FunctionChecks[]>;
   /** The checks of the wedding's first function. */
   checks(projectId: string): Promise<ReadinessCheck[]>;
+  /** A vendor the wedding's family has chosen, unless told where else it stands; its option's id. */
+  vendorOn(projectId: string, name: string, status?: "option" | "selected"): Promise<string>;
   /** Marks every one of them done. */
   finishChecks(projectId: string): Promise<void>;
 }
@@ -53,6 +55,27 @@ export async function startWeddingDay(tag: string): Promise<WeddingDaySuite> {
       const projectId = await guests.guestWedding(name, ...team);
       const { id: functionId } = await guests.add(projectId, { startTime: "19:30" });
       return { projectId, functionId };
+    },
+    vendorOn: async (projectId, name, status = "selected") => {
+      const { prisma } = suite;
+      const category = await prisma.vendorCategory.findFirstOrThrow({ select: { id: true } });
+      const vendor = { name: `${tag} ${name}`, primaryCategoryId: category.id, baseCity: "Jaipur" };
+      const { id: vendorId } = await prisma.vendor.create({ data: vendor });
+      const now = new Date();
+      const presenter = await suite.userId(PM);
+      const answered =
+        status === "selected"
+          ? {
+              presentedAt: now,
+              presentedBy: presenter,
+              clientDecision: "selected" as const,
+              clientDecisionAt: now,
+              clientDecisionBy: presenter,
+            }
+          : {};
+      const data = { projectId, vendorId, categoryId: category.id, status, ...answered };
+      const scopeText = "Sound and light for the evening";
+      return (await prisma.vendorAssignment.create({ data: { ...data, scopeText } })).id;
     },
     startChecks: async (projectId) => {
       const res = await guests.on(PM, "post", projectId, "/readiness", {});

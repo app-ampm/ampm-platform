@@ -13,6 +13,7 @@ import { ClientWeddingsController } from "./client-weddings.controller.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
 import { LaterRecordsController } from "./later-records.controller.js";
 import { LaterRecords } from "./later-records.service.js";
+import { TeamReaders } from "./team-readers.service.js";
 import { WeddingAboutModule } from "./wedding-about.module.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
@@ -72,6 +73,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
   ],
   providers: [
     WeddingsFeatureGuard,
+    TeamReaders,
     WeddingProjectsService,
     WeddingProjectsRepository,
     WeddingListsRepository,
@@ -96,6 +98,6 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingVenuesRepository,
     WeddingVenuesService,
   ],
-  exports: [ClientWeddingsService, WeddingHands, WeddingRecords, WeddingAboutModule],
+  exports: [ClientWeddingsService, WeddingHands, WeddingRecords, TeamReaders, WeddingAboutModule],
 })
 export class ProjectsModule {}

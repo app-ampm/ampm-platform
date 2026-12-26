@@ -9,7 +9,6 @@ import { WeddingFunctionsRepository } from "../functions/wedding-functions.repos
 import { GuestListRepository } from "../guests/guest-list.repository.js";
 import { InvitationsRepository } from "../invitations/invitations.repository.js";
 import { MenusRepository } from "../menus/menus.repository.js";
-import { ChecksRepository } from "../readiness/checks.repository.js";
 import { RoomingRepository } from "../rooms/board/rooming.repository.js";
 import { RoomBlocksRepository } from "../rooms/room-blocks.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
@@ -17,12 +16,8 @@ import { RidesRepository } from "../travel/cars/rides.repository.js";
 import { TravelRepository } from "../travel/travel.repository.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
 import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
-
-/** One record a change touches, as a step of whoever looks after it; nobody does when `ownerId` is null. */
-export interface TouchedWork {
-  readonly ownerId: string | null;
-  readonly title: string;
-}
+import { DayWork } from "./day-work.service.js";
+import type { TouchedWork } from "./touched-work.types.js";
 
 /** What of a wedding is asked for: all of it, or what one function or one line of the budget stands on. */
 interface About {
@@ -36,7 +31,8 @@ interface About {
  * what is open of its own, and this one only which of them a kind of change reaches. New days reach everything;
  * another main hotel all but the payments, and of the functions those held at the old one; a function its own
  * tasks, its vendors, the contracts that pay for it, what is designed for it, the wedding's invitations, the guests
- * asked to it, what they are served and what has to be right before it (D-402); money the contract of its line and what the family has still to pay.
+ * asked to it, what they are served, what has to be right before it (D-402) and its stage (D-405); money the contract of
+ * its line and what the family has still to pay.
  */
 @Injectable()
 export class TouchedWorkFinder {
@@ -55,7 +51,7 @@ export class TouchedWorkFinder {
     private readonly rooming: RoomingRepository,
     private readonly travel: TravelRepository,
     private readonly rides: RidesRepository,
-    private readonly checks: ChecksRepository,
+    private readonly day: DayWork,
   ) {}
 
   async of(
@@ -86,7 +82,7 @@ export class TouchedWorkFinder {
           ...(await this.standingInvitations(projectId, tx)),
           ...(await this.invitedGuests(about, tx)),
           ...(await this.standingMenus(about, tx)),
-          ...(await this.functionChecks(about, tx)),
+          ...(await this.day.touched(projectId, about.functionId, tx)),
         ];
       }
       case "budget_line":
@@ -113,7 +109,7 @@ export class TouchedWorkFinder {
       ...(await this.standingInvitations(projectId, tx)),
       ...(await this.invitedGuests(wedding, tx)),
       ...(await this.standingMenus(wedding, tx)),
-      ...(await this.functionChecks(wedding, tx)),
+      ...(await this.day.touched(projectId, null, tx)),
       ...(await this.heldRooms(projectId, tx)),
       ...(await this.roomsGivenOut(projectId, tx)),
       ...(await this.plannedTravel(projectId, tx)),
@@ -203,18 +199,6 @@ export class TouchedWorkFinder {
   ): Promise<TouchedWork[]> {
     const rows = await this.menus.standing(projectId, functionId ?? null, tx);
     return rows.map(({ createdBy, title }) => ({ ownerId: createdBy, title: `Menu: ${title}` }));
-  }
-
-  /** A permit, a sound check or a weather plan is for one day and one place: whoever runs the wedding looks again. */
-  private async functionChecks(
-    { projectId, functionId }: About,
-    tx: Prisma.TransactionClient,
-  ): Promise<TouchedWork[]> {
-    const rows = await this.checks.standing(projectId, functionId ?? null, tx);
-    return rows.map(({ functionName, checks }) => ({
-      ownerId: null,
-      title: `Checks: ${checks} before the ${functionName}`,
-    }));
   }
 
   /** Rooms are held for days and at a hotel, so new days or another main hotel reach them all. */

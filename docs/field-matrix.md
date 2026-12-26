@@ -27,19 +27,19 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
-| H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
+| H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 4 | 42 | 13 | 7 | 0 |
+| O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **140** | **1558** | **601** | **640** | **160** |
+| **Total** | **140** | **1562** | **599** | **636** | **160** |
 
-Fields by visibility class: INTERNAL 694, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 702, CLIENT 603, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1640,40 +1640,43 @@ Created at stage: **Approvals** · Default editor: VC; PM (a); SA; HL (a) marks 
 
 ### `artist_bookings`
 
-Created at stage: **Pre-production** · Default editor: VC; PM (a); SA · Default visibility: INTERNAL · Assumptions: A-4 (Q4) for the fee
+Created at stage: **Pre-production** · Default editor: VC; PM (a); SA · Default visibility: INTERNAL · Assumptions: A-4 (Q4) for the fee, D-405
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA | INTERNAL | At creation | — |
-| `function_id` (FK) | references functions |  | VC; PM (a); SA | INTERNAL | At creation | — |
-| `artist_name` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | At creation | — |
-| `performance_type` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `slot_start` | timestamp (UTC) |  | VC; PM (a) | CLIENT | Optional | Run-of-show cue created |
-| `slot_end` | timestamp (UTC); after slot_start; within the function |  | VC; PM (a) | CLIENT | Optional | — |
-| `status` | one of the listed options | enquiry, held, confirmed, performed, cancelled | VC; PM (a); SA | INTERNAL | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
-| `technical_rider_document_id` (FK) | references documents |  | VC; PM (a); SA | INTERNAL | Optional | Production readiness item |
-| `hospitality_requirements` | text, up to 10,000 characters |  | VC; PM (a); SA | INTERNAL | Optional | — |
-| `travel_arrangements` | text, up to 10,000 characters |  | VC; PM (a); SA | INTERNAL | Optional | — |
-| `fee_internal` | numeric(14,2), 0 or more |  | VC; PM (a); SA | RESTRICTED-FINANCE | Optional | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `function_id` (FK) | references functions; of the same wedding |  | VC; PM (a); SA | INTERNAL | At creation | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family has chosen |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `performance` | string, up to 160 characters |  | VC; PM (a); SA | INTERNAL | At creation | — |
+| `artist_name` | string, up to 160 characters |  | VC; PM (a); SA | INTERNAL | When held, confirmed or performed, unless a vendor is named | — |
+| `starts_at` | timestamp (UTC); nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `ends_at` | timestamp (UTC); after starts_at |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `status` | one of the listed options | enquiry, held, confirmed, performed, cancelled | VC; PM (a); SA | INTERNAL | At creation | Per §7 |
+| `hospitality` | text, up to 10,000 characters; nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `travel` | text, up to 10,000 characters; nullable |  | VC; PM (a); SA | INTERNAL | Optional | — |
+| `fee_internal` | 0 to 100 crore rupees; routes of its own |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
 
 ### `production_items`
 
-Created at stage: **Pre-production** · Default editor: VC; HL (a); PM (a); SA · Default visibility: INTERNAL
+Created at stage: **Pre-production** · Default editor: VC; HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: D-405
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `function_id` (FK) | references functions |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `function_id` (FK) | references functions; of the same wedding |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `vendor_assignment_id` (FK) | a vendor of the same wedding the family has chosen |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
 | `category` | one of the listed options | sound, lighting, stage, led, tent, props, sfx, power, other | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `description` | text, up to 10,000 characters |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `quantity` | integer, 1 or more |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
-| `status` | one of the listed options | planned, ordered, delivered, installed, tested, struck | VC; HL (a); PM (a); SA | INTERNAL | At creation | tested feeds the readiness checklist; struck recorded at closure |
-| `owner_user_id` (FK) | references users |  | PM (a); HL (a) | INTERNAL | At creation | — |
-| `checklist_item_id` (FK) | references checklist_items; nullable, links to a readiness item |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | Links the item to a readiness check |
-| `notes` | text, up to 10,000 characters |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `description` | string, up to 160 characters |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `quantity` | integer, 1 to 9,999 |  | VC; HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | planned, ordered, delivered, installed, tested, struck | VC; HL (a); PM (a); SA | INTERNAL | At creation | Per §7; once everything linked to a check is tested, the check is done |
+| `owner_user_id` (FK) | on the wedding's team, with a role that reads production items |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `checklist_item_id` (FK) | a check of the same function |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `ready_by` | timestamp (UTC); nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `notes` | text, up to 10,000 characters; nullable |  | VC; HL (a); PM (a); SA | INTERNAL | Optional | — |
+| `version` | integer, 0 or more |  | SYS | INTERNAL | Optional | Goes up by one with each change |
 
 ---
 
@@ -2563,6 +2566,7 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 | `exception_answer` | string, up to 1,000 characters |  | SA | INTERNAL | Once it is answered | — |
 | `exception_answered_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
 | `exception_answered_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | Once it is answered | — |
+| `done_with_item_id` (FK) | only of a done check |  | SYS | INTERNAL | Optional | The production item whose test ticked it |
 
 ### `client_feedback`
 

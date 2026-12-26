@@ -7,6 +7,8 @@ import type { GoldenTransition } from "./transitions-types";
 
 const WHO_CHECK = ["PM (a)", "HL (a)", "CD (a)", "VC (a)", "RG (a)", "SA"] as const;
 const WHO_LEAVES_OUT = ["PM (a)", "HL (a)", "SA"] as const;
+const WHO_ACTS = ["PM (a)", "VC", "SA"] as const;
+const WHO_THINGS = ["PM (a)", "VC", "HL (a)", "SA"] as const;
 
 /**
  * The rows of §7 phase 4 added, in the document's order.
@@ -75,5 +77,84 @@ export const TRANSITIONS_OF_THE_DAY: readonly GoldenTransition[] = [
     from: ["allowed", "refused", "ended"],
     to: ["none"],
     system: true,
+  },
+  // Artist booking
+  {
+    line: 700,
+    entity: "artist_booking",
+    from: ["enquiry"],
+    to: ["held", "confirmed", "performed", "cancelled"],
+    movers: WHO_ACTS,
+  },
+  {
+    line: 701,
+    entity: "artist_booking",
+    from: ["held"],
+    to: ["enquiry", "confirmed", "performed", "cancelled"],
+    movers: WHO_ACTS,
+  },
+  {
+    line: 702,
+    entity: "artist_booking",
+    from: ["confirmed"],
+    to: ["enquiry", "held", "performed", "cancelled"],
+    movers: WHO_ACTS,
+  },
+  {
+    line: 703,
+    entity: "artist_booking",
+    from: ["performed"],
+    to: ["enquiry", "held", "confirmed", "cancelled"],
+    movers: WHO_ACTS,
+  },
+  {
+    line: 704,
+    entity: "artist_booking",
+    from: ["cancelled"],
+    to: ["enquiry", "held", "confirmed", "performed"],
+    movers: WHO_ACTS,
+  },
+  // Production item
+  {
+    line: 711,
+    entity: "production_item",
+    from: ["planned"],
+    to: ["ordered", "delivered", "installed", "tested", "struck"],
+    movers: WHO_THINGS,
+  },
+  {
+    line: 712,
+    entity: "production_item",
+    from: ["ordered"],
+    to: ["planned", "delivered", "installed", "tested", "struck"],
+    movers: WHO_THINGS,
+  },
+  {
+    line: 713,
+    entity: "production_item",
+    from: ["delivered"],
+    to: ["planned", "ordered", "installed", "tested", "struck"],
+    movers: WHO_THINGS,
+  },
+  {
+    line: 714,
+    entity: "production_item",
+    from: ["installed"],
+    to: ["planned", "ordered", "delivered", "tested", "struck"],
+    movers: WHO_THINGS,
+  },
+  {
+    line: 715,
+    entity: "production_item",
+    from: ["tested"],
+    to: ["planned", "ordered", "delivered", "installed", "struck"],
+    movers: WHO_THINGS,
+  },
+  {
+    line: 716,
+    entity: "production_item",
+    from: ["struck"],
+    to: ["planned", "ordered", "delivered", "installed", "tested"],
+    movers: WHO_THINGS,
   },
 ];

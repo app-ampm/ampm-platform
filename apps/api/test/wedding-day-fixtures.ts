@@ -9,6 +9,16 @@ export async function removeTestDay(
   prisma: PrismaService,
   project: Prisma.WeddingProjectWhereInput,
 ): Promise<void> {
+  const acts = await prisma.artistBooking.findMany({ where: { project }, select: { id: true } });
+  const document = { ownerType: "artist_booking", ownerId: { in: acts.map(({ id }) => id) } };
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+  await prisma.artistBooking.deleteMany({ where: { project } });
+  await prisma.checklistItem.updateMany({
+    where: { checklist: { project } },
+    data: { doneWithItemId: null },
+  });
+  await prisma.productionItem.deleteMany({ where: { project } });
   await prisma.checklistItem.deleteMany({ where: { checklist: { project } } });
   await prisma.checklist.deleteMany({ where: { project } });
 }

@@ -15,17 +15,20 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
+import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { CheckPeople } from "./check-people.service.js";
 import { CheckRecord, type CheckAt } from "./check-record.service.js";
 import { ChecksRepository, type CheckAtRow, type CheckPatch } from "./checks.repository.js";
 import { NO_EXCEPTION, toOwner } from "./checks.view.js";
 import { FunctionStanding, type FunctionAt } from "./function-standing.service.js";
-import { CHECK, EXCEPTIONS } from "./readiness-keys.js";
+import { CHECK, CHECKS, EXCEPTIONS } from "./readiness-keys.js";
 import { Readiness } from "./readiness.service.js";
 
 const KEEP_REQUIRED =
   "Only a Super Admin can take away a required check. Ask for an exception instead";
+
+/** Whose a check is has to read it. */
+const OWNER = { key: `${CHECKS}.read`, path: "owner" } as const;
 
 /** A stored check in the words of the audit log. */
 const imageOf = (row: CheckAtRow) => ({
@@ -56,7 +59,7 @@ export class Checks {
     private readonly records: WeddingRecords,
     private readonly functions: WeddingFunctionsRepository,
     private readonly checks: ChecksRepository,
-    private readonly people: CheckPeople,
+    private readonly readers: TeamReaders,
     private readonly record: CheckRecord,
     private readonly standing: FunctionStanding,
     private readonly readiness: Readiness,
@@ -135,6 +138,7 @@ export class Checks {
   }
 
   private async assertOwner(projectId: string, owner: CheckOwnerSent): Promise<void> {
-    if (owner && "userId" in owner) await this.people.assertOne(projectId, owner.userId);
+    if (!owner || !("userId" in owner)) return;
+    await this.readers.assertOne(projectId, OWNER, owner.userId);
   }
 }

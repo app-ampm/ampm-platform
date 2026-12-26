@@ -15240,6 +15240,399 @@
       "system": true,
       "actors": [],
       "condition": "once the check is done"
+    },
+    {
+      "entity": "artist_booking",
+      "from": [
+        "enquiry"
+      ],
+      "to": [
+        "held",
+        "confirmed",
+        "performed",
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "artist_booking",
+      "from": [
+        "held"
+      ],
+      "to": [
+        "enquiry",
+        "confirmed",
+        "performed",
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "artist_booking",
+      "from": [
+        "confirmed"
+      ],
+      "to": [
+        "enquiry",
+        "held",
+        "performed",
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "artist_booking",
+      "from": [
+        "performed"
+      ],
+      "to": [
+        "enquiry",
+        "held",
+        "confirmed",
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "artist_booking",
+      "from": [
+        "cancelled"
+      ],
+      "to": [
+        "enquiry",
+        "held",
+        "confirmed",
+        "performed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "planned"
+      ],
+      "to": [
+        "ordered",
+        "delivered",
+        "installed",
+        "tested",
+        "struck"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "ordered"
+      ],
+      "to": [
+        "planned",
+        "delivered",
+        "installed",
+        "tested",
+        "struck"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "delivered"
+      ],
+      "to": [
+        "planned",
+        "ordered",
+        "installed",
+        "tested",
+        "struck"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "installed"
+      ],
+      "to": [
+        "planned",
+        "ordered",
+        "delivered",
+        "tested",
+        "struck"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "tested"
+      ],
+      "to": [
+        "planned",
+        "ordered",
+        "delivered",
+        "installed",
+        "struck"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "production_item",
+      "from": [
+        "struck"
+      ],
+      "to": [
+        "planned",
+        "ordered",
+        "delivered",
+        "installed",
+        "tested"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "PM (a), VC, HL (a), SA",
+      "roles": [
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "HL",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
     }
   ]
 }

@@ -12,6 +12,7 @@ import { MenusModule } from "../menus/menus.module.js";
 import { RoomsModule } from "../rooms/rooms.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ProductionModule } from "../production/production.module.js";
 import { ReadinessModule } from "../readiness/readiness.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
 import { TravelModule } from "../travel/travel.module.js";
@@ -21,6 +22,7 @@ import { ChangeReads } from "./change-reads.service.js";
 import { ChangeReviews } from "./change-reviews.service.js";
 import { ChangesController } from "./changes.controller.js";
 import { LeftOverChanges } from "./left-over-changes.service.js";
+import { DayWork } from "./day-work.service.js";
 import { TouchedWorkFinder } from "./touched-work.service.js";
 
 /**
@@ -47,8 +49,16 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     RoomsModule,
     TravelModule,
     ReadinessModule,
+    ProductionModule,
   ],
   controllers: [ChangesController],
-  providers: [WeddingsFeatureGuard, TouchedWorkFinder, ChangeReviews, LeftOverChanges, ChangeReads],
+  providers: [
+    WeddingsFeatureGuard,
+    DayWork,
+    TouchedWorkFinder,
+    ChangeReviews,
+    LeftOverChanges,
+    ChangeReads,
+  ],
 })
 export class ChangeReviewsModule {}

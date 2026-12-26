@@ -6,10 +6,10 @@ import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { CheckEvidence } from "./check-evidence.service.js";
 import { CheckExceptions } from "./check-exceptions.service.js";
 import { CheckMarks } from "./check-marks.service.js";
 import { CheckNotices } from "./check-notices.js";
-import { CheckPeople } from "./check-people.service.js";
 import { CheckRecord } from "./check-record.service.js";
 import { ChecklistTemplatesController } from "./checklist-templates.controller.js";
 import { ChecklistTemplatesRepository } from "./checklist-templates.repository.js";
@@ -35,17 +35,17 @@ import { Readiness } from "./readiness.service.js";
     ChecksRepository,
     ChecklistTemplatesRepository,
     ChecklistTemplates,
-    CheckPeople,
     FunctionStanding,
     Readiness,
     Checks,
     CheckRecord,
+    CheckEvidence,
     CheckNotices,
     CheckMarks,
     CheckExceptions,
     EndedExceptions,
     LateCheckReads,
   ],
-  exports: [LateCheckReads, ChecksRepository],
+  exports: [LateCheckReads, ChecksRepository, CheckEvidence],
 })
 export class ReadinessModule {}

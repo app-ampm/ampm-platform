@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTime, optionalText, storableText, uuid } from "./common";
+import { dayChange, dayFunction, dayPerson, seenVersion } from "./wedding-day";
 import { functionReadiness } from "./wedding-functions";
 
 /*
@@ -62,6 +63,8 @@ export const readinessCheck = z
     blockedReason: z.string().nullable(),
     doneBy: z.string().nullable(),
     doneAt: isoDateTime.nullable(),
+    /** The thing whose test ticked it (AC-13.4, D-405); null when somebody marked it. */
+    doneWith: z.string().nullable(),
     /** Null while nobody asked for one. */
     exception: checkException.nullable(),
     /** Goes up by one with each change, so a change made on an older one is known as such. */
@@ -73,15 +76,7 @@ export type ReadinessCheck = z.infer<typeof readinessCheck>;
 /** One function with its checks, in their order. */
 export const functionChecks = z
   .object({
-    function: z
-      .object({
-        id: uuid,
-        name: z.string(),
-        functionDate: z.iso.date(),
-        startTime: z.string().nullable(),
-        venue: z.string().nullable(),
-      })
-      .strict(),
+    function: dayFunction,
     readiness: functionReadiness,
     /** Null until it was given its checks. */
     checks: z.array(readinessCheck).nullable(),
@@ -94,7 +89,7 @@ export const weddingReadiness = z
     /** The functions that stand, in the order of the wedding. */
     functions: z.array(functionChecks),
     /** Whom a check may be given to, for whoever gives them out; nobody for the others. */
-    people: z.array(z.object({ id: uuid, name: z.string() }).strict()),
+    people: z.array(dayPerson),
   })
   .strict();
 export type WeddingReadiness = z.infer<typeof weddingReadiness>;
@@ -139,15 +134,6 @@ export const checkUpdateRequest = z
   .refine((sent) => Object.keys(sent).length > 0, "Change something");
 export type CheckUpdateRequest = z.infer<typeof checkUpdateRequest>;
 
-/**
- * What a phone says of a change it makes on the day, whatever is changed: the version it saw, and when it really
- * happened, which is earlier than when it is sent after a time without a signal.
- */
-export const dayChange = {
-  version: z.number().int().positive(),
-  happenedAt: isoDateTime.optional(),
-};
-
 /** Mark where a check stands. */
 export const checkMarkRequest = z
   .object({
@@ -165,15 +151,13 @@ export const checkMarkRequest = z
 export type CheckMarkRequest = z.infer<typeof checkMarkRequest>;
 export type CheckMarkInput = z.input<typeof checkMarkRequest>;
 
-const version = z.number().int().positive();
-
 /** Ask a Super Admin to let the function go live without this check, for a time. */
 export const exceptionAskRequest = z
   .object({
     reason: storableText().min(1, "Say why it can’t be done in time").max(REASON_MAX),
     cover: storableText().min(1, "Say what covers for it meanwhile").max(REASON_MAX),
     until: isoDateTime,
-    version,
+    version: seenVersion,
   })
   .strict();
 export type ExceptionAskRequest = z.infer<typeof exceptionAskRequest>;
@@ -184,7 +168,7 @@ export const exceptionAnswerRequest = z
     isAllowed: z.boolean(),
     answer: storableText().min(1, "Say why").max(REASON_MAX),
     until: isoDateTime.optional(),
-    version,
+    version: seenVersion,
   })
   .strict();
 export type ExceptionAnswerRequest = z.infer<typeof exceptionAnswerRequest>;

@@ -1,7 +1,7 @@
 import { TASK_STEPS_MAX } from "@ampm/core";
 
 import { clipped } from "./review-words.js";
-import type { TouchedWork } from "./touched-work.service.js";
+import type { TouchedWork } from "./touched-work.types.js";
 
 /** One person who looks again, and what of their own the change touches. */
 export interface PersonTouched {

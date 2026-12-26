@@ -17,6 +17,8 @@ const CHECK = {
   status: true,
   blockedReason: true,
   completer: { select: { name: true } },
+  doneWithItemId: true,
+  doneWith: { select: { description: true } },
   completedAt: true,
   version: true,
   exceptionStatus: true,
@@ -80,7 +82,7 @@ export type CheckPatch = Partial<CheckData> &
   ExceptionPatch &
   Pick<
     Prisma.ChecklistItemUncheckedUpdateInput,
-    "status" | "blockedReason" | "completedBy" | "completedAt" | "deletedAt"
+    "status" | "blockedReason" | "completedBy" | "completedAt" | "doneWithItemId" | "deletedAt"
   >;
 
 const STANDING = { deletedAt: null } as const;

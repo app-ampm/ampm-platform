@@ -962,29 +962,32 @@ H,vendor_deliverables,Approvals,delivered_by,uuid,FK,,references users; who saw 
 H,vendor_deliverables,Approvals,accepted_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
 H,vendor_deliverables,Approvals,accepted_by,uuid,FK,,references users,SYS,INTERNAL,System,—,
 H,vendor_deliverables,Approvals,to_put_right,text,,,"Up to 2,000 characters",PM (a),INTERNAL,When sent back,—,
-H,artist_bookings,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,function_id,uuid,FK,,references functions,VC; PM (a); SA,INTERNAL,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,artist_name,string,,,"string, up to 255 characters",VC; PM (a); SA,CLIENT,At creation,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,performance_type,string,,,"string, up to 255 characters",VC; PM (a); SA,CLIENT,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,slot_start,datetime,,,timestamp (UTC),VC; PM (a),CLIENT,Optional,Run-of-show cue created,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,slot_end,datetime,,,timestamp (UTC); after slot_start; within the function,VC; PM (a),CLIENT,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,status,string,,"enquiry, held, confirmed, performed, cancelled",one of the listed options,VC; PM (a); SA,INTERNAL,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,technical_rider_document_id,uuid,FK,,references documents,VC; PM (a); SA,INTERNAL,Optional,Production readiness item,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,hospitality_requirements,text,,,"text, up to 10,000 characters",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,travel_arrangements,text,,,"text, up to 10,000 characters",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,fee_internal,decimal,,,"numeric(14,2), 0 or more",VC; PM (a); SA,RESTRICTED-FINANCE,Optional,—,A-4 (Q4) for the fee
-H,artist_bookings,Pre-production,currency,string,,,"ISO 4217 code, default INR (A-16)",VC; PM (a); SA,INTERNAL,Optional,—,A-4 (Q4) for the fee
-H,production_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-H,production_items,Pre-production,function_id,uuid,FK,,references functions,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,
-H,production_items,Pre-production,category,string,,"sound, lighting, stage, led, tent, props, sfx, power, other",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,description,text,,,"text, up to 10,000 characters",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,quantity,int,,,"integer, 1 or more",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,
-H,production_items,Pre-production,status,string,,"planned, ordered, delivered, installed, tested, struck",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,tested feeds the readiness checklist; struck recorded at closure,
-H,production_items,Pre-production,owner_user_id,uuid,FK,,references users,PM (a); HL (a),INTERNAL,At creation,—,
-H,production_items,Pre-production,checklist_item_id,uuid,FK,,"references checklist_items; nullable, links to a readiness item",VC; HL (a); PM (a); SA,INTERNAL,Optional,Links the item to a readiness check,
-H,production_items,Pre-production,notes,text,,,"text, up to 10,000 characters",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,
+H,artist_bookings,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,project_id,uuid,FK,,references wedding_projects,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,function_id,uuid,FK,,references functions; of the same wedding,VC; PM (a); SA,INTERNAL,At creation,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,vendor_assignment_id,uuid,FK,,a vendor of the same wedding the family has chosen,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,performance,string,,,"string, up to 160 characters",VC; PM (a); SA,INTERNAL,At creation,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,artist_name,string,,,"string, up to 160 characters",VC; PM (a); SA,INTERNAL,"When held, confirmed or performed, unless a vendor is named",—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,starts_at,datetime,,,timestamp (UTC); nullable,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,ends_at,datetime,,,timestamp (UTC); after starts_at,VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,status,string,,"enquiry, held, confirmed, performed, cancelled",one of the listed options,VC; PM (a); SA,INTERNAL,At creation,Per §7,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,hospitality,text,,,"text, up to 10,000 characters; nullable",VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,travel,text,,,"text, up to 10,000 characters; nullable",VC; PM (a); SA,INTERNAL,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,fee_internal,decimal,,,0 to 100 crore rupees; routes of its own,VC; SA,RESTRICTED-FINANCE,Optional,—,"A-4 (Q4) for the fee, D-405"
+H,artist_bookings,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,"A-4 (Q4) for the fee, D-405"
+H,production_items,Pre-production,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,D-405
+H,production_items,Pre-production,project_id,uuid,FK,,references wedding_projects,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,function_id,uuid,FK,,references functions; of the same wedding,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,vendor_assignment_id,uuid,FK,,a vendor of the same wedding the family has chosen,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,category,string,,"sound, lighting, stage, led, tent, props, sfx, power, other",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,description,string,,,"string, up to 160 characters",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,quantity,int,,,"integer, 1 to 9,999",VC; HL (a); PM (a); SA,INTERNAL,At creation,—,D-405
+H,production_items,Pre-production,status,string,,"planned, ordered, delivered, installed, tested, struck",one of the listed options,VC; HL (a); PM (a); SA,INTERNAL,At creation,"Per §7; once everything linked to a check is tested, the check is done",D-405
+H,production_items,Pre-production,owner_user_id,uuid,FK,,"on the wedding's team, with a role that reads production items",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,checklist_item_id,uuid,FK,,a check of the same function,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,ready_by,datetime,,,timestamp (UTC); nullable,VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,notes,text,,,"text, up to 10,000 characters; nullable",VC; HL (a); PM (a); SA,INTERNAL,Optional,—,D-405
+H,production_items,Pre-production,version,int,,,"integer, 0 or more",SYS,INTERNAL,Optional,Goes up by one with each change,D-405
 I,design_items,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,
 I,design_items,Planning,project_id,uuid,FK,,references wedding_projects,CD (a); PM (a); SA,CLIENT when client_visible,At creation,—,
 I,design_items,Planning,function_id,uuid,FK,,references functions; nullable,CD (a); PM (a); SA,CLIENT when client_visible,Optional,—,
@@ -1517,6 +1520,7 @@ O,checklist_items,"From the template, or added",exception_asked_at,datetime,,,ti
 O,checklist_items,"From the template, or added",exception_answer,text,,,"string, up to 1,000 characters",SA,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
 O,checklist_items,"From the template, or added",exception_answered_by,uuid,FK,,references users; nullable,SYS,INTERNAL,System,—,"P-8 (Q10), D-401"
 O,checklist_items,"From the template, or added",exception_answered_at,datetime,,,timestamp (UTC); nullable,SYS,INTERNAL,Once it is answered,—,"P-8 (Q10), D-401"
+O,checklist_items,"From the template, or added",done_with_item_id,uuid,FK,,only of a done check,SYS,INTERNAL,Optional,The production item whose test ticked it,"P-8 (Q10), D-401"
 O,client_feedback,Closure (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-24 (Q24)
 O,client_feedback,Closure (client),project_id,uuid,FK,,references wedding_projects,"CO, CA",CLIENT,At creation,—,A-24 (Q24)
 O,client_feedback,Closure (client),submitted_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,A-24 (Q24)

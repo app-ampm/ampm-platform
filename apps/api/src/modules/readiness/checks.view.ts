@@ -81,6 +81,7 @@ export function toCheck(row: CheckRow, start: FunctionStart): ReadinessCheck {
     blockedReason: row.blockedReason,
     doneBy: row.completer?.name ?? null,
     doneAt: row.completedAt?.toISOString() ?? null,
+    doneWith: row.doneWith?.description ?? null,
     exception: exceptionOf(row),
     version: row.version,
   };

@@ -1719,30 +1719,33 @@ erDiagram
     }
     artist_bookings {
         uuid id PK
-        uuid vendor_assignment_id FK
-        uuid function_id FK
-        string artist_name "CLIENT"
-        string performance_type
-        datetime slot_start
-        datetime slot_end
+        uuid project_id FK
+        uuid function_id FK "of the same wedding"
+        uuid vendor_assignment_id FK "nullable; the vendor of the wedding that brings it"
+        string performance
+        string artist_name "nullable, while nobody is found"
+        datetime starts_at "nullable"
+        datetime ends_at "nullable, after starts_at"
         string status "enum enquiry / held / confirmed / performed / cancelled"
-        uuid technical_rider_document_id FK
-        text hospitality_requirements
-        text travel_arrangements
-        decimal fee_internal "RESTRICTED"
-        string currency
+        text hospitality "nullable"
+        text travel "nullable"
+        decimal fee_internal "RESTRICTED; nullable"
+        int version
     }
     production_items {
         uuid id PK
-        uuid function_id FK
+        uuid project_id FK
+        uuid function_id FK "of the same wedding"
         uuid vendor_assignment_id FK "nullable"
         string category "enum sound / lighting / stage / led / tent / props / sfx / power / other"
-        text description
+        string description
         int quantity
         string status "enum planned / ordered / delivered / installed / tested / struck"
-        uuid owner_user_id FK
-        uuid checklist_item_id FK "nullable, links to a readiness item"
-        text notes
+        uuid owner_user_id FK "nullable"
+        uuid checklist_item_id FK "nullable, the check of its function it stands behind"
+        datetime ready_by "nullable"
+        text notes "nullable"
+        int version
     }
 ```
 
@@ -1758,6 +1761,7 @@ Notes:
 - **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
 - **Pictures of a vendor's work (4b, D-329).** `media_assets` with `owner_type = vendor`, under the rule for every picture (GP-20): a family sees one that is scanned, set to clients and cleared for use. `visibility = public` is refused for a vendor. The first one added stands for the vendor on the list.
 - **Options (4c, D-330).** `vendor_assignments` as built, to which 4f added `completion_confirmed_*` and `share_contact`. An option is for one function of its own wedding, or for all of it, and a vendor is offered once at a time for the same work. The database holds the rules a screen could forget: what is sent says what the vendor would do, an answer has its day and its person, one written down by AMPM shows how it came, a vendor goes ahead only on the family's yes, and one taken off has its reason. The warnings about a vendor's days are worked out at each read and never stored.
+- **Who performs, and what a stage needs (phase 4, D-405).** `artist_bookings` and `production_items`, each for one function. An act may be the family's own or still without anybody; held, booked or done, it says who. Its currency is the wedding's, and `fee_internal` has routes of its own. Its rider, songs and tracks are `documents` it owns (`owner_type = artist_booking`, `document_type = rider` or `other`), always the team's own. A thing linked to a check of its function ticks it once everything linked there is tested (`checklist_items.done_with_item_id`), and opens it again once one of them no longer is; a check marked by hand is never opened from here.
 - **Availability (4a, D-328, GP-21).** What a vendor said of a run of days, with who heard it and when, which the system keeps. New days or a new answer count as heard now, and so does "still so"; a note alone does not. It is old after `configurations.vendors.availability.maxAgeDays` (30). Asked about some days, a vendor answers with the worst it said of any of them, and is free only if it said so of every one; otherwise it has still to be asked.
 - **Whom a family may ring (4f, D-335).** Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). `vendor_assignments.share_contact` shows one to the family of one wedding, once it chose that vendor and there is a phone or an email to show. The family reads the contact as it is now, on that vendor's page alone. It ends when AMPM takes it back, or the vendor comes off the wedding.
 
@@ -2626,6 +2630,7 @@ erDiagram
         text exception_answer "nullable"
         uuid exception_answered_by FK "nullable"
         datetime exception_answered_at "nullable"
+        uuid done_with_item_id FK "nullable, the production item whose test ticked it"
     }
     client_feedback {
         uuid id PK

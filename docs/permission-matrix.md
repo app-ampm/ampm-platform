@@ -694,6 +694,29 @@ A required check is met by being done, and by nothing else but an exception (D-4
 
 While an allowed exception has time left its check holds nothing up (D-402).
 
+### Artist booking
+| From | To | Who |
+|---|---|---|
+| enquiry | held, confirmed, performed or cancelled | PM (a), VC, SA |
+| held | enquiry, confirmed, performed or cancelled | PM (a), VC, SA |
+| confirmed | enquiry, held, performed or cancelled | PM (a), VC, SA |
+| performed | enquiry, held, confirmed or cancelled | PM (a), VC, SA |
+| cancelled | enquiry, held, confirmed or performed | PM (a), VC, SA |
+
+A correction is as common as a step, so an act moves from any place to any other, each time on the record. Held, confirmed and performed need to say who it is (D-405).
+
+### Production item
+| From | To | Who |
+|---|---|---|
+| planned | ordered, delivered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| ordered | planned, delivered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| delivered | planned, ordered, installed, tested or struck | PM (a), VC, HL (a), SA |
+| installed | planned, ordered, delivered, tested or struck | PM (a), VC, HL (a), SA |
+| tested | planned, ordered, delivered, installed or struck | PM (a), VC, HL (a), SA |
+| struck | planned, ordered, delivered, installed or tested | PM (a), VC, HL (a), SA |
+
+A check is done once everything linked to it is tested, and open again once one of them no longer is, by the hand of whoever moved it (AC-13.4, D-405). Taking a thing down once the function is over opens nothing.
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -810,3 +833,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 37. **What a guest may ask about their own details** (AC-27.2, D-394). The page "Guests' details" stands behind the `guests` switch and is the Super Admin's alone (`closure.guest_data_requests.*`), whatever wedding the guest is on and whether they are on its list or were taken off; everyone else is answered 404, and a custom role can't be given it. Finding somebody, taking the file of what is held and erasing them are three rights. The file is an export and in the history with how many lines it had, and no name. Being an export it only names what no export may hold: what they are allergic to, what helps them get about, the team's notes on them, and that an identity document is there. An erasure is in the history with whether the guest or their family asked, as a choice and not in words, so that the one place nothing is ever taken from does not name them.
 38. **What was kept long enough** (AC-15.8, AC-27.3, D-395). The proposals of the daily retention job, for guests, their identity documents and old leads, are read, agreed to and kept longer with one right, `closure.approve_retention_deletion_proposed.approve`, which is the Super Admin's alone and can't be given to a custom role; the same one agrees to what goes of hotels' forms (D-201). They stand on the page "Clean-ups" in Settings with the hotel forms' own, and don't wait for the `guests` switch, because leads are kept whether it is on or not. Everybody else is answered 404. Each answer is in the history with who gave it, for which wedding or lead (by its id, never by a lead's name), and how much it was or until when and why.
 39. **The checks before a function goes live** (D-401). They stand behind a switch of their own inside the weddings' (`wedding_day` in `feature.flags`), and every route of the day answers 404 while either is off. The Project Manager and Hospitality on the wedding, and the Super Admin, give a function its checks, add one, change what one says, whose it is and by when, and take one away. All who work on them mark where one stands, the RSVP team among them, which AMPM's row let only read: the board has the headcount as theirs. A required check is never left out, and only the Super Admin takes one away or makes it optional, since that would let a function go live without it (AC-13.1). How ready a function is follows from its checks and is written by the System. AMPM's own list of them is one of its settings (§5.1). No family view carries a check. Whoever works on the checks may ask to go live without a required one, with why, what covers for it and until when; asking grants nothing, and only the Super Admin allows it, refuses it or takes it back, always with a reason (Q10, D-402). It holds until its time and no longer.
+40. **Who performs, and what a stage needs** (TW-64, D-405). They stand behind the `wedding_day` switch, with the rows of §5.8. The Super Admin, the Vendor Coordinator and whoever runs the wedding add an act, change it and move it; Hospitality adds, changes and moves things and reads the acts. Creative reads both. An act and a thing are taken away by whoever may delete them, the Super Admin; the others call an act off, or say that a thing was struck. What an act is paid is read and written by routes of its own with its own permission, and no other answer, notice or history line of the wedding carries it. A thing ticks the check it is linked to with the right its mover has to mark checks. No family reads any of it: what a family sees of an act is what the programme says.

@@ -38,6 +38,7 @@ const toMark = (
 ): CheckPatch => ({
   status,
   blockedReason,
+  doneWithItemId: null,
   ...(status === "done"
     ? { completedAt: when, completedBy: actorId }
     : { completedAt: null, completedBy: null }),

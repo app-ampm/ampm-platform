@@ -79,6 +79,8 @@ export * from "./service-agreements";
 export * from "./client-weddings"; // a wedding as its own family reads it: the home and its overview (CP-20, CP-21, D-315)
 export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
+export * from "./wedding-day"; // what the pages of the wedding day share (phase 4)
+export * from "./production"; // who performs, and what a stage needs (TW-64, D-405)
 export * from "./readiness"; // what has to be right before a function goes live (TW-74, D-401)
 export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
 export * from "./budget-detail"; // one line's history, and lines from an accepted proposal (TW-37, D-323)

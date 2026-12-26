@@ -39,6 +39,13 @@ export class DocumentVersionsService {
     return versionChains(await this.repo.listByOwner(owner));
   }
 
+  /** The newest version of each document of several owners of one kind, for a list that shows them all at once. */
+  async latestOf(ownerType: string, ownerIds: readonly string[]): Promise<DocumentRow[]> {
+    if (ownerIds.length === 0) return [];
+    const rows = await this.repo.listByOwners(ownerType, ownerIds);
+    return versionChains(rows).map(({ latest }) => latest);
+  }
+
   /**
    * The live document whose latest version is `id`: 404 when the owner has no such live document, 409
    * when `id` is an earlier version (a newer one was filed since the caller last looked).

@@ -1114,20 +1114,27 @@ TABLES["vendor_deliverables"] = T(
     to_put_right=F(editor="PM (a)", required="When sent back", validation="Up to 2,000 characters"),
 )
 TABLES["artist_bookings"] = T(
-    "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["vendor_assignment_id", "function_id", "artist_name", "status"],
-    assumptions="A-4 (Q4) for the fee",
-    artist_name=F(visibility="CLIENT"), performance_type=F(visibility="CLIENT"),
-    slot_start=F(visibility="CLIENT", editor="VC; PM (a)", automation="Run-of-show cue created"),
-    slot_end=F(visibility="CLIENT", editor="VC; PM (a)", validation="timestamp (UTC); after slot_start; within the function"),
-    technical_rider_document_id=F(automation="Production readiness item"),
+    "Pre-production", "VC; PM (a); SA", "INTERNAL", required=["function_id", "performance", "status"],
+    assumptions="A-4 (Q4) for the fee, D-405",
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family has chosen"),
+    performance=F(validation="string, up to 160 characters"),
+    artist_name=F(validation="string, up to 160 characters", required="When held, confirmed or performed, unless a vendor is named"),
+    ends_at=F(validation="timestamp (UTC); after starts_at"),
+    status=F(automation="Per §7"),
+    fee_internal=F(editor="VC; SA", validation="0 to 100 crore rupees; routes of its own"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
 )
+
 TABLES["production_items"] = T(
     "Pre-production", "VC; HL (a); PM (a); SA", "INTERNAL",
-    required=["function_id", "category", "description", "quantity", "status", "owner_user_id"],
-    quantity=F(validation="integer, 1 or more"),
-    owner_user_id=F(editor="PM (a); HL (a)", required="At creation"),
-    status=F(automation="tested feeds the readiness checklist; struck recorded at closure"),
-    checklist_item_id=F(automation="Links the item to a readiness check"),
+    required=["function_id", "category", "description", "quantity", "status"], assumptions="D-405",
+    vendor_assignment_id=F(validation="a vendor of the same wedding the family has chosen"),
+    description=F(validation="string, up to 160 characters"),
+    quantity=F(validation="integer, 1 to 9,999"),
+    owner_user_id=F(validation="on the wedding's team, with a role that reads production items"),
+    status=F(automation="Per §7; once everything linked to a check is tested, the check is done"),
+    checklist_item_id=F(validation="a check of the same function"),
+    version=F(editor=SYS, automation="Goes up by one with each change"),
 )
 
 # ---------------------------------------------------------------- Module I — creative, approvals, client requests
@@ -1652,6 +1659,7 @@ TABLES["checklist_items"] = T(
     exception_answer=F(editor="SA", validation="string, up to 1,000 characters", required="Once it is answered"),
     exception_answered_by=F(editor=SYS),
     exception_answered_at=F(editor=SYS, required="Once it is answered"),
+    done_with_item_id=F(editor=SYS, validation="only of a done check", automation="The production item whose test ticked it"),
 )
 TABLES["client_feedback"] = T(
     "Closure (client)", "CO, CA", "CLIENT", required=["project_id", "submitted_by_user_id", "overall_rating"], assumptions="A-24 (Q24)",

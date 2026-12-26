@@ -97,8 +97,11 @@ export class WeddingFunctionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** The wedding's functions by day, then by the time they start; those with no time yet come last. */
-  list(projectId: string): Promise<WeddingFunctionRow[]> {
-    return this.prisma.weddingFunction.findMany({
+  list(
+    projectId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<WeddingFunctionRow[]> {
+    return client.weddingFunction.findMany({
       where: { projectId, deletedAt: null },
       orderBy: [
         { functionDate: "asc" },

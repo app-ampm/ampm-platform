@@ -352,4 +352,16 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: [],
     statuses: ["none", "asked", "allowed", "refused", "ended"],
   },
+  artist_booking: {
+    ...PLAIN,
+    heading: "Artist booking",
+    terminal: [],
+    statuses: ["enquiry", "held", "confirmed", "performed", "cancelled"],
+  },
+  production_item: {
+    ...PLAIN,
+    heading: "Production item",
+    terminal: [],
+    statuses: ["planned", "ordered", "delivered", "installed", "tested", "struck"],
+  },
 };

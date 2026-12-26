@@ -33,6 +33,7 @@ import { MenusModule } from "./modules/menus/menus.module.js";
 import { GuestDataModule } from "./modules/guest-data/guest-data.module.js";
 import { RetentionModule } from "./modules/retention/retention.module.js";
 import { IdentityDocumentsModule } from "./modules/identity-documents/identity-documents.module.js";
+import { ProductionModule } from "./modules/production/production.module.js";
 import { ReadinessModule } from "./modules/readiness/readiness.module.js";
 import { RoomsModule } from "./modules/rooms/rooms.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
@@ -107,6 +108,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     IdentityDocumentsModule,
     TravelModule,
     ReadinessModule,
+    ProductionModule,
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,

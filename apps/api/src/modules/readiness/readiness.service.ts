@@ -10,8 +10,8 @@ import {
   WeddingFunctionsRepository,
   type WeddingFunctionRow,
 } from "../functions/wedding-functions.repository.js";
+import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
-import { CheckPeople } from "./check-people.service.js";
 import { ChecklistTemplates } from "./checklist-templates.service.js";
 import { ChecksRepository } from "./checks.repository.js";
 import { fromTemplate, toFunctionChecks } from "./checks.view.js";
@@ -35,7 +35,7 @@ export class Readiness {
     private readonly checks: ChecksRepository,
     private readonly templates: ChecklistTemplates,
     private readonly standing: FunctionStanding,
-    private readonly people: CheckPeople,
+    private readonly readers: TeamReaders,
     private readonly audit: AuditService,
   ) {}
 
@@ -80,7 +80,7 @@ export class Readiness {
     const [rows, byFunction, people] = await Promise.all([
       this.functions.list(projectId),
       this.checks.byFunction(projectId),
-      givesOut ? this.people.on(projectId) : [],
+      givesOut ? this.readers.on(projectId, `${CHECKS}.read`) : [],
     ]);
     const functions = standing(rows).map((row) => toFunctionChecks(row, byFunction.get(row.id)));
     return { functions, people };

@@ -442,6 +442,7 @@ model User {
   checksCompleted           ChecklistItem[]          @relation("CheckCompleter")
   exceptionsAsked           ChecklistItem[]          @relation("CheckExceptionAsker")
   exceptionsAnswered        ChecklistItem[]          @relation("CheckExceptionAnswerer")
+  productionOwned           ProductionItem[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -734,6 +735,8 @@ model WeddingProject {
   transfers         Transfer[]
   roomBlocks        RoomBlock[]
   checklists        Checklist[]
+  artists           ArtistBooking[]
+  production        ProductionItem[]
   households        FamilyGroup[]
   guests            Guest[]
   guestSettings     WeddingGuestSettings?
@@ -911,6 +914,8 @@ model WeddingFunction {
   changes        WeddingChange[]
   vendorOptions  VendorAssignment[]
   deliverables   VendorDeliverable[]
+  artists        ArtistBooking[]
+  production     ProductionItem[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
   menus          Menu[]
@@ -4685,6 +4690,9 @@ model VendorAssignment {
   contracts       Contract[]
   invoices        Invoice[]
   deliverables    VendorDeliverable[]
+  /// The acts it brings, and the things it puts up (TW-64).
+  artists         ArtistBooking[]
+  production      ProductionItem[]
   proposals       VendorProposal[]
   budgetLines     BudgetLine[]
   /// The menus it cooks.
@@ -6398,6 +6406,9 @@ model ChecklistItem {
   exceptionAnsweredBy String?               @map("exception_answered_by") @db.Uuid
   exceptionAnsweredAt DateTime?             @map("exception_answered_at") @db.Timestamptz(6)
 
+  /// The thing whose test ticked it (AC-13.4, D-405); null when somebody marked it.
+  doneWithItemId String? @map("done_with_item_id") @db.Uuid
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -6410,14 +6421,138 @@ model ChecklistItem {
   asker     User?     @relation("CheckExceptionAsker", fields: [exceptionAskedBy], references: [id])
   answerer  User?     @relation("CheckExceptionAnswerer", fields: [exceptionAnsweredBy], references: [id])
 
+  /// What stands behind it, and the one of them that ticked it.
+  things   ProductionItem[] @relation("CheckThings")
+  doneWith ProductionItem?  @relation("CheckDoneWith", fields: [doneWithItemId], references: [id])
+
   // Raw SQL (20270220000000): one owner and one time at most, a reason exactly while it is stuck, who and when exactly
   // once it is done, and a required check is never left out. 20270221000000: an exception whole or not at all, answered
-  // exactly once it is no longer asked, and only of a required check that is still open.
+  // exactly once it is no longer asked, and only of a required check that is still open. 20270222000000: a thing
+  // stands behind a done check alone.
   @@index([checklistId, position])
   @@index([ownerUserId])
   @@index([completedBy])
   @@index([exceptionAskedBy])
   @@index([exceptionAnsweredBy])
+  @@index([doneWithItemId])
   @@index([deletedAt])
   @@map("checklist_items")
+}
+
+/// How far an act is. Keep in step with core `artistStatus` and policy `artist_booking`.
+enum ArtistStatus {
+  enquiry
+  held
+  confirmed
+  performed
+  cancelled
+
+  @@map("artist_status")
+}
+
+/// Keep in step with core `productionCategory`.
+enum ProductionCategory {
+  sound
+  lighting
+  stage
+  led
+  tent
+  props
+  sfx
+  power
+  other
+
+  @@map("production_category")
+}
+
+/// Where a thing is. Keep in step with core `productionStatus` and policy `production_item`.
+enum ProductionStatus {
+  planned
+  ordered
+  delivered
+  installed
+  tested
+  struck
+
+  @@map("production_status")
+}
+
+/// One act of a function (data-model §10, TW-64, D-405): an artist, a band, or a dance of the family's own. INTERNAL,
+/// and what it is paid is RESTRICTED-FINANCE. Its rider and other papers are documents it owns.
+model ArtistBooking {
+  id                 String       @id @default(uuid(7)) @db.Uuid
+  projectId          String       @map("project_id") @db.Uuid
+  functionId         String       @map("function_id") @db.Uuid
+  /// The vendor of the wedding that brings it; null for the family's own, or while nobody is found.
+  vendorAssignmentId String?      @map("vendor_assignment_id") @db.Uuid
+  performance        String       @db.VarChar(255)
+  artistName         String?      @map("artist_name") @db.VarChar(255)
+  startsAt           DateTime?    @map("starts_at") @db.Timestamptz(6)
+  endsAt             DateTime?    @map("ends_at") @db.Timestamptz(6)
+  status             ArtistStatus @default(enquiry)
+  hospitality        String?      @db.Text
+  travel             String?      @db.Text
+  /// RESTRICTED-FINANCE: read and written by routes of its own, in the wedding's currency.
+  feeInternal        Decimal?     @map("fee_internal") @db.Decimal(14, 2)
+  version            Int          @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pairs, so that an act is of its own wedding's function and vendor.
+  weddingFunction WeddingFunction   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+
+  // CHECKs in raw SQL (20270222000000): an end has a start before it, one that is held, booked or done says who, and a
+  // fee is never negative.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([deletedAt])
+  @@map("artist_bookings")
+}
+
+/// One thing a function's stage, light, sound or power needs (data-model §10, TW-64, AC-13.4, D-405). INTERNAL.
+model ProductionItem {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  projectId          String             @map("project_id") @db.Uuid
+  functionId         String             @map("function_id") @db.Uuid
+  vendorAssignmentId String?            @map("vendor_assignment_id") @db.Uuid
+  category           ProductionCategory
+  description        String             @db.VarChar(255)
+  quantity           Int                @default(1)
+  status             ProductionStatus   @default(planned)
+  ownerUserId        String?            @map("owner_user_id") @db.Uuid
+  /// The check of its function it stands behind: done once everything behind it is tested.
+  checklistItemId    String?            @map("checklist_item_id") @db.Uuid
+  readyBy            DateTime?          @map("ready_by") @db.Timestamptz(6)
+  notes              String?            @db.Text
+  version            Int                @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject    @relation(fields: [projectId], references: [id])
+  /// The pairs, so that a thing is for its own wedding's function and from its own vendor.
+  weddingFunction WeddingFunction   @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  assignment      VendorAssignment? @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User?             @relation(fields: [ownerUserId], references: [id])
+  check           ChecklistItem?    @relation("CheckThings", fields: [checklistItemId], references: [id])
+  ticked          ChecklistItem[]   @relation("CheckDoneWith")
+
+  // CHECK in raw SQL (20270222000000): one of a thing at least.
+  @@index([projectId])
+  @@index([functionId, projectId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([ownerUserId])
+  @@index([checklistItemId])
+  @@index([deletedAt])
+  @@map("production_items")
 }
