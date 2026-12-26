@@ -1530,16 +1530,16 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2 to 5, automated.
 - **Steps.** Run each report against the seed with known expected totals.
 - **Expected.** Totals and counts match the seed exactly; filters apply.
-- **References.** TW-83; D-342, D-377. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2 and `guest-reports.e2e-spec.ts` for the guests'.
+- **References.** TW-83; D-342, D-377. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2, `guest-reports.e2e-spec.ts` for the guests' and `day-reports.e2e-spec.ts` for the two on running and closing weddings (D-430).
 
 #### AC-30.2 Report permissions
 - **Type and priority.** Generated authorisation suite, P1, automated.
 - **Steps.** Run each report as every role.
 - **Expected.** Exactly the roles in permission-matrix §5.16 succeed; others 404.
-- **References.** V-16. Automated in `apps/api/test/reports.e2e-spec.ts` and `apps/api/test/guest-reports.e2e-spec.ts`, and for the matrix in `packages/policy/src/reports.test.ts`.
+- **References.** V-16. Automated in `apps/api/test/reports.e2e-spec.ts`, `guest-reports.e2e-spec.ts` and `day-reports.e2e-spec.ts`, and for the matrix in `packages/policy/src/reports.test.ts`.
 
 #### AC-30.3 Export class filtering
-- **Type and priority.** Covered by AC-12.6; the guests' report in `apps/api/test/guest-reports.e2e-spec.ts`.
+- **Type and priority.** Covered by AC-12.6; the guests' report in `apps/api/test/guest-reports.e2e-spec.ts`, and the margin on closing weddings in `day-reports.e2e-spec.ts`.
 
 #### AC-30.4 Rooming list export for hotels
 - **Type and priority.** API integration, P1, Phase 3, automated.

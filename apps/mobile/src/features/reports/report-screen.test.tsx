@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
+import { GUESTS_FEATURE, WEDDING_DAY_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
 import type { WeddingReport } from "@ampm/policy";
 
 import { failure, ok } from "../../test/api";
@@ -40,8 +40,13 @@ jest.mock("../admin/download-csv", () => ({
   downloadCsv: (name: string, csv: string) => mockDownload(name, csv),
 }));
 
-const guestsOn = (roles: Parameters<typeof weddingsMe>[0]) =>
+type Roles = Parameters<typeof weddingsMe>[0];
+const guestsOn = (roles: Roles) =>
   weddingsMe(roles, { features: [WEDDINGS_FEATURE, GUESTS_FEATURE] });
+const dayOn = (roles: Roles) =>
+  weddingsMe(roles, { features: [WEDDINGS_FEATURE, WEDDING_DAY_FEATURE] });
+const allOn = (roles: Roles) =>
+  weddingsMe(roles, { features: [WEDDINGS_FEATURE, GUESTS_FEATURE, WEDDING_DAY_FEATURE] });
 
 const REPORTS = "/projects-admin/reports";
 const show = (element: ReactElement, api: ReturnType<typeof reportsApi>) =>
@@ -69,9 +74,11 @@ describe("one report (TW-83, D-342)", () => {
     ["budgets", /^Ananya & Kabir, 7 of 10 lines approved/, { projectId: WEDDING_ID }],
     ["margins", /^Ananya & Kabir, they approved ₹40,00,000/, { projectId: WEDDING_ID }],
     ["vendors", /^Marigold Lane, Décor, for Ananya/, { vendorId: VENDOR_ID }],
+    ["functions", /^Sangeet, Ananya & Kabir, .*Stuck, checks: 10 of 12/, { projectId: WEDDING_ID }],
+    ["closing", /^Ananya & Kabir, .*closing: 4 left/, { projectId: WEDDING_ID }],
     ["hotel-requests", /^The Sharma wedding asked Raj Niwas/, `/enquiries/${REQUEST_ID}`],
   ])("%s lists its rows, each opening what it is about", async (report, row, opened) => {
-    await show(<ReportScreen report={report} />, reportsApi(guestsOn(["SA"])));
+    await show(<ReportScreen report={report} />, reportsApi(allOn(["SA"])));
     expect(await screen.findByTestId("report-summary")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByLabelText(row));
     expect(mockPush).toHaveBeenLastCalledWith(
@@ -103,6 +110,34 @@ describe("one report (TW-83, D-342)", () => {
     const sums = within(screen.getByTestId("report-summary"));
     expect(sums.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(sums.getByText("₹16,04,000, 20.1%")).toBeOnTheScreen();
+  });
+
+  it("shows what a wedding left to Finance alone, inside the panel that says who sees it", async () => {
+    await show(<ReportScreen report="closing" />, reportsApi(dayOn(["FA"])));
+    const rows = within(await screen.findByTestId("report-rows"));
+    expect(rows.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(rows.getByText("₹6,44,000, 16.1%")).toBeOnTheScreen();
+    const left = within(screen.getByTestId("report-left"));
+    expect(left.getByText("Only the team sees this")).toBeOnTheScreen();
+    // Finance reads it on the page, and takes no file of it (§5.16).
+    expect(screen.queryByTestId("report-download")).toBeNull();
+    await screen.unmount();
+    await show(<ReportScreen report="closing" />, reportsApi(dayOn(["PM"])));
+    expect(await screen.findByText("Two of five weddings have something open")).toBeOnTheScreen();
+    expect(await screen.findByText("4 left")).toBeOnTheScreen();
+    expect(screen.queryByTestId("report-left")).toBeNull();
+    expect(screen.queryByText("We keep")).toBeNull();
+    expect(screen.getByTestId("report-download")).toBeOnTheScreen();
+  });
+
+  it("has the two on running and closing weddings only while the wedding day is on", async () => {
+    for (const report of ["functions", "closing"] as const) {
+      const off = reportsApi(weddingsMe(["PM"]));
+      await show(<ReportScreen report={report} />, off);
+      expect(await screen.findByTestId("reports-forbidden")).toBeOnTheScreen();
+      expect(askedOf(off, report)).toBeUndefined();
+      await screen.unmount();
+    }
   });
 
   it("asks again when it is narrowed, by which weddings and which answers", async () => {

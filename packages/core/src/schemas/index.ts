@@ -115,6 +115,8 @@ export * from "./reports"; // the reports over the weddings, and the file of one
 export * from "./report-costs"; // what the weddings cost AMPM and leave it: RESTRICTED-FINANCE (TW-83, D-342)
 export * from "./report-suppliers"; // the reports on vendors and on what is asked of hotels (TW-83, D-342)
 export * from "./report-guests"; // the report on how guests answered (TW-83, D-377)
+export * from "./report-functions"; // the report on how functions are prepared and run (TW-83, D-430)
+export * from "./report-closing"; // the report on what is still open; its margin is RESTRICTED-FINANCE (TW-83, D-430)
 export * from "./books"; // AMPM's books over some days, for its accountant (D-343)
 export * from "./vendor-categories"; // what a vendor does for a wedding: Décor, Photography and the rest (module H, D-328)
 export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)

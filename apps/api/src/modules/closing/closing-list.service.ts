@@ -68,6 +68,11 @@ export class ClosingLists {
     throw errors.conflict(`Still to settle: ${names}`);
   }
 
+  /** How many items of a wedding are still to settle, for a report of those being closed (D-430). */
+  async leftOf(projectId: string): Promise<number> {
+    return (await this.all(projectId)).filter((item) => !isClosingSettled(item)).length;
+  }
+
   /** What is still open of one item; null once nothing is. */
   async openOf(projectId: string, key: ClosingKey): Promise<string | null> {
     return (await this.standing.open(projectId))[key];

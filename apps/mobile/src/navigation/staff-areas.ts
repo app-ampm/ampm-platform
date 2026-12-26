@@ -42,7 +42,7 @@ const exists = (me: StaffAccessSource, { feature }: Pick<StaffArea, "feature">):
 const opensPage = (me: StaffAccessSource, access: StaffAccess, page: StaffPage): boolean =>
   exists(me, page) &&
   (opens(access, page) ||
-    (page.alsoWith !== undefined && exists(me, page.alsoWith) && opens(access, page.alsoWith)));
+    (page.alsoWith ?? []).some((also) => exists(me, also) && opens(access, also)));
 
 /** Whether the role opens the area's own screen. */
 function opensItself(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {

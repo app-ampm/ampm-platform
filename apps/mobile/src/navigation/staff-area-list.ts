@@ -1,5 +1,5 @@
 import { GUESTS_FEATURE, WEDDING_DAY_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
-import { BOOKS_KEY, reportKey, WEDDING_REPORTS } from "@ampm/policy";
+import { BOOKS_KEY, reportKey, reportSwitch, WEDDING_REPORTS } from "@ampm/policy";
 
 import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
 
@@ -19,13 +19,16 @@ const READ_SUBSCRIPTIONS = "reports.subscription_status_payment_history.read";
 /** What runs a report over the weddings: each has a right of its own, and any of them opens the page (TW-83). */
 const RUN_REPORTS = [
   ...new Set(
-    WEDDING_REPORTS.filter((report) => report !== "guests").map((report) =>
+    WEDDING_REPORTS.filter((report) => reportSwitch(report) === undefined).map((report) =>
       reportKey(report, "read"),
     ),
   ),
 ];
-/** The report of the guests, which is there while their switch is on. */
-const RUN_GUEST_REPORT = reportKey("guests", "read");
+/** What runs one that is there while a switch of its own is on: the guests', and the wedding day's two. */
+const RUN_SWITCHED_REPORTS = WEDDING_REPORTS.flatMap((report) => {
+  const feature = reportSwitch(report);
+  return feature === undefined ? [] : [{ feature, permission: reportKey(report, "read") }];
+});
 
 /** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
 export const ADMIN_CONSOLE = "/admin";
@@ -267,7 +270,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         href: "/finance/reports",
         permission: RUN_REPORTS,
         feature: WEDDINGS_FEATURE,
-        alsoWith: { feature: GUESTS_FEATURE, permission: RUN_GUEST_REPORT },
+        alsoWith: RUN_SWITCHED_REPORTS,
       },
       {
         // Every invoice, payment and cost of some days, as an Excel file (D-343).

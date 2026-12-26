@@ -68,6 +68,22 @@ const DAY_SELECT = {
 
 type FunctionDayRow = Prisma.WeddingFunctionGetPayload<{ select: typeof DAY_SELECT }>;
 
+/** One in a report over many weddings. */
+const ON_WEDDING_SELECT = {
+  id: true,
+  projectId: true,
+  name: true,
+  functionDate: true,
+  startTime: true,
+  endTime: true,
+  readinessStatus: true,
+  wentLiveAt: true,
+} as const satisfies Prisma.WeddingFunctionSelect;
+
+export type FunctionOnWedding = Prisma.WeddingFunctionGetPayload<{
+  select: typeof ON_WEDDING_SELECT;
+}>;
+
 /** What the team writes of a function, as it is stored. */
 export type FunctionData = Pick<
   Prisma.WeddingFunctionUncheckedCreateInput,
@@ -133,6 +149,26 @@ export class WeddingFunctionsRepository {
       },
       orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
       select: DAY_SELECT,
+    });
+  }
+
+  /** The first `most` that stand at some weddings, one wedding after the other, for a report (D-430). */
+  onWeddings(projectIds: readonly string[], most: number): Promise<FunctionOnWedding[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        status: { not: "cancelled" },
+        deletedAt: null,
+      },
+      orderBy: [
+        { project: { dateFrom: "asc" } },
+        { projectId: "asc" },
+        { functionDate: "asc" },
+        { startTime: { sort: "asc", nulls: "last" } },
+        { id: "asc" },
+      ],
+      take: most,
+      select: ON_WEDDING_SELECT,
     });
   }
 

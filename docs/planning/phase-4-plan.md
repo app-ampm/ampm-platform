@@ -154,7 +154,7 @@ Tables: `guest_departures`, `lost_and_found_items`, `project_final_accounts`, `c
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| 7a | Two reports, with their files: schedules with run of show and readiness; and overdue work, incidents, final accounts and closing. Margin only for Finance and the Super Admin. (TW-83) | AC-30 for these two |
+| 7a, built (D-430) | Two reports, with their files: schedules with run of show and readiness; and overdue work, incidents, final accounts and closing. Margin only for Finance and the Super Admin. (TW-83) | AC-30 for these two |
 | 7b | Wedding-day mode: the app says that a wedding is live, the tighter alerts start, and `redeploy-prod.sh` refuses an update until it ends. Going back to the last version always works. A one-page plan on paper for the case that AMPM itself is down. | T-14 |
 | 7c | The whole wedding walked on phone, tablet and web, as a test of its own, and its faults fixed. The sample wedding for demos gets a run of show and a closed sister. | Flows 9, 10 and 12 |
 | 7d | Gate G4 on a copy of its own: the test pack, a simulated day with several people on real phones, part of it in airplane mode, and the closing. The breach runbook is walked once. | The G4 pack, AMPM's scenarios 12 to 16, 18 and 19, AC-27.4, AC-27.5 |

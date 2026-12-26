@@ -3,6 +3,8 @@ import type { ZodType } from "zod";
 import {
   answerReport,
   budgetReport,
+  closingReportAnswer,
+  functionReport,
   guestReport,
   hotelRequestReport,
   marginReport,
@@ -14,6 +16,9 @@ import {
   type AnswerReportRow,
   type BudgetReport,
   type BudgetReportRow,
+  type ClosingReportAnswer,
+  type FunctionReport,
+  type FunctionReportRow,
   type GuestReport,
   type GuestReportRow,
   type HotelRequestReport,
@@ -143,6 +148,20 @@ export const useVendorReport = (
   options: ReportOptions = {},
 ): ReportResult<VendorReportRow, VendorReport["summary"]> =>
   useReport("vendors", vendorReport, filters, options);
+
+/** How each function is prepared, and when it began; there while the wedding day is switched on (D-430). */
+export const useFunctionReport = (
+  filters: Partial<WeddingReportFilters> = {},
+  options: ReportOptions = {},
+): ReportResult<FunctionReportRow, FunctionReport["summary"]> =>
+  useReport("functions", functionReport, filters, options);
+
+/** What is still open on each wedding, with what it left for Finance and the Super Admin, whose look is noted. */
+export const useClosingReport = (
+  filters: Partial<WeddingReportFilters> = {},
+  options: ReportOptions = {},
+): ReportResult<ClosingReportAnswer["items"][number], ClosingReportAnswer["summary"]> =>
+  useReport("closing", closingReportAnswer, filters, options);
 
 /** What clients asked of hotels between two days, and what became of it. */
 export const useHotelRequestReport = (

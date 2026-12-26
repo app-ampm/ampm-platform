@@ -15,6 +15,7 @@ import { RunOfShowFiles } from "./run-of-show-files.service.js";
 import { RunOfShowNotices } from "./run-of-show-notices.js";
 import { RunOfShowController } from "./run-of-show.controller.js";
 import { RunOfShow } from "./run-of-show.service.js";
+import { SheetStandings } from "./sheet-standings.service.js";
 import { SheetsRepository } from "./sheets.repository.js";
 import { Sheets } from "./sheets.service.js";
 
@@ -44,8 +45,9 @@ import { Sheets } from "./sheets.service.js";
     Cues,
     CueMoves,
     Sheets,
+    SheetStandings,
   ],
   // A large change of the wedding lists what is still to come (D-327).
-  exports: [CuesRepository, CueMoves, Sheets],
+  exports: [CuesRepository, CueMoves, Sheets, SheetStandings],
 })
 export class RunOfShowModule {}

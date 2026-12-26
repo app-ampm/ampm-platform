@@ -11,6 +11,11 @@ describe("what a report is asked for (D-342)", () => {
     expect(filtersFor("weddings", ask, NOW)).toEqual({ weddings: "current" });
     expect(filtersFor("vendors", ask, NOW)).toEqual({ weddings: "current", projectId: WEDDING_ID });
     expect(filtersFor("guests", ask, NOW)).toEqual({ weddings: "current", projectId: WEDDING_ID });
+    expect(filtersFor("functions", ask, NOW)).toEqual({
+      weddings: "current",
+      projectId: WEDDING_ID,
+    });
+    expect(filtersFor("closing", ask, NOW)).toEqual({ weddings: "current" });
     expect(filtersFor("answers", ask, NOW)).toEqual({
       weddings: "current",
       state: "late",

@@ -16,6 +16,7 @@ const REPORT_SELECT = {
   code: true,
   status: true,
   datesTentative: true,
+  closedAt: true,
   account: NAMED,
   projectLead: NAMED,
 } as const satisfies Prisma.WeddingProjectSelect;

@@ -1,4 +1,4 @@
-import { GUESTS_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
+import { GUESTS_FEATURE, WEDDING_DAY_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
 
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
@@ -58,6 +58,23 @@ describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
     expect(guests.getByText("Three of 12 households have still to answer")).toBeOnTheScreen();
     expect(guests.getByLabelText("Coming: 22")).toBeOnTheScreen();
     expect(screen.queryByTestId("report-card-weddings")).toBeNull();
+  });
+
+  it("have the two on running and closing weddings once the wedding day is on (D-430)", async () => {
+    const features = [WEDDINGS_FEATURE, WEDDING_DAY_FEATURE];
+    const api = reportsApi(weddingsMe(["HL"], { features }));
+    await renderWithApi(<ReportsScreen />, api.fetch);
+    const functions = await card("functions");
+    expect(functions.getByText("Two of five functions to come are ready")).toBeOnTheScreen();
+    expect(functions.getByLabelText("Last sheet not sent: 3")).toBeOnTheScreen();
+    expect(screen.queryByTestId("report-card-closing")).toBeNull();
+    await screen.unmount();
+    await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["FA"], { features })).fetch);
+    const closing = await card("closing");
+    expect(closing.getByText("Two of five weddings have something open")).toBeOnTheScreen();
+    // What they left stands on the report's own page, in the panel that says who sees it.
+    expect(closing.queryByText(/16.1%/)).toBeNull();
+    expect(screen.queryByTestId("report-card-functions")).toBeNull();
   });
 
   it("ask only for the reports the role has", async () => {

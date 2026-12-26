@@ -56,6 +56,16 @@ export class FinalAccountRepository {
     return tx.projectFinalAccount.findUnique({ where: { projectId }, select: ACCOUNT });
   }
 
+  /** Those of some weddings; one nobody has prepared yet is not there. */
+  ofEach(
+    projectIds: readonly string[],
+  ): Promise<(FinalAccountRow & { readonly projectId: string })[]> {
+    return this.prisma.projectFinalAccount.findMany({
+      where: { projectId: { in: [...projectIds] } },
+      select: { ...ACCOUNT, projectId: true },
+    });
+  }
+
   async create(
     projectId: string,
     stand: Partial<FinalAccountStand>,

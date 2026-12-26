@@ -24,13 +24,14 @@ export { principalReadableClasses, staffReadableClasses } from "./visibility";
 export type { ClassContext } from "./visibility";
 export {
   exportClassesOf,
+  readClassesOf,
   exportShape,
   exportableClasses,
   reportExclusions,
   variantFields,
 } from "./exports";
 export type { ExportShape } from "./exports";
-export { BOOKS_KEY, reportKey, reportRow, WEDDING_REPORTS } from "./report-keys";
+export { BOOKS_KEY, reportKey, reportRow, reportSwitch, WEDDING_REPORTS } from "./report-keys";
 export type { WeddingReport } from "./report-keys";
 export { canExportReport, canRunReport, canTakeBooks } from "./reports";
 export { CHECKS, FIELD_GROUPS, SIDES, SUBJECTS, VIEWS, unmetConditions } from "./conditions";

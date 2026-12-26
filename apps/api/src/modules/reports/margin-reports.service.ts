@@ -12,12 +12,12 @@ import {
 } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
-import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { BudgetStandings } from "../budget/budget-standings.service.js";
 import { finance, open, rupees, weddingColumns, type ReportColumn } from "./report-cells.js";
-import { ReportExports, WHOLE_REPORT } from "./report-exports.service.js";
+import { ReportExports } from "./report-exports.service.js";
+import { ReportLooks } from "./report-looks.service.js";
 import { countWhere, pageOf, total, type WholeReport } from "./report-rows.js";
 import { ReportWeddings, toReportedWedding } from "./report-weddings.service.js";
 
@@ -52,7 +52,7 @@ export class MarginReports {
     private readonly weddings: ReportWeddings,
     private readonly budgets: BudgetStandings,
     private readonly config: ConfigService,
-    private readonly audit: AuditService,
+    private readonly looks: ReportLooks,
     private readonly exports: ReportExports,
   ) {}
 
@@ -62,15 +62,8 @@ export class MarginReports {
     query: WeddingReportQuery,
   ): Promise<MarginReport> {
     const report = await this.whole(principal, access, query);
-    const { cursor, limit, ...filters } = query;
-    const page = pageOf(report, ({ wedding }) => wedding.id, { cursor, limit });
-    await this.audit.record({
-      action: "restricted_read",
-      entityType: "report",
-      entityId: WHOLE_REPORT,
-      projectId: filters.projectId,
-      after: { report: "margins", filters, count: page.items.length },
-    });
+    const page = pageOf(report, ({ wedding }) => wedding.id, query);
+    await this.looks.note("margins", query, page.items.length);
     return page;
   }
 

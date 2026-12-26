@@ -59,6 +59,15 @@ const OPEN = {
 
 export type OpenCheckRow = Prisma.ChecklistItemGetPayload<{ select: typeof OPEN }>;
 
+/** What of a check a count of them asks. */
+const STANDS = {
+  status: true,
+  exceptionStatus: true,
+  exceptionUntil: true,
+} as const satisfies Prisma.ChecklistItemSelect;
+
+export type StandingCheckRow = Prisma.ChecklistItemGetPayload<{ select: typeof STANDS }>;
+
 /** A check as it is written. */
 export type CheckData = Pick<
   Prisma.ChecklistItemUncheckedCreateInput,
@@ -115,6 +124,19 @@ export class ChecksRepository {
     return new Map(
       lists.flatMap(({ functionId, items }) => (functionId ? [[functionId, items]] : [])),
     );
+  }
+
+  /** The required checks of every function of these weddings, to be counted. */
+  required(
+    projectIds: readonly string[],
+  ): Promise<{ functionId: string | null; items: StandingCheckRow[] }[]> {
+    return this.prisma.checklist.findMany({
+      where: { projectId: { in: [...projectIds] }, entityType: "function", ...STANDING },
+      select: {
+        functionId: true,
+        items: { where: { ...STANDING, isRequired: true }, select: STANDS },
+      },
+    });
   }
 
   /** One function's checks; null while it has none. */

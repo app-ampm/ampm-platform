@@ -17,6 +17,11 @@ const SHEET = {
 
 export type SheetRow = Prisma.RunOfShowVersionGetPayload<{ select: typeof SHEET }>;
 
+const LAST_OF_EACH = {
+  distinct: ["functionId"],
+  orderBy: [{ functionId: "asc" }, { version: "desc" }],
+} satisfies Pick<Prisma.RunOfShowVersionFindManyArgs, "distinct" | "orderBy">;
+
 /** Queries on `run_of_show_versions`: what the crew was sent. A version is written once and never changed. */
 @Injectable()
 export class SheetsRepository {
@@ -26,11 +31,31 @@ export class SheetsRepository {
   async latest(projectId: string): Promise<ReadonlyMap<string, SheetRow>> {
     const rows = await this.prisma.runOfShowVersion.findMany({
       where: { projectId },
-      distinct: ["functionId"],
-      orderBy: [{ functionId: "asc" }, { version: "desc" }],
+      ...LAST_OF_EACH,
       select: SHEET,
     });
     return new Map(rows.map((row) => [row.functionId, row]));
+  }
+
+  /** The same of some functions, whichever wedding they are of. */
+  lastOf(functionIds: readonly string[]): Promise<SheetRow[]> {
+    return this.prisma.runOfShowVersion.findMany({
+      where: { functionId: { in: [...functionIds] } },
+      ...LAST_OF_EACH,
+      select: SHEET,
+    });
+  }
+
+  /** Which version each of these functions was sent last, without what is in it. */
+  async sentOf(
+    functionIds: readonly string[],
+  ): Promise<ReadonlyMap<string, Pick<SheetRow, "version" | "sentAt">>> {
+    const rows = await this.prisma.runOfShowVersion.findMany({
+      where: { functionId: { in: [...functionIds] } },
+      ...LAST_OF_EACH,
+      select: { functionId: true, version: true, sentAt: true },
+    });
+    return new Map(rows.map(({ functionId, ...sent }) => [functionId, sent]));
   }
 
   async last(functionId: string, tx: Tx): Promise<SheetRow | null> {

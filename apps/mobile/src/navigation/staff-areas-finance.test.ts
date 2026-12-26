@@ -35,6 +35,12 @@ describe("Finance in the menu", () => {
     expect(financeOf(role, [])).toBeUndefined();
   });
 
+  it("brings Reports to Hospitality once the wedding day is on, for how functions are run (D-430)", () => {
+    const opened = { href: "/finance/reports", pages: ["Reports"] };
+    expect(financeOf("HL", ["weddings", "wedding_day"])).toEqual(opened);
+    expect(financeOf("HL", ["weddings"])).toBeUndefined();
+  });
+
   it("stays closed to a role with no report, weddings or not (D-342)", () => {
     expect(financeOf("CD", ["weddings"])).toBeUndefined();
     expect(financeOf("CD", [])).toBeUndefined();

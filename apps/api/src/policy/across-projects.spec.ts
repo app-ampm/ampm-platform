@@ -20,6 +20,11 @@ const NARROWED = [
   "ApprovalsController.update",
   // What a phone keeps: only the weddings the person is on the team of, a Super Admin's too (D-412).
   "DayPhoneController.weddings",
+  // The reports on running and closing weddings read through `ReportWeddings`, as the others do (D-430).
+  "DayReportsController.closing",
+  "DayReportsController.closingFile",
+  "DayReportsController.functions",
+  "DayReportsController.functionsFile",
   "EnquiriesController.get",
   "EnquiriesController.list",
   "EnquiriesController.pipeline",

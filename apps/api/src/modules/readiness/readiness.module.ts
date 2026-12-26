@@ -10,6 +10,7 @@ import { CheckEvidence } from "./check-evidence.service.js";
 import { CheckExceptions } from "./check-exceptions.service.js";
 import { CheckMarks } from "./check-marks.service.js";
 import { CheckNotices } from "./check-notices.js";
+import { CheckStandings } from "./check-standings.service.js";
 import { CheckRecord } from "./check-record.service.js";
 import { ChecklistTemplatesController } from "./checklist-templates.controller.js";
 import { ChecklistTemplatesRepository } from "./checklist-templates.repository.js";
@@ -45,7 +46,8 @@ import { Readiness } from "./readiness.service.js";
     CheckExceptions,
     EndedExceptions,
     LateCheckReads,
+    CheckStandings,
   ],
-  exports: [LateCheckReads, ChecksRepository, CheckEvidence, CheckMarks, Readiness],
+  exports: [LateCheckReads, ChecksRepository, CheckEvidence, CheckMarks, Readiness, CheckStandings],
 })
 export class ReadinessModule {}

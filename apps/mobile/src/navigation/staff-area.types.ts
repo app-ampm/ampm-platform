@@ -42,8 +42,9 @@ export interface StaffPage {
   readonly isAboutEveryone?: boolean | undefined;
   /** The switch that must be on for the page to be there, in an area that is there without it (D-325). */
   readonly feature?: string | undefined;
-  /** One more key that opens it, for as long as a second switch is on: the guests' report among the reports (D-377). */
-  readonly alsoWith?: { readonly feature: string; readonly permission: string } | undefined;
+  /** More keys that open it, each for as long as a second switch is on: the guests' report among the reports (D-377). */
+  readonly alsoWith?:
+    readonly { readonly feature: string; readonly permission: string }[] | undefined;
 }
 
 export interface StaffArea {

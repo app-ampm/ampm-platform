@@ -87,7 +87,10 @@ export interface AccountChip {
 }
 
 /** Where the account stands. One that says something else since counts as not approved. */
-export function accountChip({ status, hasMoved }: FinalAccount): AccountChip {
+export function accountChip({
+  status,
+  hasMoved,
+}: Pick<FinalAccount, "status" | "hasMoved">): AccountChip {
   if (hasMoved) return { label: "Has changed since", tone: "warning" };
   if (status === "approved") return { label: "Approved", tone: "success" };
   if (status === "reconciled") return { label: "Waits for a yes", tone: "warning" };

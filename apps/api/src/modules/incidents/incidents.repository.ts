@@ -46,6 +46,12 @@ const INCIDENT = {
 
 export type IncidentRow = Prisma.IncidentGetPayload<{ select: typeof INCIDENT }>;
 
+/** How many are as bad as this and stand here, at one wedding. */
+export type IncidentCount = Pick<IncidentRow, "status" | "severity"> & {
+  readonly projectId: string;
+  readonly count: number;
+};
+
 /** An incident as it is written the first time. */
 export type IncidentData = Omit<
   Prisma.IncidentUncheckedCreateInput,
@@ -94,6 +100,16 @@ export class IncidentsRepository {
   find({ projectId, incidentId }: IncidentAt, tx: Tx = this.prisma): Promise<IncidentRow | null> {
     const where = { id: incidentId, projectId, ...STANDING };
     return tx.incident.findFirst({ where, select: INCIDENT });
+  }
+
+  /** How many there are at some weddings, by how bad they are and how far. */
+  async counts(projectIds: readonly string[]): Promise<IncidentCount[]> {
+    const groups = await this.prisma.incident.groupBy({
+      by: ["projectId", "status", "severity"],
+      where: { projectId: { in: [...projectIds] }, ...STANDING },
+      _count: { _all: true },
+    });
+    return groups.map(({ _count, ...of }) => ({ ...of, count: _count._all }));
   }
 
   count(projectId: string, tx: Tx): Promise<number> {

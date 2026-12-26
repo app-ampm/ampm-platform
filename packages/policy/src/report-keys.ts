@@ -1,3 +1,5 @@
+import { GUESTS_FEATURE, WEDDING_DAY_FEATURE } from "@ampm/core";
+
 /*
  * The reports over AMPM's weddings (TW-83, permission-matrix §5.16, D-342) and the row of the matrix each stands on. A
  * report's own right covers all it says: whoever may run it needs no right to the tasks, the bills or the vendors it
@@ -12,6 +14,8 @@ const ROWS = {
   margins: "budget_internal",
   vendors: "vendor_selection_contracts_deliverables",
   "hotel-requests": "hotel_shortlist_enquiries_site",
+  functions: "function_schedules_run_show",
+  closing: "overdue_tasks_incidents_final",
 } as const;
 
 /** One of those reports, by the name its page and its address have. */
@@ -25,8 +29,25 @@ export const WEDDING_REPORTS = [
   "budgets",
   "margins",
   "vendors",
+  "functions",
+  "closing",
   "hotel-requests",
 ] as const satisfies readonly WeddingReport[];
+
+/** The reports that are there only while a switch of their own is on, inside the weddings' (D-353, D-399). */
+const SWITCHES: Partial<Readonly<Record<WeddingReport, string>>> = {
+  guests: GUESTS_FEATURE,
+  functions: WEDDING_DAY_FEATURE,
+  closing: WEDDING_DAY_FEATURE,
+};
+
+/**
+ * The switch a report has besides the weddings'; undefined for one that has none.
+ *
+ * @example
+ * reportSwitch("guests"); // "guests"
+ */
+export const reportSwitch = (report: WeddingReport): string | undefined => SWITCHES[report];
 
 /** The row of §5.16 a report stands on, for what may be taken away of it (`exportClassesOf`). */
 export const reportRow = (report: WeddingReport): (typeof ROWS)[WeddingReport] => ROWS[report];

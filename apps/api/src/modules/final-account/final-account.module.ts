@@ -8,6 +8,7 @@ import { BudgetModule } from "../budget/budget.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
 import { AccountFiguresReads } from "./account-figures.service.js";
+import { AccountStandings } from "./account-standings.service.js";
 import { FamilyClosingController } from "./family-closing.controller.js";
 import { FamilyClosing } from "./family-closing.service.js";
 import { FinalAccountNotices } from "./final-account-notices.js";
@@ -36,7 +37,8 @@ import { FinalAccounts } from "./final-account.service.js";
     FinalAccountNotices,
     FinalAccounts,
     FamilyClosing,
+    AccountStandings,
   ],
-  exports: [FinalAccounts],
+  exports: [FinalAccounts, AccountStandings],
 })
 export class FinalAccountModule {}

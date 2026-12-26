@@ -1,9 +1,10 @@
 import { isFeatureOn, staffAccessFor, staffPolicyPrincipal, useMe } from "@ampm/api-client";
-import { GUESTS_FEATURE, WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
+import { WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 import {
   canExportReport,
   canRunReport,
   canTakeBooks,
+  reportSwitch,
   WEDDING_REPORTS,
   type PolicyPrincipal,
   type WeddingReport,
@@ -24,9 +25,12 @@ export interface ReportPermissions {
   readonly takesBooks: boolean;
 }
 
-/** The reports there are today: not the guests' while those are switched off (D-353). */
+/** The reports there are today: not one whose own switch is off, as the guests' may be (D-353). */
 const reportsThereAre = (me: MeResponse): readonly WeddingReport[] =>
-  WEDDING_REPORTS.filter((report) => report !== "guests" || isFeatureOn(me, GUESTS_FEATURE));
+  WEDDING_REPORTS.filter((report) => {
+    const feature = reportSwitch(report);
+    return feature === undefined || isFeatureOn(me, feature);
+  });
 
 const NOTHING = { keeps: [], runsFunnel: false, takesBooks: false } as const;
 

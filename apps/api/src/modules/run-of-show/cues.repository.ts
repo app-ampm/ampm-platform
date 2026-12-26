@@ -47,6 +47,12 @@ export type CuePatch = Partial<CueData> &
     "status" | "actualStart" | "actualEnd" | "skipReason" | "deletedAt"
   >;
 
+export interface CueCounts {
+  readonly total: number;
+  readonly done: number;
+  readonly skipped: number;
+}
+
 /** The function a cue is of. */
 export interface SheetAt {
   readonly projectId: string;
@@ -78,6 +84,35 @@ export class CuesRepository {
       orderBy: [...IN_ORDER],
       select: CUE,
     });
+  }
+
+  /** Every cue of these functions, each sheet in its order. */
+  ofEach(functionIds: readonly string[]): Promise<CueRow[]> {
+    return this.prisma.runOfShowItem.findMany({
+      where: { functionId: { in: [...functionIds] }, ...STANDING },
+      orderBy: [...IN_ORDER],
+      select: CUE,
+    });
+  }
+
+  /** How many cues each of these functions has, and how many are over; one without any is not there. */
+  async counts(functionIds: readonly string[]): Promise<ReadonlyMap<string, CueCounts>> {
+    const groups = await this.prisma.runOfShowItem.groupBy({
+      by: ["functionId", "status"],
+      where: { functionId: { in: [...functionIds] }, ...STANDING },
+      _count: { _all: true },
+    });
+    const counts = new Map<string, CueCounts>();
+    for (const { functionId, status, _count } of groups) {
+      const { total, done, skipped } = counts.get(functionId) ?? { total: 0, done: 0, skipped: 0 };
+      const count = _count._all;
+      counts.set(functionId, {
+        total: total + count,
+        done: done + (status === "done" ? count : 0),
+        skipped: skipped + (status === "skipped" ? count : 0),
+      });
+    }
+    return counts;
   }
 
   /** What somebody calls at these functions and is still to come, the soonest first. */

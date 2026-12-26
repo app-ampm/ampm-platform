@@ -10,6 +10,8 @@ import { useBackTo } from "@/navigation/use-back-to";
 
 import { AnswersReport } from "./answers-report";
 import { BudgetsReport } from "./budgets-report";
+import { ClosingReport } from "./closing-report";
+import { FunctionsReport } from "./functions-report";
 import { GuestsReport } from "./guests-report";
 import { HotelRequestsReport } from "./hotel-requests-report";
 import { MarginsReport } from "./margins-report";
@@ -30,6 +32,8 @@ const BODIES: Readonly<Record<WeddingReport, ComponentType<{ readonly filters: R
     budgets: BudgetsReport,
     margins: MarginsReport,
     vendors: VendorsReport,
+    functions: FunctionsReport,
+    closing: ClosingReport,
     "hotel-requests": HotelRequestsReport,
   };
 

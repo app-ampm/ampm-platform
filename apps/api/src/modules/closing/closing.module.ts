@@ -55,5 +55,6 @@ import { WeddingClosing } from "./wedding-closing.service.js";
     WeddingArchivings,
     ReadingEnds,
   ],
+  exports: [ClosingLists],
 })
 export class ClosingModule {}
