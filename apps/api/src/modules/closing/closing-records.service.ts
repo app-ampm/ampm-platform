@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { closingOpen, isGuestListOn, type ClosingKey } from "@ampm/core";
 
+import type { Prisma } from "../../generated/prisma/client.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { FinalAccounts } from "../final-account/final-account.service.js";
 import { LostPropertyBoard } from "../lost-property/lost-property-board.service.js";
@@ -24,12 +25,12 @@ export class ClosingRecords {
     private readonly config: ConfigService,
   ) {}
 
-  async open(projectId: string): Promise<StillOpen> {
+  async open(projectId: string, tx?: Prisma.TransactionClient): Promise<StillOpen> {
     const [here, lost, vendors, money] = await Promise.all([
-      this.stillHere(projectId),
-      this.lost.stillOpen(projectId),
-      this.vendors.on(projectId),
-      this.accounts.forClosing(projectId),
+      this.stillHere(projectId, tx),
+      this.lost.stillOpen(projectId, tx),
+      this.vendors.on(projectId, tx),
+      this.accounts.forClosing(projectId, tx),
     ]);
     // One vendor may be there for two kinds of work.
     const working = [...new Set(vendors.map(({ name }) => name))];
@@ -48,8 +49,11 @@ export class ClosingRecords {
   }
 
   /** Nobody is waited for whose departure the team has no page to say it on. */
-  private async stillHere(projectId: string): Promise<readonly string[]> {
+  private async stillHere(
+    projectId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<readonly string[]> {
     const flags = await this.config.get("feature.flags");
-    return isGuestListOn(flags) ? this.departures.stillHere(projectId) : [];
+    return isGuestListOn(flags) ? this.departures.stillHere(projectId, tx) : [];
   }
 }

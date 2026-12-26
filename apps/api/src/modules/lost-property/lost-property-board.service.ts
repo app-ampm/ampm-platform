@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { WeddingLostProperty } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { toDayFunction } from "../functions/day-function.view.js";
 import { StandingFunctions } from "../functions/standing-functions.service.js";
@@ -45,7 +46,7 @@ export class LostPropertyBoard {
   }
 
   /** What keeps the wedding from closing (AC-15.2). */
-  stillOpen(projectId: string): Promise<readonly string[]> {
-    return this.items.open(projectId);
+  stillOpen(projectId: string, tx?: Prisma.TransactionClient): Promise<readonly string[]> {
+    return this.items.open(projectId, tx);
   }
 }

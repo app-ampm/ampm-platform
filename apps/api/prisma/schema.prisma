@@ -5450,10 +5450,12 @@ model WeddingGallery {
   url       String  @db.VarChar(2048)
   note      String? @db.VarChar(200)
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String?  @map("created_by") @db.Uuid
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  /// The team took the link away; the next one takes its place.
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   project WeddingProject @relation(fields: [projectId], references: [id])
 

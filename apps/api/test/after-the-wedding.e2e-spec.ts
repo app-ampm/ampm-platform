@@ -55,6 +55,11 @@ describe("After the wedding (e2e)", () => {
     expect((await link(SA, projectId, other)).body.data).toEqual({ gallery: other });
     expect((await link(SA, projectId, null)).status).toBe(200);
     expect((await theirs(family.subject, projectId)).gallery).toBeNull();
+    // It is taken away from the family, and not from AMPM's records.
+    const kept = { where: { projectId }, select: { url: true, deletedAt: true } };
+    expect(await day.suite.prisma.weddingGallery.findUnique(kept)).toEqual({
+      ...{ url: other.url, deletedAt: expect.any(Date) },
+    });
     expect((await link(PM, projectId, LINK)).status).toBe(200);
     expect(await told("wedding.photos_shared", family.subject, projectId)).toBe(1);
     expect((await auditsOf(day.suite, projectId)).slice(-3)).toMatchObject([

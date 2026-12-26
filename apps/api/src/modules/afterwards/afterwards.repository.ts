@@ -24,7 +24,7 @@ export class AfterwardsRepository {
 
   gallery(projectId: string, tx: Tx = this.prisma): Promise<GalleryLink | null> {
     return tx.weddingGallery.findUnique({
-      where: { projectId },
+      where: { projectId, deletedAt: null },
       select: { url: true, note: true },
     });
   }
@@ -39,12 +39,13 @@ export class AfterwardsRepository {
     await tx.weddingGallery.upsert({
       where: { projectId },
       create: { projectId, ...gallery, createdBy: actorId, updatedBy: actorId },
-      update: { ...gallery, updatedBy: actorId },
+      update: { ...gallery, updatedBy: actorId, deletedAt: null },
     });
   }
 
-  async dropGallery(projectId: string, tx: Tx): Promise<void> {
-    await tx.weddingGallery.deleteMany({ where: { projectId } });
+  async dropGallery(projectId: string, updatedBy: string, tx: Tx): Promise<void> {
+    const data = { deletedAt: new Date(), updatedBy };
+    await tx.weddingGallery.update({ where: { projectId }, data });
   }
 
   /** What the family told AMPM, the newest first. */

@@ -270,6 +270,8 @@ Run on copies of its own on the developer's Mac, never on production. Every pers
 | The breach runbook, walked for a rooming list sent to the wrong person and for a lost phone (AC-27.4) | Walked and written down [in the runbook](../../deploy/app-ampmverse/runbooks/breach.md) |
 | WCAG 2.1 AA by axe: 35 pages at three widths, and 48 of the sheets that open over them | No fault. One kind of finding left, on purpose, as at gate G3: links whose spoken name says more than their text |
 | Every page of the wedding day and its closing, read at three widths | No text cut off, nothing wider than the screen, no button under 44 points |
+| Two reviews of the whole branch: what changes for the live app while the switch is off, and money, closing and what a family sees (D-434) | No leak, no missing permission, no migration that touches what is there. Seven faults, listed below |
+| Every contract between the app and the server, 1,425 of them, beside those that are live | A newer app reads the older server. The app that people have now reads the newer server while the switch is off; with it on, phones need the new build |
 
 **What the gate found, all fixed**
 
@@ -277,6 +279,7 @@ Run on copies of its own on the developer's Mac, never on production. Every pers
 - The breach runbook had no roles, no words for a notice, and nothing for a guest file or a lost phone.
 - A settled incident's row, read aloud, left out where it was, how bad, and who fixed it.
 - A moment begun after its planned end read "Since 00:23, until 00:07".
+- The reviews (D-434): a wedding could close over something found or billed in the same moment. A supplier's bill on no budget line stopped neither the approval nor the closing, and a budget line could be taken off with its cost. The family's closing statement stayed after another invoice, and its "left to pay" was added up unlike everywhere else. The link to the photos was deleted rather than taken away. And a portal could not read the server from before it.
 
 To play the evening again, see the head of `apps/api/scripts/day-load.ts`. It refuses any database whose name does not end in `_load`.
 

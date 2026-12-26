@@ -20,6 +20,7 @@ import {
 import { asStored, toData, toPatch, toTeamLine } from "./budget-lines.view.js";
 import type { LineOnWedding } from "./budget-reads.service.js";
 import { BudgetWrites } from "./budget-writes.service.js";
+import { CostEntriesRepository } from "./costs/cost-entries.repository.js";
 
 /** What the family was asked to say yes to: while they decide, none of it changes under them. */
 const ASKED_ABOUT = ["categoryId", "functionId", "title", "description", "estimateAmount"] as const;
@@ -32,6 +33,7 @@ const UNDER_CONTRACT =
   "This line is under a signed contract, so its amount is settled. Take it off the contract to change it.";
 const VENDORS_ASKED =
   "The family is deciding on a vendor’s proposal for this line. Take the proposal back first.";
+const COSTS_ON_IT = "This line has costs on it. Take them off or move them to another line first.";
 const NOT_ITS_COST = "You can’t set what this line costs AMPM";
 const NOT_ITS_SIDE = "You can only work on lines bought from the side you look after";
 
@@ -44,6 +46,7 @@ export class BudgetLinesService {
   constructor(
     private readonly writes: BudgetWrites,
     private readonly lines: BudgetLinesRepository,
+    private readonly costs: CostEntriesRepository,
   ) {}
 
   async create(
@@ -92,7 +95,7 @@ export class BudgetLinesService {
     return toTeamLine(await withItsFunction(write));
   }
 
-  /** Takes off a line added by mistake. One the family is asked about, or said yes to, stays. */
+  /** Takes off a line added by mistake. One the family is asked about, or said yes to, stays; so does one with a cost. */
   async remove(principal: Principal, access: Access, at: LineOnWedding): Promise<void> {
     const reach = budgetReach(toPolicyPrincipal(principal), "delete", at.projectId);
     await this.writes.on(principal, access, at.projectId, async (held) => {
@@ -102,6 +105,8 @@ export class BudgetLinesService {
       if (row.approvedAmount !== null) {
         throw errors.conflict("The family approved this line, so it stays in the budget");
       }
+      // What was spent on it would be in no sum any more, and the wedding's margin too high.
+      if ((await this.costs.count(row.id, held.tx)) > 0) throw errors.conflict(COSTS_ON_IT);
       const gone = { deletedAt: new Date(), contractId: null };
       await this.lines.update(row.id, gone, staffId(principal), held.tx);
       const before = asStored(row);

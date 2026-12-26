@@ -1,6 +1,7 @@
 import { shiftOf, type FinalAccount, type FinalAccountPolicy, type KeptFigures } from "@ampm/core";
 
 import { toClientMoney, toInternalMoney } from "../../common/money.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import type { AccountFigures } from "./account-figures.service.js";
 import type { FinalAccountRow } from "./final-account.repository.js";
 
@@ -19,6 +20,10 @@ export function keptOf(row: FinalAccountRow | null): KeptFigures | null {
   };
 }
 
+/** Whether the family was asked for what the approved account says: then their statement is the one AMPM said yes to. */
+export const isAsApproved = (row: FinalAccountRow | null, billed: Prisma.Decimal): boolean =>
+  row?.status === "approved" && row.totalClientBilled?.equals(billed) === true;
+
 /** Whether another invoice or another cost came since it was prepared. */
 export const hasMoved = (
   row: FinalAccountRow | null,
@@ -36,9 +41,12 @@ export interface AccountForClosing extends Pick<AccountFigures, "missing" | "unp
 
 export function waitsFor(
   row: FinalAccountRow | null,
-  figures: Pick<AccountFigures, "now">,
+  figures: Pick<AccountFigures, "now" | "missing">,
 ): string | null {
   if (!row || row.status === "draft") return "Nobody has prepared the final account yet";
+  // It is a cost of nothing, so the figures alone would not tell.
+  const [bill] = figures.missing.bills;
+  if (bill) return `${bill.supplier}’s bill ${bill.number} is on no line of the budget yet`;
   if (hasMoved(row, figures)) return "An invoice or a cost has changed since it was prepared";
   return row.status === "approved" ? null : "The final account waits for somebody to approve it";
 }

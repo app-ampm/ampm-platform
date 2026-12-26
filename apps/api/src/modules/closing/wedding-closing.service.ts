@@ -37,7 +37,7 @@ export class WeddingClosing {
       to: { ...standingAt("closed"), ...window },
       refusal:
         status === "closed" ? "This wedding is closed already" : "Start closing this wedding first",
-      check: () => this.lists.assertSettled(id),
+      check: (tx) => this.lists.assertSettled(id, tx),
       said: { readUntil },
       notice: "wedding.closed",
     }));

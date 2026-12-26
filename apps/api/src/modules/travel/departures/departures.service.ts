@@ -12,6 +12,7 @@ import {
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { isoDay } from "../../../db/stored-times.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { listReach } from "../../../policy/list-reach.js";
 import { staffId, type Principal } from "../../../policy/principal.types.js";
@@ -62,8 +63,8 @@ export class Departures {
   }
 
   /** Whom the page shows as still here: what keeps a wedding from closing (AC-15.1). */
-  async stillHere(projectId: string): Promise<readonly string[]> {
-    const parties = leavingParties(await this.known(projectId), indiaDay(new Date()));
+  async stillHere(projectId: string, tx?: Prisma.TransactionClient): Promise<readonly string[]> {
+    const parties = leavingParties(await this.known(projectId, tx), indiaDay(new Date()));
     return parties
       .flatMap(({ people }) => people)
       .filter(({ standing }) => standing === "here")
@@ -102,11 +103,11 @@ export class Departures {
     return this.read(principal, access, projectId);
   }
 
-  private async known(projectId: string): Promise<KnownLeaving> {
+  private async known(projectId: string, tx?: Prisma.TransactionClient): Promise<KnownLeaving> {
     const [rooms, journeys, said] = await Promise.all([
-      this.rooms.list(projectId, EVERY_ANSWER),
-      this.travel.list(projectId, EVERY_ANSWER),
-      this.departures.said(projectId),
+      this.rooms.list(projectId, EVERY_ANSWER, undefined, tx),
+      this.travel.list(projectId, EVERY_ANSWER, undefined, tx),
+      this.departures.said(projectId, undefined, tx),
     ]);
     const home = journeys.filter(({ direction }) => direction === "departure");
     return { rooms, journeys: home, said };

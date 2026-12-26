@@ -1,8 +1,10 @@
 import { addDays, endOfReading, indiaDay, lastReadDay } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { storedDay } from "../src/db/stored-times.js";
 import { FA, PM, SA, startClosing, TODAY, type ClosingSuite } from "./closing-suite.js";
 import { auditsOf, messageOf } from "./functions-suite.js";
+import { blockedBehind } from "./locks.js";
 
 const RULE = "/admin/configurations/wedding_day.closing";
 
@@ -76,6 +78,28 @@ describe("Closing a wedding (e2e)", () => {
     expect(theirs.status, JSON.stringify(theirs.body)).toBe(200);
     expect((await closing.tick(PM, projectId, "photos_delivered", false)).status).toBe(409);
     expect((await move(PM, projectId, "close")).status).toBe(409);
+  });
+
+  it("doesn’t close over something that is found as somebody presses Close", async () => {
+    const { day, hanna, move } = closing;
+    const { prisma } = day.suite;
+    const projectId = await closing.over("At once");
+    await closing.approveAccount(projectId);
+    await closing.settle(projectId);
+    const foundBy = await day.suite.userId(hanna.subject);
+    const pressed = await prisma.$transaction(async (tx) => {
+      const [backend] = await tx.$queryRaw<{ pid: number }[]>`
+        SELECT pg_backend_pid()::int AS pid FROM wedding_projects
+        WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
+      const close = { answer: move(PM, projectId, "close") };
+      await blockedBehind(prisma, backend?.pid ?? -1);
+      const found = { what: "A gold earring", place: "The lobby", foundOn: storedDay(TODAY) };
+      await tx.lostItem.create({ data: { projectId, ...found, foundBy } });
+      return close;
+    });
+    const res = await pressed.answer;
+    expect([res.status, messageOf(res)]).toEqual([409, "Still to settle: the lost property"]);
+    expect((await stored(projectId)).status).toBe("closure");
   });
 
   it("AC-15.6: closes with something still open once a Super Admin allows it, and only then", async () => {

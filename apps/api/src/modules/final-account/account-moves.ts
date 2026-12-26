@@ -55,11 +55,14 @@ export function assertMove(
     : errors.conflict(STANDS[from]);
 }
 
-/** Refuses while the wedding is not over, or something is missing without which a figure would be wrong. */
-export function assertComplete({ wedding, figures: { missing } }: HeldAccount): void {
-  if (wedding !== "closure") {
-    throw errors.conflict("Start closing the wedding first. The account is made once it is over.");
-  }
+/** Refuses to prepare the account of a wedding that is not over. */
+export function assertOver({ wedding }: Pick<HeldAccount, "wedding">): void {
+  if (wedding === "closure") return;
+  throw errors.conflict("Start closing the wedding first. The account is made once it is over.");
+}
+
+/** Refuses while something is missing without which a figure would be wrong. */
+export function assertComplete({ figures: { missing } }: Pick<HeldAccount, "figures">): void {
   const [milestone] = missing.milestones;
   if (milestone) {
     throw errors.conflict(

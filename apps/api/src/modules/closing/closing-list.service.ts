@@ -14,6 +14,7 @@ import {
 import { mayOnClosing } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
@@ -61,8 +62,8 @@ export class ClosingLists {
   }
 
   /** Refuses to close a wedding of which something is still to settle, and names it (AC-15.5). */
-  async assertSettled(projectId: string): Promise<void> {
-    const open = (await this.all(projectId)).filter((item) => !isClosingSettled(item));
+  async assertSettled(projectId: string, tx: Prisma.TransactionClient): Promise<void> {
+    const open = (await this.all(projectId, tx)).filter((item) => !isClosingSettled(item));
     if (open.length === 0) return;
     const names = listInWords(open.map(({ key }) => CLOSING_NAMES[key]));
     throw errors.conflict(`Still to settle: ${names}`);
@@ -78,10 +79,10 @@ export class ClosingLists {
     return (await this.standing.open(projectId))[key];
   }
 
-  private async all(projectId: string): Promise<ClosingItem[]> {
+  private async all(projectId: string, tx?: Prisma.TransactionClient): Promise<ClosingItem[]> {
     const [rows, open] = await Promise.all([
-      this.items.items(projectId),
-      this.standing.open(projectId),
+      this.items.items(projectId, tx),
+      this.standing.open(projectId, tx),
     ]);
     return closingKey.options.map((key) => toClosingItem(key, rows.get(key), open[key]));
   }

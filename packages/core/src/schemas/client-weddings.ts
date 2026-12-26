@@ -26,9 +26,12 @@ export const clientWeddingView = z.object({
   dateTo: z.iso.date(),
   /** The days are a guess still, and may move. */
   datesTentative: z.boolean(),
-  /** The day AMPM closed it, and the last day the family reads it; null while it is open (D-428). */
-  closedOn: z.iso.date().nullable(),
-  readUntil: z.iso.date().nullable(),
+  /**
+   * The day AMPM closed it, and the last day the family reads it; null while it is open (D-428). A server from before them
+   * sends neither, and a phone cannot be put back when that server is (`deploy/roll-back-prod.sh`).
+   */
+  closedOn: z.iso.date().nullable().default(null),
+  readUntil: z.iso.date().nullable().default(null),
   destination: named.nullable(),
   primaryHotel: named.nullable(),
 });

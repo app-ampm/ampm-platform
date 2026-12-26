@@ -87,7 +87,29 @@ want "the update asks before it builds" "redeploy-prod.sh does not ask before it
 want "so does the portal's" "deploy-web.sh does not ask before it builds" \
   test "$(line deploy-web.sh 'bash deploy/wedding-freeze.sh$')" -lt "$(line deploy-web.sh 'turbo run build')"
 want "which keeps the portal it replaces" "deploy-web.sh keeps no portal to go back to" \
-  test "$(line deploy-web.sh 'portal-before/')" -lt "$(line deploy-web.sh '^rsync -az')"
+  test "$(line deploy-web.sh 'keep_portal before')" -lt "$(line deploy-web.sh '^rsync -az')"
+want "and says when the new one is whole" "deploy-web.sh never says that its update is whole" \
+  test "$(line deploy-web.sh 'keep_portal after')" -gt "$(line deploy-web.sh '^rsync -az')"
+
+# The copy is of the last portal that was whole, however often an update is tried.
+pages="$work/pages" kept="$work/kept"
+mkdir -p "$pages"
+keep() { bash "$here/keep-portal.sh" "$1" "$pages" "$kept" 2>&1; }
+says() { test "$(cat "$kept/portal-before/index.html" 2>/dev/null)" == "$1"; }
+keep before >"$work/keep.out"
+want "a box without a portal has none to keep" "it kept a portal that is not there" test ! -e "$kept/portal-before/index.html"
+echo first >"$pages/index.html"
+keep after >>"$work/keep.out"
+keep before >>"$work/keep.out"
+want "the portal that is replaced is kept" "it did not keep the portal" says first
+echo half >"$pages/index.html"
+want "a second try after one that broke off says so" "it did not say that the last update broke off" \
+  test "$(keep before | grep -c 'broke off')" -eq 1
+want "and keeps the one from before both" "half an update took the place of the kept portal" says first
+echo second >"$pages/index.html"
+keep after >>"$work/keep.out"
+keep before >>"$work/keep.out"
+want "once one is whole, the next update keeps that one" "it did not keep the newer portal" says second
 
 # Going back, in a copy of the tree: it writes the running image beside its state and into the Compose environment.
 tree="$work/tree"

@@ -263,6 +263,12 @@ describe("The final account of a wedding (e2e)", () => {
     expect(given.status, JSON.stringify(given.body)).toBe(201);
     const file = await request(suite.app.getHttpServer()).get(given.body.data.url as string);
     expect([file.status, file.headers["content-type"]]).toEqual([200, "application/pdf"]);
+    // A cost of AMPM's is nothing of theirs; another invoice makes it another statement than was approved.
+    await owe(id, "vendor", 5_000);
+    expect(await standing()).toEqual({ isReady: true });
+    await payments.sent(id, { amount: inr(20_000) });
+    expect(await standing()).toEqual({ isReady: false });
+    expect((await link(kiara.subject)).status).toBe(404);
     const elsewhere = await suite.wedding("Elsewhere");
     const stranger = (await suite.family("fin-x", elsewhere)).subject;
     for (const subject of [stranger, SA, PM, "local:demo"]) {

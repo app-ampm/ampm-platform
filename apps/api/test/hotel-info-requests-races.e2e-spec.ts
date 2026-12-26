@@ -9,6 +9,7 @@ import {
   stopRequestSuite,
   type RequestSuite,
 } from "./hotel-info-requests-suite.js";
+import { blockedBehind } from "./locks.js";
 
 /** A transaction holding a request's row, as a revoke still writing it does. */
 interface HeldRevoke {
@@ -42,18 +43,6 @@ async function holdRevoke(prisma: PrismaService, id: string): Promise<HeldRevoke
     { maxWait: 5_000, timeout: 15_000 },
   );
   return { pid: await pid, release, done };
-}
-
-/** Waits until another backend is blocked behind `pid`'s locks; throws if none is within five seconds. */
-async function blockedBehind(prisma: PrismaService, pid: number): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
-    const [row] = await prisma.$queryRaw<{ waiting: number }[]>`
-      SELECT count(*)::int AS waiting FROM pg_stat_activity
-      WHERE ${pid}::int = ANY(pg_blocking_pids(pid))`;
-    if ((row?.waiting ?? 0) > 0) return;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  throw new Error("no change waited for the revoke under way");
 }
 
 /**

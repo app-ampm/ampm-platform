@@ -76,7 +76,7 @@ export class WeddingAfterwards {
     const before = await this.after.gallery(projectId, tx);
     if (isSame(before, gallery)) return before;
     if (gallery) await this.after.saveGallery(projectId, gallery, actorId, tx);
-    else await this.after.dropGallery(projectId, tx);
+    else await this.after.dropGallery(projectId, actorId, tx);
     const action = before ? (gallery ? "update" : "delete") : "create";
     const about = { entityType: GALLERY, entityId: projectId, projectId };
     await this.audit.record({ action, ...about, before, after: gallery }, tx);

@@ -35,6 +35,15 @@ describe("a family's closing statement (AC-15.4)", () => {
     expect(foot).toContain("not an invoice");
   });
 
+  it("still asks for a milestone nobody paid, where another was paid twice", () => {
+    const rest = { ...milestone({}), name: "The rest", status: "invoiced" as const };
+    const { figures } = of([
+      milestone({ received: inr(6_00_000_00) }),
+      { ...rest, received: inr(0) },
+    ]);
+    expect(figures.map(({ value }) => value)).toEqual(["₹10,00,000", "₹6,00,000", "₹5,00,000"]);
+  });
+
   it("asks nothing more for a milestone AMPM let go", () => {
     const { figures, milestones } = of([
       milestone({ status: "waived", received: inr(2_00_000_00) }),

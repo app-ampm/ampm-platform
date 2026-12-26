@@ -154,7 +154,7 @@ The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source
 
 ### Rolling back a release by hand
 
-**In short (D-431).** `bash deploy/roll-back-prod.sh`, from `~/ampm-prod`, says what runs and what this server can go back to. Read the release's note in [`docs/data-model.md`](../../docs/data-model.md) (step 2 below). Then `bash deploy/roll-back-prod.sh <12 characters>` starts that version's API and worker, waits for its health check and records it. If it does not become healthy, what ran before is started again. `bash deploy/roll-back-prod.sh --portal` puts back the portal its last update replaced, which `deploy-web.sh` keeps in `ampm-prod-state/portal-before`. The website stays on the release. Then do step 6. The steps in full:
+**In short (D-431).** `bash deploy/roll-back-prod.sh`, from `~/ampm-prod`, says what runs and what this server can go back to. Read the release's note in [`docs/data-model.md`](../../docs/data-model.md) (step 2 below). Then `bash deploy/roll-back-prod.sh <12 characters>` starts that version's API and worker, waits for its health check and records it. If it does not become healthy, what ran before is started again. `bash deploy/roll-back-prod.sh --portal` puts back the portal its last update replaced, which `deploy-web.sh` keeps in `ampm-prod-state/portal-before`: always the last one that was whole, so an update that broke off can be tried again. The website stays on the release. Then do step 6. The steps in full:
 
 `redeploy-prod.sh` puts api and worker back on the previous image by itself when the health gate fails. To go back later, do what its rollback does, in this order. The commands on the box run from `~/ampm-prod`.
 

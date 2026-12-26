@@ -88,11 +88,16 @@ export class RoomingRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** The rooms on a wedding's board, or those somebody of one household sleeps in. */
-  list(projectId: string, answers: Answers, householdId?: string): Promise<RoomRow[]> {
+  list(
+    projectId: string,
+    answers: Answers,
+    householdId?: string,
+    tx: Tx = this.prisma,
+  ): Promise<RoomRow[]> {
     const ofHome = householdId && {
       occupants: { some: { deletedAt: null, guest: { familyGroupId: householdId } } },
     };
-    return this.prisma.roomAllocation.findMany({
+    return tx.roomAllocation.findMany({
       where: { projectId, ...ON_BOARD, ...ofHome },
       select: seen(answers),
     });

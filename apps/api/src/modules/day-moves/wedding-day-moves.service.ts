@@ -9,6 +9,7 @@ import {
 
 import type { Access } from "../../common/request-context.js";
 import { isoDay } from "../../db/stored-times.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { StandingFunctions } from "../functions/standing-functions.service.js";
 import {
@@ -18,6 +19,8 @@ import {
 } from "../projects/wedding-status.service.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
 import { readinessNow } from "./readiness-now.js";
+
+type Tx = Prisma.TransactionClient;
 
 const BACK: Readonly<Record<WeddingBackRequest["from"], Pick<WeddingMove, "to" | "notice">>> = {
   ready: { to: standingAt("pre_production"), notice: "wedding.not_ready" },
@@ -40,7 +43,7 @@ export class WeddingDayMoves {
     return this.status.move(principal, access, id, () => ({
       to: standingAt("ready"),
       refusal: "Only a wedding that is getting ready can be marked as ready",
-      check: () => this.assertFunctionsReady(id),
+      check: (tx) => this.assertFunctionsReady(id, tx),
       notice: "wedding.ready",
     }));
   }
@@ -67,7 +70,7 @@ export class WeddingDayMoves {
       to: standingAt("closure"),
       refusal:
         status === "closure" ? "This wedding is being closed already" : "This wedding isn’t live",
-      check: () => this.assertAllOver(id),
+      check: (tx) => this.assertAllOver(id, tx),
       notice: "wedding.closing",
     }));
   }
@@ -83,17 +86,17 @@ export class WeddingDayMoves {
       return {
         ...BACK[from],
         refusal: "This wedding can’t be taken back from here",
-        check: () => this.assertNoneBegun(id),
+        check: (tx) => this.assertNoneBegun(id, tx),
         said: { reason },
       };
     });
   }
 
-  private async assertFunctionsReady(projectId: string): Promise<void> {
-    const rows = await this.functions.list(projectId);
+  private async assertFunctionsReady(projectId: string, tx: Tx): Promise<void> {
+    const rows = await this.functions.list(projectId, tx);
     const confirmed = rows.filter(({ status }) => status === "confirmed");
     if (confirmed.length === 0) throw errors.conflict("None of its functions is confirmed yet");
-    const checks = await this.checks.byFunction(projectId);
+    const checks = await this.checks.byFunction(projectId, tx);
     const now = new Date();
     const waiting = confirmed.filter(
       ({ id, wentLiveAt }) =>
@@ -106,9 +109,9 @@ export class WeddingDayMoves {
   }
 
   /** One that never went live here is over once its day is; one that did has to be finished. */
-  private async assertAllOver(projectId: string): Promise<void> {
+  private async assertAllOver(projectId: string, tx: Tx): Promise<void> {
     const today = indiaDay(new Date());
-    const still = (await this.functions.list(projectId)).filter(
+    const still = (await this.functions.list(projectId, tx)).filter(
       ({ readinessStatus, functionDate }) =>
         readinessStatus === "live"
           ? true
@@ -120,8 +123,8 @@ export class WeddingDayMoves {
   }
 
   /** A wedding whose functions have begun is live, whatever it says of itself. */
-  private async assertNoneBegun(projectId: string): Promise<void> {
-    const begun = (await this.functions.list(projectId)).filter(
+  private async assertNoneBegun(projectId: string, tx: Tx): Promise<void> {
+    const begun = (await this.functions.list(projectId, tx)).filter(
       ({ wentLiveAt }) => wentLiveAt !== null,
     );
     if (begun.length === 0) return;

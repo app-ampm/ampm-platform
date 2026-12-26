@@ -20,6 +20,7 @@ import { AccountFiguresReads } from "./account-figures.service.js";
 import {
   assertComplete,
   assertMove,
+  assertOver,
   NOT_THERE,
   standAs,
   type HeldAccount,
@@ -86,7 +87,9 @@ export class FinalAccounts {
       const from = held.row?.status ?? "draft";
       assertAsSeen({ status: from, version: held.row?.version ?? 0 }, request);
       assertMove(principal, held, request.status);
-      if (request.status === "reconciled") assertComplete(held);
+      if (request.status === "reconciled") assertOver(held);
+      // A bill on no line is no cost in the figures, so what is missing is asked at the yes as well.
+      if (request.status !== "draft") assertComplete(held);
       if (request.status === "approved") await this.assertApprovable(held, actorId);
       await this.write(held, standAs(held, request, actorId), actorId);
       return { row: held.row, to: request.status };
@@ -114,10 +117,10 @@ export class FinalAccounts {
   }
 
   /** What closing the wedding asks of its money (D-427): what is unpaid or has no invoice, and what the account waits for. */
-  async forClosing(projectId: string): Promise<AccountForClosing> {
+  async forClosing(projectId: string, tx?: Tx): Promise<AccountForClosing> {
     const [row, figures] = await Promise.all([
-      this.accounts.find(projectId),
-      this.figures.of(projectId),
+      this.accounts.find(projectId, tx),
+      this.figures.of(projectId, tx),
     ]);
     return { ...figures, waitsFor: waitsFor(row, figures) };
   }

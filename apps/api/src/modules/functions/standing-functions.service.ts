@@ -15,8 +15,8 @@ export class StandingFunctions {
   constructor(private readonly functions: WeddingFunctionsRepository) {}
 
   /** Those that are not cancelled, in the order of the wedding. */
-  async list(projectId: string): Promise<WeddingFunctionRow[]> {
-    const rows = await this.functions.list(projectId);
+  async list(projectId: string, tx?: Prisma.TransactionClient): Promise<WeddingFunctionRow[]> {
+    const rows = await this.functions.list(projectId, tx);
     return rows.filter(({ status }) => status !== "cancelled");
   }
 

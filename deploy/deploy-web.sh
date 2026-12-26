@@ -91,14 +91,11 @@ env -u EXPO_PUBLIC_DEMO -u EXPO_PUBLIC_DEV_ACCESS_TOKEN -u EXPO_PUBLIC_IDENTITY_
   pnpm exec expo export --platform web --output-dir dist --clear
 
 # What it replaces is kept, so that deploy/roll-back-prod.sh --portal can put it back in one command.
-if [[ "$AMPM_WEB_TARGET" == production ]]; then
+keep_portal() {
   # shellcheck disable=SC2029
-  "${SSH[@]}" "$WEB_SSH" "if [ -f '$HTTPDOCS/index.html' ]; then
-    mkdir -p '$VHOST/ampm-prod-state/portal-before' &&
-      rsync -a --delete --exclude='.htaccess' --exclude='.htpasswd' --exclude='.well-known/' \
-        '$HTTPDOCS/' '$VHOST/ampm-prod-state/portal-before/'
-  fi"
-fi
+  "${SSH[@]}" "$WEB_SSH" "bash -s -- $1 '$HTTPDOCS' '$VHOST/ampm-prod-state'" <"$ROOT/deploy/keep-portal.sh"
+}
+if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal before; fi
 
 echo "Syncing dist/ -> $WEB_SSH:$HTTPDOCS ..."
 # --delete prunes stale assets, but NEVER the box's hand-placed control files, which live outside the
@@ -111,6 +108,7 @@ rsync -az --delete-after -e "$RSYNC_RSH" \
   dist/ "$WEB_SSH:$HTTPDOCS/"
 # shellcheck disable=SC2029
 "${SSH[@]}" "$WEB_SSH" "printf '%s\n' '$AMPM_WEB_TARGET' > '$HTTPDOCS/.ampm-target'"
+if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal after; fi
 
 # The /_api proxy + SPA fallback live only in the box's .htaccess (references:
 # deploy/app-ampmverse/htaccess.production.example and htaccess.example). Warn loudly if it is missing.

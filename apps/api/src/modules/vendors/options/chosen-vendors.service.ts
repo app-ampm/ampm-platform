@@ -10,8 +10,11 @@ export class ChosenVendors {
   constructor(private readonly options: VendorOptionsRepository) {}
 
   /** By name, with what each is there for. */
-  async on(projectId: string): Promise<WeddingProduction["vendors"]> {
-    const options = await this.options.list(projectId);
+  async on(
+    projectId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<WeddingProduction["vendors"]> {
+    const options = await this.options.list(projectId, tx);
     return options
       .filter(({ status }) => isVendorGoingAhead(status))
       .map(({ id, vendor, category }) => ({

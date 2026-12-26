@@ -21,6 +21,7 @@ import {
   type WeddingStanding,
 } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
+import { WeddingRecords } from "./wedding-records.service.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 
 const ENTITY = "wedding_project";
@@ -41,8 +42,11 @@ export interface WeddingMove {
   readonly to: WeddingStanding;
   /** What a caller hears when the wedding does not stand where this move starts (409). */
   readonly refusal: string;
-  /** What must be true of the wedding besides where it stands; it refuses (409) saying what is missing. */
-  readonly check?: () => Promise<void>;
+  /**
+   * What must be true of the wedding besides where it stands; it refuses (409) saying what is missing. It is asked once the
+   * wedding is held, so that nothing that hangs on it changes between the answer and the move.
+   */
+  readonly check?: (tx: Prisma.TransactionClient) => Promise<void>;
   /** The status it had before the hold, for the one move that goes back to it. */
   readonly previousStatus?: WeddingProjectStatus | undefined;
   /** What changes with it, in the same transaction. */
@@ -72,6 +76,7 @@ export class WeddingStatusService {
     private readonly audit: AuditService,
     private readonly notices: WeddingNotices,
     private readonly approvals: WeddingApprovals,
+    private readonly records: WeddingRecords,
   ) {}
 
   startPlanning(
@@ -104,7 +109,7 @@ export class WeddingStatusService {
     return this.move(principal, access, id, () => ({
       to: standingAt("pre_production"),
       refusal: "Only a wedding that is with the client can start getting ready",
-      check: () => this.approvals.assertKeysIn(id),
+      check: (tx) => this.approvals.assertKeysIn(id, tx),
       notice: "wedding.getting_ready",
     }));
   }
@@ -159,9 +164,14 @@ export class WeddingStatusService {
         : "Only the wedding's Project Manager can do that";
       throw errors.forbidden(move.forbidden ?? whose);
     }
-    await move.check?.();
     const actorId = staffId(principal);
-    await this.prisma.$transaction((tx) => this.write(row, move, actorId, tx));
+    await this.prisma.$transaction(async (tx) => {
+      if (move.check) {
+        await this.records.lock(id, tx);
+        await move.check(tx);
+      }
+      await this.write(row, move, actorId, tx);
+    });
     await this.moved(id, move.notice, actorId);
     return this.weddings.get(principal, access, id);
   }

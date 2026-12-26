@@ -27,6 +27,15 @@ export interface ClosingContent {
   readonly foot: string;
 }
 
+/** What is still to come on a milestone: more than was asked for one pays for no other. */
+function leftOn(milestone: FamilyMilestone): Money[] {
+  const { minor } = milestone.received;
+  return invoicedFor(milestone).map((asked) => ({
+    ...asked,
+    minor: Math.max(asked.minor - minor, 0),
+  }));
+}
+
 /** What a milestone was invoiced for; of one AMPM let go only what had been paid, since nobody owes the rest. */
 function invoicedFor({ invoice, status, received }: FamilyMilestone): Money[] {
   if (!invoice) return [];
@@ -48,7 +57,7 @@ export function closingContent(
   const invoiced = add(milestones.flatMap(invoicedFor));
   const received = add(milestones.map((milestone) => milestone.received));
   const day = formatDay(indiaDay(now));
-  const left = { ...invoiced, minor: Math.max(invoiced.minor - received.minor, 0) };
+  const left = add(milestones.flatMap(leftOn));
   return {
     title: wedding,
     about: `What your wedding came to, as it stood on ${day}. Reference ${reference}.`,
