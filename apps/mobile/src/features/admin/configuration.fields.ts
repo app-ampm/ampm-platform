@@ -289,7 +289,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       label: "We warn you under, in GB",
       kind: "int",
       min: 10,
-      help: "More than the number above.",
+      help: "More than the number above. While a wedding is live, we warn you at twice this.",
     },
   ],
   // D-188 §6: a Super Admin switches the hotel form's mode here, and sets its limits and addresses.

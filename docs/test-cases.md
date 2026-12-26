@@ -1788,7 +1788,7 @@ flowchart LR
 - **Two generated suites** keep the documents and the code honest: a change to the permission matrix or the field matrix without a matching code change fails the build, and a code change that widens access without a matrix change fails too (V-16).
 - **Every acceptance criterion maps to automated tests** except the operational drills (AC-22, AC-27.4), the manual accessibility pass (AC-16.3) and the capacity projection (AC-34.5).
 - **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions.
-- **Release gating** follows architecture §12: pull request gate, automatic staging deploy, full pack before a tagged release, and no production deploy while any wedding is live (T-14).
+- **Release gating** follows architecture §12: pull request gate, automatic staging deploy, full pack before a tagged release, and no production deploy while any wedding is live (T-14). `deploy/wedding-freeze.test.sh` proves the refusal, the urgent fix that is written down and the way back that is never refused; `metrics.e2e-spec.ts` proves that a demo's wedding does not count (D-431).
 
 ---
 

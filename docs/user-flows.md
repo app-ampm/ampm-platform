@@ -548,7 +548,7 @@ flowchart TD
     end
     subgraph sys ["System"]
         y1["Queued cue updates and incident reports sync when online"]
-        y2["Wedding-day monitoring mode and deployment freeze (T-14)"]
+        y2["Wedding-day mode: closer alerts, and no update until closing starts (T-14, D-431)"]
     end
     p1 --> p2
     p2 -->|yes| p4

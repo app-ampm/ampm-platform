@@ -13,7 +13,7 @@
 #   mobile        mobile or its deps  Expo bundle for web, iOS and Android (Metro resolves what lint/tsc cannot)
 #   matrix        policy or the doc   regenerate packages/policy/src/generated and fail on drift
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
-#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune and media-snapshot tests
+#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune, wedding-freeze and media-snapshot tests
 #   secrets-scan  always              refuse any committed plaintext secret (feature 6.4)
 #   infra         infra changed       shellcheck + uptime tests + Compose/Caddy/monitoring validation + three stack smokes (heavy)
 # `ci-ok` is a single stable status (green when every job that ran passed; skipped jobs are fine) so
@@ -382,6 +382,8 @@ jobs:
         run: bash deploy/ship-source.test.sh
       - name: deploy/redeploy-prod.sh's image and build-cache prune against a docker stub
         run: bash deploy/redeploy-prod.test.sh
+      - name: no update while a wedding is live, and a way back that always works, against a docker stub
+        run: bash deploy/wedding-freeze.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub
         run: bash deploy/backup-media.test.sh
 

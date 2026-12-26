@@ -6,6 +6,7 @@ import { AppLogger } from "../../../common/logger.service.js";
 import { ENV, type Env } from "../../../env.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
+import { LiveWeddings } from "../../projects/live-weddings.service.js";
 import { ConfigService } from "../config/config.service.js";
 import {
   NotificationService,
@@ -21,6 +22,7 @@ import {
   gbText,
   levelOf,
   noticeFor,
+  watchFor,
   type DiskCheckOutcome,
 } from "./disk-check.rules.js";
 import { DiskSpaceProbe, type DiskSpace } from "./disk-space.probe.js";
@@ -48,7 +50,7 @@ interface Message {
  * repository, nginx's client-body temporary directory and Docker's data, so the alert covers them all.
  * Each run is recorded on `job_runs` with its outcome, and those rows are the alert history: an alert on a
  * move to a worse level, then at most one a day while the level stays, and one in-app notice on recovery
- * (noticeFor). A failed measurement is recorded and alerts no one. Registered and scheduled in the worker
+ * (noticeFor); while a wedding is live it warns earlier and repeats sooner (watchFor). A failed measurement is recorded and alerts no one. Registered and scheduled in the worker
  * only, so the API process never measures. The notices carry the GB figures only: no path, no secret.
  */
 @Injectable()
@@ -60,6 +62,7 @@ export class DiskCheckService implements OnModuleInit {
     private readonly notifications: NotificationService,
     private readonly recipients: StaffAlertRecipients,
     private readonly probe: DiskSpaceProbe,
+    private readonly weddings: LiveWeddings,
     private readonly logger: AppLogger,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -88,9 +91,10 @@ export class DiskCheckService implements OnModuleInit {
 
   private async check(runId: string, now: Date): Promise<DiskCheckOutcome> {
     const space = await this.probe.measure(this.env.STORAGE_LOCAL_DIR);
-    const guard = await this.config.get("storage.disk_guard");
+    const set = await this.config.get("storage.disk_guard");
+    const { guard, repeatHours } = watchFor(set, await this.weddings.isAny());
     const level = levelOf(space.freeBytes, guard);
-    const notice = noticeFor(level, await this.runs.history(), now);
+    const notice = noticeFor(level, await this.runs.history(), now, repeatHours);
     let sent = 0;
     if (notice === "alert") {
       const templateKey = level === "critical" ? "system.disk_critical" : "system.disk_low";

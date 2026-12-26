@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AppLogger } from "../../../common/logger.service.js";
 import type { Env } from "../../../env.js";
 import type { JobQueue } from "../../../jobs/job-queue.js";
+import type { LiveWeddings } from "../../projects/live-weddings.service.js";
 import type { ConfigService } from "../config/config.service.js";
 import type {
   NotificationService,
@@ -41,6 +42,7 @@ interface FakeOptions {
   readonly history?: NoticeHistory;
   readonly recipients?: readonly string[];
   readonly failNoticeFor?: string;
+  readonly isWeddingLive?: boolean;
 }
 
 function build(options: FakeOptions = {}) {
@@ -70,6 +72,7 @@ function build(options: FakeOptions = {}) {
     { queue } as unknown as NotificationService,
     { ids: recipientIds } as unknown as StaffAlertRecipients,
     { measure } as unknown as DiskSpaceProbe,
+    { isAny: async () => options.isWeddingLive ?? false } as unknown as LiveWeddings,
     logger as unknown as AppLogger,
     { JOB_WORKER: options.worker ?? false, STORAGE_LOCAL_DIR: "/data/storage" } as unknown as Env,
   );
@@ -111,6 +114,21 @@ describe("DiskCheckService", () => {
     expect(check.succeed).toHaveBeenCalledWith("run-1", expected);
     expect(check.queue).not.toHaveBeenCalled();
     expect(check.entries).toEqual([]);
+  });
+
+  it("warns earlier while a wedding is live, naming the level it warns at (T-14, D-431)", async () => {
+    expect((await build({ freeGiB: 20 }).service.run(NOW)).level).toBe("ok");
+    const live = build({ freeGiB: 20, isWeddingLive: true });
+    expect(await live.service.run(NOW)).toMatchObject({ level: "low", alerted: true });
+    expect(live.queue.mock.calls[0]?.[0].variables).toMatchObject({ warnGb: "24", floorGb: "9" });
+  });
+
+  it("repeats an alert after three hours while a wedding is live, not after a day", async () => {
+    const told = { freeGiB: 11, history: alertedAt("low", 4) };
+    expect((await build(told).service.run(NOW)).alerted).toBe(false);
+    expect((await build({ ...told, isWeddingLive: true }).service.run(NOW)).alerted).toBe(true);
+    const justTold = { freeGiB: 11, history: alertedAt("low", 2), isWeddingLive: true };
+    expect((await build(justTold).service.run(NOW)).alerted).toBe(false);
   });
 
   it("alerts each recipient in-app and by email below the warning level, with the GB figures", async () => {

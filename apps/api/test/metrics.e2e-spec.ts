@@ -2,6 +2,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import type { Prisma } from "../src/generated/prisma/client.js";
 import { MetricsService } from "../src/modules/metrics/metrics.service.js";
 import { startApi } from "./start-api.js";
 
@@ -32,6 +33,27 @@ describe("The metrics Prometheus reads (e2e, D-247)", () => {
     await prisma.jobRun.deleteMany({ where: { jobName: JOB } });
     await prisma.webhookEvent.deleteMany({ where: { provider: PROVIDER } });
     await app.close();
+  });
+
+  it("says whether a wedding is live, and never a demo's (T-14, D-431)", async () => {
+    const isLive = async () =>
+      /^ampm_wedding_live (\d)$/m.exec(await app.get(MetricsService).render())?.[1];
+    const wedding = await prisma.weddingProject.findFirstOrThrow({
+      where: { isDemo: false, deletedAt: null },
+      select: { id: true, status: true },
+    });
+    const { id } = wedding;
+    const put = (data: Prisma.WeddingProjectUpdateInput) =>
+      prisma.weddingProject.update({ where: { id }, data, select: { id: true } });
+    // Another suite's wedding may be live beside this one, so only its own coming and going is asked.
+    await put({ status: "live" });
+    expect(await isLive()).toBe("1");
+    await put({ isDemo: true });
+    const others = await prisma.weddingProject.count({
+      where: { status: "live", isDemo: false, deletedAt: null },
+    });
+    expect(await isLive()).toBe(others > 0 ? "1" : "0");
+    await put({ isDemo: false, status: wedding.status });
   });
 
   it("counts the failed runs and events, and leaves out the rest", async () => {

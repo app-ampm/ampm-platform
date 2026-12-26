@@ -5,7 +5,8 @@
 # The test stack (ampm-local, deploy/redeploy-box.sh) is a different Compose project and is not touched.
 #
 # Order (infra rule: migrate before the new API, health gate, roll back to the previous image):
-#   1  preflight: the tree as shipped, the box override, the secrets (prod-secrets.sh check), disk headroom
+#   1  preflight: the tree as shipped, no live wedding (wedding-freeze.sh, D-431), the box override, the secrets
+#      (prod-secrets.sh check), disk headroom
 #   2  build the app image (tagged with the commit, kept for rollback) and the postgres and website images
 #   3  start postgres, redis, the pgBackRest scheduler and the virus scanner (clamav + freshclam);
 #      services that did not change keep running
@@ -41,6 +42,8 @@ commit="$(tr -d '[:space:]' <.deployed-commit)"
 # the files a commit deleted in place, and the build still compiles them (D-156).
 bash deploy/verify-shipped-source.sh ||
   die "the source tree is not ${commit:0:12} as shipped: ship it with deploy/ship-source.sh"
+# No update lands in the middle of a wedding (T-14): the script says why, and how an urgent fix gets through.
+AMPM_PROD_STATE="$STATE" bash deploy/wedding-freeze.sh || die "not now: nothing was built or replaced"
 # Production refuses the stub virus scanner, so an override without these lines would fail the health
 # gate only after the build and the migration; stop here instead.
 grep -Eq '^[[:space:]]+AV_PROVIDER:[[:space:]]*"?clamav"?[[:space:]]*$' "$OVR" ||

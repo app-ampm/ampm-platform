@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { LiveWeddingsModule } from "../../projects/live-weddings.module.js";
 import { NotificationModule } from "../notification/notification.module.js";
 import { DiskCheckRepository } from "./disk-check.repository.js";
 import { DiskCheckService } from "./disk-check.service.js";
@@ -12,7 +13,7 @@ import { DiskSpaceProbe } from "./disk-space.probe.js";
  * the same free space as the check, through one instance.
  */
 @Module({
-  imports: [NotificationModule],
+  imports: [NotificationModule, LiveWeddingsModule],
   providers: [DiskCheckRepository, DiskSpaceProbe, DiskCheckService],
   exports: [DiskCheckService, DiskSpaceProbe],
 })

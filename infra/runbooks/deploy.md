@@ -34,9 +34,11 @@ once the release is back (the previous image writes some columns without their p
 Production **forward** deploys are refused unless `DEPLOY_FREEZE` is empty or an explicit falsey value
 (`false`/`0`/`no`/`off`) — the check fails closed, so any other value (including a typo) is treated as
 frozen. Set it before a live event and clear it after. A **rollback** (`workflow_dispatch` with
-`image_tag`) is exempt, so a bad release can always be recovered even during a freeze. (This mirrors the
-app's "wedding is live" configuration; once the production API is reachable the check can instead query its
-config endpoint.)
+`image_tag`) is exempt, so a bad release can always be recovered even during a freeze.
+
+The shared production box is updated by hand, and there nobody has to set anything: `deploy/wedding-freeze.sh`
+asks the database whether a wedding is live, before `redeploy-prod.sh` or `deploy-web.sh` builds anything
+(D-431, [production-setup.md §4](../../deploy/app-ampmverse/production-setup.md#4-deploying-a-change)).
 
 ## Wiring the host (when VPS access opens)
 

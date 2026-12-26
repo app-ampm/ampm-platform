@@ -2,11 +2,9 @@
 # D-015). Every alert carries a `runbook` annotation pointing at the step in infra/runbooks/monitoring.md
 # that says what to do — an alert that fires without a runbook step is a bug (that rule, D-015).
 #
-# Wedding-day mode: while a project is live the app exposes ampm_wedding_live == 1, and the Wedding* rules
+# Wedding-day mode: while a wedding is live the app exposes ampm_wedding_live 1 (D-431), and the Wedding* rules
 # below re-check the same signals at tighter thresholds. They are gated with `and on() (max(ampm_wedding_live)
-# == 1)`, so they stay silent whenever the flag is 0 or absent (the safe default before the app ships the
-# /metrics endpoint). The app-metric rules (jobs, webhooks) and the wedding rules therefore produce no
-# series — and never page — until that endpoint exists.
+# == 1)`, so they stay silent whenever the flag is 0 or absent, as when the API itself does not answer.
 groups:
   - name: host
     rules:

@@ -138,12 +138,23 @@ Done on 20 Nov 2026 (UTC): production built at 09:02. The API and worker started
 ## 4. Deploying a change
 
 1. Merge to `main`, then ship it with `deploy/ship-source.sh` as in step 3.1 (another commit goes as its last argument). The script first checks that the box's tree is still the commit it last received. If a file was edited by hand or a ship did not finish, it lists the files and stops; `SHIP_FORCE=1` replaces them. It then removes what `main` deleted or renamed since that commit, unpacks the new one and checks the result. A plain `git archive | tar` only adds and replaces files, so a deleted file stayed on the box and the build still compiled it (D-156).
-2. `bash deploy/redeploy-prod.sh` on the box. Its order: preflight (the tree as shipped, checked by `deploy/verify-shipped-source.sh`, so a tree shipped by hand is refused; override; secrets; disk), build, data tier and virus scanner, safety dump, **migrate before the new API**, recreate api/worker/web, health gate, then the scanner's health (reported, not gated). A failed gate puts api and worker back on the previous image. It never seeds demo data.
+2. `bash deploy/redeploy-prod.sh` on the box. Its order: preflight (no live wedding, see below; the tree as shipped, checked by `deploy/verify-shipped-source.sh`, so a tree shipped by hand is refused; override; secrets; disk), build, data tier and virus scanner, safety dump, **migrate before the new API**, recreate api/worker/web, health gate, then the scanner's health (reported, not gated). A failed gate puts api and worker back on the previous image. It never seeds demo data.
 3. If the change touched the portal: `AMPM_WEB_TARGET=production … deploy/deploy-web.sh` **after** the API (a contract change needs the new API first). Load a page and read the browser console.
 
 The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source and `AMPM_WEB_TARGET=test` for its web bundle. Keep checking free disk (`df -h /`, `docker system df`) before a build. `redeploy-prod.sh` prunes dangling build cache itself below 15 GB free, and after every deploy that passes its gate it trims the build cache to 8 GiB, least recently used first (section 6). Never prune volumes: other tenants' data lives in them.
 
+### No update while a wedding is live (T-14, D-431)
+
+`redeploy-prod.sh` and, for production, `deploy-web.sh` first run `deploy/wedding-freeze.sh` on the box. It asks the database whether one of AMPM's weddings is live: from its first function until somebody starts closing it, and never a demo's. While one is, it refuses before anything is built, and names the wedding's number and its last day. It also refuses when the database does not answer, since nobody knows then.
+
+- **The way on** is the wedding's end: the Project Manager starts closing it on the wedding's page. A wedding that stays live long after its last day keeps every update waiting, so ask them.
+- **An urgent fix** goes through with a reason, once the wedding's Project Manager knows of it: `AMPM_HOTFIX="guests can't open their invitations" bash deploy/redeploy-prod.sh`. The reason is kept in `ampm-prod-state/hotfixes.log`.
+- **Going back** is never refused. The next section is the way.
+- **The disk alert** is closer while a wedding is live: it warns at twice `warnGiB`, 24 GiB by default, and again after three hours instead of a day.
+
 ### Rolling back a release by hand
+
+**In short (D-431).** `bash deploy/roll-back-prod.sh`, from `~/ampm-prod`, says what runs and what this server can go back to. Read the release's note in [`docs/data-model.md`](../../docs/data-model.md) (step 2 below). Then `bash deploy/roll-back-prod.sh <12 characters>` starts that version's API and worker, waits for its health check and records it. If it does not become healthy, what ran before is started again. `bash deploy/roll-back-prod.sh --portal` puts back the portal its last update replaced, which `deploy-web.sh` keeps in `ampm-prod-state/portal-before`. The website stays on the release. Then do step 6. The steps in full:
 
 `redeploy-prod.sh` puts api and worker back on the previous image by itself when the health gate fails. To go back later, do what its rollback does, in this order. The commands on the box run from `~/ampm-prod`.
 
@@ -165,7 +176,7 @@ The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source
 3. **Start the previous image:** `AMPM_IMAGE=ampm-prod-app:<tag> docker compose -f infra/compose/production/compose.yml -f infra/compose/production/compose.box.yml up -d --no-deps --no-build --wait api worker`. Then check `curl -s http://127.0.0.1:7101/health`.
    - Keep `--no-build`. The api service has a build section, so without it Compose would build a tag the box does not hold from this tree, which is still the release, under the old name.
 4. **Record it.** Write `ampm-prod-app:<tag>` into `~/ampm-prod-state/app-image` and into the `AMPM_IMAGE` line of `infra/compose/production/.env`. Otherwise the next deploy's own rollback, or a manual compose command, brings the release back.
-5. **Take the portal bundle back** when the release changed a contract (hotel information form plan §10.2 item 7). `deploy-web.sh` keeps no copy of `httpdocs`, so restore the copy taken before the deploy.
+5. **Take the portal bundle back** when the release changed a contract (hotel information form plan §10.2 item 7). `bash deploy/roll-back-prod.sh --portal` puts back the one the last update replaced; for an older one, build it from its commit.
 6. **Ship the commit you went back to**, with step 1's `ship-source.sh` command, unless step 1 already did. Until then the box's tree and `.deployed-commit` still hold the release. Any `redeploy-prod.sh`, even one run for an environment change, would rebuild and start the release beside the old portal, without the roll-forward SQL.
    - Afterwards `prisma migrate status` lists the release's migration as applied but not found locally. That is expected.
 

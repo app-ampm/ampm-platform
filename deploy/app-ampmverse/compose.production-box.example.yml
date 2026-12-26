@@ -203,8 +203,8 @@ services:
         required: true
 
   # The monitoring stack (feature 6.7) stays off until its alert route is configured: Alertmanager needs
-  # its webhook secret, and Prometheus would scrape an API /metrics endpoint that does not exist yet.
-  # Start it with `--profile monitoring` once both are in place.
+  # its webhook secret. The API's metrics are there since D-247, on the Compose network. Start it with
+  # `--profile monitoring` once the route is in place.
   node-exporter:
     profiles: [monitoring]
   blackbox-exporter:

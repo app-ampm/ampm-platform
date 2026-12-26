@@ -5,7 +5,15 @@ triage fast, route to the right runbook, and keep the project lead informed when
 
 ## First, if a wedding is live
 
-Tell the project lead immediately and set the deploy freeze so no release lands mid-event:
+Tell the project lead immediately: they decide whether the team goes over to paper
+([wedding-day-on-paper.md](../../docs/wedding-day-on-paper.md)).
+
+On the shared production box nothing has to be switched: `deploy/redeploy-prod.sh` and `deploy/deploy-web.sh`
+ask the database and refuse an update while a wedding is live (D-431). Going back to the last version is one
+command and is never refused: `bash deploy/roll-back-prod.sh`. An urgent fix goes through with
+`AMPM_HOTFIX="why"`, once the project lead knows of it.
+
+Where the GitHub workflow deploys, set the freeze so no release lands mid-event:
 
 ```bash
 # DEPLOY_FREEZE is a variable on the production GitHub Environment; the deploy workflow refuses forward
