@@ -32,6 +32,8 @@ describe("the words of a function's checks (D-401, D-402)", () => {
     expect(checkFacts(SOUND, AFTER)).toBe("Priya Manager, was due 13 Feb, 17:30");
     expect(checkFacts(FLOWERS, NOW)).toBe("Nobody yet");
     expect(checkFacts(HEADCOUNT, NOW)).toBe("Done 5 Feb, 14:00 by Kabir Hospitality");
+    const byTest = { ...HEADCOUNT, doneBy: null, doneWith: "Generator" };
+    expect(checkFacts(byTest, NOW)).toBe("Done 5 Feb, 14:00, with the test of Generator");
     expect(checkFacts({ ...FLOWERS, status: "not_applicable" }, NOW)).toBe("Left out");
   });
 

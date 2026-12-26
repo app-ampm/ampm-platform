@@ -1,7 +1,8 @@
 import { useMarkCheck } from "@ampm/api-client";
 import type { ReadinessCheck } from "@ampm/core";
-import { Button, Checkbox, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Checkbox, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
+import { DoorButtons } from "@/features/wedding-day/door-buttons";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { checkFacts, checkMarkers, exceptionLine } from "./readiness.format";
@@ -66,23 +67,7 @@ function Doors({ projectId, check, may, doors }: CheckRowProps) {
     { key: "change", label: "Change", onPress: doors.onChange },
     ...moves,
   ];
-  return (
-    <Row gap={2} wrap className="pb-3 pl-14" testID={`check-${check.id}-doors`}>
-      {all.map(({ key, label, onPress }) =>
-        onPress ? (
-          <Button
-            key={key}
-            size="sm"
-            variant="secondary"
-            onPress={onPress}
-            testID={`check-${check.id}-${key}`}
-          >
-            {label}
-          </Button>
-        ) : null,
-      )}
-    </Row>
-  );
+  return <DoorButtons doors={all} testID={`check-${check.id}`} className="pb-3 pl-14" />;
 }
 
 /**

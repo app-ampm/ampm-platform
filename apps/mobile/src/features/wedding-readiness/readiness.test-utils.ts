@@ -43,6 +43,7 @@ export const checkFixture = (overrides: Partial<ReadinessCheck> = {}): Readiness
   blockedReason: null,
   doneBy: null,
   doneAt: null,
+  doneWith: null,
   exception: null,
   version: 3,
   ...overrides,

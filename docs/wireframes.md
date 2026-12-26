@@ -1395,7 +1395,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, PM (a), HL (a), SA. **Template.** T2 per function.
 **Regions.** Artists (assignment, name, type, slot, status, rider document, hospitality and travel requirements, internal fee RESTRICTED-FINANCE); Production items (category, description, quantity, status, owner, readiness item link).
 **Fields.** `artist_bookings`, `production_items`, `documents`.
-**Phase and references.** 4 · A-4.
+**As built (1e of Phase 4, D-406).** The wedding's page "Artists and stage", /weddings/[projectId]/production, the same on a phone and at a desk. Each function has two parts: "Who's performing", by when, and "Stage needs", by when each thing has to work, which takes the place of the board's timeline of tests. A line unfolds what the act needs, its papers and what can be done; a thing moves on by one button that names the next step. What an act is paid shows only to those who read AMPM's own costs. Files are added from a browser.
+**Phase and references.** 4 · A-4 · D-405, D-406.
 
 ### Tasks and Operations
 

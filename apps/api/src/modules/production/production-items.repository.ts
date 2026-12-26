@@ -47,11 +47,11 @@ const STANDING = { deletedAt: null } as const;
 export class ProductionItemsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The wedding's things by kind, then by when they have to be there; those with no time last. */
+  /** The wedding's things by when they have to be there; those with no time last. */
   list(projectId: string): Promise<ProductionItemRow[]> {
     return this.prisma.productionItem.findMany({
       where: { projectId, ...STANDING },
-      orderBy: [{ category: "asc" }, { readyBy: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+      orderBy: [{ readyBy: { sort: "asc", nulls: "last" } }, { category: "asc" }, { id: "asc" }],
       select: ITEM,
     });
   }

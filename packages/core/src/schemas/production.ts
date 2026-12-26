@@ -51,7 +51,13 @@ export type DayVendor = z.infer<typeof dayVendor>;
 
 /** A paper kept with an act: its rider, a list of songs, a track. */
 export const artistFile = z
-  .object({ id: uuid, title: z.string(), isRider: z.boolean(), addedAt: isoDateTime })
+  .object({
+    id: uuid,
+    title: z.string(),
+    mimeType: z.string(),
+    isRider: z.boolean(),
+    addedAt: isoDateTime,
+  })
   .strict();
 export type ArtistFile = z.infer<typeof artistFile>;
 
@@ -100,7 +106,7 @@ export const functionProduction = z
     function: dayFunction,
     /** By when they perform; those with no time yet last. */
     artists: z.array(artistBooking),
-    /** By kind, then by when they have to be there. */
+    /** By when they have to be there; those with no time yet last. */
     items: z.array(productionItem),
     /** The checks a thing of this function may be linked to. */
     checks: z.array(z.object({ id: uuid, title: z.string() }).strict()),

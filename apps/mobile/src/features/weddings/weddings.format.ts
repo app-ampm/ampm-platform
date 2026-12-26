@@ -115,6 +115,12 @@ export const weddingMenusHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** Who performs at a wedding's functions, and what each stage needs (TW-64). */
+export const weddingProductionHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/production",
+  params: { projectId },
+});
+
 /** What has to be right before a wedding's functions go live (TW-74). */
 export const weddingReadinessHref = (projectId: string): Href => ({
   pathname: "/weddings/[projectId]/readiness",

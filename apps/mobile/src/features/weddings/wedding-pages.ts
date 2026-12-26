@@ -15,6 +15,7 @@ import {
   weddingMenusHref,
   weddingPaymentsHref,
   weddingPeopleHref,
+  weddingProductionHref,
   weddingReadinessHref,
   weddingRequestsHref,
   weddingRoomsHref,
@@ -94,6 +95,13 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "message",
     group: FAMILY,
     hrefOf: weddingRequestsHref,
+  },
+  {
+    value: "production",
+    label: "Artists and stage",
+    icon: "sliders",
+    group: DAY,
+    hrefOf: weddingProductionHref,
   },
   {
     value: "readiness",

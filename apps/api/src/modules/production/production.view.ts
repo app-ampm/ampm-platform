@@ -24,6 +24,7 @@ const vendorOf = (row: Pick<ArtistRow, "vendorAssignmentId" | "assignment">): Da
 export const toArtistFile = (row: DocumentRow): ArtistFile => ({
   id: row.id,
   title: row.title,
+  mimeType: row.mimeType,
   isRider: row.documentType === "rider",
   addedAt: row.createdAt.toISOString(),
 });

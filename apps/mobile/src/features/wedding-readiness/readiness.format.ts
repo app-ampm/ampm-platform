@@ -58,9 +58,11 @@ export const isLateCheck = (check: ReadinessCheck, now: Date): boolean =>
 
 /** Whose it is and by when: "Ritu, by 12 Feb, 18:30"; "Nobody yet" where no one sees to it. */
 export function checkFacts(check: ReadinessCheck, now: Date): string {
-  const { owner, dueAt, status, doneAt, doneBy } = check;
+  const { owner, dueAt, status, doneAt, doneBy, doneWith } = check;
   if (status === "done" && doneAt) {
-    return `Done ${dueMoment(doneAt, now)}${doneBy ? ` by ${doneBy}` : ""}`;
+    // Ticked by itself, as the thing behind it was tested (D-405).
+    const how = doneWith ? `, with the test of ${doneWith}` : "";
+    return `Done ${dueMoment(doneAt, now)}${doneBy ? ` by ${doneBy}` : ""}${how}`;
   }
   if (status === "not_applicable") return "Left out";
   const whose = owner?.name ?? "Nobody yet";
@@ -123,7 +125,7 @@ export function exceptionLine(exception: CheckException | null, now: Date): stri
 }
 
 /** When a function is: "Saturday 13 February, 19:30". */
-export const functionWhen = ({ function: fn }: FunctionChecks): string =>
+export const functionWhen = ({ function: fn }: Pick<FunctionChecks, "function">): string =>
   [dayOfWeek(fn.functionDate), fn.startTime].filter(Boolean).join(", ");
 
 /** What is asked for, for whoever answers: whose wish, why, until when and what covers for it. */
