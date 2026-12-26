@@ -183,6 +183,21 @@ TABLES["job_runs"] = T(
     status=F(automation="running then succeeded or failed; alerts on failure or stale age"),
     finished_at=F(automation="Set when the run ends"),
 )
+TABLES["retention_proposals"] = T(
+    "Operational", SYS, "INTERNAL", required=["kind", "status", "goes_on", "item_count"],
+    assumptions="A-17 (Q8, Q17)",
+    note="nothing kept long enough goes without a row here that says who agreed (D-395); read and answered by SA alone",
+    project_id=F(required="With kind identity_documents or guests", validation="references wedding_projects"),
+    lead_id=F(required="With kind leads", validation="references leads"),
+    status=F(editor="SYS; SA approves or keeps", validation="open, kept, approved, lapsed; one open for each wedding and kind, or lead"),
+    goes_on=F(automation="A reminder to SA once a week from the day after, while it is open"),
+    decided_by=F(required="With status kept or approved", validation="the database refuses either without it"),
+    decided_at=F(required="With decided_by"),
+    kept_until=F(editor="SA", required="With status kept", validation="30, 90, 180 or 365 days from the answer", automation="Proposed again from this day"),
+    kept_reason=F(editor="SA", required="With status kept", validation="up to 300 characters"),
+    finished_at=F(automation="Set once all of it is gone; until then the daily job tries again"),
+    erased_count=F(required="With finished_at"),
+)
 
 # ---------------------------------------------------------------- Module B — CRM, subscriptions, commercial
 TABLES["lead_sources"] = T("Configuration", "SA", required=["source_key", "name"])
@@ -202,6 +217,9 @@ TABLES["leads"] = T(
                              automation="Captured with consent; a notice change never alters a historical lead (AC-27.1)"),
     duplicate_of_lead_id=F(editor=SYS, validation="references leads",
                            automation="Set when an enquiry matches an existing lead or account; flagged for a Sales merge, never auto-merged (AC-01.6)"),
+    closed_at=F(editor=SYS, required="System, with status closed", automation="Its keeping time counts from this day (AC-27.3, D-395)"),
+    erased_at=F(editor="SYS when SA agrees that it goes", validation="the database refuses one that still says who it was from",
+                automation="The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395)"),
 )
 TABLES["lead_activities"] = T(
     "Lead", "SM; SA", required=["lead_id", "activity_type", "occurred_at", "user_id"], assumptions="AM-15",

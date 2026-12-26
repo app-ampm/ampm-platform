@@ -15,6 +15,7 @@ export type StaffNoticeSubject =
   | "guests"
   | "guest_help"
   | "history"
+  | "clean_ups"
   | "files"
   | "request"
   | "task"

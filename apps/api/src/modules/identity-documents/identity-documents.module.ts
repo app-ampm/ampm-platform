@@ -16,7 +16,9 @@ import { IdentityDocuments } from "./identity-documents.service.js";
 import { IdentityFiles } from "./identity-files.service.js";
 import { IdentityNotices } from "./identity-notices.js";
 import { IdentityOpenings } from "./identity-openings.service.js";
+import { IdentityErasure } from "./identity-erasure.service.js";
 import { IdentityRecord } from "./identity.record.js";
+import { IdentityRetention } from "./identity.retention.js";
 
 /**
  * Module J — what proves who a guest is (phase 3 slice 7a, D-392), behind the `guests` switch and, for each wedding, a
@@ -44,9 +46,11 @@ import { IdentityRecord } from "./identity.record.js";
     IdentityOpenings,
     IdentityNotices,
     GuestIdentity,
+    IdentityErasure,
     IdentityRecord,
+    IdentityRetention,
   ],
   // A guest's own page sends one too (D-393): the links module asks this, and never reads the table.
-  exports: [GuestIdentity, IdentityRecord],
+  exports: [GuestIdentity, IdentityRecord, IdentityRetention],
 })
 export class IdentityDocumentsModule {}

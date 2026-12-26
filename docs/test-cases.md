@@ -1082,10 +1082,10 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **References.** Flow 12; permission-matrix §7 wedding project; A-23.
 
 #### AC-15.8 Retention after closure requires approval
-- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17).
+- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17). Built with phase 3 (7d, D-395): the time is counted from the wedding's last day until closing a wedding is built.
 - **Steps.** Configure retention periods in minutes; close the project; run the retention job past each threshold; as SA approve the identity-document proposal and reject the guest-data proposal.
 - **Expected.** The job creates deletion proposals and deletes nothing; after approval the identity files are deleted and references nulled with audit events; the rejected proposal leaves guest data intact; nothing is ever deleted without an approval record.
-- **References.** A-17 (Q17); permission-matrix §8; AC-27.
+- **References.** A-17 (Q17); permission-matrix §8 and note 38; AC-27; D-395. Automated in `apps/api/test/retention.e2e-spec.ts`, which moves the weddings into the past instead of shortening the times: the job proposes and deletes nothing, a "keep it longer" leaves the guests as they are until its day, a yes deletes the files, and one that was cut off is finished by the next run. The page is held by `apps/mobile/src/features/retention/clean-ups-screen.test.tsx`.
 
 ---
 
@@ -1406,6 +1406,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-27.3 Retention jobs delete only after the threshold
 - **Type and priority.** Covered by AC-15.8 and extended to leads (closed 24 months) and demo resets.
+- **Expected.** A lead closed 24 months ago is proposed, one closed last month is not; after the yes no table holds its name, number or address, and its demo login can't sign in. A demo wedding is never proposed: it is put back as it was.
+- **References.** D-395; `apps/api/test/retention.e2e-spec.ts`, which looks through every table of the database after the guests of a wedding, and after a lead, were cleared.
 
 #### AC-27.4 Breach runbook drill
 - **Type and priority.** Operations, P2, Phase 5, manual.

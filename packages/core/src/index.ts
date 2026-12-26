@@ -126,6 +126,7 @@ export {
   dayOfWeek,
   monthInWeeks,
   monthOf,
+  monthsAfter,
   monthTitle,
   monthWeeks,
   readDay,

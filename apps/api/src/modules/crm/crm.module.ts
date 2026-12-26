@@ -35,6 +35,7 @@ import { LeadsController } from "./leads/leads.controller.js";
 import { LeadsRepository } from "./leads/leads.repository.js";
 import { LeadsService } from "./leads/leads.service.js";
 import { LeadCounts } from "./leads/lead-counts.js";
+import { LeadsRetention } from "./leads/leads.retention.js";
 import { ReferenceDataController } from "./reference-data/reference-data.controller.js";
 import { ReferenceDataRepository } from "./reference-data/reference-data.repository.js";
 import { ReferenceDataService } from "./reference-data/reference-data.service.js";
@@ -73,6 +74,7 @@ import { ReferenceDataService } from "./reference-data/reference-data.service.js
     LeadReminderService,
     LeadsRepository,
     LeadCounts,
+    LeadsRetention,
     LeadActivitiesRepository,
     LeadDemoService,
     DemoGrantedEmail,
@@ -90,7 +92,8 @@ import { ReferenceDataService } from "./reference-data/reference-data.service.js
     PortalWeddingService,
     PortalWeddingRepository,
   ],
-  // The staff dashboard counts new leads (D-233); a wedding asks a client's people to represent it (D-309).
-  exports: [LeadCounts, ClientSignIns],
+  // The staff dashboard counts new leads (D-233); a wedding asks a client's people to represent it (D-309); old leads are
+  // proposed to be deleted (D-395).
+  exports: [LeadCounts, ClientSignIns, LeadsRetention],
 })
 export class CrmModule {}

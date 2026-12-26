@@ -46,9 +46,9 @@ function search(q: string): Prisma.LeadWhereInput {
   };
 }
 
-/** The `where` of a pipeline list: live leads, narrowed by each filter given. */
+/** The `where` of a pipeline list: live leads that still say who they are from, narrowed by each filter given. */
 export function leadListWhere(filters: LeadListFilters): Prisma.LeadWhereInput {
-  const and: Prisma.LeadWhereInput[] = [{ deletedAt: null }];
+  const and: Prisma.LeadWhereInput[] = [{ deletedAt: null, erasedAt: null }];
   if (filters.status) and.push({ status: filters.status });
   if (filters.ownerUserId) and.push({ ownerUserId: filters.ownerUserId });
   if (filters.unassigned) and.push({ ownerUserId: null });

@@ -7,6 +7,7 @@ import {
   dayOfWeek,
   monthInWeeks,
   monthOf,
+  monthsAfter,
   monthTitle,
   monthWeeks,
   readDay,
@@ -52,6 +53,12 @@ describe("the months of a calendar", () => {
     expect(addMonths({ year: 2026, month: 12 }, 1)).toEqual({ year: 2027, month: 1 });
     expect(addMonths({ year: 2027, month: 1 }, -1)).toEqual({ year: 2026, month: 12 });
     expect(addMonths(monthOf("2027-02-14"), 0)).toEqual({ year: 2027, month: 2 });
+  });
+
+  it("keep a day where the month has it, and end it early where it has not", () => {
+    expect(monthsAfter("2027-02-14", 12)).toBe("2028-02-14");
+    expect(monthsAfter("2027-12-31", 2)).toBe("2028-02-29");
+    expect(monthsAfter("2028-02-29", 12)).toBe("2029-02-28");
   });
 
   it("names a month and a day in full", () => {

@@ -7,6 +7,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import type { DocumentOwner } from "../documents/documents.repository.js";
 import { DocumentsService, type LinkLimits } from "../documents/documents.service.js";
 import { GuestAudit } from "../guests/guest-audit.service.js";
+import { ConfigService } from "../admin/config/config.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { keptUntil } from "./guest-check-in.js";
 import { IdentityCheckIns } from "./identity-check-ins.service.js";
@@ -46,6 +47,7 @@ export class IdentityFiles {
     private readonly records: WeddingRecords,
     private readonly repo: IdentityDocumentsRepository,
     private readonly checkIns: IdentityCheckIns,
+    private readonly config: ConfigService,
     private readonly audit: GuestAudit,
   ) {}
 
@@ -56,12 +58,13 @@ export class IdentityFiles {
     { actorId, stands }: FileSender,
   ): Promise<void> {
     const nights = await this.checkIns.nights(projectId, [guestId]);
+    const { identityDays } = await this.config.get("retention.periods");
     const of = { owner: ownerOf(documentId), accountId: null, projectId, previousVersionId: null };
     const input = { ...of, documentType: "identity", title: TITLE, bytes } as const;
     await this.documents.store(input, actorId, async ({ id: fileDocumentId }, tx) => {
       await stands?.(tx);
       const { dateTo } = await this.records.hold(projectId, tx);
-      const retentionUntil = keptUntil(nights, isoDay(dateTo));
+      const retentionUntil = keptUntil(nights, isoDay(dateTo), identityDays);
       const file = { fileDocumentId, retentionUntil };
       const done = await this.repo.receive({ projectId, id: documentId }, file, actorId, tx);
       if (!done) throw errors.conflict("Another file was sent for this a moment ago. Look again");

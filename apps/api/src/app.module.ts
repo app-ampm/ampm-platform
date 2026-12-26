@@ -31,6 +31,7 @@ import { GuestsModule } from "./modules/guests/guests.module.js";
 import { InvitationsModule } from "./modules/invitations/invitations.module.js";
 import { MenusModule } from "./modules/menus/menus.module.js";
 import { GuestDataModule } from "./modules/guest-data/guest-data.module.js";
+import { RetentionModule } from "./modules/retention/retention.module.js";
 import { IdentityDocumentsModule } from "./modules/identity-documents/identity-documents.module.js";
 import { RoomsModule } from "./modules/rooms/rooms.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
@@ -108,6 +109,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     GuestMessagesModule,
     GuestCallsModule,
     GuestDataModule,
+    RetentionModule,
     WeddingFilesModule,
     ChangeReviewsModule,
     ClientRequestsModule,

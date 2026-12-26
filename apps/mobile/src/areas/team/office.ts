@@ -20,5 +20,5 @@ export { PlansScreen } from "@/features/plans-admin/plans-screen";
 export { ReportScreen } from "@/features/reports/report-screen";
 export { ReportsScreen } from "@/features/reports/reports-screen";
 export { ContributorsScreen } from "@/features/hotel-intake-admin/contributors-screen";
-export { RetentionScreen } from "@/features/hotel-intake-admin/retention-screen";
+export { CleanUpsScreen } from "@/features/retention/clean-ups-screen";
 export { OwedScreen } from "@/features/wedding-payments/owed-screen";

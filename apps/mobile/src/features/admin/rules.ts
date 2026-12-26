@@ -12,6 +12,7 @@ import {
   type RuleGroupKey,
   type RuleWords,
 } from "./rules.words";
+import { KEEPING_RULES } from "./rules-keeping.words";
 import { MONEY_RULES } from "./rules-money.words";
 
 /*
@@ -36,6 +37,7 @@ const RULES: readonly RuleWords[] = [
   ...GUEST_RULES,
   ...SIGN_IN_RULES,
   ...MESSAGE_RULES,
+  ...KEEPING_RULES,
   ...SERVER_RULES,
   ...MONEY_RULES,
   ...FORM_RULES,
@@ -47,6 +49,7 @@ const GROUP_TITLE: Readonly<Record<RuleGroupKey, string>> = {
   guests: "Guests",
   "signing-in": "Signing in",
   messages: "Messages and chat",
+  keeping: "How long we keep details",
   server: "The server",
   money: "Plans and money",
   form: "The hotel form",
@@ -98,6 +101,7 @@ export function ruleGroups(entries: readonly ConfigEntry[]): RuleGroup[] {
     "guests",
     "signing-in",
     "messages",
+    "keeping",
     "server",
     "money",
     "form",

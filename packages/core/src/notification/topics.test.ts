@@ -30,6 +30,7 @@ describe("notification topics", () => {
       "client_plans",
       "milestones",
       "hotel_data",
+      "clean_ups",
       "system",
     ]);
   });

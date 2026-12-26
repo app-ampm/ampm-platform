@@ -133,6 +133,18 @@ export function addDays(day: string, by: number): string {
 }
 
 /**
+ * The same day so many months on, or the last day of a month that is too short for it.
+ *
+ * @example
+ * monthsAfter("2028-08-31", 6); // "2029-02-28"
+ */
+export function monthsAfter(day: string, by: number): string {
+  const { year, month } = addMonths(monthOf(day), by);
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return isoOf(year, month, Math.min(Number(day.slice(8, 10)), last));
+}
+
+/**
  * The week a day is in, from Monday to Sunday: the team's calendar keeps a weekend, when most weddings are, in one
  * piece. The month a day is picked from starts on Sunday (`monthWeeks`).
  *

@@ -21,6 +21,7 @@ export type RuleGroupKey =
   | "guests"
   | "signing-in"
   | "messages"
+  | "keeping"
   | "server"
   | "money"
   | "form"

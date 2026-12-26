@@ -160,7 +160,7 @@ Table: `identity_documents`.
 | 7a, built | An encrypted store with its own key, a permission given person by person, and every opening written down and told to the Super Admins. (D-392) | AC-10.9, AC-12.10 |
 | 7b, built | Asking for a document on a guest's page of its own, after the reply, and showing it on the household page. (D-393) | AC-10.9 on screen |
 | 7c, built | Everything held about one guest, as a file to hand to them; erasing one guest for good while every count stays. (D-394) | AC-27.2 |
-| 7d | Proposals to delete what has been kept long enough, which a Super Admin approves: identity documents, a closed wedding's guests, old leads. | AC-27.3, AC-15.8 |
+| 7d, built | Proposals to delete what has been kept long enough, which a Super Admin approves or puts off with a reason: identity documents, the guests of a past wedding, old leads. (D-395) | AC-27.3, AC-15.8 |
 
 ### Module 8 · End to end and gate G3
 
