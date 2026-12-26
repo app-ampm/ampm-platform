@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
-import { useHotelIntakeContributors } from "@ampm/api-client";
-import { HOTEL_INTAKE_SEARCH_MIN, type HotelIntakeContributor } from "@ampm/core";
+import { useHotelIntakeContributors, useMe } from "@ampm/api-client";
+import { HOTEL_INTAKE_SEARCH_MIN, isAppError, type HotelIntakeContributor } from "@ampm/core";
 import { EmptyState, QueryErrorState, Screen } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -25,6 +25,22 @@ interface ResultsProps {
 function ContributorResults({ search, onOpen }: ResultsProps) {
   const goToSignIn = useGoToSignIn();
   const found = useHotelIntakeContributors(search);
+  const me = useMe();
+  // Nothing is asked for until two letters are typed: whoever is signed out is told before they type.
+  const isSignedOut = isAppError(me.error) && me.error.code === "unauthenticated";
+  if (isSignedOut || found.isError) {
+    return (
+      <QueryErrorState
+        error={isSignedOut ? me.error : found.error}
+        onRetry={() => void found.refetch()}
+        onSignIn={goToSignIn}
+        signIn={{
+          title: "Sign in to find people",
+          description: "Your session has ended. Sign in again to continue.",
+        }}
+      />
+    );
+  }
   if (search.length < HOTEL_INTAKE_SEARCH_MIN) {
     return (
       <EmptyState
@@ -35,19 +51,6 @@ function ContributorResults({ search, onOpen }: ResultsProps) {
     );
   }
   if (found.isPending) return <RowsLoading testID="contributors-loading" />;
-  if (found.isError) {
-    return (
-      <QueryErrorState
-        error={found.error}
-        onRetry={() => void found.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{
-          title: "Sign in to find people",
-          description: "Your session has ended. Sign in again to continue.",
-        }}
-      />
-    );
-  }
   if (found.data.items.length === 0) {
     return (
       <EmptyState
