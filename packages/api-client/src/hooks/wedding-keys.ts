@@ -19,6 +19,9 @@ export const rosterKey = (projectId: string) =>
 /** What goes wrong at it, and who has it (D-411). */
 export const incidentsKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "incidents"] as const;
+/** What phones sent of it that wasn't taken (D-415). */
+export const phoneClashesKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "phone-clashes"] as const;
 /** Who performs at its functions and what each stage needs; what an act is paid hangs under it (D-405). */
 export const productionKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "production"] as const;

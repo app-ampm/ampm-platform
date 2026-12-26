@@ -107,10 +107,11 @@ export class DayKeeper implements KeptDay {
   };
 
   /** Keeps the weddings AMPM names, and lets go of every other one. */
-  readonly learn = (ownerId: string, { weddings, closesAfterHours }: KeptWeddings) =>
+  readonly learn = (ownerId: string, told: KeptWeddings) =>
     this.next(async (_tables, known) => {
       if (known.ownerId !== ownerId) return;
-      await this.keepOnly({ ...known, weddings, closesAfterHours });
+      await this.keepOnly({ ...known, ...told });
+      if (known.signInEndsAt !== told.signInEndsAt) this.tell({ kind: "changes" });
     });
 
   /** Lets go of what is under a wedding but these (`keptUnder`): the rest is no longer its owner's to read. */

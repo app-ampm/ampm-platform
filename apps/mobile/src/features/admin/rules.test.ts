@@ -128,16 +128,17 @@ describe("ruleGroups", () => {
   it("says what a phone keeps, and when it closes (D-412)", () => {
     const value = CONFIG_REGISTRY["wedding_day.phone"].default;
     const shown = (path: string) => valueOf("wedding_day.phone", value, path);
-    expect(["daysBefore", "daysAfter", "closesAfterHours"].map(shown)).toEqual([
+    expect(["daysBefore", "daysAfter", "closesAfterHours", "signInHours"].map(shown)).toEqual([
       "7 days before",
       "2 days",
       "72 hours",
+      "72 hours",
     ]);
-    const draft = { daysBefore: "3", daysAfter: "0", closesAfterHours: "6" };
+    const draft = { daysBefore: "3", daysAfter: "0", closesAfterHours: "6", signInHours: "24" };
     expect(validateConfigDraft("wedding_day.phone", draft).value).toBeUndefined();
     expect(
       validateConfigDraft("wedding_day.phone", { ...draft, closesAfterHours: "24" }).value,
-    ).toEqual({ daysBefore: 3, daysAfter: 0, closesAfterHours: 24 });
+    ).toEqual({ daysBefore: 3, daysAfter: 0, closesAfterHours: 24, signInHours: 24 });
   });
 
   it("says how long a day on the roster may be before it warns (D-409)", () => {

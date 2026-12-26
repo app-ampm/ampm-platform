@@ -14,6 +14,9 @@ import { KeptWeddingsService } from "./kept-weddings.service.js";
 import { PhoneChangeTakers } from "./phone-change-takers.js";
 import { PhoneChangesRepository } from "./phone-changes.repository.js";
 import { PhoneChanges } from "./phone-changes.service.js";
+import { PhoneClashesController } from "./phone-clashes.controller.js";
+import { PhoneClashes } from "./phone-clashes.service.js";
+import { RecordTitles } from "./record-titles.service.js";
 
 /** Working without a signal on a wedding's days (phase 4, D-412), behind the `wedding_day` feature switch. */
 @Module({
@@ -27,13 +30,15 @@ import { PhoneChanges } from "./phone-changes.service.js";
     TasksModule,
     TravelModule,
   ],
-  controllers: [DayPhoneController],
+  controllers: [DayPhoneController, PhoneClashesController],
   providers: [
     WeddingDayGuard,
     KeptWeddingsService,
     PhoneChanges,
     PhoneChangeTakers,
     PhoneChangesRepository,
+    PhoneClashes,
+    RecordTitles,
   ],
 })
 export class DayPhoneModule {}

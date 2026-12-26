@@ -66,6 +66,10 @@ export const phoneChange = z.discriminatedUnion("kind", [
   arrivalMarked,
 ]);
 export type PhoneChange = z.infer<typeof phoneChange>;
+export const phoneChangeKind = z.enum([
+  ...["check_mark", "cue_move", "incident_report", "incident_note"],
+  ...["incident_move", "incident_give", "task_move", "arrival_mark"],
+] as const satisfies readonly PhoneChange["kind"][]);
 export type PhoneChangeKind = PhoneChange["kind"];
 /** One kind of change: `PhoneChangeOf<"cue_move">`. */
 export type PhoneChangeOf<Kind extends PhoneChangeKind> = Extract<

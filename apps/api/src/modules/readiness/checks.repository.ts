@@ -128,6 +128,14 @@ export class ChecksRepository {
     });
   }
 
+  /** What these are called; one that is gone isn't there. */
+  titles(projectId: string, ids: readonly string[]): Promise<{ id: string; title: string }[]> {
+    return this.prisma.checklistItem.findMany({
+      where: { id: { in: [...ids] }, ...STANDING, checklist: { projectId } },
+      select: { id: true, title: true },
+    });
+  }
+
   find(projectId: string, id: string, tx: Tx): Promise<CheckAtRow | null> {
     return tx.checklistItem.findFirst({
       where: { id, ...STANDING, checklist: { projectId, entityType: "function", ...STANDING } },

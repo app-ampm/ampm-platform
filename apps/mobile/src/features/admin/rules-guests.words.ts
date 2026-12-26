@@ -95,4 +95,12 @@ export const DAY_RULES: readonly RuleWords[] = [
     note: "What it keeps can’t be read until it does",
     show: count("hour", "hours"),
   },
+  {
+    group: "day",
+    setting: "wedding_day.phone",
+    path: "signInHours",
+    name: "The team stays signed in on the phone app for",
+    note: "While they use it. After 12 hours without, or in a browser after 12 hours, they sign in again",
+    show: count("hour", "hours"),
+  },
 ];

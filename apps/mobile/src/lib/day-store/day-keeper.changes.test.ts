@@ -16,6 +16,7 @@ const INCIDENTS = keptPath(WEDDING_ID, "/incidents");
 const NONE = { people: [], functions: [], incidents: [], seniors: [] };
 const NAMED = {
   closesAfterHours: 72,
+  signInEndsAt: null,
   weddings: [{ wedding: weddingSummaryFixture(), from: "2027-02-05", until: "2027-02-16" }],
 };
 
@@ -111,6 +112,7 @@ describe("how the phone's own list stands", () => {
     const named = { name: "A pipe leaks", wedding: weddingSummaryFixture().name };
     expect(await keeper.standing()).toEqual({
       heardAt: "2027-02-10T06:00:00.000Z",
+      signInEndsAt: null,
       waiting: [first, note].map((each) => ({
         ...named,
         id: each?.change.id,

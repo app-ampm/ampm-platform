@@ -119,7 +119,7 @@ const CONFIG_META: Record<string, ConfigMeta> = {
   "wedding_day.phone": {
     label: "What a phone keeps of a wedding",
     description:
-      "For how many days around a wedding the phones of its team keep it, so that they can be read without a signal, and for how long.",
+      "For how many days around a wedding the phones of its team keep it, so that they can be read without a signal, and how long somebody stays signed in on one.",
   },
   "wedding_day.roster": {
     label: "A long day on the roster",

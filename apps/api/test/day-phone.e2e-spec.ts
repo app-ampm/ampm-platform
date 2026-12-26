@@ -36,10 +36,11 @@ describe("the weddings a phone keeps (e2e)", () => {
   it("keeps those near their day, the soonest first, from a week before to two days after", async () => {
     const isIn = [await wedding("Over", -4), await wedding("Now", -1), await wedding("Soon", 7)];
     const isOut = [await wedding("Long over", -5), await wedding("Later", 8)];
-    const { weddings, closesAfterHours } = await read(PM);
+    const { weddings, closesAfterHours, signInEndsAt } = await read(PM);
     const kept = weddings.map(({ wedding: { id } }) => id);
     expect(kept.filter((id) => [...isIn, ...isOut].includes(id))).toEqual(isIn);
     expect(closesAfterHours).toBe(72);
+    expect(new Date(signInEndsAt ?? 0).getTime()).toBeGreaterThan(Date.now());
     const soon = weddings.find(({ wedding: { id } }) => id === isIn[2]);
     expect(soon).toMatchObject({ from: today, until: addDays(today, 11) });
   });

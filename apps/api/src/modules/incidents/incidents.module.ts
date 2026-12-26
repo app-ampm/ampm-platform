@@ -35,6 +35,6 @@ import { Incidents } from "./incidents.service.js";
     IncidentMoves,
     IncidentsGoingUp,
   ],
-  exports: [Incidents, IncidentMoves],
+  exports: [Incidents, IncidentMoves, IncidentsRepository],
 })
 export class IncidentsModule {}

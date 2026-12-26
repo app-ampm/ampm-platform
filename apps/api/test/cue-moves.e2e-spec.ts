@@ -2,6 +2,7 @@ import type { Cue, CueMoveInput, FunctionRunOfShow } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { auditsOf, faultsOf } from "./functions-suite.js";
+import { LONG_THERE } from "./phone-changes-suite.js";
 import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
 import { YEAR, type Login } from "./weddings-suite.js";
 
@@ -56,6 +57,8 @@ describe("The moves of a cue (e2e)", () => {
     const [plain, theirs, vendor] = (await read(PM)).cues ?? [];
     if (!plain || !theirs || !vendor) throw new Error("the cues are not there");
     cues = { plain, theirs, vendor };
+    // They were put in long before anything here happens to them.
+    await day.suite.prisma.runOfShowItem.updateMany({ where: { projectId: id }, data: LONG_THERE });
   });
   afterAll(async () => day.suite.close());
 

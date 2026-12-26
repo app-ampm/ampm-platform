@@ -59,6 +59,13 @@ import { TasksService } from "./tasks.service.js";
   ],
   // A large change of a wedding is given out as tasks by the module that finds whom it touches (D-327). The team's
   // home and a wedding's own page say what is late (D-340), and its calendar what is due when (D-341). A report counts how far each has got (D-342).
-  exports: [ReviewTasks, LateTaskReads, TaskDays, TaskStandings, TaskStatusService],
+  exports: [
+    TasksRepository,
+    ReviewTasks,
+    LateTaskReads,
+    TaskDays,
+    TaskStandings,
+    TaskStatusService,
+  ],
 })
 export class TasksModule {}

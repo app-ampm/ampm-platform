@@ -80,6 +80,19 @@ export class CuesRepository {
     });
   }
 
+  /** What these are called; one that is gone isn't there. */
+  async titles(
+    projectId: string,
+    ids: readonly string[],
+  ): Promise<{ id: string; title: string }[]> {
+    const where = { id: { in: [...ids] }, projectId, ...STANDING };
+    const rows = await this.prisma.runOfShowItem.findMany({
+      where,
+      select: { id: true, cue: true },
+    });
+    return rows.map(({ id, cue }) => ({ id, title: cue }));
+  }
+
   find(projectId: string, id: string, tx: Tx): Promise<CueRow | null> {
     return tx.runOfShowItem.findFirst({ where: { id, projectId, ...STANDING }, select: CUE });
   }

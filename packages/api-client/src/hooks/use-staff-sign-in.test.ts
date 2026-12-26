@@ -16,15 +16,19 @@ interface Seen {
     anonymous: boolean | undefined;
     accessToken?: string | undefined;
   }[];
+  /** What a phone's client has and a browser's hasn't. */
+  held: object | undefined;
+  readonly bodies: unknown[];
 }
 
 interface SentWith {
   readonly anonymous?: boolean;
   readonly accessToken?: string;
+  readonly body?: unknown;
 }
 
 /** The function each hook handed to React Query, and every request it then made. */
-const seen = vi.hoisted((): Seen => ({ fn: null, requests: [] }));
+const seen = vi.hoisted((): Seen => ({ fn: null, requests: [], held: undefined, bodies: [] }));
 
 vi.mock("@tanstack/react-query", () => ({
   useMutation: (options: { mutationFn: (variables: unknown) => Promise<unknown> }) => {
@@ -39,7 +43,9 @@ vi.mock("@tanstack/react-query", () => ({
 
 vi.mock("../provider", () => ({
   useApiClient: () => ({
-    request: (path: string, { anonymous, accessToken }: SentWith) => {
+    held: seen.held,
+    request: (path: string, { anonymous, accessToken, body }: SentWith) => {
+      seen.bodies.push(body);
       seen.requests.push({ path, anonymous, ...(accessToken ? { accessToken } : {}) });
       return Promise.resolve(null);
     },
@@ -69,6 +75,20 @@ describe("AMPM's own sign-in hooks", () => {
   beforeEach(() => {
     seen.fn = null;
     seen.requests.length = 0;
+    seen.bodies.length = 0;
+    seen.held = undefined;
+  });
+
+  // It lasts longer there (D-415), and a browser says nothing of itself.
+  it.each([
+    ["the phone app", {}, { isOnPhone: true }],
+    ["a browser", undefined, {}],
+  ])("says that somebody signs in on %s", async (_where, held, said) => {
+    const given = { challenge: "c", code: "123456" };
+    seen.held = held;
+    useSignInCode();
+    await seen.fn?.(given);
+    expect(seen.bodies).toEqual([{ ...given, ...said }]);
   });
 
   // Whoever is signing in is nobody yet: a stale token from an earlier session must never go out.

@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { addDays, indiaDay, type KeptWeddings } from "@ampm/core";
 
-import type { Access } from "../../common/request-context.js";
+import { requestContext, type Access } from "../../common/request-context.js";
 import { isoDay } from "../../db/stored-times.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { SessionService } from "../../policy/session.service.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { toWeddingSummary } from "../projects/wedding-projects.view.js";
 import { WeddingsNearby } from "../projects/weddings-nearby.repository.js";
@@ -17,6 +18,7 @@ export class KeptWeddingsService {
   constructor(
     private readonly weddings: WeddingsNearby,
     private readonly config: ConfigService,
+    private readonly sessions: SessionService,
   ) {}
 
   async list(principal: Principal, { scope }: Access, now = new Date()): Promise<KeptWeddings> {
@@ -29,11 +31,18 @@ export class KeptWeddingsService {
     const reader = toPolicyPrincipal(principal);
     return {
       closesAfterHours,
+      signInEndsAt: await this.signInEndsAt(),
       weddings: rows.map((row) => ({
         wedding: toWeddingSummary(row, reader),
         from: addDays(isoDay(row.dateFrom), -daysBefore),
         until: addDays(isoDay(row.dateTo), daysAfter),
       })),
     };
+  }
+
+  private async signInEndsAt(): Promise<string | null> {
+    const tokenId = requestContext.get()?.tokenId;
+    const endsAt = tokenId === undefined ? null : await this.sessions.endsAt(tokenId);
+    return endsAt?.toISOString() ?? null;
   }
 }

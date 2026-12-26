@@ -6,6 +6,7 @@ import {
   useSeenNotTaken,
   type PhoneStanding,
 } from "@ampm/api-client";
+import { formatMoment } from "@ampm/core";
 import { Button, FactList, Icon, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
@@ -56,8 +57,8 @@ function Waiting({ waiting }: Pick<PhoneStanding, "waiting">) {
 }
 
 /**
- * What was done on this phone and hasn't reached AMPM, and what AMPM didn't take (Team-More, AC-33.6). Nothing in a
- * browser, for a client, or while the wedding day is switched off.
+ * What was done on this phone and hasn't reached AMPM, what AMPM didn't take, and how long its owner stays signed in
+ * (Team-More, AC-33.6, D-415). Nothing in a browser, for a client, or while the wedding day is switched off.
  *
  *   <SentCard />
  */
@@ -65,7 +66,7 @@ export function SentCard() {
   const isOnline = useIsOnline();
   const standing = usePhoneStanding();
   if (standing === null) return null;
-  const { waiting, notTaken, heardAt } = standing;
+  const { waiting, notTaken, heardAt, signInEndsAt } = standing;
   const isSettled = waiting.length === 0 && notTaken.length === 0;
   return (
     <Panel
@@ -74,7 +75,12 @@ export function SentCard() {
       trailing={<Icon name={isSettled ? "cloud-check" : "clock"} />}
       testID="sent-card"
     >
-      <Text weight="semibold">{`Last heard from AMPM: ${sinceWords(heardAt, new Date())}`}</Text>
+      <View>
+        <Text weight="semibold">{`Last heard from AMPM: ${sinceWords(heardAt, new Date())}`}</Text>
+        {signInEndsAt ? (
+          <Text tone="muted">{`You stay signed in until ${formatMoment(signInEndsAt)}, as long as you use the app.`}</Text>
+        ) : null}
+      </View>
       <NotTaken notTaken={notTaken} />
       <Waiting waiting={waiting} />
     </Panel>

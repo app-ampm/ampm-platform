@@ -23,6 +23,7 @@ const LIST = "/projects-admin/weddings?view=coming_up&limit=50";
 
 const named = (...ids: string[]): KeptWeddings => ({
   closesAfterHours: 72,
+  signInEndsAt: null,
   weddings: ids.map((id) => ({
     wedding: weddingSummaryFixture({ id }),
     ...{ from: "2027-02-05", until: "2027-02-16" },
@@ -57,6 +58,19 @@ beforeEach(() => {
 afterEach(() => expect(onTrouble).not.toHaveBeenCalled());
 
 describe("what a phone keeps", () => {
+  it("is also when its owner has to sign in again, said to the pages once it is known (D-415)", async () => {
+    await hear("/me", ME);
+    expect((await keeper.standing())?.signInEndsAt).toBeNull();
+    const told = jest.fn();
+    keeper.subscribe(told);
+    const signInEndsAt = "2027-02-12T13:30:00.000Z";
+    await keeper.learn(MY_ID, { ...named(WEDDING_ID), signInEndsAt });
+    await keeper.learn(MY_ID, { ...named(WEDDING_ID), signInEndsAt });
+    expect(told.mock.calls).toEqual([[{ kind: "changes" }]]);
+    reopen();
+    expect((await keeper.standing())?.signInEndsAt).toBe(signInEndsAt);
+  });
+
   it("is what AMPM answered about the weddings it named, still there when the app is opened again", async () => {
     await signIn(ME, WEDDING_ID);
     await hear(INCIDENTS, { incidents: [] });

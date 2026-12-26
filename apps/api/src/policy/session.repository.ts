@@ -9,6 +9,7 @@ export interface SessionRecord {
   readonly tokenId: string;
   readonly idleTimeoutMinutes: number;
   readonly lastSeenAt: Date;
+  readonly expiresAt: Date;
   readonly revokedAt: Date | null;
 }
 

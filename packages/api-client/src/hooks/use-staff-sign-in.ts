@@ -4,7 +4,7 @@ import {
   signInGrant,
   signInResponse,
   type Acknowledged,
-  type SignInCodeRequest,
+  type SignInCodeInput,
   type SignInGrant,
   type SignInRequest,
   type SignInResponse,
@@ -39,17 +39,17 @@ export function useSignIn() {
 
 /**
  * Step two (`POST /auth/sign-in/code`): the authenticator code, or a recovery code instead. Answers with
- * the access token; the caller stores it as the session.
+ * the access token; the caller stores it as the session. On the phone app it lasts for a wedding's days (D-415).
  *
  *   const { accessToken } = await useSignInCode().mutateAsync({ challenge, code });
  */
 export function useSignInCode() {
   const api = useApiClient();
-  return useMutation<SignInGrant, Error, SignInCodeRequest>({
+  return useMutation<SignInGrant, Error, SignInCodeInput>({
     mutationFn: (body) =>
       api.request("/auth/sign-in/code", {
         method: "POST",
-        body,
+        body: api.held ? { ...body, isOnPhone: true } : body,
         schema: signInGrant,
         anonymous: true,
       }),

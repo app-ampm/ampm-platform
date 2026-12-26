@@ -173,11 +173,19 @@ const session = (overrides: Partial<SessionRecord>): SessionRecord => ({
   tokenId: "tok-1",
   idleTimeoutMinutes: 12 * 60,
   lastSeenAt: T0,
+  expiresAt: new Date("2026-10-28T12:00:00.000Z"),
   revokedAt: null,
   ...overrides,
 });
 
 describe("SessionService", () => {
+  it("knows when a sign-in ends, however much it is used", async () => {
+    const { service, repository } = makeService();
+    repository.byToken.set("tok-1", session({}));
+    expect(await service.endsAt("tok-1")).toEqual(new Date("2026-10-28T12:00:00.000Z"));
+    expect(await service.endsAt("tok-2")).toBeNull();
+  });
+
   it("opens a session on the first request, with the staff timeout, and audits it", async () => {
     const { service, repository, audit } = makeService();
     await service.touch(identity("tok-1"), staff, T0);

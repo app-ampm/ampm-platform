@@ -84,7 +84,7 @@ async function pullOne(pull: Pull, kept: KeptWedding): Promise<void> {
   }
 }
 
-const NONE: KeptWeddings = { weddings: [], closesAfterHours: 1 };
+const NONE: KeptWeddings = { weddings: [], closesAfterHours: 1, signInEndsAt: null };
 
 const NOT_THEIRS: readonly ErrorCode[] = ["not_found", "forbidden"];
 

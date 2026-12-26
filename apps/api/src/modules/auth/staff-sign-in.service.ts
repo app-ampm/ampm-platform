@@ -24,6 +24,7 @@ import { AuditService } from "../../policy/audit.service.js";
 import { SessionService } from "../../policy/session.service.js";
 import { CredentialsRepository, type CredentialRecord } from "./credentials.repository.js";
 import { SignInGrants } from "./sign-in-grant.js";
+import { StaffSignInLength } from "./staff-sign-in-length.service.js";
 
 /** Password tries per email from one client network before that pair pauses (D-142). */
 const PASSWORD_TRIES = 10;
@@ -57,6 +58,7 @@ export class StaffSignInService {
     private readonly audit: AuditService,
     private readonly sessions: SessionService,
     private readonly grants: SignInGrants,
+    private readonly length: StaffSignInLength,
     private readonly throttle: RateLimitStore,
     private readonly logger: AppLogger,
   ) {}
@@ -101,7 +103,7 @@ export class StaffSignInService {
       throw errors.unauthenticated(SIGN_IN_ERRORS.challengeExpired);
     }
     await this.credentials.recordSuccess(user.id, now);
-    return this.grants.grant(user, now);
+    return this.grants.grant(user, now, await this.length.of(request));
   }
 
   /** Ends the caller's own session (the token they signed in with). */

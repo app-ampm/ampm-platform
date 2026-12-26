@@ -64,6 +64,7 @@ export function standingFrom(known: DayKnown, stored: readonly StoredChange[]): 
   });
   return {
     heardAt: new Date(known.heardAt).toISOString(),
+    signInEndsAt: known.signInEndsAt,
     waiting: stored.filter(({ message }) => message === null).map(shown),
     notTaken: stored.flatMap((each) =>
       each.message === null ? [] : [{ ...shown(each), message: each.message }],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isoDateTime } from "./common";
 import { weddingProjectSummary } from "./wedding-projects";
 
 /*
@@ -9,11 +10,13 @@ import { weddingProjectSummary } from "./wedding-projects";
 
 const isoDate = z.iso.date();
 
-/** The days around a wedding a phone keeps it, and how long it can be read without AMPM (configuration `wedding_day.phone`). */
+/** How the phone app serves a wedding's days: when it keeps one, and for how long (configuration `wedding_day.phone`). */
 export const dayPhonePolicy = z.object({
   daysBefore: z.number().int().min(0).max(30).default(7),
   daysAfter: z.number().int().min(0).max(14).default(2),
   closesAfterHours: z.number().int().min(12).max(168).default(72),
+  /** How long somebody of the team stays signed in on the phone app, as long as they use it (D-415). */
+  signInHours: z.number().int().min(12).max(72).default(72),
 });
 export type DayPhonePolicy = z.infer<typeof dayPhonePolicy>;
 
@@ -28,6 +31,8 @@ export const keptWeddings = z
     /** The soonest first. */
     weddings: z.array(keptWedding),
     closesAfterHours: z.number().int().positive(),
+    /** When the sign-in this was asked with ends, however much it is used. */
+    signInEndsAt: isoDateTime.nullable(),
   })
   .strict();
 export type KeptWeddings = z.infer<typeof keptWeddings>;

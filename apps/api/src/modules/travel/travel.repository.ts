@@ -93,6 +93,18 @@ export class TravelRepository {
     return tx.travelSegment.findMany({ where, select: seen(answers) });
   }
 
+  /** Whose these journeys are; one that is gone isn't there. */
+  async titles(
+    projectId: string,
+    ids: readonly string[],
+  ): Promise<{ id: string; title: string }[]> {
+    const rows = await this.prisma.travelSegment.findMany({
+      where: { id: { in: [...ids] }, projectId, deletedAt: null },
+      select: { id: true, household: { select: { name: true } } },
+    });
+    return rows.map(({ id, household }) => ({ id, title: household.name }));
+  }
+
   /** The journeys that way these people are on already, but for one. */
   journeysOf(
     projectId: string,

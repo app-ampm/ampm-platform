@@ -58,6 +58,11 @@ export class SessionService {
     return !this.isIdle(session, now);
   }
 
+  /** When a sign-in ends whatever is done with it: with its token. Null for one that has no session. */
+  async endsAt(tokenId: string): Promise<Date | null> {
+    return (await this.repository.findByTokenId(tokenId))?.expiresAt ?? null;
+  }
+
   /** Ends the session of one access token (sign-out, D-142); audited like any revocation. */
   async revokeToken(tokenId: string, reason: string, now: Date = new Date()): Promise<void> {
     const id = await this.repository.revokeToken(tokenId, reason, now);

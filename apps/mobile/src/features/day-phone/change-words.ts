@@ -16,6 +16,9 @@ const A_RECORD: Readonly<Record<PhoneChange["kind"], string>> = {
   arrival_mark: "An arrival",
 };
 
+/** What a change is of, where its own name isn't known: "A check". */
+export const recordName = (kind: PhoneChange["kind"]): string => A_RECORD[kind];
+
 const CHECK: Readonly<Record<PhoneChangeOf<"check_mark">["body"]["status"], string>> = {
   done: "Marked done",
   blocked: "Marked stuck",
@@ -47,7 +50,8 @@ const TASK: Readonly<Record<PhoneChangeOf<"task_move">["body"]["status"], string
   cancelled: "Cancelled",
 };
 
-function whatWasDone(change: PhoneChange): string {
+/** What was done, as the page it was done on says it: "Marked done". */
+export function whatWasDone(change: PhoneChange): string {
   switch (change.kind) {
     case "check_mark":
       return CHECK[change.body.status];
@@ -90,7 +94,7 @@ export function changeLine(kept: KeptChange, now: Date, message?: string): FactL
   return {
     key: id,
     label: sinceWords(change.happenedAt, now),
-    title: name ?? A_RECORD[change.kind],
+    title: name ?? recordName(change.kind),
     detail: message ? `${done}. ${message}` : done,
   };
 }

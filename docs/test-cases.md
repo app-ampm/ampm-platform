@@ -94,8 +94,8 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 #### AC-33.6 Offline state and pending changes are visible
 - **Type and priority.** End to end on native builds, P1, first release, automated.
 - **Steps.** Go offline; make three changes; observe the indicator; reconnect.
-- **Expected.** The app shows an offline banner and the count of pending changes; after reconnect the count drains to zero and each change appears on the server with its original time; no change is lost.
-- **References.** TW-73, TW-74, TW-76 (Q1); D-414. Automated in `apps/mobile/src/features/day-phone/strip-words.test.ts` and `sent-card.test.tsx`; airplane mode itself is walked by hand on an iPhone and an Android phone.
+- **Expected.** The app shows an offline banner and the count of pending changes; after reconnect the count drains to zero and each change appears on the server with its original time; no change is lost. A sign-out while some wait asks first. On the phone app a sign-in lasts up to three days while it is used, and says so before it ends.
+- **References.** TW-73, TW-74, TW-76 (Q1); D-414, D-415. Automated in `strip-words.test.ts`, `sent-card.test.tsx` and `updates-question-host.test.tsx` of `apps/mobile/src/features/day-phone/`, and in `apps/api/test/phone-sign-in.e2e-spec.ts`; airplane mode itself is walked by hand on an iPhone and an Android phone.
 
 ### AC-37 Live chat alongside tracked requests (Q20)
 
@@ -1584,8 +1584,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline device marks a cue done while another user online skips it; reconnect.
-- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes` for whoever runs the wedding. A note written about an incident is an addition, so it is never lost to somebody else's.
-- **References.** T-11; D-413. Automated in `apps/api/test/phone-changes.e2e-spec.ts`.
+- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes`, and whoever runs the wedding reads it on the wedding's page (who, what, when, what stood by then) until they have seen it. A note written about an incident is an addition, so it is never lost to somebody else's.
+- **References.** T-11; D-413, D-415. Automated in `apps/api/test/phone-changes.e2e-spec.ts`, `apps/api/test/phone-clashes.e2e-spec.ts` and `apps/mobile/src/features/phone-clashes/clashes-panel.test.tsx`.
 
 #### AC-33.4 A phone keeps only its owner's weddings, near their day
 - **Type and priority.** Security, P1, Phase 4, automated.

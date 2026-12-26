@@ -62,6 +62,7 @@ const me: MeResponse = {
 };
 const NAMED = {
   closesAfterHours: 72,
+  signInEndsAt: null,
   weddings: [{ wedding: weddingSummaryFixture(), from: "2027-02-05", until: "2027-02-16" }],
 };
 const api = arrivalsApi(me, {

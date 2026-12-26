@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-import { dayPhonePolicy, indiaDay, keptWedding, uuid, type DayPerson } from "@ampm/core";
+import {
+  dayPhonePolicy,
+  indiaDay,
+  isoDateTime,
+  keptWedding,
+  uuid,
+  type DayPerson,
+} from "@ampm/core";
 
 const HOUR_MS = 60 * 60_000;
 const MINUTE_MS = 60_000;
@@ -15,6 +22,8 @@ export const dayKnown = z.object({
   ownerName: z.string(),
   weddings: z.array(keptWedding),
   closesAfterHours: z.number().positive(),
+  /** When their sign-in ends; null until AMPM has said. */
+  signInEndsAt: isoDateTime.nullable(),
   /** When AMPM last answered, and the latest the phone's clock has stood at. */
   heardAt: z.number(),
   latestAt: z.number(),
@@ -30,6 +39,7 @@ export const newlyKnown = (
   ownerName: name,
   weddings: [],
   closesAfterHours: dayPhonePolicy.parse({}).closesAfterHours,
+  signInEndsAt: null,
   heardAt: now.getTime(),
   latestAt: now.getTime(),
 });

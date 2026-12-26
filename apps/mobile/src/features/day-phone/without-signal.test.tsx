@@ -33,6 +33,7 @@ const ME = dayMe("PM");
 const CHANGES = "/day-phone/changes";
 const NAMED = {
   closesAfterHours: 72,
+  signInEndsAt: null,
   weddings: [{ wedding: weddingSummaryFixture(), from: "2027-02-05", until: "2027-02-16" }],
 };
 const LIGHTS = incidentFixture({

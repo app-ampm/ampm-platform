@@ -46,7 +46,7 @@ function keeperOf(first: PhoneStanding | null) {
   };
   return { kept, seen };
 }
-const NOTHING: PhoneStanding = { heardAt, waiting: [], notTaken: [] };
+const NOTHING: PhoneStanding = { heardAt, signInEndsAt: null, waiting: [], notTaken: [] };
 const open = (kept: KeptDay | undefined) =>
   renderWithApi(
     <OfflineFrame>

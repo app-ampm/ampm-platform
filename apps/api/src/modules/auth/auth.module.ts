@@ -5,6 +5,7 @@ import { DevLoginService } from "../../identity/dev-login.service.js";
 import { DevOtpService } from "../../identity/dev-otp.service.js";
 import { IdentityModule } from "../../identity/identity.module.js";
 import { PolicyModule } from "../../policy/policy.module.js";
+import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ActivationController } from "./activation.controller.js";
 import { ClientActivationService } from "./client-activation.service.js";
@@ -18,6 +19,7 @@ import { SignInGrants } from "./sign-in-grant.js";
 import { UserDevicesRepository } from "./user-devices.repository.js";
 import { SignInController } from "./sign-in.controller.js";
 import { StaffActivationService } from "./staff-activation.service.js";
+import { StaffSignInLength } from "./staff-sign-in-length.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
 
 /**
@@ -28,7 +30,7 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
  * store; NotificationModule the reset email and the code SMS; PrismaService and the ENV are global.
  */
 @Module({
-  imports: [IdentityModule, PolicyModule, NotificationModule],
+  imports: [IdentityModule, PolicyModule, ConfigModule, NotificationModule],
   controllers: [ActivationController, SignInController, ClientSignInController],
   providers: [
     ActivationService,
@@ -39,6 +41,7 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
     DevOtpService,
     CredentialsRepository,
     StaffSignInService,
+    StaffSignInLength,
     StaffActivationService,
     PasswordResetService,
     SignInGrants,

@@ -99,6 +99,14 @@ export const PHONE_DAYS: readonly ConfigEditField[] = [
     max: 168,
     help: "A phone that is lost says nothing to AMPM. Updates still waiting on it are kept.",
   },
+  {
+    path: "signInHours",
+    label: "Hours somebody of the team stays signed in on the phone app",
+    kind: "int",
+    min: 12,
+    max: 72,
+    help: "While they use it: after 12 hours without, they sign in again. In a browser it is always 12.",
+  },
 ];
 
 /** How long guests' details and old enquiries are kept (D-395): the first two never longer than the guests' page says. */

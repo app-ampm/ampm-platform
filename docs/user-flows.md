@@ -639,7 +639,7 @@ flowchart TD
         k7["Lockout after repeated failures, rate limited"]
     end
     subgraph result ["Result"]
-        r1["Staff session 12 hours idle timeout"]
+        r1["Staff session 12 hours idle timeout; on the phone app at most 3 days (D-415)"]
         r2["Client or demo session 30 days"]
         r3["Guest session bound to the family group"]
         r4["AUTH-04 Access help: contact AMPM (flowchart)"]

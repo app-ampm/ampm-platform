@@ -10,6 +10,7 @@ import { ThemeProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
 import { DayKeeperHost } from "@/features/day-phone/day-keeper-host";
+import { UpdatesQuestionHost } from "@/features/day-phone/updates-question-host";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
@@ -45,6 +46,7 @@ function Pages() {
           <DayKeeperHost />
         </DemoAccountFrame>
       </LegalConsentGate>
+      <UpdatesQuestionHost />
     </PageInFront>
   );
 }

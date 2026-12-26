@@ -80,6 +80,7 @@ export * from "./client-weddings"; // a wedding as its own family reads it: the 
 export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
 export * from "./phone-changes"; // what a phone did without a signal (D-413)
+export * from "./phone-clashes"; // what of it wasn't taken, for whoever runs the wedding (D-415)
 export * from "./wedding-day"; // what the pages of the wedding day share (phase 4)
 export * from "./production";
 export * from "./run-of-show"; // what happens when at a function (TW-73, D-407)

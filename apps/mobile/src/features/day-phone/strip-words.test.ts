@@ -24,6 +24,7 @@ const done = kept({ kind: "check_mark", body: { status: "done", blockedReason: n
 
 const standing = (waiting = 0, notTaken = 0): PhoneStanding => ({
   heardAt: at(13, 14, 5).toISOString(),
+  signInEndsAt: null,
   waiting: Array.from({ length: waiting }, () => done),
   notTaken: Array.from({ length: notTaken }, () => ({ ...done, message: "Theirs stands." })),
 });
@@ -49,6 +50,26 @@ describe("the strip over every page", () => {
     expect(say(true, standing(2))).toBeUndefined();
     expect(say(true, standing(2), true)).toBe("2 updates are still being sent.");
     expect(say(true, standing(2, 1), true)).toBe("1 update wasn’t taken.");
+  });
+});
+
+describe("a sign-in that is about to end (D-415)", () => {
+  const ending = (day: number, hour: number, list = standing()) => ({
+    ...list,
+    signInEndsAt: at(day, hour, 0).toISOString(),
+  });
+
+  it("is said in its last three hours, and not before or after", () => {
+    const words = "Your sign-in ends at 23:00. Sign in again before then.";
+    expect(say(true, ending(13, 23))).toBe(words);
+    expect(say(true, ending(14, 19))).toBeUndefined();
+    expect(say(true, ending(13, 20))).toBeUndefined();
+  });
+
+  it("waits behind what matters more", () => {
+    expect(say(false, ending(13, 23))).toMatch(/^No signal since/);
+    expect(say(true, ending(13, 23, standing(0, 1)))).toBe("1 update wasn’t taken.");
+    expect(say(true, ending(13, 23, standing(1)), true)).toBe("1 update is still being sent.");
   });
 });
 

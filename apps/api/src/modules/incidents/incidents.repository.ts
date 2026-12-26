@@ -78,6 +78,14 @@ export class IncidentsRepository {
     });
   }
 
+  /** What these are called; one that is gone isn't there. */
+  titles(projectId: string, ids: readonly string[]): Promise<{ id: string; title: string }[]> {
+    return this.prisma.incident.findMany({
+      where: { id: { in: [...ids] }, projectId, ...STANDING },
+      select: { id: true, title: true },
+    });
+  }
+
   find({ projectId, incidentId }: IncidentAt, tx: Tx): Promise<IncidentRow | null> {
     const where = { id: incidentId, projectId, ...STANDING };
     return tx.incident.findFirst({ where, select: INCIDENT });
