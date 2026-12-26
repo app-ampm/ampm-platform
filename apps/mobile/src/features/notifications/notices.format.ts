@@ -172,6 +172,16 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Everything of it is still there to read and download. Tell us how it was.",
     href: homeHref(entityId),
   }),
+  "wedding.reading_ends": (entityId) => ({
+    title: "Your wedding is here a little longer",
+    body: "Soon you can’t open it any more. Download what you want to keep.",
+    href: homeHref(entityId),
+  }),
+  "wedding.reading_again": (entityId) => ({
+    title: "You can read your wedding again",
+    body: "AMPM opened it to you. Your home says until when.",
+    href: homeHref(entityId),
+  }),
   "approval.requested": (entityId, entityType) => ({
     title: "AMPM needs your answer",
     body: "Open it to read it and decide.",

@@ -111,4 +111,20 @@ export const DAY_RULES: readonly RuleWords[] = [
     note: "Counted from the day it is closed. Nothing is deleted when they are over",
     show: count("month", "months"),
   },
+  {
+    group: "day",
+    setting: "wedding_day.closing",
+    path: "remindDays",
+    name: "We tell the family that their last day is near",
+    note: "Once, so that they download what they want to keep",
+    show: daysBefore,
+  },
+  {
+    group: "day",
+    setting: "wedding_day.closing",
+    path: "againDays",
+    name: "A family you let read it again reads it for",
+    note: "Only a Super Admin lets them, and writes down why",
+    show: days,
+  },
 ];

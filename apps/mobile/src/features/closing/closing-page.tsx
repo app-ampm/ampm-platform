@@ -5,6 +5,7 @@ import { Columns, EmptyState, Skeleton, Stack } from "@ampm/ui";
 import { useWeddingPermissions } from "@/features/weddings/use-wedding-permissions";
 import type { WeddingVerb } from "@/features/weddings/wedding-moves";
 
+import { ArchivingPanel } from "./archiving-panel";
 import { ClosingDays } from "./closing-days";
 import { ClosingHeading } from "./closing-heading";
 import { ClosingListPart } from "./closing-list-part";
@@ -24,13 +25,13 @@ function DaysOnceKnown({ projectId, isMine }: { projectId: string; isMine: boole
 }
 
 /**
- * What is left to settle once a wedding is over, what it came to, what its family has and says, and closing it
- * (Admin-Closing, TW-45, TW-84, D-426 to D-428). Everyone who settles something of it opens the page, with the items that are theirs.
+ * What is left to settle once a wedding is over, what it came to, what its family has and says, closing it, and
+ * what becomes of it then (Admin-Closing, TW-45, TW-84, D-426 to D-429). Everyone who settles something of it opens the page, with the items that are theirs.
  *
  *   <ClosingPage wedding={wedding} onMove={onMove} />
  */
 export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
-  const { canOpen, account, list, family } = useClosingPermissions(wedding);
+  const { canOpen, account, list, family, archiving } = useClosingPermissions(wedding);
   const canStart = useWeddingPermissions().movesOf(wedding).includes("start-closing");
   const isKnown = useMe().data !== undefined;
   if (!isKnown) return <Skeleton className="h-96 w-full rounded-3xl" testID="closing-loading" />;
@@ -44,6 +45,7 @@ export function ClosingPage({ wedding, onMove }: ClosingPageProps) {
         may={list}
         onStart={canStart ? () => onMove("start-closing") : undefined}
       />
+      {archiving.canRead ? <ArchivingPanel projectId={wedding.id} may={archiving} /> : null}
       <Columns ratios={[1.2, 1]} align="start">
         {list.canRead ? <ClosingListPart projectId={wedding.id} may={list} /> : null}
         {account.canRead ? <FinalAccountPanel wedding={wedding} may={account} /> : null}

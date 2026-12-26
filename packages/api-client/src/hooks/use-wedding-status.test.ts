@@ -76,6 +76,7 @@ describe("useMoveWedding", () => {
       [...KEY, "counts"],
       ["tasks", "late"],
       [...KEY, PROJECT_ID, "closing-list"],
+      [...KEY, PROJECT_ID, "archiving"],
     ]);
   });
 

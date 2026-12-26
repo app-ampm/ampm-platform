@@ -49,6 +49,8 @@ const WEDDING_SELECT = {
   statusBeforeHold: true,
   closedAt: true,
   clientAccessUntil: true,
+  archivedAt: true,
+  archiver: NAMED,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;
@@ -84,8 +86,10 @@ export type WeddingStanding = Pick<
   WeddingRow,
   "status" | "onHoldReason" | "onHoldClientMessage" | "statusBeforeHold"
 > &
-  // Set as it closes and emptied as it opens again; every other move leaves them.
-  Partial<Pick<WeddingRow, "closedAt" | "clientAccessUntil">>;
+  // Set once it is closed and emptied as it opens again; every other move leaves them.
+  Partial<Pick<WeddingRow, "closedAt" | "clientAccessUntil" | "archivedAt">> & {
+    readonly archivedBy?: null;
+  };
 
 /** What an edit may set; the account, the code and the currency are not among them. */
 export type WeddingPatch = Pick<

@@ -71,7 +71,8 @@ TABLES["project_members"] = T(
     can_read_identity=F(editor="SA", visibility="INTERNAL", validation="only for a role that opens identity documents once it is let: RG (P-5)",
                         automation="Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392)"),
     status=F(automation="removed revokes access at once, and ends a representative's sign-in unless it is the client's own "
-                        "or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)"),
+                        "or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429)"),
+    archived_at=F(editor=SYS, visibility="INTERNAL", automation="Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429)"),
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",
@@ -1769,6 +1770,15 @@ TABLES["wedding_galleries"] = T(
     "Closure", "PM (a); SA", "CLIENT", required=["project_id", "url"], assumptions="D-428",
     note="at most one row per wedding, changed only while it is in closure; AMPM stores none of the photos; the line beside the link has up to 200 characters",
     url=F(validation="an https address without a name or password in it, up to 2,048 characters", automation="The first one tells the family that their photos are ready"),
+)
+TABLES["wedding_archivings"] = T(
+    "Closure", SYS, "INTERNAL", required=["project_id"], assumptions="A-23 (Q23), D-429",
+    note="at most one row per wedding, written only once its family read it to the end; the last of each kind, whole or not at all",
+    asked_by=F(automation="The PM (a) or the SA; tells the Super Admins, once per asking"),
+    refused_by=F(automation="The SA; tells whoever asked, with why, and takes the asking away"),
+    refused_reason=F(editor="SA", validation="string, 1 to 255 characters"),
+    again_by=F(automation="The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them"),
+    again_reason=F(editor="SA", validation="string, 1 to 255 characters; never shown to the family"),
 )
 
 # ---------------------------------------------------------------- Module P — public website content

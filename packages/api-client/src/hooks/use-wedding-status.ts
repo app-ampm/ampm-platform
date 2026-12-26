@@ -9,7 +9,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { LATE_QUERY_KEY } from "./use-wedding-late";
-import { closingListKey, WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
+import { archivingKey, closingListKey, WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /**
  * A staff move of where a wedding stands; a hold carries its reason and what the family is told, a step back where from
@@ -57,7 +57,8 @@ export function useMoveWedding(projectId: string) {
         [...WEDDINGS_QUERY_KEY, "counts"],
       ];
       // Nothing is late on a wedding that is on hold (D-340).
-      for (const queryKey of [list, counts, LATE_QUERY_KEY, closingListKey(projectId)]) {
+      const ofClosing = [closingListKey(projectId), archivingKey(projectId)];
+      for (const queryKey of [list, counts, LATE_QUERY_KEY, ...ofClosing]) {
         void queryClient.invalidateQueries({ queryKey });
       }
     },

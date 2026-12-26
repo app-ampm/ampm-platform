@@ -33,6 +33,10 @@ export const howLongItStays = (readUntil: string | null): string =>
     ? `Everything from it stays here until ${formatDay(readUntil)}.`
     : "Everything from it stays here.";
 
+/** Where a wedding is that they can't open any more. */
+export const whereItWent = (readUntil: string): string =>
+  `You could open your wedding here until ${formatDay(readUntil)}. AMPM still has all of it, so ask us for anything you need.`;
+
 /** What comes after that day, under everything else. */
 export const afterThatDay = (readUntil: string): string =>
   `After ${formatDay(readUntil)} you can’t open your wedding here any more, so download what you want to keep before then.`;

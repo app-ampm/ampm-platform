@@ -4,6 +4,7 @@ import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import { Screen, ScreenHeader } from "@ampm/ui";
 
+import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ActivationGarland } from "./activation-garland";
@@ -66,6 +67,7 @@ function PlanOffer({ me, tabBar }: ActivationViewProps) {
   if (!isWide) {
     return (
       <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
+        <PastWeddingsCard />
         {offered}
         <ScreenHeader title={title} />
         <WeddingStep />
@@ -81,6 +83,7 @@ function PlanOffer({ me, tabBar }: ActivationViewProps) {
       width="split"
       header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
     >
+      <PastWeddingsCard />
       {offered}
       <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
       <OwnEnquiries me={me} />

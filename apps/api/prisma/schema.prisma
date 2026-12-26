@@ -458,6 +458,10 @@ model User {
   accountsPrepared          ProjectFinalAccount[]    @relation("FinalAccountPrepared")
   accountsApproved          ProjectFinalAccount[]    @relation("FinalAccountApproved")
   accountsReturned          ProjectFinalAccount[]    @relation("FinalAccountReturned")
+  archivedWeddings          WeddingProject[]         @relation("WeddingArchiver")
+  archivingsAsked           WeddingArchiving[]       @relation("ArchivingAsked")
+  archivingsRefused         WeddingArchiving[]       @relation("ArchivingRefused")
+  readingsOpened            WeddingArchiving[]       @relation("ReadingOpened")
   weddingFeedback           ClientFeedback[]
   guestsCheckedIn           FunctionCheckIn[]
 
@@ -641,6 +645,8 @@ model ProjectMember {
   status          MembershipStatus @default(invited)
   invitedAt       DateTime?        @map("invited_at") @db.Timestamptz(6)
   acceptedAt      DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  /// Taken off as their wedding was archived (D-429): who comes back when the family reads it again, and nobody else.
+  archivedAt      DateTime?        @map("archived_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -651,6 +657,7 @@ model ProjectMember {
   user    User           @relation(fields: [userId], references: [id])
   project WeddingProject @relation(fields: [projectId], references: [id])
 
+  // CHECK in raw SQL (20270307000000): `archived_at` only on a place that was taken off.
   @@unique([projectId, userId])
   @@index([projectId, status])
   @@index([userId, status])
@@ -718,6 +725,7 @@ model WeddingProject {
   primaryHotel            Hotel?            @relation(fields: [primaryHotelId], references: [id], onDelete: Restrict)
   primaryServiceAgreement ServiceAgreement? @relation("PrimaryAgreement", fields: [primaryServiceAgreementId], references: [id], onDelete: Restrict)
   projectLead             User              @relation(fields: [projectLeadUserId], references: [id])
+  archiver                User?             @relation("WeddingArchiver", fields: [archivedBy], references: [id])
 
   members           ProjectMember[]
   hotels            ProjectHotel[]
@@ -768,6 +776,7 @@ model WeddingProject {
   finalAccount      ProjectFinalAccount?
   gallery           WeddingGallery?
   feedback          ClientFeedback[]
+  archiving         WeddingArchiving?
   invitationBatches InvitationBatch[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
@@ -5470,6 +5479,36 @@ model ClientFeedback {
   @@unique([projectId, submittedBy])
   @@index([submittedBy])
   @@map("client_feedback")
+}
+
+/// What was asked last about a closed wedding whose family has read it to the end, and what a Super Admin said (TW-45, Q23,
+/// D-429). One row per wedding, made as it is first asked; what came before is in the audit log. That it is archived stands
+/// on the wedding itself.
+model WeddingArchiving {
+  id        String @id @default(uuid(7)) @db.Uuid
+  projectId String @unique @map("project_id") @db.Uuid
+
+  askedBy       String?   @map("asked_by") @db.Uuid
+  askedAt       DateTime? @map("asked_at") @db.Timestamptz(6)
+  /// "Not yet": it stands until somebody asks again.
+  refusedBy     String?   @map("refused_by") @db.Uuid
+  refusedAt     DateTime? @map("refused_at") @db.Timestamptz(6)
+  refusedReason String?   @map("refused_reason") @db.VarChar(255)
+  /// The family was let in again after its time.
+  againBy       String?   @map("again_by") @db.Uuid
+  againAt       DateTime? @map("again_at") @db.Timestamptz(6)
+  againReason   String?   @map("again_reason") @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  asker   User?          @relation("ArchivingAsked", fields: [askedBy], references: [id])
+  refuser User?          @relation("ArchivingRefused", fields: [refusedBy], references: [id])
+  opener  User?          @relation("ReadingOpened", fields: [againBy], references: [id])
+
+  // CHECKs in raw SQL (20270307000000): who and when together, and why with a refusal and a reading.
+  @@map("wedding_archivings")
 }
 
 /// What the team says of a guest who goes home. Keep in step with core `departureOutcome`.

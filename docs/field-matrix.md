@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 23 | 158 | 72 | 10 | 7 |
+| A — Identity, access and administration | 23 | 159 | 72 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 170 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
@@ -34,12 +34,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 5 | 47 | 14 | 11 | 0 |
+| O — Checklists, closure and feedback | 6 | 57 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **146** | **1627** | **624** | **642** | **199** |
+| **Total** | **147** | **1638** | **625** | **642** | **199** |
 
-Fields by visibility class: INTERNAL 722, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 733, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -192,9 +192,10 @@ Created at stage: **Project setup** · Default editor: SA; PM (a); SM for client
 | `can_view_finance` | true or false; configuration, true for representatives pending Q4 |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates the client finance serialisers (P-2) |
 | `can_approve` | true or false; configuration, true for representatives |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates approval decisions and vendor selections |
 | `can_read_identity` | only for a role that opens identity documents once it is let: RG (P-5) |  | SA | INTERNAL | Optional | Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392) |
-| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23) |
+| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429) |
 | `invited_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `archived_at` | timestamp (UTC); nullable; taken off as the wedding was archived, so it can be put back (D-429) |  | SYS | INTERNAL | System | Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429) |
 
 ### `auth_tokens`
 
@@ -2688,6 +2689,23 @@ Created at stage: **Closure** · Default editor: PM (a); SA · Default visibilit
 | `project_id` (FK) | references wedding_projects; unique |  | PM (a); SA | CLIENT | At creation | — |
 | `url` | an https address without a name or password in it, up to 2,048 characters |  | PM (a); SA | CLIENT | At creation | The first one tells the family that their photos are ready |
 | `note` | string, up to 255 characters; nullable |  | PM (a); SA | CLIENT | Optional | — |
+
+### `wedding_archivings`
+
+Created at stage: **Closure** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: A-23 (Q23), D-429 · at most one row per wedding, written only once its family read it to the end; the last of each kind, whole or not at all
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; unique |  | SYS | INTERNAL | At creation | — |
+| `asked_by` (FK) | references users; nullable, who asked to archive it |  | SYS (acting user) | INTERNAL | System | The PM (a) or the SA; tells the Super Admins, once per asking |
+| `asked_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `refused_by` (FK) | references users; nullable, the Super Admin who said not yet |  | SYS (acting user) | INTERNAL | System | The SA; tells whoever asked, with why, and takes the asking away |
+| `refused_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `refused_reason` | string, 1 to 255 characters |  | SA | INTERNAL | Optional | — |
+| `again_by` (FK) | references users; nullable, the Super Admin who let its family read it again |  | SYS (acting user) | INTERNAL | System | The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them |
+| `again_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `again_reason` | string, 1 to 255 characters; never shown to the family |  | SA | INTERNAL | Optional | — |
 
 ---
 

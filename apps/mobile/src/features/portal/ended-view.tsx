@@ -6,6 +6,7 @@ import { clientAmount } from "@ampm/core";
 import { Artwork, Card, Screen, Stack, Text, formatMoney } from "@ampm/ui";
 
 import { PicturePage } from "@/components/picture-page";
+import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { PaymentHistory } from "./payment-history";
@@ -75,6 +76,7 @@ function PhoneEnded({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> 
       tabBar={tabBar}
     >
       <EndedWords term={term} />
+      <PastWeddingsCard />
       <StillYours canAsk={hasHotelAssistance(me)} />
       <PaymentHistory hidesWhenEmpty />
     </PicturePage>
@@ -90,6 +92,7 @@ function DeskEnded({ me, term }: Pick<EndedViewProps, "me"> & TermProps) {
           <EndedWords term={term} />
         </View>
       </Card>
+      <PastWeddingsCard />
       <StillYours canAsk={hasHotelAssistance(me)} />
       <PaymentHistory hidesWhenEmpty />
     </Screen>

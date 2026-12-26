@@ -41,13 +41,23 @@ export function closingLine(wedding: WeddingDays, today: string): string {
   return `It opens the day after the wedding, ${formatDay(addDays(dateTo, 1))}.`;
 }
 
+function readingWords(isClosed: boolean, isOver: boolean): string {
+  if (!isClosed) return "Closed today, the family could still read and download everything.";
+  return isOver
+    ? "The family could read and download everything."
+    : "The family can still read and download everything.";
+}
+
 /**
  * The three cards under the page: closing it, how long its family reads it, and what comes after (Admin-Closing).
  *
  * @example
- * closingDays({ closedOn: null, readUntil: "2027-05-14" })[1]; // { when: "Until 14 May 2027", … }
+ * closingDays({ closedOn: null, readUntil: "2027-05-14" }, today)[1]; // { when: "Until 14 May 2027", … }
  */
-export function closingDays({ closedOn, readUntil }: Pick<ClosingList, "closedOn" | "readUntil">) {
+export function closingDays(
+  { closedOn, readUntil }: Pick<ClosingList, "closedOn" | "readUntil">,
+  today: string,
+) {
   const done = {
     when: `Closed on ${formatDay(closedOn ?? "")}`,
     what: "Nobody can change anything on it any more.",
@@ -61,9 +71,7 @@ export function closingDays({ closedOn, readUntil }: Pick<ClosingList, "closedOn
     {
       key: "reading",
       when: `Until ${formatDay(readUntil)}`,
-      what: closedOn
-        ? "The family can still read and download everything."
-        : "Closed today, the family could still read and download everything.",
+      what: readingWords(closedOn !== null, readUntil < today),
     },
     {
       key: "after",

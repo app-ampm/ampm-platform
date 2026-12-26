@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { monthsAfter } from "@ampm/core";
+import { guestsGoOn, indiaDay } from "@ampm/core";
 
 import type { GuestErasure, GuestRecord } from "../../common/guest-record.js";
 import {
@@ -44,8 +44,8 @@ function erasureOf(projectId: string, homes: readonly Home[], agreed: Agreed): G
 }
 
 /**
- * How long a wedding's guests are kept (AC-27.3, D-395): so many months after its last day, which is what their own page
- * tells them, whether or not AMPM has closed it. Each goes as one who asked for it does (D-394), home by home, so the
+ * How long a wedding's guests are kept (AC-15.8, AC-27.3, D-395, D-429): so many months after it was closed, and never past
+ * the twelve after its last day that their own page tells them, whether or not AMPM has closed it. Each goes as one who asked for it does (D-394), home by home, so the
  * numbers of the functions stay; and with them the guest lists the family sent as a file.
  */
 @Injectable()
@@ -71,10 +71,12 @@ export class WeddingGuestsRetention extends KeptForATime {
       },
       distinct: ["projectId"],
       orderBy: { projectId: "asc" },
-      select: { projectId: true, project: { select: { dateTo: true } } },
+      select: { projectId: true, project: { select: { dateTo: true, closedAt: true } } },
     });
     const due = homes.flatMap(({ projectId: subjectId, project }) => {
-      const goesOn = monthsAfter(isoDay(project.dateTo), clock.periods.guestMonths);
+      const closedOn = project.closedAt && indiaDay(project.closedAt);
+      const days = { dateTo: isoDay(project.dateTo), closedOn };
+      const goesOn = guestsGoOn(days, clock.periods.guestMonths);
       return goesOn <= proposedThrough(clock) ? [{ subjectId, goesOn }] : [];
     });
     const counts = await this.prisma.guest.groupBy({

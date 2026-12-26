@@ -9,6 +9,8 @@ import { LostPropertyModule } from "../lost-property/lost-property.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { TravelModule } from "../travel/travel.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
+import { ArchivingController } from "./archiving.controller.js";
+import { ArchivingsRepository } from "./archivings.repository.js";
 import { ClosingExceptions } from "./closing-exceptions.service.js";
 import { ClosingItemRecord } from "./closing-item-record.service.js";
 import { ClosingListRepository } from "./closing-list.repository.js";
@@ -17,12 +19,15 @@ import { ClosingNotices } from "./closing-notices.js";
 import { ClosingRecords } from "./closing-records.service.js";
 import { ClosingTicks } from "./closing-ticks.service.js";
 import { ClosingController } from "./closing.controller.js";
+import { ReadingEnds } from "./reading-ends.service.js";
+import { WeddingArchivings } from "./wedding-archiving.service.js";
 import { WeddingClosing } from "./wedding-closing.service.js";
 
 /**
- * Module F — closing a wedding (phase 4, D-427), behind the `wedding_day` feature switch. It owns the one checklist of a
- * wedding's own; what each item is checked against is asked of the modules that keep it, and the status is the projects
- * module's to move.
+ * Module F — closing a wedding (phase 4, D-427), behind the `wedding_day` feature switch, and what becomes of it once its
+ * family has read it to the end (D-429). It owns the one checklist of a wedding's own and what was asked about archiving
+ * it; what each item is checked against is asked of the modules that keep it, and the status, the archiving itself and the
+ * family's places are the projects module's to move.
  */
 @Module({
   imports: [
@@ -35,7 +40,7 @@ import { WeddingClosing } from "./wedding-closing.service.js";
     VendorsModule,
     FinalAccountModule,
   ],
-  controllers: [ClosingController],
+  controllers: [ClosingController, ArchivingController],
   providers: [
     WeddingDayGuard,
     ClosingListRepository,
@@ -46,6 +51,9 @@ import { WeddingClosing } from "./wedding-closing.service.js";
     ClosingNotices,
     ClosingExceptions,
     WeddingClosing,
+    ArchivingsRepository,
+    WeddingArchivings,
+    ReadingEnds,
   ],
 })
 export class ClosingModule {}

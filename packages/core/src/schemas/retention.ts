@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { monthsAfter } from "../calendar";
 import { storableText, uuid } from "./common";
 
 /*
@@ -11,17 +12,37 @@ import { storableText, uuid } from "./common";
 export const retentionKind = z.enum(["identity_documents", "guests", "leads"]);
 export type RetentionKind = z.infer<typeof retentionKind>;
 
+/** What the guests' own page tells them: everything else is gone so many months after the wedding. */
+export const GUESTS_ARE_TOLD_MONTHS = 12;
+
 /**
  * How long each is kept (`retention.periods`). The first two are never longer than the guests' own page says (30 days after
  * they leave, 12 months after the wedding); a proposal comes some days before, so that a yes can be in time.
  */
 export const retentionPolicy = z.object({
   identityDays: z.number().int().min(1).max(30).default(30),
-  guestMonths: z.number().int().min(1).max(12).default(12),
+  guestMonths: z.number().int().min(1).max(GUESTS_ARE_TOLD_MONTHS).default(GUESTS_ARE_TOLD_MONTHS),
   leadMonths: z.number().int().min(1).max(60).default(24),
   proposeDaysBefore: z.number().int().min(1).max(21).default(7),
 });
 export type RetentionPolicy = z.infer<typeof retentionPolicy>;
+
+/**
+ * The day by which a wedding's guests go: so many months after it was closed, and never later than the guests were told,
+ * which is all that counts while nobody has closed it (D-429).
+ *
+ * @example
+ * guestsGoOn({ dateTo: "2027-02-14", closedOn: "2027-03-01" }, 6); // "2027-09-01"
+ * guestsGoOn({ dateTo: "2027-02-14", closedOn: "2027-03-01" }, 12); // "2028-02-14"
+ */
+export function guestsGoOn(
+  { dateTo, closedOn }: { readonly dateTo: string; readonly closedOn: string | null },
+  guestMonths: number,
+): string {
+  const told = monthsAfter(dateTo, GUESTS_ARE_TOLD_MONTHS);
+  const counted = closedOn === null ? told : monthsAfter(closedOn, guestMonths);
+  return counted < told ? counted : told;
+}
 
 /** The most proposals one page shows, and one answer names. */
 export const RETENTION_BATCH = 100;

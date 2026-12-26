@@ -36,6 +36,14 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding closed",
     when: "When a client’s wedding is closed. It asks them how it was",
   },
+  "wedding.reading_ends": {
+    name: "Last days to read the wedding",
+    when: "Once to a closed wedding’s family, some days before they can’t open it any more",
+  },
+  "wedding.reading_again": {
+    name: "Wedding open to its family again",
+    when: "When you let a closed wedding’s family read it again",
+  },
   "wedding.planning_started.team": {
     name: "Planning started, to the team",
     when: "When planning starts on a wedding someone is on",

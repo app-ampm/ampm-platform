@@ -45,6 +45,8 @@ export interface WeddingMove {
   readonly check?: () => Promise<void>;
   /** The status it had before the hold, for the one move that goes back to it. */
   readonly previousStatus?: WeddingProjectStatus | undefined;
+  /** What changes with it, in the same transaction. */
+  readonly along?: (actorId: string, tx: Prisma.TransactionClient) => Promise<void>;
   /** What the audit adds to the new status. */
   readonly said?: Record<string, unknown>;
   /** What somebody hears whose role never makes this move, where it is neither of the two below (403). */
@@ -192,12 +194,13 @@ export class WeddingStatusService {
 
   private async write(
     row: Pick<WeddingRow, "id" | "status">,
-    { to, said }: Pick<WeddingMove, "to" | "said">,
+    { to, said, along }: Pick<WeddingMove, "to" | "said" | "along">,
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
     const count = await this.repository.moveFrom(row, to, actorId, tx);
     if (count !== 1) throw errors.conflict("This wedding changed meanwhile; reload it");
+    await along?.(actorId, tx);
     const images = { before: { status: row.status }, after: { status: to.status, ...said } };
     await this.audit.record(
       { action: "update", entityType: ENTITY, entityId: row.id, projectId: row.id, ...images },

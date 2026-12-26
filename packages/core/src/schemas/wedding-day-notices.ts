@@ -104,6 +104,30 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "closing",
     "beside",
   ),
+  "closing.reading_over": say(
+    "A family no longer reads its wedding",
+    "Its last day is over. Open the wedding to ask a Super Admin to archive it. Nothing is deleted.",
+    "closing",
+    "beside",
+  ),
+  "closing.archive_asked": say(
+    "Somebody asks to archive a wedding",
+    "Its family no longer reads it. Open it to archive it, or to say not yet and why.",
+    "closing",
+    "beside",
+  ),
+  "closing.archive_refused": say(
+    "A wedding isn’t archived yet",
+    "Open it to read why. You can ask again once that is put right.",
+    "closing",
+    "beside",
+  ),
+  "closing.archived": say(
+    "A wedding is archived",
+    "Its family is off it, and the team can still read all of it.",
+    "closing",
+    "none",
+  ),
   "final_account.prepared": say(
     "A final account waits for a yes",
     "Somebody added up what a wedding came to. Open it to look at the figures and approve it.",

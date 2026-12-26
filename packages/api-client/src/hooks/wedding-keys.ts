@@ -51,6 +51,9 @@ export const finalAccountKey = (projectId: string) =>
 /** What is settled before it is closed (D-427): the pages of its guests, vendors and money change it too. */
 export const closingListKey = (projectId: string) =>
   [...WEDDINGS_QUERY_KEY, projectId, "closing-list"] as const;
+/** What becomes of it once it is closed (D-429). */
+export const archivingKey = (projectId: string) =>
+  [...WEDDINGS_QUERY_KEY, projectId, "archiving"] as const;
 /** Everything read about the tasks hangs under this. */
 export const TASKS_QUERY_KEY = ["tasks"] as const;
 export const taskKey = (taskId: string) => [...TASKS_QUERY_KEY, taskId] as const;

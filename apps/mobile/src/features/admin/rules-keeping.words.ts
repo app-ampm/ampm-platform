@@ -18,7 +18,7 @@ export const KEEPING_RULES: readonly RuleWords[] = [
     setting: "retention.periods",
     path: "guestMonths",
     name: "The guests of a wedding",
-    note: "Counted from its last day",
+    note: "Counted from the day it was closed, and never past 12 months after its last day",
     show: months,
   },
   {

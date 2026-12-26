@@ -129,7 +129,7 @@ const CONFIG_META: Record<string, ConfigMeta> = {
   "wedding_day.closing": {
     label: "After a wedding is closed",
     description:
-      "How many months its family can still read and download everything. Nothing is deleted when they are over.",
+      "How long its family can still read and download everything, when we tell them that it ends, and for how long you can let them in again. Nothing is deleted when it is over.",
   },
   "wedding_day.roster": {
     label: "A long day on the roster",

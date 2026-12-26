@@ -260,6 +260,7 @@ erDiagram
         string status "enum invited / active / removed"
         datetime invited_at
         datetime accepted_at
+        datetime archived_at "nullable; taken off as the wedding was archived, so it can be put back (D-429)"
     }
     auth_tokens {
         uuid id PK
@@ -2680,6 +2681,7 @@ erDiagram
     documents |o--o{ checklist_items : evidence
     wedding_projects ||--o{ client_feedback : rated_by
     wedding_projects ||--o| wedding_galleries : photos_at
+    wedding_projects ||--o| wedding_archivings : put_away_by
 
     checklist_templates {
         uuid id PK
@@ -2738,6 +2740,18 @@ erDiagram
         string url "an https address"
         string note "nullable"
     }
+    wedding_archivings {
+        uuid id PK
+        uuid project_id FK "unique"
+        uuid asked_by FK "nullable, who asked to archive it"
+        datetime asked_at "nullable"
+        uuid refused_by FK "nullable, the Super Admin who said not yet"
+        datetime refused_at "nullable"
+        string refused_reason "nullable"
+        uuid again_by FK "nullable, the Super Admin who let its family read it again"
+        datetime again_at "nullable"
+        string again_reason "nullable"
+    }
 ```
 
 Notes:
@@ -2747,6 +2761,7 @@ Notes:
 - **Readiness** (SPEC §7): a function cannot reach `ready` until every `is_required` item is `done` or carries an `exception` with `exception_authorised_by` set to a user holding the readiness-exception permission.
 - **The closing list, built as (phase 4 slice 6c, D-427).** Migration `20270305000000_closing_list` (expand only). A wedding has one list with `entity_type` project and at most one row per `item_key`, made with the first write; the eight keys are core's `closingKey`, not a template's. Six are asked of the wedding's records at every reading and once more as it closes: `departures` (nobody who stays is still here), `lost_and_found` (nothing is logged or claimed), `vendors_finished` (every vendor the family chose has `completion_confirmed_at`), `vendors_paid` (no supplier's bill has a rest), `last_invoice` (no milestone is without an invoice) and `final_account` (approved, and says what the records say). `photos_delivered` and `feedback_asked` are ticked by hand. So a done row may count as open again. An exception of these items has no `exception_until`, since a wedding is closed for good; a CHECK keeps the time for a function's checks alone. Closing writes `wedding_projects.closed_at` and `client_access_until`: the end of the last day in India, so many months later as `wedding_day.closing` says; opening it again empties both.
 - **After the wedding, built as (phase 4 slice 6d, D-428).** Migration `20270306000000_after_the_wedding` (expand only). `wedding_galleries` is at most one row per wedding: one https address and a line beside it, put in while the wedding is in `closure`. AMPM stores none of the photos, and taking the link away deletes the row, whose address stays in the audit log. `client_feedback` is one row per wedding and person who signs in for the family, written once and never changed: `consent_to_publish` says that AMPM may quote it without names, and is only ever what they ticked. It is written from the start of closing to the end of the time the family can read the wedding. The members of the wedding who may read `closure.client_feedback` do so, and Sales and the Super Admin on every wedding.
+- **The end of the three months, built as (phase 4 slice 6e, D-429).** Migration `20270307000000_wedding_archivings` (expand only). A closed wedding stays `closed`: archived is `archived_at` and `archived_by` on it, both or neither. `wedding_archivings` is at most one row per wedding and holds the last asking, the last "not yet" and the last time its family was let in again, each whole or not at all; what came before is in the audit log. Archiving takes the family's members off the wedding (`status` removed, `project_members.archived_at` set), and nothing else: no record is changed or deleted. Letting them read it again brings back exactly those whom archiving took off, moves `client_access_until` and clears `archived_at`; opening the wedding again does the same and forgets what was asked. The job `closing.reading_ends` tells the family `remindDays` before their last day and from the day after it the Project Manager, and once it is asked for the Super Admins. **How long guests' details are kept** (A-17) is counted from the day the wedding was closed, and never goes past 12 months after its last day, which is what the guests' own page tells them.
 
 ---
 
@@ -2931,6 +2946,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | checklist_templates, checklists, checklist_items | O | 4 | Readiness and closure | — |
 | client_feedback | O | 4 | Post-wedding feedback | — |
 | wedding_galleries | O | 4 | Where a family's photos and film are | — |
+| wedding_archivings | O | 4 | Asking to put a closed wedding away, and letting its family read it again | — |
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 

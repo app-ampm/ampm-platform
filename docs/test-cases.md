@@ -1097,12 +1097,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-15.7 Access window ends and reopening is restricted
 - **Type and priority.** Job test, P1, Phase 4, automated.
 - **Principal.** SYS; CO; PM (a); SA.
-- **Steps.** Advance the clock past `client_access_until`; run the retention job; sign in as CO; PM attempts to reopen; SA reopens.
-- **Expected.** Client memberships `removed`; CO signs in and sees no projects with a contact route; PM receives 403; SA's reopen succeeds with an audit event.
-- **References.** Flow 12; permission-matrix §7 wedding project; A-23.
+- **Steps.** Advance the clock past `client_access_until`; run the daily job; sign in as CO; PM asks to archive; PM tries to say yes and to reopen; SA archives, lets the family read again, and reopens.
+- **Expected.** Nothing is archived without the SA's yes; then client memberships `removed`; CO signs in and sees no projects with a contact route; PM receives 403; reading again gives back exactly the members it took off, for the days configured; SA's reopen succeeds with an audit event.
+- **References.** Flow 10 and 12; permission-matrix §7 wedding project and note 52; A-23; D-429.
+- **Automated in** `apps/api/test/archiving-a-wedding.e2e-spec.ts` (6e, D-429), `apps/mobile/src/features/closing/archiving-panel.test.tsx` and `apps/mobile/src/features/after-wedding/past-weddings-card.test.tsx`; reopening is held by `apps/api/test/closing-a-wedding.e2e-spec.ts`.
 
 #### AC-15.8 Retention after closure requires approval
-- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17). Built with phase 3 (7d, D-395): the time is counted from the wedding's last day until closing a wedding is built.
+- **Type and priority.** Job test with accelerated clock, P1, Phase 4, automated (V-6 changed by Q17). Built with phase 3 (7d, D-395); since 6e of phase 4 a wedding's guests are counted from the day it was closed, and never past 12 months after its last day (D-429).
 - **Steps.** Configure retention periods in minutes; close the project; run the retention job past each threshold; as SA approve the identity-document proposal and reject the guest-data proposal.
 - **Expected.** The job creates deletion proposals and deletes nothing; after approval the identity files are deleted and references nulled with audit events; the rejected proposal leaves guest data intact; nothing is ever deleted without an approval record.
 - **References.** A-17 (Q17); permission-matrix §8 and note 38; AC-27; D-395. Automated in `apps/api/test/retention.e2e-spec.ts`, which moves the weddings into the past instead of shortening the times: the job proposes and deletes nothing, a "keep it longer" leaves the guests as they are until its day, a yes deletes the files, and one that was cut off is finished by the next run. The page is held by `apps/mobile/src/features/retention/clean-ups-screen.test.tsx`.

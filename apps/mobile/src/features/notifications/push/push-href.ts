@@ -12,7 +12,7 @@ const CLOSING = [
   "wedding.reopened.team",
   "wedding.feedback_given",
 ];
-/** What a wedding came to, what may stay open as it closes, that it is over, closed or open again, and how it was (D-426 to D-428). */
+/** What a wedding came to, what may stay open as it closes, that it is over, closed or open again, how it was, and archiving it (D-426 to D-429). */
 const isAboutClosing = (templateKey: string): boolean =>
   /^(final_account|closing)\./.test(templateKey) || CLOSING.includes(templateKey);
 

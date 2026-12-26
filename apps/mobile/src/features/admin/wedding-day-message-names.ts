@@ -87,6 +87,22 @@ export const WEDDING_DAY_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Feedback from a family",
     when: "When one of a family says how their wedding was, to those on it who read that",
   },
+  "closing.reading_over": {
+    name: "A family’s time to read is over",
+    when: "To the wedding’s Project Manager once its family no longer opens it, and every 30 days until somebody asks to archive it",
+  },
+  "closing.archive_asked": {
+    name: "Somebody asks to archive a wedding",
+    when: "To you when a Project Manager asks, and every 30 days until you answer",
+  },
+  "closing.archive_refused": {
+    name: "Not archived yet",
+    when: "When you say not yet, to whoever asked and the wedding’s Project Manager",
+  },
+  "closing.archived": {
+    name: "Wedding archived",
+    when: "When you archive a wedding, to whoever asked and its Project Manager",
+  },
   "closing.exception_asked": {
     name: "Asked to close with something open",
     when: "When somebody asks to close a wedding with something still open, to every Super Admin",

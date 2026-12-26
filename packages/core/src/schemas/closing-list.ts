@@ -106,8 +106,12 @@ export const closingAnswerRequest = z
   .strict();
 export type ClosingAnswerRequest = z.infer<typeof closingAnswerRequest>;
 
-/** How long a family reads its wedding after it closed (Q23, A-23). */
+/** How long a family reads its wedding after it closed, and what happens around that day (Q23, A-23, D-429). */
 export const closingPolicy = z.object({
   readMonths: z.number().int().min(1).max(24).default(3),
+  /** So many days before their last day they are told that it is near. */
+  remindDays: z.number().int().min(1).max(28).default(14),
+  /** For so many days a Super Admin lets them read it again. */
+  againDays: z.number().int().min(7).max(90).default(30),
 });
 export type ClosingPolicy = z.infer<typeof closingPolicy>;

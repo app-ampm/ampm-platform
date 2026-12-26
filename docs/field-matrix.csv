@@ -63,9 +63,10 @@ A,project_members,Project setup,client_side,string,,"bride, groom",one of the li
 A,project_members,Project setup,can_view_finance,bool,,,"true or false; configuration, true for representatives pending Q4",SA; PM (a); SM for client members,CLIENT,Optional,Gates the client finance serialisers (P-2),"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_approve,bool,,,"true or false; configuration, true for representatives",SA; PM (a); SM for client members,CLIENT,Optional,Gates approval decisions and vendor selections,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_read_identity,bool,,,only for a role that opens identity documents once it is let: RG (P-5),SA,INTERNAL,Optional,Opens the guests' identity documents on this wedding from the next request; reset when they leave the team; audited (D-392),"A-5 (Q5), P-2 (Q5)"
-A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)","A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set for the family as a Super Admin archives the wedding after client_access_until (A-23, D-429)","A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,invited_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,archived_at,datetime,,,"timestamp (UTC); nullable; taken off as the wedding was archived, so it can be put back (D-429)",SYS,INTERNAL,System,"Set as the wedding is archived, so that exactly those are put back when its family may read it again (D-429)","A-5 (Q5), P-2 (Q5)"
 A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-13 (Q13)
 A,auth_tokens,System,user_id,uuid,FK,,references see data model,SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed",one of the listed options; (D-341),SYS,INTERNAL,At creation,—,A-13 (Q13)
@@ -1593,6 +1594,16 @@ O,wedding_galleries,Closure,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,�
 O,wedding_galleries,Closure,project_id,uuid,FK,,references wedding_projects; unique,PM (a); SA,CLIENT,At creation,—,D-428
 O,wedding_galleries,Closure,url,string,,,"an https address without a name or password in it, up to 2,048 characters",PM (a); SA,CLIENT,At creation,The first one tells the family that their photos are ready,D-428
 O,wedding_galleries,Closure,note,string,,,"string, up to 255 characters; nullable",PM (a); SA,CLIENT,Optional,—,D-428
+O,wedding_archivings,Closure,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,project_id,uuid,FK,,references wedding_projects; unique,SYS,INTERNAL,At creation,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,asked_by,uuid,FK,,"references users; nullable, who asked to archive it",SYS (acting user),INTERNAL,System,"The PM (a) or the SA; tells the Super Admins, once per asking","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,asked_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_by,uuid,FK,,"references users; nullable, the Super Admin who said not yet",SYS (acting user),INTERNAL,System,"The SA; tells whoever asked, with why, and takes the asking away","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,refused_reason,string,,,"string, 1 to 255 characters",SA,INTERNAL,Optional,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_by,uuid,FK,,"references users; nullable, the Super Admin who let its family read it again",SYS (acting user),INTERNAL,System,"The SA; puts back those of the family whom archiving took off, moves client_access_until and tells them","A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),INTERNAL,System,—,"A-23 (Q23), D-429"
+O,wedding_archivings,Closure,again_reason,string,,,"string, 1 to 255 characters; never shown to the family",SA,INTERNAL,Optional,—,"A-23 (Q23), D-429"
 P,cms_pages,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,PUBLIC when published,System,—,A-12 (Q12)
 P,cms_pages,Configuration,slug,string,UK,,"lowercase letters, digits and hyphens; unique; home, how_it_works, services, about, contact",SA; SM,PUBLIC when published,At creation,—,A-12 (Q12)
 P,cms_pages,Configuration,title,string,,,"string, up to 255 characters",SA; SM,PUBLIC when published,At creation,—,A-12 (Q12)

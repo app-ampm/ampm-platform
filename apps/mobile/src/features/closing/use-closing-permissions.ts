@@ -8,9 +8,17 @@ import {
   type FinalAccountStatus,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import { can, canTransition, mayOnClosing, type PolicyPrincipal } from "@ampm/policy";
+import {
+  can,
+  canTransition,
+  CLOSING_ITEMS,
+  mayOnClosing,
+  type PolicyPrincipal,
+} from "@ampm/policy";
 
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
+
+import type { ArchivingRights } from "./archiving.format";
 
 export interface AccountPermissions {
   readonly canRead: boolean;
@@ -40,12 +48,18 @@ export interface FamilySidePermissions {
   readonly canReadFeedback: boolean;
 }
 
+/** What becomes of it once it is closed; nobody has any of it before (D-429). */
+export interface ArchivingPermissions extends ArchivingRights {
+  readonly canRead: boolean;
+}
+
 export interface ClosingPermissions {
   readonly canOpen: boolean;
   /** What the family has, and says, once the wedding is over; nobody has any of it before (D-428). */
   readonly family: FamilySidePermissions;
   readonly account: AccountPermissions;
   readonly list: ListPermissions;
+  readonly archiving: ArchivingPermissions;
 }
 
 type Wedding = Pick<WeddingProjectStaffView, "id" | "status">;
@@ -95,12 +109,22 @@ function familyOf(principal: Holder, { id: projectId, status }: Wedding): Family
   };
 }
 
+function archivingOf(principal: Holder, { id: projectId, status }: Wedding): ArchivingPermissions {
+  const isReader = principal !== null && status === "closed";
+  const context = { projectId };
+  return {
+    canRead: isReader && can(principal, `${CLOSING_ITEMS}.read`, context),
+    canAsk: isReader && can(principal, `${CLOSING_ITEMS}.update`, context),
+    canDecide: isReader && can(principal, "closure.archive_project_after_window.approve", context),
+  };
+}
+
 /**
- * What the person may do about closing a wedding (permission-matrix §5.7, §5.15, §7, notes 50 and 51, D-426, D-427): every
+ * What the person may do about closing a wedding (permission-matrix §5.7, §5.15, §7, notes 50 to 52, D-426 to D-429): every
  * role ticks the items it settles, Finance, the Super Admin and its Project Manager have the final account, and the last
  * two close it. Sales reads what its family said of it. The server decides.
  *
- *   const { canOpen, account, list, family } = useClosingPermissions(wedding);
+ *   const { canOpen, account, list, family, archiving } = useClosingPermissions(wedding);
  */
 export function useClosingPermissions(wedding: Wedding): ClosingPermissions {
   const me = useMe().data;
@@ -108,7 +132,7 @@ export function useClosingPermissions(wedding: Wedding): ClosingPermissions {
   const known = useWeddingPrincipal()(wedding);
   const principal = isOn ? known : null;
   const [account, list] = [accountOf(principal, wedding), listOf(principal, wedding)];
-  const family = familyOf(principal, wedding);
+  const [family, archiving] = [familyOf(principal, wedding), archivingOf(principal, wedding)];
   const canOpen = account.canRead || list.canRead || family.canReadFeedback;
-  return { canOpen, account, list, family };
+  return { canOpen, account, list, family, archiving };
 }

@@ -131,6 +131,18 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Your wedding is closed at AMPM",
     "Tell us how it was. You can still read all of it.",
   ),
+  "wedding.reading_ends": push(
+    "Your wedding is here a little longer",
+    "Download what you want to keep of it.",
+  ),
+  "wedding.reading_again": push("You can read your wedding again", "Open it to see until when."),
+  "closing.reading_over": push("A family’s time to read is over", "Ask to archive their wedding."),
+  "closing.archive_asked": push(
+    "Somebody asks to archive a wedding",
+    "Open it to say yes or not yet.",
+  ),
+  "closing.archive_refused": push("A wedding isn’t archived yet", "Open it to read why."),
+  "closing.archived": push("A wedding is archived", "The team can still read all of it."),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),
   "approval.asked_again": push(

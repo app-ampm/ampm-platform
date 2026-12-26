@@ -597,7 +597,8 @@ flowchart TD
     subgraph sys ["System"]
         y1["Verify each item against data (data-model section 17)"]
         y2["Set client_access_until, keep all records (U-8)"]
-        y3["After the window: client memberships removed, project archived"]
+        y3["A reminder two weeks before the last day, and the PM hears the day after it (D-429)"]
+        y5["The PM asks, a Super Admin says yes: client memberships removed, project archived"]
         y4["Retention jobs: identity documents, guest data per class (A-17)"]
     end
     p1 --> p2 --> i1 --> y1
@@ -607,13 +608,13 @@ flowchart TD
     p2 --> i5 --> y1
     p2 --> i6 --> p3
     y1 --> p3
-    p3 -->|yes| p4 --> y2 --> p5 --> y3 --> y4
+    p3 -->|yes| p4 --> y2 --> p5 --> y3 --> y5 --> y4
     p3 -->|no| p2
 ```
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); asked to close with something open (Super Admins), answered or taken back (whoever asked, PM); project closed (client members, with until when they read it; the team), opened again (the team, D-427); the photos are ready, once, and how it was is asked as it closes (client); somebody of the family answered (the team, D-428); access ending reminder (client) | Closing with an exception requires a Super Admin's yes with a reason (SPEC §7), and is never possible for the final account. A tick whose records changed since counts as open, at every reading and once more as the wedding closes (D-427). Reopening a closed project is Super Admin only and audited (permission-matrix §7). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
+| wedding_projects: live → closure → closed; checklists: in_progress → complete, complete_with_exception; project_final_accounts: draft → reconciled → approved, and back to draft with a reason (D-426); project_members (client): active → removed after the window | Closure started (the team of the wedding); final account prepared (Finance, Super Admins), approved (whoever prepared it, PM), sent back with why (whoever prepared it); asked to close with something open (Super Admins), answered or taken back (whoever asked, PM); project closed (client members, with until when they read it; the team), opened again (the team, D-427); the photos are ready, once, and how it was is asked as it closes (client); somebody of the family answered (the team, D-428); access ending reminder (client members, once), the last day is over (PM, once a month until somebody asks), asked to archive (Super Admins, once a month until one of them answers), not yet with why (whoever asked), archived (PM), reading it again and until when (client members, D-429) | Closing with an exception requires a Super Admin's yes with a reason (SPEC §7), and is never possible for the final account. A tick whose records changed since counts as open, at every reading and once more as the wedding closes (D-427). Reopening a closed project is Super Admin only and audited (permission-matrix §7). An archived wedding stays closed: its family no longer finds it, their home says where it went and how to ask for something of it, and a Super Admin can let them read it again for 30 days without opening it (D-429). Records are never deleted at closure (WHY §4); only retention jobs delete, per class. | TW-45, TW-84, TW-55, TW-63, CP-40, CP-41 |
 
 Acceptance mapping: SPEC §12 "closure checks departure, lost-and-found, vendor completion and financial reconciliation".
 

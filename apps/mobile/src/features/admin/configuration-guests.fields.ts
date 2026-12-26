@@ -84,6 +84,22 @@ export const FAMILY_READS: readonly ConfigEditField[] = [
     max: 24,
     help: "It counts for the next wedding that is closed. One that is closed keeps the day its family was told.",
   },
+  {
+    path: "remindDays",
+    label: "Tell the family so many days before their last day",
+    kind: "int",
+    min: 1,
+    max: 28,
+    help: "Each of them hears it once, so that they download what they want to keep.",
+  },
+  {
+    path: "againDays",
+    label: "When you let a family read it again, for how many days",
+    kind: "int",
+    min: 7,
+    max: 90,
+    help: "Counted from the day you let them.",
+  },
 ];
 
 /** What a phone keeps of a wedding for when there is no signal (D-412). */
@@ -137,7 +153,7 @@ export const RETENTION_PERIODS: readonly ConfigEditField[] = [
     kind: "int",
     min: 1,
     max: 12,
-    help: "Counted from the wedding’s last day. We tell guests 12, so it can’t be more.",
+    help: "Counted from the day the wedding is closed. We tell guests that everything is gone 12 months after the wedding, so it never goes past that.",
   },
   {
     path: "leadMonths",

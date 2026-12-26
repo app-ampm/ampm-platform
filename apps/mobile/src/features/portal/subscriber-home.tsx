@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { MeResponse } from "@ampm/core";
 import { Columns, Row, Screen, ScreenHeader, Stack, Text } from "@ampm/ui";
 
+import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -75,6 +76,7 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
       <HomePlanNotice />
       <YourHotelsArches yours={yours} />
       {isFirst || agreement ? null : proposal}
+      <PastWeddingsCard />
       <PushOfferCard />
       <StartPlaces />
       <ChatCard />
@@ -106,6 +108,7 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
         {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}
         {!isDesktop && (isDue || agreement) ? [card, hotels] : [hotels, card]}
       </Columns>
+      <PastWeddingsCard />
       <StartPlaces />
     </Screen>
   );
