@@ -102,6 +102,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     icon: "users-round",
     pages: [
       { label: "Guest list", href: "/guests" },
+      { label: "Find a guest", href: "/guests/find" },
       { label: "Headcount", href: "/guests/headcount" },
       { label: "Rooms", href: "/guests/rooms" },
       { label: "Travel", href: "/guests/travel" },

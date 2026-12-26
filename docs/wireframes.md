@@ -675,6 +675,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Rules.** Internal notes, identity documents and RSVP tokens never appear. CV never reaches this screen.
 **As built (3d, D-377).** Q7 settled it: the family reads, and AMPM's RSVP team keeps the list. CP-31, CP-32 and CP-33 are one page, "Guests", a tab of their wedding at /portal/wedding/guests, drawn as App-Guests and Portal-Guests. It is there once the `guests` switch is on, and says "Your guests show here once we share them" until the team turns "Show the family who is coming" on for the wedding, in "How guests are asked" (TW-50). From then on it is live. The title counts who is coming; under it a bar of yes, no and still to reply, a bar for each function as long as how many come to it with what they eat and how many are children, and whose guests they are. Beside it (under it on a phone) stand the households: name, side, how many they are and "Coming", "Not yet" or "Can't come", searched by a name and narrowed by a reply. "Ask the RSVP team" opens a request about the guests (CP-36). The fields, actions and rules above are the first draft's: nothing is added, changed, imported or exported here, and no phone number, food, allergy or note of a guest is shown. A demo sees the numbers of the sample wedding and no household.
 **Rooms, as built (5d, D-385).** Under whose guests they are stands a card "Rooms", once a hotel holds some: how many are given out and left, for how many people and how many of them children, each kind of room ("40 of 60 given out"), and how many who come have no room yet or sleep somewhere else. Only rooms the hospitality team has confirmed count.
+**Travel, as built (6f, D-391).** Above the rooms stands a card "When they come", once somebody has said: a bar of who is here and who is still to come, from the first who is, each day with how many come and how many go home, and how many have not said yet. It counts people, whatever they come on.
 **Phase and references.** 3 · A-7, GP-25 (Q7), W-11.
 
 ```text
@@ -703,7 +704,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `guests`, `guest_function_attendance`, `travel_segments`, `room_allocations` with occupants, `guest_support_requests`.
 **Actions.** Edit members (CO); Set attendance (CO); Ask AMPM about this household (CP-36).
 **Rules.** Identity documents, internal notes and tokens absent.
-**As built (3d, D-377).** Not a page: a household of CP-31 opens over the list, with each person by name and what they said to each function they are asked to. "Maybe" is a word between the guest and AMPM, and reads "Not yet" here. Nothing else of a guest is in it. **Rooms (5d, D-385):** "Where they sleep" says "They have a room", "No room yet" or "They sleep somewhere else", and for each confirmed room its kind, hotel, nights and which of them are in it. Travel joins with module 6.
+**As built (3d, D-377).** Not a page: a household of CP-31 opens over the list, with each person by name and what they said to each function they are asked to. "Maybe" is a word between the guest and AMPM, and reads "Not yet" here. Nothing else of a guest is in it. **Rooms (5d, D-385):** "Where they sleep" says "They have a room", "No room yet" or "They sleep somewhere else", and for each confirmed room its kind, hotel, nights and which of them are in it. **Travel (6f, D-391):** "How they travel" says "They're here" or "Not said yet", and for each way the day and time they are expected, whether by flight, train or road and from where, and which of them are on it. No flight or train number, no car or driver, no note of the team, and nothing about a flight that is late but its new time.
 **Phase and references.** 3 · A-7 (Q7).
 
 ### CP-33 RSVP progress
@@ -1266,7 +1267,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `guests`, `family_groups`, `guest_function_attendance`.
 **Actions.** Open (TW-51); bulk; export (audited).
 **Rules.** Sensitive and identity fields never in the grid or export (P-10).
-**Phase and references.** 3 · A-7, W-11.
+**Finding one, as built (6f, D-391).** `/guests/find`, "Find a guest" under Guests and over the arrivals, one wedding at a time, from the board Team-FindGuest. One field takes a name, a family's name or a few digits of a number, and nobody is shown before something is typed. What it finds are households. The only one opens at once; of several, the one that is pressed, in its place on a phone and beside the list at a desk. It says which rooms they have and whose side they are on; each person with what they eat, in red what they are allergic to or what helps them get about, and whether they come; each room with who is in it, where it is and for which nights; how they come and go home with their car; "Call" for the first adult who has a number; and "They're here" from their day on. Each part is only there for whoever may read it on the household's page, and an allergy is read for the one household that is open, never for the list. Left out of the board: checking somebody in at a function, scanning a code and working without a signal, which are Phase 4.
+**Phase and references.** 3 · A-7, W-11, D-391.
 
 ### TW-51 Household and guest editor
 **Purpose.** The full record of a household, with sensitive and identity panels gated separately (P-4, P-5).
@@ -1276,7 +1278,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Edit; Record assisted response (writes attendance and an `rsvp_responses` snapshot with captured_by); Add member; Resend or revoke token; Upload identity document (gated).
 **Rules.** The identity panel is absent without the grant; viewing writes an audit event and alerts (P-5).
 **Rooms, as built (5c, D-384).** "Where they sleep": each room with who of the household is in it, its nights and whether it is confirmed; whether they need a room, and what they asked for, which whoever gives out rooms changes here. It leads to the rooming board (TW-55).
-**Travel, as built (6a, D-386).** "How they travel": how the household comes and goes home, with who is on each, the day and the time, and a button for each way somebody of it has not told yet. The way to everybody's travel is under it.
+**Travel, as built (6a, D-386).** "How they travel": how the household comes and goes home, with who is on each, the day and the time, since when they are here, and a button for each way somebody of it has not told yet. The way to everybody's travel is under it.
 **Phase and references.** 3 · A-7, A-8, P-5 (Q7, Q8).
 
 ### TW-52 Attendance board

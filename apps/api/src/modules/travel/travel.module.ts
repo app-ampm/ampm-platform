@@ -20,6 +20,8 @@ import { RideNotices } from "./cars/ride-notices.js";
 import { RidesRepository } from "./cars/rides.repository.js";
 import { Rides } from "./cars/rides.service.js";
 import { WeddingCarsService } from "./cars/wedding-cars.service.js";
+import { ClientTravelController } from "./family/client-travel.controller.js";
+import { ClientTravelService } from "./family/client-travel.service.js";
 import { GuestJourneys } from "./guest-journeys.service.js";
 import { Journeys } from "./journeys.service.js";
 import { TravelController } from "./travel.controller.js";
@@ -29,7 +31,7 @@ import { TravelService } from "./travel.service.js";
 /**
  * Module K — how a wedding's guests travel (phase 3, D-386, D-388), behind the `guests` feature switch. It owns
  * `travel_segments`, the journeys of its households, with who is on each; and under `cars/` `vehicles` and `transfers`,
- * the wedding's cars and who rides in them. The review of large changes stands on it, to find the journeys and rides one
+ * the wedding's cars and who rides in them. `family/` is what the wedding's own family reads (D-391). The review of large changes stands on it, to find the journeys and rides one
  * touches, and a household's own page, which says how it travels (D-387). Where those who come sleep is the rooms
  * module's to say (D-390).
  */
@@ -42,7 +44,7 @@ import { TravelService } from "./travel.service.js";
     GuestsModule,
     RoomsModule,
   ],
-  controllers: [TravelController, CarsController],
+  controllers: [TravelController, CarsController, ClientTravelController],
   providers: [
     GuestsFeatureGuard,
     TravelRepository,
@@ -61,6 +63,7 @@ import { TravelService } from "./travel.service.js";
     RideChangesRepository,
     RideNotices,
     RideChanges,
+    ClientTravelService,
   ],
   exports: [TravelRepository, GuestJourneys, RidesRepository],
 })
