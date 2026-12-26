@@ -5,9 +5,9 @@ import {
   useSendHotelFormFile,
 } from "@ampm/api-client";
 import { isHotelFormPhotoSlot, type HotelFormFileSlot } from "@ampm/core";
+import { downscaledPhoto } from "@ampm/web-forms";
 
 import type { HotelFormFlow } from "../use-hotel-form-flow";
-import { downscaledPhoto } from "./downscale";
 import { FileUploads, type UploadsSnapshot } from "./file-uploads";
 
 /** A photo made smaller, a document as it is. */

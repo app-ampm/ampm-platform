@@ -3,14 +3,13 @@ import { expect, test as base, type Page } from "@playwright/test";
 
 import { createHousehold, removeHousehold, type GuestHousehold } from "./guests-api";
 import { createTestLink, revokeTestLink, type TestLink } from "./local-api";
-import { askTravel } from "./wedding-asks";
+import { askForStay } from "./wedding-asks";
 
 /*
  * The site's test fixtures: a fresh test request of the hotel form per test (revoked afterwards), a fresh household of
- * guests for the guest pages' tests (removed afterwards), on a wedding that asks for no journey and no room but for
- * `travelling`, Cloudflare
- * Turnstile stood in for by a script that passes at once and records what each widget was drawn with,
- * and an axe check of the page as it stands.
+ * guests for the guest pages' tests (removed afterwards), on a wedding that asks for no journey, no room and no ID but
+ * for `travelling`, Cloudflare Turnstile stood in for by a script that passes at once and records what each widget was
+ * drawn with, and an axe check of the page as it stands.
  */
 
 /**
@@ -120,7 +119,7 @@ export async function expectAccessible(page: Page): Promise<void> {
 interface SiteFixtures {
   readonly formLink: TestLink;
   readonly household: GuestHousehold;
-  /** The same household, on a wedding that asks how its guests travel and whether they need a room. */
+  /** The same household, on a wedding that asks how its guests travel, whether they need a room, and for an ID. */
   readonly travelling: GuestHousehold;
 }
 
@@ -139,13 +138,13 @@ export const test = base.extend<SiteFixtures>({
   // eslint-disable-next-line no-empty-pattern
   household: async ({}, provide) => {
     const household = await createHousehold();
-    const putBack = await askTravel(household, false);
+    const putBack = await askForStay(household, false);
     await provide(household);
     await putBack();
     await removeHousehold(household);
   },
   travelling: async ({ household }, provide) => {
-    const putBack = await askTravel(household, true);
+    const putBack = await askForStay(household, true);
     await provide(household);
     await putBack();
   },

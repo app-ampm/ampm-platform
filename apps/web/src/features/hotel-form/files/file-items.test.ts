@@ -1,7 +1,6 @@
 import { HOTEL_FORM_FILE_COPY, type HotelFormFileView } from "@ampm/core";
 import { describe, expect, it, vi } from "vitest";
 
-import { downscaledSize } from "./downscale";
 import { fileItemsOf, roomLeftIn, type FileItemHandlers } from "./file-items";
 import type { LocalUpload } from "./file-uploads";
 import { earlyRefusalOf } from "./upload-refusal";
@@ -144,13 +143,5 @@ describe("earlyRefusalOf", () => {
 
   it("lets a file of a kind it cannot tell go to the API, which says what to do", () => {
     expect(earlyRefusalOf("food_menu", { name: "menu.docx", type: "", size: 1000 })).toBeNull();
-  });
-});
-
-describe("downscaledSize", () => {
-  it("brings the longest side to 2,560 px, never enlarging", () => {
-    expect(downscaledSize(5000, 2500)).toEqual({ width: 2560, height: 1280 });
-    expect(downscaledSize(3000, 4000)).toEqual({ width: 1920, height: 2560 });
-    expect(downscaledSize(800, 600)).toEqual({ width: 800, height: 600 });
   });
 });

@@ -44,7 +44,7 @@ export class IdentityOpenings {
   ): Promise<OpenedIdentityDocument> {
     await this.records.require(principal, access, projectId);
     const row = await this.repo.find(projectId, documentId);
-    if (!row?.fileDocumentId) throw errors.notFound();
+    if (!row?.fileDocumentId || !row.file) throw errors.notFound();
     const isCheckingIn = (await this.checkIns.today(projectId, [row])).has(row.guestId);
     const way = identityWay(toPolicyPrincipal(principal), { projectId, isCheckingIn });
     if (!way) throw errors.notFound();
@@ -59,7 +59,9 @@ export class IdentityOpenings {
     );
     await this.notices.opened(projectId, openedBy);
     const link = await this.files.link(documentId, row.fileDocumentId, openedBy);
-    const { reference, issuingCountry, expiresOn } = row;
-    return { reference, issuingCountry, expiresOn: expiresOn && isoDay(expiresOn), link };
+    const { reference, issuingCountry } = row;
+    const isPicture = row.file.mimeType.startsWith("image/");
+    const expiresOn = row.expiresOn && isoDay(row.expiresOn);
+    return { reference, issuingCountry, expiresOn, isPicture, link };
   }
 }

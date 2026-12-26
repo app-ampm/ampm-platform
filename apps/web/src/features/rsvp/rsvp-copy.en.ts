@@ -9,6 +9,7 @@ import {
 } from "@ampm/core";
 
 import type { TravelAsked } from "./travel";
+import { IDENTITY_EN } from "./identity-copy.en";
 import { TRAVEL_EN } from "./travel-copy.en";
 
 /*
@@ -161,6 +162,7 @@ export const EN = {
     nextRoom: "Next, your room",
   },
   ...TRAVEL_EN,
+  ...IDENTITY_EN,
   check: {
     title: "Is this right?",
     notComing: "Not coming",

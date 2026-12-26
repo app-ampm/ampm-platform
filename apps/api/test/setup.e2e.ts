@@ -6,6 +6,10 @@ process.env["NODE_ENV"] = "test";
 // The rate-limit e2e asserts the in-memory limiter; a REDIS_URL in a developer's .env must not swap in
 // the Redis store (an unreachable one fails open and breaks the assertion; a reachable one is mutated).
 delete process.env["REDIS_URL"];
+// Nor is a developer's restricted store the tests': the suites that need one set up their own (`setUpStores`), and the
+// others show what a server without one says (D-392).
+delete process.env["RESTRICTED_STORE_DIR"];
+delete process.env["RESTRICTED_STORE_KEY"];
 process.env["IDENTITY_PROVIDER"] = "local";
 process.env["IDENTITY_LOCAL_SECRET"] ??= "e2e-local-secret-that-is-long-enough-for-hs256";
 process.env["LOG_LEVEL"] = "error";

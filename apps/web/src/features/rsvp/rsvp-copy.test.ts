@@ -1,5 +1,6 @@
 import {
   GUEST_PHONE_REFUSAL,
+  IDENTITY_ERRORS,
   RSVP_ERRORS,
   RSVP_FOOD_REFUSAL,
   RSVP_LONG_NAME_REFUSAL,
@@ -26,11 +27,15 @@ afterEach(() => report.mockClear());
 
 describe("the guest pages in Hindi", () => {
   it("says in Hindi whatever the API or a field refuses", () => {
+    // Why AMPM’s own team opens one, and that no store is set up, are never said to a guest.
+    const { reason: _reason, noStore: _noStore, ...ofGuests } = IDENTITY_ERRORS;
+    const guestIdentityErrors = Object.values(ofGuests);
     const refusals = [
       ...Object.values(RSVP_ERRORS),
       ...Object.values(RSVP_REPLY_REFUSAL_MESSAGES),
       ...Object.values(RSVP_SESSION_REFUSAL_MESSAGES),
       ...Object.values(RSVP_TRAVEL_ERRORS),
+      ...guestIdentityErrors,
       ...[RSVP_NAME_REFUSAL, RSVP_LONG_NAME_REFUSAL, RSVP_FOOD_REFUSAL, GUEST_PHONE_REFUSAL],
     ];
     expect(refusals.filter((words) => !DEVANAGARI.test(hi.said(words)))).toEqual([]);

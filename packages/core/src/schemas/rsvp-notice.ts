@@ -8,7 +8,7 @@ import { RSVP_NOTICE_HI } from "./rsvp-notice.hi";
  * that were on the page, and one that names another version is refused, so the words and the version change together.
  */
 
-export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-27";
+export const RSVP_NOTICE_VERSION = "guest-notice-2026-12-28";
 
 /** One part of the notice: a heading and its paragraphs. */
 export interface RsvpNoticePart {
@@ -27,6 +27,7 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
     heading: "What we keep",
     paragraphs: [
       "The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; any allergy or need you tell us about; and, where we ask, how and when you travel and whether you need a room. When you add somebody, we keep their name too.",
+      "Where the hotel needs an ID and you send one here: its picture, what kind it is, the last four characters of its number, and its country and last day if you give them. Never an Aadhaar card.",
       "We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.",
       "We also keep when you replied and the network address you used, to protect this page from abuse.",
     ],
@@ -34,7 +35,8 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
   {
     heading: "Who sees it",
     paragraphs: [
-      "The AMPM team that works on this wedding. The family can see who is coming and which room you have, and never sees allergies or needs. The hotel, the caterers and the drivers are told only what they need to look after you.",
+      "The AMPM team that works on this wedding. The family can see who is coming, which room you have, when and from where you travel, and that you have arrived. It never sees allergies, needs or an ID. The hotel, the caterers and the drivers are told only what they need to look after you.",
+      "An ID is opened only by the few people at AMPM who look after your check-in, and we write down each time one is opened.",
     ],
   },
   {
@@ -45,12 +47,15 @@ export const RSVP_NOTICE: readonly RsvpNoticePart[] = [
   },
   {
     heading: "How long we keep it",
-    paragraphs: ["Until 12 months after the wedding is over. Then we delete it."],
+    paragraphs: [
+      "Until 12 months after the wedding is over. Then we delete it.",
+      "We delete an ID sooner, 30 days after you leave.",
+    ],
   },
   {
     heading: "Replying for others",
     paragraphs: [
-      "When you reply for your household, and for its children, you tell us that you may do so.",
+      "When you reply for your household and its children, or send somebody’s ID, you tell us that you may do so.",
     ],
   },
   {

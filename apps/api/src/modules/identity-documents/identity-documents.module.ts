@@ -8,6 +8,7 @@ import { DocumentsModule } from "../documents/documents.module.js";
 import { GuestsModule } from "../guests/guests.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { RoomsModule } from "../rooms/rooms.module.js";
+import { GuestIdentity } from "./guest-identity.service.js";
 import { IdentityCheckIns } from "./identity-check-ins.service.js";
 import { IdentityDocumentsController } from "./identity-documents.controller.js";
 import { IdentityDocumentsRepository } from "./identity-documents.repository.js";
@@ -41,6 +42,9 @@ import { IdentityOpenings } from "./identity-openings.service.js";
     IdentityDocuments,
     IdentityOpenings,
     IdentityNotices,
+    GuestIdentity,
   ],
+  // A guest's own page sends one too (D-393): the links module asks this, and never reads the table.
+  exports: [GuestIdentity],
 })
 export class IdentityDocumentsModule {}

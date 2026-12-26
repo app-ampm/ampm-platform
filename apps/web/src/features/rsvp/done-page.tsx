@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/site/button-link";
 
 import { DayArches } from "./day-arches";
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
+import { IdentityPart } from "./identity-part";
 import { LineList } from "./line-list";
 import { comersOf, peopleOf, type Person, type RsvpFunction } from "./people";
 import { PictureSheet } from "./picture-sheet";
@@ -114,6 +115,7 @@ function Sent({ household, sessionToken }: HouseholdPageProps) {
         </>
       ) : null}
       <JourneyPart household={household} />
+      <IdentityPart household={household} />
       <TextLink before={done.changed} words={done.correct} href={RSVP_ROUTES.ask} />
       <section aria-labelledby="rsvp-sent-reply" className="flex w-full flex-col gap-2 text-left">
         <h2 id="rsvp-sent-reply" className={textStyles({ variant: "subheading" })}>

@@ -5,6 +5,7 @@ import { isoDateTime, storableText, uuid } from "./common";
 import { guestLinkScope, guestLinkSide } from "./guest-links";
 import { dietaryPreference, guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } from "./guests";
 import { householdLanguage } from "./households";
+import { rsvpKnownIdentity } from "./rsvp-identity";
 import { rsvpKnownRooms, rsvpKnownTravel } from "./rsvp-travel";
 
 /*
@@ -160,6 +161,8 @@ export const rsvpHousehold = z
     sentAt: isoDateTime.nullable(),
     travel: rsvpKnownTravel.nullable(),
     rooms: rsvpKnownRooms.nullable(),
+    /** Who is asked for an identity document; null before the reply, and where the wedding asks for none. */
+    identity: z.array(rsvpKnownIdentity).nullable(),
     wedding: rsvpWedding,
     contact: rsvpContact.nullable(),
   })

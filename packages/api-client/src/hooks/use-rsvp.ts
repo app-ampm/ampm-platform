@@ -10,6 +10,7 @@ import {
 import {
   acknowledged,
   documentLinkView,
+  identityDocumentStarted,
   rsvpFindAnswer,
   rsvpFound,
   rsvpHousehold,
@@ -22,6 +23,7 @@ import {
   type RsvpFindRequestInput,
   type RsvpFound,
   type RsvpHousehold,
+  type RsvpIdentityRequestInput,
   type RsvpNotUsRequestInput,
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
@@ -73,6 +75,11 @@ export interface RsvpCall<Body> {
   readonly body: Body;
 }
 
+/** One grown-up's identity document: what it is, and its picture. */
+export interface RsvpIdentityCall extends RsvpCall<RsvpIdentityRequestInput> {
+  readonly file: Blob;
+}
+
 /**
  * The page's routes as plain calls on a client, for the hooks below and for a test.
  *
@@ -96,6 +103,13 @@ export function rsvpCalls(api: ApiClient) {
       api.request("/rsvp/reply", { method: "POST", body, schema: rsvpHousehold, accessToken }),
     travel: ({ sessionToken: accessToken, body }: RsvpCall<RsvpTravelRequestInput>) =>
       api.request("/rsvp/travel", { method: "POST", body, schema: rsvpHousehold, accessToken }),
+    identity: async ({ sessionToken: accessToken, body, file }: RsvpIdentityCall) => {
+      const start = { method: "POST", body, schema: identityDocumentStarted, accessToken } as const;
+      const { id } = await api.request("/rsvp/identity", start);
+      const contentType = "application/octet-stream";
+      const picture = { body: file, contentType, schema: rsvpHousehold, accessToken };
+      return api.upload(`/rsvp/identity/${id}/file`, picture);
+    },
     ask: ({ sessionToken: accessToken, body }: RsvpCall<RsvpAskRequest>) =>
       api.request("/rsvp/ask", { method: "POST", body, schema: acknowledged, accessToken }),
     file: ({ sessionToken: accessToken, body }: RsvpCall<RsvpFileRequest>) =>
@@ -224,6 +238,25 @@ export function useTellRsvpTravel() {
     onSuccess: (household) => {
       queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, household);
     },
+  });
+}
+
+/**
+ * Sends one grown-up's identity document (AC-10.9): what it is, then its picture. Sent again after a bad line it is the
+ * same one. The call is forgotten as soon as the page lets go of it.
+ *
+ *   send.mutate({ sessionToken, body: { guestId, noticeVersion, document }, file });
+ */
+export function useSendRsvpIdentity() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<RsvpHousehold, Error, RsvpIdentityCall>({
+    mutationKey: callKey("identity"),
+    mutationFn: (call) => rsvpCalls(api).identity(call),
+    onSuccess: (household) => {
+      queryClient.setQueryData(RSVP_HOUSEHOLD_QUERY_KEY, household);
+    },
+    gcTime: 0,
   });
 }
 

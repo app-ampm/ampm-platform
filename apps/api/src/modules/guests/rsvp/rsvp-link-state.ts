@@ -32,6 +32,7 @@ export const OPENED_LINK = {
           rsvpHours: true,
           asksTravel: true,
           asksRooms: true,
+          asksIdentity: true,
         },
       },
     },

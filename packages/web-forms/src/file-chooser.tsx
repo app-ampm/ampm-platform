@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent, type Ref } from "react";
 
 import { buttonLabelStyles, buttonStyles, cn } from "@ampm/ui/styles";
 
@@ -16,6 +16,8 @@ export interface FileChooserProps {
   readonly multiple?: boolean | undefined;
   /** What describes the button (the field's help, its error). */
   readonly describedBy?: string | undefined;
+  /** A file is missing or was refused: the keyboard goes here after a send (`useFocusFirstError`). */
+  readonly isInvalid?: boolean | undefined;
   readonly look?: "secondary" | "ghost" | undefined;
   /** An outline before the words ("image" for photos, "upload" for documents). */
   readonly icon?: SiteIconName | undefined;
@@ -32,6 +34,29 @@ function chosen(onChoose: FileChooserProps["onChoose"]) {
   };
 }
 
+/** The browser's own file input, out of sight: the button opens it. */
+function HiddenInput({
+  inputRef,
+  accept,
+  multiple,
+  onChoose,
+}: Pick<FileChooserProps, "accept" | "multiple" | "onChoose"> & {
+  readonly inputRef: Ref<HTMLInputElement>;
+}) {
+  return (
+    <input
+      ref={inputRef}
+      type="file"
+      tabIndex={-1}
+      aria-hidden
+      hidden
+      accept={accept}
+      multiple={multiple}
+      onChange={chosen(onChoose)}
+    />
+  );
+}
+
 /**
  * A pill button that opens the browser's file picker (Hotel-3-Section): the kit's secondary or ghost button
  * at the 44px size, with the file input itself hidden, so the button looks and is reached like every other.
@@ -45,6 +70,7 @@ export function FileChooser({
   accept,
   multiple = false,
   describedBy,
+  isInvalid = false,
   look = "secondary",
   icon,
   onChoose,
@@ -58,22 +84,14 @@ export function FileChooser({
         type="button"
         aria-label={label}
         aria-describedby={describedBy}
+        aria-invalid={isInvalid || undefined}
         onClick={() => input.current?.click()}
         className={cn(buttonStyles({ variant: look, size: "sm" }), "self-start")}
       >
         {icon ? <SiteIcon name={icon} className={cn(words, "size-4")} /> : null}
         <span className={words}>{text}</span>
       </button>
-      <input
-        ref={input}
-        type="file"
-        tabIndex={-1}
-        aria-hidden
-        hidden
-        accept={accept}
-        multiple={multiple}
-        onChange={chosen(onChoose)}
-      />
+      <HiddenInput inputRef={input} {...{ accept, multiple, onChoose }} />
     </>
   );
 }

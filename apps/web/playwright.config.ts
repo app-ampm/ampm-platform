@@ -1,3 +1,6 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 import { API_PORT, API_URL, REPO_ROOT, SITE_PORT, SITE_URL } from "./e2e/support/local-api";
@@ -18,6 +21,12 @@ import { API_PORT, API_URL, REPO_ROOT, SITE_PORT, SITE_URL } from "./e2e/support
  * - The API takes 10 code requests a minute from one network, so the tests pace theirs
  *   (e2e/support/code-pace.ts); a test may wait for a minute's window, hence the 3-minute timeout.
  */
+/** A store of the run's own for made-up identity documents (D-392), sealed with a key that guards nothing. */
+const RESTRICTED_STORE = {
+  RESTRICTED_STORE_DIR: join(tmpdir(), "ampm-site-e2e-restricted"),
+  RESTRICTED_STORE_KEY: Buffer.alloc(32, 5).toString("base64"),
+};
+
 const browser = process.env["PLAYWRIGHT_BROWSER"] === "chromium" ? {} : { channel: "chrome" };
 
 export default defineConfig({
@@ -40,7 +49,12 @@ export default defineConfig({
       command: "pnpm --filter api start",
       cwd: REPO_ROOT,
       url: `${API_URL}/health`,
-      env: { PORT: String(API_PORT), CORS_ORIGINS: SITE_URL, PUBLIC_SITE_URL: SITE_URL },
+      env: {
+        PORT: String(API_PORT),
+        CORS_ORIGINS: SITE_URL,
+        PUBLIC_SITE_URL: SITE_URL,
+        ...RESTRICTED_STORE,
+      },
       reuseExistingServer: true,
       timeout: 240_000,
     },

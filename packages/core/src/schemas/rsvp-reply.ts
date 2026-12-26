@@ -120,15 +120,17 @@ export type RsvpFileRequest = z.infer<typeof rsvpFileRequest>;
 
 /**
  * Why a reply was refused, a 409: `replied` (one was sent already, from this page or another), `changed` (the
- * household or what it is asked to is no longer what the page showed) and `notice` (the privacy notice is newer).
+ * household or what it is asked to is no longer what the page showed), `notice` (the privacy notice is newer) and
+ * `received` (AMPM has this person's identity document already).
  */
-export const rsvpReplyRefusal = z.enum(["replied", "changed", "notice"]);
+export const rsvpReplyRefusal = z.enum(["replied", "changed", "notice", "received"]);
 export type RsvpReplyRefusal = z.infer<typeof rsvpReplyRefusal>;
 
 export const RSVP_REPLY_REFUSAL_MESSAGES: Readonly<Record<RsvpReplyRefusal, string>> = {
   replied: "We have your reply already. Ask the RSVP team to change it.",
   changed: "Your invitation has changed. Look at it again, then send your reply.",
   notice: "This page was updated. Open your link again to go on.",
+  received: "We have this one already. Ask the RSVP team to change it.",
 };
 
 const REASON_PATH = "reason";

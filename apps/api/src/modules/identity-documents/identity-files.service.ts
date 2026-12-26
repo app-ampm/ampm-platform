@@ -3,6 +3,7 @@ import { errors, type DocumentLinkView } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { isoDay } from "../../db/stored-times.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import type { DocumentOwner } from "../documents/documents.repository.js";
 import { DocumentsService, type LinkLimits } from "../documents/documents.service.js";
 import { GuestAudit } from "../guests/guest-audit.service.js";
@@ -23,6 +24,13 @@ const ownerOf = (ownerId: string): DocumentOwner => ({
   documentTypes: ["identity"],
 });
 
+/** Who sends a file: one of the team, or nobody AMPM knows by a login, whose page has to stand to the last. */
+interface FileSender {
+  readonly actorId: string | null;
+  /** Asked once nothing can change any more; it throws when what the file is for no longer stands. */
+  readonly stands?: ((tx: Prisma.TransactionClient) => Promise<void>) | undefined;
+}
+
 interface WaitedFor {
   readonly projectId: string;
   readonly documentId: string;
@@ -41,16 +49,17 @@ export class IdentityFiles {
     private readonly audit: GuestAudit,
   ) {}
 
-  /** Keeps the file of one that was on its way. `actorId` is null when the guest sent it. */
+  /** Keeps the file of one that was on its way. */
   async receive(
     { projectId, documentId, guestId }: WaitedFor,
     bytes: Buffer,
-    actorId: string | null,
+    { actorId, stands }: FileSender,
   ): Promise<void> {
     const nights = await this.checkIns.nights(projectId, [guestId]);
     const of = { owner: ownerOf(documentId), accountId: null, projectId, previousVersionId: null };
     const input = { ...of, documentType: "identity", title: TITLE, bytes } as const;
     await this.documents.store(input, actorId, async ({ id: fileDocumentId }, tx) => {
+      await stands?.(tx);
       const { dateTo } = await this.records.hold(projectId, tx);
       const retentionUntil = keptUntil(nights, isoDay(dateTo));
       const file = { fileDocumentId, retentionUntil };

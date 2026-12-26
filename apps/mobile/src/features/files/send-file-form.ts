@@ -1,4 +1,4 @@
-import { capitalised, WEDDING_FILE_TITLE_MAX, type WeddingFileType } from "@ampm/core";
+import { capitalised, isAppError, WEDDING_FILE_TITLE_MAX, type WeddingFileType } from "@ampm/core";
 import type { PickedFile } from "@ampm/ui";
 
 import { titleOfFile } from "@/features/tasks/task-page.format";
@@ -66,3 +66,7 @@ export function checkFileDraft<T extends WeddingFileType>(
     title: draft.title.trim() === "" ? "Give it a name" : undefined,
   };
 }
+
+/** Whether a refusal is about the file that was sent, to be read under it; else it is about the page being out of date. */
+export const isAboutTheFile = (error: Error): boolean =>
+  isAppError(error) && error.code !== "not_found" && error.code !== "conflict";

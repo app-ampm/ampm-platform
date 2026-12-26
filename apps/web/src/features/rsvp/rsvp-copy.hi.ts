@@ -8,6 +8,7 @@ import type {
 
 import type { RsvpCopy } from "./rsvp-copy.en";
 import { saidInHindi, timeInHindi } from "./rsvp-said.hi";
+import { IDENTITY_HI } from "./identity-copy.hi";
 import { TRAVEL_HI } from "./travel-copy.hi";
 
 /*
@@ -147,6 +148,7 @@ export const HI: RsvpCopy = {
     nextRoom: "आगे, आपका कमरा",
   },
   ...TRAVEL_HI,
+  ...IDENTITY_HI,
   check: {
     title: "क्या यह सही है?",
     notComing: "नहीं आ रहे",

@@ -7,6 +7,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { STANDING } from "../guest-reach.js";
 import { rsvpContactOf, rsvpWeddingOf } from "./rsvp-link-state.js";
 import type { GuestAtWork } from "./rsvp-sessions.service.js";
+import { RsvpIdentity } from "./rsvp-identity.service.js";
 import { RsvpWay } from "./rsvp-way.service.js";
 
 const FUNCTION = {
@@ -86,12 +87,25 @@ function functionsOf({ guests }: HouseholdRow): RsvpHousehold["functions"] {
     }));
 }
 
+/** Its people, and what each said to the functions they are asked to, the soonest first. */
+const peopleOf = ({ guests }: HouseholdRow): RsvpHousehold["guests"] =>
+  guests.map(({ id, firstName, lastName, ageBand, dietaryPreference, attendance }) => ({
+    ...{ id, firstName, lastName, ageBand, dietaryPreference },
+    answers: attendance
+      .toSorted((one, other) => bySoonest(one.weddingFunction, other.weddingFunction))
+      .map(({ status, weddingFunction }) => ({
+        functionId: weddingFunction.id,
+        isComing: COMING[status],
+      })),
+  }));
+
 /** A guest's own household (GR-02, GR-03, AC-10.6): the one their session was opened for, whatever they ask. */
 @Injectable()
 export class RsvpHouseholds {
   constructor(
     private readonly prisma: PrismaService,
     private readonly way: RsvpWay,
+    private readonly identity: RsvpIdentity,
   ) {}
 
   async read(guest: GuestAtWork): Promise<RsvpHousehold> {
@@ -102,23 +116,18 @@ export class RsvpHouseholds {
     });
     if (row === null) throw rsvpSessionError("household_gone");
     const added = row.guests.filter(({ source }) => source === "self_added").length;
+    const guests = peopleOf(row);
+    const sentAt = row.replies[0]?.submittedAt.toISOString() ?? null;
     return {
       name: row.name,
-      guests: row.guests.map(
-        ({ id, firstName, lastName, ageBand, dietaryPreference, attendance }) => ({
-          ...{ id, firstName, lastName, ageBand, dietaryPreference },
-          answers: attendance.map(({ status, weddingFunction }) => ({
-            functionId: weddingFunction.id,
-            isComing: COMING[status],
-          })),
-        }),
-      ),
+      guests,
       functions: functionsOf(row),
       mayAdd: Math.max(0, row.maxAdditionalGuests - added),
       canEmail: row.guests.some(({ isGroupPrimary, email }) => isGroupPrimary && email !== null),
       takesWhatsapp: takesWhatsapp(row),
-      sentAt: row.replies[0]?.submittedAt.toISOString() ?? null,
+      sentAt,
       ...(await this.way.read(guest)),
+      identity: await this.identity.read(guest, guests, sentAt !== null),
       wedding: rsvpWeddingOf(link),
       contact: rsvpContactOf(link),
     };

@@ -18,6 +18,7 @@ export type IdentityDocumentKind = z.infer<typeof identityDocumentKind>;
 export const IDENTITY_ERRORS = {
   aadhaar:
     "AMPM never takes an Aadhaar card. Send a passport, a voter ID or a driving licence instead.",
+  kind: "Choose what kind of document it is",
   otherName: "Say what kind of document it is",
   reference: "Give only the last four letters or numbers, never the whole number",
   expired: "This document is out of date. Send one that is still valid.",
@@ -110,6 +111,8 @@ export const openedIdentityDocument = z.object({
   reference: z.string(),
   issuingCountry: z.string().nullable(),
   expiresOn: z.iso.date().nullable(),
+  /** A picture to show; else a PDF to open. */
+  isPicture: z.boolean(),
   link: documentLinkView,
 });
 export type OpenedIdentityDocument = z.infer<typeof openedIdentityDocument>;

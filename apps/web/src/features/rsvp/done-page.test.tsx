@@ -95,6 +95,20 @@ describe("the thank you", () => {
     expect(words()).not.toContain("Tell us");
   });
 
+  it("AC-10.9: says whose ID AMPM has for the hotel, and leads to sending the others", async () => {
+    const identity = (isReceived: boolean) => [{ guestId: ROHAN, isReceived }];
+    signedIn();
+    answering({ ...API, "/rsvp/household": { ...SENT, identity: identity(false) } });
+    page = await open(RsvpDonePage, "");
+    expect(words()).toContain("ID for the hotelRohanStill to sendSend the ID");
+    expect(page.host.querySelector('a[href="/rsvp/identity"]')?.textContent).toBe("Send the ID");
+    page.unmount();
+    answering({ ...API, "/rsvp/household": { ...SENT, identity: identity(true) } });
+    page = await open(RsvpDonePage, "");
+    expect(words()).toContain("ID for the hotelRohanWe have it");
+    expect(page.host.querySelector('a[href="/rsvp/identity"]')).toBeNull();
+  });
+
   it("thanks a household that doesn’t come, with nothing for its calendar", async () => {
     const [, meera] = HOUSEHOLD.guests;
     signedIn();

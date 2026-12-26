@@ -326,6 +326,77 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
 - Once a room is kept for you, you’ll see it here.
   - कमरा तय होने पर आप उसे यहाँ देखेंगे।
 
+## An ID for the hotel
+
+- Send an ID for the hotel
+  - होटल के लिए पहचान पत्र भेजें
+- The hotel asks every grown-up for an ID at check-in. Send it now, and there’s less to do at the desk.
+  - होटल चेक-इन के समय हर बड़े व्यक्ति से पहचान पत्र माँगता है। अभी भेज दें, तो वहाँ कम समय लगेगा।
+- Whose ID is it?
+  - यह किसका पहचान पत्र है?
+- Choose whose ID it is
+  - चुनें कि यह किसका पहचान पत्र है
+- Choose one
+  - एक चुनें
+- What are you sending?
+  - आप क्या भेज रहे हैं?
+- Passport
+  - पासपोर्ट
+- Voter ID
+  - वोटर कार्ड
+- Driving licence
+  - ड्राइविंग लाइसेंस
+- Something else
+  - कुछ और
+- Please don’t send an Aadhaar card. AMPM never takes one.
+  - कृपया आधार कार्ड न भेजें। AMPM उसे कभी नहीं लेता।
+- What is it?
+  - यह क्या है?
+- Last 4 characters of its number
+  - उसके नंबर के आख़िरी 4 अक्षर
+- Never the whole number.
+  - पूरा नंबर कभी नहीं।
+- Country it’s from
+  - किस देश का है
+- Valid until
+  - कब तक मान्य है
+- optional
+  - ज़रूरी नहीं
+- Its photo
+  - उसकी फ़ोटो
+- The side with the photo and the name, with all four corners in the picture.
+  - वह तरफ़ जिस पर फ़ोटो और नाम है, चारों कोने तस्वीर में दिखें।
+- Choose a photo or PDF
+  - फ़ोटो या PDF चुनें
+- Choose another
+  - दूसरी चुनें
+- Chosen: passport.jpg
+  - चुनी गई: passport.jpg
+- Choose a photo or PDF
+  - फ़ोटो या PDF चुनें
+- Send a photo (JPEG or PNG) or a PDF.
+  - फ़ोटो (JPEG या PNG) या PDF भेजें।
+- This file is over 10 MB. Send a smaller one.
+  - यह फ़ाइल 10 MB से बड़ी है। छोटी फ़ाइल भेजें।
+- We couldn’t use this file. Take the photo again, or send a PDF without a password.
+  - हम यह फ़ाइल नहीं ले पाए। फ़ोटो फिर खींचें, या बिना पासवर्ड वाली PDF भेजें।
+- Priya agrees that AMPM keeps this ID for the check-in, and deletes it 30 days after they leave.
+  - Priya सहमत हैं कि AMPM इसे चेक-इन के लिए रखे, और उनके जाने के 30 दिन बाद मिटा दे।
+- The person it belongs to agrees that AMPM keeps this ID for the check-in, and deletes it 30 days after they leave.
+  - यह जिनका पहचान पत्र है, वे सहमत हैं कि AMPM इसे चेक-इन के लिए रखे, और उनके जाने के 30 दिन बाद मिटा दे।
+- Send the ID
+  - पहचान पत्र भेजें
+- Sending…
+  - भेज रहे हैं…
+- We have Priya’s ID. Now the next one.
+  - Priya का पहचान पत्र हमें मिल गया है। अब अगला।
+- We have it
+  - हमें मिल गया है
+- Still to send
+  - भेजना बाकी है
+- ID for the hotel
+  - होटल के लिए पहचान पत्र
+
 ## Before sending
 
 - Is this right?
@@ -577,14 +648,18 @@ Both are a draft until AMPM’s counsel has read them.
   - **हम क्या रखते हैं**
 - The names, phone numbers and email addresses the family gave us; who of you comes to which function; what each of you eats; any allergy or need you tell us about; and, where we ask, how and when you travel and whether you need a room. When you add somebody, we keep their name too.
   - परिवार से मिले नाम, फ़ोन नंबर और ईमेल पते; आप में से कौन किस कार्यक्रम में आ रहा है; हर व्यक्ति क्या खाता है; कोई एलर्जी या ज़रूरत जो आप बताएँ; और, जहाँ हम पूछें, आप कब और कैसे आते-जाते हैं और आपको कमरा चाहिए या नहीं। अगर आप किसी को जोड़ते हैं, तो हम उनका नाम भी रखते हैं।
+- Where the hotel needs an ID and you send one here: its picture, what kind it is, the last four characters of its number, and its country and last day if you give them. Never an Aadhaar card.
+  - जहाँ होटल को पहचान पत्र चाहिए और आप उसे यहाँ भेजते हैं: उसकी तस्वीर, वह कौन सा पहचान पत्र है, उसके नंबर के आख़िरी चार अक्षर, और अगर आप बताएँ तो उसका देश और उसकी आख़िरी तारीख़। आधार कार्ड कभी नहीं।
 - We keep which messages we sent you and when you opened your invitation, so that nobody is written to more than needed.
   - हम यह रखते हैं कि हमने आपको कौन से संदेश भेजे और आपने अपना निमंत्रण कब खोला, ताकि किसी को ज़रूरत से ज़्यादा संदेश न जाएँ।
 - We also keep when you replied and the network address you used, to protect this page from abuse.
   - इस पेज को दुरुपयोग से बचाने के लिए हम यह भी रखते हैं कि आपने कब जवाब दिया और किस नेटवर्क पते से।
 - **Who sees it**
   - **इसे कौन देखता है**
-- The AMPM team that works on this wedding. The family can see who is coming and which room you have, and never sees allergies or needs. The hotel, the caterers and the drivers are told only what they need to look after you.
-  - इस शादी पर काम करने वाली AMPM की टीम। परिवार देख सकता है कि कौन आ रहा है और आपको कौन सा कमरा मिला है, पर एलर्जी या ज़रूरतें कभी नहीं देखता। होटल, खाना बनाने वालों और गाड़ी चलाने वालों को सिर्फ़ उतना बताया जाता है जितना आपकी देखभाल के लिए ज़रूरी है।
+- The AMPM team that works on this wedding. The family can see who is coming, which room you have, when and from where you travel, and that you have arrived. It never sees allergies, needs or an ID. The hotel, the caterers and the drivers are told only what they need to look after you.
+  - इस शादी पर काम करने वाली AMPM की टीम। परिवार देख सकता है कि कौन आ रहा है, आपको कौन सा कमरा मिला है, आप कब और कहाँ से आते-जाते हैं, और आप पहुँच गए हैं या नहीं। वह एलर्जी, ज़रूरतें या पहचान पत्र कभी नहीं देखता। होटल, खाना बनाने वालों और गाड़ी चलाने वालों को सिर्फ़ उतना बताया जाता है जितना आपकी देखभाल के लिए ज़रूरी है।
+- An ID is opened only by the few people at AMPM who look after your check-in, and we write down each time one is opened.
+  - पहचान पत्र AMPM के सिर्फ़ वे कुछ लोग खोलते हैं जो होटल में आपके चेक-इन का काम देखते हैं, और हर बार खोलने का रिकॉर्ड रखा जाता है।
 - **Who handles it for AMPM**
   - **AMPM के लिए इसे कौन सँभालता है**
 - Cloudflare checks that a person is using this page. Resend delivers our emails to you. A hosting company runs AMPM’s server.
@@ -593,10 +668,12 @@ Both are a draft until AMPM’s counsel has read them.
   - **हम इसे कब तक रखते हैं**
 - Until 12 months after the wedding is over. Then we delete it.
   - शादी के 12 महीने बाद तक। उसके बाद हम इसे मिटा देते हैं।
+- We delete an ID sooner, 30 days after you leave.
+  - पहचान पत्र इससे पहले मिटाते हैं, आपके जाने के 30 दिन बाद।
 - **Replying for others**
   - **दूसरों की ओर से जवाब देना**
-- When you reply for your household, and for its children, you tell us that you may do so.
-  - जब आप अपने परिवार और उसके बच्चों की ओर से जवाब देते हैं, तो आप हमें बताते हैं कि आपको इसका अधिकार है।
+- When you reply for your household and its children, or send somebody’s ID, you tell us that you may do so.
+  - जब आप अपने परिवार और उसके बच्चों की ओर से जवाब देते हैं, या किसी का पहचान पत्र भेजते हैं, तो आप हमें बताते हैं कि आपको इसका अधिकार है।
 - **Your choices**
   - **आपके अधिकार**
 - You can ask to see, correct or delete what we keep about you. Call the RSVP team, or ask on this page.

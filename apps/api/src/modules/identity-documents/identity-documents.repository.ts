@@ -24,6 +24,7 @@ const OPENED = {
   issuingCountry: true,
   expiresOn: true,
   fileDocumentId: true,
+  file: { select: { mimeType: true } },
 } as const satisfies Prisma.IdentityDocumentSelect;
 
 export type IdentityDocumentRow = Prisma.IdentityDocumentGetPayload<{ select: typeof LISTED }>;
@@ -96,9 +97,30 @@ export class IdentityDocumentsRepository {
     });
   }
 
-  /** Whether one of the guest's is kept. */
-  async isKept(projectId: string, guestId: string, tx: Tx): Promise<boolean> {
-    return (await tx.identityDocument.count({ where: { projectId, guestId, ...KEPT } })) > 0;
+  /** The same, of one that somebody of this household said would come. */
+  async waitingFrom(
+    projectId: string,
+    householdId: string,
+    id: string,
+  ): Promise<{ guestId: string } | null> {
+    const guest = { deletedAt: null, familyGroupId: householdId };
+    return this.prisma.identityDocument.findFirst({
+      where: { id, projectId, ...WAITING, collectedBy: null, guest },
+      select: { guestId: true },
+    });
+  }
+
+  /** Which of these guests have one that is kept. */
+  async keptOf(
+    projectId: string,
+    guestIds: readonly string[],
+    tx: Tx = this.prisma,
+  ): Promise<ReadonlySet<string>> {
+    const rows = await tx.identityDocument.findMany({
+      where: { projectId, ...KEPT, guestId: { in: [...guestIds] } },
+      select: { guestId: true },
+    });
+    return new Set(rows.map(({ guestId }) => guestId));
   }
 
   /** Writes down that one is on its way, over whatever was said before of one that never came. */
