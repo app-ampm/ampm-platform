@@ -116,6 +116,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How long a high or critical incident may be nobody’s before every Super Admin is told of it.",
   },
+  "wedding_day.phone": {
+    label: "What a phone keeps of a wedding",
+    description:
+      "For how many days around a wedding the phones of its team keep it, so that they can be read without a signal, and for how long.",
+  },
   "wedding_day.roster": {
     label: "A long day on the roster",
     description:

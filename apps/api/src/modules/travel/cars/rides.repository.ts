@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import {
-  expectedAt,
-  uuidv7,
-  type Journey,
-  type RideRequest,
-  type TravelDirection,
-} from "@ampm/core";
+import { expectedAt, type Journey, type RideRequest, type TravelDirection } from "@ampm/core";
 
+import { newId } from "../../../db/new-id.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { clockTime, isoDay, storedDay, storedTime } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -106,7 +101,7 @@ export class RidesRepository {
   }
 
   async add(projectId: string, ride: RideRequest, actorId: string, tx: Tx): Promise<string> {
-    const id = uuidv7();
+    const id = newId();
     await tx.transfer.create({ data: { id, projectId, ...toStore(ride), createdBy: actorId } });
     return id;
   }
@@ -142,7 +137,7 @@ export class RidesRepository {
     await tx.transferPassenger.deleteMany({ where: here });
     await tx.transferPassenger.createMany({
       data: people.map((person) => ({
-        ...{ id: uuidv7(), ...here, ...person },
+        ...{ id: newId(), ...here, ...person },
         ...{ changeToldAt: toldOf(person), createdBy: actorId },
       })),
     });

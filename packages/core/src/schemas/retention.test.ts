@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { uuidv7 } from "../offline/ids";
+import { timedUuid } from "../offline/ids";
 import { RSVP_NOTICE } from "./rsvp-notice";
 import { RETENTION_BATCH, retentionApproval, retentionKeep, retentionPolicy } from "./retention";
 
@@ -26,7 +26,7 @@ describe("an answer to what was kept long enough (D-395)", () => {
     expect(retentionApproval.safeParse({ ids: [ID] }).success).toBe(true);
     expect(retentionApproval.safeParse({ ids: [] }).success).toBe(false);
     expect(retentionApproval.safeParse({ ids: [ID, ID] }).success).toBe(false);
-    const many = Array.from({ length: RETENTION_BATCH + 1 }, () => uuidv7());
+    const many = Array.from({ length: RETENTION_BATCH + 1 }, (_, index) => timedUuid(ID, index));
     expect(retentionApproval.safeParse({ ids: many }).success).toBe(false);
   });
 

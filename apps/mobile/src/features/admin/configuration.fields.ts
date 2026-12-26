@@ -7,6 +7,7 @@ import {
   INCIDENT_MINUTES,
   RETENTION_PERIODS,
   ROOM_RELEASE,
+  PHONE_DAYS,
   ROSTER_LIMIT,
 } from "./configuration-guests.fields";
 import {
@@ -243,6 +244,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "rooms.release": ROOM_RELEASE,
   "wedding_day.roster": ROSTER_LIMIT,
   "wedding_day.incidents": INCIDENT_MINUTES,
+  "wedding_day.phone": PHONE_DAYS,
   "retention.periods": RETENTION_PERIODS,
   "vendors.availability": [
     {

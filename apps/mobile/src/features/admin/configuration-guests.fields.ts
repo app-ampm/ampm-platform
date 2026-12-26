@@ -74,6 +74,33 @@ export const ROSTER_LIMIT: readonly ConfigEditField[] = [
   },
 ];
 
+/** What a phone keeps of a wedding for when there is no signal (D-412). */
+export const PHONE_DAYS: readonly ConfigEditField[] = [
+  {
+    path: "daysBefore",
+    label: "Days before a wedding, when a phone starts to keep it",
+    kind: "int",
+    min: 0,
+    max: 30,
+    help: "Only the weddings somebody is on the team of, and only what their role reads.",
+  },
+  {
+    path: "daysAfter",
+    label: "Days after its last day, when it goes from the phone",
+    kind: "int",
+    min: 0,
+    max: 14,
+  },
+  {
+    path: "closesAfterHours",
+    label: "Hours without a word from AMPM, when it can’t be read any more",
+    kind: "int",
+    min: 12,
+    max: 168,
+    help: "A phone that is lost says nothing to AMPM. Updates still waiting on it are kept.",
+  },
+];
+
 /** How long guests' details and old enquiries are kept (D-395): the first two never longer than the guests' page says. */
 export const RETENTION_PERIODS: readonly ConfigEditField[] = [
   {

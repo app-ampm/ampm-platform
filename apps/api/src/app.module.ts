@@ -20,6 +20,7 @@ import { ServiceAgreementsModule } from "./modules/crm/service-agreements/servic
 import { SubscriptionsModule } from "./modules/crm/subscriptions/subscriptions.module.js";
 import { ChatModule } from "./modules/chat/chat.module.js";
 import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
+import { DayPhoneModule } from "./modules/day-phone/day-phone.module.js";
 import { DemoModule } from "./modules/demo/demo.module.js";
 import { DesignsModule } from "./modules/designs/designs.module.js";
 import { TravelModule } from "./modules/travel/travel.module.js";
@@ -53,7 +54,6 @@ import { BudgetModule } from "./modules/budget/budget.module.js";
 import { WeddingPaymentsModule } from "./modules/wedding-payments/wedding-payments.module.js";
 import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
-import { SpikeModule } from "./modules/spike/spike.module.js";
 import { ReportsModule } from "./modules/reports/reports.module.js";
 import { TeamCalendarModule } from "./modules/team-calendar/team-calendar.module.js";
 import { TasksModule } from "./modules/tasks/tasks.module.js";
@@ -64,8 +64,6 @@ import { AuditModule } from "./policy/audit.module.js";
 import { PolicyModule } from "./policy/policy.module.js";
 
 @Module({
-  // SpikeModule is the sprint 2 offline spike (build-plan §11.4): refused in production (D-247), removed
-  // when the real records land.
   imports: [
     PlatformModule,
     DbModule,
@@ -115,6 +113,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     RunOfShowModule,
     RosterModule,
     IncidentsModule,
+    DayPhoneModule,
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,
@@ -128,7 +127,6 @@ import { PolicyModule } from "./policy/policy.module.js";
     ReportsModule,
     DemoModule,
     ChatModule,
-    SpikeModule,
   ],
 })
 export class AppModule {}

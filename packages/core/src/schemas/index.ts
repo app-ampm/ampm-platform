@@ -5,6 +5,7 @@ export * from "./audit-log";
 export * from "./admin-roles";
 export * from "./permission-sets";
 export * from "./config";
+export * from "./day-phone";
 export * from "./dashboard";
 export * from "./device";
 export { clientNoticePath } from "./client-notice-emails";
@@ -23,7 +24,6 @@ export * from "./identity";
 export * from "./notification";
 export * from "./notification-preferences";
 export * from "./push-device";
-export * from "./field-note";
 export * from "./leads";
 export * from "./lead-questionnaire"; // the lead questionnaire template and its answers (D-234)
 export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)

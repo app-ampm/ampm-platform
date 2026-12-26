@@ -88,8 +88,8 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 #### AC-33.5 Local data is protected
 - **Type and priority.** Security on native builds, P1, first release, automated.
 - **Steps.** Inspect the app's local store on a device after use; sign out; inspect again.
-- **Expected.** The store is encrypted at rest; only the user's role-scoped data is present; the store is wiped on sign-out.
-- **References.** Architecture §0a (Q1).
+- **Expected.** The store is encrypted at rest with a key that never leaves the phone, and an app built without the cipher keeps nothing; only the user's role-scoped data is present; the file and its key go on sign-out. What is kept can't be read after 72 hours without AMPM (setting `wedding_day.phone`), nor by turning the phone's clock back.
+- **References.** Architecture §0a (Q1); D-412. Automated in `apps/mobile/src/lib/day-store/` (`day-file.native.test.ts`, `day-keeper.test.ts`).
 
 #### AC-33.6 Offline state and pending changes are visible
 - **Type and priority.** End to end on native builds, P1, first release, automated.
@@ -1587,11 +1587,11 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** The server status stands (skipped), the offline change is logged as a conflict visible to the project lead, notes merge last-writer-wins.
 - **References.** T-11.
 
-#### AC-33.4 Nothing client-visible is cached on staff devices beyond the project
-- **Type and priority.** Security, P2, Phase 4, automated.
-- **Steps.** Inspect the service-worker cache after use.
-- **Expected.** Only the assigned project's execution data; cleared on sign-out.
-- **References.** Architecture §11.
+#### AC-33.4 A phone keeps only its owner's weddings, near their day
+- **Type and priority.** Security, P1, Phase 4, automated.
+- **Steps.** Sign in on a phone as a Project Manager on three weddings: one next month, one this week, one that ended four days ago. Open pages of each, its budget too. Look at what the phone keeps. Take the person off the wedding, and open the app again.
+- **Expected.** Only this week's wedding is kept, from seven days before it to two days after, and of it only what its day is run by and the role reads: never prices, budgets, approvals, talks or documents. A Super Admin's phone keeps the weddings they are on the team of, not all. A wedding whose team they left goes the next time the phone hears from AMPM, and at the end of its days even without it. A browser and a client's app keep nothing.
+- **References.** Architecture §11; D-412. Automated in `apps/api/test/day-phone.e2e-spec.ts`, `packages/api-client/src/kept-paths.test.ts` and `apps/mobile/src/lib/day-store/day-keeper.test.ts`.
 
 ### AC-34 Performance and capacity (T-12; A-15; V-5)
 

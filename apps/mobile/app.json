@@ -82,7 +82,7 @@
           "imageWidth": 100
         }
       ],
-      "expo-sqlite",
+      ["expo-sqlite", { "useSQLCipher": true }],
       ["expo-secure-store", { "faceIDPermission": false }],
       "expo-video",
       "expo-font",

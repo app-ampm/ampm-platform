@@ -31,6 +31,7 @@ import {
   type ReconciliationPolicy,
   type RetentionPolicy,
   type RoomReleasePolicy,
+  type DayPhonePolicy,
   type IncidentPolicy,
   type RosterPolicy,
   type SessionIdleTimeouts,
@@ -97,6 +98,7 @@ export class ConfigService {
   get(key: "rooms.release"): Promise<RoomReleasePolicy>;
   get(key: "wedding_day.roster"): Promise<RosterPolicy>;
   get(key: "wedding_day.incidents"): Promise<IncidentPolicy>;
+  get(key: "wedding_day.phone"): Promise<DayPhonePolicy>;
   get(key: "retention.periods"): Promise<RetentionPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);

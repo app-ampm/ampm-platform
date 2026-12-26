@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { uuidv7, type RoomAllocationStatus } from "@ampm/core";
+import { type RoomAllocationStatus } from "@ampm/core";
 
+import { newId } from "../../../db/new-id.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { isoDay } from "../../../db/stored-times.js";
 import type { Prisma, TravelDirection } from "../../../generated/prisma/client.js";
@@ -154,7 +155,7 @@ export class RoomingRepository {
     tx: Tx,
   ): Promise<string[]> {
     const by = { allocatedBy: actorId, createdBy: actorId };
-    const data = rooms.map((room) => ({ id: uuidv7(), projectId, ...room, ...by }));
+    const data = rooms.map((room) => ({ id: newId(), projectId, ...room, ...by }));
     await tx.roomAllocation.createMany({ data });
     return data.map(({ id }) => id);
   }
@@ -190,7 +191,7 @@ export class RoomingRepository {
     const last = { isPrimaryOccupant: false, updatedBy: actorId };
     await tx.roomAllocationOccupant.updateMany({ where: here, data: last });
     await tx.roomAllocationOccupant.createMany({
-      data: guestIds.map((guestId) => ({ id: uuidv7(), ...here, guestId, createdBy: actorId })),
+      data: guestIds.map((guestId) => ({ id: newId(), ...here, guestId, createdBy: actorId })),
       skipDuplicates: true,
     });
     const [guestId] = guestIds;

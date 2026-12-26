@@ -68,6 +68,18 @@ export interface RequestOptions<T> {
    *   api.request(path, { method: "PUT", body, schema, accessToken, keepalive: true })
    */
   readonly keepalive?: boolean | undefined;
+  /**
+   * Give up after this many milliseconds, as if there were no signal: for a request that has something to fall back on
+   * (what a phone keeps, or its own list of changes to send, D-412). Without it a request waits as long as the phone lets it.
+   *
+   *   api.request(path, { schema, patienceMs: 6_000 })
+   */
+  readonly patienceMs?: number | undefined;
+  /**
+   * Only an answer AMPM gives now, never one the app keeps for when there is no signal (`withKeptAnswers`): for what
+   * refreshes the kept ones.
+   */
+  readonly isFresh?: boolean | undefined;
 }
 
 export interface UploadOptions<T> {
@@ -180,6 +192,21 @@ function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodTy
   return schema.parse(envelope.data);
 }
 
+/** Ends a request that takes longer than its caller can wait, or that its caller ends. */
+function startWait(patienceMs: number | undefined, callers: AbortSignal | null | undefined) {
+  if (patienceMs === undefined) return null;
+  const controller = new AbortController();
+  const end = (): void => controller.abort();
+  const timer = setTimeout(end, patienceMs);
+  callers?.addEventListener("abort", end, { once: true });
+  if (callers?.aborted) end();
+  const stop = (): void => {
+    clearTimeout(timer);
+    callers?.removeEventListener("abort", end);
+  };
+  return { signal: controller.signal, stop };
+}
+
 /** An upload XMLHttpRequest sends, reporting its progress. */
 interface ProgressUpload {
   readonly url: string;
@@ -249,13 +276,23 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
 
   /** Fetch, unwrap the envelope, map a failure to AppError, and validate the data against the schema. */
-  async function run<T>(path: string, init: RequestInit, schema: ZodType<T>): Promise<T> {
+  async function run<T>(
+    path: string,
+    { patienceMs, ...init }: RequestInit & { readonly patienceMs?: number | undefined },
+    schema: ZodType<T>,
+  ): Promise<T> {
+    const wait = startWait(patienceMs, init.signal);
     let response: Response;
     try {
-      response = await doFetch(`${base}${path}`, init);
+      response = await doFetch(`${base}${path}`, {
+        ...init,
+        ...(wait ? { signal: wait.signal } : {}),
+      });
     } catch {
       if (!init.signal?.aborted) options.onAnswered?.(false);
       throw errors.network();
+    } finally {
+      wait?.stop();
     }
     options.onAnswered?.(true);
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
@@ -288,6 +325,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       anonymous = false,
       accessToken,
       keepalive,
+      patienceMs,
     }: RequestOptions<T>,
   ): Promise<T> {
     const headers = await authHeaders(
@@ -303,6 +341,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         ...(signal ? { signal } : {}),
         ...(keepalive ? { keepalive: true } : {}),
+        patienceMs,
       },
       schema,
     );

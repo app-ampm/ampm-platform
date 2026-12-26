@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { uuidv7, type TravelDirection } from "@ampm/core";
+import { type TravelDirection } from "@ampm/core";
 
+import { newId } from "../../db/new-id.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Answers } from "../guests/guest-rows.js";
@@ -127,7 +128,7 @@ export class TravelRepository {
     actorId: string | null,
     tx: Tx,
   ): Promise<string> {
-    const id = uuidv7();
+    const id = newId();
     const of = { id, projectId, familyGroupId: householdId, direction };
     await tx.travelSegment.create({ data: { ...of, ...journey, createdBy: actorId } });
     return id;
@@ -166,7 +167,7 @@ export class TravelRepository {
     const theirs = { ...here, guestId: { in: [...guestIds] } };
     await tx.travelSegmentGuest.deleteMany({ where: { ...here, NOT: theirs } });
     await tx.travelSegmentGuest.createMany({
-      data: guestIds.map((guestId) => ({ id: uuidv7(), ...here, guestId, createdBy: actorId })),
+      data: guestIds.map((guestId) => ({ id: newId(), ...here, guestId, createdBy: actorId })),
       skipDuplicates: true,
     });
   }

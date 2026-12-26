@@ -123,6 +123,8 @@ The team app keeps a local SQLite store (`expo-sqlite`, or a sync library such a
 
 Settled in sprint 2 (D-026, 27 October 2026, `docs/engineering/offline-spike.md`): **plain `expo-sqlite` with our own change queue**, syncing over HTTPS to the API — no sync library and no sync service. It is the only candidate that runs in Expo Go, and offline.md's prescriptive rules (idempotency on the client id plus base version, replay order, server wins on status, a conflict log) map directly onto our own queue, so WatermelonDB's and PowerSync's sync engines buy nothing while costing a development build — and, for PowerSync, a self-hosted service container (plus Postgres logical replication and a bucket store) under R13/G2's single-VPS hosting, on an FSL-1.1 non-OSI licence. Encryption at rest comes from SQLCipher (`useSQLCipher`) once the team app moves to a development build. The thin proof of concept took a stand-in "field note" mutation end to end and verified in the iPhone 17 Pro simulator that a change made with the API unreachable is shown as pending and reaches the API exactly once on reconnection.
 
+Built in phase 4 (D-412): the store is `apps/mobile/src/lib/day-store/`, one file encrypted with SQLCipher under a key the phone makes and never gives away. It keeps what AMPM answered at the addresses in `packages/api-client/src/kept-paths.ts`, for the weddings `GET /day-phone/weddings` names, and `withKeptAnswers` lets every read in the app fall back on it. A page needs nothing of its own to be readable without a signal: add its address to that list, or don't.
+
 ### 2.7 Bootstrap plan (the first sprint, with Claude Code)
 
 Run in phases; after each, `pnpm check` is green and the result is summarised before the next.

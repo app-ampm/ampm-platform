@@ -53,7 +53,7 @@ export function OpenIncident(props: OpenIncidentProps) {
           <IncidentActions {...props} />
         </Stack>
       </Card>
-      <Panel title="So far" tone="night" className="lg:w-90" testID="incident-so-far">
+      <Panel title="So far" tone="night" className="lg:w-2/5" testID="incident-so-far">
         <FactList items={lineFacts(incident, now)} />
       </Panel>
     </View>

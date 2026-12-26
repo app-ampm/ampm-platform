@@ -11,6 +11,8 @@ import { isAppError } from "@ampm/core";
 
 import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
+import { withKeptAnswers, type KeptAnswers } from "./kept-answers";
+import { createKeptRefresh } from "./kept-refresh";
 import { isUnanswered } from "./unanswered";
 
 const ApiContext = createContext<ApiClient | null>(null);
@@ -30,7 +32,14 @@ export interface QueryClientOptions {
    * Retry-After down itself (the hotel form) sets false, so no retry spends the window before it ends.
    */
   readonly retryRateLimited?: boolean;
+  /**
+   * An app that keeps answers for when there is no signal (D-412) holds what was read for as long as it runs, so that a
+   * whole list seen this morning isn't replaced by the part of it that is kept.
+   */
+  readonly holdsAnswers?: boolean;
 }
+
+const A_DAY_MS = 24 * 60 * 60_000;
 
 const NEVER_RETRIED = ["unauthenticated", "forbidden", "not_found", "validation_failed"];
 
@@ -70,6 +79,7 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
     defaultOptions: {
       queries: {
         staleTime: 30_000,
+        ...(options.holdsAnswers ? { gcTime: A_DAY_MS } : {}),
         networkMode: "always",
         // TanStack leaves this off under "always".
         refetchOnReconnect: true,
@@ -83,6 +93,8 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
 export interface ApiProviderProps extends Omit<ApiClientOptions, "onAnswered"> {
   readonly children: ReactNode;
   readonly queryClient?: QueryClient | undefined;
+  /** What a phone keeps for when there is no signal (D-412); a browser keeps nothing. */
+  readonly kept?: KeptAnswers | null | undefined;
 }
 
 /** The connection watch of one app: it asks the API's health check, which is open to everyone. */
@@ -96,15 +108,24 @@ function useConnectionWatch(baseUrl: string, fetchImpl: typeof fetch | undefined
   return watch;
 }
 
-export function ApiProvider({ children, queryClient, ...options }: ApiProviderProps) {
+export function ApiProvider({ children, queryClient, kept, ...options }: ApiProviderProps) {
   const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds } = options;
-  const { heard: onAnswered } = useConnectionWatch(baseUrl, fetchImpl);
-  const client = useMemo(
-    () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, onAnswered }),
-    [baseUrl, getAccessToken, fetchImpl, deviceIds, onAnswered],
+  const { heard } = useConnectionWatch(baseUrl, fetchImpl);
+  const queries = useMemo(
+    () => queryClient ?? createQueryClient({ holdsAnswers: Boolean(kept) }),
+    [queryClient, kept],
   );
+  const client = useMemo(() => {
+    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds };
+    if (!kept) return createApiClient({ ...asked, onAnswered: heard });
+    const { onOld, onReached } = createKeptRefresh(() => void queries.invalidateQueries());
+    const onAnswered = (isAnswered: boolean): void => {
+      heard(isAnswered);
+      if (isAnswered) onReached();
+    };
+    return withKeptAnswers(createApiClient({ ...asked, onAnswered }), kept, { onOld });
+  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, kept, queries]);
   const connection = useMemo(() => ({ baseUrl, getAccessToken }), [baseUrl, getAccessToken]);
-  const queries = useMemo(() => queryClient ?? createQueryClient(), [queryClient]);
   return (
     <ApiContext.Provider value={client}>
       <ConnectionContext.Provider value={connection}>

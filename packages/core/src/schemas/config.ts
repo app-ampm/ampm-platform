@@ -4,6 +4,7 @@ import { approvalsPolicy } from "./approvals.js";
 import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
+import { dayPhonePolicy } from "./day-phone.js";
 import { familyBudgetPolicy } from "./family-budget-view.js";
 import { guestRemindersPolicy } from "./guest-reminders.js";
 import { guestTiers } from "./guest-settings.js";
@@ -287,6 +288,7 @@ export const CONFIG_REGISTRY = {
   "rooms.release": entry(roomReleasePolicy, roomReleasePolicy.parse({})),
   "wedding_day.roster": entry(rosterPolicy, rosterPolicy.parse({})),
   "wedding_day.incidents": entry(incidentPolicy, incidentPolicy.parse({})),
+  "wedding_day.phone": entry(dayPhonePolicy, dayPhonePolicy.parse({})),
   // D-395: how long guests, their identity documents and enquiries are kept before a Super Admin is asked to let them go.
   "retention.periods": entry(retentionPolicy, retentionPolicy.parse({})),
   // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.

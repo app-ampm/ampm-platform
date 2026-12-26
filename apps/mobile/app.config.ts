@@ -72,8 +72,9 @@ function withoutUnusedPermissions(config: ExpoConfig): ExpoConfig {
 
 /**
  * TestFlight asks about encryption on every build that does not answer in its Info.plist. The app uses
- * only the phone's own: HTTPS and the Keychain. The store app stays unanswered until the encrypted
- * offline store (D-026) is settled, because that changes the answer.
+ * only the phone's own: HTTPS, the Keychain, and Apple's CommonCrypto under the encrypted file of the
+ * wedding day (SQLCipher, D-412). The store app stays unanswered: with that file the answer is AMPM's to
+ * give, in App Store Connect, before its first upload.
  */
 function withStandardEncryption(config: ExpoConfig): ExpoConfig {
   const infoPlist = { ...config.ios?.infoPlist, ITSAppUsesNonExemptEncryption: false };

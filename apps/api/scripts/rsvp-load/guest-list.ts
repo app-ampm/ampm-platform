@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { uuidv7 } from "@ampm/core";
+import { newId } from "../../src/db/new-id.js";
 import type { Client } from "pg";
 import { z } from "zod";
 
@@ -64,9 +64,9 @@ interface Of {
 function homesOf(of: Of, count: number, functionIds: readonly string[]) {
   const homes = Array.from({ length: count }, (_, at) => {
     const last = nameOf(at);
-    const home = { ...of, id: uuidv7(), name: `${last} family`, side: "both", source: "import" };
+    const home = { ...of, id: newId(), name: `${last} family`, side: "both", source: "import" };
     const guests = Array.from({ length: SIZES[at % SIZES.length] ?? 1 }, (_unused, place) => ({
-      ...{ ...of, id: uuidv7(), family_group_id: home.id, source: "import", status: "confirmed" },
+      ...{ ...of, id: newId(), family_group_id: home.id, source: "import", status: "confirmed" },
       ...{ first_name: nameOf(place), last_name: last, age_band: "adult" },
       phone: place === 0 ? `+9190010${String(at).padStart(5, "0")}` : null,
       is_group_primary: place === 0,
@@ -76,7 +76,7 @@ function homesOf(of: Of, count: number, functionIds: readonly string[]) {
   const asked = homes.flatMap(({ guests }) =>
     guests.flatMap(({ id }) =>
       functionIds.map((functionId) => ({
-        ...{ ...of, id: uuidv7(), guest_id: id, function_id: functionId },
+        ...{ ...of, id: newId(), guest_id: id, function_id: functionId },
         ...{ is_invited: true, status: "no_response" },
       })),
     ),

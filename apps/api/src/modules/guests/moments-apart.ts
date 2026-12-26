@@ -1,4 +1,4 @@
-import { uuidv7 } from "@ampm/core";
+import { newId } from "../../db/new-id.js";
 
 /** What puts somebody in their place on a list. */
 export interface Moment {
@@ -17,7 +17,7 @@ export interface Moment {
 export function momentsApart(from: number = Date.now()): () => Moment {
   let at = from;
   return () => {
-    const moment = { id: uuidv7(at), createdAt: new Date(at) };
+    const moment = { id: newId(at), createdAt: new Date(at) };
     at += 1;
     return moment;
   };

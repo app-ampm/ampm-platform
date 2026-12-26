@@ -132,7 +132,7 @@ export const Audited = (options: AuditedOptions) =>
 export const SelfAudited = () => SetMetadata(AUDITED, { kind: "self" } satisfies AuditMarker);
 
 /**
- * Marks a mutating handler that is deliberately not audited, with a reason — a dev spike, or system
+ * Marks a mutating handler that is deliberately not audited, with a reason — system
  * housekeeping that is not a §9 internal-user action. The reason keeps the exemption a reviewed choice.
  */
 export const AuditExempt = (reason: string) =>

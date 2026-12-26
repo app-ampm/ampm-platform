@@ -71,4 +71,28 @@ export const DAY_RULES: readonly RuleWords[] = [
     note: "Every Super Admin is told. Low and medium ones stay with the wedding’s team",
     show: count("minute", "minutes"),
   },
+  {
+    group: "day",
+    setting: "wedding_day.phone",
+    path: "daysBefore",
+    name: "Phones keep a wedding for when there is no signal",
+    note: "For its own team, and only what their role reads",
+    show: daysBefore,
+  },
+  {
+    group: "day",
+    setting: "wedding_day.phone",
+    path: "daysAfter",
+    name: "It goes from the phones after",
+    note: "Counted from the wedding’s last day",
+    show: count("day", "days"),
+  },
+  {
+    group: "day",
+    setting: "wedding_day.phone",
+    path: "closesAfterHours",
+    name: "A phone that hears nothing from AMPM closes after",
+    note: "What it keeps can’t be read until it does",
+    show: count("hour", "hours"),
+  },
 ];

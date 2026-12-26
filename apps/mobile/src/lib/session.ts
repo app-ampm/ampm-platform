@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { DAY_KEEPER } from "./day-store/keeper";
 import { env } from "./env";
 import { readStoredToken, storeToken, type TokenPersistence } from "./token-store";
 
@@ -55,7 +56,7 @@ const TOKEN_KEY = provider === "ampm" ? "ampm.accessToken" : "ampm.devToken";
  * Store the access token a sign-in was granted, or clear it (`null`) on sign-out or when the API refuses
  * it. `persistence` says how long the device keeps it: `device` (the default: staff, activation, and a
  * client who ticked "Remember this device") across restarts; `session` only until the browser or the
- * app closes (D-231).
+ * app closes (D-231). Whoever signs in or out, what the phone kept for the one before goes (D-412).
  *
  *   setAccessToken(grant.accessToken, rememberDevice ? "device" : "session");
  */
@@ -64,6 +65,7 @@ export function setAccessToken(
   persistence: TokenPersistence = "device",
 ): void {
   localToken = token;
+  void DAY_KEEPER?.forget();
   storeToken(TOKEN_KEY, token, persistence);
   emit();
 }

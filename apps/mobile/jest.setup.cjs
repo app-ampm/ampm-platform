@@ -13,6 +13,10 @@ jest.mock("expo-secure-store", () => ({
   deleteItemAsync: jest.fn(async () => undefined),
 }));
 
+// What a phone keeps for when there is no signal (D-412): nothing, as in a browser. The store has its own tests, on the
+// SQLite Node has (lib/day-store).
+jest.mock("@/lib/day-store/keeper", () => ({ DAY_KEEPER: null }));
+
 // Push notifications: allowed, with a token, and nothing tapped. A test of the phone module itself
 // (lib/push) changes these answers; screens mock "@/lib/push/push-phone" instead.
 jest.mock("expo-notifications", () => ({

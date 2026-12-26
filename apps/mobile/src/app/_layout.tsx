@@ -9,12 +9,14 @@ import { ApiProvider } from "@ampm/api-client";
 import { ThemeProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
+import { DayKeeperHost } from "@/features/day-phone/day-keeper-host";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
 import { useAppFonts } from "@/lib/app-fonts";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
+import { DAY_KEEPER } from "@/lib/day-store/keeper";
 import { DEVICE_IDS } from "@/lib/device-id";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { useStartPictureGoes } from "@/lib/start-picture";
@@ -40,6 +42,7 @@ function Pages() {
         <DemoAccountFrame>
           <AppStack />
           <PushHost />
+          <DayKeeperHost />
         </DemoAccountFrame>
       </LegalConsentGate>
     </PageInFront>
@@ -69,6 +72,7 @@ export default function RootLayout() {
       baseUrl={env.EXPO_PUBLIC_API_URL}
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
+      kept={DAY_KEEPER}
     >
       {/* White for the phone's clock over the midnight canvas; the team's light pages say otherwise (AppStack). */}
       <ThemeProvider initialPreference="dark">

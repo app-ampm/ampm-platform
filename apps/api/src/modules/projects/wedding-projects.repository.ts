@@ -17,7 +17,7 @@ import { weddingsInScope } from "./weddings-in-scope.js";
 const NAMED = { select: { id: true, name: true } } as const;
 
 /** What a list row shows. The names come through the wedding's own relations (D-063), id and name only. */
-const SUMMARY_SELECT = {
+export const WEDDING_SUMMARY_SELECT = {
   id: true,
   code: true,
   name: true,
@@ -32,7 +32,7 @@ const SUMMARY_SELECT = {
 } as const satisfies Prisma.WeddingProjectSelect;
 
 const WEDDING_SELECT = {
-  ...SUMMARY_SELECT,
+  ...WEDDING_SUMMARY_SELECT,
   accountId: true,
   destinationId: true,
   primaryHotelId: true,
@@ -69,7 +69,9 @@ const CLIENT_SELECT = {
   archivedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;
 
-export type WeddingSummaryRow = Prisma.WeddingProjectGetPayload<{ select: typeof SUMMARY_SELECT }>;
+export type WeddingSummaryRow = Prisma.WeddingProjectGetPayload<{
+  select: typeof WEDDING_SUMMARY_SELECT;
+}>;
 export type WeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof WEDDING_SELECT }>;
 
 export type ClientWeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof CLIENT_SELECT }>;
@@ -152,7 +154,7 @@ export class WeddingProjectsRepository {
       orderBy: [{ dateFrom: order }, { id: order }],
       take: query.limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: SUMMARY_SELECT,
+      select: WEDDING_SUMMARY_SELECT,
     });
     const hasMore = found.length > query.limit;
     const rows = hasMore ? found.slice(0, query.limit) : found;

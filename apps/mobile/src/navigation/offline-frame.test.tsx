@@ -122,12 +122,4 @@ describe("OfflineFrame", () => {
     });
     expect(screen.queryByTestId("offline-strip")).toBeNull();
   }, 10_000);
-
-  it("leaves the field notes to their own banner, which counts what the phone keeps", async () => {
-    mockPathname = "/field-notes";
-    await open(answering);
-    await screen.findByTestId("note");
-    await setOnline(false);
-    expect(screen.queryByTestId("offline-strip")).toBeNull();
-  });
 });

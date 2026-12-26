@@ -10,9 +10,6 @@ import { cn, OfflineBanner, type Ground } from "@ampm/ui";
 import { useGroundAt } from "./page-ground";
 import { TopStripFrame } from "./top-strip-frame";
 
-/** Keeps its notes on the phone and has a banner of its own, which says how many wait to be sent. */
-const OWN_BANNER = "/field-notes";
-
 /**
  * One line, what is safe in it: a pill in the gutter on a phone, a thin bar across a wider window. Over the team's
  * light pages, whose menu is paper too, a pill at every width with night all round it.
@@ -50,9 +47,8 @@ export function OfflineFrame({ children }: { readonly children: ReactNode }) {
   const isOnline = useIsOnline();
   const path = usePathname();
   const groundAt = useGroundAt();
-  const isShown = !isOnline && path !== OWN_BANNER;
   return (
-    <TopStripFrame strip={isShown ? <OfflineStrip ground={groundAt(path)} /> : null}>
+    <TopStripFrame strip={!isOnline ? <OfflineStrip ground={groundAt(path)} /> : null}>
       {children}
     </TopStripFrame>
   );

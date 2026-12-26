@@ -70,7 +70,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Q3 Zoom call before purchase | `lead_activities.activity_type` gains `call_request` |
 | Q12 no website editing | Module P (`cms_pages`, `cms_showcase_items`) is retained as dormant and not built |
 | Q16 no GST invoices from the platform | `invoices` holds the number, days, total and PDF of an invoice made elsewhere; no GST columns and no `invoice_lines` (D-325) |
-| Q1 native apps with offline use | No table changes; an offline change queue is a client-side store, mirrored by `audit_events` on sync (architecture §0a) |
+| Q1 native apps with offline use | No table for reading: the phone keeps what AMPM answered, in an encrypted file of its own (D-412). An offline change queue is a client-side store, mirrored by `audit_events` on sync (architecture §0a) |
 
 ## 1. Conventions
 
