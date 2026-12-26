@@ -92,7 +92,7 @@ export interface RoomingScreenProps {
 export function RoomingScreen({ weddingId, tabBar }: RoomingScreenProps) {
   const { canOpen } = useRoomingPermissions(undefined);
   const weddings = useGuestWeddings({ enabled: canOpen });
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const wedding = weddings.items.find(({ id }) => id === projectId);
   const page = useRoomingPage(projectId, wedding);
   const { id, rooming, counts, rights, open, setOpen } = page;
@@ -112,7 +112,7 @@ export function RoomingScreen({ weddingId, tabBar }: RoomingScreenProps) {
     >
       <GuestPartGate
         query={rooming}
-        {...{ projectId, canOpen }}
+        {...{ projectId, canOpen, unread }}
         notTheirs={NOT_THEIRS}
         shows="The rooms show here"
         signIn="Sign in to view the rooms"

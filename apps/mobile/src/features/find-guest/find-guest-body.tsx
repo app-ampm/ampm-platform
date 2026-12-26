@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useCheckIns, useGuests, useMe } from "@ampm/api-client";
+import { useCheckIns, useGuests } from "@ampm/api-client";
 import type { FunctionCheckIns, WeddingProjectSummary } from "@ampm/core";
 import {
   EmptyState,
@@ -15,7 +15,7 @@ import { SearchField } from "@/components/search-field";
 import { functionAtDoor, WHILE_THEY_COME_MS } from "@/features/check-ins/check-ins.format";
 import { DoorCard } from "@/features/check-ins/door-card";
 import { useCheckInPermissions } from "@/features/check-ins/use-check-in-permissions";
-import { GUESTS_OFF, NOT_THEIR_GUESTS } from "@/features/guests/guests.format";
+import { GuestsGate, type GuestsUnread } from "@/features/guests/guests-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useMinute } from "@/features/inbox/use-minute";
 import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
@@ -121,23 +121,13 @@ function Search({ projectId, wedding }: Pick<FoundProps, "projectId" | "wedding"
   );
 }
 
-export interface FindGuestBodyProps {
+interface OpenProps {
   /** Null for somebody on no wedding, undefined until their weddings are read. */
   readonly projectId: string | null | undefined;
   readonly wedding: WeddingProjectSummary | undefined;
 }
 
-/**
- * The search and whom it found, or why there is nothing to search. Another wedding starts it anew.
- *
- *   <FindGuestBody projectId={projectId} wedding={wedding} />
- */
-export function FindGuestBody({ projectId, wedding }: FindGuestBodyProps) {
-  const { isOff, canOpen } = useGuestPermissions();
-  const isMeKnown = useMe().data !== undefined;
-  if (isMeKnown && !canOpen) {
-    return <EmptyState {...(isOff ? GUESTS_OFF : NOT_THEIR_GUESTS)} testID="guests-off" />;
-  }
+function OpenBody({ projectId, wedding }: OpenProps) {
   if (projectId === null) {
     return (
       <EmptyState
@@ -152,4 +142,23 @@ export function FindGuestBody({ projectId, wedding }: FindGuestBodyProps) {
     return <Skeleton className="h-12 w-full rounded-full" testID="find-guest-loading" />;
   }
   return <Search key={projectId} {...{ projectId, wedding }} />;
+}
+
+export interface FindGuestBodyProps extends OpenProps {
+  /** Why their weddings could not be read. */
+  readonly unread: GuestsUnread | null;
+}
+
+/**
+ * The search and whom it found, or why there is nothing to search. Another wedding starts it anew.
+ *
+ *   <FindGuestBody {...{ projectId, unread, wedding }} />
+ */
+export function FindGuestBody({ unread, ...open }: FindGuestBodyProps) {
+  const { canOpen } = useGuestPermissions();
+  return (
+    <GuestsGate {...{ canOpen, unread }} signIn="Sign in to find a guest">
+      <OpenBody {...open} />
+    </GuestsGate>
+  );
 }

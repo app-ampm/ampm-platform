@@ -4,9 +4,9 @@ import type { GuestWeddings } from "./use-guest-weddings";
 
 /**
  * Whose wedding is shown: the one somebody chose, or the one the address names; else the soonest, once the weddings are
- * read. Null is all of them, undefined not known yet.
+ * read. Null is all of them, undefined not known: not yet, or `unread` says why.
  *
- *   const { projectId, choose } = useShownWedding(weddings, opensAt);
+ *   const { projectId, choose, unread } = useShownWedding(weddings, opensAt);
  */
 export function useShownWedding(weddings: GuestWeddings, opensAt: string | undefined) {
   const [chosen, setChosen] = useState<string | null | undefined>(opensAt);
@@ -16,6 +16,8 @@ export function useShownWedding(weddings: GuestWeddings, opensAt: string | undef
     setAddress(opensAt);
     if (opensAt) setChosen(opensAt);
   }
-  const soonest = weddings.isPending ? undefined : (weddings.items[0]?.id ?? null);
-  return { projectId: chosen === undefined ? soonest : chosen, choose: setChosen };
+  const soonest =
+    weddings.isPending || weddings.unread ? undefined : (weddings.items[0]?.id ?? null);
+  const projectId = chosen === undefined ? soonest : chosen;
+  return { projectId, choose: setChosen, unread: projectId === undefined ? weddings.unread : null };
 }

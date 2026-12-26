@@ -42,7 +42,7 @@ export interface DeparturesScreenProps {
 export function DeparturesScreen({ weddingId, tabBar }: DeparturesScreenProps) {
   const { canOpen } = useDeparturePermissions(undefined);
   const weddings = useGuestWeddings({ enabled: canOpen });
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const page = useDeparturesPage(
     projectId,
     weddings.items.find(({ id }) => id === projectId),
@@ -63,7 +63,7 @@ export function DeparturesScreen({ weddingId, tabBar }: DeparturesScreenProps) {
     >
       <GuestPartGate
         query={departures}
-        {...{ projectId, canOpen }}
+        {...{ projectId, canOpen, unread }}
         notTheirs={NOT_THEIRS}
         shows="The guests show here on the day they go home"
         signIn="Sign in to view the departures"

@@ -75,7 +75,7 @@ export interface HeadcountScreenProps {
 export function HeadcountScreen({ weddingId, tabBar }: HeadcountScreenProps) {
   const { replies } = useGuestPermissions();
   const weddings = useGuestWeddings();
-  const { projectId, choose } = useShownWedding(weddings, weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, weddingId);
   const headcount = useGuestHeadcount(projectId ?? "", {
     enabled: Boolean(projectId) && replies.canRead,
   });
@@ -94,7 +94,7 @@ export function HeadcountScreen({ weddingId, tabBar }: HeadcountScreenProps) {
     >
       <GuestPartGate
         query={headcount}
-        projectId={projectId}
+        {...{ projectId, unread }}
         canOpen={replies.canRead}
         notTheirs={NOT_THEIR_GUESTS}
         shows="The headcount shows here"

@@ -31,6 +31,7 @@ import { hasQuestions } from "./guest-import-form";
 import { ImportLookPanel } from "./guest-import-look-panel";
 import { addWords, fileWords, IMPORT_STEPS, stepNumber } from "./guest-import.format";
 import { GuestWeddingPick } from "./guest-wedding-pick";
+import { GuestsUnreadState } from "./guests-gate";
 import { GUESTS_OFF, guestsHref } from "./guests.format";
 import {
   isOpen,
@@ -43,6 +44,7 @@ import { useGuestWeddings, type GuestWeddings } from "./use-guest-weddings";
 
 const TITLE = "Import guests";
 const BACK = "Back to the guests";
+const SIGN_IN = "Sign in to import guests";
 
 const NOT_FOR_THIS_ROLE = {
   icon: "lock",
@@ -231,6 +233,8 @@ function ImportForWedding({ weddingId }: GuestImportScreenProps) {
     <Screen width="wide" header={<ScreenHeader title={TITLE} onBack={back} backLabel={BACK} />}>
       {weddings.isPending ? (
         <Skeleton className="h-64 w-full rounded-3xl" testID="guest-import-loading" />
+      ) : weddings.unread ? (
+        <GuestsUnreadState unread={weddings.unread} signIn={SIGN_IN} />
       ) : (
         <EmptyState {...NO_WEDDINGS} testID="guest-import-no-wedding" />
       )}
@@ -257,7 +261,7 @@ export function GuestImportScreen({ weddingId }: GuestImportScreenProps) {
   return (
     <FormGate
       title={TITLE}
-      signInTitle="Sign in to import guests"
+      signInTitle={SIGN_IN}
       home="/guests"
       closed={isMeKnown && !canCreate ? closed : undefined}
     >

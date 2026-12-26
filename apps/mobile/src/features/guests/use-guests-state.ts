@@ -58,7 +58,7 @@ export interface GuestsOpenAt extends GuestsNarrowed {
  * order, and the guests picked. Held above every width, so a window crossing 768 keeps it.
  */
 export function useGuestsState(weddings: GuestWeddings, opensAt: GuestsOpenAt) {
-  const { projectId, choose } = useShownWedding(weddings, opensAt.weddingId);
+  const { projectId, choose, unread } = useShownWedding(weddings, opensAt.weddingId);
   const [search, setSearch] = useState("");
   const [side, setSide] = useState<GuestSide | null>(null);
   const filtering = useFilters(opensAt);
@@ -66,6 +66,7 @@ export function useGuestsState(weddings: GuestWeddings, opensAt: GuestsOpenAt) {
   const picking = usePicking();
   return {
     projectId,
+    unread,
     /** Another wedding has other functions and other guests: what was chosen of these is let go. */
     setWedding: (next: string | null): void => {
       choose(next);

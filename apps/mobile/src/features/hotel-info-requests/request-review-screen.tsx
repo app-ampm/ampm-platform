@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useHotelInfoRequest, useHotelInfoRequestSubmission } from "@ampm/api-client";
+import { useHotelInfoRequest, useHotelInfoRequestSubmission, useMe } from "@ampm/api-client";
 import type {
   HotelInfoRequestDetail,
   HotelInfoRequestFullView,
@@ -19,6 +19,7 @@ import {
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { infoRequestHotelName, requestPlace } from "./info-requests.format";
@@ -33,6 +34,24 @@ import { ReviewFiles } from "./review-files";
 import { canRemoveContributor, hasSubmission } from "./review-moves";
 import { ReviewSubmission } from "./review-submission";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
+
+interface UnreadProps {
+  /** Who is asking, the form or its answers: whichever could not be read. */
+  readonly unread: { readonly error: unknown; readonly refetch: () => unknown };
+}
+
+/** Said in place of what could not be read: sign in again when the session is over, else try once more. */
+function Unread({ unread }: UnreadProps) {
+  const goToSignIn = useGoToSignIn();
+  return (
+    <QueryErrorState
+      error={unread.error}
+      onRetry={() => void unread.refetch()}
+      onSignIn={goToSignIn}
+      signIn={{ title: "Sign in to read this form" }}
+    />
+  );
+}
 
 /** What a reader without the submission sees: the form's facts, and why there is no more. */
 function SummaryOnly({ request }: { readonly request: HotelInfoRequestDetail }) {
@@ -106,9 +125,7 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
   if (submission.isPending) {
     return <Skeleton className="h-64 w-full rounded-2xl" testID="review-submission-loading" />;
   }
-  if (submission.isError) {
-    return <QueryErrorState error={submission.error} onRetry={submission.refetch} />;
-  }
+  if (submission.isError) return <Unread unread={submission} />;
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start" testID="review-split">
       <ReviewMain key="main" request={request} submission={submission.data} />
@@ -123,13 +140,18 @@ interface BodyProps {
   readonly canUpdate: boolean;
 }
 
-/** The body: no access, loading, a failed load (offline included), then the form with its review. */
+/** The body: signed out, no access, loading, a failed load (offline included), then the form with its review. */
 function ReviewScreenBody({ detail, canRead, canUpdate }: BodyProps) {
-  if (!canRead) return <EmptyState icon="lock" title="Your role can’t open this form" />;
+  const me = useMe();
+  // What a role may do is known once `/me` answers: until then nobody is refused, and a failed one is no refusal.
+  if (me.isError && me.data === undefined) return <Unread unread={me} />;
+  if (me.data !== undefined && !canRead) {
+    return <EmptyState icon="lock" title="Your role can’t open this form" />;
+  }
   if (detail.isPending) {
     return <Skeleton className="h-64 w-full rounded-2xl" testID="review-loading" />;
   }
-  if (detail.isError) return <QueryErrorState error={detail.error} onRetry={detail.refetch} />;
+  if (detail.isError) return <Unread unread={detail} />;
   const request = detail.data;
   if (canUpdate && "events" in request) return <ReviewPanel request={request} />;
   return <SummaryOnly request={request} />;
