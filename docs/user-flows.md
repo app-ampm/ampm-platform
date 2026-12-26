@@ -537,7 +537,7 @@ flowchart TD
     subgraph day ["Wedding day (TW-76 console, TW-73 live view)"]
         d1("wedding_projects: live, functions: readiness live")
         d2["Cues started and ended with actual times"]
-        d3["Arrivals, transfers and check-ins from flow 8"]
+        d3["Arrivals, transfers and check-ins from flow 8; guests into each function (TW-50, D-422)"]
         d4{"Incident?"}
         d5["Report incident with severity (TW-75)"]
         d6("incidents: open then assigned")

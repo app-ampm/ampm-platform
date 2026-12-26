@@ -1300,6 +1300,16 @@ TABLES["guest_function_attendance"] = T(
     is_invited=F(automation="Only invited functions appear in the RSVP portal"),
     response_source=F(editor=SYS, required="System"),
 )
+TABLES["function_check_ins"] = T(
+    "Live", "RG (a); HL (a); PM (a); SA", "INTERNAL",
+    required=["project_id", "guest_id", "function_id", "came_at", "checked_in_by"], assumptions="A-7 (Q7), T-11",
+    note="unique on guest_id and function_id while not taken back; changes no reply (D-422)",
+    guest_id=F(validation="on this wedding's guest list"),
+    function_id=F(validation="goes ahead, and its own day has begun"),
+    came_at=F(editor=SYS, automation="When it was pressed, though a phone sent it later; pressed twice, the first stands"),
+    checked_in_by=F(editor=SYS),
+    deleted_at=F(automation="Set when it is taken back"),
+)
 TABLES["wedding_guest_settings"] = T(
     "Guest operations", "RG (a); PM (a); SA", "INTERNAL", required=["project_id"], assumptions="A-7 (Q7)",
     note="one for each wedding that has set anything",
@@ -1627,7 +1637,7 @@ TABLES["incident_photos"] = T(
 TABLES["phone_changes"] = T(
     "Live", "SYS, once a change sent by a phone is decided", "RESTRICTED-NOTES",
     required=["project_id", "user_id", "kind", "record_id", "happened_at", "outcome"], assumptions="T-11, AC-33.3", note="Written once; only whoever runs the wedding lets a clash go (D-413)",
-    kind=F(validation="one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark"),
+    kind=F(validation="one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in"),
     record_id=F(validation="a record of the wedding, of the table its kind names"),
     happened_at=F(automation="By the phone's clock, put right by the server's when it is sent"),
     outcome=F(validation="one of applied, clashed, refused"),

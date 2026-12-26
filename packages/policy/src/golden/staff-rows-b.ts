@@ -1,5 +1,5 @@
 /*
- * Golden table of §5.8 to §5.10 (docs/permission-matrix.md lines 234-273), written by hand from the
+ * Golden table of §5.8 to §5.10 (docs/permission-matrix.md lines 234-274), written by hand from the
  * document, line by line: every role's letters, scope and note (src/staff.golden.test.ts).
  */
 import { all, assigned, explicit, own, row, type GoldenRow } from "./staff";
@@ -186,17 +186,23 @@ export const STAFF_ROWS_5_8_TO_5_10: readonly GoldenRow[] = [
     RG: assigned("CRU"),
     HL: assigned("R"),
   }),
-  row(272, "5.10", "RSVP tokens (issue, revoke)", {
+  row(272, "5.10", "Function check-ins", {
+    SA: "CRU",
+    PM: assigned("CRU"),
+    RG: assigned("CRU"),
+    HL: assigned("CRU"),
+  }),
+  row(273, "5.10", "RSVP tokens (issue, revoke)", {
     SA: "CRU",
     PM: assigned("CRU"),
     RG: assigned("CRU"),
   }),
-  row(273, "5.10", "RSVP responses (submission log)", {
+  row(274, "5.10", "RSVP responses (submission log)", {
     SA: "R",
     PM: assigned("R"),
     RG: assigned("CR"),
   }),
-  row(274, "5.10", "Guest support requests", {
+  row(275, "5.10", "Guest support requests", {
     SA: "CRU",
     PM: assigned("RU"),
     RG: assigned("CRU"),

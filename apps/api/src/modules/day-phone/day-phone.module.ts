@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
+import { FunctionsModule } from "../functions/functions.module.js";
+import { GuestCheckInsModule } from "../guests/guest-check-ins.module.js";
 import { IncidentsModule } from "../incidents/incidents.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { ReadinessModule } from "../readiness/readiness.module.js";
@@ -25,12 +27,14 @@ import { RecordTitles } from "./record-titles.service.js";
     PolicyModule,
     ConfigModule,
     ProjectsModule,
+    FunctionsModule,
     ReadinessModule,
     RunOfShowModule,
     RosterModule,
     IncidentsModule,
     TasksModule,
     TravelModule,
+    GuestCheckInsModule,
   ],
   controllers: [DayPhoneController, PhoneClashesController],
   providers: [

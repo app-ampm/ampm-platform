@@ -13,6 +13,7 @@ import {
 import type { Href } from "expo-router";
 
 import { arrivalsHref } from "@/features/arrivals/arrivals.format";
+import { checkInHref } from "@/features/check-ins/check-ins.format";
 import { recordName, sinceWords, whatWasDone } from "@/features/day-phone/change-words";
 import { taskHref } from "@/features/tasks/tasks.format";
 import {
@@ -104,6 +105,8 @@ function hrefOf({ change }: PhoneClash): Href | null {
       return taskHref(change.recordId);
     case "arrival_mark":
       return arrivalsHref(projectId);
+    case "guests_in":
+      return checkInHref(projectId);
     default:
       return weddingIncidentsHref(projectId);
   }

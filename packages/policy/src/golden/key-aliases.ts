@@ -162,7 +162,7 @@ export const KEY_ALIAS_GOLDEN: readonly AliasGolden[] = [
     },
   },
   {
-    line: 281,
+    line: 282,
     section: "5.11",
     label: "Room blocks, internal rate",
     key: "rooms.room_blocks_client_fields.read_internal_cost",

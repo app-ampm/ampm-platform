@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { journeyArrivedRequest } from "./arrivals";
+import { checkingIn } from "./check-ins";
 import { isoDateTime, uuid } from "./common";
 import {
   incidentGiving,
@@ -60,6 +61,9 @@ export const arrivalMarked = addition("arrival_mark", journeyArrivedRequest)
   .extend({ recordId: uuid })
   .strict();
 
+/** Guests in at a function, or not after all: the record is the function (D-422). Nothing to have seen, as with an arrival. */
+export const guestsIn = addition("guests_in", checkingIn).extend({ recordId: uuid }).strict();
+
 export const phoneChange = z.discriminatedUnion("kind", [
   checkMarked,
   cueMoved,
@@ -71,11 +75,13 @@ export const phoneChange = z.discriminatedUnion("kind", [
   incidentGiven,
   taskMoved,
   arrivalMarked,
+  guestsIn,
 ]);
 export type PhoneChange = z.infer<typeof phoneChange>;
 export const phoneChangeKind = z.enum([
   ...["check_mark", "cue_move", "cues_shift", "incident_report", "incident_note"],
   ...["incident_move", "incident_give", "shift_move", "task_move", "arrival_mark"],
+  "guests_in",
 ] as const satisfies readonly PhoneChange["kind"][]);
 export type PhoneChangeKind = PhoneChange["kind"];
 /** One kind of change: `PhoneChangeOf<"cue_move">`. */

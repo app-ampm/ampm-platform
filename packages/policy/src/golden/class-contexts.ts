@@ -78,8 +78,8 @@ export const ROWS = {
   guests: "guests.family_groups_guests_standard", // 266
   sensitive: "guests.guest_sensitive_fields", // 267
   identity: "guests.identity_documents", // 269
-  support: "guests.guest_support_requests", // 273
-  vehicles: "rooms.vehicles_transfers_passengers", // 283
-  incidents: "tasks.incidents", // 301
+  support: "guests.guest_support_requests", // 274
+  vehicles: "rooms.vehicles_transfers_passengers", // 284
+  incidents: "tasks.incidents", // 302
   accounts: "crm.accounts", // §5.2 line 156
 } as const;

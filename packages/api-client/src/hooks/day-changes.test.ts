@@ -1,6 +1,7 @@
 import type { NewPhoneChange } from "@ampm/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useCheckGuestsIn } from "./use-check-ins";
 import {
   useGiveIncident,
   useMoveIncident,
@@ -152,6 +153,13 @@ describe("what a phone's list is given", () => {
       undefined,
       { journeyId: ONE, isHere: true },
       { kind: "arrival_mark", ...of, body: { isHere: true } },
+    ],
+    [
+      "guests at a function",
+      () => useCheckGuestsIn(WEDDING),
+      undefined,
+      { functionId: ONE, guestIds: [WEDDING], isIn: true },
+      { kind: "guests_in", ...of, body: { guestIds: [WEDDING], isIn: true } },
     ],
   ])("is %s", async (_name, useHook, shown, given, made) => {
     seen.shown = shown;

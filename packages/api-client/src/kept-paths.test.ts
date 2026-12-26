@@ -81,6 +81,9 @@ describe("what a phone asks for ahead", () => {
   it("is only what the person's role reads, and the guests' journeys only while guests are on", () => {
     expect(keptPartsFor(me("PM"))).not.toContain("/travel");
     expect(keptPartsFor(me("PM", [GUESTS_FEATURE]))).toContain("/travel");
+    const door = ["/check-ins", "/check-in-list"];
+    expect(keptPartsFor(me("PM", [GUESTS_FEATURE]))).toEqual(expect.arrayContaining(door));
+    expect(keptPartsFor(me("VC", [GUESTS_FEATURE]))).not.toContain("/check-ins");
     expect(keptPartsFor(me("FA"))).not.toContain("/readiness");
   });
 

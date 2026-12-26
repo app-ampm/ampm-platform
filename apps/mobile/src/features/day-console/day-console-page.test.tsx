@@ -27,6 +27,13 @@ import {
   weddingsApi,
   written,
 } from "../weddings/weddings.test-utils";
+import {
+  CHECK_INS,
+  checkInsFixture,
+  doorMe,
+  doorOf,
+  ROHAN_IN,
+} from "../check-ins/check-ins.test-utils";
 import { DayConsolePage } from "./day-console-page";
 
 const mockPush = jest.fn();
@@ -185,5 +192,25 @@ describe("the console while a function goes on (Team-Console)", () => {
     const arriving = within(await screen.findByTestId("console-arriving"));
     expect(arriving.getByTestId(`due-${soon.id}`)).toBeOnTheScreen();
     expect(arriving.queryByTestId(`due-${later.id}`)).toBeNull();
+  });
+});
+
+describe("who is in the room, on the console (D-422)", () => {
+  const inside = { [CHECK_INS]: () => ok(checkInsFixture(doorOf({ inside: [ROHAN_IN] }))) };
+
+  it("is counted on the function’s day, with the way to check guests in", async () => {
+    await open(doorMe("PM"), inside);
+    const door = within(await screen.findByTestId("door-card"));
+    expect(door.getByText("1 of 2 is in")).toBeOnTheScreen();
+    await fireEvent.press(door.getByTestId("console-check-in"));
+    expect(mockPush).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: "/weddings/[projectId]/check-in" }),
+    );
+  });
+
+  it("is not there while the guests are switched off", async () => {
+    await open(dayMe("PM"), inside);
+    expect(await screen.findByTestId("console-functions")).toBeOnTheScreen();
+    expect(screen.queryByTestId("door-card")).toBeNull();
   });
 });

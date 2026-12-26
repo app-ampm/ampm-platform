@@ -1,5 +1,6 @@
 import type { WeddingProjectStaffView } from "@ampm/core";
 
+import { useCheckInPermissions } from "@/features/check-ins/use-check-in-permissions";
 import { useIncidentPermissions } from "@/features/incidents/use-incident-permissions";
 import { useRosterPermissions } from "@/features/roster/use-roster-permissions";
 import { useRunOfShowPermissions } from "@/features/run-of-show/use-run-of-show-permissions";
@@ -50,6 +51,7 @@ export function useWeddingPages(wedding: WeddingProjectStaffView): readonly Wedd
     // Whoever has the run of show has the day's console, with the parts of it that are theirs.
     today: runOfShow.canOpen,
     "run-of-show": runOfShow.canOpen,
+    "check-in": useCheckInPermissions(wedding).canOpen,
     roster: useRosterPermissions(wedding).canOpen,
     incidents: useIncidentPermissions(wedding).canOpen,
     production: useProductionPermissions(wedding).canOpen,

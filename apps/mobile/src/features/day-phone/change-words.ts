@@ -16,6 +16,7 @@ const A_RECORD: Readonly<Record<PhoneChange["kind"], string>> = {
   incident_give: "An incident",
   task_move: "A task",
   arrival_mark: "An arrival",
+  guests_in: "Guests at a function",
 };
 
 /** What a change is of, where its own name isn't known: "A check". */
@@ -65,6 +66,11 @@ const shiftWords = (minutes: number): string => {
   return minutes > 0 ? `Moved ${by} later` : `Moved ${by} earlier`;
 };
 
+const doorWords = ({ guestIds: { length }, isIn }: PhoneChangeOf<"guests_in">["body"]): string => {
+  const who = length === 1 ? "One guest" : `${length} guests`;
+  return isIn ? `${who} checked in` : `${who} not in after all`;
+};
+
 /** What was done, as the page it was done on says it: "Marked done". */
 export function whatWasDone(change: PhoneChange): string {
   switch (change.kind) {
@@ -88,6 +94,8 @@ export function whatWasDone(change: PhoneChange): string {
       return TASK[change.body.status];
     case "arrival_mark":
       return change.body.isHere ? "Marked as here" : "Marked as not here yet";
+    case "guests_in":
+      return doorWords(change.body);
   }
 }
 

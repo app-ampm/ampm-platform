@@ -120,6 +120,8 @@ erDiagram
     family_groups ||--o{ guests : includes
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
+    guests ||--o{ function_check_ins : comes_in
+    functions ||--o{ function_check_ins : lets_in
     wedding_projects ||--o{ room_blocks : holds
     wedding_projects ||--o{ room_allocations : houses
     family_groups ||--o{ travel_segments : travels
@@ -1928,6 +1930,8 @@ erDiagram
     family_groups ||--o{ rsvp_responses : responds
     guests ||--o{ guest_function_attendance : attends
     functions ||--o{ guest_function_attendance : expects
+    guests ||--o{ function_check_ins : comes_in
+    functions ||--o{ function_check_ins : lets_in
     guests ||--o{ identity_documents : verified_by
 
     invitations {
@@ -2037,6 +2041,16 @@ erDiagram
         string response_source "enum self_service / ampm_call / client / import"
         uuid updated_by FK
     }
+    function_check_ins {
+        uuid id PK
+        uuid project_id FK "with both ids, as attendance has them"
+        uuid guest_id FK
+        uuid function_id FK
+        datetime came_at "when they came, though it was sent later"
+        uuid checked_in_by FK
+        datetime deleted_at "taken back: a press by mistake"
+        uuid updated_by FK
+    }
     wedding_guest_settings {
         uuid id PK
         uuid project_id FK "unique"
@@ -2121,6 +2135,7 @@ Notes:
 
 - **Invitations, built as (5c, D-338).** An invitation is kept as a design is (§11, D-336): `status` and `client_visible` are worked out from its versions and written in the transaction that changes one, and only `closed` is chosen by a person; at most one draft, one version with the family and one they agreed to, each held by a partial unique index; CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The words are one text for everyone or one for each side, never both, and whole once the family is shown them, held by CHECKs. The pictures are `media_assets` with `owner_type` invitation_version, in place of `content_media_id`: up to 12, and none is needed. A new version may begin with the pictures of the version before it, or of the version of its design the family agreed to: the same stored files, with rows of their own. Nothing here names a guest. How it reaches the guests is below (D-372).
 - **Guests, built as (phase 3 slice 1a, D-354).** Four tables: `family_groups`, `guests`, `guest_function_attendance` and `wedding_guest_settings`. A household always has at least one guest and exactly one main contact, `guests.is_group_primary`, held by a partial unique index; there is no `primary_guest_id` beside it to disagree with. Sides are `bride` and `groom`, as everywhere else in the code. A guest names their household, and an answer its guest and its function, by both `id` and `project_id`, so no row ever joins two weddings. CHECKs hold an age to a child, `removed` to `deleted_at`, and an answer to its day and where it came from. One taken off keeps their row and is in no list and no count. A household keeps the name of its group when AMPM drops that group from `guests.tiers`. `wedding_guest_settings` has a row once somebody has set anything; what the identity documents and the links need joins it in slices 7a and 2a. A guest taken off a function keeps the row of `guest_function_attendance` with `is_invited` false and what they answered, and is counted nowhere (D-357).
+- **Who is in the room, built as (phase 4 slice 5d, D-422).** `function_check_ins` has one row for a guest who came into a function, with when they came and who let them in. It stands apart from `guest_function_attendance`: nobody's answer changes at the door, and no number that a hotel was given moves with it. Everybody on the wedding's list may be let in, whatever they answered and whether or not they were asked. A partial unique index lets a guest be in at a function once while the row stands; taking it back empties nothing and sets `deleted_at`. "181 of 236 are in" is counted when it is asked for: those who said yes, and of them those with a row; whoever else is in is counted beside them. Somebody erased keeps their rows, as they keep their answers (D-394).
 - **The guest is the atomic record** (GP-13). Headcounts are counted from `guest_function_attendance` rows, so children and accompanying members are real rows, not a `party_count`. `guest_function_attendance` is unique on (`guest_id`, `function_id`).
 - **A reply from the group's own link** (A-7). The RSVP portal shows the group's members and the functions each is invited to. A self-service submission and an AMPM-assisted phone response both write `guest_function_attendance` and append an `rsvp_responses` snapshot, which is how "the same guest database without duplicates" (SPEC §12) is achieved. Built as (phase 3 slice 1c, D-359): what the team writes down has `response_source` `ampm_call` and a channel of its own (phone, WhatsApp, email, in person); only the answers given are in the snapshot and in the change. How many come is counted from the attendance rows each time it is asked for, and no total is stored, so every page has the same number and there is nothing to recalculate. "Maybe" is the team's own answer and is never counted as coming.
 - **Guests from a family's own file, built as (phase 3 slice 1d, D-360).** An `import_jobs` row of type `guests` in status `validating` keeps the rows of the file for 24 hours, for the one who read it and nobody else. Columns of identity numbers are dropped as the file is read, by their header or by their numbers, and are never in the row, an answer or the history; the file itself is not kept. What the columns are, the side, what was put right and who is added although they look alike are sent with each check and with the adding, and are not stored. Adding reads the list again under the wedding's lock, writes the households, guests, invitations and needs in one transaction with `source` `import`, clears the rows and marks the job `applied`. The history has the job with its counts and the fields used, and each household with its guests by their ids alone.
@@ -2513,8 +2528,8 @@ erDiagram
         uuid id PK "the phone's own"
         uuid project_id FK
         uuid user_id FK
-        string kind "check_mark / cue_move / cues_shift / shift_move / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark"
-        uuid record_id "the check, cue, incident, task or journey"
+        string kind "check_mark / cue_move / cues_shift / shift_move / incident_report / incident_note / incident_move / incident_give / task_move / arrival_mark / guests_in"
+        uuid record_id "the check, cue, shift, incident, task, journey or function"
         datetime happened_at
         string outcome "enum applied / clashed / refused"
         string stands "where the record stood when it clashed"
@@ -2535,7 +2550,7 @@ Notes:
 - **Incidents, built in phase 4 slice 3a (D-411).** `open` while nobody has it and only then; whoever has it is one of AMPM's people or a name with a number, never both (checks in the migration). A `high` or `critical` one that is still nobody's after the minutes of configuration `wedding_day.incidents` goes up to the Super Admins, counted from `open_since`, which is the server's own time of the report or of its coming back, never the time a phone gives. There is no `escalated_to_user_id`: every Super Admin hears of it. A critical one that is fixed has `resolution_notes`, by a check.
 - **What is said and done about an incident (`incident_updates`, D-411)** is one line for each, written once, with the time it happened. The talk is among them, so incidents have no thread in `comments`.
 - **Photos of an incident (`incident_photos`), built in phase 4 slice 4e (D-416).** A photo gets its id where it is taken, and its `media_assets` row (`owner_type` `incident`, internal for good) has the same one, so that one sent twice after a bad signal is there once, and one taken off doesn't come back. Its bytes are scanned, turned upright, stripped of everything a camera writes about it, the place among it, and kept at 2,560 px at most; at most ten an incident. Adding one doesn't raise the incident's `version`: nobody's change to its words is refused for a photo.
-- **What a phone changed without a signal (`phone_changes`), built in phase 4 slice 4b (D-413).** One row for each change a phone sent, once it is decided, under the id the phone gave it: sent twice, it is answered from here. It is `applied`, or `clashed` because the record stood somewhere else than the phone saw (`stands`), or `refused`. The change itself is written where every such change is, with its audit event; what was sent is kept here only where it was not taken, by a check. `record_id` names a record of five tables and so has no foreign key. Nothing is kept of a change to a wedding its maker has nothing to do with. Whoever runs the wedding reads the ones that weren't taken until somebody has looked at them (`looked_at`, `looked_by`, D-415).
+- **What a phone changed without a signal (`phone_changes`), built in phase 4 slice 4b (D-413).** One row for each change a phone sent, once it is decided, under the id the phone gave it: sent twice, it is answered from here. It is `applied`, or `clashed` because the record stood somewhere else than the phone saw (`stands`), or `refused`. The change itself is written where every such change is, with its audit event; what was sent is kept here only where it was not taken, by a check. `record_id` names a record of seven tables and so has no foreign key. Nothing is kept of a change to a wedding its maker has nothing to do with. Whoever runs the wedding reads the ones that weren't taken until somebody has looked at them (`looked_at`, `looked_by`, D-415).
 
 ---
 
@@ -2870,6 +2885,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | family_groups | J | 3 | Invited households | internal_notes |
 | guests | J | 3 | One row per person | allergies_text, accessibility_needs, internal_notes |
 | guest_function_attendance | J | 3 | Attendance per guest per function | — |
+| function_check_ins | J | 4 | Who came into a function, and when | — |
 | wedding_guest_settings | J | 3 | How one wedding asks its guests | — |
 | guest_calls | J | 3 | One call to a household that had not answered | note |
 | rsvp_tokens, rsvp_responses | J | 3 | Tokenised links and submission log | token_hash |

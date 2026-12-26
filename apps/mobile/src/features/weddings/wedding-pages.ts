@@ -1,6 +1,8 @@
 import type { IconName } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import { checkInHref } from "@/features/check-ins/check-ins.format";
+
 import type { WeddingSection } from "./wedding-here";
 import {
   weddingApprovalsHref,
@@ -113,6 +115,13 @@ export const WEDDING_PAGES: readonly WeddingPage[] = [
     icon: "clock",
     group: DAY,
     hrefOf: weddingRunOfShowHref,
+  },
+  {
+    value: "check-in",
+    label: "Check guests in",
+    icon: "user-plus",
+    group: DAY,
+    hrefOf: checkInHref,
   },
   {
     value: "roster",

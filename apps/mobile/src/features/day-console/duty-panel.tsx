@@ -36,6 +36,7 @@ function DutyRow({ line, roster, phone, projectId, now, isFirst }: LineProps) {
       detail={detail}
       standing={standing}
       isAlert={isMissing}
+      hasButtons
       trailing={
         <>
           {isMissing ? (

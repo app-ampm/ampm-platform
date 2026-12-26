@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { formatDay, indiaDay } from "@ampm/core";
+import { formatDay, indiaClock, indiaDay } from "@ampm/core";
 
 import {
   ERASED,
@@ -47,6 +47,11 @@ const PERSON = {
       respondedAt: true,
       weddingFunction: { select: { name: true, functionDate: true } },
     },
+  },
+  checkIns: {
+    where: { deletedAt: null },
+    orderBy: [{ cameAt: "asc" }, { id: "asc" }],
+    select: { cameAt: true, weddingFunction: { select: { name: true } } },
   },
   household: {
     select: {
@@ -112,6 +117,12 @@ const answerLines = ({ attendance }: Person): HeldFact[] =>
     value: ANSWERS[status] + (respondedAt === null ? "" : `, told us on ${on(respondedAt)}`),
   }));
 
+const cameLines = ({ checkIns }: Person): HeldFact[] =>
+  checkIns.map(({ cameAt, weddingFunction: { name } }) => ({
+    label: name,
+    value: `Came in on ${on(cameAt)}, ${indiaClock(cameAt)}`,
+  }));
+
 const apartOf = ({ household, ...person }: Person): string[] => [
   ...(person.allergiesText === null ? [] : ["what you are allergic to"]),
   ...(person.accessibilityNeeds === null ? [] : ["what helps you get about"]),
@@ -121,8 +132,8 @@ const apartOf = ({ household, ...person }: Person): string[] => [
 ];
 
 /**
- * What the guest list holds of a guest (D-394): `guests`, `family_groups`, `guest_function_attendance` and
- * `rsvp_responses`. Whoever is erased stays as a number with an answer, an age group and a food, so that the numbers of
+ * What the guest list holds of a guest (D-394): `guests`, `family_groups`, `guest_function_attendance`,
+ * `function_check_ins` and `rsvp_responses`. Whoever is erased stays as a number with an answer, an age group and a food, so that the numbers of
  * each function stay as they were.
  */
 @Injectable()
@@ -146,6 +157,7 @@ export class GuestListRecord extends GuestRecord {
         { title: "You", facts: personLines(person) },
         { title: "Your household", facts: householdLines(person) },
         { title: "What you answered", facts: answerLines(person) },
+        { title: "When you came", facts: cameLines(person) },
       ],
       apart: apartOf(person),
     };
@@ -170,13 +182,15 @@ export class GuestListRecord extends GuestRecord {
   ): Promise<void> {
     const these = { projectId, id: { in: guestIds } };
     // Whoever was off the list already counted for nothing, and goes on doing so.
-    await tx.guestFunctionAttendance.updateMany({
+    const offTheList = {
       where: {
         ...{ projectId, guestId: { in: guestIds }, deletedAt: null },
         guest: { deletedAt: { not: null }, erasedAt: null },
       },
       data: { deletedAt: at, updatedBy: by },
-    });
+    };
+    await tx.guestFunctionAttendance.updateMany(offTheList);
+    await tx.functionCheckIn.updateMany(offTheList);
     await tx.guest.updateMany({
       where: { ...these, deletedAt: null },
       data: { status: "removed", deletedAt: at },

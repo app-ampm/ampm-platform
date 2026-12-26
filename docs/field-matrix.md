@@ -29,7 +29,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 125 | 38 | 44 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
+| J — Invitations, guests and RSVP | 14 | 167 | 62 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 43 | 13 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **144** | **1608** | **616** | **638** | **184** |
+| **Total** | **145** | **1616** | **621** | **638** | **184** |
 
-Fields by visibility class: INTERNAL 722, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 730, CLIENT 605, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 63, RESTRICTED-FINANCE 52, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1956,6 +1956,21 @@ Created at stage: **Guest operations (on invite)** · Default editor: RG (a); PM
 | `response_source` | one of the listed options | self_service, ampm_call, client, import | SYS | INTERNAL | System | — |
 | `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
 
+### `function_check_ins`
+
+Created at stage: **Live** · Default editor: RG (a); HL (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7), T-11 · unique on guest_id and function_id while not taken back; changes no reply (D-422)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects; with both ids, as attendance has them |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `guest_id` (FK) | on this wedding's guest list |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `function_id` (FK) | goes ahead, and its own day has begun |  | RG (a); HL (a); PM (a); SA | INTERNAL | At creation | — |
+| `came_at` | timestamp (UTC); when they came, though it was sent later |  | SYS | INTERNAL | At creation | When it was pressed, though a phone sent it later; pressed twice, the first stands |
+| `checked_in_by` (FK) | references users |  | SYS | INTERNAL | At creation | — |
+| `deleted_at` | timestamp (UTC); taken back: a press by mistake |  | SYS (when the action happens) | INTERNAL | System | Set when it is taken back |
+| `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | System | — |
+
 ### `wedding_guest_settings`
 
 Created at stage: **Guest operations** · Default editor: RG (a); PM (a); SA · Default visibility: INTERNAL · Assumptions: A-7 (Q7) · one for each wedding that has set anything
@@ -2474,7 +2489,7 @@ Created at stage: **Live** · Default editor: SYS, once a change sent by a phone
 | `id` (PK) | UUID v7, generated; the phone's own |  | SYS | RESTRICTED-NOTES | System | — |
 | `project_id` (FK) | references wedding_projects |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
 | `user_id` (FK) | references see data model |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
-| `kind` | one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
+| `kind` | one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
 | `record_id` | a record of the wedding, of the table its kind names |  | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |
 | `happened_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-NOTES | At creation | By the phone's clock, put right by the server's when it is sent |
 | `outcome` | one of applied, clashed, refused | applied, clashed, refused | SYS, once a change sent by a phone is decided | RESTRICTED-NOTES | At creation | — |

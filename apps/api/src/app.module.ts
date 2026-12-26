@@ -26,6 +26,7 @@ import { DesignsModule } from "./modules/designs/designs.module.js";
 import { TravelModule } from "./modules/travel/travel.module.js";
 import { WeddingFilesModule } from "./modules/wedding-files/wedding-files.module.js";
 import { GuestCallsModule } from "./modules/guests/guest-calls.module.js";
+import { GuestCheckInsModule } from "./modules/guests/guest-check-ins.module.js";
 import { GuestLinksModule } from "./modules/guests/guest-links.module.js";
 import { GuestMessagesModule } from "./modules/guests/guest-messages.module.js";
 import { GuestsModule } from "./modules/guests/guests.module.js";
@@ -119,6 +120,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     GuestLinksModule,
     GuestMessagesModule,
     GuestCallsModule,
+    GuestCheckInsModule,
     GuestDataModule,
     RetentionModule,
     WeddingFilesModule,

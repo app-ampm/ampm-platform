@@ -29,6 +29,8 @@ const WEDDING_PARTS = [
   { part: "/incidents", key: "tasks.incidents.read" },
   { part: "/roster", key: "tasks.staff_assignments.read" },
   { part: "/production", key: "vendors.artist_bookings.read" },
+  { part: "/check-ins", key: "guests.function_check_ins.read", isOfGuests: true },
+  { part: "/check-in-list", key: "guests.function_check_ins.read", isOfGuests: true },
   { part: "/travel", key: "rooms.travel_segments.read", isOfGuests: true },
   { part: "/cars", key: "rooms.vehicles_transfers_passengers.read", isOfGuests: true },
 ] as const satisfies readonly Part[];

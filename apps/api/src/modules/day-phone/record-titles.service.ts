@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { PhoneChangeKind } from "@ampm/core";
 
+import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { IncidentsRepository } from "../incidents/incidents.repository.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
 import { ShiftsRepository } from "../roster/shifts.repository.js";
@@ -29,10 +30,11 @@ export class RecordTitles {
     incidents: IncidentsRepository,
     tasks: TasksRepository,
     travel: TravelRepository,
+    functions: WeddingFunctionsRepository,
   ) {
     this.by = {
       ...{ check_mark: checks, cue_move: cues, cues_shift: cues },
-      ...{ shift_move: shifts, task_move: tasks, arrival_mark: travel },
+      ...{ shift_move: shifts, task_move: tasks, arrival_mark: travel, guests_in: functions },
       ...{ incident_report: incidents, incident_note: incidents },
       ...{ incident_move: incidents, incident_give: incidents },
     };

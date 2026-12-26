@@ -15,6 +15,8 @@ import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.
 import { refusalFor } from "../../policy/refusal.js";
 import { accessTo } from "../../policy/route-access.js";
 import { ConfigService } from "../admin/config/config.service.js";
+import { CheckInsController } from "../guests/check-ins/check-ins.controller.js";
+import { GuestCheckIns } from "../guests/check-ins/check-ins.service.js";
 import { IncidentMoves } from "../incidents/incident-moves.service.js";
 import { IncidentsController } from "../incidents/incidents.controller.js";
 import { Incidents } from "../incidents/incidents.service.js";
@@ -45,6 +47,7 @@ const ROUTES: Readonly<Record<PhoneChangeKind, object>> = {
   incident_give: give,
   task_move: TasksController.prototype.move,
   arrival_mark: TravelController.prototype.arrived,
+  guests_in: CheckInsController.prototype.mark,
 };
 
 type WriteDown = NonNullable<FromList["writeDown"]>;
@@ -81,6 +84,7 @@ export class PhoneChangeTakers {
     private readonly moves: IncidentMoves,
     private readonly tasks: TaskStatusService,
     private readonly journeys: Journeys,
+    private readonly checkIns: GuestCheckIns,
   ) {}
 
   async take<Kind extends PhoneChangeKind>(
@@ -139,11 +143,16 @@ export class PhoneChangeTakers {
       const at = { projectId, journeyId: recordId };
       return this.journeys.arrive(principal, access, at, { ...body, ...from });
     },
+    guests_in: ({ principal, access }, { projectId, recordId, body }, from) => {
+      const at = { projectId, functionId: recordId };
+      return this.checkIns.mark(principal, access, at, { ...body, ...from });
+    },
   };
 
-  /** Guests have a switch of their own, and their arrivals go with it. */
+  /** Guests have a switch of their own, and their arrivals and who is in the room go with it. */
   async isSwitchedOn(kind: PhoneChangeKind): Promise<boolean> {
-    return kind !== "arrival_mark" || isGuestListOn(await this.config.getFresh("feature.flags"));
+    const isOfGuests = kind === "arrival_mark" || kind === "guests_in";
+    return !isOfGuests || isGuestListOn(await this.config.getFresh("feature.flags"));
   }
 
   private accessTo(principal: Principal, kind: PhoneChangeKind, projectId: string): Access {

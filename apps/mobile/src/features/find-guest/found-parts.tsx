@@ -32,17 +32,19 @@ interface HereProps {
   readonly journey: Journey;
   /** They come on several journeys, so the button says whom it is about. */
   readonly isOneOfMany: boolean;
+  /** Something else of the card is its gold button just now. */
+  readonly isQuiet: boolean;
 }
 
 /** One press for those of one journey who stand there now. */
-function TheyAreHere({ projectId, journey, isOneOfMany }: HereProps) {
+function TheyAreHere({ projectId, journey, isOneOfMany, isQuiet }: HereProps) {
   const { mark, isPending } = useMarkHere(projectId);
   const names = stillTravelling(journey).map(({ name }) => name);
   return (
     <Button
       fullWidth
       icon="check"
-      variant={isOneOfMany ? "secondary" : "primary"}
+      variant={isOneOfMany || isQuiet ? "secondary" : "primary"}
       loading={isPending}
       onPress={() => mark(journey, true)}
       testID={`found-here-${journey.id}`}
@@ -56,10 +58,13 @@ export interface FoundTravelProps {
   readonly household: Pick<Household, "id" | "projectId">;
   /** Say that they are here. */
   readonly canMark: boolean;
+  /** They are let in at a function today, which is what is pressed first. */
+  readonly isQuiet: boolean;
 }
 
 /** How they come and go home, which car they have, and one press to say that they are here once it is their day. */
-export function FoundTravel({ household: { id, projectId }, canMark }: FoundTravelProps) {
+export function FoundTravel({ household, canMark, isQuiet }: FoundTravelProps) {
+  const { id, projectId } = household;
   const now = useMinute();
   const { canRead } = useCarPermissions(undefined);
   const cars = useWeddingCars(projectId, { enabled: canRead }).data;
@@ -77,7 +82,11 @@ export function FoundTravel({ household: { id, projectId }, canMark }: FoundTrav
         <FactRows isStacked items={data.journeys.map((journey) => journeyFact(journey, cars))} />
       )}
       {toMark.map((journey) => (
-        <TheyAreHere key={journey.id} {...{ projectId, journey }} isOneOfMany={toMark.length > 1} />
+        <TheyAreHere
+          key={journey.id}
+          {...{ projectId, journey, isQuiet }}
+          isOneOfMany={toMark.length > 1}
+        />
       ))}
     </Stack>
   );

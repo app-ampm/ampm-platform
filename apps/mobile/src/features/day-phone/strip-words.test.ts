@@ -114,6 +114,8 @@ describe("one change as a line", () => {
     [{ kind: "task_move", body: { status: "completed" } }, "Marked done"],
     [{ kind: "arrival_mark", body: { isHere: true } }, "Marked as here"],
     [{ kind: "arrival_mark", body: { isHere: false } }, "Marked as not here yet"],
+    [{ kind: "guests_in", body: { guestIds: ["a", "b"], isIn: true } }, "2 guests checked in"],
+    [{ kind: "guests_in", body: { guestIds: ["a"], isIn: false } }, "One guest not in after all"],
   ])("puts %j in plain words", (change, words) => {
     expect(changeLine(kept(change as never, { wedding: null }), NOW).detail).toBe(words);
   });

@@ -1160,6 +1160,14 @@ J,guest_function_attendance,Guest operations (on invite),status,string,,"no_resp
 J,guest_function_attendance,Guest operations (on invite),responded_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),response_source,string,,"self_service, ampm_call, client, import",one of the listed options,SYS,INTERNAL,System,—,"A-7 (Q7), GP-13"
 J,guest_function_attendance,Guest operations (on invite),updated_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-7 (Q7), GP-13"
+J,function_check_ins,Live,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,project_id,uuid,FK,,"references wedding_projects; with both ids, as attendance has them",RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,guest_id,uuid,FK,,on this wedding's guest list,RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,function_id,uuid,FK,,"goes ahead, and its own day has begun",RG (a); HL (a); PM (a); SA,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,came_at,datetime,,,"timestamp (UTC); when they came, though it was sent later",SYS,INTERNAL,At creation,"When it was pressed, though a phone sent it later; pressed twice, the first stands","A-7 (Q7), T-11"
+J,function_check_ins,Live,checked_in_by,uuid,FK,,references users,SYS,INTERNAL,At creation,—,"A-7 (Q7), T-11"
+J,function_check_ins,Live,deleted_at,datetime,,,timestamp (UTC); taken back: a press by mistake,SYS (when the action happens),INTERNAL,System,Set when it is taken back,"A-7 (Q7), T-11"
+J,function_check_ins,Live,updated_by,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,"A-7 (Q7), T-11"
 J,wedding_guest_settings,Guest operations,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,project_id,uuid,FK,,references wedding_projects; unique,RG (a); PM (a); SA,INTERNAL,At creation,—,A-7 (Q7)
 J,wedding_guest_settings,Guest operations,reply_by,date,,,no later than the wedding's first day,RG (a); PM (a); SA,INTERNAL,Optional,—,A-7 (Q7)
@@ -1457,7 +1465,7 @@ M,incident_photos,Live,deleted_at,datetime,,,timestamp (UTC); taken off again,Wh
 M,phone_changes,Live,id,uuid,PK,,"UUID v7, generated; the phone's own",SYS,RESTRICTED-NOTES,System,—,"T-11, AC-33.3"
 M,phone_changes,Live,project_id,uuid,FK,,references wedding_projects,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
 M,phone_changes,Live,user_id,uuid,FK,,references see data model,"SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
-M,phone_changes,Live,kind,string,,,"one of check_mark, cue_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
+M,phone_changes,Live,kind,string,,,"one of check_mark, cue_move, cues_shift, shift_move, incident_report, incident_note, incident_move, incident_give, task_move, arrival_mark, guests_in","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
 M,phone_changes,Live,record_id,uuid,,,"a record of the wedding, of the table its kind names","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"
 M,phone_changes,Live,happened_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-NOTES,At creation,"By the phone's clock, put right by the server's when it is sent","T-11, AC-33.3"
 M,phone_changes,Live,outcome,string,,"applied, clashed, refused","one of applied, clashed, refused","SYS, once a change sent by a phone is decided",RESTRICTED-NOTES,At creation,—,"T-11, AC-33.3"

@@ -16,7 +16,7 @@ export interface FindGuestScreenProps {
 
 /**
  * TW-50, any guest of a wedding at once (board Team-FindGuest, D-391): by name, by family or by number, with their room, their
- * journey, their food and whom to ring. Checking in at a function comes with the day itself (Phase 4).
+ * journey, their food and whom to ring; and while a function's guests come, one press that lets them in (D-422).
  *
  *   <FindGuestScreen weddingId={wedding} tabBar={<AppTabBar />} />
  */

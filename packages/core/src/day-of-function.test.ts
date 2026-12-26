@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isOnItsDay } from "./day-of-function";
+import { hasItsDayBegun, isOnItsDay } from "./day-of-function";
 
 const sangeet = { functionDate: "2027-02-13", startTime: "19:30" };
 const at = (iso: string): Date => new Date(iso);
@@ -11,6 +11,12 @@ describe("the day of a function (D-419)", () => {
     expect(isOnItsDay(sangeet, at("2027-02-12T18:30:00Z"))).toBe(true);
     expect(isOnItsDay(sangeet, at("2027-02-14T00:29:59Z"))).toBe(true);
     expect(isOnItsDay(sangeet, at("2027-02-14T00:30:00Z"))).toBe(false);
+  });
+
+  it("has begun from then on, however long ago", () => {
+    expect(hasItsDayBegun(sangeet, at("2027-02-12T18:29:59Z"))).toBe(false);
+    expect(hasItsDayBegun(sangeet, at("2027-02-12T18:30:00Z"))).toBe(true);
+    expect(hasItsDayBegun(sangeet, at("2027-03-01T00:00:00Z"))).toBe(true);
   });
 
   it("begins the evening before for one that starts in the night", () => {

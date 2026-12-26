@@ -2,6 +2,7 @@ import {
   isKind,
   taskDetail,
   taskList,
+  weddingCheckIns,
   weddingIncidents,
   weddingReadiness,
   weddingRoster,
@@ -11,6 +12,7 @@ import {
   withCheckMarked,
   withCueMoved,
   withCuesShifted,
+  withGuestsIn,
   withIncidentChanged,
   withShiftMoved,
   withTaskMoved,
@@ -19,6 +21,7 @@ import {
   type TaskDetail,
   type TaskList,
   type TeamToday,
+  type WeddingCheckIns,
   type WeddingIncidents,
   type WeddingReadiness,
   type WeddingRoster,
@@ -29,6 +32,7 @@ import type { InfiniteData, QueryClient, QueryKey } from "@tanstack/react-query"
 import type { ZodType } from "zod";
 
 import {
+  checkInsKey,
   functionsKey,
   incidentsKey,
   LATE_QUERY_KEY,
@@ -72,6 +76,8 @@ const onIncidents: Put<WeddingIncidents> = (data, change, by) =>
     : data;
 const onTravel: Put<WeddingTravel> = (data, change) =>
   isKind(change, "arrival_mark") ? withArrivalMarked(data, change) : data;
+const onCheckIns: Put<WeddingCheckIns> = (data, change, by) =>
+  isKind(change, "guests_in") ? withGuestsIn(data, change, by.name) : data;
 const onTask: Put<TaskDetail> = (data, change) =>
   isKind(change, "task_move") ? withTaskMoved(data, change) : data;
 const onTasks: Put<TaskList> = (data, change) =>
@@ -96,6 +102,7 @@ const OF_A_WEDDING = [
   { part: "/roster", put: placed(weddingRoster, onRoster) },
   { part: "/incidents", put: placed(weddingIncidents, onIncidents) },
   { part: "/travel", put: placed(weddingTravel, onTravel) },
+  { part: "/check-ins", put: placed(weddingCheckIns, onCheckIns) },
 ] as const;
 
 /**
@@ -129,6 +136,7 @@ export function showChange(queries: QueryClient, change: PhoneChange, by: DayPer
     show(rosterKey(projectId), onRoster);
     return show(TEAM_TODAY_QUERY_KEY, onToday);
   }
+  if (change.kind === "guests_in") return show(checkInsKey(projectId), onCheckIns);
   if (change.kind === "arrival_mark") return show([...travelKey(projectId), "all"], onTravel);
   if (change.kind !== "task_move") return show(incidentsKey(projectId), onIncidents);
   show(taskKey(change.recordId), onTask);
@@ -146,6 +154,7 @@ function keysOf(kind: PhoneChange["kind"], projectId: string): readonly QueryKey
   }
   if (isOfSheets(kind)) return [runOfShowKey(projectId), TEAM_TODAY_QUERY_KEY];
   if (kind === "shift_move") return [rosterKey(projectId), TEAM_TODAY_QUERY_KEY];
+  if (kind === "guests_in") return [checkInsKey(projectId)];
   if (kind === "arrival_mark") return [travelKey(projectId), roomingKey(projectId)];
   return [kind === "task_move" ? TASKS_QUERY_KEY : incidentsKey(projectId)];
 }

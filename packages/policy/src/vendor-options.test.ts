@@ -25,7 +25,7 @@ const may = (principal: PolicyPrincipal, projectId = PROJECT): VendorDecision[] 
     canDecideVendor(principal, { projectId, status: "option" }, decision),
   );
 
-describe("what a family can still say of a vendor (permission-matrix §7, lines 446 and 447)", () => {
+describe("what a family can still say of a vendor (permission-matrix §7, lines 447 and 448)", () => {
   it("takes a yes at once, and a no after shortlisting", () => {
     expect(vendorDecisionsFrom("option")).toEqual(DECISIONS);
     expect(vendorDecisionsFrom("shortlisted")).toEqual(["selected", "declined"]);

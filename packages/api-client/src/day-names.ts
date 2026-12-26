@@ -1,6 +1,7 @@
 import {
   isKind,
   taskDetail,
+  weddingCheckIns,
   weddingIncidents,
   weddingReadiness,
   weddingRoster,
@@ -19,6 +20,7 @@ export function readAt(change: PhoneChange): string {
   if (kind === "check_mark") return keptPath(projectId, "/readiness");
   if (kind === "cue_move" || kind === "cues_shift") return keptPath(projectId, "/run-of-show");
   if (kind === "shift_move") return keptPath(projectId, "/roster");
+  if (kind === "guests_in") return keptPath(projectId, "/check-ins");
   return keptPath(projectId, kind === "arrival_mark" ? "/travel" : "/incidents");
 }
 
@@ -29,7 +31,7 @@ const titleOf = (
 
 /**
  * What a change is of, by the name its page has for it: the check, the moment, whoever is on the shift, the incident, the
- * task or the household.
+ * task, the household or the function.
  * Null where the answer it is looked up in doesn't say.
  *
  * @example
@@ -56,6 +58,10 @@ export function nameIn(change: PhoneChange, data: unknown): string | null {
   if (change.kind === "shift_move") {
     const shifts = weddingRoster.safeParse(data).data?.shifts;
     return shifts?.find((shift) => shift.id === id)?.person.name ?? null;
+  }
+  if (change.kind === "guests_in") {
+    const functions = weddingCheckIns.safeParse(data).data?.functions;
+    return functions?.find((each) => each.function.id === id)?.function.name ?? null;
   }
   if (change.kind === "arrival_mark") {
     const journeys = weddingTravel.safeParse(data).data?.journeys;

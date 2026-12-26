@@ -6229,6 +6229,96 @@
     ]
   },
   {
+    "id": "guests.function_check_ins.create:all",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "create",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Function check-ins",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "guests.function_check_ins.create:assigned",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "create",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Function check-ins (assigned)",
+    "sourceRoles": [
+      "PM",
+      "RG",
+      "HL"
+    ]
+  },
+  {
+    "id": "guests.function_check_ins.read:all",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "read",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Function check-ins",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "guests.function_check_ins.read:assigned",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "read",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Function check-ins (assigned)",
+    "sourceRoles": [
+      "PM",
+      "RG",
+      "HL"
+    ]
+  },
+  {
+    "id": "guests.function_check_ins.update:all",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "update",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Update — Function check-ins",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "guests.function_check_ins.update:assigned",
+    "module": "guests",
+    "resource": "function_check_ins",
+    "action": "update",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Update — Function check-ins (assigned)",
+    "sourceRoles": [
+      "PM",
+      "RG",
+      "HL"
+    ]
+  },
+  {
     "id": "guests.guest_internal_notes.create:assigned",
     "module": "guests",
     "resource": "guest_internal_notes",

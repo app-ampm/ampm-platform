@@ -164,6 +164,18 @@ export class WeddingFunctionsRepository {
     });
   }
 
+  /** What these are called, whatever became of them since. */
+  async titles(
+    projectId: string,
+    ids: readonly string[],
+  ): Promise<{ id: string; title: string }[]> {
+    const where = { projectId, id: { in: [...ids] } };
+    const rows = await this.prisma.weddingFunction.findMany({
+      ...{ where, select: { id: true, name: true } },
+    });
+    return rows.map(({ id, name }) => ({ id, title: name }));
+  }
+
   /** The names of those that still stand, in the order of the wedding: only what is held at `hotelId` when given. */
   async standing(
     projectId: string,

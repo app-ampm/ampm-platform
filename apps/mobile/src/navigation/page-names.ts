@@ -104,6 +104,7 @@ const UNLISTED = {
   "/weddings/[projectId]/menus/[menuId]": "Menu",
   "/weddings/[projectId]/production": "Artists and stage",
   "/weddings/[projectId]/today": "On the day",
+  "/weddings/[projectId]/check-in": "Check guests in",
   "/weddings/[projectId]/run-of-show": "Run of show",
   "/weddings/[projectId]/readiness": "Checks before the functions",
   "/weddings/[projectId]/roster": "Staff roster",

@@ -93,7 +93,7 @@ describe("what each kind of change asks for", () => {
   const unused = undefined as never;
   const takers = new PhoneChangeTakers(
     ...([new Reflector(), unused, unused, unused, unused] as const),
-    ...([unused, unused, unused, unused, unused] as const),
+    ...([unused, unused, unused, unused, unused, unused] as const),
   );
 
   it("is the permission of its own route", () => {
@@ -110,6 +110,7 @@ describe("what each kind of change asks for", () => {
       incident_give: "tasks.incidents.update",
       task_move: "tasks.tasks.update",
       arrival_mark: "rooms.travel_segments.update",
+      guests_in: "guests.function_check_ins.update",
     });
   });
 });

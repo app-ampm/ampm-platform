@@ -4,6 +4,7 @@ import { useMe, useRoster, useRunOfShow } from "@ampm/api-client";
 import type { WeddingProjectStaffView, WeddingRunOfShow } from "@ampm/core";
 import { EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
+import { useCheckInPermissions } from "@/features/check-ins/use-check-in-permissions";
 import { useIncidentPermissions } from "@/features/incidents/use-incident-permissions";
 import { useMinute } from "@/features/inbox/use-minute";
 import { MyDuty } from "@/features/roster/my-duty";
@@ -13,6 +14,7 @@ import { useRunOfShowPermissions } from "@/features/run-of-show/use-run-of-show-
 import { PartHeading } from "@/features/shown-versions/part-heading";
 import { useTravelPermissions } from "@/features/travel/use-travel-permissions";
 
+import { DoorPanel } from "./door-panel";
 import { ArrivingPanel, type ConsolePartProps } from "./arriving-panel";
 import { consoleLine, functionInHand, todaysFunctions } from "./console.format";
 import { DutyPanel } from "./duty-panel";
@@ -53,9 +55,11 @@ function OtherParts(props: ConsolePartProps & { readonly data: WeddingRunOfShow 
   const { readsAll } = useRosterPermissions(wedding);
   const incidents = useIncidentPermissions(wedding);
   const travel = useTravelPermissions(wedding);
+  const door = useCheckInPermissions(wedding);
   return (
     <>
       <TodaysFunctions projectId={wedding.id} functions={todaysFunctions(data.functions, now)} />
+      {door.canOpen ? <DoorPanel {...part} /> : null}
       {incidents.canOpen ? <IncidentsPanel {...part} /> : null}
       {readsAll ? <DutyPanel {...part} /> : null}
       {travel.canOpen ? <ArrivingPanel {...part} /> : null}

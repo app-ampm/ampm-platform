@@ -6855,6 +6855,77 @@
     {
       "section": "5.10",
       "module": "guests",
+      "resource": "function_check_ins",
+      "label": "Function check-ins",
+      "provisional": true,
+      "cells": {
+        "SA": "CRU",
+        "SM": "—",
+        "HT": "—",
+        "PM": "CRU (a)",
+        "CD": "—",
+        "VC": "—",
+        "RG": "CRU (a)",
+        "HL": "CRU (a)",
+        "FA": "—"
+      },
+      "grants": {
+        "SA": [
+          {
+            "actions": [
+              "create",
+              "read",
+              "update"
+            ],
+            "scope": "all",
+            "conditions": []
+          }
+        ],
+        "SM": [],
+        "HT": [],
+        "PM": [
+          {
+            "actions": [
+              "create",
+              "read",
+              "update"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          }
+        ],
+        "CD": [],
+        "VC": [],
+        "RG": [
+          {
+            "actions": [
+              "create",
+              "read",
+              "update"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          }
+        ],
+        "HL": [
+          {
+            "actions": [
+              "create",
+              "read",
+              "update"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          }
+        ],
+        "FA": []
+      },
+      "aliases": [],
+      "exclusions": []
+    },
+    {
+      "section": "5.10",
+      "module": "guests",
       "resource": "rsvp_tokens",
       "label": "RSVP tokens (issue, revoke)",
       "provisional": true,

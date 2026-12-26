@@ -453,6 +453,7 @@ model User {
   phoneChangesLookedAt      PhoneChange[]            @relation("PhoneChangeLooker")
   incidentUpdates           IncidentUpdate[]
   incidentPhotos            IncidentPhoto[]
+  guestsCheckedIn           FunctionCheckIn[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -940,6 +941,7 @@ model WeddingFunction {
   runsOfShow     RunOfShowVersion[]
   designs        DesignItem[]
   attendance     GuestFunctionAttendance[]
+  checkIns       FunctionCheckIn[]
   menus          Menu[]
   headcounts     MenuHeadcount[]
   checklist      Checklist?
@@ -5295,6 +5297,7 @@ model Guest {
   project    WeddingProject            @relation(fields: [projectId], references: [id])
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
   attendance GuestFunctionAttendance[]
+  checkIns   FunctionCheckIn[]
   sleepsIn   RoomAllocationOccupant[]
   travels    TravelSegmentGuest[]
   rides      TransferPassenger[]
@@ -5339,6 +5342,34 @@ model GuestFunctionAttendance {
   @@index([functionId, projectId, status])
   @@index([deletedAt])
   @@map("guest_function_attendance")
+}
+
+/// A guest who came into a function (phase 4 slice 5d, D-422). Apart from the replies: it changes none, and no number a hotel
+/// was given. Taking it back puts the row away.
+model FunctionCheckIn {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  functionId  String   @map("function_id") @db.Uuid
+  guestId     String   @map("guest_id") @db.Uuid
+  /// When they came, which a phone without a signal tells later.
+  cameAt      DateTime @map("came_at") @db.Timestamptz(6)
+  checkedInBy String   @map("checked_in_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// Both pairs, so a guest only comes into a function of their own wedding.
+  guest           Guest           @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
+  weddingFunction WeddingFunction @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  checker         User            @relation(fields: [checkedInBy], references: [id])
+
+  // Raw SQL (20270301000000): a guest is in at a function once.
+  @@index([functionId, projectId])
+  @@index([guestId, projectId])
+  @@index([checkedInBy])
+  @@map("function_check_ins")
 }
 
 /// How a household told AMPM; `web` is a guest's own link.

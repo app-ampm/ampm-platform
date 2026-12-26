@@ -1,10 +1,14 @@
+import type { ReactNode } from "react";
+
 import { useHousehold, useHouseholdNeeds, useHouseholdRooms } from "@ampm/api-client";
-import type { Household } from "@ampm/core";
+import type { FunctionCheckIns, Guest, Household } from "@ampm/core";
 import { Button, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { RingButton } from "@/components/ring-button";
+import type { DoorGuest } from "@/features/check-ins/check-ins.format";
+import { HomeDoor } from "@/features/check-ins/home-door";
 import { householdHref } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -13,17 +17,56 @@ import { homeStanding, needsOf, whomToRing } from "./find-guest.format";
 import { FoundRooms, FoundTravel } from "./found-parts";
 import { FoundPerson } from "./found-person";
 
-interface HomeProps {
-  readonly household: Household;
+/** What may be done with a household that is found. */
+interface FoundMay {
   /** Say that they are here. */
   readonly canMark: boolean;
+  /** The function whose guests come now; none on any other day. */
+  readonly door?: FunctionCheckIns | undefined;
+  /** Let them in at it. */
+  readonly canCheckIn: boolean;
 }
 
-function Home({ household, canMark }: HomeProps) {
-  const link = usePageLink();
-  const { needs, rooms, travel } = useGuestPermissions();
+interface HomeProps extends FoundMay {
+  readonly household: Household;
+}
+
+const atDoor = (guest: Guest): DoorGuest => ({ ...guest, replies: guest.invitedTo ?? [] });
+
+/** Who of them there is, each with the button that lets them in while a function's guests come. */
+function People({ household, door, canCheckIn }: Omit<HomeProps, "canMark">) {
+  const { needs } = useGuestPermissions();
   const { id, projectId, guests } = household;
   const told = useHouseholdNeeds(projectId, id, { enabled: needs.canRead }).data;
+  const list = (buttonOf?: (guest: DoorGuest) => ReactNode) => (
+    <Stack gap={0} role="list">
+      {guests.map((guest) => (
+        <FoundPerson
+          key={guest.id}
+          guest={guest}
+          needs={needsOf(guest, told?.guests)}
+          door={buttonOf?.(atDoor(guest))}
+        />
+      ))}
+    </Stack>
+  );
+  if (!door) return list();
+  return (
+    <HomeDoor
+      {...{ projectId, home: household, guests: guests.map(atDoor) }}
+      entry={door}
+      canMark={canCheckIn}
+      isMain
+    >
+      {list}
+    </HomeDoor>
+  );
+}
+
+function Home({ household, ...may }: HomeProps) {
+  const link = usePageLink();
+  const { rooms, travel } = useGuestPermissions();
+  const { id, projectId, guests } = household;
   const stay = useHouseholdRooms(projectId, id, { enabled: rooms.canRead });
   const ring = whomToRing(guests);
   return (
@@ -33,13 +76,15 @@ function Home({ household, canMark }: HomeProps) {
       testID="found-card"
     >
       <Text tone="muted">{homeStanding(household, stay.data)}</Text>
-      <Stack gap={0} role="list">
-        {guests.map((guest) => (
-          <FoundPerson key={guest.id} guest={guest} needs={needsOf(guest, told?.guests)} />
-        ))}
-      </Stack>
+      <People household={household} door={may.door} canCheckIn={may.canCheckIn} />
       {rooms.canRead ? <FoundRooms rooms={stay} /> : null}
-      {travel.canRead ? <FoundTravel household={household} canMark={canMark} /> : null}
+      {travel.canRead ? (
+        <FoundTravel
+          household={household}
+          canMark={may.canMark}
+          isQuiet={may.canCheckIn && may.door !== undefined}
+        />
+      ) : null}
       <Button
         variant="link"
         size="sm"
@@ -53,25 +98,25 @@ function Home({ household, canMark }: HomeProps) {
   );
 }
 
-export interface FoundCardProps {
+export interface FoundCardProps extends FoundMay {
   readonly projectId: string;
   readonly householdId: string;
   /** What it was found as, while it is read. */
   readonly name: string;
-  readonly canMark: boolean;
 }
 
 /**
  * A household somebody looked for (board Team-FindGuest, D-391): who is in it, what each eats and needs, where they sleep, how
- * they come, whom to ring, and one press to say that they are here. Each part for whoever may read it.
+ * they come, whom to ring, and one press to say that they are here, or in at the function that is on (D-422). Each part for
+ * whoever may read it.
  *
- *   <FoundCard {...{ projectId, householdId, canMark }} name="Kapoor family" />
+ *   <FoundCard {...{ projectId, householdId, canMark, door, canCheckIn }} name="Kapoor family" />
  */
-export function FoundCard({ projectId, householdId, name, canMark }: FoundCardProps) {
+export function FoundCard({ projectId, householdId, name, ...may }: FoundCardProps) {
   const household = useHousehold(projectId, householdId);
   return (
     <PartGate title={name} query={household} testID="found-card">
-      {(read) => <Home household={read} canMark={canMark} />}
+      {(read) => <Home household={read} {...may} />}
     </PartGate>
   );
 }

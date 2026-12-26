@@ -22,6 +22,7 @@ export const WEDDING_SECTIONS = [
   "requests",
   "today",
   "run-of-show",
+  "check-in",
   "roster",
   "incidents",
   "production",

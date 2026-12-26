@@ -50,7 +50,7 @@ const CLASS_ROWS: readonly ClassRow[] = [
   classRow(238, "5.8", "Vendor internal rating and notes", "RESTRICTED-NOTES"),
   classRow(254, "5.9", "Comments, internal", "RESTRICTED-NOTES"),
   classRow(269, "5.10", "Guest internal notes", "RESTRICTED-NOTES"),
-  classRow(302, "5.13", "Incidents (report, assign, escalate, resolve, close)", "RESTRICTED-NOTES"),
+  classRow(303, "5.13", "Incidents (report, assign, escalate, resolve, close)", "RESTRICTED-NOTES"),
   // §4 line 123: internal amounts, and the whole tables of quotes, cost entries, contracts with a
   // vendor or hotel, invoices received and outbound payments.
   classRow(162, "5.2", "Payments outbound to vendors and hotels", "RESTRICTED-FINANCE", EITHER),
@@ -62,7 +62,7 @@ const CLASS_ROWS: readonly ClassRow[] = [
   classRow(228, "5.7", "Invoices received from vendors and hotels", "RESTRICTED-FINANCE", EITHER),
   classRow(243, "5.8", "Vendor proposals, internal cost", "RESTRICTED-FINANCE", VENDOR),
   classRow(246, "5.8", "Artist fee, internal", "RESTRICTED-FINANCE", VENDOR),
-  classRow(281, "5.11", "Room blocks, internal rate", "RESTRICTED-FINANCE", HOTEL),
+  classRow(282, "5.11", "Room blocks, internal rate", "RESTRICTED-FINANCE", HOTEL),
   // §4 line 124: hotel contacts (whole table) and the vendors' contact fields.
   classRow(172, "5.3", "Hotel contacts", "RESTRICTED-CONTACT", HOTEL),
   classRow(237, "5.8", "Vendor contacts", "RESTRICTED-CONTACT", VENDOR),
