@@ -1234,6 +1234,7 @@ TABLES["family_groups"] = T(
     whatsapp_opt_in_at=F(required="Before a provider writes to it on WhatsApp", automation="Set when the household says yes with its reply, or the RSVP team writes a yes down; cleared when it says no (U-10, D-373)"),
     internal_notes=F(editor="RG (a); SA", visibility="RESTRICTED-NOTES", validation="up to 10,000 characters"),
     source=F(editor=SYS),
+    erased_at=F(editor="SYS when SA erases the last guest held of it", validation="the database refuses one that still says who they were", automation="The name reads Erased, and tier, notes and who asked for them are emptied (AC-27.2, D-394)"),
 )
 TABLES["guests"] = T(
     "Guest operations", "RG (a); PM (a); HL (a) to correct; GU for the own row; SA; import", "INTERNAL",
@@ -1251,6 +1252,7 @@ TABLES["guests"] = T(
     source=F(editor=SYS, validation="self_added only through a token within the group allowance"),
     is_group_primary=F(validation="exactly one per household; passed on, never only taken away"),
     age_band=F(automation="Child and infant counts for menus and rooming"),
+    erased_at=F(editor="SYS when SA erases them", validation="the database refuses one that still says who they were", automation="The name reads Erased and every other detail is emptied; what they answered stays counted (AC-27.2, D-394)"),
 )
 TABLES["guest_function_attendance"] = T(
     "Guest operations (on invite)", "RG (a); PM (a); GU for the own group; SA; SYS for imports", "INTERNAL",
@@ -1586,6 +1588,8 @@ TABLES["identity_documents"] = T(
     consent_at=F(editor=SYS, required="At creation"),
     retention_until=F(editor="SYS: checkout plus 30 days", required="System, when its file comes", automation="From this day its deletion may be proposed; a Super Admin approves it (Q17)"),
     expiry_date=F(validation="date; not in the past at collection"),
+    erased_at=F(editor="SYS when SA agrees that it goes", automation="Its file leaves the restricted store and the last characters read XXXX (AC-27.2, D-394)"),
+    deletion_approved_by=F(editor=SYS, required="With erased_at, and never without it", automation="Whoever agreed (Q17)"),
 )
 TABLES["document_access_links"] = T(
     "System on share", "SYS on share; the creator or SA may revoke", "INTERNAL",

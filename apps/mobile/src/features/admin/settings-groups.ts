@@ -1,12 +1,13 @@
 import type { Href } from "expo-router";
 
+import { isFeatureOn } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 
 import type { PlacePage } from "@/navigation/staff-place-list";
 import { staffPlacesFor } from "@/navigation/staff-places";
 import { hasTeamLook } from "@/navigation/team-look";
 
-import { ADMIN_SECTIONS } from "./admin-sections";
+import { ADMIN_SECTIONS, type AdminSection } from "./admin-sections";
 
 /** A page on the settings list. */
 export interface SettingsPage {
@@ -63,7 +64,10 @@ export function settingsGroups(
   me: MeResponse | undefined,
   hasOwnPages: boolean,
 ): readonly SettingsGroup[] {
-  if (!me || !hasTeamLook(me)) return [{ pages: ADMIN_SECTIONS }];
+  if (!me || !hasTeamLook(me)) {
+    const isThere = ({ feature }: AdminSection): boolean => !feature || isFeatureOn(me, feature);
+    return [{ pages: ADMIN_SECTIONS.filter(isThere) }];
+  }
   const pages = staffPlacesFor(me).find(({ key }) => key === "settings")?.pages ?? [];
   return groupsOf(
     pages.filter(({ href }) => hasOwnPages || !OWN_PAGES.some((page) => page.href === href)),

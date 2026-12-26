@@ -25,6 +25,7 @@ import { ClientTravelService } from "./family/client-travel.service.js";
 import { GuestJourneys } from "./guest-journeys.service.js";
 import { Journeys } from "./journeys.service.js";
 import { TravelController } from "./travel.controller.js";
+import { TravelRecord } from "./travel.record.js";
 import { TravelRepository } from "./travel.repository.js";
 import { TravelService } from "./travel.service.js";
 
@@ -64,7 +65,8 @@ import { TravelService } from "./travel.service.js";
     RideNotices,
     RideChanges,
     ClientTravelService,
+    TravelRecord,
   ],
-  exports: [TravelRepository, GuestJourneys, RidesRepository],
+  exports: [TravelRepository, GuestJourneys, RidesRepository, TravelRecord],
 })
 export class TravelModule {}

@@ -64,7 +64,7 @@ describe("generated authorisation suite: §5 staff roles", () => {
     const rows = documentRows("## 5. Permission matrix: staff roles", "## 6. Permission matrix");
     // 108 role rows and 11 reports; a new row (the hotel information requests, §5.3, D-188) also needs
     // its golden case.
-    expect(rows).toBe(120);
+    expect(rows).toBe(121);
     expect(MATRIX.staff).toHaveLength(rows);
     expect(MATRIX.staff.filter((row) => row.section === "5.16")).toHaveLength(11);
   });

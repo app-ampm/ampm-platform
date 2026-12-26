@@ -88,6 +88,10 @@ export const RESOURCES: Record<string, Record<string, string>> = {
   "5.9": {
     "Approvals, submit for decision": "approvals",
   },
+  // Phase 3 slice 7c (D-394) curated the row for a guest who asks what AMPM holds of them, or to be erased.
+  "5.15": {
+    "Guest data requests (find, export, erase)": "guest_data_requests",
+  },
   // §10 names this report's export key `reports.budget_internal.export`.
   "5.16": {
     "Internal cost and margin variance": "budget_internal",

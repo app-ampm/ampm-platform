@@ -17,6 +17,7 @@ import { RoomDrops } from "./board/room-drops.service.js";
 import { RoomPeople } from "./board/room-people.service.js";
 import { RoomingNotices } from "./board/rooming-notices.js";
 import { RoomingController } from "./board/rooming.controller.js";
+import { RoomingRecord } from "./board/rooming.record.js";
 import { RoomingRepository } from "./board/rooming.repository.js";
 import { RoomingBoard } from "./board/rooming.service.js";
 import { ClientRoomsController } from "./family/client-rooms.controller.js";
@@ -77,7 +78,8 @@ import { RoomReleaseReminders } from "./room-release-reminders.service.js";
     RoomingListsRepository,
     RoomingLists,
     ClientRoomsService,
+    RoomingRecord,
   ],
-  exports: [RoomBlocksRepository, RoomingRepository, GuestStays],
+  exports: [RoomBlocksRepository, RoomingRepository, GuestStays, RoomingRecord],
 })
 export class RoomsModule {}

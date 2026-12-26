@@ -15,6 +15,7 @@ import { GuestInvitesController } from "./guest-invites.controller.js";
 import { GuestInvitesRepository } from "./guest-invites.repository.js";
 import { GuestInvites } from "./guest-invites.service.js";
 import { GuestListController } from "./guest-list.controller.js";
+import { GuestListRecord } from "./guest-list.record.js";
 import { GuestListRepository } from "./guest-list.repository.js";
 import { GuestLists } from "./guest-list.service.js";
 import { GuestPrivateController } from "./guest-private.controller.js";
@@ -82,8 +83,10 @@ import { Households } from "./households.service.js";
     GuestStandings,
     ClientGuestsRepository,
     ClientGuestsService,
+    GuestListRecord,
   ],
   exports: [
+    GuestListRecord,
     GuestListRepository,
     GuestAudit,
     HouseholdsRepository,

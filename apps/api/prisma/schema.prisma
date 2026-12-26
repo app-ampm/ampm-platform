@@ -606,18 +606,18 @@ model RolePermissionSet {
 /// Membership of a wedding project: staff reach for assigned roles, the client representatives
 /// (two per wedding, one per side, Q5).
 model ProjectMember {
-  id             String           @id @default(uuid(7)) @db.Uuid
-  projectId      String           @map("project_id") @db.Uuid
-  userId         String           @map("user_id") @db.Uuid
-  projectRole    ProjectRole      @map("project_role")
-  clientSide     ClientSide?      @map("client_side")
-  canViewFinance Boolean          @default(false) @map("can_view_finance")
-  canApprove     Boolean          @default(false) @map("can_approve")
+  id              String           @id @default(uuid(7)) @db.Uuid
+  projectId       String           @map("project_id") @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  projectRole     ProjectRole      @map("project_role")
+  clientSide      ClientSide?      @map("client_side")
+  canViewFinance  Boolean          @default(false) @map("can_view_finance")
+  canApprove      Boolean          @default(false) @map("can_approve")
   /// May open the guests' identity documents, as far as their role goes (P-5, D-392). The Super Admin gives it.
-  canReadIdentity Boolean         @default(false) @map("can_read_identity")
-  status         MembershipStatus @default(invited)
-  invitedAt      DateTime?        @map("invited_at") @db.Timestamptz(6)
-  acceptedAt     DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  canReadIdentity Boolean          @default(false) @map("can_read_identity")
+  status          MembershipStatus @default(invited)
+  invitedAt       DateTime?        @map("invited_at") @db.Timestamptz(6)
+  acceptedAt      DateTime?        @map("accepted_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -3469,18 +3469,22 @@ model IdentityDocument {
   /// From this day the retention job may propose to delete it. Nothing goes by itself (Q17).
   retentionUntil DateTime?               @map("retention_until") @db.Date
 
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String?   @map("created_by") @db.Uuid
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?   @map("created_by") @db.Uuid
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?   @map("updated_by") @db.Uuid
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+  /// When its file and what was said of it went, on whose yes (Q8, Q17).
+  erasedAt           DateTime? @map("erased_at") @db.Timestamptz(6)
+  deletionApprovedBy String?   @map("deletion_approved_by") @db.Uuid
 
   project WeddingProject @relation(fields: [projectId], references: [id])
   guest   Guest          @relation(fields: [guestId, projectId], references: [id, projectId], onDelete: Restrict)
   file    Document?      @relation(fields: [fileDocumentId], references: [id], onDelete: Restrict)
 
   // Raw SQL (20270217000000): four letters or numbers of its number, a name only for another kind, no file before it
-  // came; and one kept and one on its way for each guest (partial uniques).
+  // came; and one kept and one on its way for each guest (partial uniques). One that was erased has no file, and
+  // somebody who said yes (20270218000000).
   @@index([guestId, projectId])
   @@index([projectId])
   @@index([retentionUntil])
@@ -5124,6 +5128,8 @@ model FamilyGroup {
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  /// Its last person was erased, and it with them (AC-27.2): it holds a side and a language.
+  erasedAt  DateTime? @map("erased_at") @db.Timestamptz(6)
 
   project   WeddingProject        @relation(fields: [projectId], references: [id])
   invitedBy AccountContact?       @relation(fields: [invitedByContactId], references: [id], onDelete: Restrict)
@@ -5137,7 +5143,7 @@ model FamilyGroup {
   travel    TravelSegment[]
   calls     GuestCall[]
 
-  // Raw SQL (20270201000000): the allowance is never negative.
+  // Raw SQL (20270201000000, 20270218000000): the allowance is never negative; one that was erased holds nothing.
   // The pair a guest names to show that their household is one of their own wedding's.
   @@unique([id, projectId])
   @@index([projectId, side, tier])
@@ -5180,6 +5186,8 @@ model Guest {
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  /// Their details were taken off for good (AC-27.2). Their answers stay and are counted, with an age group and a food.
+  erasedAt  DateTime? @map("erased_at") @db.Timestamptz(6)
 
   project    WeddingProject            @relation(fields: [projectId], references: [id])
   household  FamilyGroup               @relation(fields: [familyGroupId, projectId], references: [id, projectId], onDelete: Restrict)
@@ -5191,7 +5199,8 @@ model Guest {
   identity   IdentityDocument[]
 
   // Raw SQL (20270201000000): only a child has an age; one taken off is `removed`, and no other is; one main contact
-  // for each household (partial unique), and the list's own order (partial index).
+  // for each household (partial unique), and the list's own order (partial index). One who was erased holds nothing
+  // that says who they were (20270218000000).
   // The pair an answer names to show that its guest is one of its function's wedding.
   @@unique([id, projectId])
   @@index([projectId, status])

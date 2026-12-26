@@ -9,6 +9,7 @@ import { DocumentVersionsService } from "./document-versions.service.js";
 import { DocumentsController } from "./documents.controller.js";
 import { DocumentsRepository } from "./documents.repository.js";
 import { DocumentsService } from "./documents.service.js";
+import { SealedFiles } from "./sealed-files.service.js";
 
 /**
  * Module N — documents (data-model §16, D-132). Owns `documents` and `document_access_links`: stores a
@@ -17,7 +18,8 @@ import { DocumentsService } from "./documents.service.js";
  * these tables (architecture §5, a downward D→N dependency); an owner that keeps a library of versions
  * (a hotel's documents, D-187 §6) lists and removes them through DocumentVersionsService; a hotel
  * information request's own documents are purged on an approved retention clean-up through
- * DocumentIntakePurgeService (Slice 14c). The storage
+ * DocumentIntakePurgeService (Slice 14c), and a guest's identity documents, once somebody agreed to it, through
+ * SealedFiles (D-394). The storage
  * adapter, the AV scanner and the image processor are global (StorageModule; ClamAV in production,
  * chosen by AV_PROVIDER).
  */
@@ -28,10 +30,17 @@ import { DocumentsService } from "./documents.service.js";
     DocumentVersionsService,
     DocumentReads,
     DocumentIntakePurgeService,
+    SealedFiles,
     DocumentsRepository,
     DocumentsAdminService,
     DocumentsAdminRepository,
   ],
-  exports: [DocumentsService, DocumentVersionsService, DocumentReads, DocumentIntakePurgeService],
+  exports: [
+    DocumentsService,
+    DocumentVersionsService,
+    DocumentReads,
+    DocumentIntakePurgeService,
+    SealedFiles,
+  ],
 })
 export class DocumentsModule {}

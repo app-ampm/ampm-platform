@@ -29,17 +29,17 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
 | I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
-| J — Invitations, guests and RSVP | 13 | 157 | 57 | 19 | 7 |
+| J — Invitations, guests and RSVP | 13 | 159 | 57 | 19 | 7 |
 | K — Rooms, travel and transport | 12 | 114 | 58 | 56 | 3 |
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
-| N — Documents, media and identity documents | 4 | 64 | 30 | 0 | 21 |
+| N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **139** | **1527** | **601** | **640** | **159** |
+| **Total** | **139** | **1530** | **601** | **640** | **160** |
 
-Fields by visibility class: INTERNAL 664, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: INTERNAL 666, CLIENT 607, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 39, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1862,6 +1862,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `whatsapp_opt_in_at` | timestamp (UTC); nullable, when it said yes to WhatsApp (U-10) |  | SYS (when the action happens) | INTERNAL | Before a provider writes to it on WhatsApp | Set when the household says yes with its reply, or the RSVP team writes a yes down; cleared when it says no (U-10, D-373) |
 | `source` | one of the listed options | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
 | `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `erased_at` | the database refuses one that still says who they were |  | SYS when SA erases the last guest held of it | INTERNAL | System | The name reads Erased, and tier, notes and who asked for them are emptied (AC-27.2, D-394) |
 
 ### `guests`
 
@@ -1891,6 +1892,7 @@ Created at stage: **Guest operations** · Default editor: RG (a); PM (a); HL (a)
 | `status` | one of the listed options | draft, invited, confirmed, removed | SYS | INTERNAL | At creation | removed keeps the row, in no list and no count |
 | `source` | self_added only through a token within the group allowance | client_list, ampm_entry, self_added, import | SYS | INTERNAL | At creation | — |
 | `internal_notes` | up to 10,000 characters |  | RG (a); SA | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `erased_at` | the database refuses one that still says who they were |  | SYS when SA erases them | INTERNAL | System | The name reads Erased and every other detail is emptied; what they answered stays counted (AC-27.2, D-394) |
 
 ### `guest_function_attendance`
 
@@ -2461,7 +2463,8 @@ Created at stage: **Guest operations (conditional)** · Default editor: RG (a) w
 | `received_at` | timestamp (UTC); nullable; when its file came, null while it is on its way |  | SYS | RESTRICTED-IDENTITY | Optional | Set when its file has come; the one kept before is taken out of reach |
 | `collected_by` (FK) | references users; nullable, null when uploaded by the guest |  | SYS (acting user) | RESTRICTED-IDENTITY | System | — |
 | `retention_until` | date; nullable; from this day its deletion may be proposed (Q8, Q17) |  | SYS: checkout plus 30 days | RESTRICTED-IDENTITY | System, when its file comes | From this day its deletion may be proposed; a Super Admin approves it (Q17) |
-| `deletion_approved_by` (FK) | references users; nullable; AMPM approval record (Q17) |  | SYS (acting user) | RESTRICTED-IDENTITY | System | — |
+| `erased_at` | timestamp (UTC); nullable; its file is off the disk and its last characters read XXXX (D-394) |  | SYS when SA agrees that it goes | RESTRICTED-IDENTITY | System | Its file leaves the restricted store and the last characters read XXXX (AC-27.2, D-394) |
+| `deletion_approved_by` (FK) | references users; nullable; who agreed that it goes, set with erased_at and never without (Q17) |  | SYS | RESTRICTED-IDENTITY | With erased_at, and never without it | Whoever agreed (Q17) |
 
 ### `document_access_links`
 

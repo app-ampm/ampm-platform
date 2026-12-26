@@ -14,6 +14,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   audit: "history",
   notifications: "send",
   documents: "folder",
+  "guest-data": "users-round",
   "hotel-contributors": "contact",
   "hotel-retention": "trash",
 };

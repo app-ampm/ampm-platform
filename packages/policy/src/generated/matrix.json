@@ -8820,6 +8820,47 @@
     {
       "section": "5.15",
       "module": "closure",
+      "resource": "guest_data_requests",
+      "label": "Guest data requests (find, export, erase)",
+      "provisional": false,
+      "cells": {
+        "SA": "RXD",
+        "SM": "—",
+        "HT": "—",
+        "PM": "—",
+        "CD": "—",
+        "VC": "—",
+        "RG": "—",
+        "HL": "—",
+        "FA": "—"
+      },
+      "grants": {
+        "SA": [
+          {
+            "actions": [
+              "read",
+              "export",
+              "delete"
+            ],
+            "scope": "all",
+            "conditions": []
+          }
+        ],
+        "SM": [],
+        "HT": [],
+        "PM": [],
+        "CD": [],
+        "VC": [],
+        "RG": [],
+        "HL": [],
+        "FA": []
+      },
+      "aliases": [],
+      "exclusions": []
+    },
+    {
+      "section": "5.15",
+      "module": "closure",
       "resource": "client_feedback",
       "label": "Client feedback",
       "provisional": true,

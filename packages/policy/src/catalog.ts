@@ -32,7 +32,7 @@ export interface GrantableCapability {
   readonly sourceRoles: readonly StaffRole[];
   /** Every matrix capability is a staff capability; a non-staff principal can never hold one. */
   readonly isStaffOnly: boolean;
-  /** Role/account administration and identity-document access: never assignable to a custom role. */
+  /** Role/account administration, identity documents and guest data requests: never assignable to a custom role. */
   readonly isEscalationLocked: boolean;
   readonly label: string;
 }
@@ -96,17 +96,18 @@ export function capabilityId(
 }
 
 /**
- * Whether a capability administers access itself (role, staff-user or client-login administration) or
- * opens identity documents. These are never assignable to a custom role: role administration is the
- * escalation vector, identity access is break-glass (security.md). Finance-export locking is refined
- * when the visibility layer becomes capability-driven.
+ * Whether a capability administers access itself (role, staff-user or client-login administration),
+ * opens identity documents, or takes out and erases all that AMPM holds of a guest (D-394). These are never
+ * assignable to a custom role: role administration is the escalation vector, identity access is break-glass
+ * (security.md), and a deletion is the Super Admin's to agree (Q17). Finance-export locking is refined when the
+ * visibility layer becomes capability-driven.
  *
  * @example
  * isEscalationLocked("admin", "roles"); // true
  */
 export function isEscalationLocked(module: string, resource: string): boolean {
   if (module === "admin" && /^(roles|staff_users|client_logins)/.test(resource)) return true;
-  return resource.includes("identity_documents");
+  return resource.includes("identity_documents") || resource === "guest_data_requests";
 }
 
 function capabilityLabel(rowLabel: string, action: Action, scope: Scope): string {

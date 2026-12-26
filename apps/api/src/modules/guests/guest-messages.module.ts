@@ -22,6 +22,7 @@ import { GuestMessageRoutes } from "./messages/guest-message-routes.service.js";
 import { GuestMessageRuns } from "./messages/guest-message-runs.service.js";
 import { GuestMessageTries } from "./messages/guest-message-tries.service.js";
 import { GuestMessagesController } from "./messages/guest-messages.controller.js";
+import { GuestMessagesRecord } from "./messages/guest-messages.record.js";
 import { GuestRecipientsRepository } from "./messages/guest-recipients.repository.js";
 import { GuestReminderDays } from "./messages/guest-reminder-days.service.js";
 import { GuestReminderRuns } from "./messages/guest-reminder-runs.service.js";
@@ -66,7 +67,8 @@ import { GuestRemindersService } from "./messages/guest-reminders.service.js";
     GuestReminderDays,
     GuestRemindersService,
     GuestReminderRuns,
+    GuestMessagesRecord,
   ],
-  exports: [GuestAsksRepository, GuestMessageClock],
+  exports: [GuestAsksRepository, GuestMessageClock, GuestMessagesRecord],
 })
 export class GuestMessagesModule {}

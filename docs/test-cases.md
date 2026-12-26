@@ -1402,7 +1402,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** SA.
 - **Steps.** Export everything held about one guest; then erase the guest at the family's request.
 - **Expected.** The export lists every table holding the guest's data; erasure anonymises personal fields, deletes identity files, keeps attendance counts, and writes audit events; the guest no longer appears in any list or export.
-- **References.** Architecture §11 personal data; GP-40.
+- **References.** Architecture §11 personal data; GP-40; permission-matrix note 37; D-394. The server's part is automated in `apps/api/test/guest-data.e2e-spec.ts`, which after erasing the last of a household looks through every table of the database for their name, number and address; that no table is forgotten is held by `apps/api/src/modules/guest-data/guest-records.spec.ts`, and the page by `apps/mobile/src/features/guest-data/guest-data-screen.test.tsx`. What the file only names (allergies, access needs, the team's notes, an identity document) is told by hand.
 
 #### AC-27.3 Retention jobs delete only after the threshold
 - **Type and priority.** Covered by AC-15.8 and extended to leads (closed 24 months) and demo resets.

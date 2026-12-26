@@ -51,6 +51,7 @@ const SETTINGS_PAGES: readonly PlacePage[] = [
   { label: "History", href: "/admin/audit", group: "Records" },
   { label: "Sent messages", href: "/admin/notifications", group: "Records" },
   { label: "All files", href: "/admin/documents", group: "Records" },
+  { label: "Guests’ details", href: "/admin/guest-data", group: "Records" },
   { label: "Hotel contributors", href: "/admin/hotel-contributors", group: "Records" },
   { label: "Clean-ups", href: "/admin/hotel-retention", group: "Records" },
 ];

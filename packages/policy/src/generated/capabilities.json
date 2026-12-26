@@ -2097,6 +2097,48 @@
     ]
   },
   {
+    "id": "closure.guest_data_requests.delete:all",
+    "module": "closure",
+    "resource": "guest_data_requests",
+    "action": "delete",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": true,
+    "label": "Delete — Guest data requests (find, export, erase)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "closure.guest_data_requests.export:all",
+    "module": "closure",
+    "resource": "guest_data_requests",
+    "action": "export",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": true,
+    "label": "Export — Guest data requests (find, export, erase)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "closure.guest_data_requests.read:all",
+    "module": "closure",
+    "resource": "guest_data_requests",
+    "action": "read",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": true,
+    "label": "Read — Guest data requests (find, export, erase)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
     "id": "consultancy.booking_milestones.create:all",
     "module": "consultancy",
     "resource": "booking_milestones",
