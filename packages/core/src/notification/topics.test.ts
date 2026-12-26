@@ -77,6 +77,7 @@ describe("notification topics", () => {
       "weddings",
       "guests",
       "identity_documents",
+      "wedding_day",
       "tasks",
       "leads",
     ]);
