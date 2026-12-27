@@ -116,7 +116,9 @@ export async function startMessages(tag: string): Promise<MessagesSuite> {
     },
     app.get(AppLogger),
   );
-  vi.spyOn(adapters, "isLive").mockImplementation((way) => way === "whatsapp" && answer !== null);
+  const isLive = (way: string) => way === "whatsapp" && answer !== null;
+  vi.spyOn(adapters, "isLive").mockImplementation(isLive);
+  vi.spyOn(adapters, "isLiveNow").mockImplementation(async (way) => isLive(way));
   vi.spyOn(adapters, "for").mockImplementation((way) =>
     way === "whatsapp"
       ? provider
