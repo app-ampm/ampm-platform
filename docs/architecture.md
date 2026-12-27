@@ -492,7 +492,7 @@ The worker runs once a day: for each `hotel_verifications` row older than `maxAg
 
 ## 9. Background jobs
 
-All jobs are idempotent (safe to run twice) and record their outcome. Source references point to permission-matrix.md §8.
+All jobs are idempotent (safe to run twice) and record their outcome. The worker takes its first job once every module has started, so a job that waited over a restart finds every send gate and follower in place (D-441). Source references point to permission-matrix.md §8.
 
 | Job                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Trigger                                                         | Idempotency key          | Retry                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------ | -------------------------------------------- |

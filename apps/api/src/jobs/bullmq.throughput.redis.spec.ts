@@ -22,6 +22,7 @@ describe.skipIf(!REDIS_URL)("BullMqJobDriver under load", () => {
     driver.register(name, { attempts: 5, backoffMs: 1, ...policy }, async (payload) =>
       run((payload as { readonly id: number }).id),
     );
+    driver.start();
     const connection = new Redis(REDIS_URL as string, { maxRetriesPerRequest: null });
     const queue = new Queue(name, { connection });
     closing.push(

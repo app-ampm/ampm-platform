@@ -1,4 +1,9 @@
-import { Inject, Injectable, type OnApplicationShutdown } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from "@nestjs/common";
 
 import {
   JOB_DRIVER,
@@ -19,7 +24,7 @@ import {
  * await this.jobs.enqueue(sendNotification, { notificationId }, { idempotencyKey: notificationId });
  */
 @Injectable()
-export class JobQueue implements OnApplicationShutdown {
+export class JobQueue implements OnApplicationBootstrap, OnApplicationShutdown {
   constructor(@Inject(JOB_DRIVER) private readonly driver: JobDriver) {}
 
   /**
@@ -58,6 +63,15 @@ export class JobQueue implements OnApplicationShutdown {
     payload: T,
   ): Promise<void> {
     await this.driver.scheduleRepeatable(job.name, cronPattern, job.schema.parse(payload));
+  }
+
+  /**
+   * Lets the workers take jobs, in the worker process and in any other that runs them. Nest calls this after the
+   * `onModuleInit` of every module, where they register their jobs and what they have to say about another module's
+   * (a send gate, a follower), so a job that waited over a restart never runs without them (D-441).
+   */
+  onApplicationBootstrap(): void {
+    this.driver.start();
   }
 
   /**

@@ -18,6 +18,18 @@ describe("InlineJobDriver", () => {
     expect(seen).toEqual([{ n: 1 }]);
   });
 
+  it("runs a job before and after its start alike, since nothing waits in-process", async () => {
+    const driver = new InlineJobDriver(createMemoryLogger().logger);
+    const seen: unknown[] = [];
+    driver.register("demo", POLICY, async (payload) => {
+      seen.push(payload);
+    });
+    await driver.enqueue("demo", { n: 1 }, {});
+    driver.start();
+    await driver.enqueue("demo", { n: 2 }, {});
+    expect(seen).toEqual([{ n: 1 }, { n: 2 }]);
+  });
+
   it("runs once per idempotency key (a replay is a no-op)", async () => {
     const { logger } = createMemoryLogger();
     const driver = new InlineJobDriver(logger);

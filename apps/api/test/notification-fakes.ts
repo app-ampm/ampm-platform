@@ -182,6 +182,8 @@ export class FakeNotificationRepository extends NotificationRepository {
 export class RefusingJobDriver implements JobDriver {
   register(): void {}
 
+  start(): void {}
+
   async enqueue(): Promise<void> {
     throw new Error("the job queue is unreachable");
   }
