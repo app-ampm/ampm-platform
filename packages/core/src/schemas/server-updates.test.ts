@@ -72,6 +72,13 @@ describe("what speaks against an update (D-437)", () => {
     expect(updateRefusal("app_build", facts({ server: null }))).toBe("not_known");
   });
 
+  it("holds the phones back during a wedding as well, but never the way back (T-14)", () => {
+    const during = facts({ weddingLive: "Until 3 Jan" });
+    expect(updateRefusal("app_update", during)).toBe("wedding_live");
+    expect(updateRefusal("app_build", during)).toBe("wedding_live");
+    expect(updateRefusal("roll_back", during)).toBeNull();
+  });
+
   it("is up to date when the server and the portal both are", () => {
     expect(isUpToDate({ ...REPORT, server: version("b") })).toBe(false);
     expect(isUpToDate({ ...REPORT, server: version("b"), portal: version("b") })).toBe(true);

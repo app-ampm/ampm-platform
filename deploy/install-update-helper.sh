@@ -33,7 +33,9 @@ docker ps >/dev/null || {
 }
 
 mkdir -p "$STATE"
-# One at a time (flock); what it writes is little, and kept only from its last start with something to say.
-line="* * * * * flock -n $STATE/update-helper.lock python3 -B $TREE/deploy/update_helper >$STATE/update-helper.log 2>&1 $MARK"
+# One at a time (flock). The log is opened behind the lock, by the one that got it: a start that finds another at work would
+# empty the other's. It is little, and only of the last start.
+work="python3 -B $TREE/deploy/update_helper >$STATE/update-helper.log 2>&1"
+line="* * * * * flock -n $STATE/update-helper.lock sh -c '$work' $MARK"
 printf '%s\n' "$others" "$line" | sed '/^$/d' | crontab -
 echo "The update helper starts within a minute. The Developer page says when it was last heard of."

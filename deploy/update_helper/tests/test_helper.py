@@ -245,6 +245,16 @@ class Jobs(Scratch):
         # A version from before the helper leaves the helper where it is.
         self.assertEqual(self.did, back[:1])
 
+    def test_going_back_leaves_a_portal_the_last_update_never_reached(self):
+        (config.STATE / "portal-before/index.html").write_text("before", encoding="utf8")
+        kept = config.STATE / "portal-before/.deployed-commit"
+        for portal, before in [(self.second, self.first), (self.first, self.first)]:
+            self.runs(self.third, portal, kept=[self.third, self.second])
+            kept.write_text(before, encoding="utf8")
+            self.did.clear()
+            self.do("roll_back", self.second)
+            self.assertEqual(self.did, [("roll-back-prod.sh", self.second[:12])], portal)
+
     def test_going_back_is_only_to_the_version_that_was_on_the_page(self):
         self.refused("no longer holds", "roll_back", self.first)
 
@@ -264,6 +274,19 @@ class Jobs(Scratch):
         self.refused("another version", "app_update", self.latest, message="x")
         with mock.patch.object(jobs, "output", lambda _command, timeout: ""):
             self.refused("key of Expo", "app_update", self.third, message="x")
+
+    def test_the_phones_wait_for_a_wedding_as_well(self):
+        with mock.patch.object(db, "live_wedding", return_value="AMPM-1, whose last day is 3 Jan 2027"):
+            self.refused("A wedding is live: AMPM-1", "app_update", self.third, message="x")
+            self.refused("A wedding is live: AMPM-1", "app_build", self.third, platform="ios")
+
+
+class Asking(unittest.TestCase):
+    def test_a_docker_that_does_not_answer_is_a_database_that_is_away(self):
+        for gone in (subprocess.TimeoutExpired("docker", 60), subprocess.CalledProcessError(1, "docker", stderr="no daemon")):
+            with mock.patch.object(config, "PSQL", None), mock.patch.object(db, "output", side_effect=gone):
+                with self.assertRaises(db.NotReady):
+                    db.beat()
 
 
 class Container(Scratch):

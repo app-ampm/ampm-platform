@@ -104,12 +104,15 @@ test("the update goes to its channel, made afresh, with no questions", () => {
   assert.equal(words[0], "update");
   for (const [name, value] of [
     ["--channel", "preview"],
-    ["--message", "Fix it"],
     ["--platform", "ios"],
   ]) {
     assert.equal(words[words.indexOf(name) + 1], value);
   }
   assert.ok(words.includes("--clear-cache") && words.includes("--non-interactive"));
+  assert.ok(
+    words.includes("--message=Fix it"),
+    "in one word, so that it can't be read as an instruction",
+  );
 });
 
 test("a new app is only ever the preview one, and the iPhone's goes on to TestFlight", () => {

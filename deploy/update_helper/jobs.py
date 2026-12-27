@@ -50,14 +50,19 @@ def _publish(portal, log):
     )
 
 
+def _no_wedding():
+    """What T-14 asks of every deployment, the one to the phones among them."""
+    wedding = db.live_wedding()
+    if wedding:
+        raise Failed(f"A wedding is live: {wedding}. The update waits until it is over.")
+
+
 def _allowed(commit, checks):
     if not repo.whole(commit) or not repo.is_before(commit, config.BRANCH):
         raise Failed("This version is not on the main branch, so it was not put live.")
     if checks.of(commit) != "passed":
         raise Failed("The tests of this version have not passed, so it was not put live.")
-    wedding = db.live_wedding()
-    if wedding:
-        raise Failed(f"A wedding is live: {wedding}. The update waits until it is over.")
+    _no_wedding()
     if box.free_disk_gb() < NEEDS_GB:
         raise Failed("The server's disk is too full for an update. Nothing was changed.")
 
@@ -91,12 +96,15 @@ def roll_back(job, step, log, _checks):
     problem = "The version before did not start. What ran until now still runs."
     follow(["bash", config.TREE / "deploy/roll-back-prod.sh", commit[:12]], log, timeout=LONG, problem=problem)
     step("publishing_portal")
-    if box.has_kept_portal() and (was is None or box.kept_portal_commit() != was):
+    # The kept portal is the one the newest update of the portal replaced. Where that update never came to the portal, what is
+    # there belongs to the version gone back to, and the kept one is older still.
+    is_newer = was is None or (not repo.is_before(was, commit) and box.kept_portal_commit() != was)
+    if box.has_kept_portal() and is_newer:
         problem = "The server is back on the version before, but the portal is not. Try the portal by hand."
         back = ["bash", config.TREE / "deploy/roll-back-prod.sh", "--portal"]
         follow(back, log, timeout=LONG, problem=problem)
     else:
-        log.add("There is no earlier portal to put back, so it stays as it is.")
+        log.add("The portal is not newer than that version, or no earlier one was kept, so it stays as it is.")
     # The source goes back as well, or the next deploy by hand would bring back what was just taken off (production-setup.md,
     # "Rolling back a release by hand", step 6). Not to a version from before this helper: nobody would listen any more.
     if repo.holds(commit, "deploy/update_helper/__main__.py"):
@@ -124,6 +132,7 @@ def _to_phones(job, step, log, *, script, given, problem):
     repo.fetch()
     if job["commit"] != box.server_commit():
         raise Failed("The server runs another version by now. Look at the page again.")
+    _no_wedding()
     token = _expo_token(log)
     step("preparing_app")
     tools.prepare_app(job["commit"], log)

@@ -203,5 +203,7 @@ export function updateRefusal(kind: UpdateJobKind, facts: RefusalFacts): UpdateR
   if (!report) return "not_known";
   if (kind === "release") return releaseRefusal(report);
   if (kind === "roll_back") return report.previous ? null : "nothing_before";
-  return report.server ? null : "not_known";
+  if (!report.server) return "not_known";
+  // To the phones is a deployment as well, and none is made while a wedding is live (T-14).
+  return report.weddingLive === null ? null : "wedding_live";
 }

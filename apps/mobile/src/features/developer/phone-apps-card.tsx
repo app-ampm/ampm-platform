@@ -49,7 +49,8 @@ function Apps({
 }) {
   const made = apps.filter(({ build }) => build !== null);
   const behind = made.filter((app) => !hasLiveVersion(app, board.report));
-  const isWaiting = updateRefusal("app_update", board) !== null;
+  const refusal = updateRefusal("app_update", board);
+  const isWaiting = refusal !== null;
   return (
     <>
       <FactRows items={apps.map((app) => appRow(app, board))} />
@@ -57,6 +58,11 @@ function Apps({
         <Text tone="muted">
           An update brings the phones to the version that is live. It arrives when somebody next
           opens the app. A new app is only needed when Expo says that an update isn’t enough.
+        </Text>
+      ) : null}
+      {refusal === "wedding_live" && made.length > 0 ? (
+        <Text tone="muted" testID="developer-phones-reason">
+          A wedding is on. The phones keep the app they have until it is over.
         </Text>
       ) : null}
       <Row gap={3} wrap>

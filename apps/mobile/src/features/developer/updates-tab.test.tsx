@@ -125,6 +125,13 @@ describe("the phone apps", () => {
     await waitFor(() => expect(sent).toEqual([{ path: JOBS, body }]));
   });
 
+  it("sends the phones nothing while a wedding is on, and says so", async () => {
+    await showDeveloper({ board: board({ report: report({ weddingLive: "AMPM-2027-0007" }) }) });
+    expect(await screen.findByTestId("developer-phones-reason")).toBeOnTheScreen();
+    expect(screen.getByTestId("developer-update")).toBeDisabled();
+    expect(screen.getByTestId("developer-build-ios")).toBeDisabled();
+  });
+
   it("makes a new app only for phones that have one, after asking", async () => {
     const sent = await showDeveloper();
     await press("developer-build-ios");

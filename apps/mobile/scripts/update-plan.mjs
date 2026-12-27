@@ -69,7 +69,8 @@ export function splitPlatforms(platforms) {
 /** The arguments for `eas`. The cache is cleared because Metro would reuse code with another address in it. */
 export function updateArguments({ channel, environment, message, platform }) {
   const where = ["--channel", channel, "--environment", environment, "--platform", platform];
-  return ["update", ...where, "--message", message, "--clear-cache", "--non-interactive"];
+  // In one word with its name: a message such as "--help" would be taken for an instruction.
+  return ["update", ...where, `--message=${message}`, "--clear-cache", "--non-interactive"];
 }
 
 const BUILD_PROFILES = { ios: ["testflight", "--auto-submit"], android: ["preview"] };

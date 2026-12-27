@@ -77,6 +77,11 @@ want "it is added" install
 want "beside what was there" lines 2 1
 want "a second time changes nothing" install
 want "there is still one" lines 2 1
+log="$work/vhost/ampm-prod-state/update-helper.log"
+echo "what the one at work says" >"$log"
+printf '#!/usr/bin/env bash\nexit 1\n' >"$work/bin/flock"
+env PATH="$work/bin:$PATH" sh -c "$(grep update_helper "$CRONTAB" | cut -d' ' -f6-)" || true
+want "a start that finds another at work leaves its log alone" is "$log" "what the one at work says"
 want "it is taken out again" install --remove
 want "and nothing else" lines 1 0
 

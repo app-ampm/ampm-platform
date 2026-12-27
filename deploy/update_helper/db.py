@@ -40,8 +40,9 @@ def _psql():
 
 def query(sql, **values):
     named = [part for name, value in values.items() for part in ("-v", f"{name}={value}")]
-    command = [*_psql(), "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", *named]
     try:
+        # Docker is asked for the container each time, and may be as slow to answer as the database is.
+        command = [*_psql(), "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", *named]
         return output(command, stdin=sql, timeout=30)
     except subprocess.CalledProcessError as error:
         if "does not exist" in error.stderr:
