@@ -143,11 +143,11 @@ describe("The Developer page (e2e)", () => {
     expect(adapters.isLive("whatsapp")).toBe(true);
     expect(app.get<Env>(ENV).WHATSAPP_ACCESS_TOKEN).toBe(TOKEN);
     expect(setOf(body, "whatsapp")).toMatchObject({
-      source: "portal",
-      isReadable: true,
+      ...{ source: "portal", isReadable: true },
       parts: [
         { name: "accessToken", isSecret: true, shown: "…9f3c" },
         { name: "phoneNumberId", isSecret: false, shown: "106540352242922" },
+        ...["appSecret", "verifyToken"].map((name) => ({ name, isSecret: true, shown: null })),
       ],
     });
     const answers = [body, (await call(SA, "get", "/keys")).body];
@@ -163,7 +163,7 @@ describe("The Developer page (e2e)", () => {
   it("keeps the parts that were left out", async () => {
     const { body } = await save({ set: "whatsapp", values: { phoneNumberId: "200" } });
     expect(setOf(body, "whatsapp")).toMatchObject({
-      parts: [{ shown: "…9f3c" }, { shown: "200" }],
+      parts: [{ shown: "…9f3c" }, { shown: "200" }, { shown: null }, { shown: null }],
     });
     expect(app.get<Env>(ENV).WHATSAPP_ACCESS_TOKEN).toBe(TOKEN);
   });

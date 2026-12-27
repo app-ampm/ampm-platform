@@ -59,6 +59,22 @@ describe("a key is tried with its provider before it is saved (D-436)", () => {
     expect(await tried("whatsapp", meta, json(500))).toBe("unavailable");
   });
 
+  it("Meta: a wrong app secret is noticed, as every report would be turned away for it (D-439)", async () => {
+    const reports = env({ ...meta, WHATSAPP_APP_SECRET: "change-me-secret" });
+    expect(await tried("whatsapp", reports, json(200))).toBe("fine");
+    const answers = [json(200), json(400)];
+    const asked: string[] = [];
+    const fetched = async (url: string) => {
+      asked.push(url);
+      return answers.shift();
+    };
+    vi.stubGlobal("fetch", fetched);
+    const save = new ProviderKeyTry().run("whatsapp", reports, NOBODY);
+    await expect(save).rejects.toMatchObject({ details: [{ path: "values.appSecret" }] });
+    expect(asked[1]).toMatch(/&appsecret_proof=[0-9a-f]{64}$/);
+    expect(asked.join(" ")).not.toMatch(/synthetic-|change-me/);
+  });
+
   it("Expo: the token must see AMPM's app", async () => {
     expect(await tried("expo", expo, json(200, { data: { app: {} } }))).toBe("fine");
     expect(await tried("expo", expo, json(401))).toBe("validation_failed values.accessToken");

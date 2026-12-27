@@ -113,6 +113,30 @@ describe("WhatsApp notices (D-244)", () => {
     expect(sent[0]?.content).toMatchObject({ kind: "email", subject: "AMPM replied: Menus" });
   });
 
+  it("keep their words after the sending only while Meta can report, and sealed (D-439)", async () => {
+    for (const appSecret of [undefined, "change-me-secret"]) {
+      const repo = new FakeNotificationRepository();
+      repo.whatsappOptedIn.add(CLIENT);
+      const { adapter } = recorder();
+      const reports = appSecret ? { appSecret } : {};
+      await makeService(repo, { adapter, live: ["whatsapp"], ...reports }).queue(REPLY);
+      const [row] = repo.rows.values();
+      expect(row?.status).toBe("sent");
+      if (!appSecret) expect(row?.data).toBeNull();
+      else {
+        expect(row?.data).toEqual({ $kept: expect.stringMatching(/^v1\./) });
+        expect(JSON.stringify(row)).not.toContain(VARIABLES.name);
+      }
+    }
+  });
+
+  it("are the only ones that keep them: an email doesn't", async () => {
+    const repo = new FakeNotificationRepository();
+    const { adapter } = recorder();
+    await makeService(repo, { adapter, appSecret: "change-me-secret" }).queue(REPLY);
+    expect([...repo.rows.values()][0]).toMatchObject({ channel: "email", data: null });
+  });
+
   it("are sent by email once every WhatsApp attempt has failed", async () => {
     const repo = new FakeNotificationRepository();
     repo.whatsappOptedIn.add(CLIENT);

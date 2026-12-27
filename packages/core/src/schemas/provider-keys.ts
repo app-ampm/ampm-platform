@@ -56,6 +56,10 @@ export const PROVIDER_KEY_VALUES = {
   whatsapp: z.object({
     accessToken: pasted(),
     phoneNumberId: pasted(40).regex(/^\d+$/, "This is a number, from Meta’s page"),
+    /** Signs what Meta reports back; without it no report is believed (D-439). */
+    appSecret: pasted().nullable(),
+    /** A word of AMPM's own, given to Meta with the address, by which the address is known to be AMPM's. */
+    verifyToken: pasted(100).nullable(),
   }),
   expo: z.object({
     accessToken: pasted(),
@@ -69,9 +73,18 @@ export const SECRET_KEY_FIELDS: Readonly<Record<ProviderKeySet, readonly string[
   email: ["apiKey", "webhookSecret"],
   payments: ["keySecret", "webhookSecret"],
   sms: ["apiKey"],
-  whatsapp: ["accessToken"],
+  whatsapp: ["accessToken", "appSecret", "verifyToken"],
   expo: ["accessToken"],
 };
+
+/**
+ * Where on the API Meta reports what became of a WhatsApp message (D-439). The Developer page shows the whole address, to
+ * be pasted at Meta.
+ *
+ * @example
+ * const address = `${apiUrl}${WHATSAPP_WEBHOOK_PATH}`;
+ */
+export const WHATSAPP_WEBHOOK_PATH = "/notifications/webhooks/whatsapp";
 
 /** The parts of a set in the order they are asked for. */
 export const providerKeyFields = (set: ProviderKeySet): readonly string[] =>

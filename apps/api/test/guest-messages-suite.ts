@@ -9,6 +9,7 @@ import {
   type InvitationChannel,
   type InvitationType,
 } from "@ampm/core";
+import { randomUUID } from "node:crypto";
 import { expect, vi } from "vitest";
 
 import { AppLogger } from "../src/common/logger.service.js";
@@ -21,6 +22,7 @@ import {
   TemplateWhatsappAdapter,
   type WhatsappTemplateMessage,
 } from "../src/modules/admin/notification/whatsapp.adapter.js";
+import { whatsappRef } from "../src/modules/admin/notification/whatsapp-events.js";
 import { GuestMessageClock } from "../src/modules/guests/messages/guest-message-clock.js";
 import { GuestMessageRuns } from "../src/modules/guests/messages/guest-message-runs.service.js";
 import { startRsvp, type RsvpSuite } from "./rsvp-suite.js";
@@ -54,6 +56,8 @@ export interface MessagesSuite extends RsvpSuite {
   readonly emails: NotificationDelivery[];
   /** What a stand-in WhatsApp provider was given, once `whatsapp` has one. */
   readonly whatsapps: WhatsappTemplateMessage[];
+  /** The id it gave each of them, by which it reports on them later. */
+  readonly whatsappIds: string[];
   readonly runs: GuestMessageRuns;
   /** Sets the time by which guests are written to: an hour of today in India, or a moment. */
   setTime(time: string | Date): void;
@@ -103,6 +107,7 @@ export async function startMessages(tag: string): Promise<MessagesSuite> {
 
   const emails: NotificationDelivery[] = [];
   const whatsapps: WhatsappTemplateMessage[] = [];
+  const whatsappIds: string[] = [];
   let answer: ((message: WhatsappTemplateMessage) => void) | null = null;
   const adapters = app.get<NotificationAdapters>(NOTIFICATION_ADAPTERS);
   const stub = adapters.for("email");
@@ -111,7 +116,9 @@ export async function startMessages(tag: string): Promise<MessagesSuite> {
       sendTemplate: async (message) => {
         answer?.(message);
         whatsapps.push(message);
-        return { providerRef: `wa-${whatsapps.length}` };
+        const id = `wamid.${randomUUID()}`;
+        whatsappIds.push(id);
+        return { providerRef: whatsappRef(id) };
       },
     },
     app.get(AppLogger),
@@ -145,6 +152,7 @@ export async function startMessages(tag: string): Promise<MessagesSuite> {
     ...rsvp,
     emails,
     whatsapps,
+    whatsappIds,
     runs: app.get(GuestMessageRuns),
     setTime: (time) => {
       now.mockReturnValue(typeof time === "string" ? todayAt(time) : time);

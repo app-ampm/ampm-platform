@@ -1,6 +1,6 @@
 import { failure } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
-import { keys, showDeveloper } from "./developer.test-utils";
+import { keys, showDeveloper, whatsappInUse } from "./developer.test-utils";
 
 /* The Keys tab of the Developer page (D-436). Every key here is made up. */
 
@@ -66,6 +66,28 @@ describe("the keys of the providers", () => {
     await press("developer-keys-save");
     expect(await screen.findByText(words)).toBeOnTheScreen();
     expect(screen.getByTestId("developer-code").props.value).toBe("");
+  });
+
+  it("shows the address to give Meta once both keys for its reports are there (D-439)", async () => {
+    await showDeveloper({ keys: keys({ sets: [whatsappInUse(true)] }) });
+    const address = await screen.findByTestId("developer-whatsapp-address-url");
+    expect(address).toHaveTextContent(/^https?:\/\/.+\/notifications\/webhooks\/whatsapp$/);
+    expect(screen.getByText(/subscribe to “messages”/)).toBeOnTheScreen();
+  });
+
+  it("says what is lost while Meta can't report, and takes both keys without the others", async () => {
+    const sent = await showDeveloper({
+      keys: keys({ sets: [whatsappInUse(false)], asksForCode: false }),
+    });
+    expect(await screen.findByText(/nobody hears of those/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("developer-whatsapp-address-url")).toBeNull();
+    await press("developer-keys-whatsapp-change");
+    expect((await screen.findByTestId("developer-key-appSecret")).props.secureTextEntry).toBe(true);
+    await type("developer-key-appSecret", "change-me-secret");
+    await type("developer-key-verifyToken", "synthetic-word");
+    await press("developer-keys-save");
+    const values = { appSecret: "change-me-secret", verifyToken: "synthetic-word" };
+    await waitFor(() => expect(sent).toEqual([{ path: KEYS, body: { set: "whatsapp", values } }]));
   });
 
   it("asks where the SMS test goes", async () => {

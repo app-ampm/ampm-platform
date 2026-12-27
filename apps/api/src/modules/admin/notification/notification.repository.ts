@@ -50,6 +50,8 @@ export interface StatusPatch {
    * the row leaves `queued` (5.2, D-044, D-188 §5).
    */
   readonly clearData?: boolean;
+  /** With `clearData`, what stands in the variables' place: a WhatsApp message's words, sealed (`KeptWords`, D-439). */
+  readonly kept?: Readonly<Record<string, string>>;
 }
 
 /** How to reach a guest (D-372): the one a household's messages are written to. */
@@ -67,7 +69,7 @@ export interface NotificationPage {
 }
 
 export abstract class NotificationRepository {
-  abstract create(data: NewNotification): Promise<NotificationRow>;
+  abstract create(data: NewNotification, tx?: Prisma.TransactionClient): Promise<NotificationRow>;
   abstract findById(id: string): Promise<NotificationRow | null>;
   /** Moves a row; `then` runs in the same transaction, for whoever keeps a record of their own. */
   abstract updateStatus(
@@ -123,8 +125,11 @@ export class PrismaNotificationRepository extends NotificationRepository {
     super();
   }
 
-  async create(data: NewNotification): Promise<NotificationRow> {
-    const row = await this.prisma.notification.create({
+  async create(
+    data: NewNotification,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<NotificationRow> {
+    const row = await tx.notification.create({
       data: {
         recipientType: data.recipientType,
         recipientId: data.recipientId,
@@ -156,7 +161,9 @@ export class PrismaNotificationRepository extends NotificationRepository {
       ...(patch.providerRef !== undefined ? { providerRef: patch.providerRef } : {}),
       ...(patch.sentAt !== undefined ? { sentAt: patch.sentAt } : {}),
       ...(patch.deliveredAt !== undefined ? { deliveredAt: patch.deliveredAt } : {}),
-      ...(patch.clearData ? { data: Prisma.DbNull, recipientAddress: null, replyTo: null } : {}),
+      ...(patch.clearData
+        ? { data: patch.kept ?? Prisma.DbNull, recipientAddress: null, replyTo: null }
+        : {}),
     };
     if (!then) {
       await this.prisma.notification.updateMany({ where: { id }, data });

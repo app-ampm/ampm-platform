@@ -6,6 +6,7 @@ import {
   whatsappTransportFor,
   type WhatsappFetch,
 } from "./whatsapp-cloud.transport.js";
+import { whatsappRef } from "./whatsapp-events.js";
 import { WhatsappProviderError, type WhatsappTemplateMessage } from "./whatsapp.adapter.js";
 
 /*
@@ -50,7 +51,10 @@ const refusal = (code: number) => ({ error: { message: `(#${code}) for 919876543
 describe("WhatsappCloudTransport", () => {
   it("posts the approved template and its values from AMPM's number, the token in the header only", async () => {
     const { sender, calls } = transport(200, ACCEPTED);
-    expect(await sender.sendTemplate(MESSAGE)).toEqual({ providerRef: "whatsapp:wamid.HBgL" });
+    const { providerRef } = await sender.sendTemplate(MESSAGE);
+    // Meta's reports are matched by it (D-439), and Meta's own id, which spells out the number, is kept nowhere.
+    expect(providerRef).toBe(whatsappRef("wamid.HBgL"));
+    expect(providerRef).not.toContain("wamid");
     const [call] = calls;
     expect(call?.url).toBe("https://graph.facebook.com/v27.0/106540352242922/messages");
     expect(call?.init.method).toBe("POST");

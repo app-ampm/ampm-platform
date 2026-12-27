@@ -16,12 +16,15 @@ import type { NotificationRow } from "./notification.repository.js";
 export type SendFailure =
   "dropped" | "no_address" | "suppressed" | "refused" | "gave_up" | "bounced";
 
-/** One step of a message. `rerouted`: this one failed, and the same message is on its way by email (D-244). */
+/**
+ * One step of a message. `rerouted`: this one failed, and the same message is on its way by email (D-244); with
+ * `cameBackAt`, the provider had taken it first and reported only then that it could not be delivered (D-439).
+ */
 export type NotificationMove =
   | { readonly to: "sent"; readonly at: Date }
   | { readonly to: "delivered"; readonly at: Date }
   | { readonly to: "failed"; readonly why: SendFailure }
-  | { readonly to: "rerouted" };
+  | { readonly to: "rerouted"; readonly cameBackAt?: Date };
 
 /** The message that moved: never its address or its words. */
 export type MovedNotification = Pick<NotificationRow, "templateKey" | "entityType" | "entityId">;

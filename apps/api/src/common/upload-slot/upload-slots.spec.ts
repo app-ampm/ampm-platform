@@ -4,6 +4,7 @@ import {
   UPLOAD_SLOTS_PER_PRINCIPAL,
   UPLOAD_SLOTS_PER_PROCESS,
   UploadSlots,
+  WebhookSlots,
 } from "./upload-slots.js";
 
 describe("UploadSlots (D-187)", () => {
@@ -18,6 +19,14 @@ describe("UploadSlots (D-187)", () => {
     expect(slots.tryTake("user:d")).toBeNull(); // the process's four are taken
     expect(slots.inUse()).toBe(4);
     expect(slots.inUse("user:a")).toBe(2);
+  });
+
+  it("counts webhooks apart, eight in all and four from one network (D-439)", () => {
+    const slots = new WebhookSlots();
+    const taken = ["a", "a", "a", "a", "a", "b", "b", "c", "c", "d"].map((from) =>
+      Boolean(slots.tryTake(`ip:${from}`)),
+    );
+    expect(taken).toEqual([true, true, true, true, false, true, true, true, true, false]);
   });
 
   it("gives a slot back once, however often its release is called", () => {

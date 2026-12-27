@@ -60,6 +60,15 @@ describe("readBoundedBody", () => {
     });
   });
 
+  it("takes one with no length where the route may do without, and still stops at the cap (D-439)", async () => {
+    const headers = { "content-type": "text/csv", "transfer-encoding": "chunked" };
+    const options = { ...CSV_ONLY, mayBeUnsized: true };
+    const short = request(["na", "me"], headers);
+    await expect(readBoundedBody(short.req, options)).resolves.toEqual(Buffer.from("name"));
+    const long = request(["x".repeat(10), "x".repeat(10)], headers);
+    await expect(readBoundedBody(long.req, options)).rejects.toMatchObject({ status: 413 });
+  });
+
   it("stops at the cap while streaming, whatever the length said, and drains the rest", async () => {
     const { req } = request(["x".repeat(10), "x".repeat(10), "x".repeat(10)], {
       "content-type": "text/csv",
