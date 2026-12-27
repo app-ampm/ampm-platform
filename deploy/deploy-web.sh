@@ -13,32 +13,26 @@
 #
 # Env:
 #   AMPM_WEB_TARGET      (required) production | test
-#   WEB_SSH              (required) ssh target for the box; WEB_SSH_KEY adds `-i <key>` to ssh and rsync
+#   WEB_SSH              (required) ssh target for the box; WEB_SSH_KEY adds `-i <key>` to ssh and rsync.
+#                        `local` when it runs on the box itself, as the update helper has it (D-437)
+#   WEB_DIST             a portal that deploy/export-portal.sh made already: nothing is built then
 #   WEB_HTTPDOCS         docroot on the box (defaults per target, below)
-#   EXPO_PUBLIC_API_URL  the API base the UI calls (defaults per target, below)
-#   EXPO_PUBLIC_SITE_URL the public website, whose /access-help the sign-in screens link to (D-230)
+#   EXPO_PUBLIC_API_URL, EXPO_PUBLIC_SITE_URL   as deploy/export-portal.sh reads them
 #   AMPM_HOTFIX="why"    put the production portal out though a wedding is live (deploy/wedding-freeze.sh)
 #   AMPM_WEB_RETARGET=1  allow switching a docroot from one target to the other (done once, deliberately)
 set -euo pipefail
 
 : "${AMPM_WEB_TARGET:?set AMPM_WEB_TARGET=production or test}"
 : "${WEB_SSH:?set WEB_SSH=user@host}"
-VHOST=/var/www/vhosts/app.ampmverse.com
+VHOST="${AMPM_VHOST:-/var/www/vhosts/app.ampmverse.com}"
 
 case "$AMPM_WEB_TARGET" in
   production)
     HTTPDOCS="${WEB_HTTPDOCS:-$VHOST/httpdocs}"
     API_URL="${EXPO_PUBLIC_API_URL:-https://app.ampmverse.com/_api}"
-    SITE_URL="${EXPO_PUBLIC_SITE_URL:-https://site.ampmverse.com}"
-    # AMPM's own sign-in (D-142): password + authenticator code, no third-party identity service.
-    BUILD_ENV=(EXPO_PUBLIC_IDENTITY_PROVIDER=ampm)
     ;;
   test)
     HTTPDOCS="${WEB_HTTPDOCS:-$VHOST/test-app.ampmverse.com}"
-    API_URL="${EXPO_PUBLIC_API_URL:-https://test-app.ampmverse.com/_api}"
-    SITE_URL="${EXPO_PUBLIC_SITE_URL:-https://site.ampmverse.com}"
-    # The dev sign-in screen against the test stack's local-identity API, with the demo banner.
-    BUILD_ENV=(EXPO_PUBLIC_IDENTITY_PROVIDER=local EXPO_PUBLIC_DEMO=true)
     ;;
   *)
     echo "AMPM_WEB_TARGET must be production or test, not '$AMPM_WEB_TARGET'" >&2
@@ -48,11 +42,17 @@ esac
 
 SSH=(ssh)
 [[ -n "${WEB_SSH_KEY:-}" ]] && SSH+=(-i "$WEB_SSH_KEY")
-RSYNC_RSH="${SSH[*]}"
+if [[ "$WEB_SSH" == local ]]; then
+  box() { (cd "$HOME" && bash -c "$*"); }
+  DOCROOT="$HTTPDOCS/" OVER=()
+else
+  # shellcheck disable=SC2029  # the paths are this script's own; expanding them here is intended.
+  box() { "${SSH[@]}" "$WEB_SSH" "$@"; }
+  DOCROOT="$WEB_SSH:$HTTPDOCS/" OVER=(-e "${SSH[*]}")
+fi
 
 # Refuse to cross targets: the marker says which stack this docroot serves.
-# shellcheck disable=SC2029  # HTTPDOCS is a local var; expanding it client-side is intended.
-marker="$("${SSH[@]}" "$WEB_SSH" "cat '$HTTPDOCS/.ampm-target' 2>/dev/null || true")"
+marker="$(box "cat '$HTTPDOCS/.ampm-target' 2>/dev/null || true")"
 if [[ -n "$marker" && "$marker" != "$AMPM_WEB_TARGET" && "${AMPM_WEB_RETARGET:-}" != "1" ]]; then
   echo "REFUSED: $HTTPDOCS serves the '$marker' stack, not '$AMPM_WEB_TARGET'." >&2
   echo "         Set AMPM_WEB_RETARGET=1 only when deliberately moving this docroot to another stack." >&2
@@ -62,8 +62,7 @@ fi
 # The portal waits for the end of a live wedding as the API does (T-14, D-431): the box is asked before anything
 # is built. A tree from before that script has none, and says so. AMPM_HOTFIX="why" lets an urgent fix through.
 if [[ "$AMPM_WEB_TARGET" == production ]]; then
-  # shellcheck disable=SC2029  # the reason is quoted here, for the box's shell.
-  "${SSH[@]}" "$WEB_SSH" "cd '$VHOST/ampm-prod' && if [ -f deploy/wedding-freeze.sh ]; then
+  box "cd '$VHOST/ampm-prod' && if [ -f deploy/wedding-freeze.sh ]; then
     AMPM_HOTFIX=$(printf '%q' "${AMPM_HOTFIX:-}") bash deploy/wedding-freeze.sh
   else echo 'WARNING: this box cannot say whether a wedding is live' >&2; fi" || {
     echo "Nothing was built or replaced." >&2
@@ -73,47 +72,37 @@ fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-# The app imports @ampm/core and @ampm/policy through their package exports, which point at the compiled
-# dist/, not src/. Export without rebuilding them and the bundle carries whatever dist the checkout last
-# built: after moving to a newer main that shipped a stale core and blanked every enquiry page on the box
-# (15 Nov 2026). Build every workspace package the app depends on first; turbo skips the unchanged ones.
-echo "Building the workspace packages apps/mobile depends on ..."
-(cd "$ROOT" && pnpm turbo run build --filter='mobile^...')
-
-cd "$ROOT/apps/mobile"
-
-# EXPO_NO_DOTENV keeps a developer's apps/mobile/.env (often a localhost API) out of the box's bundle;
-# --clear drops Metro's transform cache so nothing from an earlier checkout is reused. `env -u` drops a
-# stray EXPO_PUBLIC_DEMO / dev token from the caller's shell so only BUILD_ENV decides the build.
-echo "Exporting apps/mobile web build for $AMPM_WEB_TARGET (API=$API_URL, site=$SITE_URL) ..."
-env -u EXPO_PUBLIC_DEMO -u EXPO_PUBLIC_DEV_ACCESS_TOKEN -u EXPO_PUBLIC_IDENTITY_PROVIDER \
-  EXPO_NO_DOTENV=1 EXPO_PUBLIC_API_URL="$API_URL" EXPO_PUBLIC_SITE_URL="$SITE_URL" "${BUILD_ENV[@]}" \
-  pnpm exec expo export --platform web --output-dir dist --clear
+DIST="${WEB_DIST:-}"
+if [[ -z "$DIST" ]]; then
+  DIST="$ROOT/apps/mobile/dist"
+  bash "$ROOT/deploy/export-portal.sh" "$DIST"
+fi
+[[ -f "$DIST/index.html" ]] || {
+  echo "there is no portal in $DIST" >&2
+  exit 2
+}
 
 # What it replaces is kept, so that deploy/roll-back-prod.sh --portal can put it back in one command.
 keep_portal() {
-  # shellcheck disable=SC2029
-  "${SSH[@]}" "$WEB_SSH" "bash -s -- $1 '$HTTPDOCS' '$VHOST/ampm-prod-state'" <"$ROOT/deploy/keep-portal.sh"
+  box "bash -s -- $1 '$HTTPDOCS' '$VHOST/ampm-prod-state'" <"$ROOT/deploy/keep-portal.sh"
 }
 if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal before; fi
 
-echo "Syncing dist/ -> $WEB_SSH:$HTTPDOCS ..."
+echo "Syncing $DIST/ -> $DOCROOT ..."
 # --delete prunes stale assets, but NEVER the box's hand-placed control files, which live outside the
 # export and must survive every deploy: .htaccess (the [P] proxy to /_api, the SPA fallback, the
 # headers and the Basic-Auth stanza), the .htpasswd it points at, the ACME challenge dir used for cert
 # renewal, and the target marker. The old files go last, once the new page that no longer names them is
 # there: the app fetches its team and client parts while it is open (D-349).
-rsync -az --delete-after -e "$RSYNC_RSH" \
+rsync -az --delete-after ${OVER[@]+"${OVER[@]}"} \
   --exclude='.htaccess' --exclude='.htpasswd' --exclude='.well-known/' --exclude='.ampm-target' \
-  dist/ "$WEB_SSH:$HTTPDOCS/"
-# shellcheck disable=SC2029
-"${SSH[@]}" "$WEB_SSH" "printf '%s\n' '$AMPM_WEB_TARGET' > '$HTTPDOCS/.ampm-target'"
+  "$DIST/" "$DOCROOT"
+box "printf '%s\n' '$AMPM_WEB_TARGET' > '$HTTPDOCS/.ampm-target'"
 if [[ "$AMPM_WEB_TARGET" == production ]]; then keep_portal after; fi
 
 # The /_api proxy + SPA fallback live only in the box's .htaccess (references:
 # deploy/app-ampmverse/htaccess.production.example and htaccess.example). Warn loudly if it is missing.
-# shellcheck disable=SC2029
-if ! "${SSH[@]}" "$WEB_SSH" "test -f '$HTTPDOCS/.htaccess'"; then
+if ! box "test -f '$HTTPDOCS/.htaccess'"; then
   echo "WARNING: $HTTPDOCS/.htaccess is missing — deep links and /_api will NOT work." >&2
 fi
 

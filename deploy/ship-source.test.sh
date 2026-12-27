@@ -168,6 +168,18 @@ ship "$c3"
 exits 3 "a ship over an unknown commit"
 said "which this checkout does not have"
 
+echo "# 7. On the box itself, from a bare copy of the repository, as the update helper ships"
+printf '%s\n' "$c3" >"$box/.deployed-commit"
+git clone -q --bare "$repo" "$work/mirror.git"
+status=0
+env HOME="$home" AMPM_SHIP_TARGET=production SHIP_SSH=local SHIP_REPO="$work/mirror.git" SHIP_DIR="$box" SHIP_FORCE=1 \
+  bash "$here/ship-source.sh" "$c2" >"$work/out" 2>&1 || status=$?
+exits 0 "a ship on the box itself"
+holds apps/api/src/kept.ts kept
+holds .deployed-commit "$c2"
+verify
+exits 0 "verify-shipped-source after it"
+
 if ((failures > 0)); then
   echo "$failures ship-source check(s) failed" >&2
   exit 1

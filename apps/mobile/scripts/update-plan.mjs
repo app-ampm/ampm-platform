@@ -71,3 +71,17 @@ export function updateArguments({ channel, environment, message, platform }) {
   const where = ["--channel", channel, "--environment", environment, "--platform", platform];
   return ["update", ...where, "--message", message, "--clear-cache", "--non-interactive"];
 }
+
+const BUILD_PROFILES = { ios: ["testflight", "--auto-submit"], android: ["preview"] };
+
+/**
+ * The arguments for a new preview app of one kind of phone. The iPhone's goes on to TestFlight; nothing waits for Expo.
+ *
+ *   buildArguments(["ios"]); // ["build", "--platform", "ios", "--profile", "testflight", "--auto-submit", …]
+ */
+export function buildArguments([platform, ...rest]) {
+  if (!Object.hasOwn(BUILD_PROFILES, platform ?? "") || rest.length > 0)
+    throw new Error("Use: node scripts/send-build.mjs ios|android");
+  const profile = ["--profile", ...BUILD_PROFILES[platform]];
+  return ["build", "--platform", platform, ...profile, "--non-interactive", "--no-wait"];
+}

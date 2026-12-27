@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { EAS_CLI } from "./eas-cli.mjs";
 import {
   APPS,
   checkoutProblem,
@@ -39,16 +40,7 @@ function hasBuild(channel, platform, env, ...filter) {
   const given = ["--channel", channel, "--platform", platform, "--status", "finished", ...filter];
   const answer = read(
     "npx",
-    [
-      "--yes",
-      "eas-cli@latest",
-      "build:list",
-      ...given,
-      "--limit",
-      "1",
-      "--json",
-      "--non-interactive",
-    ],
+    ["--yes", EAS_CLI, "build:list", ...given, "--limit", "1", "--json", "--non-interactive"],
     env,
   );
   return JSON.parse(answer).length > 0;
@@ -103,7 +95,7 @@ function send() {
 
   const platform = ready.length === 2 ? "all" : ready[0];
   const given = updateArguments({ channel: app, environment: app, message, platform });
-  execFileSync("npx", ["--yes", "eas-cli@latest", ...given], { cwd: root, env, stdio: "inherit" });
+  execFileSync("npx", ["--yes", EAS_CLI, ...given], { cwd: root, env, stdio: "inherit" });
 }
 
 try {
