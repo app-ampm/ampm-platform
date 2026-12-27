@@ -110,15 +110,18 @@ export class SubscriptionsService {
 
   /**
    * The order a pending subscription can still be paid through (D-149): its newest gateway order while
-   * that is payable, made for the plan's current price, and less than ORDER_REUSE_MS old. Null means a
-   * new order: the price changed, the order was paid, or it is too old to hand out again.
+   * that is payable, made for the plan's current price with the keys that hold now, and less than
+   * ORDER_REUSE_MS old. Null means a new order: the price or the keys changed, the order was paid, or it
+   * is too old to hand out again.
    */
   private async openOrderFor({ subscriptionId, plan }: PlanPayment): Promise<string | null> {
     const latest = await this.payments.latestGatewayOrder(subscriptionId);
     if (!latest || !PAYABLE.has(latest.status)) return null;
     const recent = Date.now() - latest.createdAt.getTime() < ORDER_REUSE_MS;
     const samePrice = latest.amount.equals(plan.priceAmount) && latest.currency === plan.currency;
-    return recent && samePrice ? latest.orderId : null;
+    const { keysSince } = this.adapter;
+    const sameKeys = keysSince === null || latest.createdAt >= keysSince;
+    return recent && samePrice && sameKeys ? latest.orderId : null;
   }
 
   /** Mints a gateway order for the subscription and records its initiated payment; the order id. */

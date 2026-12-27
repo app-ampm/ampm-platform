@@ -1,7 +1,7 @@
 import { errors, type ProviderKeySet, type ServerReport } from "@ampm/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { ENV, type Env } from "../src/env.js";
@@ -82,8 +82,12 @@ describe("The Developer page (e2e)", () => {
   const save = (body: object) => call(SA, "put", "/keys", body);
   const setOf = (body: { data: { sets: { set: string }[] } }, set: string) =>
     body.data.sets.find((one) => one.set === set);
-  const audits = (entityType: string) =>
-    prisma.auditEvent.findMany({ where: { entityType }, orderBy: { occurredAt: "asc" } });
+  /** The last thing recorded of one record; those of earlier runs stay in the database, since nothing takes them out. */
+  const lastAudit = (entityType: string, entityId: string) =>
+    prisma.auditEvent.findFirst({
+      where: { entityType, entityId },
+      orderBy: { id: "desc" },
+    });
 
   /** What the helper on the server writes, as it would after a look. */
   const helperSays = (report: Partial<ServerReport> = {}, seenAt = new Date()) => {
@@ -147,9 +151,10 @@ describe("The Developer page (e2e)", () => {
       ],
     });
     const answers = [body, (await call(SA, "get", "/keys")).body];
-    const kept = [await prisma.providerKeySet.findMany(), await audits("provider_keys")];
-    expect(JSON.stringify([answers, kept])).not.toContain(TOKEN);
-    expect(kept[1]?.at(-1)).toMatchObject({
+    const row = await prisma.providerKeySet.findUniqueOrThrow({ where: { setKey: "whatsapp" } });
+    const recorded = await lastAudit("provider_keys", row.id);
+    expect(JSON.stringify([answers, row, recorded])).not.toContain(TOKEN);
+    expect(recorded).toMatchObject({
       action: "update",
       afterJson: { keys: "whatsapp", changed: ["accessToken", "phoneNumberId"] },
     });
@@ -185,8 +190,9 @@ describe("The Developer page (e2e)", () => {
   it("refuses a test key once real payments are on, and codes back on the screen", async () => {
     const live = { keyId: "rzp_live_synthetic", keySecret: "change-me", webhookSecret: "w" };
     expect((await save({ set: "payments", values: live })).status).toBe(200);
-    const test = await save({ set: "payments", values: { keyId: "rzp_test_synthetic" } });
+    const test = await save({ set: "payments", values: { ...live, keyId: "rzp_test_synthetic" } });
     expect(test.status).toBe(400);
+    expect(test.body.error.details[0].path).toBe("values.keyId");
     expect(app.get<Env>(ENV).RAZORPAY_KEY_ID).toBe("rzp_live_synthetic");
     const sms = {
       provider: "2factor",
@@ -202,9 +208,44 @@ describe("The Developer page (e2e)", () => {
     const shows = await save({ set: "sms", values: { showsCodes: "true" }, testMobile });
     expect(shows.status).toBe(400);
     expect(shows.body.error.details[0].path).toBe("values.showsCodes");
-    for (const set of ["payments", "sms"]) {
-      expect((await call(SA, "post", "/keys/remove", { set })).status).toBe(200);
+  });
+
+  it("asks for all of another Razorpay key: its webhook has a secret of its own", async () => {
+    const other = await save({
+      set: "payments",
+      values: { keyId: "rzp_live_other", keySecret: "s" },
+    });
+    expect(other.status).toBe(400);
+    expect(other.body.error.details).toEqual([
+      { path: "values.webhookSecret", message: "This is needed as well" },
+    ]);
+    expect((await save({ set: "payments", values: { webhookSecret: "w2" } })).status).toBe(200);
+    expect(app.get<Env>(ENV)).toMatchObject({
+      RAZORPAY_KEY_ID: "rzp_live_synthetic",
+      RAZORPAY_WEBHOOK_SECRET: "w2",
+    });
+  });
+
+  it("removes no keys that hold real payments on, or the codes off the screen", async () => {
+    vi.stubEnv("CLIENT_OTP_SCREEN_ECHO", "true");
+    const remove = (set: ProviderKeySet) => call(SA, "post", "/keys/remove", { set });
+    try {
+      for (const set of ["payments", "sms"] as const) {
+        const { status, body } = await remove(set);
+        expect(status, set).toBe(409);
+        expect(body.error.message).toContain("Paste new ones over them");
+      }
+      expect(app.get<Env>(ENV)).toMatchObject({
+        RAZORPAY_KEY_ID: "rzp_live_synthetic",
+        CLIENT_OTP_SCREEN_ECHO: false,
+      });
+      vi.stubEnv("CLIENT_OTP_SCREEN_ECHO", "false");
+      expect((await remove("sms")).status).toBe(200);
+    } finally {
+      vi.unstubAllEnvs();
     }
+    await prisma.providerKeySet.deleteMany({ where: { setKey: "payments" } });
+    await app.get(ProviderKeysStore).refresh();
     expect(app.get<Env>(ENV).PAYMENT_PROVIDER).toBe("stub");
   });
 
@@ -245,9 +286,8 @@ describe("The Developer page (e2e)", () => {
       status: "waiting",
       commit: "b".repeat(40),
     });
-    expect((await audits("update_job")).at(-1)).toMatchObject({
+    expect(await lastAudit("update_job", board.current.id)).toMatchObject({
       action: "create",
-      entityId: board.current.id,
       afterJson: { kind: "release", commit: "b".repeat(40) },
     });
   });

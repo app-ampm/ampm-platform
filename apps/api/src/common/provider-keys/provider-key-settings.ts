@@ -1,4 +1,6 @@
-import type { ProviderKeySet } from "@ampm/core";
+import { randomBytes } from "node:crypto";
+
+import { providerKeyFields, SECRET_KEY_FIELDS, type ProviderKeySet } from "@ampm/core";
 
 import type { Env } from "../../env.js";
 
@@ -77,6 +79,19 @@ export function settingsOf(set: ProviderKeySet, values: KeyValues): Settings {
     return [setting, value === "true" ? "expo" : "console"];
   });
   return { ...COMES_WITH[set], ...Object.fromEntries(own) };
+}
+
+/**
+ * What stands in for a saved set that can't be opened any more. Payments and sign-in codes stay shut until they are pasted
+ * again: the server's own settings may be from before both went over to a real provider. The secrets are made up, so no provider takes them and no signature fits them. For the other sets it is null, and the server's own hold.
+ */
+export function shutValues(set: ProviderKeySet, shown: KeyValues): KeyValues | null {
+  if (set !== "payments" && set !== "sms") return null;
+  const own = providerKeyFields(set).map((part) => {
+    const isSecret = SECRET_KEY_FIELDS[set].includes(part);
+    return [part, isSecret ? randomBytes(32).toString("hex") : (shown[part] ?? null)];
+  });
+  return Object.fromEntries(own);
 }
 
 /** What the server holds of a set by itself, or null when it has none of it. */

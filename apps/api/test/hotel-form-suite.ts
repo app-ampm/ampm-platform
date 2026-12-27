@@ -66,7 +66,7 @@ function recordingAdapters(sms: NotificationDelivery[]): NotificationAdapters {
       return { providerRef: `e2e-${sms.length}` };
     },
   };
-  return { for: () => adapter, isLive: () => false };
+  return { for: () => adapter, isLive: () => false, isLiveNow: async () => false };
 }
 
 /**

@@ -50,6 +50,11 @@ export interface PaymentAdapter {
    * one handed back again (never the secret).
    */
   readonly keyId: string;
+  /**
+   * Since when these keys hold, when a Super Admin pasted them (D-436); null while they are the server's own. An order made
+   * before that belongs to other keys, and no checkout can pay it with these.
+   */
+  readonly keysSince: Date | null;
   /** Create a hosted-checkout order (an HTTPS POST for the real gateway). */
   createOrder(input: CreateOrderInput): Promise<CreatedOrder>;
   /**
@@ -133,6 +138,7 @@ export type PaymentLogger = Pick<Logger, "warn">;
  */
 export class RazorpayPaymentAdapter implements PaymentAdapter {
   readonly provider = "razorpay";
+  readonly keysSince = null;
 
   constructor(
     readonly keyId: string,
@@ -208,6 +214,7 @@ export class StubPaymentAdapter implements PaymentAdapter {
   static readonly KEY_ID = "rzp_test_stub";
 
   readonly provider = "stub";
+  readonly keysSince = null;
   readonly keyId = StubPaymentAdapter.KEY_ID;
 
   createOrder(input: CreateOrderInput): Promise<CreatedOrder> {

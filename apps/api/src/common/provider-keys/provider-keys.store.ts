@@ -5,13 +5,15 @@ import { z } from "zod";
 import { ENV, loadEnv, loadEnvWith, type Env } from "../../env.js";
 import { SIGN_IN_KEYS, type SignInKeys } from "../../identity/sign-in-keys.js";
 import { AppLogger } from "../logger.service.js";
-import { serverValues, settingsOf, type KeyValues } from "./provider-key-settings.js";
+import { serverValues, settingsOf, shutValues, type KeyValues } from "./provider-key-settings.js";
 import { ProviderKeysRepository, type ProviderKeyRow } from "./provider-keys.repository.js";
 
 /** How long a change takes to reach the other processes, the worker above all. */
 const LOOK_EVERY_MS = 15_000;
 
 const keyValues = z.record(z.string(), z.string().nullable());
+
+type Settings = Readonly<Record<string, string | undefined>>;
 
 /** What holds for one set now, and where it comes from. */
 export interface HeldKeys {
@@ -29,8 +31,8 @@ const signature = (rows: readonly ProviderKeyRow[]) =>
  * The keys a Super Admin pasted (D-436), laid over the settings this process started with. They are read at start, a few
  * times a minute after that, and at once where one was saved; the settings (`ENV`) then hold the new values, in place, so
  * whoever reads them at the moment of use needs nothing more, and a provider's client is made again (`rebuiltOnChange`).
- * A set that can't be opened, or that breaks a rule of env.ts, leaves the server's own values as they are and is logged by
- * name. No value is ever logged.
+ * A set that breaks a rule of env.ts, or that can't be opened, leaves the server's own values as they are and is logged by
+ * name; payments and sign-in codes that can't be opened stay shut instead (`shutValues`). No value is ever logged.
  */
 @Injectable()
 export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
@@ -79,6 +81,16 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
     return loadEnvWith({ ...this.settings(set), ...settingsOf(set, values) });
   }
 
+  /** The settings with this set taken away, every other one as it is; throws where a rule of env.ts is broken. */
+  settingsWithout(set: ProviderKeySet): Env {
+    return loadEnvWith(this.settings(set));
+  }
+
+  /** When the keys of a set that hold now were pasted; null while they are the server's own. */
+  changedAt(set: ProviderKeySet): Date | null {
+    return this.rows.find(({ setKey }) => setKey === set)?.updatedAt ?? null;
+  }
+
   seal(values: KeyValues): string {
     return this.keys.providerKeys.seal(JSON.stringify(values));
   }
@@ -91,14 +103,21 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
     }
   }
 
+  /** Set by set, so that one the server can't run with doesn't take the others down with it. */
   private layOver(): void {
-    let next: Env;
-    try {
-      next = loadEnvWith(this.settings());
-    } catch {
-      this.logger.error("provider_keys.refused", { sets: this.rows.map(({ setKey }) => setKey) });
-      return;
+    let next = loadEnv();
+    let laid: Settings = {};
+    const refused: string[] = [];
+    for (const row of this.rows) {
+      const more = { ...laid, ...this.settingsOfRow(row) };
+      try {
+        next = loadEnvWith(more);
+        laid = more;
+      } catch {
+        refused.push(row.setKey);
+      }
     }
+    if (refused.length > 0) this.logger.error("provider_keys.refused", { sets: refused });
     for (const name of Object.keys(this.env)) {
       if (!(name in next)) Reflect.deleteProperty(this.env, name);
     }
@@ -106,16 +125,18 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
     this.logger.info("provider_keys.applied", { sets: this.rows.map(({ setKey }) => setKey) });
   }
 
-  /** The settings of every saved set that can be opened, one of them left out when asked. */
-  private settings(without?: ProviderKeySet): Readonly<Record<string, string | undefined>> {
-    return Object.assign(
-      {},
-      ...this.rows.map((row) => {
-        const set = providerKeySet.safeParse(row.setKey);
-        const values = set.success && set.data !== without ? this.open(row) : null;
-        return set.success && values ? settingsOf(set.data, values) : {};
-      }),
-    );
+  /** The settings of every saved set but this one. */
+  private settings(without: ProviderKeySet): Settings {
+    const others = this.rows.filter(({ setKey }) => setKey !== without);
+    return Object.assign({}, ...others.map((row) => this.settingsOfRow(row)));
+  }
+
+  private settingsOfRow(row: ProviderKeyRow): Settings {
+    const set = providerKeySet.safeParse(row.setKey);
+    if (!set.success) return {};
+    const shown = keyValues.safeParse(row.shownJson);
+    const values = this.open(row) ?? shutValues(set.data, shown.success ? shown.data : {});
+    return values ? settingsOf(set.data, values) : {};
   }
 
   private open(row: ProviderKeyRow): KeyValues | null {

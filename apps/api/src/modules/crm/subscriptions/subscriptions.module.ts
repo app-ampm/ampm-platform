@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AppLogger } from "../../../common/logger.service.js";
+import { ProviderKeysStore } from "../../../common/provider-keys/provider-keys.store.js";
 import { ENV, type Env } from "../../../env.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
 import { ConfigModule } from "../../admin/config/config.module.js";
@@ -96,9 +97,9 @@ import { ReconciliationService } from "../reconciliation/reconciliation.service.
     ReconciliationService,
     {
       provide: PAYMENT_ADAPTER,
-      inject: [ENV, AppLogger],
-      useFactory: (env: Env, logger: AppLogger): PaymentAdapter =>
-        new CurrentPaymentAdapter(env, logger),
+      inject: [ENV, AppLogger, ProviderKeysStore],
+      useFactory: (env: Env, logger: AppLogger, keys: ProviderKeysStore): PaymentAdapter =>
+        new CurrentPaymentAdapter(env, logger, () => keys.changedAt("payments")),
     },
   ],
   // The staff dashboard counts subscriptions about to expire (D-233).

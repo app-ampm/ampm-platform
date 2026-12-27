@@ -27,6 +27,9 @@ import { superAdminOnly } from "./super-admin-only.js";
 const refuse = (path: string, message: string) =>
   errors.validation([{ path: `values.${path}`, message }], message);
 
+const takesRealMoney = ({ RAZORPAY_KEY_ID }: Env) =>
+  RAZORPAY_KEY_ID?.startsWith("rzp_live_") ?? false;
+
 /**
  * The keys of the providers (D-436): a Super Admin pastes them, and they hold at once, in place of the server's own. Before
  * one is saved the authenticator code is asked for, the settings are held against the rules of env.ts, and the provider is
@@ -59,7 +62,7 @@ export class ProviderKeysService {
     await this.store.refresh();
     const values = this.wholeSet(body.set, body.values);
     this.holdToRules(body.set, values);
-    const settings = this.settingsWith(body.set, values);
+    const settings = this.allowed(() => this.store.settingsWith(body.set, values));
     const mobile = body.set === "sms" ? body.testMobile : null;
     await this.keyTry.run(body.set, settings, { email, mobile });
     await this.codeAgain.spend(userId, step);
@@ -76,6 +79,8 @@ export class ProviderKeysService {
   async remove({ set, code }: RemoveProviderKeys, principal: Principal): Promise<ProviderKeys> {
     const { userId } = superAdminOnly(principal);
     const step = await this.codeAgain.match(userId, code);
+    await this.store.refresh();
+    this.holdToRulesWithout(set);
     await this.codeAgain.spend(userId, step);
     await this.prisma.$transaction(async (tx) => {
       const gone = await this.repo.remove(set, tx);
@@ -85,10 +90,15 @@ export class ProviderKeysService {
     return this.list(principal);
   }
 
-  /** What was sent over what holds now: a part that was left out stays as it is. */
+  /**
+   * What was sent over what holds now: a part that was left out stays as it is. Another Razorpay key has a secret and a
+   * webhook of its own, so with one nothing stays: its payments would be turned away, and nobody would be told.
+   */
   private wholeSet(set: ProviderKeySet, sent: Readonly<Record<string, unknown>>): KeyValues {
     const nothing = Object.fromEntries(providerKeyFields(set).map((name) => [name, null]));
-    const merged: Record<string, unknown> = { ...nothing, ...this.store.held(set).values, ...sent };
+    const { values: held } = this.store.held(set);
+    const isOtherKey = "keyId" in sent && sent["keyId"] !== held?.["keyId"];
+    const merged: Record<string, unknown> = { ...nothing, ...(isOtherKey ? {} : held), ...sent };
     const whole = PROVIDER_KEY_VALUES[set].safeParse(merged);
     if (whole.success) return whole.data;
     throw errors.validation(
@@ -102,8 +112,7 @@ export class ProviderKeysService {
   /** What may never be undone by a paste: real payments, and codes that no longer show on the screen. */
   private holdToRules(set: ProviderKeySet, values: KeyValues): void {
     const isTestKey = values["keyId"]?.startsWith("rzp_test_") ?? false;
-    const takesRealMoney = this.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_") ?? false;
-    if (set === "payments" && isTestKey && takesRealMoney) {
+    if (set === "payments" && isTestKey && takesRealMoney(this.env)) {
       throw refuse(
         "keyId",
         "Real payments are on. A test key would turn them off for every client",
@@ -114,14 +123,29 @@ export class ProviderKeysService {
     }
   }
 
-  /** The settings as they would be; a set the server would refuse to start with is refused here. */
-  private settingsWith(set: ProviderKeySet, values: KeyValues): Env {
+  /** The same for taking a set away, which brings the server's own back. */
+  private holdToRulesWithout(set: ProviderKeySet): void {
+    const next = this.allowed(() => this.store.settingsWithout(set));
+    if (takesRealMoney(this.env) && !takesRealMoney(next)) {
+      throw errors.conflict(
+        "Real payments are on, and removing these keys would turn them off for every client. Paste new ones over them",
+      );
+    }
+    if (next.CLIENT_OTP_SCREEN_ECHO && !this.env.CLIENT_OTP_SCREEN_ECHO) {
+      throw errors.conflict(
+        "Without these keys, clients’ sign-in codes would show on the screen again. Paste new ones over them",
+      );
+    }
+  }
+
+  /** The settings as they would be; what the server would refuse to start with is refused here. */
+  private allowed(settings: () => Env): Env {
     try {
-      return this.store.settingsWith(set, values);
+      return settings();
     } catch (error) {
       if (!isAppError(error)) throw error;
       const [first] = error.details ?? [];
-      const message = first ? `The server can’t run with these: ${first.message}` : error.message;
+      const message = first ? `The server can’t run that way: ${first.message}` : error.message;
       throw errors.validation([{ message }], message);
     }
   }

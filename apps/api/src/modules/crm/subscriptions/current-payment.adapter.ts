@@ -29,12 +29,16 @@ function adapterFor(env: Env, logger: PaymentLogger): PaymentAdapter {
  * Developer page (D-436) hold from the next payment on, without a restart.
  *
  * @example
- * const gateway: PaymentAdapter = new CurrentPaymentAdapter(env, logger);
+ * const gateway: PaymentAdapter = new CurrentPaymentAdapter(env, logger, () => keys.changedAt("payments"));
  */
 export class CurrentPaymentAdapter implements PaymentAdapter {
   private readonly now: () => PaymentAdapter;
 
-  constructor(env: Env, logger: PaymentLogger) {
+  constructor(
+    env: Env,
+    logger: PaymentLogger,
+    private readonly changedAt: () => Date | null,
+  ) {
     this.now = rebuiltOnChange(env, SETTINGS, () => adapterFor(env, logger));
   }
 
@@ -44,6 +48,10 @@ export class CurrentPaymentAdapter implements PaymentAdapter {
 
   get keyId() {
     return this.now().keyId;
+  }
+
+  get keysSince() {
+    return this.changedAt();
   }
 
   createOrder(input: CreateOrderInput) {

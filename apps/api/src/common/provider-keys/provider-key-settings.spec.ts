@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { loadEnv, type Env } from "../../env.js";
 import { rebuiltOnChange } from "./rebuilt-on-change.js";
-import { serverValues, settingsOf, type KeyValues } from "./provider-key-settings.js";
+import { serverValues, settingsOf, shutValues, type KeyValues } from "./provider-key-settings.js";
 
 const BASE = {
   NODE_ENV: "test",
@@ -47,6 +47,28 @@ describe("the settings a set of keys stands for (D-436)", () => {
     expect(settingsOf("expo", { ...SETS.expo, sendsPush: "false" })["PUSH_PROVIDER"]).toBe(
       "console",
     );
+  });
+});
+
+describe("a set that can't be opened (D-436)", () => {
+  it("keeps payments and sign-in codes as they were, with secrets nobody has", () => {
+    const shown = { ...SETS.payments, keyId: "rzp_live_synthetic", keySecret: "…cret" };
+    const payments = shutValues("payments", shown);
+    expect(payments).toMatchObject({ keyId: "rzp_live_synthetic" });
+    for (const part of ["keySecret", "webhookSecret"]) {
+      expect(payments?.[part]).toMatch(/^[0-9a-f]{64}$/);
+    }
+    expect(shutValues("sms", { ...SETS.sms, apiKey: "…k" })).toMatchObject({
+      provider: "2factor",
+      showsCodes: "false",
+      apiKey: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+  });
+
+  it("gives the rest to the server's own", () => {
+    for (const set of ["email", "whatsapp", "expo"] as const) {
+      expect(shutValues(set, SETS[set])).toBeNull();
+    }
   });
 });
 

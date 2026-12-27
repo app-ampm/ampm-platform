@@ -58,6 +58,20 @@ describe("buildAdapters (per-channel registry)", () => {
     expect(off.isLive("push")).toBe(false);
   });
 
+  it("looks for keys once more before it takes a channel for one without a provider (D-436)", async () => {
+    const { logger } = createMemoryLogger();
+    const settings = env();
+    let looked = 0;
+    const look = async () => {
+      looked += 1;
+      Object.assign(settings, { WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "1" });
+    };
+    const registry = buildAdapters(settings, logger as unknown as AppLogger, undefined, look);
+    expect(await registry.isLiveNow("whatsapp")).toBe(true);
+    expect(await registry.isLiveNow("whatsapp")).toBe(true);
+    expect(looked).toBe(1);
+  });
+
   it("sends by a key pasted while it runs, and by the same sender until the next change (D-436)", () => {
     const { logger } = createMemoryLogger();
     const settings = env();

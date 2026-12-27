@@ -15,6 +15,17 @@ const VARIABLES = {
   conversationUrl: "https://app.example.test/portal/chat/c-1",
 };
 
+const REPLY = {
+  recipientType: "user",
+  recipientId: CLIENT,
+  channel: "whatsapp",
+  eventType: "chat.message",
+  templateKey: "chat.message",
+  entityType: "conversation",
+  entityId: "c-1",
+  variables: VARIABLES,
+} as const;
+
 /** An adapter that records every delivery and answers WhatsApp as told. */
 function recorder(whatsapp: "send" | "refuse" | "fail" = "send") {
   const sent: NotificationDelivery[] = [];
@@ -32,17 +43,7 @@ function recorder(whatsapp: "send" | "refuse" | "fail" = "send") {
 }
 
 function chatReply(repo: FakeNotificationRepository, adapter: NotificationAdapter, live: boolean) {
-  const service = makeService(repo, { adapter, live: live ? ["whatsapp"] : [] });
-  return service.queue({
-    recipientType: "user",
-    recipientId: CLIENT,
-    channel: "whatsapp",
-    eventType: "chat.message",
-    templateKey: "chat.message",
-    entityType: "conversation",
-    entityId: "c-1",
-    variables: VARIABLES,
-  });
+  return makeService(repo, { adapter, live: live ? ["whatsapp"] : [] }).queue(REPLY);
 }
 
 function channels(repo: FakeNotificationRepository): string[] {
@@ -74,6 +75,16 @@ describe("WhatsApp notices (D-244)", () => {
         params: ["Ananya", "Ritu", "Menus", "https://app.example.test/portal/chat/c-1"],
       },
     });
+  });
+
+  it("go by email when the keys are gone by the time one is sent (D-436)", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter, sent } = recorder();
+    const service = makeService(repo, { adapter, live: ["whatsapp"], liveAtSending: [] });
+    await service.queue(REPLY);
+    expect(channels(repo).toSorted()).toEqual(["email:sent", "whatsapp:failed"]);
+    expect(sent.map(({ channel }) => channel)).toEqual(["email"]);
   });
 
   it("go by email for a template with no WhatsApp version", async () => {

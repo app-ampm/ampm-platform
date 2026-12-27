@@ -51,6 +51,11 @@ export interface NotificationAdapter {
 export interface NotificationAdapters {
   for(channel: ExternalChannel): NotificationAdapter;
   isLive(channel: ExternalChannel): boolean;
+  /**
+   * The same after another look for keys, when there are none: the worker hears of keys pasted on the Developer page (D-436)
+   * a few seconds after the API, which may have sent a message on its way by then.
+   */
+  isLiveNow(channel: ExternalChannel): Promise<boolean>;
 }
 
 /**

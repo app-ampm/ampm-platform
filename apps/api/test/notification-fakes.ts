@@ -199,6 +199,8 @@ export function makeService(
     driver?: JobDriver;
     /** The channels that reach a real provider (`NotificationAdapters.isLive`); none by default. */
     live?: readonly ExternalChannel[];
+    /** Those that still do when a message is sent; the same ones by default. */
+    liveAtSending?: readonly ExternalChannel[];
     followers?: NotificationFollowers;
   } = {},
 ): NotificationService {
@@ -206,9 +208,11 @@ export function makeService(
   const jobs = new JobQueue(options.driver ?? new InlineJobDriver(logger));
   const config = { get: async () => options.templates ?? TEMPLATES } as unknown as ConfigService;
   const adapter = options.adapter ?? new ConsoleNotificationAdapter(logger);
+  const isLive = (channel: ExternalChannel) => options.live?.includes(channel) ?? false;
   const adapters: NotificationAdapters = {
     for: () => adapter,
-    isLive: (channel) => options.live?.includes(channel) ?? false,
+    isLive,
+    isLiveNow: async (channel) => options.liveAtSending?.includes(channel) ?? isLive(channel),
   };
   const appLogger = logger as unknown as AppLogger;
   const sender = new NotificationSender(

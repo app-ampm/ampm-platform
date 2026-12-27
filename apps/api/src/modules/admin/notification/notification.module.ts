@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 
 import { AppLogger } from "../../../common/logger.service.js";
 import { rebuiltOnChange } from "../../../common/provider-keys/rebuilt-on-change.js";
+import { ProviderKeysStore } from "../../../common/provider-keys/provider-keys.store.js";
 import { ENV, type Env } from "../../../env.js";
 import {
   ConsoleNotificationAdapter,
@@ -91,6 +92,7 @@ export function buildAdapters(
   env: Env,
   logger: AppLogger,
   phones?: PushSetup,
+  lookForKeys: () => Promise<void> = () => Promise.resolve(),
 ): NotificationAdapters {
   const stub = new ConsoleNotificationAdapter(logger);
   const adapters: Readonly<Record<ExternalChannel, () => NotificationAdapter>> = {
@@ -114,9 +116,14 @@ export function buildAdapters(
           )
         : stub,
   };
+  const isLive = (channel: ExternalChannel) => adapters[channel]() !== stub;
   return {
     for: (channel) => adapters[channel](),
-    isLive: (channel) => adapters[channel]() !== stub,
+    isLive,
+    isLiveNow: async (channel) => {
+      if (!isLive(channel)) await lookForKeys();
+      return isLive(channel);
+    },
   };
 }
 
@@ -151,8 +158,10 @@ export function buildAdapters(
         logger: AppLogger,
         transport: PushTransportNow,
         devices: PushDevicesRepository,
-      ): NotificationAdapters => buildAdapters(env, logger, { transport, devices }),
-      inject: [ENV, AppLogger, PUSH_TRANSPORT, PushDevicesRepository],
+        keys: ProviderKeysStore,
+      ): NotificationAdapters =>
+        buildAdapters(env, logger, { transport, devices }, () => keys.refresh()),
+      inject: [ENV, AppLogger, PUSH_TRANSPORT, PushDevicesRepository, ProviderKeysStore],
     },
     { provide: PUSH_TRANSPORT, useFactory: pushTransportFor, inject: [ENV] },
     PushDevicesRepository,
