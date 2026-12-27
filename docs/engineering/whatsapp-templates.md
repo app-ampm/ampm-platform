@@ -61,7 +61,7 @@ Meta often accepts a message and finds out later that it cannot deliver it. It t
 ### Registering the address
 
 1. In Meta's App Dashboard open the app that the token belongs to: **App settings, Basic**. Copy the **App secret**.
-2. Think up a **verify token**: any word or phrase of your own, up to 100 characters, that you use nowhere else.
+2. Think up a **verify token**: any word of your own, up to 100 characters and without spaces, that you use nowhere else.
 3. In AMPM, open Settings, Developer, Keys, WhatsApp, and paste both. AMPM saves the two together or not at all, and tries the app secret with Meta first. The card then shows the address to give Meta, `https://app.ampmverse.com/_api/notifications/webhooks/whatsapp` on the live site.
 4. At Meta, open **WhatsApp, Configuration** (in newer apps: Use cases, Customize, Configuration). Paste the address as the **Callback URL** and your word as the **Verify token**, and press **Verify and save**. Meta asks AMPM at once and says if the answer was wrong.
 5. On the same page, under **Webhook fields**, subscribe to **messages**. The delivery reports come under that name; no other field is needed.
@@ -77,7 +77,7 @@ Meta often accepts a message and finds out later that it cannot deliver it. It t
 
 - **Only a signed report counts.** Meta signs each request with the app secret; anything else gets a 401 and is not stored.
 - **A report that comes twice, late or out of order changes nothing:** each is stored once, and only a message that still stands at sent moves.
-- **The words of the email.** AMPM keeps no copy of a message once it is sent (D-044). A WhatsApp message is the exception while reports are registered: its words stay on its record, sealed, until Meta reports on it, or for a week at most. After that a failure is recorded and no email goes.
+- **The words of the email.** AMPM keeps no copy of a message once it is sent (D-044). A WhatsApp message is the exception while reports are registered: its words stay on its record, sealed, until Meta reports on it, or for a day. A failure Meta reports later than that is recorded and no email goes, since what the message said may no longer hold. A guest's then shows as failed in the wedding's list, where the team can send it again.
 - **Nothing personal is kept of a report:** no number, and not Meta's id for the message either, as the number can be read out of it. AMPM keeps a fingerprint of the id.
 
 ### What it does not do

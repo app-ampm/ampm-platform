@@ -24,7 +24,7 @@ const BODY = {
   limitBytes: 3 * 1024 * 1024,
   contentTypes: ["application/json"],
   mayBeUnsized: true,
-  deadlineMs: 15_000,
+  deadlineMs: 5_000,
 } as const;
 
 /**

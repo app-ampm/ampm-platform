@@ -1,4 +1,4 @@
-import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { Inject, Injectable, type OnApplicationBootstrap } from "@nestjs/common";
 import { errors } from "@ampm/core";
 import { z } from "zod";
 
@@ -20,7 +20,7 @@ import { whatsappReport, whatsappReportsOf, type WhatsappReport } from "./whatsa
 
 /**
  * Applies one stored report of Meta's; keyed on the report, so one that comes again is never applied twice. Meta can be
- * quicker than the sending is to write its reference down: such a report is tried again over the next 30 seconds.
+ * quicker than the sending is to write its reference down: such a report is tried again until it is ten seconds old.
  */
 export const whatsappDeliveryReportJob = defineJob(
   "notification.whatsapp_delivery_report",
@@ -28,9 +28,9 @@ export const whatsappDeliveryReportJob = defineJob(
   { attempts: 5, backoffMs: 2000, concurrency: 5 },
 );
 
-/** Once a day, takes away the words that were kept for a report that never came. */
+/** Once an hour, takes away the words that were kept for a report that never came. */
 export const forgetSentWordsJob = defineJob("notification.forget_sent_words", z.object({}));
-const FORGET_SENT_WORDS_CRON = "20 21 * * *";
+const FORGET_SENT_WORDS_CRON = "20 * * * *";
 
 /** Older than this, a report on a message AMPM has no record of is not early: somebody else sent the message. */
 const EARLY_FOR_MS = 10_000;
@@ -54,7 +54,7 @@ function parse(rawBody: Buffer): readonly WhatsappReport[] {
  * goes by email where there is an address (D-244), as when Meta refuses it at once. Nothing personal is stored or logged.
  */
 @Injectable()
-export class WhatsappDeliveryService implements OnModuleInit {
+export class WhatsappDeliveryService implements OnApplicationBootstrap {
   constructor(
     private readonly webhookEvents: WebhookEventsRepository,
     private readonly delivery: WhatsappDeliveryRepository,
@@ -66,7 +66,11 @@ export class WhatsappDeliveryService implements OnModuleInit {
     @Inject(ENV) private readonly env: Pick<Env, "JOB_WORKER">,
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  /**
+   * After every module's start, and not with it: reports wait while the server is updated, and the first of them must find
+   * whoever follows messages like it listening already, or a guest's email would go unnoticed.
+   */
+  async onApplicationBootstrap(): Promise<void> {
     this.jobs.register(
       whatsappDeliveryReportJob,
       ({ webhookEventId }) => this.apply(webhookEventId),
@@ -103,7 +107,7 @@ export class WhatsappDeliveryService implements OnModuleInit {
     await this.webhookEvents.markProcessed(webhookEventId);
   }
 
-  /** The words of a message nobody reported on for a week go (D-044): a report on it would change only its status. */
+  /** The words of a message nobody reported on for a day go (D-044): a report on it would change only its status. */
   async forgetWords(now: Date = new Date()): Promise<void> {
     const messages = await this.delivery.forgetWords(new Date(now.getTime() - WORDS_KEPT_FOR_MS));
     if (messages > 0) this.logger.info("notification.sent_words_forgotten", { messages });
@@ -128,9 +132,14 @@ export class WhatsappDeliveryService implements OnModuleInit {
   }
 
   private async undelivered(row: NotificationRow, code: number | null, now: Date): Promise<void> {
-    const instead = row.status === "sent" ? await this.emailInstead(row) : null;
+    const instead = row.status === "sent" ? await this.emailInstead(row, now) : null;
     const { hasMoved, email } = await this.delivery.failed(row, instead, now);
-    if (!hasMoved) return;
+    if (!hasMoved) {
+      // The try before this one may have stopped after it wrote the email down and before it queued it.
+      const unsent = await this.delivery.unsentEmail(row);
+      if (unsent) await this.sender.enqueue(unsent);
+      return;
+    }
     this.logger.warn("notification.whatsapp_undelivered", {
       templateKey: row.templateKey,
       code,
@@ -140,8 +149,8 @@ export class WhatsappDeliveryService implements OnModuleInit {
   }
 
   /** The same notice by email, or null when there is no address, or the words are gone. */
-  private async emailInstead(row: NotificationRow): Promise<NewNotification | null> {
-    const words = this.words.open(row);
+  private async emailInstead(row: NotificationRow, now: Date): Promise<NewNotification | null> {
+    const words = this.words.open(row, now);
     if (!words || !(await hasEmailToo(row, this.notifications))) return null;
     return emailFallbackOf({ ...row, ...words });
   }

@@ -228,7 +228,7 @@ Created at stage: **System** · Default editor: SYS · Default visibility: Recip
 | `provider_ref` | provider message identifier |  | SYS | Recipient only | Optional | — |
 | `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | Recipient only | System | — |
 | `delivered_at` | timestamp (UTC) |  | SYS (when the action happens) | Recipient only | System | — |
-| `data` | valid JSON matching the registered schema; server-only render variables e.g. the activation link (5.2); cleared as the row leaves queued, except a WhatsApp message's, sealed until Meta reports on it or 7 days (D-439); never in a view |  | SYS | Recipient only | Optional | — |
+| `data` | valid JSON matching the registered schema; server-only render variables e.g. the activation link (5.2); cleared as the row leaves queued, except a WhatsApp message's, sealed until Meta reports on it or a day has passed (D-439); never in a view |  | SYS | Recipient only | Optional | — |
 | `recipient_address` | an email address for email, an E.164 mobile for SMS; set for, and only for, an external recipient |  | SYS | RESTRICTED-CONTACT | System, for recipient_type external | Cleared with data when the row leaves queued: sent, failed, or dead-lettered (failPermanently); never in a view, and no feed lists an external row |
 | `reply_to` | valid email address |  | SYS | INTERNAL | Optional | The email's Reply-To (hotel-form email: configurations hotel_form.policy replyTo); cleared with data when the row leaves queued |
 

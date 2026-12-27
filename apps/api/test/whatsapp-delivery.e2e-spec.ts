@@ -7,11 +7,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import { WebhookSlots } from "../src/common/upload-slot/upload-slots.js";
 import { PrismaService } from "../src/db/prisma.service.js";
+import { Prisma } from "../src/generated/prisma/client.js";
 import {
   NOTIFICATION_ADAPTERS,
   type NotificationAdapters,
   type NotificationDelivery,
 } from "../src/modules/admin/notification/notification.adapter.js";
+import { NotificationRepository } from "../src/modules/admin/notification/notification.repository.js";
+import { NotificationSender } from "../src/modules/admin/notification/notification-sender.service.js";
 import { NotificationService } from "../src/modules/admin/notification/notification.service.js";
 import { WhatsappDeliveryService } from "../src/modules/admin/notification/whatsapp-delivery.service.js";
 import { whatsappRef } from "../src/modules/admin/notification/whatsapp-events.js";
@@ -30,7 +33,7 @@ const KEYS = {
 const MOBILE = "+919800000212";
 const NAME = "Synthetic Client";
 const TEMPLATE = "client_account.reinstated";
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * Meta's delivery reports end to end (D-439): the address registers with the right word alone, only a signed report is
@@ -243,12 +246,34 @@ describe("Meta's WhatsApp delivery reports (e2e)", () => {
     expect(sent).toEqual([]);
   });
 
-  it("forgets the words of a message nobody reported on for a week", async () => {
+  it("sends the email all the same when the server stops between writing it down and queueing it", async () => {
+    const { id, wamid } = await message();
+    const enqueue = vi.spyOn(app.get(NotificationSender), "enqueue");
+    enqueue.mockRejectedValueOnce(new Error("stopped"));
+    await report(wamid, "failed", undelivered);
+    expect(enqueue).toHaveBeenCalledTimes(2);
+    enqueue.mockRestore();
+    expect(ways()).toEqual(["whatsapp", "email"]);
+    expect((await rowOf(id)).status).toBe("failed");
+  });
+
+  it("does not bring back words that were erased while the message was on its way", async () => {
+    const { id } = await message();
+    const repository = app.get(NotificationRepository);
+    const patch = { status: "sent", clearData: true, kept: { $kept: "sealed" } } as const;
+    await repository.updateStatus(id, patch);
+    expect((await rowOf(id)).data).toEqual(patch.kept);
+    await prisma.notification.updateMany({ where: { id }, data: { data: Prisma.DbNull } });
+    await repository.updateStatus(id, patch);
+    expect((await rowOf(id)).data).toBeNull();
+  });
+
+  it("forgets the words of a message nobody reported on for a day", async () => {
     const { id, wamid } = await message();
     const deliveries = app.get(WhatsappDeliveryService);
-    await deliveries.forgetWords(new Date(Date.now() + 6 * DAY_MS));
+    await deliveries.forgetWords(new Date(Date.now() + 23 * HOUR_MS));
     expect((await rowOf(id)).data).not.toBeNull();
-    await deliveries.forgetWords(new Date(Date.now() + 8 * DAY_MS));
+    await deliveries.forgetWords(new Date(Date.now() + 25 * HOUR_MS));
     expect(await rowOf(id)).toMatchObject({ status: "sent", data: null });
     await report(wamid, "failed", undelivered);
     expect((await rowOf(id)).status).toBe("failed");

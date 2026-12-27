@@ -40,8 +40,12 @@ async function sentMessage(over: Partial<NotificationRow> = {}): Promise<Notific
   return { ...queued, ...sent, data: keptWords().keep(queued), ...over };
 }
 
-/** The service over one stored report and one message, or none. */
-function serviceOver(payload: unknown, row: NotificationRow | null) {
+/** The service over one stored report and one message, or none; `unsent` is an email an earlier try left behind. */
+function serviceOver(
+  payload: unknown,
+  row: NotificationRow | null,
+  unsent: NotificationRow | null = null,
+) {
   const { logger, entries } = createMemoryLogger();
   const failed = vi.fn(
     async (_row: NotificationRow, instead: NewNotification | null, _now: Date) => ({
@@ -55,7 +59,12 @@ function serviceOver(payload: unknown, row: NotificationRow | null) {
     markIgnored: vi.fn(async () => undefined),
     markFailed: vi.fn(async () => undefined),
   };
-  const delivery = { find: vi.fn(async () => row), arrived: vi.fn(async () => true), failed };
+  const delivery = {
+    find: vi.fn(async () => row),
+    arrived: vi.fn(async () => true),
+    unsentEmail: vi.fn(async () => unsent),
+    failed,
+  };
   const enqueue = vi.fn(async () => undefined);
   const service = new WhatsappDeliveryService(
     events as unknown as WebhookEventsRepository,
@@ -105,6 +114,27 @@ describe("applying Meta's reports (D-439)", () => {
       expect(delivery.failed.mock.calls[0]?.[1]).toBeNull();
       expect(enqueue).not.toHaveBeenCalled();
     }
+  });
+
+  it("only fails a message sent more than a day ago: what it says may no longer hold", async () => {
+    const hours = (count: number) => new Date(NOW.getTime() - count * 60 * 60 * 1000);
+    for (const [sentAt, emails] of [
+      [hours(23), 1],
+      [hours(25), 0],
+    ] as const) {
+      const { service, enqueue } = serviceOver(report(), await sentMessage({ sentAt }));
+      await service.apply(EVENT, NOW);
+      expect(enqueue).toHaveBeenCalledTimes(emails);
+    }
+  });
+
+  it("queues the email that an earlier try wrote down before it was stopped", async () => {
+    const failed = await sentMessage({ status: "failed", data: null });
+    const email = { ...failed, id: "email-1", channel: "email", status: "queued" } as const;
+    const { service, events, enqueue } = serviceOver(report(), failed, email);
+    await service.apply(EVENT, NOW);
+    expect(enqueue.mock.calls).toEqual([[email]]);
+    expect(events.markProcessed).toHaveBeenCalledWith(EVENT);
   });
 
   it("sends nothing for a message that arrived before the failure came", async () => {

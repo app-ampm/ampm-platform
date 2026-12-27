@@ -58,6 +58,18 @@ export class WhatsappDeliveryRepository {
     });
   }
 
+  /** The email that went in the place of a failed message and was not sent yet; null when there is none. */
+  unsentEmail(row: NotificationRow): Promise<NotificationRow | null> {
+    const { recipientType, recipientId, templateKey, entityType, entityId } = row;
+    return this.prisma.notification.findFirst({
+      where: {
+        ...{ recipientType, recipientId, templateKey, entityType, entityId },
+        ...{ channel: "email", status: "queued", createdAt: { gte: row.sentAt ?? row.createdAt } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
   /** Takes away the words of messages sent before `before` that nobody reported on. Answers how many there were. */
   async forgetWords(before: Date): Promise<number> {
     const { count } = await this.prisma.notification.updateMany({

@@ -8,8 +8,11 @@ import type { NotificationRow } from "./notification.repository.js";
 /** Where the sealed words stand in a row's data. A `$` never names a value of a template (`NOTIFICATION_GATE_REF_KEY`). */
 const KEPT = "$kept";
 
-/** How long Meta goes on trying to hand a report over, and so how long one may still ask for the words. */
-export const WORDS_KEPT_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * How long a message may still go by email instead. Meta reports what it can't deliver within minutes as a rule; what a
+ * report of days ago would send may no longer hold: a reminder the household has answered, a link the team has stopped.
+ */
+export const WORDS_KEPT_FOR_MS = 24 * 60 * 60 * 1000;
 
 const keptData = z.object({ [KEPT]: z.string() });
 const words = z.object({
@@ -23,7 +26,7 @@ export type Words = Pick<NotificationRow, "data" | "replyTo">;
 /**
  * The words of a WhatsApp message between the sending and Meta's report on it (D-439). Every other row loses them as it is
  * sent (D-044); this one may have to go by email yet, so they stay on it, sealed under a key of their own, until the report
- * comes or a week has passed. While Meta has no way to report, nothing is kept.
+ * comes or a day has passed. While Meta has no way to report, nothing is kept.
  *
  * @example
  * const kept = this.words.keep(row); // { $kept: "v1.…" }, or null
@@ -42,10 +45,11 @@ export class KeptWords {
     return { [KEPT]: this.keys.sentWords.seal(JSON.stringify({ data, replyTo })) };
   }
 
-  /** The words again; null once they are gone, or when the key that sealed them is another now. */
-  open(row: Pick<NotificationRow, "data">): Words | null {
-    const kept = keptData.safeParse(row.data);
-    if (!kept.success) return null;
+  /** The words again; null once they are gone or their day is over, or when the key that sealed them is another now. */
+  open({ data, sentAt }: Pick<NotificationRow, "data" | "sentAt">, now: Date): Words | null {
+    const kept = keptData.safeParse(data);
+    if (!kept.success || !sentAt) return null;
+    if (now.getTime() - sentAt.getTime() > WORDS_KEPT_FOR_MS) return null;
     try {
       return words.parse(JSON.parse(this.keys.sentWords.open(kept.data[KEPT])));
     } catch {

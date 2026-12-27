@@ -50,7 +50,10 @@ export interface StatusPatch {
    * the row leaves `queued` (5.2, D-044, D-188 §5).
    */
   readonly clearData?: boolean;
-  /** With `clearData`, what stands in the variables' place: a WhatsApp message's words, sealed (`KeptWords`, D-439). */
+  /**
+   * With `clearData`, what stands in the variables' place: a WhatsApp message's words, sealed (`KeptWords`, D-439). Where the
+   * variables are gone by then, as when the guest was erased meanwhile (D-394), nothing does.
+   */
   readonly kept?: Readonly<Record<string, string>>;
 }
 
@@ -162,16 +165,19 @@ export class PrismaNotificationRepository extends NotificationRepository {
       ...(patch.sentAt !== undefined ? { sentAt: patch.sentAt } : {}),
       ...(patch.deliveredAt !== undefined ? { deliveredAt: patch.deliveredAt } : {}),
       ...(patch.clearData
-        ? { data: patch.kept ?? Prisma.DbNull, recipientAddress: null, replyTo: null }
+        ? { ...(patch.kept ? {} : { data: Prisma.DbNull }), recipientAddress: null, replyTo: null }
         : {}),
     };
-    if (!then) {
+    const { kept } = patch;
+    if (!then && !kept) {
       await this.prisma.notification.updateMany({ where: { id }, data });
       return;
     }
     await this.prisma.$transaction(async (tx) => {
+      const hasWords = { id, data: { not: Prisma.DbNull } };
+      if (kept) await tx.notification.updateMany({ where: hasWords, data: { data: kept } });
       await tx.notification.updateMany({ where: { id }, data });
-      await then(tx);
+      await then?.(tx);
     });
   }
 

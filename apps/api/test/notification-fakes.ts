@@ -96,7 +96,7 @@ export class FakeNotificationRepository extends NotificationRepository {
       providerRef: patch.providerRef ?? row.providerRef,
       sentAt: patch.sentAt ?? row.sentAt,
       deliveredAt: patch.deliveredAt ?? row.deliveredAt,
-      data: patch.clearData ? (patch.kept ?? null) : row.data,
+      data: patch.clearData ? ((row.data && patch.kept) ?? null) : row.data,
       recipientAddress: patch.clearData ? null : row.recipientAddress,
       replyTo: patch.clearData ? null : row.replyTo,
     });
