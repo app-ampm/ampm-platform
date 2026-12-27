@@ -47,6 +47,7 @@ const SETTINGS_PAGES: readonly PlacePage[] = [
   { label: "Rules", href: "/admin/configuration", group: "How AMPM works" },
   { label: "Plans and demo", href: "/admin/plans", group: "How AMPM works" },
   { label: "Lists", href: "/admin/reference-data", group: "How AMPM works" },
+  { label: "Developer", href: "/admin/developer", group: "How AMPM works" },
   { label: "Message texts", href: "/admin/notification-templates", group: "Words" },
   { label: "Legal texts", href: "/admin/legal", group: "Words" },
   { label: "History", href: "/admin/audit", group: "Records" },

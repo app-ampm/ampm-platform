@@ -16,7 +16,8 @@ export type AdminSectionKey =
   | "documents"
   | "guest-data"
   | "hotel-contributors"
-  | "hotel-retention";
+  | "hotel-retention"
+  | "developer";
 
 export interface AdminSection {
   readonly key: AdminSectionKey;
@@ -114,5 +115,11 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     href: "/admin/hotel-retention",
     label: "Clean-ups",
     subtitle: "Details whose keeping time has run out, for you to approve",
+  },
+  {
+    key: "developer",
+    href: "/admin/developer",
+    label: "Developer",
+    subtitle: "New versions, the phone apps, and the keys AMPM works with",
   },
 ];

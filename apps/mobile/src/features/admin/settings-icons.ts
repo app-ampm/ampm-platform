@@ -17,6 +17,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   "guest-data": "users-round",
   "hotel-contributors": "contact",
   "hotel-retention": "trash",
+  developer: "laptop",
 };
 
 /** A page's drawing; the settings' own for one with none yet. */

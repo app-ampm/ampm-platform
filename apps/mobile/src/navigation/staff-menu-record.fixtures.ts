@@ -26,7 +26,7 @@ export interface RecordedRole {
 
 const OWN_SETTINGS = "/account /account/notifications";
 const ADMIN_SETTINGS =
-  "/admin/users /admin/roles /admin/plans /admin/reference-data /admin/notification-templates /admin/configuration /admin/audit /admin/notifications /admin/legal /admin/documents /admin/hotel-contributors /admin/hotel-retention";
+  "/admin/users /admin/roles /admin/plans /admin/reference-data /admin/notification-templates /admin/configuration /admin/audit /admin/notifications /admin/legal /admin/documents /admin/hotel-contributors /admin/hotel-retention /admin/developer";
 const HOTELS =
   "/hotels-admin /hotels-admin/destinations /hotels-admin/verifications /hotels-admin/requests /hotels-admin/import /leads/saved-hotels";
 
