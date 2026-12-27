@@ -199,6 +199,28 @@ TABLES["retention_proposals"] = T(
     finished_at=F(automation="Set once all of it is gone; until then the daily job tries again"),
     erased_count=F(required="With finished_at"),
 )
+TABLES["provider_key_sets"] = T(
+    "Configuration", SYS, "INTERNAL", required=["set_key", "sealed", "shown_json", "updated_by"],
+    note="one row per provider, pasted by SA alone on the Developer page, tried first, and never answered (D-436)",
+    set_key=F(validation="email, payments, sms, whatsapp or expo; unique"),
+    sealed=F(visibility="SECRET", validation="AES-256-GCM under a key of its own, derived from AUTH_ENCRYPTION_KEY", automation="In use at once by the API and the worker, before the server's own settings"),
+    shown_json=F(validation="a secret by its last four characters; anything else whole"),
+)
+TABLES["update_jobs"] = T(
+    "Operational", SYS, "INTERNAL", required=["kind", "status", "requested_by"],
+    note="asked for by SA alone on the Developer page and done by the helper on the server, one at a time (D-437)",
+    kind=F(editor="SA", validation="release, roll_back, app_update, app_build"),
+    commit=F(validation="40 characters of 0-9a-f; on the main branch, with its tests passed"),
+    message=F(editor="SA", required="With kind app_update", validation="string, 1 to 200 characters"),
+    platform=F(editor="SA", required="With kind app_build", validation="ios or android"),
+    problem=F(required="With status failed", validation="string, up to 500 characters"),
+    finished_at=F(required="With status done or failed"),
+)
+TABLES["server_reports"] = T(
+    "Operational", SYS, "INTERNAL", required=["server_key"],
+    note="one row, written by the helper on the server and read by SA alone (D-437)",
+    asked_at=F(editor="SA", automation="The helper looks at once instead of within minutes"),
+)
 
 # ---------------------------------------------------------------- Module B — CRM, subscriptions, commercial
 TABLES["lead_sources"] = T("Configuration", "SA", required=["source_key", "name"])

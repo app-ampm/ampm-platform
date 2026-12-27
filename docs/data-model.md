@@ -375,6 +375,35 @@ erDiagram
         datetime finished_at "nullable; when all that was agreed to was gone"
         int erased_count "nullable; how much went, set with finished_at"
     }
+    provider_key_sets {
+        uuid id PK
+        string set_key UK "email / payments / sms / whatsapp / expo"
+        string sealed "SECRET; every value of the set, sealed with AES-256-GCM"
+        json shown_json "what the page may show: a secret's last four characters, anything else whole"
+        uuid updated_by FK
+    }
+    update_jobs {
+        uuid id PK
+        string kind "enum release / roll_back / app_update / app_build"
+        string status "enum waiting / running / done / failed"
+        string step "nullable; where it is, or where it stopped"
+        string commit "nullable; the version it is about, whole"
+        string message "nullable; what the phones' update says changed"
+        string platform "nullable; ios or android, for a new app"
+        string problem "nullable; why it failed, in plain words"
+        string log "nullable; the last lines the job wrote"
+        uuid requested_by FK
+        datetime started_at "nullable"
+        datetime finished_at "nullable; set with done or failed"
+    }
+    server_reports {
+        uuid id PK
+        string server_key UK "production"
+        json report_json "nullable; what runs, what is new, what keeps an update waiting"
+        datetime reported_at "nullable"
+        datetime seen_at "nullable; when the server's helper was last at work"
+        datetime asked_at "nullable; when somebody pressed Check now"
+    }
 ```
 
 Notes:
@@ -393,6 +422,7 @@ Notes:
 - **The people on a wedding (22 December 2026, D-309, TW-33):** taking someone off sets `status` to `removed` and `deleted_at`; adding them again reuses the row, so a person has one row per wedding. Memberships are read on every request, so either change counts from the next one (AC-06.5). A representative is always one of the account's `account_contacts`, joined to it by `user_id`. One who signs in already joins as `active`; anyone else joins as `invited` and turns `active` when they first sign in. A sign-in made for the wedding ends when its person is taken off (the user is disabled, the contact keeps the person with no `user_id`), unless they are the client's main contact or on another wedding.
 - **`job_runs` (29 October 2026, feature 5.5):** the recorded outcome api.md requires for a background job — the session reaper only logs. Append-only: one row per run with its `job_name`, `idempotency_key`, `status`, a `detail_json` of per-table counts and a sanitised `error`. The nightly demo-restore job writes one; other scheduled jobs reuse it. No soft-delete columns (operational, like `sessions`). Not partitioned yet — volume is a handful of rows a day; revisit with the other operational tables if it grows.
 - **What was kept long enough, built as (phase 3 slice 7d, 26 December 2026, D-395).** Nothing is deleted by itself (Q8, Q17). A daily job, `retention.proposals`, looks for what AMPM kept as long as configuration `retention.periods` says and writes each down in `retention_proposals`, one that waits for each wedding's identity documents, each wedding's guests, and each lead: documents 30 days after the guest left their last room, or after the wedding where they had none; guests 12 months after the wedding's last day (closing a wedding comes with phase 4, and the guests' page says "after the wedding"); leads 24 months after they were closed. The first two can be set shorter and never longer than the guests' page says. It is proposed a week before its day, so that a yes can be in time, and never before the time began. A Super Admin says yes, and it goes for good; or keeps it 30, 90, 180 or 365 days more for a reason, and it is not asked about before then. A wedding that is moved, a guest who stays longer, or a time set longer make a proposal lapse by itself. The yes is written down before anything goes, and what could not be deleted then is finished by the next daily run on that same yes; the database refuses a row that goes, or is kept, without somebody who said so. **What a yes takes:** identity documents as in Module N, those that were replaced or never finished too; guests as one guest is erased (Module J, D-394), so that every count stays, with the guest lists among the wedding's files; a lead's name, contacts, wishes, why it was closed, what was written of each call, its emails in the sending log and its demo login, while its source, its days and its guest estimate stay for the reports. A lead that became a client is never proposed, nor a demo wedding, which is put back as it was instead (AC-27.3). What stays, by design: the history, which is append-only and holds a lead's name where somebody corrected it, and the server's backups, for up to three weeks.
+- **The Developer page (27 December 2026, D-436, D-437).** Migration `20270309000000_developer_page` (expand only) brings three tables that only the Super Admin's Developer page and the server's helper use. **`provider_key_sets`** holds the keys pasted for a provider (Resend, Razorpay, the SMS provider, WhatsApp, Expo), one row per set and all its values as one sealed text (AES-256-GCM under a key of its own, derived from `AUTH_ENCRYPTION_KEY`). They are read by the API and the worker alone and never answered: the page gets `shown_json`, a secret by its last four characters. A set that is there takes the place of the server's own settings for that provider; taking it away brings those back. What was changed is audited by the names of the parts, never by a value. If `AUTH_ENCRYPTION_KEY` changes, the keys can no longer be opened and are pasted again; the page says so. **`update_jobs`** holds what the Super Admin asked for: put a version live, go back, send the phones an update, or have a new app made. The API only writes the wish; the helper on the server takes it, one at a time (a partial unique index over what waits or runs), and writes its steps, its problem and its last lines. **`server_reports`** is one row, written by the helper. Rolling back past this migration loses nothing: an older version ignores the tables, and reads its keys from the server's settings again, so **a key that was only ever pasted on the page has to be put into `app.env` before going back that far**.
 - **Partition maintenance (20 November 2026, D-150):** `audit_events` (on `occurred_at`) and `notifications` (on `created_at`) have one partition per UTC month, named `<table>_YYYY_MM`, plus a `<table>_default` partition for anything outside them. The partition migrations create October 2026 to December 2027 (`20261028050928_partition_audit_notifications`, then `20261120133309_partition_audit_notifications_2027`).
   - **The job.** From then on the worker job `admin.partitions.maintain` (`apps/api/src/modules/admin/partitions/`) keeps the current month and the six after it in place. It runs daily at 02:30 UTC and records each run on `job_runs`. It creates a missing month with the migrations' own statement, `CREATE TABLE … PARTITION OF … FOR VALUES FROM ('YYYY-MM-01 00:00:00+00') TO (…)`, so the partition inherits the parent's primary key, indexes and foreign key.
   - **Idempotent.** The catalog read takes no lock, so a run with nothing to create (every run until 1 July 2027, when January 2028 enters the window) changes nothing. A create takes the parent's lock first, gives up after 5 seconds rather than queue the table's traffic behind it, and checks again under the lock.
@@ -2864,6 +2894,8 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | audit_events | A | 1 | Append-only change history | — |
 | configurations | A | 1 | Thresholds, labels, escalation rules | — |
 | retention_proposals | A | 3 | What was kept long enough, and who agreed that it goes or stays (D-395) | — |
+| provider_key_sets | A | 4 | The providers' keys pasted on the Developer page (D-436) | sealed (SECRET) |
+| update_jobs, server_reports | A | 4 | Updates asked for on the Developer page, and what the server reports (D-437) | — |
 | import_jobs | A | 1 | Spreadsheet imports for hotels, hotel rooms and venues, guests, vendors | plan_json (a hotel import preview's values, or the rows of a family's file) |
 | lead_sources, leads, lead_activities | B | 1 | Enquiry pipeline and follow-up | — |
 | client_accounts, account_contacts | B | 1 | Client account and family contacts | internal_notes |

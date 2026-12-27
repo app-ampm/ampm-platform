@@ -49,11 +49,11 @@ Real pushes need accounts in AMPM's own name. Never use the Expo account signed 
 2. Give that project AMPM's Apple push key (APNs) and Google's Firebase key (FCM v1).
 3. Done on 21 December 2026: Android's status-bar icon is the logo's ring, line and star, white on transparent, 96 by 96 (`apps/mobile/assets/images/notification-icon.png`, set beside `defaultChannel` in `apps/mobile/app.config.ts`).
 4. Turn on enhanced push security in the Expo account and create an access token. Without it, anyone holding a phone's token could push to it.
-5. Set `PUSH_PROVIDER=expo` and `EXPO_ACCESS_TOKEN` for both the API and the worker. The API refuses to start with the first and not the second.
+5. Paste the token under Settings, Developer, Keys, Phone apps, and turn on its switch for notifications (D-436). Or set `PUSH_PROVIDER=expo` and `EXPO_ACCESS_TOKEN` for both the API and the worker; the API refuses to start with the first and not the second. The token alone, with the switch off, lets the Developer page send app updates and no pushes.
 6. Build and install the app again. `expo-notifications` is native code, so an older build cannot receive a push.
 7. On a real iPhone and a real Android phone: turn notifications on, send a test notice, and check that it arrives, opens the right screen from a closed app, and stops after signing out in airplane mode.
 
-Leaving `PUSH_PROVIDER` unset, as production is today, sends none and hides every push switch.
+Leaving both unset, as production is today, sends none and hides every push switch.
 
 ## If pushes stop
 
