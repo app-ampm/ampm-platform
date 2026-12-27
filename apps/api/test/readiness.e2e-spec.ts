@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { auditsOf, faultsOf, messageOf, NOBODY } from "./functions-suite.js";
 import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
-import type { Login } from "./weddings-suite.js";
+import { WEDDINGS, type Login } from "./weddings-suite.js";
 
 const PM = "local:pm";
 const SA = "local:admin";
@@ -213,6 +213,35 @@ describe("Readiness checks (e2e)", () => {
     expect(function_?.checks).toHaveLength(11);
     expect(await day.checks(id)).toHaveLength(10);
     expect((await put(SA, items)).status).toBe(200);
+  });
+
+  it("AC-07.4: a cancelled function keeps all that was made for it, and is ready for nothing", async () => {
+    const { projectId, functionId } = await day.dayWedding("Called off");
+    const { prisma } = day.suite;
+    const { id: categoryId } = await prisma.budgetCategory.findUniqueOrThrow({
+      where: { categoryKey: "decor" },
+    });
+    const line = { categoryId, title: "Stage", functionId };
+    const lines = `${WEDDINGS}/${projectId}/budget/lines`;
+    expect((await day.suite.call(PM, "post", lines, line)).status).toBe(201);
+    const option = await day.vendorOn(projectId, "Called Off Sound");
+    await prisma.vendorAssignment.update({ where: { id: option }, data: { functionId } });
+    await day.household(projectId, { guests: [{ firstName: "Asha", functionIds: [functionId] }] });
+    await day.startChecks(projectId);
+    const kept = async () => {
+      const where = { functionId };
+      return {
+        lines: await prisma.budgetLine.count({ where: { ...where, deletedAt: null } }),
+        vendors: await prisma.vendorAssignment.count({ where }),
+        guests: await prisma.guestFunctionAttendance.count({ where }),
+      };
+    };
+    const before = await kept();
+    expect(before).toEqual({ lines: 1, vendors: 1, guests: 1 });
+    expect((await day.at(SA, "post", projectId, `/${functionId}/cancel`)).status).toBe(200);
+    expect(await kept()).toEqual(before);
+    const page: WeddingReadiness = (await at(PM, "get", "", undefined, projectId)).body.data;
+    expect(page.functions).toEqual([]);
   });
 
   it("are not there at all while the wedding day is switched off", async () => {

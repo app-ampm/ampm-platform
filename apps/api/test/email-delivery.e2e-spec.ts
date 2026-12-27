@@ -112,6 +112,9 @@ describe("Resend delivery reports (e2e)", () => {
       200,
     );
     expect(await statusOf(rowId)).toBe("delivered");
+    const row = await prisma.notification.findFirstOrThrow({ where: { id: rowId } });
+    expect(row).toMatchObject({ channel: "email", templateKey: "hotel_form.link" });
+    expect([row.sentAt, row.deliveredAt]).toEqual([expect.any(Date), expect.any(Date)]);
 
     await report(
       `${TAG}-3`,

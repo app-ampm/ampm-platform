@@ -153,6 +153,21 @@ describe("changes a phone made without a signal (e2e)", () => {
     expect((await checkNow(recordId)).status).toBe("pending");
   });
 
+  it("AC-13.5: make the function ready when the last of its checks is done on a phone", async () => {
+    const { day, at, change, outcomes, check } = phone;
+    const readiness = async () => {
+      const where = { id: at.functionId };
+      return (await day.suite.prisma.weddingFunction.findUniqueOrThrow({ where })).readinessStatus;
+    };
+    await day.finishChecks(at.projectId);
+    const { id: recordId } = await check("Lights tested");
+    expect(await readiness()).not.toBe("ready");
+    const done = { status: "done", blockedReason: null } as const;
+    const mark = change({ kind: "check_mark", recordId, seen: "pending", body: done });
+    expect(await outcomes(PM, mark)).toEqual(["applied"]);
+    expect(await readiness()).toBe("ready");
+  });
+
   it("keep the words of an incident that somebody else fixed first", async () => {
     const { day, at, change, outcomes } = phone;
     const { report, move, now } = incidentsOf(day, at);

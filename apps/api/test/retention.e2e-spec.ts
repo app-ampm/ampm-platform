@@ -82,6 +82,22 @@ describe("What was kept long enough (e2e)", () => {
     expect(await old.told("retention.late")).toBe(0);
   });
 
+  it("AC-27.3: never proposes the guests of a demo wedding, however long ago it was", async () => {
+    const sample = await old.data.identity.scene();
+    await old.ended(sample.id, LONG_AGO.wedding);
+    const isDemo = (value: boolean) =>
+      suite().prisma.weddingProject.update({
+        where: { id: sample.id },
+        data: { isDemo: value },
+      });
+    await isDemo(true);
+    await old.look();
+    expect(await old.waiting(sample.id)).toEqual([]);
+    await isDemo(false);
+    await old.look();
+    expect(await kinds(sample.id)).toEqual(["guests"]);
+  });
+
   it("reminds them of the late ones a week later", async () => {
     await old.look(new Date(Date.now() + 8 * 24 * 60 * 60 * 1000));
     expect(await old.told("retention.late")).toBeGreaterThan(0);
@@ -151,6 +167,12 @@ describe("What was kept long enough (e2e)", () => {
     expect(await old.look()).toMatchObject({ unfinished: 0 });
     expect(await prisma.identityDocument.count(its)).toBe(0);
     expect(await files()).toBe(before - 3);
+    const rows = await prisma.identityDocument.findMany({
+      where: { projectId: home.wedding.id },
+      select: { fileDocumentId: true, reference: true },
+    });
+    const emptied = { fileDocumentId: null, reference: "XXXX" };
+    expect(rows).toEqual([emptied, emptied, emptied]);
     expect(await kinds(home.wedding.id)).not.toContain("identity_documents");
     const agreed = (await auditsOf(suite(), id)).filter(({ action }) => action === "approve");
     expect(agreed).toHaveLength(1);

@@ -151,8 +151,10 @@ describe("Hotel rooms, venues and units (e2e)", () => {
     expect(await stored()).toMatchObject({ setting: "indoor", isIndoor: true });
   });
 
-  it("refuses a venue that sends is_indoor, or thirteen layouts, naming the field", async () => {
+  it("refuses a venue that sends is_indoor, no setting or thirteen layouts, naming the field", async () => {
     const base = { name: "E2E Unitcheck Lawn", venueType: "garden", setting: "outdoor" };
+    const unset = await post("venues", { ...base, setting: undefined }).expect(400);
+    expect(unset.body.error.details).toMatchObject([{ path: "setting" }]);
     await post("venues", { ...base, isIndoor: false }).expect(400);
     const thirteen = Array.from({ length: 13 }, (_, i) => ({ layout: `Layout ${i}`, max: 10 }));
     const many = await post("venues", { ...base, otherLayouts: thirteen }).expect(400);

@@ -246,6 +246,16 @@ describe("A guest's reply (e2e)", () => {
     const { household, session } = await on.opened();
     expect((await on.send(session, on.replyOf(household))).status).toBe(200);
     expect(await heard()).toBe(1);
+    // Another family's within the hour adds none, and the notice names nobody.
+    const next = await on.opened();
+    expect((await on.send(next.session, on.replyOf(next.household))).status).toBe(200);
+    expect(await heard()).toBe(1);
+    const said = await rsvp.suite.prisma.notification.findMany({ where: late });
+    const names = [household, next.household].flatMap(({ name, guests }) => [
+      name,
+      ...guests.map(({ firstName }) => firstName),
+    ]);
+    for (const name of names) expect(JSON.stringify(said)).not.toContain(name);
   });
 
   it("says yes or no to WhatsApp for the household, where AMPM has a number of it (U-10)", async () => {

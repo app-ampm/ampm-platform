@@ -102,7 +102,10 @@ describe("Hotel verification dates (e2e)", () => {
     const res = await record({ fieldGroup: "policies", source: "contract" }).expect(201);
     expect(res.body.data.fieldGroup).toBe("policies");
     const dueDate = new Date(Date.now() + 30 * DAY).toISOString();
+    const count = () => prisma.hotelVerification.count({ where: { hotelId } });
+    const before = await count();
     await record({ fieldGroup: "profile", source: "email", nextDueAt: dueDate }).expect(400);
+    expect(await count()).toBe(before);
   });
 
   it("records nothing when the hotel's refresh fails: both writes share one transaction", async () => {

@@ -97,13 +97,16 @@ describe("Incidents (e2e)", () => {
       expect((await on.move(creative.subject, theirs, "in_progress")).status).toBe(200);
       const fixed = await on.move(creative.subject, theirs, "resolved", { text: "New bulb" });
       expect(fixed.status, JSON.stringify(fixed.body)).toBe(200);
-      expect(await on.now(theirs)).toMatchObject({ status: "resolved", fix: "New bulb" });
+      const { fixedAt, ...now } = await on.now(theirs);
+      expect(now).toMatchObject({ status: "resolved", fix: "New bulb" });
+      expect(Date.now() - Date.parse(fixedAt ?? "")).toBeLessThan(MINUTE_MS);
       expect((await on.move(creative.subject, theirs, "closed")).status).toBe(403);
       expect((await on.move(hospitality.subject, theirs, "closed")).status).toBe(403);
       expect((await on.move(PM, theirs, "closed")).status).toBe(200);
-      expect(
-        (await auditsOf(day.suite, theirs.id)).map(({ afterJson }) => afterJson),
-      ).toContainEqual(expect.objectContaining({ status: "closed" }));
+      const history = (await auditsOf(day.suite, theirs.id)).map(({ afterJson }) => afterJson);
+      for (const status of ["in_progress", "resolved", "closed"]) {
+        expect(history).toContainEqual(expect.objectContaining({ status }));
+      }
     });
 
     it("doesn't start what nobody has, and gives nothing that is fixed", async () => {

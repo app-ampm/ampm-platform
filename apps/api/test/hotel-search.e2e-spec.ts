@@ -244,6 +244,10 @@ describe("Hotel discovery search filters (e2e)", () => {
     expect(await matched({ minGuestCapacity: 601 })).toEqual([]);
     // verifiedRatesOnly: excludes draft (small), stale (stale) and a verified card with no visible item (hidden).
     expect(await matched({ verifiedRatesOnly: true })).toEqual([id.big]);
+    // Both at once: small holds 80 people, but its rates are not verified (AC-04.5).
+    const both = { minGuestCapacity: 80, verifiedRatesOnly: true };
+    expect(await matched(both)).toEqual([id.big]);
+    expect(await matched({ ...both, minGuestCapacity: 601 })).toEqual([]);
   });
 
   it("keeps a five-star hotel however its stars are written, deluxe included, and no other rating", async () => {

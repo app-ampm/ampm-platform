@@ -125,6 +125,8 @@ describe("Invitations (e2e)", () => {
       new Set(["approval.requested"]),
     );
     expect(told.every(({ recipientId }) => recipientId === kiara.userId)).toBe(true);
+    // Nor is any guest's link made for it.
+    expect(await prisma.rsvpToken.count({ where: { projectId: id } })).toBe(0);
   });
 
   it("keeps what they agreed to until they agree to the newer version", async () => {

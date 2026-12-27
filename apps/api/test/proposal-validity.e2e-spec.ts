@@ -100,6 +100,15 @@ describe("An offer's valid-until day (e2e)", () => {
     await app.close();
   });
 
+  it("AC-18.2: takes no offer without the client's amount, and says that it is missing", async () => {
+    const enquiryId = await enquiry();
+    const { clientTotal: _left, ...rest } = offer(enquiryId, null);
+    const refused = await post(PROPOSALS, rest).expect(400);
+    expect(refused.body.error.details[0].path).toBe("clientTotal");
+    expect(await prisma.hotelProposal.count({ where: { enquiryId } })).toBe(0);
+    await prisma.hotelEnquiry.update({ where: { id: enquiryId }, data: { status: "closed" } });
+  });
+
   it("refuses a passed day on a new offer and on a draft's edit, naming the field", async () => {
     const enquiryId = await enquiry();
     const refused = await post(PROPOSALS, offer(enquiryId, "2020-01-31")).expect(400);

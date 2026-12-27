@@ -80,6 +80,16 @@ describe("Rate limiting (e2e)", () => {
     expect((await activate(fresh)).status).not.toBe(429);
   });
 
+  it("AC-01.9: takes no enquiry past twenty a minute, and makes no lead of it", async () => {
+    const name = `E2E-Rate ${randomUUID()}`;
+    const enquire = (body: object) =>
+      http().post("/crm/enquiries").set("X-Forwarded-For", "203.0.113.30").send(body);
+    for (let i = 0; i < 20; i += 1) expect((await enquire({ name })).status).toBe(400);
+    const full = { name, email: "rate@example.com", turnstileToken: "test-token" };
+    expect((await enquire(full)).status).toBe(429);
+    expect(await prisma.lead.count({ where: { name } })).toBe(0);
+  });
+
   it("caps assistance requests per client, and per network across clients", async () => {
     // 20 an hour per client and 60 per network; the guard counts before the body is even read.
     const ask = (bearer: string, ip: string) =>

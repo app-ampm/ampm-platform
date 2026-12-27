@@ -76,6 +76,15 @@ describe("A family that says it has paid (e2e)", () => {
     }
     expect((await told()) - before).toBe(finance);
     expect(await payments.theirs(dev, id)).toEqual(await payments.theirs(kiara, id));
+    const { budget } = payments.contracts;
+    expect(await budget.theirs(dev, id)).toEqual(await budget.theirs(kiara, id));
+    for (const { subject } of [kiara, dev]) {
+      const paper = `/projects/payment-milestones/${part.id}/invoice/link`;
+      const statement = `/projects/weddings/${id}/budget/statement/link`;
+      for (const path of [paper, statement]) {
+        expect((await payments.suite.call(subject, "post", path)).status, path).toBe(201);
+      }
+    }
 
     const theirs = await payments.milestone(id, part.id);
     expect(theirs.saidPaid).toEqual({ at: milestone.saidPaidAt, by: expect.any(String) });

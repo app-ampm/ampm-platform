@@ -106,17 +106,14 @@ describe("Audit log (e2e)", () => {
   });
 
   it("denies a non-Super-Admin and a client (denial is absence)", async () => {
-    await http()
-      .get("/admin/audit-events")
-      .set("authorization", `Bearer ${await mint("local:pm")}`)
-      .expect(404);
-    await http()
-      .get("/admin/audit-events")
-      .set("authorization", `Bearer ${await mint("local:client")}`)
-      .expect(404);
-    await http()
-      .get("/admin/audit-events/export")
-      .set("authorization", `Bearer ${await mint("local:pm")}`)
-      .expect(404);
+    // Finance and the Project Managers among them: the log is the Super Admin's alone (AC-21.3, D-036).
+    for (const subject of ["local:pm", "local:fa", "local:sm", "local:ht", "local:client"]) {
+      for (const path of ["/admin/audit-events", "/admin/audit-events/export"]) {
+        const res = await http()
+          .get(path)
+          .set("authorization", `Bearer ${await mint(subject)}`);
+        expect(res.status, `${subject} ${path}`).toBe(404);
+      }
+    }
   });
 });

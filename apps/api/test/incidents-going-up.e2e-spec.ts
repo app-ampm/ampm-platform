@@ -27,6 +27,8 @@ describe("Incidents going up (e2e)", () => {
     it("takes up a serious one nobody was given in time, once, and tells the Super Admins", async () => {
       const critical = await on.report({ severity: "critical" });
       const medium = await on.report();
+      const low = await on.report({ severity: "low" });
+      const manager = await on.told(PM, "incidents.went_up");
       const held = await on.report({
         severity: "critical",
         holder: { name: "Hotel", phone: null },
@@ -37,7 +39,8 @@ describe("Incidents going up (e2e)", () => {
       expect(await on.goUp(17)).toBe(0);
       expect(await on.now(critical)).toMatchObject({ status: "escalated", holder: null });
       expect((await on.now(critical)).lines.at(-1)).toMatchObject({ kind: "went_up", by: null });
-      expect((await on.now(medium)).status).toBe("open");
+      for (const quiet of [medium, low]) expect((await on.now(quiet)).status).toBe("open");
+      expect(await on.told(PM, "incidents.went_up")).toBe(manager + 1);
       expect((await on.now(held)).status).toBe("assigned");
       expect(await on.told("local:admin", "incidents.went_up")).toBe(before + 1);
       const [trail] = (await auditsOf(day.suite, critical.id)).slice(-1);
@@ -61,6 +64,10 @@ describe("Incidents going up (e2e)", () => {
       const happenedAt = new Date(Date.now() - 60 * MINUTE_MS).toISOString();
       const made = await on.report({ severity: "critical", happenedAt });
       expect(made.reportedAt).toBe(happenedAt);
+      // Both times are kept: what the phone said, and when AMPM heard.
+      const row = await day.suite.prisma.incident.findUniqueOrThrow({ where: { id: made.id } });
+      expect(row.reportedAt.toISOString()).toBe(happenedAt);
+      expect(Date.now() - row.createdAt.getTime()).toBeLessThan(MINUTE_MS);
       expect(await on.goUp(1)).toBe(0);
       await on.move(PM, made, "resolved", { text: "Dry again" });
     });

@@ -71,7 +71,7 @@ describe("RazorpayPaymentAdapter.createOrder (contract against the sandbox API s
     expect(headers.authorization).toBe(
       `Basic ${Buffer.from("rzp_test_key:secret").toString("base64")}`,
     );
-    expect(JSON.parse(String(calls[0]!.init.body))).toMatchObject({
+    expect(JSON.parse(String(calls[0]!.init.body)), "AC-28.5: and nothing else").toEqual({
       amount: 5_000_000,
       currency: "INR",
       receipt: "sub-1",
