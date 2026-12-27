@@ -220,6 +220,8 @@ export * from "./hotel-info-request-refresh";
 export * from "./hotel-intake-contributors";
 export * from "./hotel-intake-retention";
 export * from "./retention"; // what was kept long enough, for a Super Admin to decide on (AC-27.3, D-395)
+export * from "./provider-keys"; // the keys a Super Admin pastes on the Developer page (D-436)
+export * from "./server-updates"; // what runs, what is new, and putting it live (D-437)
 // The hotel form's public routes (D-189 §4): the identity step's bodies, answers and refusals.
 export * from "./hotel-form";
 export * from "./hotel-form-refusals";
