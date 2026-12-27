@@ -1,21 +1,18 @@
 import { Module } from "@nestjs/common";
 
 import { AppLogger } from "../../../common/logger.service.js";
+import { ProviderKeysStore } from "../../../common/provider-keys/provider-keys.store.js";
 import { ENV, type Env } from "../../../env.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
 import { ConfigModule } from "../../admin/config/config.module.js";
 import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { PaymentWebhookController } from "./payment-webhook.controller.js";
 import { PaymentWebhookService } from "./payment-webhook.service.js";
+import { CurrentPaymentAdapter } from "./current-payment.adapter.js";
 import { PaymentAttemptsService } from "./payment-attempts.service.js";
 import { PaymentsController } from "./payments.controller.js";
 import { PaymentsService } from "./payments.service.js";
-import {
-  PAYMENT_ADAPTER,
-  RazorpayPaymentAdapter,
-  StubPaymentAdapter,
-  type PaymentAdapter,
-} from "./payment.adapter.js";
+import { PAYMENT_ADAPTER, type PaymentAdapter } from "./payment.adapter.js";
 import { PaymentsRepository } from "./payments.repository.js";
 import { PlansController } from "./plans.controller.js";
 import { PlansRepository } from "./plans.repository.js";
@@ -100,19 +97,9 @@ import { ReconciliationService } from "../reconciliation/reconciliation.service.
     ReconciliationService,
     {
       provide: PAYMENT_ADAPTER,
-      inject: [ENV, AppLogger],
-      useFactory: (env: Env, logger: AppLogger): PaymentAdapter =>
-        env.PAYMENT_PROVIDER === "razorpay" &&
-        env.RAZORPAY_KEY_ID &&
-        env.RAZORPAY_KEY_SECRET &&
-        env.RAZORPAY_WEBHOOK_SECRET
-          ? new RazorpayPaymentAdapter(
-              env.RAZORPAY_KEY_ID,
-              env.RAZORPAY_KEY_SECRET,
-              env.RAZORPAY_WEBHOOK_SECRET,
-              logger,
-            )
-          : new StubPaymentAdapter(),
+      inject: [ENV, AppLogger, ProviderKeysStore],
+      useFactory: (env: Env, logger: AppLogger, keys: ProviderKeysStore): PaymentAdapter =>
+        new CurrentPaymentAdapter(env, logger, () => keys.changedAt("payments")),
     },
   ],
   // The staff dashboard counts subscriptions about to expire (D-233).

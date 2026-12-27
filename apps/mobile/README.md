@@ -71,7 +71,7 @@ pnpm --filter mobile native:prebuild
 
 Preview and store builds drop the Android permissions the app never uses, drawing over other apps and shared storage (`UNUSED_ANDROID_PERMISSIONS` in `app.config.ts`), and on iOS the Face ID question. A feature that needs one takes it off that list. The two photo texts in `app.json` stay: Razorpay's kit can save an image to the phone's photos, and Apple refuses an upload without them (90683).
 
-EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. Sign the CLI in to an account that belongs to that team, and check with `npx eas-cli@latest whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on the Node and pnpm versions named in `build.base`.
+EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. `scripts/eas-cli.mjs` runs Expo's command line at the one version that was tried with this repository; run it from `apps/mobile`. Sign it in to an account that belongs to that team, and check with `node scripts/eas-cli.mjs whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on the Node and pnpm versions named in `build.base`.
 
 | Profile              | Builds                                                                   |
 | -------------------- | ------------------------------------------------------------------------ |
@@ -82,7 +82,7 @@ EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, w
 | `production`         | the store build; EAS keeps the build number and raises it on every build |
 
 ```bash
-npx eas-cli@latest build --profile preview --platform all
+node scripts/eas-cli.mjs build --profile preview --platform all
 ```
 
 ### TestFlight in a borrowed Apple account (D-303)
@@ -92,7 +92,7 @@ Until AMPM has its own Apple Developer account, the iPhone app is tested through
 Run it from `apps/mobile`, signed in to an Expo account in AMPM's team. Expo holds the certificate, profile and upload key, so it needs no Apple sign-in until they expire (22 December 2027):
 
 ```bash
-npx eas-cli@latest build --platform ios --profile testflight --auto-submit
+node scripts/eas-cli.mjs build --platform ios --profile testflight --auto-submit
 ```
 
 Always name the profile. Without it, EAS builds and submits the store app.
@@ -104,6 +104,8 @@ A new build is only needed when the phone's own part of the app changes. Screens
 ```bash
 pnpm --filter mobile send-update preview "What changed"
 ```
+
+The Super Admin can do the same from the portal, under Settings, Developer, Updates (D-437): it sends the version that is live on the server, to the preview app only.
 
 `preview` is the app in TestFlight and the Android test build, `production` the store app. Add `--check` to see what would happen and send nothing. Put the server live first when the change needs it: the app asks the production API, and a phone with the new screens cannot wait for it.
 
@@ -121,11 +123,11 @@ pnpm --filter mobile send-update preview "What changed"
 **Taking one back.** Send an earlier version again, from `apps/mobile`. It goes out like any other update, in seconds, since nothing is built. The first command lists the versions with their group ids:
 
 ```bash
-npx eas-cli@latest update:list --branch preview
+node scripts/eas-cli.mjs update:list --branch preview
 ```
 
 ```bash
-npx eas-cli@latest update:republish --group <group id> --message "Back to the version before"
+node scripts/eas-cli.mjs update:republish --group <group id> --message "Back to the version before"
 ```
 
 **Rules and limits.** Apple and Google allow this for fixes and improvements, not for turning the app into something else than was reviewed. Expo's free plan covers 1,000 phones updated a month and has no charges beyond it. Whoever can publish in AMPM's Expo team can change the app on every phone, so keep that team small and its sign-ins on two-step verification. Expo's signing of updates, which would close this, needs its Production plan.

@@ -107,6 +107,24 @@ export const RETENTION: RateLimitOptions = {
   failClosed: true,
 };
 
+/** The Developer page, which looks again every few seconds while something is being put live (D-437). */
+export const DEVELOPER: RateLimitOptions = {
+  name: "developer",
+  limit: 400,
+  perIpLimit: 800,
+  windowMs: 10 * MINUTE,
+  failClosed: false,
+};
+
+/** Its changes: a job for the server, or a provider's keys, which also try the authenticator code (D-436). */
+export const DEVELOPER_CHANGE: RateLimitOptions = {
+  name: "developer.change",
+  limit: 30,
+  perIpLimit: 60,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
 /** The same for what AMPM holds of a wedding's guests (D-394): found, handed over and erased. */
 export const GUEST_DATA: RateLimitOptions = {
   name: "guests.data",

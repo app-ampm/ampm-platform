@@ -66,6 +66,8 @@ import { TasksModule } from "./modules/tasks/tasks.module.js";
 import { VendorDeliveryModule } from "./modules/vendor-delivery/vendor-delivery.module.js";
 import { VendorProposalsModule } from "./modules/vendor-proposals/vendor-proposals.module.js";
 import { VendorsModule } from "./modules/vendors/vendors.module.js";
+import { ProviderKeysModule } from "./common/provider-keys/provider-keys.module.js";
+import { DeveloperModule } from "./modules/developer/developer.module.js";
 import { AuditModule } from "./policy/audit.module.js";
 import { PolicyModule } from "./policy/policy.module.js";
 
@@ -73,6 +75,7 @@ import { PolicyModule } from "./policy/policy.module.js";
   imports: [
     PlatformModule,
     DbModule,
+    ProviderKeysModule,
     AuditModule,
     ConfigModule,
     JobsModule,
@@ -89,6 +92,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     AuditLogModule,
     PartitionsModule,
     DiskCheckModule,
+    DeveloperModule,
     StaffUsersModule,
     CrmModule,
     SubscriptionsModule,

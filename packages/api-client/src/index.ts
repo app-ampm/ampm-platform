@@ -98,6 +98,7 @@ export {
   type CursorListResult,
   type CursorPage,
 } from "./hooks/use-cursor-list";
+export * from "./hooks/use-developer"; // what is live, and the providers' keys (D-436, D-437)
 export * from "./hooks/use-plan-admin"; // plan administration (TW-92)
 export * from "./hooks/use-plans"; // and the public catalogue
 export { usePortalBankTransfer } from "./hooks/use-portal-bank-transfer";

@@ -35,6 +35,8 @@ const RECORD_WORDS: Record<string, string> = {
   payment_ledger: "list of payments",
   configuration: "rule",
   retention_proposal: "clean-up",
+  provider_keys: "provider’s keys",
+  update_job: "request for an update",
   audit_event: "history",
 };
 

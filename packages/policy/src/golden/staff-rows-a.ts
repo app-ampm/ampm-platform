@@ -49,6 +49,7 @@ export const STAFF_ROWS_5_1_TO_5_7: readonly GoldenRow[] = [
     FA: own("R"),
   }),
   row(149, "5.1", "Hotel form contributors (find, export, correct, mask)", { SA: "RUX" }),
+  row(150, "5.1", "Developer page (updates, provider keys)", { SA: "RU" }),
   // §5.2 CRM and commercial
   row(155, "5.2", "Leads and lead activities", { SA: "CRUD", SM: "CRUD", HT: "R", PM: "R" }),
   row(156, "5.2", "Client accounts and contacts", {

@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 23 | 159 | 72 | 10 | 7 |
+| A — Identity, access and administration | 26 | 182 | 80 | 10 | 8 |
 | B — CRM, subscriptions and commercial agreements | 15 | 170 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 6 | 57 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **147** | **1638** | **625** | **642** | **199** |
+| **Total** | **150** | **1661** | **633** | **642** | **200** |
 
-Fields by visibility class: INTERNAL 733, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, RESTRICTED-IDENTITY 17, SECRET 16, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 755, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 17, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -364,6 +364,50 @@ Created at stage: **Operational** · Default editor: SYS · Default visibility: 
 | `kept_reason` | up to 300 characters |  | SA | INTERNAL | With status kept | — |
 | `finished_at` | timestamp (UTC); nullable; when all that was agreed to was gone |  | SYS (when the action happens) | INTERNAL | System | Set once all of it is gone; until then the daily job tries again |
 | `erased_count` | integer, 0 or more; nullable; how much went, set with finished_at |  | SYS | INTERNAL | With finished_at | — |
+
+### `provider_key_sets`
+
+Created at stage: **Configuration** · Default editor: SYS · Default visibility: INTERNAL · one row per provider, pasted by SA alone on the Developer page, tried first, and never answered (D-436)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `set_key` (unique) | email, payments, sms, whatsapp or expo; unique |  | SYS | INTERNAL | At creation | — |
+| `sealed` | AES-256-GCM under a key of its own, derived from AUTH_ENCRYPTION_KEY |  | SYS | SECRET | At creation | In use at once by the API and the worker, before the server's own settings |
+| `shown_json` | a secret by its last four characters; anything else whole |  | SYS | INTERNAL | At creation | — |
+| `updated_by` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
+
+### `update_jobs`
+
+Created at stage: **Operational** · Default editor: SYS · Default visibility: INTERNAL · asked for by SA alone on the Developer page and done by the helper on the server, one at a time (D-437)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `kind` | release, roll_back, app_update, app_build | release, roll_back, app_update, app_build | SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | waiting, running, done, failed | SYS | INTERNAL | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `step` | string, up to 255 characters; nullable; where it is, or where it stopped |  | SYS | INTERNAL | Optional | — |
+| `commit` | 40 characters of 0-9a-f; on the main branch, with its tests passed |  | SYS | INTERNAL | Optional | — |
+| `message` | string, 1 to 200 characters |  | SA | INTERNAL | With kind app_update | — |
+| `platform` | ios or android |  | SA | INTERNAL | With kind app_build | — |
+| `problem` | string, up to 500 characters |  | SYS | INTERNAL | With status failed | — |
+| `log` | string, up to 255 characters; nullable; the last lines the job wrote |  | SYS | INTERNAL | Optional | — |
+| `requested_by` (FK) | references users |  | SYS (acting user) | INTERNAL | At creation | — |
+| `started_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `finished_at` | timestamp (UTC); nullable; set with done or failed |  | SYS (when the action happens) | INTERNAL | With status done or failed | — |
+
+### `server_reports`
+
+Created at stage: **Operational** · Default editor: SYS · Default visibility: INTERNAL · one row, written by the helper on the server and read by SA alone (D-437)
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `server_key` (unique) | lowercase snake_case; unique; production |  | SYS | INTERNAL | At creation | — |
+| `report_json` | valid JSON matching the registered schema; nullable; what runs, what is new, what keeps an update waiting |  | SYS | INTERNAL | Optional | — |
+| `reported_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | INTERNAL | System | — |
+| `seen_at` | timestamp (UTC); nullable; when the server's helper was last at work |  | SYS (when the action happens) | INTERNAL | System | — |
+| `asked_at` | timestamp (UTC); nullable; when somebody pressed Check now |  | SA | INTERNAL | System | The helper looks at once instead of within minutes |
 
 ---
 

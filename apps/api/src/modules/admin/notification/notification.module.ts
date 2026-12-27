@@ -1,8 +1,9 @@
 import type { ExternalChannel } from "@ampm/core";
 import { Module } from "@nestjs/common";
-import nodemailer from "nodemailer";
 
 import { AppLogger } from "../../../common/logger.service.js";
+import { rebuiltOnChange } from "../../../common/provider-keys/rebuilt-on-change.js";
+import { ProviderKeysStore } from "../../../common/provider-keys/provider-keys.store.js";
 import { ENV, type Env } from "../../../env.js";
 import {
   ConsoleNotificationAdapter,
@@ -35,88 +36,101 @@ import { PushReceiptsService } from "./push-receipts.service.js";
 import {
   PushNotificationAdapter,
   type PushDeviceStore,
-  type PushTransport,
+  type PushTransportNow,
 } from "./push.adapter.js";
 import { SentMessagesRecord } from "./sent-messages.record.js";
 import { SentMessages } from "./sent-messages.service.js";
 import { smsTransportFor } from "./sms-transports.js";
-import { SmtpEmailAdapter, type MailTransport } from "./smtp-email.adapter.js";
+import { SmtpEmailAdapter } from "./smtp-email.adapter.js";
+import { smtpTransport } from "./smtp-transport.js";
 import { StaffAlertRecipients } from "./staff-alert-recipients.js";
+import { TemplateWhatsappAdapter } from "./whatsapp.adapter.js";
+import { whatsappTransportFor } from "./whatsapp-cloud.transport.js";
 
-/** Builds the SMTP transport from env; isolates the nodemailer import to this composition root. */
-function smtpTransport(env: Env): MailTransport {
-  const transporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT,
-    secure: env.SMTP_SECURE,
-    // Require TLS when not using implicit TLS, so a stripped STARTTLS aborts rather than sending the
-    // credentials and message in cleartext (security.md). Auth is set only when both parts are present
-    // (env refuses a user without a password), never with an empty password.
-    requireTLS: !env.SMTP_SECURE,
-    ...(env.SMTP_USER && env.SMTP_PASSWORD
-      ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } }
-      : {}),
-  });
-  return {
-    async sendMail(message) {
-      const info = await transporter.sendMail(message);
-      return { messageId: info.messageId };
-    },
-  };
-}
-
-/** The push provider and the phones it sends to; no transport while none is configured (D-245). */
+/** The push provider of this moment, null while there is none, and the phones it sends to (D-245). */
 export interface PushSetup {
-  readonly transport: PushTransport | null;
+  readonly transport: PushTransportNow;
   readonly devices: PushDeviceStore;
 }
 
+/** What each sender is made from: a change to one of these makes it again (D-436). */
+const EMAIL_SETTINGS = [
+  "EMAIL_PROVIDER",
+  "EMAIL_FROM",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_SECURE",
+  "SMTP_USER",
+  "SMTP_PASSWORD",
+] as const satisfies readonly (keyof Env)[];
+const SMS_SETTINGS = [
+  "SMS_PROVIDER",
+  "SMS_API_KEY",
+  "SMS_SENDER_ID",
+  "SMS_OTP_TEMPLATE",
+  "SMS_HOTEL_FORM_TEMPLATE",
+  "SMS_DLT_ENTITY_ID",
+] as const satisfies readonly (keyof Env)[];
+const WHATSAPP_SETTINGS = [
+  "WHATSAPP_ACCESS_TOKEN",
+  "WHATSAPP_PHONE_NUMBER_ID",
+] as const satisfies readonly (keyof Env)[];
+
+/** A made transport's adapter, or the console stub where there is no transport. */
+const adapterOr = <T>(
+  stub: NotificationAdapter,
+  transport: T | null,
+  wrap: (transport: T) => NotificationAdapter,
+): NotificationAdapter => (transport ? wrap(transport) : stub);
+
 /**
- * Email goes to the real SMTP adapter when configured, SMS to the configured DLT provider (D-147), push
- * to Expo (D-245), and each falls back to the console stub, as WhatsApp does.
+ * Email goes over SMTP when configured, SMS to the configured DLT provider (D-147), WhatsApp to Meta (D-438) and push to
+ * Expo (D-245); each falls back to the console stub, and `isLive` then says so, which sends a WhatsApp notice by email
+ * instead (D-244). The settings are read at every message, so a key that was just pasted holds for the next one.
  */
 export function buildAdapters(
   env: Env,
   logger: AppLogger,
   phones?: PushSetup,
+  lookForKeys: () => Promise<void> = () => Promise.resolve(),
 ): NotificationAdapters {
   const stub = new ConsoleNotificationAdapter(logger);
-  const email: NotificationAdapter =
-    env.EMAIL_PROVIDER === "smtp"
-      ? new SmtpEmailAdapter(smtpTransport(env), env.EMAIL_FROM, logger)
-      : stub;
-  const smsTransport = smsTransportFor(env);
-  const sms: NotificationAdapter = smsTransport
-    ? new GatewaySmsAdapter(smsTransport, logger)
-    : stub;
-  const push: NotificationAdapter = phones?.transport
-    ? new PushNotificationAdapter(phones.transport, phones.devices, logger)
-    : stub;
-  // WhatsApp has no provider yet (D-244): it stays on the stub and `isLive` says so, so every WhatsApp
-  // notice goes by email. A chosen provider becomes a `WhatsappTransport` wired here through
-  // `TemplateWhatsappAdapter`, as SMS is through `GatewaySmsAdapter`.
-  const live: Readonly<Record<ExternalChannel, boolean>> = {
-    email: email !== stub,
-    sms: sms !== stub,
-    whatsapp: false,
-    push: push !== stub,
+  const adapters: Readonly<Record<ExternalChannel, () => NotificationAdapter>> = {
+    email: rebuiltOnChange(env, EMAIL_SETTINGS, () =>
+      env.EMAIL_PROVIDER === "smtp"
+        ? new SmtpEmailAdapter(smtpTransport(env), env.EMAIL_FROM, logger)
+        : stub,
+    ),
+    sms: rebuiltOnChange(env, SMS_SETTINGS, () =>
+      adapterOr(stub, smsTransportFor(env), (sms) => new GatewaySmsAdapter(sms, logger)),
+    ),
+    whatsapp: rebuiltOnChange(env, WHATSAPP_SETTINGS, () =>
+      adapterOr(stub, whatsappTransportFor(env), (it) => new TemplateWhatsappAdapter(it, logger)),
+    ),
+    push: () =>
+      phones
+        ? adapterOr(
+            stub,
+            phones.transport(),
+            (push) => new PushNotificationAdapter(push, phones.devices, logger),
+          )
+        : stub,
   };
-  const adapters: Readonly<Record<ExternalChannel, NotificationAdapter>> = {
-    email,
-    sms,
-    whatsapp: stub,
-    push,
-  };
+  const isLive = (channel: ExternalChannel) => adapters[channel]() !== stub;
   return {
-    for: (channel) => adapters[channel],
-    isLive: (channel) => live[channel],
+    for: (channel) => adapters[channel](),
+    isLive,
+    isLiveNow: async (channel) => {
+      if (!isLive(channel)) await lookForKeys();
+      return isLive(channel);
+    },
   };
 }
 
 /**
  * Module A notifications: queue → persist → send job → the per-channel adapter registry; in-app is
  * delivered as a readable row, every external channel sits behind the provider-neutral adapter (the
- * console stub, with email on SES/SMTP once EMAIL_PROVIDER=smtp). JobsModule and ConfigModule are
+ * console stub until its provider is configured). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
  * (NoticeSender, D-265); a module that keeps its own record of whom it wrote to follows its messages
@@ -142,10 +156,12 @@ export function buildAdapters(
       useFactory: (
         env: Env,
         logger: AppLogger,
-        transport: PushTransport | null,
+        transport: PushTransportNow,
         devices: PushDevicesRepository,
-      ): NotificationAdapters => buildAdapters(env, logger, { transport, devices }),
-      inject: [ENV, AppLogger, PUSH_TRANSPORT, PushDevicesRepository],
+        keys: ProviderKeysStore,
+      ): NotificationAdapters =>
+        buildAdapters(env, logger, { transport, devices }, () => keys.refresh()),
+      inject: [ENV, AppLogger, PUSH_TRANSPORT, PushDevicesRepository, ProviderKeysStore],
     },
     { provide: PUSH_TRANSPORT, useFactory: pushTransportFor, inject: [ENV] },
     PushDevicesRepository,

@@ -435,6 +435,8 @@ model User {
   roomingListsTaken         RoomingList[]            @relation("RoomingListTaker")
   roomingListsGiven         RoomingList[]            @relation("RoomingListGiver")
   retentionDecided          RetentionProposal[]
+  providerKeysSaved         ProviderKeySet[]
+  updateJobsRequested       UpdateJob[]
   rsvpResponsesCaptured     RsvpResponse[]           @relation("RsvpResponseCapturer")
   guestCalls                GuestCall[]              @relation("GuestCallCaller")
   vendorQuotesAdded         VendorQuote[]
@@ -1385,6 +1387,94 @@ model RetentionProposal {
   @@index([leadId])
   @@index([decidedBy])
   @@map("retention_proposals")
+}
+
+/// The keys of one provider, pasted by a Super Admin on the Developer page (D-436). They win over the server's own
+/// settings; taking the row away gives those back.
+model ProviderKeySet {
+  id        String @id @default(uuid(7)) @db.Uuid
+  /// `providerKeySet` of @ampm/core: email, payments, sms, whatsapp or expo.
+  setKey    String @unique @map("set_key") @db.VarChar(32)
+  /// All its values as one JSON text, sealed with AES-256-GCM under a key of its own (sign-in-keys.ts). SECRET.
+  sealed    String
+  /// What the page may show of each: a secret's last four characters, anything else whole.
+  shownJson Json   @map("shown_json")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String   @map("updated_by") @db.Uuid
+
+  editor User @relation(fields: [updatedBy], references: [id], onDelete: Restrict)
+
+  @@index([updatedBy])
+  @@map("provider_key_sets")
+}
+
+enum UpdateJobKind {
+  release
+  roll_back
+  app_update
+  app_build
+
+  @@map("update_job_kind")
+}
+
+enum UpdateJobStatus {
+  waiting
+  running
+  done
+  failed
+
+  @@map("update_job_status")
+}
+
+/// What a Super Admin asked the server's helper to do (D-437): put a version live or back, or send the phones an update or
+/// a new app. The helper (deploy/update_helper) takes it from here with SQL of its own, and writes how far it is.
+model UpdateJob {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  kind        UpdateJobKind
+  status      UpdateJobStatus @default(waiting)
+  /// `updateStep` of @ampm/core, while it runs and where it stopped.
+  step        String?         @db.VarChar(32)
+  /// The version it is about, whole.
+  commit      String?         @db.VarChar(40)
+  /// What the phones' update says changed.
+  message     String?         @db.VarChar(200)
+  platform    String?         @db.VarChar(16)
+  problem     String?         @db.VarChar(500)
+  /// The last lines the job wrote.
+  log         String?
+  requestedBy String          @map("requested_by") @db.Uuid
+  startedAt   DateTime?       @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime?       @map("finished_at") @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  requester User @relation(fields: [requestedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270309000000): one that waits or runs at a time, and what each status holds.
+  @@index([createdAt])
+  @@index([requestedBy])
+  @@map("update_jobs")
+}
+
+/// What the server's helper last found (D-437): one row, which the helper writes and the Developer page reads.
+model ServerReport {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  serverKey  String    @unique @map("server_key") @db.VarChar(32)
+  /// `serverReport` of @ampm/core.
+  reportJson Json?     @map("report_json")
+  reportedAt DateTime? @map("reported_at") @db.Timestamptz(6)
+  /// When the helper was last at work, whether or not it looked at everything again.
+  seenAt     DateTime? @map("seen_at") @db.Timestamptz(6)
+  /// When somebody pressed "Check now": the helper looks again if it has not since.
+  askedAt    DateTime? @map("asked_at") @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("server_reports")
 }
 
 // --- Module B: CRM (docs/data-model.md §4). Lead capture: the enquiry pipeline and follow-up. ---

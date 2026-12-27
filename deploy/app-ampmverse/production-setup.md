@@ -31,6 +31,7 @@ Box paths outside the source trees (none is served by a web root):
 | `ampm-media-snapshots/` (750)    | 14 nightly hard-link snapshots of the media store (D-177)                 | uid 1000                          |
 | `ampm-backups/media-prod/` (700) | the nightly archives written until 24 Nov 2026, each pruned after 14 days | app_ampmverse                     |
 | `ampm-prod-state/app-image`      | the app image that last passed the health gate (the rollback target)      | app_ampmverse                     |
+| `ampm-update-helper/`            | the Developer page's copy of the repository and its builds (section 4)    | app_ampmverse                     |
 | `bin/prod-secrets.sh`            | the secrets helper, also at `deploy/app-ampmverse/prod-secrets.sh`        | app_ampmverse                     |
 
 ### Antivirus
@@ -94,6 +95,8 @@ ssh -t -o ServerAliveInterval=15 <box> '~/bin/prod-secrets.sh set app SMTP_PASSW
 
 Never run `docker compose … config` unfiltered on the box: it prints the env files' values. The operator supplies `SMTP_PASSWORD` (a Resend API key with sending access; D-143), `EMAIL_FROM` (an address on a domain verified in Resend, for example `AMPM <noreply@ampmverse.com>`), `BOT_CHECK_SECRET` (Cloudflare Turnstile) and the Razorpay keys, and, once the Resend webhook is registered, its signing secret `RESEND_WEBHOOK_SECRET` (optional; until it is set the webhook refuses every report, D-213). **Keep an off-box copy of `postgres.env`'s `PGBACKREST_REPO1_CIPHER_PASS` in your password manager: without it no backup can be read.** Rotate a generated value by deleting its line and running `init` again, then redeploy (the database password also needs `ALTER ROLE ampm PASSWORD …`).
 
+**Provider keys pasted on the Developer page (D-436).** The Super Admin can paste the keys of Resend, Razorpay, the SMS provider, WhatsApp and Expo under Settings, Developer, Keys. AMPM tries them with the provider, keeps them sealed in the database, and uses them at once, without a deploy. What is pasted there **takes the place of** that provider's values in `app.env` and `compose.box.yml`; Remove brings those back, except where that would undo a step of going live (real payments, sign-in codes by SMS alone): then paste new keys over the old ones. So when a changed value in `app.env` seems to do nothing, look at the page first. Everything else stays in `app.env`: the database, Redis, sign-in, media and backup secrets, and Turnstile's. The keys are sealed under `AUTH_ENCRYPTION_KEY`: if that value ever changes, the page says that they can't be read, and they are pasted again. Until then clients can't pay online or get a code by SMS, and the other providers use the values in `app.env`.
+
 Where the operator values come from (set up on 20 November 2026, both accounts on AMPM's operations Google login):
 
 - **Resend** (`SMTP_PASSWORD`, D-143): the domain `ampmverse.com`, region Tokyo (`ap-northeast-1`), verified on 20 Nov 2026. Resend's **Auto configure** added its three records at GoDaddy through Domain Connect (template `resend.com/mail-mta`, groups `dkim`, `outbound`, `mta`): TXT `resend._domainkey` (the DKIM key), CNAME `send` → `send.forge.rmta.net` and CNAME `rsend` → `rsend-apne1.forge.rmta.net`. The root MX and SPF records (Google) are untouched and receiving is off; DMARC (`p=quarantine`, relaxed alignment) passes on the DKIM signature for `ampmverse.com`. `SMTP_PASSWORD` is the API key "AMPM production server (SMTP)": sending access, `ampmverse.com` only. Resend shows a key once; a lost key is replaced, not recovered. **Delivery reports (D-213):** in Resend's Webhooks page add the endpoint `https://<api host>/notifications/webhooks/resend` for the events `email.bounced`, `email.complained`, `email.delivered` and `email.failed`, then store its signing secret (`whsec_…`) with `prod-secrets.sh set app RESEND_WEBHOOK_SECRET` and redeploy. A permanent bounce or a complaint then puts the address on `email_suppressions`, and AMPM stops emailing it. Matching a report to its email row relies on Resend reporting the Message-ID AMPM's SMTP send set; the suppression does not.
@@ -111,12 +114,12 @@ Clients sign in, and invited clients activate, with a six-digit code sent to the
 2. **Open the provider account and register the template there.**
    - **2Factor:** add the header and the template with their DLT IDs. `SMS_OTP_TEMPLATE` is the DLT content-template ID, `SMS_DLT_ENTITY_ID` the PE ID, and `SMS_SENDER_ID` the header.
    - **MSG91:** create the SMS template with `##code##` in place of `{#var#}`, mapped to the DLT template ID and the header, and approve it. `SMS_OTP_TEMPLATE` is MSG91's template ID. Whitelist the box's outgoing IP (31.97.62.74) on the auth key.
-3. **On the box:**
+3. **Paste them on the Developer page:** Settings, Developer, Keys, SMS. AMPM sends one message to a mobile you name and saves the keys only when the provider takes it. Leave "Also show the code on the screen" on for now. Then go on with step 4. Or do it by hand on the box:
    - `ssh -t -o ServerAliveInterval=15 <box> '~/bin/prod-secrets.sh set app SMS_API_KEY'`.
    - In `compose.box.yml` set `SMS_PROVIDER` and the IDs above, keeping `CLIENT_OTP_SCREEN_ECHO: "true"`.
    - Run `deploy/redeploy-prod.sh`.
 4. **Test with a real number.** Sign in as a client account that has your own mobile, and check that the SMS arrives with the same code the screen shows. The provider's answer is logged as `notification.sms_sent` with its reference. A failure is logged as a bare code such as `2factor_400` or `msg91_200`, and the job retries it.
-5. **Switch the on-screen code off.** Set `CLIENT_OTP_SCREEN_ECHO: "false"`, redeploy, and tick the item in the readiness tracker. Production refuses `console` without the on-screen code, so the order matters. Real clients may be converted and invited only after this step (D-148).
+5. **Switch the on-screen code off**, with the switch among the SMS keys on the page, or by setting `CLIENT_OTP_SCREEN_ECHO: "false"` and deploying again if the keys are on the box. Then tick the item in the readiness tracker. Production refuses `console` without the on-screen code, so the order matters. Real clients may be converted and invited only after this step (D-148).
 
 The limits: five codes an hour and ten a day per number, with a 30-second pause between codes. A code lasts 5 minutes and burns after 5 wrong tries. A number with no client gets the same answer and no SMS, so the endpoint cannot text arbitrary numbers. Neither provider deduplicates, so a job retry after a timeout can send the same code twice.
 
@@ -142,6 +145,26 @@ Done on 20 Nov 2026 (UTC): production built at 09:02. The API and worker started
 3. If the change touched the portal: `AMPM_WEB_TARGET=production … deploy/deploy-web.sh` **after** the API (a contract change needs the new API first). Load a page and read the browser console.
 
 The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source and `AMPM_WEB_TARGET=test` for its web bundle. Keep checking free disk (`df -h /`, `docker system df`) before a build. `redeploy-prod.sh` prunes dangling build cache itself below 15 GB free, and after every deploy that passes its gate it trims the build cache to 8 GiB, least recently used first (section 6). Never prune volumes: other tenants' data lives in them.
+
+### Updates from the Developer page
+
+The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the latest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.
+
+**Turn it on, once,** after the release that brings the page is live, on the box:
+
+```bash
+bash ~/ampm-prod/deploy/install-update-helper.sh
+```
+
+It adds one line to the crontab of `app_ampmverse` and changes nothing else. `--remove` takes it out; the page then says that the server isn't set up. The first look takes a few minutes, as the helper fetches its own copy of the repository into `ampm-update-helper/`. It needs no key of GitHub, since the repository is public.
+
+**Putting a version live** follows this section: the version must be on `main` with `ci-ok` passed, no wedding may be live, and 8 GB of disk must be free. The portal is built first, in a container of its own (4 GB of memory, two processors, no secret, the repository read-only), so a version that does not build changes nothing. Then come `ship-source.sh`, `redeploy-prod.sh` with its safety dump and health gate, and `deploy-web.sh`. It takes ten minutes or more. The override for an urgent fix during a wedding is not on the page: do that by hand.
+
+**Going back** runs `roll-back-prod.sh`, puts back the portal the last update replaced (not when that update never came to the portal), and ships the older source. It does not run the SQL that some releases' notes ask for: read the note in [`docs/data-model.md`](../../docs/data-model.md) first, as in "Rolling back a release by hand". A version from before the Developer page can be gone back to as well; the newer source then stays on the box, so that the helper is still there.
+
+**To the phones** goes the version that is live, with Expo's token from the page, and nothing while a wedding is live. It is handed to that one container only, and struck from the log.
+
+**When something is off:** the page shows why a job failed and its last lines. The helper's own words are in `ampm-prod-state/update-helper.log`. A job that was at work when the server restarted is marked as failed at the helper's next start: look at the page to see what runs before asking again. Deploying by hand works as before, but not while a job is at work: `docker ps` then shows `ampm-update-tools`, or the page shows its steps.
 
 ### No update while a wedding is live (T-14, D-431)
 

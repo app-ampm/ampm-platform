@@ -418,6 +418,8 @@ jobs:
         run: bash deploy/redeploy-prod.test.sh
       - name: no update while a wedding is live, and a way back that always works, against a docker stub
         run: bash deploy/wedding-freeze.test.sh
+      - name: the update helper of the Developer page against a scratch repository and stubs
+        run: bash deploy/update-helper.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub
         run: bash deploy/backup-media.test.sh
 

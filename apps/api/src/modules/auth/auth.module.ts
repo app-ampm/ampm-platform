@@ -12,6 +12,7 @@ import { ClientActivationService } from "./client-activation.service.js";
 import { ClientCodes } from "./client-codes.service.js";
 import { ClientSignInController } from "./client-sign-in.controller.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
+import { CodeAgain } from "./code-again.service.js";
 import { CredentialsRepository } from "./credentials.repository.js";
 import { PasswordResetService } from "./password-reset.service.js";
 import { NewDeviceNotices } from "./new-device-notice.service.js";
@@ -47,6 +48,9 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
     SignInGrants,
     NewDeviceNotices,
     UserDevicesRepository,
+    CodeAgain,
   ],
+  // The Developer page asks for the code once more before it changes a key (D-436).
+  exports: [CodeAgain],
 })
 export class AuthModule {}

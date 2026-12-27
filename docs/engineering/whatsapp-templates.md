@@ -1,8 +1,8 @@
 # WhatsApp templates and the provider seam (D-244)
 
-AMPM sends WhatsApp messages only as templates approved on its WhatsApp Business account: a business may not start a conversation with free text. This page holds the wording to submit for approval and the steps to plug in a provider once AMPM chooses one (T-4 is still open).
+AMPM sends WhatsApp messages only as templates approved on its WhatsApp Business account: a business may not start a conversation with free text. This page holds the wording to submit for approval and the steps to switch WhatsApp on. The provider is Meta itself, through its Cloud API (T-4, D-438).
 
-## Until a provider is chosen
+## Until WhatsApp is switched on
 
 Every WhatsApp notice goes by email, as before. The API reports WhatsApp as not live (`NotificationAdapters.isLive("whatsapp")` is false), so a notice asked for by WhatsApp is written as an email even for a client who opted in. Nothing is lost to the console stub.
 
@@ -10,7 +10,7 @@ Every WhatsApp notice goes by email, as before. The API reports WhatsApp as not 
 
 A notice asked for by WhatsApp goes by WhatsApp only when all of these hold:
 
-1. a provider is live;
+1. Meta's keys are on the Developer page (or in the server's settings);
 2. the template has a WhatsApp version whose `providerTemplateId` names an approved template;
 3. the client opted in (U-10, D-211);
 4. the client left WhatsApp on for that topic.
@@ -25,7 +25,7 @@ A template saved in the database wins over the one in code. A copy saved before 
 
 | Name                  | Sent for                                                                | Values                                                | Wording to submit                                                                                                                                                                                     |
 | --------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ampm_chat_reply`     | AMPM replied in chat while the client's app was closed (`chat.message`) | 1 name, 2 who replied, 3 conversation subject, 4 link | Hi {{1}}, {{2}} from AMPM replied in your conversation "{{3}}". Open it to read and reply: {{4}}                                                                                                      |
+| `ampm_chat_reply`     | AMPM replied in chat while the client's app was closed (`chat.message`) | 1 name, 2 who replied, 3 conversation subject, 4 link | Hi {{1}}, {{2}} from AMPM replied in your conversation "{{3}}". Open it here: {{4}} and reply when it suits you.                                                                                      |
 | `ampm_account_paused` | The client's account was suspended (`client_account.suspended`)         | 1 name                                                | Hi {{1}}, your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, enquiries and records are kept. Please contact your AMPM relationship manager to restore it. |
 | `ampm_account_active` | The account was restored (`client_account.reinstated`)                  | 1 name                                                | Hi {{1}}, your AMPM account is active again. You can sign in to the app with a code sent to your mobile.                                                                                              |
 
@@ -44,9 +44,21 @@ One template for each kind of message, in **English** and again in **Hindi** (th
 
 The Hindi wording of each is in [guest-pages-hindi.md](../guest-pages-hindi.md), under "Messages to guests"; it is submitted once AMPM has read it.
 
-## Plugging in a provider
+Meta refuses a template whose text begins or ends with a value, so each one here ends in words.
+
+## Switching WhatsApp on
+
+1. In Meta's Business account, verify AMPM's business, add its WhatsApp number, and submit the templates above.
+2. Under Business settings, System users, make a system user with the permissions `whatsapp_business_messaging` and `whatsapp_business_management` on that account, and create a token for it that does not end.
+3. In AMPM, open Settings, Developer, Keys, WhatsApp, and paste the token and the **Phone number ID** (WhatsApp, API setup; it is not the phone number). AMPM asks Meta whether the two belong together before it saves them.
+4. From then on a notice goes by WhatsApp to whoever agreed to it. While Meta has not approved a template, or refuses a message, the same notice goes by email.
+
+**Still to build:** Meta's delivery reports (delivered, read, failed), the way the email bounces are taken in (D-213). Until then a message that Meta accepts and cannot deliver, for example to a number that is not on WhatsApp, is not sent again by email. Build them before relying on WhatsApp for anything a guest or client must read.
+
+## Another provider
+
+The adapter in `whatsapp.adapter.ts` takes any transport, so another provider can take Meta's place (`whatsapp-cloud.transport.ts` is Meta's):
 
 1. Write a `WhatsappTransport` for the provider (`apps/api/src/modules/admin/notification/whatsapp.adapter.ts` states what it must do). It sends a template message and throws `WhatsappProviderError` with `permanent: true` for a final no. Give it request-shape contract tests, as `sms-transports.contract.spec.ts` does for SMS.
-2. Read its settings in `apps/api/src/env.ts`, wire `new TemplateWhatsappAdapter(transport, logger)` for the `whatsapp` channel in `buildAdapters` (`notification.module.ts`), and report it live.
+2. Read its settings in `apps/api/src/env.ts`, give it its set of keys in `packages/core/src/schemas/provider-keys.ts`, and wire it for the `whatsapp` channel in `notification.module.ts`.
 3. Try it against the provider's sandbox with AMPM's test number, then submit the templates above.
-4. Add the provider's delivery-status webhook (delivered, read, failed) the way the email bounces are taken in (D-213).

@@ -105,7 +105,7 @@ function SettingsPages({ groups }: SettingsListProps) {
  * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
  * rows on a phone, a grid of cards from 768. With the team's new menu they stand in its groups
  * (`SettingsList`). Someone signed out is asked to sign in, and anyone else who reaches it is told it isn't open to them,
- * rather than shown twelve pages that each refuse.
+ * rather than shown a list of pages that each refuse.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */

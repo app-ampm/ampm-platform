@@ -100,9 +100,9 @@ describe("Expo push transport (contract)", () => {
 
   it("exists only while Expo is configured", () => {
     const env = (value: object) => value as unknown as Env;
-    expect(pushTransportFor(env({ PUSH_PROVIDER: "console" }))).toBeNull();
-    expect(pushTransportFor(env({ PUSH_PROVIDER: "expo", EXPO_ACCESS_TOKEN: "t" }))).toBeInstanceOf(
-      ExpoPushTransport,
-    );
+    expect(pushTransportFor(env({ PUSH_PROVIDER: "console" }))()).toBeNull();
+    expect(
+      pushTransportFor(env({ PUSH_PROVIDER: "expo", EXPO_ACCESS_TOKEN: "t" }))(),
+    ).toBeInstanceOf(ExpoPushTransport);
   });
 });

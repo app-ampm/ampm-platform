@@ -84,8 +84,9 @@ line() { grep -n -m 1 -- "$2" "$here/$1" | cut -d: -f1; }
 # shellcheck disable=SC2016  # the script's own words, not this shell's
 want "the update asks before it builds" "redeploy-prod.sh does not ask before it builds" \
   test "$(line redeploy-prod.sh 'bash deploy/wedding-freeze.sh ||')" -lt "$(line redeploy-prod.sh '^"${COMPOSE\[@\]}" .*build')"
+# shellcheck disable=SC2016
 want "so does the portal's" "deploy-web.sh does not ask before it builds" \
-  test "$(line deploy-web.sh 'bash deploy/wedding-freeze.sh$')" -lt "$(line deploy-web.sh 'turbo run build')"
+  test "$(line deploy-web.sh 'bash deploy/wedding-freeze.sh$')" -lt "$(line deploy-web.sh '^  bash "$ROOT/deploy/export-portal.sh"')"
 want "which keeps the portal it replaces" "deploy-web.sh keeps no portal to go back to" \
   test "$(line deploy-web.sh 'keep_portal before')" -lt "$(line deploy-web.sh '^rsync -az')"
 want "and says when the new one is whole" "deploy-web.sh never says that its update is whole" \

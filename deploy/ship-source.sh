@@ -18,7 +18,9 @@
 #
 # Env:
 #   AMPM_SHIP_TARGET  (required) production (~/ampm-prod) | test (~/ampm-test)
-#   SHIP_SSH          (required) ssh target for the box
+#   SHIP_SSH          (required) ssh target for the box; `local` when it runs on the box itself, as the
+#                     update helper has it (deploy/update_helper, D-437)
+#   SHIP_REPO         the repository to read the commit from (default: the checkout this script is in)
 #   SHIP_SSH_KEY      offer only this key: an agent's other keys count as failed logins with fail2ban
 #   SHIP_DIR          the source directory on the box, under the SSH user's home or absolute
 #                     (defaults per target, above)
@@ -49,7 +51,7 @@ if [[ ! "$DIR" =~ ^/?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ || "$DIR" == *..* ]]; t
   exit 2
 fi
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="${SHIP_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 if [[ $# -gt 0 ]]; then
   ref="$1"
 else
@@ -67,11 +69,14 @@ SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15
   -o ControlMaster=auto -o "ControlPath=$tmp/ssh" -o ControlPersist=60)
 if [[ -n "${SHIP_SSH_KEY:-}" ]]; then SSH+=(-o IdentitiesOnly=yes -i "$SHIP_SSH_KEY"); fi
 cleanup() {
-  "${SSH[@]}" -O exit "$SHIP_SSH" 2>/dev/null || true
+  [[ "$SHIP_SSH" == local ]] || "${SSH[@]}" -O exit "$SHIP_SSH" 2>/dev/null || true
   rm -rf "$tmp"
 }
 trap cleanup EXIT
-box() { "${SSH[@]}" "$SHIP_SSH" "$@"; }
+# What runs on the box starts in its user's home, over SSH and on the box itself alike.
+box() {
+  if [[ "$SHIP_SSH" == local ]]; then (cd "$HOME" && bash -c "$*"); else "${SSH[@]}" "$SHIP_SSH" "$@"; fi
+}
 
 if command -v sha256sum >/dev/null 2>&1; then SUM=(sha256sum); else SUM=(shasum -a 256); fi
 short() { printf '%s' "${1:0:12}"; }

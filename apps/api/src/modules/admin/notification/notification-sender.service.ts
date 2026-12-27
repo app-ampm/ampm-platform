@@ -63,6 +63,7 @@ export const sendGuestNotificationJob = defineJob(
 const REFUSALS = {
   no_address: "notification.no_address",
   suppressed: "notification.address_suppressed",
+  refused: "notification.no_provider",
 } as const;
 
 /**
@@ -220,12 +221,17 @@ export class NotificationSender implements OnModuleInit {
     throw error instanceof Error ? error : new Error(String(error));
   }
 
-  /** Why an email or SMS cannot go: it has no address, or a bounce or complaint suppressed it. */
+  /**
+   * Why a message cannot go: it has no address, a bounce or complaint suppressed it, or it is a WhatsApp notice and its
+   * keys are gone since it was queued, so that it goes by email (D-244) and not to the stand-in, which sends nothing.
+   */
   private async refusal(
     channel: ExternalChannel,
     address: string | null,
   ): Promise<keyof typeof REFUSALS | null> {
     if (channel !== "push" && !address) return "no_address";
+    const isLive = await this.adapters.isLiveNow(channel);
+    if (channel === "whatsapp" && !isLive) return "refused";
     if (channel === "email" && address && (await this.repository.isEmailSuppressed(address))) {
       return "suppressed";
     }

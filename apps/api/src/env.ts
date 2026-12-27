@@ -142,6 +142,14 @@ function smsIssues(value: EnvFields): EnvIssue[] {
   return issues;
 }
 
+/** WhatsApp (D-436): Meta's Cloud API needs both the access token and the number it sends from. */
+function whatsappIssues(value: EnvFields): EnvIssue[] {
+  const { WHATSAPP_ACCESS_TOKEN: token, WHATSAPP_PHONE_NUMBER_ID: number } = value;
+  if (Boolean(token) === Boolean(number)) return [];
+  const missing = token ? "WHATSAPP_PHONE_NUMBER_ID" : "WHATSAPP_ACCESS_TOKEN";
+  return [{ path: [missing], message: "WhatsApp needs both its access token and its number" }];
+}
+
 /** Push (D-245): Expo needs the account's access token, so nobody else can push to AMPM's phones. */
 function pushIssues(value: EnvFields): EnvIssue[] {
   return value.PUSH_PROVIDER === "expo" && !value.EXPO_ACCESS_TOKEN
@@ -326,6 +334,7 @@ const schema = fields.superRefine((value, ctx) => {
     ...deliveryIssues(value),
     ...siteIssues(value),
     ...smsIssues(value),
+    ...whatsappIssues(value),
     ...pushIssues(value),
     ...jobIssues(value),
     ...botCheckIssues(value),
@@ -343,6 +352,17 @@ export type Env = z.infer<typeof schema>;
 
 export function loadEnv(source: Readonly<Record<string, string | undefined>> = process.env): Env {
   return parseEnv(schema, source);
+}
+
+/**
+ * The same settings with some of them given another value: the keys a Super Admin pasted on the Developer page (D-436).
+ * All the rules above hold for the outcome, so a set that production would refuse at start is refused here too.
+ *
+ * @example
+ * const env = loadEnvWith({ SMTP_PASSWORD: "re_…" }); // undefined takes a setting away
+ */
+export function loadEnvWith(changes: Readonly<Record<string, string | undefined>>): Env {
+  return loadEnv({ ...process.env, ...changes });
 }
 
 export const ENV = Symbol("ENV");

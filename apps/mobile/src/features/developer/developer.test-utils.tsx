@@ -1,0 +1,125 @@
+import type {
+  PhoneApps,
+  ProviderKeySetView,
+  ProviderKeys,
+  ServerReport,
+  UpdateJob,
+  UpdatesBoard,
+  VersionInfo,
+} from "@ampm/core";
+
+import { failure, ok, renderWithApi, type FetchFn } from "../../test/api";
+import { DeveloperScreen } from "./developer-screen";
+
+/* What the Developer page's tests show it: synthetic versions, phones and keys. */
+
+const NOW = "2027-01-05T09:00:00.000Z";
+
+export const version = (letter: string, subject: string): VersionInfo => ({
+  commit: letter.repeat(40),
+  subject,
+  committedAt: "2027-01-04T09:00:00.000Z",
+});
+
+export const OLD = version("a", "Show a map");
+export const NEW = version("b", "The calendar opens on today");
+
+export const report = (over: Partial<ServerReport> = {}): ServerReport => ({
+  ...{ server: OLD, portal: OLD, previous: version("9", "Begin"), latest: NEW },
+  ...{ checks: "passed", waiting: [NEW], waitingCount: 1, weddingLive: null, freeDiskGb: 40 },
+  ...over,
+});
+
+export const job = (over: Partial<UpdateJob> = {}): UpdateJob => ({
+  ...{ id: "0192f3a0-7d3e-7b1a-9c2f-0000000000b1", kind: "release", status: "running" },
+  ...{ step: "updating_server", commit: NEW.commit, message: null, platform: null },
+  ...{ problem: null, log: null, requestedBy: "Asha Rao" },
+  ...{ requestedAt: NOW, startedAt: NOW, finishedAt: null },
+  ...over,
+});
+
+export const board = (over: Partial<UpdatesBoard> = {}): UpdatesBoard => ({
+  ...{ helperSeenAt: NOW, isHelperHere: true, report: report(), reportedAt: NOW },
+  ...{ current: null, history: [] },
+  ...over,
+});
+
+export const phones: PhoneApps = {
+  state: "known",
+  apps: [
+    {
+      platform: "ios",
+      build: { version: "1.0.0", number: "8", madeAt: NOW, commit: "c".repeat(40) },
+      making: "no",
+      update: { message: "Every form keeps its button", sentAt: NOW, commit: "d".repeat(40) },
+    },
+    { platform: "android", build: null, making: "no", update: null },
+  ],
+};
+
+const NOT_SET = { source: "none", isReadable: true, savedAt: null, savedBy: null } as const;
+const part = (name: string, isSecret: boolean, shown: string | null = null) => ({
+  ...{ name, isSecret, shown },
+});
+
+export const payments: ProviderKeySetView = {
+  ...{ set: "payments", source: "portal", isReadable: true, savedAt: NOW, savedBy: "Asha Rao" },
+  parts: [
+    part("keyId", false, "rzp_test_synthetic"),
+    part("keySecret", true, "…4f2a"),
+    part("webhookSecret", true, "…9c1d"),
+  ],
+};
+export const whatsapp: ProviderKeySetView = {
+  ...{ set: "whatsapp", ...NOT_SET },
+  parts: [part("accessToken", true), part("phoneNumberId", false)],
+};
+export const sms: ProviderKeySetView = {
+  ...{ set: "sms", ...NOT_SET },
+  parts: [
+    part("provider", false),
+    part("apiKey", true),
+    part("senderId", false),
+    part("signInTemplate", false),
+    part("hotelFormTemplate", false),
+    part("entityId", false),
+    part("showsCodes", false),
+  ],
+};
+
+export const keys = (over: Partial<ProviderKeys> = {}): ProviderKeys => ({
+  sets: [payments, sms, whatsapp],
+  asksForCode: true,
+  ...over,
+});
+
+export interface Answers {
+  readonly board?: UpdatesBoard | Response;
+  readonly phones?: PhoneApps;
+  readonly keys?: ProviderKeys;
+  /** What a change answers with; the board or the keys as they were otherwise. */
+  readonly change?: Response;
+}
+
+/** Shows the page, and keeps what was sent: each change as its path and its body. */
+export async function showDeveloper(answers: Answers = {}) {
+  const sent: { readonly path: string; readonly body: unknown }[] = [];
+  const shown = answers.board ?? board();
+  const reads: Record<string, () => Response> = {
+    "/admin/developer/updates": () => (shown instanceof Response ? shown.clone() : ok(shown)),
+    "/admin/developer/updates/apps": () => ok(answers.phones ?? phones),
+    "/admin/developer/keys": () => ok(answers.keys ?? keys()),
+  };
+  const fetch: FetchFn = (input, init) => {
+    const path = new URL(String(input)).pathname;
+    if (init?.method && init.method !== "GET") {
+      sent.push({ path, body: typeof init.body === "string" ? JSON.parse(init.body) : null });
+      const isKeys = path.startsWith("/admin/developer/keys");
+      const usual = isKeys ? ok(answers.keys ?? keys()) : ok(shown);
+      return Promise.resolve(answers.change?.clone() ?? usual);
+    }
+    return Promise.resolve(reads[path]?.() ?? failure("not_found", 404));
+  };
+  await renderWithApi(<DeveloperScreen />, fetch);
+  return sent;
+}

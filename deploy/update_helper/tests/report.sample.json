@@ -1,0 +1,33 @@
+{
+  "server": {
+    "commit": "1111111111111111111111111111111111111111",
+    "subject": "Show a map",
+    "committedAt": "2027-01-02T00:00:00.000Z"
+  },
+  "portal": {
+    "commit": "1111111111111111111111111111111111111111",
+    "subject": "Show a map",
+    "committedAt": "2027-01-02T00:00:00.000Z"
+  },
+  "previous": {
+    "commit": "0000000000000000000000000000000000000000",
+    "subject": "Begin",
+    "committedAt": "2027-01-01T00:00:00.000Z"
+  },
+  "latest": {
+    "commit": "2222222222222222222222222222222222222222",
+    "subject": "A date",
+    "committedAt": "2027-01-03T00:00:00.000Z"
+  },
+  "checks": "passed",
+  "waiting": [
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "subject": "A date",
+      "committedAt": "2027-01-03T00:00:00.000Z"
+    }
+  ],
+  "waitingCount": 1,
+  "weddingLive": null,
+  "freeDiskGb": 35
+}

@@ -97,16 +97,18 @@ export function capabilityId(
 
 /**
  * Whether a capability administers access itself (role, staff-user or client-login administration),
- * opens identity documents, or takes out and erases all that AMPM holds of a guest (D-394). These are never
- * assignable to a custom role: role administration is the escalation vector, identity access is break-glass
- * (security.md), and a deletion is the Super Admin's to agree (Q17). Finance-export locking is refined when the
+ * opens the Developer page (D-436), opens identity documents, or takes out and erases all that AMPM holds of a
+ * guest (D-394). These are never assignable to a custom role: role administration is the escalation vector, the
+ * Developer page holds the providers' keys, identity access is break-glass (security.md), and a deletion is the Super
+ * Admin's to agree (Q17). Finance-export locking is refined when the
  * visibility layer becomes capability-driven.
  *
  * @example
  * isEscalationLocked("admin", "roles"); // true
  */
 export function isEscalationLocked(module: string, resource: string): boolean {
-  if (module === "admin" && /^(roles|staff_users|client_logins)/.test(resource)) return true;
+  if (module === "admin" && /^(roles|staff_users|client_logins|developer)/.test(resource))
+    return true;
   return resource.includes("identity_documents") || resource === "guest_data_requests";
 }
 

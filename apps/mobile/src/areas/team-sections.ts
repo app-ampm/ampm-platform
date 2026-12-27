@@ -90,6 +90,7 @@ export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSecti
   ReportsScreen: "office",
   ContributorsScreen: "office",
   GuestDataScreen: "office",
+  DeveloperScreen: "office",
   CleanUpsScreen: "office",
   OwedScreen: "office",
 };

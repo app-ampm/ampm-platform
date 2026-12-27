@@ -1,6 +1,6 @@
 import { ok } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, within } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import { priyasMe, renderWithApi, TODAY, WEDDING_ID } from "../weddings/weddings.test-utils";
 import {
@@ -46,9 +46,12 @@ describe("the row of an approval whose answer was just written down (D-349)", ()
     await press("record-answer-submit");
     expect(await screen.findByText("Ananya’s yes is written down")).toBeOnTheScreen();
     const list = within(screen.getByTestId("approvals-table"));
-    expect(list.getAllByText("Raj Niwas Palace")).toHaveLength(1);
-    expect(list.queryByText("Chase")).toBeNull();
-    expect(list.getByText("Yes, from Ananya")).toBeOnTheScreen();
-    expect(screen.getByText("One with the client")).toBeOnTheScreen();
+    // The lists hear of a change one tick after the words above are said; what is asked again never comes back here.
+    await waitFor(() => {
+      expect(list.getAllByText("Raj Niwas Palace")).toHaveLength(1);
+      expect(list.queryByText("Chase")).toBeNull();
+      expect(list.getByText("Yes, from Ananya")).toBeOnTheScreen();
+      expect(screen.getByText("One with the client")).toBeOnTheScreen();
+    });
   });
 });

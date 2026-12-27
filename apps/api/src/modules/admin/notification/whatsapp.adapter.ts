@@ -22,9 +22,8 @@ export interface WhatsappTemplateMessage {
 }
 
 /**
- * The provider behind WhatsApp (D-244). No provider is chosen yet (T-4): a Business Solution Provider or
- * Meta's own Cloud API each becomes one transport, and the adapter, the routing and the fallback stay as
- * they are. A transport must:
+ * The provider behind WhatsApp (D-244): Meta's own Cloud API (T-4, D-438, `whatsapp-cloud.transport.ts`). Another
+ * provider would be one more transport, and the adapter, the routing and the fallback stay as they are. A transport must:
  * - resolve a non-empty provider reference once the provider accepted the message;
  * - throw `WhatsappProviderError` with `permanent: true` when the provider says no for good (the template
  *   is not approved or was paused, the number is not on WhatsApp, the person blocked the business), so

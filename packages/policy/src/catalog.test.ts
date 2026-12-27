@@ -44,6 +44,8 @@ describe("the capability catalog", () => {
     expect(isEscalationLocked("admin", "roles")).toBe(true);
     expect(isEscalationLocked("admin", "staff_users")).toBe(true);
     expect(isEscalationLocked("admin", "client_logins")).toBe(true);
+    // The Developer page: no custom role ever opens it (D-436).
+    expect(isEscalationLocked("admin", "developer")).toBe(true);
     expect(isEscalationLocked("guests", "identity_documents")).toBe(true);
     expect(isEscalationLocked("tasks", "tasks")).toBe(false);
 

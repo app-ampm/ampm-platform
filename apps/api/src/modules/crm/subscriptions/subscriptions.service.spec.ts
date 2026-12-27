@@ -39,8 +39,8 @@ function order(ageMs: number, overrides: Partial<GatewayOrderRow> = {}): Gateway
 }
 
 /** A pending subscription that already exists, whose newest gateway order is `latest`. */
-function harness(latest: GatewayOrderRow | null) {
-  const adapter = new StubPaymentAdapter();
+function harness(latest: GatewayOrderRow | null, keysSince: Date | null = null) {
+  const adapter = Object.assign(new StubPaymentAdapter(), { keysSince });
   const createOrder = vi.spyOn(adapter, "createOrder");
   const payments = {
     latestGatewayOrder: vi.fn(async () => latest),
@@ -68,6 +68,16 @@ function harness(latest: GatewayOrderRow | null) {
 }
 
 describe("SubscriptionsService.create: one open order per pending subscription (D-149)", () => {
+  it("mints a new one once other keys were pasted: the old order belongs to the old keys (D-436)", async () => {
+    const pasted = new Date(Date.now() - 2 * MINUTE);
+    const before = harness(order(5 * MINUTE), pasted);
+    await before.service.create(REQUEST, "actor-1");
+    expect(before.createOrder).toHaveBeenCalledOnce();
+    const after = harness(order(MINUTE), pasted);
+    await after.service.create(REQUEST, "actor-1");
+    expect(after.createOrder).not.toHaveBeenCalled();
+  });
+
   it("hands back the subscription's open order instead of minting another", async () => {
     const { service, createOrder, attempts } = harness(order(5 * MINUTE));
     const result = await service.create(REQUEST, "actor-1");

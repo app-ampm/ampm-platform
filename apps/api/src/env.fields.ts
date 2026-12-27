@@ -132,6 +132,12 @@ export const fields = z.object({
   /** The DLT principal-entity ID (PE ID); 2Factor takes it per message to skip a template sync delay. */
   SMS_DLT_ENTITY_ID: z.string().min(1).optional(),
   /**
+   * WhatsApp through Meta's own Cloud API (D-436): the access token of a system user, a secret, and the id Meta gives the
+   * number AMPM sends from. Both or neither: without them every WhatsApp notice goes by email (D-244).
+   */
+  WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d+$/).optional(),
+  /**
    * Push notifications (D-245): `console` sends none, and the app then never asks for permission; `expo`
    * sends through Expo's push service, which hands them to Apple and Google.
    */

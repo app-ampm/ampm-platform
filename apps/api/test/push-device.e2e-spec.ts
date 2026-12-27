@@ -63,7 +63,7 @@ describe("Push on a phone (e2e)", () => {
 
   beforeAll(async () => {
     ({ app, mint } = await startApi((builder) =>
-      builder.overrideProvider(PUSH_TRANSPORT).useValue(expo),
+      builder.overrideProvider(PUSH_TRANSPORT).useValue(() => expo),
     ));
     prisma = app.get(PrismaService);
     for (const subject of [CLIENT, STAFF]) {

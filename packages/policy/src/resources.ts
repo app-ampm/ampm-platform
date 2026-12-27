@@ -51,6 +51,7 @@ export const RESOURCES: Record<string, Record<string, string>> = {
     "Import jobs": "import_jobs",
     "Notifications log": "notifications",
     "Hotel form contributors (find, export, correct, mask)": "hotel_form_contributors",
+    "Developer page (updates, provider keys)": "developer",
   },
   "5.2": {
     "Leads and lead activities": "leads",
