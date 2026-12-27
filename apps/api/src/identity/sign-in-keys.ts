@@ -34,12 +34,15 @@ export interface SignInKeys {
    * (D-364): `guestLinkSecret(id, keys.guestLinks)`. HKDF label `ampm/guest-links`.
    */
   readonly guestLinks: Buffer;
+  /** Seals the providers' keys pasted on the Developer page (D-436). HKDF label `ampm/provider-keys`. */
+  readonly providerKeys: SecretBox;
 }
 
 /** The hotel form's HKDF labels (D-189 §2), one per purpose. */
 const HOTEL_FORM_CODE_LABEL = "ampm/hotel-form-code";
 const HOTEL_FORM_ADDRESS_LABEL = "ampm/hotel-form-address";
 const GUEST_LINKS_LABEL = "ampm/guest-links";
+const PROVIDER_KEYS_LABEL = "ampm/provider-keys";
 
 export const SIGN_IN_KEYS = Symbol("SIGN_IN_KEYS");
 
@@ -64,6 +67,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
       hotelFormCode: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_CODE_LABEL),
       hotelFormAddress: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_ADDRESS_LABEL),
       guestLinks: deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_LINKS_LABEL),
+      providerKeys: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, PROVIDER_KEYS_LABEL)),
     };
   }
   if (!env.IDENTITY_LOCAL_SECRET) {
@@ -77,5 +81,6 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
     hotelFormCode: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_CODE_LABEL),
     hotelFormAddress: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_ADDRESS_LABEL),
     guestLinks: deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_LINKS_LABEL),
+    providerKeys: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, PROVIDER_KEYS_LABEL)),
   };
 }

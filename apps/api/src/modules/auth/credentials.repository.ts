@@ -133,6 +133,14 @@ export class CredentialsRepository {
     return claimed.count === 1;
   }
 
+  /** A correct code given again within a session (D-436): the failure count clears, and nobody signed in. */
+  async clearCodeFailures(userId: string): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id: userId, failedCodes: { gt: 0 } },
+      data: { failedCodes: 0 },
+    });
+  }
+
   /** Stores an authenticator secret shown for enrolment and not yet confirmed. */
   async savePending(
     userId: string,

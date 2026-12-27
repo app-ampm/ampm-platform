@@ -11,6 +11,7 @@ import {
   type PushTransport,
 } from "./push.adapter.js";
 import { SmtpEmailAdapter } from "./smtp-email.adapter.js";
+import { TemplateWhatsappAdapter } from "./whatsapp.adapter.js";
 
 function env(overrides: Partial<Env> = {}): Env {
   return {
@@ -49,11 +50,26 @@ describe("buildAdapters (per-channel registry)", () => {
       awaitReceipts: async () => undefined,
     };
     const transport: PushTransport = { send: async () => [], receipts: async () => new Map() };
-    const live = buildAdapters(env(), logger, { transport, devices });
+    const live = buildAdapters(env(), logger, { transport: () => transport, devices });
     expect(live.for("push")).toBeInstanceOf(PushNotificationAdapter);
     expect(live.isLive("push")).toBe(true);
-    const off = buildAdapters(env(), logger, { transport: null, devices });
+    const off = buildAdapters(env(), logger, { transport: () => null, devices });
     expect(off.for("push")).toBeInstanceOf(ConsoleNotificationAdapter);
     expect(off.isLive("push")).toBe(false);
+  });
+
+  it("sends by a key pasted while it runs, and by the same sender until the next change (D-436)", () => {
+    const { logger } = createMemoryLogger();
+    const settings = env();
+    const registry = buildAdapters(settings, logger as unknown as AppLogger);
+    const stub = registry.for("whatsapp");
+    expect(registry.isLive("whatsapp")).toBe(false);
+    Object.assign(settings, { WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "1" });
+    const live = registry.for("whatsapp");
+    expect(live).toBeInstanceOf(TemplateWhatsappAdapter);
+    expect(registry.for("whatsapp")).toBe(live);
+    expect(registry.isLive("whatsapp")).toBe(true);
+    Object.assign(settings, { WHATSAPP_ACCESS_TOKEN: undefined });
+    expect(registry.for("whatsapp")).toBe(stub);
   });
 });

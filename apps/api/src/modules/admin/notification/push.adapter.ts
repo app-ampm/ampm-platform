@@ -58,6 +58,9 @@ export interface PushTransport {
   receipts(ticketIds: readonly string[]): Promise<ReadonlyMap<string, PushOutcome>>;
 }
 
+/** The provider as the settings have it at the moment of asking, or null while there is none (D-436). */
+export type PushTransportNow = () => PushTransport | null;
+
 function messageOf(delivery: NotificationDelivery): PushMessage {
   if (delivery.content.kind !== "push") throw errors.internal("push needs a rendered push");
   const { notice } = delivery;

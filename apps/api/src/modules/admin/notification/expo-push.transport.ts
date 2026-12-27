@@ -1,8 +1,9 @@
 import { PUSH_CHANNEL_ID } from "@ampm/core";
 import { z } from "zod";
 
+import { rebuiltOnChange } from "../../../common/provider-keys/rebuilt-on-change.js";
 import type { Env } from "../../../env.js";
-import type { PushMessage, PushOutcome, PushTransport } from "./push.adapter.js";
+import type { PushMessage, PushOutcome, PushTransport, PushTransportNow } from "./push.adapter.js";
 
 /*
  * Expo's push service behind `PushTransport` (D-245), over its plain HTTP API: Expo holds AMPM's Apple
@@ -107,11 +108,14 @@ export class ExpoPushTransport implements PushTransport {
   }
 }
 
-/** The configured push provider, or null while there is none (`PUSH_PROVIDER=console`). */
-export function pushTransportFor(env: Env): PushTransport | null {
-  if (env.PUSH_PROVIDER !== "expo" || !env.EXPO_ACCESS_TOKEN) return null;
-  return new ExpoPushTransport(env.EXPO_ACCESS_TOKEN);
+/** The configured push provider, or null while there is none (`PUSH_PROVIDER=console`), as the settings stand (D-436). */
+export function pushTransportFor(env: Env): PushTransportNow {
+  return rebuiltOnChange(env, ["PUSH_PROVIDER", "EXPO_ACCESS_TOKEN"], () =>
+    env.PUSH_PROVIDER === "expo" && env.EXPO_ACCESS_TOKEN
+      ? new ExpoPushTransport(env.EXPO_ACCESS_TOKEN)
+      : null,
+  );
 }
 
-/** The provider for the receipt check; null while there is none. */
+/** Asked for the provider at each send and receipt check: a `PushTransportNow`. */
 export const PUSH_TRANSPORT = Symbol("PUSH_TRANSPORT");

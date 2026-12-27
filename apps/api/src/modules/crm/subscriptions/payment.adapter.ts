@@ -124,7 +124,7 @@ export function parseRazorpayEvent(rawBody: Buffer): ParsedWebhookEvent {
 }
 
 /** The slice of the logger the gateway adapter needs (a transport error is logged, then rethrown). */
-type PaymentLogger = Pick<Logger, "warn">;
+export type PaymentLogger = Pick<Logger, "warn">;
 
 /**
  * The production gateway: creates an order with an HTTPS POST to Razorpay (HTTP Basic auth, test vs

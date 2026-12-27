@@ -7,7 +7,7 @@ import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { PUSH_TRANSPORT } from "./expo-push.transport.js";
 import { PushDevicesRepository } from "./push-devices.repository.js";
-import { DEVICE_GONE, type PushTransport } from "./push.adapter.js";
+import { DEVICE_GONE, type PushTransportNow } from "./push.adapter.js";
 
 /** Reads what became of the pushes Expo accepted, every fifteen minutes in the worker. */
 export const pushReceiptsJob = defineJob("notification.push_receipts", z.object({}));
@@ -31,7 +31,7 @@ export class PushReceiptsService implements OnModuleInit {
     private readonly devices: PushDevicesRepository,
     private readonly jobs: JobQueue,
     private readonly logger: AppLogger,
-    @Inject(PUSH_TRANSPORT) private readonly transport: PushTransport | null,
+    @Inject(PUSH_TRANSPORT) private readonly transportNow: PushTransportNow,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -43,11 +43,12 @@ export class PushReceiptsService implements OnModuleInit {
   }
 
   async check(now: Date = new Date()): Promise<void> {
-    if (!this.transport) return;
+    const transport = this.transportNow();
+    if (!transport) return;
     await this.devices.expire(new Date(now.getTime() - KEPT_FOR_MS));
     const sent = await this.devices.awaiting(new Date(now.getTime() - READY_AFTER_MS), BATCH);
     if (sent.length === 0) return;
-    const receipts = await this.transport.receipts(sent.map((push) => push.ticketId));
+    const receipts = await transport.receipts(sent.map((push) => push.ticketId));
     const gone = new Set<string>();
     const codes = new Map<string, number>();
     for (const { deviceId, ticketId } of sent) {
