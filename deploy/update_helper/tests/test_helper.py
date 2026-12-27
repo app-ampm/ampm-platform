@@ -97,6 +97,13 @@ class Versions(Scratch):
         self.assertEqual([one["commit"] for one in waiting], [self.commits[3], self.commits[2]])
         self.assertEqual(count, 2)
 
+    def test_a_github_that_does_not_answer_is_said_in_words(self):
+        repo.git("config", "remote.origin.url", (config.HOME / "gone").as_uri())
+        with self.assertRaisesRegex(Failed, "GitHub doesn't answer"):
+            repo.fetch()
+        self.assertEqual(repo.whole("main"), None)
+        self.assertEqual(repo.info(self.commits[-1])["commit"], self.commits[-1])
+
     def test_the_version_to_go_back_to_is_from_before_the_one_that_runs(self):
         first, second, third, fourth = self.commits
         self.runs(third, third, kept=[fourth, third, first, second])

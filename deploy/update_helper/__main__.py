@@ -13,6 +13,7 @@ import threading
 import time
 import traceback
 
+import config
 import db
 import jobs
 import repo
@@ -82,6 +83,18 @@ def work(job, checks):
     finish(job["id"], log, problem)
 
 
+def fetch():
+    """Without GitHub the page still hears what runs here, and what was new when it last answered."""
+    try:
+        repo.fetch()
+    except Failed as error:
+        say(error)
+
+
+def say(words):
+    print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {words}", file=sys.stderr, flush=True)
+
+
 def main():
     checks = repo.Checks(time.monotonic)
     until = time.monotonic() + RUNS_FOR
@@ -98,9 +111,10 @@ def main():
         is_asked = db.is_asked()
         if is_asked or now - reported >= REPORT_EVERY:
             if is_asked or now - fetched >= FETCH_EVERY:
-                repo.fetch()
+                fetch()
                 fetched = now
-            db.save_report(report.make(checks))
+            if config.MIRROR.exists():
+                db.save_report(report.make(checks))
             reported = now
         if until > now:
             time.sleep(LOOK_EVERY)
@@ -111,4 +125,4 @@ if __name__ == "__main__":
         main()
     except db.NotReady as waiting:
         # Nothing to do before the release that brings the tables, or while the database is down.
-        print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {waiting}", file=sys.stderr)
+        say(waiting)

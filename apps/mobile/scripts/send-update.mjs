@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { EAS_CLI } from "./eas-cli.mjs";
+import { eas } from "./eas-cli.mjs";
 import {
   APPS,
   checkoutProblem,
@@ -38,18 +38,15 @@ function isOnMain() {
 
 function hasBuild(channel, platform, env, ...filter) {
   const given = ["--channel", channel, "--platform", platform, "--status", "finished", ...filter];
-  const answer = read(
-    "npx",
-    ["--yes", EAS_CLI, "build:list", ...given, "--limit", "1", "--json", "--non-interactive"],
-    env,
-  );
+  const question = ["build:list", ...given, "--limit", "1", "--json", "--non-interactive"];
+  const answer = eas(question, { cwd: root, env, isRead: true });
   return JSON.parse(answer).length > 0;
 }
 
 function checkPlatform(channel, platform, env) {
   const resolve = ["runtimeversion:resolve", "--platform", platform, "--workflow", "managed"];
   const { runtimeVersion } = JSON.parse(
-    read("npx", ["--no-install", "expo-updates", ...resolve], env),
+    read("pnpm", ["--silent", "exec", "expo-updates", ...resolve], env),
   );
   const hasMatch = hasBuild(channel, platform, env, "--runtime-version", runtimeVersion);
   return { platform, hasMatch, hasBuilds: hasMatch || hasBuild(channel, platform, env) };
@@ -95,7 +92,7 @@ function send() {
 
   const platform = ready.length === 2 ? "all" : ready[0];
   const given = updateArguments({ channel: app, environment: app, message, platform });
-  execFileSync("npx", ["--yes", EAS_CLI, ...given], { cwd: root, env, stdio: "inherit" });
+  eas(given, { cwd: root, env });
 }
 
 try {

@@ -9,6 +9,7 @@ from run import Failed, follow, quietly
 
 NAME = "ampm-update-tools"
 SOURCE = "/work/source"
+RUN_AS = f"{os.getuid()}:{os.getgid()}"
 
 PREPARE = f"""
 set -euo pipefail
@@ -34,14 +35,14 @@ def start_clean():
 def _image(log):
     dockerfile = config.TREE / "infra/docker/tools.Dockerfile"
     # The Dockerfile alone is the context: it copies nothing.
-    command = ["docker", "build", "--quiet", "--tag", config.TOOLS_IMAGE, "--file", dockerfile, dockerfile.parent]
-    follow(command, log, timeout=900, problem="The tools for building could not be made ready.")
+    command = ["docker", "build", "--quiet", "--tag", config.TOOLS_IMAGE, "--file", dockerfile]
+    follow([*command, "--build-arg", f"RUN_AS={RUN_AS}", dockerfile.parent], log, timeout=900, problem="The tools for building could not be made ready.")
 
 
 def _container(words, log, *, timeout, problem, secrets=None):
     env = {**os.environ, **(secrets or {})}
     limits = ["--memory", "4g", "--cpus", "2", "--pids-limit", "2048"]
-    locked = ["--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}"]
+    locked = ["--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", RUN_AS]
     seen = ["--volume", f"{config.MIRROR}:/mirror:ro", "--volume", f"{config.WORK}:/work"]
     # A secret is named here and never written out: Docker reads its value from this process.
     named = ["--env", "HOME=/work/home", "--env", "CI=true"] + [x for name in (secrets or {}) for x in ("--env", name)]

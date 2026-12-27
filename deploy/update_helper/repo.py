@@ -7,7 +7,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 import config
-from run import output
+from run import Failed, output
 
 WAITING_MAX = 30
 SHOW = ["--format=%H%x09%cI%x09%s", "--no-show-signature"]
@@ -19,6 +19,13 @@ def git(*command, timeout=60):
 
 def fetch():
     """The latest main; a copy is made the first time."""
+    try:
+        _fetch()
+    except subprocess.SubprocessError as error:
+        raise Failed("GitHub doesn't answer just now. Nothing was changed. Try again in a few minutes.") from error
+
+
+def _fetch():
     if not config.MIRROR.exists():
         config.HOME.mkdir(parents=True, exist_ok=True)
         clone = ["git", "clone", "--quiet", "--bare", "--single-branch", "--branch", config.BRANCH]
