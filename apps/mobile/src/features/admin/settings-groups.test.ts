@@ -6,19 +6,31 @@ import { settingsGroups } from "./settings-groups";
 
 /** The pages that hang on no switch. */
 const ALWAYS = ADMIN_SECTIONS.filter(({ feature }) => !feature);
+const DEVELOPER = ALWAYS.filter(({ key }) => key === "developer");
+const REST = ALWAYS.filter(({ key }) => key !== "developer");
+const APART = { label: "For the developer", pages: DEVELOPER, isApart: true };
 const names = (groups: ReturnType<typeof settingsGroups>) => groups.map(({ label }) => label);
 
+const PLATFORM = ["Your team", "How AMPM works", "Words", "Records", "For the developer"];
+
 describe("settingsGroups", () => {
-  it("is the one list there was without the team's new menu", () => {
-    expect(settingsGroups(undefined, true)).toEqual([{ pages: ALWAYS }]);
-    expect(settingsGroups(staffMeFixture(["SA"]), true)).toEqual([{ pages: ALWAYS }]);
+  it("has the developer's page last and apart, where nobody opens it by mistake (D-440)", () => {
+    const groups = settingsGroups(withTeamLook({ roles: ["SA"] }), true);
+    expect(groups.at(-1)).toMatchObject({ isApart: true, pages: [{ key: "developer" }] });
+    expect(groups.filter(({ isApart }) => isApart)).toHaveLength(1);
+  });
+
+  it("is the one list there was without the team's new menu, and the developer's page apart", () => {
+    expect(settingsGroups(undefined, true)).toEqual([{ pages: REST }, APART]);
+    expect(settingsGroups(staffMeFixture(["SA"]), true)).toEqual([{ pages: REST }, APART]);
     const withGuests = { ...staffMeFixture(["SA"]), features: ["weddings", "guests"] };
-    expect(settingsGroups(withGuests, true)).toEqual([{ pages: ADMIN_SECTIONS }]);
+    const all = ADMIN_SECTIONS.filter(({ key }) => key !== "developer");
+    expect(settingsGroups(withGuests, true)).toEqual([{ pages: all }, APART]);
   });
 
   it("has the menu's groups and names with it, and every page there was", () => {
     const groups = settingsGroups(withTeamLook({ roles: ["SA"] }), true);
-    expect(names(groups)).toEqual(["You", "Your team", "How AMPM works", "Words", "Records"]);
+    expect(names(groups)).toEqual(["You", ...PLATFORM]);
     const pages = groups.flatMap((group) => group.pages);
     expect(pages.map(({ href }) => href)).toEqual(
       expect.arrayContaining(ALWAYS.map(({ href }) => href)),
@@ -39,6 +51,6 @@ describe("settingsGroups", () => {
 
   it("leaves the person's own pages to a phone's Menu", () => {
     const groups = settingsGroups(withTeamLook({ roles: ["SA"] }), false);
-    expect(names(groups)).toEqual(["Your team", "How AMPM works", "Words", "Records"]);
+    expect(names(groups)).toEqual(PLATFORM);
   });
 });

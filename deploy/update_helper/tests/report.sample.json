@@ -2,32 +2,152 @@
   "server": {
     "commit": "1111111111111111111111111111111111111111",
     "subject": "Show a map",
-    "committedAt": "2027-01-02T00:00:00.000Z"
+    "committedAt": "2027-01-02T00:00:00.000Z",
+    "pull": 12
   },
   "portal": {
     "commit": "1111111111111111111111111111111111111111",
     "subject": "Show a map",
-    "committedAt": "2027-01-02T00:00:00.000Z"
+    "committedAt": "2027-01-02T00:00:00.000Z",
+    "pull": 12
   },
   "previous": {
     "commit": "0000000000000000000000000000000000000000",
     "subject": "Begin",
-    "committedAt": "2027-01-01T00:00:00.000Z"
+    "committedAt": "2027-01-01T00:00:00.000Z",
+    "pull": null
   },
   "latest": {
     "commit": "2222222222222222222222222222222222222222",
     "subject": "A date",
-    "committedAt": "2027-01-03T00:00:00.000Z"
+    "committedAt": "2027-01-03T00:00:00.000Z",
+    "pull": 13
   },
   "checks": "passed",
   "waiting": [
     {
       "commit": "2222222222222222222222222222222222222222",
       "subject": "A date",
-      "committedAt": "2027-01-03T00:00:00.000Z"
+      "committedAt": "2027-01-03T00:00:00.000Z",
+      "pull": 13
     }
   ],
   "waitingCount": 1,
   "weddingLive": null,
-  "freeDiskGb": 35
+  "freeDiskGb": 35,
+  "parts": [
+    {
+      "part": "server",
+      "version": {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12
+      },
+      "state": "running",
+      "since": "2027-01-02T09:00:00.000Z"
+    },
+    {
+      "part": "worker",
+      "version": {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12
+      },
+      "state": "running",
+      "since": "2027-01-02T09:00:00.000Z"
+    },
+    {
+      "part": "website",
+      "version": {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12
+      },
+      "state": "running",
+      "since": "2027-01-02T09:00:00.000Z"
+    },
+    {
+      "part": "portal",
+      "version": {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12
+      },
+      "state": "running",
+      "since": "2027-01-02T09:00:00.000Z"
+    }
+  ],
+  "releases": [
+    {
+      "version": {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12
+      },
+      "kind": "release",
+      "at": "2027-01-02T09:00:00.000Z"
+    },
+    {
+      "version": {
+        "commit": "0000000000000000000000000000000000000000",
+        "subject": "Begin",
+        "committedAt": "2027-01-01T00:00:00.000Z",
+        "pull": null
+      },
+      "kind": "release",
+      "at": "2027-01-01T09:00:00.000Z"
+    }
+  ],
+  "databaseChanges": {
+    "coming": 0,
+    "sincePrevious": 1
+  },
+  "github": {
+    "repository": "app-ampm/ampm-platform",
+    "branch": "main",
+    "fetchedAt": "2027-01-03T00:02:00.000Z",
+    "tests": [
+      {
+        "name": "ci-ok",
+        "state": "passed",
+        "seconds": 2,
+        "url": "https://github.com/app-ampm/ampm-platform/actions/runs/7/job/70"
+      }
+    ],
+    "changes": [
+      {
+        "commit": "2222222222222222222222222222222222222222",
+        "subject": "A date",
+        "committedAt": "2027-01-03T00:00:00.000Z",
+        "pull": 13,
+        "phones": "update"
+      },
+      {
+        "commit": "1111111111111111111111111111111111111111",
+        "subject": "Show a map",
+        "committedAt": "2027-01-02T00:00:00.000Z",
+        "pull": 12,
+        "phones": "new_app"
+      },
+      {
+        "commit": "0000000000000000000000000000000000000000",
+        "subject": "Begin",
+        "committedAt": "2027-01-01T00:00:00.000Z",
+        "pull": null,
+        "phones": "nothing"
+      }
+    ],
+    "pulls": [
+      {
+        "number": 14,
+        "title": "A colour",
+        "openedAt": "2027-01-03T01:00:00.000Z"
+      }
+    ]
+  }
 }

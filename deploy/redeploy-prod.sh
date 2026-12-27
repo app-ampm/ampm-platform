@@ -208,4 +208,6 @@ else
   log "virus scanner ${scanner:-not running}: uploads are refused (503) until clamav is healthy" \
     "(a first start downloads the signatures first; production-setup.md, 'Antivirus')"
 fi
+bash deploy/note-release.sh "$STATE" "$commit" release "$DUMPS" ||
+  log "WARNING: the Developer page's history lacks this release; the release itself is in"
 log "REDEPLOY_PROD_OK ${commit:0:12}"

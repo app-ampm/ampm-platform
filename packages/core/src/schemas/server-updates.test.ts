@@ -7,15 +7,15 @@ import {
   updateJobKind,
   updateRefusal,
   type RefusalFacts,
-  type ServerReport,
   type UpdateJob,
-  type VersionInfo,
 } from "./server-updates";
+import { serverReport, type ServerReport, type VersionInfo } from "./server-report";
 
 const version = (letter: string): VersionInfo => ({
   commit: letter.repeat(40),
   subject: `change ${letter}`,
   committedAt: "2027-01-01T00:00:00.000Z",
+  pull: null,
 });
 
 const REPORT: ServerReport = {
@@ -28,6 +28,10 @@ const REPORT: ServerReport = {
   waitingCount: 1,
   weddingLive: null,
   freeDiskGb: 30,
+  parts: [],
+  releases: [],
+  databaseChanges: { coming: null, sincePrevious: null },
+  github: null,
 };
 const facts = (report: Partial<ServerReport> = {}, more: Partial<RefusalFacts> = {}) => ({
   isHelperHere: true,
@@ -98,5 +102,25 @@ describe("what may be asked for", () => {
 
   it("starts each with a look", () => {
     for (const kind of updateJobKind.options) expect(UPDATE_STEPS[kind][0]).toBe("checking");
+  });
+});
+
+describe("a report of the helper from before the page showed its whole state (D-440)", () => {
+  it("still says what runs, and what it lacks is not known", () => {
+    const { parts, releases, databaseChanges, github, ...older } = REPORT;
+    const { pull, ...server } = version("a");
+    expect(serverReport.parse({ ...older, server })).toEqual({
+      ...{ ...REPORT, server: { ...server, pull } },
+      ...{ parts, releases, databaseChanges, github },
+    });
+  });
+
+  it("opens nothing but an https address", () => {
+    const test = { name: "ci-ok", state: "passed", seconds: 2, url: "javascript:alert(1)" };
+    const github = { repository: "a/b", branch: "main", fetchedAt: null, changes: [], pulls: null };
+    const read = (url: string) =>
+      serverReport.safeParse({ ...REPORT, github: { ...github, tests: [{ ...test, url }] } });
+    expect(read(test.url).success).toBe(false);
+    expect(read("https://github.com/a/b/actions/runs/7/job/70").success).toBe(true);
   });
 });

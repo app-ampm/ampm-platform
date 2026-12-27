@@ -85,6 +85,35 @@ want "a start that finds another at work leaves its log alone" is "$log" "what t
 want "it is taken out again" install --remove
 want "and nothing else" lines 1 0
 
+echo "# 4. The history of what began to run"
+state="$work/history" dumps="$work/dumps"
+mkdir -p "$state" "$dumps"
+touch "$dumps/ampm-prod-20270101T093005Z-aaaaaaaaaaaa.dump" "$dumps/ampm-prod-20270102T093005Z-bbbbbbbbbbbb.dump" \
+  "$dumps/ampm-prod-20270103T093005Z-cccccccccccc.dump" "$dumps/ampm-20270101T000000Z-by-hand.dump"
+note() { bash "$here/note-release.sh" "$state" "$1" "$2" "$dumps"; }
+history_is() { [[ "$(cut -f 2,3 "$state/releases" | tr '\t\n' ' ,')" == "$1" ]]; }
+want "the first release writes it down" note cccccccccccccccccccccccccccccccccccccccc release
+want "after those the safety dumps know of" history_is "aaaaaaaaaaaa release,bbbbbbbbbbbb release,cccccccccccc release,"
+want "each with its time" grep -q $'^2027-01-02T09:30:05.000Z\tbbbbbbbbbbbb\t' "$state/releases"
+want "the same version again" note cccccccccccc release
+want "is no new line" history_is "aaaaaaaaaaaa release,bbbbbbbbbbbb release,cccccccccccc release,"
+want "going back" note bbbbbbbbbbbb back
+want "is one" history_is "aaaaaaaaaaaa release,bbbbbbbbbbbb release,cccccccccccc release,bbbbbbbbbbbb back,"
+rm -r "$state" && mkdir "$state"
+for time in 20270104T093005Z-aaaaaaaaaaaa 20270104T113005Z-aaaaaaaaaaaa 20270105T093005Z-cccccccccccc; do
+  touch "$dumps/ampm-prod-$time.dump"
+done
+want "going back is the first thing written down" note aaaaaaaaaaaa back
+want "each version in it once in a row, the one gone back to as well" history_is \
+  "aaaaaaaaaaaa release,bbbbbbbbbbbb release,cccccccccccc release,aaaaaaaaaaaa release,cccccccccccc release,aaaaaaaaaaaa back,"
+want "which says nothing of the website" test ! -e "$state/website"
+rm -r "$state" && mkdir "$state"
+want "a server without any dump starts with this one" bash "$here/note-release.sh" "$state" dddddddddddd release "$work/none"
+want "and only this one" history_is "dddddddddddd release,"
+want "the website is of it" grep -qx dddddddddddd "$state/website"
+unknown() { ! note "$@" 2>/dev/null; }
+want "a word it does not know is refused" unknown dddddddddddd sideways
+
 if ((failures > 0)); then
   echo "$failures update-helper check(s) failed" >&2
   exit 1

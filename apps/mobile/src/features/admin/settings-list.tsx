@@ -9,6 +9,7 @@ import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { ADMIN_SECTIONS } from "./admin-sections";
+import { ApartFrame } from "./apart-frame";
 import { toConfigEntries } from "./configuration.format";
 import { ruleGroups } from "./rules";
 import { isUnset, unsetRules } from "./rules.find";
@@ -115,29 +116,31 @@ export function SettingsList({ groups }: SettingsListProps) {
   const waitingOn = ({ href }: SettingsPage): number => (href === RULES ? unset : 0);
   return (
     <Stack gap={5}>
-      {groups.map(({ label = "Settings", pages }) => (
-        <ListPart key={label} title={label} testID={`admin-group-${label}`}>
-          {isWide ? (
-            <Grid columns={{ md: 2, lg: 3 }} gap={3}>
-              {pages.map((page) => (
-                <PageCard key={page.key} page={page} waiting={waitingOn(page)} />
-              ))}
-            </Grid>
-          ) : (
-            <Card padding="none" className="px-4 py-1">
-              <RowList>
-                {pages.map((page, index) => (
-                  <PageRow
-                    key={page.key}
-                    page={page}
-                    waiting={waitingOn(page)}
-                    isFirst={index === 0}
-                  />
+      {groups.map(({ label = "Settings", pages, isApart }) => (
+        <ApartFrame key={label} isApart={isApart}>
+          <ListPart title={label} testID={`admin-group-${label}`}>
+            {isWide ? (
+              <Grid columns={{ md: 2, lg: 3 }} gap={3}>
+                {pages.map((page) => (
+                  <PageCard key={page.key} page={page} waiting={waitingOn(page)} />
                 ))}
-              </RowList>
-            </Card>
-          )}
-        </ListPart>
+              </Grid>
+            ) : (
+              <Card padding="none" className="px-4 py-1">
+                <RowList>
+                  {pages.map((page, index) => (
+                    <PageRow
+                      key={page.key}
+                      page={page}
+                      waiting={waitingOn(page)}
+                      isFirst={index === 0}
+                    />
+                  ))}
+                </RowList>
+              </Card>
+            )}
+          </ListPart>
+        </ApartFrame>
       ))}
     </Stack>
   );

@@ -20,6 +20,7 @@ const SETTINGS: PageMenuItem[] = [
   { key: "rules", label: "Rules", group: "How AMPM works" },
   { key: "plans", label: "Plans and demo", group: "How AMPM works" },
   { key: "lists", label: "Lists", group: "How AMPM works" },
+  { key: "developer", label: "Developer", group: "For the developer", isApart: true },
 ];
 
 const WEDDING: PageMenuItem[] = [
@@ -59,7 +60,10 @@ export const stories = defineStories({
       name: "The list beside the menu, on a wide window",
       render: () => <OpenList place="Inbox" pages={INBOX} />,
     },
-    { name: "In groups", render: () => <OpenList place="Settings" pages={SETTINGS} /> },
+    {
+      name: "In groups, with one apart",
+      render: () => <OpenList place="Settings" pages={SETTINGS} />,
+    },
     {
       name: "The pages of one record, with the way back to them all",
       render: () => (

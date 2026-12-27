@@ -115,7 +115,7 @@ want "once one is whole, the next update keeps that one" "it did not keep the ne
 # Going back, in a copy of the tree: it writes the running image beside its state and into the Compose environment.
 tree="$work/tree"
 mkdir -p "$tree/deploy" "$tree/infra/compose/production"
-cp "$here/roll-back-prod.sh" "$tree/deploy/"
+cp "$here/roll-back-prod.sh" "$here/note-release.sh" "$tree/deploy/"
 export STARTED="$work/started"
 # back <case> <expected exit> <words expected> <image expected to be recorded> <argument> [NAME=value …]
 back() {
@@ -143,9 +143,12 @@ if [[ "$(cat "$STARTED")" == "ampm-prod-app:aaaaaaaaaaaa "*"up -d --no-deps --no
 else
   bad "it started: $(cat "$STARTED")"
 fi
+want "and the history says that it went back" "the history lacks it" \
+  test "$(cut -f 2,3 "$state/releases")" = $'aaaaaaaaaaaa\tback'
 back "a version that does not become healthy is replaced by what ran" 1 "went back to ampm-prod-app:bbbbbbbbbbbb" bbbbbbbbbbbb \
   aaaaaaaaaaaa STUB_BROKEN=ampm-prod-app:aaaaaaaaaaaa
 want "which was started again" "what ran before was not started again" test "$(wc -l <"$STARTED")" -eq 2
+want "and never got into the history" "the history has a version that did not start" test "$(wc -l <"$state/releases")" -eq 1
 back "a version this server does not hold starts nothing" 1 "holds no ampm-prod-app:cccccccccccc" bbbbbbbbbbbb cccccccccccc
 back "nor does the one that runs" 1 "is what runs already" bbbbbbbbbbbb bbbbbbbbbbbb
 
