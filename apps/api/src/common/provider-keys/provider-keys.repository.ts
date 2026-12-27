@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { ProviderKeySet } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -22,6 +22,10 @@ export interface SealedKeys {
   readonly shown: Readonly<Record<string, string | null>>;
   readonly by: string;
 }
+
+/** Whether the database has no `provider_key_sets` yet, so that nobody can have pasted anything. */
+export const isNoTableYet = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2021";
 
 /** The keys pasted on the Developer page (D-436): `provider_key_sets`, sealed. */
 @Injectable()

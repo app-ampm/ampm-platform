@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadEnv } from "../../env.js";
+import { Prisma } from "../../generated/prisma/client.js";
 import type { SignInKeys } from "../../identity/sign-in-keys.js";
 import type { AppLogger } from "../logger.service.js";
 import type { KeyValues } from "./provider-key-settings.js";
@@ -44,19 +45,24 @@ const row = (setKey: string, values: KeyValues, more: Partial<ProviderKeyRow> = 
   ...more,
 });
 
-/** A store over these rows; the seal of the tests is no seal at all, and "broken" can't be opened. */
-async function storeOf(rows: readonly ProviderKeyRow[]) {
+/** A store over what `all` answers; the seal of the tests is no seal at all, and "broken" can't be opened. */
+function storeOver(all: () => Promise<readonly ProviderKeyRow[]>) {
   const env = loadEnv();
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   const seal = { seal: (text: string) => text, open: (text: string) => text };
   const store = new ProviderKeysStore(
     env,
     { providerKeys: seal } as unknown as SignInKeys,
-    { all: async () => rows } as unknown as ProviderKeysRepository,
+    { all } as unknown as ProviderKeysRepository,
     logger as unknown as AppLogger,
   );
-  await store.refresh();
   return { env, store, logger };
+}
+
+async function storeOf(rows: readonly ProviderKeyRow[]) {
+  const made = storeOver(async () => rows);
+  await made.store.refresh();
+  return made;
 }
 
 describe("the pasted keys over the server's own (D-436)", () => {
@@ -103,5 +109,27 @@ describe("the pasted keys over the server's own (D-436)", () => {
     expect(env.CLIENT_OTP_SCREEN_ECHO).toBe(false);
     expect(env.WHATSAPP_ACCESS_TOKEN).toBeUndefined();
     expect(logger.error).toHaveBeenCalledWith("provider_keys.refused", { sets: ["whatsapp"] });
+  });
+
+  it("starts before its table is there, as the container stack does, and takes the keys up later", async () => {
+    const noTable = new Prisma.PrismaClientKnownRequestError("no table", {
+      code: "P2021",
+      clientVersion: "test",
+    });
+    const all = vi.fn(async () => [row("sms", SMS)]).mockRejectedValueOnce(noTable);
+    const { env, store, logger } = storeOver(all);
+    await store.onModuleInit();
+    store.onApplicationShutdown();
+    expect(env.CLIENT_OTP_SCREEN_ECHO).toBe(true);
+    expect(logger.warn).toHaveBeenCalledWith("provider_keys.no_table_yet", {});
+    await store.refresh();
+    expect(env.CLIENT_OTP_SCREEN_ECHO).toBe(false);
+  });
+
+  it("does not start when it can't read them for any other reason", async () => {
+    const { store } = storeOver(async () => {
+      throw new Error("the database is away");
+    });
+    await expect(store.onModuleInit()).rejects.toThrow("the database is away");
   });
 });

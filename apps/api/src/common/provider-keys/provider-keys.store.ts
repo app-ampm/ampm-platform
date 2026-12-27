@@ -6,7 +6,11 @@ import { ENV, loadEnv, loadEnvWith, type Env } from "../../env.js";
 import { SIGN_IN_KEYS, type SignInKeys } from "../../identity/sign-in-keys.js";
 import { AppLogger } from "../logger.service.js";
 import { serverValues, settingsOf, shutValues, type KeyValues } from "./provider-key-settings.js";
-import { ProviderKeysRepository, type ProviderKeyRow } from "./provider-keys.repository.js";
+import {
+  isNoTableYet,
+  ProviderKeysRepository,
+  type ProviderKeyRow,
+} from "./provider-keys.repository.js";
 
 /** How long a change takes to reach the other processes, the worker above all. */
 const LOOK_EVERY_MS = 15_000;
@@ -47,9 +51,17 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
     private readonly logger: AppLogger,
   ) {}
 
-  /** Before anything is sent or paid: a start that can't read them fails, as one without a database does. */
+  /**
+   * Before anything is sent or paid: a start that can't read them fails. Only a database that has no table for them yet is
+   * let through: the container stack starts the API first and migrates from inside it (infra/scripts/smoke.sh).
+   */
   async onModuleInit(): Promise<void> {
-    await this.refresh();
+    try {
+      await this.refresh();
+    } catch (error) {
+      if (!isNoTableYet(error)) throw error;
+      this.logger.warn("provider_keys.no_table_yet", {});
+    }
     this.timer = setInterval(() => void this.look(), LOOK_EVERY_MS);
     this.timer.unref();
   }
