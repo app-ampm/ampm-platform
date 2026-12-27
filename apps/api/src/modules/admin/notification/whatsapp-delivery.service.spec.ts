@@ -26,7 +26,7 @@ const report = (over: Partial<WhatsappReport> = {}): WhatsappReport => ({
 
 const keptWords = () =>
   new KeptWords(
-    { WHATSAPP_APP_SECRET: "synthetic" },
+    { WHATSAPP_APP_SECRET: "change-me" },
     { sentWords: new SecretBox(Buffer.alloc(32, 7)) },
   );
 

@@ -25,7 +25,7 @@ import { startApi, type TestApi } from "./start-api.js";
 const APP_SECRET = `e2e-${randomUUID()}`;
 const VERIFY_TOKEN = `e2e-${randomUUID()}`;
 const KEYS = {
-  WHATSAPP_ACCESS_TOKEN: "synthetic",
+  WHATSAPP_ACCESS_TOKEN: "change-me",
   WHATSAPP_PHONE_NUMBER_ID: "100000000000001",
   WHATSAPP_APP_SECRET: APP_SECRET,
   WHATSAPP_VERIFY_TOKEN: VERIFY_TOKEN,
