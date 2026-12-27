@@ -207,6 +207,34 @@
     ]
   },
   {
+    "id": "admin.developer.read:all",
+    "module": "admin",
+    "resource": "developer",
+    "action": "read",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": true,
+    "label": "Read — Developer page (updates, provider keys)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "admin.developer.update:all",
+    "module": "admin",
+    "resource": "developer",
+    "action": "update",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": true,
+    "label": "Update — Developer page (updates, provider keys)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
     "id": "admin.hotel_form_contributors.export:all",
     "module": "admin",
     "resource": "hotel_form_contributors",
