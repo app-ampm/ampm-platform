@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { auditsOf } from "./functions-suite.js";
 import { PM, SA } from "./vendors-suite.js";
 import { inr, startVendorProposals, type VendorProposalsSuite } from "./vendor-proposals-suite.js";
 import type { Login } from "./weddings-suite.js";
@@ -81,6 +82,35 @@ describe("Vendor proposals (e2e)", () => {
     });
     expect((await patch(offered.id, { amount: inr(1) })).status).toBe(409);
     expect((await prices.answer(kiara, offered.approvalId, YES)).status).toBe(409);
+    // Each of the three has the yes in its history.
+    for (const entityId of [offered.id, offered.optionId, offered.approvalId]) {
+      const history = await auditsOf(prices.options.suite, entityId ?? "");
+      expect(history.length).toBeGreaterThan(1);
+      expect(JSON.stringify(history.at(-1)?.afterJson)).toMatch(/accepted|selected|approved/);
+    }
+  });
+
+  it("AC-07.1: a yes for one function leaves what was asked for the other as it was", async () => {
+    const both = await prices.options.wedding("Two functions");
+    const asha = await prices.options.approver("two-a", both);
+    const priced = async (name: string) => {
+      const functionId = await prices.options.event(both, name);
+      const option = await prices.options.sent(both, `${name} lights`, { functionId });
+      const { id: proposalId } = await prices.draft(both, option.id);
+      return { ...(await prices.share(both, proposalId)), id: proposalId, optionId: option.id };
+    };
+    const sangeet = await priced("Sangeet");
+    const pheras = await priced("Pheras");
+    const other = async () => [
+      await prices.options.one(both, pheras.optionId),
+      await prices.proposal(both, pheras.id),
+    ];
+    const before = await other();
+    expect((await prices.answer(asha, sangeet.approvalId, YES)).status).toBe(200);
+    expect((await prices.proposal(both, sangeet.id)).status).toBe("accepted");
+    expect(await other()).toEqual(before);
+    const counts = await prices.options.suite.call(asha.subject, "get", "/approvals/counts");
+    expect(counts.body.data).toMatchObject({ waiting: 1, approved: 1 });
   });
 
   it("says which function a price is for, unless its title does: a vendor may do two", async () => {

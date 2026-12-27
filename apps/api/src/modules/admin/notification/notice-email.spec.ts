@@ -49,6 +49,13 @@ describe("the email beside a notice (D-250, D-253)", () => {
     expect(sent[0]?.content).toMatchObject({ text: expect.stringContaining("Hi Ira,") });
   });
 
+  it("AC-29.7: goes alone to somebody who wants their notices by email only", async () => {
+    const { repo, service, rows } = setup();
+    repo.disabled.add(`${CLIENT}|proposal.shared|in_app`);
+    await service.queue(SHARED);
+    expect(rows()).toEqual(["email:sent"]);
+  });
+
   it("follows the person's email switch, except for their plan", async () => {
     const { repo, service, rows } = setup();
     repo.disabled.add(`${CLIENT}|proposal.shared|email`);

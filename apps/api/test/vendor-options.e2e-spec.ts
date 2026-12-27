@@ -22,7 +22,7 @@ describe("Vendors offered to a wedding (e2e)", () => {
     it("takes one alone, and many at once for a function (AC-08.1, AC-08.2)", async () => {
       const id = await options.wedding("Any number");
       const sangeet = await options.event(id, "Sangeet");
-      const names = ["Many A", "Many B", "Many C", "Many D", "Many E", "Many F"];
+      const names = Array.from({ length: 11 }, (_, at) => `Many ${String.fromCharCode(65 + at)}`);
       const vendors = await Promise.all(names.map((name) => options.vendors.add(name)));
       const alone = await options.offer(id, [vendors[0]?.id ?? ""]);
       expect(alone).toHaveLength(1);
@@ -40,9 +40,9 @@ describe("Vendors offered to a wedding (e2e)", () => {
         vendors.map((vendor) => vendor.id),
         { functionId: sangeet, scopeText: SCOPE },
       );
-      expect(all).toHaveLength(6);
+      expect(all).toHaveLength(11);
       expect(all[0]?.function).toEqual({ id: sangeet, name: "Sangeet", functionDate: DAY });
-      expect(await options.list(PM, id)).toHaveLength(7);
+      expect(await options.list(PM, id)).toHaveLength(12);
       const [created] = await auditsOf(options.suite, all[0]?.id ?? "");
       expect(created).toMatchObject({ action: "create", projectId: id });
     });

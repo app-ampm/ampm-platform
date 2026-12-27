@@ -205,4 +205,17 @@ describe("A wedding's guests, as its family reads them (e2e)", () => {
     expect((await read(riya.subject, "/households")).status).toBe(404);
     await guests.guestList(true);
   });
+
+  it("AC-11.1, AC-11.5: has three fewer coming as soon as a family of three can't", async () => {
+    const at = async () => {
+      const { numbers: now } = await numbers();
+      return { coming: now?.people.coming, sangeet: now?.functions.at(-1)?.coming };
+    };
+    expect(await at()).toEqual({ coming: 3, sangeet: 3 });
+    await says(
+      kapoor,
+      [0, 1, 2].map((guest) => [guest, sangeet, "not_attending"] as const),
+    );
+    expect(await at()).toEqual({ coming: 0, sangeet: 0 });
+  });
 });

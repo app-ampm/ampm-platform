@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { PRIVACY_NOTICE_VERSION } from "../src/modules/crm/leads/lead-constants.js";
 import { startApi } from "./start-api.js";
 
 /** Test leads are named with this prefix so the suite can clean up after itself. */
@@ -72,13 +73,45 @@ describe("Lead capture (e2e)", () => {
     expect(lead.source.sourceKey).toBe("website");
     expect(lead.consentMarketing).toBe(true);
     expect(lead.consentAt).not.toBeNull();
-    expect(lead.consentNoticeVersion).not.toBeNull();
+    expect(lead.consentNoticeVersion).toBe(PRIVACY_NOTICE_VERSION);
     expect(lead.ownerUserId).toBeNull();
 
     const notice = await prisma.notification.findFirst({
       where: { recipientId: salesUserId, templateKey: "crm.enquiry_received", entityId: lead.id },
     });
     expect(notice).not.toBeNull();
+  });
+
+  it("writes a consultation down, and counts the lead by where it came from (AC-01.4)", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const fromInstagram = async (): Promise<number> => {
+      const res = await http()
+        .get(`/crm/reports/lead-funnel?from=${today}&to=${today}`)
+        .set("authorization", await sm())
+        .expect(200);
+      const rows: { sourceKey: string; count: number }[] = res.body.data.bySource;
+      return rows.find(({ sourceKey }) => sourceKey === "instagram")?.count ?? 0;
+    };
+    const before = await fromInstagram();
+    const created = await http()
+      .post("/crm/leads")
+      .set("authorization", await sm())
+      .send({ name: `${TAG} Consulted`, source: "instagram", phone: "9876500013" })
+      .expect(201);
+    expect(await fromInstagram()).toBe(before + 1);
+
+    const path = `/crm/leads/${created.body.data.id}/activities`;
+    const consultation = { activityType: "consultation", summary: "They want a lake" };
+    await http()
+      .post(path)
+      .set("authorization", await sm())
+      .send(consultation)
+      .expect(201);
+    const timeline = await http()
+      .get(path)
+      .set("authorization", await sm())
+      .expect(200);
+    expect(timeline.body.data.items).toContainEqual(expect.objectContaining(consultation));
   });
 
   it("rejects an enquiry with no bot-check token (AC-01.9) or no contact (AC-01.3)", async () => {
@@ -243,11 +276,13 @@ describe("Lead capture (e2e)", () => {
       .get("/crm/reports/lead-funnel")
       .set("authorization", await sm())
       .expect(200);
-    // PM may read leads but not run the funnel: denial is absence, so 404 (as HT would get).
-    await http()
-      .get("/crm/reports/lead-funnel")
-      .set("authorization", `Bearer ${await mint("local:pm")}`)
-      .expect(404);
+    // PM may read leads but not run the funnel, and HT neither: denial is absence, so 404.
+    for (const subject of ["local:pm", "local:ht"]) {
+      await http()
+        .get("/crm/reports/lead-funnel")
+        .set("authorization", `Bearer ${await mint(subject)}`)
+        .expect(404);
+    }
   });
 
   it("creates a manual lead with a source and owner, and lists it (AC-01.4)", async () => {

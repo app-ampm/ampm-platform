@@ -8,6 +8,8 @@ import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
 const PREFIX = "e2e-phonerule-";
+/** A role of AMPM's own making that adds and reads contacts and changes none. */
+const ADDER = "local:e2e-contact-adder";
 
 /**
  * A hotel's contacts (Module C; RESTRICTED-CONTACT; D-178): a hotel has one live primary contact, so naming
@@ -19,9 +21,45 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
   let admin = "";
+  let adder = "";
   let hotelId = "";
 
+  async function removeAdder(): Promise<void> {
+    const theirs = { where: { user: { identitySubject: ADDER } } };
+    await prisma.session.deleteMany(theirs);
+    await prisma.userRole.deleteMany(theirs);
+    await prisma.user.deleteMany({ where: { identitySubject: ADDER } });
+    await prisma.roleGrant.deleteMany({ where: { role: { roleKey: `${PREFIX}adder` } } });
+    await prisma.role.deleteMany({ where: { roleKey: `${PREFIX}adder` } });
+  }
+
+  async function makeAdder(): Promise<void> {
+    const keys = [
+      "hotels.hotel_profiles_client_fields.read",
+      "hotels.hotel_contacts.read",
+      "hotels.hotel_contacts.create",
+    ];
+    const granted = await prisma.grantableCapability.findMany({
+      where: { capabilityKey: { in: keys.map((key) => `${key}:all`) } },
+    });
+    expect(granted).toHaveLength(keys.length);
+    const role = await prisma.role.create({
+      data: {
+        ...{ roleKey: `${PREFIX}adder`, name: "Adds contacts", isSystem: false },
+        grants: { create: granted.map(({ id }) => ({ grantableCapabilityId: id })) },
+      },
+    });
+    const person = { name: "E2E Adder", email: `${PREFIX}adder@example.com` };
+    await prisma.user.create({
+      data: {
+        ...{ ...person, userType: "staff", status: "active", identitySubject: ADDER },
+        roles: { create: { roleId: role.id } },
+      },
+    });
+  }
+
   async function removeFixtures(): Promise<void> {
+    await removeAdder();
     const hotels = await prisma.hotel.findMany({ where: { slug: { startsWith: PREFIX } } });
     const ids = hotels.map((hotel) => hotel.id);
     const contacts = await prisma.hotelContact.findMany({ where: { hotelId: { in: ids } } });
@@ -33,8 +71,8 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
   }
 
   const http = () => request(app.getHttpServer());
-  const addContact = (body: object) =>
-    http().post(`/hotels-admin/hotels/${hotelId}/contacts`).set("Authorization", admin).send(body);
+  const addContact = (body: object, who = admin) =>
+    http().post(`/hotels-admin/hotels/${hotelId}/contacts`).set("Authorization", who).send(body);
   const editContact = (contactId: string, body: object) =>
     http()
       .patch(`/hotels-admin/hotels/${hotelId}/contacts/${contactId}`)
@@ -47,6 +85,8 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
     prisma = app.get(PrismaService);
     await removeFixtures();
     admin = `Bearer ${await mint("local:admin")}`;
+    await makeAdder();
+    adder = `Bearer ${await mint(ADDER)}`;
     const destination = await http()
       .post("/hotels-admin/destinations")
       .set("Authorization", admin)
@@ -105,6 +145,15 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
     ]);
   });
 
+  it("AC-04.9: takes a primary contact only from whoever may change the one it takes over from", async () => {
+    const live = { where: { hotelId, deletedAt: null } };
+    const before = await prisma.hotelContact.findMany(live);
+    expect(before.some(({ isPrimary }) => isPrimary)).toBe(true);
+    await addContact({ name: "E2E Taking over", isPrimary: true }, adder).expect(403);
+    expect(await prisma.hotelContact.findMany(live)).toEqual(before);
+    await addContact({ name: "E2E One more desk" }, adder).expect(201);
+  });
+
   it("makes an existing contact primary by an edit, demoting the current one", async () => {
     const third = await addContact({ name: "E2E Front Office" }).expect(201);
     expect(third.body.data.isPrimary).toBe(false);
@@ -129,6 +178,30 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
     expect(
       await prisma.hotelContact.count({ where: { hotelId, name: "E2E Reservations Desk" } }),
     ).toBe(0);
+  });
+
+  it("AC-04.9: reads a phone however it is written, and refuses one that is no full number", async () => {
+    for (const [phone, kept] of [
+      ["+91 12345 67890", "+911234567890"],
+      ["0091 12345 67890", "+911234567890"],
+      ["1800 000 0000", "+9118000000000"],
+    ]) {
+      const res = await addContact({ name: "E2E Written So", phone }).expect(201);
+      expect(res.body.data.phone, phone).toBe(kept);
+    }
+    const short = await addContact({ name: "E2E Too Short", phone: "12345" }).expect(400);
+    expect(short.body.error.details).toMatchObject([{ path: "phone" }]);
+    expect(await prisma.hotelContact.count({ where: { hotelId, name: "E2E Too Short" } })).toBe(0);
+  });
+
+  it("AC-04.9: has one primary contact in the database too, whoever writes it", async () => {
+    const primary = { hotelId, isPrimary: true, deletedAt: null };
+    expect(await prisma.hotelContact.count({ where: primary })).toBe(1);
+    const second = prisma.hotelContact.create({
+      data: { hotelId, name: "E2E Second First", isPrimary: true },
+    });
+    await expect(second).rejects.toMatchObject({ code: "P2002" });
+    expect(await prisma.hotelContact.count({ where: primary })).toBe(1);
   });
 
   it("leaves a legacy free-text phone as it is when an edit repeats it", async () => {

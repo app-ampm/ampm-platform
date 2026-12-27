@@ -206,8 +206,8 @@ describe("Subscription purchase and activation (e2e)", () => {
     expect(told.map((notice) => notice.channel).sort()).toEqual(["email", "in_app"]);
   });
 
-  it("rejects a bad webhook signature with 401 and writes nothing (AC-02.6)", async () => {
-    const { accountId } = await provisionSubscriber("badsig");
+  it("rejects a bad webhook signature with 401, writes nothing and tells nobody (AC-02.6)", async () => {
+    const { accountId, userId } = await provisionSubscriber("badsig");
     const { subscriptionId, orderId } = await purchase(accountId);
     await webhook("payment.captured", orderId, `${EMAIL_PREFIX}-evt-badsig`, "deadbeef").expect(
       401,
@@ -217,6 +217,7 @@ describe("Subscription purchase and activation (e2e)", () => {
     expect(payment.status).toBe("initiated");
     const sub = await prisma.subscription.findUniqueOrThrow({ where: { id: subscriptionId } });
     expect(sub.status).toBe("pending_payment");
+    expect(await prisma.notification.count({ where: { recipientId: userId } })).toBe(0);
   });
 
   it("grants nothing on a failed payment (AC-02.3)", async () => {
@@ -232,7 +233,7 @@ describe("Subscription purchase and activation (e2e)", () => {
   });
 
   it("activates through the same step for a manual bank transfer (AC-02.4)", async () => {
-    const { accountId } = await provisionSubscriber("manual");
+    const { accountId, subject } = await provisionSubscriber("manual");
     const { subscriptionId } = await purchase(accountId);
     const res = await http()
       .post(`/crm/subscriptions/${subscriptionId}/record-payment`)
@@ -247,6 +248,13 @@ describe("Subscription purchase and activation (e2e)", () => {
     });
     expect(payment.status).toBe("succeeded");
     expect(payment.reference).toBe("NEFT-TEST-0001");
+    const sales = await prisma.user.findFirstOrThrow({ where: { identitySubject: "local:sm" } });
+    expect(payment.recordedBy).toBe(sales.id);
+    // What it opens is what a purchase online opens.
+    const online = await provisionSubscriber("manual-online");
+    const { orderId } = await purchase(online.accountId);
+    await webhook("payment.captured", orderId, `${EMAIL_PREFIX}-evt-online`).expect(200);
+    expect(await modulesOf(subject)).toEqual(await modulesOf(online.subject));
     expect(
       await prisma.auditEvent.count({
         where: { entityType: "subscription", entityId: subscriptionId, action: "update" },

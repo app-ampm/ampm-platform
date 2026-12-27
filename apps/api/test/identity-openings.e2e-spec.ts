@@ -81,6 +81,10 @@ describe("Opening an identity document (e2e)", () => {
     expect(await identity.reads(id)).toMatchObject([
       { afterJson: { way: "break_glass", reason: REASON } },
     ]);
+    // They are told of their own look too, there being no other Super Admin to tell (AC-10.9).
+    const recipientId = await identity.rooming.suite.userId(SA);
+    const told = { templateKey: "identity.opened", entityId: at.id, recipientId };
+    expect(await prisma().notification.count({ where: told })).toBe(1);
     expect((await at.start(SA)).status).toBe(404);
   });
 

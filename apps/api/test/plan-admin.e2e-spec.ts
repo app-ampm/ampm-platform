@@ -83,6 +83,7 @@ describe("Plan administration (e2e)", () => {
     expect(await catalogueKeys()).not.toContain(PLAN.planKey);
 
     const edit = {
+      price: { minor: PLAN.price.minor + 150_000, currency: "INR" },
       termDays: 180,
       termsVersion: "2027-01",
       modules: [{ moduleKey: "support", accessLevel: "read" }],
@@ -102,7 +103,12 @@ describe("Plan administration (e2e)", () => {
     await http().post(`/crm/admin/plans/${id}/publish`).set("authorization", admin).expect(200);
     const listed = await http().get("/crm/plans").expect(200);
     const publicPlan = listed.body.data.items.find((plan: { id: string }) => plan.id === id);
-    expect(publicPlan).toMatchObject({ termsVersion: "2027-01", modules: edit.modules });
+    // The new price is what a client is shown (AC-02.9).
+    expect(publicPlan).toMatchObject({
+      price: edit.price,
+      termsVersion: "2027-01",
+      modules: edit.modules,
+    });
     expect(publicPlan).not.toHaveProperty("status");
 
     const retired = await http()

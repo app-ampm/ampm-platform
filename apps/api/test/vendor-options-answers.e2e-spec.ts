@@ -124,6 +124,8 @@ describe("A family's answer on a vendor (e2e)", () => {
           recordedBy: { id: await options.suite.userId(PM) },
         },
       });
+      const [written] = (await auditsOf(options.suite, option.id)).slice(-1);
+      expect(written).toMatchObject({ projectId: id, afterJson: { decidedBy: kiara.userId } });
       expect((await options.theirs(kiara, id))[0]?.answer).toMatchObject({
         recordedByAmpm: true,
         comment: how.comment,

@@ -56,7 +56,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** CR; SYS.
 - **Steps.** Let a subscription expire with six saved hotels and two enquiries; purchase a new subscription; complete payment.
 - **Expected.** A new `subscriptions` row active for one month from activation; the six saved hotels and both enquiries are reachable again with their history; nothing was deleted in between.
-- **References.** Flow 1 revised; CP-11, CP-01; Q3.
+- **References.** Flow 1 revised; CP-11, CP-01; Q3. Automated in `apps/api/test/renewal-keeps-records.e2e-spec.ts`.
 
 #### AC-10.11 Side link: a guest identifies their household
 - **Type and priority.** End to end, P1, Phase 3, automated.
@@ -82,8 +82,8 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** DP; CR.
 - **Steps.** Enter an authorised number; enter the code; enter a wrong code; enter an expired code; enter a number AMPM never invited.
-- **Expected.** Session created on the correct code; wrong and expired codes refused with the attempt count; the uninvited number receives a neutral message and no session; codes are single use and expire in ten minutes.
-- **References.** AUTH-06; P-6 changed (Q13).
+- **Expected.** Session created on the correct code; wrong and expired codes refused with the same words; the uninvited number receives a neutral message and no session; codes are single use, expire in five minutes and are spent after five wrong tries.
+- **References.** AUTH-06; P-6 changed (Q13); D-147. Automated in `apps/api/test/client-sign-in.e2e-spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
 
 #### AC-33.5 Local data is protected
 - **Type and priority.** Security on native builds, P1, first release, automated.
@@ -104,7 +104,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** CR; SM.
 - **Steps.** Open CP-42 and send a message; as SM watch TW-98.
 - **Expected.** The conversation appears in the queue within two seconds; the reply reaches the client without a refresh; read receipts update; a push notification is sent when the client app is in the background.
-- **References.** CP-42, TW-98; data-model §18a.
+- **References.** CP-42, TW-98; data-model §18a; D-223. Automated in `apps/api/test/chat.e2e-spec.ts`, `apps/api/test/chat-gateway.e2e-spec.ts`, `apps/api/src/modules/admin/notification/notification.push.spec.ts` and `apps/api/src/modules/chat/chat-away.spec.ts`.
 
 #### AC-37.2 A message becomes a tracked request
 - **Type and priority.** API integration, P1, first release, automated.
@@ -122,14 +122,14 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Type and priority.** Generated authorisation suite, P1, first release, automated.
 - **Principal.** CR of account A; DP.
 - **Steps.** Request account B's conversation and message ids.
-- **Expected.** 404; a demo prospect's conversation is visible to Sales only.
-- **References.** Architecture §6.
+- **Expected.** 404. A demo has no chat: its "Talk to AMPM" goes to Sales, on the lead.
+- **References.** Architecture §6; D-206. Automated in `apps/api/test/chat.e2e-spec.ts`, `apps/api/test/chat-gateway.e2e-spec.ts` and `apps/api/test/demo-reach.e2e-spec.ts`.
 
 #### AC-37.5 Unanswered conversations surface
 - **Type and priority.** Job test, P2, first release, automated.
 - **Steps.** Leave a conversation unassigned beyond the configured minutes.
 - **Expected.** Highlighted on TW-98 and TW-01; the department lead notified.
-- **References.** TW-98.
+- **References.** TW-98. The highlight is automated in `apps/mobile/src/features/chat-console/chat-console.test.tsx` and `apps/mobile/src/features/dashboard/dashboard.format.test.ts`.
 
 ### AC-38 Department-based access (Q6)
 
@@ -138,21 +138,21 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** HT; RG (a); VC; HL (a).
 - **Steps.** As each, request guest records, vendor quotes, hotel rate cards and rooming for an assigned wedding.
 - **Expected.** Each receives only the resources permission-matrix §5 grants its role; everything else is 404; the mobile navigation shows only those areas.
-- **References.** Permission-matrix §5; W-2.
+- **References.** Permission-matrix §5; W-2. Automated in `packages/policy/src/staff.golden.test.ts`.
 
 #### AC-38.2 Project membership bounds every department
 - **Type and priority.** Generated authorisation suite, P1, first release, automated.
 - **Principal.** RG (a) on wedding A.
 - **Steps.** Request wedding B's guests.
 - **Expected.** 404.
-- **References.** Permission-matrix §1 layer 3.
+- **References.** Permission-matrix §1 layer 3; D-309. Automated in `packages/policy/src/staff.golden.test.ts` and `apps/api/test/weddings.e2e-spec.ts`.
 
 #### AC-38.3 Cost visibility is limited to authorised users
 - **Type and priority.** Schema assertion, P1, first release, automated.
 - **Principal.** Every staff role.
 - **Steps.** Fetch vendor quotes, hotel internal amounts and budget internal cost as each role.
-- **Expected.** Only the roles AMPM confirms (to be finalised) receive the fields; all others receive responses without them.
-- **References.** Permission-matrix §4; Q6 open point.
+- **Expected.** Only the roles of permission-matrix §4 receive the fields; all others receive responses without them.
+- **References.** Permission-matrix §4; Q6 open point. Automated in `apps/api/test/budget-audiences.e2e-spec.ts`, `apps/api/test/hotel-audiences.e2e-spec.ts` and `packages/policy/src/engine.golden.test.ts`.
 
 ### AMPM's acceptance checklist mapped to tests
 
@@ -353,8 +353,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
 - **Principal.** CO on a subscriber-only account.
 - **Steps.** Request project list, a guessed project id, budget, approvals and documents routes.
-- **Expected.** Project list returns an empty collection; every record route returns 404 with the not-found body; no response contains any project field.
-- **References.** CP-20 (not reachable); permission-matrix §3; architecture §6; V-16.
+- **Expected.** Every route answers 404 with the not-found body, the list of weddings too, so nobody learns that weddings are kept; no answer contains any project field.
+- **References.** CP-20 (not reachable); permission-matrix §3; architecture §6; V-16. Automated in `apps/api/test/somebody-elses.e2e-spec.ts` and `apps/api/test/subscriptions.e2e-spec.ts`.
 
 #### AC-02.3 Failed payment grants nothing
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -406,30 +406,30 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Call every documented route that could create a user without an invitation; crawl the public site for sign-up links.
 - **Expected.** No such route responds with anything but 404 or 405; the public site has no registration link; the only path to an account is an invitation (AUTH-02).
-- **References.** WHY §4; AUTH-02; W-7.
+- **References.** WHY §4; AUTH-02; W-7. Automated in `apps/api/test/no-self-registration.e2e-spec.ts`.
 
 ### AC-03 Demo account cannot access records outside demo scope
 
 #### AC-03.1 Demo grant creates an isolated demo account
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** SM; DP.
-- **Steps.** Grant a demo from TW-11; activate the invitation as the prospect.
-- **Expected.** `client_accounts.is_demo` true; `users.user_type` demo; subscription on the demo plan with `trial_ends_at`; DM-01 banner with the expiry date; lead status `demo_accessed`.
-- **References.** Flow 1; TW-11, DM-01; U-1, A-28 (Q3, Q10).
+- **Steps.** Grant a demo from TW-11; sign in as the prospect with the code sent to their mobile.
+- **Expected.** `client_accounts.is_demo` true; `users.user_type` demo; lead status `demo_offered`. The demo has no plan and no last day: it ends when Sales withdraws it or the lead becomes a client.
+- **References.** Flow 1; TW-11, DM-01; U-1, A-28 (Q3, Q10); D-205, D-208. Automated in `apps/api/test/lead-demo.e2e-spec.ts` and `apps/api/test/demo-account.e2e-spec.ts`.
 
 #### AC-03.2 Demo search returns only demo-visible hotels with masked rates
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Principal.** DP.
 - **Steps.** Search; open a demo-visible hotel; read its rates tab.
-- **Expected.** Result set equals hotels with `demo_visible` true and status active; rate amounts replaced by "Available on subscription"; no `hotel_rate_items.amount` in the response body.
-- **References.** CP-04, CP-05; A-28; V-10.
+- **Expected.** Result set equals hotels with `demo_visible` true and status active, at most as many as the configuration allows; their rates are shown as ranges, marked indicative (Q3, Q10).
+- **References.** CP-04, CP-05; A-28; V-10; D-207. Automated in `apps/api/test/demo-reach.e2e-spec.ts` and `apps/api/test/auth-dev-login.e2e-spec.ts`.
 
 #### AC-03.3 Direct request for a non-demo hotel is not found
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
 - **Principal.** DP.
 - **Steps.** Request a real hotel by id, its media, and a saved-hotel creation for it.
 - **Expected.** 404 for each; no `saved_hotels` row.
-- **References.** Architecture §6; V-16.
+- **References.** Architecture §6; V-16. Automated in `apps/api/test/demo-reach.e2e-spec.ts`.
 
 #### AC-03.4 Demo assistance request becomes a Sales activity
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -442,29 +442,29 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
 - **Principal.** DP.
 - **Steps.** List projects; read the sample project; attempt to approve, comment, upload and edit; request a real project id.
-- **Expected.** Only the demo project is listed; reads succeed; every write returns 403; the real project id returns 404.
-- **References.** CP-20 in demo state; permission-matrix §6.
+- **Expected.** Only the demo project is listed; reads succeed; every write is refused with 403 or 404 and changes nothing; the real project id returns 404.
+- **References.** CP-20 in demo state; permission-matrix §6; D-316. Automated in `apps/api/test/demo-sample-wedding.e2e-spec.ts`.
 
 #### AC-03.6 Demo rows are invisible to operational staff
 - **Type and priority.** API integration, P2, Phase 1, automated.
 - **Principal.** HT, RG, FA, PM; SM.
 - **Steps.** List enquiries, guests, payments and projects as each role; list leads as SM.
 - **Expected.** No demo account, project or guest appears for HT, RG, FA or PM; SM sees the demo lead and its activities.
-- **References.** P-7; A-28.
+- **References.** P-7; A-28. Automated in `apps/api/test/demo-sample-wedding.e2e-spec.ts`.
 
-#### AC-03.7 Demo expiry and reset
+#### AC-03.7 Withdrawing a demo, and the nightly reset
 - **Type and priority.** Job test, P1, Phase 1, automated.
 - **Principal.** DP; SYS.
-- **Steps.** Save two hotels as DP; advance the clock past `trial_ends_at`; run expiry; attempt sign-in; run the demo reset job.
-- **Expected.** Sign-in refused with the Sales contact message; reset restores the seed (the two saved hotels are gone); nothing outside demo rows is touched (row counts of non-demo tables unchanged).
-- **References.** DM-01, AUTH-01; permission-matrix §8.
+- **Steps.** Save two hotels on the seeded demo; run the reset job. As SM withdraw a prospect's own demo and sign in as them; grant it again.
+- **Expected.** The reset brings back the seed (the two saved hotels are gone), leaves a prospect's own demo as it was, and touches nothing outside demo rows (row counts of non-demo tables unchanged). Withdrawing ends the prospect's session and refuses their sign-in; granting again lets them in.
+- **References.** DM-01, AUTH-01; permission-matrix §8; D-047, D-205. Automated in `apps/api/test/lead-demo.e2e-spec.ts` and `apps/api/test/demo-restore.e2e-spec.ts`.
 
 #### AC-03.8 Demo users cannot export
 - **Type and priority.** Generated authorisation suite, P2, Phase 1, automated.
 - **Principal.** DP.
 - **Steps.** Call every export route.
 - **Expected.** 404 for each; no audit export event.
-- **References.** Permission-matrix §6 Exports row.
+- **References.** Permission-matrix §6 Exports row. Automated in `apps/api/test/demo-reach.e2e-spec.ts`.
 
 ### AC-04 Hotel search shows freshness of pricing; unverified availability is not shown as confirmed
 
@@ -472,8 +472,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** HT; SYS; CO.
 - **Steps.** Verify a rate card on TW-23 dated today; set `maxAgeDays` in configuration `hotel.verification_policy` to 30; advance the clock 31 days; run the freshness job; open CP-05 as CO.
-- **Expected.** Before the job: "Verified on <date> by AMPM". After: card status `stale`, label "Stale, last checked <date>", amounts still shown; the rendered page and the API response contain no occurrence of the word "confirmed" in rate context (asserted by text search).
-- **References.** Flow 2; CP-05, TW-23, TW-24; SPEC §8, §12; A-9 (Q9).
+- **Expected.** Before the job: "Checked 2 Nov". After: card status `stale`, label "Old rate, 14 Jun", amounts still shown; neither the page nor the API response contains the word "confirmed" about a rate (asserted by text search).
+- **References.** Flow 2; CP-05, TW-23, TW-24; SPEC §8, §12; A-9 (Q9); D-259. Automated in `apps/api/test/hotel-freshness.e2e-spec.ts`, `apps/api/test/hotel-rates-client.e2e-spec.ts` and `apps/mobile/src/features/hotels/hotel-detail-sections.test.tsx`.
 
 #### AC-04.2 Unverified card shows rates on request
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -503,10 +503,10 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **References.** CP-02, CP-04; W-11.
 
 #### AC-04.6 Search latency at scale
-- **Type and priority.** Performance, P2, Phase 1, automated (k6).
-- **Steps.** Seed 500 hotels; run the §6 search profile.
+- **Type and priority.** Performance, P2, Phase 1, automated.
+- **Steps.** Seed 500 hotels; run the profile of AC-34.1.
 - **Expected.** p95 under 400 ms for search and under 600 ms for hotel detail; no errors.
-- **References.** T-12; V-5 (Q15); AC-34.1.
+- **References.** T-12; V-5 (Q15); AC-34.1. Automated with AC-34.1.
 
 #### AC-04.7 Availability is labelled separately from rates
 - **Type and priority.** End to end, P2, Phase 1, automated.
@@ -532,7 +532,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
   - Step 4: the hotel stores 1,115 m².
   - Step 5: each type is accepted.
   - Step 6: the client response shows each venue's type, the five new ones included, and whether it is indoor, and each room's size in m². None of the Slice 12 columns is in it: unit type, view, bed configuration, the sq ft figures, setting, dimensions, pre-function area, other layouts and capacity notes.
-- **References.** TW-22, CP-05; D-178; decision 11 of the hotel information form plan; field-matrix `hotel_room_categories`, `hotel_venues`.
+- **References.** TW-22, CP-05; D-178; decision 11 of the hotel information form plan; field-matrix `hotel_room_categories`, `hotel_venues`. Automated in `apps/api/test/hotel-rooms-venues.e2e-spec.ts`.
 
 #### AC-04.9 One primary hotel contact; phones stored in E.164
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -553,7 +553,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
   - Step 5: the update succeeds and the phone is kept as it was.
   - Step 6: the unique index `hotel_contacts_hotel_live_primary_key` refuses the insert. The API answers a write that loses such a race with 409.
   - Step 7: no contact field appears in any body (AC-05.8).
-- **References.** TW-22; D-178; AC-05.8; field-matrix `hotel_contacts`.
+- **References.** TW-22; D-178; AC-05.8; field-matrix `hotel_contacts`. Automated in `apps/api/test/hotel-contacts.e2e-spec.ts` and `apps/api/test/client-hotel-contacts.e2e-spec.ts`.
 
 #### AC-04.10 A rate item prices this hotel's own room or venue, never both
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -588,8 +588,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-05.3 Client-visible status changes notify the client
 - **Type and priority.** API integration, P2, Phase 1, automated.
-- **Steps.** Move the enquiry through `awaiting_hotel`, `response_received`, `visit_scheduled`, `proposal_received`. Add three booking milestones in a row and mark two done. Run the reminder job three days before a pending `advance_paid` milestone is due, twice.
-- **Expected.** One notification per transition to the client by their preferred channel; the timeline shows each change. One notice for the milestones added, one for those done, and one reminder; none for a milestone that is AMPM's or the hotel's to do.
+- **Steps.** Move the enquiry through `awaiting_hotel` (AMPM's own step), `response_received`, `visit_scheduled`, `proposal_received`. Add three booking milestones in a row and mark two done. Run the reminder job three days before a pending `advance_paid` milestone is due, twice.
+- **Expected.** One notification to the client for each step they can see, and none for `awaiting_hotel` or `negotiating`; the timeline shows the steps they can see. One notice for the milestones added, one for those done, and one reminder; none for a milestone that is AMPM's or the hotel's to do.
 - **References.** Flow 2; permission-matrix §8; AC-29; D-265.
 
 #### AC-05.4 Preview as client equals the real client response
@@ -623,7 +623,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Schema assertion, P1, Phase 1, automated.
 - **Steps.** Fetch every client hotel route.
 - **Expected.** No `hotel_contacts` fields in any body; CP-05 address has no phone or email.
-- **References.** Permission-matrix §4 RESTRICTED-CONTACT.
+- **References.** Permission-matrix §4 RESTRICTED-CONTACT. Automated in `apps/api/test/client-hotel-contacts.e2e-spec.ts`.
 
 ### AC-06 Engaged client receives correct project and permissions
 
@@ -632,8 +632,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM; SYS.
 - **Preconditions.** Account with two saved hotels, one enquiry and an active full-management agreement.
 - **Steps.** Run TW-31 with only name, account, tentative dates and lead; finish.
-- **Expected.** Project created with a code matching `AMPM-YYYY-NNN` and status `setup`; the saved hotels, enquiry and agreement carry the project id; readiness and closure checklists created from templates; client members and staff notified; nothing else was mandatory.
-- **References.** Flow 3; TW-31; SPEC §5; U-6, GP-27 (Q10).
+- **Expected.** Project created with a code matching `AMPM-YYYY-NNN` and status `setup`; the saved hotels, enquiry and agreement carry the project id; its lead on the team and told of it; its readiness checks and its closing list come later, with its functions and its end; nothing else was mandatory.
+- **References.** Flow 3; TW-31; SPEC §5; U-6, GP-27 (Q10); D-401, D-427. Automated in `apps/api/test/weddings-create.e2e-spec.ts` and `apps/api/test/weddings.e2e-spec.ts`.
 
 #### AC-06.2 Both representatives read the same budget and payments
 - **Type and priority.** API integration plus end to end, P1, Phase 2, automated.
@@ -769,10 +769,10 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-09.4 Decision permission
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
-- **Principal.** CA without `can_approve`; CV; CO of another project.
+- **Principal.** A family member who may not approve; CR of another project; a demo; staff.
 - **Steps.** Post a decision on the approval.
-- **Expected.** 403, 403 and 404 respectively.
-- **References.** Permission-matrix §6; V-16.
+- **Expected.** 403 for the family member, who still reads it; 404 for everybody else. The two representatives of a wedding have equal rights (Q5).
+- **References.** Permission-matrix §6; V-16; D-317. Automated in `apps/api/test/approvals-access.e2e-spec.ts`.
 
 #### AC-09.5 Pinned comments and internal comments
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -786,7 +786,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM (a); CO; SYS.
 - **Steps.** Give the hotel the numbers of a function; approve its menu; change two guests' attendance; read the numbers.
 - **Expected.** The number of those who come changes; the numbers given do not; the difference appears on the menu's page and on the headcount page. Approving the menu changes neither.
-- **References.** Flow 5; TW-35, TW-52, CP-34; data-model §14; D-378 (the expected number is counted, not stored); D-381 (giving the numbers fixes them, not the menu's approval). Automated in `apps/api/test/given-numbers.e2e-spec.ts` and `apps/mobile/src/features/given-numbers/given-numbers-panel.test.tsx`.
+- **References.** Flow 5; TW-35, TW-52, CP-34; data-model §14; D-378 (the expected number is counted, not stored); D-381 (giving the numbers fixes them, not the menu's approval). Automated in `apps/api/test/given-numbers.e2e-spec.ts` and `apps/mobile/src/features/given-numbers/` (`given-numbers-panel.test.tsx`, `function-given.test.tsx`).
 
 #### AC-09.7 Approving an invitation does not send it
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -923,7 +923,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO of account A; GU of household A; PM (other).
 - **Steps.** Request project, guest, document, proposal, invoice and enquiry ids belonging to others, including sequential and recently created ids.
 - **Expected.** 404 for every one; identical response bodies to a random nonexistent id; no timing difference above the measurement threshold.
-- **References.** SPEC §12; architecture §6.
+- **References.** SPEC §12; architecture §6. Automated in `apps/api/test/somebody-elses.e2e-spec.ts` for a client's enquiries and chats, and in each module's own tests.
 
 #### AC-12.3 No restricted field in any client-facing response
 - **Type and priority.** Schema assertion across all client routes, P1, Phase 1 onward, automated.
@@ -933,15 +933,15 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-12.4 Signed file links expire, bind to one file and can be revoked
 - **Type and priority.** Security, P1, Phase 1, automated.
-- **Steps.** Mint a download link; fetch it; advance the clock 16 minutes and fetch again; try the link's token against another document id; revoke a fresh link and fetch.
-- **Expected.** 200, then 403, then 404, then 403; `download_count` increments once; restricted document reads write an audit event.
-- **References.** CP-38, TW-44; architecture §6; data-model §16.
+- **Steps.** Mint a download link; fetch it; advance the clock 16 minutes and fetch again; change the link to name another file; remove the file and fetch.
+- **Expected.** 200, then 404 each time, as for a file that is not there; `download_count` increments once; restricted document reads write an audit event.
+- **References.** CP-38, TW-44; architecture §6; data-model §16. The link's time, its file and the file's removal are automated in `apps/api/test/media-acceptance.e2e-spec.ts` and `apps/api/test/media-upload.e2e-spec.ts`.
 
 #### AC-12.5 Object storage is not directly reachable
 - **Type and priority.** Infrastructure, P1, Phase 1, automated.
-- **Steps.** Request a known object key directly from each bucket without a signature.
-- **Expected.** Access denied for all three buckets; the restricted bucket is not behind the CDN at all.
-- **References.** Architecture §3 storage; T-7 row 7.
+- **Steps.** Ask the API for a stored file by its key, without a signature.
+- **Expected.** 404. Files are kept on AMPM's own server and only the API hands them out, so there is no storage address to try.
+- **References.** Architecture §3 storage; T-7 row 7; D-106. Automated in `apps/api/test/media-upload.e2e-spec.ts`.
 
 #### AC-12.6 Exports are filtered by class and audited
 - **Type and priority.** API integration, P1, Phase 2 onward, automated.
@@ -955,13 +955,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** PM; SA.
 - **Steps.** PM attempts to add the Super Admin role to themselves; SA changes a role.
 - **Expected.** 403; SA's change succeeds with an audit event and the affected user's sessions revoked.
-- **References.** Permission-matrix §5.1, §9.
+- **References.** Permission-matrix §5.1, §9; D-036. Automated in `apps/api/test/role-changes.e2e-spec.ts`, `apps/api/test/admin-roles.e2e-spec.ts` and `apps/api/test/permission-sets.e2e-spec.ts`.
 
 #### AC-12.8 Session and request protections
 - **Type and priority.** Security, P1, Phase 1, automated.
-- **Steps.** Replay a session cookie after sign-out; post a state-changing form without the CSRF token; exceed the sign-in rate limit; inspect cookie flags and response headers.
-- **Expected.** 401; 403; 429 with lockout after the configured attempts; cookies HttpOnly, Secure, SameSite; content security policy without inline scripts; HSTS present.
-- **References.** Architecture §11; AC-17.
+- **Steps.** Use a session's token after sign-out; exceed the sign-in rate limit; inspect the response headers.
+- **Expected.** 401; 429, with the account locked after the configured attempts; content security policy without inline scripts; HSTS present. Sessions are bearer tokens and no cookie signs anybody in, so there is no CSRF token to leave out.
+- **References.** Architecture §11; AC-17; D-142. Automated in `apps/api/test/sign-in.e2e-spec.ts`, `apps/api/test/rate-limit.e2e-spec.ts`, `apps/web/src/middleware.test.ts`, `apps/web/src/next-config.test.ts` and `apps/web/src/site-htaccess.test.ts`.
 
 #### AC-12.9 Demo isolation
 - **Type and priority.** Covered by AC-03.3, AC-03.5, AC-03.6.
@@ -1144,37 +1144,37 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Steps.** Activate a staff invitation; attempt to reach TW-01 without enrolling.
 - **Expected.** Redirected to AUTH-05 until enrolment; recovery codes shown once; sign-in then requires a code.
-- **References.** AUTH-05; A-13 (Q13); V-3.
+- **References.** AUTH-05; A-13 (Q13); V-3. Automated in `apps/api/test/sign-in.e2e-spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
 
-#### AC-17.2 Client optional OTP
+#### AC-17.2 Remembering a client's device
 - **Type and priority.** End to end, P2, Phase 1, automated.
-- **Steps.** Enable OTP on a client profile; sign in.
-- **Expected.** OTP delivered through the sandbox; wrong code refused; resend rate limited; "remember this device" skips OTP on that device only.
-- **References.** AUTH-01; V-2.
+- **Steps.** Sign in as a client with the code sent to their mobile, once with "Remember this device" ticked and once without.
+- **Expected.** Every client sign-in is by code. A wrong code is refused; another code within 30 seconds is refused. A remembered device stays signed in for 30 days, any other for 12 hours.
+- **References.** AUTH-01; V-2; D-147, D-231. Automated in `apps/api/test/client-sign-in.e2e-spec.ts` and `apps/api/src/modules/auth/client-sign-in.service.spec.ts`.
 
 #### AC-17.3 Lockout and generic errors
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Fail sign-in with a valid email and a wrong password repeatedly; fail with an unknown email.
 - **Expected.** Identical error text for both; lockout after the configured attempts with the contact route; lockout and unlock audited.
-- **References.** AUTH-01, AUTH-04.
+- **References.** AUTH-01, AUTH-04. Automated in `apps/api/test/sign-in.e2e-spec.ts` and `apps/api/src/modules/auth/staff-sign-in.service.spec.ts`.
 
 #### AC-17.4 Reset and invitation tokens are single use and time boxed
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Use a reset link twice; use one after 61 minutes; use an invitation after 8 days.
-- **Expected.** Second use refused; expired links refused with a request-new path; a reset revokes other sessions.
-- **References.** AUTH-02, AUTH-03; field-matrix auth_tokens.
+- **Expected.** An invitation lasts seven days and a reset link one hour. Second use refused; expired links refused with a request-new path; a reset revokes other sessions.
+- **References.** AUTH-02, AUTH-03; field-matrix auth_tokens. Automated in `apps/api/test/sign-in.e2e-spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
 
 #### AC-17.5 Session timeouts and revocation
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Idle a staff session 12 hours and a client session 30 days by clock; change a user's roles; disable a user.
 - **Expected.** Expired sessions require sign-in, also on a tablet that was only left open (D-415); role change and disable end sessions at the next request.
-- **References.** Architecture §6 sessions.
+- **References.** Architecture §6 sessions. Automated in `apps/api/src/policy/session.service.spec.ts`, `apps/api/test/role-changes.e2e-spec.ts` and `apps/api/test/staff-users.e2e-spec.ts`.
 
 #### AC-17.6 Password storage
 - **Type and priority.** Unit, P1, Phase 1, automated.
 - **Steps.** Inspect stored hashes; attempt sign-in with a password differing by case.
 - **Expected.** Argon2id parameters per configuration; no plaintext anywhere including logs; case-sensitive comparison.
-- **References.** Architecture §11.
+- **References.** Architecture §11. Automated in `apps/api/src/identity/sign-in-primitives.spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
 
 #### AC-17.7 Guest sessions are bound to the household and expire with the token
 - **Type and priority.** Security, P1, Phase 3, automated.
@@ -1185,34 +1185,34 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-17.8 New-device sign-in notice
 - **Type and priority.** API integration, P3, Phase 1, automated.
 - **Steps.** Sign in from a new device fingerprint.
-- **Expected.** Notification to the user by their preferred channel.
-- **References.** Flow 11.
+- **Expected.** An email to the user naming the device. The first device of an account is recorded without one.
+- **References.** Flow 11; D-232. Automated in `apps/api/test/new-device-notice.e2e-spec.ts`.
 
 ### AC-18 Server-side validation on every protected request (SPEC §10; field matrix)
 
 #### AC-18.1 Field-matrix validations are enforced by the API
-- **Type and priority.** API integration generated from field-matrix.csv, P1, Phase 1 onward, automated.
+- **Type and priority.** Unit tests of the contracts, and API integration, P1, Phase 1 onward, automated.
 - **Steps.** For every field with a validation rule in the field matrix, send a violating value and a valid value through the API.
-- **Expected.** 400 naming the field for violations (dates out of order, negative amounts, invalid enumerations, bad currency codes, malformed GSTIN, over-length strings); success for valid values; the suite fails the build when a field has no test.
-- **References.** Field-matrix §0; architecture §11 input handling.
+- **Expected.** 400 naming the field for violations (dates out of order, negative amounts, invalid enumerations, bad currency codes, malformed GSTIN, over-length strings); success for valid values. A route reads its request through its Zod contract in `packages/core`, so the rules are proven on the contracts, and each module's API test proves that its routes use them.
+- **References.** Field-matrix §0; architecture §11 input handling. Automated in the tests beside the contracts, `packages/core/src/schemas/*.test.ts`.
 
 #### AC-18.2 Required-at-stage rules
 - **Type and priority.** API integration, P1, Phase 1 onward, automated.
-- **Steps.** Create a project with only the mandatory fields; share a proposal without a client amount; close an enquiry without an outcome.
-- **Expected.** 201; 409 naming the field required before sharing; 409 naming outcome.
-- **References.** Field-matrix "Required" column; SPEC §5.
+- **Steps.** Create a project with only the mandatory fields; add a proposal without a client amount; close an enquiry without an outcome.
+- **Expected.** 201; 400 naming the amount, which a proposal has from the start; 409 naming outcome.
+- **References.** Field-matrix "Required" column; SPEC §5. Automated in `apps/api/test/weddings-create.e2e-spec.ts`, `apps/api/test/proposal-validity.e2e-spec.ts` and `apps/api/test/consultancy-enquiries.e2e-spec.ts`.
 
 #### AC-18.3 Unknown fields and mass assignment
 - **Type and priority.** Security, P1, Phase 1 onward, automated.
 - **Steps.** Post a client-side update including `internal_cost`, `is_demo` and `status` on records where the principal may not set them.
 - **Expected.** 400 for unknown fields on strict routes, or the fields silently ignored on tolerant routes, as documented per route; never applied.
-- **References.** Architecture §11.
+- **References.** Architecture §11. Automated in `apps/api/src/policy/unknown-fields.spec.ts`.
 
 #### AC-18.4 Duplicate-key and uniqueness
 - **Type and priority.** API integration, P1, Phase 1 onward, automated.
 - **Steps.** Save the same hotel twice to an account; create two users with one email; create two attendance rows for one guest and function.
-- **Expected.** 409 for each with a clear message; no duplicate rows.
-- **References.** Data-model unique constraints.
+- **Expected.** Saving the same hotel again answers with the one that is saved; the second user is a 409 with a clear message; the database refuses a second attendance row. No duplicate rows.
+- **References.** Data-model unique constraints. Automated in `apps/api/test/hotels.e2e-spec.ts` and `apps/api/test/staff-users.e2e-spec.ts`.
 
 ### AC-19 Encryption in transit and at rest (SPEC §10; T-2)
 
@@ -1220,7 +1220,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Infrastructure, P1, Phase 1, automated.
 - **Steps.** Scan the public endpoints.
 - **Expected.** TLS 1.2 or higher only; HSTS; no mixed content; certificate renewal automated.
-- **References.** Architecture §11 transport.
+- **References.** Architecture §11 transport. Automated in `apps/web/src/site-htaccess.test.ts` for the headers; the certificate and its renewal are looked at by hand after a change to the server.
 
 #### AC-19.2 At rest
 - **Type and priority.** Infrastructure, P1, Phase 1, automated (Terraform compliance).
@@ -1230,9 +1230,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-19.3 Secrets handling
 - **Type and priority.** Security, P1, Phase 1, automated.
-- **Steps.** Scan the repository and container images; grep application logs after a full test run for provider keys and tokens.
-- **Expected.** No secret in code or images; none in logs.
-- **References.** Architecture §11 secrets.
+- **Steps.** Scan the repository; grep application logs after a full test run for provider keys and tokens.
+- **Expected.** No secret in code; none in logs.
+- **References.** Architecture §11 secrets. Automated in `docs/tools/scan_secrets.py`, on every pull request; every API test watches the server's log (D-433).
 
 ### AC-20 Private file storage, expiring links, safe uploads (SPEC §10; architecture §6)
 
@@ -1259,7 +1259,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-20.5 Access follows the owning record
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
-- **Steps.** Attach a document to a vendor proposal; fetch it as CO before and after the proposal is shared; as CV; as a CO of another project.
+- **Steps.** Attach a document to a vendor proposal; fetch it as CR before and after the proposal is shared; as the other representative; as a CR of another project.
 - **Expected.** 404, then 200, 200 (read), 404.
 - **References.** Data-model §1 visibility; architecture §6. D-332. Automated for a vendor proposal in `apps/api/test/vendor-proposals-access.e2e-spec.ts`, and in the list of a wedding's files for contracts, invoices, bills, prices and quotes in `apps/api/test/wedding-papers.e2e-spec.ts` (D-339); a file kept with the wedding itself, before and after it is shared, in `apps/api/test/wedding-files.e2e-spec.ts`; the programme as a file in `apps/api/test/programme-files.e2e-spec.ts`.
 
@@ -1269,7 +1269,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration generated from permission-matrix §9, P1, Phase 1 onward, automated.
 - **Steps.** Perform each listed action in a transaction and read `audit_events`.
 - **Expected.** One event per action with actor, entity, before and after; secrets and restricted fields masked in the JSON; `project_id` set for project-scoped entities.
-- **References.** Permission-matrix §9; data-model §3.
+- **References.** Permission-matrix §9; data-model §3. Automated in `apps/api/src/policy/audit-coverage.spec.ts`.
 
 #### AC-21.2 Append-only
 - **Type and priority.** Database, P1, Phase 1, automated.
@@ -1281,14 +1281,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
 - **Principal.** SA; FA; PM (a); PM (other).
 - **Steps.** Query TW-96 for a project's events.
-- **Expected.** SA all; FA finance entities only; PM (a) own project; PM (other) 404.
-- **References.** Permission-matrix §5.1.
+- **Expected.** SA all; everybody else 404, as for a page that is not there.
+- **References.** Permission-matrix §5.1; D-036, D-040. Automated in `apps/api/test/audit-log.e2e-spec.ts`.
 
 #### AC-21.4 Partitioning
 - **Type and priority.** Database, P2, Phase 1, automated.
 - **Steps.** Insert events across three months; list partitions.
 - **Expected.** One partition per month; queries by month prune partitions.
-- **References.** Architecture §8.
+- **References.** Architecture §8; D-034. Automated in `apps/api/test/partition-maintenance.e2e-spec.ts`.
 
 ### AC-22 Backups and tested restoration (SPEC §10; T-13; V-13)
 
@@ -1327,14 +1327,14 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-23.3 Bulk operations
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Select 800 guests and set invited functions; select 200 vendors and set status inactive.
-- **Expected.** Completed as one job with progress; one audit event per changed row; under 30 seconds for 800 rows.
+- **Expected.** Completed in one request, all or none; one audit event per changed row; under 30 seconds for 800 rows.
 - **References.** TW-50, TW-60; SPEC §10; D-329. The vendors are automated in `apps/api/test/vendor-status.e2e-spec.ts` (one request, all or none, so no job is needed for 200); the guests in `apps/api/test/guest-invites.e2e-spec.ts` (D-357: 800 at once by the filters that leave them, in one request, all or none, so no job is needed either).
 
 #### AC-23.4 Hotel search relevance
 - **Type and priority.** API integration, P2, Phase 1, automated.
-- **Steps.** Search "rambag" and "lake palace udaipur".
-- **Expected.** Trigram matching returns the intended hotels first; inactive hotels excluded.
-- **References.** Architecture §8 search.
+- **Steps.** Search by a hotel's name, a word of its description, a venue or cuisine, and a near spelling.
+- **Expected.** A match on the name comes before one in the description; a near spelling is tried only when nothing matches exactly; inactive hotels excluded.
+- **References.** Architecture §8 search; D-224. Automated in `apps/api/test/hotel-search-relevance.e2e-spec.ts`.
 
 ### AC-24 Media optimisation and controlled video delivery (SPEC §10; GP-20)
 
@@ -1344,11 +1344,11 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** Thumbnail and web-size derivatives generated within the job timeout; original kept; CP-05 serves the derivative.
 - **References.** Architecture §4 row 9; TW-22.
 
-#### AC-24.2 Video is transcoded and signed
-- **Type and priority.** Contract test against the video sandbox, P1, Phase 1, automated.
-- **Steps.** Upload a video; wait for the ready callback; fetch playback as CO; fetch the asset URL without a signature.
-- **Expected.** Playback works with a signed token that expires; the unsigned URL fails.
-- **References.** T-7 row 8; AC-28.
+#### AC-24.2 Video is served through signed links
+- **Type and priority.** API integration, P1, Phase 1, automated.
+- **Steps.** Upload a video; fetch it through the link the API gives; fetch it without the signature.
+- **Expected.** The video plays as it was uploaded, through a link that expires; the unsigned address answers 404.
+- **References.** T-7 row 8; AC-28; D-248. Automated in `apps/api/test/media-acceptance.e2e-spec.ts`.
 
 #### AC-24.3 Rights gate visibility
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -1368,9 +1368,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-25.1 Reference data edits take effect without a deploy
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** SA.
-- **Steps.** Add a function type, rename a status label, add a budget category on TW-93; reload the relevant screens.
+- **Steps.** Add a lead source and rename one, rename a service on TW-93; add a function type and a budget category from their own screens; reload the relevant screens.
 - **Expected.** The new values appear; existing records keep their stored status keys.
-- **References.** TW-93; data-model §1 statuses.
+- **References.** TW-93; data-model §1 statuses; D-237. Automated in `apps/api/test/reference-data.e2e-spec.ts`, `apps/api/test/weddings-programme.e2e-spec.ts` and `apps/api/test/budget.e2e-spec.ts`.
 
 #### AC-25.2 Thresholds drive automation
 - **Type and priority.** Job test, P1, Phase 2, automated.
@@ -1380,15 +1380,15 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-25.3 Checklist templates
 - **Type and priority.** API integration, P2, Phase 4, automated.
-- **Steps.** Add a required item to the closure template; create a new project; open an existing project's checklist.
-- **Expected.** New project's checklist has the item; existing checklists unchanged unless re-applied by SA.
-- **References.** TW-93; data-model §17.
+- **Steps.** Change what a function must have ready; add a function; open one that was checked before.
+- **Expected.** The new function's checks have the change; those of a function already started stay as they were.
+- **References.** TW-93; data-model §17; D-401. Automated in `apps/api/test/readiness.e2e-spec.ts`.
 
 #### AC-25.4 No commercial literal in code
 - **Type and priority.** Static check in CI, P1, Phase 1, automated.
 - **Steps.** Scan the source for currency amounts and fee percentages outside test fixtures and the seed.
 - **Expected.** None found; the check fails the build otherwise.
-- **References.** SPEC §10; BIZ rule 8.
+- **References.** SPEC §10; BIZ rule 8. Automated in `docs/tools/scan_price_literals.py`, on every pull request.
 
 ### AC-26 Clear errors, duplicate-submission prevention and form recovery (SPEC §10)
 
@@ -1408,7 +1408,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Steps.** Submit forms with invalid values.
 - **Expected.** Inline messages next to the fields, focus moved to the first error, other values retained, the message announced to assistive technology.
-- **References.** SPEC §10; AC-16.
+- **References.** SPEC §10; AC-16. Automated in `apps/web/src/components/contact-form.focus.test.tsx`, `apps/web/src/components/enquiry-fields.test.tsx` and `apps/mobile/src/features/hotels-admin/hotel-profile-refusals.test.tsx`.
 
 ### AC-27 Retention, deletion and privacy (SPEC §10; GP-40; GP-44; A-17)
 
@@ -1450,13 +1450,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Contract test against the sandbox, P1, Phase 1, automated nightly.
 - **Steps.** Create an order, simulate capture, failure and refund; verify webhook signatures; reconcile.
 - **Expected.** Each mapped to the correct `payments` state; the daily reconciliation report matches sandbox settlements; card data never present in any request body from AMPM.
-- **References.** T-3; V-1 (Q2).
+- **References.** T-3; V-1 (Q2). Automated in `apps/api/src/modules/crm/subscriptions/payment.adapter.spec.ts`, `apps/api/test/subscriptions.e2e-spec.ts` and `apps/api/test/reconciliation.e2e-spec.ts`.
 
 #### AC-28.2 Email adapter
 - **Type and priority.** Contract test, P1, Phase 1, automated.
 - **Steps.** Send a template; simulate bounce and complaint webhooks.
 - **Expected.** Delivery status recorded; bounced address suppressed; DKIM and SPF configured in staging.
-- **References.** T-4.
+- **References.** T-4; D-213. Automated in `apps/api/src/modules/admin/notification/smtp-email.adapter.contract.spec.ts` and `apps/api/test/email-delivery.e2e-spec.ts`.
 
 #### AC-28.3 WhatsApp and SMS adapters
 - **Type and priority.** Contract test, P1, Phase 1 (clients) and 3 (guests), automated.
@@ -1466,15 +1466,15 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-28.4 Provider outage degrades gracefully
 - **Type and priority.** Fault injection, P1, Phase 1, automated.
-- **Steps.** Make each sandbox unreachable during a send, a checkout and a video upload.
+- **Steps.** Make each provider unreachable during a send, a checkout and an upload.
 - **Expected.** Jobs retry with backoff and dead-letter after the limit; the user sees a clear message; no partial records; alarms raised.
-- **References.** Architecture §9 retry column.
+- **References.** Architecture §9 retry column. The checkout, the send and the upload are automated in `apps/api/test/checkout-outage.e2e-spec.ts`, `apps/api/src/jobs/bullmq.driver.redis.spec.ts` and `apps/api/src/storage/clamav-scanner.spec.ts`.
 
 #### AC-28.5 Minimum data crossing
 - **Type and priority.** Contract test, P1, Phase 1, automated.
 - **Steps.** Capture outbound requests to every provider during the suite.
 - **Expected.** Payloads contain only the fields listed in architecture §10; no restricted, sensitive or identity data to any provider.
-- **References.** Architecture §10.
+- **References.** Architecture §10. Automated in `apps/api/src/modules/crm/subscriptions/payment.adapter.spec.ts` for the payment provider.
 
 ### AC-29 Notifications and automation (SPEC §8; permission-matrix §8)
 
@@ -1563,9 +1563,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-31.3 Status labels are display only
 - **Type and priority.** API integration, P2, Phase 1, automated.
-- **Steps.** Rename a status label; query by status key.
-- **Expected.** Keys unchanged; labels rendered from configuration.
-- **References.** Data-model §1 statuses.
+- **Steps.** Read a record with each status over the API and on its page.
+- **Expected.** The API stores and answers the key alone. The apps hold the words for it, one for every status, so another word changes no record.
+- **References.** Data-model §1 statuses. Automated for leads and hotel enquiries in `apps/mobile/src/features/sales/sales.format.test.ts` and `apps/mobile/src/features/consultancy-admin/consultancy-admin.format.test.ts`.
 
 ### AC-32 Entitlement resolution and downgrades (GP-1; permission-matrix §3)
 
@@ -1578,8 +1578,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-32.2 Downgrade is read-only before removal
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Steps.** Expire a subscription; read and attempt writes on saved hotels and enquiries.
-- **Expected.** Reads of names and statuses succeed; writes 403; nothing deleted.
-- **References.** Flow 12.
+- **Expected.** The enquiries read as before; saving, removing and asking again answer 404, as do the hotels themselves; nothing deleted.
+- **References.** Flow 12; D-310. Automated in `apps/api/test/renewal-keeps-records.e2e-spec.ts` and `apps/api/test/subscriptions.e2e-spec.ts`.
 
 #### AC-32.3 Payment for one entitlement grants nothing else
 - **Type and priority.** Covered by AC-02.1 and AC-02.2.
@@ -1625,10 +1625,10 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 ### AC-34 Performance and capacity (T-12; A-15; V-5)
 
 #### AC-34.1 Hotel search and detail under load
-- **Type and priority.** Performance, P2, Phase 1, automated (k6).
+- **Type and priority.** Performance, P2, Phase 1, automated.
 - **Steps.** Run the profile: 100 concurrent users searching and opening hotel detail across 500 hotels for 10 minutes.
 - **Expected.** Search p95 under 400 ms; detail p95 under 600 ms; error rate under 0.1 percent.
-- **References.** Flow 2; CP-04, CP-05; T-12, V-5 (Q15).
+- **References.** Flow 2; CP-04, CP-05; T-12, V-5 (Q15). Automated in `apps/api/scripts/hotel-load.ts` (`pnpm --filter api load:hotels`), run by hand after a change to the search or to a hotel's page. It refuses any database whose name does not end in `_load`. On 27 December 2026, ten minutes on the developer's computer: 95% of 5,004 searches under 23 ms, 95% of 10,008 hotels under 14 ms, none failed.
 
 #### AC-34.2 RSVP burst
 - **Type and priority.** Performance, P1, Phase 3, automated.
@@ -1694,7 +1694,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-35.3 Guest import by the RSVP team
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Same file through TW-58 as RG (a); then as RG (other), as HL (a), and as PM (a).
-- **Expected.** Same result for RG (a) and PM (a); RG (other) receives 404 for the project, and HL (a), who reads the guests and adds none, receives 403. Nobody adds a file another person read.
+- **Expected.** Same result for RG (a) and PM (a); RG (other) receives 404 for the project, and so does HL (a), who reads the guests and adds none. Nobody adds a file another person read.
 - **References.** TW-58; D-360. Automated in `apps/api/test/guest-import.e2e-spec.ts`.
 
 #### AC-35.4 Import of sensitive columns is refused
@@ -1780,9 +1780,9 @@ Fixtures are loaded by a single idempotent command; every suite starts from a cl
 ```mermaid
 flowchart LR
     pm["permission-matrix.md sections 5, 6, 7"] --> gen["Generator: matrix rows to test specs"]
-    fm["field-matrix.csv validations"] --> gen2["Generator: field rules to API tests"]
+    fm["field-matrix.csv validations"] --> gen2["Zod contracts in packages/core, with their tests"]
     gen --> authz["Generated authorisation and transition suite"]
-    gen2 --> valid["Generated validation suite"]
+    gen2 --> valid["Validation: contracts and routes"]
     unit["Unit tests"] --> pr["Pull request gate"]
     authz --> pr
     valid --> pr
@@ -1793,7 +1793,7 @@ flowchart LR
     exit --> rel["Tagged release to production"]
 ```
 
-- **Two generated suites** keep the documents and the code honest: a change to the permission matrix or the field matrix without a matching code change fails the build, and a code change that widens access without a matrix change fails too (V-16).
+- **The authorisation suite is generated** from the permission matrix and keeps the documents and the code honest: a change to the matrix without a matching code change fails the build, and a code change that widens access without a matrix change fails too (V-16). **The field rules are not generated:** they are Zod contracts in `packages/core`, with tests beside them, and every request is read through one.
 - **Every acceptance criterion maps to automated tests** except the operational drills (AC-22, AC-27.4), the manual accessibility pass (AC-16.3) and the capacity projection (AC-34.5).
 - **Flows are the end-to-end scripts.** Each flow in user-flows.md becomes one Playwright journey; the tests above are its assertions. Flows 9, 10 and 12 are walked as one wedding, by everybody who works on it and its family, from the first check to the archived record, in `apps/api/test/whole-wedding.e2e-spec.ts` (D-432).
 - **Two sample weddings** come with `pnpm --filter api db:seed`: Rhea and Aarav's, being planned, and its closed sister, Naina and Kabir's, held 41 days before the seed ran, with everything a finished wedding keeps. `apps/api/test/sample-closed-wedding.e2e-spec.ts` holds that its money adds up, that nothing on it can be changed and that its family reads nothing internal (D-432).
@@ -1806,8 +1806,8 @@ flowchart LR
 | Measure | Value |
 |---|---|
 | Acceptance criteria | 38 (15 from SPEC §12, 23 derived, two of them from AMPM's decisions of 25 October 2026) |
-| Test cases | 222 identifiers, of which 11 are cross-references to tests under another criterion and 3 are dormant |
-| Automated | All but four (AC-16.3, AC-22.1, AC-22.2, AC-27.4) and the AC-34.5 projection |
+| Test cases | 228 identifiers, of which 11 are cross-references to tests under another criterion and 3 are dormant |
+| To be automated | All but four (AC-16.3, AC-22.1, AC-22.2, AC-27.4) and the AC-34.5 projection. A case says in its references which test holds it, or the test's own title has the case's number |
 | Phase 1 exit pack | 15 criteria |
 | Dormant tests awaiting a decision | AC-10.11 to AC-10.13 (open wedding link, V-9); AC-36.3 and AC-36.4 if invoices are not issued from the platform (V-12); AC-33 if offline is dropped (V-4) |
 

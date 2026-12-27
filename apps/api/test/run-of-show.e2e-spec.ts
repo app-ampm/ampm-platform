@@ -248,6 +248,18 @@ describe("The run of show (e2e)", () => {
     );
   });
 
+  it("AC-07.3: has a moment of one function on that function alone", async () => {
+    const { projectId, functionId: sangeet } = await day.dayWedding("E2E-Cues Two");
+    const { id: pheras } = await day.add(projectId, { name: "Pheras" });
+    const cue = cueOf({ functionId: pheras, title: "Baraat arrives" });
+    expect((await day.on(PM, "post", projectId, `${PAGE}/cues`, cue)).status).toBe(201);
+    const res = await day.on(PM, "get", projectId, PAGE);
+    const sheets = (res.body.data.functions as FunctionRunOfShow[]).map(
+      ({ function: { id: of }, cues }) => [of, (cues ?? []).map(({ title }) => title)],
+    );
+    expect(Object.fromEntries(sheets)).toEqual({ [sangeet]: [], [pheras]: ["Baraat arrives"] });
+  });
+
   it("is not there for a family, nor while the wedding day is switched off", async () => {
     const family = await day.suite.family("fam", id);
     const refused = await day.on(family.subject, "get", id, PAGE);

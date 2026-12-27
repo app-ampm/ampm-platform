@@ -260,6 +260,19 @@ describe("The demo's sample wedding (e2e)", () => {
     const all = await suite.call("local:admin", "get", `${WEDDINGS}?limit=100&search=Riya`);
     expect(all.status).toBe(200);
     expect(JSON.stringify(all.body)).not.toContain(SAMPLE_WEDDING.id);
+    // Nor in the lists each of the team works from (AC-03.6).
+    const hidden = [SAMPLE_WEDDING.id, SAMPLE_WEDDING.accountId];
+    for (const [who, path] of [
+      ["local:pm", `${WEDDINGS}?limit=100`],
+      ["local:rg", `${WEDDINGS}?limit=100`],
+      ["local:ht", "/consultancy-admin/enquiries?limit=100"],
+      ["local:fa", "/crm/payments?limit=100"],
+    ] as const) {
+      const listed = await suite.call(who, "get", path);
+      expect(listed.status, `${who} ${path}`).toBe(200);
+      const text = JSON.stringify(listed.body);
+      for (const id of hidden) expect(text, `${who} ${path}`).not.toContain(id);
+    }
     const accounts = await suite.call("local:admin", "get", "/crm/accounts?limit=100&search=Riya");
     expect(accounts.status).toBe(200);
     expect(JSON.stringify(accounts.body)).not.toContain(SAMPLE_WEDDING.accountId);

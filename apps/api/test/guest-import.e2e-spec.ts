@@ -210,8 +210,18 @@ describe("Guests from a family's file (e2e)", () => {
     const status = async (subject: string) => (await send(bytes, { subject })).status;
     expect(await status(other.subject)).toBe(404);
     expect(await status(host.subject)).toBe(404);
-    expect(await status(manager.subject)).toBe(201);
     expect(await status("local:admin")).toBe(201);
+    // The Project Manager's file comes in as the RSVP team's does.
+    const { subject } = manager;
+    const wedding = await guests.guestWedding("Same result", manager);
+    await guests.add(wedding, { name: "Sangeet" });
+    const sent = await send(csv([["Dutt", "Zoya Dutt", "", "", "", "", "", ""]]), {
+      subject,
+      wedding,
+    });
+    const file = sent.body.data as GuestImportFile;
+    expect((await step("add", file, suggested(file), { subject, wedding })).status).toBe(200);
+    expect((await listed(wedding)).map(({ firstName }) => firstName)).toEqual(["Zoya"]);
     await guests.guestList(false);
     expect(await status(rsvp())).toBe(404);
     await guests.guestList(true);
