@@ -9,12 +9,12 @@ const BASE = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://ampm:ampm@localhost:5432/ampm_test",
   IDENTITY_PROVIDER: "local",
-  IDENTITY_LOCAL_SECRET: "a-synthetic-secret-of-enough-length-for-this",
+  IDENTITY_LOCAL_SECRET: "change-me-a-synthetic-secret-long-enough-for-this",
 };
 
 /** One made-up whole set of each. */
 const SETS = {
-  email: { apiKey: "re_synthetic_0001", from: "AMPM <a@example.com>", webhookSecret: null },
+  email: { apiKey: "re_change-me_0001", from: "AMPM <a@example.com>", webhookSecret: null },
   payments: { keyId: "rzp_test_synthetic", keySecret: "s", webhookSecret: "w" },
   sms: {
     provider: "2factor",

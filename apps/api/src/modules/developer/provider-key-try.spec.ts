@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../../env.js";
 import { ProviderKeyTry, type TryFor } from "./provider-key-try.js";
 
-const SECRETS = ["synthetic-secret", "synthetic-token"];
+const SECRETS = ["synthetic-secret", "change-me-secret", "synthetic-token"];
 const env = (changes: Partial<Env>) => changes as Env;
 const NOBODY: TryFor = { email: null, mobile: null };
 
@@ -40,7 +40,7 @@ describe("a key is tried with its provider before it is saved (D-436)", () => {
 
   const razorpay = env({
     RAZORPAY_KEY_ID: "rzp_test_synthetic",
-    RAZORPAY_KEY_SECRET: "synthetic-secret",
+    RAZORPAY_KEY_SECRET: "change-me-secret",
   });
   const meta = env({ WHATSAPP_ACCESS_TOKEN: "synthetic-token", WHATSAPP_PHONE_NUMBER_ID: "1" });
   const expo = env({ EXPO_ACCESS_TOKEN: "synthetic-token" });

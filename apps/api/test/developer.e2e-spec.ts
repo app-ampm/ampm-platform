@@ -15,7 +15,7 @@ import { startApi, type TestApi } from "./start-api.js";
 
 const SA = "local:admin";
 const OTHERS = ["pm", "sm", "ht", "cd", "vc", "rg", "hl", "fa", "client", "prospect"];
-const TOKEN = "synthetic-access-token-9f3c";
+const TOKEN = "change-me-access-token-9f3c";
 const WHATSAPP = { accessToken: TOKEN, phoneNumberId: "106540352242922" };
 
 /** Stands in for the providers: says no when told to, and remembers what it was given. */
@@ -183,7 +183,7 @@ describe("The Developer page (e2e)", () => {
   });
 
   it("refuses a test key once real payments are on, and codes back on the screen", async () => {
-    const live = { keyId: "rzp_live_synthetic", keySecret: "s-synthetic", webhookSecret: "w" };
+    const live = { keyId: "rzp_live_synthetic", keySecret: "change-me", webhookSecret: "w" };
     expect((await save({ set: "payments", values: live })).status).toBe(200);
     const test = await save({ set: "payments", values: { keyId: "rzp_test_synthetic" } });
     expect(test.status).toBe(400);
