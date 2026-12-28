@@ -1,15 +1,17 @@
-import { act, type ComponentType } from "react";
+import type { ComponentType } from "react";
 import type { RsvpHousehold, RsvpOpenAnswer, RsvpWedding } from "@ampm/core";
 import { mount, type Mounted } from "@ampm/web-forms/testing";
-import { vi } from "vitest";
+import { settle } from "@/lib/page.test-utils";
 
 import { readDraft, type RsvpDraft } from "./rsvp-draft";
 import { RsvpProvider } from "./rsvp-provider";
 import { RSVP_DRAFT_KEY, RSVP_LINK_KEY, RSVP_SESSION_KEY } from "./rsvp-session";
 
+export { answering, refusal, settle, typeInto } from "@/lib/page.test-utils";
+
 /*
  * The guest pages as a browser holds them: the real provider, the tab's own storage, and an API that answers what a
- * test says. Made-up people only. Imported by tests only; a file using it mocks `next/navigation` and the bot check.
+ * test says (@/lib/page.test-utils). Made-up people only. Imported by tests only; a file using it mocks `next/navigation` and the bot check.
  */
 
 export const SECRET = `rvl_${"a".repeat(43)}`;
@@ -100,66 +102,6 @@ export const HOUSEHOLD: RsvpHousehold = {
   contact: CONTACT,
 };
 
-/** A refusal as the API sends it. */
-export interface Refusal {
-  readonly status: number;
-  readonly code: string;
-  readonly message: string;
-  readonly details?: readonly { readonly path: string; readonly message: string }[];
-  readonly retryAfter?: number;
-}
-export const refusal = (from: Refusal) => ({ refused: from });
-type Answer = object | ReturnType<typeof refusal> | "offline";
-
-/** One call the page made. */
-export interface Call {
-  readonly path: string;
-  readonly body: unknown;
-  readonly bearer: string | null;
-}
-
-const isRefusal = (answer: object): answer is ReturnType<typeof refusal> => "refused" in answer;
-
-function responseOf(answer: object): Response {
-  if (!isRefusal(answer)) return Response.json({ data: answer });
-  const { status, retryAfter, ...error } = answer.refused;
-  const headers = new Headers();
-  if (retryAfter !== undefined) headers.set("retry-after", String(retryAfter));
-  return Response.json({ error }, { status, headers });
-}
-
-/** What the stand-in answers and has been asked; read at each call, since a page keeps the `fetch` it began with. */
-let api: { answers: Readonly<Record<string, Answer>>; calls: Call[] } = { answers: {}, calls: [] };
-
-async function respond(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const { pathname: path } = new URL(input instanceof Request ? input.url : input);
-  const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : null;
-  api.calls.push({ path, body, bearer: new Headers(init?.headers).get("authorization") });
-  const answer = api.answers[path];
-  if (answer === undefined) throw new Error(`No answer for ${path}`);
-  if (answer === "offline") throw new TypeError("Failed to fetch");
-  return responseOf(answer);
-}
-
-/**
- * Stands in for the API: each route answers what it is given, and every call is kept.
- *
- *   const calls = answering({ "/rsvp/open": OPEN, "/rsvp/start": FOUND });
- */
-export function answering(answers: Readonly<Record<string, Answer>>): Call[] {
-  api = { answers, calls: [] };
-  vi.stubGlobal("fetch", respond);
-  return api.calls;
-}
-
-/** Lets the calls a page made answer, and the page draw what they said. */
-export async function settle(): Promise<void> {
-  for (let turn = 0; turn < 6; turn += 1)
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-}
-
 /** A tab whose guest said the household is theirs, or has still to say so. */
 export function signedIn(isConfirmed = true, draft?: RsvpDraft): void {
   const { sessionToken: token, household } = FOUND;
@@ -184,15 +126,4 @@ export async function open(Page: ComponentType, hash = `#k=${SECRET}`): Promise<
   );
   await settle();
   return page;
-}
-
-/** Types into a field as a person does: the input event React listens for. */
-export async function typeInto(element: HTMLElement, text: string): Promise<void> {
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value")?.set?.call(
-      element,
-      text,
-    );
-    element.dispatchEvent(new Event("input", { bubbles: true }));
-  });
 }

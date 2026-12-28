@@ -145,7 +145,7 @@ async function makeLead(
   });
   const loginId = await prisma.$transaction(async (tx) => {
     const demoUserId = await app.get(DemoUserService).open({ name, phone, actorId }, tx);
-    const of = { leadId: id, name, demoUserId, phone, actorId };
+    const of = { leadId: id, name, demoUserId, phone, email, actorId };
     await app.get(DemoAccountsRepository).create(of, tx);
     return demoUserId;
   });

@@ -20,7 +20,7 @@ process.env["CLIENT_OTP_SCREEN_ECHO"] = "true";
 
 /**
  * Client sign-in and activation by a one-time code to the mobile on file (D-147), end to end: the code
- * goes out on the SMS channel (and, here, back to the screen); it works once; five wrong tries burn it;
+ * goes out by SMS and by email (and, here, back to the screen); it works once; five wrong tries burn it;
  * a number with no client gets the same answer and no SMS; asking again within 30 seconds is refused;
  * staff accounts never sign in this way; an invited client activates with a code to the mobile on file;
  * guesses sent at once share a code's five tries; no activation lands on a mobile another client has.
@@ -47,61 +47,90 @@ describe("Client sign-in by mobile code (e2e)", () => {
     request(app.getHttpServer()).get("/me").set("authorization", `Bearer ${bearer}`);
   const freshPhone = () => `+919${String(randomInt(0, 1_000_000_000)).padStart(9, "0")}`;
 
-  /** Records every SMS the API hands the adapter until `stop`. */
-  function watchSms() {
+  /** Records every message the API hands the adapters by SMS and email until `stop`. */
+  function watchCodes() {
     const sent: NotificationDelivery[] = [];
-    const sms = app.get<NotificationAdapters>(NOTIFICATION_ADAPTERS).for("sms");
-    const send = sms.send.bind(sms);
-    const spy = vi.spyOn(sms, "send").mockImplementation(async (delivery) => {
-      if (delivery.channel === "sms") sent.push(delivery);
-      return send(delivery);
+    const adapters = app.get<NotificationAdapters>(NOTIFICATION_ADAPTERS);
+    const spies = [...new Set([adapters.for("sms"), adapters.for("email")])].map((adapter) => {
+      const send = adapter.send.bind(adapter);
+      return vi.spyOn(adapter, "send").mockImplementation(async (delivery) => {
+        sent.push(delivery);
+        return send(delivery);
+      });
     });
-    const to = async (phone: string): Promise<NotificationDelivery> => {
-      await vi.waitFor(() => expect(sent.some((d) => d.address === phone)).toBe(true));
-      const found = sent.find((d) => d.address === phone);
-      if (!found) throw new Error("no SMS");
+    const to = async (address: string): Promise<NotificationDelivery> => {
+      await vi.waitFor(() => expect(sent.some((d) => d.address === address)).toBe(true));
+      const found = sent.find((d) => d.address === address);
+      if (!found) throw new Error("no message");
       return found;
     };
-    return { sent, to, stop: () => spy.mockRestore() };
+    return { sent, to, stop: () => spies.forEach((spy) => spy.mockRestore()) };
   }
 
   async function client(status: "active" | "invited", phone: string | null = freshPhone()) {
+    const email = `client-${randomUUID()}@example.com`;
     const user = await prisma.user.create({
       data: {
         userType: "client",
         status,
         name: "Cara Client",
-        email: `client-${randomUUID()}@example.com`,
+        email,
         phone,
         identitySubject: status === "active" ? `local:otp-${randomUUID()}` : null,
       },
       select: { id: true },
     });
-    return { id: user.id, phone };
+    return { id: user.id, phone, email };
   }
 
-  it("signs an active client in with the code the SMS carries, also shown on screen", async () => {
-    const { phone } = await client("active");
-    const sms = watchSms();
+  it("signs an active client in with the code that goes to their mobile and email, also shown on screen", async () => {
+    const { phone, email } = await client("active");
+    const codes = watchCodes();
     const asked = await post("/auth/client/code", { phone });
     expect(asked.status).toBe(200);
     expect(asked.body.data).toEqual({
       expiresInSeconds: 300,
       resendAfterSeconds: 30,
+      by: ["sms", "email"],
       screenCode: expect.stringMatching(/^\d{6}$/),
     });
     const code: string = asked.body.data.screenCode;
-    const delivery = await sms.to(phone ?? "");
-    sms.stop();
+    const delivery = await codes.to(phone ?? "");
+    const emailed = await codes.to(email);
+    codes.stop();
     expect(delivery.templateKey).toBe("auth.client_otp");
     expect(delivery.variables).toEqual({ code });
     expect(delivery.content).toEqual({ kind: "sms", text: expect.stringContaining(code) });
+    // One code for both, whichever they read first (D-442).
+    expect(emailed).toMatchObject({ templateKey: "auth.client_otp", variables: { code } });
     const granted = await post("/auth/client/sign-in", { phone, code });
     expect(granted.status).toBe(200);
     expect((await me(granted.body.data.accessToken)).status).toBe(200);
     // A code works once.
     const again = await post("/auth/client/sign-in", { phone, code });
     expect(again.body.error.message).toBe(SIGN_IN_ERRORS.invalidClientCode);
+  });
+
+  it("signs them in by the email on file as well, and holds the two to one count (D-442)", async () => {
+    const { phone, email } = await client("active");
+    const asked = await post("/auth/client/code", { email: email.toUpperCase() });
+    expect(asked.status).toBe(200);
+    const { screenCode: code } = asked.body.data;
+    // The code is the account's, so it works with either address.
+    expect((await post("/auth/client/sign-in", { phone, code })).status).toBe(200);
+    expect((await post("/auth/client/code", {})).status).toBe(400);
+    expect((await post("/auth/client/code", { phone, email })).status).toBe(400);
+    const unknown = await post("/auth/client/code", { email: `no-${randomUUID()}@example.com` });
+    expect(unknown.body.data).toEqual({
+      ...{ expiresInSeconds: 300, resendAfterSeconds: 30, by: ["sms", "email"] },
+    });
+  });
+
+  it("signs a client on a mobile from abroad in (D-442)", async () => {
+    const abroad = `+447${String(randomInt(0, 1_000_000_000)).padStart(9, "0")}`;
+    const { phone } = await client("active", abroad);
+    const { screenCode: code } = (await post("/auth/client/code", { phone })).body.data;
+    expect((await post("/auth/client/sign-in", { phone, code })).status).toBe(200);
   });
 
   it("accepts the ten digits without +91, as the form sends them", async () => {
@@ -117,12 +146,14 @@ describe("Client sign-in by mobile code (e2e)", () => {
 
   it("answers the same for a number with no client, without a code, and texts nobody", async () => {
     const phone = freshPhone();
-    const sms = watchSms();
+    const codes = watchCodes();
     const asked = await post("/auth/client/code", { phone });
-    sms.stop();
+    codes.stop();
     expect(asked.status).toBe(200);
-    expect(asked.body.data).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 30 });
-    expect(sms.sent.some((d) => d.address === phone)).toBe(false);
+    expect(asked.body.data).toEqual({
+      ...{ expiresInSeconds: 300, resendAfterSeconds: 30, by: ["sms", "email"] },
+    });
+    expect(codes.sent.some((d) => d.address === phone)).toBe(false);
     const tried = await post("/auth/client/sign-in", { phone, code: "123456" });
     expect(tried.status).toBe(401);
     expect(tried.body.error.message).toBe(SIGN_IN_ERRORS.invalidClientCode);
@@ -181,7 +212,9 @@ describe("Client sign-in by mobile code (e2e)", () => {
       },
     });
     const asked = await post("/auth/client/code", { phone });
-    expect(asked.body.data).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 30 });
+    expect(asked.body.data).toEqual({
+      ...{ expiresInSeconds: 300, resendAfterSeconds: 30, by: ["sms", "email"] },
+    });
   });
 
   it("activates an invited client with a code to the mobile on file, then signs them in", async () => {
@@ -214,12 +247,14 @@ describe("Client sign-in by mobile code (e2e)", () => {
     expect(sent.body.error.message).toBe(SIGN_IN_ERRORS.mobileInUse);
   });
 
-  it("tells an invited client with no mobile on file to ask AMPM for one", async () => {
+  it("activates an invited client who gave AMPM only an email (D-442)", async () => {
     const invited = await client("invited", null);
     const token = await prisma.$transaction((tx) => issueInviteToken(tx, invited.id));
     const sent = await post("/auth/activation/client/code", { token });
-    expect(sent.status).toBe(409);
-    expect(sent.body.error.message).toBe(SIGN_IN_ERRORS.noMobileOnFile);
+    expect(sent.status).toBe(200);
+    expect(sent.body.data.maskedPhone).toBeNull();
+    const code = sent.body.data.screenCode;
+    expect((await post("/auth/activation/client/confirm", { token, code })).status).toBe(200);
   });
 
   it("keeps staff invitations on the password and authenticator activation", async () => {

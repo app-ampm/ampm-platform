@@ -26,7 +26,7 @@ import { usePipelineState, type PipelineState } from "./use-pipeline-state";
 
 export interface LeadsListScreenProps {
   readonly tabBar?: ReactNode;
-  /** Only the leads still at New (`/leads?status=new`, the dashboard's leads card, D-233). */
+  /** Only the leads still at New (`/leads?status=new`, D-233). */
   readonly onlyNew?: boolean | undefined;
 }
 

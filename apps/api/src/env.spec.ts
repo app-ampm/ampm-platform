@@ -238,12 +238,10 @@ describe("loadEnv: SMS and the on-screen client code (D-147)", () => {
     expect(env.CLIENT_OTP_SCREEN_ECHO).toBe(false);
   });
 
-  it("refuses production with no SMS provider unless the code is shown on screen", () => {
-    const consoleSms = { ...prodValid, SMS_PROVIDER: "console" };
-    expect(() => loadEnv(consoleSms)).toThrow(/SMS_PROVIDER/);
-    expect(loadEnv({ ...consoleSms, CLIENT_OTP_SCREEN_ECHO: "true" }).CLIENT_OTP_SCREEN_ECHO).toBe(
-      true,
-    );
+  it("lets production go without an SMS provider and keep codes off screen: email carries them (D-442)", () => {
+    const env = loadEnv({ ...prodValid, SMS_PROVIDER: "console" });
+    expect(env.CLIENT_OTP_SCREEN_ECHO).toBe(false);
+    expect(env.EMAIL_PROVIDER).toBe("smtp");
   });
 
   it("needs a provider's key and its sign-in code template", () => {

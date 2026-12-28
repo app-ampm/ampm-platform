@@ -246,7 +246,11 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "task.comment": push("Someone wrote on a task", "Open it to read it and answer."),
   "crm.enquiry_received": push("New website enquiry", "Open the lead to follow it up."),
   "crm.access_help_received": push("Someone needs help signing in", "Open the lead to help them."),
-  "crm.demo_requested": push("New demo request", "Open the lead to set it up."),
+  "crm.demo_opened": push("Someone new is in the demo", "Open the lead to call them."),
+  "crm.demo_requested": push(
+    "A demo request needs you",
+    "They haven’t got in. Open the lead to help.",
+  ),
   "crm.follow_up_due": push("A follow-up is due", "Open the lead to see it."),
   "crm.hotel_assistance_demo": push(
     "A demo prospect asked for hotel help",

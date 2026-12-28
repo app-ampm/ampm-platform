@@ -206,7 +206,7 @@ function leadsFigure({ day: { leads } }: HomeFacts): HomeFigure | null {
     count: String(leads.new),
     label: "New leads",
     note: leads.newThisWeek === 0 ? "None this week" : `${thisWeek} this week`,
-    href: "/leads?status=new",
+    href: "/leads",
   };
 }
 

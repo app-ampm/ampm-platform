@@ -1,6 +1,7 @@
 import {
   isAppError,
   leadEnquiryRequest,
+  phoneOf,
   passedWeddingDate,
   type LeadEnquiryRequest,
 } from "@ampm/core";
@@ -19,7 +20,7 @@ export function toPayload(fields: FormFields, botToken: string | null): Record<s
   return {
     name: fields.name,
     email: text(fields.email),
-    phone: text(fields.phone),
+    phone: text(phoneOf(fields.phoneCountry, fields.phone)),
     contactPreference: text(fields.contactPreference),
     tentativeDateFrom: text(fields.tentativeDateFrom),
     tentativeDateTo: text(fields.tentativeDateTo),

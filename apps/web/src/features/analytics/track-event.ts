@@ -2,8 +2,10 @@
 export const ANALYTICS_EVENTS = {
   /** An enquiry the API accepted on /contact. */
   enquirySent: "enquiry_sent",
-  /** The same, when it asked for a demo. */
+  /** The same, when it asked for the demo: a code is on its way. */
   demoRequested: "demo_requested",
+  /** The code came back right, and the demo opened. */
+  demoOpened: "demo_opened",
 } as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
@@ -27,14 +29,4 @@ export function trackEvent(name: AnalyticsEvent): void {
   if (typeof window === "undefined") return;
   window.umami?.track(name);
   window.plausible?.(name);
-}
-
-/**
- * The event for an enquiry the API accepted: a demo request or an enquiry.
- *
- * @example
- * enquiryEvent(true); // "demo_requested"
- */
-export function enquiryEvent(requestedDemo: boolean): AnalyticsEvent {
-  return requestedDemo ? ANALYTICS_EVENTS.demoRequested : ANALYTICS_EVENTS.enquirySent;
 }

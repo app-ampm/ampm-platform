@@ -13,7 +13,14 @@ import { STAFF_NOTICE_TEMPLATES } from "./staff-notices";
 export const notificationTemplate = z.object({
   email: z.object({ subject: z.string(), html: z.string(), text: z.string() }).optional(),
   sms: z.object({ text: z.string() }).optional(),
-  whatsapp: z.object({ providerTemplateId: z.string(), params: z.array(z.string()) }).optional(),
+  whatsapp: z
+    .object({
+      providerTemplateId: z.string(),
+      params: z.array(z.string()),
+      /** The code on the button that copies it: only the templates Meta calls authentication have one (D-442). */
+      copyCode: z.string().optional(),
+    })
+    .optional(),
   push: z.object({ title: z.string(), body: z.string() }).optional(),
 });
 export type NotificationTemplate = z.infer<typeof notificationTemplate>;
@@ -25,6 +32,9 @@ export type NotificationTemplate = z.infer<typeof notificationTemplate>;
  */
 export const notificationTemplates = z.record(z.string(), notificationTemplate);
 export type NotificationTemplates = z.infer<typeof notificationTemplates>;
+
+/** The template of the one-time codes, by every way they travel. */
+export const CODE_TEMPLATE = "auth.client_otp";
 
 /**
  * The code's baseline templates (configuration `notification.templates`): a `configurations` row of the
@@ -53,13 +63,21 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       text: "Hi {{name}},\n\nYou have been invited to your wedding portal on AMPM. Activate your account:\n{{activationUrl}}\n\nThis invitation expires in 7 days.",
     },
   },
-  // Sales granted a lead's demo (Flow 1's demo invitation, D-250), to the lead's own email. It names no
-  // mobile: it says to use the one given to AMPM, which is the one Sales granted.
+  // Sales opened a lead's demo (Flow 1's demo invitation, D-250), to the lead's own email. It names no address: it
+  // says to use the one given to AMPM. Someone who asked on the website is in the demo already, and gets the next one.
   "crm.demo_granted": {
     email: {
       subject: "Your AMPM demo is ready",
-      html: '<p>Hi {{name}},</p>\n<p>AMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.</p>\n<p><a href="{{link}}">Open the demo</a> and sign in with the mobile number you gave AMPM. There is no password: we send a code to that mobile.</p>',
-      text: "Hi {{name}},\n\nAMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.\n\nOpen the demo and sign in with the mobile number you gave AMPM. There is no password: we send a code to that mobile.\n{{link}}",
+      html: '<p>Hi {{name}},</p>\n<p>AMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.</p>\n<p><a href="{{link}}">Open the demo</a> and sign in with the mobile number or email you gave AMPM. There is no password: we send you a code.</p>',
+      text: "Hi {{name}},\n\nAMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.\n\nOpen the demo and sign in with the mobile number or email you gave AMPM. There is no password: we send you a code.\n{{link}}",
+    },
+  },
+  // Someone opened their own demo on the website with a code sent to this email (D-442): how to come back to it.
+  "crm.demo_welcome": {
+    email: {
+      subject: "Your AMPM demo is open",
+      html: '<p>Hi {{name}},</p>\n<p>Your demo is open: real wedding hotels with indicative prices, which you can save and compare. Look around for as long as you like.</p>\n<p>To come back, <a href="{{link}}">open the demo</a> and sign in with this email address. There is no password: we send you a code.</p>\n<p>Someone from AMPM will be in touch to talk about your wedding.</p>',
+      text: "Hi {{name}},\n\nYour demo is open: real wedding hotels with indicative prices, which you can save and compare. Look around for as long as you like.\n\nTo come back, open the demo and sign in with this email address. There is no password: we send you a code.\n{{link}}\n\nSomeone from AMPM will be in touch to talk about your wedding.",
     },
   },
   // A client account suspended or restored by SA or FA (Flow 12, D-215), to its logins, who cannot sign
@@ -79,8 +97,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   "client_account.reinstated": {
     email: {
       subject: "Your AMPM account is active again",
-      html: "<p>Hi {{name}},</p>\n<p>Your AMPM account is active again. You can sign in to the app with a code sent to your mobile.</p>",
-      text: "Hi {{name}},\n\nYour AMPM account is active again. You can sign in to the app with a code sent to your mobile.",
+      html: "<p>Hi {{name}},</p>\n<p>Your AMPM account is active again. You can sign in to the app with a code we send you.</p>",
+      text: "Hi {{name}},\n\nYour AMPM account is active again. You can sign in to the app with a code we send you.",
     },
     whatsapp: { providerTemplateId: "ampm_account_active", params: ["{{name}}"] },
   },
@@ -244,11 +262,22 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       text: "Hello,\n\n{{hotelName}} named you as its contact for weddings and events in a hotel information form sent to AMPM (request {{reference}}). AMPM keeps your name, role, phone number and email address to contact you about enquiries for the hotel.\n\nIf you object, reply to this email and AMPM will remove your details.",
     },
   },
-  // The client sign-in code (D-147). DLT registers this text with {#var#} in place of {{code}}; the
-  // code leads so phones can offer to fill it in. Keep the wording and the registered template equal.
-  "auth.client_otp": {
+  // The one-time code of a client or a demo prospect (D-147), and of whoever asks for the demo on the website (D-442).
+  // DLT registers the SMS text with {#var#} in place of {{code}}; the code leads so phones can offer to fill it in. Keep
+  // the wording and the registered template equal. Meta writes the WhatsApp message itself: AMPM gives it the code alone.
+  [CODE_TEMPLATE]: {
     sms: {
       text: "{{code}} is your AMPM sign-in code. It expires in 5 minutes. Do not share it with anyone. - AMPM",
+    },
+    whatsapp: {
+      providerTemplateId: "ampm_sign_in_code",
+      params: ["{{code}}"],
+      copyCode: "{{code}}",
+    },
+    email: {
+      subject: "{{code}} is your AMPM code",
+      html: "<p>Your AMPM code is</p>\n<p><strong>{{code}}</strong></p>\n<p>It works for 5 minutes. Type it on the AMPM page that asked for it, and don't share it with anyone: AMPM will never ask you for it.</p>\n<p>If you didn't ask for a code, you can ignore this email.</p>",
+      text: "Your AMPM code is {{code}}\n\nIt works for 5 minutes. Type it on the AMPM page that asked for it, and don't share it with anyone: AMPM will never ask you for it.\n\nIf you didn't ask for a code, you can ignore this email.",
     },
   },
   // A hotel information form code (D-174, D-189 §2), sent in SMS mode only, to the mobile its person

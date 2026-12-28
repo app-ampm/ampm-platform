@@ -26,7 +26,7 @@ export interface LeadActivityWriteData {
   readonly nextFollowUpAt: Date | null;
 }
 
-/** A follow-up reminder that is due: the activity, its lead and the owner to notify (AC-01.5). */
+/** A follow-up reminder that is due: the activity, its lead and whom to notify, its owner or whoever planned it (AC-01.5). */
 export interface DueReminder {
   readonly activityId: string;
   readonly leadId: string;
@@ -125,7 +125,10 @@ export class LeadActivitiesRepository {
     return map;
   }
 
-  /** Activities whose follow-up is due, with the lead's owner, for the reminder job to claim. */
+  /**
+   * Activities whose follow-up is due, for the reminder job to claim. It goes to the lead's owner, or, on a lead nobody
+   * has taken yet (one whose demo opened by itself, D-442), to whoever planned the call.
+   */
   async dueReminders(now: Date): Promise<DueReminder[]> {
     const rows = await this.prisma.leadActivity.findMany({
       where: {
@@ -135,24 +138,22 @@ export class LeadActivitiesRepository {
         // Skip leads that are done: a reminder must never fire for a closed or converted lead.
         lead: {
           deletedAt: null,
-          ownerUserId: { not: null },
           status: { notIn: ["closed", "converted"] },
         },
       },
-      select: { id: true, leadId: true, lead: { select: { name: true, ownerUserId: true } } },
+      select: {
+        id: true,
+        leadId: true,
+        userId: true,
+        lead: { select: { name: true, ownerUserId: true } },
+      },
     });
-    return rows.flatMap((row) =>
-      row.lead.ownerUserId
-        ? [
-            {
-              activityId: row.id,
-              leadId: row.leadId,
-              leadName: row.lead.name,
-              ownerUserId: row.lead.ownerUserId,
-            },
-          ]
-        : [],
-    );
+    return rows.map((row) => ({
+      activityId: row.id,
+      leadId: row.leadId,
+      leadName: row.lead.name,
+      ownerUserId: row.lead.ownerUserId ?? row.userId,
+    }));
   }
 
   /**

@@ -2,6 +2,8 @@ import { HOTEL_FORM_CODE_ACTION, formatCountdown } from "@ampm/core";
 import { cn, textStyles } from "@ampm/ui/styles";
 import { CodeField } from "@ampm/web-forms";
 
+import { ShownCode } from "@/components/form/shown-code";
+import { useCountdown } from "@/components/form/use-countdown";
 import { BotCheckField, botCheckStatusId } from "@/components/bot-check/bot-check-field";
 import { useBotCheck } from "@/components/bot-check/use-bot-check";
 
@@ -9,8 +11,6 @@ import { spokenMobile } from "./code.form";
 import { waitFor, type IdentityStep, type StepNotice } from "./flow";
 import { FormButton, FormNotice, WaitButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
-import { ShownCode } from "./shown-code";
-import { useCountdown } from "@/components/form/use-countdown";
 import type { BotCheckPass } from "./use-hotel-form-flow";
 
 const COPY = HOTEL_FORM_COPY.code;
@@ -162,7 +162,12 @@ export function CodeForm(props: CodeFormProps) {
         isBusy={isVerifying}
       />
       {shown ? (
-        <ShownCode code={shown} isUsed={code === shown} onUse={() => onCodeChange(shown)} />
+        <ShownCode
+          words={COPY}
+          code={shown}
+          isUsed={code === shown}
+          onUse={() => onCodeChange(shown)}
+        />
       ) : null}
       {notice ? <FormNotice notice={notice} /> : null}
       <CodeEntry {...props} />

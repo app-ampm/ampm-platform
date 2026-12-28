@@ -81,7 +81,18 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "lead",
     "beside",
   ),
-  "crm.demo_requested": say("New demo request", "Open the lead to set it up.", "lead", "beside"),
+  "crm.demo_opened": say(
+    "Someone new is in the demo",
+    "They asked on the website and confirmed who they are. Open the lead to call them while they look.",
+    "lead",
+    "beside",
+  ),
+  "crm.demo_requested": say(
+    "A demo request needs you",
+    "They asked for the demo and haven’t got in. Open the lead to see why, and call them.",
+    "lead",
+    "beside",
+  ),
   "crm.follow_up_due": say("A follow-up is due", "Open the lead to see it.", "lead", "beside"),
   "crm.demo_contact": say(
     "A demo prospect wants to talk",

@@ -6,6 +6,18 @@ AMPM sends WhatsApp messages only as templates approved on its WhatsApp Business
 
 Every WhatsApp notice goes by email, as before. The API reports WhatsApp as not live (`NotificationAdapters.isLive("whatsapp")` is false), so a notice asked for by WhatsApp is written as an email even for a client who opted in. Nothing is lost to the console stub.
 
+## Sign-in codes (D-442)
+
+The code that opens the website's demo, and the one a client or demo prospect signs in with, goes to their mobile by WhatsApp and to their email, the same code to both. It needs one template of its own, in Meta's **Authentication** category, and none of the four conditions below: whoever types their number and asks for a code has asked for this message.
+
+| Name | Category | What to choose at Meta |
+| --- | --- | --- |
+| `ampm_sign_in_code` | **Authentication**, language **English** | Code delivery **Copy code**; "Add security recommendation" on; "Add expiry time for the code" on, **5 minutes**. Meta writes the text itself ("*123456* is your verification code…"); there is nothing to word |
+
+Numbers from every country are written to, so check at Meta that the account may send authentication messages outside India, and what each country costs: Meta prices them by the country of the number. At most 300 codes a day go to mobiles for the demo, for everybody together; past that the code still goes by email.
+
+Until WhatsApp is switched on, an Indian mobile gets the code by SMS if that is wired; so it does when it asks for another code within 15 minutes of one that Meta didn't report as delivered, for example because the number isn't on WhatsApp ([runbook](../../deploy/app-ampmverse/production-setup.md), "Wiring SMS"), and the email carries it either way. While neither WhatsApp nor SMS is there, the website asks for an email before it sends a demo code.
+
 ## When a notice goes by WhatsApp
 
 A notice asked for by WhatsApp goes by WhatsApp only when all of these hold:
@@ -19,7 +31,7 @@ Otherwise it goes by email, under the email preference. If the provider refuses 
 
 ## The templates to submit
 
-Category **Utility**, language **English**. The placeholders are filled in this order from the notice's values (`params` in `packages/core/src/schemas/notification-templates.ts`). If Meta approves a template under another name, the Super Admin changes its provider template ID in the admin console's Templates section (configuration `notification.templates`).
+Category **Utility**, language **English** (the sign-in code has [its own](#sign-in-codes-d-442)). The placeholders are filled in this order from the notice's values (`params` in `packages/core/src/schemas/notification-templates.ts`). If Meta approves a template under another name, the Super Admin changes its provider template ID in the admin console's Templates section (configuration `notification.templates`).
 
 A template saved in the database wins over the one in code. A copy saved before D-244 has no WhatsApp version, so its notice stays on email: before switching a provider on, check in Templates that all three show one, and add it where it is missing.
 
@@ -27,7 +39,7 @@ A template saved in the database wins over the one in code. A copy saved before 
 | --------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ampm_chat_reply`     | AMPM replied in chat while the client's app was closed (`chat.message`) | 1 name, 2 who replied, 3 conversation subject, 4 link | Hi {{1}}, {{2}} from AMPM replied in your conversation "{{3}}". Open it here: {{4}} and reply when it suits you.                                                                                      |
 | `ampm_account_paused` | The client's account was suspended (`client_account.suspended`)         | 1 name                                                | Hi {{1}}, your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, enquiries and records are kept. Please contact your AMPM relationship manager to restore it. |
-| `ampm_account_active` | The account was restored (`client_account.reinstated`)                  | 1 name                                                | Hi {{1}}, your AMPM account is active again. You can sign in to the app with a code sent to your mobile.                                                                                              |
+| `ampm_account_active` | The account was restored (`client_account.reinstated`)                  | 1 name                                                | Hi {{1}}, your AMPM account is active again. You can sign in to the app with a code we send you.                                                                                              |
 
 None of these carries an amount, a reason for a suspension or the text of a chat message.
 

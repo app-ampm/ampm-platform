@@ -48,14 +48,14 @@ This is a wireframe *specification*: for every screen it fixes purpose, audience
 | Q8, Q17 no automatic deletion | TW-51 identity panel shows "retained until AMPM approves deletion"; TW-95 gains a "Retention proposals" tab where the Super Admin approves deletions proposed by the retention job. |
 | Q23 three months, archive on approval | CP-41 names three months; TW-45 gains "Archive" as a Super Admin approval after the window. |
 
-### AUTH-06 Mobile OTP sign-in (prospects and clients)
-**Purpose.** Sign in with a mobile number and a one-time code, as AMPM decided for prospects, demo users and clients (Q13).
+### AUTH-06 One-time code sign-in (prospects and clients)
+**Purpose.** Sign in with a mobile number, or an email, and a one-time code, as AMPM decided for prospects, demo users and clients (Q13, D-442).
 **Who.** DP, CR. **Entry.** App launch, invitation link, demo authorisation. **Template.** T3 single form.
-**Regions.** Mobile number with country code (default +91); Send code; six-digit code entry with resend after a countdown; "Remember this device"; consent to the privacy notice on first sign-in; "Need help? Contact AMPM" (AUTH-04).
+**Regions.** Mobile number with its country's code (default +91, every country in a list), or "Use my email instead"; Send code; six-digit code entry with resend after a countdown; "Remember this device"; consent to the privacy notice on first sign-in; "Need help? Contact AMPM" (AUTH-04).
 **Fields.** `users.phone`, `auth_tokens` purpose otp (10-minute expiry, single use), `users.user_type` demo or client.
 **Actions.** Send code; verify; resend (rate limited).
 **States.** Number not known to AMPM: a neutral message that AMPM will be in touch, and a lead activity if the number matches a lead; wrong code; expired code; too many attempts (lockout with contact route).
-**Rules.** No registration: a number that AMPM has not invited or authorised for a demo never gets in. Codes go by SMS with WhatsApp fallback (T-6 changed).
+**Rules.** No registration: a number that AMPM has not invited or authorised for a demo never gets in. One code goes to the mobile, by WhatsApp or by SMS to an Indian number while WhatsApp can't carry it, and to the email on file (D-442).
 **Phase and references.** 1 · P-6 changed, T-6 changed (Q13).
 
 ### CP-42 Live chat
@@ -243,9 +243,9 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Who.** Anyone. **Entry.** Every call to action; navigation Contact. **Template.** T3 form.
 **Regions.** Intro copy; form; consent notice (W-13); submit; alternative contact details (phone, WhatsApp link, Instagram).
 **Fields.** `leads`: name, email, phone, contact_preference, tentative_date_from and tentative_date_to (optional), destination_id or destination_text (optional), guest_estimate (optional), requirements, requested_demo (checkbox, preselected from the demo call to action), consent_marketing (checkbox, unchecked by default), source_id (hidden: website, plus campaign parameters if present).
-**Actions.** Submit (creates the lead with status new, owner unassigned, notifies Sales); bot check (low-friction, vendor per architecture §11).
+**Actions.** Submit (creates the lead with status new, owner unassigned, notifies Sales); with the demo ticked, a second step asks for the code sent to the mobile and the email, and the right one opens the demo and goes there by itself (D-442); bot check (low-friction, vendor per architecture §11).
 **States.** Validation errors inline; duplicate email or phone is accepted and flagged to Sales for merging, never refused to the visitor; submitted → PUB-09.
-**Rules.** Email or phone required, not both (field matrix). No account is created here (WHY §4).
+**Rules.** Email or phone required, not both (field matrix). The mobile may be from any country. No client account is created here (WHY §4); a demo is.
 **Phase and references.** 1 · W-13 (Q17), A-12.
 
 ```text

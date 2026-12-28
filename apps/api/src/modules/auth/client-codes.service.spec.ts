@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SIGN_IN_ERRORS } from "@ampm/core";
+import { type CodeChannel, SIGN_IN_ERRORS } from "@ampm/core";
 
 import type { AppLogger } from "../../common/logger.service.js";
 import {
@@ -11,16 +11,17 @@ import type { AuthTokenService } from "../../identity/auth-token.service.js";
 import { hashOneTimeCode } from "../../identity/one-time-code.js";
 import { signInKeysFor } from "../../identity/sign-in-keys.js";
 import type {
-  NotificationService,
-  QueueNotification,
-} from "../admin/notification/notification.service.js";
+  CodeAddresses,
+  CodeSubject,
+  OneTimeCodeMessages,
+} from "../admin/notification/one-time-code-messages.js";
 import { ClientCodes } from "./client-codes.service.js";
 
 const KEYS = signInKeysFor({
   IDENTITY_PROVIDER: "local",
   IDENTITY_LOCAL_SECRET: "a-development-secret-that-is-long-enough-32",
 });
-const CLIENT = { id: "client-1", phone: "+919876543210" };
+const CLIENT = { id: "client-1", phone: "+919876543210", email: "cara@example.com" };
 
 /** The one live code a client has, as `auth_tokens` keeps it: newest only, five tries, reserved first. */
 function tokensFake() {
@@ -62,13 +63,16 @@ function harness(
     echo?: boolean;
     nodeEnv?: string;
     limiter?: MemoryRateLimitStore;
+    /** The ways the code really takes to this account. */
+    ways?: CodeChannel[];
   } = {},
 ) {
   const tokens = tokensFake();
-  const queue = vi.fn(async (_message: QueueNotification) => ({
-    suppressed: false as const,
-    notificationId: "n1",
-  }));
+  const send = vi.fn(
+    async (_code: string, _to: CodeAddresses, _about: CodeSubject) =>
+      options.ways ?? (["sms", "email"] satisfies CodeChannel[]),
+  );
+  const waysNow = async (): Promise<CodeChannel[]> => ["sms", "email"];
   const logger = { info: vi.fn(), warn: vi.fn() };
   const env = {
     NODE_ENV: options.nodeEnv ?? "development",
@@ -78,11 +82,11 @@ function harness(
     KEYS,
     env,
     tokens as unknown as AuthTokenService,
-    { queue } as unknown as NotificationService,
+    { send, waysNow } as unknown as OneTimeCodeMessages,
     options.limiter ?? new MemoryRateLimitStore(),
     logger as unknown as AppLogger,
   );
-  return { codes, tokens, queue, logger };
+  return { codes, tokens, send, logger };
 }
 
 describe("ClientCodes (D-147)", () => {
@@ -90,17 +94,13 @@ describe("ClientCodes (D-147)", () => {
     vi.useRealTimers();
   });
 
-  it("sends a required SMS with the code, keeps only its HMAC, and keeps it off screen by default", async () => {
-    const { codes, tokens, queue } = harness();
+  it("sends one code to both addresses, keeps only its HMAC, and keeps it off screen by default", async () => {
+    const { codes, tokens, send } = harness();
     const sent = await codes.send(CLIENT);
-    expect(sent).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 30 });
-    const message = queue.mock.calls[0]?.[0];
-    expect(message).toMatchObject({
-      channel: "sms",
-      required: true,
-      templateKey: "auth.client_otp",
-    });
-    const code = message?.variables?.["code"] ?? "";
+    expect(sent).toEqual({ expiresInSeconds: 300, resendAfterSeconds: 30, by: ["sms", "email"] });
+    const [code = "", to, about] = send.mock.calls[0] ?? [];
+    expect(to).toMatchObject({ phone: CLIENT.phone, email: CLIENT.email });
+    expect(about).toEqual({ entityType: "user", id: CLIENT.id });
     expect(code).toMatch(/^\d{6}$/);
     const stored = tokens.issueOneTimeCode.mock.calls[0]?.[1];
     expect(stored).not.toContain(code);
@@ -112,11 +112,45 @@ describe("ClientCodes (D-147)", () => {
     expect(sent.screenCode).toMatch(/^\d{6}$/);
   });
 
+  it("shows it in production only to an account nothing can reach (D-442)", async () => {
+    const live = { echo: true, nodeEnv: "production" };
+    expect((await harness(live).codes.send(CLIENT)).screenCode).toBeUndefined();
+    const noEmail = { ...CLIENT, email: null };
+    const unreachable = await harness({ ...live, ways: [] }).codes.send(noEmail);
+    expect(unreachable.screenCode).toMatch(/^\d{6}$/);
+    // Nothing else of the answer tells the two apart.
+    expect(unreachable.by).toEqual(["sms", "email"]);
+    // One whose email AMPM stopped writing to, and one that is to prove an address, are never shown.
+    const stopped = await harness({ ...live, ways: [] }).codes.send(CLIENT);
+    expect(stopped.screenCode).toBeUndefined();
+    const proves = { phone: CLIENT.phone };
+    const demo = await harness({ ...live, ways: [] }).codes.send({ ...noEmail, proves });
+    expect(demo.screenCode).toBeUndefined();
+  });
+
+  it("holds a code that proves an address to that address (D-442)", async () => {
+    const { codes } = harness({ echo: true });
+    const byMobile = { ...CLIENT, email: null, proves: { phone: CLIENT.phone } };
+    const code = (await codes.send(byMobile)).screenCode ?? "";
+    const byEmail = { id: CLIENT.id, proves: { email: CLIENT.email } };
+    await expect(codes.verify(byEmail, code)).rejects.toThrow(SIGN_IN_ERRORS.invalidClientCode);
+    await codes.verify(byMobile, code);
+  });
+
+  it("holds an account to five codes an hour whichever address is typed, and says so to nobody (D-442)", async () => {
+    const { codes, logger } = harness();
+    for (let i = 0; i < 5; i += 1) expect(await codes.allowAccount(CLIENT.id)).toBe(true);
+    expect(await codes.allowAccount(CLIENT.id)).toBe(false);
+    expect(logger.warn).toHaveBeenCalledWith("auth.client_code_account_limit", {
+      userId: CLIENT.id,
+    });
+  });
+
   it("accepts the code once; a wrong one counts, and five wrong ones burn it", async () => {
     const first = harness({ echo: true });
     const code = (await first.codes.send(CLIENT)).screenCode ?? "";
-    await first.codes.verify(CLIENT.id, code);
-    await expect(first.codes.verify(CLIENT.id, code)).rejects.toThrow(
+    await first.codes.verify(CLIENT, code);
+    await expect(first.codes.verify(CLIENT, code)).rejects.toThrow(
       SIGN_IN_ERRORS.invalidClientCode,
     );
 
@@ -124,11 +158,11 @@ describe("ClientCodes (D-147)", () => {
     const live = (await second.codes.send(CLIENT)).screenCode ?? "";
     const wrong = live === "000000" ? "111111" : "000000";
     for (let i = 0; i < 5; i += 1) {
-      await expect(second.codes.verify(CLIENT.id, wrong)).rejects.toThrow(
+      await expect(second.codes.verify(CLIENT, wrong)).rejects.toThrow(
         SIGN_IN_ERRORS.invalidClientCode,
       );
     }
-    await expect(second.codes.verify(CLIENT.id, live)).rejects.toThrow(
+    await expect(second.codes.verify(CLIENT, live)).rejects.toThrow(
       SIGN_IN_ERRORS.invalidClientCode,
     );
     // Five tries were reserved; the burned code is no longer live, so the sixth reserves nothing.

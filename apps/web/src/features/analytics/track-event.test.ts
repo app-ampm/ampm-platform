@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ANALYTICS_EVENTS, enquiryEvent, trackEvent } from "./track-event";
+import { ANALYTICS_EVENTS, trackEvent } from "./track-event";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -19,10 +19,5 @@ describe("the site's events (D-243)", () => {
     expect(track).toHaveBeenCalledWith("demo_requested");
     expect(plausible).toHaveBeenCalledWith("demo_requested");
     expect(track.mock.calls[0]).toHaveLength(1);
-  });
-
-  it("counts a demo request apart from an enquiry", () => {
-    expect(enquiryEvent(true)).toBe("demo_requested");
-    expect(enquiryEvent(false)).toBe("enquiry_sent");
   });
 });

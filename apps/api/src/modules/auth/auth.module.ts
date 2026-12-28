@@ -10,10 +10,12 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { ActivationController } from "./activation.controller.js";
 import { ClientActivationService } from "./client-activation.service.js";
 import { ClientCodes } from "./client-codes.service.js";
+import { ClientLoginsRepository } from "./client-logins.repository.js";
 import { ClientSignInController } from "./client-sign-in.controller.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
 import { CodeAgain } from "./code-again.service.js";
 import { CredentialsRepository } from "./credentials.repository.js";
+import { DemoEntryService } from "./demo-entry.service.js";
 import { PasswordResetService } from "./password-reset.service.js";
 import { NewDeviceNotices } from "./new-device-notice.service.js";
 import { SignInGrants } from "./sign-in-grant.js";
@@ -25,10 +27,10 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
 
 /**
  * The auth flows the API owns (Module A): AMPM's own staff sign-in, activation and password reset
- * (D-142), client sign-in and activation by a mobile code (D-147), the link-on-activate the dev provider
+ * (D-142), client sign-in and activation by a one-time code (D-147), the way into a demo (D-442), the link-on-activate the dev provider
  * still uses (feature 5.2), and the dev-only local sign-in (feature TW-11 demo). IdentityModule provides the
  * identity adapter, the sign-in keys and AuthTokenService; PolicyModule the sessions and the rate-limit
- * store; NotificationModule the reset email and the code SMS; PrismaService and the ENV are global.
+ * store; NotificationModule the reset email and the codes' messages; PrismaService and the ENV are global.
  */
 @Module({
   imports: [IdentityModule, PolicyModule, ConfigModule, NotificationModule],
@@ -36,6 +38,8 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
   providers: [
     ActivationService,
     ClientCodes,
+    ClientLoginsRepository,
+    DemoEntryService,
     ClientSignInService,
     ClientActivationService,
     DevLoginService,

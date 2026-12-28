@@ -166,6 +166,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     eventTypes: [
       "crm.enquiry_received",
       "crm.access_help_received",
+      "crm.demo_opened",
       "crm.demo_requested",
       "crm.follow_up_due",
       "crm.demo_contact",

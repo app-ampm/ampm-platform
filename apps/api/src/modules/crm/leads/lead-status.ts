@@ -7,7 +7,10 @@ import type { LeadStatus } from "@ampm/core";
  * through close and the 8.2 convert action). Kept apart from the service so the convert flow can reuse it.
  */
 
-/** Past `new`, a lead must have an owner to receive follow-up reminders (field-matrix leads.owner_user_id). */
+/**
+ * Whoever moves a lead past `new` gives it an owner, who gets its follow-up reminders (field-matrix leads.owner_user_id).
+ * One whose demo opened by itself is past it with none until somebody takes it (D-442).
+ */
 export const OWNED_STATUSES: readonly LeadStatus[] = [
   "contacted",
   "introduction_shared",

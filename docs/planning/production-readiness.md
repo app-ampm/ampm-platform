@@ -47,7 +47,8 @@ Identity and access
     3. `SMS_PROVIDER` and the keys.
     4. A real SMS test.
     5. **`CLIENT_OTP_SCREEN_ECHO=false`, before any real client is converted or invited (D-148).**
-  - Demo prospects (`user_type demo`) still have no production sign-in.
+  - ~~Demo prospects (`user_type demo`) still have no production sign-in.~~ They sign in as clients do, and since D-442 the website opens their demo by itself.
+  - **Since D-442 (28 Dec 2026)** the code goes to the mobile and the email on file, by WhatsApp once Meta has approved `ampm_sign_in_code` ([WhatsApp templates](../engineering/whatsapp-templates.md#sign-in-codes-d-442)). A code that went out by any of them is no longer shown on screen in production. Steps 1 to 4 are now one way to reach an Indian mobile, not the only one; **step 5 stands as it is**, and so does the rule above it.
 - [x] ~~Invited staff cannot finish their first sign-in~~: solved by AMPM's own sign-in (D-142); the invitation link sets the password and the authenticator.
 - [x] ~~Retire Cognito: remove the Cognito adapters, the Amplify screens and the pre-token Lambda, and update `docs/decisions.json` (Q13/Q14 name Cognito) with the generators.~~ Done 21 Nov 2026 (D-153): the API's Cognito adapter and provisioner, the `COGNITO_*` settings, the Amplify sign-in and packages, and the pre-token Lambda source are gone; `IDENTITY_PROVIDER` is `ampm` (the default) or `local`, and a leftover `cognito` fails at boot. Q13/Q14 and the A-13, T-2 and T-6 notes record the change.
 - [x] ~~**Delete the retired AWS resources** (the developer, in the AWS console): the user pool `ap-south-1_wcaro5oAK` with its app client, the `ampm-cognito-pretoken` Lambda with its execution role and log group, and any IAM user made for Cognito provisioning. Then check that the bill shows no Cognito charge.~~ Done 23 Nov 2026 (D-168).

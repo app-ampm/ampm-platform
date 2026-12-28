@@ -133,6 +133,16 @@ export class NotificationService {
     return this.repository.suppressedAmong(addresses);
   }
 
+  /**
+   * Whether somebody was sent this on WhatsApp since `since` and it isn't known to have arrived.
+   *
+   * @example
+   * await notifications.hasMissedWhatsapp(userId, CODE_TEMPLATE, quarterOfAnHourAgo); // send the next one by SMS
+   */
+  hasMissedWhatsapp(recipientId: string, templateKey: string, since: Date): Promise<boolean> {
+    return this.repository.hasMissedWhatsapp(recipientId, templateKey, since);
+  }
+
   async listOwn(
     principal: Principal,
     scope: Scope,

@@ -37,7 +37,7 @@ function MobileForm() {
         placeholder="e.g. 98765 43210"
       />
       <Button fullWidth size="lg" onPress={noop}>
-        Text me a code
+        Send me a code
       </Button>
     </Stack>
   );
@@ -70,7 +70,7 @@ export const stories = defineStories({
           <SignInLayout
             audience="client"
             title="Welcome back"
-            subtitle="Type the mobile number AMPM has for you. We’ll text you a code."
+            subtitle="Type the mobile number AMPM has for you. We’ll send you a code."
             aside={
               <Link href="/gallery" variant="standalone">
                 Can’t sign in?

@@ -7,7 +7,7 @@ const schema = z.object({
   /**
    * Which identity provider the app signs in against, mirroring the API's `IDENTITY_PROVIDER`.
    * `local` (the default) keeps the dev-login path; `ampm` is AMPM's own sign-in (staff: password +
-   * authenticator, D-142; clients: a code sent to their mobile, D-147), the production build.
+   * authenticator, D-142; clients: a code sent to their mobile and email, D-147, D-442), the production build.
    */
   EXPO_PUBLIC_IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default("local"),
   /**

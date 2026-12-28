@@ -1,4 +1,4 @@
-import type { LeadEnquiryRequest } from "@ampm/core";
+import { formatPhone, type LeadEnquiryRequest } from "@ampm/core";
 
 /*
  * The contact page's request in plain terms: which form a link opens, and how AMPM will reach the
@@ -39,15 +39,6 @@ export interface Reach {
 }
 
 /**
- * "+919876543210" (the schema's form of a 10-digit Indian mobile) as W7 prints it, "+91 98765 43210";
- * any other number as it was sent.
- */
-export function displayPhone(phone: string): string {
-  const indian = /^\+91(\d{5})(\d{5})$/.exec(phone);
-  return indian ? `+91 ${indian[1]} ${indian[2]}` : phone;
-}
-
-/**
  * How AMPM will reach the visitor (W7): the way they chose when they gave its address, otherwise a
  * call on their mobile, otherwise their email. Null only for a request with neither, which the
  * schema refuses.
@@ -59,7 +50,7 @@ export function reachOf({ email, phone, contactPreference }: ReceivedRequest): R
   if (contactPreference === "email" && email) return { channel: "email", address: email };
   if (phone) {
     const channel = contactPreference === "whatsapp" ? "whatsapp" : "call";
-    return { channel, address: displayPhone(phone) };
+    return { channel, address: formatPhone(phone) };
   }
   return email ? { channel: "email", address: email } : null;
 }

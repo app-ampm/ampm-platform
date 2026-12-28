@@ -24,14 +24,15 @@ interface Action {
 export interface RequestReceivedProps {
   /** "We’ve got it, Ananya. Thank you." */
   readonly title: string;
-  /** "We have your demo request." */
+  /** "We have your enquiry." */
   readonly lead: string;
   /** The way AMPM will reach them and the address on it, from what they typed. */
   readonly reach: Reach | null;
   /** The words before the address on each channel ("Someone from AMPM will call you on"). */
   readonly reachVia: Readonly<Record<ReachChannel, string>>;
-  /** The end of the line ("to set it up."). */
+  /** The end of the line ("to fill in the rest."). */
   readonly purpose: string;
+  /** What happens next; none where the button is all there is to do. */
   readonly steps: readonly NextStep[];
   /** The gold way on ("Look at destinations"). */
   readonly action: Action;
@@ -115,7 +116,7 @@ export function RequestReceived({
           {title}
         </SectionHeading>
         <ReachLine {...line} />
-        <NextSteps steps={steps} />
+        {steps.length > 0 ? <NextSteps steps={steps} /> : null}
         <div className="flex flex-col gap-3 pt-1 md:flex-row">
           <ButtonLink href={action.href} size="xl">
             {action.label}

@@ -12,6 +12,8 @@ import { Prisma } from "../generated/prisma/client.js";
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** The window between a correct password and the authenticator code (D-142). */
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+/** From the code typed on the website to the demo opening in the portal (D-442). */
+const DEMO_ENTRY_TTL_MS = 10 * 60 * 1000;
 /** How long an emailed password-reset link works. */
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 /** Wrong codes a sign-in challenge takes before it is burned and the sign-in starts again. */
@@ -21,6 +23,7 @@ export const CHALLENGE_MAX_ATTEMPTS = 5;
 const SIGN_IN_TOKEN_TTL_MS = {
   sign_in_challenge: CHALLENGE_TTL_MS,
   password_reset: PASSWORD_RESET_TTL_MS,
+  demo_entry: DEMO_ENTRY_TTL_MS,
 } as const;
 export type SignInTokenPurpose = keyof typeof SIGN_IN_TOKEN_TTL_MS;
 
@@ -102,7 +105,7 @@ export class AuthTokenService {
     return issueInviteToken(client, userId);
   }
 
-  /** Mints a sign-in challenge or a password-reset token (D-142); the RAW token goes to the user. */
+  /** Mints a sign-in challenge, a password-reset token (D-142) or a way into a demo; the RAW token goes to the user. */
   async issueSignInToken(
     userId: string,
     purpose: SignInTokenPurpose,
@@ -111,7 +114,7 @@ export class AuthTokenService {
     return issueToken(client, userId, purpose, SIGN_IN_TOKEN_TTL_MS[purpose]);
   }
 
-  /** The unused, unexpired sign-in challenge or reset token matching this raw token, or null. */
+  /** The unused, unexpired token of this purpose matching this raw token, or null. */
   async findLiveSignInToken(raw: string, purpose: SignInTokenPurpose): Promise<LiveToken | null> {
     return this.prisma.authToken.findFirst({
       where: { purpose, tokenHash: hashToken(raw), usedAt: null, expiresAt: { gt: new Date() } },

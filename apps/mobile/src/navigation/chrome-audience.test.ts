@@ -24,7 +24,7 @@ describe("chromeAudience", () => {
   });
 
   it("draws nothing on sign-in, activation, the gallery or the entry redirect", () => {
-    for (const path of ["/sign-in", "/activate", "/gallery", "/"]) {
+    for (const path of ["/sign-in", "/activate", "/demo", "/gallery", "/"]) {
       expect(chromeAudience(path, "staff")).toBeNull();
       expect(chromeAudience(path, "client")).toBeNull();
     }

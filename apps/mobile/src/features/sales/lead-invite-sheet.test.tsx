@@ -30,7 +30,7 @@ const ADD_LINE = "The invitation goes by email, so add the couple’s first.";
 const inviteLine = (email: string): string =>
   `Creates the client account and invites ${email} to sign in.`;
 const CARRY_OVER_LINE =
-  "Turns the demo into the client account. They keep signing in with +919911023344 and keep the hotels they saved; no invitation is sent.";
+  "Turns the demo into the client account. They keep signing in with +91 99110 23344 and keep the hotels they saved; no invitation is sent.";
 
 /** Someone whose custom role (D-164) opens accounts but does not edit leads. */
 const INVITES_ONLY: MeResponse = {

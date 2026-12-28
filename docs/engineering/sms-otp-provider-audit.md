@@ -262,7 +262,7 @@ Client sign-in by mobile code is built into AMPM's own sign-in (D-142), so the C
   - **2Factor:** R1 `TRANS_SMS`, with the rendered text, the header and the DLT IDs, the key in the body.
   - **MSG91:** the Flow API, with its template ID and `##code##`, the key in a header, only `type: "success"` accepted, the server IP whitelisted.
   - Offline contract tests pin both request shapes.
-- **Configuration:** `SMS_PROVIDER` (`console` | `2factor` | `msg91`), `SMS_API_KEY`, `SMS_SENDER_ID`, `SMS_OTP_TEMPLATE`, `SMS_DLT_ENTITY_ID`. Production refuses `console` unless `CLIENT_OTP_SCREEN_ECHO=true`, the temporary mode that shows the code on screen.
+- **Configuration:** `SMS_PROVIDER` (`console` | `2factor` | `msg91`), `SMS_API_KEY`, `SMS_SENDER_ID`, `SMS_OTP_TEMPLATE`, `SMS_DLT_ENTITY_ID`. Since D-442 the same code also goes by email, and by WhatsApp once that is switched on, so production starts with `console` too; `CLIENT_OTP_SCREEN_ECHO=true` shows only a code that nothing could carry.
 
 The remaining steps are DLT registration, the provider account, the keys and a real-SMS test, then switching the on-screen code off. They are in `deploy/app-ampmverse/production-setup.md`, "Wiring SMS".
 

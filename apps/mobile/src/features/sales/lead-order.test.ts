@@ -18,6 +18,7 @@ const joined = lead("joined", { ...OWNER, status: "converted" });
 const stuck = lead("stuck", { ...OWNER, status: "demo_offered" });
 const unowned = lead("unowned", { createdAt: at(20) });
 const unownedLonger = lead("unowned longer", { createdAt: at(18) });
+const inDemo = lead("in the demo", { status: "demo_accessed", createdAt: at(19) });
 const dueToday = lead("due today", { ...OWNER, status: "follow_up", nextFollowUpAt: at(21) });
 const overdue = lead("overdue", { ...OWNER, status: "contacted", nextFollowUpAt: at(17) });
 
@@ -26,11 +27,23 @@ const names = (leads: readonly { readonly name: string }[]): string[] =>
 
 describe("the order of need", () => {
   it("has the calls due first, then those with no owner, then those with no next step", () => {
-    const all = [calm, left, stuck, unowned, joined, dueToday, unownedLonger, calmer, overdue];
+    const all = [
+      calm,
+      left,
+      stuck,
+      unowned,
+      inDemo,
+      joined,
+      dueToday,
+      unownedLonger,
+      calmer,
+      overdue,
+    ];
     expect(names(inOrderOfNeed(all, NOW))).toEqual([
       "overdue",
       "due today",
       "unowned longer",
+      "in the demo",
       "unowned",
       "stuck",
       "calm",

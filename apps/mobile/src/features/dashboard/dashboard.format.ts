@@ -93,7 +93,7 @@ function leadsCard(leads: NonNullable<StaffDashboard["leads"]>): DashboardCard {
         ? "None came in this week"
         : `${capitalised(countWord(leads.newThisWeek))} came in this week`,
     action: "Read them",
-    href: "/leads?status=new",
+    href: "/leads",
     scene: "haveli",
   };
 }

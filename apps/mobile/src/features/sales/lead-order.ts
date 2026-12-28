@@ -1,4 +1,4 @@
-import type { LeadStatus, LeadView } from "@ampm/core";
+import { isUnpickedLead, type LeadStatus, type LeadView } from "@ampm/core";
 
 import { isCallDue } from "./lead-signals";
 import { isOpenLead, isShownLead, leadPlan } from "./sales.format";
@@ -16,7 +16,8 @@ const RANK: Record<Need, number> = { call: 0, owner: 1, next_step: 2, nothing: 3
 function needOf(lead: LeadView, now: number): Need {
   if (!isOpenLead(lead.status)) return "ended";
   if (isCallDue(lead, now)) return "call";
-  if (lead.status === "new") return lead.ownerUserId === null ? "owner" : "nothing";
+  if (isUnpickedLead(lead)) return "owner";
+  if (lead.status === "new") return "nothing";
   return lead.nextFollowUpAt === null ? "next_step" : "nothing";
 }
 

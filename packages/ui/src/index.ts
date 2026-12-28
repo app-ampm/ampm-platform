@@ -62,6 +62,7 @@ export * from "./components/choice-tiles";
 
 // Forms.
 export * from "./components/input";
+export * from "./components/phone-input";
 export * from "./components/otp-input";
 export * from "./components/toggle";
 export * from "./components/checkbox";

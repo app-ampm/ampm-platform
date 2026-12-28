@@ -26,6 +26,13 @@ export type LeadStatus = z.infer<typeof leadStatus>;
 export const contactPreference = z.enum(["phone", "whatsapp", "email"]);
 export type ContactPreference = z.infer<typeof contactPreference>;
 
+/**
+ * Where the code went that a lead typed back (D-442). One code goes to every address they gave, so with both given it
+ * proves one of the two and never says which: `either`.
+ */
+export const contactProof = z.enum(["mobile", "email", "either"]);
+export type ContactProof = z.infer<typeof contactProof>;
+
 export const leadActivityType = z.enum([
   "call",
   "email",
@@ -40,9 +47,10 @@ export const leadActivityType = z.enum([
 export type LeadActivityType = z.infer<typeof leadActivityType>;
 
 /**
- * A phone number normalised to E.164 with an Indian (+91) default (AC-01.3): a bare ten-digit number,
- * a leading zero, or a `91`/`+91` prefix all resolve to `+91XXXXXXXXXX`; anything else must already be
- * a valid E.164 string. Pure, so it runs on the public form and in the API alike.
+ * A phone number of any country, normalised to E.164 with an Indian (+91) default (AC-01.3): a bare ten-digit
+ * number, a leading zero, or a `91`/`+91` prefix all resolve to `+91XXXXXXXXXX`; anything else must already be
+ * a valid E.164 string, which `phoneOf` makes of a number typed beside a chosen country. Pure, so it runs on the
+ * public form and in the API alike.
  */
 export const indianPhone = z
   .string()
@@ -56,7 +64,7 @@ export const indianPhone = z
     if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
     return compact;
   })
-  .refine((value) => /^\+[1-9]\d{7,14}$/.test(value), {
+  .refine((value) => /^\+(91\d{10}|(?!91)[1-9]\d{7,14})$/.test(value), {
     message: "Enter a valid phone number",
   });
 
@@ -66,7 +74,8 @@ const TOO_LONG = "This is too long; keep it under 250 characters";
 const personName = (missing: string) => z.string().trim().min(1, missing).max(255, TOO_LONG);
 const ownName = personName("Enter your name");
 const enquiryName = personName("Enter the name");
-const email = z
+/** An email address as the public forms and the sign-in take it: trimmed and lower-case, as it is stored. */
+export const emailAddress = z
   .string()
   .trim()
   .toLowerCase()
@@ -83,7 +92,7 @@ const guestEstimate = z
 
 /** The shared enquiry fields PUB-06 and a manual lead both carry (everything but who owns/sources it). */
 const enquiryFields = {
-  email: email.optional(),
+  email: emailAddress.optional(),
   phone: indianPhone.optional(),
   contactPreference: contactPreference.optional(),
   tentativeDateFrom: z.iso.date().optional(),
@@ -141,7 +150,7 @@ export const ACCESS_HELP_SOURCE_KEY = "access_help";
 export const accessHelpRequest = z
   .object({
     name: ownName,
-    email,
+    email: emailAddress,
     message: z
       .string()
       .trim()
@@ -175,7 +184,7 @@ export type LeadCreateRequest = z.infer<typeof leadCreateRequest>;
 export const leadUpdateRequest = z
   .object({
     name: enquiryName.optional(),
-    email: email.nullish(),
+    email: emailAddress.nullish(),
     phone: indianPhone.nullish(),
     contactPreference: contactPreference.nullish(),
     tentativeDateFrom: z.iso.date().nullish(),
@@ -280,6 +289,9 @@ export const leadView = z.object({
   consentAt: isoDateTime.nullable(),
   consentNoticeVersion: z.string().nullable(),
   requestedDemo: z.boolean(),
+  /** When a code sent to them came back right, and where it had been sent; null until then (D-442). */
+  contactConfirmedAt: isoDateTime.nullable().default(null),
+  contactConfirmedBy: contactProof.nullable().default(null),
   ownerUserId: uuid.nullable(),
   ownerName: z.string().nullable(),
   convertedAccountId: uuid.nullable(),

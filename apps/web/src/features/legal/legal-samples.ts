@@ -45,7 +45,7 @@ const TERMS = `
 AMPM helps you find and book hotels for a wedding. These terms apply when you use this website, the demo or a client account.
 
 ## Your account
-- Sign in with your own mobile number, and do not share your sign-in codes.
+- Sign in with your own mobile number or email, and do not share your sign-in codes.
 - Give us correct details, and tell us when they change.
 - Tell us at once if you think someone else has used your account.
 

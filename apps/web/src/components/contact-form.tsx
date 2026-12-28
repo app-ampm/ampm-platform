@@ -5,7 +5,10 @@ import { ApiProvider, useSubmitEnquiry } from "@ampm/api-client";
 import { useFocusFirstError } from "@ampm/web-forms";
 
 import { env } from "@/env";
-import { enquiryEvent, trackEvent } from "@/features/analytics/track-event";
+import { ANALYTICS_EVENTS, trackEvent } from "@/features/analytics/track-event";
+import { DemoCodeStep } from "@/features/demo-request/demo-code-step";
+import { DemoOutcome } from "@/features/demo-request/demo-outcome";
+import { useDemoRequest } from "@/features/demo-request/use-demo-request";
 
 import { BotCheckField } from "./bot-check/bot-check-field";
 import { useBotCheck } from "./bot-check/use-bot-check";
@@ -21,22 +24,25 @@ import { ENQUIRY_COPY } from "./contact/enquiry-copy";
 import { PrivacyLine } from "./contact/privacy-line";
 import {
   ConsentFields,
+  DEMO_ACTIONS,
   EMPTY,
   FormActions,
   IdentityFields,
   ReplyFields,
   ThankYou,
   WeddingFields,
+  withText,
   type FieldGroupProps,
   type FormFields,
 } from "./enquiry-fields";
 import { sendFailureOf, submitStep } from "./enquiry-payload";
 
 /*
- * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1). No account is created
- * here (WHY §4); the form posts through the typed client to the public /crm/enquiries endpoint, which
- * checks the Cloudflare Turnstile token, captures consent, flags a duplicate for Sales and notifies
- * them. Validation reuses the one Zod schema from @ampm/core (contract-first).
+ * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1). An enquiry goes to
+ * /crm/enquiries, which checks the Cloudflare Turnstile token, captures consent, flags a duplicate for Sales
+ * and notifies them. With the demo ticked it goes to /crm/demo-requests instead, which sends a code to the
+ * mobile and the email; the code opens the demo at once, with nobody at AMPM in between (D-442). A client's
+ * own account is still AMPM's to open. Validation reuses the one Zod schema from @ampm/core (contract-first).
  */
 
 export interface ContactFormProps {
@@ -72,7 +78,8 @@ interface Received {
 /**
  * The form's state. A demo link followed while the page is open (the bar's "Request a demo" on
  * /contact) ticks the demo request and brings the form back, keeping what was typed:
- * React's pattern for state that follows a prop.
+ * React's pattern for state that follows a prop. A code already sent keeps its place: the bar's button must
+ * not take away the field it is to be typed in.
  */
 function useEnquiryState(initialRequestedDemo: boolean, initialDestination: string) {
   const [fields, setFields] = useState<FormFields>({
@@ -102,10 +109,11 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
   );
   const formRef = useFocusFirstError(errors);
   const submit = useSubmitEnquiry();
+  const demo = useDemoRequest();
   const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, { theme: "light" });
 
   const onText: FieldGroupProps["onText"] = (key) => (event) =>
-    setFields((prev) => ({ ...prev, [key]: event.target.value }));
+    setFields((prev) => withText(prev, key, event.target.value));
   const onCheck: FieldGroupProps["onCheck"] = (key) => (event) =>
     setFields((prev) => ({ ...prev, [key]: event.target.checked }));
 
@@ -118,21 +126,41 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
     // A token is good for one request: spend it now, so the widget is already checking again (and
     // Send waits for the new token) if this send fails.
     botCheck.reset();
+    if (request.requestedDemo) {
+      demo.ask(request, (field, message) => setErrors({ [field]: message }));
+      return;
+    }
     submit.mutate(request, {
       onSuccess: (result) => {
         setReceived({ firstName: result.firstName, request });
-        trackEvent(enquiryEvent(request.requestedDemo === true));
+        trackEvent(ANALYTICS_EVENTS.enquirySent);
       },
     });
   }
 
   const groupProps: FieldGroupProps = { fields, errors, onText, onCheck };
-  return { formRef, groupProps, onSubmit, submit, received, botCheck };
+  return { formRef, groupProps, onSubmit, submit, demo, received, botCheck };
+}
+
+type EnquiryFormState = ReturnType<typeof useEnquiryForm>;
+
+/** What takes the form's place: the code a demo waits for, what it led to, or the enquiry's thanks. */
+function AfterSend({
+  form: { demo, received },
+  art,
+}: {
+  readonly form: EnquiryFormState;
+  readonly art: ReactNode;
+}) {
+  if (demo.state.step === "code") return <DemoCodeStep state={demo.state} demo={demo} />;
+  if (demo.state.step === "done") return <DemoOutcome state={demo.state} art={art} />;
+  if (!received) return null;
+  return <ThankYou firstName={received.firstName} request={received.request} art={art} />;
 }
 
 /**
  * The page body (Web-Contact): the intro beside the paper form from 1024 and above it below that; once
- * AMPM has the request, the confirmation (Web-Thanks) takes the page's place.
+ * it was sent, the demo's code or the confirmation (Web-Thanks) takes the page's place.
  */
 function EnquiryForm({
   intro,
@@ -144,14 +172,10 @@ function EnquiryForm({
 }: ContactFormProps) {
   const form = useEnquiryForm(initialRequestedDemo, initialDestination);
   const chatId = isChatAnchor ? CHAT_ANCHOR_ID : undefined;
-  if (form.received)
+  if (form.received || form.demo.state.step !== "form")
     return (
       <div id={chatId}>
-        <ThankYou
-          firstName={form.received.firstName}
-          request={form.received.request}
-          art={receivedArt}
-        />
+        <AfterSend form={form} art={receivedArt} />
       </div>
     );
   return (
@@ -163,16 +187,28 @@ function EnquiryForm({
 }
 
 interface EnquiryCardProps extends Pick<ContactFormProps, "destinations"> {
-  readonly form: ReturnType<typeof useEnquiryForm>;
+  readonly form: EnquiryFormState;
   readonly chatId: string | undefined;
 }
 
+/** Send, in the words of what it does: an enquiry goes to AMPM, a demo waits for a code. */
+function SendActions({ form }: { readonly form: EnquiryFormState }) {
+  const { submit, demo, botCheck } = form;
+  const isDemo = form.groupProps.fields.requestedDemo;
+  return (
+    <FormActions
+      isPending={submit.isPending || demo.isAsking}
+      canSend={botCheck.token !== null}
+      failure={isDemo ? undefined : sendFailureOf(submit.error)}
+      refusal={isDemo ? demo.formRefusal : undefined}
+      copy={isDemo ? DEMO_ACTIONS : undefined}
+    />
+  );
+}
+
 /** The paper card: the fields, the demo and the news, and the bot check above Send. */
-function EnquiryCard({
-  form: { formRef, groupProps, onSubmit, submit, botCheck },
-  destinations,
-  chatId,
-}: EnquiryCardProps) {
+function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
+  const { formRef, groupProps, onSubmit, botCheck } = form;
   return (
     <form
       ref={formRef}
@@ -195,11 +231,7 @@ function EnquiryCard({
         containerRef={botCheck.ref}
         onRetry={botCheck.reset}
       />
-      <FormActions
-        isPending={submit.isPending}
-        canSend={botCheck.token !== null}
-        failure={sendFailureOf(submit.error)}
-      />
+      <SendActions form={form} />
       <PrivacyLine
         text={ENQUIRY_COPY.privacy}
         linkLabel={ENQUIRY_COPY.privacyLink}

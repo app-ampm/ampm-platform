@@ -43,6 +43,8 @@ export interface InputProps extends Omit<TextInputProps, "editable" | "className
   readonly leadingIcon?: IconName | undefined;
   /** Fixed text before the value, such as "+91", muted with a divider after it. */
   readonly prefix?: string | undefined;
+  /** What stands at the field's start inside its frame, past an icon or a prefix: a phone number's country. */
+  readonly leading?: ReactNode | undefined;
   /** What stands at the field's end inside its frame: the way to a calendar. */
   readonly trailing?: ReactNode | undefined;
   readonly ref?: Ref<ComponentRef<typeof TextInput>> | undefined;
@@ -75,6 +77,7 @@ interface TextFieldProps extends Omit<
   | "look"
   | "leadingIcon"
   | "prefix"
+  | "leading"
   | "trailing"
 > {
   readonly look: FieldLook;
@@ -137,6 +140,7 @@ interface ControlProps extends TextFieldProps {
   readonly size: InputSize;
   readonly leadingIcon: IconName | undefined;
   readonly prefix: string | undefined;
+  readonly leading?: ReactNode;
   readonly trailing?: ReactNode;
 }
 
@@ -212,6 +216,7 @@ function FieldControl({
   look,
   leadingIcon,
   prefix,
+  leading,
   trailing,
   onFocus,
   onBlur,
@@ -236,6 +241,7 @@ function FieldControl({
     >
       <LeadingIcon {...{ name: leadingIcon, look, isMultiline, disabled: input.disabled }} />
       {prefix ? <FieldPrefix text={prefix} disabled={input.disabled} /> : null}
+      {leading}
       <FieldWords look={look} label={input.label}>
         <FieldTextInput
           {...input}
@@ -277,6 +283,7 @@ export function Input({
   leadingIcon,
   look = leadingIcon === "search" ? "search" : "field",
   prefix,
+  leading,
   trailing,
   className,
   ...control
@@ -311,6 +318,7 @@ export function Input({
         look={look}
         leadingIcon={leadingIcon}
         prefix={prefix}
+        leading={leading}
         trailing={trailing}
       />
       <FieldMessage id={messageId} text={message} isError={hasError} isHidden={isHidden} />

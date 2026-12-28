@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { CONFIG_REGISTRY } from "../schemas/config.js";
-import type { NotificationTemplate } from "../schemas/notification-templates.js";
+import {
+  CODE_TEMPLATE,
+  DEFAULT_NOTIFICATION_TEMPLATES,
+  type NotificationTemplate,
+} from "../schemas/notification-templates.js";
 import { renderString, renderTemplate } from "./render.js";
 
 describe("renderString", () => {
@@ -92,6 +96,23 @@ describe("renderTemplate", () => {
       title: "Hi Pat",
       body: "see u",
     });
+  });
+
+  it("puts a code in a WhatsApp message and on its button, and says when it is missing", () => {
+    const code = DEFAULT_NOTIFICATION_TEMPLATES[CODE_TEMPLATE];
+    if (!code) throw new Error("missing the code's template");
+    expect(renderTemplate(code, "whatsapp", { code: "012345" })).toEqual({
+      content: {
+        kind: "whatsapp",
+        providerTemplateId: "ampm_sign_in_code",
+        params: ["012345"],
+        copyCode: "012345",
+      },
+      missing: [],
+    });
+    expect(renderTemplate(code, "whatsapp", {}).missing).toEqual(["code"]);
+    const email = renderTemplate(code, "email", { code: "012345" }).content;
+    expect(email).toMatchObject({ kind: "email", subject: "012345 is your AMPM code" });
   });
 
   it("returns null content when the template has no block for the channel", () => {

@@ -22,6 +22,7 @@ import { NotificationPreferencesService } from "./notification-preferences.servi
 import { KeptWords } from "./kept-words.js";
 import { NoticeSender } from "./notice-sender.js";
 import { NotificationFollowers } from "./notification-followers.js";
+import { OneTimeCodeMessages } from "./one-time-code-messages.js";
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
 import { NotificationSender } from "./notification-sender.service.js";
@@ -138,7 +139,7 @@ export function buildAdapters(
  * console stub until its provider is configured). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
- * (NoticeSender, D-265); a module that keeps its own record of whom it wrote to follows its messages
+ * (NoticeSender, D-265), and the one way a one-time code goes out (OneTimeCodeMessages, D-442); a module that keeps its own record of whom it wrote to follows its messages
  * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394), and of an enquiry by SentMessages (D-395). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
  * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213), and Meta what became
@@ -179,6 +180,7 @@ export function buildAdapters(
     KeptWords,
     NotificationSender,
     NotificationService,
+    OneTimeCodeMessages,
     NoticeSender,
     OwnNotificationsRepository,
     NotificationPreferencesRepository,
@@ -193,6 +195,7 @@ export function buildAdapters(
   ],
   exports: [
     NotificationService,
+    OneTimeCodeMessages,
     NotificationFollowers,
     NoticeSender,
     StaffAlertRecipients,

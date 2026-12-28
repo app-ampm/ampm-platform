@@ -5,11 +5,12 @@
  * state in `useState`, check it with pure `*.form` helpers and the Zod schemas from `@ampm/core`, and
  * pass each field its value, its change handler and its error. Every word is a prop.
  *
- *   import { CheckboxField, CodeField, MobileField, SelectField, TextField } from "@ampm/web-forms";
+ *   import { CheckboxField, CodeField, MobileField, PhoneField, SelectField, TextField } from "@ampm/web-forms";
  *
  *   <TextField id="fullName" label="Your name" value={fields.fullName} onChange={…} required
  *     autoComplete="name" error={errors.fullName} />
  *   <MobileField id="mobile" label="Mobile number" value={fields.mobile} onChange={…} required />
+ *   <PhoneField id="phone" label="Mobile number" value={phone} country={country} countries={DIAL_CODES} … />
  *   <CodeField id="code" label="Your 6-digit code" value={code} onChange={setCode} />
  *
  * The hotel information form adds (D-190 §5): a number with its unit (NumberUnitField), a choice that can
@@ -48,6 +49,8 @@ export type { MobileFieldProps } from "./mobile-field";
 export { NumberUnitField, unitSelectId } from "./number-unit-field";
 export type { NumberUnitFieldProps } from "./number-unit-field";
 export { hiddenNativeInputStyles, peerFocusRingStyles } from "./peer-focus.styles";
+export { PhoneField, phoneCountryId } from "./phone-field";
+export type { PhoneCountry, PhoneFieldProps } from "./phone-field";
 export { ReadOnlyFields, useIsReadOnly } from "./read-only";
 export { RepeatableFieldsets, focusTargetAfter, rowFieldsetId } from "./repeatable-fieldsets";
 export type { FocusTarget, RepeatableFieldsetsProps, RepeatableRow } from "./repeatable-fieldsets";

@@ -100,6 +100,12 @@ export abstract class NotificationRepository {
     since: Date,
   ): Promise<ReadonlySet<string>>;
   /** Which of these users' latest email of this template could not be delivered (D-277). */
+  /** Whether a WhatsApp message of this template went to them since `since` and was never reported as arrived. */
+  abstract hasMissedWhatsapp(
+    recipientId: string,
+    templateKey: string,
+    since: Date,
+  ): Promise<boolean>;
   abstract undeliveredEmails(
     userIds: readonly string[],
     templateKey: string,
@@ -240,6 +246,16 @@ export class PrismaNotificationRepository extends NotificationRepository {
       distinct: ["recipientId"],
     });
     return new Set(rows.map((row) => row.recipientId));
+  }
+
+  async hasMissedWhatsapp(recipientId: string, templateKey: string, since: Date): Promise<boolean> {
+    const missed = await this.prisma.notification.count({
+      where: {
+        ...{ recipientId, templateKey, channel: "whatsapp", createdAt: { gte: since } },
+        status: { in: ["sent", "failed"] },
+      },
+    });
+    return missed > 0;
   }
 
   async undeliveredEmails(

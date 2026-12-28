@@ -35,6 +35,7 @@ import { stories as moneyText } from "../components/money-text/money-text.storie
 import { stories as navRail } from "../components/nav-rail/nav-rail.stories";
 import { stories as offlineBanner } from "../components/offline-banner/offline-banner.stories";
 import { stories as otpInput } from "../components/otp-input/otp-input.stories";
+import { stories as phoneInput } from "../components/phone-input/phone-input.stories";
 import { stories as pageMenu } from "../components/page-menu/page-menu.stories";
 import { stories as photoPlaceholder } from "../components/photo-placeholder/photo-placeholder.stories";
 import { stories as progressBar } from "../components/progress-bar/progress-bar.stories";
@@ -80,6 +81,7 @@ export const allStories: readonly StoryModule[] = [
   choiceTiles,
   input,
   otpInput,
+  phoneInput,
   toggle,
   checkbox,
   select,

@@ -23,7 +23,7 @@ export const SITE_COPY = {
   messageOnWhatsApp: "Message us on WhatsApp",
   closingTitle: "Tell us about your wedding",
   closingBody:
-    "Rough dates and a destination are enough to start. We’ll call you, and set up a demo if you’d like one.",
+    "Rough dates and a destination are enough to start. We’ll call you, or you can open the demo yourself right now.",
   privacy: "Privacy notice",
   privacyTitle: "Privacy notice · AMPM",
   privacyDescription: "What personal details AMPM holds, why, and your choices.",

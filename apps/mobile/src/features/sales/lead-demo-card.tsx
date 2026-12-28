@@ -1,8 +1,14 @@
 import { useLeadDemo, useStaffAccess } from "@ampm/api-client";
-import { formatDay, type LeadDemoView, type LeadStatus, type LeadView } from "@ampm/core";
+import {
+  formatDay,
+  formatPhone,
+  type LeadDemoView,
+  type LeadStatus,
+  type LeadView,
+} from "@ampm/core";
 import { StatusChip, Text, type StatusTone } from "@ampm/ui";
 
-import { FactRows } from "@/components/fact-rows";
+import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
 import { LeadDemoGrant, LeadDemoRevoke } from "./lead-demo-actions";
@@ -40,44 +46,50 @@ function DemoAction({ lead, demo }: { lead: LeadView; demo: LeadDemoView | null 
     return access.can(DEMO_REVOKE) ? <LeadDemoRevoke leadId={lead.id} demo={demo} /> : null;
   }
   if (!access.can(DEMO_GRANT)) return null;
-  return (
-    <LeadDemoGrant
-      leadId={lead.id}
-      initialPhone={demo?.phone ?? lead.phone ?? ""}
-      hasEmail={lead.email !== null}
-      isRegrant={demo !== null}
-    />
-  );
+  return <LeadDemoGrant lead={lead} demo={demo} />;
+}
+
+/** The demo's facts: what they sign in with, who opened it and when they were last in it. */
+function demoFacts(demo: LeadDemoView): readonly FactRow[] {
+  const lastSignIn = demo.lastSignInAt ? formatDay(demo.lastSignInAt) : "Not yet";
+  return [
+    { key: "demo-mobile", label: "Mobile", value: demo.phone && formatPhone(demo.phone) },
+    { key: "demo-email", label: "Email", value: demo.email },
+    {
+      key: "demo-by",
+      label: "Opened by",
+      value: demo.isSelfOpened ? "Themselves, on the website" : "AMPM",
+    },
+    { key: "demo-last", label: "Last sign-in", value: lastSignIn },
+  ];
+}
+
+/** Why there is no demo: asked for on the website it opens by itself, once they type the code (D-442). */
+function noDemoWords(lead: LeadView): string {
+  if (!lead.requestedDemo) return "They haven’t asked for a demo.";
+  if (!isOpenLead(lead.status)) return "They asked for a demo.";
+  if (lead.contactConfirmedAt) {
+    return "They typed our code, but the demo couldn’t open by itself. “What’s happened” says why.";
+  }
+  return "They asked for a demo. It opens by itself when they type the code we sent; they haven’t yet.";
 }
 
 /**
- * The lead's demo (Admin-Lead, TW-11, Flow 1, D-205): whether it is open, the mobile that signs in to it
- * and when it last did, or whether they asked for one; and for Sales the button that opens or closes it.
+ * The lead's demo (Admin-Lead, TW-11, Flow 1, D-205, D-442): whether it is open, who opened it, what signs in to it and
+ * when it last did, or why there is none; and for Sales the button that closes it, or opens one by hand.
  *
  *   <LeadDemoCard lead={lead} />
  */
 export function LeadDemoCard({ lead }: { readonly lead: LeadView }) {
   const demo = useLeadDemo(lead.id).data?.demo ?? null;
   const stage = stageOf(lead, demo);
-  const lastSignIn = demo?.lastSignInAt ? formatDay(demo.lastSignInAt) : "Not yet";
   return (
     <Panel
       title="Their demo"
       trailing={stage ? <StatusChip label={stage.label} tone={stage.tone} size="sm" /> : undefined}
       testID="lead-demo"
     >
-      {demo ? (
-        <FactRows
-          items={[
-            { key: "demo-mobile", label: "Mobile", value: demo.phone },
-            { key: "demo-last", label: "Last sign-in", value: lastSignIn },
-          ]}
-        />
-      ) : (
-        <Text tone="muted">
-          {lead.requestedDemo ? "They asked for a demo." : "They haven’t asked for a demo."}
-        </Text>
-      )}
+      {demo ? <FactRows items={demoFacts(demo)} /> : <Text tone="muted">{noDemoWords(lead)}</Text>}
       <DemoAction lead={lead} demo={demo} />
     </Panel>
   );
