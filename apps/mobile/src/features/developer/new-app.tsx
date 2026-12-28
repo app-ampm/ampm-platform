@@ -1,6 +1,7 @@
 import type { AppPlatform } from "@ampm/core";
 import { Button, ConfirmSheet } from "@ampm/ui";
 
+import { CodeAgainField } from "./code-field";
 import { PLATFORM_WORDS } from "./updates.words";
 import { useStartJob } from "./use-start-job";
 
@@ -13,11 +14,12 @@ const WHERE_IT_GOES: Readonly<Record<AppPlatform, string>> = {
 export interface NewAppProps {
   readonly platform: AppPlatform;
   readonly isDisabled: boolean;
+  readonly asksForCode: boolean;
 }
 
 /** Has Expo make a new app, for when an update isn't enough. It counts towards Expo's monthly allowance, so it asks. */
-export function NewApp({ platform, isDisabled }: NewAppProps) {
-  const job = useStartJob();
+export function NewApp({ platform, isDisabled, asksForCode }: NewAppProps) {
+  const job = useStartJob(asksForCode);
   const name = `new ${PLATFORM_WORDS[platform]} app`;
   return (
     <>
@@ -39,7 +41,9 @@ export function NewApp({ platform, isDisabled }: NewAppProps) {
         loading={job.isStarting}
         onConfirm={() => job.start({ kind: "app_build", platform })}
         testID={`developer-build-${platform}-sheet`}
-      />
+      >
+        <CodeAgainField again={job.again} />
+      </ConfirmSheet>
     </>
   );
 }

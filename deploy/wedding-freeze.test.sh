@@ -92,6 +92,14 @@ want "which keeps the portal it replaces" "deploy-web.sh keeps no portal to go b
 want "and says when the new one is whole" "deploy-web.sh never says that its update is whole" \
   test "$(line deploy-web.sh 'keep_portal after')" -gt "$(line deploy-web.sh '^rsync -az')"
 
+# macOS has no flock(1): the box does, and a test says here whether the lock is free.
+# shellcheck disable=SC2016  # the stand-in's own words, not this shell's
+printf '#!/usr/bin/env bash\nexit "${STUB_BUSY:-0}"\n' >"$work/bin/flock"
+chmod +x "$work/bin/flock"
+# shellcheck disable=SC2016
+want "an update holds the lock before it builds" "redeploy-prod.sh takes no lock before it builds" \
+  test "$(line redeploy-prod.sh '^flock -n 8 ||')" -lt "$(line redeploy-prod.sh '^"${COMPOSE\[@\]}" .*build')"
+
 # The copy is of the last portal that was whole, however often an update is tried.
 pages="$work/pages" kept="$work/kept"
 mkdir -p "$pages"
@@ -150,6 +158,8 @@ back "a version that does not become healthy is replaced by what ran" 1 "went ba
 want "which was started again" "what ran before was not started again" test "$(wc -l <"$STARTED")" -eq 2
 want "and never got into the history" "the history has a version that did not start" test "$(wc -l <"$state/releases")" -eq 1
 back "a version this server does not hold starts nothing" 1 "holds no ampm-prod-app:cccccccccccc" bbbbbbbbbbbb cccccccccccc
+back "nor does going back while an update is at work" 1 "is at work" bbbbbbbbbbbb aaaaaaaaaaaa STUB_BUSY=1
+want "which starts nothing" "it started something beside an update" test ! -s "$STARTED"
 back "nor does the one that runs" 1 "is what runs already" bbbbbbbbbbbb bbbbbbbbbbbb
 
 mkdir -p "$work/vhost/httpdocs/_expo"

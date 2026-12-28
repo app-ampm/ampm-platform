@@ -103,8 +103,8 @@ describe("Guests checked in at a function (e2e)", () => {
     const history = await auditsOf(day.suite, at.functionId);
     expect(history.map(({ afterJson }) => afterJson).filter((after) => after !== null)).toEqual(
       expect.arrayContaining([
-        { isIn: true, guestIds: [meera] },
-        { isIn: false, guestIds: [rohan, meera] },
+        { isIn: true, guestIds: [meera], happenedAt: expect.any(String) },
+        { isIn: false, guestIds: [rohan, meera], happenedAt: expect.any(String) },
       ]),
     );
   });

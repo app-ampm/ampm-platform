@@ -236,8 +236,9 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "system",
     audiences: ["staff"],
     label: "System alerts",
-    description: "Disk space and SMS limits on AMPM's server.",
-    eventTypes: ["system.disk_space", "system.hotel_form_sms_cap"],
+    description:
+      "Disk space and SMS limits on AMPM's server, and each change to the keys of a provider.",
+    eventTypes: ["system.disk_space", "system.hotel_form_sms_cap", "system.keys_changed"],
     channels: STAFF_CHANNELS,
     mandatory: true,
   },

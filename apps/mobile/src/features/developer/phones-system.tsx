@@ -46,6 +46,7 @@ function Actions({ phones: { apps }, board }: AppsProps) {
   const made = apps.filter(({ build }) => build !== null);
   const refusal = updateRefusal("app_update", board);
   const isWaiting = refusal !== null;
+  const { asksForCode } = board;
   // Also where nobody can tell: an update may be what settles it.
   const isPerhapsBehind = made.some((app) => isPhoneBehind(app, reportNow(board)) !== false);
   if (made.length === 0) return null;
@@ -57,9 +58,13 @@ function Actions({ phones: { apps }, board }: AppsProps) {
         </Text>
       ) : null}
       <Row gap={3} wrap>
-        {isPerhapsBehind ? <SendUpdate isDisabled={isWaiting} /> : null}
+        {isPerhapsBehind ? <SendUpdate isDisabled={isWaiting} asksForCode={asksForCode} /> : null}
         {made.map(({ platform, making }) => (
-          <NewApp key={platform} platform={platform} isDisabled={isWaiting || making === "yes"} />
+          <NewApp
+            key={platform}
+            {...{ platform, asksForCode }}
+            isDisabled={isWaiting || making === "yes"}
+          />
         ))}
       </Row>
     </Stack>

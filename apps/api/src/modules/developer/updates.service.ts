@@ -14,6 +14,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { ENV, type Env } from "../../env.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { CodeAgain } from "../auth/code-again.service.js";
 import { superAdminOnly } from "./super-admin-only.js";
 import { REFUSAL_SAYS } from "./update-refusals.js";
 import { UpdatesRepository, type NewUpdateJob } from "./updates.repository.js";
@@ -30,8 +31,9 @@ function commitFor(body: StartUpdateJob, report: ServerReport): string | null {
 
 /**
  * What runs and what is new, and the four things a Super Admin may ask of the server's helper (D-437): put the latest
- * version live, go back to the one before, send the phones an update, or make a new app. The API starts nothing itself. It
- * writes the wish down, once nothing speaks against it, and the helper on the server takes it from there.
+ * version live, go back to the one before, send the phones an update, or make a new app. Each asks for the authenticator
+ * code: an open laptop alone must not change what everybody runs. The API starts nothing itself. It writes the wish down,
+ * once nothing speaks against it, and the helper on the server takes it from there.
  */
 @Injectable()
 export class UpdatesService {
@@ -39,6 +41,7 @@ export class UpdatesService {
     @Inject(ENV) private readonly env: Env,
     private readonly prisma: PrismaService,
     private readonly repo: UpdatesRepository,
+    private readonly codeAgain: CodeAgain,
     private readonly audit: AuditService,
   ) {}
 
@@ -56,6 +59,7 @@ export class UpdatesService {
       reportedAt: row?.reportedAt?.toISOString() ?? null,
       current: current ? toUpdateJob(current) : null,
       history: jobs.filter((job) => !isOpen(job)).map(toUpdateJob),
+      asksForCode: this.codeAgain.isAsked(),
     };
   }
 
@@ -68,7 +72,22 @@ export class UpdatesService {
 
   async start(body: StartUpdateJob, principal: Principal): Promise<UpdatesBoard> {
     const { userId } = superAdminOnly(principal);
-    const board = await this.board(principal);
+    const step = await this.codeAgain.match(userId, body.code);
+    const commit = this.allowed(body, await this.board(principal));
+    // Used up only now, so that a job that can't start leaves the code good.
+    await this.codeAgain.spend(userId, step);
+    await this.ask({
+      kind: body.kind,
+      commit,
+      message: body.kind === "app_update" ? body.message : null,
+      platform: body.kind === "app_build" ? body.platform : null,
+      requestedBy: userId,
+    });
+    return this.board(principal);
+  }
+
+  /** The version the job is for, once nothing speaks against it. */
+  private allowed(body: StartUpdateJob, board: UpdatesBoard): string {
     const refusal = updateRefusal(body.kind, board);
     if (refusal) throw errors.conflict(REFUSAL_SAYS[refusal]);
     const commit = board.report ? commitFor(body, board.report) : null;
@@ -80,14 +99,7 @@ export class UpdatesService {
     if (isForPhones && !this.env.EXPO_ACCESS_TOKEN) {
       throw errors.conflict("Paste the key of Expo first, under Keys");
     }
-    await this.ask({
-      kind: body.kind,
-      commit,
-      message: body.kind === "app_update" ? body.message : null,
-      platform: body.kind === "app_build" ? body.platform : null,
-      requestedBy: userId,
-    });
-    return this.board(principal);
+    return commit;
   }
 
   private ask(job: NewUpdateJob): Promise<void> {

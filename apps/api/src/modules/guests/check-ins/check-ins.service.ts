@@ -89,7 +89,9 @@ export class GuestCheckIns {
       await (isIn
         ? this.checkIns.putIn(these, { by, at: when }, tx)
         : this.checkIns.takeOut(these, by, tx));
-      const images = { before: { isIn: !isIn }, after: { isIn, guestIds: changed } };
+      // A phone without a signal sends it later, so the history says when it happened as well (D-413).
+      const after = { isIn, guestIds: changed, happenedAt: when.toISOString() };
+      const images = { before: { isIn: !isIn }, after };
       const event = { entityType: CHECK_IN, entityId: functionId, projectId } as const;
       await this.audit.record({ action: "update", ...event, ...images }, tx);
     });

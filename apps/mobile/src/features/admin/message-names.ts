@@ -140,6 +140,10 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Hotel form text limit",
     when: "When the day’s limit of text messages is reached",
   },
+  "system.keys_changed": {
+    name: "Provider’s keys changed",
+    when: "Each time the keys of a provider are changed or removed, to every Super Admin",
+  },
 };
 
 /** The copy of a message for a team: "Plan started, for sales". */

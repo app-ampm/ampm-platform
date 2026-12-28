@@ -20,6 +20,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { CodeAgain } from "../auth/code-again.service.js";
+import { KeyNotices } from "./key-notices.js";
 import { ProviderKeyTry } from "./provider-key-try.js";
 import { shownOf, toKeySetView } from "./provider-keys.view.js";
 import { superAdminOnly } from "./super-admin-only.js";
@@ -45,6 +46,7 @@ export class ProviderKeysService {
     private readonly keyTry: ProviderKeyTry,
     private readonly codeAgain: CodeAgain,
     private readonly audit: AuditService,
+    private readonly notices: KeyNotices,
   ) {}
 
   async list(principal: Principal): Promise<ProviderKeys> {
@@ -66,12 +68,14 @@ export class ProviderKeysService {
     const mobile = body.set === "sms" ? body.testMobile : null;
     await this.keyTry.run(body.set, settings, { email, mobile });
     await this.codeAgain.spend(userId, step);
-    await this.prisma.$transaction(async (tx) => {
+    const keysId = await this.prisma.$transaction(async (tx) => {
       const sealed = { sealed: this.store.seal(values), shown: shownOf(body.set, values) };
       const row = await this.repo.save(body.set, { ...sealed, by: userId }, tx);
       const changed = Object.keys(body.values);
       await this.record("update", row.id, { keys: body.set, changed }, tx);
+      return row.id;
     });
+    await this.notices.changed(keysId);
     return this.list(principal);
   }
 
@@ -82,11 +86,13 @@ export class ProviderKeysService {
     await this.store.refresh();
     this.holdToRulesWithout(set);
     await this.codeAgain.spend(userId, step);
-    await this.prisma.$transaction(async (tx) => {
+    const keysId = await this.prisma.$transaction(async (tx) => {
       const gone = await this.repo.remove(set, tx);
       if (!gone) throw errors.notFound();
       await this.record("delete", gone.id, { keys: set }, tx);
+      return gone.id;
     });
+    await this.notices.changed(keysId);
     return this.list(principal);
   }
 

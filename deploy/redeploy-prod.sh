@@ -90,6 +90,10 @@ fi
 ((free_gb >= 8)) || die "only ${free_gb}G free on / even after pruning the build cache"
 
 mkdir -p "$STATE"
+# One change of production at a time, whoever asked for it: the Developer page's helper, or somebody by hand. The lock is
+# free again when this script ends, however it ends. deploy/roll-back-prod.sh takes it, and ship-source.sh asks for it.
+exec 8>>"$STATE/release.lock"
+flock -n 8 || die "another update of production is at work (the Developer page shows its own); nothing was built or replaced"
 previous_app="$(cat "$STATE/app-image" 2>/dev/null || true)"
 export AMPM_IMAGE="ampm-prod-app:${commit:0:12}"
 export AMPM_POSTGRES_IMAGE="ampm-prod-postgres:current"

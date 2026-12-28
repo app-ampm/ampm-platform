@@ -36,7 +36,7 @@ const signature = (rows: readonly ProviderKeyRow[]) =>
  * times a minute after that, and at once where one was saved; the settings (`ENV`) then hold the new values, in place, so
  * whoever reads them at the moment of use needs nothing more, and a provider's client is made again (`rebuiltOnChange`).
  * A set that breaks a rule of env.ts, or that can't be opened, leaves the server's own values as they are and is logged by
- * name; payments and sign-in codes that can't be opened stay shut instead (`shutValues`). No value is ever logged.
+ * name; payments and sign-in codes stay shut instead (`shutValues`). No value is ever logged.
  */
 @Injectable()
 export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
@@ -120,14 +120,20 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
     let next = loadEnv();
     let laid: Settings = {};
     const refused: string[] = [];
-    for (const row of this.rows) {
-      const more = { ...laid, ...this.settingsOfRow(row) };
+    const lay = (settings: Settings): boolean => {
       try {
+        const more = { ...laid, ...settings };
         next = loadEnvWith(more);
         laid = more;
+        return true;
       } catch {
-        refused.push(row.setKey);
+        return false;
       }
+    };
+    for (const row of this.rows) {
+      if (lay(this.settingsOfRow(row))) continue;
+      refused.push(row.setKey);
+      lay(this.shutSettings(row));
     }
     if (refused.length > 0) this.logger.error("provider_keys.refused", { sets: refused });
     for (const name of Object.keys(this.env)) {
@@ -146,8 +152,16 @@ export class ProviderKeysStore implements OnModuleInit, OnApplicationShutdown {
   private settingsOfRow(row: ProviderKeyRow): Settings {
     const set = providerKeySet.safeParse(row.setKey);
     if (!set.success) return {};
+    const values = this.open(row);
+    return values ? settingsOf(set.data, values) : this.shutSettings(row);
+  }
+
+  /** What stands in for a set that can't be used: none, but for payments and sign-in codes. */
+  private shutSettings(row: ProviderKeyRow): Settings {
+    const set = providerKeySet.safeParse(row.setKey);
+    if (!set.success) return {};
     const shown = keyValues.safeParse(row.shownJson);
-    const values = this.open(row) ?? shutValues(set.data, shown.success ? shown.data : {});
+    const values = shutValues(set.data, shown.success ? shown.data : {});
     return values ? settingsOf(set.data, values) : {};
   }
 

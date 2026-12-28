@@ -171,6 +171,15 @@ describe("Closing a wedding (e2e)", () => {
       "Only a Super Admin can open a closed wedding again",
     ]);
     expect((await move(SA, projectId, "reopen", {})).status).toBe(400);
+    // Nor is it opened by the way that a wedding starts to close, which asks for no reason.
+    for (const subject of [PM, SA]) {
+      const started = await move(subject, projectId, "start-closing");
+      expect([started.status, messageOf(started)], subject).toEqual([
+        409,
+        "This wedding is closed. Open it again with a reason.",
+      ]);
+    }
+    expect((await stored(projectId)).status).toBe("closed");
     expect((await move(SA, projectId, "reopen", why)).body.data?.status).toBe("closure");
     expect(await stored(projectId)).toMatchObject({ closedAt: null, clientAccessUntil: null });
     expect(await told("wedding.reopened.team", PM, projectId)).toBe(1);

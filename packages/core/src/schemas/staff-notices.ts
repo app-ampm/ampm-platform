@@ -4,6 +4,7 @@ import { PAYMENT_STAFF_NOTICES } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
 import { REQUEST_NOTICES } from "./request-notices";
 import { say, type StaffNotice, type StaffNoticeSubject } from "./staff-notice";
+import { SYSTEM_NOTICES } from "./system-notices";
 import { TASK_NOTICES } from "./task-notices";
 import { WEDDING_STAFF_NOTICES } from "./wedding-staff-notices";
 import { WEDDING_DAY_NOTICES } from "./wedding-day-notices";
@@ -185,54 +186,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "rates",
     "beside",
   ),
-  "system.hotel_form_submitted": say(
-    "A hotel sent its information form",
-    "Open the form to review it.",
-    "forms",
-    "own",
-  ),
-  "system.hotel_form_correction": say(
-    "A hotel asked for a correction",
-    "Open the form to see it.",
-    "forms",
-    "own",
-  ),
-  "system.hotel_form_withdrawal": say(
-    "Someone at a hotel took back their consent",
-    "They may also have asked to be removed. Open the form to see which hotel, and who.",
-    "forms",
-    "none",
-  ),
-  "system.hotel_form_digest": say(
-    "Hotel form summary",
-    "Open the form requests to see what is waiting.",
-    "forms",
-    "own",
-  ),
-  "system.disk_low": say(
-    "AMPM's server is running low on space",
-    "Free some disk space soon.",
-    "nothing",
-    "own",
-  ),
-  "system.disk_critical": say(
-    "AMPM's server is almost out of space",
-    "New hotel form uploads are refused until space is freed.",
-    "nothing",
-    "own",
-  ),
-  "system.disk_recovered": say(
-    "AMPM's server has space again",
-    "Nothing more to do.",
-    "nothing",
-    "none",
-  ),
-  "system.hotel_form_sms_cap": say(
-    "The hotel form's SMS limit was reached",
-    "No more form codes go by SMS until the limit resets.",
-    "nothing",
-    "beside",
-  ),
+  ...SYSTEM_NOTICES,
 };
 
 /** The app's path for what a notice is about; one about nothing with a screen opens the inbox itself. */

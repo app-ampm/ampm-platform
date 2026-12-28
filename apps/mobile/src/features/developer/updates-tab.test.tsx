@@ -215,6 +215,24 @@ describe("the website, the portal and the server", () => {
     expect(screen.getByTestId("developer-roll-back")).toBeEnabled();
   });
 
+  it("asks for the authenticator code first, and again for a new one when it was refused", async () => {
+    const words = "That code isn’t right. Enter the one your app shows now";
+    const sent = await showDeveloper({
+      board: board({ asksForCode: true }),
+      change: failure("validation_failed", 400, words, [{ path: "code", message: words }]),
+    });
+    await press("developer-release");
+    await press("developer-release-sheet-confirm");
+    expect(await screen.findByText("Six digits")).toBeOnTheScreen();
+    expect(sent).toEqual([]);
+    await fireEvent.changeText(screen.getByTestId("developer-code"), "123456");
+    await press("developer-release-sheet-confirm");
+    const body = { kind: "release", commit: NEW.commit, code: "123456" };
+    await waitFor(() => expect(sent).toEqual([{ path: JOBS, body }]));
+    expect(await screen.findByText(words)).toBeOnTheScreen();
+    expect(screen.getByTestId("developer-code").props.value).toBe("");
+  });
+
   it("says why AMPM refused, and leaves the question open", async () => {
     const words = "A newer version came in. Look at it first, then put it live";
     await showDeveloper({ change: failure("conflict", 409, words) });

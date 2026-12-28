@@ -97,6 +97,8 @@ describe("what may be asked for", () => {
     );
     expect(startUpdateJob.safeParse({ kind: "release", commit: "main" }).success).toBe(false);
     expect(startUpdateJob.safeParse({ kind: "restart" }).success).toBe(false);
+    expect(startUpdateJob.safeParse({ kind: "roll_back", code: "123456" }).success).toBe(true);
+    expect(startUpdateJob.safeParse({ kind: "roll_back", code: "12345" }).success).toBe(false);
     expect(startUpdateJob.safeParse({ kind: "app_update", message: " " }).success).toBe(false);
   });
 

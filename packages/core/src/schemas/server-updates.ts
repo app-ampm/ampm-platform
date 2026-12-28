@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isoDateTime, storableText, uuid } from "./common";
+import { authenticatorCode as code, isoDateTime, storableText, uuid } from "./common";
 import { commitId, httpsUrl, serverReport, type ServerReport } from "./server-report";
 
 /*
@@ -41,15 +41,19 @@ export const UPDATE_STEPS: Readonly<Record<UpdateJobKind, readonly UpdateStep[]>
 export const appPlatform = z.enum(["ios", "android"]);
 export type AppPlatform = z.infer<typeof appPlatform>;
 
-/** What a Super Admin asks for. A release names the version that was on the page, so that nothing newer slips in. */
+/**
+ * What a Super Admin asks for, with the code of their authenticator app. A release names the version that was on the page,
+ * so that nothing newer slips in.
+ */
 export const startUpdateJob = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("release"), commit: commitId }),
-  z.object({ kind: z.literal("roll_back") }),
+  z.object({ kind: z.literal("release"), commit: commitId, code }),
+  z.object({ kind: z.literal("roll_back"), code }),
   z.object({
     kind: z.literal("app_update"),
     message: storableText().min(3, "Say in a few words what changed").max(200),
+    code,
   }),
-  z.object({ kind: z.literal("app_build"), platform: appPlatform }),
+  z.object({ kind: z.literal("app_build"), platform: appPlatform, code }),
 ]);
 export type StartUpdateJob = z.infer<typeof startUpdateJob>;
 
@@ -144,6 +148,8 @@ export const updatesBoard = z.object({
   /** The one that waits or runs. */
   current: updateJob.nullable(),
   history: z.array(updateJob),
+  /** Whether a job asks for the code of the authenticator app. */
+  asksForCode: z.boolean(),
 });
 export type UpdatesBoard = z.infer<typeof updatesBoard>;
 

@@ -8,14 +8,14 @@ import {
   type LeavingRoom,
   type WeddingDepartures,
 } from "@ampm/core";
+import { can } from "@ampm/policy";
 
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { isoDay } from "../../../db/stored-times.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import { listReach } from "../../../policy/list-reach.js";
-import { staffId, type Principal } from "../../../policy/principal.types.js";
+import { staffId, toPolicyPrincipal, type Principal } from "../../../policy/principal.types.js";
 import { GUESTS } from "../../guests/guest-reach.js";
 import { EVERY_ANSWER } from "../../guests/who-comes.js";
 import { whomToRing } from "../../guests/whom-to-ring.js";
@@ -119,9 +119,11 @@ export class Departures {
     parties: readonly LeavingParty[],
   ): Promise<Beside> {
     const ids = [...new Set(parties.map(({ household }) => household.id))];
+    const mayRead = (kind: string) =>
+      can(toPolicyPrincipal(principal), `${kind}.read`, { projectId });
     const [homes, hotels] = await Promise.all([
-      listReach(principal, `${GUESTS}.read`) && this.departures.homes(projectId, ids),
-      listReach(principal, `${ROOMING}.read`) && this.records.hotelsOf(projectId),
+      mayRead(GUESTS) ? this.departures.homes(projectId, ids) : null,
+      mayRead(ROOMING) ? this.records.hotelsOf(projectId) : null,
     ]);
     const rooms =
       hotels &&

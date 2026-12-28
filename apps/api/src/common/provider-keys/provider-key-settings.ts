@@ -84,7 +84,7 @@ export function settingsOf(set: ProviderKeySet, values: KeyValues): Settings {
 }
 
 /**
- * What stands in for a saved set that can't be opened any more. Payments and sign-in codes stay shut until they are pasted
+ * What stands in for a saved set that can't be opened any more, or that the server can't run with. Payments and sign-in codes stay shut until they are pasted
  * again: the server's own settings may be from before both went over to a real provider. The secrets are made up, so no provider takes them and no signature fits them. For the other sets it is null, and the server's own hold.
  */
 export function shutValues(set: ProviderKeySet, shown: KeyValues): KeyValues | null {
