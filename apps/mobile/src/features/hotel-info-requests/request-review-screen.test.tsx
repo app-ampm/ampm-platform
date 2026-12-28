@@ -6,6 +6,8 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { RequestReviewScreen } from "./request-review-screen";
 import {
   failure,
+  ISSUED_URL,
+  linkIssuedFixture,
   ok,
   renderWithApi,
   REQUEST_ID,
@@ -53,9 +55,14 @@ interface Setup {
 function reviewFetch(seen: Seen, setup: Setup = {}): FetchFn {
   const detail = setup.detail ?? requestFullFixture({ status: "submitted" });
   const contributorId = requestSubmissionFixture().contributors[0]?.id;
+  let tokenGeneration = 1;
   return routedFetch({
     "/me": () => ok(staffMeFixture(setup.roles ?? ["HT"])),
-    [REQUEST]: () => ok(detail),
+    [REQUEST]: () => ok({ ...detail, tokenGeneration }),
+    [`${REQUEST}/reissue`]: () => {
+      tokenGeneration += 1;
+      return ok(linkIssuedFixture({ request: requestFullFixture({ tokenGeneration }) }));
+    },
     [`${REQUEST}/submission`]: () => ok(setup.submission ?? requestSubmissionFixture()),
     [`${REQUEST}/claim`]: () => {
       seen.claimed = true;
@@ -160,7 +167,11 @@ describe("RequestReviewScreen (TW-100)", () => {
     expect(await screen.findByText("Asha Rao still has the link")).toBeOnTheScreen();
     expect(seen.removed).toBe(true);
     await fireEvent.press(screen.getByRole("button", { name: "Make a new link" }));
-    expect(await screen.findByTestId("reissue-submit")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("reissue-submit"));
+    // The new link shows once, so the sheet stays while the notice, now untrue, goes.
+    expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("Asha Rao still has the link")).toBeNull());
+    expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
   });
 
   it("offers a merged request Reopen", async () => {

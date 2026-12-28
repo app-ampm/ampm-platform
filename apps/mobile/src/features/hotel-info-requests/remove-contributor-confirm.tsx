@@ -15,6 +15,7 @@ export interface RemoveContributorConfirmProps {
   /** The contributor being removed, null while the confirm is closed. */
   readonly contributor: RemovableContributor | null;
   readonly onClose: () => void;
+  /** They are off the request: close the question, and go on from there. */
   readonly onRemoved: (contributor: RemovableContributor) => void;
 }
 
@@ -40,7 +41,6 @@ export function RemoveContributorConfirm({
       {
         onSuccess: () => {
           toast.show({ title: `${contributor.fullName} was removed`, tone: "success" });
-          onClose();
           onRemoved(contributor);
         },
         onError: (refused) =>

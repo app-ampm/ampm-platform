@@ -40,15 +40,15 @@ function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
   );
 }
 
-/** Paid, with the money still at the bank: nothing to do, and nothing to pay twice. */
+/** Paid, with the money not seen yet: nothing to do, and nothing to pay twice. */
 function MoneyOnItsWay() {
   return (
     <Callout
       kind="awaiting-confirmation"
-      title="Your bank hasn’t sent the money yet"
+      title="Your payment is on its way"
       testID="plan-with-bank"
     >
-      Don’t pay again. Your plan opens by itself as soon as it arrives.
+      Don’t pay again. Your plan opens by itself as soon as the money arrives.
     </Callout>
   );
 }

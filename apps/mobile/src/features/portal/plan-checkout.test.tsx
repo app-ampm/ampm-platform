@@ -138,7 +138,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
       jsonResponse({ data: { subscriptionId: SUBSCRIPTION_ID, status: "pending_payment" } });
     const { opens } = await renderCheckout(() => held);
     await fireEvent.press(await screen.findByRole("button", PAY));
-    expect(await screen.findByText("Your bank hasn’t sent the money yet")).toBeOnTheScreen();
+    expect(await screen.findByText("Your payment is on its way")).toBeOnTheScreen();
     expect(screen.queryByRole("button", RESUME)).toBeNull();
     opens(); // Razorpay's webhook, a little later
     await act(() => jest.advanceTimersByTimeAsync(10_000));

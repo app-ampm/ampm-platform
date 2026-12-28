@@ -50,26 +50,35 @@ function ContributorRow({
   );
 }
 
-/** After a removal: the link that person has goes on opening the form, so a new one is offered. */
+/** Somebody just removed, and which of the form's links they have. */
+interface Removed {
+  readonly name: string;
+  readonly link: number;
+}
+
+/** After a removal: the link that person has goes on opening the form until a new one is made, so that is offered. */
 function NewLinkOffer({
   request,
-  name,
+  removed,
 }: {
   readonly request: HotelInfoRequestFullView;
-  readonly name: string;
+  readonly removed: Removed | null;
 }) {
   const [isOpen, setOpen] = useState(false);
+  const stillHolds = removed !== null && removed.link === request.tokenGeneration;
   return (
     <>
-      <Callout
-        kind="warning"
-        title={`${name} still has the link`}
-        action={{ label: "Make a new link", onPress: () => setOpen(true) }}
-        testID="review-new-link-offer"
-      >
-        It opens the form for whoever holds it. A new link ends the old one. Send the new one to the
-        people who still need it.
-      </Callout>
+      {stillHolds ? (
+        <Callout
+          kind="warning"
+          title={`${removed.name} still has the link`}
+          action={{ label: "Make a new link", onPress: () => setOpen(true) }}
+          testID="review-new-link-offer"
+        >
+          It opens the form for whoever holds it. A new link ends the old one. Send the new one to
+          the people who still need it.
+        </Callout>
+      ) : null}
       <ReissueSheet open={isOpen} request={request} onClose={() => setOpen(false)} />
     </>
   );
@@ -92,7 +101,7 @@ export interface ReviewContributorsProps {
  */
 export function ReviewContributors({ request, contributors, canRemove }: ReviewContributorsProps) {
   const [removing, setRemoving] = useState<HotelInfoRequestSubmissionContributor | null>(null);
-  const [removed, setRemoved] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<Removed | null>(null);
   if (contributors.length === 0 && removed === null) return null;
   return (
     <Panel title="Who filled it in" testID="review-contributors">
@@ -105,14 +114,17 @@ export function ReviewContributors({ request, contributors, canRemove }: ReviewC
             onRemove={setRemoving}
           />
         ))}
-        {removed ? <NewLinkOffer request={request} name={removed} /> : null}
+        <NewLinkOffer request={request} removed={removed} />
       </Stack>
       <RemoveContributorConfirm
         open={removing !== null}
         requestId={request.id}
         contributor={removing}
         onClose={() => setRemoving(null)}
-        onRemoved={({ fullName }) => setRemoved(fullName)}
+        onRemoved={({ fullName }) => {
+          setRemoving(null);
+          setRemoved({ name: fullName, link: request.tokenGeneration });
+        }}
       />
     </Panel>
   );
