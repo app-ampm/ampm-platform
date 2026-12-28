@@ -5,6 +5,7 @@ import { PhoneRow } from "@/components/phone-row";
 import { RowList } from "@/components/row-list";
 
 import {
+  hasSignIn,
   lastHereLabel,
   roleSummary,
   signInCodeLabel,
@@ -20,11 +21,15 @@ export interface StaffUsersPhoneListProps {
   readonly linkTo: (userId: string) => PageLink;
 }
 
-/** The one thing to say about an account: why nobody can use it, a code still to set up, or when they were here. */
+/**
+ * The one thing to say about an account: why nobody can use it, a code still to set up, or when they were here. A
+ * reader who isn't told how they sign in reads their email instead.
+ */
 function standingOf(user: StaffUserView, now: Date): { standing: string; isAlert: boolean } {
   if (user.status !== "active") {
     return { standing: userStatusLabel(user), isAlert: userStatusTone(user) === "danger" };
   }
+  if (!hasSignIn(user)) return { standing: user.email, isAlert: false };
   if (!user.mfaEnabled) {
     const isAlert = signInCodeTone(user) === "danger";
     return { standing: `Sign-in code: ${signInCodeLabel(user).toLowerCase()}`, isAlert };

@@ -98,6 +98,13 @@ describe("StaffUsersScreen", () => {
     expect(await screen.findByText("Code: Not set up")).toBeOnTheScreen();
   });
 
+  it("gives a colleague's email where the server says nothing of when they were here", async () => {
+    const { mfaEnabled: _code, lastLoginAt: _last, ...colleague } = staffUserFixture();
+    await renderList(usersFetch([colleague]));
+    expect(await screen.findByText("eva@example.com")).toBeOnTheScreen();
+    expect(screen.queryByText(/Last here|Code/)).toBeNull();
+  });
+
   it("does not count people while more of them wait, and says how many these are", async () => {
     await renderList(usersFetch(directory(), SECOND_STAFF_USER_ID));
     expect(await screen.findByText("These are the newest 2 people.")).toBeOnTheScreen();

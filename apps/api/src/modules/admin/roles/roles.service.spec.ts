@@ -67,7 +67,7 @@ const customRole: RoleRow = {
   roleKey: "custom_config",
   name: "Config editor",
   isSystem: false,
-  capabilityKeys: ["admin.configurations.update:all"],
+  capabilityKeys: ["hotels.destinations.update:all"],
 };
 
 describe("RolesService guardrails", () => {
@@ -100,22 +100,22 @@ describe("RolesService guardrails", () => {
         roleKey: "custom_x",
         name: "Config editor",
         isSystem: false,
-        capabilityKeys: ["admin.configurations.update:all"],
+        capabilityKeys: ["hotels.destinations.update:all"],
       },
     });
     const view = await service(repo).create(
-      { name: "Config editor", capabilityIds: ["admin.configurations.update:all"] },
+      { name: "Config editor", capabilityIds: ["hotels.destinations.update:all"] },
       "sa",
     );
     expect(repo.create).toHaveBeenCalled();
     expect(repo.setGrants).toHaveBeenCalledWith(
       "role-new",
-      ["admin.configurations.update:all"],
+      ["hotels.destinations.update:all"],
       "sa",
       expect.anything(),
     );
     expect(view.capabilities.map((capability) => capability.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
   });
 
@@ -133,7 +133,7 @@ describe("RolesService guardrails", () => {
     );
     // A custom role's capabilities are exactly its stored direct grants.
     expect(custom?.capabilities.map((capability) => capability.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
   });
 

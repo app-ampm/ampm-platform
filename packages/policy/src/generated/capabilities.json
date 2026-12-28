@@ -7,7 +7,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Export — Audit log",
     "sourceRoles": [
       "SA"
@@ -21,7 +21,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Audit log",
     "sourceRoles": [
       "SA"
@@ -42,7 +42,7 @@
       }
     ],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Audit log",
     "sourceRoles": [
       "FA"
@@ -56,7 +56,7 @@
     "scope": "assigned",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Audit log (assigned)",
     "sourceRoles": [
       "PM"
@@ -171,7 +171,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Create — Configurations (thresholds, labels, templates, escalation rules)",
     "sourceRoles": [
       "SA"
@@ -185,7 +185,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Configurations (thresholds, labels, templates, escalation rules)",
     "sourceRoles": [
       "SA",
@@ -200,7 +200,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Update — Configurations (thresholds, labels, templates, escalation rules)",
     "sourceRoles": [
       "SA"
@@ -242,7 +242,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Export — Hotel form contributors (find, export, correct, mask)",
     "sourceRoles": [
       "SA"
@@ -256,7 +256,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Hotel form contributors (find, export, correct, mask)",
     "sourceRoles": [
       "SA"
@@ -270,7 +270,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Update — Hotel form contributors (find, export, correct, mask)",
     "sourceRoles": [
       "SA"
@@ -1828,7 +1828,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Approve — Approve a retention deletion proposed by the retention job (Q17)",
     "sourceRoles": [
       "SA"
@@ -10640,7 +10640,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Read — Vendor bank details",
     "sourceRoles": [
       "SA",
@@ -10655,7 +10655,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Update — Vendor bank details",
     "sourceRoles": [
       "FA"

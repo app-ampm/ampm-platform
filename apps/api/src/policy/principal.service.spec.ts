@@ -179,7 +179,7 @@ describe("PrincipalService", () => {
     email: "custom@example.com",
     roles: [{ roleKey: "custom_cfg", roleId: "r-custom", name: "Config editor", isSystem: false }],
   });
-  const caps = { "r-custom": ["admin.configurations.update:all"] };
+  const caps = { "r-custom": ["hotels.destinations.update:all"] };
 
   it("drops a custom role when DYNAMIC_ROLES is off (the pre-flag behaviour)", async () => {
     const repo = new FakeRepository([customRecord], caps);
@@ -191,7 +191,7 @@ describe("PrincipalService", () => {
       customRoles: [],
       customCapabilities: [],
     });
-    expect(decide(toPolicyPrincipal(principal), "admin.configurations.update").allowed).toBe(false);
+    expect(decide(toPolicyPrincipal(principal), "hotels.destinations.update").allowed).toBe(false);
   });
 
   it("resolves a custom role's capabilities into enforced grants when the flag is on", async () => {
@@ -200,20 +200,31 @@ describe("PrincipalService", () => {
     expect(principal.type).toBe("staff");
     if (principal.type !== "staff") return;
     expect(principal.roles).toEqual([]);
-    expect(principal.resolvedGrants?.has("admin.configurations.update")).toBe(true);
-    expect(decide(toPolicyPrincipal(principal), "admin.configurations.update").allowed).toBe(true);
+    expect(principal.resolvedGrants?.has("hotels.destinations.update")).toBe(true);
+    expect(decide(toPolicyPrincipal(principal), "hotels.destinations.update").allowed).toBe(true);
     // A capability the custom role was not granted stays denied.
     expect(decide(toPolicyPrincipal(principal), "admin.roles.update").allowed).toBe(false);
   });
 
   it("names the custom roles in effect and lists the capabilities that resolved, for /me (D-164)", async () => {
     // One stored id the catalogue does not know: it is dropped from the grants and from /me alike.
-    const withStray = { "r-custom": ["admin.configurations.update:all", "not.a.capability:all"] };
+    const withStray = { "r-custom": ["hotels.destinations.update:all", "not.a.capability:all"] };
     const repo = new FakeRepository([customRecord], withStray);
     const principal = await service(repo, true).resolve(identity("custom"));
     if (principal.type !== "staff") throw new Error("expected staff");
     expect(principal.customRoles).toEqual([{ key: "custom_cfg", name: "Config editor" }]);
-    expect(principal.customCapabilities).toEqual(["admin.configurations.update:all"]);
+    expect(principal.customCapabilities).toEqual(["hotels.destinations.update:all"]);
+  });
+
+  it("gives nothing for a right that has stayed with the system roles since the role was made", async () => {
+    const withLocked = {
+      "r-custom": ["hotels.destinations.update:all", "admin.audit_log.read:all"],
+    };
+    const repo = new FakeRepository([customRecord], withLocked);
+    const principal = await service(repo, true).resolve(identity("custom"));
+    if (principal.type !== "staff") throw new Error("expected staff");
+    expect(principal.customCapabilities).toEqual(["hotels.destinations.update:all"]);
+    expect(decide(toPolicyPrincipal(principal), "admin.audit_log.read").allowed).toBe(false);
   });
 
   it("gives a staff member with only system roles no custom roles or capabilities", async () => {
@@ -236,7 +247,7 @@ describe("PrincipalService", () => {
     );
     if (principal.type !== "staff") throw new Error("expected staff");
     expect(principal.roles).toEqual(["SM"]);
-    expect(principal.resolvedGrants?.has("admin.configurations.update")).toBe(true);
+    expect(principal.resolvedGrants?.has("hotels.destinations.update")).toBe(true);
   });
 
   it("does not grant a non-system role that reused a reserved key the matrix role's power", async () => {

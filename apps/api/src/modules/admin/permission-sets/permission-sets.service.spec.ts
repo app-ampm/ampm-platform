@@ -60,7 +60,7 @@ const customSet: PermissionSetRow = {
   name: "Config editing",
   description: "Edit configuration",
   isSystem: false,
-  capabilityKeys: ["admin.configurations.update:all"],
+  capabilityKeys: ["hotels.destinations.update:all"],
 };
 
 describe("PermissionSetsService guardrails", () => {
@@ -88,22 +88,22 @@ describe("PermissionSetsService guardrails", () => {
         name: "Config editing",
         description: null,
         isSystem: false,
-        capabilityKeys: ["admin.configurations.update:all"],
+        capabilityKeys: ["hotels.destinations.update:all"],
       },
     });
     const view = await service(repo).create(
-      { name: "Config editing", capabilityIds: ["admin.configurations.update:all"] },
+      { name: "Config editing", capabilityIds: ["hotels.destinations.update:all"] },
       "sa",
     );
     expect(repo.create).toHaveBeenCalled();
     expect(repo.setGrants).toHaveBeenCalledWith(
       "set-new",
-      ["admin.configurations.update:all"],
+      ["hotels.destinations.update:all"],
       "sa",
       expect.anything(),
     );
     expect(view.capabilities.map((capability) => capability.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
   });
 
@@ -119,7 +119,7 @@ describe("PermissionSetsService guardrails", () => {
     const repo = new FakeRepository({ [customSet.id]: customSet });
     const view = await service(repo).update(
       customSet.id,
-      { name: "Renamed", capabilityIds: ["admin.configurations.update:all"] },
+      { name: "Renamed", capabilityIds: ["hotels.destinations.update:all"] },
       "sa",
     );
     expect(repo.updateMeta).toHaveBeenCalledWith(
@@ -130,12 +130,12 @@ describe("PermissionSetsService guardrails", () => {
     );
     expect(repo.setGrants).toHaveBeenCalledWith(
       customSet.id,
-      ["admin.configurations.update:all"],
+      ["hotels.destinations.update:all"],
       "sa",
       expect.anything(),
     );
     expect(view.capabilities.map((capability) => capability.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
   });
 

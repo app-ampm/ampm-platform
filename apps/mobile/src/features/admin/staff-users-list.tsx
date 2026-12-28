@@ -2,6 +2,7 @@ import type { StaffUserView } from "@ampm/core";
 import { Avatar, ListItem, StatusChip, type PageLink } from "@ampm/ui";
 
 import {
+  hasSignIn,
   lastHereLabel,
   roleSummary,
   signInCodeLabel,
@@ -23,7 +24,7 @@ function RowChip({ user }: { readonly user: StaffUserView }) {
   if (user.status !== "active") {
     return <StatusChip label={userStatusLabel(user)} tone={userStatusTone(user)} size="sm" />;
   }
-  if (user.mfaEnabled) return null;
+  if (!hasSignIn(user) || user.mfaEnabled) return null;
   return (
     <StatusChip label={`Code: ${signInCodeLabel(user)}`} tone={signInCodeTone(user)} size="sm" />
   );
@@ -31,7 +32,7 @@ function RowChip({ user }: { readonly user: StaffUserView }) {
 
 /**
  * The team on a phone (Admin-People): each person with their initials, what they do and when they were
- * last here, and a chip only when something about the account needs a look. A row opens their page.
+ * last here (their email, for a reader who isn't told that), and a chip only when something about the account needs a look. A row opens their page.
  *
  *   <StaffUsersList users={people} linkTo={linkTo} />
  */
@@ -46,7 +47,7 @@ export function StaffUsersList({ users, linkTo }: StaffUsersListProps) {
           leading={<Avatar name={user.name} tone="highlight" />}
           title={user.name}
           subtitle={roleSummary(user)}
-          meta={`Last here: ${lastHereLabel(user.lastLoginAt, now)}`}
+          meta={hasSignIn(user) ? `Last here: ${lastHereLabel(user.lastLoginAt, now)}` : user.email}
           trailing={<RowChip user={user} />}
           {...linkTo(user.id)}
           accessibilityLabel={`${user.name}: ${staffUserSummary(user)}`}

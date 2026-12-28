@@ -17,6 +17,7 @@ import { z } from "zod";
 import { ZodBody, ZodParams, ZodQuery } from "../../../common/zod.js";
 import { CurrentPrincipal, RequirePermission, SelfAudited } from "../../../policy/decorators.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
+import { asSeenBy } from "./as-seen-by.js";
 import { StaffAuthenticatorService } from "./staff-authenticator.service.js";
 import { StaffUsersService } from "./staff-users.service.js";
 
@@ -24,7 +25,7 @@ const idParam = z.object({ id: uuid });
 
 /**
  * Staff-user administration (Module A, feature 5.1). Reads are open to every staff role
- * (`admin.staff_users.read`); create/update/delete are the Super Admin's. Role assignment is the
+ * (`admin.staff_users.read`), without how and when a colleague signs in (`asSeenBy`); create/update/delete are the Super Admin's. Role assignment is the
  * separate /admin/users surface (slice 6a). Each mutation self-audits in its service transaction.
  */
 @Controller("admin")
@@ -36,14 +37,21 @@ export class StaffUsersController {
 
   @Get("staff-users")
   @RequirePermission("admin.staff_users.read")
-  list(@ZodQuery(staffUserQuery) query: StaffUserQuery): Promise<StaffUserPage> {
-    return this.users.list(query);
+  async list(
+    @ZodQuery(staffUserQuery) query: StaffUserQuery,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<StaffUserPage> {
+    const { items, nextCursor } = await this.users.list(query);
+    return { items: items.map((user) => asSeenBy(principal, user)), nextCursor };
   }
 
   @Get("staff-users/:id")
   @RequirePermission("admin.staff_users.read")
-  get(@ZodParams(idParam) params: { id: string }): Promise<StaffUserView> {
-    return this.users.get(params.id);
+  async get(
+    @ZodParams(idParam) params: { id: string },
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<StaffUserView> {
+    return asSeenBy(principal, await this.users.get(params.id));
   }
 
   @Post("staff-users")

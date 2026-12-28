@@ -64,7 +64,7 @@ export function harness(repo: FakeRepository): Harness {
   const audit = { record } as unknown as AuditService;
   const sessions = { revokeAllForUser } as unknown as SessionService;
   const retireSignInTokens = vi.fn(async () => undefined);
-  const authTokens = { issueInvite, retireSignInTokens } as unknown as AuthTokenService;
+  const tokens = { issueStaffInvite: issueInvite, retireSignInTokens };
   const undelivered = vi.fn(async () => new Set<string>());
   const notifications = { queue } as unknown as NotificationService;
   const notices = { undelivered } as unknown as NoticeSender;
@@ -76,7 +76,7 @@ export function harness(repo: FakeRepository): Harness {
       prisma,
       audit,
       sessions,
-      authTokens,
+      tokens as unknown as AuthTokenService,
       notifications,
       new StaffInviteSender(notifications, notices, logger, env),
       logger,

@@ -19,6 +19,7 @@ import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import {
+  hasSignIn,
   lastHereLabel,
   roleSummary,
   signInCodeLabel,
@@ -30,12 +31,20 @@ import { RowsLoading } from "./rows-loading";
 import { StaffUserActions } from "./staff-user-actions";
 import { StaffUserRoles } from "./staff-user-roles";
 
+/** When they were last here and whether they use a code, for whoever looks after the logins. */
+function signInFacts(user: StaffUserView): readonly FactRow[] {
+  if (!hasSignIn(user)) return [];
+  return [
+    { key: "last-here", label: "Last here", value: lastHereLabel(user.lastLoginAt, new Date()) },
+    { key: "code", label: "Sign-in code", value: signInCodeLabel(user) },
+  ];
+}
+
 function personFacts(user: StaffUserView): readonly FactRow[] {
   return [
     { key: "email", label: "Email", value: user.email },
     { key: "phone", label: "Phone", value: user.phone },
-    { key: "last-here", label: "Last here", value: lastHereLabel(user.lastLoginAt, new Date()) },
-    { key: "code", label: "Sign-in code", value: signInCodeLabel(user) },
+    ...signInFacts(user),
     { key: "added", label: "Added", value: formatDay(user.createdAt) },
   ];
 }

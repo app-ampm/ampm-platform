@@ -95,21 +95,37 @@ export function capabilityId(
   return signature === "" ? base : `${base}#${signature}`;
 }
 
+/** AMPM's own administration, beside its roles, its people's logins and the Developer page. */
+const LOCKED_ADMIN = [
+  "roles",
+  "staff_users",
+  "client_logins",
+  "developer",
+  "configurations",
+  "audit_log",
+  "hotel_form_contributors",
+];
+
+/** What stays with the roles the matrix gives it to, wherever it is kept. */
+const LOCKED_ANYWHERE = [
+  "guest_data_requests",
+  "approve_retention_deletion_proposed",
+  "vendor_bank_details",
+];
+
 /**
- * Whether a capability administers access itself (role, staff-user or client-login administration),
- * opens the Developer page (D-436), opens identity documents, or takes out and erases all that AMPM holds of a
- * guest (D-394). These are never assignable to a custom role: role administration is the escalation vector, the
- * Developer page holds the providers' keys, identity access is break-glass (security.md), and a deletion is the Super
- * Admin's to agree (Q17). Finance-export locking is refined when the
- * visibility layer becomes capability-driven.
+ * Whether a capability stays with the system roles that hold it, so that no custom role or permission set is ever
+ * given it: role administration is the escalation vector, the settings switch features and channels on, the audit log
+ * and the hotel form's contributors are read across everything, the Developer page holds the providers' keys (D-436),
+ * identity access is break-glass (security.md), bank details are the finance team's, and a deletion is the Super
+ * Admin's to agree (Q17, D-394).
  *
  * @example
  * isEscalationLocked("admin", "roles"); // true
  */
 export function isEscalationLocked(module: string, resource: string): boolean {
-  if (module === "admin" && /^(roles|staff_users|client_logins|developer)/.test(resource))
-    return true;
-  return resource.includes("identity_documents") || resource === "guest_data_requests";
+  if (module === "admin" && LOCKED_ADMIN.some((name) => resource.startsWith(name))) return true;
+  return resource.includes("identity_documents") || LOCKED_ANYWHERE.includes(resource);
 }
 
 function capabilityLabel(rowLabel: string, action: Action, scope: Scope): string {
