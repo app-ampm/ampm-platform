@@ -36,7 +36,7 @@ describe("Identity documents (e2e)", () => {
         items: [
           {
             ...{ id, guestId: at.guestId, kind: "passport", otherName: null },
-            ...{ sentBy: "team", sentAt: expect.any(String), way: "granted" },
+            ...{ sentBy: "team", sentAt: expect.any(String), way: "granted", asksWhy: false },
           },
         ],
       });

@@ -174,7 +174,10 @@ describe("What AMPM holds of a guest (e2e)", () => {
     expect(event).toMatchObject({
       action: "delete",
       projectId: home.wedding.id,
-      afterJson: { erased: true, askedBy: "guest", household: "stays" },
+      afterJson: {
+        ...{ erased: true, askedBy: "guest", household: "stays" },
+        inBackupsUntil: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+      },
     });
   });
 

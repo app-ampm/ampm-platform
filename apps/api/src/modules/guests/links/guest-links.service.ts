@@ -8,6 +8,7 @@ import {
   type GuestLinksQuery,
   type GuestLinkUpdateRequest,
 } from "@ampm/core";
+import { can } from "@ampm/policy";
 
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
@@ -15,9 +16,10 @@ import { isoDay, storedDay } from "../../../db/stored-times.js";
 import { ENV, type Env } from "../../../env.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { SIGN_IN_KEYS, type SignInKeys } from "../../../identity/sign-in-keys.js";
-import { staffId, type Principal } from "../../../policy/principal.types.js";
+import { staffId, toPolicyPrincipal, type Principal } from "../../../policy/principal.types.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { GuestAudit } from "../guest-audit.service.js";
+import { LINKS } from "../guest-reach.js";
 import { HouseholdsRepository } from "../households.repository.js";
 import { GuestLinkMaker } from "./guest-link-maker.service.js";
 import { linkState, linksStanding } from "./guest-link-state.js";
@@ -71,6 +73,7 @@ export class GuestLinks {
     @Inject(ENV) private readonly env: Env,
   ) {}
 
+  /** The links; their addresses only for whoever may also change a link, since an address opens a home's page. */
   async list(
     principal: Principal,
     access: Access,
@@ -85,7 +88,12 @@ export class GuestLinks {
     };
     const standing = state ? linksStanding(state, dateTo, indiaDay(new Date())) : {};
     const page = await this.links.list(projectId, { AND: [which, standing] }, paging);
-    return { items: page.rows.map((row) => this.view(row, dateTo)), nextCursor: page.nextCursor };
+    const mayHand = can(toPolicyPrincipal(principal), `${LINKS}.update`, { projectId });
+    const items = page.rows.map((row) => ({
+      ...this.view(row, dateTo),
+      ...(mayHand ? {} : { url: null }),
+    }));
+    return { items, nextCursor: page.nextCursor };
   }
 
   /** A new link, once there is a number a guest can ring. */

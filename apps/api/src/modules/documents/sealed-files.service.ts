@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { errors, IDENTITY_ERRORS } from "@ampm/core";
 
+import { erased } from "../../common/erased.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { RESTRICTED_STORE, type StorageAdapter } from "../../storage/storage.types.js";
@@ -37,7 +38,7 @@ export class SealedFiles {
       await tx.document.update({ where: { id }, data: { deletedAt: at, updatedBy: by } });
       const of = { action: "delete", entityType: "document", entityId: id } as const;
       const before = { ownerType: "identity_document", ownerId };
-      await this.audit.record({ ...of, before, after: { erased: true } }, tx);
+      await this.audit.record({ ...of, before, after: erased(at) }, tx);
     }
     await Promise.all(rows.map(({ storageKey }) => store.deleteObject(storageKey)));
   }

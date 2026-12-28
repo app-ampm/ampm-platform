@@ -137,6 +137,7 @@ export {
   WEEKDAY_NAMES,
 } from "./calendar";
 export type { CalendarMonth } from "./calendar";
+export { BACKUP_KEPT_DAYS } from "./backups";
 export {
   clockTime,
   formatDay,

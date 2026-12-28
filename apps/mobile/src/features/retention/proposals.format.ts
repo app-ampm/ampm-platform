@@ -1,4 +1,5 @@
 import {
+  BACKUP_KEPT_DAYS,
   formatDay,
   retentionKind,
   type RetentionAnswered,
@@ -49,6 +50,9 @@ const COPY: Readonly<Record<RetentionKind, KindCopy>> = {
     holds: null,
   },
 };
+
+/** What a yes does not reach at once, said before it is given. */
+export const BACKUP_WORDS = `Our backups still hold it for up to ${BACKUP_KEPT_DAYS} days.`;
 
 export const proposalTitle = (kind: RetentionKind): string => COPY[kind].title;
 

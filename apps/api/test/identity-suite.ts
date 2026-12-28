@@ -47,6 +47,8 @@ export interface IdentityScene {
   kept(guestId?: string, said?: object): Promise<string>;
   /** Puts one guest in a room of their own, from this day. */
   sleeps(guestId: string, day: string): Promise<void>;
+  /** Moves the wedding to this day and the next two. */
+  weds(day: string): Promise<void>;
 }
 
 export interface IdentitySuite {
@@ -168,6 +170,10 @@ function sceneOf(
       }
       const data = { checkInDate: new Date(day), checkOutDate: new Date(addDays(day, 2)) };
       await prisma.roomAllocation.updateMany({ where: { occupants }, data });
+    },
+    weds: async (day) => {
+      const data = { dateFrom: new Date(day), dateTo: new Date(addDays(day, 2)) };
+      await rooming.suite.prisma.weddingProject.update({ where: { id }, data });
     },
   };
 }

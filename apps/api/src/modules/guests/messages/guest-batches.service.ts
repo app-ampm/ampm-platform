@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  GUEST_MESSAGE_TIMES_A_DAY,
   type GuestBatch,
   type GuestBatchCheck,
   type GuestBatchesQuery,
@@ -22,6 +23,7 @@ import { toBatch } from "./guest-messages.view.js";
 import { GuestRecipientsRepository, type MessageStep } from "./guest-recipients.repository.js";
 
 const ALL_HAVE_IT = "Everybody you chose has this already. Choose to send it again if they should.";
+const HAD_IT_OFTEN = `They have had this ${GUEST_MESSAGE_TIMES_A_DAY} times in a day. Wait until tomorrow to send it again.`;
 const NOBODY = "Nobody on the list is among those you chose";
 const WAS_CANCELLED = "This one was called off. Send it anew.";
 const WORDS_CHANGED = "The words have changed since. Send the new ones instead.";
@@ -41,8 +43,11 @@ const of = (id: string, projectId: string) =>
   ({ entityType: "invitation_batch", entityId: id, projectId }) as const;
 
 /** Refuses a batch that goes to nobody, or one in which some households would not know whose words are theirs. */
-function assertGoes({ othersRead }: GuestBatchRequest, { check }: BatchPlan): void {
-  if (check.homes === 0) throw errors.conflict(check.haveItAlready > 0 ? ALL_HAVE_IT : NOBODY);
+function assertGoes({ othersRead, again }: GuestBatchRequest, { check }: BatchPlan): void {
+  if (check.homes === 0) {
+    const haveIt = again ? HAD_IT_OFTEN : ALL_HAVE_IT;
+    throw errors.conflict(check.haveItAlready > 0 ? haveIt : NOBODY);
+  }
   if (check.needSide === 0 || othersRead !== null) return;
   const message = "Say whose words the households of both sides, or of neither, read";
   throw errors.validation([{ path: "othersRead", message }]);

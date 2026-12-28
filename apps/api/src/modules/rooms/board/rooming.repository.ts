@@ -64,6 +64,8 @@ export type RoomData = Pick<
 
 /** One that was taken off the board is on no list and counts nowhere. */
 const ON_BOARD = { deletedAt: null, status: { not: "cancelled" } } as const;
+/** Who made a record and who changed it last, and when. */
+const CHANGED = { createdBy: true, createdAt: true, updatedBy: true, updatedAt: true } as const;
 
 export interface RoomPlace {
   readonly id: string;
@@ -237,7 +239,8 @@ export class RoomingRepository {
       where: { projectId, deletedAt: null, guestId: { in: [...guestIds] }, room: ON_BOARD },
       select: {
         guestId: true,
-        room: { select: { checkInDate: true, checkOutDate: true, checkedInAt: true } },
+        ...CHANGED,
+        room: { select: { checkInDate: true, checkOutDate: true, checkedInAt: true, ...CHANGED } },
       },
     });
   }

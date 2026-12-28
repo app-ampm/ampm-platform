@@ -61,7 +61,7 @@ export const PRIVACY_NOTICE: PrivacyNotice = {
     {
       heading: "How long we keep it",
       paragraphs: [
-        "Code requests, network addresses and browser details: 12 months. The people on a request that expires without being submitted: 12 months after it expires. A request AMPM rejects or revokes, with the people on it and any file AMPM declines: 12 months after that. Once your hotel's answers are merged, your name and contact details are masked after 24 months. Nothing is deleted automatically: AMPM reviews each clean-up.",
+        "Code requests, network addresses and browser details: 12 months. The people on a request that expires without being submitted: 12 months after it expires. A request AMPM rejects or revokes, with the people on it and any file AMPM declines: 12 months after that. Once your hotel's answers are merged, your name and contact details are masked after 24 months. Nothing is deleted automatically: AMPM reviews each clean-up. What is deleted can stay in our backups for up to 21 days more.",
       ],
     },
     {

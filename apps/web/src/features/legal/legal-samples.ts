@@ -1,4 +1,4 @@
-import { parseLegalBody, type LegalBlock } from "@ampm/core";
+import { BACKUP_KEPT_DAYS, parseLegalBody, type LegalBlock } from "@ampm/core";
 
 /**
  * Sample wording for the privacy notice and the terms, shown under a line saying it is a sample until the
@@ -31,7 +31,7 @@ We send marketing only if you agreed to it.
 We do not sell personal details.
 
 ## How long we keep it
-The platform and its database are hosted in India. We keep details while your enquiry or account is active, and afterwards only as long as our records and the law need. AMPM reviews and approves each deletion.
+The platform and its database are hosted in India. We keep details while your enquiry or account is active, and afterwards only as long as our records and the law need. AMPM reviews and approves each deletion. What we delete can stay in our backups for up to ${BACKUP_KEPT_DAYS} days more, and then goes from there too.
 
 ## Your choices
 You can ask to see, correct or delete your details, or take back a consent you gave. You can change most notices under Notifications in the app. To ask anything about this notice, write to us from the Contact page.

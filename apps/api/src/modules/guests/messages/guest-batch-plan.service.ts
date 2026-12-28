@@ -33,6 +33,7 @@ type Tx = Prisma.TransactionClient;
 const NOT_AGREED =
   "The family has not said yes to this one yet. Only what they said yes to is sent.";
 const PER_MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * PER_MINUTE_MS;
 
 /** What a request would do, and all that is written down when it is done. */
 export interface BatchPlan {
@@ -123,7 +124,10 @@ export class GuestBatchPlans {
     const { side, language, householdIds: ids } = request;
     const asked = await this.homes.among(projectId, { side, language, ids }, tx);
     const open = request.unansweredOnly ? asked.filter(isUnanswered) : asked;
-    const having = request.again ? new Set() : await this.homes.having(request.invitationId, tx);
+    const { invitationId, again } = request;
+    const having = again
+      ? await this.homes.havingOften(invitationId, new Date(Date.now() - DAY_MS), tx)
+      : await this.homes.having(invitationId, tx);
     const homes = open.filter(({ id }) => !having.has(id));
     if (homes.length > GUEST_BATCH_MAX) {
       const message = `Send to at most ${GUEST_BATCH_MAX} households at a time`;

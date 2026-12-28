@@ -89,6 +89,8 @@ export const identityDocument = z.object({
   sentBy: z.enum(["guest", "team"]),
   sentAt: isoDateTime,
   way: identityWay,
+  /** Whether the reader says why before it opens; from an API older than the field, `way` alone tells. */
+  asksWhy: z.boolean().default(false),
 });
 export type IdentityDocument = z.infer<typeof identityDocument>;
 
@@ -102,7 +104,7 @@ export const householdIdentity = z.object({
 });
 export type HouseholdIdentity = z.infer<typeof householdIdentity>;
 
-/** Opening one. The Super Admin says why; nobody else is asked. */
+/** Opening one, with why when it is asked for (`asksWhy`). */
 export const identityOpenRequest = z.object({ reason: optionalText(200) }).strict();
 export type IdentityOpenRequest = z.infer<typeof identityOpenRequest>;
 
