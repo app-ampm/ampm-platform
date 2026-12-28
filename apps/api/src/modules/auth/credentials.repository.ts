@@ -53,12 +53,17 @@ export class CredentialsRepository {
   /**
    * The active client or demo login with exactly this mobile (E.164, as the request schema normalised
    * it), or null; never a deleted one (D-147). A demo prospect signs in the same way as a client (Q13,
-   * D-205). The number is not unique in the table, so two active logins sharing it count as no match: a
+   * D-205), by the login Sales granted them: the sample one nobody granted has no way in by a code. The number is not unique in the table, so two active logins sharing it count as no match: a
    * code then goes to nobody rather than to the wrong account.
    */
   async findActiveClientByPhone(phone: string): Promise<CredentialRecord | null> {
     const rows = await this.prisma.user.findMany({
-      where: { phone, userType: { in: ["client", "demo"] }, status: "active", deletedAt: null },
+      where: {
+        phone,
+        OR: [{ userType: "client" }, { userType: "demo", createdBy: { not: null } }],
+        status: "active",
+        deletedAt: null,
+      },
       select: CREDENTIALS,
       take: 2,
     });

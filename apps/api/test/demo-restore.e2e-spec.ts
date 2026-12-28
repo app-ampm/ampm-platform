@@ -135,6 +135,7 @@ describe("Demo restore (e2e)", () => {
     const second = await prisma.user.findUniqueOrThrow({ where: { id: DEMO_USER.id } });
     expect(second.id).toBe(first.id);
     expect(second.email).toBe(DEMO_USER.email);
+    expect(second.phone).toBeNull();
     // One seeded demo login, whatever demo logins Sales granted elsewhere in the suite (D-205).
     expect(await prisma.user.count({ where: { userType: "demo", createdBy: null } })).toBe(1);
   });

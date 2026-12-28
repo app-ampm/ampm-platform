@@ -226,6 +226,8 @@ export const SIGN_IN_ERRORS = {
   clientCodeTooSoon: "Please wait a few seconds before asking for another code.",
   /** 429: too many codes for this number in the last hour or day. */
   clientCodeLimit: "Too many codes for this number. Please try again later.",
+  /** 429: too many codes typed for this number from here, over one code after another. */
+  clientCodeTries: "Too many tries for this number. Please try again in a few hours.",
   /** 409: an invited client account with no mobile on file cannot receive an activation code. */
   noMobileOnFile:
     "There's no mobile number on this account yet. Ask AMPM to add it, then open this link again.",

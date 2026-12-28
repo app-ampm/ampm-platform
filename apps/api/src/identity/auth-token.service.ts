@@ -10,6 +10,8 @@ import { Prisma } from "../generated/prisma/client.js";
  * `configurations` key when the auth config lands; a constant keeps feature 5.2 self-contained.
  */
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** The team's live shorter: the link alone sets the password and the authenticator, and a colleague is at hand to send another. */
+const STAFF_INVITE_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 /** The window between a correct password and the authenticator code (D-142). */
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 /** How long an emailed password-reset link works. */
@@ -49,13 +51,21 @@ export interface LiveToken {
 }
 
 /**
- * Issues an invite for a user through the given client, retiring any still-live one (one live invite
+ * Issues a staff invite through the given client, retiring any still-live one (one live invite
  * per user), and returns the RAW token to deliver. Exported so a command-line bootstrap outside Nest
  * (prisma/bootstrap.ts) mints exactly the token the app accepts at activation.
  *
  * @example
- * const raw = await issueInviteToken(tx, user.id); // deliver `${WEB_APP_URL}/activate#token=${raw}`
+ * const raw = await issueStaffInviteToken(tx, user.id); // deliver `${WEB_APP_URL}/activate#token=${raw}`
  */
+export async function issueStaffInviteToken(
+  client: Prisma.TransactionClient,
+  userId: string,
+): Promise<string> {
+  return issueToken(client, userId, "invite", STAFF_INVITE_TTL_MS);
+}
+
+/** The same for a client, whose invitation lives a week: their mobile's code stands behind the link. */
 export async function issueInviteToken(
   client: Prisma.TransactionClient,
   userId: string,
@@ -90,8 +100,16 @@ async function issueToken(
 export class AuthTokenService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** The same for one of the team, whose invitation lives two days. */
+  async issueStaffInvite(
+    userId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<string> {
+    return issueStaffInviteToken(client, userId);
+  }
+
   /**
-   * Issues an invite for a user, retiring any still-live one (one live invite per user), and returns
+   * Issues an invite for a client, retiring any still-live one (one live invite per user), and returns
    * the RAW token to deliver. The caller passes its transaction client so the invite and the user
    * creation commit together.
    */

@@ -50,7 +50,7 @@ export class ClientActivationService {
     now: Date = new Date(),
   ): Promise<SignInGrant> {
     const { invite, user } = await this.invitedClient(request.token);
-    await this.usableMobile(user);
+    await this.codes.allowTry(await this.usableMobile(user));
     await this.codes.verify(user.id, request.code);
     const identitySubject = user.identitySubject ?? `ampm:${user.id}`;
     await this.activate(invite, user, identitySubject);

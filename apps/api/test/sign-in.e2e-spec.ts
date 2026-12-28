@@ -6,7 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
-import { issueInviteToken } from "../src/identity/auth-token.service.js";
+import { issueInviteToken, issueStaffInviteToken } from "../src/identity/auth-token.service.js";
 import { stepAt, totpAt } from "../src/identity/totp.js";
 import {
   NOTIFICATION_ADAPTERS,
@@ -240,6 +240,29 @@ describe("Staff sign-in (e2e)", () => {
     expect((await post("/auth/password/reset", { token, password: newPassword })).status).toBe(401);
     expect((await signIn(invited.email)).status).toBe(401);
     expect((await signIn(invited.email, newPassword)).status).toBe(200);
+  });
+
+  it("an invitation to the team lives two days", async () => {
+    const { id } = await invite();
+    await prisma.$transaction((tx) => issueStaffInviteToken(tx, id));
+    const { createdAt, expiresAt } = await prisma.authToken.findFirstOrThrow({
+      where: { userId: id, purpose: "invite", usedAt: null },
+    });
+    const hours = (expiresAt.getTime() - createdAt.getTime()) / 3_600_000;
+    expect(Math.round(hours)).toBe(48);
+  });
+
+  it("sends one reset link however often it is asked for, and leaves that one working", async () => {
+    const invited = await invite();
+    await activate(invited.token);
+    const emails = watchEmails();
+    for (let i = 0; i < 4; i += 1) await post("/auth/password/forgot", { email: invited.email });
+    const token = await emails.linkIn("auth.password_reset", "reset-password");
+    emails.stop();
+    const links = { userId: invited.id, purpose: "password_reset" } as const;
+    expect(await prisma.authToken.count({ where: links })).toBe(1);
+    const password = "an entirely new passphrase";
+    expect((await post("/auth/password/reset", { token, password })).status).toBe(200);
   });
 
   it("cancels a sign-in already past the password when the password is reset", async () => {

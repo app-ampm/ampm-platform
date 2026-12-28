@@ -128,6 +128,24 @@ describe("Client sign-in by mobile code (e2e)", () => {
     expect(tried.body.error.message).toBe(SIGN_IN_ERRORS.invalidClientCode);
   });
 
+  it("sends a code to a demo login Sales granted, and to none that nobody did", async () => {
+    const staff = await prisma.user.findFirstOrThrow({ where: { userType: "staff" } });
+    const demo = async (createdBy: string | null) => {
+      const phone = freshPhone();
+      const email = `demo-otp-${randomUUID()}@demo.ampm.invalid`;
+      const data = { userType: "demo", status: "active", name: "Demo", email, phone } as const;
+      const { id } = await prisma.user.create({
+        data: { ...data, createdBy, identitySubject: `local:demo-otp-${randomUUID()}` },
+      });
+      const { screenCode } = (await post("/auth/client/code", { phone })).body.data;
+      await prisma.authToken.deleteMany({ where: { userId: id } });
+      await prisma.user.delete({ where: { id } });
+      return screenCode;
+    };
+    expect(await demo(staff.id)).toMatch(/^\d{6}$/);
+    expect(await demo(null)).toBeUndefined();
+  });
+
   it("burns a code after five wrong tries", async () => {
     const { phone } = await client("active");
     const { screenCode } = (await post("/auth/client/code", { phone })).body.data;
