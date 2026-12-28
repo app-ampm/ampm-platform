@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { signInRequest, typedEmail } from "./sign-in";
+import { invitationTokenRequest, signInCodeRequest, signInRequest, typedEmail } from "./sign-in";
+
+describe("a token handed back", () => {
+  it("is taken at the length AMPM gives out, and refused as a page of text", () => {
+    const token = "a".repeat(43);
+    expect(invitationTokenRequest.safeParse({ token }).success).toBe(true);
+    expect(invitationTokenRequest.safeParse({ token: "a".repeat(513) }).success).toBe(false);
+    const code = "123456";
+    expect(signInCodeRequest.safeParse({ challenge: token, code }).success).toBe(true);
+    const long = { challenge: "a".repeat(513), code };
+    expect(signInCodeRequest.safeParse(long).success).toBe(false);
+  });
+});
 
 describe("typedEmail", () => {
   it("removes the spaces a phone keyboard adds inside or around an address", () => {

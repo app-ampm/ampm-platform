@@ -52,6 +52,11 @@ describe("hotelCreateRequest", () => {
     expect(hotelCreateRequest.safeParse({ ...base, internalRating: 6 }).success).toBe(false);
     expect(hotelCreateRequest.safeParse({ ...base, internalRating: 4 }).success).toBe(true);
     expect(hotelCreateRequest.safeParse({ ...base, website: "not-a-url" }).success).toBe(false);
+    for (const website of ["javascript:alert(1)", "data:text/html,x", "ftp://lake.example"]) {
+      expect(hotelCreateRequest.safeParse({ ...base, website }).success).toBe(false);
+    }
+    const written = hotelCreateRequest.parse({ ...base, website: " http://lake.example/ " });
+    expect(written.website).toBe("http://lake.example/");
   });
 
   it("is strict — an unknown field is rejected", () => {

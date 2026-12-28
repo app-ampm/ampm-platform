@@ -36,12 +36,13 @@ export class LeadEnquiryService {
     remoteIp: string | undefined,
   ): Promise<LeadEnquiryResponse> {
     // Today's checks only: the website enquiry names no hostname or action (D-189 §7).
+    // Before the check, whose answer is good once: a wrong date is put right and sent with the same one.
+    assertWeddingAhead(request);
     if (!(await this.botCheck.verify(request.botToken, { remoteIp }))) {
       throw errors.validation([
         { path: "botToken", message: "Complete the bot check to continue" },
       ]);
     }
-    assertWeddingAhead(request);
     const source = await this.resolveSource(request.source);
     const email = request.email ?? null;
     const phone = request.phone ?? null;

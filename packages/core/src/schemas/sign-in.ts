@@ -57,6 +57,12 @@ export function typedEmail(text: string): string {
   return text.replace(NOT_IN_AN_EMAIL, "").toLowerCase();
 }
 
+/**
+ * A token the API handed out and is given back: an emailed link's, or the second step's challenge. Each is 43
+ * characters today; the limit only keeps a request from sending a page of text to be looked up.
+ */
+const handedToken = z.string().min(1).max(512);
+
 /** The authenticator to add: the secret for manual entry and the otpauth:// URI the QR code encodes. */
 export const totpEnrolment = z.object({
   secret: z.string().min(16),
@@ -75,7 +81,7 @@ export type SignInResponse = z.infer<typeof signInResponse>;
 /** Finish signing in with the authenticator code, or with one of the recovery codes instead. */
 export const signInCodeRequest = z
   .object({
-    challenge: z.string().min(1),
+    challenge: handedToken,
     code: totpCode.optional(),
     recoveryCode: recoveryCode.optional(),
     /** Whether they sign in on the phone app, where a sign-in lasts a wedding's days while it is used (D-415). */
@@ -102,7 +108,7 @@ export const enrolledGrant = signInGrant.extend({
 export type EnrolledGrant = z.infer<typeof enrolledGrant>;
 
 /** An invitation link's token, to preview the invitation or to act on it. */
-export const invitationTokenRequest = z.object({ token: z.string().min(1) });
+export const invitationTokenRequest = z.object({ token: handedToken });
 export type InvitationTokenRequest = z.infer<typeof invitationTokenRequest>;
 
 /** Who an invitation is for, so the activation screen can greet them before anything is set. */
@@ -115,7 +121,7 @@ export type InvitationPreview = z.infer<typeof invitationPreview>;
 
 /** Activation, step one: choose a password; the answer is the authenticator to add. */
 export const activationPasswordRequest = z.object({
-  token: z.string().min(1),
+  token: handedToken,
   password: newPassword,
 });
 export type ActivationPasswordRequest = z.infer<typeof activationPasswordRequest>;
@@ -124,7 +130,7 @@ export const activationPasswordResponse = z.object({ enrolment: totpEnrolment })
 export type ActivationPasswordResponse = z.infer<typeof activationPasswordResponse>;
 
 /** Activation, step two: confirm the authenticator with its first code; the account becomes active. */
-export const activationConfirmRequest = z.object({ token: z.string().min(1), code: totpCode });
+export const activationConfirmRequest = z.object({ token: handedToken, code: totpCode });
 export type ActivationConfirmRequest = z.infer<typeof activationConfirmRequest>;
 
 /** Ask for a password-reset email. The answer is the same whether or not the account exists. */
@@ -132,7 +138,7 @@ export const forgotPasswordRequest = z.object({ email: z.string().trim().email()
 export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequest>;
 
 /** Set a new password with the emailed single-use link's token. Every session is signed out. */
-export const resetPasswordRequest = z.object({ token: z.string().min(1), password: newPassword });
+export const resetPasswordRequest = z.object({ token: handedToken, password: newPassword });
 export type ResetPasswordRequest = z.infer<typeof resetPasswordRequest>;
 
 /** An accepted request that returns nothing to show (forgot-password, reset, sign-out). */
@@ -182,7 +188,7 @@ export type ClientActivationCodeSent = z.infer<typeof clientActivationCodeSent>;
 
 /** Activate an invited client with the invitation and the code (answered with a `signInGrant`). */
 export const clientActivationConfirmRequest = z.object({
-  token: z.string().min(1),
+  token: handedToken,
   code: totpCode,
 });
 export type ClientActivationConfirmRequest = z.infer<typeof clientActivationConfirmRequest>;

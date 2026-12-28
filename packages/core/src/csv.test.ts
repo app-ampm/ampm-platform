@@ -19,6 +19,21 @@ describe("csvCell", () => {
     },
   );
 
+  it.each([
+    ["Table 4;=A1", '"Table 4;\'=A1"'],
+    ["Table 4; =A1", '"Table 4; \'=A1"'],
+    ["x\t@SUM(A1)", '"x\t\'@SUM(A1)"'],
+    ["two\n+lines", '"two\n\'+lines"'],
+    ['x;"=1+1;y', '"x;""\'=1+1;y"'],
+  ])("keeps the part after a separator text as well: %j", (value, cell) => {
+    expect(csvCell(value)).toBe(cell);
+  });
+
+  it("quotes a semicolon or a tab, which end a cell in some spreadsheets", () => {
+    expect(csvCell("Sharma; the elder")).toBe('"Sharma; the elder"');
+    expect(csvCell("a\tb")).toBe('"a\tb"');
+  });
+
   it("keeps a number below zero a number", () => {
     expect(csvCell("-1250.50")).toBe("-1250.50");
     expect(csvCell("-7")).toBe("-7");

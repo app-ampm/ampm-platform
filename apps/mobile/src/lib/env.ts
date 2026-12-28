@@ -6,10 +6,11 @@ const schema = z.object({
   EXPO_PUBLIC_API_URL: z.string().url().default("http://localhost:3900"),
   /**
    * Which identity provider the app signs in against, mirroring the API's `IDENTITY_PROVIDER`.
-   * `local` (the default) keeps the dev-login path; `ampm` is AMPM's own sign-in (staff: password +
-   * authenticator, D-142; clients: a code sent to their mobile, D-147), the production build.
+   * `local` keeps the dev-login path; `ampm` is AMPM's own sign-in (staff: password + authenticator, D-142;
+   * clients: a code sent to their mobile, D-147), the production build. Left out, a development build takes
+   * `local` and every other build `ampm`, so an exported app never opens on the dev login.
    */
-  EXPO_PUBLIC_IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default("local"),
+  EXPO_PUBLIC_IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default(__DEV__ ? "local" : "ampm"),
   /**
    * The public website's origin (D-230): "Need access? Contact AMPM" on both sign-in screens opens its
    * access-help page (AUTH-04), which carries the site's bot check. Development: `next dev --port 3417`.

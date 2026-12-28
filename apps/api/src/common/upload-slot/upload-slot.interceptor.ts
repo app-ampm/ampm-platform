@@ -11,7 +11,7 @@ import { finalize, type Observable } from "rxjs";
 import { AppLogger } from "../logger.service.js";
 import { clientKey } from "../rate-limit/client-key.js";
 import { requestContext, type RequestContext } from "../request-context.js";
-import { UploadSlots } from "./upload-slots.js";
+import { UploadSlots, type SlotTaker } from "./upload-slots.js";
 
 /** The busy answer's wording (D-187). */
 export const UPLOAD_BUSY_MESSAGE = "The server is busy with other uploads. Try again in 5 seconds.";
@@ -28,6 +28,7 @@ export const UPLOAD_SLOT_MAX_HOLD_MS = 5 * 60_000;
 /** Who a slot counts against, and how a log line names them without personal data. */
 interface SlotOwner {
   readonly keys: readonly string[];
+  readonly taker: SlotTaker;
   readonly logged: string;
 }
 
@@ -60,7 +61,7 @@ export class UploadSlotInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const marked = context.switchToHttp().getRequest<UploadOwnedRequest>().uploadOwners;
     const owner = slotOwner(requestContext.get(), marked);
-    const release = this.slots.tryTakeAll(owner.keys);
+    const release = this.slots.tryTakeAll(owner.keys, owner.taker);
     if (!release) {
       const response = context.switchToHttp().getResponse<Response>();
       response.setHeader("Retry-After", String(UPLOAD_RETRY_AFTER_SECONDS));
@@ -86,12 +87,14 @@ export class UploadSlotInterceptor implements NestInterceptor {
  * user, else the client network, as the rate limit counts.
  */
 function slotOwner(current: RequestContext | undefined, marked?: readonly string[]): SlotOwner {
-  if (marked && marked.length > 0) return { keys: marked, logged: marked.join(",") };
+  if (marked && marked.length > 0) {
+    return { keys: marked, taker: "visitor", logged: marked.join(",") };
+  }
   const principal = current?.principal;
   if (principal && "userId" in principal) {
     const key = `user:${principal.userId}`;
-    return { keys: [key], logged: key };
+    return { keys: [key], taker: "signed_in", logged: key };
   }
   // A network is an address, personal data: it counts the slot but is never logged.
-  return { keys: [`ip:${clientKey(current?.ip)}`], logged: "network" };
+  return { keys: [`ip:${clientKey(current?.ip)}`], taker: "visitor", logged: "network" };
 }

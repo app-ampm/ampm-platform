@@ -9,6 +9,7 @@ import {
 } from "@ampm/core";
 import { z } from "zod";
 
+import { clientKey } from "../rate-limit/client-key.js";
 import type { RateLimitStore } from "../rate-limit/rate-limit.store.js";
 import type { BotCheckAdapter, BotCheckOptions } from "./bot-check.adapter.js";
 
@@ -26,6 +27,12 @@ const HOUR = 60 * 60_000;
  */
 export const OWN_CHECK_HOURLY_LIMIT = 100;
 
+/**
+ * How many of those one network may have: enough for the people behind one office or one mobile address, and
+ * counted first, so that no single place uses up everyone's.
+ */
+export const OWN_CHECK_NETWORK_LIMIT = 12;
+
 /** What a challenge says about itself, under AMPM's signature. */
 const claims = z.object({
   id: z.string().min(1),
@@ -33,6 +40,8 @@ const claims = z.object({
   action: z.string().nullable(),
 });
 type Claims = z.infer<typeof claims>;
+
+type SpendRefusal = "used" | "network_limit" | "hourly_limit" | "store";
 
 /** `<payload>.<signature>.<answer>`: base64url twice, then a whole number. */
 const ANSWER = /^([\w-]{1,512})\.([\w-]{43})\.(\d{1,16})$/;
@@ -51,7 +60,8 @@ function readClaims(payload: string): Claims | null {
  * AMPM's own check (D-334), for a visitor Turnstile fails: a signed challenge the page solves by trying
  * numbers until a SHA-256 starts with enough zero bits. It is a lighter check than Turnstile, so each
  * challenge is good once, for one action and for {@link OWN_CHECK_TTL_MS}, and only
- * {@link OWN_CHECK_HOURLY_LIMIT} answers an hour are taken for an action. No secret of its own: the key
+ * {@link OWN_CHECK_HOURLY_LIMIT} answers an hour are taken for an action, {@link OWN_CHECK_NETWORK_LIMIT} of
+ * them from one network. No secret of its own: the key
  * is derived from the bot check's, or made at start in development.
  */
 export class OwnCheck implements BotCheckAdapter {
@@ -93,12 +103,15 @@ export class OwnCheck implements BotCheckAdapter {
    * Never throws; a store that cannot count refuses it (fails closed). The options' hostname is not
    * something a page can prove here, so it is not read.
    */
-  async verify(token: string | undefined, { expectedAction }: BotCheckOptions): Promise<boolean> {
+  async verify(
+    token: string | undefined,
+    { expectedAction, remoteIp }: BotCheckOptions,
+  ): Promise<boolean> {
     const claim = this.read(token ?? "");
     const refusal =
       claim === null
         ? "answer"
-        : (this.mismatch(claim, expectedAction) ?? (await this.spend(claim)));
+        : (this.mismatch(claim, expectedAction) ?? (await this.spend(claim, clientKey(remoteIp))));
     if (refusal === null) this.logger.info("bot_check.own_passed", { action: claim?.action });
     else this.logger.warn("bot_check.own_refused", { reason: refusal });
     return refusal === null;
@@ -126,12 +139,18 @@ export class OwnCheck implements BotCheckAdapter {
     return claim.action === (expectedAction ?? null) ? null : "action";
   }
 
-  /** Counts the answer: refused when it was used before, or when the hour's answers are spent. */
-  private async spend({ id, action }: Claims): Promise<"used" | "hourly_limit" | "store" | null> {
+  /**
+   * Counts the answer: refused when it was used before, or when the hour's answers are spent, this network's own
+   * before everyone's.
+   */
+  private async spend({ id, action }: Claims, network: string): Promise<SpendRefusal | null> {
     try {
       const use = await this.store.hit(`bot:own:used:${id}`, OWN_CHECK_TTL_MS);
       if (use.count > 1) return "used";
-      const hour = await this.store.hit(`bot:own:hour:${action ?? "site"}`, HOUR);
+      const form = action ?? "site";
+      const own = await this.store.hit(`bot:own:network:${form}:${network}`, HOUR);
+      if (own.count > OWN_CHECK_NETWORK_LIMIT) return "network_limit";
+      const hour = await this.store.hit(`bot:own:hour:${form}`, HOUR);
       return hour.count > OWN_CHECK_HOURLY_LIMIT ? "hourly_limit" : null;
     } catch {
       return "store";
