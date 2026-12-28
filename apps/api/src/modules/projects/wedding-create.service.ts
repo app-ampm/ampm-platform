@@ -18,6 +18,7 @@ import {
   linkFaults,
   type LinkedRecords,
 } from "./client-records.service.js";
+import { clientsOf } from "./clients-of.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { nextWeddingCode } from "./wedding-code.js";
 import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
@@ -49,8 +50,8 @@ export class WeddingCreate {
     access: Access,
     request: WeddingProjectCreateRequest,
   ): Promise<WeddingProjectCreateResponse> {
-    await this.checks.assert(request);
     const actorId = staffId(principal);
+    await this.checks.assert({ ...request, clientsOf: clientsOf(principal, access) });
     const created = await this.write(await this.withPlace(request), access, actorId);
     await this.notices.leadGiven(created.projectId, request.projectLeadUserId, actorId);
     return created;

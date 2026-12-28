@@ -196,7 +196,47 @@ describe("Creating a wedding (e2e)", () => {
     ]);
   });
 
+  /** The client's lead, handed to a Project Manager or to nobody; null takes the lead away again. */
+  const leadOf = async (accountId: string, ownerUserId: string | null) => {
+    const { prisma } = suite;
+    const { leadId } = await prisma.clientAccount.findUniqueOrThrow({ where: { id: accountId } });
+    if (leadId) {
+      await prisma.lead.update({ where: { id: leadId }, data: { ownerUserId } });
+      return;
+    }
+    const { id: sourceId } = await prisma.leadSource.findFirstOrThrow();
+    const lead = { create: { sourceId, name: `${TAG} lead`, ownerUserId } };
+    await prisma.clientAccount.update({ where: { id: accountId }, data: { lead } });
+  };
+
+  /** Takes the Project Manager off the teams of the client's weddings. */
+  const offTheirWeddings = (accountId: string) =>
+    suite.prisma.projectMember.deleteMany({ where: { userId: pm, project: { accountId } } });
+
+  it("lets a Project Manager make one for a client given to them, and for no other", async () => {
+    const { accountId, otherAccountId } = suite;
+    const refused = { path: "accountId", message: "Choose a client" };
+    await offTheirWeddings(accountId);
+    await leadOf(accountId, null);
+    const none = await create("local:pm", await suite.minimal("Not given"));
+    expect(none.status).toBe(400);
+    expect(none.body.error.details).toEqual([refused]);
+
+    await leadOf(accountId, pm);
+    expect((await create("local:pm", await suite.minimal("Given"))).status).toBe(201);
+    const other = await suite.minimal("Another's", { accountId: otherAccountId });
+    expect((await create("local:pm", other)).body.error.details).toEqual([refused]);
+
+    // The next wedding of a family they already work for is theirs to make, whoever owns the lead now.
+    await leadOf(accountId, null);
+    expect((await create("local:pm", await suite.minimal("Again"))).status).toBe(201);
+    await offTheirWeddings(accountId);
+    expect((await create("local:pm", await suite.minimal("No longer"))).status).toBe(400);
+    expect((await create("local:admin", other)).status).toBe(201);
+  });
+
   it("lets a Project Manager make one, who then reaches it as its lead or on its team", async () => {
+    await leadOf(suite.accountId, pm);
     const own = await create("local:pm", await suite.minimal("PM leads"));
     expect(own.status).toBe(201);
     expect(await team(own.body.data.projectId)).toEqual([
@@ -227,17 +267,38 @@ describe("Creating a wedding (e2e)", () => {
     const setup = (path: string, subject = "local:pm") =>
       suite.call(subject, "get", `${WEDDINGS}/setup/${path}`);
 
-    it("finds clients by name, never the demo's or a paused one, for a Project Manager too", async () => {
+    const search = `accounts?search=${TAG.toLowerCase()}`;
+
+    it("finds clients by name, never the demo's or a paused one", async () => {
       const where = { id: suite.otherAccountId };
       await suite.prisma.clientAccount.update({ where, data: { status: "suspended" } });
-      const res = await setup(`accounts?search=${TAG.toLowerCase()}`);
+      const res = await setup(search, "local:admin");
       await suite.prisma.clientAccount.update({ where, data: { status: "active" } });
       expect(res.body.data.items).toEqual([{ id: suite.accountId, name: `${TAG} Sharma` }]);
       expect((await setup("accounts?search=a")).status).toBe(400);
     });
 
+    it("finds a Project Manager the clients given to them, and Sales every one", async () => {
+      const { accountId, otherAccountId } = suite;
+      for (const id of [accountId, otherAccountId]) {
+        await offTheirWeddings(id);
+        await leadOf(id, null);
+      }
+      expect((await setup(search)).body.data.items).toEqual([]);
+      expect((await setup(`accounts/${accountId}`)).status).toBe(404);
+
+      await leadOf(accountId, pm);
+      expect((await setup(search)).body.data.items).toEqual([
+        { id: accountId, name: `${TAG} Sharma` },
+      ]);
+      expect((await setup(`accounts/${accountId}`)).status).toBe(200);
+      expect((await setup(`accounts/${otherAccountId}`)).status).toBe(404);
+      expect((await setup(search, "local:sm")).body.data.items).toHaveLength(2);
+    });
+
     it("shows one client's rough dates and unlinked records, with no fee and no note", async () => {
       const { accountId } = suite;
+      await leadOf(accountId, pm);
       const saved = await suite.savedHotel(accountId, "lake-pavilion-udaipur");
       const enquiry = await suite.enquiry(accountId, "lake-pavilion-udaipur");
       await suite.enquiry(accountId, "rose-fort-jaipur", "draft");
