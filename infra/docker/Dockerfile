@@ -3,9 +3,10 @@
 # `worker` (jobs, webhooks, retention) by command, and the same image runs `prisma migrate deploy` for
 # the deploy migration job (feature 6.6). Multi-stage: the build layer installs and compiles the whole
 # workspace; the runtime layer carries the result and runs as the non-root `node` user.
-ARG NODE_VERSION=24.22.1
+# The exact image, by its digest; raise both together (`docker buildx imagetools inspect node:<version>-bookworm-slim`).
+ARG NODE_IMAGE=24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
 
-FROM node:${NODE_VERSION}-bookworm-slim AS build
+FROM node:${NODE_IMAGE} AS build
 ENV CI=true
 # OpenSSL for Prisma: the slim image has no libssl, so Prisma cannot detect the version it should build
 # for and warns (falling back to openssl-1.1.x) at the @prisma/engines postinstall and `prisma generate`.
@@ -21,7 +22,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm db:generate
 RUN pnpm build --filter=api
 
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+FROM node:${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 # The same OpenSSL here: the migration job runs `prisma migrate deploy` in this stage, which detects it
 # the same way (and warned at every deploy without it).

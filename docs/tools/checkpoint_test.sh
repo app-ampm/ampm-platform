@@ -3,7 +3,8 @@
 # left unpushed by an earlier turn are pushed by the next checkpoint (on 27 October 2026 the main checkout's main had
 # split from origin/main and six hours of refused pushes went unnoticed); a branch that is only behind its upstream
 # catches up by rebasing and pushes (by 20 November 2026 the main checkout had 107 local-only commits); and a vault that
-# its secret scan held back is reported on every turn until the note is fixed (D-167).
+# its secret scan held back is reported on every turn until the note is fixed (D-167); and a new file of a kind the
+# project does not keep is named and left alone.
 #
 #   bash docs/tools/checkpoint_test.sh   # prints "checkpoint tests passed", exit 0
 #
@@ -104,6 +105,39 @@ test_a_held_back_vault_is_reported() {  # the vault's secret scan refused a note
   return 0
 }
 
+test_a_new_file_nobody_knows_is_held_back() {
+  local d out file; d=$(setup unknown)
+  mkdir -p "$d/work/docs/notes" "$d/work/apps/api/prisma/migrations/1_first" "$d/work/apps/web" "$d/work/reference"
+  echo note > "$d/work/docs/notes/plan.md"
+  echo 'select 1;' > "$d/work/apps/api/prisma/migrations/1_first/migration.sql"
+  # A client's document, an export, a dump, a picture, a list outside the folders, and one far too big.
+  for file in contract.pdf docs/guests.csv apps/web/dump.sql "docs/notes/Screen shot \"1\".png" reference/list.md; do
+    echo private > "$d/work/$file"
+  done
+  head -c 1000001 /dev/zero > "$d/work/docs/huge.json"
+  ln -s /etc/hosts "$d/work/docs/link.md"
+  out=$(hook "$d")
+  printf '%s' "$out" | python3 -c 'import json,sys; json.loads(sys.stdin.read())' 2>/dev/null \
+    || fail "the hook output is not one JSON object: $out"
+  printf '%s' "$out" | grep -q "7 new file(s) not committed" || fail "the held-back files were not counted: $out"
+  [ "$(git -C "$d/work" show --name-only --format= HEAD | sort | tr '\n' ' ')" \
+    = "apps/api/prisma/migrations/1_first/migration.sql docs/notes/plan.md " ] \
+    || fail "the checkpoint committed something else: $(git -C "$d/work" show --name-only --format= HEAD)"
+  [ "$(unpushed "$d")" = 0 ] || fail "what the project knows was not pushed"
+  [ -f "$d/work/contract.pdf" ] || fail "a held-back file was removed"
+  out=$(hook "$d"); printf '%s' "$out" | grep -q "7 new file(s)" || fail "held-back files went unreported on a quiet turn: '$out'"
+
+  # Committed by hand, it is the project's: from then on its changes are committed as any other file's are.
+  rm -r "$d/work/docs/guests.csv" "$d/work/apps/web" "$d/work/docs/notes/"Screen* "$d/work/reference" \
+    "$d/work/docs/huge.json" "$d/work/docs/link.md"
+  git -C "$d/work" add contract.pdf; git -C "$d/work" commit -q -m "docs: the contract"
+  echo changed >> "$d/work/contract.pdf"; out=$(hook "$d")
+  printf '%s' "$out" | grep -q "contract.pdf" || fail "a known file's change was not committed: $out"
+  printf '%s' "$out" | grep -q "not committed" && fail "a known file was held back: $out"
+  return 0
+}
+
+test_a_new_file_nobody_knows_is_held_back
 test_refused_push_is_reported
 test_unpushed_commits_are_reported_on_a_quiet_turn
 test_unpushed_commits_are_pushed_once_the_remote_accepts

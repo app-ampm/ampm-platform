@@ -14,10 +14,14 @@
 #   matrix        policy or the doc   regenerate packages/policy/src/generated and fail on drift
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
 #   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune, wedding-freeze and media-snapshot tests
+#   dependencies  packages changed    refuse a high or critical advisory on a package that ships (weekly in dependencies.yml)
 #   secrets-scan  always              refuse any committed plaintext secret (feature 6.4)
 #   infra         infra changed       shellcheck + uptime tests + Compose/Caddy/monitoring validation + three stack smokes (heavy)
 # `ci-ok` is a single stable status (green when every job that ran passed; skipped jobs are fine) so
 # branch protection can require one check regardless of which jobs a given change triggers.
+# On main a change is measured from the last version there whose run passed, not from the push before it: a
+# run that failed, or that a newer push cancelled, leaves its areas to the next one. So `ci-ok` on a version
+# of main speaks for all of main up to it, which is what the server's update helper goes by (D-437).
 name: CI
 
 on:
@@ -31,16 +35,17 @@ concurrency:
 
 # Least-privilege, read-only token. `pull-requests: read` lets dorny/paths-filter call the PR
 # listFiles API on pull_request events; without it the changes job fails with "Resource not
-# accessible by integration". No job writes, so nothing else is granted.
+# accessible by integration". `actions: read` finds the last run on main that passed. No job writes, so
+# nothing else is granted.
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
-  # Base/head for `turbo run --affected`. PRs diff against the target branch; pushes against the
-  # commit that was there before. Full history (fetch-depth: 0) is needed for turbo to find the base.
-  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  # The head for `turbo run --affected`; the base is the `changes` job's. Full history (fetch-depth: 0) is
+  # needed for turbo to find it.
   TURBO_SCM_HEAD: ${{ github.sha }}
 
 jobs:
@@ -54,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      base: ${{ steps.base.outputs.sha }}
       shared: ${{ steps.filter.outputs.shared }}
       code_non_api: ${{ steps.filter.outputs.code_non_api }}
       web: ${{ steps.filter.outputs.web }}
@@ -63,11 +69,28 @@ jobs:
       tools: ${{ steps.filter.outputs.tools }}
       deploy: ${{ steps.filter.outputs.deploy }}
       infra: ${{ steps.filter.outputs.infra }}
+      packages: ${{ steps.filter.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
+      # What the change is measured from. GitHub not answering fails the job, and with it `ci-ok`.
+      - name: Find what to compare with
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          passed=""
+          if [ -z "$PULL_BASE" ]; then
+            runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
+            passed="$(gh api "$runs" --jq '.workflow_runs[0].head_sha // empty')"
+          fi
+          echo "sha=${PULL_BASE:-${passed:-$BEFORE}}" | tee -a "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@v3
         id: filter
         with:
+          # Read on a push; a pull request is asked of GitHub.
+          base: ${{ steps.base.outputs.sha }}
           # Leaf anchors are flat lists of globs; composite filters compose them (paths-filter
           # flattens one level of nesting, so composites reference only flat leaves, never each other).
           filters: |
@@ -140,6 +163,11 @@ jobs:
               # Its input must match what infra/uptime-timer sends, or the uptime check stops (D-300).
               - '.github/workflows/uptime.yml'
               - '.dockerignore'
+            packages:
+              - *workflow
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '**/package.json'
             code_non_api:
               - *toolchain
               - *lintcfg
@@ -178,6 +206,8 @@ jobs:
     if: ${{ needs.changes.outputs.code_non_api == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -290,6 +320,8 @@ jobs:
     if: ${{ needs.changes.outputs.web == 'true' || needs.changes.outputs.api == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -440,6 +472,19 @@ jobs:
           python3 docs/tools/scan_price_literals.py --self-test
           python3 docs/tools/scan_price_literals.py
 
+  # What ships is built from packages with no high or critical advisory. It asks when the packages change, so
+  # an advisory published today never stops a change that has nothing to do with it: dependencies.yml asks
+  # every week. One that can't be fixed yet is named with its reason in pnpm-workspace.yaml.
+  dependencies:
+    needs: changes
+    if: ${{ needs.changes.outputs.packages == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm audit --prod --audit-level high
+
   # Infra validation + container-stack smoke (heavy: builds both images and runs the stack). Gated to
   # infra sources and the toolchain baked into the images, so app-only changes — whose correctness the
   # build and api jobs already cover — do not pay the ~25-minute smoke.
@@ -529,6 +574,7 @@ jobs:
         tools,
         deploy,
         secrets-scan,
+        dependencies,
         infra,
       ]
     runs-on: ubuntu-latest

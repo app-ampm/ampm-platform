@@ -1,0 +1,24 @@
+name: dependencies
+
+# Asks every Monday whether a package that ships has a high or critical advisory by now; ci.yml asks when the
+# packages change. A run that fails is emailed by GitHub. The fix is a newer release, by an override in
+# pnpm-workspace.yaml where another package holds it back.
+#
+# GitHub stops a schedule after 60 days without a commit; it can be started by hand.
+
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm audit --prod --audit-level high
