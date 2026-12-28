@@ -6,7 +6,8 @@
 # lint-config file changes — turbo `--affected` attributes a root-file change to no package, so it
 # would otherwise validate nothing (that is the `shared` output below). What runs when:
 #   format        always              prettier --check over the whole tree (covers prettier config + docs)
-#   quality       non-api code        turbo lint + typecheck + test (affected, or full on a shared change), API excluded
+#   quality       non-api code        turbo lint + typecheck + test (affected, or full on a shared change), API and the app's tests excluded
+#   mobile-tests  mobile or its deps  the phone app's and portal's tests, in three parts
 #   api           api or its deps     API lint + typecheck + unit + e2e against a disposable PostgreSQL
 #   build         web/api or deps     next build / nest build (affected, or both on a shared change)
 #   web-e2e       web/api or deps     the hotel form and the guest pages in a real browser (Playwright + axe) against a disposable PostgreSQL
@@ -140,6 +141,7 @@ jobs:
               - *lintcfg
               - *workflow
               - *core_src
+              - *policy_src
               - *tokens_src
               - *ui_src
               - *apiclient_src
@@ -218,13 +220,40 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Lint, typecheck and test (excluding the API)
+      - name: Lint, typecheck and test (excluding the API and the app's tests)
         run: |
-          if [ "${{ needs.changes.outputs.shared }}" = "true" ]; then
-            pnpm exec turbo run lint typecheck test --filter='!api'
-          else
-            pnpm exec turbo run lint typecheck test --affected --filter='!api'
-          fi
+          scope=(--affected)
+          if [ "${{ needs.changes.outputs.shared }}" = "true" ]; then scope=(); fi
+          pnpm exec turbo run lint typecheck "${scope[@]}" --filter='!api'
+          pnpm exec turbo run test "${scope[@]}" --filter='!api' --filter='!mobile'
+
+  # The phone app's and the portal's tests, in three parts side by side: inside `quality` they had grown to the
+  # 20 minutes that job is given. Each part takes a third of the files. A suite that outgrows this gets a fourth
+  # part in the list and in the two places that say 3.
+  mobile-tests:
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build what the app imports
+        run: pnpm exec turbo run build --filter='mobile^...'
+      - name: The app's scripts
+        if: ${{ matrix.part == 1 }}
+        run: pnpm --filter mobile test:scripts
+      - name: The app's screens, part ${{ matrix.part }} of 3
+        run: pnpm --filter mobile exec jest --shard=${{ matrix.part }}/3
 
   # The API on its own: lint, types and its unit tests, which need no database.
   api:
@@ -570,6 +599,7 @@ jobs:
         build,
         web-e2e,
         mobile,
+        mobile-tests,
         matrix,
         tools,
         deploy,
