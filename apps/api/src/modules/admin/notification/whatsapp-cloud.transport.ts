@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Env } from "../../../env.js";
+import { whatsappRef } from "./whatsapp-events.js";
 import {
   WhatsappProviderError,
   type WhatsappTemplateMessage,
@@ -65,7 +66,7 @@ function bodyFor({ to, templateName, params }: WhatsappTemplateMessage) {
 
 /**
  * One template message through Meta's Cloud API. An error holds Meta's code alone: never the number, the values, the token
- * or Meta's own words, which can quote them.
+ * or Meta's own words, which can quote them. Nor does the reference: Meta's id for the message spells out the number.
  *
  * @example
  * const whatsapp = new TemplateWhatsappAdapter(new WhatsappCloudTransport(token, phoneNumberId), logger);
@@ -82,7 +83,7 @@ export class WhatsappCloudTransport implements WhatsappTransport {
     const answer: unknown = await response.json().catch(() => null);
     const sent = accepted.safeParse(answer);
     const [first] = sent.success ? sent.data.messages : [];
-    if (response.ok && first) return { providerRef: `whatsapp:${first.id}` };
+    if (response.ok && first) return { providerRef: whatsappRef(first.id) };
     const no = refused.safeParse(answer);
     if (!no.success) throw new WhatsappProviderError(`whatsapp_${response.status}`, false);
     const { code } = no.data.error;

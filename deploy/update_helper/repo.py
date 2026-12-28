@@ -3,14 +3,18 @@
 import json
 import re
 import subprocess
-import urllib.request
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import config
 from run import Failed, output
 
 WAITING_MAX = 30
-SHOW = ["--format=%H%x09%cI%x09%s", "--no-show-signature"]
+CHANGES_MAX = 100
+MIGRATIONS = "apps/api/prisma/migrations"
+FORMAT = "%H%x09%cI%x09%s"
+PLAIN = ["--no-show-signature"]
+SHOW = [f"--format={FORMAT}", *PLAIN]
 
 
 def git(*command, timeout=60):
@@ -31,6 +35,17 @@ def _fetch():
         clone = ["git", "clone", "--quiet", "--bare", "--single-branch", "--branch", config.BRANCH]
         output([*clone, config.REPOSITORY, config.MIRROR], timeout=1200)
     git("fetch", "--quiet", "origin", f"+refs/heads/{config.BRANCH}:refs/heads/{config.BRANCH}", timeout=300)
+    config.FETCHED.touch()
+
+
+def moment(seconds):
+    """A time as the page reads it."""
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def fetched_at():
+    """When GitHub last gave its main, or None. A file keeps it, as the helper starts anew every ten minutes."""
+    return moment(config.FETCHED.stat().st_mtime) if config.FETCHED.exists() else None
 
 
 def whole(commit):
@@ -68,13 +83,19 @@ def plain(subject):
     return (words[:1].upper() + words[1:])[:300]
 
 
+def _pull(subject):
+    """The pull request a change came with: GitHub ends the first line with its number."""
+    number = re.search(r"\(#(\d{1,9})\)$", subject)
+    return int(number[1]) if number else None
+
+
 def _info(line):
     commit, at, subject = line.split("\t", 2)
-    committed = datetime.fromisoformat(at).astimezone(timezone.utc)
     return {
         "commit": commit,
         "subject": plain(subject),
-        "committedAt": committed.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "committedAt": moment(datetime.fromisoformat(at).timestamp()),
+        "pull": _pull(subject),
     }
 
 
@@ -90,38 +111,56 @@ def between(old, new):
     return [_info(line) for line in lines], int(git("rev-list", "--count", "--first-parent", span, "--"))
 
 
-class Checks:
-    """What GitHub says of a version's tests. It is asked sparingly: anybody may ask it 60 times an hour, and no more."""
-
-    ASK_AGAIN = 120
-
-    def __init__(self, clock, fetch_json=None):
-        self._clock = clock
-        self._fetch = fetch_json or _github
-        self._known = {}
-
-    def of(self, commit):
-        answer, asked_at = self._known.get(commit, (None, None))
-        is_final = answer in ("passed", "failed")
-        if is_final or (asked_at is not None and self._clock() - asked_at < self.ASK_AGAIN):
-            return answer
-        answer = self._ask(commit)
-        self._known = {commit: (answer, self._clock())}
-        return answer
-
-    def _ask(self, commit):
-        try:
-            runs = self._fetch(config.CHECKS_URL.format(commit=commit))["check_runs"]
-        except (OSError, ValueError, KeyError, TypeError):
-            return "unknown"
-        # Tests that were run again count by their last run.
-        runs = sorted(runs, key=lambda run: run.get("started_at") or "")
-        if not runs or runs[-1].get("status") != "completed":
-            return "running"
-        return "passed" if runs[-1].get("conclusion") == "success" else "failed"
+def database_changes(old, new):
+    """How many changes to the database `new` brings that `old` doesn't have; None when either is not known."""
+    if not old or not new:
+        return None
+    added = git("diff", "--name-only", "--diff-filter=A", old, new, "--", MIGRATIONS)
+    return sum(path.endswith("/migration.sql") for path in added.splitlines())
 
 
-def _github(url):
-    asked = urllib.request.Request(url, headers={"accept": "application/vnd.github+json", "user-agent": "update-helper"})
-    with urllib.request.urlopen(asked, timeout=15) as answer:
-        return json.load(answer)
+# What the apps on phones are made of, and what of that is the app itself rather than its screens (docs in
+# apps/mobile/README.md, "Over-the-air updates").
+_ON_PHONES = ("apps/mobile/src/", "apps/mobile/assets/", "packages/")
+_NOT_ON_PHONES = re.compile(r"\.(test|spec|stories|fixtures|test-utils)\.[a-z]+$|\.md$|^packages/(config|web-forms)/")
+# Its settings, and the pictures they name: the icons and the first screen.
+_THE_APP_ITSELF = re.compile(r"^apps/mobile/(app\.config\.ts|app\.json|assets/images/.*(icon|splash).*)$")
+_PACKAGES = re.compile(r"^(apps/mobile|packages/(?!config/|web-forms/)[^/]+)/package\.json$")
+
+
+def _packages(commit, path):
+    """What a part of the app is built with in a version, or None when it has no such list."""
+    try:
+        return json.loads(git("show", f"{commit}:{path}")).get("dependencies")
+    except (subprocess.CalledProcessError, ValueError):
+        return None
+
+
+def _is_the_app_itself(commit, path):
+    if _THE_APP_ITSELF.search(path):
+        return True
+    return bool(_PACKAGES.search(path)) and _packages(commit, path) != _packages(f"{commit}^", path)
+
+
+def _phones(commit, paths):
+    """What a change means for the apps on phones. Expo alone knows for certain whether an update is enough: here a change of
+    the app's own settings, pictures or packages counts as one that may need a new app."""
+    if any(_is_the_app_itself(commit, path) for path in paths):
+        return "new_app"
+    is_on_phones = any(path.startswith(_ON_PHONES) and not _NOT_ON_PHONES.search(path) for path in paths)
+    return "update" if is_on_phones else "nothing"
+
+
+@lru_cache(maxsize=1)
+def changes(latest):
+    """The way through main, the newest first, each with what it means for the phones. A version never changes, so its way is
+    read once."""
+    mark = "\x01"
+    asked = ["--first-parent", "--name-only", f"--max-count={CHANGES_MAX}", f"--format={mark}{FORMAT}", *PLAIN]
+    given = git("log", *asked, latest, "--")
+    found = []
+    for block in given.split(mark)[1:]:
+        line, *paths = block.splitlines()
+        known = _info(line)
+        found.append({**known, "phones": _phones(known["commit"], [path for path in paths if path])})
+    return found

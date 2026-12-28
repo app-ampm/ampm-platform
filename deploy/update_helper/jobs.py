@@ -57,20 +57,20 @@ def _no_wedding():
         raise Failed(f"A wedding is live: {wedding}. The update waits until it is over.")
 
 
-def _allowed(commit, checks):
+def _allowed(commit, github):
     if not repo.whole(commit) or not repo.is_before(commit, config.BRANCH):
         raise Failed("This version is not on the main branch, so it was not put live.")
-    if checks.of(commit) != "passed":
+    if github.of(commit) != "passed":
         raise Failed("The tests of this version have not passed, so it was not put live.")
     _no_wedding()
     if box.free_disk_gb() < NEEDS_GB:
         raise Failed("The server's disk is too full for an update. Nothing was changed.")
 
 
-def release(job, step, log, checks):
+def release(job, step, log, github):
     commit = job["commit"]
     repo.fetch()
-    _allowed(commit, checks)
+    _allowed(commit, github)
     running = box.server_commit()
     if running and running != commit and repo.is_before(commit, running):
         raise Failed("The server runs a newer version than this one already.")
@@ -87,7 +87,7 @@ def release(job, step, log, checks):
         _publish(portal, log)
 
 
-def roll_back(job, step, log, _checks):
+def roll_back(job, step, log, _github):
     commit = job["commit"]
     if box.previous_commit() != commit:
         raise Failed("The server no longer holds that version. Look at the page again.")
@@ -140,12 +140,12 @@ def _to_phones(job, step, log, *, script, given, problem):
     tools.send_app(script, given, token, log, problem=problem)
 
 
-def app_update(job, step, log, _checks):
+def app_update(job, step, log, _github):
     problem = "The phones did not get this update. The last lines say why; often it needs a new app instead."
     _to_phones(job, step, log, script="send-update.mjs", given=["preview", job["message"]], problem=problem)
 
 
-def app_build(job, step, log, _checks):
+def app_build(job, step, log, _github):
     problem = "Expo did not start making the new app. The last lines say why."
     _to_phones(job, step, log, script="send-build.mjs", given=[job["platform"]], problem=problem)
 

@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { askExpo } from "./expo.js";
 import { toPhoneApps } from "./phone-apps.view.js";
 
+const PROJECT = "@synthetic/app";
 const made = (changes: Record<string, unknown> = {}) => ({
+  id: "build-8",
   status: "FINISHED",
   appVersion: "1.0.0",
   appBuildVersion: "8",
@@ -13,6 +15,7 @@ const made = (changes: Record<string, unknown> = {}) => ({
   ...changes,
 });
 const sent = (changes: Record<string, unknown> = {}) => ({
+  group: "group-1",
   platform: "ios",
   message: "Forms keep their button",
   createdAt: "2026-12-25T19:58:00Z",
@@ -27,7 +30,7 @@ const answer = (ios: unknown[], android: unknown[], updates: unknown[]) => ({
 describe("the apps on phones, from Expo's answer (D-437)", () => {
   it("names the newest finished app and the last update that fits it", () => {
     const other = sent({ message: "For another app", runtime: { version: "two" } });
-    const [ios, android] = toPhoneApps(answer([made()], [], [other, sent()])) ?? [];
+    const [ios, android] = toPhoneApps(answer([made()], [], [other, sent()]), PROJECT)?.apps ?? [];
     expect(ios).toEqual({
       platform: "ios",
       build: {
@@ -48,14 +51,37 @@ describe("the apps on phones, from Expo's answer (D-437)", () => {
 
   it("says when a new one is being made, and when the last try failed", () => {
     const next = (status: string) =>
-      toPhoneApps(answer([made({ status, completedAt: null }), made()], [], []))?.[0];
+      toPhoneApps(answer([made({ status, completedAt: null }), made()], [], []), PROJECT)?.apps[0];
     expect(next("IN_PROGRESS")).toMatchObject({ making: "yes", build: { number: "8" } });
     expect(next("ERRORED")).toMatchObject({ making: "failed", build: { number: "8" } });
     expect(next("CANCELED")).toMatchObject({ making: "no" });
   });
 
   it("makes nothing of an answer it can't read", () => {
-    expect(toPhoneApps({ app: {} })).toBeNull();
+    expect(toPhoneApps({ app: {} }, PROJECT)).toBeNull();
+  });
+
+  it("lists what was made, the newest first, each with its page on expo.dev", () => {
+    const android = made({ id: "build-3", completedAt: "2026-12-26T05:00:00Z" });
+    const next = made({ id: "build-9", status: "IN_QUEUE", completedAt: null });
+    const failed = made({ id: "build-7", status: "ERRORED", completedAt: "2026-12-24T05:00:00Z" });
+    const list = toPhoneApps(answer([next, made(), failed], [android], []), PROJECT)?.made ?? [];
+    expect(list.map(({ id, platform, outcome }) => [id, platform, outcome])).toEqual([
+      ["build-9", "ios", "making"],
+      ["build-3", "android", "made"],
+      ["build-8", "ios", "made"],
+      ["build-7", "ios", "failed"],
+    ]);
+    expect(list[2]?.url).toBe("https://expo.dev/accounts/synthetic/projects/app/builds/build-8");
+  });
+
+  it("lists an update that went to both systems once", () => {
+    const updates = [sent(), sent({ platform: "android" }), sent({ group: "group-0" })];
+    const list = toPhoneApps(answer([], [], updates), PROJECT)?.sent;
+    expect(list?.map(({ id, platforms }) => [id, platforms])).toEqual([
+      ["group-1", ["ios", "android"]],
+      ["group-0", ["ios"]],
+    ]);
   });
 });
 

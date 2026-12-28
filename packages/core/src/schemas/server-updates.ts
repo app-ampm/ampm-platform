@@ -1,15 +1,13 @@
 import { z } from "zod";
 
 import { isoDateTime, storableText, uuid } from "./common";
+import { commitId, httpsUrl, serverReport, type ServerReport } from "./server-report";
 
 /*
  * What runs, what is new and what is being put live, on the Developer page (D-437). A helper on the server does the work:
  * it reads what a Super Admin asked for, and writes back what it found and how far it is. Nothing here names a command: the
  * helper knows four jobs and refuses everything else.
  */
-
-/** Whole, as git writes it. */
-export const commitId = z.string().regex(/^[0-9a-f]{40}$/);
 
 /**
  * `release` puts the latest version live on the server, the website and the portal; `roll_back` puts back the one before;
@@ -74,35 +72,6 @@ export const updateJob = z.object({
 });
 export type UpdateJob = z.infer<typeof updateJob>;
 
-/** One change on its way: a commit of the main branch. */
-export const versionInfo = z.object({
-  commit: commitId,
-  subject: z.string(),
-  committedAt: isoDateTime,
-});
-export type VersionInfo = z.infer<typeof versionInfo>;
-
-/** The most changes the helper names; it always says how many there are. */
-export const WAITING_CHANGES_MAX = 30;
-
-/** What the helper found when it last looked. What it could not find out is null, never a guess. */
-export const serverReport = z.object({
-  /** What the server and the website run, and what the portal does. */
-  server: versionInfo.nullable(),
-  portal: versionInfo.nullable(),
-  /** What going back would bring; null when there is nothing kept. */
-  previous: versionInfo.nullable(),
-  latest: versionInfo.nullable(),
-  /** The tests GitHub runs on the latest version. */
-  checks: z.enum(["passed", "failed", "running", "unknown"]),
-  waiting: z.array(versionInfo).max(WAITING_CHANGES_MAX),
-  waitingCount: z.number().int().nonnegative().nullable(),
-  /** The wedding an update has to wait for, by its number and last day. */
-  weddingLive: z.string().nullable(),
-  freeDiskGb: z.number().nonnegative().nullable(),
-});
-export type ServerReport = z.infer<typeof serverReport>;
-
 /** One phone system: the app that is out there, and the update it took last. */
 export const phoneApp = z.object({
   platform: appPlatform,
@@ -124,9 +93,42 @@ export const phoneApp = z.object({
 });
 export type PhoneApp = z.infer<typeof phoneApp>;
 
+/** An app Expo made, or tried to. */
+export const madeApp = z.object({
+  id: z.string(),
+  platform: appPlatform,
+  version: z.string().nullable(),
+  number: z.string().nullable(),
+  outcome: z.enum(["made", "making", "failed", "stopped"]),
+  madeAt: isoDateTime.nullable(),
+  commit: z.string().nullable(),
+  /** Its page on expo.dev, which has the file to install and what went wrong. */
+  url: httpsUrl,
+});
+export type MadeApp = z.infer<typeof madeApp>;
+
+/** An update the phones were sent. One that went to both systems is one line. */
+export const sentUpdate = z.object({
+  id: z.string(),
+  platforms: z.array(appPlatform),
+  message: z.string(),
+  sentAt: isoDateTime,
+  commit: z.string().nullable(),
+});
+export type SentUpdate = z.infer<typeof sentUpdate>;
+
 /** The phones' side, asked of Expo; without its key, or without an answer, only why. */
 export const phoneApps = z.discriminatedUnion("state", [
-  z.object({ state: z.literal("known"), apps: z.array(phoneApp) }),
+  z.object({
+    state: z.literal("known"),
+    apps: z.array(phoneApp),
+    /** AMPM's app on Expo, "@owner/name", and the channel its installed apps listen to. */
+    project: z.string(),
+    channel: z.string(),
+    /** Both the newest first. */
+    made: z.array(madeApp),
+    sent: z.array(sentUpdate),
+  }),
   z.object({ state: z.literal("no_key") }),
   z.object({ state: z.literal("key_refused") }),
   z.object({ state: z.literal("no_answer") }),

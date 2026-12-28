@@ -36,6 +36,8 @@ export interface SignInKeys {
   readonly guestLinks: Buffer;
   /** Seals the providers' keys pasted on the Developer page (D-436). HKDF label `ampm/provider-keys`. */
   readonly providerKeys: SecretBox;
+  /** Seals the words of a WhatsApp message until Meta says what became of it (D-439). HKDF label `ampm/sent-words`. */
+  readonly sentWords: SecretBox;
 }
 
 /** The hotel form's HKDF labels (D-189 §2), one per purpose. */
@@ -43,6 +45,7 @@ const HOTEL_FORM_CODE_LABEL = "ampm/hotel-form-code";
 const HOTEL_FORM_ADDRESS_LABEL = "ampm/hotel-form-address";
 const GUEST_LINKS_LABEL = "ampm/guest-links";
 const PROVIDER_KEYS_LABEL = "ampm/provider-keys";
+const SENT_WORDS_LABEL = "ampm/sent-words";
 
 export const SIGN_IN_KEYS = Symbol("SIGN_IN_KEYS");
 
@@ -68,6 +71,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
       hotelFormAddress: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_ADDRESS_LABEL),
       guestLinks: deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_LINKS_LABEL),
       providerKeys: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, PROVIDER_KEYS_LABEL)),
+      sentWords: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, SENT_WORDS_LABEL)),
     };
   }
   if (!env.IDENTITY_LOCAL_SECRET) {
@@ -82,5 +86,6 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
     hotelFormAddress: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_ADDRESS_LABEL),
     guestLinks: deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_LINKS_LABEL),
     providerKeys: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, PROVIDER_KEYS_LABEL)),
+    sentWords: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, SENT_WORDS_LABEL)),
   };
 }

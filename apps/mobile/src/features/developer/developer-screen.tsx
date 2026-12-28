@@ -1,4 +1,3 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
 import { Row, Screen, SegmentedControl, Stack } from "@ampm/ui";
@@ -7,21 +6,12 @@ import { SettingsHeader } from "@/features/admin/settings-header";
 
 import { KeysTab } from "./keys-tab";
 import { UpdatesTab } from "./updates-tab";
+import { useDeveloperPlace } from "./use-developer-place";
 
 const TABS = [
   { value: "updates", label: "Updates" },
   { value: "keys", label: "Keys" },
 ] as const;
-
-type Tab = (typeof TABS)[number]["value"];
-
-/** Which tab is open, in the address, so that a reload and Back keep it. */
-function useTab(): readonly [Tab, (value: string) => void] {
-  const router = useRouter();
-  const { tab } = useLocalSearchParams<{ tab?: string }>();
-  const open = TABS.find(({ value }) => value === tab)?.value ?? "updates";
-  return [open, (value) => router.setParams({ tab: value === "updates" ? undefined : value })];
-}
 
 export interface DeveloperScreenProps {
   readonly tabBar?: ReactNode;
@@ -34,7 +24,7 @@ export interface DeveloperScreenProps {
  *   <DeveloperScreen tabBar={<AppTabBar />} />
  */
 export function DeveloperScreen({ tabBar }: DeveloperScreenProps) {
-  const [tab, setTab] = useTab();
+  const { tab, openTab } = useDeveloperPlace();
   return (
     <Screen
       width="wide"
@@ -42,7 +32,7 @@ export function DeveloperScreen({ tabBar }: DeveloperScreenProps) {
       header={
         <SettingsHeader
           title="Developer"
-          subtitle="Put new versions live, update the phone apps, and paste the keys AMPM works with"
+          subtitle="What is live, what is new, and what needs you. Looking changes nothing: every button asks first"
           testID="developer-header"
         />
       }
@@ -53,7 +43,7 @@ export function DeveloperScreen({ tabBar }: DeveloperScreenProps) {
             accessibilityLabel="Updates or keys"
             options={TABS}
             value={tab}
-            onChange={setTab}
+            onChange={openTab}
             testID="developer-tab"
           />
         </Row>

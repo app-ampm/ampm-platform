@@ -1,7 +1,9 @@
 import type { GuestBatch, Household } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { ENV } from "../src/env.js";
 import { EmailDeliveryRepository } from "../src/modules/admin/notification/email-delivery.repository.js";
+import { WhatsappDeliveryService } from "../src/modules/admin/notification/whatsapp-delivery.service.js";
 import { WhatsappProviderError } from "../src/modules/admin/notification/whatsapp.adapter.js";
 import { startMessages, todayAt, type MessagesSuite } from "./guest-messages-suite.js";
 
@@ -152,6 +154,35 @@ describe("What came of the messages to guests (e2e)", () => {
         status: "sent",
       });
       expect(await statusOf(projectId, "Chitra")).toMatchObject({ status: "by_hand" });
+    });
+
+    it("emails who the provider took a message for and then could not reach, and says so without an email (D-439)", async () => {
+      const projectId = await guests.rsvpWedding("Came back later");
+      const phone = "+91 98765 00341";
+      await home(projectId, "Asha", { phone });
+      await home(projectId, "Bela", { email: null, phone });
+      const { app, prisma } = guests.suite;
+      const data = { whatsappOptInAt: new Date() };
+      await prisma.familyGroup.updateMany({ where: { projectId }, data });
+      const invitationId = await guests.invitation(projectId);
+      guests.whatsapp(() => undefined);
+      // Meta can report: only then are the words of a message kept until it does.
+      Object.assign(app.get<object>(ENV), { WHATSAPP_APP_SECRET: "change-me" });
+      await guests.send(projectId, { invitationId, channel: "whatsapp" });
+      expect(guests.whatsapps).toHaveLength(2);
+      expect(guests.emails).toEqual([]);
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const statuses = guests.whatsappIds.map((id) => ({ id, status: "failed", timestamp }));
+      const entry = [{ changes: [{ field: "messages", value: { statuses } }] }];
+      const report = Buffer.from(JSON.stringify({ object: "whatsapp_business_account", entry }));
+      for (const _ of ["first", "again"]) await app.get(WhatsappDeliveryService).ingest(report);
+      expect(guests.emails.map(({ address }) => address)).toEqual(["asha@example.com"]);
+      expect(guests.emails[0]?.content).toMatchObject({ text: expect.stringContaining("Asha") });
+      expect(await statusOf(projectId, "Asha")).toMatchObject({ channel: "email", status: "sent" });
+      expect(await statusOf(projectId, "Bela")).toMatchObject({
+        status: "failed",
+        reason: "refused",
+      });
     });
 
     it("emails who the provider cannot reach, and says so when there is no email either", async () => {

@@ -12,7 +12,6 @@
   "59": "Mobile Expo App Config",
   "64": "Technology and Operations Decisions",
   "66": "Shared Base TSConfig",
-  "70": "Platform, Subscription and Access Decisions",
   "72": "API TSConfig",
   "76": "Root Workspace & Turbo",
   "84": "Web TSConfig",
@@ -99,6 +98,5 @@
   "214": "UI NativeWind Types",
   "215": "Obsidian Vault",
   "225": "api-client/tsconfig.json",
-  "226": "core/tsconfig.json",
-  "227": "scripts"
+  "226": "core/tsconfig.json"
 }

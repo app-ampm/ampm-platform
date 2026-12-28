@@ -16,6 +16,12 @@ export const pageListNameStyles = "pb-2 pl-6 pr-3";
 /** The name over a group of pages: Your team, Records. */
 export const pageListGroupStyles = "px-3 pb-1 pt-3";
 
+/** The line and the room over a page that stands apart from those before it. */
+export const pageListApartStyles = "mt-8 border-t border-subtle pt-2";
+
+/** The same in the row: a line between it and the page before. */
+export const pageChipApartStyles = "mx-3 my-2 border-l border-subtle";
+
 /** One page of the list: a 44 target; the open one is as light as the page it opens. */
 export const pageListRowStyles = variants(
   [

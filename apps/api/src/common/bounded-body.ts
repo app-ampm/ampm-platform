@@ -25,6 +25,11 @@ export interface BoundedBodyOptions {
   readonly limitBytes: number;
   /** The media types it takes, lowercase and without parameters (`text/csv; charset=utf-8` is text/csv). */
   readonly contentTypes: readonly string[];
+  /**
+   * Takes a body that doesn't say how long it is, and counts it as it comes: for a caller AMPM can't ask to, such as a
+   * provider's webhook (D-439).
+   */
+  readonly mayBeUnsized?: boolean;
   /** How long the whole body may take to arrive; one minute unless the route says otherwise. */
   readonly deadlineMs?: number;
 }
@@ -44,9 +49,9 @@ export function octetStreamBody(limitBytes: number): BoundedBodyOptions {
 
 /**
  * Reads a route's raw body after the guards, within its limits: 415 for a media type the route does not
- * take, 400 without a Content-Length, 413 before reading when the declared length is over the cap or as
- * soon as the bytes pass it, 400 when the body is cut off or outlasts the deadline. Whatever is left of a
- * refused body is drained, never kept, so the answer still reaches the caller.
+ * take, 400 without a Content-Length (unless the route may do without), 413 before reading when the declared
+ * length is over the cap or as soon as the bytes pass it, 400 when the body is cut off or outlasts the
+ * deadline. Whatever is left of a refused body is drained, never kept, so the answer still reaches the caller.
  *
  * @example
  * const bytes = await readBoundedBody(req, { limitBytes: 5 * 1024 * 1024, contentTypes: ["text/csv"] });
@@ -60,7 +65,7 @@ export async function readBoundedBody(
     // A wiring error, not the caller's: some parser read this route's body before its handler did.
     throw errors.internal("The request body was read before its route could check it");
   }
-  if (declaredLength(req) > options.limitBytes) throw tooLarge(options.limitBytes);
+  if (declaredLength(req, options) > options.limitBytes) throw tooLarge(options.limitBytes);
   if (req.destroyed) throw cutOff();
   return new Promise<Buffer>((resolve, reject) => {
     new BoundedRead(req, options.limitBytes, { resolve, reject }).start(
@@ -76,9 +81,10 @@ function requireMediaType(req: UnreadRequest, accepted: readonly string[]): void
   }
 }
 
-/** The body's declared length; a chunked or unsized body is refused, since its size is unknown. */
-function declaredLength(req: UnreadRequest): number {
+/** The body's declared length; a chunked or unsized body is refused, since its size is unknown, or counts as nothing yet. */
+function declaredLength(req: UnreadRequest, { mayBeUnsized = false }: BoundedBodyOptions): number {
   const header = req.headers["content-length"];
+  if (header === undefined && mayBeUnsized) return 0;
   if (header === undefined || !/^\d+$/.test(header)) {
     throw errors.validation([], "Send the file with its length (a Content-Length header)");
   }

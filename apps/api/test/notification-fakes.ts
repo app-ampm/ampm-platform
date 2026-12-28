@@ -6,6 +6,7 @@ import {
 } from "@ampm/core";
 
 import type { AppLogger } from "../src/common/logger.service.js";
+import { SecretBox } from "../src/identity/secret-box.js";
 import { InlineJobDriver } from "../src/jobs/inline.driver.js";
 import { JobQueue } from "../src/jobs/job-queue.js";
 import type { JobDriver } from "../src/jobs/job.types.js";
@@ -16,6 +17,7 @@ import {
   type NotificationAdapter,
   type NotificationAdapters,
 } from "../src/modules/admin/notification/notification.adapter.js";
+import { KeptWords } from "../src/modules/admin/notification/kept-words.js";
 import { NotificationFollowers } from "../src/modules/admin/notification/notification-followers.js";
 import {
   NotificationRepository,
@@ -94,7 +96,7 @@ export class FakeNotificationRepository extends NotificationRepository {
       providerRef: patch.providerRef ?? row.providerRef,
       sentAt: patch.sentAt ?? row.sentAt,
       deliveredAt: patch.deliveredAt ?? row.deliveredAt,
-      data: patch.clearData ? null : row.data,
+      data: patch.clearData ? ((row.data && patch.kept) ?? null) : row.data,
       recipientAddress: patch.clearData ? null : row.recipientAddress,
       replyTo: patch.clearData ? null : row.replyTo,
     });
@@ -204,6 +206,8 @@ export function makeService(
     /** Those that still do when a message is sent; the same ones by default. */
     liveAtSending?: readonly ExternalChannel[];
     followers?: NotificationFollowers;
+    /** Meta's app secret: with one, a WhatsApp message keeps its words until Meta reports on it (D-439). */
+    appSecret?: string;
   } = {},
 ): NotificationService {
   const { logger } = createMemoryLogger();
@@ -225,6 +229,10 @@ export function makeService(
     adapters,
     { GUEST_MESSAGES_PER_SECOND: 8 },
     options.followers ?? new NotificationFollowers(),
+    new KeptWords(
+      { WHATSAPP_APP_SECRET: options.appSecret },
+      { sentWords: new SecretBox(Buffer.alloc(32, 7)) },
+    ),
   );
   sender.onModuleInit();
   return new NotificationService(repo, sender, appLogger, {

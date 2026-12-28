@@ -38,7 +38,8 @@ import {
   type NotificationRow,
   type StatusPatch,
 } from "./notification.repository.js";
-import { emailFallbackOf } from "./notification-routing.js";
+import { KeptWords } from "./kept-words.js";
+import { emailFallbackOf, hasEmailToo } from "./notification-routing.js";
 import { SendGates, type SendGate } from "./notification-send-gates.js";
 import { templateOf } from "./notification-template.js";
 
@@ -84,6 +85,7 @@ export class NotificationSender implements OnModuleInit {
     @Inject(NOTIFICATION_ADAPTERS) private readonly adapters: NotificationAdapters,
     @Inject(ENV) private readonly env: Pick<Env, "GUEST_MESSAGES_PER_SECOND">,
     private readonly followers: NotificationFollowers,
+    private readonly words: KeptWords,
   ) {}
 
   onModuleInit(): void {
@@ -146,6 +148,7 @@ export class NotificationSender implements OnModuleInit {
     // Leaving `queued` also clears the row's render variables: they may carry a single-use invite
     // link, and are only needed while the row is still queued and re-renderable. A replay runs only on
     // a queued row, so this stays deterministic while holding the token at rest for sub-seconds (D-044).
+    // A WhatsApp message keeps them sealed until Meta reports on it (`KeptWords`, D-439).
     if (row.channel === "in_app") {
       const at = new Date();
       const patch = { status: "delivered", deliveredAt: at, clearData: true } as const;
@@ -199,7 +202,9 @@ export class NotificationSender implements OnModuleInit {
     }
     const sentAt = new Date();
     const { providerRef } = result;
-    const patch = { status: "sent", providerRef, sentAt, clearData: true } as const;
+    const kept = this.words.keep(row);
+    const sent = { status: "sent", providerRef, sentAt, clearData: true } as const;
+    const patch = kept ? { ...sent, kept } : sent;
     await this.advance(row, patch, { to: "sent", at: sentAt });
   }
 
@@ -304,7 +309,7 @@ export class NotificationSender implements OnModuleInit {
    */
   private async failWithFallback(row: NotificationRow, why: SendFailure): Promise<void> {
     let isRerouted = false;
-    if (row.channel === "whatsapp" && (await this.hasEmailToo(row))) {
+    if (row.channel === "whatsapp" && (await hasEmailToo(row, this.repository))) {
       try {
         const fallback = await this.repository.create(emailFallbackOf(row));
         await this.enqueue(fallback);
@@ -316,12 +321,6 @@ export class NotificationSender implements OnModuleInit {
     }
     const patch = { status: "failed", clearData: true } as const;
     await this.advance(row, patch, isRerouted ? { to: "rerouted" } : { to: "failed", why });
-  }
-
-  /** Whether a WhatsApp message can go by email instead: a user signs in with one, a guest may have none. */
-  private async hasEmailToo({ recipientType, recipientId }: NotificationRow): Promise<boolean> {
-    if (recipientType !== "guest") return recipientType === "user";
-    return ((await this.repository.guestContact(recipientId))?.email ?? null) !== null;
   }
 
   private fail(row: NotificationRow, why: SendFailure): Promise<void> {

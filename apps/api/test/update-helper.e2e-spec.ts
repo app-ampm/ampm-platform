@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { updatesBoard, type StartUpdateJob } from "@ampm/core";
+import { updatesBoard, type ServerReport, type StartUpdateJob } from "@ampm/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -64,8 +64,9 @@ describe("The update helper and the Developer page (e2e)", () => {
     commit: letter.repeat(40),
     subject: 'It\'s a "quoted" change; DROP TABLE users',
     committedAt: "2027-01-01T00:00:00.000Z",
+    pull: null,
   });
-  const REPORT = {
+  const REPORT: ServerReport = {
     server: version("a"),
     portal: version("a"),
     previous: version("9"),
@@ -75,6 +76,10 @@ describe("The update helper and the Developer page (e2e)", () => {
     waitingCount: 1,
     weddingLive: null,
     freeDiskGb: 30,
+    parts: [{ part: "worker", version: version("a"), state: "running", since: null }],
+    releases: [{ version: version("a"), kind: "release", at: "2027-01-01T00:10:00.000Z" }],
+    databaseChanges: { coming: 1, sincePrevious: null },
+    github: null,
   };
   const RELEASE = { kind: "release", commit: "b".repeat(40) } as const;
 

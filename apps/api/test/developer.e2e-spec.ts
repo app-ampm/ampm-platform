@@ -11,6 +11,7 @@ import {
 } from "../src/modules/admin/notification/notification.adapter.js";
 import { ProviderKeysStore } from "../src/common/provider-keys/provider-keys.store.js";
 import { ProviderKeyTry } from "../src/modules/developer/provider-key-try.js";
+import { REPORT } from "./server-report.js";
 import { startApi, type TestApi } from "./start-api.js";
 
 const SA = "local:admin";
@@ -27,23 +28,6 @@ class FakeTry extends ProviderKeyTry {
     if (this.refuses) throw errors.validation([{ path: "values.accessToken", message: "No" }]);
   }
 }
-
-const version = (letter: string) => ({
-  commit: letter.repeat(40),
-  subject: `change ${letter}`,
-  committedAt: "2027-01-01T00:00:00.000Z",
-});
-const REPORT: ServerReport = {
-  server: version("a"),
-  portal: version("a"),
-  previous: version("9"),
-  latest: version("b"),
-  checks: "passed",
-  waiting: [version("b")],
-  waitingCount: 1,
-  weddingLive: null,
-  freeDiskGb: 30,
-};
 
 describe("The Developer page (e2e)", () => {
   let app: NestExpressApplication;
@@ -143,11 +127,11 @@ describe("The Developer page (e2e)", () => {
     expect(adapters.isLive("whatsapp")).toBe(true);
     expect(app.get<Env>(ENV).WHATSAPP_ACCESS_TOKEN).toBe(TOKEN);
     expect(setOf(body, "whatsapp")).toMatchObject({
-      source: "portal",
-      isReadable: true,
+      ...{ source: "portal", isReadable: true },
       parts: [
         { name: "accessToken", isSecret: true, shown: "…9f3c" },
         { name: "phoneNumberId", isSecret: false, shown: "106540352242922" },
+        ...["appSecret", "verifyToken"].map((name) => ({ name, isSecret: true, shown: null })),
       ],
     });
     const answers = [body, (await call(SA, "get", "/keys")).body];
@@ -163,7 +147,7 @@ describe("The Developer page (e2e)", () => {
   it("keeps the parts that were left out", async () => {
     const { body } = await save({ set: "whatsapp", values: { phoneNumberId: "200" } });
     expect(setOf(body, "whatsapp")).toMatchObject({
-      parts: [{ shown: "…9f3c" }, { shown: "200" }],
+      parts: [{ shown: "…9f3c" }, { shown: "200" }, { shown: null }, { shown: null }],
     });
     expect(app.get<Env>(ENV).WHATSAPP_ACCESS_TOKEN).toBe(TOKEN);
   });
@@ -271,6 +255,18 @@ describe("The Developer page (e2e)", () => {
     expect(refused.status).toBe(409);
     await helperSays({}, new Date(Date.now() - 10 * 60_000));
     expect((await call(SA, "get", "/updates")).body.data.isHelperHere).toBe(false);
+  });
+
+  it("hands on all of what the helper found, and what an older one didn't look for is not known", async () => {
+    await helperSays();
+    const read = async () => (await call(SA, "get", "/updates")).body.data.report;
+    expect(await read()).toEqual(REPORT);
+    const { github: _github, parts: _parts, ...older } = REPORT;
+    await prisma.serverReport.update({
+      where: { serverKey: "production" },
+      data: { reportJson: older },
+    });
+    expect(await read()).toEqual({ ...REPORT, github: null, parts: [] });
   });
 
   it("writes down one job at a time, for the version that was on the page", async () => {

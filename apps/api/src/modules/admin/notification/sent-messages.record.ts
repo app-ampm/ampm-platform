@@ -13,7 +13,7 @@ import { SentMessages } from "./sent-messages.service.js";
 
 /**
  * What the sending itself keeps of a message to a guest (D-394): `notifications`, whose words and address go as soon as it
- * is sent, and the mail provider's reports on it in `webhook_events`, which name the address it was sent to. An address
+ * is sent, or on WhatsApp within a day of it (D-439), and the mail provider's reports on it in `webhook_events`, which name the address it was sent to. An address
  * that refused AMPM's mail stays on the list of those it never writes to again (`email_suppressions`), by no name.
  */
 @Injectable()
