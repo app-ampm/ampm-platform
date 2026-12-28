@@ -31,6 +31,16 @@ describe("JobQueue", () => {
     await expect(jobs.enqueue(greet, { name: "a" })).rejects.toThrow();
   });
 
+  it("starts the driver's workers once every module has started, and not before", () => {
+    const driver = new InlineJobDriver(createMemoryLogger().logger);
+    const start = vi.spyOn(driver, "start");
+    const jobs = new JobQueue(driver);
+    jobs.register(greet, async () => undefined);
+    expect(start).not.toHaveBeenCalled();
+    jobs.onApplicationBootstrap();
+    expect(start).toHaveBeenCalledOnce();
+  });
+
   it("closes the driver (its workers, queues and Redis connection) when the application shuts down", async () => {
     const driver = new InlineJobDriver(createMemoryLogger().logger);
     const close = vi.spyOn(driver, "close");

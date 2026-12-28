@@ -98,6 +98,5 @@
   "214": "UI NativeWind Types",
   "215": "Obsidian Vault",
   "225": "api-client/tsconfig.json",
-  "226": "core/tsconfig.json",
-  "227": "scripts"
+  "226": "core/tsconfig.json"
 }

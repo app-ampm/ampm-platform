@@ -35,6 +35,10 @@ export class InlineJobDriver implements JobDriver {
     this.registrations.set(name, { policy, run, onDeadLetter });
   }
 
+  start(): void {
+    // Nothing waits in-process: a job runs as it is enqueued, also while the modules are starting.
+  }
+
   async enqueue(name: string, payload: unknown, options: EnqueueOptions): Promise<void> {
     const registration = this.registrations.get(name);
     if (!registration) throw new Error(`No handler registered for job "${name}"`);

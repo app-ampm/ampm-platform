@@ -60,6 +60,11 @@ export interface JobDriver {
     run: (payload: unknown) => Promise<void>,
     onDeadLetter?: (payload: unknown) => Promise<void>,
   ): void;
+  /**
+   * Called once every module has started: from here on the workers take jobs, and a job registered later starts by
+   * itself. A no-op inline, where a job runs as it is enqueued.
+   */
+  start(): void;
   enqueue(name: string, payload: unknown, options: EnqueueOptions): Promise<void>;
   /** Schedules a job on a cron pattern (a BullMQ repeatable); a no-op inline, where there is no scheduler. */
   scheduleRepeatable(name: string, cronPattern: string, payload: unknown): Promise<void>;

@@ -18,14 +18,15 @@ interface Registration {
  * The production transport: a BullMQ queue per job name on a shared Redis connection, with `jobId`
  * de-duplication (idempotency), `attempts` and exponential `backoff`. A job still failing after its
  * attempts stays in BullMQ's failed set — the dead-letter. Workers run only in the worker process
- * (`runWorkers`); the API process registers queues so it can enqueue but consumes nothing. No
- * Redis-backed contract test yet — it is added when a real job lands and CI gains a Redis service.
+ * (`runWorkers`); the API process registers queues so it can enqueue but consumes nothing. A worker takes
+ * no job before `start()`, so what waited in Redis over a restart finds every module ready for it.
  */
 export class BullMqJobDriver implements JobDriver {
   private readonly connection: Redis;
   private readonly registrations = new Map<string, Registration>();
   private readonly queues = new Map<string, Queue>();
   private readonly workers: Worker[] = [];
+  private hasStarted = false;
 
   constructor(
     redisUrl: string,
@@ -47,6 +48,7 @@ export class BullMqJobDriver implements JobDriver {
     if (!this.runWorkers) return;
     const worker = new Worker(name, async (job) => run(job.data), {
       connection: this.connection,
+      autorun: false,
       concurrency: policy.concurrency ?? 1,
       ...(policy.perSecond === undefined
         ? {}
@@ -62,6 +64,18 @@ export class BullMqJobDriver implements JobDriver {
       );
     });
     this.workers.push(worker);
+    if (this.hasStarted) this.run(worker);
+  }
+
+  start(): void {
+    if (this.hasStarted) return;
+    this.hasStarted = true;
+    for (const worker of this.workers) this.run(worker);
+  }
+
+  /** Lets a worker take jobs until it is closed; a loop that breaks is reported as BullMQ's `autorun` reports it. */
+  private run(worker: Worker): void {
+    worker.run().catch((error: Error) => worker.emit("error", error));
   }
 
   private async deadLetter(name: string, payload: unknown): Promise<void> {
