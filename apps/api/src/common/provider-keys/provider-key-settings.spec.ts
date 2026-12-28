@@ -25,7 +25,12 @@ const SETS = {
     entityId: "2",
     showsCodes: "false",
   },
-  whatsapp: { accessToken: "t", phoneNumberId: "106540352242922" },
+  whatsapp: {
+    accessToken: "t",
+    phoneNumberId: "106540352242922",
+    appSecret: "s",
+    verifyToken: "v",
+  },
   expo: { accessToken: "t", sendsPush: "true" },
 } as const satisfies Record<string, KeyValues>;
 

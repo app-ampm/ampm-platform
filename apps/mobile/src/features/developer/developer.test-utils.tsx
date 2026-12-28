@@ -123,8 +123,23 @@ export const payments: ProviderKeySetView = {
 };
 export const whatsapp: ProviderKeySetView = {
   ...{ set: "whatsapp", ...NOT_SET },
-  parts: [part("accessToken", true), part("phoneNumberId", false)],
+  parts: [
+    part("accessToken", true),
+    part("phoneNumberId", false),
+    part("appSecret", true),
+    part("verifyToken", true),
+  ],
 };
+/** WhatsApp in use, with or without what Meta's delivery reports take. */
+export const whatsappInUse = (hasReports: boolean): ProviderKeySetView => ({
+  ...{ set: "whatsapp", source: "portal", isReadable: true, savedAt: NOW, savedBy: "Asha Rao" },
+  parts: [
+    part("accessToken", true, "…9f3c"),
+    part("phoneNumberId", false, "100000000000001"),
+    part("appSecret", true, hasReports ? "…77ab" : null),
+    part("verifyToken", true, hasReports ? "…word" : null),
+  ],
+});
 export const sms: ProviderKeySetView = {
   ...{ set: "sms", ...NOT_SET },
   parts: [

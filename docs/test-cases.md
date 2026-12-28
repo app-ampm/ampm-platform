@@ -1462,7 +1462,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Contract test, P1, Phase 1 (clients) and 3 (guests), automated.
 - **Steps.** Send an approved template to an opted-in number; attempt a send to a number without opt-in; simulate a template rejection; send an OTP by SMS with the DLT template id.
 - **Expected.** Sent; refused with fallback to email; fallback applied; OTP delivered with the registered template.
-- **References.** T-4; U-10 (Q11); V-2; D-372. For guests automated against a stand-in for the provider in `apps/api/test/guest-message-outcomes.e2e-spec.ts` and `apps/api/test/guest-messages.e2e-spec.ts`; the household's own yes in `apps/api/test/rsvp-reply.e2e-spec.ts` (D-373).
+- **References.** T-4; U-10 (Q11); V-2; D-372. For guests automated against a stand-in for the provider in `apps/api/test/guest-message-outcomes.e2e-spec.ts` and `apps/api/test/guest-messages.e2e-spec.ts`; the household's own yes in `apps/api/test/rsvp-reply.e2e-spec.ts` (D-373). A message Meta took and could not deliver, in `apps/api/test/whatsapp-delivery.e2e-spec.ts` (D-439).
 
 #### AC-28.4 Provider outage degrades gracefully
 - **Type and priority.** Fault injection, P1, Phase 1, automated.

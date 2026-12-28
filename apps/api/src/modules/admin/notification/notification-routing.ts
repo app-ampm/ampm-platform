@@ -66,9 +66,23 @@ async function preferred(
 }
 
 /**
- * The email that replaces a WhatsApp notice the provider refused or never managed to send (D-244): the
- * same recipient, template, subject record and render data, by email. Built from the still-queued row,
- * whose data is cleared once it fails.
+ * Whether a WhatsApp message can go by email instead: a user signs in with one, a guest may have none (D-372).
+ *
+ * @example
+ * if (await hasEmailToo(row, repository)) await repository.create(emailFallbackOf(row));
+ */
+export async function hasEmailToo(
+  { recipientType, recipientId }: Pick<NotificationRow, "recipientType" | "recipientId">,
+  repository: NotificationRepository,
+): Promise<boolean> {
+  if (recipientType !== "guest") return recipientType === "user";
+  return ((await repository.guestContact(recipientId))?.email ?? null) !== null;
+}
+
+/**
+ * The email that replaces a WhatsApp notice the provider refused, never managed to send (D-244) or could not deliver
+ * (D-439): the same recipient, template, subject record and render data, by email. Built from the row while it has its
+ * data, which is cleared once it fails.
  *
  * @example
  * await repository.create(emailFallbackOf(row));

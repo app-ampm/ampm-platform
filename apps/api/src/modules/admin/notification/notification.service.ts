@@ -104,7 +104,8 @@ export class NotificationService {
       templateKey: input.templateKey,
       entityType: input.entityType ?? null,
       entityId: input.entityId ?? null,
-      data: storedDataOf(input.variables, input.gateRef),
+      // Never empty for WhatsApp: a row whose words were taken away is told by it (`StatusPatch.kept`).
+      data: storedDataOf(input.variables, input.gateRef) ?? (channel === "whatsapp" ? {} : null),
       recipientAddress: input.recipientType === "external" ? input.recipientAddress : null,
       replyTo: input.replyTo ?? null,
     });

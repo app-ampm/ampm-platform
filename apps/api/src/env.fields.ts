@@ -138,6 +138,12 @@ export const fields = z.object({
   WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d+$/).optional(),
   /**
+   * Meta's reports on those messages (D-439): the app's secret, which signs each one, and the word AMPM gave Meta to know
+   * the address by. Both or neither: without them the webhook refuses everything.
+   */
+  WHATSAPP_APP_SECRET: z.string().min(1).optional(),
+  WHATSAPP_VERIFY_TOKEN: z.string().min(1).optional(),
+  /**
    * Push notifications (D-245): `console` sends none, and the app then never asks for permission; `expo`
    * sends through Expo's push service, which hands them to Apple and Google.
    */

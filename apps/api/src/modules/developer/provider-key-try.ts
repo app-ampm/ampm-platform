@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import {
   DEFAULT_NOTIFICATION_TEMPLATES,
@@ -96,6 +98,21 @@ async function tryWhatsapp(env: Env): Promise<void> {
   if (status === 401) throw refuse("accessToken", "Meta doesn’t know this token, or it has ended");
   if (status >= 300) {
     throw refuse("phoneNumberId", "This token may not use this number. Check both on Meta’s page");
+  }
+  if (env.WHATSAPP_APP_SECRET) await tryAppSecret(url, env);
+}
+
+/**
+ * The same question again, with the proof that Meta takes only from who has the secret of the token's own app
+ * (`appsecret_proof`). With a wrong secret every report of Meta would be turned away here, and nobody would hear of it.
+ */
+async function tryAppSecret(url: string, env: Env): Promise<void> {
+  const { WHATSAPP_ACCESS_TOKEN: token = "", WHATSAPP_APP_SECRET: secret = "" } = env;
+  const proof = createHmac("sha256", secret).update(token).digest("hex");
+  const status = await statusOf(`${url}&appsecret_proof=${proof}`, `Bearer ${token}`);
+  if (status === null || status >= 500 || status === 429) throw noAnswer("Meta");
+  if (status >= 300) {
+    throw refuse("appSecret", "This is not the secret of the app that the token is from");
   }
 }
 

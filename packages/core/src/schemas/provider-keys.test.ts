@@ -43,6 +43,14 @@ describe("the providers' keys (D-436)", () => {
     expect(parsed.values).toEqual({ accessToken: "synthetic" });
   });
 
+  it("does without what Meta's delivery reports take, so keys saved before them stay whole (D-439)", () => {
+    const whatsapp = { accessToken: "synthetic", phoneNumberId: "100000000000001" };
+    const saved = { ...whatsapp, appSecret: null, verifyToken: null };
+    expect(PROVIDER_KEY_VALUES.whatsapp.parse(saved)).toEqual(saved);
+    const { success } = saveProviderKeys.safeParse({ set: "whatsapp", values: whatsapp });
+    expect(success).toBe(true);
+  });
+
   it("names every secret of a set among its parts", () => {
     for (const set of providerKeySet.options) {
       expect(SECRET_KEY_FIELDS[set].length).toBeGreaterThan(0);

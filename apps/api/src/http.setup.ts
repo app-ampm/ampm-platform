@@ -1,6 +1,8 @@
+import type { IncomingMessage } from "node:http";
+
 import type { NestApplicationOptions } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DEVICE_ID_HEADER } from "@ampm/core";
+import { DEVICE_ID_HEADER, WHATSAPP_WEBHOOK_PATH } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
 import { answerParserRefusal } from "./common/app-error.filter.js";
@@ -14,6 +16,16 @@ import type { Env } from "./env.js";
  * its own cap (common/bounded-body.ts; D-187).
  */
 export const JSON_BODY_LIMIT = "100kb";
+
+/**
+ * Whether the parser takes a request's body: every JSON one but Meta's reports on WhatsApp messages, which come a thousand
+ * at a time. That route reads its own, after the guards and with a cap of its own, as an upload does (D-187, D-439).
+ */
+export function isParsedAsJson({ headers, url = "" }: Pick<IncomingMessage, "headers" | "url">) {
+  const path = url.replace(/\?.*$/, "").replace(/\/+$/, "").toLowerCase();
+  if (path === WHATSAPP_WEBHOOK_PATH) return false;
+  return /^\s*application\/json\s*(?:;|$)/i.test(headers["content-type"] ?? "");
+}
 
 /**
  * How main.ts and the e2e suite create the application. `rawBody` keeps the exact request bytes on
@@ -88,7 +100,7 @@ export function configureHttp(app: NestExpressApplication): void {
     res.setHeader("Cache-Control", "no-store");
     next();
   });
-  app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
+  app.useBodyParser("json", { limit: JSON_BODY_LIMIT, type: isParsedAsJson });
   app.use(answerParserRefusal);
   // Says nothing a caller needs and names the framework to anyone probing for it.
   app.disable("x-powered-by");

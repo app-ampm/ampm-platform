@@ -38,6 +38,8 @@ const SETTING_OF: Readonly<Record<ProviderKeySet, Readonly<Record<string, keyof 
   whatsapp: {
     accessToken: "WHATSAPP_ACCESS_TOKEN",
     phoneNumberId: "WHATSAPP_PHONE_NUMBER_ID",
+    appSecret: "WHATSAPP_APP_SECRET",
+    verifyToken: "WHATSAPP_VERIFY_TOKEN",
   },
   expo: { accessToken: "EXPO_ACCESS_TOKEN", sendsPush: "PUSH_PROVIDER" },
 };

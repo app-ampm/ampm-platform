@@ -15,7 +15,7 @@ A notice asked for by WhatsApp goes by WhatsApp only when all of these hold:
 3. the client opted in (U-10, D-211);
 4. the client left WhatsApp on for that topic.
 
-Otherwise it goes by email, under the email preference. If the provider refuses it (the template was rejected or paused, or the number is not on WhatsApp), or if every attempt fails, or if the client has no mobile on record, the same notice is sent again by email.
+Otherwise it goes by email, under the email preference. If the provider refuses it (the template was rejected or paused), or if every attempt fails, or if the client has no mobile on record, the same notice is sent again by email. So it is when Meta took the message and reports later that it could not deliver it, for example to a number that is not on WhatsApp ([Meta's delivery reports](#metas-delivery-reports)).
 
 ## The templates to submit
 
@@ -51,14 +51,49 @@ Meta refuses a template whose text begins or ends with a value, so each one here
 1. In Meta's Business account, verify AMPM's business, add its WhatsApp number, and submit the templates above.
 2. Under Business settings, System users, make a system user with the permissions `whatsapp_business_messaging` and `whatsapp_business_management` on that account, and create a token for it that does not end.
 3. In AMPM, open Settings, Developer, Keys, WhatsApp, and paste the token and the **Phone number ID** (WhatsApp, API setup; it is not the phone number). AMPM asks Meta whether the two belong together before it saves them.
-4. From then on a notice goes by WhatsApp to whoever agreed to it. While Meta has not approved a template, or refuses a message, the same notice goes by email.
+4. Register [Meta's delivery reports](#metas-delivery-reports) on the same card, before anybody relies on WhatsApp.
+5. From then on a notice goes by WhatsApp to whoever agreed to it. While Meta has not approved a template, or refuses a message, the same notice goes by email.
 
-**Still to build:** Meta's delivery reports (delivered, read, failed), the way the email bounces are taken in (D-213). Until then a message that Meta accepts and cannot deliver, for example to a number that is not on WhatsApp, is not sent again by email. Build them before relying on WhatsApp for anything a guest or client must read.
+## Meta's delivery reports
+
+Meta often accepts a message and finds out later that it cannot deliver it. It then reports that to an address of AMPM's (D-439). Without the registration below nobody hears of it: the message stays marked as sent, and no email goes.
+
+### Registering the address
+
+1. In Meta's App Dashboard open the app that the token belongs to: **App settings, Basic**. Copy the **App secret**.
+2. Think up a **verify token**: any word of your own, up to 100 characters and without spaces, that you use nowhere else.
+3. In AMPM, open Settings, Developer, Keys, WhatsApp, and paste both. AMPM saves the two together or not at all, and tries the app secret with Meta first. The card then shows the address to give Meta, `https://app.ampmverse.com/_api/notifications/webhooks/whatsapp` on the live site.
+4. At Meta, open **WhatsApp, Configuration** (in newer apps: Use cases, Customize, Configuration). Paste the address as the **Callback URL** and your word as the **Verify token**, and press **Verify and save**. Meta asks AMPM at once and says if the answer was wrong.
+5. On the same page, under **Webhook fields**, subscribe to **messages**. The delivery reports come under that name; no other field is needed.
+6. Put the app in **Live** mode: Meta holds some reports back from an app in development.
+
+### What a report does
+
+| Meta reports        | The message                                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `delivered`, `read` | Marked delivered. A message to a guest shows as delivered in the wedding's list.                                                              |
+| `failed`            | Marked failed, and the same notice goes by email where there is an address. Without one, a guest's message shows as failed: the number was refused. |
+| `sent`, others      | Nothing: AMPM knows that it sent the message.                                                                                                 |
+
+- **Only a signed report counts.** Meta signs each request with the app secret; anything else gets a 401 and is not stored.
+- **A report that comes twice, late or out of order changes nothing:** each is stored once, and only a message that still stands at sent moves.
+- **The words of the email.** AMPM keeps no copy of a message once it is sent (D-044). A WhatsApp message is the exception while reports are registered: its words stay on its record, sealed, until Meta reports on it, or for a day. A failure Meta reports later than that is recorded and no email goes, since what the message said may no longer hold. A guest's then shows as failed in the wedding's list, where the team can send it again.
+- **Nothing personal is kept of a report:** no number, and not Meta's id for the message either, as the number can be read out of it. AMPM keeps a fingerprint of the id.
+
+### What it does not do
+
+- **A phone that is off or out of reach.** Meta goes on trying, for up to 30 days, and does not promise a report when it gives up. Such a message stays at sent, and no email goes.
+- **What people write back** to AMPM's WhatsApp number comes to the same address. AMPM neither reads nor stores it, so the number needs somebody who looks at it, or a note on its profile that nobody does.
+
+### Is it working?
+
+Send a notice to a phone of your own that agreed to WhatsApp: it shows as delivered a moment after it arrives. If it stays at sent, look at Meta's App Dashboard under Webhooks for failed calls. A 401 there means that the app secret on the Developer page is not this app's.
 
 ## Another provider
 
 The adapter in `whatsapp.adapter.ts` takes any transport, so another provider can take Meta's place (`whatsapp-cloud.transport.ts` is Meta's):
 
 1. Write a `WhatsappTransport` for the provider (`apps/api/src/modules/admin/notification/whatsapp.adapter.ts` states what it must do). It sends a template message and throws `WhatsappProviderError` with `permanent: true` for a final no. Give it request-shape contract tests, as `sms-transports.contract.spec.ts` does for SMS.
-2. Read its settings in `apps/api/src/env.ts`, give it its set of keys in `packages/core/src/schemas/provider-keys.ts`, and wire it for the `whatsapp` channel in `notification.module.ts`.
-3. Try it against the provider's sandbox with AMPM's test number, then submit the templates above.
+2. Take in its delivery reports beside Meta's (`whatsapp-delivery-webhook.controller.ts`, `whatsapp-events.ts`): one stored report per message and status, applied by `WhatsappDeliveryService`.
+3. Read its settings in `apps/api/src/env.ts`, give it its set of keys in `packages/core/src/schemas/provider-keys.ts`, and wire it for the `whatsapp` channel in `notification.module.ts`.
+4. Try it against the provider's sandbox with AMPM's test number, then submit the templates above.

@@ -62,7 +62,11 @@ export class GuestMessageOutcomes implements OnModuleInit {
   ): Promise<void> {
     if (entityType !== ENTITY || entityId === null) return;
     const where = { id: entityId };
-    if (move.to === "rerouted") {
+    if (move.to === "rerouted" && move.cameBackAt) {
+      // It counted as sent: the email starts over, or its gate would take it for one that went already.
+      const step = { status: "sending", handedAt: move.cameBackAt, sentAt: null } as const;
+      await this.recipients.move(where, ["sent"], { ...step, channel: "email" }, tx);
+    } else if (move.to === "rerouted") {
       await this.recipients.wentByEmail(entityId, tx);
     } else if (move.to === "sent") {
       const step = { status: "sent", sentAt: move.at } as const;

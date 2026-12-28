@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { RATE_LIMIT, type RateLimitOptions } from "../common/rate-limit/rate-limit.decorator.js";
 import { UPLOADS } from "../common/rate-limit/route-limits.js";
 import { UploadSlotInterceptor } from "../common/upload-slot/upload-slot.interceptor.js";
+import { WebhookSlotInterceptor } from "../common/upload-slot/webhook-body.decorator.js";
 import {
   controllerRoutes,
   handlerOf,
@@ -20,6 +21,9 @@ import {
  * controller that imports the reader, a handler that takes the raw request (@Req()) needs them too,
  * since the request could reach the reader in a way the call-following below does not see (a helper
  * outside the class, a closure handed on).
+ *
+ * One kind of route is no upload and still reads a body: a provider's webhook whose requests are too big for the JSON
+ * parser (D-439). Each is named in WEBHOOKS, and holds a slot of the webhooks' own (@WebhookBodyRoute).
  */
 const reflector = new Reflector();
 // The metadata key @UseInterceptors stores a handler's interceptors under; a stable framework constant.
@@ -61,6 +65,9 @@ const KNOWN_UPLOADS = [
   "VendorPortfolioController.upload",
 ];
 
+/** The webhooks that read a body of their own: any other route that reads one is an upload. */
+const WEBHOOKS = ["WhatsappDeliveryWebhookController.report"];
+
 const nameOf = (route: ControllerRoute) => `${route.cls.name}.${route.handler}`;
 
 /** A source file's path from `src`, however many `../` steps its glob named it with. */
@@ -80,18 +87,24 @@ function takesRequest(cls: Ctor, handler: string): boolean {
   return Object.keys(params).some((key) => key.split(":")[0] === REQUEST_PARAMTYPE);
 }
 
-/** Asserts a route takes an upload slot and counts against the upload limit, saying why if not. */
+const interceptorsOf = (route: ControllerRoute) =>
+  reflector.get<unknown[] | undefined>(INTERCEPTORS_METADATA, handlerOf(route)) ?? [];
+
+/** Asserts a route takes an upload slot and counts against the upload limit, saying why if not; a webhook, a slot of its own. */
 function expectUploadRoute(route: ControllerRoute, why: string): void {
-  const interceptors = reflector.get<unknown[] | undefined>(
-    INTERCEPTORS_METADATA,
-    handlerOf(route),
-  );
+  const interceptors = interceptorsOf(route);
+  if (WEBHOOKS.includes(nameOf(route))) {
+    expect(interceptors, `${nameOf(route)} ${why}; add @WebhookBodyRoute()`).toContain(
+      WebhookSlotInterceptor,
+    );
+    return;
+  }
   const limit = reflector.getAllAndOverride<RateLimitOptions | undefined>(RATE_LIMIT, [
     handlerOf(route),
     route.cls,
   ]);
   expect(
-    interceptors ?? [],
+    interceptors,
     `${nameOf(route)} (${route.file}) ${why} without an upload slot; add @UploadRoute()`,
   ).toContain(UploadSlotInterceptor);
   expect(limit, `${nameOf(route)} ${why} outside the upload limit`).toEqual(UPLOADS);

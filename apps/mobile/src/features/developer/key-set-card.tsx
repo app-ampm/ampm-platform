@@ -9,6 +9,7 @@ import { Panel } from "@/components/panel";
 import { KeySetSheet } from "./key-set-sheet";
 import { fieldWords, KEY_SETS, keySetStatus, savedWords, shownWords } from "./keys.words";
 import { RemoveKeysSheet } from "./remove-keys-sheet";
+import { ReportAddress } from "./report-address";
 
 export interface KeySetCardProps {
   readonly view: ProviderKeySetView;
@@ -77,6 +78,7 @@ export function KeySetCard({ view, asksForCode }: KeySetCardProps) {
     >
       <Text tone="muted">{use}</Text>
       {source === "none" ? null : <FactRows items={keyRows(view)} />}
+      {set === "whatsapp" && source !== "none" ? <ReportAddress view={view} /> : null}
       {saved ? (
         <Text tone="muted" className="text-md">
           {saved}

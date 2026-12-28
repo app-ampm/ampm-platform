@@ -5,6 +5,7 @@ import { AppLogger } from "../../../common/logger.service.js";
 import { rebuiltOnChange } from "../../../common/provider-keys/rebuilt-on-change.js";
 import { ProviderKeysStore } from "../../../common/provider-keys/provider-keys.store.js";
 import { ENV, type Env } from "../../../env.js";
+import { IdentityModule } from "../../../identity/identity.module.js";
 import {
   ConsoleNotificationAdapter,
   NOTIFICATION_ADAPTERS,
@@ -18,6 +19,7 @@ import { EmailDeliveryService } from "./email-delivery.service.js";
 import { NotificationPreferencesController } from "./notification-preferences.controller.js";
 import { NotificationPreferencesRepository } from "./notification-preferences.repository.js";
 import { NotificationPreferencesService } from "./notification-preferences.service.js";
+import { KeptWords } from "./kept-words.js";
 import { NoticeSender } from "./notice-sender.js";
 import { NotificationFollowers } from "./notification-followers.js";
 import { NotificationController } from "./notification.controller.js";
@@ -46,6 +48,9 @@ import { smtpTransport } from "./smtp-transport.js";
 import { StaffAlertRecipients } from "./staff-alert-recipients.js";
 import { TemplateWhatsappAdapter } from "./whatsapp.adapter.js";
 import { whatsappTransportFor } from "./whatsapp-cloud.transport.js";
+import { WhatsappDeliveryWebhookController } from "./whatsapp-delivery-webhook.controller.js";
+import { WhatsappDeliveryRepository } from "./whatsapp-delivery.repository.js";
+import { WhatsappDeliveryService } from "./whatsapp-delivery.service.js";
 
 /** The push provider of this moment, null while there is none, and the phones it sends to (D-245). */
 export interface PushSetup {
@@ -136,15 +141,18 @@ export function buildAdapters(
  * (NoticeSender, D-265); a module that keeps its own record of whom it wrote to follows its messages
  * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394), and of an enquiry by SentMessages (D-395). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
- * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213). A
- * phone registers for pushes at `/me/push-device` (D-245).
+ * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213), and Meta what became
+ * of a WhatsApp message at `/notifications/webhooks/whatsapp`, which goes by email when it could not be delivered
+ * (D-439). A phone registers for pushes at `/me/push-device` (D-245).
  */
 @Module({
+  imports: [IdentityModule],
   controllers: [
     NotificationController,
     OwnNotificationsController,
     NotificationPreferencesController,
     EmailDeliveryWebhookController,
+    WhatsappDeliveryWebhookController,
     PushDeviceController,
   ],
   providers: [
@@ -168,6 +176,7 @@ export function buildAdapters(
     PushDeviceService,
     PushReceiptsService,
     NotificationFollowers,
+    KeptWords,
     NotificationSender,
     NotificationService,
     NoticeSender,
@@ -179,6 +188,8 @@ export function buildAdapters(
     WebhookEventsRepository,
     EmailDeliveryRepository,
     EmailDeliveryService,
+    WhatsappDeliveryRepository,
+    WhatsappDeliveryService,
   ],
   exports: [
     NotificationService,

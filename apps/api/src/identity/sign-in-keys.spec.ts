@@ -58,6 +58,14 @@ describe("signInKeysFor: the hotel form's keys (D-189 §2)", () => {
     expect(local().guestLinks.equals(deriveKey(LOCAL_SECRET, "ampm/guest-links"))).toBe(true);
   });
 
+  it("seals the words of sent messages under a key of their own (D-439)", () => {
+    for (const keys of [ampm(), local()]) {
+      const sealed = keys.sentWords.seal("words");
+      expect(keys.sentWords.open(sealed)).toBe("words");
+      for (const other of [keys.box, keys.providerKeys]) expect(() => other.open(sealed)).toThrow();
+    }
+  });
+
   it.each([
     ["ampm", ampm],
     ["local", local],

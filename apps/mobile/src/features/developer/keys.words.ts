@@ -117,7 +117,8 @@ export const KEY_SETS: Readonly<Record<ProviderKeySet, KeySetWords>> = {
     provider: "Meta",
     icon: "message",
     use: "Notices to clients and guests, once Meta has approved the message texts.",
-    trial: "AMPM asks Meta whether the token may use this number, and saves them only if it may.",
+    trial:
+      "AMPM asks Meta whether the token may use this number, and whether the app secret goes with it, and saves them only if so.",
     fields: {
       accessToken: {
         label: "Access token",
@@ -127,6 +128,16 @@ export const KEY_SETS: Readonly<Record<ProviderKeySet, KeySetWords>> = {
         label: "Phone number ID",
         help: "In WhatsApp Manager, under API setup. It is a long number, not the phone number",
         kind: "text",
+      },
+      appSecret: {
+        label: "App secret",
+        help: "In Meta’s app, under App settings, Basic. It proves that a delivery report is Meta’s",
+        isOptional: true,
+      },
+      verifyToken: {
+        label: "Verify token",
+        help: "A word you make up, without spaces. Meta asks for the same one beside the address",
+        isOptional: true,
       },
     },
   },
@@ -149,6 +160,14 @@ export const KEY_SETS: Readonly<Record<ProviderKeySet, KeySetWords>> = {
     },
   },
 };
+
+/** What the WhatsApp card says of Meta's delivery reports (D-439), before and after they can be set up. */
+export const REPORT_WORDS = {
+  missing:
+    "Meta can’t tell AMPM yet which messages did not arrive, so nobody hears of those. Add the app secret and the verify token, and the address to give Meta shows here.",
+  title: "Address for delivery reports",
+  help: "In Meta’s app, under WhatsApp, Configuration: paste it as the callback URL with your verify token, then subscribe to “messages”. A message Meta can’t deliver then goes by email.",
+} as const;
 
 /** A part this app has no words for keeps its own name: a newer server may know one more. */
 export const fieldWords = (set: ProviderKeySet, name: string): KeyFieldWords =>

@@ -142,12 +142,25 @@ function smsIssues(value: EnvFields): EnvIssue[] {
   return issues;
 }
 
-/** WhatsApp (D-436): Meta's Cloud API needs both the access token and the number it sends from. */
+/**
+ * WhatsApp (D-436): Meta's Cloud API needs both the access token and the number it sends from. Its reports need both the
+ * app secret and the verify token (D-439): with one alone they would be set up and refused, and nobody would notice.
+ */
 function whatsappIssues(value: EnvFields): EnvIssue[] {
-  const { WHATSAPP_ACCESS_TOKEN: token, WHATSAPP_PHONE_NUMBER_ID: number } = value;
-  if (Boolean(token) === Boolean(number)) return [];
-  const missing = token ? "WHATSAPP_PHONE_NUMBER_ID" : "WHATSAPP_ACCESS_TOKEN";
-  return [{ path: [missing], message: "WhatsApp needs both its access token and its number" }];
+  const pairs = [
+    {
+      names: ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID"],
+      message: "WhatsApp needs both its access token and its number",
+    },
+    {
+      names: ["WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"],
+      message: "WhatsApp’s delivery reports need both the app secret and the verify token",
+    },
+  ] as const;
+  return pairs.flatMap(({ names, message }) => {
+    const missing = names.filter((name) => !value[name]);
+    return missing.length === 1 ? [{ path: [...missing], message }] : [];
+  });
 }
 
 /** Push (D-245): Expo needs the account's access token, so nobody else can push to AMPM's phones. */
