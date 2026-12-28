@@ -74,6 +74,19 @@ function imageAccessibility(alt: string) {
     : { alt, accessibilityLabel: alt, accessible: true };
 }
 
+/** A link AMPM signed for one person and a few minutes. */
+const SIGNED = /[?&]sig=/u;
+
+/**
+ * A picture behind a signed link is somebody's own, so it stays in memory and never lands in the phone's files. That
+ * costs nothing: the next link to it is another, which no kept copy would answer.
+ */
+function keptWhere(source: ExpoImageProps["source"]): Pick<ExpoImageProps, "cachePolicy"> {
+  const uri =
+    typeof source === "object" && source !== null && "uri" in source ? source.uri : source;
+  return typeof uri === "string" && SIGNED.test(uri) ? { cachePolicy: "memory" } : {};
+}
+
 /**
  * The shared image (expo-image on every platform: caching, content fit, a fade in from the motion
  * tokens, instant under reduced motion). A skeleton fills the frame until the picture has
@@ -117,6 +130,7 @@ export function Image({
         onLoad={load.handleLoad}
         onError={load.handleError}
         onLoadEnd={load.handleLoadEnd}
+        {...keptWhere(rest.source)}
         {...rest}
       />
     </View>

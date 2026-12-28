@@ -5,6 +5,7 @@ import { formatDay, type OpenedIdentityDocument } from "@ampm/core";
 import { Button, Image, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
+import { usePrivateScreen } from "@/lib/private-screen";
 
 export interface OpenedIdentityProps {
   readonly opened: OpenedIdentityDocument;
@@ -53,11 +54,13 @@ function OpenPages({ url }: { readonly url: string }) {
 }
 
 /**
- * An identity document once it is open: its picture, or the way to its PDF, and what AMPM keeps of it.
+ * An identity document once it is open: its picture, or the way to its PDF, and what AMPM keeps of it. A phone takes no
+ * picture of the screen while it is shown.
  *
  *   <OpenedIdentity opened={opened} alt="Meera Kapoor: Passport" />
  */
 export function OpenedIdentity({ opened, alt }: OpenedIdentityProps) {
+  usePrivateScreen();
   const { reference, issuingCountry, expiresOn, isPicture, link } = opened;
   return (
     <Stack gap={4} testID="identity-opened">

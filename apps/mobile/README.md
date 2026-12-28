@@ -69,7 +69,7 @@ Native builds link Expo's precompiled modules, which must match one another, so 
 pnpm --filter mobile native:prebuild
 ```
 
-Preview and store builds drop the Android permissions the app never uses, drawing over other apps and shared storage (`UNUSED_ANDROID_PERMISSIONS` in `app.config.ts`), and on iOS the Face ID question. A feature that needs one takes it off that list. The two photo texts in `app.json` stay: Razorpay's kit can save an image to the phone's photos, and Apple refuses an upload without them (90683).
+Preview and store builds drop the Android permissions the app never uses, drawing over other apps, shared storage, and the photos and word of a screenshot that `expo-screen-capture` asks for (`UNUSED_ANDROID_PERMISSIONS` in `app.config.ts`), and on iOS the Face ID question. A feature that needs one takes it off that list. The two photo texts in `app.json` stay: Razorpay's kit can save an image to the phone's photos, and Apple refuses an upload without them (90683).
 
 EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. `scripts/eas-cli.mjs` runs Expo's command line at the one version that was tried with this repository; run it from `apps/mobile`. Sign it in to an account that belongs to that team, and check with `node scripts/eas-cli.mjs whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on the Node and pnpm versions named in `build.base`.
 

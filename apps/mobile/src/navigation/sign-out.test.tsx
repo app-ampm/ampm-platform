@@ -1,3 +1,5 @@
+import { Image } from "expo-image";
+
 import { Button } from "@ampm/ui";
 
 import { PUSH_PHONE } from "@/lib/push/push-phone";
@@ -43,6 +45,16 @@ describe("useSignOut", () => {
     expect(forget).toHaveBeenCalledTimes(1);
     expect(getAccessToken()).toBeNull();
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("forgets the pictures the app loaded, in memory and on the phone", async () => {
+    const memory = jest.spyOn(Image, "clearMemoryCache").mockResolvedValue(true);
+    const disk = jest.spyOn(Image, "clearDiskCache").mockResolvedValue(true);
+    setAccessToken(SIGNED_IN);
+    await renderWithApi(<SignOut />, offlineFetch);
+    await fireEvent.press(screen.getByText("Sign out"));
+    expect(memory).toHaveBeenCalledTimes(1);
+    expect(disk).toHaveBeenCalledTimes(1);
   });
 
   it("lets go of the token and all the phone keeps before AMPM is told, with the token it had", async () => {

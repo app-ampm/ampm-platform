@@ -19,6 +19,23 @@ describe("Image", () => {
     expect(screen.queryByLabelText("Lakeside pavilion")).toBeNull();
   });
 
+  it("keeps a picture behind a signed link in memory alone, unless told otherwise", async () => {
+    const signed = { uri: "https://example.com/storage?key=a&exp=1&sig=abc" };
+    await renderWithProviders(
+      <>
+        <Image source={signed} alt="Theirs" />
+        <Image source={signed.uri} alt="Theirs too" />
+        <Image source={signed} alt="Not at all" cachePolicy="none" />
+        <Image source={source} alt="Anybody's" />
+      </>,
+    );
+    const policy = (alt: string) => screen.getByLabelText(alt).props.cachePolicy;
+    expect(policy("Theirs")).toBe("memory");
+    expect(policy("Theirs too")).toBe("memory");
+    expect(policy("Not at all")).toBe("none");
+    expect(policy("Anybody's")).not.toBe("memory");
+  });
+
   it("loads on a skeleton and drops it once the picture is in", async () => {
     const onLoad = jest.fn();
     await renderWithProviders(

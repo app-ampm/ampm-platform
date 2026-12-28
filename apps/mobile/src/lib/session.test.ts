@@ -9,6 +9,9 @@ jest.mock("./day-store/keeper", () => ({
   DAY_KEEPER: { forget: () => mockForget(), signedOut: () => mockSignedOut() },
 }));
 
+// An app that opened on this phone before; the first opening has its own test (token-store.native.test).
+jest.mock("./first-opening.native", () => ({ isFirstOpening: () => false }));
+
 // Jest runs the app as iOS, so the session keeps its token in the secure store (token-store.native).
 const getItem = jest.mocked(SecureStore.getItemAsync);
 const setItem = jest.mocked(SecureStore.setItemAsync);
@@ -39,7 +42,7 @@ describe("keeping the token on the device (D-231)", () => {
   it("keeps a remembered token in the secure store", async () => {
     setAccessToken("remembered", "device");
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(setItem).toHaveBeenCalledWith("ampm.devToken", "remembered");
+    expect(setItem).toHaveBeenCalledWith("ampm.devToken", "remembered", expect.anything());
   });
 
   it("keeps an unremembered token in memory only, forgetting any kept one", async () => {
@@ -61,7 +64,7 @@ describe("what the phone kept of the weddings (D-412, D-413)", () => {
     expect(setItem).not.toHaveBeenCalled();
     wiped(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(setItem).toHaveBeenCalledWith("ampm.devToken", "next-person");
+    expect(setItem).toHaveBeenCalledWith("ampm.devToken", "next-person", expect.anything());
   });
 
   it("keeps no token on a phone that couldn't let go of it: a restart asks them to sign in again", async () => {

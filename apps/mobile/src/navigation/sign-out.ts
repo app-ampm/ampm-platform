@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useApiClient, useSignOut as useServerSignOut } from "@ampm/api-client";
 
 import { env } from "@/lib/env";
+import { forgetPictures } from "@/lib/pictures";
 import { PUSH_PHONE } from "@/lib/push/push-phone";
 import { dropSession, getAccessToken, setAccessToken } from "@/lib/session";
 
@@ -19,6 +20,7 @@ function useLeaving(end: () => void): () => void {
     void PUSH_PHONE.forget();
     end();
     queryClient.clear();
+    void forgetPictures();
     leaveForSignIn(router);
   };
 }
@@ -31,8 +33,8 @@ const unlessHeld = (leave: () => void): void => {
 /**
  * Signs out: stops pushes on this phone, which works without a connection, so the previous person's
  * never reach the next one (D-246); lets go of the token and of what the phone kept with it, at once and
- * whether or not AMPM can be reached (D-412), then ends AMPM's session with that token; clears (not just invalidates) the cached server data so the next person never
- * sees the previous one's, and returns to sign-in. A page with something unsaved on it asks first,
+ * whether or not AMPM can be reached (D-412), then ends AMPM's session with that token; clears (not just invalidates) the cached server data and the
+ * pictures so the next person never sees the previous one's, and returns to sign-in. A page with something unsaved on it asks first,
  * whichever page this was pressed on; so does a phone with updates on it that AMPM hasn't got, once for both (D-415).
  * Used by the account screen and the staff rail; screens keep no sign-out of their own.
  *

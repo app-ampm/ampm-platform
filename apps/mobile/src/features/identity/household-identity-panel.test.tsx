@@ -1,5 +1,6 @@
 import { pickFile } from "@ampm/ui";
 import type { HouseholdIdentity, IdentityDocument, MeResponse } from "@ampm/core";
+import { preventScreenCaptureAsync } from "expo-screen-capture";
 import { Linking } from "react-native";
 
 import { setToday } from "../../test/clock";
@@ -160,8 +161,10 @@ describe("opening one", () => {
     });
     await press(`identity-${PAPER_ID}-open`);
     await type("identity-reason", "The desk asked for it");
+    jest.mocked(preventScreenCaptureAsync).mockClear();
     await press("identity-open");
     expect(await screen.findByText("Ends in A123")).toBeOnTheScreen();
+    expect(preventScreenCaptureAsync).toHaveBeenCalledTimes(1);
     expect(written(api)).toMatchObject([{ body: { reason: "The desk asked for it" } }]);
   });
 
