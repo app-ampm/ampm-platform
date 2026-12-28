@@ -90,6 +90,12 @@ describe("Lead demo access (e2e)", () => {
     return res.body.data.id as string;
   }
 
+  /** The emails with the link that went out about a lead. */
+  const invitations = (leadId: string) =>
+    prisma.notification.findMany({
+      where: { templateKey: "crm.demo_granted", entityId: leadId },
+      select: { channel: true, recipientType: true, status: true },
+    });
   const grant = async (leadId: string, body: object = {}) =>
     http()
       .post(`/crm/leads/${leadId}/demo`)
@@ -141,11 +147,6 @@ describe("Lead demo access (e2e)", () => {
   });
 
   it("emails the prospect the link when the lead has an email, and nobody when it has none (D-250)", async () => {
-    const invitations = (leadId: string) =>
-      prisma.notification.findMany({
-        where: { templateKey: "crm.demo_granted", entityId: leadId },
-        select: { channel: true, recipientType: true, status: true },
-      });
     const silent = await createLead("NoEmail", freshPhone());
     expect((await grant(silent)).status).toBe(200);
     expect(await invitations(silent)).toEqual([]);
@@ -160,14 +161,39 @@ describe("Lead demo access (e2e)", () => {
     await prisma.notification.deleteMany({ where: { entityId: leadId } });
   });
 
-  it("refuses a second grant, a lead with no mobile, and a mobile another login uses", async () => {
+  it("opens one with the email of a lead that has no mobile, who signs in with it (D-442)", async () => {
+    const leadId = await createLead("ByEmail", null);
+    const email = `${EMAIL_PREFIX}-byemail@example.com`;
+    const demo = { phone: null, email, status: "active", isSelfOpened: false };
+    expect((await grant(leadId)).body.data.demo).toMatchObject(demo);
+    const asked = await http().post("/auth/client/code").send({ email });
+    const { screenCode: code } = asked.body.data;
+    const signedIn = await http().post("/auth/client/sign-in").send({ email, code });
+    expect(signedIn.status).toBe(200);
+    // Somebody else's lead with the same email and no mobile has nothing free to sign in with.
+    const other = await createLead("ByEmail", null);
+    expect((await grant(other)).status).toBe(409);
+    // Beside a mobile of its own, the demo opens without the email.
+    const beside = await grant(other, { phone: freshPhone() });
+    expect(beside.body.data.demo).toMatchObject({ email: null, status: "active" });
+  });
+
+  it("opens one without the lead's own mobile when Sales leaves it out (D-442)", async () => {
+    const leadId = await createLead("NoMobile", freshPhone());
+    const email = `${EMAIL_PREFIX}-nomobile@example.com`;
+    expect((await grant(leadId, { phone: null })).status).toBe(400);
+    const opened = await grant(leadId, { phone: null, email });
+    expect(opened.body.data.demo).toMatchObject({ phone: null, email, status: "active" });
+    // The lead has no email of its own, so the way in goes to the one Sales typed.
+    expect(await invitations(leadId)).toHaveLength(1);
+    await prisma.notification.deleteMany({ where: { entityId: leadId } });
+  });
+
+  it("refuses a second grant, and a mobile another login uses", async () => {
     const phone = freshPhone();
     const leadId = await createLead("Twice", phone);
     await grant(leadId).then((res) => expect(res.status).toBe(200));
     expect((await grant(leadId)).status).toBe(409);
-
-    const noPhone = await createLead("NoPhone", null);
-    expect((await grant(noPhone)).status).toBe(400);
 
     const other = await createLead("SamePhone", freshPhone());
     expect((await grant(other, { phone })).status).toBe(409);

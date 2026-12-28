@@ -14,7 +14,7 @@ Flow-specific assumptions. Data-model (A), permission (P) and technology (T) ass
 
 | ID | Audit ref | Assumption adopted in this draft | If AMPM decides otherwise |
 |---|---|---|---|
-| U-1 | Q3, Q10, A-28 | Demo access is granted by Sales from the lead record: Sales creates a demo account on the demo plan, the prospect receives an invitation, and the demo expires after the plan's trial days. There is no self-serve demo. **AMPM (2026-10-26): Confirmed. Sales authorises the demo; OTP login; no expiry; optional 15 to 20 minute Zoom call before purchase.** | A self-serve time-boxed trial would add an automatic grant step on the public page; the no-self-registration rule (WHY §4) still requires Sales approval of the account. |
+| U-1 | Q3, Q10, A-28 | Demo access is granted by Sales from the lead record: Sales creates a demo account on the demo plan, the prospect receives an invitation, and the demo expires after the plan's trial days. There is no self-serve demo. **AMPM (2026-10-26): Confirmed. Sales authorises the demo; OTP login; no expiry; optional 15 to 20 minute Zoom call before purchase.** **Developer (2026-12-28, D-442): Changed. A demo asked for on the website opens by itself, once the visitor types the code sent to their mobile (WhatsApp) and email; Sales opens one by hand only for a lead who did not come by the form.** | A self-serve time-boxed trial would add an automatic grant step on the public page; the no-self-registration rule (WHY §4) still requires Sales approval of the account. |
 | U-2 | Q2, CF-5, A-2 | The public subscription page explains plans and collects a request. AMPM creates the account and invites the primary contact; the client chooses a plan and pays inside the portal after activation. Online checkout and offline bank transfer both end in the same activation step. **AMPM (2026-10-25): Confirmed. Confirmed; the client also completes basic wedding details before paying; payment online only.** | Anonymous checkout that creates the account automatically would contradict WHY §4 and is not drawn. |
 | U-3 | Q4, GP-5 | An availability check is included in the hotel-discovery subscription. Negotiation, site visits, contract review and booking assistance are chargeable service types that require an accepted service agreement before work starts. **AMPM (2026-10-25): Partly decided. Availability checks on request confirmed as part of the subscription; fees for other hotel services not addressed.** | If all assistance is included, the agreement branch in flow 2 is skipped; if availability checks are chargeable too, the branch moves earlier. |
 | U-4 | Q5, P-9 | Client decisions are made in the portal by the Client Owner or an Approver. When the family decides by phone, the Project Manager records the decision on their behalf with evidence; the flows show this as an explicit branch. **AMPM (2026-10-25): Confirmed. On-behalf decisions with a note or record.** | Forbidding on-behalf decisions removes that branch. |
@@ -22,7 +22,7 @@ Flow-specific assumptions. Data-model (A), permission (P) and technology (T) ass
 | U-6 | Q10, SPEC §1.2 | A wedding project is created when a service agreement for anything beyond hotel assistance (design, vendor coordination, full management) is accepted. Project creation back-fills the account's saved hotels, enquiries and agreements. **AMPM (2026-10-25): Confirmed. The agreement is recorded by AMPM and the project created by AMPM.** | AMPM may prefer to create the project earlier, at the first engagement conversation, in `setup` status. |
 | U-7 | Q1, T-11 | The execution flow assumes staff phones with intermittent connectivity inside venues: run-of-show, checklists and arrival lists are readable offline, cue updates and incident reports queue and sync. **AMPM (2026-10-25): Confirmed. Offline operation is required, not optional.** | Without offline support those steps require connectivity. |
 | U-8 | Q23, A-23 | Closure ends with a client feedback request, a read-only access window for the client, then archival. **AMPM (2026-10-25): Confirmed. Confirmed with three months and archiving on approval.** | Different window length is configuration. |
-| U-9 | Q13, A-13 | Staff sign in with email, password and an authenticator code; clients with email and password plus optional phone OTP; guests never sign in and use their token link; demo prospects sign in like clients. **AMPM (2026-10-26): Changed. Client activation verifies email and mobile; OTP sign-in for clients; staff by password plus authenticator-app code.** | Phone-OTP-only for clients changes the client branch of flow 11. |
+| U-9 | Q13, A-13 | Staff sign in with email, password and an authenticator code; clients with email and password plus optional phone OTP; guests never sign in and use their token link; demo prospects sign in like clients. **AMPM (2026-10-26): Changed. Client activation verifies email and mobile; OTP sign-in for clients; staff by password plus authenticator-app code.** **Developer (2026-12-28, D-442): clients and demo prospects sign in with their mobile, from any country, or their email; one code goes to both, and in a demo opened on the website to the one that was typed.** | Phone-OTP-only for clients changes the client branch of flow 11. |
 | U-10 | Q11, A-11 | Notifications go to each recipient's preferred channel. WhatsApp requires an opt-in captured on the enquiry form or in the RSVP portal; without it the platform uses email or SMS. **AMPM (2026-10-25): Not addressed, stands. Not addressed; stands.** | Dropping WhatsApp removes the opt-in step. |
 | U-11 | Q25, A-25 | A change request is material when it exceeds configured thresholds; material acceptance raises impact flags and review tasks. **AMPM (2026-10-25): Partly decided. Thresholds to be defined.** | Thresholds are configuration. |
 | U-12 | Q20, A-20 | Questions from clients are requests of type question, answered in a thread; there is no free-form chat. **AMPM (2026-10-25): Changed. Live chat is added alongside tracked requests.** | Real-time messaging would replace the question branch of flow 6. |
@@ -49,10 +49,12 @@ Flow-specific assumptions. Data-model (A), permission (P) and technology (T) ass
 flowchart TD
     subgraph pub ["Public website"]
         p1["PUB-06 Enquiry or demo request"]
+        p2{"Asked for the demo?"}
+        p3["One code to their mobile (WhatsApp) and their email; they type it (D-442)"]
     end
     subgraph sales ["Sales (TW-11)"]
         t1("leads: new")
-        t2["Review the enquiry, authorise the demo, log activities"]
+        t2["Call the lead, log activities; open a demo by hand where nobody asked on the website"]
         t3["Create the client account or send the invitation (Q2)"]
         t8("leads: converted")
     end
@@ -71,13 +73,36 @@ flowchart TD
         s4["Hotel discovery open; vendor selection stays locked"]
         s5("expired: read-only saved hotel names and enquiries, nothing deleted; renewal is a new purchase")
     end
-    p1 --> t1 --> t2 --> c0 --> c1 --> c2
+    p1 --> t1
+    t1 --> p2
+    p2 -->|yes| p3
+    p2 -->|no| t2
+    p3 -->|right code: the demo opens by itself| c1
+    p3 -.->|not typed within 15 minutes: Sales is told| t2
+    c1 -.->|Sales is told at once| t2
+    t2 --> c0 --> c1 --> c2
     c2 -->|not yet| c3 --> c2
     c2 -->|yes| t3 --> t8 --> c4 --> c5 --> s1 --> s2
     s2 -->|yes| s3 --> s4
     s2 -->|no| c5
     s3 -.->|after one month| s5
 ```
+
+**The demo that opens by itself (D-442).** The lead is saved the moment the form is sent, so nobody who gives up on the code is lost. The code is six digits, lasts five minutes and takes five tries; the visitor may ask for two more. What the right code opens:
+
+| Who asked | What happens |
+|---|---|
+| Somebody new | A demo of their own; the website takes them straight in, and Sales hears of it at once |
+| Somebody who has a demo | Back into the same demo; their new request joins the lead they had |
+| A client | They are told to sign in |
+| Somebody whose demo Sales closed | It stays closed; Sales hears that they asked |
+| Nobody typed the code within 15 minutes | Sales hears of it, and can call them or open the demo by hand |
+
+**What a code proves.** The same code goes to the mobile and the email, so a right one proves one of the two and never says which: the other may be mistyped, or a stranger's. AMPM therefore notes where the code really went.
+
+- Gone to one address (only an email given, or nothing carries a code to the mobile yet): that address signs in to the demo from then on. The other stays on the lead, for Sales to call.
+- Gone to both: either signs in, and a code asked for with one goes to that one alone. The first that is typed back this way keeps the demo; the other no longer signs in to it, and whoever came in by it is signed out.
+- When the lead becomes a client, the client signs in with the mobile and email Sales confirmed, once more if what they proved is not that.
 
 ### Flow 7, revised — Invitations and RSVP with links per side
 
@@ -664,7 +689,7 @@ flowchart TD
 
 | Statuses moved | Notifications | Exceptions and edge cases | Screens |
 |---|---|---|---|
-| users: invited → active, locked; auth_tokens: used; rsvp_tokens: active → expired, revoked | Invitation, reset link, OTP code, new-device sign-in notice | No public self-registration anywhere (WHY §4). A disabled or removed membership ends the session at the next request. A demo account past its trial end is refused with an explanation and a Sales contact. Guests never see a password screen. | AUTH-01 to AUTH-05, GR-01, GR-08 |
+| users: invited → active, locked; auth_tokens: used; rsvp_tokens: active → expired, revoked | Invitation, reset link, OTP code, new-device sign-in notice | No public self-registration of an account (WHY §4); the website opens a demo by itself, which reads the demo's sample alone (D-442). A disabled or removed membership ends the session at the next request. A demo account past its trial end is refused with an explanation and a Sales contact. Guests never see a password screen. | AUTH-01 to AUTH-05, GR-01, GR-08 |
 
 ---
 

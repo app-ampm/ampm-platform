@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CHAT_ANCHOR_ID } from "./contact-ids";
-import { destinationFromQuery, displayPhone, isDemoRequest, reachOf } from "./contact-request";
+import { destinationFromQuery, isDemoRequest, reachOf } from "./contact-request";
 
 describe("destinationFromQuery (D-241)", () => {
   it("writes the place a destination page sent into the form, trimmed and within the enquiry's limit", () => {
@@ -19,16 +19,6 @@ describe("isDemoRequest", () => {
     expect(isDemoRequest(undefined)).toBe(false);
     expect(isDemoRequest("enquiry")).toBe(false);
     expect(isDemoRequest("DEMO")).toBe(false);
-  });
-});
-
-describe("displayPhone", () => {
-  it("groups an Indian mobile as the confirmation prints it (W7)", () => {
-    expect(displayPhone("+919876543210")).toBe("+91 98765 43210");
-  });
-
-  it("leaves any other number as it was sent", () => {
-    expect(displayPhone("+447700900123")).toBe("+447700900123");
   });
 });
 

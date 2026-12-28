@@ -9,7 +9,10 @@ const count = z.number().int().nonnegative();
  */
 export const staffDashboard = z
   .object({
-    /** Leads still at New, and those of them that arrived in the last seven days. */
+    /**
+     * Leads still at New or in a demo they opened by themselves, unowned (`isUnpickedLead`, D-442), and those of them that
+     * arrived in the last seven days.
+     */
     leads: z.object({ new: count, newThisWeek: count }).strict().nullable(),
     /** Enquiries waiting on AMPM (HOTEL_ENQUIRY_WAITING_ON_AMPM), and how many are a hotel's reply. */
     enquiries: z.object({ waiting: count, hotelReplied: count }).strict().nullable(),

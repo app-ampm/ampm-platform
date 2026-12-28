@@ -111,9 +111,8 @@ function siteIssues(value: EnvFields): EnvIssue[] {
 }
 
 /**
- * SMS (D-147): a provider needs its key and the sign-in code's DLT template. In production the console
- * stub is allowed only while the code is also shown on screen, since otherwise no client could ever
- * receive one.
+ * SMS (D-147): a provider needs its key and the sign-in code's DLT template. The console stand-in is allowed in production
+ * too: codes go by WhatsApp and by email there (D-442), and an SMTP server is required above.
  */
 function smsIssues(value: EnvFields): EnvIssue[] {
   const needed = {
@@ -121,25 +120,12 @@ function smsIssues(value: EnvFields): EnvIssue[] {
     msg91: ["SMS_API_KEY", "SMS_OTP_TEMPLATE"],
     "2factor": ["SMS_API_KEY", "SMS_OTP_TEMPLATE", "SMS_SENDER_ID"],
   } as const;
-  const issues: EnvIssue[] = needed[value.SMS_PROVIDER]
+  return needed[value.SMS_PROVIDER]
     .filter((key) => !value[key])
     .map((key) => ({
       path: [key],
       message: `required when SMS_PROVIDER is ${value.SMS_PROVIDER}`,
     }));
-  if (
-    value.NODE_ENV === "production" &&
-    value.SMS_PROVIDER === "console" &&
-    !value.CLIENT_OTP_SCREEN_ECHO
-  ) {
-    issues.push({
-      path: ["SMS_PROVIDER"],
-      message:
-        "no client could receive a sign-in code: set an SMS provider, or CLIENT_OTP_SCREEN_ECHO=true " +
-        "while production is behind the pre-launch curtain (D-147)",
-    });
-  }
-  return issues;
 }
 
 /**

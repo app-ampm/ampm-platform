@@ -76,7 +76,7 @@ TABLES["project_members"] = T(
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",
-    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 10 minutes; "
+    expires_at=F(editor=SYS, validation="invite 7 days; password reset 1 hour; OTP 5 minutes; the website's way into a demo 10 minutes (D-442); "
                                          "calendar link 90 days after it was last asked for (D-341)", required="System"),
     used_at=F(automation="Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341)"),
 )
@@ -230,8 +230,11 @@ TABLES["leads"] = T(
     email=F(validation="valid email address, stored lowercase", required="At creation (email or phone)"),
     phone=F(validation="E.164 format, default +91", required="At creation (email or phone)"),
     consent_marketing=F(required="At creation from the form", automation="Marketing messages suppressed when false"),
-    requested_demo=F(automation="Creates a demo task for the lead owner"),
-    owner_user_id=F(editor="SM; SA", required="Before status contacted", automation="Owner receives follow-up reminders"),
+    requested_demo=F(automation="From the website's form, a code goes to the mobile and email, and the right one opens the demo (D-442)"),
+    contact_confirmed_at=F(editor=SYS, automation="Set when the code sent to them comes back right; emptied when Sales changes the mobile or email (D-442)"),
+    contact_confirmed_by=F(editor=SYS, required="System, with contact_confirmed_at", validation="one of the listed options"),
+    owner_user_id=F(editor="SM; SA", required="Before status contacted, except where the demo opened by itself (D-442)",
+                    automation="Owner receives follow-up reminders"),
     converted_account_id=F(editor=SYS, automation="Set on conversion; the lead becomes read-only"),
     status=F(automation="Lead funnel report (SPEC §9); converted creates the client account"),
     guest_estimate=F(automation="Carried into the account and project"),
@@ -243,6 +246,16 @@ TABLES["leads"] = T(
     closed_at=F(editor=SYS, required="System, with status closed", automation="Its keeping time counts from this day (AC-27.3, D-395)"),
     erased_at=F(editor="SYS when SA agrees that it goes", validation="the database refuses one that still says who it was from",
                 automation="The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395)"),
+)
+TABLES["demo_requests"] = T(
+    "Lead", SYS, required=["lead_id", "code_hmac", "code_expires_at"], assumptions="U-1 (Q3), D-442",
+    phone=F(validation="E.164 format, any country", automation="Emptied once the code is typed, or an hour after the request"),
+    email=F(validation="valid email address, stored lowercase", automation="Emptied once the code is typed, or an hour after the request"),
+    code_hmac=F(visibility="SECRET", validation="HMAC-SHA256 of the request and its code; the code itself is kept nowhere"),
+    attempts=F(automation="A fifth wrong try burns the code"),
+    codes_sent=F(automation="Three codes at most; then the form is sent again"),
+    confirmed_at=F(automation="Opens the demo and confirms the lead's contact"),
+    sales_told_at=F(automation="Sales is told once, 15 minutes after a request whose demo has not opened"),
 )
 TABLES["lead_activities"] = T(
     "Lead", "SM; SA", required=["lead_id", "activity_type", "occurred_at", "user_id"], assumptions="AM-15",

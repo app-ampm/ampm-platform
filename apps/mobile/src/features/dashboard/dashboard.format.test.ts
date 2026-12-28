@@ -74,7 +74,7 @@ describe("dashboard.format (TW-01, D-233)", () => {
         "Last checked more than 90 days ago",
         "/hotels-admin?freshness=stale",
       ],
-      ["leads", "Six new leads", "Two came in this week", "/leads?status=new"],
+      ["leads", "Six new leads", "Two came in this week", "/leads"],
       [
         "subscriptions",
         "Four subscriptions end soon",

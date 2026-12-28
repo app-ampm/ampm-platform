@@ -15,13 +15,14 @@ import { AuthTokenService, type ValidInvite } from "../../identity/auth-token.se
 import { ClientUserService } from "../../identity/client-user.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { ClientCodes } from "./client-codes.service.js";
+import { ClientLoginsRepository } from "./client-logins.repository.js";
 import { CredentialsRepository, type CredentialRecord } from "./credentials.repository.js";
 import { CLIENT_TOKEN_TTL, SignInGrants } from "./sign-in-grant.js";
 
 /**
  * Activating an invited client (D-147): the invitation link sends a one-time code to the mobile AMPM has
- * on file, and the code turns the account active and signs the client in. No password, no
- * authenticator: the mobile is the client's credential. Staff invitations keep their own activation
+ * on file, and to their email with it (D-442), and the code turns the account active and signs the client in. No
+ * password, no authenticator: the code is the client's credential. Staff invitations keep their own activation
  * (password and authenticator, D-142).
  */
 @Injectable()
@@ -30,18 +31,23 @@ export class ClientActivationService {
     private readonly codes: ClientCodes,
     private readonly tokens: AuthTokenService,
     private readonly credentials: CredentialsRepository,
+    private readonly logins: ClientLoginsRepository,
     private readonly clientUsers: ClientUserService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly grants: SignInGrants,
   ) {}
 
-  /** Sends the activation code to the invited client's mobile, which the answer shows masked. */
+  /** Sends the activation code to the invited client's email and mobile, which the answer shows masked when there is one. */
   async sendCode(request: InvitationTokenRequest): Promise<ClientActivationCodeSent> {
     const { user } = await this.invitedClient(request.token);
-    const phone = await this.usableMobile(user);
-    await this.codes.allow(phone);
-    return { ...(await this.codes.send(user)), maskedPhone: maskPhone(phone) };
+    const { phone, email } = user;
+    const address = phone ?? email;
+    if (!address) throw errors.conflict(SIGN_IN_ERRORS.noMobileOnFile);
+    await this.assertOwnMobile(user);
+    await this.codes.allow(address);
+    const sent = await this.codes.send({ id: user.id, phone, email });
+    return { ...sent, maskedPhone: phone && maskPhone(phone) };
   }
 
   /** Spends the code and the invitation, activates the account and starts its session. */
@@ -50,23 +56,18 @@ export class ClientActivationService {
     now: Date = new Date(),
   ): Promise<SignInGrant> {
     const { invite, user } = await this.invitedClient(request.token);
-    await this.usableMobile(user);
-    await this.codes.verify(user.id, request.code);
+    await this.assertOwnMobile(user);
+    await this.codes.verify(user, request.code);
     const identitySubject = user.identitySubject ?? `ampm:${user.id}`;
     await this.activate(invite, user, identitySubject);
     return this.grants.grant({ ...user, identitySubject }, now, CLIENT_TOKEN_TTL);
   }
 
-  /**
-   * The invited client's mobile, refusing when there is none or another active client already has it:
-   * a shared number would match no one at sign-in and lock both out.
-   */
-  private async usableMobile(user: CredentialRecord): Promise<string> {
-    if (!user.phone) throw errors.conflict(SIGN_IN_ERRORS.noMobileOnFile);
-    if ((await this.credentials.countOtherActiveClients(user.phone, user.id)) > 0) {
+  /** Refuses a mobile another active client already has: a shared number would match no one at sign-in and lock both out. */
+  private async assertOwnMobile({ id, phone }: CredentialRecord): Promise<void> {
+    if (phone && (await this.logins.countOtherClients(phone, id)) > 0) {
       throw errors.conflict(SIGN_IN_ERRORS.mobileInUse);
     }
-    return user.phone;
   }
 
   /** The live invitation and its still-invited client account, or the refusals the screen knows. */

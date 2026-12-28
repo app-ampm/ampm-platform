@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { SIGN_IN_ERRORS, type ClientCodeSent } from "@ampm/core";
 
 import type { AppLogger } from "../../common/logger.service.js";
+import type { PrismaService } from "../../db/prisma.service.js";
+import type { SelfOpenedDemos } from "../../identity/self-opened-demos.service.js";
+import type { SessionService } from "../../policy/session.service.js";
 import type { ClientCodes } from "./client-codes.service.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
-import type { CredentialsRepository } from "./credentials.repository.js";
+import type { ClientLoginsRepository } from "./client-logins.repository.js";
 import {
   CLIENT_TOKEN_TTL,
   UNREMEMBERED_CLIENT_TOKEN_TTL,
@@ -12,33 +15,56 @@ import {
 } from "./sign-in-grant.js";
 
 const CLIENT = { id: "client-1", phone: "+919876543210" };
-const NOTHING: ClientCodeSent = { expiresInSeconds: 300, resendAfterSeconds: 30 };
+const EMAIL = "cara@example.com";
+const NOTHING: ClientCodeSent = {
+  expiresInSeconds: 300,
+  resendAfterSeconds: 30,
+  by: ["whatsapp", "email"],
+};
 
 /** The service over fakes; `release` lets a held lookup finish, to show the answer did not wait for it. */
-function harness(options: { onScreen: boolean; known: boolean; suspended?: boolean }) {
+function harness(options: {
+  onScreen: boolean;
+  known: boolean;
+  suspended?: boolean;
+  /** The account has had its codes for the hour. */
+  spent?: boolean;
+  /** It is a demo its prospect opened, and this is the address its code went to. */
+  proves?: { phone: string };
+  /** Another address was on it as well. */
+  hasOther?: boolean;
+}) {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => (release = resolve));
   const send = vi.fn(async () => ({ ...NOTHING, screenCode: "482913" }));
   const codes = {
     allow: vi.fn(async () => undefined),
+    allowAccount: vi.fn(async () => options.spent !== true),
     showsOnScreen: () => options.onScreen,
     send,
-    nothingSent: () => NOTHING,
+    nothingSent: async () => NOTHING,
     verify: vi.fn(async () => undefined),
   };
-  const findActiveClientByPhone = vi.fn(async () => {
+  const find = vi.fn(async () => {
     if (!options.onScreen) await held;
-    return options.known ? CLIENT : null;
+    const proves = options.proves ?? null;
+    return options.known ? { user: CLIENT, phone: CLIENT.phone, email: EMAIL, proves } : null;
   });
-  const clientAccountSuspended = vi.fn(async () => options.suspended === true);
+  const isSuspended = vi.fn(async () => options.suspended === true);
   const grant = vi.fn();
+  const keepOnly = vi.fn(async () => options.hasOther === true);
+  const revokeAllForUser = vi.fn(async () => undefined);
+  const prisma = { $transaction: (run: (tx: object) => Promise<boolean>) => run({}) };
   const service = new ClientSignInService(
     codes as unknown as ClientCodes,
-    { findActiveClientByPhone, clientAccountSuspended } as unknown as CredentialsRepository,
+    { find, isSuspended } as unknown as ClientLoginsRepository,
     { grant } as unknown as SignInGrants,
+    { keepOnly } as unknown as SelfOpenedDemos,
+    { revokeAllForUser } as unknown as SessionService,
+    prisma as unknown as PrismaService,
     { warn: vi.fn() } as unknown as AppLogger,
   );
-  return { service, send, release, codes, grant };
+  return { service, send, release, codes, grant, find, keepOnly, revokeAllForUser };
 }
 
 describe("ClientSignInService (D-147)", () => {
@@ -47,10 +73,25 @@ describe("ClientSignInService (D-147)", () => {
     expect(await service.requestCode({ phone: CLIENT.phone })).toEqual(NOTHING);
     expect(send).not.toHaveBeenCalled();
     release();
-    await vi.waitFor(() => expect(send).toHaveBeenCalledWith(CLIENT));
+    await vi.waitFor(() =>
+      expect(send).toHaveBeenCalledWith({ ...CLIENT, email: EMAIL, proves: null }),
+    );
   });
 
-  it("texts nobody for a number with no client", async () => {
+  it("takes an email as it takes a mobile, and counts what was typed (D-442)", async () => {
+    const { service, codes, find } = harness({ onScreen: true, known: true });
+    await service.requestCode({ email: EMAIL });
+    expect(codes.allow).toHaveBeenCalledWith(EMAIL);
+    expect(find).toHaveBeenCalledWith({ email: EMAIL });
+  });
+
+  it("answers an account that had all its codes as it answers an address with no client", async () => {
+    const { service, send } = harness({ onScreen: true, known: true, spent: true });
+    expect(await service.requestCode({ phone: CLIENT.phone })).toEqual(NOTHING);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("writes to nobody for a number with no client", async () => {
     const { service, send, release } = harness({ onScreen: false, known: false });
     release();
     expect(await service.requestCode({ phone: "+919000000000" })).toEqual(NOTHING);
@@ -76,7 +117,7 @@ describe("ClientSignInService (D-147)", () => {
     await expect(
       service.signIn({ phone: CLIENT.phone, code: "482913", rememberDevice: false }),
     ).rejects.toThrow(SIGN_IN_ERRORS.accountSuspended);
-    expect(codes.verify).toHaveBeenCalledWith(CLIENT.id, "482913");
+    expect(codes.verify).toHaveBeenCalledWith({ id: CLIENT.id, proves: null }, "482913");
     expect(grant).not.toHaveBeenCalled();
   });
 
@@ -86,6 +127,24 @@ describe("ClientSignInService (D-147)", () => {
     await expect(
       service.signIn({ phone: CLIENT.phone, code: "000000", rememberDevice: false }),
     ).rejects.toThrow(SIGN_IN_ERRORS.invalidClientCode);
+  });
+
+  it("lets the address that was proved keep a demo, and signs the other one's out first (D-442)", async () => {
+    const proves = { phone: CLIENT.phone };
+    const signIn = { phone: CLIENT.phone, code: "482913", rememberDevice: false };
+    const two = harness({ onScreen: true, known: true, proves, hasOther: true });
+    await two.service.signIn(signIn);
+    expect(two.codes.verify).toHaveBeenCalledWith({ id: CLIENT.id, proves }, "482913");
+    expect(two.keepOnly).toHaveBeenCalledWith(CLIENT.id, proves, expect.anything());
+    const [ended] = two.revokeAllForUser.mock.invocationCallOrder;
+    const [granted] = two.grant.mock.invocationCallOrder;
+    expect(ended).toBeLessThan(granted ?? 0);
+    const one = harness({ onScreen: true, known: true, proves });
+    await one.service.signIn(signIn);
+    expect(one.revokeAllForUser).not.toHaveBeenCalled();
+    const client = harness({ onScreen: true, known: true });
+    await client.service.signIn(signIn);
+    expect(client.keepOnly).not.toHaveBeenCalled();
   });
 
   it("grants the 30-day window only to a remembered device, 12 hours otherwise (D-231)", async () => {

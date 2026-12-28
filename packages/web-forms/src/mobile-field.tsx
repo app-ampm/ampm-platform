@@ -1,6 +1,6 @@
 import { TextField, type TextFieldProps } from "./text-field";
 
-/** The country code before every mobile the site asks for: codes and calls go to Indian mobiles only. */
+/** The country code before a hotel's mobile: the hotels are in India (a couple's may be anywhere, `PhoneField`). */
 export const MOBILE_PREFIX = "+91";
 
 export type MobileFieldProps = Omit<

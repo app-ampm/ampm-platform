@@ -78,12 +78,12 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Expected.** The reopened link shows the submitted summary and no editable fields, and a second reply is refused (409); the correction request creates a `guest_support_requests` row of type correction with the household known, which the team marks as sorted; RG's change writes the same attendance rows with `response_source` ampm_call and a new snapshot.
 - **References.** GR-07, GR-09, TW-51, TW-57 (Q7); D-365. Automated in `apps/api/test/rsvp-reply.e2e-spec.ts`, the pages in `apps/web/e2e/rsvp-reply.spec.ts` (D-369), the journey and the room, told once and then the team's (D-387), in `apps/api/test/rsvp-travel.e2e-spec.ts` and `apps/web/src/features/rsvp/travel-page.test.tsx`, and who looks after a request in `apps/api/test/guest-help-owner.e2e-spec.ts` (D-370).
 
-#### AC-17.9 Mobile OTP sign-in for prospects and clients
+#### AC-17.9 One-time code sign-in for prospects and clients
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** DP; CR.
-- **Steps.** Enter an authorised number; enter the code; enter a wrong code; enter an expired code; enter a number AMPM never invited.
-- **Expected.** Session created on the correct code; wrong and expired codes refused with the same words; the uninvited number receives a neutral message and no session; codes are single use, expire in five minutes and are spent after five wrong tries.
-- **References.** AUTH-06; P-6 changed (Q13); D-147. Automated in `apps/api/test/client-sign-in.e2e-spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
+- **Steps.** Enter an authorised number, one from another country, and an authorised email; enter the code; enter a wrong code; enter an expired code; enter a number AMPM never invited.
+- **Expected.** One code goes to the mobile and the email on file, whichever was typed (for a demo somebody opened on the website, to the typed one alone, which then keeps the demo); session created on the correct code; wrong and expired codes refused with the same words; the uninvited number receives a neutral message and no session; codes are single use, expire in five minutes and are spent after five wrong tries.
+- **References.** AUTH-06; P-6 changed (Q13); D-147, D-442. Automated in `apps/api/test/client-sign-in.e2e-spec.ts` and `apps/api/test/sign-in-expiry.e2e-spec.ts`.
 
 #### AC-33.5 Local data is protected
 - **Type and priority.** Security on native builds, P1, first release, automated.
@@ -286,12 +286,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** A `leads` row with status `new`, `source_id` = website, `consent_marketing` true, `consent_at` set and the notice version recorded; Sales notified; the lead appears in the New column; PUB-09 shown to the visitor with no echoed data beyond the first name.
 - **References.** Flow 1; PUB-06, PUB-09, TW-10; field-matrix leads; V-15 (Q17), A-12 (Q12).
 
-#### AC-01.2 Demo request creates a demo task
+#### AC-01.2 A demo request opens the demo by itself
 - **Type and priority.** API integration, P2, Phase 1, automated.
-- **Principal.** Visitor; SYS.
-- **Steps.** Submit PUB-06 with "I would like a demo" ticked.
-- **Expected.** `leads.requested_demo` true; a task for the lead owner (or the Sales queue when unassigned) titled for the demo; lead status still `new`.
-- **References.** Flow 1; TW-11; U-1 (Q3, Q10).
+- **Principal.** Visitor; DP; SM; SYS.
+- **Steps.** Submit PUB-06 with "I would like a demo" ticked, with a mobile (Indian, then from another country), with an email alone, and with both; type the code; type a wrong one, a late one and one already used; ask again as somebody who has a demo, as a client, and as somebody whose demo Sales closed; leave one without typing the code.
+- **Expected.** `leads.requested_demo` true and the lead at `new` as soon as the form is sent; one code to the mobile and the email; the right code opens a demo without anybody at AMPM, notes when and by what the contact was confirmed, tells Sales and signs the visitor in to the portal; the others open nothing and say nothing of who has an account. A demo Sales closed stays closed. Sales is told once, after 15 minutes, of whoever never got in. An address the code didn't go to, or that wasn't proved alone, opens nobody's demo and no client's account, and no answer says whether it is somebody's.
+- **References.** Flow 1; PUB-06, TW-11; U-1 changed; D-442. Automated in `apps/api/test/demo-request.e2e-spec.ts`, `apps/api/test/demo-request-again.e2e-spec.ts`, `apps/api/test/demo-request-proof.e2e-spec.ts`, `apps/api/test/demo-request-sales.e2e-spec.ts`, `apps/web/src/components/contact-form.demo.test.tsx` and, in a browser, `apps/web/e2e/own-bot-check.spec.ts`.
 
 #### AC-01.3 Email or phone is required, not both
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -405,7 +405,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-02.10 No self-registration route exists
 - **Type and priority.** Security, P1, Phase 1, automated.
 - **Steps.** Call every documented route that could create a user without an invitation; crawl the public site for sign-up links.
-- **Expected.** No such route responds with anything but 404 or 405; the public site has no registration link; the only path to an account is an invitation (AUTH-02).
+- **Expected.** No such route responds with anything but 404 or 405; the public site has no registration link; the only path to an account is an invitation (AUTH-02). The demo is no account: the website opens it by a code sent to the visitor (AC-01.2, D-442).
 - **References.** WHY §4; AUTH-02; W-7. Automated in `apps/api/test/no-self-registration.e2e-spec.ts`.
 
 ### AC-03 Demo account cannot access records outside demo scope
@@ -413,9 +413,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-03.1 Demo grant creates an isolated demo account
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** SM; DP.
-- **Steps.** Grant a demo from TW-11; sign in as the prospect with the code sent to their mobile.
+- **Steps.** Grant a demo from TW-11 with a mobile, and with an email alone; sign in as the prospect with the code sent to them.
 - **Expected.** `client_accounts.is_demo` true; `users.user_type` demo; lead status `demo_offered`. The demo has no plan and no last day: it ends when Sales withdraws it or the lead becomes a client.
-- **References.** Flow 1; TW-11, DM-01; U-1, A-28 (Q3, Q10); D-205, D-208. Automated in `apps/api/test/lead-demo.e2e-spec.ts` and `apps/api/test/demo-account.e2e-spec.ts`.
+- **References.** Flow 1; TW-11, DM-01; U-1, A-28 (Q3, Q10); D-205, D-208, D-442. Automated in `apps/api/test/lead-demo.e2e-spec.ts` and `apps/api/test/demo-account.e2e-spec.ts`.
 
 #### AC-03.2 Demo search returns only demo-visible hotels with masked rates
 - **Type and priority.** API integration, P1, Phase 1, automated.

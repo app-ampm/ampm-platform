@@ -20,7 +20,7 @@ const routes = readdirSync(join(SRC, "app"), { recursive: true, encoding: "utf8"
 
 /** Drawn before anybody has signed in, or by both sides. */
 const EVERYBODYS =
-  /^(_layout|\+not-found|index|sign-in|activate|forgot-password|reset-password|account\/.*)\.tsx$/;
+  /^(_layout|\+not-found|index|sign-in|activate|demo|forgot-password|reset-password|account\/.*)\.tsx$/;
 /** Development only (D-247). */
 const TRIALS = /^gallery\.tsx$/;
 const isClients = ({ file }) => /^(portal|hotels)\//.test(file);

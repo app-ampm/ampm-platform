@@ -1,7 +1,7 @@
 import type { LeadActivityView, LeadView } from "@ampm/core";
 
 import type { LeadActivityRow } from "./lead-activities.repository.js";
-import type { LeadRow } from "./leads.repository.js";
+import type { LeadRow } from "./lead-row.js";
 
 function iso(value: Date | null): string | null {
   return value ? value.toISOString() : null;
@@ -31,6 +31,8 @@ export function toLeadView(row: LeadRow, nextFollowUpAt: Date | null): LeadView 
     consentAt: iso(row.consentAt),
     consentNoticeVersion: row.consentNoticeVersion,
     requestedDemo: row.requestedDemo,
+    contactConfirmedAt: iso(row.contactConfirmedAt),
+    contactConfirmedBy: row.contactConfirmedBy,
     ownerUserId: row.ownerUserId,
     ownerName: row.ownerName,
     convertedAccountId: row.convertedAccountId,

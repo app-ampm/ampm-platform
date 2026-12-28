@@ -99,7 +99,7 @@ function SignInColumn({ children, aside, part, ...heading }: SignInColumnProps) 
  *   <SignInLayout
  *     audience="client"
  *     title="Welcome back"
- *     subtitle="Type the mobile number AMPM has for you. We'll text you a code."
+ *     subtitle="Type the mobile number AMPM has for you. We'll send you a code."
  *     aside={<Link href="/access-help">Need access? Contact AMPM</Link>}
  *   >
  *     <MobileForm />

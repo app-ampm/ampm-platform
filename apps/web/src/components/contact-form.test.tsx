@@ -40,7 +40,7 @@ describe("contact form", () => {
     const html = renderForm(false);
     expect(html).toMatch(/<h1 [^>]*id="contact-heading"[^>]*>Tell us about the wedding<\/h1>/);
     expect(html).toMatch(/<form id="chat" novalidate="" aria-labelledby="contact-heading"/i);
-    expect(html).toContain("there’s no sign-up form.");
+    expect(html).toContain("we send you a code, and it opens straight away.");
     // The thanks and its drawing wait until AMPM has the request.
     expect(html).not.toContain("Peacock");
   });
@@ -50,6 +50,13 @@ describe("contact form", () => {
     expect(inputWith(renderForm(true), 'id="requestedDemo"')).toContain('checked=""');
   });
 
+  it("says that Send sends a code once the demo is ticked, and where it goes", () => {
+    const html = renderForm(true);
+    expect(html).toMatch(/<button type="submit"[^>]*><span[^>]*>Send me a code<\/span>/);
+    expect(html).toContain("Your code goes to your mobile and your email.");
+    expect(renderForm(false)).toContain("Mobile or email is enough; you don’t need both.");
+  });
+
   it("offers the public destinations, with none chosen yet", () => {
     const html = renderForm(false);
     expect(html).toContain(">Udaipur</span>");
@@ -57,7 +64,7 @@ describe("contact form", () => {
     expect(inputWith(html, 'name="destination"', 'value=""')).toContain('checked=""');
   });
 
-  it("asks for the board's fields, the mobile behind +91 and no reply way chosen yet (Any)", () => {
+  it("asks for the board's fields, a mobile of any country starting at +91 and no reply way chosen yet (Any)", () => {
     const html = renderForm(false);
     for (const label of [
       "Your name",
@@ -70,6 +77,8 @@ describe("contact form", () => {
     ])
       expect(html).toContain(label);
     expect(html).toContain(">+91</span>");
+    expect(html).toContain('aria-label="Country of your mobile number"');
+    expect(html).toMatch(/<option value="GB"[^>]*>United Kingdom \(\+44\)<\/option>/);
     expect(html).toMatch(/>Email<span[^>]*>.*?optional<\/span>/);
     for (const value of ["whatsapp", "phone", "email"])
       expect(inputWith(html, `value="${value}"`)).not.toContain('checked=""');
@@ -104,20 +113,15 @@ describe("contact form", () => {
 });
 
 describe("request received", () => {
-  it("names the call to the mobile for a demo request, with the three next steps", () => {
+  it("names the call to the mobile, with the next steps", () => {
     const html = renderToStaticMarkup(
-      <ThankYou
-        firstName="Ananya"
-        request={{ phone: "+919876543210", requestedDemo: true }}
-        art={ART}
-      />,
+      <ThankYou firstName="Ananya" request={{ phone: "+919876543210" }} art={ART} />,
     );
     expect(html).toMatch(/<h1 [^>]*tabindex="-1"[^>]*>We’ve got it, Ananya. Thank you.<\/h1>/);
     expect(html).toContain("Peacock");
-    expect(html).toContain("We have your demo request. Someone from AMPM will call you on ");
-    expect(html).toContain(">+91 98765 43210</span> to set it up.");
-    expect(html.match(/<li /g)).toHaveLength(3);
-    expect(html).toContain("15 to 20 minutes on Zoom, if you’d like that.");
+    expect(html).toContain("We have your enquiry. Someone from AMPM will call you on ");
+    expect(html).toContain(">+91 98765 43210</span> to fill in the rest.");
+    expect(html.match(/<li /g)).toHaveLength(2);
     expect(html).toMatch(/href="\/destinations"[^>]*><span[^>]*>Look at destinations<\/span>/);
     // "Message us now" waits for a WhatsApp number to open.
     expect(html).not.toContain("Message us now");

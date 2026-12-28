@@ -16,6 +16,8 @@ export type RenderedContent =
       readonly kind: "whatsapp";
       readonly providerTemplateId: string;
       readonly params: readonly string[];
+      /** What the message's button copies: the code of an authentication template (D-442). */
+      readonly copyCode?: string;
     }
   | { readonly kind: "push"; readonly title: string; readonly body: string };
 
@@ -114,14 +116,16 @@ function renderWhatsapp(
   variables: Readonly<Record<string, string>>,
 ): RenderResult {
   const params = block.params.map((param) => renderString(param, variables));
+  const copyCode = block.copyCode === undefined ? null : renderString(block.copyCode, variables);
   return {
     content: {
       kind: "whatsapp",
       providerTemplateId: block.providerTemplateId,
       // WhatsApp refuses a value with a line break in it, or with more than four spaces in a row.
       params: params.map((param) => param.text.replace(/\s+/g, " ").trim()),
+      ...(copyCode ? { copyCode: copyCode.text } : {}),
     },
-    missing: dedupe(params.flatMap((param) => [...param.missing])),
+    missing: dedupe([...params, ...(copyCode ? [copyCode] : [])].flatMap((it) => [...it.missing])),
   };
 }
 

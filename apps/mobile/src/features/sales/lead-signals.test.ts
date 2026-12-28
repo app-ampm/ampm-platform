@@ -41,6 +41,12 @@ describe("leadSignals", () => {
     expect(texts({ status: "contacted" })).toEqual(["No next step"]);
   });
 
+  it("says when a lead whose demo opened by itself came in, until somebody takes them (D-442)", () => {
+    const inDemo = { status: "demo_accessed", createdAt: at(21, 8), requestedDemo: true } as const;
+    expect(texts(inDemo)).toEqual(["Came in today"]);
+    expect(texts({ ...inDemo, ...owned })).toEqual(["No next step"]);
+  });
+
   it("adds an unanswered wish for a demo and a possible duplicate", () => {
     const duplicateOfLeadId = SECOND_LEAD_ID;
     expect(texts({ createdAt: at(21, 8), requestedDemo: true, duplicateOfLeadId })).toEqual([
@@ -48,7 +54,9 @@ describe("leadSignals", () => {
       "Asked for a demo",
       "Maybe a duplicate",
     ]);
-    expect(texts({ status: "demo_offered", requestedDemo: true })).toEqual(["No next step"]);
+    expect(texts({ ...owned, status: "demo_offered", requestedDemo: true })).toEqual([
+      "No next step",
+    ]);
   });
 
   it("ends with the day they joined, or why it closed", () => {
@@ -69,6 +77,8 @@ describe("where to start", () => {
   it("starts with the call longest due, then the new lead nobody has taken the longest", () => {
     expect(leadToStartWith([newest, today, late, oldest], NOW)?.id).toBe("late");
     expect(leadToStartWith([newest, oldest], NOW)?.id).toBe("oldest");
+    const inDemo = leadFixture({ id: "demo", status: "demo_accessed", createdAt: at(13) });
+    expect(leadToStartWith([newest, oldest, inDemo], NOW)?.id).toBe("demo");
     expect(leadToStartWith([leadFixture(owned)], NOW)).toBeNull();
   });
 

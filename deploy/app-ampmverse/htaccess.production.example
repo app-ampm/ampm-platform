@@ -7,9 +7,9 @@
 
 # The pre-launch password curtain was removed on 20 Nov 2026 at the user's decision (D-148): the portal is
 # public. The production API accepts only the tokens of AMPM's own sign-in (D-142) and has no dev sign-in
-# routes (404). WARNING: client sign-in codes are still shown on screen (CLIENT_OTP_SCREEN_ECHO, D-147), so
-# anyone who knows a client's mobile can sign in as that client. Convert and invite no real client until SMS
-# is wired and the on-screen code is off (runbook, "Wiring SMS").
+# routes (404). WARNING: a client sign-in code that nothing could carry is still shown on screen
+# (CLIENT_OTP_SCREEN_ECHO, D-147, D-442), so anyone who knows such a client's mobile can sign in as that
+# client. Convert and invite no real client until the on-screen code is off (runbook, "Wiring SMS").
 #
 # To put the curtain back, uncomment these lines. Everything stays behind the password except /_api, where
 # the app sends its own Bearer token, but the client-code routes stay behind it too while codes are on

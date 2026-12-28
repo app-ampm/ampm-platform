@@ -17,6 +17,8 @@ export interface WhatsappTemplateMessage {
   readonly templateName: string;
   /** The template's values in its placeholder order ({{1}}, {{2}}, …). */
   readonly params: readonly string[];
+  /** What the button under the message copies: an authentication template's code, which Meta wants twice (D-442). */
+  readonly copyCode?: string;
   /** The notification's template, for a transport that keeps its own per-template settings. */
   readonly templateKey: string;
 }
@@ -75,6 +77,7 @@ export class TemplateWhatsappAdapter implements NotificationAdapter {
         to: delivery.address,
         templateName: delivery.content.providerTemplateId,
         params: delivery.content.params,
+        ...(delivery.content.copyCode === undefined ? {} : { copyCode: delivery.content.copyCode }),
         templateKey: delivery.templateKey,
       }));
     } catch (error) {

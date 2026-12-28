@@ -88,13 +88,13 @@ describe("LeadDetailScreen", () => {
     const contact = within(await screen.findByTestId("lead-contact"));
     expect(contact.getByText("About Rohit")).toBeOnTheScreen();
     expect(contact.getByLabelText("Email: rohit@example.com")).toBeOnTheScreen();
-    expect(contact.getByLabelText("Mobile: +919911023344")).toBeOnTheScreen();
+    expect(contact.getByLabelText("Mobile: +91 99110 23344")).toBeOnTheScreen();
     expect(contact.getByLabelText("News from us: Said no")).toBeOnTheScreen();
     expect(
       contact.getByLabelText("Asked for: Lakeside venue for three functions."),
     ).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId("lead-demo")).getByText("They asked for a demo."),
+      within(screen.getByTestId("lead-demo")).getByText(/They asked for a demo\./),
     ).toBeTruthy();
   });
 

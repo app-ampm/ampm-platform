@@ -1,8 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { errors, SIGN_IN_ERRORS, type SignInGrant } from "@ampm/core";
 
+import { AppLogger } from "../../common/logger.service.js";
 import { requestContext } from "../../common/request-context.js";
+import { demoArrived } from "../../identity/demo-arrived.event.js";
 import { SIGN_IN_KEYS, type SignInKeys } from "../../identity/sign-in-keys.js";
+import { EventBus } from "../../jobs/event-bus.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { SessionService } from "../../policy/session.service.js";
 import type { CredentialRecord } from "./credentials.repository.js";
@@ -54,6 +57,8 @@ export class SignInGrants {
     private readonly principals: PrincipalService,
     private readonly sessions: SessionService,
     private readonly devices: NewDeviceNotices,
+    private readonly events: EventBus,
+    private readonly logger: AppLogger,
   ) {}
 
   async grant(
@@ -73,6 +78,16 @@ export class SignInGrants {
     if (store) store.principal = principal;
     await this.sessions.touch(verified, principal, now);
     await this.devices.signedIn(user, now);
+    if (user.userType === "demo") await this.tellOfDemo(user.id);
     return { accessToken, user: { id: user.id, name: user.name, email: user.email } };
+  }
+
+  /** They are signed in already: what else hears of it must not keep them out. */
+  private async tellOfDemo(demoUserId: string): Promise<void> {
+    await this.events
+      .emit(demoArrived, { demoUserId })
+      .catch((error: unknown) =>
+        this.logger.warn("auth.demo_arrival_not_told", { error: String(error) }),
+      );
   }
 }

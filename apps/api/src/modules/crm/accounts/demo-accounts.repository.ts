@@ -10,7 +10,15 @@ export interface DemoAccountRow {
   readonly id: string;
   readonly status: ClientAccountStatus;
   readonly demoUserId: string;
+  /** The prospect opened it on the website, and nobody at AMPM has closed or reopened it since (D-442). */
+  readonly isSelfOpened: boolean;
   readonly updatedAt: Date;
+}
+
+/** Where a demo's sign-in codes go. */
+export interface DemoAddresses {
+  readonly phone: string | null;
+  readonly email: string | null;
 }
 
 /** The account and `self` contact details a carried-over demo account takes at Convert (D-208). */
@@ -28,23 +36,23 @@ export interface DemoToClientData {
     readonly name: string;
     readonly relation: string;
     readonly email: string;
+    readonly phone: string | null;
     readonly isDecisionMaker: boolean;
   };
   readonly actorId: string;
 }
 
 /** What a new demo account is made from. */
-export interface DemoAccountWriteData {
+export interface DemoAccountWriteData extends DemoAddresses {
   readonly leadId: string;
   readonly name: string;
   readonly demoUserId: string;
-  readonly phone: string;
   readonly actorId: string;
 }
 
 /**
- * The demo accounts Sales grants on leads (D-205). The unique `client_accounts.lead_id` keeps it to one
- * per lead, so a re-grant reopens the same account; a closed one is a revoked demo. Every write runs in
+ * The demo accounts of leads, opened by the prospect or by Sales (D-205, D-442). The unique
+ * `client_accounts.lead_id` keeps it to one per lead, so a re-grant reopens the same account; a closed one is a revoked demo. Every write runs in
  * the caller's transaction, beside the demo login the kernel opens.
  */
 @Injectable()
@@ -58,20 +66,33 @@ export class DemoAccountsRepository {
   ): Promise<DemoAccountRow | null> {
     const account = await client.clientAccount.findFirst({
       where: { leadId, isDemo: true, deletedAt: null },
-      select: { id: true, status: true, primaryContactUserId: true, updatedAt: true },
+      select: {
+        id: true,
+        status: true,
+        primaryContactUserId: true,
+        createdBy: true,
+        updatedBy: true,
+        updatedAt: true,
+      },
     });
     if (!account?.primaryContactUserId) return null;
     return {
       id: account.id,
       status: account.status,
       demoUserId: account.primaryContactUserId,
+      isSelfOpened: [account.createdBy, account.updatedBy ?? account.createdBy].every(
+        (by) => by === account.primaryContactUserId,
+      ),
       updatedAt: account.updatedAt,
     };
   }
 
   /** The open demo account a demo login belongs to, with its lead; null when closed or released. */
-  async findOpenForDemoUser(demoUserId: string): Promise<{ id: string; leadId: string } | null> {
-    const account = await this.prisma.clientAccount.findFirst({
+  async findOpenForDemoUser(
+    demoUserId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<{ id: string; leadId: string } | null> {
+    const account = await client.clientAccount.findFirst({
       where: {
         primaryContactUserId: demoUserId,
         isDemo: true,
@@ -82,6 +103,52 @@ export class DemoAccountsRepository {
       select: { id: true, leadId: true },
     });
     return account?.leadId ? { id: account.id, leadId: account.leadId } : null;
+  }
+
+  /**
+   * The login of a demo AMPM ended, on a lead still being worked, that every one of these addresses belonged to; null when
+   * there is none (D-442). A lead that came to nothing ends nobody's chance of another demo.
+   */
+  async findEndedFor(
+    { phone, email }: DemoAddresses,
+    client: Prisma.TransactionClient,
+  ): Promise<string | null> {
+    if (!phone && !email) return null;
+    const contact = await client.accountContact.findFirst({
+      where: {
+        relation: "self",
+        deletedAt: null,
+        ...(phone ? { phone } : {}),
+        ...(email ? { email } : {}),
+        account: {
+          isDemo: true,
+          status: "closed",
+          deletedAt: null,
+          lead: { deletedAt: null, status: { notIn: ["closed", "converted"] } },
+        },
+      },
+      select: { userId: true },
+    });
+    return contact?.userId ?? null;
+  }
+
+  /** The email a demo's codes go to; its mobile is on the login. */
+  async emailOf(id: string): Promise<string | null> {
+    const contact = await this.prisma.accountContact.findFirst({
+      where: { accountId: id, relation: "self", deletedAt: null },
+      select: { email: true },
+    });
+    return contact?.email ?? null;
+  }
+
+  /** Give a demo whose own lead came to nothing to the new lead of the same person (D-442). */
+  async moveToLead(
+    id: string,
+    leadId: string,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.clientAccount.update({ where: { id }, data: { leadId, updatedBy: actorId } });
   }
 
   /** Create the demo account and its `self` contact (the contact links the login to the account). */
@@ -103,6 +170,7 @@ export class DemoAccountsRepository {
         name: data.name,
         relation: "self",
         phone: data.phone,
+        email: data.email,
         isDecisionMaker: true,
         userId: data.demoUserId,
         createdBy: data.actorId,
@@ -111,10 +179,10 @@ export class DemoAccountsRepository {
     return account.id;
   }
 
-  /** Reopen a revoked demo account on the (possibly new) mobile its login now has. */
+  /** Reopen a revoked demo account on the (possibly new) mobile and email it is signed in to with. */
   async reopen(
     id: string,
-    phone: string,
+    { phone, email }: DemoAddresses,
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
@@ -124,14 +192,14 @@ export class DemoAccountsRepository {
     });
     await tx.accountContact.updateMany({
       where: { accountId: id, relation: "self", deletedAt: null },
-      data: { phone, updatedBy: actorId },
+      data: { phone, email, updatedBy: actorId },
     });
   }
 
   /**
    * Make the demo account its lead's client account (D-208): the same row, so everything kept against
    * it (saved hotels, the lead link) carries over. Its `self` contact takes the converted contact's
-   * details; the mobile stays the one the person signs in with.
+   * details.
    */
   async becomeClient(
     id: string,

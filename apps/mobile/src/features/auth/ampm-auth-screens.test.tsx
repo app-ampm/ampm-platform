@@ -65,11 +65,31 @@ function session(overrides: Partial<StaffSignIn>): StaffSignIn {
   };
 }
 
+/** The mobile form with this typed in it. */
+function addressOf(number: string): AmpmClientSignIn["address"] {
+  return {
+    kind: "phone",
+    phone: { country: "IN", number },
+    setPhone: jest.fn(),
+    email: "",
+    setEmail: jest.fn(),
+    switchKind: jest.fn(),
+    hasText: number !== "",
+    invalid: undefined,
+    invalidWords: "",
+    read: jest.fn(),
+  };
+}
+
+const CODE_ON_ITS_WAY: Partial<AmpmClientSignIn> = {
+  sent: { expiresInSeconds: 300, resendAfterSeconds: 30, by: ["email"] },
+  sentTo: "+91 98765 43210",
+};
+
 function clientSignIn(overrides: Partial<AmpmClientSignIn>): AmpmClientSignIn {
   return {
-    phone: "",
-    setPhone: jest.fn(),
-    canSend: false,
+    address: addressOf(""),
+    sentTo: "",
     rememberDevice: false,
     setRememberDevice: jest.fn(),
     sendCode: jest.fn(),
@@ -122,14 +142,14 @@ describe("AMPM's own sign-in screen: client and team", () => {
     expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
   });
 
-  it("keeps one gold action, Text me a code; the switch is a text button that says where it goes", async () => {
+  it("keeps one gold action, Send me a code; the switch is a text button that says where it goes", async () => {
     mockSession.current = session({});
-    mockClient.current = clientSignIn({ phone: "9876543210", canSend: true });
+    mockClient.current = clientSignIn({ address: addressOf("9876543210") });
     await renderWithProviders(<AmpmSignInScreen />);
     const gold = screen
       .getAllByRole("button")
       .filter((button) => classes(button.props.className).includes("bg-brand"));
-    expect(gold.map((button) => button.props.accessibilityLabel)).toEqual(["Text me a code"]);
+    expect(gold.map((button) => button.props.accessibilityLabel)).toEqual(["Send me a code"]);
     expect(screen.getByRole("button", { name: "AMPM team sign-in" }).props.accessibilityHint).toBe(
       "Sign in with your work email, password and authenticator",
     );
@@ -137,12 +157,9 @@ describe("AMPM's own sign-in screen: client and team", () => {
 
   it("leaves the switch off the client's code step, which has Change", async () => {
     mockSession.current = session({});
-    mockClient.current = clientSignIn({
-      phone: "9876543210",
-      sent: { expiresInSeconds: 300, resendAfterSeconds: 30 },
-    });
+    mockClient.current = clientSignIn(CODE_ON_ITS_WAY);
     await renderWithProviders(<AmpmSignInScreen />);
-    expect(screen.getByRole("button", { name: "Change the number" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Change what you sign in with" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "AMPM team sign-in" })).toBeNull();
   });
 
@@ -168,10 +185,7 @@ describe("access help under both sign-in forms (AUTH-04, D-230)", () => {
 
   it("stays on the client's code step", async () => {
     mockSession.current = session({ phase: { kind: "totpCode" } });
-    mockClient.current = clientSignIn({
-      phone: "9876543210",
-      sent: { expiresInSeconds: 300, resendAfterSeconds: 30 },
-    });
+    mockClient.current = clientSignIn(CODE_ON_ITS_WAY);
     await renderWithProviders(<AmpmSignInScreen />);
     expect(screen.getByRole("link", { name: "No code? Contact AMPM" })).toBeOnTheScreen();
   });

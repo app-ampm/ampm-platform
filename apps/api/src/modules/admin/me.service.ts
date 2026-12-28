@@ -65,7 +65,8 @@ export class MeService {
         userId: principal.userId,
         name: principal.name,
         email: principal.email,
-        phone: principal.phone,
+        // Not what a demo is signed in to with: that it lacks a mobile they gave would say somebody else has it (D-442).
+        phone: principal.type === "demo" ? null : principal.phone,
         status: principal.status,
         lastLoginAt: principal.lastLoginAt ? principal.lastLoginAt.toISOString() : null,
       },

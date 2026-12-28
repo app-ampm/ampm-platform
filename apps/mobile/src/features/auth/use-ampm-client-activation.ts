@@ -11,8 +11,8 @@ const INVALID_CODE = "Enter the 6-digit code";
 const INVALID_LINK = "This invitation link is incomplete. Open the link from your email again.";
 
 /**
- * The refusals that end activation on this screen whatever is tried next: no usable mobile on file (none,
- * or one another client already has), or an invitation that no longer works (expired, used, or its account
+ * The refusals that end activation on this screen whatever is tried next: no address a code can go to (none on file,
+ * or a mobile another client already has), or an invitation that no longer works (expired, used, or its account
  * already active).
  */
 const FINAL_REFUSALS: ReadonlySet<string> = new Set([
@@ -29,9 +29,9 @@ function isFinal(message: string | undefined): message is string {
 
 /** An invited client's activation as the activation card reads it: the first code, then the code step. */
 export interface AmpmClientActivation extends CodeStep {
-  /** The code on its way and the mobile it went to, masked; null until the first one is sent. */
+  /** The code on its way and the mobile on file, masked; null until the first one is sent. */
   readonly sent: ClientActivationCodeSent | null;
-  /** Sends the first code to the mobile on file. */
+  /** Sends the first code to the mobile and the email on file. */
   readonly sendCode: () => void;
   /** A refusal that ends activation here, as the API words it (`FINAL_REFUSALS`). */
   readonly refusal: string | undefined;
@@ -64,8 +64,8 @@ function useActivationExchange(inviteToken: string) {
 
 /**
  * Activating an invited client with AMPM's own sign-in (D-147): a code goes to the mobile AMPM has on
- * file, shown masked, and the code turns the account active and starts the session at once. No
- * password, no authenticator and no recovery codes: the mobile is the client's credential. A refusal
+ * file, shown masked, and to their email (D-442), and the code turns the account active and starts the session at once. No
+ * password, no authenticator and no recovery codes: the mobile or the email is the client's credential. A refusal
  * that can pass (too soon, offline) shows where it happened; one that ends activation (`refusal`)
  * replaces the steps.
  *

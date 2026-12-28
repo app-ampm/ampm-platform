@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useConvertLead, useLeadDemo } from "@ampm/api-client";
 import {
+  formatPhone,
   isAppError,
   type LeadConvertRequest,
   type LeadConvertResponse,
@@ -60,7 +61,7 @@ function useConvertCopy(leadId: string, email: string): { lead: string; action: 
   const demo = useLeadDemo(leadId).data?.demo;
   if (demo?.status === "active") {
     return {
-      lead: `Turns the demo into the client account. They keep signing in with ${demo.phone} and keep the hotels they saved; no invitation is sent.`,
+      lead: `Turns the demo into the client account. They keep signing in with ${demo.phone ? formatPhone(demo.phone) : email} and keep the hotels they saved; no invitation is sent.`,
       action: "Create the client account",
     };
   }

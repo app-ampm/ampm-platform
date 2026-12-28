@@ -413,7 +413,7 @@ Notes:
 - `audit_events.project_id` is denormalised so a project manager can read the history of their own project without scanning everything.
 - **26 October 2026 (T-6, D-022):** credentials, OTP and authenticator codes live in Amazon Cognito; `users` keeps `identity_subject` instead of `password_hash` and `mfa_secret_ref`, and `auth_tokens` remains for the invitation and link tokens the API still mints. Implemented in `apps/api/prisma/schema.prisma` (bootstrap step 5).
 - **20 November 2026 (D-142):** AMPM signs people in itself, superseding the Cognito arrangement above: staff credentials live on `users` (an Argon2id `password_hash`, the authenticator secret encrypted under `AUTH_ENCRYPTION_KEY`, the count of consecutive wrong codes that locks the account at twenty), single-use recovery codes in `user_recovery_codes` (HMAC-SHA256 under a key derived from `AUTH_ENCRYPTION_KEY`), and `auth_tokens` also carries the five-minute `sign_in_challenge` between password and code. Implemented in migration `20261120074702_in_app_sign_in`.
-- **20 November 2026 (D-147):** clients sign in, and invited clients activate, with a one-time code sent by SMS to `users.phone` (E.164). Each code is an `auth_tokens` row of purpose `otp`, whose `token_hash` is an HMAC-SHA256 of the account and the code under a key derived from `AUTH_ENCRYPTION_KEY`, never the code itself. It expires after 5 minutes, `attempts` burns it at 5, and a new code retires the old. No column or migration was added.
+- **20 November 2026 (D-147):** clients sign in, and invited clients activate, with a one-time code sent by SMS to `users.phone` (E.164). Each code is an `auth_tokens` row of purpose `otp`, whose `token_hash` is an HMAC-SHA256 of the account and the code under a key derived from `AUTH_ENCRYPTION_KEY`, never the code itself. It expires after 5 minutes, `attempts` burns it at 5, and a new code retires the old. No column or migration was added. Since D-442 the same code also goes to the email on file, the mobile gets it by WhatsApp once that can carry it, and either address may be typed.
 - **24 December 2026 (6b, D-341):** a person's calendar link is an `auth_tokens` row of purpose `calendar_feed`, kept as the hash of its secret alone. Unlike the others it is used many times, so `used_at` means it was ended, and `expires_at` moves on, to 90 days after a phone last asked. A person has one at a time. The table gained an index on `token_hash`, by which the link is found. Implemented in migration `20270130000000_calendar_feed`.
 - **28 October 2026 (D-036, dormant):** dynamic RBAC. `grantable_capabilities` is the code-defined capability catalog, seeded from `packages/policy/src/generated/capabilities.json` (every grant variant a system role holds; the matrix stays the source). A Super Admin builds custom roles from it: `role_grants` are a role's direct capabilities, `permission_sets` are reusable bundles attached through `role_permission_sets`, and a set's capabilities are `permission_set_grants`. The nine system roles stay matrix-authoritative and golden-pinned; these tables add custom roles *on top*. The engine does not read them yet — the API resolves a custom role's capabilities and injects them as `PolicyPrincipal.resolvedGrants`, validated against the catalog, once custom roles are wired (supersedes A-6/P-1). FKs are `ON DELETE RESTRICT`, so a capability, role or set in use cannot be removed.
 - **24 December 2026 (D-345):** the rows of `grantable_capabilities` follow the code by themselves. The table is filled when a server is set up, while the catalog in `packages/policy` grows with each release, so a server set up earlier refused a custom role that held a newer capability. Giving a role or a set a capability now adds its row where the table has none (`apps/api/src/modules/admin/capability-rows.ts`); a key outside the catalog is still refused. The seed removes a row the catalog no longer has only when no role and no set points at it.
@@ -492,6 +492,8 @@ erDiagram
         datetime consent_at
         string consent_notice_version "privacy-notice version shown when consent was captured (AC-27.1)"
         bool requested_demo
+        datetime contact_confirmed_at "nullable; when a code sent to them came back right (D-442)"
+        string contact_confirmed_by "enum mobile / email / either, nullable; where that code had gone: with both given it proves one of them (D-442)"
         uuid owner_user_id FK
         uuid converted_account_id FK
         datetime converted_at
@@ -499,6 +501,19 @@ erDiagram
         uuid duplicate_of_lead_id FK "nullable, suspected original when flagged on capture (AC-01.6); never auto-merged"
         datetime closed_at "nullable; when it came to nothing, from which its keeping time is counted (D-395)"
         datetime erased_at "nullable; all that said who it was from is gone (D-395)"
+    }
+    demo_requests {
+        uuid id PK
+        uuid lead_id FK
+        string phone "nullable; where the code went, kept apart from the lead's and emptied once the request has ended (D-442)"
+        string email "nullable; the same"
+        string code_hmac "SECRET; the code's HMAC-SHA256, bound to this row"
+        datetime code_expires_at "5 minutes after the code was sent"
+        int attempts "tries at the code that is out now, at most 5"
+        int codes_sent "at most 3"
+        datetime confirmed_at "nullable; when the right code was typed"
+        datetime ended_at "nullable; replaced by a corrected one, or left for an hour"
+        datetime sales_told_at "nullable; when Sales heard that this person isn't in the demo"
     }
     lead_activities {
         uuid id PK
@@ -676,6 +691,7 @@ erDiagram
 Notes:
 
 - **Lead to account.** A lead converts into a `client_accounts` row; the lead keeps its history. A demo request is a lead with `requested_demo = true` and a `lead_activities` row of type `demo` once access is granted.
+- **The demo that opens by itself (28 December 2026, D-442).** Somebody who asks for the demo on the website gets a `demo_requests` row beside their lead, and one code to the mobile and the email they gave. The right code confirms the lead's contact (`contact_confirmed_at`, `contact_confirmed_by`), opens a demo account and a demo login with no `created_by` staff, and mints an `auth_tokens` row of purpose `demo_entry`, with which the website hands the visitor to the portal once. A lead whose demo opened by itself is past `new` with no owner. A job looks every five minutes: it tells Sales of whoever has not got in after 15 minutes, and after an hour ends the request and empties its addresses. A demo login signs in by `users.phone` or by its account contact's email. The row's addresses are the ones the code went to, and only those are put on the login; of two, the first that is proved alone stays. Implemented in migration `20270310000000_demo_requests`.
 - **Consent and privacy (Q17, AC-27.1).** The public enquiry form captures `consent_marketing`, `consent_at` and the `consent_notice_version` shown; changing the notice never alters a historical lead. The consent/privacy wording and the lead retention period are AMPM's to confirm and are held as configuration; leads are never hard-deleted — a retention job proposes deletions for a Super Admin to approve, and the row that is left says nothing of who asked (Module A, D-395).
 - **Duplicates (AC-01.6).** A new enquiry whose email or phone matches an existing lead or client account is accepted and flagged (`duplicate_of_lead_id` names the suspected original), never refused to the visitor and never auto-merged; Sales merges, choosing the survivor, and the duplicate is closed with reason `merged`.
 - **Entitlements** (audit GP-1) are resolved as: active or trial subscription gives the `plan_modules` of its plan; an active `service_agreements` row gives its service's module; an active `project_members` row gives `wedding_workspace` for that project regardless of subscription state. Expiry removes the subscription modules and nothing else. The permission matrix §3 has the full table. A subscription that SA or FA suspends (with `suspended_at` and `suspend_reason`, cleared on resume) or that is cancelled (`cancelled_at`, `cancel_reason`: by SA or SM, or by the System for a `pending_payment` order left unpaid past `subscription.policy.unpaidOrderDays`) gives the lapsed set; the reasons are INTERNAL and every move is audited with its reason (D-214). A client account that SA or FA suspends (`client_accounts.status = suspended`, with `suspended_at`, `suspend_reason` and `status_before_suspension`, all cleared when it is lifted) keeps every record but refuses its logins: their sessions end, sign-in is refused after a correct code, and a token issued earlier is refused on its next request (D-215). Those who may suspend it read only its name, its status and the reason (`accountStandingView`, D-267): Finance may not read the account. The Super Admin may extend a running subscription (active, expiring or suspended) by whole days with a reason; an expiring one carried past the notice period returns to active, and the extension is audited with its days and reason (D-216). A renewal paid while another term on the account still runs (active or expiring) starts when the latest of them ends, its `starts_at` set to that end and its `ends_at` a plan term later, so no paid day is lost; the ending term then expires without telling the client, and the client reads their own terms and receipts (inbound, client-visible, paid or refunded) through the portal (D-217).
@@ -2898,6 +2914,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | update_jobs, server_reports | A | 4 | Updates asked for on the Developer page, and what the server reports (D-437) | — |
 | import_jobs | A | 1 | Spreadsheet imports for hotels, hotel rooms and venues, guests, vendors | plan_json (a hotel import preview's values, or the rows of a family's file) |
 | lead_sources, leads, lead_activities | B | 1 | Enquiry pipeline and follow-up | — |
+| demo_requests | B | 1 | The website's demo requests and the code each waits for (D-442) | code_hmac (SECRET); phone, email until the request ends |
 | client_accounts, account_contacts | B | 1 | Client account and family contacts | internal_notes |
 | plans, plan_modules | B | 1 | Packages and module entitlements | — |
 | subscriptions | B | 1 | Trial and paid hotel-discovery access | — |
@@ -2982,7 +2999,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 126 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 127 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 

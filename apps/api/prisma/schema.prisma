@@ -49,6 +49,8 @@ enum AuthTokenPurpose {
   magic_link
   sign_in_challenge
   calendar_feed
+  /// The website's one-time way into a demo that was just opened (D-442).
+  demo_entry
 }
 
 /// `external` (D-188 §5): someone outside AMPM, such as a hotel's contact; `recipient_id` is the record the
@@ -137,6 +139,16 @@ enum ContactPreference {
   phone
   whatsapp
   email
+}
+
+/// Where the code went that a lead typed back (D-442): one code goes to both addresses, so with both it proves one of
+/// them and never says which (`either`).
+enum ContactProof {
+  mobile
+  email
+  either
+
+  @@map("contact_proof")
 }
 
 enum LeadActivityType {
@@ -1522,6 +1534,9 @@ model Lead {
   consentAt            DateTime?          @map("consent_at") @db.Timestamptz(6)
   consentNoticeVersion String?            @map("consent_notice_version") @db.VarChar(32)
   requestedDemo        Boolean            @default(false) @map("requested_demo")
+  /// When a code sent to them came back right, and where it had gone (D-442); both or neither.
+  contactConfirmedAt   DateTime?          @map("contact_confirmed_at") @db.Timestamptz(6)
+  contactConfirmedBy   ContactProof?      @map("contact_confirmed_by")
   ownerUserId          String?            @map("owner_user_id") @db.Uuid
   /// Denormalised pointer to the account this lead became, set by the convert action (feature 8.2)
   /// for the lead's read model; the navigable relation is `convertedAccount` (client_accounts.lead_id).
@@ -1547,6 +1562,7 @@ model Lead {
   duplicateOf      Lead?               @relation("LeadDuplicate", fields: [duplicateOfLeadId], references: [id])
   duplicates       Lead[]              @relation("LeadDuplicate")
   activities       LeadActivity[]
+  demoRequests     DemoRequest[]
   convertedAccount ClientAccount?
   proposedToGo     RetentionProposal[]
 
@@ -1558,6 +1574,40 @@ model Lead {
   @@index([duplicateOfLeadId])
   @@index([deletedAt])
   @@map("leads")
+}
+
+/// Someone asked for the demo on the website, and the code sent to them (D-442). The addresses the code went to are kept
+/// apart from the lead's, which Sales may correct meanwhile, and only until the code is typed or the request has ended
+/// (the CHECK demo_requests_addresses_check). The code itself is stored as its HMAC, bound to this row.
+model DemoRequest {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  leadId        String    @map("lead_id") @db.Uuid
+  phone         String?   @db.VarChar(32) // INTERNAL
+  email         String?   @db.VarChar(255) // INTERNAL
+  codeHmac      String    @map("code_hmac") @db.VarChar(64) // SECRET
+  codeExpiresAt DateTime  @map("code_expires_at") @db.Timestamptz(6)
+  /// Tries at the code that is out now; each is taken before the code is compared.
+  attempts      Int       @default(0)
+  codesSent     Int       @default(1) @map("codes_sent")
+  confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  /// Replaced by a corrected one, or left for an hour.
+  endedAt       DateTime? @map("ended_at") @db.Timestamptz(6)
+  /// When Sales heard that this person asked and is not in the demo.
+  salesToldAt   DateTime? @map("sales_told_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  lead Lead @relation(fields: [leadId], references: [id])
+
+  @@index([leadId])
+  // The sweep reads the open ones by age.
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("demo_requests")
 }
 
 /// The append log of every touch on a lead (calls, emails, demos, a questionnaire) and the next
@@ -1672,6 +1722,8 @@ model AccountContact {
 
   @@index([accountId])
   @@index([userId])
+  // A demo prospect signs in with their email, which is kept here (D-442).
+  @@index([email])
   @@index([deletedAt])
   @@map("account_contacts")
 }

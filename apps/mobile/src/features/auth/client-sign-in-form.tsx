@@ -1,12 +1,12 @@
 import { Button, Stack, Toggle } from "@ampm/ui";
 
-import { ClientCodeStep, displayMobile } from "./client-code-step";
-import { MobileNumberField } from "./mobile-number-field";
+import { ClientAddressField } from "./client-address-field";
+import { ClientCodeStep } from "./client-code-step";
 import type { AmpmClientSignIn } from "./use-ampm-client-sign-in";
 
 /**
- * Stay signed in here for 30 days. Offered with the number and again with the code: a code that fills
- * itself in from the text signs in at once, so the choice has to be there before it arrives.
+ * Stay signed in here for 30 days. Offered with the address and again with the code: a code that fills
+ * itself in from the message signs in at once, so the choice has to be there before it arrives.
  */
 function RememberDevice({ signIn }: { readonly signIn: AmpmClientSignIn }) {
   return (
@@ -20,13 +20,12 @@ function RememberDevice({ signIn }: { readonly signIn: AmpmClientSignIn }) {
   );
 }
 
-/** The first step: the mobile, then the one gold action. */
-function MobileForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
+/** The first step: the mobile or the email, then the one gold action. */
+function AddressForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
   return (
     <Stack gap={5}>
-      <MobileNumberField
-        value={signIn.phone}
-        onChangeText={signIn.setPhone}
+      <ClientAddressField
+        address={signIn.address}
         errorText={signIn.formError}
         onSubmitEditing={signIn.sendCode}
       />
@@ -35,32 +34,27 @@ function MobileForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
         fullWidth
         size="lg"
         loading={signIn.sending}
-        disabled={!signIn.canSend}
+        disabled={!signIn.address.hasText}
         onPress={signIn.sendCode}
       >
-        Text me a code
+        Send me a code
       </Button>
     </Stack>
   );
 }
 
 /**
- * The client's side of AMPM's own sign-in (D-147, AUTH-06): the mobile AMPM has on file and "Text me a
- * code", then the code step, where the code also shows on screen while SMS delivery is not live. No
- * sign-up (A-13): AMPM sets up every client account. The screen holds the state (`useAmpmClientSignIn`),
- * so a switch to the team's sign-in and back keeps the typed number.
+ * The client's side of AMPM's own sign-in (D-147, D-442, AUTH-06): the mobile or the email AMPM has on file and
+ * "Send me a code", then the code step, where the code shows on screen only when nothing could carry it. The website
+ * opens a demo, AMPM sets up every client account. The screen holds the state (`useAmpmClientSignIn`), so a
+ * switch to the team's sign-in and back keeps what was typed.
  *
  *   <ClientSignInForm signIn={useAmpmClientSignIn()} />
  */
 export function ClientSignInForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
-  if (!signIn.sent) return <MobileForm signIn={signIn} />;
+  if (!signIn.sent) return <AddressForm signIn={signIn} />;
   return (
-    <ClientCodeStep
-      step={signIn}
-      sent={signIn.sent}
-      delivery="sms"
-      destination={displayMobile(signIn.phone)}
-    >
+    <ClientCodeStep step={signIn} sent={signIn.sent} delivery="sent" destination={signIn.sentTo}>
       <RememberDevice signIn={signIn} />
     </ClientCodeStep>
   );

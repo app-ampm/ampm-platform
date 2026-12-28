@@ -19,6 +19,7 @@ export const Gallery = trials.screen("Gallery");
 
 export const ActivateScreen = waysIn.screen("ActivateScreen");
 export const AmpmActivateScreen = waysIn.screen("AmpmActivateScreen");
+export const DemoArrivalScreen = waysIn.screen("DemoArrivalScreen");
 export const DevSignInScreen = waysIn.screen("DevSignInScreen");
 export const ForgotPasswordScreen = waysIn.screen("ForgotPasswordScreen");
 export const ResetPasswordScreen = waysIn.screen("ResetPasswordScreen");

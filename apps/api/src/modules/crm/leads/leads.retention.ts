@@ -90,10 +90,16 @@ export class LeadsRetention extends KeptForATime {
         contactPreference: null,
         destinationText: null,
         requirements: null,
+        contactConfirmedAt: null,
+        contactConfirmedBy: null,
         closedReason: null,
         erasedAt: at,
         updatedBy: by,
       },
+    });
+    await tx.demoRequest.updateMany({
+      where: { leadId, confirmedAt: null, endedAt: null },
+      data: { phone: null, email: null, endedAt: at },
     });
     await tx.leadActivity.updateMany({
       where: { leadId },

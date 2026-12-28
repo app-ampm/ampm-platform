@@ -1,38 +1,16 @@
 import { Injectable } from "@nestjs/common";
-import { ACCESS_HELP_SOURCE_KEY, type ContactPreference, type LeadStatus } from "@ampm/core";
+import {
+  ACCESS_HELP_SOURCE_KEY,
+  SELF_REACHED_LEAD_STATUSES,
+  type ContactPreference,
+  type ContactProof,
+  type LeadStatus,
+} from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { leadListWhere, type LeadListFilters } from "./lead-list-filters.js";
-
-/** A lead with its source and owner joined, as the Sales workspace reads it (every field INTERNAL). */
-export interface LeadRow {
-  readonly id: string;
-  readonly status: LeadStatus;
-  readonly name: string;
-  readonly email: string | null;
-  readonly phone: string | null;
-  readonly contactPreference: ContactPreference | null;
-  readonly tentativeDateFrom: Date | null;
-  readonly tentativeDateTo: Date | null;
-  readonly destinationId: string | null;
-  readonly destinationText: string | null;
-  readonly guestEstimate: number | null;
-  readonly requirements: string | null;
-  readonly source: { sourceKey: string; name: string };
-  readonly consentMarketing: boolean;
-  readonly consentAt: Date | null;
-  readonly consentNoticeVersion: string | null;
-  readonly requestedDemo: boolean;
-  readonly ownerUserId: string | null;
-  readonly ownerName: string | null;
-  readonly convertedAccountId: string | null;
-  readonly convertedAt: Date | null;
-  readonly closedReason: string | null;
-  readonly duplicateOfLeadId: string | null;
-  readonly createdAt: Date;
-  readonly updatedAt: Date;
-}
+import { LEAD_WITH_JOINS, toLeadRow, type LeadRow } from "./lead-row.js";
 
 export interface LeadWriteData {
   readonly sourceId: string;
@@ -68,6 +46,8 @@ export interface LeadUpdatePatch {
   destinationText?: string | null;
   guestEstimate?: number | null;
   requirements?: string | null;
+  contactConfirmedAt?: Date | null;
+  contactConfirmedBy?: ContactProof | null;
   status?: LeadStatus;
   ownerUserId?: string | null;
   closedReason?: string;
@@ -89,45 +69,6 @@ export interface FunnelCounts {
   readonly bySource: { sourceKey: string; name: string; count: number }[];
 }
 
-const WITH_JOINS = {
-  include: {
-    source: { select: { sourceKey: true, name: true } },
-    owner: { select: { name: true } },
-  },
-} as const;
-
-type JoinedLead = Prisma.LeadGetPayload<typeof WITH_JOINS>;
-
-function toRow(lead: JoinedLead): LeadRow {
-  return {
-    id: lead.id,
-    status: lead.status,
-    name: lead.name,
-    email: lead.email,
-    phone: lead.phone,
-    contactPreference: lead.contactPreference,
-    tentativeDateFrom: lead.tentativeDateFrom,
-    tentativeDateTo: lead.tentativeDateTo,
-    destinationId: lead.destinationId,
-    destinationText: lead.destinationText,
-    guestEstimate: lead.guestEstimate,
-    requirements: lead.requirements,
-    source: { sourceKey: lead.source.sourceKey, name: lead.source.name },
-    consentMarketing: lead.consentMarketing,
-    consentAt: lead.consentAt,
-    consentNoticeVersion: lead.consentNoticeVersion,
-    requestedDemo: lead.requestedDemo,
-    ownerUserId: lead.ownerUserId,
-    ownerName: lead.owner ? lead.owner.name : null,
-    convertedAccountId: lead.convertedAccountId,
-    convertedAt: lead.convertedAt,
-    closedReason: lead.closedReason,
-    duplicateOfLeadId: lead.duplicateOfLeadId,
-    createdAt: lead.createdAt,
-    updatedAt: lead.updatedAt,
-  };
-}
-
 @Injectable()
 export class LeadsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -139,22 +80,51 @@ export class LeadsRepository {
     });
   }
 
-  async create(data: LeadWriteData): Promise<string> {
-    const lead = await this.prisma.lead.create({ data, select: { id: true } });
+  async create(
+    data: LeadWriteData,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<string> {
+    const lead = await client.lead.create({ data, select: { id: true } });
     return lead.id;
   }
 
-  async findById(id: string): Promise<LeadRow | null> {
-    const lead = await this.prisma.lead.findFirst({
-      where: { id, deletedAt: null, erasedAt: null },
-      ...WITH_JOINS,
-    });
-    return lead ? toRow(lead) : null;
+  /**
+   * What someone corrects on the website form they just sent (D-442): the whole lead, as if sent once. False when somebody
+   * at AMPM has taken it up meanwhile.
+   */
+  async rewrite(
+    id: string,
+    data: LeadWriteData,
+    client: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const where = { id, status: "new", ownerUserId: null, deletedAt: null } as const;
+    const { count } = await client.lead.updateMany({ where, data });
+    return count === 1;
   }
 
-  /** Leads still at New, and those of them created since `since` (the staff dashboard, D-233). */
+  async findById(
+    id: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<LeadRow | null> {
+    const lead = await client.lead.findFirst({
+      where: { id, deletedAt: null, erasedAt: null },
+      ...LEAD_WITH_JOINS,
+    });
+    return lead ? toLeadRow(lead) : null;
+  }
+
+  /**
+   * Leads still at New or in a demo they opened by themselves that nobody has taken (D-442), and those of them created since
+   * `since` (the staff dashboard, D-233).
+   */
   async countNew(since: Date): Promise<{ new: number; newThisWeek: number }> {
-    const fresh = { deletedAt: null, status: "new" } as const;
+    const fresh: Prisma.LeadWhereInput = {
+      deletedAt: null,
+      OR: [
+        { status: "new" },
+        { ownerUserId: null, status: { in: [...SELF_REACHED_LEAD_STATUSES] } },
+      ],
+    };
     const [all, recent] = await Promise.all([
       this.prisma.lead.count({ where: fresh }),
       this.prisma.lead.count({ where: { ...fresh, createdAt: { gte: since } } }),
@@ -173,10 +143,10 @@ export class LeadsRepository {
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      ...WITH_JOINS,
+      ...LEAD_WITH_JOINS,
     });
     const hasMore = leads.length > limit;
-    const rows = (hasMore ? leads.slice(0, limit) : leads).map(toRow);
+    const rows = (hasMore ? leads.slice(0, limit) : leads).map(toLeadRow);
     return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
   }
 
@@ -189,17 +159,17 @@ export class LeadsRepository {
     });
   }
 
-  /** The earliest existing non-deleted lead that shares the email or phone, oldest first (AC-01.6). */
-  async findDuplicateId(contact: {
-    email: string | null;
-    phone: string | null;
-  }): Promise<string | null> {
+  /** The earliest existing non-deleted lead that shares the email or phone, oldest first (AC-01.6), but this one. */
+  async findDuplicateId(
+    contact: { email: string | null; phone: string | null },
+    exceptId?: string,
+  ): Promise<string | null> {
     const or: Prisma.LeadWhereInput[] = [];
     if (contact.email) or.push({ email: contact.email });
     if (contact.phone) or.push({ phone: contact.phone });
     if (or.length === 0) return null;
     const match = await this.prisma.lead.findFirst({
-      where: { deletedAt: null, OR: or },
+      where: { deletedAt: null, OR: or, ...(exceptId ? { NOT: { id: exceptId } } : {}) },
       orderBy: { createdAt: "asc" },
       select: { id: true },
     });

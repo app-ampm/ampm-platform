@@ -71,7 +71,7 @@ A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-
 A,auth_tokens,System,user_id,uuid,FK,,references see data model,SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,purpose,string,,"invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed",one of the listed options; (D-341),SYS,INTERNAL,At creation,—,A-13 (Q13)
 A,auth_tokens,System,token_hash,string,,,"string, up to 255 characters",SYS,SECRET,At creation,—,A-13 (Q13)
-A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341),SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
+A,auth_tokens,System,expires_at,datetime,,,invite 7 days; password reset 1 hour; OTP 5 minutes; the website's way into a demo 10 minutes (D-442); calendar link 90 days after it was last asked for (D-341),SYS,INTERNAL,System,Refused after expiry,A-13 (Q13)
 A,auth_tokens,System,used_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341),A-13 (Q13)
 A,auth_tokens,System,attempts,int,,,"integer, 0 or more; wrong answers against a sign-in challenge; five burn it",SYS,INTERNAL,Optional,—,A-13 (Q13)
 A,notifications,System,id,uuid,PK,,"UUID v7, generated",SYS,Recipient only,System,—,A-11 (Q11)
@@ -201,14 +201,27 @@ B,leads,Lead,requirements,text,,,"text, up to 10,000 characters",SM; SA; SYS fro
 B,leads,Lead,consent_marketing,bool,,,true or false,SM; SA; SYS from the public enquiry form,INTERNAL,At creation from the form,Marketing messages suppressed when false,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,consent_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,consent_notice_version,string,,,"string, up to 32 characters",SYS,INTERNAL,Optional,Captured with consent; a notice change never alters a historical lead (AC-27.1),"A-12 (Q12), GP-39 consent (Q17)"
-B,leads,Lead,requested_demo,bool,,,true or false,SM; SA; SYS from the public enquiry form,INTERNAL,Optional,Creates a demo task for the lead owner,"A-12 (Q12), GP-39 consent (Q17)"
-B,leads,Lead,owner_user_id,uuid,FK,,references users,SM; SA,INTERNAL,Before status contacted,Owner receives follow-up reminders,"A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,requested_demo,bool,,,true or false,SM; SA; SYS from the public enquiry form,INTERNAL,Optional,"From the website's form, a code goes to the mobile and email, and the right one opens the demo (D-442)","A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,contact_confirmed_at,datetime,,,timestamp (UTC); nullable; when a code sent to them came back right (D-442),SYS,INTERNAL,System,Set when the code sent to them comes back right; emptied when Sales changes the mobile or email (D-442),"A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,contact_confirmed_by,string,,"mobile, email, either",one of the listed options,SYS,INTERNAL,"System, with contact_confirmed_at",—,"A-12 (Q12), GP-39 consent (Q17)"
+B,leads,Lead,owner_user_id,uuid,FK,,references users,SM; SA,INTERNAL,"Before status contacted, except where the demo opened by itself (D-442)",Owner receives follow-up reminders,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,converted_account_id,uuid,FK,,references client_accounts,SYS,INTERNAL,Optional,Set on conversion; the lead becomes read-only,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,converted_at,datetime,,,timestamp (UTC),SYS (when the action happens),INTERNAL,System,—,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,closed_reason,string,,,"string, up to 255 characters",SM; SA; SYS from the public enquiry form,INTERNAL,Before status closed,—,"A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,duplicate_of_lead_id,uuid,FK,,references leads,SYS,INTERNAL,Optional,"Set when an enquiry matches an existing lead or account; flagged for a Sales merge, never auto-merged (AC-01.6)","A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,closed_at,datetime,,,"timestamp (UTC); nullable; when it came to nothing, from which its keeping time is counted (D-395)",SYS,INTERNAL,"System, with status closed","Its keeping time counts from this day (AC-27.3, D-395)","A-12 (Q12), GP-39 consent (Q17)"
 B,leads,Lead,erased_at,datetime,,,the database refuses one that still says who it was from,SYS when SA agrees that it goes,INTERNAL,System,"The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395)","A-12 (Q12), GP-39 consent (Q17)"
+B,demo_requests,Lead,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"U-1 (Q3), D-442"
+B,demo_requests,Lead,lead_id,uuid,FK,,references leads,SYS,INTERNAL,At creation,—,"U-1 (Q3), D-442"
+B,demo_requests,Lead,phone,string,,,"E.164 format, any country",SYS,INTERNAL,Optional,"Emptied once the code is typed, or an hour after the request","U-1 (Q3), D-442"
+B,demo_requests,Lead,email,string,,,"valid email address, stored lowercase",SYS,INTERNAL,Optional,"Emptied once the code is typed, or an hour after the request","U-1 (Q3), D-442"
+B,demo_requests,Lead,code_hmac,string,,,HMAC-SHA256 of the request and its code; the code itself is kept nowhere,SYS,SECRET,At creation,—,"U-1 (Q3), D-442"
+B,demo_requests,Lead,code_expires_at,datetime,,,timestamp (UTC); 5 minutes after the code was sent,SYS (when the action happens),INTERNAL,At creation,—,"U-1 (Q3), D-442"
+B,demo_requests,Lead,attempts,int,,,"integer, 0 or more; tries at the code that is out now, at most 5",SYS,INTERNAL,Optional,A fifth wrong try burns the code,"U-1 (Q3), D-442"
+B,demo_requests,Lead,codes_sent,int,,,"integer, 0 or more; at most 3",SYS,INTERNAL,Optional,Three codes at most; then the form is sent again,"U-1 (Q3), D-442"
+B,demo_requests,Lead,confirmed_at,datetime,,,timestamp (UTC); nullable; when the right code was typed,SYS (when the action happens),INTERNAL,System,Opens the demo and confirms the lead's contact,"U-1 (Q3), D-442"
+B,demo_requests,Lead,ended_at,datetime,,,"timestamp (UTC); nullable; replaced by a corrected one, or left for an hour",SYS (when the action happens),INTERNAL,System,—,"U-1 (Q3), D-442"
+B,demo_requests,Lead,sales_told_at,datetime,,,timestamp (UTC); nullable; when Sales heard that this person isn't in the demo,SYS (when the action happens),INTERNAL,System,"Sales is told once, 15 minutes after a request whose demo has not opened","U-1 (Q3), D-442"
 B,lead_activities,Lead,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,AM-15
 B,lead_activities,Lead,lead_id,uuid,FK,,references leads,SM; SA,INTERNAL,At creation,—,AM-15
 B,lead_activities,Lead,activity_type,string,,"call, email, whatsapp, meeting, consultation, demo, questionnaire, call_request, note","one of the listed options; (AM-15; call_request for the pre-purchase Zoom call, Q3)",SM; SA,INTERNAL,At creation,—,AM-15

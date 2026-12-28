@@ -9,6 +9,7 @@ import { useAreaAhead } from "@/areas/use-area-ahead";
 
 import { EnrollForm, SpareCodesForm } from "./authenticator-forms";
 import { ClientCodeStep } from "./client-code-step";
+import { codeWords } from "./code-words";
 import { InlineAlert } from "./inline-alert";
 import { NewPasswordForm } from "./new-password-form";
 import { useAmpmActivation, type AmpmActivation } from "./use-ampm-activation";
@@ -157,8 +158,14 @@ function spokenMaskedPhone(masked: string): string | undefined {
   return tail ? `your mobile number ending in ${tail}` : undefined;
 }
 
+interface ClientStepProps {
+  readonly activation: AmpmClientActivation;
+  /** The invitation's email: whose code it is where no mobile is on file. */
+  readonly email: string;
+}
+
 /** What the client sees at each step: a refusal, the one gold action that sends the code, or the code. */
-function ClientStep({ activation }: { readonly activation: AmpmClientActivation }) {
+function ClientStep({ activation, email }: ClientStepProps) {
   const { refusal, sent } = activation;
   if (refusal === SIGN_IN_ERRORS.noMobileOnFile || refusal === SIGN_IN_ERRORS.mobileInUse) {
     return <Notice text={refusal} isAlert />;
@@ -168,7 +175,7 @@ function ClientStep({ activation }: { readonly activation: AmpmClientActivation 
     return (
       <Stack gap={4}>
         <Button fullWidth size="lg" loading={activation.sending} onPress={activation.sendCode}>
-          Text me a code
+          Send me a code
         </Button>
         <InlineAlert text={activation.sendError} />
       </Stack>
@@ -178,16 +185,16 @@ function ClientStep({ activation }: { readonly activation: AmpmClientActivation 
     <ClientCodeStep
       step={activation}
       sent={sent}
-      delivery="sms"
-      destination={sent.maskedPhone}
-      spokenDestination={spokenMaskedPhone(sent.maskedPhone)}
+      delivery="sent"
+      destination={sent.maskedPhone ?? email}
+      spokenDestination={sent.maskedPhone ? spokenMaskedPhone(sent.maskedPhone) : undefined}
       verifyLabel="Open my account"
     />
   );
 }
 
 /**
- * A client invitation (D-147): a code to the mobile AMPM has on file, then the code step, after which
+ * A client invitation (D-147): a code to the mobile and the email AMPM has on file, then the code step, after which
  * the account is active and the session starts; no password, no authenticator, no spare codes.
  */
 function ClientActivation({ token, invitation }: StepsProps) {
@@ -200,11 +207,11 @@ function ClientActivation({ token, invitation }: StepsProps) {
       title={`Welcome, ${invitation.name}`}
       subtitle={
         activation.sent
-          ? "Enter the code we sent to the number AMPM has for you."
-          : "Your account is ready. We’ll text a code to the mobile number AMPM has for you, and you’re in."
+          ? codeWords(activation.sent.by)
+          : "Your account is ready. We’ll send a code to the mobile number and email AMPM has for you, and you’re in."
       }
     >
-      <ClientStep activation={activation} />
+      <ClientStep activation={activation} email={invitation.email} />
     </SignInLayout>
   );
 }
@@ -222,7 +229,7 @@ function NoticePage({ children }: { readonly children: ReactNode }) {
  * Account activation with AMPM's own sign-in (`EXPO_PUBLIC_IDENTITY_PROVIDER=ampm`), where the
  * invitation's link lands (`/activate?token=…`). Staff (D-142) choose a password, add the authenticator
  * from the QR code, confirm it with its first code and save the spare codes. A client (D-147) has a
- * code sent to the mobile AMPM has on file and enters it. Only then is the account active. The sign-in
+ * code sent to the mobile and the email AMPM has on file and enters it. Only then is the account active. The sign-in
  * page's arrangement, signed out and outside both chromes.
  *
  *   <AmpmActivateScreen inviteToken={token} />

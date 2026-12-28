@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { indiaDay } from "@ampm/core";
+import { DIAL_CODES, HOME_COUNTRY, indiaDay, readTypedPhone } from "@ampm/core";
 import { buttonLabelStyles, buttonStyles, calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 import {
   CheckboxField,
   ChoiceSegments,
+  PhoneField,
   TextAreaField,
   TextField,
   type ChoiceOption,
@@ -29,7 +30,9 @@ import { RequestReceived } from "./contact/request-received";
 export interface FormFields {
   name: string;
   email: string;
+  /** The mobile as typed; `phoneCountry` is the country chosen beside it, whose code it goes with. */
   phone: string;
+  phoneCountry: string;
   contactPreference: string;
   tentativeDateFrom: string;
   tentativeDateTo: string;
@@ -44,6 +47,7 @@ export const EMPTY: FormFields = {
   name: "",
   email: "",
   phone: "",
+  phoneCountry: HOME_COUNTRY,
   contactPreference: "",
   tentativeDateFrom: "",
   tentativeDateTo: "",
@@ -53,6 +57,19 @@ export const EMPTY: FormFields = {
   requestedDemo: false,
   consentMarketing: false,
 };
+
+/**
+ * The form after a field was typed in. A mobile that comes with its country's code (the browser fills it in so, and people
+ * paste it) moves the country with it.
+ *
+ * @example
+ * withText(EMPTY, "phone", "+44 7911 123456"); // phoneCountry "GB", phone "7911 123456"
+ */
+export function withText(fields: FormFields, key: keyof FormFields, value: string): FormFields {
+  if (key !== "phone") return { ...fields, [key]: value };
+  const { country, number } = readTypedPhone(fields.phoneCountry, value);
+  return { ...fields, phone: number, phoneCountry: country };
+}
 
 /**
  * The reply channels (`contactPreference`) in the board's order, then "Any": no preference, the value
@@ -82,18 +99,18 @@ function bindText({ fields, errors, onText }: FieldGroupProps, key: TextKey) {
   return { id: key, value: fields[key], onChange: onText(key), error: errors[key] };
 }
 
-/** Who they are (a mobile number or an email is required). */
+/** Who they are (a mobile number, of any country, or an email is required). */
 export function IdentityFields(props: FieldGroupProps) {
   return (
     <>
       <TextField {...bindText(props, "name")} label={COPY.name} required autoComplete="name" />
-      <TextField
+      <PhoneField
         {...bindText(props, "phone")}
         label={COPY.phone}
-        prefixText={COPY.phonePrefix}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel-national"
+        country={props.fields.phoneCountry}
+        countries={DIAL_CODES}
+        onCountryChange={props.onText("phoneCountry")}
+        countryLabel={COPY.phoneCountry}
       />
     </>
   );
@@ -137,7 +154,7 @@ export function ReplyFields(props: FieldGroupProps) {
         {...bindText(props, "email")}
         label={COPY.email}
         optionalText={COPY.optional}
-        help={COPY.contactHelp}
+        help={props.fields.requestedDemo ? COPY.demoContactHelp : COPY.contactHelp}
         type="email"
         autoComplete="email"
         placeholder={COPY.emailPlaceholder}
@@ -203,14 +220,19 @@ const ENQUIRY_ACTIONS: FormActionsCopy = {
   failures: FAILURE_COPY,
 };
 
+/** The same with the demo ticked: what Send does then is send a code (D-442). */
+export const DEMO_ACTIONS: FormActionsCopy = { ...ENQUIRY_ACTIONS, submit: COPY.submitDemo };
+
 export interface FormActionsProps {
   readonly isPending: boolean;
   /** False until the bot check has a token for Send to carry; Send waits, dashed, until then. */
   readonly canSend: boolean;
   /** Why the last send failed, if it did. */
   readonly failure: SendFailure | undefined;
+  /** The API's own words for it (a demo request's limits), said instead of the form's. */
+  readonly refusal?: string | undefined;
   /** Another form's words (access help, D-230); the enquiry's by default. */
-  readonly copy?: FormActionsCopy;
+  readonly copy?: FormActionsCopy | undefined;
 }
 
 /**
@@ -221,12 +243,14 @@ export function FormActions({
   isPending,
   canSend,
   failure,
+  refusal,
   copy = ENQUIRY_ACTIONS,
 }: FormActionsProps) {
   const isWaiting = !canSend && !isPending;
+  const notice = refusal ?? (failure ? copy.failures[failure] : undefined);
   return (
     <>
-      {failure ? (
+      {notice ? (
         <p
           role="alert"
           className={cn(
@@ -234,7 +258,7 @@ export function FormActions({
             textStyles({ variant: "bodySmall", tone: "primary" }),
           )}
         >
-          {copy.failures[failure]}
+          {notice}
         </p>
       ) : null}
       <button
@@ -263,20 +287,19 @@ export interface ThankYouProps {
 }
 
 /**
- * PUB-09 — the confirmation shown after a successful request (Web-Thanks). "Message us now" opens AMPM's
+ * PUB-09 — the confirmation shown after an enquiry (Web-Thanks); a demo opens instead (`DemoOutcome`). "Message us now" opens AMPM's
  * WhatsApp, so it shows only once AMPM has given the number.
  */
 export function ThankYou({ firstName, request, art }: ThankYouProps) {
-  const isDemo = request.requestedDemo === true;
   const whatsApp = channelHref("whatsapp");
   return (
     <RequestReceived
       title={COPY.thanksTitle(firstName)}
-      lead={isDemo ? COPY.receivedDemo : COPY.receivedEnquiry}
+      lead={COPY.received}
       reach={reachOf(request)}
       reachVia={COPY.reachVia}
-      purpose={isDemo ? COPY.purposeDemo : COPY.purposeEnquiry}
-      steps={isDemo ? COPY.demoSteps : COPY.enquirySteps}
+      purpose={COPY.purpose}
+      steps={COPY.steps}
       action={{ label: COPY.destinations, href: "/destinations" }}
       chat={whatsApp ? { label: COPY.chat, href: whatsApp } : undefined}
       art={art}

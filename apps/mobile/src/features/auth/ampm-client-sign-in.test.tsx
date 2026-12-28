@@ -26,10 +26,10 @@ const MOBILE = "98765 43210";
 /** The grey example in the empty box. */
 const HINT = `e.g. ${MOBILE}`;
 const PHONE = "+919876543210";
-/** A code sent while SMS delivery is not live: the API returns it for the screen too. */
-const SHOWN = { expiresInSeconds: 300, resendAfterSeconds: 30, screenCode: "482917" };
-/** A code sent by SMS alone. */
-const SMS_ONLY = { expiresInSeconds: 300, resendAfterSeconds: 30 };
+/** A code nothing could carry: the API returns it for the screen. */
+const SHOWN = { expiresInSeconds: 300, resendAfterSeconds: 30, by: [], screenCode: "482917" };
+/** A code on its way to the mobile and the email. */
+const SENT = { expiresInSeconds: 300, resendAfterSeconds: 30, by: ["whatsapp", "email"] };
 
 /** The real screen, hooks and API client, against the fake API; the cache's clear is watched. */
 async function renderScreen(api: ReturnType<typeof authFetch>) {
@@ -41,13 +41,13 @@ async function renderScreen(api: ReturnType<typeof authFetch>) {
 
 async function sendCode(mobile = MOBILE) {
   await fireEvent.changeText(screen.getByPlaceholderText(HINT), mobile);
-  await fireEvent.press(screen.getByRole("button", { name: "Text me a code" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Send me a code" }));
 }
 
 beforeEach(() => jest.clearAllMocks());
 
 describe("AMPM's own client sign-in (D-147)", () => {
-  it("sends a code to the mobile, shows it while SMS is not live, and signs in with it", async () => {
+  it("asks for a code for the mobile, shows one that could not be sent, and signs in with it", async () => {
     const api = authFetch({
       "/auth/client/code": () => ok(SHOWN),
       "/auth/client/sign-in": () => ok(GRANT),
@@ -58,9 +58,8 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(await screen.findByText(`+91 ${MOBILE}`)).toBeOnTheScreen();
     expect(api.calls).toEqual([{ path: "/auth/client/code", body: { phone: PHONE } }]);
     expect(screen.getByText("482917")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Sent by SMS too, and shown here while SMS delivery isn’t live yet."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Shown here because we couldn’t send it to you.")).toBeOnTheScreen();
+    expect(screen.getByText("Enter the code below.")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Use this code" }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
@@ -75,15 +74,20 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(clear).toHaveBeenCalled();
   });
 
-  it("with SMS live, says where the code went and takes the code typed in", async () => {
+  it("says how the code travels and takes the code typed in", async () => {
     const api = authFetch({
-      "/auth/client/code": () => ok(SMS_ONLY),
+      "/auth/client/code": () => ok(SENT),
       "/auth/client/sign-in": () => ok(GRANT),
     });
     await renderScreen(api);
     await sendCode();
 
     expect(await screen.findByText(`+91 ${MOBILE}`)).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Enter the code we sent on WhatsApp and by email, to the details AMPM has for you.",
+      ),
+    ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Use this code" })).toBeNull();
     expect(screen.getByText("It lasts 5 minutes.")).toBeOnTheScreen();
 
@@ -120,7 +124,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(api);
     await sendCode();
     expect(await screen.findByText(SIGN_IN_ERRORS.clientCodeTooSoon)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Text me a code" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Send me a code" })).toBeOnTheScreen();
   });
 
   it("says under Resend when another code is refused, keeping the step", async () => {
@@ -128,7 +132,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
     const api = authFetch({
       "/auth/client/code": () =>
         asked++ === 0
-          ? ok({ ...SMS_ONLY, resendAfterSeconds: 0 })
+          ? ok({ ...SENT, resendAfterSeconds: 0 })
           : refused("rate_limited", SIGN_IN_ERRORS.clientCodeLimit, 429),
     });
     await renderScreen(api);
@@ -140,7 +144,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
 
   it("shows a wrong code under the boxes and starts no session", async () => {
     const api = authFetch({
-      "/auth/client/code": () => ok(SMS_ONLY),
+      "/auth/client/code": () => ok(SENT),
       "/auth/client/sign-in": () =>
         refused("unauthenticated", SIGN_IN_ERRORS.invalidClientCode, 401),
     });
@@ -152,22 +156,22 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("marks Text me a code busy while the code is on its way", async () => {
+  it("marks Send me a code busy while the code is on its way", async () => {
     await renderScreen(authFetch({ "/auth/client/code": neverAnswers }));
     await sendCode();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Text me a code" })).toBeBusy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send me a code" })).toBeBusy());
   });
 
   it("marks Verify busy while the code is checked, holding Change and resend meanwhile", async () => {
     const api = authFetch({
-      "/auth/client/code": () => ok({ ...SMS_ONLY, resendAfterSeconds: 0 }),
+      "/auth/client/code": () => ok({ ...SENT, resendAfterSeconds: 0 }),
       "/auth/client/sign-in": neverAnswers,
     });
     await renderScreen(api);
     await sendCode();
     await fireEvent.changeText(await screen.findByLabelText("Verification code"), "135790");
     await waitFor(() => expect(screen.getByRole("button", { name: "Verify" })).toBeBusy());
-    expect(screen.getByRole("button", { name: "Change the number" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Change what you sign in with" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send a new code" })).toBeDisabled();
   });
 
@@ -179,11 +183,70 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(api.calls).toEqual([]);
   });
 
+  it("signs in with a mobile from another country (D-442)", async () => {
+    const api = authFetch({ "/auth/client/code": () => ok(SENT) });
+    await renderScreen(api);
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Country of the number: India (+91)" }),
+    );
+    await fireEvent.press(await screen.findByTestId("sign-in-mobile-country-option-GB"));
+    await sendCode("1234");
+    expect(screen.getByText("Enter your whole mobile number")).toBeOnTheScreen();
+    await sendCode("07911 123456");
+    expect(await screen.findByText("+44 7911123456")).toBeOnTheScreen();
+    expect(api.calls).toEqual([{ path: "/auth/client/code", body: { phone: "+447911123456" } }]);
+  });
+
+  it("signs in with the email instead, and keeps the mobile typed before (D-442)", async () => {
+    const api = authFetch({
+      "/auth/client/code": () => ok({ ...SENT, by: ["email"] }),
+      "/auth/client/sign-in": () => ok(GRANT),
+    });
+    await renderScreen(api);
+    await fireEvent.changeText(screen.getByPlaceholderText(HINT), MOBILE);
+    await fireEvent.press(screen.getByRole("button", { name: "Use my email instead" }));
+    expect(
+      screen.getByText("Type the email AMPM has for you. We’ll send you a code."),
+    ).toBeOnTheScreen();
+    const send = () => fireEvent.press(screen.getByRole("button", { name: "Send me a code" }));
+
+    await fireEvent.changeText(screen.getByLabelText("Email"), "cara@");
+    await send();
+    expect(screen.getByText("Enter your email, like name@example.com")).toBeOnTheScreen();
+    expect(api.calls).toEqual([]);
+
+    await fireEvent.changeText(screen.getByLabelText("Email"), "cara@example.com");
+    await send();
+    expect(
+      await screen.findByText("Enter the code we sent to the email AMPM has for you."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("cara@example.com")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("Verification code"), "135790");
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
+    expect(api.calls.map(({ body }) => body)).toEqual([
+      { email: "cara@example.com" },
+      { email: "cara@example.com", code: "135790", rememberDevice: false },
+    ]);
+  });
+
+  it("goes over to the other one and back, keeping both", async () => {
+    await renderScreen(authFetch({}));
+    await fireEvent.changeText(screen.getByPlaceholderText(HINT), MOBILE);
+    await fireEvent.press(screen.getByRole("button", { name: "Use my email instead" }));
+    await fireEvent.changeText(screen.getByLabelText("Email"), "cara@example.com");
+    await fireEvent.press(screen.getByRole("button", { name: "Use my mobile instead" }));
+    expect(screen.getByPlaceholderText(HINT).props.value).toBe(MOBILE);
+    await fireEvent.press(screen.getByRole("button", { name: "Use my email instead" }));
+    expect(screen.getByLabelText("Email").props.value).toBe("cara@example.com");
+  });
+
   it("goes back with Change, keeping the number", async () => {
     const api = authFetch({ "/auth/client/code": () => ok(SHOWN) });
     await renderScreen(api);
     await sendCode();
-    await fireEvent.press(await screen.findByRole("button", { name: "Change the number" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Change what you sign in with" }),
+    );
     expect(screen.queryByText("482917")).toBeNull();
     expect(screen.getByPlaceholderText(HINT).props.value).toBe(MOBILE);
   });
@@ -193,7 +256,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await fireEvent.changeText(screen.getByPlaceholderText(HINT), MOBILE);
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
     expect(
-      screen.getByText("For the AMPM team. Clients sign in with their mobile."),
+      screen.getByText("For the AMPM team. Clients sign in with their mobile or email."),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText("Work email")).toBeOnTheScreen();
 
@@ -207,7 +270,7 @@ describe("AMPM's own client sign-in: the wait before another code", () => {
   afterEach(() => jest.useRealTimers());
 
   it("holds Send a new code back for the API's wait, then sends another and waits again", async () => {
-    const api = authFetch({ "/auth/client/code": () => ok(SMS_ONLY) });
+    const api = authFetch({ "/auth/client/code": () => ok(SENT) });
     await renderScreen(api);
     await sendCode();
 
