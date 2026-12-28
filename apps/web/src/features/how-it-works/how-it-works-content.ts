@@ -110,10 +110,10 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
 /** The words behind the comparison's marks: the check says its own aloud, the other is printed. */
 export const COMPARISON_MARK_LABELS = { included: "Included", excluded: "Not included" } as const;
 
-/** The closing band's words: what is inside the demo, and who opens it. */
+/** The closing band's words: what is inside the demo, and that it opens by itself (D-442). */
 export const DEMO_COPY = {
   title: "Try it before you buy",
-  body: "The demo has three destinations with one real hotel in each, indicative prices, street view and a sample wedding. Once we’ve spoken, you sign in with your mobile number.",
+  body: "The demo has three destinations with one real hotel in each, indicative prices, street view and a sample wedding. It opens as soon as you type the code we send you.",
 } as const;
 
 export interface FaqItem {
@@ -128,9 +128,14 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       "Your saved hotels and your enquiries stay readable. Nothing is deleted, and renewing brings everything back.",
   },
   {
+    question: "Do I have to wait for the demo?",
+    answer:
+      "No. Leave your mobile number or your email, type the code we send you, and the demo opens there and then.",
+  },
+  {
     question: "Who creates my account?",
     answer:
-      "AMPM does, after we’ve spoken. You’ll get an invitation, sign in with your mobile number, add a few wedding details and pay by card or UPI.",
+      "AMPM does, after we’ve spoken. You’ll get an invitation, sign in with your mobile number or your email, add a few wedding details and pay by card or UPI.",
   },
   {
     question: "Are the prices final?",

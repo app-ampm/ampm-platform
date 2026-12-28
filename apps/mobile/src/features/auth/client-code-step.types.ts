@@ -6,12 +6,12 @@ export interface SentCode {
   readonly expiresInSeconds: number;
   /** 0 when another code may be asked for at once (the dev demo). */
   readonly resendAfterSeconds: number;
-  /** Shown on screen with "Use this code": the dev demo's code, or production's while SMS is not live. */
+  /** Shown on screen with "Use this code": the dev demo's code, or production's when nothing could carry it. */
   readonly screenCode?: string | undefined;
 }
 
-/** How the code reached the person: by SMS (AMPM's own sign-in), or only on screen (the dev demo). */
-export type CodeDelivery = "sms" | "screen";
+/** How the code reached the person: sent to them (AMPM's own sign-in, D-442), or only on screen (the dev demo). */
+export type CodeDelivery = "sent" | "screen";
 
 /**
  * What the code step needs from whoever drives it: the dev demo's `useClientAccess`, the client
@@ -23,9 +23,9 @@ export interface CodeStep {
   readonly setCode: (value: string) => void;
   /** Exchanges a full code for a session; a short code is ignored. */
   readonly confirm: (code: string) => void;
-  /** Asks for a fresh code for the same number. */
+  /** Asks for a fresh code for the same number or email. */
   readonly resend: () => void;
-  /** Back to the mobile form, keeping the number; activation has none (the number is on file). */
+  /** Back to the form, keeping what was typed; activation has none (the address is on file). */
   readonly change?: (() => void) | undefined;
   readonly verifying: boolean;
   /** A request for a code is on its way. */

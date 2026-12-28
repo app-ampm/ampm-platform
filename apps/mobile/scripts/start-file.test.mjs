@@ -16,8 +16,11 @@ const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = join(APP, "../..");
 const { isOurPackage, placeOf } = require(join(APP, "metro/package-names.js"));
 
-/** AMPM's own source in the first file, in KB as written. Raise it only for something every visitor needs. */
-const MOST_KB = 752;
+/**
+ * AMPM's own source in the first file, in KB as written. Raise it only for something every visitor needs: the last 25 are
+ * signing in with a mobile of any country or an email (D-442).
+ */
+const MOST_KB = 775;
 
 /** A browser's own edition of a file comes before the phones'. */
 const ENDINGS = [".web.tsx", ".web.ts", ".tsx", ".ts", "/index.web.ts", "/index.tsx", "/index.ts"];
@@ -87,6 +90,8 @@ describe("the first file of the portal", () => {
     assert.deepEqual(within("apps/mobile/src/areas/client/"), []);
     assert.deepEqual(within("apps/mobile/src/navigation/staff-menu"), []);
     assert.deepEqual(within("apps/mobile/src/navigation/client-menu"), []);
+    // Nor the pop-up with the countries, which comes when somebody opens it.
+    assert.deepEqual(within("packages/ui/src/components/sheet/sheet-frame"), []);
     for (const file of ["team-menu", "team-nav", "team-tab-bar", "pages-row"]) {
       assert.deepEqual(within(`apps/mobile/src/navigation/${file}`), []);
     }

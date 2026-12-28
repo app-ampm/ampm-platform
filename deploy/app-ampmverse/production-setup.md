@@ -114,6 +114,8 @@ Where the operator values come from (set up on 20 November 2026, both accounts o
 
 Clients sign in, and invited clients activate, with a six-digit code sent to the mobile AMPM has on file. Until an SMS provider is wired, the box runs `SMS_PROVIDER: console` with `CLIENT_OTP_SCREEN_ECHO: "true"`. Each code then goes to the console stub, which logs only the channel and template, and back to the screen. While that holds, **anyone who knows a client's mobile can sign in as that client**. The password curtain that kept the client-code routes private was removed on 20 Nov 2026 at the user's decision (D-148), so **until the on-screen code is off, convert and invite no real client**: only test clients on AMPM's own numbers. The API logs `auth.client_code_screen_echo_on` at every boot. To put the curtain back, uncomment the blocks in both `.htaccess` files. To wire SMS:
 
+**Since D-442** the same code also goes to the email on file, and by WhatsApp once that is switched on; `CLIENT_OTP_SCREEN_ECHO` then shows only a code that nothing could carry, on production. SMS is what an Indian mobile gets while WhatsApp can't carry it. Production starts without SMS and without the on-screen code.
+
 1. **Register on a DLT portal**: AMPM as the principal entity (PE ID), a six-letter sender ID (header), and this content template. It is the text the API sends, with the code as the variable:
    `{#var#} is your AMPM sign-in code. It expires in 5 minutes. Do not share it with anyone. - AMPM`
    The text must stay equal to `auth.client_otp` in `packages/core/src/schemas/config.ts`. It takes 2–4 weeks, about ₹5,000–10,000 a year.
@@ -125,7 +127,7 @@ Clients sign in, and invited clients activate, with a six-digit code sent to the
    - In `compose.box.yml` set `SMS_PROVIDER` and the IDs above, keeping `CLIENT_OTP_SCREEN_ECHO: "true"`.
    - Run `deploy/redeploy-prod.sh`.
 4. **Test with a real number.** Sign in as a client account that has your own mobile, and check that the SMS arrives with the same code the screen shows. The provider's answer is logged as `notification.sms_sent` with its reference. A failure is logged as a bare code such as `2factor_400` or `msg91_200`, and the job retries it.
-5. **Switch the on-screen code off**, with the switch among the SMS keys on the page, or by setting `CLIENT_OTP_SCREEN_ECHO: "false"` and deploying again if the keys are on the box. Then tick the item in the readiness tracker. Production refuses `console` without the on-screen code, so the order matters. Real clients may be converted and invited only after this step (D-148).
+5. **Switch the on-screen code off**, with the switch among the SMS keys on the page, or by setting `CLIENT_OTP_SCREEN_ECHO: "false"` and deploying again if the keys are on the box. Then tick the item in the readiness tracker. Real clients may be converted and invited only after this step (D-148).
 
 The limits: five codes an hour and ten a day per number, with a 30-second pause between codes. A code lasts 5 minutes and burns after 5 wrong tries. A number with no client gets the same answer and no SMS, so the endpoint cannot text arbitrary numbers. Neither provider deduplicates, so a job retry after a timeout can send the same code twice.
 

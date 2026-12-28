@@ -88,7 +88,18 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "New website enquiry",
     when: "When someone writes on the website",
   },
-  "crm.demo_requested": { name: "New demo request", when: "When someone asks for a demo" },
+  "crm.demo_opened": {
+    name: "Someone new in the demo",
+    when: "When someone opens the demo on the website",
+  },
+  "crm.demo_requested": {
+    name: "Demo request that needs you",
+    when: "When someone asked for the demo and hasn’t got in",
+  },
+  "crm.demo_welcome": {
+    name: "Way back to the demo",
+    when: "When someone opens the demo on the website",
+  },
   "crm.demo_granted": { name: "Demo ready", when: "When you open a demo for someone" },
   "crm.demo_contact": { name: "Question from a demo", when: "When someone writes from the demo" },
   "crm.hotel_assistance_demo": {

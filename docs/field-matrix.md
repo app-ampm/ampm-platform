@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-27 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-28 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -21,7 +21,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 26 | 182 | 80 | 10 | 8 |
-| B — CRM, subscriptions and commercial agreements | 15 | 170 | 61 | 92 | 27 |
+| B — CRM, subscriptions and commercial agreements | 16 | 183 | 64 | 92 | 28 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 6 | 57 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **150** | **1661** | **633** | **642** | **200** |
+| **Total** | **151** | **1674** | **636** | **642** | **201** |
 
-Fields by visibility class: INTERNAL 755, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 17, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 767, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 18, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -207,7 +207,7 @@ Created at stage: **System** · Default editor: SYS · Default visibility: INTER
 | `user_id` (FK) | references see data model |  | SYS | INTERNAL | At creation | — |
 | `purpose` | one of the listed options; (D-341) | invite, password_reset, otp, magic_link, sign_in_challenge, calendar_feed | SYS | INTERNAL | At creation | — |
 | `token_hash` | string, up to 255 characters |  | SYS | SECRET | At creation | — |
-| `expires_at` | invite 7 days; password reset 1 hour; OTP 10 minutes; calendar link 90 days after it was last asked for (D-341) |  | SYS | INTERNAL | System | Refused after expiry |
+| `expires_at` | invite 7 days; password reset 1 hour; OTP 5 minutes; the website's way into a demo 10 minutes (D-442); calendar link 90 days after it was last asked for (D-341) |  | SYS | INTERNAL | System | Refused after expiry |
 | `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used token is refused. A calendar link is used many times: set when it is ended (D-341) |
 | `attempts` | integer, 0 or more; wrong answers against a sign-in challenge; five burn it |  | SYS | INTERNAL | Optional | — |
 
@@ -446,14 +446,34 @@ Created at stage: **Lead** · Default editor: SM; SA; SYS from the public enquir
 | `consent_marketing` | true or false |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation from the form | Marketing messages suppressed when false |
 | `consent_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `consent_notice_version` | string, up to 32 characters |  | SYS | INTERNAL | Optional | Captured with consent; a notice change never alters a historical lead (AC-27.1) |
-| `requested_demo` | true or false |  | SM; SA; SYS from the public enquiry form | INTERNAL | Optional | Creates a demo task for the lead owner |
-| `owner_user_id` (FK) | references users |  | SM; SA | INTERNAL | Before status contacted | Owner receives follow-up reminders |
+| `requested_demo` | true or false |  | SM; SA; SYS from the public enquiry form | INTERNAL | Optional | From the website's form, a code goes to the mobile and email, and the right one opens the demo (D-442) |
+| `contact_confirmed_at` | timestamp (UTC); nullable; when a code sent to them came back right (D-442) |  | SYS | INTERNAL | System | Set when the code sent to them comes back right; emptied when Sales changes the mobile or email (D-442) |
+| `contact_confirmed_by` | one of the listed options | mobile, email, either | SYS | INTERNAL | System, with contact_confirmed_at | — |
+| `owner_user_id` (FK) | references users |  | SM; SA | INTERNAL | Before status contacted, except where the demo opened by itself (D-442) | Owner receives follow-up reminders |
 | `converted_account_id` (FK) | references client_accounts |  | SYS | INTERNAL | Optional | Set on conversion; the lead becomes read-only |
 | `converted_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `closed_reason` | string, up to 255 characters |  | SM; SA; SYS from the public enquiry form | INTERNAL | Before status closed | — |
 | `duplicate_of_lead_id` (FK) | references leads |  | SYS | INTERNAL | Optional | Set when an enquiry matches an existing lead or account; flagged for a Sales merge, never auto-merged (AC-01.6) |
 | `closed_at` | timestamp (UTC); nullable; when it came to nothing, from which its keeping time is counted (D-395) |  | SYS | INTERNAL | System, with status closed | Its keeping time counts from this day (AC-27.3, D-395) |
 | `erased_at` | the database refuses one that still says who it was from |  | SYS when SA agrees that it goes | INTERNAL | System | The name reads Erased, and contacts, wishes and calls are emptied; its source and days stay for the reports (AC-27.3, D-395) |
+
+### `demo_requests`
+
+Created at stage: **Lead** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: U-1 (Q3), D-442
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `lead_id` (FK) | references leads |  | SYS | INTERNAL | At creation | — |
+| `phone` | E.164 format, any country |  | SYS | INTERNAL | Optional | Emptied once the code is typed, or an hour after the request |
+| `email` | valid email address, stored lowercase |  | SYS | INTERNAL | Optional | Emptied once the code is typed, or an hour after the request |
+| `code_hmac` | HMAC-SHA256 of the request and its code; the code itself is kept nowhere |  | SYS | SECRET | At creation | — |
+| `code_expires_at` | timestamp (UTC); 5 minutes after the code was sent |  | SYS (when the action happens) | INTERNAL | At creation | — |
+| `attempts` | integer, 0 or more; tries at the code that is out now, at most 5 |  | SYS | INTERNAL | Optional | A fifth wrong try burns the code |
+| `codes_sent` | integer, 0 or more; at most 3 |  | SYS | INTERNAL | Optional | Three codes at most; then the form is sent again |
+| `confirmed_at` | timestamp (UTC); nullable; when the right code was typed |  | SYS (when the action happens) | INTERNAL | System | Opens the demo and confirms the lead's contact |
+| `ended_at` | timestamp (UTC); nullable; replaced by a corrected one, or left for an hour |  | SYS (when the action happens) | INTERNAL | System | — |
+| `sales_told_at` | timestamp (UTC); nullable; when Sales heard that this person isn't in the demo |  | SYS (when the action happens) | INTERNAL | System | Sales is told once, 15 minutes after a request whose demo has not opened |
 
 ### `lead_activities`
 

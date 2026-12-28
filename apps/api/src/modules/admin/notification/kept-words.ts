@@ -38,9 +38,13 @@ export class KeptWords {
     @Inject(SIGN_IN_KEYS) private readonly keys: Pick<SignInKeys, "sentWords">,
   ) {}
 
-  /** What stays on a row that was just sent; null when nothing does. */
+  /**
+   * What stays on a row that was just sent; null when nothing does. Nothing does of a message to an address of its own
+   * (`external`): it has no email to go to instead, and what it says may be a one-time code (D-442).
+   */
   keep(row: NotificationRow): Readonly<Record<string, string>> | null {
-    if (row.channel !== "whatsapp" || !this.env.WHATSAPP_APP_SECRET) return null;
+    if (row.channel !== "whatsapp" || row.recipientType === "external") return null;
+    if (!this.env.WHATSAPP_APP_SECRET) return null;
     const { data, replyTo } = row;
     return { [KEPT]: this.keys.sentWords.seal(JSON.stringify({ data, replyTo })) };
   }

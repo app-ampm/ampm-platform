@@ -151,10 +151,9 @@ export const fields = z.object({
   /** The access token of AMPM's Expo account, with its push security switched on: a secret. */
   EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
   /**
-   * TEMPORARY (D-147): also return each client sign-in code to the screen while SMS delivery is not live.
-   * Anyone who knows a client's mobile can then sign in as that client, so it belongs behind the
-   * pre-launch curtain only, the API warns at every boot while it is on, and turning it off is a go-live
-   * blocker.
+   * TEMPORARY (D-147): also return a client's sign-in code to the screen: in production only one that no WhatsApp, SMS
+   * or email could carry (D-442), elsewhere every one. The API warns at every production boot while it is on, and it is
+   * off before go-live.
    */
   CLIENT_OTP_SCREEN_ECHO: z
     .enum(["true", "false"])

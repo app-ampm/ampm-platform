@@ -53,6 +53,8 @@ export default defineConfig({
         PORT: String(API_PORT),
         CORS_ORIGINS: SITE_URL,
         PUBLIC_SITE_URL: SITE_URL,
+        // The website's demo and the client sign-in show their code only when asked to (D-442).
+        CLIENT_OTP_SCREEN_ECHO: "true",
         ...RESTRICTED_STORE,
       },
       reuseExistingServer: true,

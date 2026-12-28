@@ -88,9 +88,10 @@ describe("how it works page", () => {
     expect(html).not.toMatch(/(\d|hundred|thousand)\+? hotels/i);
   });
 
-  it("closes with the demo, said to be opened by AMPM, and one request for it", () => {
+  it("closes with the demo, said to open by itself, and one request for it", () => {
     expect(html).toMatch(/<h2[^>]*>Try it before you buy<\/h2>/);
     expect(html).toContain("three destinations with one real hotel in each");
+    expect(html).toContain("It opens as soon as you type the code we send you.");
     expect(html.match(/href="\/contact\?type=demo"/g)).toHaveLength(1);
   });
 

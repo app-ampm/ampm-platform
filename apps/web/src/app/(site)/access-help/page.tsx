@@ -7,7 +7,13 @@ import { AccessHelpForm } from "@/components/access-help/access-help-form";
 import { ContactChannelList } from "@/components/contact/contact-channel-list";
 import { reachableChannels } from "@/components/contact/contact-channels";
 import { CONTACT_HEADING_ID } from "@/components/contact/contact-ids";
-import { Artwork, CLIENT_SIGN_IN_URL, SectionHeading, textLinkStyles } from "@/components/site";
+import {
+  Artwork,
+  CLIENT_SIGN_IN_URL,
+  DEMO_HREF,
+  SectionHeading,
+  textLinkStyles,
+} from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Access help · AMPM",
@@ -37,6 +43,9 @@ function AccessHelpFooter() {
       <div className={cn(cardStyles({ padding: "none" }), "gap-2.5 rounded-xl px-5.5 py-4.5")}>
         <h2 className={cn(textStyles({ weight: "bold" }), "text-lg")}>{COPY.noteTitle}</h2>
         <p className={textStyles({ tone: "muted" })}>{COPY.note}</p>
+        <a href={DEMO_HREF} className={textLinkStyles()}>
+          {COPY.openDemo}
+        </a>
         <ContactChannelList channels={reachableChannels()} />
       </div>
       <a href={CLIENT_SIGN_IN_URL} className={textLinkStyles()}>

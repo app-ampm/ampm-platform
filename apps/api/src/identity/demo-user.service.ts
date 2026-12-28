@@ -10,14 +10,18 @@ import { Prisma } from "../generated/prisma/client.js";
 /** What CRM supplies to open a demo login for one of its leads. */
 export interface DemoUserInput {
   readonly name: string;
-  readonly phone: string;
-  readonly actorId: string;
+  /** Null for a demo that opens with an email alone, which is kept on its account's contact (D-442). */
+  readonly phone: string | null;
+  /** Who at AMPM opens it; null when the prospect opens it themselves on the website (D-442). */
+  readonly actorId: string | null;
 }
 
 /** Who a demo login becomes when its lead converts (D-208). */
 export interface DemoToClientInput {
   readonly name: string;
   readonly email: string;
+  /** The mobile they sign in with from now on; null for none. */
+  readonly phone: string | null;
   readonly actorId: string;
 }
 
@@ -38,16 +42,17 @@ const PLACEHOLDER_DOMAIN = "demo.ampm.invalid";
 
 /**
  * Kernel identity service for demo logins (Flow 1, D-205). The kernel owns `users`, so CRM opens, reopens
- * and disables a lead's demo login here instead of writing the table itself (architecture §5, api.md).
- * A demo login is created active with its sign-in subject: the prospect proves the mobile with a code at
- * every sign-in (AUTH-06), so there is no invitation to activate. Every write runs in the caller's
+ * and disables a lead's demo login here instead of writing the table itself (architecture §5, api.md). Sign-in matches
+ * an address to exactly one login (D-147), so the caller first makes sure it is free (`AddressHolders`).
+ * A demo login is created active with its sign-in subject: the prospect types a code at every sign-in (AUTH-06),
+ * so there is no invitation to activate. Every write runs in the caller's
  * transaction, so the login and its demo account commit together.
  */
 @Injectable()
 export class DemoUserService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Create an active demo login for `input.phone`; returns its id. */
+  /** Create an active demo login; returns its id. */
   async open(input: DemoUserInput, tx: Prisma.TransactionClient): Promise<string> {
     const user = await tx.user.create({
       data: {
@@ -56,22 +61,22 @@ export class DemoUserService {
         email: `demo-${randomUUID()}@${PLACEHOLDER_DOMAIN}`,
         phone: input.phone,
         status: "active",
-        createdBy: input.actorId,
       },
       select: { id: true },
     });
     await tx.user.update({
       where: { id: user.id },
-      data: { identitySubject: `ampm:${user.id}` },
+      data: { identitySubject: `ampm:${user.id}`, createdBy: input.actorId ?? user.id },
     });
     return user.id;
   }
 
   /** Make a disabled demo login active again, on a possibly new mobile. */
   async reopen(userId: string, input: DemoUserInput, tx: Prisma.TransactionClient): Promise<void> {
+    const updatedBy = input.actorId ?? userId;
     await tx.user.update({
       where: { id: userId },
-      data: { status: "active", phone: input.phone, name: input.name, updatedBy: input.actorId },
+      data: { status: "active", phone: input.phone, name: input.name, updatedBy },
     });
   }
 
@@ -94,9 +99,9 @@ export class DemoUserService {
   }
 
   /**
-   * Make a demo login the client login of its converted lead (D-208): the same person, the same mobile
-   * and sign-in subject, now `client` with the contact's real email. It stays active, so there is no
-   * invitation and the prospect's sessions carry on. A duplicate email is a 409, as a new client's is.
+   * Make a demo login the client login of its converted lead (D-208): the same person and
+   * sign-in subject, now `client` with the contact's real email and mobile. It stays active, so there is no
+   * invitation. A duplicate email is a 409, as a new client's is.
    */
   async becomeClient(
     userId: string,
@@ -110,6 +115,7 @@ export class DemoUserService {
           userType: "client",
           name: input.name,
           email: input.email,
+          phone: input.phone,
           status: "active",
           updatedBy: input.actorId,
         },
@@ -127,22 +133,6 @@ export class DemoUserService {
     return this.prisma.user.findFirst({
       where: { id: userId, userType: "demo", deletedAt: null },
       select: { id: true, phone: true, status: true, lastLoginAt: true },
-    });
-  }
-
-  /**
-   * How many active client or demo logins other than `exceptUserId` use this mobile. Sign-in matches a
-   * mobile to exactly one live login, so a second one would lock both out (D-147): granting refuses it.
-   */
-  countOthersWithPhone(phone: string, exceptUserId: string | null): Promise<number> {
-    return this.prisma.user.count({
-      where: {
-        phone,
-        userType: { in: ["client", "demo"] },
-        status: "active",
-        deletedAt: null,
-        ...(exceptUserId ? { NOT: { id: exceptUserId } } : {}),
-      },
     });
   }
 }

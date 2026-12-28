@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useClientSignIn,
   useConfirmClientActivation,
+  useEnterDemo,
   useRequestClientCode,
   useSendClientActivationCode,
 } from "./use-client-sign-in";
@@ -34,6 +35,7 @@ vi.mock("../provider", () => ({
 const HOOKS = [
   { name: "useRequestClientCode", hook: useRequestClientCode, path: "/auth/client/code" },
   { name: "useClientSignIn", hook: useClientSignIn, path: "/auth/client/sign-in" },
+  { name: "useEnterDemo", hook: useEnterDemo, path: "/auth/demo/enter" },
   {
     name: "useSendClientActivationCode",
     hook: useSendClientActivationCode,
@@ -46,7 +48,7 @@ const HOOKS = [
   },
 ];
 
-describe("client sign-in hooks (D-147)", () => {
+describe("client sign-in hooks (D-147, D-442)", () => {
   beforeEach(() => {
     seen.fn = null;
     seen.requests.length = 0;

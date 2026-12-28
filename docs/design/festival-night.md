@@ -199,6 +199,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `StatusChip` | 28 tall, 12 sideways, 13 weight 700, **always an icon and a word**. Treatments in section 6 |
 | `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
 | `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row. A press anywhere on the field, its icon and label included, starts typing |
+| `PhoneInput` | A mobile from any country (D-442): the country's code with a small arrow and a rule after it, then the number, in one `Input`. The code opens the countries in a sheet with a search box; a number pasted with its code moves the field to that country. India stands there first |
 | `DateInput` | A date is chosen from the calendar its button opens, or typed the way anyone writes one ("12 Feb 2027", "12/2/2027"), and reads back as "12 Feb 2027" (D-273). `earliest` and `latest` are the days it offers |
 | `TimeInput` | A time of day, typed the way anyone writes one ("7.30 pm", "1930") and read back on the 24-hour clock as "19:30" (D-314) |
 | `Calendar` | A month of days, 44 tall, with the months either side: the chosen one deep peacock, today ringed, a day that can't be chosen struck through |
@@ -250,6 +251,7 @@ The site's forms (the contact form, the hotel information form) are plain DOM fi
 | Pattern | What it is |
 |---|---|
 | Every field | The label at 15 weight 700, then the cream box of `Input`, then one line: the help, or the error with its icon in `text-alert` |
+| `PhoneField` | The kit's `PhoneInput` on the website: what is pressed on the code is the browser's own list of countries. The hotel form keeps `MobileField`, "+91" alone |
 | `NumberUnitField` | One box: the number as typed, a rule, then a native list of units (sq ft, m²) with its own name. Both carry the field's error or help |
 | `ChoiceSegments` | `look="solid"` is one track (the request switch), `soft` separate pills (Yes, No, Depends), `outline` pills with a border on a public page. `clearLabel` adds a ghost "Clear" once answered, which puts focus on the first pill. `description` says between the question and the pills what each answer means; such a question is never answered beforehand |
 | `RepeatableFieldsets` | One card for each row, named by its legend, which the row's own name renames, with a small picture before it where the row has one (`renderMark`). "Remove" is named after the row; "Add" gives way to a quiet line at the cap. Focus goes into a new row's first field, or after a removal onto the row that took its place, and a polite region says what was removed |

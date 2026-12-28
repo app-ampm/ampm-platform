@@ -10,7 +10,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
  */
 export const MAX_FAILED_CODES = 20;
 
-const CREDENTIALS = {
+export const CREDENTIALS = {
   id: true,
   name: true,
   email: true,
@@ -25,7 +25,7 @@ const CREDENTIALS = {
   failedCodes: true,
 } satisfies Prisma.UserSelect;
 
-/** A staff account as the sign-in flows see it, credential columns included (SECRET, server-only). */
+/** An account as the sign-in flows see it, credential columns included (SECRET, server-only). */
 export type CredentialRecord = Prisma.UserGetPayload<{ select: typeof CREDENTIALS }>;
 
 /**
@@ -48,52 +48,6 @@ export class CredentialsRepository {
       LIMIT 2`;
     const [only] = rows;
     return rows.length === 1 && only ? this.findById(only.id) : null;
-  }
-
-  /**
-   * The active client or demo login with exactly this mobile (E.164, as the request schema normalised
-   * it), or null; never a deleted one (D-147). A demo prospect signs in the same way as a client (Q13,
-   * D-205), by the login Sales granted them: the sample one nobody granted has no way in by a code. The number is not unique in the table, so two active logins sharing it count as no match: a
-   * code then goes to nobody rather than to the wrong account.
-   */
-  async findActiveClientByPhone(phone: string): Promise<CredentialRecord | null> {
-    const rows = await this.prisma.user.findMany({
-      where: {
-        phone,
-        OR: [{ userType: "client" }, { userType: "demo", createdBy: { not: null } }],
-        status: "active",
-        deletedAt: null,
-      },
-      select: CREDENTIALS,
-      take: 2,
-    });
-    const [only] = rows;
-    return rows.length === 1 && only ? only : null;
-  }
-
-  /** Whether a client login's account is suspended (Flow 12, D-215): its sign-in is refused. */
-  async clientAccountSuspended(userId: string): Promise<boolean> {
-    const contact = await this.prisma.accountContact.findFirst({
-      where: { userId, deletedAt: null, account: { status: "suspended", deletedAt: null } },
-      select: { id: true },
-    });
-    return contact !== null;
-  }
-
-  /**
-   * How many OTHER active client or demo logins have this mobile. Activation refuses a number already in
-   * use: a shared number matches no one at sign-in, so it would lock both out (D-147 review, D-205).
-   */
-  countOtherActiveClients(phone: string, exceptUserId: string): Promise<number> {
-    return this.prisma.user.count({
-      where: {
-        phone,
-        userType: { in: ["client", "demo"] },
-        status: "active",
-        deletedAt: null,
-        NOT: { id: exceptUserId },
-      },
-    });
   }
 
   findById(id: string): Promise<CredentialRecord | null> {

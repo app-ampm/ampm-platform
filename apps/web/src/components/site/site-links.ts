@@ -44,7 +44,7 @@ export function portalUrl(path: string, base: string = env.NEXT_PUBLIC_PORTAL_UR
   return `${base.replace(/\/+$/, "")}${path}`;
 }
 
-/** "Client sign-in": the portal's sign-in screen (AUTH-06). AMPM creates every account. */
+/** "Client sign-in": the portal's sign-in screen (AUTH-06). AMPM opens every account; the demo opens by itself (D-442). */
 export const CLIENT_SIGN_IN_URL = portalUrl("/sign-in");
 
 /** Whether a nav link is the page on screen (its own page or one beneath it). */

@@ -1,26 +1,13 @@
 import { AppError, errors, leadEnquiryRequest } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import type { FormFields } from "./enquiry-fields";
+import { EMPTY, withText, type FormFields } from "./enquiry-fields";
 import { fieldErrors, sendFailureOf, submitStep, toPayload } from "./enquiry-payload";
 
 const TOKEN = "turnstile-token";
 
 function fields(overrides: Partial<FormFields> = {}): FormFields {
-  return {
-    name: "",
-    email: "",
-    phone: "",
-    contactPreference: "",
-    tentativeDateFrom: "",
-    tentativeDateTo: "",
-    destinationText: "",
-    guestEstimate: "",
-    requirements: "",
-    requestedDemo: false,
-    consentMarketing: false,
-    ...overrides,
-  };
+  return { ...EMPTY, ...overrides };
 }
 
 describe("toPayload", () => {
@@ -65,6 +52,30 @@ describe("toPayload", () => {
       toPayload(fields({ name: "Alice", phone: "9876500000" }), TOKEN),
     );
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe("a mobile from another country (D-442)", () => {
+  const sent = (typed: FormFields) => {
+    const step = submitStep({ ...typed, name: "Alice" }, TOKEN);
+    return step.kind === "send" ? step.request.phone : step;
+  };
+
+  it("goes with the code of the country chosen beside it", () => {
+    expect(sent(fields({ phone: "07911 123456", phoneCountry: "GB" }))).toBe("+447911123456");
+    expect(sent(fields({ phone: "98765 43210" }))).toBe("+919876543210");
+  });
+
+  it("chooses the country itself when the browser fills in the whole number", () => {
+    const typed = withText(EMPTY, "phone", "+1 415 555 2671");
+    expect(typed).toMatchObject({ phoneCountry: "US", phone: "415 555 2671" });
+    expect(sent(typed)).toBe("+14155552671");
+    expect(withText(typed, "name", "+44").phoneCountry).toBe("US");
+  });
+
+  it("asks again for a number that is too short for its country", () => {
+    const step = submitStep(fields({ name: "Alice", phone: "123", phoneCountry: "GB" }), TOKEN);
+    expect(step.kind).toBe("invalid");
   });
 });
 

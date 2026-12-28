@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { isCommonPassword } from "../common-password.js";
 import { uuid } from "./common.js";
-import { indianPhone } from "./leads.js";
+import { emailAddress, indianPhone } from "./leads.js";
 
 /*
  * AMPM's own staff sign-in (D-142): an email and password, then a six-digit authenticator code (TOTP,
@@ -146,44 +146,65 @@ export const acknowledged = z.object({ ok: z.literal(true) });
 export type Acknowledged = z.infer<typeof acknowledged>;
 
 /*
- * Client sign-in by a one-time code sent to the mobile AMPM has on file (D-147). There is no password and
- * no sign-up: an active client asks for a code and exchanges it for a session; an invited client
- * activates from the invitation link the same way. The code goes out by SMS. Until an SMS provider is
- * wired the API may also return it for the screen to show (`screenCode`). A number with no client gets
- * the same answer, without a code.
+ * Client sign-in by a one-time code (D-147), sent to the addresses AMPM has on file for whoever has this mobile or this
+ * email (D-442): one code, by WhatsApp or SMS to the mobile and by email to the email. There is no password and no
+ * sign-up: an active client asks for a code and exchanges it for a session; an invited client activates from the
+ * invitation link the same way. While no real channel can carry a code, the API may return it for the screen to show
+ * (`screenCode`). An address with no client gets the same answer, without a code.
  */
 
-/** Ask for a sign-in code by mobile (normalised to E.164, +91 for ten digits). */
-export const clientCodeRequest = z.object({ phone: indianPhone });
+/** How a one-time code travels to somebody. */
+export const codeChannel = z.enum(["whatsapp", "sms", "email"]);
+export type CodeChannel = z.infer<typeof codeChannel>;
+
+/** The mobile (E.164, +91 for ten digits) or the email someone signs in with. */
+const signInAddress = {
+  phone: indianPhone.optional(),
+  email: emailAddress.optional(),
+};
+const hasOneAddress = (body: { phone?: string | undefined; email?: string | undefined }) =>
+  (body.phone === undefined) !== (body.email === undefined);
+const ONE_ADDRESS = { message: "Give your mobile number or your email", path: ["phone"] };
+
+/** Ask for a sign-in code by mobile or by email, one of the two. */
+export const clientCodeRequest = z.object(signInAddress).refine(hasOneAddress, ONE_ADDRESS);
 export type ClientCodeRequest = z.infer<typeof clientCodeRequest>;
 
 /**
- * A code is on its way: how long it lives, how long until another may be asked for, and, while SMS
- * delivery is not live yet, the code itself to show on screen.
+ * A code is on its way: how long it lives and how long until another may be asked for. `by` is how codes travel now, not
+ * what is on file for one person, so it is the same for an address nobody has. `screenCode` is the code itself, while
+ * nothing can carry it.
  */
-export const clientCodeSent = z.object({
+export const codeSent = z.object({
   expiresInSeconds: z.number().int().positive(),
   resendAfterSeconds: z.number().int().nonnegative(),
+  by: z.array(codeChannel).default([]),
   screenCode: totpCode.optional(),
 });
-export type ClientCodeSent = z.infer<typeof clientCodeSent>;
+export type CodeSent = z.infer<typeof codeSent>;
+
+export const clientCodeSent = codeSent;
+export type ClientCodeSent = CodeSent;
 
 /**
- * Exchange the mobile and its code for a session (answered with a `signInGrant`). `rememberDevice`
+ * Exchange the mobile or email and its code for a session (answered with a `signInGrant`). `rememberDevice`
  * (D-231): ticked, the session lasts the client's 30-day window and the app keeps it on the device;
  * left off, the token lives 12 hours and the app keeps it only until the browser or app closes.
  */
-export const clientSignInRequest = z.object({
-  phone: indianPhone,
-  code: totpCode,
-  rememberDevice: z.boolean().default(false),
-});
+export const clientSignInRequest = z
+  .object({ ...signInAddress, code: totpCode, rememberDevice: z.boolean().default(false) })
+  .refine(hasOneAddress, ONE_ADDRESS);
 export type ClientSignInRequest = z.infer<typeof clientSignInRequest>;
 /** What the app sends: `rememberDevice` may be left out (not remembered). */
 export type ClientSignInInput = z.input<typeof clientSignInRequest>;
 
-/** An activation code was sent to the invited client's mobile, shown masked ("+91 ••••• •3210"). */
-export const clientActivationCodeSent = clientCodeSent.extend({ maskedPhone: z.string().min(1) });
+/**
+ * An activation code was sent to the invited client: to their mobile, shown masked ("+91 ••••• •3210"), and to their email.
+ * Null where only an email is on file (D-442).
+ */
+export const clientActivationCodeSent = clientCodeSent.extend({
+  maskedPhone: z.string().min(1).nullable(),
+});
 export type ClientActivationCodeSent = z.infer<typeof clientActivationCodeSent>;
 
 /** Activate an invited client with the invitation and the code (answered with a `signInGrant`). */
@@ -210,7 +231,7 @@ export const SIGN_IN_ERRORS = {
   invalidResetLink: "This reset link is invalid or has expired. Ask for a new one.",
   /** 400: a client invitation used on the staff (password) activation; clients activate by mobile code. */
   clientActivationUnavailable:
-    "Client accounts are activated with a code sent to your mobile, not with a password.",
+    "Client accounts are activated with a code we send you, not with a password.",
   /**
    * 401: every refusal of a client code (wrong, used, replaced, expired, out of tries, or a number with
    * no client) gets this one message, so the answer never tells which numbers have accounts (D-147).
@@ -228,13 +249,15 @@ export const SIGN_IN_ERRORS = {
   /** 409: another active client account already has this mobile, so codes could reach neither. */
   mobileInUse:
     "This mobile number is already used by another client account. Ask AMPM to correct it, then open this link again.",
+  /** 401: the website's one-time way into a demo was used already, or is more than a few minutes old. */
+  demoEntrySpent: "This link to your demo no longer works. Sign in to open your demo again.",
   /** 429: another code was asked for too soon after the last one. */
   clientCodeTooSoon: "Please wait a few seconds before asking for another code.",
-  /** 429: too many codes for this number in the last hour or day. */
-  clientCodeLimit: "Too many codes for this number. Please try again later.",
-  /** 429: too many codes typed for this number from here, over one code after another. */
-  clientCodeTries: "Too many tries for this number. Please try again in a few hours.",
-  /** 409: an invited client account with no mobile on file cannot receive an activation code. */
+  /** 429: too many codes for this number or email in the last hour or day. */
+  clientCodeLimit: "Too many codes for this number or email. Please try again later.",
+  /** 429: too many codes typed for this number or email from here, over one code after another. */
+  clientCodeTries: "Too many tries for this number or email. Please try again in a few hours.",
+  /** 409: an invited client account with neither a mobile nor an email on file cannot receive an activation code. */
   noMobileOnFile:
-    "There's no mobile number on this account yet. Ask AMPM to add it, then open this link again.",
+    "There's no mobile number or email on this account yet. Ask AMPM to add one, then open this link again.",
 } as const;

@@ -4,6 +4,7 @@ import { FieldMessage, fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { markupOf, noop, tagsWith } from "./markup.test-utils";
 import { MobileField } from "./mobile-field";
+import { PhoneField } from "./phone-field";
 import { TextAreaField } from "./text-area-field";
 import { TextField } from "./text-field";
 
@@ -109,6 +110,42 @@ describe("mobile field", () => {
     expect(input).toContain('autoComplete="tel-national"');
     expect(input).toContain('aria-required="true"');
     expect(html).toMatch(/aria-hidden="true"[^>]*><span[^>]*>\+91<\/span>/);
+  });
+});
+
+describe("phone field (D-442)", () => {
+  const COUNTRIES = [
+    { iso: "IN", name: "India", code: "91" },
+    { iso: "GB", name: "United Kingdom", code: "44" },
+  ];
+  const html = markupOf(
+    <PhoneField
+      id="phone"
+      label="Mobile number"
+      value="7911 123456"
+      onChange={noop}
+      country="GB"
+      countries={COUNTRIES}
+      onCountryChange={noop}
+      countryLabel="Country of the number"
+      error="Enter a phone number"
+    />,
+  );
+
+  it("shows the chosen country's code before the number, which takes the whole of it from the browser", () => {
+    expect(html).toMatch(/aria-hidden="true"[^>]*><span[^>]*>\+44<\/span>/);
+    const [input] = tagsWith(html, "input", 'id="phone"');
+    expect(input).toContain('type="tel"');
+    expect(input).toContain('autoComplete="tel"');
+    expect(input).toContain('value="7911 123456"');
+  });
+
+  it("lists the countries by name in a list of its own, which carries the field's error too", () => {
+    const [list] = tagsWith(html, "select", 'id="phone-country"');
+    expect(list).toContain('aria-label="Country of the number"');
+    expect(list).toContain('aria-describedby="phone-error"');
+    expect(html).toMatch(/<option value="IN"[^>]*>India \(\+91\)<\/option>/);
+    expect(html).toMatch(/<option value="GB"[^>]*selected=""[^>]*>United Kingdom/);
   });
 });
 

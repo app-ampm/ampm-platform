@@ -143,6 +143,10 @@ export const uiCopy = {
     empty: "No options",
     noMatches: "No matches",
   },
+  phoneInput: {
+    country: "Country of the number",
+    search: "Search countries",
+  },
   calendar: {
     placeholder: "Choose a date",
     open: "choose from a calendar",

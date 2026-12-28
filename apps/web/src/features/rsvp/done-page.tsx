@@ -8,6 +8,7 @@ import type { RsvpFileRequest } from "@ampm/core";
 import { FormButton } from "@/components/form/form-button";
 import { StepHeading } from "@/components/form/step-heading";
 import { ButtonLink } from "@/components/site/button-link";
+import { leaveTo } from "@/lib/leave-to";
 
 import { DayArches } from "./day-arches";
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
@@ -38,11 +39,7 @@ function DayFiles({ sessionToken }: Pick<HouseholdPageProps, "sessionToken">) {
   const { mutate, isPending, variables } = useRsvpFile();
   const { refused, onError } = useRefused();
   const opening = isPending ? variables.body.as : null;
-  const open = (as: As) =>
-    mutate(
-      { sessionToken, body: { as } },
-      { onSuccess: (url) => window.location.assign(url), onError },
-    );
+  const open = (as: As) => mutate({ sessionToken, body: { as } }, { onSuccess: leaveTo, onError });
   return (
     <div className="flex w-full flex-col gap-3">
       {refused.notice ? <NoticeCard notice={refused.notice} /> : null}

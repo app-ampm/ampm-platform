@@ -16,10 +16,11 @@ jest.mock("@/lib/session", () => ({
 const TOKEN = "invite-token";
 const CLIENT_INVITE = { name: "Cara", email: "cara@example.com", userType: "client" };
 const STAFF_INVITE = { name: "Sana", email: "sana@ampm.example", userType: "staff" };
-/** The activation code went to the mobile on file; SMS is not live, so it comes back for the screen. */
+/** The activation code for the mobile on file; nothing could carry it, so it comes back for the screen. */
 const CODE_SENT = {
   expiresInSeconds: 300,
   resendAfterSeconds: 30,
+  by: [],
   screenCode: "482917",
   maskedPhone: "+91 ••••• •3210",
 };
@@ -43,7 +44,7 @@ async function openInvitation(api: ReturnType<typeof authFetch>) {
 /** Opens the client invitation and asks for the code; resolves once the code step shows. */
 async function sendActivationCode(api: ReturnType<typeof authFetch>) {
   await openInvitation(api);
-  await fireEvent.press(await screen.findByRole("button", { name: "Text me a code" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Send me a code" }));
 }
 
 beforeEach(() => jest.clearAllMocks());
@@ -55,16 +56,16 @@ describe("activating a client invitation (D-147)", () => {
     expect(await screen.findByText("Welcome, Cara")).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "Your account is ready. We’ll text a code to the mobile number AMPM has for you, and you’re in.",
+        "Your account is ready. We’ll send a code to the mobile number and email AMPM has for you, and you’re in.",
       ),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Text me a code" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Send me a code" }));
     const sentTo = await screen.findByText("+91 ••••• •3210");
-    expect(sentTo.props.accessibilityLabel).toBe("Code sent to your mobile number ending in 3210");
+    expect(sentTo.props.accessibilityLabel).toBe("Your code for your mobile number ending in 3210");
     expect(api.calls[1]).toEqual({ path: "/auth/activation/client/code", body: { token: TOKEN } });
     // The number is the one on file: there is nothing to change.
-    expect(screen.queryByRole("button", { name: "Change the number" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change what you sign in with" })).toBeNull();
     expect(screen.getByRole("button", { name: "Open my account" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Use this code" }));
@@ -78,13 +79,26 @@ describe("activating a client invitation (D-147)", () => {
     expect(screen.queryByText("I’ve saved them")).toBeNull();
   });
 
-  it("says so when the account has no mobile on file, with no code left to ask for", async () => {
+  it("says so when the account has neither a mobile nor an email, with no code left to ask for", async () => {
     const api = activationApi({
       "/auth/activation/client/code": () => refused("conflict", SIGN_IN_ERRORS.noMobileOnFile, 409),
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.noMobileOnFile)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send me a code" })).toBeNull();
+  });
+
+  it("activates a client who gave AMPM only an email (D-442)", async () => {
+    const byEmail = { expiresInSeconds: 300, resendAfterSeconds: 30, by: ["email"] };
+    await sendActivationCode(
+      activationApi({
+        "/auth/activation/client/code": () => ok({ ...byEmail, maskedPhone: null }),
+      }),
+    );
+    expect(await screen.findByText("cara@example.com")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Enter the code we sent to the email AMPM has for you."),
+    ).toBeOnTheScreen();
   });
 
   it("says so when another client account already has the mobile, with no code left to ask for", async () => {
@@ -93,7 +107,7 @@ describe("activating a client invitation (D-147)", () => {
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.mobileInUse)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send me a code" })).toBeNull();
   });
 
   it("says why a code could not be sent yet, under the button, and lets the client try again", async () => {
@@ -103,7 +117,7 @@ describe("activating a client invitation (D-147)", () => {
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.clientCodeTooSoon)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Text me a code" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Send me a code" })).toBeEnabled();
   });
 
   it("shows a wrong code under the boxes and starts no session", async () => {
@@ -138,7 +152,7 @@ describe("activating a staff invitation", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Choose a password" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Continue" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send me a code" })).toBeNull();
     expect(api.calls.map((call) => call.path)).toEqual(["/auth/activation/preview"]);
   });
 });

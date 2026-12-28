@@ -1,3 +1,4 @@
+import { isUnpickedLead } from "@ampm/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -90,10 +91,31 @@ describe("Staff dashboard (e2e)", () => {
       "/hotels-admin/hotels?freshness=stale&status=active&limit=100",
     );
     expect(card.hotels.staleRates).toBe(staleListed);
+    const leads = await prisma.lead.findMany({
+      where: { deletedAt: null },
+      select: { status: true, ownerUserId: true },
+    });
     expect(card.leads.new).toBe(
-      await prisma.lead.count({ where: { status: "new", deletedAt: null } }),
+      leads.filter((lead) => lead.status === "new" || isUnpickedLead(lead)).length,
     );
     expect(card.leads.newThisWeek).toBeLessThanOrEqual(card.leads.new);
+  });
+
+  it("counts a lead whose demo opened by itself until somebody takes it (D-442)", async () => {
+    const admin = await prisma.user.findFirstOrThrow({ where: { email: "admin@example.com" } });
+    const source = await prisma.leadSource.findFirstOrThrow();
+    const counted = async () => (await dashboardOf("local:admin")).leads.new;
+    const before = await counted();
+    const { id } = await prisma.lead.create({
+      data: { name: "E2E-Dashboard In the demo", status: "demo_accessed", sourceId: source.id },
+    });
+    try {
+      expect(await counted()).toBe(before + 1);
+      await prisma.lead.update({ where: { id }, data: { ownerUserId: admin.id } });
+      expect(await counted()).toBe(before);
+    } finally {
+      await prisma.lead.delete({ where: { id } });
+    }
   });
 
   it("lists only hotels with a live stale rate card under freshness=stale", async () => {

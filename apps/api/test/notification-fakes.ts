@@ -130,6 +130,17 @@ export class FakeNotificationRepository extends NotificationRepository {
     return new Set(told.map((row) => row.recipientId));
   }
 
+  async hasMissedWhatsapp(recipientId: string, templateKey: string, since: Date): Promise<boolean> {
+    return [...this.rows.values()].some(
+      (row) =>
+        row.recipientId === recipientId &&
+        row.templateKey === templateKey &&
+        row.channel === "whatsapp" &&
+        row.createdAt >= since &&
+        (row.status === "sent" || row.status === "failed"),
+    );
+  }
+
   async undeliveredEmails(
     userIds: readonly string[],
     templateKey: string,

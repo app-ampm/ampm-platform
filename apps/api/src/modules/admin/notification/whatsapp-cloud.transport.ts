@@ -49,8 +49,20 @@ const refused = z.object({ error: z.object({ code: z.number() }) });
 /** Templates are approved in English, and again in Hindi under the same name with `_hi` (whatsapp-templates.md). */
 const languageOf = (template: string) => (template.endsWith("_hi") ? "hi" : "en");
 
-function bodyFor({ to, templateName, params }: WhatsappTemplateMessage) {
+/** The code on the button of an authentication template: `url` is Meta's name for it even where it copies. */
+const copyButton = (code: string) => ({
+  type: "button",
+  sub_type: "url",
+  index: "0",
+  parameters: [{ type: "text", text: code }],
+});
+
+function bodyFor({ to, templateName, params, copyCode }: WhatsappTemplateMessage) {
   const parameters = params.map((text) => ({ type: "text", text }));
+  const components = [
+    ...(parameters.length > 0 ? [{ type: "body", parameters }] : []),
+    ...(copyCode === undefined ? [] : [copyButton(copyCode)]),
+  ];
   return {
     messaging_product: "whatsapp",
     recipient_type: "individual",
@@ -59,7 +71,7 @@ function bodyFor({ to, templateName, params }: WhatsappTemplateMessage) {
     template: {
       name: templateName,
       language: { code: languageOf(templateName) },
-      ...(parameters.length > 0 ? { components: [{ type: "body", parameters }] } : {}),
+      ...(components.length > 0 ? { components } : {}),
     },
   };
 }

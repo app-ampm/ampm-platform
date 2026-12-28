@@ -1,8 +1,6 @@
-import type { RsvpContact } from "@ampm/core";
+import { formatPhone, type RsvpContact } from "@ampm/core";
 import { cn, focusRingStyles, linkLabelStyles, textStyles } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
-
-import { displayPhone } from "@/components/contact/contact-request";
 
 import { useRsvpCopy } from "./rsvp-copy";
 
@@ -39,7 +37,7 @@ export function ContactCard({ contact, isSecondWay = false }: ContactCardProps) 
           {isSecondWay ? help.orCall : help.callTeam}
         </span>
         <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          {[displayPhone(contact.phone), contact.hours].filter((part) => part !== null).join(", ")}
+          {[formatPhone(contact.phone), contact.hours].filter((part) => part !== null).join(", ")}
         </span>
       </span>
     </a>

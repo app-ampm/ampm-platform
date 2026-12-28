@@ -49,6 +49,25 @@ const ACCEPTED = { messaging_product: "whatsapp", messages: [{ id: "wamid.HBgL" 
 const refusal = (code: number) => ({ error: { message: `(#${code}) for 919876543210`, code } });
 
 describe("WhatsappCloudTransport", () => {
+  it("gives an authentication template its code twice: in the text and on the button (D-442)", async () => {
+    const { sender, calls } = transport(200, ACCEPTED);
+    const code = "482913";
+    await sender.sendTemplate({
+      ...{ to: "+447911123456", templateName: "ampm_sign_in_code" },
+      ...{ params: [code], copyCode: code, templateKey: "auth.client_otp" },
+    });
+    const parameters = [{ type: "text", text: code }];
+    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({
+      to: "447911123456",
+      template: {
+        components: [
+          { type: "body", parameters },
+          { type: "button", sub_type: "url", index: "0", parameters },
+        ],
+      },
+    });
+  });
+
   it("posts the approved template and its values from AMPM's number, the token in the header only", async () => {
     const { sender, calls } = transport(200, ACCEPTED);
     const { providerRef } = await sender.sendTemplate(MESSAGE);

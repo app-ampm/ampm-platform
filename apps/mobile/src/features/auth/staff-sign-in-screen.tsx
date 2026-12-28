@@ -16,7 +16,7 @@ import { CodeForm, CredentialsForm, SpareCodeForm } from "./staff-sign-in-forms"
 const HEADINGS: Record<Phase["kind"], { readonly title: string; readonly subtitle: string }> = {
   credentials: {
     title: "Good to see you",
-    subtitle: "For the AMPM team. Clients sign in with their mobile.",
+    subtitle: "For the AMPM team. Clients sign in with their mobile or email.",
   },
   totpCode: {
     title: "Now the code",
@@ -116,7 +116,7 @@ interface StaffSignInScreenProps {
 
 /**
  * The staff sign-in (AMPM's own, D-142): the work email and password, then the authenticator code or a
- * spare code. Clients sign in by mobile and code through a page of their own.
+ * spare code. Clients sign in with a code through a page of their own.
  *
  *   <StaffSignInScreen session={useAmpmSignIn()} onForgot={…} onClientSignIn={…} />
  */

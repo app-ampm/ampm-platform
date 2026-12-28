@@ -99,6 +99,7 @@ export class AccountsService {
   private async afterCommit(plan: ConvertPlan, created: ConvertResult): Promise<ConvertDelivery> {
     if (created.carriedOver) {
       this.principals.invalidateEntitlements(created.userId);
+      if (created.endsSessions) await this.demos.endSessions(created.userId);
       return { inviteQueued: false, demoCarriedOver: true };
     }
     if (created.endedDemoUserId) await this.demos.endSessions(created.endedDemoUserId);

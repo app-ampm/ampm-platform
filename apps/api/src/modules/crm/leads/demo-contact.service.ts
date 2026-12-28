@@ -15,9 +15,11 @@ import { AuditService } from "../../../policy/audit.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
 import { DemoAccountsRepository } from "../accounts/demo-accounts.repository.js";
+import { DemoOpener } from "./demo-opener.js";
 import { LeadActivitiesRepository } from "./lead-activities.repository.js";
 import { isTerminalLead } from "./lead-status.js";
-import { type LeadRow, LeadsRepository } from "./leads.repository.js";
+import type { LeadRow } from "./lead-row.js";
+import { LeadsRepository } from "./leads.repository.js";
 
 /** The notice Sales gets, in-app and by email (its template is in the configuration registry). */
 export const DEMO_CONTACT_NOTICE = "crm.demo_contact";
@@ -51,6 +53,7 @@ export class DemoContactService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly demoAccounts: DemoAccountsRepository,
+    private readonly opener: DemoOpener,
     private readonly leads: LeadsRepository,
     private readonly activities: LeadActivitiesRepository,
     private readonly notifications: NotificationService,
@@ -67,7 +70,7 @@ export class DemoContactService {
     const sentAt = new Date();
     await this.prisma.$transaction(async (tx) => {
       await this.record(tx, lead, principal.userId, request, sentAt);
-      await this.markAccessed(tx, lead, principal.userId);
+      await this.opener.markAccessed(lead, principal.userId, tx);
     });
     await this.tell(lead, request);
     return { sentAt: sentAt.toISOString() };
@@ -99,27 +102,6 @@ export class DemoContactService {
         entityType: "lead_activity",
         entityId: activity.id,
         after: { leadId: lead.id, activityType: activity.activityType },
-      },
-      tx,
-    );
-  }
-
-  /** The prospect is using the demo: a lead still at `demo_offered` has now accessed it. */
-  private async markAccessed(
-    tx: Prisma.TransactionClient,
-    lead: LeadRow,
-    actorId: string,
-  ): Promise<void> {
-    if (lead.status !== "demo_offered") return;
-    await this.leads.update(lead.id, { status: "demo_accessed" }, actorId, tx);
-    await this.audit.record(
-      {
-        action: "update",
-        entityType: "lead",
-        entityId: lead.id,
-        before: { status: lead.status },
-        after: { status: "demo_accessed" },
-        maskImages: false,
       },
       tx,
     );

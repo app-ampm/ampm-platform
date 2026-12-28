@@ -7,8 +7,8 @@ const schema = z.object({
   /**
    * Which identity provider the app signs in against, mirroring the API's `IDENTITY_PROVIDER`.
    * `local` keeps the dev-login path; `ampm` is AMPM's own sign-in (staff: password + authenticator, D-142;
-   * clients: a code sent to their mobile, D-147), the production build. Left out, a development build takes
-   * `local` and every other build `ampm`, so an exported app never opens on the dev login.
+   * clients: a code sent to their mobile and email, D-147, D-442), the production build. Left out, a development
+   * build takes `local` and every other build `ampm`, so an exported app never opens on the dev login.
    */
   EXPO_PUBLIC_IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default(__DEV__ ? "local" : "ampm"),
   /**

@@ -20,7 +20,7 @@ interface RecordRecipient {
 /**
  * Someone outside AMPM (D-188 §5), such as the contact AMPM entered for a hotel: `recipientId` is the
  * record the message is about (a hotel information request's id) and `recipientAddress` the address it
- * goes to (an email address for email, a mobile for SMS). The address is held, RESTRICTED-CONTACT, only
+ * goes to (an email address for email, a mobile for SMS and WhatsApp). The address is held, RESTRICTED-CONTACT, only
  * until the row leaves `queued`; no channel preference applies, as there is no user to hold one.
  */
 interface ExternalRecipient {
@@ -81,8 +81,8 @@ export function canAdvance(from: NotificationStatus, to: NotificationStatus): bo
   return ADVANCES[from].includes(to);
 }
 
-/** The channels an external recipient's address can serve: an email address, or a mobile for SMS. */
-export const ADDRESSED_CHANNELS: readonly NotificationChannel[] = ["email", "sms"];
+/** The channels an external recipient's address can serve: an email address, or a mobile for SMS and WhatsApp. */
+export const ADDRESSED_CHANNELS: readonly NotificationChannel[] = ["email", "sms", "whatsapp"];
 
 /** An external recipient needs an address, on a channel that delivers to one (fails closed, D-188 §5). */
 export function checkExternal(input: QueueNotification): void {

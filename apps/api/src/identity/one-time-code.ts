@@ -2,8 +2,8 @@ import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
 /*
  * One-time codes: six digits from the CSPRNG, kept at rest only as an HMAC-SHA256 under a server key and
- * bound to what they are for: a client's account (D-147, `SignInKeys.otpKey`) or a hotel-form code
- * challenge (D-189 §2, `SignInKeys.hotelFormCode`). Six digits are a million guesses, so a plain hash of a
+ * bound to what they are for: a client's account (D-147, `SignInKeys.otpKey`), a hotel-form code
+ * challenge (D-189 §2, `SignInKeys.hotelFormCode`) or a request for the demo (D-442, `SignInKeys.demoRequestCode`). Six digits are a million guesses, so a plain hash of a
  * leaked row could be reversed in a moment; the keyed HMAC cannot be without the key, and a code never
  * matches another account's or another challenge's, nor under another purpose's key.
  */

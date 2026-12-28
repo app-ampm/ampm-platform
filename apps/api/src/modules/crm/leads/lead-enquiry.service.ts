@@ -1,20 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  ACCESS_HELP_SOURCE_KEY,
-  errors,
-  type LeadEnquiryRequest,
-  type LeadEnquiryResponse,
-} from "@ampm/core";
+import { errors, type LeadEnquiryRequest, type LeadEnquiryResponse } from "@ampm/core";
 
 import {
   BOT_CHECK_ADAPTER,
   type BotCheckAdapter,
 } from "../../../common/bot-check/bot-check.adapter.js";
-import { AppLogger } from "../../../common/logger.service.js";
-import { NotificationService } from "../../admin/notification/notification.service.js";
 import { assertWeddingAhead } from "../wedding-dates.js";
-import { DEFAULT_SOURCE_KEY, PRIVACY_NOTICE_VERSION } from "./lead-constants.js";
-import { LeadsRepository, type LeadSourceRef, type LeadWriteData } from "./leads.repository.js";
+import { buildEnquiryLead, firstName } from "./enquiry-lead.js";
+import { EnquirySources } from "./enquiry-sources.js";
+import { LeadsRepository } from "./leads.repository.js";
+import { SalesNotices } from "./sales-notices.js";
 
 /**
  * The public enquiry form (PUB-06, AC-01). A system-principal write: the visitor has no account, the
@@ -26,8 +21,8 @@ import { LeadsRepository, type LeadSourceRef, type LeadWriteData } from "./leads
 export class LeadEnquiryService {
   constructor(
     private readonly leads: LeadsRepository,
-    private readonly notifications: NotificationService,
-    private readonly logger: AppLogger,
+    private readonly sources: EnquirySources,
+    private readonly sales: SalesNotices,
     @Inject(BOT_CHECK_ADAPTER) private readonly botCheck: BotCheckAdapter,
   ) {}
 
@@ -43,80 +38,15 @@ export class LeadEnquiryService {
         { path: "botToken", message: "Complete the bot check to continue" },
       ]);
     }
-    const source = await this.resolveSource(request.source);
+    const source = await this.sources.resolve(request.source);
     const email = request.email ?? null;
     const phone = request.phone ?? null;
     const duplicateOfLeadId = await this.leads.findDuplicateId({ email, phone });
     const leadId = await this.leads.create(buildEnquiryLead(request, source, duplicateOfLeadId));
-    // Delivery is best-effort and after the lead is saved: a queue hiccup must not fail the enquiry.
-    await this.notifySales(leadId, request.requestedDemo ?? false).catch(() =>
-      this.logger.warn("crm.enquiry.notify_failed", { leadId }),
+    await this.sales.tell(
+      leadId,
+      request.requestedDemo ? "crm.demo_requested" : "crm.enquiry_received",
     );
     return { firstName: firstName(request.name) };
   }
-
-  /** The requested campaign source if it is active, otherwise `website`; a missing source is a 500. */
-  private async resolveSource(key: string | undefined): Promise<LeadSourceRef> {
-    // Access help is its own form's source (D-230), never a campaign key on the website enquiry.
-    const campaign = key && key !== ACCESS_HELP_SOURCE_KEY ? key : undefined;
-    const requested = campaign ? await this.leads.findActiveSourceByKey(campaign) : null;
-    const resolved = requested ?? (await this.leads.findActiveSourceByKey(DEFAULT_SOURCE_KEY));
-    if (!resolved) throw errors.internal("No active lead source is configured");
-    return resolved;
-  }
-
-  private async notifySales(leadId: string, requestedDemo: boolean): Promise<void> {
-    const recipients = await this.leads.salesRecipientIds();
-    const eventType = requestedDemo ? "crm.demo_requested" : "crm.enquiry_received";
-    await Promise.all(
-      recipients.map((recipientId) =>
-        this.notifications.queue({
-          recipientType: "user",
-          recipientId,
-          channel: "in_app",
-          eventType,
-          templateKey: eventType,
-          entityType: "lead",
-          entityId: leadId,
-        }),
-      ),
-    );
-  }
-}
-
-function buildEnquiryLead(
-  request: LeadEnquiryRequest,
-  source: LeadSourceRef,
-  duplicateOfLeadId: string | null,
-): LeadWriteData {
-  return {
-    sourceId: source.id,
-    status: "new",
-    name: request.name,
-    email: request.email ?? null,
-    phone: request.phone ?? null,
-    contactPreference: request.contactPreference ?? null,
-    tentativeDateFrom: toDate(request.tentativeDateFrom),
-    tentativeDateTo: toDate(request.tentativeDateTo),
-    destinationId: request.destinationId ?? null,
-    destinationText: request.destinationText ?? null,
-    guestEstimate: request.guestEstimate ?? null,
-    requirements: request.requirements ?? null,
-    consentMarketing: request.consentMarketing,
-    consentAt: new Date(),
-    consentNoticeVersion: PRIVACY_NOTICE_VERSION,
-    requestedDemo: request.requestedDemo ?? false,
-    ownerUserId: null,
-    duplicateOfLeadId,
-    createdBy: null,
-  };
-}
-
-function firstName(name: string): string {
-  const [first] = name.trim().split(/\s+/);
-  return first ?? name.trim();
-}
-
-function toDate(value: string | undefined): Date | null {
-  return value ? new Date(value) : null;
 }

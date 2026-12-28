@@ -1,9 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import {
   accessHelpResponse,
+  demoCodeSent,
+  demoOpened,
   leadEnquiryResponse,
   type AccessHelpRequest,
   type AccessHelpResponse,
+  type DemoCodeRequest,
+  type DemoCodeSent,
+  type DemoOpened,
+  type DemoRequestInput,
   type LeadEnquiryRequest,
   type LeadEnquiryResponse,
 } from "@ampm/core";
@@ -19,6 +25,64 @@ export function useSubmitEnquiry() {
   return useMutation<LeadEnquiryResponse, Error, LeadEnquiryRequest>({
     mutationFn: (body) =>
       api.request("/crm/enquiries", { method: "POST", body, schema: leadEnquiryResponse }),
+  });
+}
+
+/**
+ * Asks for the demo on the website (PUB-06, D-442): the API saves the request and sends a code to the mobile and the email
+ * they gave. `replaces` names their own request of a moment ago, when they come back to correct it.
+ *
+ * @example
+ * useRequestDemo().mutate({ ...request, replaces: sent?.requestId }, { onSuccess: setSent });
+ */
+export function useRequestDemo() {
+  const api = useApiClient();
+  return useMutation<DemoCodeSent, Error, DemoRequestInput>({
+    mutationFn: (body) =>
+      api.request("/crm/demo-requests", {
+        method: "POST",
+        body,
+        schema: demoCodeSent,
+        anonymous: true,
+      }),
+  });
+}
+
+/**
+ * Sends another code for the same request; the last one stops working.
+ *
+ * @example
+ * useSendDemoCodeAgain().mutate(sent.requestId, { onSuccess: setSent });
+ */
+export function useSendDemoCodeAgain() {
+  const api = useApiClient();
+  return useMutation<DemoCodeSent, Error, string>({
+    mutationFn: (requestId) =>
+      api.request(`/crm/demo-requests/${requestId}/code`, {
+        method: "POST",
+        schema: demoCodeSent,
+        anonymous: true,
+      }),
+  });
+}
+
+/**
+ * Types the code back, which opens the demo: the answer says what it led to, and with `open` carries the entry that signs
+ * them in to it on the portal.
+ *
+ * @example
+ * useOpenDemo().mutate({ requestId: sent.requestId, code });
+ */
+export function useOpenDemo() {
+  const api = useApiClient();
+  return useMutation<DemoOpened, Error, DemoCodeRequest & { readonly requestId: string }>({
+    mutationFn: ({ requestId, code }) =>
+      api.request(`/crm/demo-requests/${requestId}/verify`, {
+        method: "POST",
+        body: { code },
+        schema: demoOpened,
+        anonymous: true,
+      }),
   });
 }
 

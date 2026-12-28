@@ -115,11 +115,7 @@ describe("PUB-06 fields", () => {
 
   it("confirms with the visitor's first name and a status role (PUB-09)", () => {
     const html = renderToStaticMarkup(
-      <ThankYou
-        firstName="Rhea"
-        request={{ phone: "+919876543210", requestedDemo: true }}
-        art={null}
-      />,
+      <ThankYou firstName="Rhea" request={{ phone: "+919876543210" }} art={null} />,
     );
     expect(html).toContain('role="status"');
     expect(html).toContain("Rhea");
@@ -135,7 +131,7 @@ describe("PUB-09 actions", () => {
     purpose: "",
     steps: [
       { title: "We call to understand the wedding" },
-      { title: "We set up a demo", detail: "If" },
+      { title: "We walk you through it", detail: "If" },
     ],
     action: { label: "Look at destinations", href: "/destinations" },
     art: null,

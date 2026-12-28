@@ -10,14 +10,14 @@ export interface ContactIntroProps {
   /** The page's heading. */
   readonly title: string;
   readonly lead: string;
-  /** The quiet line under the channels: who opens accounts. */
+  /** The quiet line under the channels: the other way in. */
   readonly note: string;
   readonly channels: readonly ReachableChannel[];
 }
 
 /**
  * The words beside a form (the enquiry, access help): the heading, what happens next, AMPM's channels
- * once it has given them, and the note that AMPM opens every account. Rendered on the server and handed
+ * once it has given them, and a note (that the demo opens by itself). Rendered on the server and handed
  * to the form, which lays the page out.
  */
 export function ContactIntro({ title, lead, note, channels }: ContactIntroProps) {

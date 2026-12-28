@@ -172,7 +172,7 @@ describe("the demo's client sign-in", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Send a new code" }));
     expect(mockRequest.mutate).toHaveBeenCalledTimes(2);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Change the number" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change what you sign in with" }));
     expect(screen.queryByText("123456")).toBeNull();
     expect(screen.getByPlaceholderText(HINT).props.value).toBe("9876543210");
   });

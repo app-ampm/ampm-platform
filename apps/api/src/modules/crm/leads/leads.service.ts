@@ -20,7 +20,10 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { assertWeddingAhead } from "../wedding-dates.js";
 import { LeadActivitiesRepository } from "./lead-activities.repository.js";
-import { LeadsRepository, type LeadRow, type LeadUpdatePatch } from "./leads.repository.js";
+import { LeadMerger } from "./lead-merger.js";
+import { buildLeadPatch, mergedDate, toDate } from "./lead-patch.js";
+import type { LeadRow } from "./lead-row.js";
+import { LeadsRepository } from "./leads.repository.js";
 import { PRIVACY_NOTICE_VERSION } from "./lead-constants.js";
 import { isLeadTransitionAllowed, isTerminalLead, OWNED_STATUSES } from "./lead-status.js";
 import { toActivityView, toLeadView } from "./leads.view.js";
@@ -31,7 +34,7 @@ const endOfToday = (now: Date): Date => new Date(`${indiaDay(now)}T23:59:59.999+
 /**
  * The Sales lead workspace (TW-10/TW-11). Reads are gated by `crm.leads.read`, writes by
  * `crm.leads.update`/`create`; the controller audits create/update/assign/activity through the
- * interceptor, while a merge writes its own precise audit here (AC-01.6). A converted lead is
+ * interceptor, while a merge writes its own precise audit (`LeadMerger`, AC-01.6). A converted lead is
  * read-only (AC-01.8). Conversion to a client account is feature 8.2.
  */
 @Injectable()
@@ -39,6 +42,7 @@ export class LeadsService {
   constructor(
     private readonly leads: LeadsRepository,
     private readonly activities: LeadActivitiesRepository,
+    private readonly merger: LeadMerger,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
@@ -109,7 +113,7 @@ export class LeadsService {
     this.assertDateOrder(current, request);
     if (request.ownerUserId != null) await this.assertOwnerIsActiveStaff(request.ownerUserId);
     await this.prisma.$transaction(async (tx) => {
-      await this.leads.update(leadId, buildPatch(request), actorId, tx);
+      await this.leads.update(leadId, buildLeadPatch(request, current), actorId, tx);
       await this.auditChange(leadId, current, request, tx);
     });
     return this.get(leadId);
@@ -168,8 +172,8 @@ export class LeadsService {
     return toActivityView(row);
   }
 
-  /** Merge a duplicate into the survivor the Sales user picked: move activities, close the duplicate
-   *  as `merged`, audit it. Never automatic — this is always a staff decision (AC-01.6). */
+  /** Merge a duplicate into the survivor the Sales user picked (`LeadMerger`). Alike details never merge two leads by
+   *  themselves: this is a staff decision (AC-01.6). */
   async merge(duplicateId: string, survivorLeadId: string, actorId: string): Promise<LeadView> {
     if (duplicateId === survivorLeadId) {
       throw errors.validation([{ path: "survivorLeadId", message: "Pick a different survivor" }]);
@@ -184,21 +188,9 @@ export class LeadsService {
     if (survivor.status === "converted" || survivor.status === "closed") {
       throw errors.conflict("The survivor must be an open lead");
     }
-    await this.prisma.$transaction(async (tx) => {
-      await this.activities.reassignLead(duplicateId, survivorLeadId, actorId, tx);
-      await this.leads.closeAsDuplicate(duplicateId, survivorLeadId, actorId, tx);
-      await this.audit.record(
-        {
-          action: "update",
-          entityType: "lead",
-          entityId: duplicateId,
-          before: { status: duplicate.status },
-          after: { status: "closed", closedReason: "merged", mergedInto: survivorLeadId },
-          maskImages: false,
-        },
-        tx,
-      );
-    });
+    await this.prisma.$transaction((tx) =>
+      this.merger.merge(duplicate, survivorLeadId, actorId, tx),
+    );
     return this.get(survivorLeadId);
   }
 
@@ -210,7 +202,9 @@ export class LeadsService {
     const nextStatus = request.status ?? current.status;
     const owner = request.ownerUserId !== undefined ? request.ownerUserId : current.ownerUserId;
     const closedReason = request.closedReason ?? current.closedReason;
-    if (OWNED_STATUSES.includes(nextStatus) && !owner) {
+    // One whose demo opened by itself (D-442) is past `new` with no owner: its details may be edited as it is.
+    const isAsItWas = nextStatus === current.status && owner === current.ownerUserId;
+    if (OWNED_STATUSES.includes(nextStatus) && !owner && !isAsItWas) {
       throw errors.validation([
         { path: "ownerUserId", message: "Assign an owner before moving the lead past new" },
       ]);
@@ -313,35 +307,4 @@ export class LeadsService {
     if (!row) throw errors.notFound("No such lead");
     return row;
   }
-}
-
-function buildPatch(request: LeadUpdateRequest): LeadUpdatePatch {
-  const patch: LeadUpdatePatch = {};
-  if (request.name !== undefined) patch.name = request.name;
-  if (request.email !== undefined) patch.email = request.email;
-  if (request.phone !== undefined) patch.phone = request.phone;
-  if (request.contactPreference !== undefined) patch.contactPreference = request.contactPreference;
-  if (request.tentativeDateFrom !== undefined)
-    patch.tentativeDateFrom = toDate(request.tentativeDateFrom);
-  if (request.tentativeDateTo !== undefined)
-    patch.tentativeDateTo = toDate(request.tentativeDateTo);
-  if (request.destinationId !== undefined) patch.destinationId = request.destinationId;
-  if (request.destinationText !== undefined) patch.destinationText = request.destinationText;
-  if (request.guestEstimate !== undefined) patch.guestEstimate = request.guestEstimate;
-  if (request.requirements !== undefined) patch.requirements = request.requirements;
-  if (request.status !== undefined) patch.status = request.status;
-  if (request.ownerUserId !== undefined) patch.ownerUserId = request.ownerUserId;
-  if (request.closedReason !== undefined) patch.closedReason = request.closedReason;
-  if (request.status === "closed") patch.closedAt = new Date();
-  return patch;
-}
-
-function toDate(value: string | null | undefined): Date | null {
-  return value ? new Date(value) : null;
-}
-
-/** The effective value of a date field after a patch: the request's when present, else the current row's. */
-function mergedDate(patched: string | null | undefined, current: Date | null): Date | null {
-  if (patched === undefined) return current;
-  return patched ? new Date(patched) : null;
 }

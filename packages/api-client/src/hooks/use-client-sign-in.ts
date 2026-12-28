@@ -8,6 +8,7 @@ import {
   type ClientCodeRequest,
   type ClientCodeSent,
   type ClientSignInInput,
+  type DemoEntryRequest,
   type InvitationTokenRequest,
   type SignInGrant,
 } from "@ampm/core";
@@ -15,14 +16,14 @@ import {
 import { useApiClient } from "../provider";
 
 /*
- * Client sign-in by a one-time code sent to the mobile AMPM has on file (D-147). Every call is anonymous:
+ * Client sign-in by a one-time code sent to the mobile and the email AMPM has on file (D-147, D-442). Every call is anonymous:
  * whoever is signing in is nobody yet, and a stale token must never go out with these requests.
  */
 
 /**
- * Ask for a sign-in code by mobile (`POST /auth/client/code`). The code goes out by SMS; while SMS
- * delivery is not live the answer also carries it as `screenCode`, for the screen to show. A number with
- * no client gets the same answer, without a code.
+ * Ask for a sign-in code with a mobile or an email (`POST /auth/client/code`). One code goes to both of the account's
+ * addresses, and `by` says how codes travel now; one that nothing could carry comes back as `screenCode`, for the screen
+ * to show. An address with no client gets the same answer, without a code.
  *
  *   const sent = await useRequestClientCode().mutateAsync({ phone });
  */
@@ -40,7 +41,7 @@ export function useRequestClientCode() {
 }
 
 /**
- * Exchange the mobile and its code for a session (`POST /auth/client/sign-in`); the caller stores the
+ * Exchange the mobile or email and its code for a session (`POST /auth/client/sign-in`); the caller stores the
  * returned token as the session.
  *
  *   const { accessToken } = await useClientSignIn().mutateAsync({ phone, code });
@@ -50,6 +51,25 @@ export function useClientSignIn() {
   return useMutation<SignInGrant, Error, ClientSignInInput>({
     mutationFn: (body) =>
       api.request("/auth/client/sign-in", {
+        method: "POST",
+        body,
+        schema: signInGrant,
+        anonymous: true,
+      }),
+  });
+}
+
+/**
+ * Exchange the entry the website was given for a session in the demo it opened (`POST /auth/demo/enter`, D-442). It works
+ * once, for a few minutes; after that they sign in with a code.
+ *
+ *   const { accessToken } = await useEnterDemo().mutateAsync({ entry });
+ */
+export function useEnterDemo() {
+  const api = useApiClient();
+  return useMutation<SignInGrant, Error, DemoEntryRequest>({
+    mutationFn: (body) =>
+      api.request("/auth/demo/enter", {
         method: "POST",
         body,
         schema: signInGrant,

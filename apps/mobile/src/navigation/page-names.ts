@@ -22,6 +22,7 @@ const UNLISTED = {
   "/admin": "Settings",
   "/admin/users/[userId]": "Team member",
   "/chat/[id]": "Chat",
+  "/demo": "Your demo",
   "/enquiries/[id]": "Enquiry",
   "/enquiries/[id]/preview": "What the client sees",
   "/enquiries/[id]/proposal": "Proposal",

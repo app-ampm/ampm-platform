@@ -5,7 +5,7 @@ import { deriveKey, keyFromBase64, SecretBox } from "./secret-box.js";
 /**
  * What AMPM's own sign-in (D-142) signs and seals with: the token signer whose tokens the identity
  * adapter accepts, the box that encrypts authenticator secrets at rest, and the keys that HMAC the
- * recovery codes, the clients' codes, the hotel form's codes and mobiles and the guests' links (each derived from the
+ * recovery codes, the clients' codes, the demo form's, the hotel form's codes and mobiles and the guests' links (each derived from the
  * encryption key under its own label, so it needs no secret of its own). Production (`ampm`) uses
  * its two dedicated secrets; the development provider derives both from its local secret, so the real
  * flow also runs on the test stack and in the tests. env.ts refuses either provider without its secrets,
@@ -34,6 +34,11 @@ export interface SignInKeys {
    * (D-364): `guestLinkSecret(id, keys.guestLinks)`. HKDF label `ampm/guest-links`.
    */
   readonly guestLinks: Buffer;
+  /**
+   * HMACs the code of a demo asked for on the website at rest, bound to its request (D-442):
+   * `hashOneTimeCode(requestId, code, keys.demoRequestCode)`. HKDF label `ampm/demo-request-code`.
+   */
+  readonly demoRequestCode: Buffer;
   /** Seals the providers' keys pasted on the Developer page (D-436). HKDF label `ampm/provider-keys`. */
   readonly providerKeys: SecretBox;
   /** Seals the words of a WhatsApp message until Meta says what became of it (D-439). HKDF label `ampm/sent-words`. */
@@ -44,6 +49,7 @@ export interface SignInKeys {
 const HOTEL_FORM_CODE_LABEL = "ampm/hotel-form-code";
 const HOTEL_FORM_ADDRESS_LABEL = "ampm/hotel-form-address";
 const GUEST_LINKS_LABEL = "ampm/guest-links";
+const DEMO_REQUEST_CODE_LABEL = "ampm/demo-request-code";
 const PROVIDER_KEYS_LABEL = "ampm/provider-keys";
 const SENT_WORDS_LABEL = "ampm/sent-words";
 
@@ -70,6 +76,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
       hotelFormCode: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_CODE_LABEL),
       hotelFormAddress: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_ADDRESS_LABEL),
       guestLinks: deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_LINKS_LABEL),
+      demoRequestCode: deriveKey(env.AUTH_ENCRYPTION_KEY, DEMO_REQUEST_CODE_LABEL),
       providerKeys: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, PROVIDER_KEYS_LABEL)),
       sentWords: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, SENT_WORDS_LABEL)),
     };
@@ -85,6 +92,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
     hotelFormCode: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_CODE_LABEL),
     hotelFormAddress: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_ADDRESS_LABEL),
     guestLinks: deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_LINKS_LABEL),
+    demoRequestCode: deriveKey(env.IDENTITY_LOCAL_SECRET, DEMO_REQUEST_CODE_LABEL),
     providerKeys: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, PROVIDER_KEYS_LABEL)),
     sentWords: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, SENT_WORDS_LABEL)),
   };
