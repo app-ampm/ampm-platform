@@ -25,6 +25,8 @@ export interface PlacePage {
   readonly href: StaffPage["href"];
   /** The heading it stands under, in a place with many pages. */
   readonly group?: string | undefined;
+  /** Stands off the pages before it, so that nobody opens it by mistake. */
+  readonly isApart?: boolean | undefined;
   /** Something to do that has a button on the place's first page: only the full list of pages names it too. */
   readonly isAction?: boolean | undefined;
   /** The other pages of the place as one list: there for whoever has two of them or more. */
@@ -47,7 +49,6 @@ const SETTINGS_PAGES: readonly PlacePage[] = [
   { label: "Rules", href: "/admin/configuration", group: "How AMPM works" },
   { label: "Plans and demo", href: "/admin/plans", group: "How AMPM works" },
   { label: "Lists", href: "/admin/reference-data", group: "How AMPM works" },
-  { label: "Developer", href: "/admin/developer", group: "How AMPM works" },
   { label: "Message texts", href: "/admin/notification-templates", group: "Words" },
   { label: "Legal texts", href: "/admin/legal", group: "Words" },
   { label: "History", href: "/admin/audit", group: "Records" },
@@ -56,6 +57,8 @@ const SETTINGS_PAGES: readonly PlacePage[] = [
   { label: "Guests’ details", href: "/admin/guest-data", group: "Records" },
   { label: "Hotel contributors", href: "/admin/hotel-contributors", group: "Records" },
   { label: "Clean-ups", href: "/admin/hotel-retention", group: "Records" },
+  // The last of all and apart: what is pressed there changes what everybody runs (D-440).
+  { label: "Developer", href: "/admin/developer", group: "For the developer", isApart: true },
 ];
 
 export const STAFF_PLACES: readonly StaffPlace[] = [

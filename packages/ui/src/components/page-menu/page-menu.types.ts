@@ -13,6 +13,8 @@ export interface PageMenuItem {
   readonly count?: number | undefined;
   /** The heading it stands under in the list; pages of one group follow each other. */
   readonly group?: string | undefined;
+  /** Begins a part of its own: a line and more room keep it off the pages before it, so that nobody opens it by mistake. */
+  readonly isApart?: boolean | undefined;
 }
 
 /** What the list and the row of chips both take. */

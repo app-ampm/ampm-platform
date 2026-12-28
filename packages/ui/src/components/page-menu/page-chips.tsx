@@ -9,7 +9,7 @@ import { StripArrows } from "../segmented-control/strip-arrows";
 import { SCROLL_THROTTLE_MS, useScrollStrip } from "../segmented-control/use-scroll-strip";
 import { Text } from "../text";
 import { PageCounts, spokenPage } from "./page-menu-counts";
-import { pageChipStyles } from "./page-menu.styles";
+import { pageChipApartStyles, pageChipStyles } from "./page-menu.styles";
 import type { PageMenuItem, PageMenuProps } from "./page-menu.types";
 
 interface PageChipProps extends Pick<PageMenuProps, "onSelect" | "testID"> {
@@ -20,20 +20,23 @@ interface PageChipProps extends Pick<PageMenuProps, "onSelect" | "testID"> {
 
 function PageChip({ page, active, onSelect, onLayout, testID }: PageChipProps) {
   return (
-    <Pressable
-      {...pagePress({ href: page.href, onPress: () => onSelect(page.key) })}
-      accessibilityLabel={spokenPage(page)}
-      accessibilityState={{ selected: active }}
-      {...(active ? { "aria-current": "page" as const } : {})}
-      onLayout={onLayout}
-      className={pageChipStyles({ active })}
-      testID={testID ? `${testID}-${page.key}` : undefined}
-    >
-      <Text weight="bold" tone={active ? "onHighlight" : "primary"} numberOfLines={1}>
-        {page.label}
-      </Text>
-      <PageCounts page={page} isOnHighlight={active} />
-    </Pressable>
+    <>
+      {page.isApart ? <View className={pageChipApartStyles} /> : null}
+      <Pressable
+        {...pagePress({ href: page.href, onPress: () => onSelect(page.key) })}
+        accessibilityLabel={spokenPage(page)}
+        accessibilityState={{ selected: active }}
+        {...(active ? { "aria-current": "page" as const } : {})}
+        onLayout={onLayout}
+        className={pageChipStyles({ active })}
+        testID={testID ? `${testID}-${page.key}` : undefined}
+      >
+        <Text weight="bold" tone={active ? "onHighlight" : "primary"} numberOfLines={1}>
+          {page.label}
+        </Text>
+        <PageCounts page={page} isOnHighlight={active} />
+      </Pressable>
+    </>
   );
 }
 

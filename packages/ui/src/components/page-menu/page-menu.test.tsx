@@ -50,6 +50,24 @@ describe("PageList", () => {
   });
 });
 
+describe("a page that stands apart", () => {
+  it("has a line of its own before it, in the list and in the row", async () => {
+    const [first, second] = [PAGES[0], PAGES[2]] as const;
+    if (!first || !second) throw new Error("no pages");
+    const menu = { place: "Settings", activeKey: "/account", onSelect: jest.fn(), testID: "p" };
+    const count = (from: PageMenuItem[], Menu: typeof PageList | typeof PageChips) =>
+      renderWithProviders(<Menu {...menu} pages={from} />).then(async ({ toJSON, unmount }) => {
+        const lines = JSON.stringify(toJSON()).split("border-subtle").length;
+        await unmount();
+        return lines;
+      });
+    for (const Menu of [PageList, PageChips]) {
+      const without = await count([first, second], Menu);
+      expect(await count([first, { ...second, isApart: true }], Menu)).toBe(without + 1);
+    }
+  });
+});
+
 describe("PageList of one record", () => {
   it("has the way back to them all over its name", async () => {
     const onPress = jest.fn();

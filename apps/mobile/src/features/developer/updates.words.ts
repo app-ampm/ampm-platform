@@ -1,15 +1,17 @@
 import {
   formatMoment,
-  isUpToDate,
   UPDATE_STEPS,
   type AppPlatform,
+  type GitHubTest,
   type PhoneApp,
-  type ServerReport,
+  type ServerPart,
   type UpdateJob,
   type UpdateRefusal,
   type UpdateStep,
   type VersionInfo,
 } from "@ampm/core";
+
+import { whenLabel } from "@/features/admin/when.format";
 
 /* What the Developer page's updates say (D-437). Plain words; a version is named by what it brought and when. */
 
@@ -20,9 +22,9 @@ export const REFUSAL_WORDS: Readonly<Record<UpdateRefusal, string | null>> = {
   no_helper: "The server isn’t listening for updates just now.",
   not_known: "The server hasn’t said yet what it runs.",
   checks_running:
-    "The tests of the latest version are still running. This usually takes some minutes.",
-  checks_failed: "The tests of the latest version failed, so it can’t go live.",
-  checks_unknown: "GitHub hasn’t said how the tests of the latest version went.",
+    "The tests of the newest version are still running. This usually takes some minutes.",
+  checks_failed: "The tests of the newest version failed, so it can’t go live.",
+  checks_unknown: "GitHub hasn’t said how the tests of the newest version went.",
   wedding_live: "A wedding is on. Updates wait until it is over.",
   no_room: "The server’s disk is too full for an update.",
   nothing_before: "The server keeps no earlier version to go back to.",
@@ -43,9 +45,26 @@ export const PLATFORM_WORDS: Readonly<Record<AppPlatform, string>> = {
   android: "Android",
 };
 
-/** "Show a map", and when it was made. */
-export const versionDate = (version: VersionInfo): string =>
-  `${formatMoment(version.committedAt)} · ${version.commit.slice(0, 7)}`;
+const PART_WORDS: Readonly<Record<ServerPart["part"], string>> = {
+  server: "Server",
+  worker: "Background work",
+  website: "Website",
+  portal: "Portal",
+};
+export const partWords = (part: ServerPart["part"]): string => PART_WORDS[part];
+
+/** A version by the first seven characters of its name, as GitHub writes it: "63685d6". */
+export const shortCommit = (commit: string): string => commit.slice(0, 7);
+
+/** Which version it is: "63685d6, pull request 394, merged 27 Dec 2026, 22:45". */
+export const versionLine = ({ commit, pull, committedAt }: VersionInfo): string =>
+  [
+    shortCommit(commit),
+    pull === null ? null : `pull request ${pull}`,
+    `merged ${formatMoment(committedAt)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 /** The steps of the job that runs, and which of them it is at. A job nobody has taken yet is before the first. */
 export function jobSteps({ kind, status, step }: UpdateJob): {
@@ -67,7 +86,7 @@ function stepLabel(step: UpdateStep, kind: UpdateJob["kind"]): string {
 }
 
 const DOING: Readonly<Record<UpdateJob["kind"], string>> = {
-  release: "Putting the latest version live",
+  release: "Putting the newest version live",
   roll_back: "Going back to the version before",
   app_update: "Sending an update to the phones",
   app_build: "Making a new app",
@@ -100,25 +119,39 @@ export function jobDone({ kind, status, platform, message }: UpdateJob): string 
 export const changesWord = (count: number): string =>
   count === 1 ? "1 new change" : `${count} new changes`;
 
-/** The card's heading: what matters most of what is live. */
-export function liveHeading(report: ServerReport): string {
-  if (isUpToDate(report)) return "The latest version is live";
-  const { waitingCount } = report;
-  if (waitingCount !== null && waitingCount > 0) return `${changesWord(waitingCount)} to put live`;
-  return "What is live";
+/** A time inside a sentence: "today, 10:14". */
+export function whenIn(iso: string, now: Date): string {
+  const label = whenLabel(iso, now);
+  return label.charAt(0).toLowerCase() + label.slice(1);
 }
 
-/** An app as its owner knows it: "1.0.0 (8), made 24 Dec 2026". */
-export function buildWords({ build }: PhoneApp): string | null {
-  if (!build) return null;
-  const { version, number, madeAt } = build;
-  const name = [version, number ? `(${number})` : null].filter(Boolean).join(" ") || "Made";
-  return madeAt ? `${name}, made ${formatMoment(madeAt)}` : name;
+/** An app by the numbers its stores show: "1.0.0 (8)". Null when Expo gave none. */
+export const appNumber = ({
+  version,
+  number,
+}: Pick<NonNullable<PhoneApp["build"]>, "version" | "number">): string | null =>
+  [version, number ? `(${number})` : null].filter(Boolean).join(" ") || null;
+
+/**
+ * How the tests went, in numbers: "All 15 passed", "1 of 16 failed", "9 of 16 done". The one that sums them up comes last,
+ * so while GitHub still calls them running none of them has the last word.
+ */
+export function testsWords(tests: readonly GitHubTest[], isRunning = false): string {
+  const count = (state: GitHubTest["state"]): number =>
+    tests.filter((test) => test.state === state).length;
+  if (tests.length === 0) return "They haven’t begun";
+  if (count("failed") > 0) return `${count("failed")} of ${tests.length} failed`;
+  if (count("running") > 0) return `${tests.length - count("running")} of ${tests.length} done`;
+  if (isRunning) return `${tests.length} done, and the last is still to come`;
+  const skipped = count("skipped");
+  return skipped > 0
+    ? `${count("passed")} passed, ${skipped} not needed`
+    : `All ${tests.length} passed`;
 }
 
-/** Whether this kind of phone runs what the server runs, as far as anybody can tell. */
-export function hasLiveVersion(app: PhoneApp, report: ServerReport | null): boolean {
-  const live = report?.server?.commit;
-  if (!live) return false;
-  return (app.update?.commit ?? app.build?.commit) === live;
+/** How long a test took: "45 s", "17 min 47 s". */
+export function tookWords(seconds: number | null): string {
+  if (seconds === null) return "Not known";
+  const minutes = Math.floor(seconds / 60);
+  return minutes === 0 ? `${seconds} s` : `${minutes} min ${seconds % 60} s`;
 }

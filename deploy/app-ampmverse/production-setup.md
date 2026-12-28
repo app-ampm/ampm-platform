@@ -154,7 +154,7 @@ The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source
 
 ### Updates from the Developer page
 
-The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the latest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.
+The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the newest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.
 
 **Turn it on, once,** after the release that brings the page is live, on the box:
 
@@ -163,6 +163,10 @@ bash ~/ampm-prod/deploy/install-update-helper.sh
 ```
 
 It adds one line to the crontab of `app_ampmverse` and changes nothing else. `--remove` takes it out; the page then says that the server isn't set up. The first look takes a few minutes, as the helper fetches its own copy of the repository into `ampm-update-helper/`. It needs no key of GitHub, since the repository is public.
+
+**What the page shows (D-440).** The helper looks once a minute and writes one report. In it is what each container and the portal really run, how that compares with `main`, and what GitHub says. It asks GitHub without a key, which allows 60 requests an hour, and stays under 45: for the tests of the newest version every two minutes until they have ended, and for the open pull requests every ten. If GitHub doesn't answer, the page says so and nothing can go live. The versions that were put live come from `ampm-prod-state/releases`. `redeploy-prod.sh` and `roll-back-prod.sh` add a line to it at their end with `note-release.sh`, which never fails a release. Its first lines were taken from the names of the safety dumps, so among those may be an update that broke off. The way back is in that list, beside the one version the server still keeps. The website's image has no version in its name: `note-release.sh` writes it to `ampm-prod-state/website` after each release, and the page says that it isn't known while the website is of an update that broke off. The same goes for a portal that was put live by hand from a changed checkout.
+
+The page calls something in order only while that is known. Once the server is silent, GitHub or Expo doesn't answer, or a version can't be told, it says so, and what the server said last is marked with its time.
 
 **Putting a version live** follows this section: the version must be on `main` with `ci-ok` passed, no wedding may be live, and 8 GB of disk must be free. The portal is built first, in a container of its own (4 GB of memory, two processors, no secret, the repository read-only), so a version that does not build changes nothing. Then come `ship-source.sh`, `redeploy-prod.sh` with its safety dump and health gate, and `deploy-web.sh`. It takes ten minutes or more. The override for an urgent fix during a wedding is not on the page: do that by hand.
 

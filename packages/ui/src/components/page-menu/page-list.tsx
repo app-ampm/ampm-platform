@@ -11,6 +11,7 @@ import { SCROLL_THROTTLE_MS } from "../segmented-control/use-scroll-strip";
 import { Text } from "../text";
 import { PageCounts, spokenPage } from "./page-menu-counts";
 import {
+  pageListApartStyles,
   pageListGroupStyles,
   pageListHeaderStyles,
   pageListNameStyles,
@@ -100,6 +101,7 @@ function PageRows({ pages, activeKey, onSelect, testID }: RowsProps) {
       >
         {pages.map((page, index) => (
           <Fragment key={page.key}>
+            {page.isApart ? <View className={pageListApartStyles} /> : null}
             <GroupName>{groupOver(pages, index)}</GroupName>
             <PageRow
               page={page}

@@ -34,7 +34,9 @@ export class PhoneAppsService {
     const names = { name: EXPO_PROJECT, channel: EXPO_CHANNEL };
     const answer = await askExpo(token, PHONES_QUERY, names);
     if (answer.state !== "known") return { state: answer.state };
-    const apps = toPhoneApps(answer.data);
-    return apps ? { state: "known", apps } : { state: "no_answer" };
+    const phones = toPhoneApps(answer.data, EXPO_PROJECT);
+    return phones
+      ? { state: "known", project: EXPO_PROJECT, channel: EXPO_CHANNEL, ...phones }
+      : { state: "no_answer" };
   }
 }
