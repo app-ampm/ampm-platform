@@ -1,4 +1,5 @@
 import type { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 
 /*
  * What a merge leaves (D-198), removed after an e2e suite before its requests and hotels go: the change
@@ -28,7 +29,7 @@ export async function removeMergeRecords(
     .map((row) => row.id);
   await prisma.hotelInfoRequestChange.deleteMany({ where: requests });
   await prisma.hotelInfoRequestChannelConfirmation.deleteMany({ where: requests });
-  await prisma.auditEvent.deleteMany({ where: { entityId: { in: recordIds } } });
+  await removeAuditEvents(prisma, { where: { entityId: { in: recordIds } } });
   await prisma.hotelVerification.deleteMany({ where: onHotels });
   await prisma.hotelContact.deleteMany({ where: onHotels });
   await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });

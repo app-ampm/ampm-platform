@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Fixtures share this account-name prefix and contact-email prefix, so cleanup is self-contained. */
@@ -37,12 +38,9 @@ describe("Live chat (e2e)", () => {
       select: { id: true },
     });
     const ids = conversations.map((row) => row.id);
-    await prisma.auditEvent.deleteMany({
-      where: { entityType: "conversation", entityId: { in: ids } },
-    });
-    await prisma.notification.deleteMany({
-      where: { entityType: "conversation", entityId: { in: ids } },
-    });
+    const ofThem = { where: { entityType: "conversation", entityId: { in: ids } } };
+    await removeAuditEvents(prisma, ofThem);
+    await prisma.notification.deleteMany(ofThem);
     await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
     await prisma.hotelEnquiry.deleteMany({ where: { accountId: { in: accountIds } } });

@@ -84,7 +84,8 @@ export class PortalService {
 
   /**
    * Confirm a Razorpay hosted-checkout payment for the caller's OWN pending subscription (CP-11): verify
-   * the checkout signature, then run the same activation the webhook runs. Idempotent — a webhook that
+   * the checkout signature, then, once the money was taken, run the same activation the webhook runs. While a bank
+   * still holds it the plan stays waiting, and the webhook opens it. Idempotent — a webhook that
    * already activated this order makes the activation a no-op — and scoped to the caller's own account.
    */
   async verifyPayment(
@@ -95,6 +96,14 @@ export class PortalService {
     const sub = await this.subscriptions.findById(request.subscriptionId);
     if (!sub || sub.accountId !== accountId) throw errors.notFound(); // denial equals absence
     const providerRef = await this.verifiedOrderRef(request);
+    if (await this.adapter.isCaptured(providerRef, request.razorpayPaymentId)) {
+      await this.activate(providerRef);
+    }
+    const updated = await this.subscriptions.findById(request.subscriptionId);
+    return { subscriptionId: request.subscriptionId, status: updated?.status ?? sub.status };
+  }
+
+  private async activate(providerRef: string): Promise<void> {
     await requestContext.run(this.systemContext("portal-payment"), () =>
       this.activation.activateByProviderRef({
         providerRef,
@@ -102,8 +111,6 @@ export class PortalService {
         actorId: null,
       }),
     );
-    const updated = await this.subscriptions.findById(request.subscriptionId);
-    return { subscriptionId: request.subscriptionId, status: updated?.status ?? sub.status };
   }
 
   /**

@@ -1275,7 +1275,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Database, P1, Phase 1, automated.
 - **Steps.** Attempt UPDATE and DELETE on `audit_events` with the application role.
 - **Expected.** Denied at the database level; the retention job's deletions are themselves audited into the next partition.
-- **References.** Data-model §1 audit.
+- **References.** Data-model §1 audit. Automated in `apps/api/test/audit-append-only.e2e-spec.ts`; no job deletes audit rows yet.
 
 #### AC-21.3 Audit viewer scope
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.

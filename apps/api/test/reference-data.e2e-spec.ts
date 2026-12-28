@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const SOURCE_NAME = "E2E Refdata Wedding Fair";
@@ -60,7 +61,7 @@ describe("Reference data (e2e)", () => {
       select: { id: true },
     });
     const ids = [...sources, ...services].map((row) => row.id);
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: ids } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: ids } } });
     await prisma.leadSource.deleteMany({ where: { id: { in: sources.map((s) => s.id) } } });
     await prisma.serviceType.deleteMany({ where: { serviceKey: UNKNOWN_SERVICE } });
   }
@@ -100,7 +101,7 @@ describe("Reference data (e2e)", () => {
       where: { id: siteVisit.id },
       data: { name: siteVisit.name, isActive: siteVisit.isActive },
     });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "service_type", entityId: siteVisit.id },
     });
     await restoreChargeable();

@@ -1,4 +1,5 @@
 import type { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 
 /*
  * What the hotel form's files keep (D-197), removed after an e2e suite: the files, the documents and photos
@@ -24,7 +25,7 @@ export async function removeFormFiles(
     select: { id: true },
   });
   const recordIds = [files, documents, photos, links].flat().map((row) => row.id);
-  await prisma.auditEvent.deleteMany({ where: { entityId: { in: recordIds } } });
+  await removeAuditEvents(prisma, { where: { entityId: { in: recordIds } } });
   await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });
   await prisma.document.deleteMany({ where: owned });
   await prisma.mediaAsset.deleteMany({ where: owned });

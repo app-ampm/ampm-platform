@@ -20,6 +20,7 @@ export interface PlanActionProps {
 function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
   const isActivating = purchase.phase === "activating";
   if (purchase.byTransfer) return <TransferWaiting purchase={purchase} />;
+  if (purchase.withBank) return <MoneyOnItsWay />;
   return (
     <Stack gap={3}>
       <Callout
@@ -36,6 +37,19 @@ function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
         {purchase.demo ? "Complete payment (demo)" : "Resume payment"}
       </Button>
     </Stack>
+  );
+}
+
+/** Paid, with the money still at the bank: nothing to do, and nothing to pay twice. */
+function MoneyOnItsWay() {
+  return (
+    <Callout
+      kind="awaiting-confirmation"
+      title="Your bank hasn’t sent the money yet"
+      testID="plan-with-bank"
+    >
+      Don’t pay again. Your plan opens by itself as soon as it arrives.
+    </Callout>
   );
 }
 

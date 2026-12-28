@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { importCalls } from "./hotel-import-calls.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -47,7 +48,7 @@ describe("Rates import (e2e)", () => {
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const checks = await prisma.hotelVerification.findMany({ where: { hotelId: { in: ids } } });
     const children = [...cards, ...items, ...rooms, ...venues, ...checks].map(({ id }) => id);
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: [...ids, ...children] } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: [...ids, ...children] } } });
     await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });
     await prisma.hotelRateCard.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });

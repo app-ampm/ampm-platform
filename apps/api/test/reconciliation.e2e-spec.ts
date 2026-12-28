@@ -12,6 +12,7 @@ import {
   type GatewaySettlementRow,
   type SettlementDay,
 } from "../src/modules/crm/subscriptions/settlement-report.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const TAG = "E2E Recon";
@@ -100,7 +101,7 @@ describe("Payment reconciliation (e2e)", () => {
     const ids = accounts.map((row) => row.id);
     await prisma.payment.deleteMany({ where: { accountId: { in: ids } } });
     await prisma.clientAccount.deleteMany({ where: { id: { in: ids } } });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: {
         entityType: { in: ["reconciliation_item", "reconciliation_run"] },
         occurredAt: { gte: startedAt },

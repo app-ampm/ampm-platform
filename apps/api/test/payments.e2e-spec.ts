@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Fixtures share this account-name prefix and this provider-ref prefix, so cleanup is self-contained. */
@@ -29,7 +30,7 @@ describe("Finance payment ledger (e2e)", () => {
     });
     const ids = accounts.map((a) => a.id);
     await prisma.payment.deleteMany({ where: { accountId: { in: ids } } });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "payment_ledger", entityId: { in: ids } },
     });
     await prisma.clientAccount.deleteMany({ where: { id: { in: ids } } });
@@ -182,7 +183,7 @@ describe("Finance payment ledger (e2e)", () => {
   });
 
   it("audits each ledger read as a restricted_read with the filter and row count (§9)", async () => {
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "payment_ledger", entityId: accountId },
     });
     await http()

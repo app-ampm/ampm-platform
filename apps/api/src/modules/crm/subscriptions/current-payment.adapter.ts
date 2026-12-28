@@ -66,6 +66,10 @@ export class CurrentPaymentAdapter implements PaymentAdapter {
     return this.now().verifyCheckoutSignature(orderId, paymentId, signature);
   }
 
+  isCaptured(orderId: string, paymentId: string) {
+    return this.now().isCaptured(orderId, paymentId);
+  }
+
   parseEvent(rawBody: Buffer) {
     return this.now().parseEvent(rawBody);
   }

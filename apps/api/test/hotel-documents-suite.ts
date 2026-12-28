@@ -7,6 +7,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /*
@@ -153,7 +154,7 @@ async function removeLibraryFixtures(prisma: PrismaService, prefix: string): Pro
     where: { documentId: { in: ids } },
     select: { id: true },
   });
-  await prisma.auditEvent.deleteMany({
+  await removeAuditEvents(prisma, {
     where: {
       OR: [
         { entityType: "document", entityId: { in: ids } },

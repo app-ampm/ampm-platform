@@ -42,7 +42,9 @@ export class ClamAvScanner implements AvScanner {
     if (reply === "stream: OK") return "clean";
     const found = /^stream: (.+) FOUND$/.exec(reply);
     if (found) {
-      this.logger.warn("storage.av_scan.threat_found", { signature: found[1] ?? "" });
+      // Whose request it was, the logger adds; the name of the file is the sender's own words, and stays out.
+      const what = { signature: found[1] ?? "", bytes: bytes.length };
+      this.logger.warn("storage.av_scan.threat_found", what);
       return "rejected";
     }
     this.logger.warn("storage.av_scan.no_verdict", { reply: reply.slice(0, 120) });

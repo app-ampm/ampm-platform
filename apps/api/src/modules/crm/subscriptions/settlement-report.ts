@@ -83,6 +83,8 @@ export function parseRazorpayRecon(json: unknown): GatewaySettlementRow[] {
   }));
 }
 
+/** How long Razorpay may take over one page of it; a job waits for this one. */
+const PAGE_TIMEOUT_MS = 30_000;
 const PAGE_SIZE = 100;
 const MAX_PAGES = 100;
 
@@ -107,7 +109,7 @@ export async function fetchRazorpayRecon(
     });
     const response = await fetchImpl(
       `https://api.razorpay.com/v1/settlements/recon/combined?${query.toString()}`,
-      { headers: { authorization } },
+      { headers: { authorization }, signal: AbortSignal.timeout(PAGE_TIMEOUT_MS) },
     );
     if (!response.ok) throw new Error(`status ${response.status}`);
     const page = parseRazorpayRecon(await response.json());

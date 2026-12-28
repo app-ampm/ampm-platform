@@ -8,6 +8,7 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import type { Prisma } from "../src/generated/prisma/client.js";
 import { createPartitionSql } from "../src/modules/admin/partitions/partition-months.js";
 import { AuditService } from "../src/policy/audit.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /**
@@ -28,7 +29,7 @@ describe("audit_events.actor_ref (e2e, D-189 §6)", () => {
   });
 
   afterAll(async () => {
-    await prisma.auditEvent.deleteMany({ where: { id: { in: auditIds } } });
+    await removeAuditEvents(prisma, { where: { id: { in: auditIds } } });
     await app.close();
   });
 

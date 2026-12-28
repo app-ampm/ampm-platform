@@ -103,6 +103,7 @@ describe("ClamAvScanner (AC-20.3)", () => {
     expect(await scanner(clamd.port).scan(EICAR)).toBe("rejected");
     expect(logger.warn).toHaveBeenCalledWith("storage.av_scan.threat_found", {
       signature: "Eicar-Test-Signature",
+      bytes: 68,
     });
   });
 

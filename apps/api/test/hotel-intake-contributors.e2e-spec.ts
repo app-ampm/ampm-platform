@@ -12,6 +12,7 @@ import {
   type FormSuite,
 } from "./hotel-form-suite.js";
 import type { Role } from "./hotel-info-requests-suite.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 
 const NAME = "Meera Synthetic Pillai";
 
@@ -42,7 +43,7 @@ describe("Hotel intake: the contributor tool (e2e)", () => {
   });
 
   afterAll(async () => {
-    await suite.prisma.auditEvent.deleteMany({ where: { entityId: personId } });
+    await removeAuditEvents(suite.prisma, { where: { entityId: personId } });
     await stopFormSuite(suite);
   });
 

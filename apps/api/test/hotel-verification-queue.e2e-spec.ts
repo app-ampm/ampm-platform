@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const PREFIX = "e2e-vqueue-";
@@ -46,7 +47,7 @@ describe("Hotel verification queue (e2e)", () => {
         where: { hotelId: { in: ids } },
         select: { id: true },
       });
-      await prisma.auditEvent.deleteMany({
+      await removeAuditEvents(prisma, {
         where: { entityType: "hotel_verification", entityId: { in: rows.map((r) => r.id) } },
       });
       await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });

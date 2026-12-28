@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Fixture plans share this key prefix, so cleanup is self-contained. */
@@ -37,7 +38,7 @@ describe("Plan administration (e2e)", () => {
       select: { id: true },
     });
     const ids = plans.map((plan) => plan.id);
-    await prisma.auditEvent.deleteMany({ where: { entityType: "plan", entityId: { in: ids } } });
+    await removeAuditEvents(prisma, { where: { entityType: "plan", entityId: { in: ids } } });
     await prisma.planModule.deleteMany({ where: { planId: { in: ids } } });
     await prisma.plan.deleteMany({ where: { id: { in: ids } } });
   }

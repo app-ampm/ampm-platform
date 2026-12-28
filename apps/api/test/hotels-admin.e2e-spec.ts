@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import { importCalls } from "./hotel-import-calls.js";
 import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Imported fixtures all carry this slug prefix so the suite cleans up after itself. */
@@ -44,7 +45,7 @@ describe("Hotel import (e2e)", () => {
         where: { ownerType: "hotel", ownerId: { in: ids } },
         select: { id: true },
       });
-      await prisma.auditEvent.deleteMany({
+      await removeAuditEvents(prisma, {
         where: {
           OR: [
             { entityType: "hotel", entityId: { in: ids } },
@@ -59,7 +60,7 @@ describe("Hotel import (e2e)", () => {
       where: { slug: { startsWith: PREFIX } },
       select: { id: true },
     });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "destination", entityId: { in: destinations.map(({ id }) => id) } },
     });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });
