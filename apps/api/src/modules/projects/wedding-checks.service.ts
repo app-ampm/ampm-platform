@@ -11,6 +11,8 @@ export const LEAD_KEY = "projects.wedding_projects.update";
 /** The parts of a request that name something else, or a day; a part left out is not checked. */
 export interface WeddingParts {
   readonly accountId?: string | undefined;
+  /** Whose clients the account must be among; anyone's when left out. */
+  readonly clientsOf?: string | undefined;
   readonly projectLeadUserId?: string | undefined;
   readonly destinationId?: string | null | undefined;
   readonly primaryHotelId?: string | null | undefined;
@@ -33,7 +35,7 @@ export class WeddingChecks {
   /** Refuses the request (400) naming every part that does not hold. */
   async assert(parts: WeddingParts): Promise<void> {
     const found = await Promise.all([
-      this.account(parts.accountId),
+      this.account(parts.accountId, parts.clientsOf),
       this.lead(parts.projectLeadUserId),
       this.destination(parts.destinationId),
       this.hotel(parts.primaryHotelId),
@@ -43,9 +45,12 @@ export class WeddingChecks {
     if (faults.length > 0) throw errors.validation(faults);
   }
 
-  private async account(accountId: string | undefined): Promise<ErrorDetail | null> {
+  private async account(
+    accountId: string | undefined,
+    clientsOf: string | undefined,
+  ): Promise<ErrorDetail | null> {
     if (accountId === undefined) return null;
-    const status = await this.accounts.statusOf(accountId);
+    const status = await this.accounts.statusOf(accountId, clientsOf);
     if (status === "prospect" || status === "active") return null;
     const path = "accountId";
     if (status === "suspended") return { path, message: "This client's account is paused" };

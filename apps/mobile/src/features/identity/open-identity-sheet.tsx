@@ -36,13 +36,13 @@ interface OpeningProps extends Pick<OpenIdentitySheetProps, "household" | "onClo
   readonly onOpened: (opened: OpenedIdentityDocument) => void;
 }
 
-/** Sends the opening: a Super Admin's with why, everybody else's as it is. */
+/** Sends the opening: with why from a Super Admin and whoever else is asked, everybody else's as it is. */
 function useOpening({ household, paper, onClose, onOpened }: OpeningProps) {
   const open = useOpenIdentity(household.projectId, household.id);
   const toast = useToast();
   const [reason, setReason] = useState("");
   const [isMissing, setMissing] = useState(false);
-  const isAsked = paper.way === "break_glass";
+  const isAsked = paper.asksWhy || paper.way === "break_glass";
   const refused = (error: Error): void => {
     const isGone = isAppError(error) && error.code === "not_found";
     const words = isAppError(error) ? error.message : "That didn’t reach us. Try again.";
@@ -66,7 +66,7 @@ function BeforeOpening(props: OpeningProps) {
     <Stack gap={4}>
       <Text>
         {it.isAsked
-          ? "We write down that you opened it and why, and tell the other Super Admins."
+          ? "We write down that you opened it and why, and tell the Super Admins."
           : "We write down that you opened it, and tell every Super Admin."}{" "}
         Open it only when you need to see it.
       </Text>
@@ -100,8 +100,8 @@ function Opening(props: Omit<OpeningProps, "onOpened"> & Pick<PaperToOpen, "name
 }
 
 /**
- * Opens one identity document (P-5, D-392): it says first that every opening is written down, asks a Super Admin why, and
- * then shows it until the sheet is closed.
+ * Opens one identity document (P-5, D-392): it says first that every opening is written down, asks why of a Super Admin
+ * and of whoever arranged the check-in themselves, and then shows it until the sheet is closed.
  *
  *   <OpenIdentitySheet household={household} shown={useLast(opened)} isOpen={opened !== null} onClose={close} />
  */

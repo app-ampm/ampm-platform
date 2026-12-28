@@ -9,19 +9,25 @@
  */
 const FORMULA_START = /^[=+\-@\t\r]/;
 
+/**
+ * The same further into a cell, after a character some spreadsheets take for the end of one: where the list
+ * separator is a semicolon, "Table 4;=A1" opens as two cells, and quoting alone does not hold them together.
+ */
+const FORMULA_WITHIN = /([;\t\r\n][\s"']*)(?=[=+\-@])/g;
+
 /** A number below zero starts like one and is none: a spreadsheet can add it up only while it stays a number. */
 const BELOW_ZERO = /^-\d+(\.\d+)?$/;
 
 /**
- * One field: kept as text when it would start a formula, quoted when it holds a comma, quote or newline.
+ * One field: kept as text where it would start a formula, quoted when it holds a separator, quote or newline.
  *
  * @example
  * csvCell("=SUM(A1)"); // "'=SUM(A1)"
  */
 export function csvCell(value: string): string {
   const isFormula = FORMULA_START.test(value) && !BELOW_ZERO.test(value);
-  const text = isFormula ? `'${value}` : value;
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const text = (isFormula ? `'${value}` : value).replace(FORMULA_WITHIN, "$1'");
+  return /[",;\t\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 /**

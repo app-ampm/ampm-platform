@@ -1,6 +1,7 @@
 import { updateRefusal, type UpdatesBoard, type VersionInfo } from "@ampm/core";
 import { Button, ConfirmSheet, Row, Stack, Text } from "@ampm/ui";
 
+import { CodeAgainField } from "./code-field";
 import { wasTakenOff } from "./knowledge";
 import { REFUSAL_WORDS } from "./updates.words";
 import { useStartJob } from "./use-start-job";
@@ -36,7 +37,7 @@ const takenOffWords = ({ report }: UpdatesBoard): string =>
 
 /** Puts the newest version live, once somebody has said yes to what that means. */
 export function ReleaseButton({ board, latest }: ReleaseButtonProps) {
-  const job = useStartJob();
+  const job = useStartJob(board.asksForCode);
   return (
     <Stack gap={3}>
       <Reason board={board} />
@@ -59,7 +60,9 @@ export function ReleaseButton({ board, latest }: ReleaseButtonProps) {
         loading={job.isStarting}
         onConfirm={() => job.start({ kind: "release", commit: latest.commit })}
         testID="developer-release-sheet"
-      />
+      >
+        <CodeAgainField again={job.again} />
+      </ConfirmSheet>
     </Stack>
   );
 }

@@ -17,6 +17,7 @@ import { startApi, type TestApi } from "./start-api.js";
 const SA = "local:admin";
 const OTHERS = ["pm", "sm", "ht", "cd", "vc", "rg", "hl", "fa", "client", "prospect"];
 const TOKEN = "change-me-access-token-9f3c";
+const HOOK = "change-me-a-long-synthetic-hook";
 const WHATSAPP = { accessToken: TOKEN, phoneNumberId: "106540352242922" };
 
 /** Stands in for the providers: says no when told to, and remembers what it was given. */
@@ -172,7 +173,7 @@ describe("The Developer page (e2e)", () => {
   });
 
   it("refuses a test key once real payments are on, and codes back on the screen", async () => {
-    const live = { keyId: "rzp_live_synthetic", keySecret: "change-me", webhookSecret: "w" };
+    const live = { keyId: "rzp_live_synthetic", keySecret: "change-me", webhookSecret: HOOK };
     expect((await save({ set: "payments", values: live })).status).toBe(200);
     const test = await save({ set: "payments", values: { ...live, keyId: "rzp_test_synthetic" } });
     expect(test.status).toBe(400);
@@ -203,10 +204,12 @@ describe("The Developer page (e2e)", () => {
     expect(other.body.error.details).toEqual([
       { path: "values.webhookSecret", message: "This is needed as well" },
     ]);
-    expect((await save({ set: "payments", values: { webhookSecret: "w2" } })).status).toBe(200);
+    expect((await save({ set: "payments", values: { webhookSecret: `${HOOK}2` } })).status).toBe(
+      200,
+    );
     expect(app.get<Env>(ENV)).toMatchObject({
       RAZORPAY_KEY_ID: "rzp_live_synthetic",
-      RAZORPAY_WEBHOOK_SECRET: "w2",
+      RAZORPAY_WEBHOOK_SECRET: `${HOOK}2`,
     });
   });
 

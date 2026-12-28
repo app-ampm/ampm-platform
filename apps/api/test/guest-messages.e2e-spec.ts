@@ -194,6 +194,29 @@ describe("Sending an invitation to the guests (e2e)", () => {
       expect(res.body.error.message).toContain("has this already");
     });
 
+    it("goes to one household three times in a day at most, told to or not", async () => {
+      const { projectId } = await wedding("Again and again");
+      const invitationId = await guests.invitation(projectId);
+      const body = { invitationId, ...ALL, side: "bride" as const };
+      await guests.send(projectId, body);
+      for (let time = 2; time <= 3; time += 1) {
+        await guests.send(projectId, { ...body, again: true });
+      }
+      const sent = guests.emails.length;
+      const res = await guests.batches(projectId, "post", "", { ...body, again: true });
+      expect(res.status).toBe(409);
+      expect(res.body.error.message).toContain("3 times in a day");
+      expect(guests.emails).toHaveLength(sent);
+
+      // The day after, they may get it again.
+      const createdAt = new Date(Date.now() - 25 * 60 * 60_000);
+      await guests.suite.prisma.invitationRecipient.updateMany({
+        where: { projectId },
+        data: { createdAt },
+      });
+      await guests.send(projectId, { ...body, again: true });
+    });
+
     it("needs the RSVP team's number for a link, and somebody to write to", async () => {
       const projectId = await guests.guestWedding("Nobody to ring");
       const invitationId = await guests.invitation(projectId);

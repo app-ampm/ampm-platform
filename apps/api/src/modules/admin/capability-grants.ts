@@ -35,11 +35,18 @@ export function assignableCapabilityViews(): CapabilityView[] {
   return assignableCapabilities().map(toCapabilityView);
 }
 
-/** Views for stored capability keys, dropping any no longer in the catalog (fail-safe for drift). */
+/**
+ * Views for the keys a custom role or a set has stored: those it is really given. One no longer in the catalog, or
+ * locked since it was stored, is left out here as it is when the role's grants are resolved, so the editor neither
+ * shows it as held nor sends it back.
+ */
 export function capabilityViewsForKeys(keys: readonly string[]): CapabilityView[] {
   return keys
     .map((key) => capabilityById(key))
-    .filter((capability): capability is GrantableCapability => capability !== undefined)
+    .filter(
+      (capability): capability is GrantableCapability =>
+        capability !== undefined && capability.isStaffOnly && !capability.isEscalationLocked,
+    )
     .map(toCapabilityView);
 }
 

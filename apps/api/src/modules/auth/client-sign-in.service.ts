@@ -55,6 +55,7 @@ export class ClientSignInService {
 
   /** Exchanges the mobile or email and its live code for a client session. */
   async signIn(request: ClientSignInRequest, now: Date = new Date()): Promise<SignInGrant> {
+    await this.codes.allowTry(typedAddress(request));
     const login = await this.logins.find(request);
     if (!login) throw errors.unauthenticated(SIGN_IN_ERRORS.invalidClientCode);
     const { user } = login;

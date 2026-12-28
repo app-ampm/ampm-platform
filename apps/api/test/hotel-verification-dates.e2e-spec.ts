@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { HotelRatesRepository } from "../src/modules/hotels/hotel-rates.repository.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const PREFIX = "e2e-verify-";
@@ -33,7 +34,7 @@ describe("Hotel verification dates (e2e)", () => {
       where: { slug: { startsWith: PREFIX } },
     });
     const entityIds = [...ids, ...[...verifications, ...destinations].map((row) => row.id)];
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: entityIds } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
     await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

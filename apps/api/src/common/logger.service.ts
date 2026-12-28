@@ -4,6 +4,13 @@ import { createLogger, type LogFields, type Logger } from "@ampm/core";
 import { ENV, type Env } from "../env.js";
 import { ErrorTracker } from "./error-tracking/error-tracker.js";
 import { requestContext } from "./request-context.js";
+import { safeWords } from "./safe-words.js";
+
+/** The fields as they are written down: an error's own words, which may quote a query, in their safe form. */
+function written(fields?: LogFields): LogFields | undefined {
+  if (typeof fields?.error !== "string") return fields;
+  return { ...fields, error: safeWords(fields.error) };
+}
 
 /**
  * The API's logger: core's structured JSON logger, every entry stamped with the request id and the
@@ -35,13 +42,13 @@ export class AppLogger implements LoggerService {
   }
 
   debug(event: string, fields?: LogFields): void {
-    this.current.debug(event, fields);
+    this.current.debug(event, written(fields));
   }
   info(event: string, fields?: LogFields): void {
-    this.current.info(event, fields);
+    this.current.info(event, written(fields));
   }
   warn(event: string, fields?: LogFields): void {
-    this.current.warn(event, fields);
+    this.current.warn(event, written(fields));
   }
   /**
    * Logs an error and tells the tracker. Pass what was thrown as `cause`, so the tracker has its stack.
@@ -51,7 +58,7 @@ export class AppLogger implements LoggerService {
    */
   error(event: string, fields?: LogFields | string, cause?: unknown): void {
     const logged = typeof fields === "string" ? { stack: fields } : fields;
-    this.current.error(event, logged);
+    this.current.error(event, written(logged));
     this.track(event, logged, cause);
   }
 

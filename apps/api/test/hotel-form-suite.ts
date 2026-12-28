@@ -13,6 +13,7 @@ import {
 } from "../src/modules/admin/notification/notification.adapter.js";
 import { removeMergeRecords } from "./hotel-form-merge-cleanup.js";
 import { removeFormFiles } from "./hotel-form-files-cleanup.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import type { CustomiseApi } from "./start-api.js";
 import {
   requestCalls,
@@ -250,7 +251,7 @@ export async function stopFormSuite(suite: FormSuite): Promise<void> {
     ...challenges.map((row) => row.id),
     ...corrections.map((row) => row.id),
   ];
-  await prisma.auditEvent.deleteMany({ where: { entityId: { in: formIds } } });
+  await removeAuditEvents(prisma, { where: { entityId: { in: formIds } } });
   await prisma.notification.deleteMany({ where: { templateKey: "system.hotel_form_sms_cap" } });
   // The form's staff notices (D-190 §4) go to staff users, about the request.
   await prisma.notification.deleteMany({

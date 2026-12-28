@@ -94,6 +94,7 @@ describe("Opening an identity document (e2e)", () => {
     const ravis = await at.kept(ravi);
     await at.sleeps(asha, addDays(TODAY, 30));
     const { subject } = identity.rooming.hospitality;
+    await at.weds(TODAY);
     const seen = async () =>
       (await at.listed(subject)).body.data.items.map(({ id }: { id: string }) => id);
     expect(await seen()).toEqual([]);
@@ -111,9 +112,40 @@ describe("Opening an identity document (e2e)", () => {
     }
     expect((await at.open(subject, ravis)).status).toBe(404);
     expect(await identity.reads(ravis)).toEqual([]);
+    const room = { changedBy: expect.any(String), changedAt: expect.any(String) };
     expect((await identity.reads(ashas)).map(({ afterJson }) => afterJson)).toEqual(
-      Array.from({ length: 3 }, () => ({ guestId: asha, way: "check_in", reason: null })),
+      Array.from({ length: 3 }, () => ({ guestId: asha, way: "check_in", reason: null, room })),
     );
+  });
+
+  it("is not Hospitality's away from the wedding's own days, whatever a room says", async () => {
+    const id = await at.kept();
+    const { subject } = identity.rooming.hospitality;
+    await at.sleeps(at.guestId, TODAY);
+    await at.weds(addDays(TODAY, 8));
+    expect((await at.listed(subject)).body.data.items).toEqual([]);
+    expect((await at.open(subject, id)).status).toBe(404);
+    await at.weds(addDays(TODAY, 7));
+    expect((await at.open(subject, id)).status).toBe(200);
+  });
+
+  it("asks Hospitality why, where they changed the guest's room themselves that day", async () => {
+    const id = await at.kept();
+    const { subject, userId } = identity.rooming.hospitality;
+    await at.weds(TODAY);
+    await at.sleeps(at.guestId, TODAY);
+    const asked = async () => (await at.listed(subject)).body.data.items[0].asksWhy;
+    expect(await asked()).toBe(false);
+    const occupants = { some: { guestId: at.guestId } };
+    await prisma().roomAllocation.updateMany({ where: { occupants }, data: { updatedBy: userId } });
+    expect(await asked()).toBe(true);
+    expect((await at.open(subject, id)).status).toBe(400);
+    expect(await identity.reads(id)).toEqual([]);
+    expect((await at.open(subject, id, "The desk asked for it")).status).toBe(200);
+    expect((await identity.reads(id))[0]?.afterJson).toMatchObject({
+      reason: "The desk asked for it",
+      room: { changedBy: userId },
+    });
   });
 
   it("is nobody else's, and says nothing of whether there is one", async () => {

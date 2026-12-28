@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { importCalls } from "./hotel-import-calls.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Fixture hotels and the destination carry this slug prefix, so the suite cleans up after itself. */
@@ -106,7 +107,7 @@ describe("Staff hotel audiences (e2e)", () => {
     const ids = hotels.map((hotel) => hotel.id);
     const contacts = await prisma.hotelContact.findMany({ where: { hotelId: { in: ids } } });
     const entityIds = [...ids, ...contacts.map((contact) => contact.id)];
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: entityIds } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
     await prisma.hotelContact.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

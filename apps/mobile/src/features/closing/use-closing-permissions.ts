@@ -45,6 +45,8 @@ export interface FamilySidePermissions {
   /** The link to the family's photos: put in only while the wedding is being closed. */
   readonly canReadPhotos: boolean;
   readonly canSetPhotos: boolean;
+  /** Take away a link that doesn't belong there: once it is closed, that is all that can be done with it. */
+  readonly canDropPhotos: boolean;
   readonly canReadFeedback: boolean;
 }
 
@@ -105,6 +107,7 @@ function familyOf(principal: Holder, { id: projectId, status }: Wedding): Family
   return {
     canReadPhotos: onPhotos("read"),
     canSetPhotos: status === "closure" && onPhotos("update"),
+    canDropPhotos: status === "closed" && onPhotos("update"),
     canReadFeedback: isReader && can(principal, "closure.client_feedback.read", { projectId }),
   };
 }

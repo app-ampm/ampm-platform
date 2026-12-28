@@ -4,7 +4,9 @@ import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
 import { errors, SIGN_IN_ERRORS, type ClientCodeSent } from "@ampm/core";
 
 import { AppLogger } from "../../common/logger.service.js";
+import { clientKey } from "../../common/rate-limit/client-key.js";
 import { RateLimitStore } from "../../common/rate-limit/rate-limit.store.js";
+import { requestContext } from "../../common/request-context.js";
 import { ENV, type Env } from "../../env.js";
 import { AuthTokenService } from "../../identity/auth-token.service.js";
 import {
@@ -20,11 +22,21 @@ import {
   OneTimeCodeMessages,
 } from "../admin/notification/one-time-code-messages.js";
 
-/** Codes per number or email: an hour's and a day's worth, and the pause before the next one (D-147). */
+/** Codes for a number or email from one network: an hour's and a day's worth, and the pause before the next one (D-147). */
 const HOUR_MS = 60 * 60 * 1000;
 const CODES_PER_HOUR = 5;
 const CODES_PER_DAY = 10;
 const RESEND_PAUSE_MS = 30_000;
+
+/** Codes for one from every network together: what it may cost, well past what one person asks for. */
+const TOTAL_CODES_PER_HOUR = 20;
+const TOTAL_CODES_PER_DAY = 40;
+
+/** Codes typed for a number or email from one network, right or wrong, whichever code they were for. */
+const TRIES = 15;
+const TRIES_WINDOW_MS = 6 * HOUR_MS;
+/** Tries for one in a day, over every network, that are worth a look. */
+const TOTAL_TRIES_NOTED = 60;
 
 /** The account a code is for: who, and everywhere the code goes. */
 export interface CodeRecipient extends CodeAddresses {
@@ -39,9 +51,10 @@ const subjectOf = ({ id, proves }: Pick<CodeRecipient, "id" | "proves">): string
 
 /**
  * The clients' one-time sign-in codes (D-147), shared by sign-in and activation.
- * - `allow` applies the limits of the typed number or email before any lookup, so the answer is the same for one with
- *   no client, and nobody can use the limits to learn which have accounts. `allowAccount` holds an account to the same
- *   count whichever of its two addresses is typed (D-442).
+ * - `allow` and `allowTry` apply the limits of the typed number or email before any lookup, so the answer is the same
+ *   for one with no client, and nobody can use the limits to learn which have accounts. `allowAccount` holds an account
+ *   to the same count whichever of its two addresses is typed (D-442). Every limit is counted for each network first, so
+ *   that one caller cannot use up another's.
  * - `send` issues a code (its HMAC at rest, the previous one retired) and sends it to the mobile and the email on file.
  *   Where nothing can carry it yet (`CLIENT_OTP_SCREEN_ECHO`) it goes back for the screen to show.
  * - `verify` checks a typed code against the live one, burning it after five wrong tries.
@@ -69,17 +82,39 @@ export class ClientCodes implements OnModuleInit {
     }
   }
 
-  /** Refuses a code when this number or email had one too recently or too often (429), known or not. */
+  /**
+   * Refuses a code when this number or email had one too recently or too often (429), known or not. The caller's own
+   * network is counted first and a request it refuses goes no further, so refused requests use up nothing of the total.
+   */
   async allow(address: string): Promise<void> {
-    const key = createHash("sha256").update(address).digest("hex");
-    const pause = await this.hits(`auth:client_code:pause:${key}`, RESEND_PAUSE_MS);
-    if (pause > 1) throw errors.rateLimited(SIGN_IN_ERRORS.clientCodeTooSoon);
-    if (!(await this.isWithin(key))) throw errors.rateLimited(SIGN_IN_ERRORS.clientCodeLimit);
+    const { here, total } = countedAs(hashOf(address));
+    await this.pause(here);
+    await this.within(here, CODES_PER_HOUR, CODES_PER_DAY);
+    await this.pause(total);
+    await this.within(total, TOTAL_CODES_PER_HOUR, TOTAL_CODES_PER_DAY);
+  }
+
+  /**
+   * Counts a code typed for this number or email, before anybody looks whose it is: each code takes five tries of its
+   * own, and this bounds the tries over one code after another. The right code counts too, since it is not known yet.
+   */
+  async allowTry(address: string): Promise<void> {
+    const { here, total } = countedAs(hashOf(address));
+    if ((await this.hits(`try:${here}`, TRIES_WINDOW_MS)) > TRIES) {
+      throw errors.rateLimited(SIGN_IN_ERRORS.clientCodeTries);
+    }
+    // Noted and not refused: a stranger's tries never keep the address's owner out.
+    if ((await this.hits(`try:${total}`, 24 * HOUR_MS)) === TOTAL_TRIES_NOTED) {
+      this.logger.warn("auth.client_code_many_tries", { tries: TOTAL_TRIES_NOTED });
+    }
   }
 
   /** Whether this account may have one more code; a no is not told to whoever asked, who would learn it exists. */
   async allowAccount(userId: string): Promise<boolean> {
-    const isAllowed = await this.isWithin(`account:${userId}`);
+    const { here, total } = countedAs(`account:${userId}`);
+    const isAllowed =
+      (await this.isWithin(here, CODES_PER_HOUR, CODES_PER_DAY)) &&
+      (await this.isWithin(total, TOTAL_CODES_PER_HOUR, TOTAL_CODES_PER_DAY));
     if (!isAllowed) this.logger.warn("auth.client_code_account_limit", { userId });
     return isAllowed;
   }
@@ -133,6 +168,18 @@ export class ClientCodes implements OnModuleInit {
     if (!(await this.tokens.markUsedIfLive(live.id))) throw refused;
   }
 
+  private async pause(key: string): Promise<void> {
+    if ((await this.hits(`pause:${key}`, RESEND_PAUSE_MS)) > 1) {
+      throw errors.rateLimited(SIGN_IN_ERRORS.clientCodeTooSoon);
+    }
+  }
+
+  private async within(key: string, perHour: number, perDay: number): Promise<void> {
+    if (!(await this.isWithin(key, perHour, perDay))) {
+      throw errors.rateLimited(SIGN_IN_ERRORS.clientCodeLimit);
+    }
+  }
+
   /**
    * On the production server only a code that nothing could carry, for an account with no email at all (D-442): never one
    * whose email AMPM stopped writing to, and never one that is to prove an address.
@@ -142,10 +189,10 @@ export class ClientCodes implements OnModuleInit {
     return this.env.NODE_ENV !== "production" || !(wasSent || email || proves);
   }
 
-  private async isWithin(key: string): Promise<boolean> {
-    const hour = await this.hits(`auth:client_code:hour:${key}`, HOUR_MS);
-    const day = await this.hits(`auth:client_code:day:${key}`, 24 * HOUR_MS);
-    return hour <= CODES_PER_HOUR && day <= CODES_PER_DAY;
+  /** The hour first: one it refuses uses up nothing of the day. */
+  private async isWithin(key: string, perHour: number, perDay: number): Promise<boolean> {
+    if ((await this.hits(`hour:${key}`, HOUR_MS)) > perHour) return false;
+    return (await this.hits(`day:${key}`, 24 * HOUR_MS)) <= perDay;
   }
 
   /**
@@ -154,10 +201,18 @@ export class ClientCodes implements OnModuleInit {
    */
   private async hits(key: string, windowMs: number): Promise<number> {
     try {
-      return (await this.throttle.hit(key, windowMs)).count;
+      return (await this.throttle.hit(`auth:client_code:${key}`, windowMs)).count;
     } catch {
       this.logger.warn("auth.client_code_throttle_unavailable", {});
       throw errors.unavailable(SIGN_IN_ERRORS.clientCodesUnavailable);
     }
   }
+}
+
+/** A number or email as the counts keep it: never the address itself. */
+const hashOf = (address: string): string => createHash("sha256").update(address).digest("hex");
+
+/** What an address or an account is counted under: from the caller's network, and from every network together. */
+function countedAs(subject: string): { readonly here: string; readonly total: string } {
+  return { here: `${subject}:${clientKey(requestContext.get()?.ip)}`, total: subject };
 }

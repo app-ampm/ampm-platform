@@ -122,7 +122,7 @@ export class StaffUsersService {
       throw errors.conflict("They have already set up their account, or it is turned off");
     }
     const inviteToken = await this.prisma.$transaction(async (tx) => {
-      const token = await this.authTokens.issueInvite(id, tx);
+      const token = await this.authTokens.issueStaffInvite(id, tx);
       await this.audit.record(
         { action: "update", entityType: "user", entityId: id, after: { reinvited: true } },
         tx,
@@ -147,7 +147,7 @@ export class StaffUsersService {
         // Mint the invite in the same transaction so it commits with the user (feature 5.2). The raw
         // token is held server-only on the notification row's `data` until delivery, then cleared, and
         // never appears in a view (D-044); otherwise it is stored only as its hash.
-        const inviteToken = await this.authTokens.issueInvite(created.id, tx);
+        const inviteToken = await this.authTokens.issueStaffInvite(created.id, tx);
         await this.audit.record(
           {
             action: "create",
@@ -197,7 +197,7 @@ export class StaffUsersService {
         );
         if (!changesEmail) return null;
         await this.authTokens.retireSignInTokens(id, tx);
-        return before.status === "invited" ? this.authTokens.issueInvite(id, tx) : null;
+        return before.status === "invited" ? this.authTokens.issueStaffInvite(id, tx) : null;
       }),
     );
     if (changesEmail) await this.afterEmailChange(await this.require(id), inviteToken);
@@ -281,7 +281,7 @@ export class StaffUsersService {
         },
         tx,
       );
-      return this.authTokens.issueInvite(before.id, tx);
+      return this.authTokens.issueStaffInvite(before.id, tx);
     });
     await this.invites.send(before, inviteToken, "staff.reinvite.notify_failed");
     return this.get(before.id);

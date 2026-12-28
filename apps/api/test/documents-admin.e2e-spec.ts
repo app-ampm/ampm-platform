@@ -5,6 +5,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const TITLE = "E2E Docadmin";
@@ -47,7 +48,7 @@ describe("Documents admin (e2e)", () => {
     const owners = { ownerId: { in: [hotelId, agreementId] } };
     const documents = await prisma.document.findMany({ where: owners, select: { id: true } });
     const documentIds = documents.map((row) => row.id);
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: Object.values(links) } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: Object.values(links) } } });
     await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });
     await prisma.document.deleteMany({ where: owners });
   }

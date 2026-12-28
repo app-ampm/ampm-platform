@@ -1,6 +1,11 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 const PREFIX = "sha256=";
+const SIGNATURE = /^sha256=[0-9a-f]{64}$/i;
+
+/** Whether a header can be a signature of Meta's at all, for a route that asks before it reads a big body. */
+export const isMetaSignature = (header: string | undefined): header is string =>
+  header !== undefined && SIGNATURE.test(header);
 
 /**
  * Verifies a webhook of Meta's over its raw bytes (D-439): `X-Hub-Signature-256` is `sha256=` and the HMAC-SHA256 of the
@@ -15,11 +20,9 @@ export function verifyMetaSignature(
   header: string | undefined,
   rawBody: Buffer,
 ): boolean {
-  if (!header?.startsWith(PREFIX)) return false;
-  const hex = header.slice(PREFIX.length);
-  if (!/^[0-9a-f]{64}$/i.test(hex)) return false;
+  if (!isMetaSignature(header)) return false;
   const expected = createHmac("sha256", appSecret).update(rawBody).digest();
-  return timingSafeEqual(Buffer.from(hex, "hex"), expected);
+  return timingSafeEqual(Buffer.from(header.slice(PREFIX.length), "hex"), expected);
 }
 
 /**

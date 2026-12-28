@@ -80,7 +80,7 @@ describe("a guest's identity document (AC-10.9)", () => {
     };
     const sent = { ...item, reference: "K71Z", issuingCountry: "India", expiresOn: "2031-04-02" };
     expect(householdIdentity.parse({ isAsked: true, canAdd: true, items: [sent] }).items).toEqual([
-      item,
+      { ...item, asksWhy: false },
     ]);
   });
 

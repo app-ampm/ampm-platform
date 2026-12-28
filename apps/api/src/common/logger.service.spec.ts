@@ -37,6 +37,15 @@ describe("AppLogger and the error tracker (D-254)", () => {
     ]);
   });
 
+  it("writes what an error says without the values of the query it quotes", () => {
+    const line = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { logger } = setup();
+    const said = 'Invalid `prisma.user.update()` invocation:\n{ name: "Asha" }\n\nRecord not found';
+    logger.error("request.failed", { error: said, route: "GET /me" });
+    expect(String(line.mock.calls[0]?.[0])).toContain('"error":"Record not found"');
+    expect(String(line.mock.calls[0]?.[0])).not.toContain("Asha");
+  });
+
   it("tracks an error logged without a cause by its event, and nothing below an error", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});

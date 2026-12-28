@@ -2,10 +2,14 @@ import { createHmac } from "node:crypto";
 
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
-import { StubPaymentAdapter } from "../src/modules/crm/subscriptions/payment.adapter.js";
+import {
+  PAYMENT_ADAPTER,
+  StubPaymentAdapter,
+  type PaymentAdapter,
+} from "../src/modules/crm/subscriptions/payment.adapter.js";
 import { startApi } from "./start-api.js";
 
 /**
@@ -151,6 +155,25 @@ describe("Client portal hosted-checkout callback (e2e)", () => {
     expect(modules).not.toContain("wedding_workspace");
     const payment = await prisma.payment.findUniqueOrThrow({ where: { providerRef: orderId } });
     expect(payment.status).toBe("succeeded");
+  });
+
+  it("waits for the money: a payment not taken yet opens nothing until it is", async () => {
+    const subject = await provisionSubscriber("held");
+    const { subscriptionId, orderId } = await subscribe(subject);
+    const gateway = app.get<PaymentAdapter>(PAYMENT_ADAPTER, { strict: false });
+    const taken = vi.spyOn(gateway, "isCaptured").mockResolvedValueOnce(false);
+    const result = {
+      subscriptionId,
+      razorpayPaymentId: "pay_held",
+      razorpayOrderId: orderId,
+      razorpaySignature: signature(orderId, "pay_held"),
+    };
+    const held = await verify(subject, result);
+    expect(held.body.data).toEqual({ subscriptionId, status: "pending_payment" });
+    expect(taken).toHaveBeenCalledWith(orderId, "pay_held");
+    expect(await modulesOf(subject)).not.toContain("hotel_discovery");
+    taken.mockRestore();
+    expect((await verify(subject, result)).body.data.status).toBe("active");
   });
 
   it("rejects a callback whose order id is not the subscription's (400, activates nothing)", async () => {

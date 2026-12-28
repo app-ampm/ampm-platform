@@ -19,6 +19,13 @@ import { ClientLoginsRepository } from "./client-logins.repository.js";
 import { CredentialsRepository, type CredentialRecord } from "./credentials.repository.js";
 import { CLIENT_TOKEN_TTL, SignInGrants } from "./sign-in-grant.js";
 
+/** What this client's codes are counted under; refused when AMPM has neither a mobile nor an email for them. */
+function addressOf({ phone, email }: CredentialRecord): string {
+  const address = phone ?? email;
+  if (!address) throw errors.conflict(SIGN_IN_ERRORS.noMobileOnFile);
+  return address;
+}
+
 /**
  * Activating an invited client (D-147): the invitation link sends a one-time code to the mobile AMPM has
  * on file, and to their email with it (D-442), and the code turns the account active and signs the client in. No
@@ -42,8 +49,7 @@ export class ClientActivationService {
   async sendCode(request: InvitationTokenRequest): Promise<ClientActivationCodeSent> {
     const { user } = await this.invitedClient(request.token);
     const { phone, email } = user;
-    const address = phone ?? email;
-    if (!address) throw errors.conflict(SIGN_IN_ERRORS.noMobileOnFile);
+    const address = addressOf(user);
     await this.assertOwnMobile(user);
     await this.codes.allow(address);
     const sent = await this.codes.send({ id: user.id, phone, email });
@@ -57,6 +63,7 @@ export class ClientActivationService {
   ): Promise<SignInGrant> {
     const { invite, user } = await this.invitedClient(request.token);
     await this.assertOwnMobile(user);
+    await this.codes.allowTry(addressOf(user));
     await this.codes.verify(user, request.code);
     const identitySubject = user.identitySubject ?? `ampm:${user.id}`;
     await this.activate(invite, user, identitySubject);

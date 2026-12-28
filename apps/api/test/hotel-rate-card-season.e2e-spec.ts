@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const PREFIX = "e2e-season-";
@@ -52,7 +53,7 @@ describe("Rate card season and client preview (e2e)", () => {
         select: { id: true },
       });
       const cardIds = cards.map((c) => c.id);
-      await prisma.auditEvent.deleteMany({
+      await removeAuditEvents(prisma, {
         where: { entityType: "hotel_rate_card", entityId: { in: cardIds } },
       });
       await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });

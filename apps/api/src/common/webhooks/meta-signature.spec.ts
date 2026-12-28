@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { isSameToken, verifyMetaSignature } from "./meta-signature.js";
+import { isMetaSignature, isSameToken, verifyMetaSignature } from "./meta-signature.js";
 
 const SECRET = "a test app secret, not a real one";
 const BODY = Buffer.from('{"object":"whatsapp_business_account","entry":[]}');
@@ -23,6 +23,7 @@ describe("verifyMetaSignature (D-439)", () => {
   it("refuses what is missing or malformed without throwing", () => {
     for (const header of [undefined, "", "sha256=", "sha256=zz", `${sign(BODY)}00`]) {
       expect(verifyMetaSignature(SECRET, header, BODY), String(header)).toBe(false);
+      expect(isMetaSignature(header), String(header)).toBe(false);
     }
   });
 });

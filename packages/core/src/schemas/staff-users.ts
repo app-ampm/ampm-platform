@@ -19,8 +19,9 @@ export const staffUserView = z.object({
   email: z.string().email(),
   phone: z.string().nullable(),
   status: userStatus,
-  mfaEnabled: z.boolean(),
-  lastLoginAt: isoDateTime.nullable(),
+  /** Whether they sign in with a code, and when they last did: left out for a reader who doesn't look after logins. */
+  mfaEnabled: z.boolean().optional(),
+  lastLoginAt: isoDateTime.nullable().optional(),
   roles: z.array(z.string()),
   /**
    * Each role's display name, in the order of `roles`: a custom role reads as its name ("Sales

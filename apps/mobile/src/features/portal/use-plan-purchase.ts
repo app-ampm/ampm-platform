@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   useCompletePayment,
@@ -32,7 +32,20 @@ export interface PlanPurchase {
   readonly payByTransfer: () => void;
   /** The client chose a bank transfer; paying online instead (`subscribe`) turns it off. */
   readonly byTransfer: boolean;
+  /** The client has paid, and their bank still holds the money: the plan opens by itself once it arrives. */
+  readonly withBank: boolean;
   readonly completePayment: () => void;
+}
+
+/** How often the plan is read again while a bank holds the money: Razorpay tells the server, not this screen. */
+const LOOK_AGAIN_MS = 10_000;
+
+function useLookAgain(isWaiting: boolean, refresh: () => void): void {
+  useEffect(() => {
+    if (!isWaiting) return undefined;
+    const timer = setInterval(refresh, LOOK_AGAIN_MS);
+    return () => clearInterval(timer);
+  }, [isWaiting, refresh]);
 }
 
 /** A stub order (dev/staging) completes through the dev endpoint; a razorpay order through hosted checkout. */
@@ -117,6 +130,8 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
   const verify = useVerifyPayment();
   const checkout: CheckoutTools = { verify, refresh: useRefreshPortalPlan(), toast };
   const [pending, setPending] = useState<Pending | null>(null);
+  const withBank = verify.data?.status === "pending_payment";
+  useLookAgain(withBank, checkout.refresh);
   const { startOnline, startTransfer, starting } = useStartPlan(planId, (target) => {
     setPending(target);
     takeHostedPayment(target, planName, checkout);
@@ -143,6 +158,7 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
     subscribe: startOnline,
     payByTransfer: startTransfer,
     byTransfer: pending !== null && pending.order === null,
+    withBank,
     completePayment,
   };
 }

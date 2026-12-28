@@ -77,6 +77,14 @@ describe("Staff users (e2e)", () => {
     const asPm = `Bearer ${await mint("local:pm")}`;
     const list = await http().get("/admin/staff-users").set("authorization", asPm).expect(200);
     expect((list.body.data.items as { email: string }[]).some((u) => u.email === email)).toBe(true);
+    // A colleague is not told how or when anyone signs in; whoever looks after the logins is.
+    const one = await http().get(`/admin/staff-users/${id}`).set("authorization", asPm).expect(200);
+    for (const seen of [...list.body.data.items, one.body.data]) {
+      expect(Object.keys(seen)).not.toEqual(expect.arrayContaining(["mfaEnabled"]));
+      expect(Object.keys(seen)).not.toEqual(expect.arrayContaining(["lastLoginAt"]));
+    }
+    const full = await http().get("/admin/staff-users").set("authorization", admin).expect(200);
+    expect(full.body.data.items[0]).toMatchObject({ mfaEnabled: expect.any(Boolean) });
 
     // Duplicate email → 409.
     await http()

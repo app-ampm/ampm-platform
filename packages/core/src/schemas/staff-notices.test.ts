@@ -75,6 +75,7 @@ describe("staff notices (D-250, D-253)", () => {
     expect(noticeEmailPath("subscription.activated.sales", "a-1")).toBe("/leads/accounts/a-1");
     expect(noticeEmailPath("consultancy.milestone_overdue", "m-1")).toBe("/enquiries");
     expect(noticeEmailPath("system.hotel_form_sms_cap", null)).toBe("/account/notifications");
+    expect(noticeEmailPath("system.keys_changed", "k-1")).toBe("/admin/audit");
     expect(noticeEmailPath("crm.demo_contact", "l-1")).toBeNull();
     expect(noticeEmailPath("constructor.nothing", null)).toBeNull();
   });

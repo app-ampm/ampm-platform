@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -37,7 +38,7 @@ describe("Rate items belong to their card's hotel (e2e)", () => {
     const rooms = await prisma.hotelRoomCategory.findMany({ where: { hotelId: { in: ids } } });
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const children = [...cards, ...items, ...rooms, ...venues].map(({ id }) => id);
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: [...ids, ...children] } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: [...ids, ...children] } } });
     await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });
     await prisma.hotelRateCard.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelRoomCategory.deleteMany({ where: { hotelId: { in: ids } } });

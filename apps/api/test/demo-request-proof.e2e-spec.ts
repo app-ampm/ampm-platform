@@ -94,6 +94,16 @@ describe("What the code of the website's demo proves (e2e)", () => {
     });
   });
 
+  it("sends no code to a demo nobody opened, as the sample one, whichever address is typed", async () => {
+    const phone = site.freshPhone();
+    const email = site.freshEmail();
+    const { opened } = await site.open("Sample", { phone, email });
+    const { userId } = await site.enter(opened.entry);
+    await site.prisma.user.update({ where: { id: userId }, data: { createdBy: null } });
+    expect(await site.codeFor({ email })).toBeUndefined();
+    expect(await site.codeFor({ phone })).toBeUndefined();
+  });
+
   it("tells nobody whether the other address is somebody's", async () => {
     const known = site.freshPhone();
     const client = await site.prisma.user.create({

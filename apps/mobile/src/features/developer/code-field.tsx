@@ -3,6 +3,8 @@ import type { TextInput } from "react-native";
 
 import { OtpInput } from "@ampm/ui";
 
+import type { CodeAgain } from "./use-code-again";
+
 export interface CodeFieldProps {
   readonly value: string;
   readonly onChange: (code: string) => void;
@@ -10,7 +12,7 @@ export interface CodeFieldProps {
   readonly fieldRef?: Ref<ComponentRef<typeof TextInput>> | undefined;
 }
 
-/** The six digits of the authenticator app, asked for before any key changes. */
+/** The six digits of the authenticator app, asked for before a key changes or a version goes anywhere. */
 export function CodeField({ value, onChange, errorText, fieldRef }: CodeFieldProps) {
   return (
     <OtpInput
@@ -23,4 +25,10 @@ export function CodeField({ value, onChange, errorText, fieldRef }: CodeFieldPro
       testID="developer-code"
     />
   );
+}
+
+/** The same for a question with `useCodeAgain`; nothing where this sign-in has no code. */
+export function CodeAgainField({ again }: { readonly again: CodeAgain }) {
+  if (!again.isAsked) return null;
+  return <CodeField value={again.code} onChange={again.type} errorText={again.error} />;
 }

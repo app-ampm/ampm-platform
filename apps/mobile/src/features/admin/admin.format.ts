@@ -80,6 +80,15 @@ export function roleSummary(user: Pick<StaffUserView, "roles" | "roleNames">): s
   return user.roles.map((key, i) => user.roleNames[i] ?? roleName(key)).join(", ");
 }
 
+/** Someone whose sign-in this reader may see: a Super Admin's view of them. */
+export type StaffUserWithSignIn = StaffUserView &
+  Required<Pick<StaffUserView, "mfaEnabled" | "lastLoginAt">>;
+
+/** Whether the server told this reader how and when they sign in; it leaves that out for a colleague. */
+export function hasSignIn(user: StaffUserView): user is StaffUserWithSignIn {
+  return user.mfaEnabled !== undefined && user.lastLoginAt !== undefined;
+}
+
 /** When they were last here: "Today, 09:10", or "Never" while they have not signed in. */
 export function lastHereLabel(lastLoginAt: string | null, now: Date): string {
   return lastLoginAt ? whenLabel(lastLoginAt, now) : "Never";

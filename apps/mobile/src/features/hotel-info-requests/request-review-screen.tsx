@@ -95,7 +95,7 @@ function ReviewSide({ request, submission }: LoadedProps) {
     <Stack gap={4.5}>
       <ReviewChips submission={submission} officialWebsite={request.officialWebsite} />
       <ReviewContributors
-        requestId={request.id}
+        request={request}
         contributors={submission.contributors}
         canRemove={canRemoveContributor(request.status)}
       />

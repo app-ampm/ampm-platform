@@ -4,9 +4,10 @@
 # from the same source they share the install layer; the runtime stage carries only Next's standalone
 # output (the server, the traced node_modules and the static assets) and runs as the non-root `node`
 # user. Every page renders per request (D-046), so this is a Node server, not a static export.
-ARG NODE_VERSION=24.22.1
+# The exact image, by its digest; raise both together (`docker buildx imagetools inspect node:<version>-bookworm-slim`).
+ARG NODE_IMAGE=24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
 
-FROM node:${NODE_VERSION}-bookworm-slim AS build
+FROM node:${NODE_IMAGE} AS build
 ENV CI=true
 RUN corepack enable
 WORKDIR /repo
@@ -33,7 +34,7 @@ RUN : "${NEXT_PUBLIC_API_URL:?the build arg NEXT_PUBLIC_API_URL is required}" \
   && pnpm --filter web build \
   && mkdir -p apps/web/public
 
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+FROM node:${NODE_IMAGE} AS runtime
 # HOSTNAME: Docker sets it to the container id, and the standalone server binds to it; 0.0.0.0 makes
 # the server reachable on the published port and on localhost for the healthcheck.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000

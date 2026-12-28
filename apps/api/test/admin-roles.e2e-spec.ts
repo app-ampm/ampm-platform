@@ -53,10 +53,6 @@ describe("Admin roles (e2e)", () => {
 
   afterAll(async () => {
     await removeFixtures();
-    await prisma.configuration.updateMany({
-      where: { configKey: "feature.flags" },
-      data: { valueJson: {} },
-    });
     await app.close();
   });
 
@@ -69,11 +65,11 @@ describe("Admin roles (e2e)", () => {
     const created = await http()
       .post("/admin/roles")
       .set("authorization", admin)
-      .send({ name: "Config editor", capabilityIds: ["admin.configurations.update:all"] })
+      .send({ name: "Place editor", capabilityIds: ["hotels.destinations.update:all"] })
       .expect(201);
     const roleId: string = created.body.data.id;
     expect(created.body.data.capabilities.map((c: { id: string }) => c.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
 
     const user = await prisma.user.findFirstOrThrow({ where: { email: EMAIL } });
@@ -83,12 +79,13 @@ describe("Admin roles (e2e)", () => {
       .send({ roleId })
       .expect(201);
 
-    // The holder (no system role) can now write config, and nothing else.
+    // The holder (no system role) can now write a destination, and nothing else.
+    const place = await prisma.destination.findFirstOrThrow({ where: { deletedAt: null } });
     const holder = `Bearer ${await mint(SUBJECT)}`;
     await http()
-      .put("/admin/configurations/feature.flags")
+      .patch(`/hotels-admin/destinations/${place.id}`)
       .set("authorization", holder)
-      .send({ value: { byCustomRole: true } })
+      .send({ name: place.name })
       .expect(200);
     await http()
       .get("/projects-admin/weddings/0192f3a0-7d3e-7b1a-9c2f-0000000000ff")
@@ -98,9 +95,9 @@ describe("Admin roles (e2e)", () => {
     // Deleting the role removes the capability on the holder's next request.
     await http().delete(`/admin/roles/${roleId}`).set("authorization", admin).expect(200);
     await http()
-      .put("/admin/configurations/feature.flags")
+      .patch(`/hotels-admin/destinations/${place.id}`)
       .set("authorization", `Bearer ${await mint(SUBJECT)}`)
-      .send({ value: { x: 1 } })
+      .send({ name: place.name })
       .expect(404);
   });
 
@@ -108,7 +105,7 @@ describe("Admin roles (e2e)", () => {
     // As on a server set up some releases ago: the code knows the capability, its table does not.
     const capabilityKey = "creative.approvals.read:all";
     await prisma.grantableCapability.deleteMany({ where: { capabilityKey } });
-    const capabilityIds = [capabilityKey, "admin.configurations.update:all"];
+    const capabilityIds = [capabilityKey, "hotels.destinations.update:all"];
 
     const made = await http()
       .post("/admin/roles")
@@ -124,7 +121,7 @@ describe("Admin roles (e2e)", () => {
     const made = await http()
       .post("/admin/roles")
       .set("authorization", admin)
-      .send({ name: "Assignable view", capabilityIds: ["admin.configurations.update:all"] })
+      .send({ name: "Assignable view", capabilityIds: ["hotels.destinations.update:all"] })
       .expect(201);
     const customId: string = made.body.data.id;
 
@@ -151,7 +148,7 @@ describe("Admin roles (e2e)", () => {
     // The custom role is listed with exactly its stored grant.
     const custom = roles.find((role) => role.id === customId);
     expect(custom?.capabilities.map((capability) => capability.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
   });
 
@@ -176,11 +173,18 @@ describe("Admin roles (e2e)", () => {
       .expect(404);
 
     // An escalation-locked capability cannot be granted to a custom role.
-    await http()
-      .post("/admin/roles")
-      .set("authorization", admin)
-      .send({ name: "Escalator", capabilityIds: ["admin.roles.update:all"] })
-      .expect(403);
+    const locked = ["admin.roles.update:all", "admin.configurations.update:all"];
+    for (const id of [
+      ...locked,
+      "admin.audit_log.read:all",
+      "vendors.vendor_bank_details.read:all",
+    ]) {
+      await http()
+        .post("/admin/roles")
+        .set("authorization", admin)
+        .send({ name: "Escalator", capabilityIds: [id] })
+        .expect(403);
+    }
 
     // A system role cannot be edited.
     const system = await prisma.role.findFirstOrThrow({ where: { roleKey: "super_admin" } });
@@ -194,7 +198,7 @@ describe("Admin roles (e2e)", () => {
     const made = await http()
       .post("/admin/roles")
       .set("authorization", admin)
-      .send({ name: "To escalate", capabilityIds: ["admin.configurations.update:all"] })
+      .send({ name: "To escalate", capabilityIds: ["hotels.destinations.update:all"] })
       .expect(201);
     await http()
       .patch(`/admin/roles/${made.body.data.id}`)

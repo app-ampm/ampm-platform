@@ -26,6 +26,12 @@ die() {
   exit 1
 }
 
+# One change of production at a time, as in deploy/redeploy-prod.sh.
+alone() {
+  exec 8>>"$STATE/release.lock"
+  flock -n 8 || die "an update of production is at work: wait for it, or stop it first. Nothing was changed"
+}
+
 # The page of the version before, and what it is made of; what the box itself placed there stays as it is.
 portal_back() {
   local now="$VHOST/httpdocs" before="$STATE/portal-before"
@@ -49,6 +55,7 @@ start() {
 }
 
 if [[ "${1:-}" == --portal ]]; then
+  alone
   portal_back
   exit 0
 fi
@@ -66,6 +73,7 @@ target="ampm-prod-app:${1#ampm-prod-app:}"
 grep -qxF -- "$target" <<<"$kept" || die "this server holds no $target; run it without a name to see what it holds"
 [[ "$target" != "$running" ]] || die "$target is what runs already"
 
+alone
 if ! start "$target"; then
   [[ -n "$running" ]] || die "$target did not become healthy, and nothing else is recorded: look at it now"
   echo "$target did not become healthy: starting $running again" >&2

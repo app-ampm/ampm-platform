@@ -67,7 +67,7 @@ describe("Live chat for staff who reach no conversation (e2e)", () => {
     await removeFixtures();
     for (const role of WEDDING_ROLES) await provision(role);
     const capability = await prisma.grantableCapability.findUniqueOrThrow({
-      where: { capabilityKey: "admin.configurations.update:all" },
+      where: { capabilityKey: "hotels.destinations.update:all" },
       select: { id: true },
     });
     const role = await prisma.role.create({

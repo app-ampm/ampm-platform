@@ -79,7 +79,7 @@ export const job = (over: Partial<UpdateJob> = {}): UpdateJob => ({
 
 export const board = (over: Partial<UpdatesBoard> = {}): UpdatesBoard => ({
   ...{ helperSeenAt: NOW, isHelperHere: true, report: report(), reportedAt: NOW },
-  ...{ current: null, history: [] },
+  ...{ current: null, history: [], asksForCode: false },
   ...over,
 });
 

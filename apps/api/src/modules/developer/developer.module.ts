@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { PolicyModule } from "../../policy/policy.module.js";
+import { NotificationModule } from "../admin/notification/notification.module.js";
 import { AuthModule } from "../auth/auth.module.js";
 import { DeveloperController } from "./developer.controller.js";
+import { KeyNotices } from "./key-notices.js";
 import { PhoneAppsService } from "./phone-apps.service.js";
 import { ProviderKeyTry } from "./provider-key-try.js";
 import { ProviderKeysService } from "./provider-keys.service.js";
@@ -14,12 +16,13 @@ import { UpdatesService } from "./updates.service.js";
  * on the server (deploy/update_helper); the providers' keys are common/provider-keys', which lays them over the settings.
  */
 @Module({
-  imports: [PolicyModule, AuthModule],
+  imports: [PolicyModule, AuthModule, NotificationModule],
   controllers: [DeveloperController],
   providers: [
     UpdatesRepository,
     UpdatesService,
     PhoneAppsService,
+    KeyNotices,
     ProviderKeyTry,
     ProviderKeysService,
   ],

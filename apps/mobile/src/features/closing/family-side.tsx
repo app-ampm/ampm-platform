@@ -15,7 +15,11 @@ export function FamilySide({ projectId, may }: FamilySideProps) {
   return (
     <Columns ratios={[1.2, 1]} align="start" testID="closing-family">
       {may.canReadPhotos ? (
-        <FamilyPhotosPanel projectId={projectId} canSet={may.canSetPhotos} />
+        <FamilyPhotosPanel
+          projectId={projectId}
+          canSet={may.canSetPhotos}
+          canDrop={may.canDropPhotos}
+        />
       ) : null}
       {may.canReadFeedback ? <FamilyFeedbackPanel projectId={projectId} /> : null}
     </Columns>

@@ -21,6 +21,19 @@ describe("UploadSlots (D-187)", () => {
     expect(slots.inUse("user:a")).toBe(2);
   });
 
+  it("keeps one of the four for whoever is signed in, however many visitors send", () => {
+    const slots = new UploadSlots();
+    const [first] = ["a", "b", "c"].map((from) => slots.tryTake(`session:${from}`, "visitor"));
+    expect(slots.tryTake("session:d", "visitor")).toBeNull();
+    const staff = slots.tryTake("user:a");
+    expect(staff).not.toBeNull();
+    expect(slots.tryTake("user:b")).toBeNull();
+    staff?.();
+    expect(slots.tryTake("session:d", "visitor")).toBeNull();
+    first?.();
+    expect(slots.tryTake("session:d", "visitor")).not.toBeNull();
+  });
+
   it("counts webhooks apart, eight in all and four from one network (D-439)", () => {
     const slots = new WebhookSlots();
     const taken = ["a", "a", "a", "a", "a", "b", "b", "c", "c", "d"].map((from) =>

@@ -49,14 +49,18 @@ export class WeddingAfterwards {
     return toWeddingFeedback(await this.after.feedback(projectId));
   }
 
-  /** Puts the address in, changes it, or takes it away. The family is told of the first one alone. */
+  /**
+   * Puts the address in, changes it, or takes it away, which can be done once the wedding is closed too: a link that went
+   * to the wrong family can't wait until it is opened again. The family is told of the first one alone.
+   */
   async setGallery(
     principal: Principal,
     access: Access,
     projectId: string,
     { gallery }: GalleryRequest,
   ): Promise<WeddingGallery> {
-    await this.records.requireOpen(principal, access, projectId);
+    if (gallery) await this.records.requireOpen(principal, access, projectId);
+    else await this.records.require(principal, access, projectId);
     const actorId = staffId(principal);
     const before = await this.prisma.$transaction((tx) =>
       this.replace(projectId, gallery, actorId, tx),
@@ -71,8 +75,13 @@ export class WeddingAfterwards {
     actorId: string,
     tx: Prisma.TransactionClient,
   ): Promise<GalleryLink | null> {
-    const { status } = await this.records.hold(projectId, tx);
-    if (status !== "closure") throw errors.conflict("This wedding isn’t being closed yet");
+    const { status } = gallery
+      ? await this.records.hold(projectId, tx)
+      : await this.records.lock(projectId, tx);
+    const isGoing = gallery === null && status === "closed";
+    if (status !== "closure" && !isGoing) {
+      throw errors.conflict("This wedding isn’t being closed yet");
+    }
     const before = await this.after.gallery(projectId, tx);
     if (isSame(before, gallery)) return before;
     if (gallery) await this.after.saveGallery(projectId, gallery, actorId, tx);

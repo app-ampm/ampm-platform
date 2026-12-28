@@ -68,7 +68,7 @@ export const KEY_SETS: Readonly<Record<ProviderKeySet, KeySetWords>> = {
       keySecret: { label: "Key secret", help: "Razorpay shows it once, when the key is made" },
       webhookSecret: {
         label: "Webhook secret",
-        help: "The secret you chose for the webhook in Razorpay. It can’t be tried from here",
+        help: "The secret you chose for the webhook in Razorpay, at least 24 characters. It can’t be tried from here",
       },
     },
   },

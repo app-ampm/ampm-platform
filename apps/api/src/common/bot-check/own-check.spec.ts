@@ -5,6 +5,7 @@ import { StubBotCheckAdapter } from "./bot-check.adapter.js";
 import {
   BotCheckWithFallback,
   OWN_CHECK_HOURLY_LIMIT,
+  OWN_CHECK_NETWORK_LIMIT,
   OWN_CHECK_TTL_MS,
   OwnCheck,
 } from "./own-check.js";
@@ -89,6 +90,26 @@ describe("OwnCheck", () => {
     expect(await own.verify(solve(own.issue({})), SITE)).toBe(false);
     expect(logger.warn).toHaveBeenCalledWith("bot_check.own_refused", { reason: "hourly_limit" });
     expect(await own.verify(solve(own.issue({ action: "hf_code" })), FOR_CODE)).toBe(true);
+  });
+
+  it("takes only so many from one network, and lets it use none of the others'", async () => {
+    const counted: string[] = [];
+    const memory = new MemoryRateLimitStore();
+    const store: RateLimitStore = {
+      hit: (key, windowMs) => {
+        counted.push(key);
+        return memory.hit(key, windowMs);
+      },
+    };
+    const own = ownCheck(store);
+    for (let sent = 0; sent < OWN_CHECK_NETWORK_LIMIT; sent += 1) {
+      expect(await own.verify(solve(own.issue({})), SITE)).toBe(true);
+    }
+    expect(await own.verify(solve(own.issue({})), SITE)).toBe(false);
+    expect(logger.warn).toHaveBeenCalledWith("bot_check.own_refused", { reason: "network_limit" });
+    const shared = counted.filter((key) => key === "bot:own:hour:site");
+    expect(shared).toHaveLength(OWN_CHECK_NETWORK_LIMIT);
+    expect(await own.verify(solve(own.issue({})), { remoteIp: "198.51.100.7" })).toBe(true);
   });
 
   it("fails closed when nothing can count the answer", async () => {

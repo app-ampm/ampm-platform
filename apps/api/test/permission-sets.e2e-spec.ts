@@ -63,22 +63,19 @@ describe("Permission sets (e2e)", () => {
 
   afterAll(async () => {
     await removeFixtures();
-    await prisma.configuration.updateMany({
-      where: { configKey: "feature.flags" },
-      data: { valueJson: {} },
-    });
     await app.close();
   });
 
   const http = () => request(app.getHttpServer());
   const sa = async () => `Bearer ${await mint("local:admin")}`;
-  const holderPutsConfig = (value: unknown) =>
-    mint(SUBJECT).then((token) =>
-      http()
-        .put("/admin/configurations/feature.flags")
-        .set("authorization", `Bearer ${token}`)
-        .send({ value }),
-    );
+  /** The holder writes a destination's name as it is, which their set lets them do. */
+  const holderEditsPlace = async () => {
+    const { id, name } = await prisma.destination.findFirstOrThrow({ where: { deletedAt: null } });
+    return http()
+      .patch(`/hotels-admin/destinations/${id}`)
+      .set("authorization", `Bearer ${await mint(SUBJECT)}`)
+      .send({ name });
+  };
 
   it("gives a set a capability the catalog gained after this database was set up", async () => {
     const capabilityKey = "creative.approvals.read:assigned";
@@ -95,19 +92,19 @@ describe("Permission sets (e2e)", () => {
   it("delivers a set's capabilities to a role holder, through attach, detach and delete", async () => {
     const admin = await sa();
 
-    // A set that grants config editing, and an empty custom role.
+    // A set that grants the editing of destinations, and an empty custom role.
     const set = await http()
       .post("/admin/permission-sets")
       .set("authorization", admin)
       .send({
-        name: "Config editors",
-        description: "Edit configuration",
-        capabilityIds: ["admin.configurations.update:all"],
+        name: "Place editors",
+        description: "Edit destinations",
+        capabilityIds: ["hotels.destinations.update:all"],
       })
       .expect(201);
     const setId: string = set.body.data.id;
     expect(set.body.data.capabilities.map((c: { id: string }) => c.id)).toEqual([
-      "admin.configurations.update:all",
+      "hotels.destinations.update:all",
     ]);
 
     const role = await http()
@@ -125,7 +122,7 @@ describe("Permission sets (e2e)", () => {
       .expect(201);
 
     // The empty role grants nothing yet.
-    await holderPutsConfig({ before: true }).then((res) => expect(res.status).toBe(404));
+    await holderEditsPlace().then((res) => expect(res.status).toBe(404));
 
     // Attaching the set delivers its capability to the holder on the next request.
     await http()
@@ -133,14 +130,14 @@ describe("Permission sets (e2e)", () => {
       .set("authorization", admin)
       .send({ setId })
       .expect(201);
-    await holderPutsConfig({ viaSet: true }).then((res) => expect(res.status).toBe(200));
+    await holderEditsPlace().then((res) => expect(res.status).toBe(200));
 
     // Detaching withdraws it.
     await http()
       .delete(`/admin/roles/${roleId}/permission-sets/${setId}`)
       .set("authorization", admin)
       .expect(200);
-    await holderPutsConfig({ detached: true }).then((res) => expect(res.status).toBe(404));
+    await holderEditsPlace().then((res) => expect(res.status).toBe(404));
 
     // Re-attach, then delete the set: a soft-deleted set grants nothing.
     await http()
@@ -148,9 +145,9 @@ describe("Permission sets (e2e)", () => {
       .set("authorization", admin)
       .send({ setId })
       .expect(201);
-    await holderPutsConfig({ reattached: true }).then((res) => expect(res.status).toBe(200));
+    await holderEditsPlace().then((res) => expect(res.status).toBe(200));
     await http().delete(`/admin/permission-sets/${setId}`).set("authorization", admin).expect(200);
-    await holderPutsConfig({ afterDelete: true }).then((res) => expect(res.status).toBe(404));
+    await holderEditsPlace().then((res) => expect(res.status).toBe(404));
   });
 
   it("holds the guardrails: non-SA, escalation-locked, and system-role attach", async () => {

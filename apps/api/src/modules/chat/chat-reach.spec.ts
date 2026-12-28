@@ -36,7 +36,7 @@ describe("staffReach on no wedding", () => {
   it("gives null for an action the role does not hold, and to a role with no chat permission", () => {
     expect(staffReach(staffPrincipal(["VC"]), "create")).toBeNull();
     expect(staffReach(staffPrincipal(["VC"], [], [WEDDING]), "create")).toBeNull();
-    const noChat = staffPrincipal([], ["admin.configurations.update:all"], [WEDDING]);
+    const noChat = staffPrincipal([], ["hotels.destinations.update:all"], [WEDDING]);
     expect(staffReach(noChat, "read")).toBeNull();
   });
 });

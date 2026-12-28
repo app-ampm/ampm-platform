@@ -111,6 +111,18 @@ describe("the pasted keys over the server's own (D-436)", () => {
     expect(logger.error).toHaveBeenCalledWith("provider_keys.refused", { sets: ["whatsapp"] });
   });
 
+  it("shuts payments the server can't run with, instead of going back to its own", async () => {
+    vi.stubEnv("PAYMENT_PROVIDER", "stub");
+    for (const name of ["KEY_ID", "KEY_SECRET", "WEBHOOK_SECRET"]) {
+      vi.stubEnv(`RAZORPAY_${name}`, undefined);
+    }
+    const half = row("payments", { ...PAYMENTS, keySecret: null });
+    const { env, logger } = await storeOf([row("sms", SMS), half]);
+    expect(env).toMatchObject({ PAYMENT_PROVIDER: "razorpay", CLIENT_OTP_SCREEN_ECHO: false });
+    expect(env.RAZORPAY_KEY_SECRET).toMatch(/^[0-9a-f]{64}$/);
+    expect(logger.error).toHaveBeenCalledWith("provider_keys.refused", { sets: ["payments"] });
+  });
+
   it("starts before its table is there, as the container stack does, and takes the keys up later", async () => {
     const noTable = new Prisma.PrismaClientKnownRequestError("no table", {
       code: "P2021",

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import { importCalls } from "./hotel-import-calls.js";
 import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -34,12 +35,12 @@ describe("Safe hotel import (e2e)", () => {
   async function removeFixtures(): Promise<void> {
     const hotels = await prisma.hotel.findMany({ where: { slug: { startsWith: PREFIX } } });
     const ids = hotels.map((hotel) => hotel.id);
-    await prisma.auditEvent.deleteMany({ where: { entityType: "hotel", entityId: { in: ids } } });
+    await removeAuditEvents(prisma, { where: { entityType: "hotel", entityId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     const destinations = await prisma.destination.findMany({
       where: { slug: { startsWith: PREFIX } },
     });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "destination", entityId: { in: destinations.map(({ id }) => id) } },
     });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

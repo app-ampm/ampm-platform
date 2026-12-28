@@ -78,8 +78,7 @@ export {
 export type { UnconfirmedOption, VendorAsked, VendorStanding, VendorWork } from "./vendor-works";
 export { maskPhone } from "./phone-mask";
 export { isUnpickedLead, SELF_REACHED_LEAD_STATUSES } from "./unpicked-lead";
-export { formatPhone, phoneOf, readTypedPhone } from "./phone-number";
-export type { TypedPhone } from "./phone-number";
+export { formatPhone, phoneOf, readTypedPhone, type TypedPhone } from "./phone-number";
 export { DIAL_CODES, dialCodeOf, HOME_COUNTRY } from "./dial-codes";
 export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and
@@ -141,6 +140,7 @@ export {
   WEEKDAY_NAMES,
 } from "./calendar";
 export type { CalendarMonth } from "./calendar";
+export { BACKUP_KEPT_DAYS } from "./backups";
 export {
   clockTime,
   formatDay,

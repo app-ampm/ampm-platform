@@ -7,6 +7,7 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import { HotelsService } from "../src/modules/hotels/hotels.service.js";
 import { fakeEntitlements, fakePrincipal } from "./discovery-principals.js";
 import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -58,7 +59,7 @@ describe("Hotel catalogue fields (e2e)", () => {
       where: { slug: { startsWith: PREFIX } },
     });
     const ids = [...hotels, ...destinations].map((row) => row.id);
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: ids } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { slug: { startsWith: PREFIX } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });
   }

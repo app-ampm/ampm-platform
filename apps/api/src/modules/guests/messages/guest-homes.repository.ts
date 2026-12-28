@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { GuestBatchWho } from "@ampm/core";
+import { GUEST_MESSAGE_TIMES_A_DAY, type GuestBatchWho } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -85,6 +85,21 @@ export class GuestHomesRepository {
       },
       distinct: ["familyGroupId"],
       select: { familyGroupId: true },
+    });
+    return new Set(rows.map(({ familyGroupId }) => familyGroupId));
+  }
+
+  /** The households that had this invitation as often as anybody gets one since this time. */
+  async havingOften(invitationId: string, since: Date, tx: Tx): Promise<ReadonlySet<string>> {
+    const rows = await tx.invitationRecipient.groupBy({
+      by: ["familyGroupId"],
+      where: {
+        batch: { invitationId },
+        status: { notIn: ["failed", "cancelled"] },
+        createdAt: { gte: since },
+        deletedAt: null,
+      },
+      having: { familyGroupId: { _count: { gte: GUEST_MESSAGE_TIMES_A_DAY } } },
     });
     return new Set(rows.map(({ familyGroupId }) => familyGroupId));
   }

@@ -4,7 +4,7 @@ import type * as RouterStub from "./portal.test-router";
 
 import { setAccessToken } from "@/lib/session";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import {
   ME_LOCKED,
   ME_SUBSCRIBER,
@@ -129,6 +129,21 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     expect(await screen.findByText("The payment did not go through")).toBeOnTheScreen();
     expect(screen.queryByText("Card declined by bank")).toBeNull();
     expect(screen.getByRole("button", RESUME)).toBeOnTheScreen();
+  });
+
+  it("waits for the bank when the money isn't taken yet, and opens the plan by itself once it is", async () => {
+    jest.useFakeTimers();
+    open.mockResolvedValueOnce(SIGNED);
+    const held: Handler = () =>
+      jsonResponse({ data: { subscriptionId: SUBSCRIPTION_ID, status: "pending_payment" } });
+    const { opens } = await renderCheckout(() => held);
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    expect(await screen.findByText("Your payment is on its way")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", RESUME)).toBeNull();
+    opens(); // Razorpay's webhook, a little later
+    await act(() => jest.advanceTimersByTimeAsync(10_000));
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 
   it("opens the plan when the payment is approved after Razorpay was closed", async () => {

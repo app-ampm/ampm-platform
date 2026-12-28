@@ -6,6 +6,8 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { RequestReviewScreen } from "./request-review-screen";
 import {
   failure,
+  ISSUED_URL,
+  linkIssuedFixture,
   ok,
   renderWithApi,
   REQUEST_ID,
@@ -40,6 +42,7 @@ interface Seen {
   claimed?: boolean;
   changes?: unknown;
   rejected?: unknown;
+  removed?: boolean;
 }
 
 interface Setup {
@@ -51,13 +54,23 @@ interface Setup {
 /** `/me`, the request (submitted in full by default), its submission, and the moves the review fires. */
 function reviewFetch(seen: Seen, setup: Setup = {}): FetchFn {
   const detail = setup.detail ?? requestFullFixture({ status: "submitted" });
+  const contributorId = requestSubmissionFixture().contributors[0]?.id;
+  let tokenGeneration = 1;
   return routedFetch({
     "/me": () => ok(staffMeFixture(setup.roles ?? ["HT"])),
-    [REQUEST]: () => ok(detail),
+    [REQUEST]: () => ok({ ...detail, tokenGeneration }),
+    [`${REQUEST}/reissue`]: () => {
+      tokenGeneration += 1;
+      return ok(linkIssuedFixture({ request: requestFullFixture({ tokenGeneration }) }));
+    },
     [`${REQUEST}/submission`]: () => ok(setup.submission ?? requestSubmissionFixture()),
     [`${REQUEST}/claim`]: () => {
       seen.claimed = true;
       return ok(requestFullFixture({ status: "in_review" }));
+    },
+    [`${REQUEST}/people/${contributorId}/revoke`]: () => {
+      seen.removed = true;
+      return ok(detail);
     },
     [`${REQUEST}/request-changes`]: (init) => {
       seen.changes = JSON.parse(String(init?.body));
@@ -144,6 +157,21 @@ describe("RequestReviewScreen (TW-100)", () => {
     expect(await screen.findByTestId("review-remove-contributor")).toBeOnTheScreen();
     expect(screen.queryByTestId("review-actions")).toBeNull();
     expect(screen.queryByTestId("review-claim")).toBeNull();
+  });
+
+  it("offers a new link once somebody is removed: the one they have still opens the form", async () => {
+    const seen: Seen = {};
+    await renderReview(seen);
+    await fireEvent.press(await screen.findByTestId("review-remove-contributor"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Remove them" }));
+    expect(await screen.findByText("Asha Rao still has the link")).toBeOnTheScreen();
+    expect(seen.removed).toBe(true);
+    await fireEvent.press(screen.getByRole("button", { name: "Make a new link" }));
+    await fireEvent.press(await screen.findByTestId("reissue-submit"));
+    // The new link shows once, so the sheet stays while the notice, now untrue, goes.
+    expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("Asha Rao still has the link")).toBeNull());
+    expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
   });
 
   it("offers a merged request Reopen", async () => {

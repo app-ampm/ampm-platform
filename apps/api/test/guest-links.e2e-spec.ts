@@ -199,5 +199,30 @@ describe("The links a team hands out (e2e)", () => {
       expect((await rsvp.on(host.subject, "get", projectId, "/guest-help")).status).toBe(200);
       expect((await rsvp.on(other.subject, "get", projectId, "/guest-help")).status).toBe(404);
     });
+
+    it("shows where a link stands without its address to somebody who may only read them", async () => {
+      const { prisma } = rsvp.suite;
+      const capability = { connect: { capabilityKey: "guests.rsvp_tokens.read:all" } };
+      const { id: roleId, roleKey } = await prisma.role.create({
+        data: {
+          ...{ roleKey: "e2e_links_reader", name: "E2E links reader", isSystem: false },
+          grants: { create: { capability } },
+        },
+      });
+      try {
+        const reader = await rsvp.suite.staff("reader", roleKey);
+        await rsvp
+          .household(projectId, { name: "Bose family" })
+          .then(({ id: householdId }) => rsvp.link(projectId, { scope: "household", householdId }));
+        const [seen] = (await links(reader.subject, "get")).body.data.items;
+        expect(seen).toMatchObject({ state: "open", url: null });
+        const [handed] = (await links(team(), "get")).body.data.items;
+        expect(handed).toMatchObject({ id: seen.id, url: expect.stringContaining("http") });
+      } finally {
+        await prisma.userRole.deleteMany({ where: { roleId } });
+        await prisma.roleGrant.deleteMany({ where: { roleId } });
+        await prisma.role.delete({ where: { id: roleId } });
+      }
+    });
   });
 });

@@ -9,6 +9,12 @@ export interface AddressHolder {
   readonly userType: "client" | "demo";
 }
 
+/** A demo somebody opened: Sales, or its prospect. The sample one nobody did has no way in by a code (D-205). */
+const OPENED_DEMO = {
+  userType: "demo",
+  createdBy: { not: null },
+} as const satisfies Prisma.UserWhereInput;
+
 /** A login's own columns, narrowed to the two types that sign in with a code. */
 const toHolder =
   (userType: AddressHolder["userType"]) =>
@@ -32,7 +38,12 @@ export class AddressHolders {
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<AddressHolder[]> {
     const users = await db.user.findMany({
-      where: { phone, userType: { in: ["client", "demo"] }, status: "active", deletedAt: null },
+      where: {
+        phone,
+        OR: [{ userType: "client" }, OPENED_DEMO],
+        status: "active",
+        deletedAt: null,
+      },
       select: { id: true, userType: true },
     });
     const of = (type: AddressHolder["userType"]) =>
@@ -55,7 +66,7 @@ export class AddressHolders {
     const account = { isDemo: true, deletedAt: null, status: { not: "closed" } } as const;
     const demos = await db.user.findMany({
       where: {
-        userType: "demo",
+        ...OPENED_DEMO,
         status: "active",
         deletedAt: null,
         accountContacts: { some: { relation: "self", email, deletedAt: null, account } },

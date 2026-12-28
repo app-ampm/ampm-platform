@@ -8,6 +8,7 @@ import {
   type GuestDataFile,
 } from "@ampm/core";
 
+import { erased } from "../../common/erased.js";
 import type { GuestErasure, GuestRecord } from "../../common/guest-record.js";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -106,7 +107,7 @@ export class GuestData {
       const row = await this.repo.find(heldInScope(principal, access), ref, tx);
       if (!row) throw errors.notFound();
       const { householdAfter: household } = afterErasing(row);
-      const after = { erased: true, askedBy, household };
+      const after = { ...erased(new Date()), askedBy, household };
       await this.audit.record({ ...eventOf(ref), action: "delete", after }, tx);
       const erasure = erasureOf(row, staffId(principal));
       for (const record of this.records) await record.erase(erasure, tx);

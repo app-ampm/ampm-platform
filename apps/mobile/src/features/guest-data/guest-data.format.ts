@@ -1,4 +1,9 @@
-import type { ErasedGuest, ErasureAskedBy, FoundGuest } from "@ampm/core";
+import {
+  BACKUP_KEPT_DAYS,
+  type ErasedGuest,
+  type ErasureAskedBy,
+  type FoundGuest,
+} from "@ampm/core";
 
 /*
  * The words of the page about guests' details (AC-27.2, D-394): where somebody stands, and what is left once they are
@@ -49,6 +54,7 @@ export const erasingPoints = (guest: FoundGuest): readonly string[] => [
     : []),
   ...homeAfter(guest),
   "What somebody wrote about them in a chat, a task or a file stays. Look there yourself.",
+  `Our backups still hold them for up to ${BACKUP_KEPT_DAYS} days. Then they are gone there too.`,
 ];
 
 const WENT: Readonly<Record<ErasedGuest["household"], (household: string) => string>> = {

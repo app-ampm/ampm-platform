@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { documentTypeLabel } from "@ampm/core";
 
+import { erased } from "../../common/erased.js";
 import type { Agreed } from "../../common/kept-for-a-time.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
@@ -36,7 +37,7 @@ export class GuestListFiles {
       const data = { title: documentTypeLabel("guest_list"), deletedAt: deletedAt ?? at };
       await tx.document.update({ where: { id }, data: { ...data, updatedBy: by } });
       const of = { action: "delete", entityType: "document", entityId: id, projectId } as const;
-      await this.audit.record({ ...of, after: { erased: true, reason: "retention" } }, tx);
+      await this.audit.record({ ...of, after: { ...erased(at), reason: "retention" } }, tx);
     }
     await Promise.all(rows.map(({ storageKey }) => this.storage.deleteObject(storageKey)));
   }

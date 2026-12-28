@@ -6,7 +6,9 @@
 # all output goes to ~/Library/Logs/ampm-vault-sync.log, and a one-line JSON systemMessage is printed only when a commit
 # was made, a push failed or the vault's secret scan held the vault back (D-167), so Claude Code can show it. Commits an
 # earlier run left unpushed are pushed again on every run, and while the remote refuses them every turn says so (a branch
-# that has split from its upstream stays visible).
+# that has split from its upstream stays visible). A new file is committed only when it is of a kind the project keeps, in
+# one of its folders, and small; any other stays where it is and every turn names it, until somebody commits it by hand,
+# deletes it or puts it in .gitignore. A file the project has already is committed whatever it is.
 set -u
 cd "$(dirname "$0")/../.." || exit 0
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -14,7 +16,7 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 # node on PATH, and their file-list subjects exceed commitlint's header limit. CI and the Claude hooks are their gate.
 export LEFTHOOK=0
 LOG="$HOME/Library/Logs/ampm-vault-sync.log"
-HOOK=0; MSG=""; COMMITTED=""; PUSH_FAILED=""; VAULT_BLOCKED=""
+HOOK=0; MSG=""; COMMITTED=""; PUSH_FAILED=""; VAULT_BLOCKED=""; HELD=0; HELD_NAMES=""
 for a in "$@"; do case "$a" in --hook) HOOK=1 ;; *) MSG="$a" ;; esac; done
 if [ "$HOOK" = 1 ] && [ ! -t 0 ]; then
   AMPM_SESSION_JSON=$(cat 2>/dev/null || true); export AMPM_SESSION_JSON
@@ -24,6 +26,30 @@ fi
 # from a worktree's copy commits that worktree (F9). The Stop hook always runs the main checkout's copy (Claude Code
 # runs the hooks from there), so it commits the main checkout only; worktree sessions commit their own branches (D-163).
 in_git_repo() { git rev-parse --is-inside-work-tree >/dev/null 2>&1; }
+
+KNOWN_FOLDERS='^(apps|packages|docs|deploy|infra|graphify-out|\.claude|\.github)/'
+KNOWN_KINDS='\.(ts|tsx|js|mjs|cjs|json|md|css|py|sh|yml|yaml|svg|conf|toml|prisma)$'
+NEW_FILE_MAX=1000000
+
+is_known() {  # file: whether a checkpoint may publish this new file without anybody looking at it
+  if [[ "$1" != apps/api/prisma/migrations/*/migration.sql ]]; then
+    [[ "$1" =~ $KNOWN_FOLDERS && "$1" =~ $KNOWN_KINDS ]] || return 1
+  fi
+  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c < "$1")" -le "$NEW_FILE_MAX" ]
+}
+
+hold_unknown() {  # takes every new file that is not known out of what is about to be committed; HELD counts them
+  local file
+  while IFS= read -r -d '' file; do
+    is_known "$file" && continue
+    git --literal-pathspecs reset -q -- "$file"
+    HELD=$((HELD + 1))
+    [ "$HELD" -le 3 ] && HELD_NAMES="${HELD_NAMES:+$HELD_NAMES, }$(printf '%s' "$file" | LC_ALL=C tr -c '[:print:]' '?')"
+  done < <(git diff --cached --name-only --no-renames --diff-filter=A -z)
+  [ "$HELD" -gt 3 ] && HELD_NAMES="$HELD_NAMES (+$((HELD - 3)) more)"
+  [ "$HELD" -gt 0 ] && echo "project: held back $HELD new file(s): $HELD_NAMES"
+  return 0
+}
 
 catch_up() {  # after a refused push: replay this branch's commits onto its upstream, aborting cleanly on any conflict
   # The main checkout's main never pulls, while pull requests land on origin/main as squash merges, so every
@@ -61,6 +87,7 @@ run() {
     echo "project: no repository-local git identity (user.email), not committing"
   elif in_git_repo; then
     git add -A
+    hold_unknown
     if git diff --cached --quiet; then
       echo "project: nothing to commit"
       push
@@ -100,6 +127,10 @@ if [ "$HOOK" = 1 ]; then
   fi
   if [ -n "$VAULT_BLOCKED" ]; then
     note="${note:+$note; }vault not committed: its secret scan flagged a value in a note (see ~/Library/Logs/ampm-vault-sync.log)"
+  fi
+  if [ "$HELD" -gt 0 ]; then
+    note="${note:+$note; }$HELD new file(s) not committed, of a kind, a size or in a place the project does not keep: $HELD_NAMES"
+    note="$note. Commit by hand, delete or add to .gitignore"
   fi
   if [ -n "$note" ]; then
     esc=$(printf '%s' "$note" | sed 's/\\/\\\\/g; s/"/\\"/g')

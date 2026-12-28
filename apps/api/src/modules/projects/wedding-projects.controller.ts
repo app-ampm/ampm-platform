@@ -87,20 +87,26 @@ export class WeddingProjectsController {
     return this.weddings.counts(principal, access);
   }
 
-  /** The create screen's client picker. Declared before `:projectId`, so "setup" is never read as an id. */
+  /** The create screen's client picker: a Project Manager finds the clients given to them. Declared before `:projectId`, so "setup" is never read as an id. */
   @Get("setup/accounts")
   @RequirePermission("projects.wedding_projects.create", { acrossProjects: true })
   accounts(
     @ZodQuery(weddingAccountSearchQuery) query: WeddingAccountSearchQuery,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
   ): Promise<WeddingAccountOptionList> {
-    return this.setup.searchAccounts(query.search);
+    return this.setup.searchAccounts(principal, access, query.search);
   }
 
   /** One client's rough dates, and the records a new wedding would take with it. */
   @Get("setup/accounts/:accountId")
   @RequirePermission("projects.wedding_projects.create", { acrossProjects: true })
-  account(@ZodParams(accountParam) params: { accountId: string }): Promise<WeddingAccountSetup> {
-    return this.setup.forAccount(params.accountId);
+  account(
+    @ZodParams(accountParam) params: { accountId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingAccountSetup> {
+    return this.setup.forAccount(principal, access, params.accountId);
   }
 
   /** Who can be given a wedding to lead. */

@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const VERSIONS_KEY = "legal.versions";
@@ -36,7 +37,7 @@ describe("Legal documents (e2e)", () => {
 
   async function removeFixtures(): Promise<void> {
     const rows = await prisma.legalDocument.findMany({ select: { id: true } });
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: rows.map((row) => row.id) } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: rows.map((row) => row.id) } } });
     await prisma.legalDocument.deleteMany({});
   }
 
@@ -71,7 +72,7 @@ describe("Legal documents (e2e)", () => {
   afterAll(async () => {
     await removeFixtures();
     await restoreVersions();
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "configuration", afterJson: { path: ["privacy"], equals: "e2e-2027" } },
     });
     await app.close();

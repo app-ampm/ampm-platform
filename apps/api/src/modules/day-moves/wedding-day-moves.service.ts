@@ -66,13 +66,19 @@ export class WeddingDayMoves {
 
   /** Every function is over, so what is left is to close it (D-426). */
   startClosing(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
-    return this.status.move(principal, access, id, ({ status }) => ({
-      to: standingAt("closure"),
-      refusal:
-        status === "closure" ? "This wedding is being closed already" : "This wedding isn’t live",
-      check: (tx) => this.assertAllOver(id, tx),
-      notice: "wedding.closing",
-    }));
+    return this.status.move(principal, access, id, ({ status }) => {
+      // It may go back to being closed, but not from here: that takes a Super Admin and a reason (D-427).
+      if (status === "closed") {
+        throw errors.conflict("This wedding is closed. Open it again with a reason.");
+      }
+      return {
+        to: standingAt("closure"),
+        refusal:
+          status === "closure" ? "This wedding is being closed already" : "This wedding isn’t live",
+        check: (tx) => this.assertAllOver(id, tx),
+        notice: "wedding.closing",
+      };
+    });
   }
 
   takeBack(

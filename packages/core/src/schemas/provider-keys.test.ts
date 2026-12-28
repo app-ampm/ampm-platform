@@ -28,6 +28,13 @@ describe("the providers' keys (D-436)", () => {
     expect(from.safeParse("AMPM <hello@example.com>\nBcc: x@example.com").success).toBe(false);
   });
 
+  it("takes no short word for the secret that says a payment is real", () => {
+    const save = (webhookSecret: string) =>
+      saveProviderKeys.safeParse({ set: "payments", values: { webhookSecret } });
+    expect(save("change-me-0123456789abcd").success).toBe(true);
+    expect(save("change-me-0123456789abc").error?.issues[0]?.message).toContain("24 characters");
+  });
+
   it("asks for a mobile with SMS, which only a real message can try", () => {
     const sms = { set: "sms", values: { apiKey: "synthetic-key" } };
     expect(saveProviderKeys.safeParse(sms).success).toBe(false);

@@ -78,10 +78,24 @@ describe("the link to the family's photos", () => {
     expect(await screen.findByText(/has no link to them here/)).toBeOnTheScreen();
   });
 
+  it("can still go once the wedding is closed, after it is asked", async () => {
+    const api = await show({ status: "closed", gallery: LINK });
+    await press("closing-photos-drop");
+    expect(await screen.findByText("Take the link off their home?")).toBeOnTheScreen();
+    expect(written(api)).toEqual([]);
+    await press("closing-photos-drop-sheet-confirm");
+    await waitFor(() => expect(written(api)).toMatchObject([{ ...PUT, body: { gallery: null } }]));
+    expect(await screen.findByText(/has no link to them here/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("closing-photos-drop")).toBeNull();
+  });
+
   it("is read only once the wedding is closed, and by nobody before it is over", async () => {
     await show({ status: "closed", gallery: LINK });
     expect(await screen.findByText("photos.example.com")).toBeOnTheScreen();
     expect(screen.queryByTestId("closing-photos-set")).toBeNull();
+    await screen.unmount();
+    await show({ role: "SM", status: "closed", gallery: LINK });
+    expect(screen.queryByTestId("closing-photos-drop")).toBeNull();
     await screen.unmount();
     await show({ status: "live", gallery: LINK });
     expect(await screen.findByTestId("wedding-closing")).toBeOnTheScreen();

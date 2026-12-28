@@ -73,6 +73,11 @@ export interface PaymentAdapter {
     paymentId: string,
     signature: string | undefined,
   ): boolean;
+  /**
+   * Whether the money of this payment was really taken, for this order. A bank may only have set it aside, which the
+   * checkout's signature doesn't tell. False too when the gateway can't answer: its webhook then says it.
+   */
+  isCaptured(orderId: string, paymentId: string): Promise<boolean>;
   /** Parse a verified webhook body into its event type and the order/payment references. */
   parseEvent(rawBody: Buffer): ParsedWebhookEvent;
   /** Every line of one day's settlement report (TW-80, D-239); throws when the gateway cannot answer. */
@@ -116,6 +121,9 @@ const razorpayEvent = z.object({
     .optional(),
 });
 
+/** The slice of a Razorpay payment that says whether its money was taken, and for which order. */
+const razorpayPayment = z.object({ status: z.string(), order_id: z.string().nullish() });
+
 /** Parse a Razorpay webhook body (both adapters share it: the stub simulates the same event shape). */
 export function parseRazorpayEvent(rawBody: Buffer): ParsedWebhookEvent {
   const json: unknown = JSON.parse(rawBody.toString("utf8"));
@@ -127,6 +135,9 @@ export function parseRazorpayEvent(rawBody: Buffer): ParsedWebhookEvent {
     paymentId: entity?.id ?? null,
   };
 }
+
+/** How long Razorpay may take over an order or a payment: a client waits for it with the button pressed. */
+const ANSWER_TIMEOUT_MS = 10_000;
 
 /** The slice of the logger the gateway adapter needs (a transport error is logged, then rethrown). */
 export type PaymentLogger = Pick<Logger, "warn">;
@@ -148,17 +159,21 @@ export class RazorpayPaymentAdapter implements PaymentAdapter {
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
+  private get authorization(): string {
+    return `Basic ${Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64")}`;
+  }
+
   async createOrder(input: CreateOrderInput): Promise<CreatedOrder> {
-    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
     try {
       const response = await this.fetchImpl("https://api.razorpay.com/v1/orders", {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: `Basic ${auth}` },
+        headers: { "content-type": "application/json", authorization: this.authorization },
         body: JSON.stringify({
           amount: input.amountMinor,
           currency: input.currency,
           receipt: input.receipt,
         }),
+        signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
       });
       if (!response.ok) throw new Error(`status ${response.status}`);
       const order: unknown = await response.json();
@@ -191,10 +206,27 @@ export class RazorpayPaymentAdapter implements PaymentAdapter {
     return parseRazorpayEvent(rawBody);
   }
 
-  async settlementLines(day: SettlementDay): Promise<readonly GatewaySettlementRow[]> {
-    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
+  async isCaptured(orderId: string, paymentId: string): Promise<boolean> {
     try {
-      return await fetchRazorpayRecon(this.fetchImpl, `Basic ${auth}`, day);
+      const response = await this.fetchImpl(
+        `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`,
+        {
+          headers: { authorization: this.authorization },
+          signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
+        },
+      );
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      const payment = razorpayPayment.parse(await response.json());
+      return payment.status === "captured" && payment.order_id === orderId;
+    } catch (error) {
+      this.logger.warn("crm.payment.read_payment_failed", { error: String(error) });
+      return false;
+    }
+  }
+
+  async settlementLines(day: SettlementDay): Promise<readonly GatewaySettlementRow[]> {
+    try {
+      return await fetchRazorpayRecon(this.fetchImpl, this.authorization, day);
     } catch (error) {
       this.logger.warn("crm.payment.settlements_failed", { error: String(error) });
       throw new Error("payment gateway settlement report failed", { cause: error });
@@ -241,6 +273,11 @@ export class StubPaymentAdapter implements PaymentAdapter {
 
   parseEvent(rawBody: Buffer): ParsedWebhookEvent {
     return parseRazorpayEvent(rawBody);
+  }
+
+  /** The stand-in takes the money at once. */
+  isCaptured(_orderId: string, _paymentId: string): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   /** The stub settles nothing, so its captured payments read as not settled once old enough. */

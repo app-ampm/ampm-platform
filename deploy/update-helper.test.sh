@@ -55,6 +55,14 @@ want "it is the new one" is "$work/vhost/httpdocs/index.html" "the new one"
 want "with the version it is of" is "$work/vhost/httpdocs/.deployed-commit" abc
 want "the server's own files stay" is "$work/vhost/httpdocs/.htaccess" own
 want "the one before is kept" is "$work/vhost/ampm-prod-state/portal-before/index.html" old
+for odd in shell.php assets/.htaccess .user.ini link; do
+  mkdir -p "$work/portal/assets"
+  if [[ "$odd" == link ]]; then ln -s /etc "$work/portal/link"; else echo x >"$work/portal/$odd"; fi
+  echo "newer still" >"$work/portal/index.html"
+  want "a portal with $odd in it is refused" refused
+  want "and the portal stays" is "$work/vhost/httpdocs/index.html" "the new one"
+  rm "$work/portal/$odd"
+done
 rm "$work/portal/index.html"
 want "a directory without a portal is refused" refused
 want "and the portal stays" is "$work/vhost/httpdocs/index.html" "the new one"

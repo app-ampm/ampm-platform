@@ -17,6 +17,7 @@ import {
   type FormSuite,
   type IssuedLink,
 } from "./hotel-form-suite.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 
 const MONTHS_13 = new Date(Date.now() - 400 * 86_400_000);
 
@@ -72,7 +73,7 @@ describe("Hotel intake: retention clean-ups (e2e)", () => {
   });
 
   afterAll(async () => {
-    await suite.prisma.auditEvent.deleteMany({ where: { entityId: personId } });
+    await removeAuditEvents(suite.prisma, { where: { entityId: personId } });
     await stopFormSuite(suite);
     await rm(storageDir, { recursive: true, force: true });
   });

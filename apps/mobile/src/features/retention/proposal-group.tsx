@@ -9,6 +9,7 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { KeepLongerSheet } from "./keep-longer-sheet";
 import {
+  BACKUP_WORDS,
   clearedWords,
   proposalEffect,
   proposalIntro,
@@ -144,7 +145,7 @@ export function ProposalGroup({ group, periods }: ProposalGroupProps) {
         open={it.asks === "clear"}
         onClose={it.close}
         title={count === 1 ? "Delete this for good?" : `Delete these ${count} for good?`}
-        description={`${proposalEffect(kind)} This can’t be undone. The history says who agreed.`}
+        description={`${proposalEffect(kind)} ${BACKUP_WORDS} This can’t be undone. The history says who agreed.`}
         confirmLabel="Delete for good"
         destructive
         loading={it.isClearing}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { cursorQuery, storableText, uuid } from "./common.js";
-import { hotelCatalogueRequestFields, hotelMapsUrl } from "./hotel-catalogue.js";
+import { hotelCatalogueRequestFields, hotelMapsUrl, webAddress } from "./hotel-catalogue.js";
 import {
   hotelVenueSetting,
   roomCatalogueRequestFields,
@@ -280,7 +280,7 @@ const hotelProfileFields = {
   latitude: z.number().min(-90).max(90).nullish(),
   longitude: z.number().min(-180).max(180).nullish(),
   descriptionClient: z.string().trim().max(10_000).nullish(),
-  website: z.string().trim().url().max(255).nullish(),
+  website: webAddress.nullish(),
   status: hotelStatus,
   demoVisible: z.boolean(),
   publicShowcase: z.boolean(),

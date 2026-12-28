@@ -6,7 +6,11 @@ import { z } from "zod";
 import { readBoundedBody } from "../../../common/bounded-body.js";
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { WebhookBodyRoute } from "../../../common/upload-slot/webhook-body.decorator.js";
-import { isSameToken, verifyMetaSignature } from "../../../common/webhooks/meta-signature.js";
+import {
+  isMetaSignature,
+  isSameToken,
+  verifyMetaSignature,
+} from "../../../common/webhooks/meta-signature.js";
 import { ZodQuery } from "../../../common/zod.js";
 import { ENV, type Env } from "../../../env.js";
 import { AuditExempt, Public } from "../../../policy/decorators.js";
@@ -76,7 +80,8 @@ export class WhatsappDeliveryWebhookController {
     @Headers("x-hub-signature-256") signature: string | undefined,
   ): Promise<{ received: true }> {
     const secret = this.env.WHATSAPP_APP_SECRET;
-    if (!secret || !signature) throw errors.unauthenticated("invalid webhook signature");
+    if (!secret || !isMetaSignature(signature))
+      throw errors.unauthenticated("invalid webhook signature");
     const rawBody = await readBoundedBody(req, BODY);
     if (!verifyMetaSignature(secret, signature, rawBody)) {
       throw errors.unauthenticated("invalid webhook signature");

@@ -39,6 +39,7 @@ function harness(options: {
   const send = vi.fn(async () => ({ ...NOTHING, screenCode: "482913" }));
   const codes = {
     allow: vi.fn(async () => undefined),
+    allowTry: vi.fn(async () => undefined),
     allowAccount: vi.fn(async () => options.spent !== true),
     showsOnScreen: () => options.onScreen,
     send,
@@ -110,6 +111,14 @@ describe("ClientSignInService (D-147)", () => {
     await expect(
       service.signIn({ phone: "+919000000000", code: "123456", rememberDevice: false }),
     ).rejects.toThrow(SIGN_IN_ERRORS.invalidClientCode);
+  });
+
+  it("counts a try before it looks whose number it is", async () => {
+    const { service, codes } = harness({ onScreen: true, known: false });
+    codes.allowTry.mockRejectedValueOnce(new Error(SIGN_IN_ERRORS.clientCodeTries));
+    await expect(
+      service.signIn({ phone: "+919000000000", code: "123456", rememberDevice: false }),
+    ).rejects.toThrow(SIGN_IN_ERRORS.clientCodeTries);
   });
 
   it("tells a suspended account so after a correct code, and grants no session (D-215)", async () => {

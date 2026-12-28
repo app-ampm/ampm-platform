@@ -47,6 +47,12 @@ describe("the capability catalog", () => {
     // The Developer page: no custom role ever opens it (D-436).
     expect(isEscalationLocked("admin", "developer")).toBe(true);
     expect(isEscalationLocked("guests", "identity_documents")).toBe(true);
+    expect(isEscalationLocked("admin", "configurations")).toBe(true);
+    expect(isEscalationLocked("admin", "audit_log")).toBe(true);
+    expect(isEscalationLocked("admin", "hotel_form_contributors")).toBe(true);
+    expect(isEscalationLocked("vendors", "vendor_bank_details")).toBe(true);
+    expect(isEscalationLocked("closure", "approve_retention_deletion_proposed")).toBe(true);
+    expect(isEscalationLocked("vendors", "vendor_contacts")).toBe(false);
     expect(isEscalationLocked("tasks", "tasks")).toBe(false);
 
     const assignable = assignableCapabilities();

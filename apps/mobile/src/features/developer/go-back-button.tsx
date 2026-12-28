@@ -1,6 +1,7 @@
 import { updateRefusal, type UpdatesBoard, type VersionInfo } from "@ampm/core";
 import { Button, ConfirmSheet } from "@ampm/ui";
 
+import { CodeAgainField } from "./code-field";
 import { versionLine } from "./updates.words";
 import { useStartJob } from "./use-start-job";
 
@@ -17,7 +18,7 @@ function databaseWords({ report }: UpdatesBoard): string {
 
 /** Back to the version before, also while a wedding is on: beside that version in the history, and only after a yes. */
 export function GoBackButton({ board, previous }: GoBackButtonProps) {
-  const job = useStartJob();
+  const job = useStartJob(board.asksForCode);
   return (
     <>
       <Button
@@ -41,7 +42,9 @@ export function GoBackButton({ board, previous }: GoBackButtonProps) {
         loading={job.isStarting}
         onConfirm={() => job.start({ kind: "roll_back" })}
         testID="developer-roll-back-sheet"
-      />
+      >
+        <CodeAgainField again={job.again} />
+      </ConfirmSheet>
     </>
   );
 }

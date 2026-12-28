@@ -63,11 +63,11 @@ function directory(): StaffUserView[] {
   ];
 }
 
-async function renderDirectory(): Promise<void> {
+async function renderDirectory(people = directory()): Promise<void> {
   await renderWithApi(
     <StaffUsersScreen />,
     routedFetch({
-      "/admin/staff-users": () => ok({ items: directory(), nextCursor: null }),
+      "/admin/staff-users": () => ok({ items: people, nextCursor: null }),
       "/me": () => ok(meFixture()),
     }),
   );
@@ -96,6 +96,17 @@ describe("StaffUsersScreen from 768", () => {
     const eva = within(table).getByLabelText("Eva Menon: Super Admin, Active");
     expect(within(eva).getByText("2 Nov, 14:00")).toBeOnTheScreen();
     expect(within(eva).getByText("Yes")).toBeOnTheScreen();
+  });
+
+  it("gives a colleague how to ring them instead of how they sign in", async () => {
+    const { mfaEnabled: _code, lastLoginAt: _last, ...colleague } = staffUserFixture();
+    await renderDirectory([colleague]);
+    const table = await screen.findByTestId("staff-users-table");
+    for (const header of ["Person", "Role", "Phone", "Account"]) {
+      expect(within(table).getByText(header)).toBeOnTheScreen();
+    }
+    expect(within(table).getByText("+919900000000")).toBeOnTheScreen();
+    expect(within(table).queryByText(/Last here|Sign-in code/)).toBeNull();
   });
 
   it("opens a person's record from their row", async () => {

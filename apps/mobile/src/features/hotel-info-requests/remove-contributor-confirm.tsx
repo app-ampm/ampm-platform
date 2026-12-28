@@ -15,19 +15,22 @@ export interface RemoveContributorConfirmProps {
   /** The contributor being removed, null while the confirm is closed. */
   readonly contributor: RemovableContributor | null;
   readonly onClose: () => void;
+  /** They are off the request: close the question, and go on from there. */
+  readonly onRemoved: (contributor: RemovableContributor) => void;
 }
 
 /**
  * Remove a contributor from a request under review (plan §4.6, TW-100): the person's sessions end at once
  * and their place among the request's people is freed. The gold outline; a refusal shows as a toast.
  *
- *   <RemoveContributorConfirm open={removing !== null} requestId={request.id} contributor={removing} onClose={close} />
+ *   <RemoveContributorConfirm open={removing !== null} requestId={request.id} contributor={removing} onClose={close} onRemoved={setRemoved} />
  */
 export function RemoveContributorConfirm({
   open,
   requestId,
   contributor,
   onClose,
+  onRemoved,
 }: RemoveContributorConfirmProps) {
   const toast = useToast();
   const remove = useRemoveHotelInfoRequestContributor();
@@ -38,7 +41,7 @@ export function RemoveContributorConfirm({
       {
         onSuccess: () => {
           toast.show({ title: `${contributor.fullName} was removed`, tone: "success" });
-          onClose();
+          onRemoved(contributor);
         },
         onError: (refused) =>
           toast.show({
@@ -53,7 +56,7 @@ export function RemoveContributorConfirm({
       open={open}
       onClose={onClose}
       title={contributor ? `Remove ${contributor.fullName}?` : "Remove this person?"}
-      description="They are signed out of the form at once. They can come back with a new code."
+      description="They are signed out of the form at once. The link they have still opens it, until you make a new one."
       confirmLabel="Remove them"
       destructive
       loading={remove.isPending}

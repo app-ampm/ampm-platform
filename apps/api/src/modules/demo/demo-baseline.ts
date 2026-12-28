@@ -12,9 +12,10 @@ export const DEMO_USER = {
   id: "0192f3a0-7d3e-7b1a-9c2f-0000000000d0",
   userType: "demo",
   name: "Dev Demo",
-  // Example-domain email and a reserved phone range, never a real person (data.md).
+  // Example-domain email, never a real person (data.md). No phone: nobody signs in as the sample login by a
+  // code. A prospect gets a demo login of their own from Sales (D-205).
   email: "demo@example.com",
-  phone: "+911234567900",
+  phone: null,
   status: "active",
   identitySubject: "local:demo",
 } as const;

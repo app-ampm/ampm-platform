@@ -1,5 +1,6 @@
 // Every schema module is re-exported whole: each file exports only its public contracts (module-private
 // helpers are plain `const`), and no name collides across modules, so `export *` is unambiguous.
+export * from "./authenticator-code";
 export * from "./common";
 export * from "./audit-log";
 export * from "./admin-roles";

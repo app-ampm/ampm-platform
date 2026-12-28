@@ -32,7 +32,7 @@ function ClientSearch({ errors, fieldRef, onClient }: Omit<ClientPickerProps, "d
       found={isAsked ? clients.data?.items : undefined}
       onChoose={({ id, name }) => onClient({ id, name })}
       onRetry={clients.isError ? () => void clients.refetch() : undefined}
-      noneFound="No client by that name. Their account must be open first."
+      noneFound="No client by that name. Their account must be open, and a Project Manager finds only the clients given to them."
       helpText="Two letters are enough to start"
       errorText={errors.accountId}
       required

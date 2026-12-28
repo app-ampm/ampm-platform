@@ -13,6 +13,7 @@ import { staffId, toPolicyPrincipal, type Principal } from "../../policy/princip
 import { GuestAudit } from "../guests/guest-audit.service.js";
 import { GuestSettingsRepository } from "../guests/guest-settings.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { asksWhy } from "./guest-check-in.js";
 import { IdentityCheckIns } from "./identity-check-ins.service.js";
 import { IdentityDocumentsRepository } from "./identity-documents.repository.js";
 import { IdentityFiles } from "./identity-files.service.js";
@@ -57,20 +58,21 @@ export class IdentityDocuments {
     access: Access,
     { projectId, householdId }: HouseholdRef,
   ): Promise<HouseholdIdentity> {
-    const { status } = await this.records.require(principal, access, projectId);
+    const wedding = await this.records.require(principal, access, projectId);
     const [rows, isAsked] = await Promise.all([
       this.repo.ofHousehold(projectId, householdId),
       this.settings.asksIdentity(projectId),
     ]);
     if (!rows) throw errors.notFound();
     const reader = toPolicyPrincipal(principal);
-    const here = await this.checkIns.today(projectId, rows);
+    const here = await this.checkIns.today(wedding, rows);
     const items = rows.flatMap((row) => {
-      const way = identityWay(reader, { projectId, isCheckingIn: here.has(row.guestId) });
-      return way ? [identityView(row, way)] : [];
+      const changes = here.get(row.guestId);
+      const way = identityWay(reader, { projectId, isCheckingIn: changes !== undefined });
+      return way ? [identityView(row, way, asksWhy(way, changes ?? [], staffId(principal)))] : [];
     });
     const mayAdd = can(reader, `${IDENTITY_DOCUMENTS}.create`, { projectId });
-    return { isAsked, canAdd: isAsked && status !== "closed" && mayAdd, items };
+    return { isAsked, canAdd: isAsked && wedding.status !== "closed" && mayAdd, items };
   }
 
   /** Writes down what a guest gave the team; its file follows (`attach`). */

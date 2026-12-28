@@ -54,6 +54,8 @@ export type GuestMessageReason = z.infer<typeof guestMessageReason>;
 export const GUEST_BATCH_MAX = 2000;
 /** The most a batch can name one by one. */
 export const GUEST_BATCH_CHOSEN_MAX = 500;
+/** How often one household gets the same invitation within a day, however often somebody sends it again. */
+export const GUEST_MESSAGE_TIMES_A_DAY = 3;
 
 const whoFields = {
   /** One side's households alone; null for all of them. */

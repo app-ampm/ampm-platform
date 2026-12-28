@@ -10,6 +10,7 @@
 #     archives;
 #   - the old tar.gz archives past 14 days are pruned only once a new snapshot exists, and no new one is
 #     written;
+#   - a deploy's database dumps past 14 days go too, and nothing else beside them;
 #   - these are refused before any container runs: a path outside the vhost root or in its web root, a
 #     snapshot root that is a link, holds the store or sits in it, or is an existing folder that is not the
 #     owner's, OWNER uid 0, and an image that cannot be found;
@@ -167,7 +168,7 @@ old_archive() {
 backup() {
   status=0
   : >"$work/docker.log"
-  env -u MEDIA_DIR -u BACKUP_DIR -u SNAPSHOT_DIR -u KEEP -u KEEP_DAYS -u APP_IMAGE_FILE -u LOCK_FILE \
+  env -u MEDIA_DIR -u BACKUP_DIR -u DUMP_DIR -u SNAPSHOT_DIR -u KEEP -u KEEP_DAYS -u APP_IMAGE_FILE -u LOCK_FILE \
     PATH="$work/bin:$PATH" DOCKER_LOG="$work/docker.log" VHOST_ROOT="$vhost" OWNER="$(id -u):$(id -g)" "$@" \
     bash "$here/app-ampmverse/backup-media.sh" >"$work/out" 2>&1 || status=$?
 }
@@ -249,8 +250,18 @@ never "--user 0"
 echo "# 3. With neither MEDIA_DIR nor BACKUP_DIR set, the production store and its archives"
 settle
 old_archive
+dumps="$vhost/ampm-backups/pgdump"
+mkdir -p "$dumps"
+for name in ampm-prod-20200101T021500Z-aaaaaaaaaaaa.dump by-hand.dump; do
+  : >"$dumps/$name"
+  touch -t 202001010215 "$dumps/$name"
+done
+: >"$dumps/ampm-prod-recent.dump"
 backup
 exits 0 "a run with the defaults"
+absent "$dumps/ampm-prod-20200101T021500Z-aaaaaaaaaaaa.dump" "a deploy's dump older than 14 days is pruned"
+present "$dumps/ampm-prod-recent.dump" "a recent dump is kept"
+present "$dumps/by-hand.dump" "a dump made by hand is left alone"
 ran "sh /v/ampm-prod-storage /v/ampm-media-snapshots "
 never "/v/ampm-storage "
 linked "$(snapshots | tail -n 1)"

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { guestsGoOn, indiaDay } from "@ampm/core";
 
+import { erased } from "../../common/erased.js";
 import type { GuestErasure, GuestRecord } from "../../common/guest-record.js";
 import {
   type Agreed,
@@ -113,7 +114,7 @@ export class WeddingGuestsRetention extends KeptForATime {
     });
     for (const { id: entityId, guests } of homes) {
       const event = { action: "delete", entityType: "family_group", entityId, projectId } as const;
-      const after = { erased: true, reason: "retention", guests: guests.length };
+      const after = { ...erased(agreed.at), reason: "retention", guests: guests.length };
       await this.audit.record({ ...event, after }, tx);
     }
     const erasure = erasureOf(projectId, homes, agreed);

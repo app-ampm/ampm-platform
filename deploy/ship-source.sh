@@ -103,6 +103,13 @@ parent_dirs() {
 echo "Shipping $(short "$commit") to $SHIP_SSH:$DIR ($AMPM_SHIP_TARGET) ..."
 deployed="$(box "mkdir -p '$DIR' && cat '$DIR/.deployed-commit' 2>/dev/null || true" | tr -d '[:space:]')"
 
+# An update that is at work builds from this very tree (deploy/redeploy-prod.sh holds the lock while it is).
+if [[ "$AMPM_SHIP_TARGET" == production ]] &&
+  ! box "lock='$DIR-state/release.lock'; [ ! -e \"\$lock\" ] || flock -n \"\$lock\" true"; then
+  echo "REFUSED: an update of production is at work on the box. Ship once it is done." >&2
+  exit 5
+fi
+
 # 1. The box's tree must still be the commit it was given, or the removals below would be wrong.
 old=""
 if [[ -n "$deployed" ]]; then

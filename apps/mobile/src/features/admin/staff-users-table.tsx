@@ -14,6 +14,7 @@ import {
 import { StatusMark } from "@/components/status-mark";
 
 import {
+  hasSignIn,
   lastHereLabel,
   roleSummary,
   signInCodeLabel,
@@ -40,17 +41,64 @@ function PersonCell({ user }: { readonly user: StaffUserView }) {
   );
 }
 
-/** When they were last here, or why they can't be: an invite not taken up, an account turned off. */
+/** The state of the account: an invite not taken up, an account turned off. */
+function AccountMark({ user }: { readonly user: StaffUserView }) {
+  return <StatusMark label={userStatusLabel(user)} tone={userStatusTone(user)} />;
+}
+
+/** When they were last here, or why they can't be. */
 function LastHereCell({ user, now }: { readonly user: StaffUserView; readonly now: Date }) {
-  if (user.status !== "active") {
-    return <StatusMark label={userStatusLabel(user)} tone={userStatusTone(user)} />;
-  }
+  if (user.status !== "active" || !hasSignIn(user)) return <AccountMark user={user} />;
   return <Text>{lastHereLabel(user.lastLoginAt, now)}</Text>;
+}
+
+function CodeCell({ user }: { readonly user: StaffUserView }) {
+  if (!hasSignIn(user)) return null;
+  return <StatusMark label={signInCodeLabel(user)} tone={signInCodeTone(user)} />;
+}
+
+/** The last two columns: how they sign in for whoever looks after that, how to ring them for a colleague. */
+function standingColumns(
+  now: Date,
+  isDesktop: boolean,
+  isWithSignIn: boolean,
+): DataTableColumn<StaffUserView>[] {
+  const first = isDesktop ? 180 : 122;
+  const second = isDesktop ? 180 : 118;
+  if (!isWithSignIn) {
+    return [
+      { key: "phone", header: "Phone", width: first, render: (user) => <Text>{user.phone}</Text> },
+      {
+        key: "account",
+        header: "Account",
+        width: second,
+        render: (user) => <AccountMark user={user} />,
+      },
+    ];
+  }
+  return [
+    {
+      key: "last-here",
+      header: "Last here",
+      width: first,
+      render: (user) => <LastHereCell user={user} now={now} />,
+    },
+    {
+      key: "code",
+      header: "Sign-in code",
+      width: second,
+      render: (user) => <CodeCell user={user} />,
+    },
+  ];
 }
 
 // The widths add up to 600, inside the card at 768 beside the folded menu; from 1024 the columns share
 // the spare width as the board does, instead of leaving it all to the person's.
-function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<StaffUserView>[] {
+function columnsAt(
+  now: Date,
+  isDesktop: boolean,
+  isWithSignIn: boolean,
+): DataTableColumn<StaffUserView>[] {
   return [
     {
       key: "person",
@@ -65,18 +113,7 @@ function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<StaffUserView
       width: isDesktop ? 240 : 170,
       render: (user) => <Text numberOfLines={3}>{roleSummary(user)}</Text>,
     },
-    {
-      key: "last-here",
-      header: "Last here",
-      width: isDesktop ? 180 : 122,
-      render: (user) => <LastHereCell user={user} now={now} />,
-    },
-    {
-      key: "code",
-      header: "Sign-in code",
-      width: isDesktop ? 180 : 118,
-      render: (user) => <StatusMark label={signInCodeLabel(user)} tone={signInCodeTone(user)} />,
-    },
+    ...standingColumns(now, isDesktop, isWithSignIn),
   ];
 }
 
@@ -88,7 +125,7 @@ export interface StaffUsersTableProps {
 
 /**
  * The team as a table from 768 (Admin-People): the person, their role, when they were last here and
- * whether they sign in with a code. A row opens their page. A phone has `StaffUsersList`.
+ * whether they sign in with a code; a colleague sees their phone and account instead. A row opens their page. A phone has `StaffUsersList`.
  *
  *   <StaffUsersTable users={people} linkTo={linkTo} />
  */
@@ -97,7 +134,7 @@ export function StaffUsersTable({ users, linkTo }: StaffUsersTableProps) {
   return (
     <TableCard testID="staff-users-table">
       <DataTable
-        columns={columnsAt(new Date(), isDesktop)}
+        columns={columnsAt(new Date(), isDesktop, users.every(hasSignIn))}
         rows={users}
         keyExtractor={(user) => user.id}
         rowLink={(user) => linkTo(user.id)}

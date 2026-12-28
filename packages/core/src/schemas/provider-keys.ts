@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { authenticatorCode as code } from "./authenticator-code";
 import { isoDateTime, storableText } from "./common";
 
 /*
@@ -41,7 +42,8 @@ export const PROVIDER_KEY_VALUES = {
   payments: z.object({
     keyId: pasted().regex(/^rzp_(?:live|test)_\w+$/, "This key starts with rzp_live_"),
     keySecret: pasted(),
-    webhookSecret: pasted(),
+    /** Chosen by whoever enters the address at Razorpay, and all that says a payment is real: never a short word. */
+    webhookSecret: pasted().min(24, "Choose a longer one: at least 24 characters"),
   }),
   sms: z.object({
     provider: z.enum(["2factor", "msg91"]),
@@ -91,12 +93,6 @@ export const providerKeyFields = (set: ProviderKeySet): readonly string[] =>
   Object.keys(PROVIDER_KEY_VALUES[set].shape);
 
 const mobile = z.string().regex(/^\+[1-9]\d{7,14}$/, "Write it with the country code: +91…");
-
-/** The six digits of the Super Admin's authenticator app: a session alone is not enough to change where money goes. */
-const code = z
-  .string()
-  .regex(/^\d{6}$/, "Six digits")
-  .optional();
 
 /**
  * New keys for one set. What is left out stays as it is saved, null empties what may be empty. With SMS goes a mobile that

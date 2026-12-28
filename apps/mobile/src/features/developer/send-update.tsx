@@ -3,6 +3,7 @@ import { useState } from "react";
 import { startUpdateJob } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
 
+import { CodeAgainField } from "./code-field";
 import { useStartJob } from "./use-start-job";
 
 /** What changed, in the words the phones' own history shows. */
@@ -34,6 +35,7 @@ function UpdateForm({ job }: { readonly job: ReturnType<typeof useStartJob> }) {
         maxLength={200}
         testID="developer-update-message"
       />
+      <CodeAgainField again={job.again} />
       <Button fullWidth loading={job.isStarting} onPress={submit} testID="developer-update-send">
         Send it
       </Button>
@@ -41,9 +43,14 @@ function UpdateForm({ job }: { readonly job: ReturnType<typeof useStartJob> }) {
   );
 }
 
+export interface SendUpdateProps {
+  readonly isDisabled: boolean;
+  readonly asksForCode: boolean;
+}
+
 /** Sends the live version to the apps on people's phones, without a new app. */
-export function SendUpdate({ isDisabled }: { readonly isDisabled: boolean }) {
-  const job = useStartJob();
+export function SendUpdate({ isDisabled, asksForCode }: SendUpdateProps) {
+  const job = useStartJob(asksForCode);
   return (
     <>
       <Button icon="send" disabled={isDisabled} onPress={job.ask} testID="developer-update">

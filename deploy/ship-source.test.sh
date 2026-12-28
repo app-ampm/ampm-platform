@@ -115,6 +115,16 @@ put graphify-out/graph.json "graph 2"
 c2="$(commit c2)"
 
 echo "# 2. A commit that deletes, renames, empties a directory and swaps a file and a directory"
+# macOS has no flock(1): the box does, and the test says here whether an update holds the lock.
+# shellcheck disable=SC2016  # the stand-in's own words, not this shell's
+printf '#!/usr/bin/env bash\nexit "${STUB_BUSY:-0}"\n' >"$work/bin/flock"
+chmod +x "$work/bin/flock"
+mkdir -p "$home/ampm-prod-state"
+touch "$home/ampm-prod-state/release.lock"
+ship "$c2" STUB_BUSY=1
+exits 5 "a ship while an update builds from the tree"
+said "is at work on the box"
+holds .deployed-commit "$c1"
 ship "$c2"
 exits 0 "the second ship"
 lacks apps/api/src/gone.ts
@@ -172,7 +182,7 @@ echo "# 7. On the box itself, from a bare copy of the repository, as the update 
 printf '%s\n' "$c3" >"$box/.deployed-commit"
 git clone -q --bare "$repo" "$work/mirror.git"
 status=0
-env HOME="$home" AMPM_SHIP_TARGET=production SHIP_SSH=local SHIP_REPO="$work/mirror.git" SHIP_DIR="$box" SHIP_FORCE=1 \
+env PATH="$work/bin:$PATH" HOME="$home" AMPM_SHIP_TARGET=production SHIP_SSH=local SHIP_REPO="$work/mirror.git" SHIP_DIR="$box" SHIP_FORCE=1 \
   bash "$here/ship-source.sh" "$c2" >"$work/out" 2>&1 || status=$?
 exits 0 "a ship on the box itself"
 holds apps/api/src/kept.ts kept

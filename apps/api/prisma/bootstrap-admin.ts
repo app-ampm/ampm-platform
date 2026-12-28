@@ -10,7 +10,7 @@
  * if (outcome.kind === "invited") deliver(`${WEB_APP_URL}/activate#token=${outcome.inviteToken}`);
  */
 import type { Prisma, PrismaClient } from "../src/generated/prisma/client.js";
-import { issueInviteToken } from "../src/identity/auth-token.service.js";
+import { issueStaffInviteToken } from "../src/identity/auth-token.service.js";
 
 export interface BootstrapAdminInput {
   readonly email: string;
@@ -56,7 +56,7 @@ export async function bootstrapSuperAdminIn(
     update: {},
     create: { userId, roleId: input.superAdminRoleId },
   });
-  const inviteToken = await issueInviteToken(tx, userId);
+  const inviteToken = await issueStaffInviteToken(tx, userId);
   // The platform's audit trail records who created the account: the system, from the bootstrap.
   await tx.auditEvent.create({
     data: {

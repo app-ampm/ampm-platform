@@ -6,6 +6,7 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import { HotelsService } from "../src/modules/hotels/hotels.service.js";
 import { fakeEntitlements, fakePrincipal } from "./discovery-principals.js";
 import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -48,7 +49,7 @@ describe("Hotel rooms, venues and units (e2e)", () => {
     const rooms = await prisma.hotelRoomCategory.findMany({ where: { hotelId: { in: ids } } });
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const entityIds = [...ids, ...rooms.map(({ id }) => id), ...venues.map(({ id }) => id)];
-    await prisma.auditEvent.deleteMany({ where: { entityId: { in: entityIds } } });
+    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
     await prisma.hotelRoomCategory.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelVenue.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });

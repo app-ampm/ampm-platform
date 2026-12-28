@@ -119,7 +119,11 @@ describe("After the wedding (e2e)", () => {
     expect(wedding.body.data).toMatchObject({
       ...{ status: "closed", closedOn: days.closedOn, readUntil: days.readUntil },
     });
-    expect((await link(PM, projectId, null)).status).toBe(409);
+    // Nothing new is put in, but a link that no longer belongs to them can go.
+    expect((await link(PM, projectId, { ...LINK, note: null })).status).toBe(409);
+    expect((await link(PM, projectId, LINK)).status).toBe(409);
+    expect((await link(PM, projectId, null)).status).toBe(200);
+    expect((await theirs(family.subject, projectId)).gallery).toBeNull();
     for (const path of ["functions", "designs", "files", "budget", "payments"]) {
       const res = await suite.call(family.subject, "get", at(projectId, path));
       expect(res.status, path).toBe(200);

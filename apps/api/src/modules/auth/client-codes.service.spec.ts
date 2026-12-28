@@ -6,6 +6,7 @@ import {
   MemoryRateLimitStore,
   type RateLimitHit,
 } from "../../common/rate-limit/rate-limit.store.js";
+import { requestContext } from "../../common/request-context.js";
 import type { Env } from "../../env.js";
 import type { AuthTokenService } from "../../identity/auth-token.service.js";
 import { hashOneTimeCode } from "../../identity/one-time-code.js";
@@ -202,6 +203,83 @@ describe("ClientCodes (D-147)", () => {
     await spaced(codes, 5);
     vi.advanceTimersByTime(60 * 60 * 1000);
     await expect(codes.allow(CLIENT.phone)).rejects.toThrow(SIGN_IN_ERRORS.clientCodeLimit);
+  });
+
+  /** Asks or types from one network. */
+  const from = <T>(ip: string, act: () => Promise<T>): Promise<T> =>
+    requestContext.run({ requestId: "r1", ip, principal: null, access: null }, act);
+
+  it("keeps a number's codes for its owner when a stranger has asked for all of theirs", async () => {
+    vi.useFakeTimers();
+    const { codes } = harness();
+    for (let i = 0; i < 40; i += 1) {
+      vi.advanceTimersByTime(31_000);
+      await from("203.0.113.9", () => codes.allow(CLIENT.phone)).catch(() => undefined);
+    }
+    vi.advanceTimersByTime(31_000);
+    await expect(from("203.0.113.9", () => codes.allow(CLIENT.phone))).rejects.toThrow(
+      SIGN_IN_ERRORS.clientCodeLimit,
+    );
+    await from("198.51.100.7", () => codes.allow(CLIENT.phone));
+  });
+
+  it("keeps an account's codes for its owner when a stranger has asked for all of theirs (D-442)", async () => {
+    const { codes } = harness();
+    for (let i = 0; i < 40; i += 1) {
+      await from("203.0.113.9", () => codes.allowAccount(CLIENT.id));
+    }
+    expect(await from("203.0.113.9", () => codes.allowAccount(CLIENT.id))).toBe(false);
+    expect(await from("198.51.100.7", () => codes.allowAccount(CLIENT.id))).toBe(true);
+  });
+
+  it("sends an account at most twenty codes an hour, however many networks ask (D-442)", async () => {
+    const { codes } = harness();
+    let allowed = 0;
+    for (let i = 0; i < 40; i += 1) {
+      if (await from(`203.0.113.${i}`, () => codes.allowAccount(CLIENT.id))) allowed += 1;
+    }
+    expect(allowed).toBe(20);
+  });
+
+  it("a request refused for the hour uses up nothing of the day", async () => {
+    vi.useFakeTimers();
+    const { codes } = harness();
+    await spaced(codes, 5);
+    for (let i = 0; i < 20; i += 1) {
+      vi.advanceTimersByTime(31_000);
+      await expect(codes.allow(CLIENT.phone)).rejects.toThrow(SIGN_IN_ERRORS.clientCodeLimit);
+    }
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    await spaced(codes, 5);
+  });
+
+  it("texts a number at most forty times a day, however many networks ask", async () => {
+    vi.useFakeTimers();
+    const { codes } = harness();
+    let sent = 0;
+    for (let i = 0; i < 60; i += 1) {
+      vi.advanceTimersByTime(20 * 60 * 1000);
+      const asked = from(`203.0.113.${i}`, () => codes.allow(CLIENT.phone));
+      await asked.then(() => (sent += 1)).catch(() => undefined);
+    }
+    expect(sent).toBe(40);
+  });
+
+  it("takes fifteen tries from a network over one code after another, and none of them anybody else's", async () => {
+    const { codes } = harness();
+    for (let i = 0; i < 15; i += 1) await from("203.0.113.9", () => codes.allowTry(CLIENT.phone));
+    await expect(from("203.0.113.9", () => codes.allowTry(CLIENT.phone))).rejects.toThrow(
+      SIGN_IN_ERRORS.clientCodeTries,
+    );
+    await from("198.51.100.7", () => codes.allowTry(CLIENT.phone));
+  });
+
+  it("notes a number many networks are trying, once", async () => {
+    const { codes, logger } = harness();
+    for (let i = 0; i < 70; i += 1) {
+      await from(`203.0.113.${i}`, () => codes.allowTry(CLIENT.phone));
+    }
+    expect(logger.warn.mock.calls).toEqual([["auth.client_code_many_tries", { tries: 60 }]]);
   });
 
   it("issues no code when the limiter cannot count (fails closed, 503)", async () => {

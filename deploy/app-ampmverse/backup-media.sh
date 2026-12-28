@@ -32,8 +32,9 @@
 # Env, each defaulting to production's value:
 #   MEDIA_DIR       the live store, inside VHOST_ROOT (default $VHOST_ROOT/ampm-prod-storage)
 #   BACKUP_DIR      the old tar.gz archives, pruned after KEEP_DAYS (default $VHOST_ROOT/ampm-backups/media-prod)
+#   DUMP_DIR        the dumps a deploy leaves, pruned after KEEP_DAYS (default $VHOST_ROOT/ampm-backups/pgdump)
 #   SNAPSHOT_DIR    the snapshot root, inside VHOST_ROOT (default $VHOST_ROOT/ampm-media-snapshots)
-#   KEEP            snapshots kept (default 14); KEEP_DAYS: days an old archive is kept (default 14)
+#   KEEP            snapshots kept (default 14); KEEP_DAYS: days an old archive or dump is kept (default 14)
 #   VHOST_ROOT      default /var/www/vhosts/app.ampmverse.com
 #   OWNER           uid:gid of the live files and the snapshots, never uid 0 (default 1000:1000)
 #   APP_IMAGE_FILE  names the image (default $VHOST_ROOT/ampm-prod-state/app-image); when it is missing,
@@ -44,6 +45,7 @@ set -euo pipefail
 VHOST_ROOT="${VHOST_ROOT:-/var/www/vhosts/app.ampmverse.com}"
 SRC="${MEDIA_DIR:-$VHOST_ROOT/ampm-prod-storage}"
 DEST="${BACKUP_DIR:-$VHOST_ROOT/ampm-backups/media-prod}"
+DUMPS="${DUMP_DIR:-$VHOST_ROOT/ampm-backups/pgdump}"
 SNAPSHOTS="${SNAPSHOT_DIR:-$VHOST_ROOT/ampm-media-snapshots}"
 KEEP="${KEEP:-14}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
@@ -156,4 +158,10 @@ vhost_gid="$(ls -nd "$root" | awk '{print $4}')"
 # Only after a snapshot exists, so a failing snapshot never leaves the box with no media backup at all.
 if [[ -d "$DEST" ]]; then
   find "$DEST" -maxdepth 1 -name 'media-*.tar.gz' -mtime "+$KEEP_DAYS" -delete
+fi
+
+# The dumps a deploy leaves go after as many days here too, not only at the next deploy: what somebody asked AMPM to
+# erase is in them, and the history says until when a backup may hold it (packages/core/src/backups.ts).
+if [[ -d "$DUMPS" ]]; then
+  find "$DUMPS" -maxdepth 1 -type f -name 'ampm-prod-*.dump' -mtime "+$KEEP_DAYS" -delete
 fi

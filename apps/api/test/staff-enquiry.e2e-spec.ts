@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const TAG = "E2E-StaffEnquiry";
@@ -37,7 +38,7 @@ describe("Staff open an enquiry for a client; the client withdraws it (e2e)", ()
     await prisma.notification.deleteMany({
       where: { entityType: "hotel_enquiry", entityId: { in: enquiryIds } },
     });
-    await prisma.auditEvent.deleteMany({
+    await removeAuditEvents(prisma, {
       where: { entityType: "hotel_enquiry", entityId: { in: enquiryIds } },
     });
     await prisma.hotelEnquiryEvent.deleteMany({ where: { enquiryId: { in: enquiryIds } } });

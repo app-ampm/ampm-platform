@@ -78,6 +78,18 @@ describe("RazorpayPaymentAdapter.createOrder (contract against the sandbox API s
     });
   });
 
+  it("does not wait for ever for a gateway that says nothing", async () => {
+    const signals: (AbortSignal | null | undefined)[] = [];
+    const fetchImpl = ((_url: string | URL | Request, init?: RequestInit) => {
+      signals.push(init?.signal);
+      return Promise.reject(new DOMException("timed out", "TimeoutError"));
+    }) as typeof fetch;
+    const adapter = new RazorpayPaymentAdapter("k", "s", "w", logger, fetchImpl);
+    const order = adapter.createOrder({ amountMinor: 1, currency: "INR", receipt: "r" });
+    await expect(order).rejects.toThrow(/gateway/);
+    expect(signals).toEqual([expect.any(AbortSignal)]);
+  });
+
   it("fails closed when the gateway returns an error", async () => {
     const fetchImpl = (() =>
       Promise.resolve(new Response("nope", { status: 500 }))) as typeof fetch;
@@ -85,6 +97,32 @@ describe("RazorpayPaymentAdapter.createOrder (contract against the sandbox API s
     await expect(
       adapter.createOrder({ amountMinor: 1, currency: "INR", receipt: "r" }),
     ).rejects.toThrow(/gateway/);
+  });
+});
+
+describe("RazorpayPaymentAdapter.isCaptured", () => {
+  const answering = (body: unknown, status = 200) => {
+    const asked: string[] = [];
+    const fetchImpl = ((url: string | URL | Request) => {
+      asked.push(String(url));
+      return Promise.resolve(new Response(JSON.stringify(body), { status }));
+    }) as typeof fetch;
+    return { asked, adapter: new RazorpayPaymentAdapter("k", "s", "w", logger, fetchImpl) };
+  };
+
+  it("asks Razorpay for the payment, and says so once its money was taken for this order", async () => {
+    const { asked, adapter } = answering({ status: "captured", order_id: "order_1" });
+    expect(await adapter.isCaptured("order_1", "pay_1")).toBe(true);
+    expect(asked).toEqual(["https://api.razorpay.com/v1/payments/pay_1"]);
+  });
+
+  it.each([
+    ["only authorised", { status: "authorized", order_id: "order_1" }, 200],
+    ["for another order", { status: "captured", order_id: "order_2" }, 200],
+    ["not one Razorpay can tell us of", { error: {} }, 500],
+    ["answered with something else", { hello: "there" }, 200],
+  ])("says no to a payment that is %s", async (_name, body, status) => {
+    expect(await answering(body, status).adapter.isCaptured("order_1", "pay_1")).toBe(false);
   });
 });
 

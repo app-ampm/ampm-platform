@@ -25,6 +25,10 @@ describe("what is said before a guest is erased", () => {
     expect(erasingPoints({ ...GUEST, isOnList: false }).join(" ")).not.toMatch(/headcount/);
   });
 
+  it("says how long the backups still hold them", () => {
+    expect(erasingPoints(GUEST).at(-1)).toMatch(/backups still hold them for up to 21 days/);
+  });
+
   it("tells what becomes of the household", () => {
     const after = (householdAfter: FoundGuest["householdAfter"]) =>
       erasingPoints({ ...GUEST, householdAfter }).join(" ");

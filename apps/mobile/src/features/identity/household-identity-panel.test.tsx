@@ -1,5 +1,6 @@
 import { pickFile } from "@ampm/ui";
 import type { HouseholdIdentity, IdentityDocument, MeResponse } from "@ampm/core";
+import { preventScreenCaptureAsync } from "expo-screen-capture";
 import { Linking } from "react-native";
 
 import { setToday } from "../../test/clock";
@@ -33,7 +34,7 @@ const LINK = "https://files.example.com/one";
 
 const passport = (overrides: Partial<IdentityDocument> = {}): IdentityDocument => ({
   ...{ id: PAPER_ID, guestId: MEERA_ID, kind: "passport", otherName: null },
-  ...{ sentBy: "guest", sentAt: "2026-11-01T06:30:00.000Z", way: "granted" },
+  ...{ sentBy: "guest", sentAt: "2026-11-01T06:30:00.000Z", way: "granted", asksWhy: false },
   ...overrides,
 });
 const held = (overrides: Partial<HouseholdIdentity> = {}): HouseholdIdentity => ({
@@ -150,6 +151,21 @@ describe("opening one", () => {
     expect(written(api)).toMatchObject([
       { body: { reason: "The hotel asked for a clearer copy" } },
     ]);
+  });
+
+  it("asks whoever arranged the check-in themselves why, too", async () => {
+    const paper = passport({ way: "check_in", asksWhy: true });
+    const api = await open(guestsMe(["HL"], { memberships: given().memberships }), {
+      [AT]: () => ok(held({ canAdd: false, items: [paper] })),
+      [`${PAPER}/open`]: () => opened(),
+    });
+    await press(`identity-${PAPER_ID}-open`);
+    await type("identity-reason", "The desk asked for it");
+    jest.mocked(preventScreenCaptureAsync).mockClear();
+    await press("identity-open");
+    expect(await screen.findByText("Ends in A123")).toBeOnTheScreen();
+    expect(preventScreenCaptureAsync).toHaveBeenCalledTimes(1);
+    expect(written(api)).toMatchObject([{ body: { reason: "The desk asked for it" } }]);
   });
 
   it("opens a PDF once, in a tab of its own", async () => {

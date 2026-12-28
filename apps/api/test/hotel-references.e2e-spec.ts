@@ -8,6 +8,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
 
 const PREFIX = "e2e-refs-";
@@ -44,7 +45,7 @@ describe("Hotel wedding references (e2e)", () => {
         select: { id: true },
       });
       const refIds = refs.map((r) => r.id);
-      await prisma.auditEvent.deleteMany({
+      await removeAuditEvents(prisma, {
         where: { entityType: "hotel_wedding_reference", entityId: { in: refIds } },
       });
       const documentWhere = { ownerType: "hotel_wedding_reference", ownerId: { in: refIds } };

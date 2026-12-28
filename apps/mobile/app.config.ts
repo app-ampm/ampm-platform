@@ -46,13 +46,16 @@ function withPush(config: Partial<ExpoConfig>, variant: Variant | "production") 
 }
 
 /**
- * Android permissions the app never uses, which Expo's template and `expo-file-system` add: drawing over
- * other apps, and shared storage on Android 12 and older. Both stores and people read the list.
+ * Android permissions the app never uses, which Expo's template, `expo-file-system` and `expo-screen-capture`
+ * add: drawing over other apps, shared storage on Android 12 and older, and the pictures on the phone and
+ * word of a screenshot, which only a listener would need. Both stores and people read the list.
  */
 const UNUSED_ANDROID_PERMISSIONS = [
   "android.permission.SYSTEM_ALERT_WINDOW",
   "android.permission.READ_EXTERNAL_STORAGE",
   "android.permission.WRITE_EXTERNAL_STORAGE",
+  "android.permission.READ_MEDIA_IMAGES",
+  "android.permission.DETECT_SCREEN_CAPTURE",
 ];
 
 /**

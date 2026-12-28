@@ -81,6 +81,14 @@ fi
   echo "there is no portal in $DIST" >&2
   exit 2
 }
+# The export is pages, scripts and pictures. A link, or a file the web server runs or takes its settings from, is none of
+# them: it came with a package, and nothing is put out.
+odd="$(find "$DIST" \( -type l -o -iname '*.php*' -o -iname '*.phtml' -o -iname '*.phar' -o -iname '*.cgi' \
+  -o -name '.ht*' -o -name '.user.ini' \) -print)"
+[[ -z "$odd" ]] || {
+  printf 'REFUSED: the portal holds what no export makes:\n%s\n' "$odd" >&2
+  exit 5
+}
 
 # What it replaces is kept, so that deploy/roll-back-prod.sh --portal can put it back in one command.
 keep_portal() {
@@ -94,7 +102,7 @@ echo "Syncing $DIST/ -> $DOCROOT ..."
 # headers and the Basic-Auth stanza), the .htpasswd it points at, the ACME challenge dir used for cert
 # renewal, and the target marker. The old files go last, once the new page that no longer names them is
 # there: the app fetches its team and client parts while it is open (D-349).
-rsync -az --delete-after ${OVER[@]+"${OVER[@]}"} \
+rsync -az --no-links --delete-after ${OVER[@]+"${OVER[@]}"} \
   --exclude='.htaccess' --exclude='.htpasswd' --exclude='.well-known/' --exclude='.ampm-target' \
   "$DIST/" "$DOCROOT"
 box "printf '%s\n' '$AMPM_WEB_TARGET' > '$HTTPDOCS/.ampm-target'"

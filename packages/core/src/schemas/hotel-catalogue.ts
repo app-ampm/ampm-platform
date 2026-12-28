@@ -60,6 +60,13 @@ export const hotelMapsUrl = z
   .max(MAPS_URL_MAX_LENGTH)
   .refine(isGoogleMapsUrl, "Use an https Google Maps link");
 
+/** A website's address: http or https and nothing else, since staff and clients open it from a page. */
+export const webAddress = z
+  .string()
+  .trim()
+  .max(255)
+  .pipe(z.url({ protocol: /^https?$/ }));
+
 const shortText = z.string().trim().max(255);
 const longText = z.string().trim().max(10_000);
 const distanceKm = z
