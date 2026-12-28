@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { authenticatorCode as code, isoDateTime, storableText, uuid } from "./common";
+import { authenticatorCode as code } from "./authenticator-code";
+import { isoDateTime, storableText, uuid } from "./common";
 import { commitId, httpsUrl, serverReport, type ServerReport } from "./server-report";
 
 /*

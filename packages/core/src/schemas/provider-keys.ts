@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { authenticatorCode as code, isoDateTime, storableText } from "./common";
+import { authenticatorCode as code } from "./authenticator-code";
+import { isoDateTime, storableText } from "./common";
 
 /*
  * The keys of the services AMPM works with, pasted by a Super Admin on the Developer page (D-436): email, payments, SMS,
