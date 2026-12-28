@@ -1,66 +1,72 @@
-import { useLookForUpdates, usePhoneApps, useUpdatesBoard } from "@ampm/api-client";
-import { formatMoment, type UpdatesBoard } from "@ampm/core";
-import { Button, Callout, QueryErrorState, Row, Stack, Text } from "@ampm/ui";
+import { useState } from "react";
+import { View } from "react-native";
 
+import { usePhoneApps, useProviderKeys, useUpdatesBoard } from "@ampm/api-client";
+import { QueryErrorState, Stack, useLayoutAt } from "@ampm/ui";
+
+import { BackLink } from "@/components/back-link";
 import { RowsLoading } from "@/features/admin/rows-loading";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { JobHistory } from "./job-history";
+import { AttentionCard } from "./attention-card";
+import type { AttentionItem } from "./attention-item";
 import { JobRunning } from "./job-running";
-import { LiveCard } from "./live-card";
-import { PhoneAppsCard } from "./phone-apps-card";
+import type { Known } from "./knowledge";
+import { OpenSystem } from "./open-system";
+import { SystemTiles } from "./system-tiles";
+import { useDeveloperPlace } from "./use-developer-place";
+import { usePanelInView } from "./use-panel-in-view";
 
-/** When the server last looked, and the way to have it look now. */
-function LookAgain({ board }: { readonly board: UpdatesBoard }) {
-  const look = useLookForUpdates();
-  const { reportedAt, isHelperHere } = board;
-  return (
-    <Row gap={3} justify="between" align="center" wrap>
-      <Text tone="muted" className="min-w-36 flex-1" testID="developer-looked">
-        {reportedAt ? `Checked ${formatMoment(reportedAt)}` : "Not checked yet"}
-      </Text>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="refresh"
-        disabled={!isHelperHere}
-        loading={look.isPending}
-        onPress={() => look.mutate()}
-        testID="developer-look"
-      >
-        Check now
-      </Button>
-    </Row>
-  );
+interface SystemsProps {
+  readonly known: Known;
+  readonly failed: { readonly phones: boolean; readonly keys: boolean };
 }
 
-/** What stands in the way of everything below: nobody listens on the server. */
-function NoHelper({ board: { helperSeenAt, isHelperHere } }: { readonly board: UpdatesBoard }) {
-  if (isHelperHere) return null;
-  if (helperSeenAt) {
+/** Everything on one page at a desk; on a phone the overview first, and an opened system on a page to itself. */
+function Systems({ known, failed }: SystemsProps) {
+  const isWide = useLayoutAt("md");
+  const { system, openSystem, openTab } = useDeveloperPlace();
+  const open = system ?? (isWide ? "live" : null);
+  // Counted, as what is asked for may be open already: at a desk one of the four always is.
+  const [asked, setAsked] = useState(0);
+  const panel = usePanelInView(open ?? "", asked);
+  const now = new Date();
+  const onKeys = (): void => openTab("keys");
+  const go = (to: AttentionItem["to"]): void => {
+    if (to === "keys") return onKeys();
+    openSystem(to);
+    setAsked(asked + 1);
+  };
+  const shown = open ? (
+    <OpenSystem system={open} known={known} failed={failed} now={now} onKeys={onKeys} />
+  ) : null;
+  if (!isWide && shown) {
     return (
-      <Callout kind="danger" title="The server has stopped listening">
-        {`It was last heard of on ${formatMoment(helperSeenAt)}. Nothing can be put live from here until it is back.`}
-      </Callout>
+      <Stack gap={3}>
+        <BackLink label="Overview" onPress={() => openSystem(null)} testID="developer-overview" />
+        {shown}
+      </Stack>
     );
   }
   return (
-    <Callout kind="info" title="The server isn’t set up for this yet">
-      One command on the server turns this page on. It is in the notes for the production server,
-      under “Updates from the Developer page”.
-    </Callout>
+    <>
+      <AttentionCard known={known} now={now} onGo={go} />
+      <SystemTiles known={known} now={now} open={open} onOpen={openSystem} />
+      <View ref={panel}>{shown}</View>
+    </>
   );
 }
 
 /**
- * What is live and what is new (D-437): the server with the website and the portal, then the phone apps, then what was
- * done lately. It reads itself again while something runs.
+ * What is live and what is new (D-437, D-440): what needs the Super Admin, then the four things this page watches, one of
+ * them open with all there is to know of it. It reads itself again while something runs.
  */
 export function UpdatesTab() {
   const goToSignIn = useGoToSignIn();
   const query = useUpdatesBoard();
   const { data: board } = query;
   const phones = usePhoneApps(board?.history[0]?.id);
+  const keys = useProviderKeys();
   if (query.isPending) return <RowsLoading testID="developer-loading" />;
   if (!board) {
     return (
@@ -78,12 +84,11 @@ export function UpdatesTab() {
   }
   return (
     <Stack gap={4.5}>
-      <NoHelper board={board} />
       {board.current ? <JobRunning job={board.current} isAway={query.isError} /> : null}
-      <LookAgain board={board} />
-      <LiveCard board={board} />
-      <PhoneAppsCard board={board} phones={phones} />
-      <JobHistory jobs={board.history} />
+      <Systems
+        known={{ board, phones: phones.data, keys: keys.data }}
+        failed={{ phones: phones.isError, keys: keys.isError }}
+      />
     </Stack>
   );
 }

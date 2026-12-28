@@ -15,6 +15,7 @@ import traceback
 
 import config
 import db
+import github
 import jobs
 import repo
 import report
@@ -68,12 +69,12 @@ def finish(job_id, log, problem):
             time.sleep(10)
 
 
-def work(job, checks):
+def work(job, asked):
     log = Log()
     progress = Progress(job["id"], log)
     problem = None
     try:
-        jobs.KINDS[job["kind"]](job, progress.step, log, checks)
+        jobs.KINDS[job["kind"]](job, progress.step, log, asked)
     except Failed as error:
         problem = str(error)
     except Exception:  # noqa: BLE001 - whatever it is, the page has to say that the job is over
@@ -96,7 +97,7 @@ def say(words):
 
 
 def main():
-    checks = repo.Checks(time.monotonic)
+    asked = github.GitHub(time.monotonic)
     until = time.monotonic() + RUNS_FOR
     fetched = reported = float("-inf")
     db.beat()
@@ -105,7 +106,7 @@ def main():
         db.beat()
         job = db.take()
         if job:
-            work(job, checks)
+            work(job, asked)
             until = reported = float("-inf")
         now = time.monotonic()
         is_asked = db.is_asked()
@@ -114,7 +115,7 @@ def main():
                 fetch()
                 fetched = now
             if config.MIRROR.exists():
-                db.save_report(report.make(checks))
+                db.save_report(report.make(asked))
             reported = now
         if until > now:
             time.sleep(LOOK_EVERY)

@@ -76,5 +76,7 @@ printf '%s\n' "$target" >"$STATE/app-image"
 if [[ -f "$ENV_FILE" ]]; then
   sed "s|^AMPM_IMAGE=.*|AMPM_IMAGE=$target|" "$ENV_FILE" >"$ENV_FILE.new" && mv "$ENV_FILE.new" "$ENV_FILE"
 fi
+bash deploy/note-release.sh "$STATE" "${target#*:}" back "$VHOST/ampm-backups/pgdump" ||
+  echo "the Developer page's history lacks this; the version runs all the same" >&2
 echo "ROLL_BACK_OK $target runs. Next: ship its commit (deploy/ship-source.sh ${target#*:}), and see to the portal:"
 echo "  bash deploy/roll-back-prod.sh --portal"

@@ -22,6 +22,8 @@ export interface SettingsGroup {
   /** The name over its pages; none where they are one list. */
   readonly label?: string | undefined;
   readonly pages: readonly SettingsPage[];
+  /** Stands off the groups before it, so that nobody opens it by mistake. */
+  readonly isApart?: boolean | undefined;
 }
 
 /** The person's own pages, which a phone has in its menu instead. */
@@ -46,19 +48,21 @@ const PAGES: ReadonlyMap<string, SettingsPage> = new Map(
 
 /** The menu's pages with their one line each, under the menu's own names. */
 function groupsOf(pages: readonly PlacePage[]): readonly SettingsGroup[] {
-  const groups = new Map<string | undefined, SettingsPage[]>();
-  for (const { href, label, group } of pages) {
+  const groups = new Map<string | undefined, SettingsGroup>();
+  for (const { href, label, group, isApart } of pages) {
     const page = PAGES.get(href);
-    if (page) groups.set(group, [...(groups.get(group) ?? []), { ...page, label }]);
+    if (!page) continue;
+    const before = groups.get(group) ?? { label: group, pages: [], isApart };
+    groups.set(group, { ...before, pages: [...before.pages, { ...page, label }] });
   }
-  return [...groups].map(([label, those]) => ({ label, pages: those }));
+  return [...groups.values()];
 }
 
 /**
- * The settings list: one list of the platform's pages, or, for whoever has the team's new menu, the groups of that
+ * The settings list: one list of the platform's pages with the developer's apart, or, for whoever has the team's new menu, the groups of that
  * menu. A phone leaves out the person's own pages, which its Menu holds already.
  *
- *   settingsGroups(me, false).map(({ label }) => label); // ["Your team", "How AMPM works", "Words", "Records"]
+ *   settingsGroups(me, false).map(({ label }) => label); // ["Your team", "How AMPM works", "Words", "Records", "For the developer"]
  */
 export function settingsGroups(
   me: MeResponse | undefined,
@@ -66,7 +70,11 @@ export function settingsGroups(
 ): readonly SettingsGroup[] {
   if (!me || !hasTeamLook(me)) {
     const isThere = ({ feature }: AdminSection): boolean => !feature || isFeatureOn(me, feature);
-    return [{ pages: ADMIN_SECTIONS.filter(isThere) }];
+    const isDeveloper = ({ key }: AdminSection): boolean => key === "developer";
+    return [
+      { pages: ADMIN_SECTIONS.filter((section) => isThere(section) && !isDeveloper(section)) },
+      { label: "For the developer", pages: ADMIN_SECTIONS.filter(isDeveloper), isApart: true },
+    ];
   }
   const pages = staffPlacesFor(me).find(({ key }) => key === "settings")?.pages ?? [];
   return groupsOf(

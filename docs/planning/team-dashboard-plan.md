@@ -126,7 +126,7 @@ Their menus, colours and pages stay on the midnight look. Their own menu tests m
 | Hotels | All hotels, Destinations, Rates to check, Hotel forms, Import, Saved by clients | Hotels |
 | Vendors | All vendors, What vendors do | Vendors |
 | Money | Wedding payments, Plan payments, Check against the bank, For the accountant, Reports | Finance and reports |
-| Settings | You: Your account, Notifications. Your team: People, Roles. How AMPM works: Rules, Plans and demo, Lists. Words: Message texts, Legal texts. Records: History, Sent messages, All files, Hotel contributors, Clean-ups | Settings, as one long list |
+| Settings | You: Your account, Notifications. Your team: People, Roles. How AMPM works: Rules, Plans and demo, Lists. Words: Message texts, Legal texts. Records: History, Sent messages, All files, Hotel contributors, Clean-ups. Last and apart, For the developer: Developer (D-440) | Settings, as one long list |
 
 Eight names change. "Finance and reports" is Money, "Leads and clients" is Clients, "Tasks and operations" is Tasks, "Requests" is Families' requests, "Payments" is Plan payments, "Messages" is Message texts, "Files" is All files, and the phone's "More" is Menu. What the menu calls Inbox today, the chats alone, becomes the page Chats. The browser tab uses the same names, as it does today.
 

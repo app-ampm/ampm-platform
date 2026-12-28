@@ -44,7 +44,9 @@ describe("the settings list in the team's new look", () => {
     openAt(390);
     await renderList();
     const works = within(await screen.findByTestId("admin-group-How AMPM works"));
-    expect(works.getAllByRole("link")).toHaveLength(4);
+    expect(works.getAllByRole("link")).toHaveLength(3);
+    const apart = within(screen.getByTestId("admin-apart"));
+    expect(apart.getAllByRole("link")).toEqual([apart.getByLabelText(/^Developer: /)]);
     // The person's own pages are in the phone's Menu.
     expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length);
     await fireEvent.press(works.getByLabelText("Rules: the limits AMPM works by"));

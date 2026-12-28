@@ -21,6 +21,7 @@ import { hasAdminConsole } from "@/navigation/staff-areas";
 import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { ApartFrame } from "./apart-frame";
 import { settingsGroups, type SettingsPage } from "./settings-groups";
 import { SettingsList, type SettingsListProps } from "./settings-list";
 
@@ -86,18 +87,19 @@ function SectionGrid({ linkTo, pages, testID }: SectionsProps) {
   );
 }
 
-/** The pages: in the menu's groups in the team's new look, one list before it. */
+/** The pages: in the menu's groups in the team's new look; before it, one list and the developer's page apart. */
 function SettingsPages({ groups }: SettingsListProps) {
   const linkTo = usePageLink();
   const isTablet = useLayoutAt("md");
   const isNewLook = use(TeamLookContext) !== null;
   if (isNewLook) return <SettingsList groups={groups} />;
-  const pages = groups.flatMap((group) => group.pages);
-  return isTablet ? (
-    <SectionGrid linkTo={linkTo} pages={pages} testID="admin-sections-grid" />
-  ) : (
-    <SectionList linkTo={linkTo} pages={pages} testID="admin-sections" />
-  );
+  const Sections = isTablet ? SectionGrid : SectionList;
+  const testID = isTablet ? "admin-sections-grid" : "admin-sections";
+  return groups.map(({ label, pages, isApart }) => (
+    <ApartFrame key={label ?? "all"} isApart={isApart}>
+      <Sections linkTo={linkTo} pages={pages} testID={isApart ? `${testID}-apart` : testID} />
+    </ApartFrame>
+  ));
 }
 
 /**

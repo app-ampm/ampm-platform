@@ -12,9 +12,14 @@ HOME = Path(os.environ.get("AMPM_HELPER_HOME", VHOST / "ampm-update-helper"))
 
 MIRROR = HOME / "mirror.git"
 WORK = HOME / "work"
+FETCHED = HOME / "fetched"
 
-REPOSITORY = os.environ.get("AMPM_REPOSITORY", "https://github.com/app-ampm/ampm-platform.git")
-CHECKS_URL = "https://api.github.com/repos/app-ampm/ampm-platform/commits/{commit}/check-runs?check_name=ci-ok"
+PROJECT = "app-ampm/ampm-platform"
+REPOSITORY = os.environ.get("AMPM_REPOSITORY", f"https://github.com/{PROJECT}.git")
+GITHUB_API = f"https://api.github.com/repos/{PROJECT}"
+# The workflow with the tests, and the one of its jobs that says how all of them went.
+TESTS = "ci.yml"
+VERDICT = "ci-ok"
 BRANCH = "main"
 
 TOOLS_IMAGE = "ampm-prod-tools:current"

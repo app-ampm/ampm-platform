@@ -73,7 +73,9 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     expect(screen.getByTestId("admin-sections")).toBeOnTheScreen();
     expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
-    expect(within(screen.getByTestId("admin-sections")).getAllByRole("link")).toHaveLength(13);
+    expect(within(screen.getByTestId("admin-sections")).getAllByRole("link")).toHaveLength(12);
+    const apart = within(screen.getByTestId("admin-sections-apart"));
+    expect(apart.getAllByRole("link")).toEqual([apart.getByLabelText(/^Developer: /)]);
     await fireEvent.press(screen.getByTestId("admin-section-users"));
     expect(mockPush).toHaveBeenCalledWith("/admin/users");
   });
@@ -83,9 +85,10 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
     expect(screen.queryByTestId("admin-sections")).toBeNull();
-    expect(within(grid).getAllByRole("link")).toHaveLength(13);
-    // Seven rows, two to a row.
-    expect(grid.children).toHaveLength(7);
+    expect(within(grid).getAllByRole("link")).toHaveLength(12);
+    // Six rows, two to a row, and the developer's page apart under them.
+    expect(grid.children).toHaveLength(6);
+    expect(screen.getByTestId("admin-sections-grid-apart")).toBeOnTheScreen();
     const roles = screen.getByLabelText("Roles: what each role can open");
     expect(within(roles).getByText("What each role can open")).toBeOnTheScreen();
     await fireEvent.press(roles);
@@ -94,7 +97,7 @@ describe("AdminConsoleScreen arrangement", () => {
 
   it("sets the cards three to a row from 1024", async () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
-    // Thirteen pages: five rows, three to a row.
-    expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(5);
+    // Twelve pages: four rows, three to a row.
+    expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(4);
   });
 });
