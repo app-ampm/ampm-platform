@@ -48,7 +48,7 @@ describe("Rates import (e2e)", () => {
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const checks = await prisma.hotelVerification.findMany({ where: { hotelId: { in: ids } } });
     const children = [...cards, ...items, ...rooms, ...venues, ...checks].map(({ id }) => id);
-    await removeAuditEvents(prisma, { where: { entityId: { in: [...ids, ...children] } } });
+    await removeAuditEvents({ where: { entityId: { in: [...ids, ...children] } } });
     await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });
     await prisma.hotelRateCard.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });

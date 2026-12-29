@@ -32,7 +32,7 @@ describe("Demo hotels (e2e)", () => {
       select: { id: true },
     });
     const ids = hotels.map((row) => row.id);
-    await removeAuditEvents(prisma, { where: { entityType: "hotel", entityId: { in: ids } } });
+    await removeAuditEvents({ where: { entityType: "hotel", entityId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });
   }

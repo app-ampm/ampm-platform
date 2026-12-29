@@ -34,7 +34,7 @@ describe("Hotel verification dates (e2e)", () => {
       where: { slug: { startsWith: PREFIX } },
     });
     const entityIds = [...ids, ...[...verifications, ...destinations].map((row) => row.id)];
-    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
+    await removeAuditEvents({ where: { entityId: { in: entityIds } } });
     await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

@@ -154,7 +154,7 @@ export async function stopRequestSuite(suite: RequestSuite): Promise<void> {
   const requests = await prisma.hotelInfoRequest.findMany({ where: mine, select: { id: true } });
   const ids = requests.map((row) => row.id);
   await prisma.notification.deleteMany({ where: { recipientId: { in: ids } } });
-  await removeAuditEvents(prisma, {
+  await removeAuditEvents({
     where: { entityId: { in: [...ids, ...hotelIds] } },
   });
   await prisma.hotelInfoRequestEvent.deleteMany({ where: { requestId: { in: ids } } });

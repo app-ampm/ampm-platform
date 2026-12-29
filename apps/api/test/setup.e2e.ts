@@ -1,4 +1,5 @@
 /** Every e2e run uses the local identity provider against the test database. */
+import { asApi } from "./api-login.js";
 import { loadDotEnv } from "./dotenv.js";
 import { watchLogs } from "./log-watch.js";
 
@@ -21,5 +22,7 @@ process.env["PAYMENT_PROVIDER"] = "stub";
 const testUrl = process.env["DATABASE_URL_TEST"];
 if (!testUrl)
   throw new Error("DATABASE_URL_TEST is required for the e2e tests (a disposable PostgreSQL)");
-process.env["DATABASE_URL"] = testUrl;
+// The API signs in as it does on the server: it may read and write rows, and only add to the history. What a test does to the
+// tables themselves, it does as their owner (`as-owner.ts`).
+process.env["DATABASE_URL"] = asApi(testUrl);
 watchLogs(testUrl);

@@ -25,7 +25,7 @@ export async function removeFormFiles(
     select: { id: true },
   });
   const recordIds = [files, documents, photos, links].flat().map((row) => row.id);
-  await removeAuditEvents(prisma, { where: { entityId: { in: recordIds } } });
+  await removeAuditEvents({ where: { entityId: { in: recordIds } } });
   await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });
   await prisma.document.deleteMany({ where: owned });
   await prisma.mediaAsset.deleteMany({ where: owned });

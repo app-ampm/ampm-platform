@@ -251,7 +251,7 @@ export async function stopFormSuite(suite: FormSuite): Promise<void> {
     ...challenges.map((row) => row.id),
     ...corrections.map((row) => row.id),
   ];
-  await removeAuditEvents(prisma, { where: { entityId: { in: formIds } } });
+  await removeAuditEvents({ where: { entityId: { in: formIds } } });
   await prisma.notification.deleteMany({ where: { templateKey: "system.hotel_form_sms_cap" } });
   // The form's staff notices (D-190 §4) go to staff users, about the request.
   await prisma.notification.deleteMany({

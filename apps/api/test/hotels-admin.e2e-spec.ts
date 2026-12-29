@@ -45,7 +45,7 @@ describe("Hotel import (e2e)", () => {
         where: { ownerType: "hotel", ownerId: { in: ids } },
         select: { id: true },
       });
-      await removeAuditEvents(prisma, {
+      await removeAuditEvents({
         where: {
           OR: [
             { entityType: "hotel", entityId: { in: ids } },
@@ -60,7 +60,7 @@ describe("Hotel import (e2e)", () => {
       where: { slug: { startsWith: PREFIX } },
       select: { id: true },
     });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "destination", entityId: { in: destinations.map(({ id }) => id) } },
     });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

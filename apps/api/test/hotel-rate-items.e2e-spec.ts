@@ -38,7 +38,7 @@ describe("Rate items belong to their card's hotel (e2e)", () => {
     const rooms = await prisma.hotelRoomCategory.findMany({ where: { hotelId: { in: ids } } });
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const children = [...cards, ...items, ...rooms, ...venues].map(({ id }) => id);
-    await removeAuditEvents(prisma, { where: { entityId: { in: [...ids, ...children] } } });
+    await removeAuditEvents({ where: { entityId: { in: [...ids, ...children] } } });
     await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });
     await prisma.hotelRateCard.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelRoomCategory.deleteMany({ where: { hotelId: { in: ids } } });

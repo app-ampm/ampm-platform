@@ -38,7 +38,7 @@ describe("Staff open an enquiry for a client; the client withdraws it (e2e)", ()
     await prisma.notification.deleteMany({
       where: { entityType: "hotel_enquiry", entityId: { in: enquiryIds } },
     });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "hotel_enquiry", entityId: { in: enquiryIds } },
     });
     await prisma.hotelEnquiryEvent.deleteMany({ where: { enquiryId: { in: enquiryIds } } });

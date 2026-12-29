@@ -147,8 +147,9 @@ services:
 
   migrate:
     pull_policy: never
+    # As the owner of the tables: postgres.env, never app.env, whose user may read and write rows and no more.
     env_file:
-      - path: /var/www/vhosts/app.ampmverse.com/ampm-prod-secrets/app.env
+      - path: /var/www/vhosts/app.ampmverse.com/ampm-prod-secrets/postgres.env
         required: true
     environment:
       <<: *prod-env

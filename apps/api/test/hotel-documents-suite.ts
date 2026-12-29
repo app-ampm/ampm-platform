@@ -154,7 +154,7 @@ async function removeLibraryFixtures(prisma: PrismaService, prefix: string): Pro
     where: { documentId: { in: ids } },
     select: { id: true },
   });
-  await removeAuditEvents(prisma, {
+  await removeAuditEvents({
     where: {
       OR: [
         { entityType: "document", entityId: { in: ids } },

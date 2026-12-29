@@ -16,7 +16,8 @@
 #   prod-secrets.sh check                   list each zone's keys (names only); exit 1 if one is missing
 #
 # Zones (infra/secrets/examples/ lists the keys): postgres (postgres + pgBackRest), redis, app (api +
-# worker), errors (GlitchTip, only once `init-errors` has run). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
+# worker), errors (GlitchTip, only once `init-errors` has run), updates (the update helper's own token of Expo, which
+# the API never sees: EXPO_UPDATES_TOKEN, only once it is `set`). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
 # `set`, and the Razorpay keys with `set` or `copy`; everything else is generated here. The optional
 # RESEND_WEBHOOK_SECRET (D-213) is Resend's signing secret, set with `set` once the webhook is registered.
 # So is the optional SENTRY_DSN, GlitchTip's key, once GlitchTip runs (infra/runbooks/monitoring.md), and
@@ -36,6 +37,8 @@ REQUIRED_app="DATABASE_URL REDIS_URL MEDIA_SIGNING_SECRET AUTH_TOKEN_SECRET AUTH
 
 # shellcheck disable=SC2034
 REQUIRED_errors="POSTGRES_PASSWORD DATABASE_URL SECRET_KEY EMAIL_URL DEFAULT_FROM_EMAIL"
+# shellcheck disable=SC2034
+REQUIRED_updates="EXPO_UPDATES_TOKEN"
 
 die() {
   echo "prod-secrets: $*" >&2
@@ -44,8 +47,8 @@ die() {
 
 zone_file() {
   case "$1" in
-    app | postgres | redis | errors) printf '%s/%s.env' "$DIR" "$1" ;;
-    *) die "unknown zone '$1' (app, postgres, redis or errors)" ;;
+    app | postgres | redis | errors | updates) printf '%s/%s.env' "$DIR" "$1" ;;
+    *) die "unknown zone '$1' (app, postgres, redis, errors or updates)" ;;
   esac
 }
 
@@ -213,7 +216,7 @@ cmd_copy() {
 
 cmd_check() {
   local zone file key missing=0 required zones=(postgres redis app)
-  [[ ! -f "$(zone_file errors)" ]] || zones+=(errors)
+  for zone in errors updates; do [[ ! -f "$(zone_file "$zone")" ]] || zones+=("$zone"); done
   for zone in "${zones[@]}"; do
     file="$(zone_file "$zone")"
     if [[ ! -f "$file" ]]; then

@@ -48,7 +48,7 @@ describe("Documents admin (e2e)", () => {
     const owners = { ownerId: { in: [hotelId, agreementId] } };
     const documents = await prisma.document.findMany({ where: owners, select: { id: true } });
     const documentIds = documents.map((row) => row.id);
-    await removeAuditEvents(prisma, { where: { entityId: { in: Object.values(links) } } });
+    await removeAuditEvents({ where: { entityId: { in: Object.values(links) } } });
     await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });
     await prisma.document.deleteMany({ where: owners });
   }

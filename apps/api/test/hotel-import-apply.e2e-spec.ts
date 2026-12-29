@@ -37,7 +37,7 @@ describe("Importing an import preview (e2e)", () => {
     const rooms = await prisma.hotelRoomCategory.findMany({ where: { hotelId: { in: ids } } });
     const checks = await prisma.hotelVerification.findMany({ where: { hotelId: { in: ids } } });
     const children = [...rooms, ...checks].map(({ id }) => id);
-    await removeAuditEvents(prisma, { where: { entityId: { in: [...ids, ...children] } } });
+    await removeAuditEvents({ where: { entityId: { in: [...ids, ...children] } } });
     await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelRoomCategory.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
