@@ -15,6 +15,7 @@ import { ENV, type Env } from "../../env.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { CodeAgain } from "../auth/code-again.service.js";
+import { DeveloperNotices } from "./developer-notices.js";
 import { superAdminOnly } from "./super-admin-only.js";
 import { REFUSAL_SAYS } from "./update-refusals.js";
 import { UpdatesRepository, type NewUpdateJob } from "./updates.repository.js";
@@ -43,6 +44,7 @@ export class UpdatesService {
     private readonly repo: UpdatesRepository,
     private readonly codeAgain: CodeAgain,
     private readonly audit: AuditService,
+    private readonly notices: DeveloperNotices,
   ) {}
 
   async board(principal: Principal, now: Date = new Date()): Promise<UpdatesBoard> {
@@ -76,13 +78,14 @@ export class UpdatesService {
     const commit = this.allowed(body, await this.board(principal));
     // Used up only now, so that a job that can't start leaves the code good.
     await this.codeAgain.spend(userId, step);
-    await this.ask({
+    const jobId = await this.ask({
       kind: body.kind,
       commit,
       message: body.kind === "app_update" ? body.message : null,
       platform: body.kind === "app_build" ? body.platform : null,
       requestedBy: userId,
     });
+    await this.notices.updateStarted(jobId, userId);
     return this.board(principal);
   }
 
@@ -102,13 +105,14 @@ export class UpdatesService {
     return commit;
   }
 
-  private ask(job: NewUpdateJob): Promise<void> {
+  private ask(job: NewUpdateJob): Promise<string> {
     return this.prisma.$transaction(async (tx) => {
       const made = await this.repo.ask(job, tx);
       if (!made) throw errors.conflict(REFUSAL_SAYS.busy);
       const { requestedBy: _by, ...after } = job;
       const of = { entityType: "update_job", entityId: made.id } as const;
       await this.audit.record({ action: "create", ...of, after, maskImages: false }, tx);
+      return made.id;
     });
   }
 }

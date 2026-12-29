@@ -5,7 +5,7 @@ import type { StartUpdateJob } from "@ampm/core";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { useCodeAgain } from "./use-code-again";
+import { useCodeAgain } from "@/components/use-code-again";
 
 /**
  * One of the page's jobs behind a question: whether it is open, the code that goes with it, and asking for the job. The page

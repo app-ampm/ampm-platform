@@ -225,12 +225,12 @@ describe("the website, the portal and the server", () => {
     await press("developer-release-sheet-confirm");
     expect(await screen.findByText("Six digits")).toBeOnTheScreen();
     expect(sent).toEqual([]);
-    await fireEvent.changeText(screen.getByTestId("developer-code"), "123456");
+    await fireEvent.changeText(screen.getByTestId("authenticator-code"), "123456");
     await press("developer-release-sheet-confirm");
     const body = { kind: "release", commit: NEW.commit, code: "123456" };
     await waitFor(() => expect(sent).toEqual([{ path: JOBS, body }]));
     expect(await screen.findByText(words)).toBeOnTheScreen();
-    expect(screen.getByTestId("developer-code").props.value).toBe("");
+    expect(screen.getByTestId("authenticator-code").props.value).toBe("");
   });
 
   it("says why AMPM refused, and leaves the question open", async () => {

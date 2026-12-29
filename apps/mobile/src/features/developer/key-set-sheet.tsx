@@ -1,6 +1,6 @@
 import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
 
-import { CodeField } from "./code-field";
+import { CodeField } from "@/components/code-field";
 import { CODE, TEST_MOBILE } from "./key-form";
 import { KeyField } from "./key-field";
 import { KEY_SETS } from "./keys.words";

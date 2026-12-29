@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { CODE, refusedFields } from "./key-form";
+import { isAppError } from "@ampm/core";
+
+/** What the server says of the code itself; none when it refused for another reason. */
+const refusedCode = (failure: unknown): string | undefined =>
+  isAppError(failure) && failure.code === "validation_failed"
+    ? failure.details?.find(({ path }) => path === "code")?.message
+    : undefined;
 
 export interface CodeAgain {
   /** Whether this sign-in has a code at all; the local one of development has none. */
@@ -41,7 +47,7 @@ export function useCodeAgain(isAsked: boolean, isOpen: boolean): CodeAgain {
       return null;
     },
     refused: (failure) => {
-      const words = refusedFields(failure)[CODE];
+      const words = refusedCode(failure);
       setCode("");
       setError(words);
       return words !== undefined;

@@ -155,6 +155,18 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Provider’s keys changed",
     when: "Each time the keys of a provider are changed or removed, to every Super Admin",
   },
+  "system.super_admin_added": {
+    name: "New Super Admin",
+    when: "When somebody becomes a Super Admin, or one’s account is turned back on, to every Super Admin",
+  },
+  "system.super_admin_sign_in": {
+    name: "Super Admin’s sign-in changed",
+    when: "When a Super Admin’s sign-in is reset or goes to another email, to every Super Admin",
+  },
+  "system.update_started": {
+    name: "Update started",
+    when: "When a new version, a step back or something for the phones is started, to the other Super Admins",
+  },
 };
 
 /** The copy of a message for a team: "Plan started, for sales". */

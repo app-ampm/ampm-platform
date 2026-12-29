@@ -20,7 +20,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { CodeAgain } from "../auth/code-again.service.js";
-import { KeyNotices } from "./key-notices.js";
+import { DeveloperNotices } from "./developer-notices.js";
 import { ProviderKeyTry } from "./provider-key-try.js";
 import { shownOf, toKeySetView } from "./provider-keys.view.js";
 import { superAdminOnly } from "./super-admin-only.js";
@@ -46,7 +46,7 @@ export class ProviderKeysService {
     private readonly keyTry: ProviderKeyTry,
     private readonly codeAgain: CodeAgain,
     private readonly audit: AuditService,
-    private readonly notices: KeyNotices,
+    private readonly notices: DeveloperNotices,
   ) {}
 
   async list(principal: Principal): Promise<ProviderKeys> {
@@ -75,7 +75,7 @@ export class ProviderKeysService {
       await this.record("update", row.id, { keys: body.set, changed }, tx);
       return row.id;
     });
-    await this.notices.changed(keysId);
+    await this.notices.keysChanged(keysId);
     return this.list(principal);
   }
 
@@ -92,7 +92,7 @@ export class ProviderKeysService {
       await this.record("delete", gone.id, { keys: set }, tx);
       return gone.id;
     });
-    await this.notices.changed(keysId);
+    await this.notices.keysChanged(keysId);
     return this.list(principal);
   }
 

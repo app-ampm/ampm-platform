@@ -99,7 +99,7 @@ export class RolesController {
     @ZodBody(assignRoleRequest) body: AssignRoleRequest,
     @CurrentPrincipal() principal: Principal,
   ): Promise<void> {
-    await this.roles.assign(params.userId, body.roleId, principal);
+    await this.roles.assign(params.userId, body, principal);
   }
 
   @Delete("users/:userId/roles/:roleId")

@@ -7,6 +7,7 @@ import type { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import type { CodeAgain } from "../auth/code-again.service.js";
 import { REPORT } from "../../../test/server-report.js";
+import type { DeveloperNotices } from "./developer-notices.js";
 import type { UpdatesRepository } from "./updates.repository.js";
 import { UpdatesService } from "./updates.service.js";
 
@@ -21,6 +22,7 @@ describe("asking the server's helper for a job", () => {
     match: vi.fn(async () => 7),
     spend: vi.fn(async (_userId: string, step: number | null) => void did.push(`spent ${step}`)),
   };
+  const updateStarted = vi.fn(async () => undefined);
   let checks: string;
   const repo = {
     lapse: async () => undefined,
@@ -39,6 +41,7 @@ describe("asking the server's helper for a job", () => {
     repo as unknown as UpdatesRepository,
     codeAgain as unknown as CodeAgain,
     { record: async () => undefined } as unknown as AuditService,
+    { updateStarted } as unknown as DeveloperNotices,
   );
   const refusal = (body: StartUpdateJob) =>
     service.start(body, SUPER_ADMIN).then(
@@ -57,6 +60,7 @@ describe("asking the server's helper for a job", () => {
     expect(codeAgain.match).toHaveBeenCalledWith("u", "123456");
     expect(did).toEqual(["spent 7", "asked release"]);
     expect(JSON.stringify(repo.ask.mock.calls)).not.toContain("123456");
+    expect(updateStarted).toHaveBeenCalledExactlyOnceWith("job", "u");
   });
 
   it("starts nothing without a right code, and says only that", async () => {
@@ -70,5 +74,6 @@ describe("asking the server's helper for a job", () => {
     checks = "running";
     expect(await refusal(RELEASE)).toBe("conflict");
     expect(did).toEqual([]);
+    expect(updateStarted).not.toHaveBeenCalled();
   });
 });

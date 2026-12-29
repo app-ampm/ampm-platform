@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { PolicyModule } from "../../../policy/policy.module.js";
+import { AccessChangesModule } from "../access-changes.module.js";
 import { RolesController } from "./roles.controller.js";
 import { PrismaRolesRepository, RolesRepository } from "./roles.repository.js";
 import { RolesService } from "./roles.service.js";
@@ -11,7 +12,7 @@ import { RolesService } from "./roles.service.js";
  * and ConfigService are global.
  */
 @Module({
-  imports: [PolicyModule],
+  imports: [PolicyModule, AccessChangesModule],
   controllers: [RolesController],
   providers: [{ provide: RolesRepository, useClass: PrismaRolesRepository }, RolesService],
 })

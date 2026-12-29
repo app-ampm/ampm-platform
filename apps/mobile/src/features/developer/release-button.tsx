@@ -1,7 +1,7 @@
 import { updateRefusal, type UpdatesBoard, type VersionInfo } from "@ampm/core";
 import { Button, ConfirmSheet, Row, Stack, Text } from "@ampm/ui";
 
-import { CodeAgainField } from "./code-field";
+import { CodeAgainField } from "@/components/code-field";
 import { wasTakenOff } from "./knowledge";
 import { REFUSAL_WORDS } from "./updates.words";
 import { useStartJob } from "./use-start-job";

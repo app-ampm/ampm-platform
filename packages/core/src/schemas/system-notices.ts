@@ -1,6 +1,6 @@
 import { say, type StaffNotice } from "./staff-notice";
 
-/** What the team is told of the hotel form, of AMPM's server and of the keys it works with, by template key. */
+/** What the team is told of the hotel form, of AMPM's server and of who runs AMPM and with what, by template key. */
 export const SYSTEM_NOTICES: Readonly<Record<string, StaffNotice>> = {
   "system.hotel_form_submitted": say(
     "A hotel sent its information form",
@@ -54,6 +54,24 @@ export const SYSTEM_NOTICES: Readonly<Record<string, StaffNotice>> = {
   "system.keys_changed": say(
     "The keys of a provider were changed",
     "Open the history to see who did it. If it wasn’t one of you, paste the right keys again on the Developer page.",
+    "history",
+    "beside",
+  ),
+  "system.super_admin_added": say(
+    "AMPM has another Super Admin",
+    "Somebody was given the role, or their account was turned back on. Open the history to see who it is and who did it. If it wasn’t one of you, turn that account off at once.",
+    "history",
+    "beside",
+  ),
+  "system.super_admin_sign_in": say(
+    "A Super Admin’s sign-in was changed",
+    "It was reset, or it goes to another email now. Open the history to see whose it is and who did it. If it wasn’t one of you, turn that account off at once.",
+    "history",
+    "beside",
+  ),
+  "system.update_started": say(
+    "An update of AMPM was started",
+    "It is a new version, the one before, or something for the phones. Open the history to see who asked for it.",
     "history",
     "beside",
   ),
