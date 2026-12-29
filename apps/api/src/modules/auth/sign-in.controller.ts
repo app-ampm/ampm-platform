@@ -1,4 +1,6 @@
-import { Controller, HttpCode, Post, UseInterceptors } from "@nestjs/common";
+import type { IncomingHttpHeaders } from "node:http";
+
+import { Controller, Headers, HttpCode, Post, UseInterceptors } from "@nestjs/common";
 import {
   activationConfirmRequest,
   activationPasswordRequest,
@@ -32,6 +34,11 @@ import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 const MINUTE = 60_000;
 
+/** Every browser says so by itself on a request that sends something, and no page can keep it from that; the app does not. */
+const isFromBrowser = (headers: IncomingHttpHeaders): boolean =>
+  headers.origin !== undefined ||
+  Object.keys(headers).some((name) => name.startsWith("sec-fetch-"));
+
 /**
  * AMPM's own sign-in (D-142): staff password + authenticator code, invitation activation that sets both,
  * a forgotten-password link, and sign-out. Public except sign-out; every route is capped per client
@@ -62,8 +69,14 @@ export class SignInController {
   @RateLimit({ name: "auth.sign_in_code", limit: 10, windowMs: MINUTE, failClosed: true })
   @HttpCode(200)
   @AuditExempt("issues an access token; the session it opens is audited on first use")
-  signInCode(@ZodBody(signInCodeRequest) body: SignInCodeRequest): Promise<SignInGrant> {
-    return this.signIns.verifyCode(body);
+  signInCode(
+    @ZodBody(signInCodeRequest) body: SignInCodeRequest,
+    @Headers() headers: IncomingHttpHeaders,
+  ): Promise<SignInGrant> {
+    return this.signIns.verifyCode({
+      ...body,
+      isOnPhone: body.isOnPhone && !isFromBrowser(headers),
+    });
   }
 
   @Post("sign-out")

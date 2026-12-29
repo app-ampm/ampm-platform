@@ -15,8 +15,8 @@ describe("a sign-in on the phone app (e2e)", () => {
   let day: WeddingDaySuite;
   let email = "";
   let secret = "";
-  const post = async (path: string, body: object) => {
-    const res = await request(day.suite.app.getHttpServer()).post(path).send(body);
+  const post = async (path: string, body: object, headers: Record<string, string> = {}) => {
+    const res = await request(day.suite.app.getHttpServer()).post(path).set(headers).send(body);
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     return res.body.data;
   };
@@ -28,12 +28,12 @@ describe("a sign-in on the phone app (e2e)", () => {
     });
 
   /** Signs in, and answers how many hours the sign-in lasts at most. */
-  const hoursOf = async (isOnPhone: boolean | undefined) => {
+  const hoursOf = async (isOnPhone: boolean | undefined, headers = {}) => {
     // A code works once: the next one is of a step nobody has used.
     await day.suite.prisma.user.updateMany({ where: { email }, data: { totpLastStep: null } });
     const { challenge } = await post("/auth/sign-in", { email, password: PASSWORD });
     const phone = isOnPhone === undefined ? {} : { isOnPhone };
-    await post("/auth/sign-in/code", { challenge, code: codeFor(0), ...phone });
+    await post("/auth/sign-in/code", { challenge, code: codeFor(0), ...phone }, headers);
     const session = (await sessionsOf()).at(-1);
     if (!session) throw new Error("nobody is signed in");
     expect(session.idleTimeoutMinutes).toBe(12 * 60);
@@ -59,6 +59,11 @@ describe("a sign-in on the phone app (e2e)", () => {
     expect(await hoursOf(false)).toBe(12);
     // An app from before says nothing of where it is.
     expect(await hoursOf(undefined)).toBe(12);
+  });
+
+  it("is as long as in a browser wherever a browser asks, whatever the page says", async () => {
+    expect(await hoursOf(true, { origin: "https://app.example.com" })).toBe(12);
+    expect(await hoursOf(true, { "sec-fetch-mode": "cors" })).toBe(12);
   });
 
   it("is as long as in a browser while the wedding day is switched off", async () => {
