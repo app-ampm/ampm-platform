@@ -7,14 +7,12 @@ import { clientCodeRequest, clientCodeSent, clientSignInRequest } from "./sign-i
 const ID = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 
 describe("demoRequest (D-442)", () => {
-  it("takes a mobile of any country, or an email instead", () => {
-    const base = { name: "Asha Rao" };
+  it("needs an email, and takes a mobile of any country beside it", () => {
+    const base = { name: "Asha Rao", email: " Asha@Example.com " };
     expect(demoRequest.parse({ ...base, phone: "98765 43210" }).phone).toBe("+919876543210");
     expect(demoRequest.parse({ ...base, phone: "+447911123456" }).phone).toBe("+447911123456");
-    expect(demoRequest.parse({ ...base, email: " Asha@Example.com " }).email).toBe(
-      "asha@example.com",
-    );
-    expect(demoRequest.safeParse(base).success).toBe(false);
+    expect(demoRequest.parse(base).email).toBe("asha@example.com");
+    expect(demoRequest.safeParse({ name: "Asha Rao", phone: "98765 43210" }).success).toBe(false);
   });
 
   it("keeps the enquiry's own checks, and names the request it replaces", () => {

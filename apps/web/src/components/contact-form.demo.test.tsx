@@ -105,8 +105,21 @@ describe("asking for the demo", () => {
     expect(link?.getAttribute("href")).toBe(`http://localhost:8082/demo#token=${ENTRY}`);
   });
 
-  it("asks for the email when no code can reach the mobile, and keeps the form", async () => {
-    const message = DEMO_REQUEST_ERRORS.emailNeeded;
+  it("asks for the email of somebody who gave only a mobile, and sends nothing (AC-01.3)", async () => {
+    const calls = answering({ [ASK]: SENT });
+    await typeInto(byId("name"), "Ananya Rao");
+    await typeInto(byId("phone"), "+44 7911 123456");
+    await send();
+    expect(calls).toEqual([]);
+    expect(byId("email-error").textContent).toBe(
+      "Enter a full email address, such as name@email.com",
+    );
+    expect(document.activeElement).toBe(byId("email"));
+    expect(byId("name")).toHaveProperty("value", "Ananya Rao");
+  });
+
+  it("says on its field what the API refuses there, and keeps the form", async () => {
+    const message = "Enter a full email address, such as name@email.com";
     await asked({
       [ASK]: refusal({
         status: 400,

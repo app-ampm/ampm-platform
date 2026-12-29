@@ -53,8 +53,8 @@ describe("contact form", () => {
   it("says that Send sends a code once the demo is ticked, and where it goes", () => {
     const html = renderForm(true);
     expect(html).toMatch(/<button type="submit"[^>]*><span[^>]*>Send me a code<\/span>/);
-    expect(html).toContain("Your code goes to your mobile and your email.");
-    expect(renderForm(false)).toContain("Mobile or email is enough; you don’t need both.");
+    expect(html).toContain("Your code comes to this email.");
+    expect(renderForm(false)).not.toContain("Your code comes to this email.");
   });
 
   it("offers the public destinations, with none chosen yet", () => {
@@ -79,7 +79,7 @@ describe("contact form", () => {
     expect(html).toContain(">+91</span>");
     expect(html).toContain('aria-label="Country of your mobile number"');
     expect(html).toMatch(/<option value="GB"[^>]*>United Kingdom \(\+44\)<\/option>/);
-    expect(html).toMatch(/>Email<span[^>]*>.*?optional<\/span>/);
+    expect(html).toMatch(/<label [^>]*for="email"[^>]*>Email<\/label>/);
     for (const value of ["whatsapp", "phone", "email"])
       expect(inputWith(html, `value="${value}"`)).not.toContain('checked=""');
     // "Any" sends no preference, and lets a visitor take a mis-tapped channel back.
@@ -115,7 +115,11 @@ describe("contact form", () => {
 describe("request received", () => {
   it("names the call to the mobile, with the next steps", () => {
     const html = renderToStaticMarkup(
-      <ThankYou firstName="Ananya" request={{ phone: "+919876543210" }} art={ART} />,
+      <ThankYou
+        firstName="Ananya"
+        request={{ email: "ananya@example.com", phone: "+919876543210" }}
+        art={ART}
+      />,
     );
     expect(html).toMatch(/<h1 [^>]*tabindex="-1"[^>]*>We’ve got it, Ananya. Thank you.<\/h1>/);
     expect(html).toContain("Peacock");
@@ -144,7 +148,11 @@ describe("request received", () => {
     const html = renderToStaticMarkup(
       <ThankYou
         firstName="Rhea"
-        request={{ phone: "+919876543210", contactPreference: "whatsapp", requestedDemo: false }}
+        request={{
+          email: "rhea@example.com",
+          phone: "+919876543210",
+          contactPreference: "whatsapp",
+        }}
         art={ART}
       />,
     );

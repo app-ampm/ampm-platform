@@ -245,7 +245,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `leads`: name, email, phone, contact_preference, tentative_date_from and tentative_date_to (optional), destination_id or destination_text (optional), guest_estimate (optional), requirements, requested_demo (checkbox, preselected from the demo call to action), consent_marketing (checkbox, unchecked by default), source_id (hidden: website, plus campaign parameters if present).
 **Actions.** Submit (creates the lead with status new, owner unassigned, notifies Sales); with the demo ticked, a second step asks for the code sent to the mobile and the email, and the right one opens the demo and goes there by itself (D-442); bot check (low-friction, vendor per architecture §11).
 **States.** Validation errors inline; duplicate email or phone is accepted and flagged to Sales for merging, never refused to the visitor; submitted → PUB-09.
-**Rules.** Email or phone required, not both (field matrix). The mobile may be from any country. No client account is created here (WHY §4); a demo is.
+**Rules.** The email is required and the mobile may be left out (AC-01.3); the mobile may be from any country. No client account is created here (WHY §4); a demo is.
 **Phase and references.** 1 · W-13 (Q17), A-12.
 
 ```text
@@ -253,7 +253,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 |  Tell us about your wedding                                           |
 |                                                                       |
 |  Name*            [__________________________]                        |
-|  Email            [__________________________]  (email or phone)      |
+|  Email*           [__________________________]                        |
 |  Phone            [+91 ______________________]                        |
 |  Preferred contact ( ) Phone ( ) WhatsApp ( ) Email                   |
 |  Tentative dates  [dd/mm/yyyy] to [dd/mm/yyyy]   (optional)           |

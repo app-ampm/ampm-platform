@@ -129,8 +129,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     question: "Do I have to wait for the demo?",
-    answer:
-      "No. Leave your mobile number or your email, type the code we send you, and the demo opens there and then.",
+    answer: "No. Leave your email, type the code we send you, and the demo opens there and then.",
   },
   {
     question: "Who creates my account?",

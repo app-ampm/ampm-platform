@@ -19,7 +19,7 @@ export function toPayload(fields: FormFields, botToken: string | null): Record<s
   const text = (value: string) => (value.trim() === "" ? undefined : value.trim());
   return {
     name: fields.name,
-    email: text(fields.email),
+    email: fields.email,
     phone: text(phoneOf(fields.phoneCountry, fields.phone)),
     contactPreference: text(fields.contactPreference),
     tentativeDateFrom: text(fields.tentativeDateFrom),

@@ -99,7 +99,7 @@ function bindText({ fields, errors, onText }: FieldGroupProps, key: TextKey) {
   return { id: key, value: fields[key], onChange: onText(key), error: errors[key] };
 }
 
-/** Who they are (a mobile number, of any country, or an email is required). */
+/** Who they are: their name, and a mobile number of any country, which may be left out. */
 export function IdentityFields(props: FieldGroupProps) {
   return (
     <>
@@ -146,15 +146,15 @@ export function WeddingFields({ destinations, ...props }: WeddingFieldsProps) {
   );
 }
 
-/** How AMPM answers: their email, the way they would rather be reached, and anything else to say. */
+/** How AMPM answers: their email, which it always needs, the way they would rather be reached, and anything else to say. */
 export function ReplyFields(props: FieldGroupProps) {
   return (
     <>
       <TextField
         {...bindText(props, "email")}
         label={COPY.email}
-        optionalText={COPY.optional}
-        help={props.fields.requestedDemo ? COPY.demoContactHelp : COPY.contactHelp}
+        required
+        help={props.fields.requestedDemo ? COPY.demoEmailHelp : undefined}
         type="email"
         autoComplete="email"
         placeholder={COPY.emailPlaceholder}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { accessHelpRequest, indianPhone, leadEnquiryRequest } from "./leads.js";
+import { accessHelpRequest, indianPhone, leadCreateRequest, leadEnquiryRequest } from "./leads.js";
 
 describe("indianPhone", () => {
   it("normalises Indian formats to E.164 with a +91 default", () => {
@@ -22,18 +22,20 @@ describe("indianPhone", () => {
 });
 
 describe("leadEnquiryRequest", () => {
-  it("requires an email or a phone, naming both fields", () => {
-    const result = leadEnquiryRequest.safeParse({ name: "Alice" });
-    expect(result.success).toBe(false);
-    const paths = result.success ? [] : result.error.issues.map((issue) => issue.path.join("."));
-    expect(paths).toContain("email");
-    expect(paths).toContain("phone");
+  const base = { name: "Alice", email: "alice@example.com" };
+
+  it("needs the email, with a mobile or without one, and names that field alone (AC-01.3)", () => {
+    for (const given of [{}, { email: "" }, { phone: "9876543210" }]) {
+      const issues = leadEnquiryRequest.safeParse({ name: "Alice", ...given }).error?.issues;
+      expect(issues?.map(({ path, message }) => [path.join("."), message])).toEqual([
+        ["email", "Enter a full email address, such as name@email.com"],
+      ]);
+    }
   });
 
-  it("accepts a phone only and normalises it", () => {
-    const result = leadEnquiryRequest.parse({ name: "Alice", phone: "9876543210" });
-    expect(result.phone).toBe("+919876543210");
-    expect(result.email).toBeUndefined();
+  it("takes the email alone, or a mobile beside it, which it normalises", () => {
+    expect(leadEnquiryRequest.parse(base).phone).toBeUndefined();
+    expect(leadEnquiryRequest.parse({ ...base, phone: "9876543210" }).phone).toBe("+919876543210");
   });
 
   it("lowercases the email and defaults consent to false", () => {
@@ -44,8 +46,7 @@ describe("leadEnquiryRequest", () => {
 
   it("rejects a tentative date range that runs backwards", () => {
     const result = leadEnquiryRequest.safeParse({
-      name: "Alice",
-      phone: "9876543210",
+      ...base,
       tentativeDateFrom: "2027-02-01",
       tentativeDateTo: "2027-01-01",
     });
@@ -55,16 +56,14 @@ describe("leadEnquiryRequest", () => {
   it("says what is wrong in plain words, as the form prints it", () => {
     const messages = (input: object) =>
       leadEnquiryRequest.safeParse(input).error?.issues.map(({ message }) => message);
-    expect(messages({ name: "", phone: "9876543210" })).toEqual(["Enter your name"]);
+    expect(messages({ ...base, name: "" })).toEqual(["Enter your name"]);
     expect(messages({ name: "Alice", email: "alice@" })).toEqual([
       "Enter a full email address, such as name@email.com",
     ]);
     for (const guestEstimate of [Number.NaN, 1.5, -4]) {
-      expect(messages({ name: "Alice", phone: "9876543210", guestEstimate })).toContain(
-        "Enter a whole number, such as 250",
-      );
+      expect(messages({ ...base, guestEstimate })).toContain("Enter a whole number, such as 250");
     }
-    const long = { name: "a".repeat(256), phone: "9876543210", requirements: "a".repeat(10_001) };
+    const long = { ...base, name: "a".repeat(256), requirements: "a".repeat(10_001) };
     for (const message of messages(long) ?? []) expect(message).toMatch(/^This is too long;/);
   });
 
@@ -86,5 +85,14 @@ describe("accessHelpRequest (AUTH-04, D-230)", () => {
     expect(accessHelpRequest.safeParse({ ...base, email: undefined }).success).toBe(false);
     expect(accessHelpRequest.safeParse({ ...base, message: "  " }).success).toBe(false);
     expect(accessHelpRequest.safeParse({ ...base, source: "website" }).success).toBe(false);
+  });
+});
+
+describe("leadCreateRequest", () => {
+  it("still takes a call that left only a number, and needs one of the two (AC-01.4)", () => {
+    const base = { name: "Alice", source: "instagram" };
+    expect(leadCreateRequest.safeParse({ ...base, phone: "9876543210" }).success).toBe(true);
+    const paths = leadCreateRequest.safeParse(base).error?.issues.map(({ path }) => path.join("."));
+    expect(paths).toEqual(["email", "phone"]);
   });
 });

@@ -50,7 +50,7 @@ flowchart TD
     subgraph pub ["Public website"]
         p1["PUB-06 Enquiry or demo request"]
         p2{"Asked for the demo?"}
-        p3["One code to their mobile (WhatsApp) and their email; they type it (D-442)"]
+        p3["One code to their email, and to their mobile (WhatsApp) if they gave one; they type it (D-442)"]
     end
     subgraph sales ["Sales (TW-11)"]
         t1("leads: new")

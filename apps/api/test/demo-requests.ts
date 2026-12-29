@@ -28,7 +28,7 @@ class PassingLimits extends RateLimitStore {
   }
 }
 
-/** What somebody gives on the website's form. */
+/** The addresses somebody gives: on the website's form the email and perhaps a mobile, to sign in one of the two. */
 interface Contact {
   readonly phone?: string;
   readonly email?: string;
@@ -101,6 +101,9 @@ export async function startDemoRequests(tag: string) {
       })
     ).lead;
 
+  /** A fresh mobile and a fresh email, as most people give. */
+  const both = () => ({ phone: freshPhone(), email: freshEmail() });
+
   /** Asks and types the right code; answers the request and what it opened. */
   async function open(name: string, contact: Contact, extra: object = {}) {
     const asked = await ask(name, contact, extra);
@@ -159,7 +162,7 @@ export async function startDemoRequests(tag: string) {
     prisma.notification.count({ where: { entityId: leadId, templateKey } });
 
   return {
-    ...{ app, prisma, limits, http, sm, post, freshPhone, freshBritish, freshEmail },
+    ...{ app, prisma, limits, http, sm, post, freshPhone, freshBritish, freshEmail, both },
     ...{ ask, verify, open, reopenLater, enter, meOf, codeFor, sales, leadOf, demoOf, notices },
     stop: async (): Promise<void> => {
       await removeNamed(prisma, tag);

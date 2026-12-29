@@ -19,7 +19,7 @@ export function NewHereCard() {
         New here?
       </Text>
       <Text tone="muted">
-        Try the demo first. Leave your mobile or email, and it opens as soon as you type our code.
+        Try the demo first. Leave your email, and it opens as soon as you type our code.
       </Text>
       <Link
         href={DEMO_REQUEST_URL}

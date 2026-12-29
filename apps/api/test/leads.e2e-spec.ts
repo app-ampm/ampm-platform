@@ -114,22 +114,27 @@ describe("Lead capture (e2e)", () => {
     expect(timeline.body.data.items).toContainEqual(expect.objectContaining(consultation));
   });
 
-  it("rejects an enquiry with no bot-check token (AC-01.9) or no contact (AC-01.3)", async () => {
+  it("rejects an enquiry with no bot-check token (AC-01.9) or no email (AC-01.3)", async () => {
     await http()
       .post("/crm/enquiries")
       .send({ name: `${TAG} NoBot`, email: "nobot@example.com" })
       .expect(400);
-    await http()
-      .post("/crm/enquiries")
-      .send({ ...BOT, name: `${TAG} NoContact` })
-      .expect(400);
+    const name = `${TAG} NoEmail`;
+    for (const contact of [{}, { phone: "9876500001" }, { email: "alice@" }]) {
+      const refused = await http()
+        .post("/crm/enquiries")
+        .send({ ...BOT, name, ...contact })
+        .expect(400);
+      expect(refused.body.error.details).toEqual([expect.objectContaining({ path: "email" })]);
+    }
+    expect(await prisma.lead.count({ where: { name } })).toBe(0);
   });
 
-  it("accepts a phone-only enquiry and normalises the number (AC-01.3)", async () => {
+  it("takes a mobile beside the email and normalises the number (AC-01.3)", async () => {
     const name = `${TAG} Phone`;
     await http()
       .post("/crm/enquiries")
-      .send({ ...BOT, name, phone: "9876500001" })
+      .send({ ...BOT, name, email: "phone@example.com", phone: "9876500001" })
       .expect(201);
     const lead = await findLead(name);
     expect(lead.phone).toBe("+919876500001");
@@ -140,11 +145,11 @@ describe("Lead capture (e2e)", () => {
     const second = `${TAG} DupB`;
     await http()
       .post("/crm/enquiries")
-      .send({ ...BOT, name: first, phone: "9876500002" })
+      .send({ ...BOT, name: first, email: "dup-a@example.com", phone: "9876500002" })
       .expect(201);
     await http()
       .post("/crm/enquiries")
-      .send({ ...BOT, name: second, phone: "9876500002" })
+      .send({ ...BOT, name: second, email: "dup-b@example.com", phone: "9876500002" })
       .expect(201);
     const original = await findLead(first);
     const duplicate = await findLead(second);
@@ -155,7 +160,7 @@ describe("Lead capture (e2e)", () => {
     const name = `${TAG} Demo`;
     await http()
       .post("/crm/enquiries")
-      .send({ ...BOT, name, phone: "9876500010", requestedDemo: true })
+      .send({ ...BOT, name, email: "demo@example.com", requestedDemo: true })
       .expect(201);
     const lead = await findLead(name);
     expect(lead.requestedDemo).toBe(true);

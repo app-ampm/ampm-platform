@@ -52,7 +52,7 @@ describe("AMPM's own check on the public forms (e2e)", () => {
   const enquire = (name: string, botToken: string) =>
     post("/crm/enquiries", {
       name: `${TAG} ${name}`,
-      phone: `+9198${randomInt(10_000_000, 99_999_999)}`,
+      email: `own-bot-check-${randomInt(10_000_000, 99_999_999)}@example.com`,
       requestedDemo: true,
       consentMarketing: false,
       botToken,

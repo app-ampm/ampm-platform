@@ -74,12 +74,13 @@ const TOO_LONG = "This is too long; keep it under 250 characters";
 const personName = (missing: string) => z.string().trim().min(1, missing).max(255, TOO_LONG);
 const ownName = personName("Enter your name");
 const enquiryName = personName("Enter the name");
+const EMAIL_MESSAGE = "Enter a full email address, such as name@email.com";
 /** An email address as the public forms and the sign-in take it: trimmed and lower-case, as it is stored. */
 export const emailAddress = z
-  .string()
+  .string(EMAIL_MESSAGE)
   .trim()
   .toLowerCase()
-  .email("Enter a full email address, such as name@email.com")
+  .email(EMAIL_MESSAGE)
   .max(255, TOO_LONG);
 const requirements = z.string().max(10_000, "This is too long; keep it under 10,000 characters");
 const destinationText = z.string().trim().max(255, TOO_LONG);
@@ -104,8 +105,8 @@ const enquiryFields = {
   requestedDemo: z.boolean().optional(),
 };
 
-// Email or phone is required (AC-01.3), and tentative dates must not run backwards. Chained refines so
-// each failing field is named independently; `datesOk` reads an unknown-keyed record to stay reusable.
+// A lead made by hand needs an email or a phone, and tentative dates must not run backwards. Chained refines
+// so each failing field is named independently; `datesOk` reads an unknown-keyed record to stay reusable.
 const hasContact = (v: { email?: string | undefined; phone?: string | undefined }) =>
   Boolean(v.email || v.phone);
 const datesOk = (v: {
@@ -114,7 +115,8 @@ const datesOk = (v: {
 }) => !v.tentativeDateFrom || !v.tentativeDateTo || v.tentativeDateTo >= v.tentativeDateFrom;
 
 /**
- * The public enquiry (PUB-06). `source` is an optional campaign key; the API resolves it against the
+ * The public enquiry (PUB-06). The email is required and the mobile is not (AC-01.3): it is the one address a
+ * code always reaches. `source` is an optional campaign key; the API resolves it against the
  * active lead sources and falls back to `website`. No owner — Sales assigns one later.
  */
 export const leadEnquiryRequest = z
@@ -125,9 +127,8 @@ export const leadEnquiryRequest = z
     /** The bot-check (CAPTCHA) token the public form carries; verified server-side, never stored. */
     botToken: z.string().max(4096).optional(),
     ...enquiryFields,
+    email: emailAddress,
   })
-  .refine(hasContact, { message: "Give an email or a phone number", path: ["email"] })
-  .refine(hasContact, { message: "Give an email or a phone number", path: ["phone"] })
   .refine(datesOk, { message: "The end date is before the start date", path: ["tentativeDateTo"] });
 export type LeadEnquiryRequest = z.infer<typeof leadEnquiryRequest>;
 
