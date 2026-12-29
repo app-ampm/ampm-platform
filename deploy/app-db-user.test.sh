@@ -87,7 +87,8 @@ refuses "not while an update is at work" "an update of production is at work" ST
 refuses "not without a database" "does not run" STUB_RUNNING=
 refuses "not a user that can't sign in" "could not sign in" STUB_TRY=no
 refuses "not a user that may do more" "may do more" STUB_TRY=f
-sed '/^  migrate:/,/required: true/ s/postgres\.env/app.env/' "$box" >"$work/old.yml"
+# The path alone: the comment beside it goes on naming postgres.env.
+sed '/^  migrate:/,/required: true/ s#/postgres\.env#/app.env#' "$box" >"$work/old.yml"
 refuses "not while migrations read app.env" "still reads app.env" AMPM_PROD_COMPOSE="$work/old.yml"
 
 ((failures == 0)) || { echo "$failures failed" >&2; exit 1; }

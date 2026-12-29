@@ -101,7 +101,7 @@ Never run `docker compose … config` unfiltered on the box: it prints the env f
 2. `bash ~/ampm-prod/deploy/app-ampmverse/app-db-user.sh`. It makes the user, tries it, and writes it into `app.env`. It refuses while step 1 is missing or an update is at work.
 3. Start the API and the worker again (`docker compose -f … -f … up -d --force-recreate api worker`) and look at `/health`.
 
-`app-db-user.sh --back` and another start undo it. **Do that before going back to a release from before the migration**: such a version needs the owner to refresh the hotels' search. A migration that takes a right from everybody, or one that the API needs an owner for, says so in its notes. The API's tests sign in the same way, so a query that would need the owner fails there first.
+`app-db-user.sh --back` and another start undo it. Going back to a release from before the migration needs the owner, to refresh the hotels' search: `roll-back-prod.sh` and the Developer page put it back by themselves. Run `app-db-user.sh` again after the next release. A migration that takes a right from everybody, or one that the API needs an owner for, says so in its notes. The API's tests sign in the same way, so a query that would need the owner fails there first.
 
 **Provider keys pasted on the Developer page (D-436).** The Super Admin can paste the keys of Resend, Razorpay, the SMS provider, WhatsApp and Expo under Settings, Developer, Keys. AMPM tries them with the provider, keeps them sealed in the database, and uses them at once, without a deploy. What is pasted there **takes the place of** that provider's values in `app.env` and `compose.box.yml`; Remove brings those back, except where that would undo a step of going live (real payments, sign-in codes by SMS alone): then paste new keys over the old ones. So when a changed value in `app.env` seems to do nothing, look at the page first. Everything else stays in `app.env`: the database, Redis, sign-in, media and backup secrets, and Turnstile's. The keys are sealed under `AUTH_ENCRYPTION_KEY`: if that value ever changes, the page says that they can't be read, and they are pasted again. Until then clients can't pay online or get a code by SMS, and the other providers use the values in `app.env`.
 
@@ -362,7 +362,7 @@ curl -s -m 5 -i --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'S
 bash deploy/app-ampmverse/prod-secrets.sh edge /var/www/vhosts/app.ampmverse.com/httpdocs/.htaccess
 ```
 
-After copying a new `.htaccess` onto the box, run it again: the file in the repository holds a placeholder. Then, and after any change to Plesk's proxy settings or to `TRUST_PROXY`, check it:
+The file in the repository holds a placeholder, and with that one live the API would count every visitor as one. So run the command on a new `.htaccess` **before** it goes into place: give it the path of the new copy, then `mv` that over the old one. After that, and after any change to Plesk's proxy settings or to `TRUST_PROXY`, check it:
 
 ```bash
 SHIP_SSH=app_ampmverse@31.97.62.74 SHIP_SSH_KEY=~/.ssh/ampm_test_vps bash deploy/app-ampmverse/check-client-ip.sh

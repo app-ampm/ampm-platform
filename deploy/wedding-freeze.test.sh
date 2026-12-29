@@ -39,6 +39,7 @@ case "$1 $2" in
     esac
     ;;
   "image ls") printf '%s\n' ampm-prod-app:aaaaaaaaaaaa ampm-prod-app:bbbbbbbbbbbb ;;
+  "run --rm") exit "${STUB_LACKS:-0}" ;;
   "compose -f") printf '%s %s\n' "$AMPM_IMAGE" "$*" >>"$STARTED" ;;
 esac
 STUB
@@ -123,7 +124,9 @@ want "once one is whole, the next update keeps that one" "it did not keep the ne
 # Going back, in a copy of the tree: it writes the running image beside its state and into the Compose environment.
 tree="$work/tree"
 mkdir -p "$tree/deploy" "$tree/infra/compose/production"
+mkdir -p "$tree/deploy/app-ampmverse" "$work/secrets"
 cp "$here/roll-back-prod.sh" "$here/note-release.sh" "$tree/deploy/"
+cp "$here/app-ampmverse/app-db-user.sh" "$here/app-ampmverse/prod-secrets.sh" "$tree/deploy/app-ampmverse/"
 export STARTED="$work/started"
 # back <case> <expected exit> <words expected> <image expected to be recorded> <argument> [NAME=value …]
 back() {
@@ -132,7 +135,7 @@ back() {
   : >"$STARTED"
   echo ampm-prod-app:bbbbbbbbbbbb >"$state/app-image"
   printf 'AMPM_IMAGE=ampm-prod-app:bbbbbbbbbbbb\nOTHER=1\n' >"$tree/infra/compose/production/.env"
-  out="$(env PATH="$work/bin:$PATH" AMPM_PROD_STATE="$state" AMPM_VHOST="$work/vhost" AMPM_HEALTH_TRIES=2 AMPM_HEALTH_PAUSE=0 \
+  out="$(env PATH="$work/bin:$PATH" AMPM_PROD_STATE="$state" AMPM_PROD_SECRETS="$work/secrets" AMPM_VHOST="$work/vhost" AMPM_HEALTH_TRIES=2 AMPM_HEALTH_PAUSE=0 \
     "$@" bash "$tree/deploy/roll-back-prod.sh" ${argument:+"$argument"} 2>&1)" || code=$?
   if [[ "$code" == "$exit_wanted" && "$out" == *"$words"* && "$(cat "$state/app-image")" == "ampm-prod-app:$recorded" ]] &&
     grep -qx "AMPM_IMAGE=ampm-prod-app:$recorded" "$tree/infra/compose/production/.env" &&
@@ -157,6 +160,14 @@ back "a version that does not become healthy is replaced by what ran" 1 "went ba
   aaaaaaaaaaaa STUB_BROKEN=ampm-prod-app:aaaaaaaaaaaa
 want "which was started again" "what ran before was not started again" test "$(wc -l <"$STARTED")" -eq 2
 want "and never got into the history" "the history has a version that did not start" test "$(wc -l <"$state/releases")" -eq 1
+# The API's own database user, which a version from before it cannot work with.
+echo "DATABASE_URL=postgresql://ampm:owner@postgres:5432/ampm" >"$work/secrets/postgres.env"
+own="DATABASE_URL=postgresql://ampm_api:own@postgres:5432/ampm"
+echo "$own" >"$work/secrets/app.env"
+back "a version that knows the API's own database user keeps it" 0 "ROLL_BACK_OK" aaaaaaaaaaaa aaaaaaaaaaaa
+want "with app.env as it was" "app.env was changed for nothing" test "$(cat "$work/secrets/app.env")" = "$own"
+back "one from before it gets the owner of the tables" 0 "as the owner again" aaaaaaaaaaaa aaaaaaaaaaaa STUB_LACKS=1
+want "in app.env, before it starts" "app.env still has the API's own user" cmp -s "$work/secrets/app.env" "$work/secrets/postgres.env"
 back "a version this server does not hold starts nothing" 1 "holds no ampm-prod-app:cccccccccccc" bbbbbbbbbbbb cccccccccccc
 back "nor does going back while an update is at work" 1 "is at work" bbbbbbbbbbbb aaaaaaaaaaaa STUB_BUSY=1
 want "which starts nothing" "it started something beside an update" test ! -s "$STARTED"

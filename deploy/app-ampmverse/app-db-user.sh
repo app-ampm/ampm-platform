@@ -37,7 +37,10 @@ exec 8>>"$STATE/release.lock"
 flock -n 8 || die "an update of production is at work; run this after it"
 
 # From now on a migration that signs in from app.env would be refused, so that has to be put right first.
-awk '/^  [a-z]/ { here = ($1 == "migrate:") } here && /postgres\.env/ { found = 1 } END { exit !found }' "$COMPOSE" ||
+awk '/^  [a-z]/ { here = ($1 == "migrate:") }
+  here && !/^ *#/ && /\/postgres\.env/ { owner = 1 }
+  here && !/^ *#/ && /\/app\.env/ { app = 1 }
+  END { exit !(owner && !app) }' "$COMPOSE" ||
   die "the migrate service in $COMPOSE still reads app.env: take that block over from deploy/app-ampmverse/compose.production-box.example.yml"
 
 postgres="$(docker ps -q --filter label=com.docker.compose.project=ampm --filter label=com.docker.compose.service=postgres |

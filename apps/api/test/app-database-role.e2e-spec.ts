@@ -50,6 +50,14 @@ describe("the API's own role in the database (e2e)", () => {
     expect(others).toEqual([{ name: "_prisma_migrations" }]);
   });
 
+  it("may change no month of the history, whichever migration or job made it", async () => {
+    const [months] = await prisma.$queryRaw<{ all: number; changeable: number }[]>`
+      SELECT count(*)::int AS all, count(*) FILTER (WHERE has_table_privilege('ampm_app', inhrelid, 'UPDATE, DELETE, TRUNCATE'))::int AS changeable
+      FROM pg_inherits WHERE inhparent = 'audit_events'::regclass`;
+    expect(months?.all).toBeGreaterThan(12);
+    expect(months?.changeable).toBe(0);
+  });
+
   it.each([
     "UPDATE audit_events SET entity_type = 'x'",
     "DELETE FROM audit_events",
