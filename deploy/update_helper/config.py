@@ -8,7 +8,11 @@ VHOST = Path(os.environ.get("AMPM_VHOST", "/var/www/vhosts/app.ampmverse.com"))
 STATE = Path(os.environ.get("AMPM_PROD_STATE", VHOST / "ampm-prod-state"))
 TREE = Path(os.environ.get("AMPM_PROD_TREE", VHOST / "ampm-prod"))
 PORTAL = Path(os.environ.get("AMPM_PORTAL", VHOST / "httpdocs"))
+SECRETS = Path(os.environ.get("AMPM_PROD_SECRETS", VHOST / "ampm-prod-secrets"))
 HOME = Path(os.environ.get("AMPM_HELPER_HOME", VHOST / "ampm-update-helper"))
+
+# Expo's token for updates, where it is kept apart from the API's (prod-secrets.sh set updates EXPO_UPDATES_TOKEN).
+UPDATES_ENV = SECRETS / "updates.env"
 
 MIRROR = HOME / "mirror.git"
 WORK = HOME / "work"

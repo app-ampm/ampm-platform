@@ -113,7 +113,22 @@ def roll_back(job, step, log, _github):
         log.add("That version is from before the Developer page, so the server keeps the newer source beside it.")
 
 
+def _own_expo_token():
+    """The one this server keeps for updates alone, which the API never has; None where there is none."""
+    if not config.UPDATES_ENV.is_file():
+        return None
+    for line in config.UPDATES_ENV.read_text(encoding="utf-8").splitlines():
+        name, _, value = line.partition("=")
+        if name == "EXPO_UPDATES_TOKEN" and value:
+            return value
+    return None
+
+
 def _expo_token(log):
+    own = _own_expo_token()
+    if own:
+        log.hide(own)
+        return own
     api = db.container("api")
     problem = "The key of Expo could not be read. Paste it again, under Keys."
     if not api:
