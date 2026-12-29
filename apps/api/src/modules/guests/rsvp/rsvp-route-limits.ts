@@ -19,6 +19,8 @@ export const RSVP_OPEN = closed("open", 60);
 export const RSVP_START = closed("start", 30);
 /** Each costs a bot check, and may leave a call for help. */
 export const RSVP_FIND = closed("find", 20);
+/** Typing a code, or saying that none came. Each code takes five tries of its own. */
+export const RSVP_CODE = closed("code", 30);
 export const RSVP_READS = closed("reads", 180);
 export const RSVP_WRITES = closed("writes", 60);
 /** Asking for the days as a file, and each opening of one. */

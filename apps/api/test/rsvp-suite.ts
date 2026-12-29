@@ -1,7 +1,7 @@
 import type {
   GuestLink,
   GuestLinkCreateInput,
-  RsvpFindAnswer,
+  RsvpCodeSent,
   RsvpFindRequestInput,
   RsvpFound,
   RsvpOpenAnswer,
@@ -12,6 +12,9 @@ import { expect, vi } from "vitest";
 import { RateLimitStore } from "../src/common/rate-limit/rate-limit.store.js";
 import { startGuests, type GuestsSuite } from "./guests-suite.js";
 import type { Login } from "./weddings-suite.js";
+
+// A guest's code is in the answer here, which it never is in production.
+process.env["CLIENT_OTP_SCREEN_ECHO"] = "true";
 
 /** The development bot check takes any pass. */
 export const DEV_BOT_CHECK = "dev-bot-check";
@@ -29,7 +32,10 @@ export interface RsvpSuite extends GuestsSuite {
   guest(method: "get" | "post", path: string, body?: object, session?: string): Sent;
   open(token: string): Promise<RsvpOpenAnswer>;
   start(token: string): Promise<RsvpFound>;
-  find(token: string, who: Partial<RsvpFindRequestInput>): Promise<RsvpFindAnswer>;
+  /** Says who somebody is on a link that many hold. The code is in the answer here, where one was really sent. */
+  find(token: string, who: Partial<RsvpFindRequestInput>): Promise<RsvpCodeSent>;
+  /** Finds a household and types the code it was sent. */
+  enterBy(token: string, who: Partial<RsvpFindRequestInput>): Promise<RsvpFound>;
   /** Begins the counting of tries again, as an hour later. */
   forgetTries(): void;
 }
@@ -68,6 +74,17 @@ export async function startRsvp(tag: string): Promise<RsvpSuite> {
     return res.body.data as T;
   };
 
+  const find: RsvpSuite["find"] = (token, who) =>
+    answered(
+      guest("post", "find", {
+        token,
+        name: "Nobody Atall",
+        phone: "+91 90000 00000",
+        botToken: DEV_BOT_CHECK,
+        ...who,
+      }),
+    );
+
   return {
     ...guests,
     guest,
@@ -89,15 +106,11 @@ export async function startRsvp(tag: string): Promise<RsvpSuite> {
     },
     open: (token) => answered(guest("post", "open", { token })),
     start: (token) => answered(guest("post", "start", { token })),
-    find: (token, who) =>
-      answered(
-        guest("post", "find", {
-          token,
-          name: "Nobody Atall",
-          phone: "+91 90000 00000",
-          botToken: DEV_BOT_CHECK,
-          ...who,
-        }),
-      ),
+    find,
+    enterBy: async (token, who) => {
+      const { ticket, screenCode } = await find(token, who);
+      expect(screenCode, "no code was sent").toBeDefined();
+      return answered(guest("post", "code", { token, ticket, code: screenCode }));
+    },
   };
 }

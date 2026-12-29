@@ -1,4 +1,4 @@
-import type { Household, RsvpFindAnswer, RsvpHousehold } from "@ampm/core";
+import type { Household, RsvpHousehold } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { auditsOf } from "./functions-suite.js";
@@ -39,10 +39,10 @@ describe("A guest's link (e2e)", () => {
   beforeEach(() => rsvp.forgetTries());
   afterAll(() => rsvp.suite.close());
 
-  const sessionOf = (answer: RsvpFindAnswer): string => {
-    expect(answer.result).toBe("found");
-    return answer.result === "found" ? answer.sessionToken : "";
-  };
+  const ASHA_SEN = { name: "Asha Sen", phone: ASHA };
+  /** A session of a household somebody was let in to on a link that many hold. */
+  const letIn = async (who: { readonly name: string; readonly phone: string }): Promise<string> =>
+    (await rsvp.enterBy(bride.secret, who)).sessionToken;
   const enter = async (token: string): Promise<string> => {
     const { sessionToken } = await rsvp.start(token);
     expect((await rsvp.guest("post", "confirm", {}, sessionToken)).status).toBe(200);
@@ -109,63 +109,6 @@ describe("A guest's link (e2e)", () => {
     });
   });
 
-  describe("AC-10.11: a side's link", () => {
-    it.each([
-      ["a full name", "Asha Sen", ASHA],
-      ["capitals, stops and spaces", "  ASHA   sen. ", "098765 00001"],
-      ["the household's name", "Sen Family", KABIR],
-      ["one of them with another's number", "Kabir Sen", ASHA],
-    ])("finds a household by %s", async (_how, name, phone) => {
-      const answer = await rsvp.find(bride.secret, { name, phone });
-      expect(answer).toMatchObject({
-        result: "found",
-        household: { name: "Sen family", guests: 2 },
-      });
-    });
-
-    it.each([
-      ["a number that is nobody's", "Asha Sen", "+91 90000 00001"],
-      ["a name that is nearly right", "Aasha Sen", ASHA],
-      ["a first name alone", "Asha", ASHA],
-      ["a household of the other side", "Rohan Mehra", MEHRA],
-    ])("holds %s, with the same answer every time", async (_how, name, phone) => {
-      expect(await rsvp.find(bride.secret, { name, phone })).toEqual({ result: "held" });
-    });
-
-    it("finds the other side by the whole wedding's link", async () => {
-      const everyone = await rsvp.link(projectId, { scope: "wedding" });
-      const answer = await rsvp.find(everyone.secret, { name: "Rohan Mehra", phone: MEHRA });
-      expect(answer).toMatchObject({ household: { name: "Mehra family", guests: 1 } });
-    });
-
-    it("holds somebody whose name and number are two households'", async () => {
-      const twice = { firstName: "Tara", lastName: "Rao", phone: "+91 98765 00009" };
-      await rsvp.household(projectId, { name: "Rao", guests: [twice] });
-      await rsvp.household(projectId, { name: "Rao of Pune", guests: [twice] });
-      const answer = await rsvp.find(bride.secret, { name: "Tara Rao", phone: twice.phone });
-      expect(answer).toEqual({ result: "held" });
-    });
-
-    it("shows nothing of the household until they say that it is theirs", async () => {
-      const session = sessionOf(await rsvp.find(bride.secret, { name: "Asha Sen", phone: ASHA }));
-      expect(await refusal(session)).toEqual([401, "not_confirmed"]);
-      expect((await rsvp.guest("post", "confirm", {}, session)).status).toBe(200);
-      expect((await rsvp.guest("get", "household", undefined, session)).status).toBe(200);
-    });
-
-    it("needs a person, and stops one who tries number after number", async () => {
-      const who = { token: bride.secret, name: "Asha Sen", phone: ASHA };
-      const bot = await rsvp.guest("post", "find", { ...who, botToken: "" });
-      expect([bot.status, bot.body.error.details[0].path]).toEqual([400, "botToken"]);
-      const tries = [];
-      for (let at = 0; at < 11; at += 1) {
-        const res = await rsvp.guest("post", "find", { ...who, name: "No One", botToken: "x" });
-        tries.push(res.status);
-      }
-      expect(tries).toEqual([...Array<number>(10).fill(200), 429]);
-    });
-  });
-
   describe("AC-10.6: a session is of one household", () => {
     it("reads its own people and the functions they are asked to, and nothing private", async () => {
       await rsvp.suite.prisma.guest.update({
@@ -198,7 +141,7 @@ describe("A guest's link (e2e)", () => {
     });
 
     it("has no route that takes another household's id, and no session opens the team's", async () => {
-      const session = sessionOf(await rsvp.find(bride.secret, { name: "Asha Sen", phone: ASHA }));
+      const session = await letIn(ASHA_SEN);
       await rsvp.guest("post", "confirm", {}, session);
       expect((await rsvp.guest("get", `household/${mehra.id}`, undefined, session)).status).toBe(
         404,
@@ -231,7 +174,7 @@ describe("A guest's link (e2e)", () => {
       });
       const link = await rsvp.link(projectId, { scope: "household", householdId: own.id });
       const who = { name: "Meera Nair", phone: "+91 98765 00021" };
-      const shared = sessionOf(await rsvp.find(bride.secret, who));
+      const shared = await letIn(who);
       const session = await enter(link.secret);
       await rsvp.on(rsvp.rsvp.subject, "delete", projectId, `/households/${own.id}`);
       expect(await refusal(session)).toEqual([401, "link_closed"]);
@@ -240,7 +183,7 @@ describe("A guest's link (e2e)", () => {
     });
 
     it("ends after two hours without a press, and when they leave", async () => {
-      const session = sessionOf(await rsvp.find(bride.secret, { name: "Asha Sen", phone: ASHA }));
+      const session = await letIn(ASHA_SEN);
       await rsvp.guest("post", "confirm", {}, session);
       const row = await rsvp.suite.prisma.guestSession.findFirstOrThrow({
         orderBy: { id: "desc" },
@@ -260,7 +203,7 @@ describe("A guest's link (e2e)", () => {
     });
 
     it("keeps only the hash of a token, and names the guest in the history by link and session", async () => {
-      const session = sessionOf(await rsvp.find(bride.secret, { name: "Asha Sen", phone: ASHA }));
+      const session = await letIn(ASHA_SEN);
       await rsvp.guest("post", "confirm", {}, session);
       const row = await rsvp.suite.prisma.guestSession.findFirstOrThrow({
         orderBy: { id: "desc" },

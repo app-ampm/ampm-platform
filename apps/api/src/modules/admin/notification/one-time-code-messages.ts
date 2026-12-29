@@ -12,9 +12,9 @@ export interface CodeAddresses {
   readonly email: string | null;
 }
 
-/** The record a code is about: the login that signs in, or the request for the demo. */
+/** The record a code is about: the login that signs in, the request for the demo, or a guest's household. */
 export interface CodeSubject {
-  readonly entityType: "user" | "demo_request";
+  readonly entityType: "user" | "demo_request" | "family_group";
   readonly id: string;
 }
 
@@ -25,8 +25,8 @@ const isIndian = (phone: string) => phone.startsWith("+91");
 const MISSED_FOR_MS = 15 * 60 * 1000;
 
 /**
- * How a one-time code reaches somebody (D-442), for every place that sends one: the sign-in, the activation and the
- * website's demo form. One code goes to all the addresses there are: by WhatsApp to the mobile, or by SMS to an Indian
+ * How a one-time code reaches somebody (D-442), for every place that sends one: the sign-in, the activation, the
+ * website's demo form and the guests' shared links. One code goes to all the addresses there are: by WhatsApp to the mobile, or by SMS to an Indian
  * one while WhatsApp can't carry it or its last code there didn't arrive (a number that isn't on WhatsApp), and by email to the email. It goes whatever the person's notification settings say,
  * and to the address given here, not to one read from a record.
  *

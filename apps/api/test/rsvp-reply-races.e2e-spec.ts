@@ -31,8 +31,7 @@ describe("A guest's reply beside another change (e2e)", () => {
     const asha = household.guests[0]?.id ?? "";
     await rsvp.suite.prisma.guest.update({ where: { id: asha }, data: { phone } });
     const shared = await rsvp.link(projectId, { scope: "wedding" });
-    const found = await rsvp.find(shared.secret, { name: "Asha Sen", phone });
-    const other = found.result === "found" ? found.sessionToken : "";
+    const { sessionToken: other } = await rsvp.enterBy(shared.secret, { name: "Asha Sen", phone });
     await rsvp.guest("post", "confirm", {}, other);
 
     const nobody = on.replyOf(household).guests.map((guest) => ({

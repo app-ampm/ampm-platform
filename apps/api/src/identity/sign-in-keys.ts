@@ -39,6 +39,8 @@ export interface SignInKeys {
    * `hashOneTimeCode(requestId, code, keys.demoRequestCode)`. HKDF label `ampm/demo-request-code`.
    */
   readonly demoRequestCode: Buffer;
+  /** Seals what a code sent to a guest is for, which their page holds meanwhile (`RsvpCodes`). HKDF label `ampm/guest-codes`. */
+  readonly guestCodes: SecretBox;
   /** Seals the providers' keys pasted on the Developer page (D-436). HKDF label `ampm/provider-keys`. */
   readonly providerKeys: SecretBox;
   /** Seals the words of a WhatsApp message until Meta says what became of it (D-439). HKDF label `ampm/sent-words`. */
@@ -50,6 +52,7 @@ const HOTEL_FORM_CODE_LABEL = "ampm/hotel-form-code";
 const HOTEL_FORM_ADDRESS_LABEL = "ampm/hotel-form-address";
 const GUEST_LINKS_LABEL = "ampm/guest-links";
 const DEMO_REQUEST_CODE_LABEL = "ampm/demo-request-code";
+const GUEST_CODES_LABEL = "ampm/guest-codes";
 const PROVIDER_KEYS_LABEL = "ampm/provider-keys";
 const SENT_WORDS_LABEL = "ampm/sent-words";
 
@@ -77,6 +80,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
       hotelFormAddress: deriveKey(env.AUTH_ENCRYPTION_KEY, HOTEL_FORM_ADDRESS_LABEL),
       guestLinks: deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_LINKS_LABEL),
       demoRequestCode: deriveKey(env.AUTH_ENCRYPTION_KEY, DEMO_REQUEST_CODE_LABEL),
+      guestCodes: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, GUEST_CODES_LABEL)),
       providerKeys: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, PROVIDER_KEYS_LABEL)),
       sentWords: new SecretBox(deriveKey(env.AUTH_ENCRYPTION_KEY, SENT_WORDS_LABEL)),
     };
@@ -93,6 +97,7 @@ export function signInKeysFor(env: SignInKeysEnv): SignInKeys {
     hotelFormAddress: deriveKey(env.IDENTITY_LOCAL_SECRET, HOTEL_FORM_ADDRESS_LABEL),
     guestLinks: deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_LINKS_LABEL),
     demoRequestCode: deriveKey(env.IDENTITY_LOCAL_SECRET, DEMO_REQUEST_CODE_LABEL),
+    guestCodes: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, GUEST_CODES_LABEL)),
     providerKeys: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, PROVIDER_KEYS_LABEL)),
     sentWords: new SecretBox(deriveKey(env.IDENTITY_LOCAL_SECRET, SENT_WORDS_LABEL)),
   };

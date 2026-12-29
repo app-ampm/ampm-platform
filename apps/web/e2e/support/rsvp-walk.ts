@@ -51,6 +51,9 @@ const EN = {
   name: "Your name",
   phone: "Mobile number",
   find: "Find my invitation",
+  code: "6-digit code",
+  open: "Open my invitation",
+  noCode: "I didn’t get a code",
   held: "We’ll confirm your invitation",
   gone: "This link has stopped working",
   newLink: "Get a new link",
@@ -97,6 +100,9 @@ const HI: typeof EN = {
   name: "आपका नाम",
   phone: "मोबाइल नंबर",
   find: "मेरा निमंत्रण ढूँढें",
+  code: "6 अंकों का कोड",
+  open: "मेरा निमंत्रण खोलें",
+  noCode: "मुझे कोड नहीं मिला",
   held: "हम आपके निमंत्रण की पुष्टि करेंगे",
   gone: "यह लिंक अब काम नहीं करता",
   newLink: "नया लिंक पाएँ",
@@ -238,6 +244,11 @@ export async function walkBeside(walk: Walk, stop: () => Promise<void>): Promise
   await page.getByLabel(words.name).fill("Someone Else");
   await page.getByLabel(words.phone).fill(household.phone);
   await press(page, words.find);
+  await expect(page.getByLabel(words.code)).toBeVisible();
+  await look("the code");
+  await press(page, words.open);
+  await look("the code, nothing typed");
+  await press(page, words.noCode);
   await expect(heading(page, words.held)).toBeVisible();
   await look("not found");
 

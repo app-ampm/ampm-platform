@@ -4,6 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import {
   addDays,
   RSVP_NOTICE_VERSION,
+  rsvpCodeSent,
   rsvpFound,
   rsvpHousehold,
   type RsvpHousehold,
@@ -64,6 +65,17 @@ function sendingsOf(reply: RsvpReplyRequestInput, number: number): RsvpReplyRequ
   return number % TWICE_EVERY === 2 ? [reply, reply] : [reply];
 }
 
+type Asks = (question: Question) => Promise<Answer | null>;
+
+/** A household on a link many hold: who it is, then the code it was sent, which the API hands over off production. */
+async function foundByCode(asks: Asks, token: string, who: object): Promise<Answer | null> {
+  const body = { token, ...who, botToken: "dev-bot-check" };
+  const sent = await asks({ path: "/rsvp/find", body });
+  if (!sent) return null;
+  const { ticket, screenCode: code } = dataOf(rsvpCodeSent, sent);
+  return code === undefined ? null : asks({ path: "/rsvp/code", body: { token, ticket, code } });
+}
+
 /** One household from its link to its thanks, as its page asks: AC-34.2's guest. */
 export async function visit(
   { secret: token, finds }: LoadHousehold,
@@ -73,17 +85,16 @@ export async function visit(
   const address = `198.18.${Math.floor(number / 250)}.${(number % 250) + 1}`;
   const answers: Answer[] = [];
   let session = "";
-  const asks = async (question: Question): Promise<Answer | null> => {
+  const asks: Asks = async (question) => {
     const answer = await ask(question, { token: session, address });
     answers.push(answer);
     return answer.status < 300 ? answer : null;
   };
   const unsent = { answers, sent: null };
   if (!(await asks({ path: "/rsvp/open", body: { token } }))) return unsent;
-  const who = finds
-    ? { path: "/rsvp/find", body: { token, ...finds, botToken: "dev-bot-check" } }
-    : { path: "/rsvp/start", body: { token } };
-  const found = await asks(who);
+  const found = finds
+    ? await foundByCode(asks, token, finds)
+    : await asks({ path: "/rsvp/start", body: { token } });
   if (!found) return unsent;
   session = dataOf(rsvpFound, found).sessionToken;
   if (!(await asks({ path: "/rsvp/confirm", body: {} }))) return unsent;

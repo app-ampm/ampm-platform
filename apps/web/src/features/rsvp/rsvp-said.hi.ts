@@ -1,6 +1,7 @@
 import {
   GUEST_PHONE_REFUSAL,
   IDENTITY_ERRORS,
+  CODE_REFUSAL,
   RSVP_ERRORS,
   RSVP_FOOD_REFUSAL,
   RSVP_LONG_NAME_REFUSAL,
@@ -29,6 +30,8 @@ const SAID: ReadonlyMap<string, string> = new Map([
     "बहुत बार कोशिश हो चुकी है। थोड़ी देर बाद फिर कोशिश करें, या RSVP टीम को फ़ोन करें।",
   ],
   [RSVP_ERRORS.unavailable, "हम अभी आपका निमंत्रण नहीं ढूँढ पा रहे। कुछ मिनट बाद फिर कोशिश करें।"],
+  [RSVP_ERRORS.wrongCode, "यह कोड सही नहीं था या इसका समय निकल गया। उसे जाँचें, या नया कोड लें।"],
+  [CODE_REFUSAL, "6 अंकों का कोड लिखें"],
   [RSVP_ERRORS.otherKind, "आगे बढ़ने के लिए अपना लिंक फिर खोलें।"],
   [
     RSVP_ERRORS.noRoom,

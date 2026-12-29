@@ -57,7 +57,7 @@ test("a household opens its own link, says who comes to what, and a refresh lose
   await expectSecretKept(sent, { secret: own.secret, routes: SECRET_ROUTES });
 });
 
-test("a guest on a side’s link is found by name and number, and what they typed stays (AC-10.12)", async ({
+test("a guest on a side’s link opens their household with the code they are sent (AC-10.11, AC-10.12)", async ({
   page,
   household: { shared, phone },
 }) => {
@@ -71,6 +71,12 @@ test("a guest on a side’s link is found by name and number, and what they type
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Find my invitation" }).click();
+  await expect(page.getByLabel("6-digit code")).toBeVisible();
+  await expect(page.getByText("The Kapoor household")).toHaveCount(0);
+  await expectAccessible(page);
+  // Never in production: there the code is only in the message.
+  await page.getByRole("button", { name: "Use this code" }).click();
+  await page.getByRole("button", { name: "Open my invitation" }).click();
   await expect(page.getByText("The Kapoor household")).toBeVisible();
   await expect(page.getByRole("button", { name: "Yes, that’s us" })).toBeVisible();
   expect(await turnstileActions(page)).toContain("rsvp_find");
@@ -79,6 +85,9 @@ test("a guest on a side’s link is found by name and number, and what they type
   await page.getByLabel("Your name").fill("Someone Else");
   await expect(page.getByText("The Kapoor household")).toHaveCount(0);
   await page.getByRole("button", { name: "Find my invitation" }).click();
+  await expect(page.getByLabel("6-digit code")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use this code" })).toHaveCount(0);
+  await page.getByRole("button", { name: "I didn’t get a code" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "We’ll confirm your invitation" }),
   ).toBeVisible();

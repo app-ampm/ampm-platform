@@ -11,6 +11,8 @@ export const RSVP_ERRORS = {
   tooMany: "That’s been tried too many times. Try again later, or call the RSVP team.",
   /** 503: the limits cannot be counted, so nothing is done uncounted. */
   unavailable: "We can’t look for your invitation just now. Try again in a few minutes.",
+  /** 400 on `code`: wrong, used, too old or tried too often; the one message for all of them. */
+  wrongCode: "That code didn’t work or has expired. Check it, or ask for a new one.",
   /** 409: a household's link was sent to `find`, or a shared one to `start`. */
   otherKind: "Open your link again to go on.",
   /** 403: more people than the household may bring. */

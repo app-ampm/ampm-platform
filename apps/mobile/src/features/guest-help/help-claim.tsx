@@ -11,8 +11,8 @@ import { HouseholdLink } from "./household-link";
 import { HouseholdPick, type HouseholdChoice } from "./household-pick";
 
 /**
- * Says who somebody is whom the list does not know, or whose link has stopped: their household, a link of their own for
- * the second, and then their name and number open it (AC-10.12).
+ * Says who somebody is whom the list does not know, whom no code reached, or whose link has stopped: their household. Its
+ * own link is here to send them; or their name and number open it from then on, with a code sent to that number (AC-10.12).
  *
  *   {isClaim(item) ? <HelpClaim key={item.id} projectId={projectId} item={item} /> : null}
  */
@@ -22,7 +22,6 @@ export function HelpClaim({ projectId, item }: HelpHolderProps) {
   const [isTried, setIsTried] = useState(false);
   const match = useMatchGuestHelp(projectId, item.id);
   const change = useSheetChange(() => undefined);
-  const needsLink = item.kind === "new_link" && links.canMake;
   const submit = (): void => {
     if (household === null) return setIsTried(true);
     if (match.isPending) return;
@@ -40,12 +39,13 @@ export function HelpClaim({ projectId, item }: HelpHolderProps) {
         onChange={setHousehold}
         errorText={isTried && household === null ? "Choose their household" : undefined}
       />
-      {needsLink && household ? (
+      {links.canMake && household ? (
         <HouseholdLink key={household.id} projectId={projectId} household={household} />
       ) : null}
       <Text tone="muted" className="text-md">
-        Ring them first if you aren’t sure. Their name and number open this household’s reply after
-        that.
+        Ring them first if you aren’t sure. After that, their name and number open this household’s
+        reply, with a code we send to that number. If no code reaches them, send them the
+        household’s own link.
       </Text>
       <Button fullWidth icon="check" loading={match.isPending} onPress={submit} testID="help-match">
         It’s them

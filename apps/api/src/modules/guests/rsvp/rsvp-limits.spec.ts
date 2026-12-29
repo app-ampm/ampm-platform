@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { AppLogger } from "../../../common/logger.service.js";
 import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
 import type { SignInKeys } from "../../../identity/sign-in-keys.js";
-import { RSVP_ASK_LIMITS, RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
+import { RSVP_ASK_LIMITS, RSVP_CODE_TRIES, RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
 
 /* What stops somebody trying names and numbers on a wedding's link (D-364). */
 
@@ -71,6 +71,28 @@ describe("looking for a household", () => {
 
   it("finds nobody while it cannot count", async () => {
     await expect(limitsOn(new BrokenStore()).allowFind(ask)).rejects.toMatchObject({
+      message: RSVP_ERRORS.unavailable,
+    });
+  });
+});
+
+describe("a code", () => {
+  it("takes five tries, and opens once", async () => {
+    const limits = limitsOn(new CountingStore());
+    const tries = [];
+    for (let at = 0; at <= RSVP_CODE_TRIES; at += 1)
+      tries.push(await limits.allowCodeTry("one", 1000));
+    expect(tries).toEqual([true, true, true, true, true, false]);
+    expect(await limits.allowCodeTry("another", 1000)).toBe(true);
+    expect([await limits.spendCode("one", 1000), await limits.spendCode("one", 1000)]).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("opens nothing while it cannot count", async () => {
+    const limits = limitsOn(new BrokenStore());
+    await expect(limits.allowCodeTry("one", 1000)).rejects.toMatchObject({
       message: RSVP_ERRORS.unavailable,
     });
   });

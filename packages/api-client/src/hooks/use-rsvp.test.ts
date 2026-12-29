@@ -28,11 +28,15 @@ describe("rsvpCalls", () => {
     await calls.open({ token: LINK });
     await calls.start({ token: LINK });
     await calls.find({ token: LINK, ...CLAIM });
+    await calls.enter({ token: LINK, ticket: "v1.x", code: "123456" });
+    await calls.noCode({ token: LINK, ticket: "v1.x" });
     await calls.newLink({ token: LINK, ...CLAIM });
     expect(request.mock.calls.map(([path]) => path)).toEqual([
       "/rsvp/open",
       "/rsvp/start",
       "/rsvp/find",
+      "/rsvp/code",
+      "/rsvp/no-code",
       "/rsvp/new-link",
     ]);
     for (const [path, options] of request.mock.calls) {

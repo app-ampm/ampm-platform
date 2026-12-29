@@ -7,12 +7,13 @@ import { dietaryPreference, guestAgeBand, guestFunction, GUEST_PHONE_REFUSAL } f
 import { householdLanguage } from "./households";
 import { rsvpKnownIdentity } from "./rsvp-identity";
 import { rsvpKnownRooms, rsvpKnownTravel } from "./rsvp-travel";
+import { codeSent, totpCode } from "./sign-in";
 
 /*
  * What a guest's page sends to `/rsvp` and gets back (GR-01, GR-02 and GR-08, D-364). A guest never signs in: the
- * link's secret, sent in the body only, and then a short session are the keys. No answer names a household before it is
- * found by an exact name and number, and none ever says whether somebody else is invited: whoever is not found gets
- * one and the same answer, whatever the reason. The refusals are in `rsvp-refusals.ts`.
+ * link's secret, sent in the body only, and then a short session are the keys. A link that many hold opens a household
+ * with a code, which goes to the number or the email AMPM has for it; whoever gives a name and a number is told the same,
+ * whether or not they are on the list, so nobody learns who is invited. The refusals are in `rsvp-refusals.ts`.
  */
 
 /** The bot check's actions: looking for an invitation, and asking for a new link. */
@@ -106,6 +107,23 @@ export type RsvpFindRequestInput = z.input<typeof rsvpFindRequest>;
 /** `POST /rsvp/new-link`: a guest whose link no longer opens asks the team for another. */
 export const rsvpNewLinkRequest = rsvpFindRequest;
 
+/**
+ * What `find` answers whoever asks: a code is on its way, if this name and number are on the list. `by` is how codes
+ * travel to such a number, and says nothing of this one. The ticket goes back with the code, and means nothing to the page.
+ */
+export const rsvpCodeSent = codeSent.extend({ ticket: z.string().min(1) }).strict();
+export type RsvpCodeSent = z.infer<typeof rsvpCodeSent>;
+
+const ticket = z.string().min(1).max(2048);
+
+/** `POST /rsvp/code`: the code they were sent. It opens their household. */
+export const rsvpCodeRequest = z.object({ token: rsvpLinkToken, ticket, code: totpCode }).strict();
+export type RsvpCodeRequest = z.infer<typeof rsvpCodeRequest>;
+
+/** `POST /rsvp/no-code`: none came, so the RSVP team confirms the invitation instead. */
+export const rsvpNoCodeRequest = z.object({ token: rsvpLinkToken, ticket }).strict();
+export type RsvpNoCodeRequest = z.infer<typeof rsvpNoCodeRequest>;
+
 /** A household by its name and how many it is, for "Is this you?", and the session that waits for the yes. */
 export const rsvpFound = z
   .object({
@@ -116,12 +134,9 @@ export const rsvpFound = z
   .strict();
 export type RsvpFound = z.infer<typeof rsvpFound>;
 
-/** Found, or held for the RSVP team, who confirm the invitation themselves. */
-export const rsvpFindAnswer = z.discriminatedUnion("result", [
-  rsvpFound,
-  z.object({ result: z.literal("held") }).strict(),
-]);
-export type RsvpFindAnswer = z.infer<typeof rsvpFindAnswer>;
+/** The RSVP team has their name and number, and confirms the invitation themselves. */
+export const rsvpHeld = z.object({ result: z.literal("held") }).strict();
+export type RsvpHeld = z.infer<typeof rsvpHeld>;
 
 /** `POST /rsvp/not-us`: the household shown is not theirs, and who they are instead. It ends the session. */
 export const rsvpNotUsRequest = z.object({ ...whoTheyAre, botToken }).strict();

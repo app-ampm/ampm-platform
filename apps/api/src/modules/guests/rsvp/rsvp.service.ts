@@ -6,10 +6,13 @@ import {
   RSVP_NEW_LINK_ACTION,
   rsvpSessionError,
   type GuestLinkSide,
-  type RsvpFindAnswer,
+  type RsvpCodeRequest,
+  type RsvpCodeSent,
   type RsvpFindRequest,
   type RsvpFound,
+  type RsvpHeld,
   type RsvpLinkState,
+  type RsvpNoCodeRequest,
   type RsvpNotUsRequest,
   type RsvpOpenAnswer,
 } from "@ampm/core";
@@ -18,9 +21,11 @@ import {
   BOT_CHECK_ADAPTER,
   type BotCheckAdapter,
 } from "../../../common/bot-check/bot-check.adapter.js";
+import { AppLogger } from "../../../common/logger.service.js";
 import { requestContext } from "../../../common/request-context.js";
 import { ENV, type Env } from "../../../env.js";
 import { GuestHelpClaims, type NewClaim } from "../help/guest-help-claims.service.js";
+import { RsvpCodes } from "./rsvp-codes.service.js";
 import { RsvpLimits } from "./rsvp-limits.js";
 import { rsvpContactOf, rsvpLinkState, rsvpWeddingOf, type OpenedLink } from "./rsvp-link-state.js";
 import { comparable, isNamed } from "./rsvp-names.js";
@@ -44,9 +49,9 @@ const sideOf = ({ side }: OpenedLink): GuestLinkSide | null =>
 
 /**
  * A guest's way from a link to their household (GR-01, GR-02, GR-08; AC-10.5, AC-10.11, AC-10.12, D-364). A
- * household's own link leads there by itself. On a side's, or the whole wedding's, they say who they are: the name and
- * the number of one household open it, and whatever else they say gets one and the same answer, that the invitation
- * will be confirmed, so nobody learns from this page who is invited.
+ * household's own link leads there by itself. On a side's, or the whole wedding's, they say who they are, and the code sent
+ * to the number of one household opens it. Everybody is answered the same, whatever they say, so nobody learns from this
+ * page who is invited; whoever has no code is the RSVP team's to confirm.
  */
 @Injectable()
 export class Rsvp {
@@ -55,6 +60,8 @@ export class Rsvp {
     private readonly sessions: RsvpSessions,
     private readonly claims: GuestHelpClaims,
     private readonly limits: RsvpLimits,
+    private readonly codes: RsvpCodes,
+    private readonly logger: AppLogger,
     @Inject(BOT_CHECK_ADAPTER) private readonly botCheck: BotCheckAdapter,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -84,28 +91,47 @@ export class Rsvp {
     return this.sessions.open(link, link.familyGroupId);
   }
 
-  /** Who somebody is, on a link that many hold. */
-  async find({ token, botToken, ...claim }: RsvpFindRequest): Promise<RsvpFindAnswer> {
+  /**
+   * Who somebody is, on a link that many hold: a code goes to them, or the team hears of them. In production the answer
+   * waits for neither, so not even its timing says who is on the list.
+   */
+  async find({ token, botToken, ...claim }: RsvpFindRequest): Promise<RsvpCodeSent> {
     const link = await this.linkIn(token, ["open"]);
     if (link.linkScope === "household") throw errors.conflict(RSVP_ERRORS.otherKind);
     await this.admit(link, claim, botToken, RSVP_FIND_ACTION);
     const householdId = await this.householdOf(link, claim);
-    if (householdId !== null) return this.sessions.open(link, householdId);
-    return this.hold(link, "match", claim);
+    const { answer, deliver } = await this.codes.issue(link, { ...claim, householdId });
+    const tell = async () => {
+      if (!(await deliver())) await this.hold(link, "match", claim);
+    };
+    if (this.codes.isShown) await tell();
+    else void tell().catch(() => this.logger.warn("rsvp.claim_not_kept", { linkId: link.id }));
+    return answer;
+  }
+
+  /** The code they were sent, which opens their household. */
+  async enter({ token, ticket, code }: RsvpCodeRequest): Promise<RsvpFound> {
+    const link = await this.linkIn(token, ["open"]);
+    return this.sessions.open(link, await this.codes.take(link, ticket, code));
+  }
+
+  /** No code came: the team confirms them instead. Whoever it waits for already is told the same. */
+  async noCode({ token, ticket }: RsvpNoCodeRequest): Promise<RsvpHeld> {
+    const link = await this.linkIn(token, ["open"]);
+    const asker = this.codes.askerOf(link, ticket);
+    if (asker === null) throw errors.conflict(RSVP_ERRORS.otherKind);
+    return this.hold(link, "match", { name: asker.name, phone: asker.phone });
   }
 
   /** Somebody whose link no longer opens asks the team for another (GR-08). */
-  async newLink({ token, botToken, ...claim }: RsvpFindRequest): Promise<RsvpFindAnswer> {
+  async newLink({ token, botToken, ...claim }: RsvpFindRequest): Promise<RsvpHeld> {
     const link = await this.linkIn(token, ["expired", "stopped"]);
     await this.admit(link, claim, botToken, RSVP_NEW_LINK_ACTION);
     return this.hold(link, "new_link", claim);
   }
 
   /** "That's not us": the session ends, and the team finds out who they are. One session asks once. */
-  async notUs(
-    guest: GuestAtWork,
-    { botToken, ...claim }: RsvpNotUsRequest,
-  ): Promise<RsvpFindAnswer> {
+  async notUs(guest: GuestAtWork, { botToken, ...claim }: RsvpNotUsRequest): Promise<RsvpHeld> {
     await this.admit(guest.link, claim, botToken, RSVP_FIND_ACTION);
     if (!(await this.sessions.end(guest))) throw rsvpSessionError("session_ended");
     return this.claimed(guest.link, "match", claim);
@@ -154,7 +180,7 @@ export class Rsvp {
     return named && others.length === 0 ? named.id : null;
   }
 
-  private hold(link: OpenedLink, kind: NewClaim["kind"], claim: Claim): Promise<RsvpFindAnswer> {
+  private hold(link: OpenedLink, kind: NewClaim["kind"], claim: Claim): Promise<RsvpHeld> {
     requestContext.setGuestActor({ linkId: link.id });
     return this.claimed(link, kind, claim);
   }
@@ -163,7 +189,7 @@ export class Rsvp {
     { id: linkId, projectId }: OpenedLink,
     kind: NewClaim["kind"],
     claim: Claim,
-  ): Promise<RsvpFindAnswer> {
+  ): Promise<RsvpHeld> {
     await this.claims.keep({ projectId, linkId, kind, ...claim });
     return HELD;
   }

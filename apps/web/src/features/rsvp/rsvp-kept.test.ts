@@ -6,6 +6,7 @@ import { EMPTY_DRAFT, keepDraft, readDraft, withAnswer } from "./rsvp-draft";
 import {
   keepSession,
   readSession,
+  RSVP_CODE_KEY,
   RSVP_DRAFT_KEY,
   RSVP_LINK_KEY,
   RSVP_SESSION_KEY,
@@ -45,9 +46,10 @@ describe("a guest’s tab", () => {
     expect(readDraft(storage)).toEqual(answered);
   });
 
-  it("forgets both when another link opens in it: another household may be holding the phone", () => {
+  it("forgets it all when another link opens in it: another household may be holding the phone", () => {
     const storage = tab({
       [RSVP_LINK_KEY]: "rvl_older",
+      [RSVP_CODE_KEY]: "{}",
       [RSVP_SESSION_KEY]: "{}",
       [RSVP_DRAFT_KEY]: "{}",
     });
