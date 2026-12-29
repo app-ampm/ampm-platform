@@ -6,8 +6,10 @@ import { DEVICE_ID_HEADER, WHATSAPP_WEBHOOK_PATH } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
 import { answerParserRefusal } from "./common/app-error.filter.js";
+import { edgeProxy } from "./common/edge-proxy.js";
+import { AppLogger } from "./common/logger.service.js";
 import { requestContextMiddleware } from "./common/request-context.middleware.js";
-import type { Env } from "./env.js";
+import { ENV, type Env } from "./env.js";
 
 /**
  * The largest JSON body the API reads. JSON requests carry records, never files, so a bigger body is
@@ -78,7 +80,7 @@ export function corsOptions(env: Pick<Env, "CORS_ORIGINS" | "NODE_ENV">): ApiCor
 
 /**
  * HTTP settings shared by the server and the e2e suite, so the tests exercise what runs. Express
- * runs middleware in the order it is added: the request context comes first (step 0), so the JSON
+ * runs middleware in the order it is added: whose word is taken for the caller's address, then the request context (step 0), so the JSON
  * parser and its refusals run inside it, and the parser's refusals are answered right after it,
  * in fixed wording, before Nest rewrites them. The JSON parser is the only one (D-187): a body of any
  * other type is left unread for the route, and only an upload route reads one, after the guards.
@@ -88,6 +90,11 @@ export function corsOptions(env: Pick<Env, "CORS_ORIGINS" | "NODE_ENV">): ApiCor
  * configureHttp(app);
  */
 export function configureHttp(app: NestExpressApplication): void {
+  const onStranger = () =>
+    app.get(AppLogger).warn("proxy.not_ours", {
+      reason: "a forwarded address came without the web server's secret; see EDGE_PROXY_SECRET",
+    });
+  app.use(edgeProxy({ secret: app.get<Env>(ENV).EDGE_PROXY_SECRET, onStranger }));
   app.use(requestContextMiddleware);
   // Baseline response hardening on the JSON API (Caddy adds HSTS and the edge headers): never let a
   // browser sniff the content type, leak a referrer cross-origin, or frame an API response. Set before

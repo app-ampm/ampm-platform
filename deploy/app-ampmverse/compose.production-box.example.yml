@@ -31,6 +31,7 @@ x-prod-env: &prod-env
   # The client portal (app.) and the website's enquiry form (site.) call the API from the browser.
   CORS_ORIGINS: https://app.ampmverse.com,https://site.ampmverse.com
   # One proxy hop as seen by the API: Plesk's nginx -> Apache -> the loopback port.
+  # EDGE_PROXY_SECRET (app.env, `prod-secrets.sh edge`) proves that a request comes from there.
   TRUST_PROXY: "1"
   # Email goes out through Resend's SMTP relay (D-143). Its login name is always "resend"; the password
   # is a Resend API key (SMTP_PASSWORD in app.env), and EMAIL_FROM (app.env) must use a domain verified in

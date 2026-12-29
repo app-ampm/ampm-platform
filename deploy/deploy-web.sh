@@ -114,10 +114,15 @@ if ! box "test -f '$HTTPDOCS/.htaccess'"; then
   echo "WARNING: $HTTPDOCS/.htaccess is missing — deep links and /_api will NOT work." >&2
 fi
 
-# Plesk can serve the front page past .htaccess, without its headers (D-258). Only production sets a policy.
-if [[ "$AMPM_WEB_TARGET" == production ]] &&
-  ! curl -fsS -o /dev/null -D - "${API_URL%/_api}/" | grep -i '^content-security-policy:' >/dev/null; then
-  echo "WARNING: ${API_URL%/_api}/ answers without its Content-Security-Policy header." >&2
+# Plesk serves a file past .htaccess, without its headers, unless .htaccess rewrites it (D-258). Asked with a GET, since
+# a HEAD always looks right. Only production sets a policy.
+if [[ "$AMPM_WEB_TARGET" == production ]]; then
+  script="$(grep -o '/_expo/static/js/[^"]*' "$DIST/index.html" | head -1 || true)"
+  for path in / "$script"; do
+    [[ -n "$path" ]] || continue
+    curl -fsS -o /dev/null -D - "${API_URL%/_api}$path" | grep -i '^content-security-policy:' >/dev/null ||
+      echo "WARNING: ${API_URL%/_api}$path answers without its Content-Security-Policy header." >&2
+  done
 fi
 
 echo "Done: $AMPM_WEB_TARGET bundle in $HTTPDOCS. Load a page and read the browser console."

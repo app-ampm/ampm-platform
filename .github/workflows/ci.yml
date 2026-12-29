@@ -475,6 +475,8 @@ jobs:
         run: find deploy -type f -name '*.sh' -print0 | xargs -0r shellcheck
       - name: deploy/ship-source.sh against a stand-in box
         run: bash deploy/ship-source.test.sh
+      - name: the portal's web server settings in a real Apache
+        run: bash deploy/edge.test.sh
       - name: deploy/redeploy-prod.sh's image and build-cache prune against a docker stub
         run: bash deploy/redeploy-prod.test.sh
       - name: no update while a wedding is live, and a way back that always works, against a docker stub

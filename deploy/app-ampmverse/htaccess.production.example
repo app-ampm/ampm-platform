@@ -45,6 +45,13 @@ Header always set Content-Security-Policy "default-src 'self'; script-src 'self'
 <Files "index.html">
 Header always set Cache-Control "no-cache"
 </Files>
+# A script and a style get a new name whenever they change, so a browser never has to ask for one again.
+<If "%{REQUEST_URI} =~ m#^/_expo/static/#">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</If>
+# Proves to the API that a request comes from here, so it takes the caller's address from here alone. A caller's own
+# header of this name is replaced. Never written by hand: `prod-secrets.sh edge` puts the real one in on the box.
+RequestHeader set X-Ampm-Edge "not-set"
 Header always unset X-Powered-By
 Header unset X-Powered-By
 </IfModule>
@@ -56,6 +63,11 @@ RewriteBase /
 # Dot files (the target marker, any stray config) are never served; Let's Encrypt's challenge is.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
+# Nothing AMPM takes is larger than 25 MiB (D-187), so a body over 32 MiB goes no further. By its declared length, which
+# nginx always sends on; LimitRequestBody does not count what Apache passes to another server.
+RewriteCond expr "%{HTTP:Content-Length} -gt 33554432"
+RewriteRule ^ - [R=413,L]
+
 # Live chat (D-221): the app opens a WebSocket at /_api/socket.io, which mod_proxy_http does not upgrade, so
 # it goes through mod_proxy_wstunnel. Only that path; everything else is the rule below. Plesk's nginx in
 # front still refuses the upgrade (21 Dec 2026), and the app then polls instead (D-249).
@@ -65,12 +77,21 @@ RewriteRule ^_api/(socket\.io/.*)$ ws://127.0.0.1:7101/$1 [P,L]
 # API: /_api/* to the production API, published on the box's loopback only (compose.box.yml: 7101).
 RewriteRule ^_api/(.*)$ http://127.0.0.1:7101/$1 [P,L]
 
+# Nothing here is run by the web server: the portal is pages, scripts and pictures (deploy-web.sh refuses the rest).
+RewriteRule \.(?:php[0-9]*|phtml|phar|cgi|pl|py|sh)(?:/|$) - [F,NC,L]
+
 # The front page (D-258). Plesk hands a file over about 1 KB to nginx, which serves it without any of the
 # headers above, the security policy included. A request rewritten here stays with Apache and keeps them,
 # so "/" is rewritten to the file, and the file's own address is sent to "/".
 RewriteCond %{THE_REQUEST} \s/+index\.html[?\s]
 RewriteRule ^index\.html$ / [R=302,L]
 RewriteRule ^$ /index.html [L]
+
+# Every other file the same way: rewritten once, to its own address spelled another way, it stays with Apache, headers
+# and all.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(.+)$ /./$1 [L]
 
 # SPA fallback: a path that is not a real file or directory loads index.html, so a deep link such as
 # /portal/requests/<id> opens the app and its router resolves it.
