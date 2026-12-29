@@ -29,7 +29,7 @@ export async function removeMergeRecords(
     .map((row) => row.id);
   await prisma.hotelInfoRequestChange.deleteMany({ where: requests });
   await prisma.hotelInfoRequestChannelConfirmation.deleteMany({ where: requests });
-  await removeAuditEvents(prisma, { where: { entityId: { in: recordIds } } });
+  await removeAuditEvents({ where: { entityId: { in: recordIds } } });
   await prisma.hotelVerification.deleteMany({ where: onHotels });
   await prisma.hotelContact.deleteMany({ where: onHotels });
   await prisma.documentAccessLink.deleteMany({ where: { documentId: { in: documentIds } } });

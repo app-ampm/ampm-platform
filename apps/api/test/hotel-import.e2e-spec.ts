@@ -35,12 +35,12 @@ describe("Safe hotel import (e2e)", () => {
   async function removeFixtures(): Promise<void> {
     const hotels = await prisma.hotel.findMany({ where: { slug: { startsWith: PREFIX } } });
     const ids = hotels.map((hotel) => hotel.id);
-    await removeAuditEvents(prisma, { where: { entityType: "hotel", entityId: { in: ids } } });
+    await removeAuditEvents({ where: { entityType: "hotel", entityId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     const destinations = await prisma.destination.findMany({
       where: { slug: { startsWith: PREFIX } },
     });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "destination", entityId: { in: destinations.map(({ id }) => id) } },
     });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

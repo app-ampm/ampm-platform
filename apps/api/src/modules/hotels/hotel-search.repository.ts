@@ -84,6 +84,6 @@ export class HotelSearchRepository {
 
   /** Rebuilds the view without blocking readers; a second rebuild waits for the first. */
   async refresh(): Promise<void> {
-    await this.prisma.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY hotel_search`;
+    await this.prisma.$executeRaw`SELECT refresh_hotel_search()`;
   }
 }

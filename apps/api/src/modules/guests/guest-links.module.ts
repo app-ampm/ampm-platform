@@ -23,6 +23,7 @@ import { GuestLinksRecord } from "./links/guest-links.record.js";
 import { GuestLinksRepository } from "./links/guest-links.repository.js";
 import { GuestLinks } from "./links/guest-links.service.js";
 import { RsvpAsks } from "./rsvp/rsvp-asks.service.js";
+import { RsvpCodes } from "./rsvp/rsvp-codes.service.js";
 import { RsvpHouseholds } from "./rsvp/rsvp-household.service.js";
 import { RsvpIdentityController } from "./rsvp/rsvp-identity.controller.js";
 import { RsvpIdentity } from "./rsvp/rsvp-identity.service.js";
@@ -77,6 +78,7 @@ import { Rsvp } from "./rsvp/rsvp.service.js";
     GuestHelpNotices,
     RsvpRepository,
     RsvpLimits,
+    RsvpCodes,
     RsvpSessions,
     RsvpSessionGuard,
     ConfirmedGuestGuard,

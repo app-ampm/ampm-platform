@@ -61,7 +61,7 @@ describe("Reference data (e2e)", () => {
       select: { id: true },
     });
     const ids = [...sources, ...services].map((row) => row.id);
-    await removeAuditEvents(prisma, { where: { entityId: { in: ids } } });
+    await removeAuditEvents({ where: { entityId: { in: ids } } });
     await prisma.leadSource.deleteMany({ where: { id: { in: sources.map((s) => s.id) } } });
     await prisma.serviceType.deleteMany({ where: { serviceKey: UNKNOWN_SERVICE } });
   }
@@ -101,7 +101,7 @@ describe("Reference data (e2e)", () => {
       where: { id: siteVisit.id },
       data: { name: siteVisit.name, isActive: siteVisit.isActive },
     });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "service_type", entityId: siteVisit.id },
     });
     await restoreChargeable();

@@ -22,6 +22,9 @@ export const RSVP_FIND_LIMITS = {
   linkPerHour: 3000,
 } as const;
 
+/** How often one code may be typed, right or wrong. */
+export const RSVP_CODE_TRIES = 5;
+
 /** How often a household may write to the RSVP team (D-365). */
 export const RSVP_ASK_LIMITS = { householdPerHour: 10, householdPerDay: 30 } as const;
 
@@ -62,6 +65,16 @@ export class RsvpLimits {
       { key: `rsvp:link:${linkId}:hour`, windowMs: HOUR_MS, limit: linkPerHour },
     ];
     await this.spend(windows);
+  }
+
+  /** Counts one try at a code; false once it has had them all. The network's own limit is the route's. */
+  async allowCodeTry(codeId: string, windowMs: number): Promise<boolean> {
+    return (await this.count(`rsvp:code:${codeId}:tries`, windowMs)).count <= RSVP_CODE_TRIES;
+  }
+
+  /** Uses a code up; false when it was already. */
+  async spendCode(codeId: string, windowMs: number): Promise<boolean> {
+    return (await this.count(`rsvp:code:${codeId}:used`, windowMs)).count === 1;
   }
 
   /** Counts one message of a household's to the team. */

@@ -3,7 +3,9 @@
 # its archive_command can run `pgbackrest archive-push`; the pgbackrest service uses the same image to run
 # the scheduled backups and the daily check. pgBackRest ships in Debian bookworm's repositories, so no
 # third-party source is added.
-ARG POSTGRES_VERSION=16-bookworm
+# The exact image, by its digest: raise it on purpose (`docker buildx imagetools inspect postgres:16-bookworm`), since a
+# release starts the database again when it changes.
+ARG POSTGRES_VERSION=16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
 FROM postgres:${POSTGRES_VERSION}
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends pgbackrest \

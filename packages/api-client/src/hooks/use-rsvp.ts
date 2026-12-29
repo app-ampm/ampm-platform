@@ -11,19 +11,23 @@ import {
   acknowledged,
   documentLinkView,
   identityDocumentStarted,
-  rsvpFindAnswer,
+  rsvpCodeSent,
   rsvpFound,
+  rsvpHeld,
   rsvpHousehold,
   rsvpOpenAnswer,
   type Acknowledged,
   type DocumentLinkView,
   type RsvpAskRequest,
+  type RsvpCodeRequest,
+  type RsvpCodeSent,
   type RsvpFileRequest,
-  type RsvpFindAnswer,
   type RsvpFindRequestInput,
   type RsvpFound,
+  type RsvpHeld,
   type RsvpHousehold,
   type RsvpIdentityRequestInput,
+  type RsvpNoCodeRequest,
   type RsvpNotUsRequestInput,
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
@@ -93,12 +97,14 @@ export function rsvpCalls(api: ApiClient) {
   return {
     open: (body: RsvpOpenRequest) => post("/rsvp/open", body, rsvpOpenAnswer),
     start: (body: RsvpOpenRequest) => post("/rsvp/start", body, rsvpFound),
-    find: (body: RsvpFindRequestInput) => post("/rsvp/find", body, rsvpFindAnswer),
-    newLink: (body: RsvpFindRequestInput) => post("/rsvp/new-link", body, rsvpFindAnswer),
+    find: (body: RsvpFindRequestInput) => post("/rsvp/find", body, rsvpCodeSent),
+    enter: (body: RsvpCodeRequest) => post("/rsvp/code", body, rsvpFound),
+    noCode: (body: RsvpNoCodeRequest) => post("/rsvp/no-code", body, rsvpHeld),
+    newLink: (body: RsvpFindRequestInput) => post("/rsvp/new-link", body, rsvpHeld),
     confirm: (accessToken: string) =>
       api.request("/rsvp/confirm", { method: "POST", schema: acknowledged, accessToken }),
     notUs: ({ sessionToken: accessToken, body }: RsvpCall<RsvpNotUsRequestInput>) =>
-      api.request("/rsvp/not-us", { method: "POST", body, schema: rsvpFindAnswer, accessToken }),
+      api.request("/rsvp/not-us", { method: "POST", body, schema: rsvpHeld, accessToken }),
     reply: ({ sessionToken: accessToken, body }: RsvpCall<RsvpReplyRequestInput>) =>
       api.request("/rsvp/reply", { method: "POST", body, schema: rsvpHousehold, accessToken }),
     travel: ({ sessionToken: accessToken, body }: RsvpCall<RsvpTravelRequestInput>) =>
@@ -146,22 +152,44 @@ export function useStartRsvp() {
 }
 
 /**
- * Who somebody is, on a link that many hold: found, or held for the RSVP team.
+ * Who somebody is, on a link that many hold. A code goes to them if they are on the list; the answer is the same if not.
  *
- *   find.mutate({ token, name, phone, botToken });
+ *   find.mutate({ token, name, phone, botToken }, { onSuccess: askForCode });
  */
 export function useFindInvitation() {
   const api = useApiClient();
-  return useMutation<RsvpFindAnswer, Error, RsvpFindRequestInput>({
+  return useMutation<RsvpCodeSent, Error, RsvpFindRequestInput>({
     mutationKey: callKey("find"),
     mutationFn: (body) => rsvpCalls(api).find(body),
+  });
+}
+
+/**
+ * The code they were sent, which opens their household and a session that waits for "Yes, that's us".
+ *
+ *   enter.mutate({ token, ticket, code }, { onSuccess: keepSession });
+ */
+export function useEnterRsvpCode() {
+  const api = useApiClient();
+  return useMutation<RsvpFound, Error, RsvpCodeRequest>({
+    mutationKey: callKey("code"),
+    mutationFn: (body) => rsvpCalls(api).enter(body),
+  });
+}
+
+/** No code came: the RSVP team confirms the invitation instead. */
+export function useRsvpWithoutCode() {
+  const api = useApiClient();
+  return useMutation<RsvpHeld, Error, RsvpNoCodeRequest>({
+    mutationKey: callKey("no-code"),
+    mutationFn: (body) => rsvpCalls(api).noCode(body),
   });
 }
 
 /** Asks the RSVP team for another link, from one that no longer opens (GR-08). */
 export function useAskForNewLink() {
   const api = useApiClient();
-  return useMutation<RsvpFindAnswer, Error, RsvpFindRequestInput>({
+  return useMutation<RsvpHeld, Error, RsvpFindRequestInput>({
     mutationKey: callKey("new-link"),
     mutationFn: (body) => rsvpCalls(api).newLink(body),
   });
@@ -179,7 +207,7 @@ export function useConfirmHousehold() {
 /** "That's not us", with who they are instead; it ends the session. */
 export function useNotOurHousehold() {
   const api = useApiClient();
-  return useMutation<RsvpFindAnswer, Error, RsvpCall<RsvpNotUsRequestInput>>({
+  return useMutation<RsvpHeld, Error, RsvpCall<RsvpNotUsRequestInput>>({
     mutationKey: callKey("not-us"),
     mutationFn: (variables) => rsvpCalls(api).notUs(variables),
   });

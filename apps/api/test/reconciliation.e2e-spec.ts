@@ -101,7 +101,7 @@ describe("Payment reconciliation (e2e)", () => {
     const ids = accounts.map((row) => row.id);
     await prisma.payment.deleteMany({ where: { accountId: { in: ids } } });
     await prisma.clientAccount.deleteMany({ where: { id: { in: ids } } });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: {
         entityType: { in: ["reconciliation_item", "reconciliation_run"] },
         occurredAt: { gte: startedAt },

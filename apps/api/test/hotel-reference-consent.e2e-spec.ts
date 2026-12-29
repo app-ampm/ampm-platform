@@ -50,7 +50,7 @@ describe("Hotel wedding reference consent (e2e)", () => {
     const documentWhere = { ownerType: "hotel_wedding_reference", ownerId: { in: refIds } };
     await prisma.documentAccessLink.deleteMany({ where: { document: documentWhere } });
     await prisma.document.deleteMany({ where: documentWhere });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "hotel_wedding_reference", entityId: { in: refIds } },
     });
     await prisma.hotelWeddingReference.deleteMany({ where: { hotelId: { in: ids } } });

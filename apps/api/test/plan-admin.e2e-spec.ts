@@ -38,7 +38,7 @@ describe("Plan administration (e2e)", () => {
       select: { id: true },
     });
     const ids = plans.map((plan) => plan.id);
-    await removeAuditEvents(prisma, { where: { entityType: "plan", entityId: { in: ids } } });
+    await removeAuditEvents({ where: { entityType: "plan", entityId: { in: ids } } });
     await prisma.planModule.deleteMany({ where: { planId: { in: ids } } });
     await prisma.plan.deleteMany({ where: { id: { in: ids } } });
   }

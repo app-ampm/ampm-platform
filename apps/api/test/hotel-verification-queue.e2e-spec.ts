@@ -47,7 +47,7 @@ describe("Hotel verification queue (e2e)", () => {
         where: { hotelId: { in: ids } },
         select: { id: true },
       });
-      await removeAuditEvents(prisma, {
+      await removeAuditEvents({
         where: { entityType: "hotel_verification", entityId: { in: rows.map((r) => r.id) } },
       });
       await prisma.hotelVerification.deleteMany({ where: { hotelId: { in: ids } } });

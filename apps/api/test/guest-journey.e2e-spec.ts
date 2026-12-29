@@ -108,9 +108,8 @@ describe("The guests' journey, from the list to the cars (e2e)", () => {
 
   it("4. a household finds itself by its side's link, and one of them stays at home", async () => {
     const link = await guests.link(id, { scope: "side", side: "bride" });
-    const found = await guests.find(link.secret, { name: "Raj Rao", phone: "98200 55502" });
-    if (found.result !== "found") throw new Error("the Rao family was not found");
-    raoPage = found.sessionToken;
+    const raj = { name: "Raj Rao", phone: "98200 55502" };
+    raoPage = (await guests.enterBy(link.secret, raj)).sessionToken;
     await on.ok(guests.guest("post", "confirm", {}, raoPage));
     const reply = replyOf(await on.pageOf(raoPage), ["Nisha"]);
     expect((await guests.guest("post", "reply", reply, raoPage)).status).toBe(200);

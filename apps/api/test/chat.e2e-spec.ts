@@ -39,7 +39,7 @@ describe("Live chat (e2e)", () => {
     });
     const ids = conversations.map((row) => row.id);
     const ofThem = { where: { entityType: "conversation", entityId: { in: ids } } };
-    await removeAuditEvents(prisma, ofThem);
+    await removeAuditEvents(ofThem);
     await prisma.notification.deleteMany(ofThem);
     await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });

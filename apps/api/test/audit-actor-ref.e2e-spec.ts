@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { requestContext } from "../src/common/request-context.js";
 import { PrismaService } from "../src/db/prisma.service.js";
 import type { Prisma } from "../src/generated/prisma/client.js";
-import { createPartitionSql } from "../src/modules/admin/partitions/partition-months.js";
 import { AuditService } from "../src/policy/audit.service.js";
 import { removeAuditEvents } from "./remove-audit-events.js";
 import { startApi } from "./start-api.js";
@@ -29,7 +28,7 @@ describe("audit_events.actor_ref (e2e, D-189 §6)", () => {
   });
 
   afterAll(async () => {
-    await removeAuditEvents(prisma, { where: { id: { in: auditIds } } });
+    await removeAuditEvents({ where: { id: { in: auditIds } } });
     await app.close();
   });
 
@@ -55,15 +54,11 @@ describe("audit_events.actor_ref (e2e, D-189 §6)", () => {
   });
 
   it("reaches a partition created later, with the guest-only check", async () => {
-    // Created with the maintenance job's own statement, in a transaction that is rolled back.
+    // Created as the maintenance job creates it, in a transaction that is rolled back.
     const rollback = new Error("rolled back on purpose");
-    const later = createPartitionSql(
-      { table: "audit_events", column: "occurred_at" },
-      { year: 2099, month: 1 },
-    );
     await expect(
       prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe(later);
+        await tx.$queryRaw`SELECT outcome FROM add_month_partition('audit_events', '2099-01-01')`;
         expect(await hasActorRef("audit_events_2099_01", tx)).toBe(true);
         const checks = await tx.$queryRaw<{ name: string }[]>`
           SELECT conname::text AS name FROM pg_constraint

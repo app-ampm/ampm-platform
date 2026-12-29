@@ -43,7 +43,7 @@ describe("Hotel intake: the contributor tool (e2e)", () => {
   });
 
   afterAll(async () => {
-    await removeAuditEvents(suite.prisma, { where: { entityId: personId } });
+    await removeAuditEvents({ where: { entityId: personId } });
     await stopFormSuite(suite);
   });
 

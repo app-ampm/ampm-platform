@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A read-only probe of the limits in front of the production API (D-177; plesk-nginx-directives.conf and
-# plesk-apache-directives.conf), run from any machine. It prints each expectation with PASS or FAIL.
+# the portal's .htaccess), run from any machine. It prints each expectation with PASS or FAIL.
 #   - 40 MiB to an upload route: the edge refuses it with its own 413, rather than passing it on (on 24 Nov
 #     2026 it passed it on, the API's pre-guard parser of the time cut it off at 26 MB and Apache answered
 #     a 502; since D-187 the API answers an anonymous upload 401 without reading its body);

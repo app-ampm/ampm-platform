@@ -60,6 +60,17 @@ export class RsvpRepository {
     });
   }
 
+  /** The email of whoever in this household has this number; null when AMPM has none. */
+  async emailOf(familyGroupId: string, phone: string): Promise<string | null> {
+    const hasIt = { deletedAt: null, OR: [{ phone }, { whatsappNumber: phone }] };
+    const guest = await this.prisma.guest.findFirst({
+      where: { familyGroupId, email: { not: null }, ...hasIt },
+      orderBy: [{ isGroupPrimary: "desc" }, { id: "asc" }],
+      select: { email: true },
+    });
+    return guest?.email ?? null;
+  }
+
   /**
    * Whom the team said somebody with this number is (AC-10.12), with the name they gave, the latest first: of the
    * households in reach of the link, or by a call that came from this very link.

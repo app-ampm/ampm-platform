@@ -83,22 +83,22 @@ describe("AC-10.12: guests who need the team (e2e)", () => {
       status: "resolved",
       household: { name: "Sen family" },
     });
-    const answer = await rsvp.find(groom.secret, who);
-    expect(answer).toMatchObject({ result: "found", household: { name: "Sen family" } });
+    // The code goes to the number the team rang, which is not on the list.
+    const answer = await rsvp.enterBy(groom.secret, who);
+    expect(answer).toMatchObject({ household: { name: "Sen family" } });
     const wrong = await rsvp.find(groom.secret, { ...who, name: "Aasha Senn" });
-    expect(wrong).toEqual({ result: "held" });
+    expect(wrong.screenCode).toBeUndefined();
     expect((await settle(asked?.id ?? "", "match", { householdId: sen.id })).status).toBe(409);
   });
 
   it("is not found any more once the team takes a wrong match back, on an open page too", async () => {
     const who = { name: "Aasha Sen", phone: "+91 98765 00101" };
-    const found = await rsvp.find(groom.secret, who);
-    const session = found.result === "found" ? found.sessionToken : "";
+    const { sessionToken: session } = await rsvp.enterBy(groom.secret, who);
     const [matched] = await help("?view=settled");
     const res = await settle(matched?.id ?? "", "close", { note: "Not our Asha" });
     expect(res.body.data).toMatchObject({ status: "closed", household: null });
     expect((await rsvp.guest("post", "confirm", {}, session)).status).toBe(401);
-    expect(await rsvp.find(groom.secret, who)).toEqual({ result: "held" });
+    expect((await rsvp.find(groom.secret, who)).screenCode).toBeUndefined();
   });
 
   it("is closed with the reason when they are nobody's guest", async () => {

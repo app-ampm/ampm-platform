@@ -92,6 +92,8 @@ const RSVP_ROUTES = [
   "open",
   "start",
   "find",
+  "code",
+  "noCode",
   "newLink",
   "confirm",
   "notUs",

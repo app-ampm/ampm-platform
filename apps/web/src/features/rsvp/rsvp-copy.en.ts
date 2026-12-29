@@ -103,6 +103,26 @@ export const EN = {
     notUsLead: "Tell us who you are, and the RSVP team will find your invitation.",
     notUs: "Send to the RSVP team",
   },
+  code: {
+    title: "Enter your code",
+    /** Said alike to whoever is on the list and whoever isn't. */
+    sent: {
+      whatsapp: (phone: string) =>
+        `If you’re on the list, a 6-digit code is on its way to ${phone} on WhatsApp.`,
+      sms: (phone: string) =>
+        `If you’re on the list, a 6-digit code is on its way to ${phone} by text message.`,
+    },
+    emailToo: "It goes to your email as well, if the family gave us one.",
+    emailOnly:
+      "If you’re on the list and the family gave us your email, a 6-digit code is on its way there.",
+    field: "6-digit code",
+    help: "It works for five minutes.",
+    open: "Open my invitation",
+    opening: "Checking…",
+    none: "I didn’t get a code",
+    telling: "One moment…",
+    again: "Get a new code, or change my number",
+  },
   household: {
     title: "Is this you?",
     found: "Found you",

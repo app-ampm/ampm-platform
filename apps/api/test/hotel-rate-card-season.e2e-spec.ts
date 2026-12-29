@@ -53,7 +53,7 @@ describe("Rate card season and client preview (e2e)", () => {
         select: { id: true },
       });
       const cardIds = cards.map((c) => c.id);
-      await removeAuditEvents(prisma, {
+      await removeAuditEvents({
         where: { entityType: "hotel_rate_card", entityId: { in: cardIds } },
       });
       await prisma.hotelRateItem.deleteMany({ where: { rateCardId: { in: cardIds } } });

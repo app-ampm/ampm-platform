@@ -49,7 +49,7 @@ describe("Hotel rooms, venues and units (e2e)", () => {
     const rooms = await prisma.hotelRoomCategory.findMany({ where: { hotelId: { in: ids } } });
     const venues = await prisma.hotelVenue.findMany({ where: { hotelId: { in: ids } } });
     const entityIds = [...ids, ...rooms.map(({ id }) => id), ...venues.map(({ id }) => id)];
-    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
+    await removeAuditEvents({ where: { entityId: { in: entityIds } } });
     await prisma.hotelRoomCategory.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotelVenue.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });

@@ -1,8 +1,10 @@
 import { Controller, Get, Header, HttpCode, Post, UseGuards } from "@nestjs/common";
 import {
   rsvpAskRequest,
+  rsvpCodeRequest,
   rsvpFindRequest,
   rsvpNewLinkRequest,
+  rsvpNoCodeRequest,
   rsvpNotUsRequest,
   rsvpOpenRequest,
   rsvpReplyRequest,
@@ -10,10 +12,13 @@ import {
   rsvpTravelRequest,
   type Acknowledged,
   type RsvpAskRequest,
-  type RsvpFindAnswer,
+  type RsvpCodeRequest,
+  type RsvpCodeSent,
   type RsvpFindRequest,
   type RsvpFound,
+  type RsvpHeld,
   type RsvpHousehold,
+  type RsvpNoCodeRequest,
   type RsvpNotUsRequest,
   type RsvpOpenAnswer,
   type RsvpOpenRequest,
@@ -29,6 +34,7 @@ import { RsvpAsks } from "./rsvp-asks.service.js";
 import { RsvpHouseholds } from "./rsvp-household.service.js";
 import { RsvpReplies } from "./rsvp-replies.service.js";
 import {
+  RSVP_CODE,
   RSVP_FIND,
   RSVP_LEAVE,
   RSVP_OPEN,
@@ -85,8 +91,28 @@ export class RsvpController {
   @Header(...NO_STORE)
   @RateLimit(RSVP_FIND)
   @SelfAudited()
-  find(@ZodBody(rsvpFindRequest) body: RsvpFindRequest): Promise<RsvpFindAnswer> {
+  find(@ZodBody(rsvpFindRequest) body: RsvpFindRequest): Promise<RsvpCodeSent> {
     return this.rsvp.find(body);
+  }
+
+  @Post("code")
+  @HttpCode(200)
+  @Header(...NO_STORE)
+  @RateLimit(RSVP_CODE)
+  @AuditExempt(
+    "opens a session that reads nothing yet; the link's use is recorded at confirm (D-364)",
+  )
+  code(@ZodBody(rsvpCodeRequest) body: RsvpCodeRequest): Promise<RsvpFound> {
+    return this.rsvp.enter(body);
+  }
+
+  @Post("no-code")
+  @HttpCode(200)
+  @Header(...NO_STORE)
+  @RateLimit(RSVP_CODE)
+  @SelfAudited()
+  noCode(@ZodBody(rsvpNoCodeRequest) body: RsvpNoCodeRequest): Promise<RsvpHeld> {
+    return this.rsvp.noCode(body);
   }
 
   @Post("new-link")
@@ -94,7 +120,7 @@ export class RsvpController {
   @Header(...NO_STORE)
   @RateLimit(RSVP_FIND)
   @SelfAudited()
-  newLink(@ZodBody(rsvpNewLinkRequest) body: RsvpFindRequest): Promise<RsvpFindAnswer> {
+  newLink(@ZodBody(rsvpNewLinkRequest) body: RsvpFindRequest): Promise<RsvpHeld> {
     return this.rsvp.newLink(body);
   }
 
@@ -115,7 +141,7 @@ export class RsvpController {
   notUs(
     @ZodBody(rsvpNotUsRequest) body: RsvpNotUsRequest,
     @CurrentGuest() guest: GuestAtWork,
-  ): Promise<RsvpFindAnswer> {
+  ): Promise<RsvpHeld> {
     return this.rsvp.notUs(guest, body);
   }
 

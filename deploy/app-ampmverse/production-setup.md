@@ -16,7 +16,7 @@ Production runs on the current VPS (31.97.62.74, Hostinger India, Mumbai), besid
 
 Both stacks sit behind Plesk: nginx terminates TLS, Apache applies each docroot's `.htaccess` (the reverse proxy, the security headers, the password curtain) and proxies to the loopback ports. Caddy does not run here. The production docroots use [`htaccess.production.example`](htaccess.production.example) and [`../site-ampmverse/htaccess.production.example`](../site-ampmverse/htaccess.production.example).
 
-Apache hands a static file over about 1 KB back to nginx, which serves it without the headers `.htaccess` sets (found 21 Dec 2026, D-258). Only a request that `.htaccess` rewrites keeps them, so the portal's file rewrites `/` to `index.html`; the scripts, styles and images still go out without them. `deploy-web.sh` warns when `/` answers without the policy.
+Apache hands a static file over about 1 KB back to nginx, which serves it without the headers `.htaccess` sets (found 21 Dec 2026, D-258). Only a request that `.htaccess` rewrites keeps them, so the portal's file rewrites every file once, to its own address, and sends `/index.html` to `/`. `deploy/deploy-web.sh` asks for the page and a script after each deploy and warns when the policy is missing. `bash deploy/edge.test.sh` runs the whole file in a local Apache. A new `.htaccess` goes onto the box beside the old one first (`.htaccess.next`), and into its place with `mv`, so that putting the old one back is one command.
 
 The portal's page goes out with `Cache-Control: no-cache` (D-299), so a browser asks for it at every visit and a deploy reaches everyone at their next one. Scripts and styles say nothing: each gets a new name when it changes. A tab left open keeps the old app until it is reloaded.
 
@@ -94,6 +94,14 @@ ssh -t -o ServerAliveInterval=15 <box> '~/bin/prod-secrets.sh set app SMTP_PASSW
 ```
 
 Never run `docker compose … config` unfiltered on the box: it prints the env files' values. The operator supplies `SMTP_PASSWORD` (a Resend API key with sending access; D-143), `EMAIL_FROM` (an address on a domain verified in Resend, for example `AMPM <noreply@ampmverse.com>`), `BOT_CHECK_SECRET` (Cloudflare Turnstile) and the Razorpay keys, and, once the Resend webhook is registered, its signing secret `RESEND_WEBHOOK_SECRET` (optional; until it is set the webhook refuses every report, D-213). **Keep an off-box copy of `postgres.env`'s `PGBACKREST_REPO1_CIPHER_PASS` in your password manager: without it no backup can be read.** Rotate a generated value by deleting its line and running `init` again, then redeploy (the database password also needs `ALTER ROLE ampm PASSWORD …`).
+
+**The API's own database user.** `ampm` owns the tables, and migrations, backups and the scripts on this server sign in as it. The API and the worker can have a user of their own, `ampm_api`, which reads and writes rows, only adds to the history, and changes no table. What it may do is in the migration `20270312000000_app_database_role`; whatever a later migration makes, it may read and write as well. Turn it on once, after the release that brings the migration:
+
+1. In `compose.box.yml`, take the `migrate:` block over from `compose.production-box.example.yml`: it reads `postgres.env`, not `app.env`.
+2. `bash ~/ampm-prod/deploy/app-ampmverse/app-db-user.sh`. It makes the user, tries it, and writes it into `app.env`. It refuses while step 1 is missing or an update is at work.
+3. Start the API and the worker again (`docker compose -f … -f … up -d --force-recreate api worker`) and look at `/health`.
+
+`app-db-user.sh --back` and another start undo it. Going back to a release from before the migration needs the owner, to refresh the hotels' search: `roll-back-prod.sh` and the Developer page put it back by themselves. Run `app-db-user.sh` again after the next release. A migration that takes a right from everybody, or one that the API needs an owner for, says so in its notes. The API's tests sign in the same way, so a query that would need the owner fails there first.
 
 **Provider keys pasted on the Developer page (D-436).** The Super Admin can paste the keys of Resend, Razorpay, the SMS provider, WhatsApp and Expo under Settings, Developer, Keys. AMPM tries them with the provider, keeps them sealed in the database, and uses them at once, without a deploy. What is pasted there **takes the place of** that provider's values in `app.env` and `compose.box.yml`; Remove brings those back, except where that would undo a step of going live (real payments, sign-in codes by SMS alone): then paste new keys over the old ones. So when a changed value in `app.env` seems to do nothing, look at the page first. Everything else stays in `app.env`: the database, Redis, sign-in, media and backup secrets, and Turnstile's. The keys are sealed under `AUTH_ENCRYPTION_KEY`: if that value ever changes, the page says that they can't be read, and they are pasted again. Until then clients can't pay online or get a code by SMS, and the other providers use the values in `app.env`.
 
@@ -176,7 +184,7 @@ The page calls something in order only while that is known. Once the server is s
 
 **Going back** runs `roll-back-prod.sh`, puts back the portal the last update replaced (not when that update never came to the portal), and ships the older source. It does not run the SQL that some releases' notes ask for: read the note in [`docs/data-model.md`](../../docs/data-model.md) first, as in "Rolling back a release by hand". A version from before the Developer page can be gone back to as well; the newer source then stays on the box, so that the helper is still there.
 
-**To the phones** goes the version that is live, with Expo's token from the page, and nothing while a wedding is live. It is handed to that one container only, and struck from the log.
+**To the phones** goes the version that is live, with Expo's token, and nothing while a wedding is live. That is the one this server keeps for updates alone, where it has one, and otherwise the one from the page. With two, the running API has none that can change the app on people's phones: on expo.dev make one token that may publish, and put it here with `ssh -t <box> '~/bin/prod-secrets.sh set updates EXPO_UPDATES_TOKEN'`; then paste a second one on the page whose role is as low as the notifications work with, and send a test notice. The token is handed to that one container only, and struck from the log.
 
 **When something is off:** the page shows why a job failed and its last lines. The helper's own words are in `ampm-prod-state/update-helper.log`. A job that was at work when the server restarted is marked as failed at the helper's next start: look at the page to see what runs before asking again. Deploying by hand works as before, but not while a job is at work. `redeploy-prod.sh` and `roll-back-prod.sh` hold `ampm-prod-state/release.lock` while they run, so the second of two stops with a word at once, and `ship-source.sh` ships nothing to production meanwhile. The lock goes with the program that held it, so there is never one to clear by hand. `deploy-web.sh` started by hand doesn't take it: look at the page first, or at `docker ps`, which shows `ampm-update-tools` during a job.
 
@@ -326,14 +334,15 @@ The SSH user cannot read or change Plesk's generated vhost configuration, so:
 
 - **Someone with Plesk panel access**, in Domains > app.ampmverse.com > Apache & nginx Settings:
   - pastes [`plesk-nginx-directives.conf`](plesk-nginx-directives.conf) into "Additional nginx directives";
-  - pastes [`plesk-apache-directives.conf`](plesk-apache-directives.conf) into both "Additional directives for HTTP" and "Additional directives for HTTPS";
   - Plesk tests the configuration before applying it.
   - If Plesk refuses the nginx file because `client_max_body_size` is a duplicate, the domain's "Maximum allowed HTTP request body size" field on the same page is set, and Plesk writes its own `client_max_body_size`. Use the field instead: set it to 32 MB (1 MB with the optional tier) and delete the file's `client_max_body_size` line, or clear the field and keep the line.
-- **The required tier** is what those files apply as written. nginx takes at most 32m per request and waits at most 30 s between two reads of a body. Apache refuses a body over 32 MiB under `/_api`.
+- **The required tier** is what that file applies as written. nginx takes at most 32m per request and waits at most 30 s between two reads of a body. Behind it Apache refuses a body over 32 MiB by its declared length; that rule is in the portal's `.htaccess` and needs nobody's panel (`LimitRequestBody` does not count what Apache passes on, so it is not used).
 - **No `RequestReadTimeout` line.** Apache's slow-request timeouts stay the stock ones: mod_reqtimeout's `reqtimeout.conf` on Debian and Ubuntu sets `header=20-40,MinRate=500 body=10,MinRate=500`. A vhost line such as the first draft's `body=30,MinRate=500` would only loosen the body's timeout, and the client's own pauses are cut off by nginx's `client_body_timeout`.
 - **The optional hardening tier** is commented out in the nginx file, with its steps. It keeps every other request to 1m and lets only the upload and import routes take 32m, with per-address request and connection limits. It needs the box's root admin twice:
   - to install [`nginx-upload-zones.conf`](nginx-upload-zones.conf) in nginx's http context;
   - to copy Plesk's own proxy lines from the generated vhost configuration into the new location block. Without them, uploads would stop reaching Apache.
+
+- **Requests and connections from one address**, for both sites, are the last lines of the nginx file. They need the same zones file from root.
 
 **Check the edge** from any machine, before and after: `bash deploy/app-ampmverse/check-edge-limits.sh`, or with `--hardened` once the optional tier is on.
 
@@ -347,13 +356,19 @@ The SSH user cannot read or change Plesk's generated vhost configuration, so:
 curl -s -m 5 -i --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' 'https://app.ampmverse.com/_api/socket.io/?EIO=4&transport=websocket' | head -1
 ```
 
-**The client's address (HF-G8).** With `TRUST_PROXY: "1"` behind Plesk's nginx and Apache, the API's rate limiter must count a request against the caller's real address, and must ignore an `X-Forwarded-For` the caller sends. Both held on 24 Nov 2026. Repeat the check after any change to Plesk's proxy settings or to `TRUST_PROXY`:
+**The client's address (HF-G8).** With `TRUST_PROXY: "1"` behind Plesk's nginx and Apache, the API's rate limiter must count a request against the caller's real address, and must ignore an `X-Forwarded-For` the caller sends. The API takes the address from the web server alone: the portal's `.htaccess` sends a secret with every request it passes on (`X-Ampm-Edge`), and the API holds the same one as `EDGE_PROXY_SECRET`. One command on the box makes the secret and writes it into both, the web server first; the API reads it at its next start, so run it before a release:
+
+```bash
+bash deploy/app-ampmverse/prod-secrets.sh edge /var/www/vhosts/app.ampmverse.com/httpdocs/.htaccess
+```
+
+The file in the repository holds a placeholder, and with that one live the API would count every visitor as one. So run the command on a new `.htaccess` **before** it goes into place: give it the path of the new copy, then `mv` that over the old one. After that, and after any change to Plesk's proxy settings or to `TRUST_PROXY`, check it:
 
 ```bash
 SHIP_SSH=app_ampmverse@31.97.62.74 SHIP_SSH_KEY=~/.ssh/ampm_test_vps bash deploy/app-ampmverse/check-client-ip.sh
 ```
 
-It reads the limiter's counters for `POST /_api/auth/activate` over SSH, sends that route two empty requests, the second with a spoofed `X-Forwarded-For`, and reads the counters again. It prints `match` (as it should), `spoofable` or `differs`. It never prints an address.
+It reads the limiter's counters for `POST /_api/auth/activate` over SSH, sends that route two empty requests, the second with a spoofed `X-Forwarded-For`, calls the API once from the box itself, and reads the counters again. It prints `match` (as it should), `spoofable`, `direct` or `differs`; the script says what each means. It never prints an address.
 
 ## 8. Going live (when AMPM starts pitching clients)
 

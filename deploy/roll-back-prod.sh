@@ -14,6 +14,7 @@ cd "$(dirname "$0")/.."
 VHOST="${AMPM_VHOST:-/var/www/vhosts/app.ampmverse.com}"
 STATE="${AMPM_PROD_STATE:-$VHOST/ampm-prod-state}"
 PORT="${AMPM_PROD_PORT:-7101}"
+SECRETS="${AMPM_PROD_SECRETS:-$VHOST/ampm-prod-secrets}"
 ENV_FILE=infra/compose/production/.env
 # Compose interpolates every service, the Caddy service this box never starts among them (redeploy-prod.sh).
 export AMPM_POSTGRES_IMAGE="ampm-prod-postgres:current"
@@ -54,6 +55,17 @@ start() {
   return 1
 }
 
+# A version from before the API had a database user of its own needs the owner of the tables to refresh the hotels' search.
+# The owner's address works with every version, so whatever cannot be read of the image counts as such a version.
+owner_for() {
+  grep -q '^DATABASE_URL=postgresql://ampm_api:' "$SECRETS/app.env" 2>/dev/null || return 0
+  ! docker run --rm --pull never --network none --entrypoint test "$1" \
+    -d /repo/apps/api/prisma/migrations/20270312000000_app_database_role 2>/dev/null || return 0
+  AMPM_PROD_SECRETS="$SECRETS" bash deploy/app-ampmverse/app-db-user.sh --back >/dev/null ||
+    die "$1 needs the owner of the tables, and app.env could not be changed. Nothing was started"
+  echo "the API signs in to the database as the owner again, which $1 needs: run app-db-user.sh after the next release"
+}
+
 if [[ "${1:-}" == --portal ]]; then
   alone
   portal_back
@@ -74,6 +86,7 @@ grep -qxF -- "$target" <<<"$kept" || die "this server holds no $target; run it w
 [[ "$target" != "$running" ]] || die "$target is what runs already"
 
 alone
+owner_for "$target"
 if ! start "$target"; then
   [[ -n "$running" ]] || die "$target did not become healthy, and nothing else is recorded: look at it now"
   echo "$target did not become healthy: starting $running again" >&2

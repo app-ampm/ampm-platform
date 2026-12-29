@@ -162,6 +162,11 @@ export const fields = z.object({
   /** Trusted proxy hops (Caddy) so `req.ip` is the real client for rate limits and audit; 0 trusts none. */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   /**
+   * What the web server in front proves itself with (the X-Ampm-Edge header, common/edge-proxy.ts). Once set, the
+   * caller's address is taken from that server alone. Set it in the web server first: `prod-secrets.sh edge` does.
+   */
+  EDGE_PROXY_SECRET: z.string().min(32).optional(),
+  /**
    * The public-form bot check (C1, security.md). `stub` accepts any non-empty token — development and
    * staging only; production is refused below. `siteverify` posts the token to a provider's verify
    * endpoint (Cloudflare Turnstile / reCAPTCHA share the shape), with the URL and secret below.

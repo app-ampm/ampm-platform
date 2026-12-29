@@ -30,7 +30,7 @@ describe("Finance payment ledger (e2e)", () => {
     });
     const ids = accounts.map((a) => a.id);
     await prisma.payment.deleteMany({ where: { accountId: { in: ids } } });
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "payment_ledger", entityId: { in: ids } },
     });
     await prisma.clientAccount.deleteMany({ where: { id: { in: ids } } });
@@ -183,7 +183,7 @@ describe("Finance payment ledger (e2e)", () => {
   });
 
   it("audits each ledger read as a restricted_read with the filter and row count (§9)", async () => {
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "payment_ledger", entityId: accountId },
     });
     await http()

@@ -33,6 +33,9 @@ async function bootstrap(): Promise<void> {
     identityProvider: env.IDENTITY_PROVIDER,
     nodeEnv: env.NODE_ENV,
   });
+  if (env.NODE_ENV === "production" && env.EDGE_PROXY_SECRET === undefined) {
+    logger.warn("proxy.no_secret", { reason: "EDGE_PROXY_SECRET is not set" });
+  }
   // Allowed only before launch (D-247): say so at every start, so it is not forgotten.
   if (env.NODE_ENV === "production" && isRazorpayTestKey(env)) {
     logger.warn("payments.test_mode", {

@@ -65,7 +65,7 @@ describe("Hotel contacts: one primary, phones in E.164 (e2e)", () => {
     const ids = hotels.map((hotel) => hotel.id);
     const contacts = await prisma.hotelContact.findMany({ where: { hotelId: { in: ids } } });
     const entityIds = [...ids, ...contacts.map(({ id }) => id)];
-    await removeAuditEvents(prisma, { where: { entityId: { in: entityIds } } });
+    await removeAuditEvents({ where: { entityId: { in: entityIds } } });
     await prisma.hotelContact.deleteMany({ where: { hotelId: { in: ids } } });
     await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
     await prisma.destination.deleteMany({ where: { slug: { startsWith: PREFIX } } });

@@ -1,6 +1,7 @@
 import {
   GUEST_PHONE_REFUSAL,
   IDENTITY_ERRORS,
+  CODE_REFUSAL,
   RSVP_ERRORS,
   RSVP_FOOD_REFUSAL,
   RSVP_LONG_NAME_REFUSAL,
@@ -36,7 +37,8 @@ describe("the guest pages in Hindi", () => {
       ...Object.values(RSVP_SESSION_REFUSAL_MESSAGES),
       ...Object.values(RSVP_TRAVEL_ERRORS),
       ...guestIdentityErrors,
-      ...[RSVP_NAME_REFUSAL, RSVP_LONG_NAME_REFUSAL, RSVP_FOOD_REFUSAL, GUEST_PHONE_REFUSAL],
+      ...[RSVP_NAME_REFUSAL, RSVP_LONG_NAME_REFUSAL, CODE_REFUSAL],
+      ...[RSVP_FOOD_REFUSAL, GUEST_PHONE_REFUSAL],
     ];
     expect(refusals.filter((words) => !DEVANAGARI.test(hi.said(words)))).toEqual([]);
     expect(report).not.toHaveBeenCalled();

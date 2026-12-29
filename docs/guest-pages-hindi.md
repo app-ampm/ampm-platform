@@ -85,6 +85,33 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
 - Send to the RSVP team
   - RSVP टीम को भेजें
 
+## The code
+
+- Enter your code
+  - अपना कोड लिखें
+- If you’re on the list, a 6-digit code is on its way to +91 98765 00001 on WhatsApp.
+  - अगर आपका नाम सूची में है, तो 6 अंकों का कोड +91 98765 00001 पर WhatsApp से आ रहा है।
+- If you’re on the list, a 6-digit code is on its way to +91 98765 00001 by text message.
+  - अगर आपका नाम सूची में है, तो 6 अंकों का कोड +91 98765 00001 पर SMS से आ रहा है।
+- It goes to your email as well, if the family gave us one.
+  - अगर परिवार ने हमें आपका ईमेल दिया है, तो कोड वहाँ भी जाता है।
+- If you’re on the list and the family gave us your email, a 6-digit code is on its way there.
+  - अगर आपका नाम सूची में है और परिवार ने हमें आपका ईमेल दिया है, तो 6 अंकों का कोड वहाँ आ रहा है।
+- 6-digit code
+  - 6 अंकों का कोड
+- It works for five minutes.
+  - यह पाँच मिनट तक काम करता है।
+- Open my invitation
+  - मेरा निमंत्रण खोलें
+- Checking…
+  - जाँच रहे हैं…
+- I didn’t get a code
+  - मुझे कोड नहीं मिला
+- One moment…
+  - एक पल…
+- Get a new code, or change my number
+  - नया कोड लें, या नंबर बदलें
+
 ## Is this you
 
 - Is this you?

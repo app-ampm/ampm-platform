@@ -440,6 +440,16 @@ class Jobs(Scratch):
         self.log.add("eas: synthetic-token is not valid")
         self.assertNotIn("synthetic-token", self.log.text())
 
+    def test_the_phones_get_theirs_with_the_servers_own_token_where_it_keeps_one(self):
+        own = config.STATE / "updates.env"
+        for kept, used in [("EXPO_UPDATES_TOKEN=only-for-updates\n", "only-for-updates"), ("EXPO_UPDATES_TOKEN=\n", "synthetic-token")]:
+            own.write_text(kept, encoding="utf8")
+            with mock.patch.object(config, "UPDATES_ENV", own):
+                self.do("app_update", self.third, message="x")
+            self.assertEqual(self.did[-1], ("send-update.mjs", "preview", "x", used))
+            self.log.add(f"eas: {used} is not valid")
+            self.assertNotIn(used, self.log.text())
+
     def test_the_phones_wait_for_a_key_and_for_the_server(self):
         self.refused("another version", "app_update", self.latest, message="x")
         with mock.patch.object(jobs, "output", lambda _command, timeout: ""):

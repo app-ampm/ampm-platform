@@ -3,11 +3,12 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { asOwner } from "./as-owner.js";
 import { startApi } from "./start-api.js";
 
 const REFUSED = "audit_events is only ever added to";
 
-/** AC-21.2: the history is only ever added to, and it is the database that says so. */
+/** AC-21.2: the history is only ever added to, and it is the database that says so, to the owner of the table as well. */
 describe("The history can't be changed (e2e)", () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
@@ -37,17 +38,20 @@ describe("The history can't be changed (e2e)", () => {
   ])("refuses to change an event or to take it away: %s", async (_name, occurredAt) => {
     const event = await write(occurredAt);
     const where = { entityId };
-    const change = prisma.auditEvent.updateMany({ where, data: { afterJson: { note: "else" } } });
-    await expect(change).rejects.toThrow(REFUSED);
-    const unsign = prisma.auditEvent.updateMany({ where, data: { actorUserId: null } });
-    await expect(unsign).rejects.toThrow(REFUSED);
-    await expect(prisma.auditEvent.deleteMany({ where })).rejects.toThrow(REFUSED);
+    await asOwner(async ({ auditEvent }) => {
+      const change = auditEvent.updateMany({ where, data: { afterJson: { note: "else" } } });
+      await expect(change).rejects.toThrow(REFUSED);
+      const unsign = auditEvent.updateMany({ where, data: { actorUserId: null } });
+      await expect(unsign).rejects.toThrow(REFUSED);
+      await expect(auditEvent.deleteMany({ where })).rejects.toThrow(REFUSED);
+    });
     expect(await kept()).toEqual([event]);
   });
 
   it("refuses to be emptied", async () => {
     await write(new Date());
-    await expect(prisma.$executeRaw`TRUNCATE audit_events`).rejects.toThrow(REFUSED);
+    const empty = asOwner((owner) => owner.$executeRaw`TRUNCATE audit_events`);
+    await expect(empty).rejects.toThrow(REFUSED);
     expect(await kept()).toHaveLength(1);
   });
 

@@ -10,13 +10,18 @@
 #                                           secret, and AMPM's mail relay, taken from app.env unseen
 #   prod-secrets.sh set <zone> <KEY>        prompt without echo for KEY and store it in <zone>.env
 #   prod-secrets.sh copy <zone> <KEY> <file>  copy KEY's value from another env file, unseen
+#   prod-secrets.sh edge <.htaccess>        what the portal's web server proves itself to the API with
+#                                           (EDGE_PROXY_SECRET): made once, written into that .htaccess, then
+#                                           into app.env, which the API reads at its next start
 #   prod-secrets.sh check                   list each zone's keys (names only); exit 1 if one is missing
 #
 # Zones (infra/secrets/examples/ lists the keys): postgres (postgres + pgBackRest), redis, app (api +
-# worker), errors (GlitchTip, only once `init-errors` has run). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
+# worker), errors (GlitchTip, only once `init-errors` has run), updates (the update helper's own token of Expo, which
+# the API never sees: EXPO_UPDATES_TOKEN, only once it is `set`). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
 # `set`, and the Razorpay keys with `set` or `copy`; everything else is generated here. The optional
 # RESEND_WEBHOOK_SECRET (D-213) is Resend's signing secret, set with `set` once the webhook is registered.
-# So is the optional SENTRY_DSN, GlitchTip's key, once GlitchTip runs (infra/runbooks/monitoring.md).
+# So is the optional SENTRY_DSN, GlitchTip's key, once GlitchTip runs (infra/runbooks/monitoring.md), and
+# EDGE_PROXY_SECRET, which `edge` makes.
 set -euo pipefail
 umask 077
 
@@ -32,6 +37,8 @@ REQUIRED_app="DATABASE_URL REDIS_URL MEDIA_SIGNING_SECRET AUTH_TOKEN_SECRET AUTH
 
 # shellcheck disable=SC2034
 REQUIRED_errors="POSTGRES_PASSWORD DATABASE_URL SECRET_KEY EMAIL_URL DEFAULT_FROM_EMAIL"
+# shellcheck disable=SC2034
+REQUIRED_updates="EXPO_UPDATES_TOKEN"
 
 die() {
   echo "prod-secrets: $*" >&2
@@ -40,8 +47,8 @@ die() {
 
 zone_file() {
   case "$1" in
-    app | postgres | redis | errors) printf '%s/%s.env' "$DIR" "$1" ;;
-    *) die "unknown zone '$1' (app, postgres, redis or errors)" ;;
+    app | postgres | redis | errors | updates) printf '%s/%s.env' "$DIR" "$1" ;;
+    *) die "unknown zone '$1' (app, postgres, redis, errors or updates)" ;;
   esac
 }
 
@@ -155,6 +162,33 @@ cmd_init_errors() {
   echo "prod-secrets: the error tracker's secrets are in $errors (nothing printed)."
 }
 
+# The web server first: an API that knows the secret and a server that doesn't send it would count every visitor as one.
+cmd_edge() {
+  [[ $# -eq 1 && -f "$1" ]] || die "usage: edge <path of the portal's .htaccess>"
+  local app secret tmp line found=0 mark='RequestHeader set X-Ampm-Edge '
+  app="$(zone_file app)"
+  [[ -f "$app" ]] || die "run 'init' first"
+  secret="$(get "$app" EDGE_PROXY_SECRET)"
+  [[ -n "$secret" ]] || secret="$(random_secret)"
+  # A copy beside it with its owner and mode, put in its place at once: a request never reads half a file.
+  tmp="$(mktemp "$1.XXXXXX")"
+  cp -p "$1" "$tmp"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == "$mark"* ]]; then
+      line="$mark\"$secret\""
+      found=1
+    fi
+    printf '%s\n' "$line"
+  done <"$1" >"$tmp"
+  if ((found == 0)); then
+    rm -f "$tmp"
+    die "$1 has no '${mark}…' line; bring it up to htaccess.production.example first"
+  fi
+  mv -f "$tmp" "$1"
+  put "$app" EDGE_PROXY_SECRET "$secret"
+  echo "prod-secrets: the web server and app.env have the same secret; the API reads it at its next start"
+}
+
 cmd_set() {
   [[ $# -eq 2 ]] || die "usage: set <zone> <KEY>"
   valid_key "$2"
@@ -182,7 +216,7 @@ cmd_copy() {
 
 cmd_check() {
   local zone file key missing=0 required zones=(postgres redis app)
-  [[ ! -f "$(zone_file errors)" ]] || zones+=(errors)
+  for zone in errors updates; do [[ ! -f "$(zone_file "$zone")" ]] || zones+=("$zone"); done
   for zone in "${zones[@]}"; do
     file="$(zone_file "$zone")"
     if [[ ! -f "$file" ]]; then
@@ -206,6 +240,7 @@ case "${1:-}" in
   init-errors) cmd_init_errors ;;
   set) shift && cmd_set "$@" ;;
   copy) shift && cmd_copy "$@" ;;
+  edge) shift && cmd_edge "$@" ;;
   check) cmd_check ;;
-  *) die "usage: prod-secrets.sh init | init-errors | set <zone> <KEY> | copy <zone> <KEY> <file> | check" ;;
+  *) die "usage: prod-secrets.sh init | init-errors | set <zone> <KEY> | copy <zone> <KEY> <file> | edge <.htaccess> | check" ;;
 esac

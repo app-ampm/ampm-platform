@@ -6,7 +6,7 @@ import {
   PartitionMaintenanceService,
   partitionMaintenanceJob,
 } from "../src/modules/admin/partitions/partition-maintenance.service.js";
-import { quoteIdent } from "../src/modules/admin/partitions/partition-months.js";
+import { asOwner } from "./as-owner.js";
 import { startApi } from "./start-api.js";
 
 /** The test runs the job years past the migrations' last month, so it has months to create and drop. */
@@ -61,7 +61,7 @@ describe("Partition maintenance (e2e)", () => {
     await prisma.notification.deleteMany({ where: { templateKey: TEST_TEMPLATE } });
     for (const table of TABLES) {
       for (const name of (await partitionsOf(table)).filter((n) => TEST_PARTITION.test(n))) {
-        await prisma.$executeRawUnsafe(`DROP TABLE ${quoteIdent(name)}`);
+        await asOwner((owner) => owner.$executeRawUnsafe(`DROP TABLE "${name}"`));
       }
     }
   }

@@ -45,7 +45,7 @@ describe("Live chat gateway (e2e)", () => {
       select: { id: true },
     });
     const ids = conversations.map((row) => row.id);
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "conversation", entityId: { in: ids } },
     });
     await prisma.notification.deleteMany({

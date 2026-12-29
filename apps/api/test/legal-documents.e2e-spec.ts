@@ -37,7 +37,7 @@ describe("Legal documents (e2e)", () => {
 
   async function removeFixtures(): Promise<void> {
     const rows = await prisma.legalDocument.findMany({ select: { id: true } });
-    await removeAuditEvents(prisma, { where: { entityId: { in: rows.map((row) => row.id) } } });
+    await removeAuditEvents({ where: { entityId: { in: rows.map((row) => row.id) } } });
     await prisma.legalDocument.deleteMany({});
   }
 
@@ -72,7 +72,7 @@ describe("Legal documents (e2e)", () => {
   afterAll(async () => {
     await removeFixtures();
     await restoreVersions();
-    await removeAuditEvents(prisma, {
+    await removeAuditEvents({
       where: { entityType: "configuration", afterJson: { path: ["privacy"], equals: "e2e-2027" } },
     });
     await app.close();

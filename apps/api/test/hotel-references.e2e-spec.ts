@@ -45,7 +45,7 @@ describe("Hotel wedding references (e2e)", () => {
         select: { id: true },
       });
       const refIds = refs.map((r) => r.id);
-      await removeAuditEvents(prisma, {
+      await removeAuditEvents({
         where: { entityType: "hotel_wedding_reference", entityId: { in: refIds } },
       });
       const documentWhere = { ownerType: "hotel_wedding_reference", ownerId: { in: refIds } };

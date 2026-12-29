@@ -22,7 +22,8 @@ export const newPassword = z
   .refine((password) => !isCommonPassword(password), "Choose one that is harder to guess");
 
 /** A six-digit code from the authenticator app. */
-export const totpCode = z.string().regex(/^\d{6}$/, "Enter the 6-digit code");
+export const CODE_REFUSAL = "Enter the 6-digit code";
+export const totpCode = z.string().regex(/^\d{6}$/, CODE_REFUSAL);
 
 /**
  * A single-use recovery code (shown once, at enrolment): ten base32 characters, written XXXXX-XXXXX.

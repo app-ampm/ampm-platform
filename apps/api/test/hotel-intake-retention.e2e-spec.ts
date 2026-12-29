@@ -73,7 +73,7 @@ describe("Hotel intake: retention clean-ups (e2e)", () => {
   });
 
   afterAll(async () => {
-    await removeAuditEvents(suite.prisma, { where: { entityId: personId } });
+    await removeAuditEvents({ where: { entityId: personId } });
     await stopFormSuite(suite);
     await rm(storageDir, { recursive: true, force: true });
   });
