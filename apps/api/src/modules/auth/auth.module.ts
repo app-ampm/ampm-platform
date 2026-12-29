@@ -54,7 +54,8 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
     UserDevicesRepository,
     CodeAgain,
   ],
-  // The Developer page asks for the code once more before it changes a key (D-436).
+  // The Developer page asks for the code once more before it changes a key (D-436), and the team's pages before they
+  // change what a colleague may open or how they sign in (D-447).
   exports: [CodeAgain],
 })
 export class AuthModule {}

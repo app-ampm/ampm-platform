@@ -16,13 +16,11 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { AuthTokenService } from "../../../identity/auth-token.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { SessionService } from "../../../policy/session.service.js";
+import { AccessChanges, isSuperAdminByKeys } from "../access-changes.js";
 import { assertNotLastSuperAdmin } from "../last-super-admin.js";
 import { NotificationService } from "../notification/notification.service.js";
 import { StaffInviteSender } from "./staff-invite.sender.js";
 import { StaffUsersRepository, type StaffUserRow } from "./staff-users.repository.js";
-
-/** The Super Admin role's key; disabling or deleting the last active holder is refused (B3). */
-const SUPER_ADMIN_ROLE_KEY = "super_admin";
 
 /**
  * The admin status moves this surface allows. There is no `user` state machine in the policy engine,
@@ -86,6 +84,7 @@ export class StaffUsersService {
     private readonly authTokens: AuthTokenService,
     private readonly notifications: NotificationService,
     private readonly invites: StaffInviteSender,
+    private readonly access: AccessChanges,
     private readonly logger: AppLogger,
   ) {}
 
@@ -170,18 +169,21 @@ export class StaffUsersService {
   /**
    * Corrects a person's details. Their email is what they sign in with (D-267): changing it retires every
    * link sent to the old address. An invited person gets a new invite at the new address; anyone who has
-   * signed in is signed out everywhere and told at the new address.
+   * signed in is signed out everywhere and told at the new address. So a new email, and nothing else here,
+   * asks for the authenticator code of whoever changes it (D-447).
    */
   async update(
     id: string,
-    request: StaffUserUpdateRequest,
+    { code, ...request }: StaffUserUpdateRequest,
     actorId: string,
   ): Promise<StaffUserView> {
     const before = await this.require(id);
     const changesEmail = request.email !== undefined && request.email !== before.email;
+    const spendCode = changesEmail ? await this.access.confirm(actorId, code) : null;
     if (request.email !== undefined && (await this.repository.emailExists(request.email, id))) {
       throw emailTaken();
     }
+    await spendCode?.();
     const inviteToken = await this.freeEmailOrConflict(() =>
       this.prisma.$transaction(async (tx) => {
         await this.repository.update(id, request, actorId, tx);
@@ -200,7 +202,10 @@ export class StaffUsersService {
         return before.status === "invited" ? this.authTokens.issueStaffInvite(id, tx) : null;
       }),
     );
-    if (changesEmail) await this.afterEmailChange(await this.require(id), inviteToken);
+    if (changesEmail) {
+      await this.afterEmailChange(await this.require(id), inviteToken);
+      if (isSuperAdminByKeys(before.roleKeys)) await this.access.superAdminSignInChanged(id);
+    }
     return this.get(id);
   }
 
@@ -231,44 +236,63 @@ export class StaffUsersService {
     }
   }
 
+  /** Turning an account back on gives its roles back, so it asks for the actor's authenticator code (D-447). */
   async setStatus(
     id: string,
-    request: StaffUserStatusRequest,
+    { status, code }: StaffUserStatusRequest,
     actorId: string,
   ): Promise<StaffUserView> {
     const before = await this.require(id);
-    if (!STATUS_MOVES[before.status].includes(request.status)) {
+    const spendCode = status === "active" ? await this.access.confirm(actorId, code) : null;
+    if (!STATUS_MOVES[before.status].includes(status)) {
       throw errors.conflict("This account has changed since you opened it. Open it again");
     }
+    await spendCode?.();
+    await (status === "active" ? this.turnBackOn(before, actorId) : this.turnOff(before, actorId));
+    return this.get(id);
+  }
+
+  private async turnOff(before: StaffUserRow, actorId: string): Promise<void> {
+    // B3: disabling the last active Super Admin would lock the SA-only surface out.
+    if (isSuperAdminByKeys(before.roleKeys)) await assertNotLastSuperAdmin(this.prisma, before.id);
+    await this.writeStatus(before, "disabled", actorId);
+    await this.revoke(before.id, "account_disabled");
+  }
+
+  private async turnBackOn(before: StaffUserRow, actorId: string): Promise<void> {
     // B4: someone turned off before they ever set up has no password to come back to; as `active` they
     // could not sign in, and no invite could be claimed. Turning them on invites them again.
-    if (request.status === "active" && !(await this.repository.isActivated(id))) {
-      return this.inviteBack(before, actorId);
+    if (await this.repository.isActivated(before.id)) {
+      await this.writeStatus(before, "active", actorId);
+    } else {
+      await this.inviteBack(before, actorId);
     }
-    // B3: disabling the last active Super Admin would lock the SA-only surface out.
-    if (request.status === "disabled" && before.roleKeys.includes(SUPER_ADMIN_ROLE_KEY)) {
-      await assertNotLastSuperAdmin(this.prisma, id);
-    }
+    if (isSuperAdminByKeys(before.roleKeys)) await this.access.superAdminAdded(before.id);
+  }
+
+  private async writeStatus(
+    before: StaffUserRow,
+    status: StaffUserStatusRequest["status"],
+    actorId: string,
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await this.repository.setStatus(id, request.status, actorId, tx);
+      await this.repository.setStatus(before.id, status, actorId, tx);
       await this.audit.record(
         {
           action: "update",
           entityType: "user",
-          entityId: id,
+          entityId: before.id,
           before: { status: before.status },
-          after: { status: request.status },
+          after: { status },
           maskImages: false,
         },
         tx,
       );
     });
-    if (request.status === "disabled") await this.revoke(id, "account_disabled");
-    return this.get(id);
   }
 
   /** Back to `invited` with a new link, for an account turned off before its owner had set it up. */
-  private async inviteBack(before: StaffUserRow, actorId: string): Promise<StaffUserView> {
+  private async inviteBack(before: StaffUserRow, actorId: string): Promise<void> {
     const inviteToken = await this.prisma.$transaction(async (tx) => {
       await this.repository.setStatus(before.id, "invited", actorId, tx);
       await this.audit.record(
@@ -284,15 +308,12 @@ export class StaffUsersService {
       return this.authTokens.issueStaffInvite(before.id, tx);
     });
     await this.invites.send(before, inviteToken, "staff.reinvite.notify_failed");
-    return this.get(before.id);
   }
 
   async remove(id: string, actorId: string): Promise<void> {
     const before = await this.require(id);
     // B3: deleting the last active Super Admin would lock the SA-only surface out.
-    if (before.roleKeys.includes(SUPER_ADMIN_ROLE_KEY)) {
-      await assertNotLastSuperAdmin(this.prisma, id);
-    }
+    if (isSuperAdminByKeys(before.roleKeys)) await assertNotLastSuperAdmin(this.prisma, id);
     await this.prisma.$transaction(async (tx) => {
       await this.repository.softDelete(id, actorId, tx);
       await this.audit.record(

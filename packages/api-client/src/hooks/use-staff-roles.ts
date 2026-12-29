@@ -112,6 +112,7 @@ export function useDeleteRole() {
 /**
  * Assign a role to a staff user (`POST /admin/users/:userId/roles`, `admin.staff_users.update`). The
  * server revokes the user's sessions so the new grant takes effect at once; this refreshes the record.
+ * It takes the giver's authenticator code along (D-447), which is not kept once it is sent.
  */
 export function useAssignStaffRole(userId: string) {
   const api = useApiClient();
@@ -119,6 +120,7 @@ export function useAssignStaffRole(userId: string) {
   return useMutation<unknown, Error, AssignRoleRequest>({
     mutationFn: (body) =>
       api.request(`/admin/users/${userId}/roles`, { method: "POST", body, schema: emptyResponse }),
+    gcTime: 0,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_USERS_QUERY_KEY });
     },

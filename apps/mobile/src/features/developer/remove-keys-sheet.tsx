@@ -4,9 +4,9 @@ import { ConfirmSheet } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { CodeAgainField } from "./code-field";
+import { CodeAgainField } from "@/components/code-field";
 import { KEY_SETS, removalWords } from "./keys.words";
-import { useCodeAgain } from "./use-code-again";
+import { useCodeAgain } from "@/components/use-code-again";
 
 export interface RemoveKeysSheetProps {
   readonly set: ProviderKeySet;

@@ -1,7 +1,7 @@
 import type { AppPlatform } from "@ampm/core";
 import { Button, ConfirmSheet } from "@ampm/ui";
 
-import { CodeAgainField } from "./code-field";
+import { CodeAgainField } from "@/components/code-field";
 import { PLATFORM_WORDS } from "./updates.words";
 import { useStartJob } from "./use-start-job";
 

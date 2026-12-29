@@ -12,7 +12,7 @@ export interface CodeFieldProps {
   readonly fieldRef?: Ref<ComponentRef<typeof TextInput>> | undefined;
 }
 
-/** The six digits of the authenticator app, asked for before a key changes or a version goes anywhere. */
+/** The six digits of the authenticator app, asked for once more before something that must not hang on an open laptop. */
 export function CodeField({ value, onChange, errorText, fieldRef }: CodeFieldProps) {
   return (
     <OtpInput
@@ -22,7 +22,7 @@ export function CodeField({ value, onChange, errorText, fieldRef }: CodeFieldPro
       value={value}
       onChangeText={onChange}
       errorText={errorText}
-      testID="developer-code"
+      testID="authenticator-code"
     />
   );
 }

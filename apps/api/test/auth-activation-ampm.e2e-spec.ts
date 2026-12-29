@@ -15,6 +15,8 @@ import {
 } from "../src/modules/admin/notification/notification.adapter.js";
 import { startApi } from "./start-api.js";
 
+const PREFIX = "activate-ampm-";
+
 /** The env this suite swaps to AMPM's own sign-in for its run, restored afterwards. */
 const SWAPPED = ["IDENTITY_PROVIDER", "AUTH_TOKEN_SECRET", "AUTH_ENCRYPTION_KEY"] as const;
 
@@ -48,6 +50,8 @@ describe("Activation link route under the ampm provider (e2e)", () => {
   });
 
   afterAll(async () => {
+    // Nobody made here stays a Super Admin, which other suites count.
+    await prisma.userRole.deleteMany({ where: { user: { email: { startsWith: PREFIX } } } });
     await app.close();
     for (const [key, value] of saved) {
       if (value === undefined) delete process.env[key];
@@ -85,8 +89,8 @@ describe("Activation link route under the ampm provider (e2e)", () => {
   }
 
   /** An invited staff member activated through AMPM's own routes: their grant's access token. */
-  async function activeStaff(): Promise<{ id: string; accessToken: string }> {
-    const email = `activate-ampm-${randomUUID()}@example.com`;
+  async function activeStaff(): Promise<{ id: string; accessToken: string; secret: string }> {
+    const email = `${PREFIX}${randomUUID()}@example.com`;
     const user = await prisma.user.create({
       data: { userType: "staff", name: "Asha Staff", email, status: "invited" },
       select: { id: true },
@@ -98,7 +102,15 @@ describe("Activation link route under the ampm provider (e2e)", () => {
     const code = totpAt(secret, stepAt(new Date()));
     const confirmed = await post("/auth/activation/confirm", { token, code });
     expect(confirmed.status).toBe(200);
-    return { id: user.id, accessToken: confirmed.body.data.accessToken };
+    return { id: user.id, accessToken: confirmed.body.data.accessToken, secret };
+  }
+
+  /** A Super Admin with an authenticator, whose next code a reset takes (D-447). */
+  async function administrator(): Promise<{ accessToken: string; code: string }> {
+    const { id, accessToken, secret } = await activeStaff();
+    const role = await prisma.role.findFirstOrThrow({ where: { roleKey: "super_admin" } });
+    await prisma.userRole.create({ data: { userId: id, roleId: role.id } });
+    return { accessToken, code: totpAt(secret, stepAt(new Date()) + 1) };
   }
 
   it("answers 404 to a revoked token with a fresh invitation after an administrator's reset", async () => {
@@ -106,8 +118,8 @@ describe("Activation link route under the ampm provider (e2e)", () => {
     expect((await me(staff.accessToken)).status).toBe(200);
 
     const emails = watchEmails();
-    const admin = await keys.tokens.mint("local:admin");
-    const reset = await post(`/admin/staff-users/${staff.id}/reset-authenticator`, {}, admin);
+    const { accessToken: admin, code } = await administrator();
+    const reset = await post(`/admin/staff-users/${staff.id}/reset-authenticator`, { code }, admin);
     expect(reset.status).toBe(200);
     const invite = await emails.inviteLink();
     emails.stop();

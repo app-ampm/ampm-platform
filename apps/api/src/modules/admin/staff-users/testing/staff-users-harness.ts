@@ -8,6 +8,7 @@ import type { AuthTokenService } from "../../../../identity/auth-token.service.j
 import type { SessionService } from "../../../../policy/session.service.js";
 import type { NoticeSender } from "../../notification/notice-sender.js";
 import type { NotificationService } from "../../notification/notification.service.js";
+import { accessChanges } from "../../testing/access-changes-fake.js";
 import { StaffInviteSender } from "../staff-invite.sender.js";
 import { StaffUsersRepository, type StaffUserRow } from "../staff-users.repository.js";
 import { StaffUsersService } from "../staff-users.service.js";
@@ -46,6 +47,7 @@ interface Harness {
   readonly warn: Mock;
   readonly userCount: Mock;
   readonly undelivered: Mock;
+  readonly access: ReturnType<typeof accessChanges>;
 }
 
 const env = { WEB_APP_URL: "https://app.example" } as unknown as Env;
@@ -68,6 +70,7 @@ export function harness(repo: FakeRepository): Harness {
   const undelivered = vi.fn(async () => new Set<string>());
   const notifications = { queue } as unknown as NotificationService;
   const notices = { undelivered } as unknown as NoticeSender;
+  const access = accessChanges();
   const warn = vi.fn();
   const logger = { warn, info: vi.fn(), error: vi.fn(), debug: vi.fn() } as unknown as AppLogger;
   return {
@@ -79,6 +82,7 @@ export function harness(repo: FakeRepository): Harness {
       tokens as unknown as AuthTokenService,
       notifications,
       new StaffInviteSender(notifications, notices, logger, env),
+      access.changes,
       logger,
     ),
     record,
@@ -89,6 +93,7 @@ export function harness(repo: FakeRepository): Harness {
     warn,
     userCount,
     undelivered,
+    access,
   };
 }
 

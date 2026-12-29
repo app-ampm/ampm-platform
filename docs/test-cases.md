@@ -953,9 +953,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-12.7 No self-escalation of roles
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
 - **Principal.** PM; SA.
-- **Steps.** PM attempts to add the Super Admin role to themselves; SA changes a role.
-- **Expected.** 403; SA's change succeeds with an audit event and the affected user's sessions revoked.
-- **References.** Permission-matrix §5.1, §9; D-036. Automated in `apps/api/test/role-changes.e2e-spec.ts`, `apps/api/test/admin-roles.e2e-spec.ts` and `apps/api/test/permission-sets.e2e-spec.ts`.
+- **Steps.** PM attempts to add the Super Admin role to themselves; SA gives a role with no code, a wrong one, their own code, and that code again.
+- **Expected.** 403; 400 on the field `code` for all but SA's own code, which gives the role with an audit event and the affected user's sessions revoked. The same code is asked for before a sign-in email changes, an account is turned back on or a sign-in is reset, and every Super Admin has the notice when it is about one of them (D-447).
+- **References.** Permission-matrix §5.1, §9; D-036, D-447. Automated in `apps/api/test/role-changes.e2e-spec.ts`, `apps/api/test/team-changes-code.e2e-spec.ts`, `apps/api/test/admin-roles.e2e-spec.ts` and `apps/api/test/permission-sets.e2e-spec.ts`.
 
 #### AC-12.8 Session and request protections
 - **Type and priority.** Security, P1, Phase 1, automated.

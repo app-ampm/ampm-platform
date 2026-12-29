@@ -13,8 +13,9 @@ const wrongCode = (message: string) => errors.validation([{ path: "code", messag
 
 /**
  * The authenticator code asked for once more within a session, before something an open laptop alone must not do: changing
- * the keys of a provider (D-436). It counts wrong codes with those of the sign-in (D-142): the twentieth in a row locks the
- * account. Only AMPM's own sign-in has a code; the local one of development asks for none.
+ * the keys of a provider (D-436), or what a colleague may open and how they sign in (D-447). It counts wrong codes with
+ * those of the sign-in (D-142): the twentieth in a row locks the account. Only AMPM's own sign-in has a code; the local
+ * one of development asks for none.
  *
  * @example
  * const step = await codeAgain.match(userId, body.code);   // refuses a wrong one

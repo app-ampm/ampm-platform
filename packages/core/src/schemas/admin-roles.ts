@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { authenticatorCode } from "./authenticator-code.js";
 import { uuid } from "./common.js";
 
 /*
@@ -48,6 +49,6 @@ export const roleUpdateRequest = z
   });
 export type RoleUpdateRequest = z.infer<typeof roleUpdateRequest>;
 
-/** Assign a role (system or custom) to a user. */
-export const assignRoleRequest = z.object({ roleId: uuid });
+/** Assign a role (system or custom) to a user, with the code of the giver's authenticator app (D-447). */
+export const assignRoleRequest = z.object({ roleId: uuid, code: authenticatorCode });
 export type AssignRoleRequest = z.infer<typeof assignRoleRequest>;

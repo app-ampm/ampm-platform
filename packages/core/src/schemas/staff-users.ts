@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { authenticatorCode } from "./authenticator-code.js";
 import { cursorQuery, isoDateTime, page, uuid } from "./common.js";
 
 /*
@@ -48,7 +49,7 @@ export type StaffUserCreateRequest = z.infer<typeof staffUserCreateRequest>;
 /**
  * Update a staff user's profile fields; an absent field is left unchanged, at least one required. The
  * email is what they sign in with (D-267): changing it signs them out everywhere, and an invited person
- * is sent their invite again, at the new address.
+ * is sent their invite again, at the new address. A new email therefore needs the code of the authenticator app (D-447).
  */
 export const staffUserUpdateRequest = z
   .object({
@@ -56,17 +57,26 @@ export const staffUserUpdateRequest = z
     email: z.string().trim().email().max(255).optional(),
     phone: z.string().trim().max(32).nullable().optional(),
     mfaEnabled: z.boolean().optional(),
+    code: authenticatorCode,
   })
-  .refine((v) => Object.values(v).some((value) => value !== undefined), {
+  .refine(({ code: _code, ...changes }) => Object.values(changes).some((v) => v !== undefined), {
     message: "give a name, email, phone or mfaEnabled to change",
   });
 export type StaffUserUpdateRequest = z.infer<typeof staffUserUpdateRequest>;
 
-/** Enable or disable a staff user. `invited`/`active` → `disabled`, `disabled` → `active`. */
+/**
+ * Enable or disable a staff user. `invited`/`active` → `disabled`, `disabled` → `active`. Turning an account back on gives
+ * its roles back, so it needs the code of the authenticator app (D-447); turning one off never waits for a code.
+ */
 export const staffUserStatusRequest = z.object({
   status: z.enum(["active", "disabled"]),
+  code: authenticatorCode,
 });
 export type StaffUserStatusRequest = z.infer<typeof staffUserStatusRequest>;
+
+/** Reset how a staff user signs in, with the code of the authenticator app of whoever does it (D-447). */
+export const staffSignInResetRequest = z.object({ code: authenticatorCode }).default({});
+export type StaffSignInResetRequest = z.infer<typeof staffSignInResetRequest>;
 
 /** List query: newest-first keyset pagination (cursor is a prior user's uuid id) with a status filter. */
 export const staffUserQuery = cursorQuery

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { startUpdateJob } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
 
-import { CodeAgainField } from "./code-field";
+import { CodeAgainField } from "@/components/code-field";
 import { useStartJob } from "./use-start-job";
 
 /** What changed, in the words the phones' own history shows. */

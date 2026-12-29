@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   staffUserView,
+  type StaffSignInResetRequest,
   type StaffUserCreateRequest,
   type StaffUserStatusRequest,
   type StaffUserUpdateRequest,
@@ -14,7 +15,8 @@ import { STAFF_USERS_QUERY_KEY } from "./use-staff-users";
  * Super-Admin staff-user management (Module A, feature 5.1; TW-90). Each mutation returns the updated
  * StaffUserView and invalidates the directory key, which refreshes both the list and the open record
  * (the detail key is nested under it). The server enforces the Super-Admin permission; the UI shows
- * these only inside the Super-Admin-gated admin console.
+ * these only inside the Super-Admin-gated admin console. A new sign-in email, turning an account back on and
+ * resetting a sign-in take the authenticator code of whoever does it along (D-447); it is not kept once sent.
  */
 
 /**
@@ -43,6 +45,7 @@ export function useUpdateStaffUser(userId: string) {
   return useMutation<StaffUserView, Error, StaffUserUpdateRequest>({
     mutationFn: (body) =>
       api.request(`/admin/staff-users/${userId}`, { method: "PATCH", body, schema: staffUserView }),
+    gcTime: 0,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_USERS_QUERY_KEY });
     },
@@ -63,6 +66,7 @@ export function useSetStaffUserStatus(userId: string) {
         body,
         schema: staffUserView,
       }),
+    gcTime: 0,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_USERS_QUERY_KEY });
     },
@@ -92,12 +96,14 @@ export function useReinviteStaffUser(userId: string) {
 export function useResetStaffAuthenticator(userId: string) {
   const api = useApiClient();
   const queryClient = useQueryClient();
-  return useMutation<StaffUserView, Error, void>({
-    mutationFn: () =>
+  return useMutation<StaffUserView, Error, StaffSignInResetRequest>({
+    mutationFn: (body) =>
       api.request(`/admin/staff-users/${userId}/reset-authenticator`, {
         method: "POST",
+        body,
         schema: staffUserView,
       }),
+    gcTime: 0,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_USERS_QUERY_KEY });
     },

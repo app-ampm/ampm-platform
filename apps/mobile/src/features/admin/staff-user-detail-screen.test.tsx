@@ -110,6 +110,7 @@ describe("StaffUserDetailScreen sign-in", () => {
       [`${PERSON}/status`]: () => ok(staffUserFixture({ status: "invited" })),
     });
     await fireEvent.press(await screen.findByTestId("enable-account"));
+    await fireEvent.press(await screen.findByTestId("confirm-enable-confirm"));
     expect(await screen.findByText("Invite sent to eva@example.com")).toBeOnTheScreen();
   });
 
@@ -131,6 +132,9 @@ describe("StaffUserDetailScreen roles", () => {
     expect(await screen.findByTestId("role-super_admin")).toBeOnTheScreen();
     expect(screen.getByTestId("role-finance")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("role-finance"));
+    // It asks first, and nothing is given until then.
+    expect(screen.queryByText("Finance / Accounts added")).toBeNull();
+    await fireEvent.press(await screen.findByTestId("give-role-confirm"));
     expect(await screen.findByText("Finance / Accounts added")).toBeOnTheScreen();
     // Let the checklist settle once the save is done, so no update lands after the test.
     await waitFor(() => expect(screen.getByTestId("role-finance")).toBeEnabled());

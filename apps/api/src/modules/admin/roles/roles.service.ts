@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  type AssignRoleRequest,
   type CapabilityView,
   type RoleCreateRequest,
   type RoleUpdateRequest,
@@ -11,8 +12,9 @@ import {
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import type { Principal } from "../../../policy/principal.types.js";
+import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { SessionService } from "../../../policy/session.service.js";
+import { AccessChanges, isSuperAdminByKeys } from "../access-changes.js";
 import {
   assertAssignable,
   assignableCapabilityViews,
@@ -22,9 +24,6 @@ import {
 } from "../capability-grants.js";
 import { assertNotLastSuperAdmin } from "../last-super-admin.js";
 import { RolesRepository, type RoleRow } from "./roles.repository.js";
-
-/** The Super Admin role's key; unassigning it from the last active holder is refused (B3). */
-const SUPER_ADMIN_ROLE_KEY = "super_admin";
 
 /**
  * The Super-Admin role administration surface (D-036). Every mutation runs in one transaction with its
@@ -41,6 +40,7 @@ export class RolesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly sessions: SessionService,
+    private readonly access: AccessChanges,
   ) {}
 
   /** The capabilities a custom role may be granted — the Super-Admin pick-list. */
@@ -140,12 +140,19 @@ export class RolesService {
     await this.revoke(holders, "role_deleted");
   }
 
-  async assign(userId: string, roleId: string, actor: Principal): Promise<void> {
+  /** Gives somebody a role. The giver's authenticator code is asked for, whichever role it is (D-447). */
+  async assign(
+    userId: string,
+    { roleId, code }: AssignRoleRequest,
+    actor: Principal,
+  ): Promise<void> {
+    const spendCode = await this.access.confirm(staffId(actor), code);
     if (!(await this.repository.userExists(userId))) throw errors.notFound("No such user");
     const role = await this.require(roleId);
     if (role.isSystem && !isSuperAdmin(actor)) {
       throw errors.forbidden("Only a Super Admin may assign a system role");
     }
+    await spendCode();
     await this.prisma.$transaction(async (tx) => {
       await this.repository.assign(userId, roleId, tx);
       await this.audit.record(
@@ -160,12 +167,13 @@ export class RolesService {
       );
     });
     await this.sessions.revokeAllForUser(userId, "role_changed");
+    if (isSuperAdminByKeys([role.roleKey])) await this.access.superAdminAdded(userId);
   }
 
   async unassign(userId: string, roleId: string): Promise<void> {
     // Removing the Super Admin role from the only active Super Admin would lock the SA surface out (B3).
     const role = await this.require(roleId);
-    if (role.roleKey === SUPER_ADMIN_ROLE_KEY) {
+    if (isSuperAdminByKeys([role.roleKey])) {
       await assertNotLastSuperAdmin(this.prisma, userId);
     }
     const removed = await this.prisma.$transaction(async (tx) => {

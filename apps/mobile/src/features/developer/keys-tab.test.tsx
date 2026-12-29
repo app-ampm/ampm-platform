@@ -36,7 +36,7 @@ describe("the keys of the providers", () => {
     expect(screen.getByTestId("developer-key-accessToken").props.secureTextEntry).toBe(true);
     await type("developer-key-accessToken", " synthetic-token ");
     await type("developer-key-phoneNumberId", "100000000000001");
-    await type("developer-code", "123456");
+    await type("authenticator-code", "123456");
     await press("developer-keys-save");
     const values = { accessToken: "synthetic-token", phoneNumberId: "100000000000001" };
     await waitFor(() =>
@@ -49,7 +49,7 @@ describe("the keys of the providers", () => {
     const sent = await showDeveloper({ keys: keys({ asksForCode: false }) });
     await press("developer-keys-payments-change");
     expect(await screen.findByPlaceholderText("Leave empty to keep …4f2a")).toBeOnTheScreen();
-    expect(screen.queryByTestId("developer-code")).toBeNull();
+    expect(screen.queryByTestId("authenticator-code")).toBeNull();
     await type("developer-key-keyId", "rzp_live_synthetic");
     await press("developer-keys-save");
     const body = { set: "payments", values: { keyId: "rzp_live_synthetic" } };
@@ -62,10 +62,10 @@ describe("the keys of the providers", () => {
     await showDeveloper({ change: failure("validation_failed", 400, words, details) });
     await press("developer-keys-payments-change");
     await type("developer-key-keySecret", "synthetic");
-    await type("developer-code", "123456");
+    await type("authenticator-code", "123456");
     await press("developer-keys-save");
     expect(await screen.findByText(words)).toBeOnTheScreen();
-    expect(screen.getByTestId("developer-code").props.value).toBe("");
+    expect(screen.getByTestId("authenticator-code").props.value).toBe("");
   });
 
   it("shows the address to give Meta once both keys for its reports are there (D-439)", async () => {
@@ -114,7 +114,7 @@ describe("the keys of the providers", () => {
     expect(await screen.findByText(/clients can’t pay on the portal/)).toBeOnTheScreen();
     await press("developer-keys-remove-sheet-confirm");
     expect(await screen.findByText("Six digits")).toBeOnTheScreen();
-    await type("developer-code", "123456");
+    await type("authenticator-code", "123456");
     await press("developer-keys-remove-sheet-confirm");
     const body = { set: "payments", code: "123456" };
     await waitFor(() => expect(sent).toEqual([{ path: `${KEYS}/remove`, body }]));

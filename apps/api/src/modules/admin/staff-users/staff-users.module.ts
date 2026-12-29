@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { IdentityModule } from "../../../identity/identity.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
+import { AccessChangesModule } from "../access-changes.module.js";
 import { NotificationModule } from "../notification/notification.module.js";
 import {
   StaffAuthenticatorRepository,
@@ -17,7 +18,7 @@ import { StaffUsersService } from "./staff-users.service.js";
  * revocation; PrismaService and AuditService are global.
  */
 @Module({
-  imports: [PolicyModule, IdentityModule, NotificationModule],
+  imports: [PolicyModule, IdentityModule, NotificationModule, AccessChangesModule],
   controllers: [StaffUsersController],
   providers: [
     { provide: StaffUsersRepository, useClass: PrismaStaffUsersRepository },

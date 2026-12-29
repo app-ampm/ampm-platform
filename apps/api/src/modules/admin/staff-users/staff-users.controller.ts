@@ -1,10 +1,12 @@
 import { Controller, Delete, Get, HttpCode, Patch, Post } from "@nestjs/common";
 import {
+  staffSignInResetRequest,
   staffUserCreateRequest,
   staffUserQuery,
   staffUserStatusRequest,
   staffUserUpdateRequest,
   uuid,
+  type StaffSignInResetRequest,
   type StaffUserCreateRequest,
   type StaffUserPage,
   type StaffUserQuery,
@@ -98,8 +100,12 @@ export class StaffUsersController {
   @RequirePermission("admin.staff_users.update")
   @HttpCode(200)
   @SelfAudited()
-  resetAuthenticator(@ZodParams(idParam) params: { id: string }): Promise<StaffUserView> {
-    return this.authenticators.reset(params.id);
+  resetAuthenticator(
+    @ZodParams(idParam) params: { id: string },
+    @ZodBody(staffSignInResetRequest) { code }: StaffSignInResetRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<StaffUserView> {
+    return this.authenticators.reset(params.id, staffId(principal), code);
   }
 
   @Delete("staff-users/:id")

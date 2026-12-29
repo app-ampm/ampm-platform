@@ -5,6 +5,7 @@ import type { AuditService } from "../../../policy/audit.service.js";
 import type { PrismaService } from "../../../db/prisma.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import type { SessionService } from "../../../policy/session.service.js";
+import { accessChanges, WRONG_CODE } from "../testing/access-changes-fake.js";
 import { RolesRepository, type RoleRow } from "./roles.repository.js";
 import { RolesService } from "./roles.service.js";
 
@@ -43,7 +44,7 @@ class FakeRepository extends RolesRepository {
   userExists = vi.fn(async () => true);
 }
 
-function service(repo: FakeRepository, userCount = vi.fn(async () => 1)) {
+function service(repo: FakeRepository, userCount = vi.fn(async () => 1), access = accessChanges()) {
   const prisma = {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({}),
     // Default: another active Super Admin exists, so the last-SA guard (B3) never blocks unless a test says so.
@@ -51,7 +52,7 @@ function service(repo: FakeRepository, userCount = vi.fn(async () => 1)) {
   } as unknown as PrismaService;
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService;
   const sessions = { revokeAllForUser: vi.fn(async () => undefined) } as unknown as SessionService;
-  return new RolesService(repo, prisma, audit, sessions);
+  return new RolesService(repo, prisma, audit, sessions, access.changes);
 }
 
 const systemRole: RoleRow = {
@@ -166,7 +167,7 @@ describe("RolesService guardrails", () => {
   it("lets a Super Admin assign a system role", async () => {
     const repo = new FakeRepository({ [systemRole.id]: systemRole });
     await expect(
-      service(repo).assign("user-1", systemRole.id, staff(["SA"])),
+      service(repo).assign("user-1", { roleId: systemRole.id }, staff(["SA"])),
     ).resolves.toBeUndefined();
     expect(repo.assign).toHaveBeenCalledWith("user-1", systemRole.id, expect.anything());
   });
@@ -174,7 +175,7 @@ describe("RolesService guardrails", () => {
   it("refuses a non-Super-Admin assigning a system role", async () => {
     const repo = new FakeRepository({ [systemRole.id]: systemRole });
     await expect(
-      service(repo).assign("user-1", systemRole.id, staff(["PM"])),
+      service(repo).assign("user-1", { roleId: systemRole.id }, staff(["PM"])),
     ).rejects.toMatchObject({ code: "forbidden" });
     expect(repo.assign).not.toHaveBeenCalled();
   });
@@ -206,9 +207,47 @@ describe("RolesService guardrails", () => {
   it("lets any staff admin assign a custom role", async () => {
     const repo = new FakeRepository({ [customRole.id]: customRole });
     await expect(
-      service(repo).assign("user-1", customRole.id, staff(["PM"])),
+      service(repo).assign("user-1", { roleId: customRole.id }, staff(["PM"])),
     ).resolves.toBeUndefined();
     expect(repo.assign).toHaveBeenCalledWith("user-1", customRole.id, expect.anything());
+  });
+
+  it("gives a role only on the giver's own code, and uses it up before the role is written (D-447)", async () => {
+    const repo = new FakeRepository({ [customRole.id]: customRole });
+    const access = accessChanges();
+    const asked = { roleId: customRole.id, code: "123456" };
+    repo.assign.mockImplementation(async () => {
+      expect(access.spent).toHaveBeenCalledTimes(1);
+    });
+    await service(repo, undefined, access).assign("user-1", asked, staff(["SA"]));
+    expect(access.confirm).toHaveBeenCalledWith("actor", "123456");
+    expect(repo.assign).toHaveBeenCalledTimes(1);
+
+    access.confirm.mockRejectedValueOnce(WRONG_CODE);
+    await expect(
+      service(repo, undefined, access).assign("user-1", asked, staff(["SA"])),
+    ).rejects.toMatchObject({ code: "validation_failed" });
+    expect(repo.assign).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the code good when the role can't be given (D-447)", async () => {
+    const access = accessChanges();
+    const repo = new FakeRepository({ [systemRole.id]: systemRole });
+    await expect(
+      service(repo, undefined, access).assign("u", { roleId: systemRole.id }, staff(["PM"])),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    expect(access.spent).not.toHaveBeenCalled();
+  });
+
+  it("tells the Super Admins of a new one, and of no other role (D-447)", async () => {
+    const access = accessChanges();
+    const superAdmin = { ...systemRole, id: "sa-role", roleKey: "super_admin" };
+    const repo = new FakeRepository({ [superAdmin.id]: superAdmin, [customRole.id]: customRole });
+    const roles = service(repo, undefined, access);
+    await roles.assign("user-1", { roleId: customRole.id }, staff(["SA"]));
+    expect(access.superAdminAdded).not.toHaveBeenCalled();
+    await roles.assign("user-1", { roleId: superAdmin.id }, staff(["SA"]));
+    expect(access.superAdminAdded).toHaveBeenCalledExactlyOnceWith("user-1");
   });
 
   it("404s a missing role", async () => {

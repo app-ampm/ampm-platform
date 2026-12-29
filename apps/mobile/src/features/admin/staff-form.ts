@@ -52,6 +52,10 @@ export function staffUpdateOf(
   return Object.keys(update).length > 0 ? update : null;
 }
 
+/** Whether the draft has them sign in with another email than now. */
+export const hasNewEmail = (draft: StaffDraft, user: StaffUserView): boolean =>
+  draft.email.trim() !== user.email;
+
 /** What went wrong when the server refused: an email in use is named, the rest is said as `otherwise`. */
 export function staffSaveErrorTitle(error: unknown, otherwise: string): string {
   return isAppError(error) && error.code === "conflict"
