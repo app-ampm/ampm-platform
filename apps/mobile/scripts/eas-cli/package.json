@@ -1,0 +1,8 @@
+{
+  "name": "ampm-eas-cli",
+  "private": true,
+  "description": "Expo's command line and everything it brings along, each at one exact version (scripts/eas-cli.mjs)",
+  "dependencies": {
+    "eas-cli": "28.5.0"
+  }
+}

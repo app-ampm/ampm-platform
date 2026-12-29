@@ -3,10 +3,10 @@
 A major upgrade (e.g. 16 → 17) is a **planned maintenance window**, rehearsed on staging first. pgBackRest
 backups are physical and version-specific, so a major upgrade is not a restore — it is a `pg_dump` /
 `pg_restore` (logical) migration into a new cluster. Minor upgrades (16.x → 16.y) need none of this: bump
-the base image tag in `infra/docker/postgres.Dockerfile`, rebuild, deploy; the data directory is
-compatible.
+the base image's digest in `infra/docker/postgres.Dockerfile` (`docker buildx imagetools inspect
+postgres:16-bookworm`), rebuild, deploy; the data directory is compatible.
 
-The image is `infra/docker/postgres.Dockerfile` (`ARG POSTGRES_VERSION=16-bookworm` + pgBackRest). Changing
+The image is `infra/docker/postgres.Dockerfile` (`ARG POSTGRES_VERSION`, a tag with its digest, + pgBackRest). Changing
 the major version here is a decision record (infra rule, D-015): note the version, the date, and the window.
 
 ## Major upgrade (logical dump + load)
