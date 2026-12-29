@@ -25,7 +25,7 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
   afterAll(() => site.stop());
 
   it("lets whoever has a demo back into it, and keeps them one lead", async () => {
-    const contact = { phone: site.freshPhone() };
+    const contact = site.both();
     const first = await site.open("Back", contact);
     const { userId } = await site.enter(first.opened.entry);
     const demoLead = await site.leadOf(first.requestId);
@@ -42,7 +42,7 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
   });
 
   it("moves the demo of a lead that came to nothing to their new one", async () => {
-    const contact = { phone: site.freshPhone() };
+    const contact = site.both();
     const first = await site.open("Closed", contact);
     const { userId } = await site.enter(first.opened.entry);
     const old = await site.leadOf(first.requestId);
@@ -57,7 +57,7 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
   });
 
   it("keeps a demo that Sales ended closed, and tells Sales they asked", async () => {
-    const contact = { phone: site.freshPhone() };
+    const contact = site.both();
     const first = await site.open("Ended", contact);
     const old = await site.leadOf(first.requestId);
     await site
@@ -100,7 +100,7 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
 
   it("tells Sales once of whoever didn't get in, and forgets the addresses after an hour", async () => {
     const sweep = site.app.get(DemoRequestSweep);
-    const { requestId } = (await site.ask("Waiting", { phone: site.freshPhone() })).body.data;
+    const { requestId } = (await site.ask("Waiting", site.both())).body.data;
     const lead = await site.leadOf(requestId);
     const at = (minutes: number) => new Date(Date.now() + minutes * MINUTE);
     await sweep.run(at(5));
@@ -120,7 +120,7 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
   });
 
   it("lets Sales edit a lead whose demo opened by itself before anybody has taken it", async () => {
-    const { requestId } = await site.open("Unowned", { phone: site.freshPhone() });
+    const { requestId } = await site.open("Unowned", { email: site.freshEmail() });
     const { id } = await site.leadOf(requestId);
     const patch = async (body: object) =>
       site
@@ -130,10 +130,10 @@ describe("The demo from the website, asked for again, and Sales (e2e)", () => {
         .send(body);
     const edited = await patch({ guestEstimate: 220 });
     expect(edited.status).toBe(200);
-    expect(edited.body.data.contactConfirmedBy).toBe("mobile");
+    expect(edited.body.data.contactConfirmedBy).toBe("email");
     expect((await patch({ status: "follow_up" })).status).toBe(400);
-    // Another mobile than the one they confirmed is not a confirmed one.
-    const changed = await patch({ phone: site.freshPhone() });
+    // Another email than the one they confirmed is not a confirmed one.
+    const changed = await patch({ email: site.freshEmail() });
     expect(changed.body.data).toMatchObject({ contactConfirmedAt: null, contactConfirmedBy: null });
   });
 });

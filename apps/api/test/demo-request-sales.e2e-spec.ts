@@ -80,7 +80,7 @@ describe("Sales and the demo requests of the website (e2e)", () => {
   });
 
   it("moves a call planned on the second lead to the one that stays", async () => {
-    const contact = { phone: site.freshPhone() };
+    const contact = site.both();
     const first = await site.open("Planned", contact);
     const kept = await site.leadOf(first.requestId);
     const second = await asked("Planned again", contact);
@@ -98,9 +98,9 @@ describe("Sales and the demo requests of the website (e2e)", () => {
   });
 
   it("confirms no address that the code didn't go to", async () => {
-    const { requestId, screenCode } = await asked("Changed", { phone: site.freshPhone() });
+    const { requestId, screenCode } = await asked("Changed", { email: site.freshEmail() });
     const { id } = await site.leadOf(requestId);
-    expect((await site.sales("patch", id, { phone: site.freshPhone() })).status).toBe(200);
+    expect((await site.sales("patch", id, { email: site.freshEmail() })).status).toBe(200);
     expect((await site.verify(requestId, screenCode)).body.data.outcome).toBe("open");
     expect((await site.leadOf(requestId)).contactConfirmedBy).toBeNull();
   });

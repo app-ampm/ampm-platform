@@ -28,14 +28,14 @@ describe("reachOf", () => {
 
   it("calls the mobile when no way was chosen (W7)", () => {
     expect(reachOf({ phone, email })).toEqual({ channel: "call", address: "+91 98765 43210" });
-    expect(reachOf({ phone, contactPreference: "phone" })).toEqual({
+    expect(reachOf({ phone, email, contactPreference: "phone" })).toEqual({
       channel: "call",
       address: "+91 98765 43210",
     });
   });
 
   it("follows the chosen way when its address was given", () => {
-    expect(reachOf({ phone, contactPreference: "whatsapp" })).toEqual({
+    expect(reachOf({ phone, email, contactPreference: "whatsapp" })).toEqual({
       channel: "whatsapp",
       address: "+91 98765 43210",
     });
@@ -45,13 +45,10 @@ describe("reachOf", () => {
     });
   });
 
-  it("falls back to the address they did give", () => {
-    expect(reachOf({ phone, contactPreference: "email" })?.channel).toBe("call");
-    expect(reachOf({ email, contactPreference: "whatsapp" })).toEqual({
-      channel: "email",
-      address: email,
-    });
-    expect(reachOf({})).toBeNull();
+  it("writes to the email when no mobile was given, whatever way was chosen", () => {
+    for (const contactPreference of [undefined, "phone", "whatsapp", "email"] as const) {
+      expect(reachOf({ email, contactPreference })).toEqual({ channel: "email", address: email });
+    }
   });
 });
 

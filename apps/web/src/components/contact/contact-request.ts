@@ -40,17 +40,13 @@ export interface Reach {
 
 /**
  * How AMPM will reach the visitor (W7): the way they chose when they gave its address, otherwise a
- * call on their mobile, otherwise their email. Null only for a request with neither, which the
- * schema refuses.
+ * call on their mobile, otherwise their email.
  *
- *   reachOf({ phone: "+919876543210", contactPreference: "whatsapp" })
+ *   reachOf({ email: "rhea@example.com", phone: "+919876543210", contactPreference: "whatsapp" })
  *   // { channel: "whatsapp", address: "+91 98765 43210" }
  */
-export function reachOf({ email, phone, contactPreference }: ReceivedRequest): Reach | null {
-  if (contactPreference === "email" && email) return { channel: "email", address: email };
-  if (phone) {
-    const channel = contactPreference === "whatsapp" ? "whatsapp" : "call";
-    return { channel, address: formatPhone(phone) };
-  }
-  return email ? { channel: "email", address: email } : null;
+export function reachOf({ email, phone, contactPreference }: ReceivedRequest): Reach {
+  if (!phone || contactPreference === "email") return { channel: "email", address: email };
+  const channel = contactPreference === "whatsapp" ? "whatsapp" : "call";
+  return { channel, address: formatPhone(phone) };
 }

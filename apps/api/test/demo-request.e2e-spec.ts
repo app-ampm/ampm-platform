@@ -26,7 +26,7 @@ describe("The demo from the website (e2e)", () => {
   afterAll(() => site.stop());
 
   it("keeps the lead at once, opens the demo on the right code and signs them in", async () => {
-    const contact = { phone: site.freshPhone(), email: site.freshEmail() };
+    const contact = site.both();
     const asked = await site.ask("Opens", contact, { requirements: "A lake" });
     expect(asked.status).toBe(201);
     expect(asked.body.data).toEqual({
@@ -91,8 +91,8 @@ describe("The demo from the website (e2e)", () => {
 
   it("opens for a mobile from abroad, and for an email alone, who both sign in with it again", async () => {
     const phone = site.freshBritish();
-    const abroad = await site.open("Abroad", { phone });
-    expect((await site.leadOf(abroad.requestId)).contactConfirmedBy).toBe("mobile");
+    const abroad = await site.open("Abroad", { phone, email: site.freshEmail() });
+    expect((await site.leadOf(abroad.requestId)).contactConfirmedBy).toBe("either");
     const email = site.freshEmail();
     const byEmail = await site.open("Email", { email });
     const emailLead = await site.leadOf(byEmail.requestId);
@@ -151,7 +151,18 @@ describe("The demo from the website (e2e)", () => {
     expect((await site.ask("NoBot", { email: site.freshEmail() }, { botToken: "" })).status).toBe(
       400,
     );
-    expect((await site.ask("Nothing", {})).status).toBe(400);
+  });
+
+  it("needs the email, and saves nothing of somebody who gave only a mobile (AC-01.3)", async () => {
+    const phone = site.freshPhone();
+    for (const contact of [{}, { phone }, { phone, email: "" }]) {
+      const refused = await site.ask("Mobile only", contact);
+      expect(refused.status).toBe(400);
+      expect(refused.body.error.details).toEqual([
+        { path: "email", message: "Enter a full email address, such as name@email.com" },
+      ]);
+    }
+    expect(await site.prisma.lead.count({ where: { name: `${TAG} Mobile only` } })).toBe(0);
   });
 
   it("corrects the lead of a mistyped address instead of making a second one", async () => {

@@ -16,6 +16,7 @@ const TAG = "E2E-DemoProof";
  */
 describe("What the code of the website's demo proves (e2e)", () => {
   let site: Awaited<ReturnType<typeof startDemoRequests>>;
+  const stopped: string[] = [];
 
   beforeAll(async () => {
     site = await startDemoRequests(TAG);
@@ -23,9 +24,18 @@ describe("What the code of the website's demo proves (e2e)", () => {
   afterEach(() => {
     site.limits.isMobileUsedUp = false;
   });
-  afterAll(() => site.stop());
+  afterAll(async () => {
+    await site.prisma.emailSuppression.deleteMany({ where: { address: { in: stopped } } });
+    await site.stop();
+  });
 
-  const both = () => ({ phone: site.freshPhone(), email: site.freshEmail() });
+  /** An email AMPM stopped writing to: a code that goes to it and to a mobile proves the mobile alone. */
+  const stoppedEmail = async () => {
+    const address = site.freshEmail();
+    stopped.push(address);
+    await site.prisma.emailSuppression.create({ data: { address, reason: "complained" } });
+    return address;
+  };
   const signIn = (address: object, code: string | undefined) =>
     site.post("/auth/client/sign-in", { ...address, code });
   /** The ways the sign-in codes of this login went. */
@@ -39,7 +49,7 @@ describe("What the code of the website's demo proves (e2e)", () => {
 
   it("is the email alone when the code went to the email alone", async () => {
     site.limits.isMobileUsedUp = true;
-    const contact = both();
+    const contact = site.both();
     const asked = await site.ask("Email only", contact);
     expect(asked.body.data.by).toEqual(["email"]);
     const { requestId, screenCode } = asked.body.data;
@@ -51,17 +61,8 @@ describe("What the code of the website's demo proves (e2e)", () => {
     expect(await site.notices(lead.id, "crm.demo_welcome")).toBe(1);
   });
 
-  it("asks for an email, and saves nothing, when no code can go to the mobile", async () => {
-    site.limits.isMobileUsedUp = true;
-    const phone = site.freshPhone();
-    const refused = await site.ask("Unreached", { phone });
-    expect(refused.status).toBe(400);
-    expect(refused.body.error.details[0].path).toBe("email");
-    expect(await site.prisma.lead.count({ where: { phone } })).toBe(0);
-  });
-
   it("leaves the demo to the address that is proved alone, and ends the sessions of the other", async () => {
-    const { phone, email } = both();
+    const { phone, email } = site.both();
     const { requestId, opened } = await site.open("Settles", { phone, email });
     const { token, userId } = await site.enter(opened.entry);
     const lead = await site.leadOf(requestId);
@@ -81,7 +82,7 @@ describe("What the code of the website's demo proves (e2e)", () => {
     const phone = site.freshPhone();
     const theirs = await site.open("Other", { phone, email: site.freshEmail() });
     const other = await site.enter(theirs.opened.entry);
-    const owner = await site.reopenLater("Owner", { phone });
+    const owner = await site.reopenLater("Owner", { phone, email: await stoppedEmail() });
     const me = await site.enter(owner.opened.entry);
     expect(me.userId).toBe(other.userId);
     expect((await site.meOf(other.token)).status).toBe(401);
@@ -127,22 +128,20 @@ describe("What the code of the website's demo proves (e2e)", () => {
   });
 
   it("answers an email that AMPM stopped writing to as any other", async () => {
-    const email = site.freshEmail();
-    await site.prisma.emailSuppression.create({ data: { address: email, reason: "complained" } });
+    const email = await stoppedEmail();
     const asked = await site.ask("Suppressed", { email });
     expect(asked.status).toBe(201);
     expect(asked.body.data.by).toEqual(["email"]);
     expect((await site.leadOf(asked.body.data.requestId)).email).toBe(email);
-    await site.prisma.emailSuppression.delete({ where: { address: email } });
   });
 
   it("keeps the mobile of a demo Sales ended off the next one", async () => {
     const phone = site.freshPhone();
-    const first = await site.open("Ended", { phone });
+    const first = await site.open("Ended", { phone, email: site.freshEmail() });
     const { id } = await site.leadOf(first.requestId);
     expect((await site.sales("post", `${id}/demo/revoke`)).status).toBe(200);
     const email = site.freshEmail();
-    const next = await site.reopenLater("Ended, with an email", { phone, email });
+    const next = await site.reopenLater("Ended, with another email", { phone, email });
     const lead = await site.leadOf(next.requestId);
     expect(await site.demoOf(lead.id)).toMatchObject({ phone: null, email });
   });
@@ -157,7 +156,7 @@ describe("What the code of the website's demo proves (e2e)", () => {
 
     it("keeps somebody in who proved the email they sign in with, and adds the lead's mobile", async () => {
       site.limits.isMobileUsedUp = true;
-      const { phone, email } = both();
+      const { phone, email } = site.both();
       const { requestId, opened } = await site.open("Proved", { phone, email });
       const { token, userId } = await site.enter(opened.entry);
       const converted = await convert((await site.leadOf(requestId)).id, email);
@@ -169,7 +168,7 @@ describe("What the code of the website's demo proves (e2e)", () => {
     });
 
     it("signs out whoever may have come in by another's address, and takes what Sales confirmed", async () => {
-      const wrong = both();
+      const wrong = site.both();
       const { requestId, opened } = await site.open("Unproved", wrong);
       const { token, userId } = await site.enter(opened.entry);
       const { id } = await site.leadOf(requestId);
@@ -186,7 +185,7 @@ describe("What the code of the website's demo proves (e2e)", () => {
     });
 
     it("leaves out a mobile that another client signs in with", async () => {
-      const { phone, email } = both();
+      const { phone, email } = site.both();
       site.limits.isMobileUsedUp = true;
       const { requestId, opened } = await site.open("Shared", { phone, email });
       const { userId } = await site.enter(opened.entry);

@@ -227,8 +227,8 @@ TABLES["lead_sources"] = T("Configuration", "SA", required=["source_key", "name"
 TABLES["leads"] = T(
     "Lead", "SM; SA; SYS from the public enquiry form", required=["source_id", "status", "name"],
     assumptions="A-12 (Q12), GP-39 consent (Q17)",
-    email=F(validation="valid email address, stored lowercase", required="At creation (email or phone)"),
-    phone=F(validation="E.164 format, default +91", required="At creation (email or phone)"),
+    email=F(validation="valid email address, stored lowercase", required="At creation from the website; by hand, email or phone"),
+    phone=F(validation="E.164 format, default +91", required="At creation by hand, email or phone; optional from the website"),
     consent_marketing=F(required="At creation from the form", automation="Marketing messages suppressed when false"),
     requested_demo=F(automation="From the website's form, a code goes to the mobile and email, and the right one opens the demo (D-442)"),
     contact_confirmed_at=F(editor=SYS, automation="Set when the code sent to them comes back right; emptied when Sales changes the mobile or email (D-442)"),

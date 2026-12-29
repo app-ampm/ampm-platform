@@ -220,17 +220,18 @@ describe("Lead workspace workflows (e2e)", () => {
   });
 
   it("refuses a wedding day that has passed, from the website and by hand (D-268)", async () => {
-    const past = { phone: "9876500108", tentativeDateFrom: "2020-02-12" };
+    const past = { email: "past@example.com", tentativeDateFrom: "2020-02-12" };
     const byHand = await http()
       .post("/crm/leads")
       .set("authorization", await sm())
       .send({ name: `${TAG} Past`, source: "website", ...past })
       .expect(400);
     expect(byHand.body.error.details[0].path).toBe("tentativeDateFrom");
-    await http()
+    const online = await http()
       .post("/crm/enquiries")
       .send({ name: `${TAG} Past`, botToken: "dev-bot-check", ...past })
       .expect(400);
+    expect(online.body.error.details[0].path).toBe("tentativeDateFrom");
     expect(await prisma.lead.count({ where: { name: `${TAG} Past` } })).toBe(0);
   });
 

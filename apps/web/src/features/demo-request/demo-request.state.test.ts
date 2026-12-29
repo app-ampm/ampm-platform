@@ -12,7 +12,10 @@ import {
 
 const FIRST = "0192f1a0-0000-7000-8000-000000000001";
 const ASKED: AskedDemo = {
-  request: { name: "Ananya Rao", phone: "+919876543210", consentMarketing: false },
+  request: {
+    ...{ name: "Ananya Rao", phone: "+919876543210", email: "ananya@example.com" },
+    consentMarketing: false,
+  },
   sent: { requestId: FIRST, expiresInSeconds: 300, resendAfterSeconds: 30, by: ["whatsapp"] },
   resendAt: 1_000,
 };

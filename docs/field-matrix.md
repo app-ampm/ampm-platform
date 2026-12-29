@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-28 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-29 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -434,8 +434,8 @@ Created at stage: **Lead** · Default editor: SM; SA; SYS from the public enquir
 | `source_id` (FK) | references lead_sources |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation | — |
 | `status` | one of the listed options | new, contacted, introduction_shared, demo_offered, demo_accessed, follow_up, converted, closed | SM; SA; SYS from the public enquiry form | INTERNAL | At creation | Lead funnel report (SPEC §9); converted creates the client account |
 | `name` | string, up to 255 characters |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation | — |
-| `email` | valid email address, stored lowercase |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation (email or phone) | — |
-| `phone` | E.164 format, default +91 |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation (email or phone) | — |
+| `email` | valid email address, stored lowercase |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation from the website; by hand, email or phone | — |
+| `phone` | E.164 format, default +91 |  | SM; SA; SYS from the public enquiry form | INTERNAL | At creation by hand, email or phone; optional from the website | — |
 | `contact_preference` | one of the listed options | phone, whatsapp, email | SM; SA; SYS from the public enquiry form | INTERNAL | Optional | — |
 | `tentative_date_from` | date |  | SM; SA; SYS from the public enquiry form | INTERNAL | Optional | — |
 | `tentative_date_to` | date; not before tentative_date_from |  | SM; SA; SYS from the public enquiry form | INTERNAL | Optional | — |

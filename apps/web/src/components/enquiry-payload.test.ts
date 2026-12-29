@@ -5,6 +5,7 @@ import { EMPTY, withText, type FormFields } from "./enquiry-fields";
 import { fieldErrors, sendFailureOf, submitStep, toPayload } from "./enquiry-payload";
 
 const TOKEN = "turnstile-token";
+const EMAIL = "alice@example.com";
 
 function fields(overrides: Partial<FormFields> = {}): FormFields {
   return { ...EMPTY, ...overrides };
@@ -15,15 +16,15 @@ describe("toPayload", () => {
     const payload = toPayload(
       fields({
         name: "Alice",
-        phone: "9876500000",
+        email: EMAIL,
         requestedDemo: true,
         consentMarketing: true,
         guestEstimate: "120",
       }),
       TOKEN,
     );
-    expect(payload.email).toBeUndefined();
-    expect(payload.phone).toBe("9876500000");
+    expect(payload.email).toBe(EMAIL);
+    expect(payload.phone).toBeUndefined();
     expect(payload.requestedDemo).toBe(true);
     expect(payload.consentMarketing).toBe(true);
     expect(payload.guestEstimate).toBe(120);
@@ -31,13 +32,13 @@ describe("toPayload", () => {
   });
 
   it("sends no bot token while the check has none, never the old placeholder", () => {
-    const payload = toPayload(fields({ name: "Alice", phone: "9876500000" }), null);
+    const payload = toPayload(fields({ name: "Alice", email: EMAIL }), null);
     expect(payload.botToken).toBeUndefined();
     expect(Object.values(payload)).not.toContain("dev-bot-check");
   });
 
   it("sends no reply way once the visitor goes back to Any after picking one", () => {
-    const picked = fields({ name: "Alice", phone: "9876500000", contactPreference: "whatsapp" });
+    const picked = fields({ name: "Alice", email: EMAIL, contactPreference: "whatsapp" });
     expect(toPayload(picked, TOKEN).contactPreference).toBe("whatsapp");
     // The Any radio's value is "", which the form stores as typed.
     const backToAny = { ...picked, contactPreference: "" };
@@ -49,7 +50,7 @@ describe("toPayload", () => {
 
   it("produces a payload the shared enquiry schema accepts", () => {
     const parsed = leadEnquiryRequest.safeParse(
-      toPayload(fields({ name: "Alice", phone: "9876500000" }), TOKEN),
+      toPayload(fields({ name: "Alice", email: EMAIL }), TOKEN),
     );
     expect(parsed.success).toBe(true);
   });
@@ -57,7 +58,7 @@ describe("toPayload", () => {
 
 describe("a mobile from another country (D-442)", () => {
   const sent = (typed: FormFields) => {
-    const step = submitStep({ ...typed, name: "Alice" }, TOKEN);
+    const step = submitStep({ ...typed, name: "Alice", email: EMAIL }, TOKEN);
     return step.kind === "send" ? step.request.phone : step;
   };
 
@@ -74,39 +75,42 @@ describe("a mobile from another country (D-442)", () => {
   });
 
   it("asks again for a number that is too short for its country", () => {
-    const step = submitStep(fields({ name: "Alice", phone: "123", phoneCountry: "GB" }), TOKEN);
-    expect(step.kind).toBe("invalid");
+    const short = fields({ name: "Alice", email: EMAIL, phone: "123", phoneCountry: "GB" });
+    expect(submitStep(short, TOKEN)).toEqual({
+      kind: "invalid",
+      errors: { phone: "Enter a valid phone number" },
+    });
   });
 });
 
 describe("fieldErrors", () => {
-  it("names the email and phone fields when neither is given", () => {
-    const result = leadEnquiryRequest.safeParse(toPayload(fields({ name: "Alice" }), TOKEN));
-    expect(result.success).toBe(false);
-    if (result.success) return;
-    const errors = fieldErrors(result.error);
-    expect(errors.email).toBeTruthy();
-    expect(errors.phone).toBeTruthy();
+  it("asks for the email, and the email alone, of somebody who gave only a mobile (AC-01.3)", () => {
+    const typed = fields({ name: "Alice", phone: "98765 43210" });
+    const result = leadEnquiryRequest.safeParse(toPayload(typed, TOKEN));
+    expect(result.success ? {} : fieldErrors(result.error)).toEqual({
+      email: "Enter a full email address, such as name@email.com",
+    });
   });
 });
 
 describe("submitStep", () => {
-  const valid = fields({ name: "Alice", phone: "9876500000", guestEstimate: "80" });
+  const valid = fields({ name: "Alice", email: EMAIL, guestEstimate: "80" });
 
   it("shows the fields' errors first, whatever the bot check is doing", () => {
     for (const token of [TOKEN, null]) {
       const step = submitStep(fields({ name: "Alice" }), token);
       expect(step.kind).toBe("invalid");
-      if (step.kind === "invalid") expect(step.errors.phone).toBeTruthy();
+      if (step.kind === "invalid") expect(step.errors.email).toBeTruthy();
     }
   });
 
   it("asks for a wedding day from today on, beside whatever else is wrong", () => {
-    const step = submitStep({ ...valid, name: "", tentativeDateFrom: "2020-02-12" }, TOKEN);
-    expect(step).toEqual({
+    const typed = { ...valid, name: "", email: "", tentativeDateFrom: "2020-02-12" };
+    expect(submitStep(typed, TOKEN)).toEqual({
       kind: "invalid",
       errors: {
         name: "Enter your name",
+        email: "Enter a full email address, such as name@email.com",
         tentativeDateFrom: "This day has passed. Choose today or a later day.",
       },
     });

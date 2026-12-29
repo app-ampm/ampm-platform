@@ -53,7 +53,7 @@ interface CodeRoute {
 /**
  * The demo, asked for on the public website and opened without anybody at AMPM (Flow 1, D-442). Three steps:
  * - `request` checks for bots and limits, saves the lead at once, so that no one who asks is ever lost, and sends one code
- *   to the mobile and the email they gave;
+ *   to the email and any mobile they gave;
  * - `sendAgain` sends a new code in place of the last;
  * - `verify` takes the code and opens the demo (`DemoOpening`), answering a one-time entry the portal exchanges for a
  *   session.
@@ -91,15 +91,9 @@ export class DemoRequestService {
       ]);
     }
     assertWeddingAhead(request);
-    const given = { phone: request.phone ?? null, email: request.email ?? null };
-    const emailNeeded = errors.validation([
-      { path: "email", message: DEMO_REQUEST_ERRORS.emailNeeded },
-    ]);
-    // Before anything is counted or saved: the form stays on the page to be completed, and is sent again at once.
-    if (!given.email && (await this.messages.waysTo(given)).length === 0) throw emailNeeded;
+    const given = { phone: request.phone ?? null, email: request.email };
     await this.limits.allow([given.phone, given.email]);
     const route = await this.routeTo(given);
-    if (route.by.length === 0) throw emailNeeded;
     const id = newId(now.getTime());
     const code = generateOneTimeCode();
     await this.save({ id, code, sentTo: route.to }, request, now);
@@ -163,9 +157,11 @@ export class DemoRequestService {
     const { replaces } = request;
     const since = new Date(now.getTime() - CORRECTABLE_MS);
     const earlier = replaces ? await this.requests.findCorrectable(replaces, since) : null;
-    const email = request.email ?? null;
     const phone = request.phone ?? null;
-    const duplicateOf = await this.leads.findDuplicateId({ email, phone }, earlier?.leadId);
+    const duplicateOf = await this.leads.findDuplicateId(
+      { email: request.email, phone },
+      earlier?.leadId,
+    );
     const source = await this.sources.resolve(request.source);
     const lead = buildEnquiryLead({ ...request, requestedDemo: true }, source, duplicateOf);
     await this.prisma.$transaction(async (tx) => {

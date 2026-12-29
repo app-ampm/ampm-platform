@@ -289,15 +289,15 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-01.2 A demo request opens the demo by itself
 - **Type and priority.** API integration, P2, Phase 1, automated.
 - **Principal.** Visitor; DP; SM; SYS.
-- **Steps.** Submit PUB-06 with "I would like a demo" ticked, with a mobile (Indian, then from another country), with an email alone, and with both; type the code; type a wrong one, a late one and one already used; ask again as somebody who has a demo, as a client, and as somebody whose demo Sales closed; leave one without typing the code.
+- **Steps.** Submit PUB-06 with "I would like a demo" ticked, with an email alone, and with an email and a mobile (Indian, then from another country); type the code; type a wrong one, a late one and one already used; ask again as somebody who has a demo, as a client, and as somebody whose demo Sales closed; leave one without typing the code.
 - **Expected.** `leads.requested_demo` true and the lead at `new` as soon as the form is sent; one code to the mobile and the email; the right code opens a demo without anybody at AMPM, notes when and by what the contact was confirmed, tells Sales and signs the visitor in to the portal; the others open nothing and say nothing of who has an account. A demo Sales closed stays closed. Sales is told once, after 15 minutes, of whoever never got in. An address the code didn't go to, or that wasn't proved alone, opens nobody's demo and no client's account, and no answer says whether it is somebody's.
 - **References.** Flow 1; PUB-06, TW-11; U-1 changed; D-442. Automated in `apps/api/test/demo-request.e2e-spec.ts`, `apps/api/test/demo-request-again.e2e-spec.ts`, `apps/api/test/demo-request-proof.e2e-spec.ts`, `apps/api/test/demo-request-sales.e2e-spec.ts`, `apps/web/src/components/contact-form.demo.test.tsx` and, in a browser, `apps/web/e2e/own-bot-check.spec.ts`.
 
-#### AC-01.3 Email or phone is required, not both
+#### AC-01.3 The website's form needs an email, and the mobile may be left out
 - **Type and priority.** API integration, P1, Phase 1, automated.
-- **Steps.** Submit with neither email nor phone; then with phone only; then with a malformed email.
-- **Expected.** 400 naming the fields; 201; 400 naming email. Phone normalised to E.164 with +91 default.
-- **References.** PUB-06; field-matrix leads (email, phone); AC-18.
+- **Steps.** Submit PUB-06 with neither email nor phone; with a phone only; with a malformed email; with an email only; with both. Then, as Sales, add a lead by hand with a phone only, and with neither.
+- **Expected.** 400 naming the email for the first three, and no lead saved; 201 for the next two, the phone normalised to E.164 with +91 default. By hand a phone alone is enough, and neither is refused naming both.
+- **References.** PUB-06, TW-10; field-matrix leads (email, phone); AC-18; D-444 (until 29 December 2026 either one was enough).
 
 #### AC-01.4 Manual lead from a call or Instagram records source and owner
 - **Type and priority.** End to end, P1, Phase 1, automated.

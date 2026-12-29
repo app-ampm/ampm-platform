@@ -43,12 +43,19 @@ describe("PUB-06 fields", () => {
     expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="email-error"/);
   });
 
-  it("marks the required name field aria-required, and links the email's help when valid (E5)", () => {
+  it("marks the name and the email aria-required, and not the mobile (E5, AC-01.3)", () => {
     const identity = renderToStaticMarkup(<IdentityFields {...groupProps()} />);
     expect(identity).toMatch(/<input[^>]*id="name"[^>]*aria-required="true"/);
-    // The email field, with no error, is described by its help text, not an alert.
-    const html = renderToStaticMarkup(<ReplyFields {...groupProps()} />);
-    expect(html).toContain('id="email-help"');
+    expect(identity).not.toMatch(/<input[^>]*id="phone"[^>]*aria-required="true"/);
+    const reply = renderToStaticMarkup(<ReplyFields {...groupProps()} />);
+    expect(reply).toMatch(/<input[^>]*id="email"[^>]*aria-required="true"/);
+    expect(reply).not.toContain("optional");
+  });
+
+  it("says under the email that the demo's code comes there, and ties the words to it (E5)", () => {
+    const fields = { ...EMPTY, requestedDemo: true };
+    const html = renderToStaticMarkup(<ReplyFields {...groupProps()} fields={fields} />);
+    expect(html).toMatch(/id="email-help"[^>]*>Your code comes to this email\.</);
     expect(html).toMatch(/<input[^>]*aria-describedby="email-help"/);
   });
 
@@ -115,7 +122,7 @@ describe("PUB-06 fields", () => {
 
   it("confirms with the visitor's first name and a status role (PUB-09)", () => {
     const html = renderToStaticMarkup(
-      <ThankYou firstName="Rhea" request={{ phone: "+919876543210" }} art={null} />,
+      <ThankYou firstName="Rhea" request={{ email: "rhea@example.com" }} art={null} />,
     );
     expect(html).toContain('role="status"');
     expect(html).toContain("Rhea");

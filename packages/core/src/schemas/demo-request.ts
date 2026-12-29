@@ -6,7 +6,7 @@ import { codeSent, totpCode } from "./sign-in.js";
 
 /*
  * Asking for the demo on the public website (Flow 1, D-442). The form saves a lead at once, sends one code to the
- * mobile and the email it was given, and opens the demo as soon as the code comes back right: nobody at AMPM has to do
+ * email and any mobile it was given, and opens the demo as soon as the code comes back right: nobody at AMPM has to do
  * anything first. Public and anonymous, so no answer here says whether an address already belongs to somebody until the
  * code sent to it was typed.
  */
@@ -55,9 +55,6 @@ export const DEMO_REQUEST_ERRORS = {
   tooSoon: "Please wait a few seconds before asking for another code.",
   /** 429: too many codes for this number or email in the last hour or day. */
   tooMany: "Too many codes for this number or email. Please try again later.",
-  /** 400, on the email: only a mobile was given, and no code can reach it now. */
-  emailNeeded:
-    "We can't send a code to this mobile right now. Add your email and we'll send it there.",
   /** 503: the limits cannot be counted or the code cannot be sent, so nothing is sent. */
   unavailable: "We can't send codes right now. Please try again in a few minutes.",
 } as const;
