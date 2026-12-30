@@ -82,15 +82,22 @@ async function sendStored(res: Response, object: OpenedObject, isVideo: boolean)
     }
     await pipeline(object.read(piece ?? undefined), res);
   } catch (error) {
-    // Somebody who closes the page halfway is no fault.
+    // Somebody who closes the page, or scrolls past a picture before it comes, is no fault.
     if (!isGone(error)) throw error;
   } finally {
     await object.close();
   }
 }
 
+/** What Node calls an answer whose reader left: halfway, before it began, and in between. */
+const GONE: ReadonlySet<unknown> = new Set([
+  "ERR_STREAM_PREMATURE_CLOSE",
+  "ERR_STREAM_UNABLE_TO_PIPE",
+  "ERR_STREAM_DESTROYED",
+]);
+
 const isGone = (error: unknown): boolean =>
-  error instanceof Error && "code" in error && error.code === "ERR_STREAM_PREMATURE_CLOSE";
+  error instanceof Error && "code" in error && GONE.has(error.code);
 
 /**
  * The one byte range of a video the player asks for (206), or null for all of it: Safari and iPhones play a video only

@@ -15,9 +15,14 @@ export class OldRowsRepository {
     return this.remove(Prisma.sql`job_runs`, Prisma.sql`created_at < ${before}`);
   }
 
-  /** With their payloads. An address one of them stopped AMPM writing to stays on that list (ON DELETE SET NULL). */
+  /**
+   * What the mail and WhatsApp providers reported, with the payloads. An address one of them stopped AMPM writing to
+   * stays on that list (ON DELETE SET NULL). What Razorpay said of a payment stays: where it matched none of AMPM's, its
+   * event is all that AMPM knows of the money.
+   */
   webhookEvents(before: Date): Promise<number> {
-    return this.remove(Prisma.sql`webhook_events`, Prisma.sql`received_at < ${before}`);
+    const where = Prisma.sql`received_at < ${before} AND provider <> 'razorpay'`;
+    return this.remove(Prisma.sql`webhook_events`, where);
   }
 
   guestSessions(startedBefore: Date): Promise<number> {

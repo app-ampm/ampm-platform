@@ -11,6 +11,14 @@ const CHANNEL = "ampm:forget";
 
 const change = z.object({ cache: z.string(), key: z.string() });
 
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The caches of this process, and the word between processes when something in one of them changed (D-457). A plan is
  * often activated by the worker and asked for in the API; without this the API went on for up to five minutes as if
@@ -87,8 +95,14 @@ export class SharedCaches implements OnApplicationShutdown {
     for (const cache of this.caches.values()) cache.drop();
   }
 
+  /** A word it can't read, which only another version of AMPM would send, may be about anything: so it keeps nothing. */
   private hear(message: string): void {
-    const { cache, key } = change.parse(JSON.parse(message));
-    this.caches.get(cache)?.drop(key);
+    const heard = change.safeParse(jsonOf(message));
+    if (heard.success) {
+      this.caches.get(heard.data.cache)?.drop(heard.data.key);
+      return;
+    }
+    this.logger.warn("shared_cache.not_understood");
+    for (const cache of this.caches.values()) cache.drop();
   }
 }

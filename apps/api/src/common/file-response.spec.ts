@@ -177,6 +177,32 @@ describe("sendFile: a stored file, never whole in memory (D-460)", () => {
     await expect(Promise.all(on.sending)).resolves.toBeDefined();
   });
 
+  it("takes somebody who left before the file began for no fault, and closes the file", async () => {
+    const content = await on.store.openObject("small");
+    const closed = vi.spyOn(content, "close");
+    const server = createServer((_req, res) => {
+      res.destroy();
+      res.once("close", () => {
+        const file = {
+          content,
+          mimeType: "image/webp",
+          fileName: "a.webp",
+          cacheControl: "private",
+        };
+        on.sending.push(
+          sendFile(Object.assign(res, { req: { headers: {}, method: "GET" } }) as never, file),
+        );
+      });
+    }).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    await expect(fetch(`http://127.0.0.1:${port}/`)).rejects.toThrow();
+    await vi.waitFor(() => expect(on.sending).toHaveLength(1));
+    await expect(on.sending[0]).resolves.toBeUndefined();
+    expect(closed).toHaveBeenCalled();
+    server.close();
+  });
+
   it("answers that the copy a browser kept is still right", async () => {
     on.sendAs("image/webp");
     const first = await fetch(`${on.url}/small`);

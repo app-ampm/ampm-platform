@@ -27,9 +27,9 @@ export interface OldRowsRemoved extends Record<string, number> {
 
 /**
  * Removes, once a night, the rows that nobody reads after ninety days (D-472): what the jobs wrote down of their runs,
- * what payment, mail and WhatsApp providers reported, with the addresses in it, and the sessions of guests' links, which
- * end within a day. None of it is a record of AMPM's business: what came of an event is on the payment, the message or the
- * reply itself. The history (`audit_events`) and the messages (`notifications`) stay until AMPM says how long to keep them.
+ * what the mail and WhatsApp providers reported, with the addresses in it, and the sessions of guests' links, which end
+ * within a day. None of it is a record of AMPM's business: what came of an event is on the message or the reply itself.
+ * What Razorpay reported stays, as the payments do. The history (`audit_events`) and the messages (`notifications`) stay until AMPM says how long to keep them.
  */
 @Injectable()
 export class OldRowsService implements OnModuleInit {

@@ -9,7 +9,13 @@ import { defineJob } from "../../jobs/job.types.js";
 import { recordedRun } from "../../jobs/recorded-run.js";
 import { IMAGE_PROCESSOR, type ImageProcessor } from "../../storage/image.processor.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
-import { makeCopies, oldCopiesOf, storeCopies, type CopyKeys } from "./photo-copies.js";
+import {
+  everyCopyOf,
+  makeCopies,
+  oldCopiesOf,
+  storeCopies,
+  type CopyKeys,
+} from "./photo-copies.js";
 
 /** Makes the copies of photos that still have the old ones; see CopyRenewal. */
 export const copyRenewalJob = defineJob("media.renew_copies", z.object({}));
@@ -83,12 +89,13 @@ export class CopyRenewal implements OnModuleInit {
       this.logger.warn("media.copies_failed", { error: String(error).slice(0, 200) });
       return false;
     } finally {
-      await this.prisma.mediaAsset.updateMany({
+      const shown = await this.prisma.mediaAsset.updateMany({
         where: { storageKey },
         data: { ...keys, uploadStartedAt: null },
       });
-      // No row names the old copies any more. One the store keeps goes with the photo itself.
-      const old = keys ? oldCopiesOf(storageKey) : [];
+      // No row names the old copies any more, nor the new ones of a photo that was deleted meanwhile. One the store keeps
+      // goes with the photo itself.
+      const old = keys ? (shown.count > 0 ? oldCopiesOf : everyCopyOf)(storageKey) : [];
       await Promise.allSettled(old.map((key) => this.storage.deleteObject(key)));
     }
   }

@@ -112,6 +112,30 @@ describe.skipIf(!REDIS_URL || !DATABASE_URL)("Two processes", { timeout: 30_000 
     await vi.waitFor(async () => expect(await modules()).toContain("hotel_discovery"), SOON);
   });
 
+  it("forgets everything when it hears a word it can't read, as a newer AMPM may send, and goes on", async () => {
+    const settings = api.get(ConfigService);
+    const before = await settings.get("chat.console");
+    const speaker = new Redis(process.env["REDIS_URL"] as string);
+    try {
+      // Changed behind everybody's back, so that only an emptied cache shows it.
+      const unassignedAlertMinutes = before.unassignedAlertMinutes + 7;
+      const where = { configKey: "chat.console" };
+      const row = await prisma.configuration.findFirstOrThrow({ where });
+      const value = { ...before, unassignedAlertMinutes };
+      await prisma.configuration.update({ where: { id: row.id }, data: { valueJson: value } });
+      expect(await settings.get("chat.console")).toEqual(before);
+      for (const word of ["not JSON", '{"kind":"new"}']) await speaker.publish("ampm:forget", word);
+      await vi.waitFor(async () => expect(await settings.get("chat.console")).toEqual(value), SOON);
+      await prisma.configuration.update({
+        where: { id: row.id },
+        data: { valueJson: before },
+      });
+      await speaker.publish("ampm:forget", "again");
+    } finally {
+      await speaker.quit();
+    }
+  });
+
   it("hears of a changed setting, also after its line to Redis was cut", async () => {
     const [there, here] = [api.get(ConfigService), worker.get(ConfigService)];
     const before = await there.get("chat.console");

@@ -13,6 +13,8 @@ import { startApi } from "./start-api.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const JOB = "e2e.old_rows";
 const PROVIDER = "e2e-old-rows";
+/** The one word of Razorpay's that this suite leaves behind for a moment. */
+const PAID = `${PROVIDER}-paid`;
 /** Far from now, so that no other suite's rows are old at it. */
 const NOW = new Date("2020-06-01T02:45:00Z");
 const daysBefore = (days: number) => new Date(NOW.getTime() - days * DAY_MS);
@@ -31,6 +33,7 @@ describe("The nightly clean-up of old rows (e2e)", () => {
     await prisma.jobRun.deleteMany({ where: { jobName: JOB } });
     await prisma.jobRun.deleteMany({ where: { jobName: oldRowsJob.name, startedAt: { lt: NOW } } });
     await prisma.webhookEvent.deleteMany({ where: { provider: PROVIDER } });
+    await prisma.webhookEvent.deleteMany({ where: { eventId: PAID } });
     await prisma.guestSession.deleteMany({ where: { sessionTokenHash: { startsWith: PROVIDER } } });
     await prisma.rsvpToken.deleteMany({ where: { tokenHash: PROVIDER } });
     await app.close();
@@ -114,6 +117,13 @@ describe("The nightly clean-up of old rows (e2e)", () => {
       status: "succeeded",
       detailJson: { jobRuns: 1, webhookEvents: 1, guestSessions: 1 },
     });
+  });
+
+  it("keeps what Razorpay said of a payment, which may be all AMPM knows of the money", async () => {
+    const said = { ...event(PAID, daysBefore(ROWS_KEPT_DAYS + 1)), provider: "razorpay" };
+    await prisma.webhookEvent.create({ data: said });
+    await app.get(OldRowsService).run(NOW);
+    expect(await prisma.webhookEvent.count({ where: { eventId: PAID } })).toBe(1);
   });
 
   it("leaves an address AMPM no longer writes to on that list, without the report that put it there", async () => {
