@@ -409,6 +409,40 @@ jobs:
       - name: The hotel form and the guest pages in a browser
         run: pnpm --filter web test:e2e
 
+  # The portal in a real browser: the pages each role uses, read by the accessibility checker at a desk and on a
+  # phone, and a walk with the keyboard alone (D-470). The people and the wedding are the seed's.
+  portal-e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile == 'true' || needs.changes.outputs.api == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ampm
+          POSTGRES_PASSWORD: ampm
+          POSTGRES_DB: ampm
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ampm" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp apps/api/.env.example apps/api/.env
+      - run: pnpm db:generate
+      - name: Build what the API and the app import
+        run: pnpm exec turbo run build --filter='api^...' --filter='mobile^...'
+      - name: Migrate and seed the disposable database
+        run: pnpm --filter api db:deploy && pnpm --filter api db:seed
+      - name: The portal's pages in a browser
+        run: pnpm --filter mobile test:e2e
+
   # The Expo app is bundled for every platform: lint and typecheck do not resolve native or web-only
   # modules, so a module Metro cannot bundle (expo-sqlite's web worker, 27 Oct 2026) passes them.
   mobile:
@@ -608,6 +642,7 @@ jobs:
         api-e2e,
         build,
         web-e2e,
+        portal-e2e,
         mobile,
         mobile-tests,
         matrix,

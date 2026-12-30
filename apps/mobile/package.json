@@ -49,6 +49,8 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.0",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
     "@types/react": "catalog:",
@@ -71,6 +73,8 @@
     "dev": "expo start --port 8082",
     "send-update": "node scripts/send-update.mjs",
     "native:prebuild": "APP_VARIANT=development expo prebuild --clean",
+    "e2e:portal": "expo export --platform web --output-dir dist-e2e && node e2e/support/serve-portal.mjs dist-e2e",
+    "test:e2e": "playwright test",
     "size:check": "node scripts/file-sizes.mjs dist",
     "typecheck": "expo customize tsconfig.json && tsc --noEmit",
     "bundle:check": "EXPO_NO_DOTENV=1 EXPO_PUBLIC_DEV_ACCESS_TOKEN=not-a-token-bundle-check-marker expo export --platform all --output-dir dist && ! grep -rl not-a-token-bundle-check-marker dist"
