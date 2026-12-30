@@ -21,6 +21,8 @@ export interface StorageAdapter {
   deleteObject(key: string): Promise<void>;
   /** A signed URL to download `key`, valid for `ttlSeconds` — the only way bytes leave the store (AC-20). */
   signDownloadUrl(key: string, ttlSeconds: number): SignedUrl;
+  /** Whether files can be read and written now, for the health check; it writes none. */
+  isReady(): Promise<boolean>;
   /** Verifies a signed-download request: `key`-bound, not past `expiresAtEpoch`, signature intact. */
   verifyDownload(key: string, expiresAtEpoch: number, signature: string): boolean;
 }

@@ -240,9 +240,9 @@ describe("NotificationService", () => {
       variables: { name: "Pat", activationUrl: "https://app.example/activate#token=abc" },
     });
     if (result.suppressed) throw new Error("unexpected suppression");
-    // The send job's default policy is three attempts (defineJob): a transient failure is retried,
+    // The send job is tried five times (D-452): a transient failure is retried,
     // not terminal on the first throw. Only once every attempt fails does the row become `failed`.
-    expect(attempts).toBe(3);
+    expect(attempts).toBe(5);
     const row = repo.rows.get(result.notificationId);
     expect(row?.status).toBe("failed");
     expect(row?.data).toBeNull();

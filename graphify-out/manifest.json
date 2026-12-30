@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1798650195.0512578,
-    "seen": 1798650770.8059871,
-    "ast_hash": "dbdc09f6630f7be2c612f9535a8bd254",
+    "mtime": 1798654538.4875703,
+    "seen": 1798655932.1216068,
+    "ast_hash": "676691be61ea9becfb89c8f2c2e179e3",
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1798614352.7262182,
-    "seen": 1798614717.676758,
-    "ast_hash": "ddbd5e6d843b11470594e5e2d1228496",
+    "mtime": 1798654538.4891636,
+    "seen": 1798655932.121608,
+    "ast_hash": "ffa60524312b5585630469c43fc1e2e2",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "docs/permission-matrix.md": {
-    "mtime": 1798643349.601205,
-    "seen": 1798650770.80628,
-    "ast_hash": "0bfda63bbc5bc5a609d162bf30668c2c",
+    "mtime": 1798654538.4886675,
+    "seen": 1798655932.121899,
+    "ast_hash": "da39591782803785d050fe4ad6afb791",
     "semantic_hash": ""
   },
   "docs/requirements-audit.md": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/health/health.controller.ts": {
-    "mtime": 1795669654.0621283,
-    "seen": 1798614717.671859,
-    "ast_hash": "9a88512f2cb8de27424ef9d99e27970b",
+    "mtime": 1798653947.2840865,
+    "seen": 1798655932.016597,
+    "ast_hash": "69e44c76c34770bd6ed99842e81bd0c2",
     "semantic_hash": ""
   },
   "apps/api/src/modules/health/health.module.ts": {
@@ -1386,10 +1386,10 @@
     "semantic_hash": "2f8d12598ea58065b7db3c0bd4da7d00"
   },
   "apps/api/src/modules/health/health.service.ts": {
-    "mtime": 1795669654.0626254,
-    "seen": 1798614717.671861,
-    "ast_hash": "ff86344be07d926b4db2cbccb281e485",
-    "semantic_hash": "ff86344be07d926b4db2cbccb281e485"
+    "mtime": 1798653950.35876,
+    "seen": 1798655932.016619,
+    "ast_hash": "846aaea5cc5dcf6a3fe78c76583dadc8",
+    "semantic_hash": ""
   },
   "apps/api/src/policy/audit.service.ts": {
     "mtime": 1798438330.3592696,
@@ -1536,10 +1536,10 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/health.ts": {
-    "mtime": 1795669654.0322988,
-    "seen": 1798614717.676068,
-    "ast_hash": "31b84ae8f1654306d23e26485639d600",
-    "semantic_hash": "31b84ae8f1654306d23e26485639d600"
+    "mtime": 1798653947.2844572,
+    "seen": 1798655932.108167,
+    "ast_hash": "87a4555be904b56e1eb4d6b305440a8d",
+    "semantic_hash": ""
   },
   "packages/core/src/schemas/identity.ts": {
     "mtime": 1798438330.848232,
@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1798518200.6469069,
-    "seen": 1798614717.676109,
-    "ast_hash": "4e3ce12d2e1b1f60db6e2790aeb849ed",
+    "mtime": 1798654205.8150275,
+    "seen": 1798655932.1090088,
+    "ast_hash": "68a1e3d33a54c6368e793d1a10ed44c2",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -1578,8 +1578,8 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/matrix.json": {
-    "mtime": 1798643349.7557411,
-    "seen": 1798650770.796492,
+    "mtime": 1798655336.622356,
+    "seen": 1798655932.111667,
     "ast_hash": "0a1fde428ded517dda504d6960723af8",
     "semantic_hash": ""
   },
@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/jobs/bullmq.driver.ts": {
-    "mtime": 1798649637.0293221,
-    "seen": 1798650770.6974819,
-    "ast_hash": "5d91c05e1ef1a8d1f5f091298b177777",
+    "mtime": 1798655284.7200408,
+    "seen": 1798655931.999586,
+    "ast_hash": "454b3651cf029d22e46fdc2f6decb23a",
     "semantic_hash": ""
   },
   "apps/api/src/jobs/event-bus.ts": {
@@ -1944,21 +1944,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/jobs/inline.driver.ts": {
-    "mtime": 1798438330.2424612,
-    "seen": 1798614717.671105,
-    "ast_hash": "59dfe638cbaca8b08aae353495bb9bc1",
+    "mtime": 1798654220.8275924,
+    "seen": 1798655931.9996061,
+    "ast_hash": "4452325f88d80839f1a8f27fedea6e10",
     "semantic_hash": ""
   },
   "apps/api/src/jobs/job-queue.ts": {
-    "mtime": 1798438330.242667,
-    "seen": 1798614717.671106,
-    "ast_hash": "c5b6f529825526098795e11f292438c4",
+    "mtime": 1798654205.8152742,
+    "seen": 1798655931.999607,
+    "ast_hash": "fab6e1749f5e370b3677448a4792399c",
     "semantic_hash": ""
   },
   "apps/api/src/jobs/job.types.ts": {
-    "mtime": 1798650195.0530882,
-    "seen": 1798650770.697535,
-    "ast_hash": "b435683b698f0263f7b2ec7302d70431",
+    "mtime": 1798654205.8151286,
+    "seen": 1798655931.999608,
+    "ast_hash": "2b4c3b6ad80b9079247b95e635652a28",
     "semantic_hash": ""
   },
   "apps/api/src/jobs/jobs.module.ts": {
@@ -1986,15 +1986,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.module.ts": {
-    "mtime": 1798439459.3204932,
-    "seen": 1798614717.671158,
-    "ast_hash": "ff3a0cd5929634dee53b2950b95ff3ac",
+    "mtime": 1798654205.8157759,
+    "seen": 1798655932.000763,
+    "ast_hash": "83a3ebd74c14d9a74663945b6c0b3d6a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.repository.ts": {
-    "mtime": 1798444778.4946992,
-    "seen": 1798614717.671159,
-    "ast_hash": "71f0cc40d4a15ba3d6af4437d94097ff",
+    "mtime": 1798653734.60639,
+    "seen": 1798655932.000764,
+    "ast_hash": "98fd26eb9a153a92172a8fff0dc814d2",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.ts": {
@@ -2088,8 +2088,8 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/capabilities.json": {
-    "mtime": 1798643349.757798,
-    "seen": 1798650770.796491,
+    "mtime": 1798655336.6307483,
+    "seen": 1798655932.111666,
     "ast_hash": "4f2e41e147d6a5fe77b0f94e21043415",
     "semantic_hash": ""
   },
@@ -2358,21 +2358,21 @@
     "semantic_hash": ""
   },
   "infra/compose/local/compose.yml": {
-    "mtime": 1798526651.2640731,
-    "seen": 1798614717.6756291,
-    "ast_hash": "711a6a776be237fd269550fbbc04e553",
+    "mtime": 1798653989.3357992,
+    "seen": 1798655932.09955,
+    "ast_hash": "dcba1b408cce771867de904beb1a9280",
     "semantic_hash": ""
   },
   "infra/compose/production/compose.yml": {
-    "mtime": 1798527225.8699605,
-    "seen": 1798614717.67563,
-    "ast_hash": "1bee9fd189c652cef5038f6c1a81908e",
+    "mtime": 1798653989.3351324,
+    "seen": 1798655932.099551,
+    "ast_hash": "dfe968f78c0027a6c4aa508eb71a2d0f",
     "semantic_hash": ""
   },
   "infra/compose/staging/compose.yml": {
-    "mtime": 1798527225.8701553,
-    "seen": 1798614717.675631,
-    "ast_hash": "940c74b7fd9bf2de97a14175c188c222",
+    "mtime": 1798653989.3354821,
+    "seen": 1798655932.099552,
+    "ast_hash": "ca0bb8fcedd6a893af84b83f85dccdd9",
     "semantic_hash": ""
   },
   "docs/planning/sprint-6-7-vps-as-code-brief.md": {
@@ -2382,9 +2382,9 @@
     "semantic_hash": ""
   },
   "infra/scripts/smoke.sh": {
-    "mtime": 1795669654.1581655,
-    "seen": 1798614717.675641,
-    "ast_hash": "3437ce17d187906767236c5ebc5f0134",
+    "mtime": 1798653989.3359835,
+    "seen": 1798655932.0997481,
+    "ast_hash": "6591613cb1bab83761d2a5f9def1b544",
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
@@ -2628,9 +2628,9 @@
     "semantic_hash": ""
   },
   "infra/runbooks/monitoring.md": {
-    "mtime": 1798650203.8627388,
-    "seen": 1798650770.80689,
-    "ast_hash": "0a18f609a9a97ffb5c6224a660b6c925",
+    "mtime": 1798654554.200555,
+    "seen": 1798655932.122556,
+    "ast_hash": "d99ac80ac4eb99d5cfc6de8a364e5d05",
     "semantic_hash": ""
   },
   "infra/runbooks/postgres-upgrade.md": {
@@ -3198,9 +3198,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/storage/local.adapter.ts": {
-    "mtime": 1798438330.3621814,
-    "seen": 1798614717.672534,
-    "ast_hash": "b1ce4a21b8f202157bb398bb5088495c",
+    "mtime": 1798653947.2848787,
+    "seen": 1798655932.0318668,
+    "ast_hash": "93ec26d74cb4898c28f25b6785224660",
     "semantic_hash": ""
   },
   "apps/api/src/storage/storage.module.ts": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/storage/storage.types.ts": {
-    "mtime": 1798438330.3624494,
-    "seen": 1798614717.672537,
-    "ast_hash": "94a453f82e9760ab9c70417acac1f895",
+    "mtime": 1798653947.2846413,
+    "seen": 1798655932.0318878,
+    "ast_hash": "cc94906181dbb50b9d759ae4afa19235",
     "semantic_hash": ""
   },
   "apps/mobile/jest.config.mjs": {
@@ -6156,9 +6156,9 @@
     "semantic_hash": ""
   },
   "deploy/app-ampmverse/production-setup.md": {
-    "mtime": 1798650195.052104,
-    "seen": 1798650770.805841,
-    "ast_hash": "b36a47dbf3db050900b1c60f98ed2598",
+    "mtime": 1798654538.4880273,
+    "seen": 1798655932.121451,
+    "ast_hash": "497c75100249d76019c94e04b44368ce",
     "semantic_hash": ""
   },
   "docs/engineering/sms-otp-provider-audit.md": {
@@ -7074,9 +7074,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/notification-fakes.ts": {
-    "mtime": 1798444848.0340948,
-    "seen": 1798614717.672576,
-    "ast_hash": "3aad7a040fb89f59d2deae7184fec6f7",
+    "mtime": 1798654205.815483,
+    "seen": 1798655932.032594,
+    "ast_hash": "b46f6f5ff359d6bc562171ee03b4666f",
     "semantic_hash": ""
   },
   "apps/mobile/app.config.ts": {
@@ -7248,9 +7248,9 @@
     "semantic_hash": ""
   },
   "deploy/redeploy-prod.sh": {
-    "mtime": 1798518200.6406996,
-    "seen": 1798614717.675573,
-    "ast_hash": "a397c6f7684fc6afa075cd9688c10e36",
+    "mtime": 1798653989.3363914,
+    "seen": 1798655932.0985868,
+    "ast_hash": "a043d3261b89605f46439ed439b0e932",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-account-setup.ts": {
@@ -29136,9 +29136,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification-sender.service.ts": {
-    "mtime": 1798438330.2466676,
-    "seen": 1798614717.671154,
-    "ast_hash": "b1dc2b36c9e7fcfef6f2b1c039dbf19e",
+    "mtime": 1798653833.130416,
+    "seen": 1798655932.0006971,
+    "ast_hash": "b357be5e000f4c9248dd99eaca5160ad",
     "semantic_hash": ""
   },
   "apps/api/src/modules/guests/guest-messages.module.ts": {
@@ -32268,9 +32268,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/storage/sealed.adapter.ts": {
-    "mtime": 1798438330.3622854,
-    "seen": 1798614717.672535,
-    "ast_hash": "3a54d3dd4061867f6eb363b6b42a99d8",
+    "mtime": 1798653947.2847066,
+    "seen": 1798655932.031868,
+    "ast_hash": "2dbfba78e9c7b002ff6dc64e839ae470",
     "semantic_hash": ""
   },
   "apps/api/test/identity-suite.ts": {
@@ -36366,9 +36366,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/smtp-transport.ts": {
-    "mtime": 1798438330.2491512,
-    "seen": 1798614717.671175,
-    "ast_hash": "714bb7bf867f2a06a1c0856012f3f56d",
+    "mtime": 1798653833.1302557,
+    "seen": 1798655932.001118,
+    "ast_hash": "10ef983aa7cfbd13eefcd4b58da63bd1",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/whatsapp-cloud.transport.ts": {
@@ -36390,15 +36390,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/developer/developer.controller.ts": {
-    "mtime": 1798438330.2868834,
-    "seen": 1798614717.6716192,
-    "ast_hash": "13082bc3a2af0480a1f6adb2154b75b4",
+    "mtime": 1798654205.816201,
+    "seen": 1798655932.011395,
+    "ast_hash": "83e155d36cddd1283e398f82d454f971",
     "semantic_hash": ""
   },
   "apps/api/src/modules/developer/developer.module.ts": {
-    "mtime": 1798612431.3689542,
-    "seen": 1798614717.6716201,
-    "ast_hash": "df67c79cd852964fc744126832111b53",
+    "mtime": 1798654205.8159788,
+    "seen": 1798655932.0113962,
+    "ast_hash": "c27962a7ab537e34e695599da1ce5036",
     "semantic_hash": ""
   },
   "apps/api/src/modules/developer/expo.ts": {
@@ -36498,15 +36498,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/developer/developer-screen.tsx": {
-    "mtime": 1798438330.4730203,
-    "seen": 1798614717.6735208,
-    "ast_hash": "550fc4f12f48538ea17ec55014a4b21d",
+    "mtime": 1798654293.063653,
+    "seen": 1798655932.052366,
+    "ast_hash": "80567d36a907b923a0c5a301f74f628e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/developer/developer.test-utils.tsx": {
-    "mtime": 1798518200.6338775,
-    "seen": 1798614717.6735208,
-    "ast_hash": "6f574d491d9f9999461c7b4043348a60",
+    "mtime": 1798654293.0629847,
+    "seen": 1798655932.0523672,
+    "ast_hash": "d9ce83d06895834abd88b0f46daee40d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/developer/job-running.tsx": {
@@ -36684,9 +36684,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-developer.ts": {
-    "mtime": 1798614092.4172685,
-    "seen": 1798614717.67574,
-    "ast_hash": "e0801160f3b9c830cbb00c5c307699e3",
+    "mtime": 1798654205.8194566,
+    "seen": 1798655932.101599,
+    "ast_hash": "019a81d81437cf6016d532d42d537c7b",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/provider-keys.ts": {
@@ -36906,9 +36906,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/developer/use-developer-place.ts": {
-    "mtime": 1798438330.4761152,
-    "seen": 1798614717.673557,
-    "ast_hash": "18053826a266ac693d384c3fc261d711",
+    "mtime": 1798654293.063381,
+    "seen": 1798655932.053118,
+    "ast_hash": "e5e90b187532106fc6d091dba05823cd",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/developer/use-panel-in-view.ts": {
@@ -37518,9 +37518,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/jobs/schedule-keeper.ts": {
-    "mtime": 1798650254.128018,
-    "seen": 1798650770.697553,
-    "ast_hash": "687c04194deff04720d87e9b090bcaca",
+    "mtime": 1798653669.2175694,
+    "seen": 1798655931.999629,
+    "ast_hash": "8d8ca7366e5d6edc400c7010ffc9bad7",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/backup-check/backup-check.module.ts": {
@@ -37545,6 +37545,78 @@
     "mtime": 1798649841.3855224,
     "seen": 1798650770.697711,
     "ast_hash": "f001ddbed82c6216f60509dba0712269",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/within.ts": {
+    "mtime": 1798653947.2692108,
+    "seen": 1798655931.99883,
+    "ast_hash": "736ff91d47c9cff9388a0995b1ccbe3c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/jobs/run-options.ts": {
+    "mtime": 1798653669.2172604,
+    "seen": 1798655931.999628,
+    "ast_hash": "226994bbdfd4cd94462b104909c84f9c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/jobs/worker-beat.ts": {
+    "mtime": 1798654058.8568785,
+    "seen": 1798655931.99963,
+    "ast_hash": "a5283b65c6695a395189f497a2e38e36",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/failed-messages.service.ts": {
+    "mtime": 1798654205.79991,
+    "seen": 1798655932.000437,
+    "ast_hash": "e437379193dd8c2bf5510186aec4e28b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-age.ts": {
+    "mtime": 1798653735.4323866,
+    "seen": 1798655932.000523,
+    "ast_hash": "9f7af4c9c57fc8f907faf4064a5a35d9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-sweep.service.ts": {
+    "mtime": 1798653734.5908012,
+    "seen": 1798655932.000698,
+    "ast_hash": "f75fa49e88562d1310bc2a0228d4c1fb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/developer/failures.repository.ts": {
+    "mtime": 1798654933.5375724,
+    "seen": 1798655932.011422,
+    "ast_hash": "0da680f20961ed7e13b5ef4b43c1bf7c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/developer/failures.service.ts": {
+    "mtime": 1798654205.7983716,
+    "seen": 1798655932.0114229,
+    "ast_hash": "19ff0b835490ae5c8e6c5ed1f43ceb46",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/developer/failures.view.ts": {
+    "mtime": 1798654224.0716662,
+    "seen": 1798655932.011424,
+    "ast_hash": "1cbec55cabd80c674347a83e57e9f9f7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/developer/failures-tab.tsx": {
+    "mtime": 1798654933.5377696,
+    "seen": 1798655932.052368,
+    "ast_hash": "4418dc186eb591854cbf2516933998de",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/developer/failures.words.ts": {
+    "mtime": 1798654933.5376878,
+    "seen": 1798655932.0523689,
+    "ast_hash": "11ec020e59c55bcf2dafd2199d335d2e",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/failures.ts": {
+    "mtime": 1798654205.7935925,
+    "seen": 1798655932.107755,
+    "ast_hash": "6cd46adc104de778f9429b4432090aa9",
     "semantic_hash": ""
   }
 }

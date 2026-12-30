@@ -2,6 +2,7 @@ import type { LogFields, Logger } from "@ampm/core";
 import type { Queue } from "bullmq";
 
 import type { JobPolicy } from "./job.types.js";
+import { runOptions } from "./run-options.js";
 
 const MINUTE_MS = 60_000;
 
@@ -141,12 +142,7 @@ async function write(
     {
       name,
       data: payload,
-      opts: {
-        attempts: policy.attempts,
-        backoff: { type: "exponential", delay: policy.backoffMs },
-        removeOnComplete: true,
-        removeOnFail: false,
-      },
+      opts: runOptions(policy),
     },
   );
 }

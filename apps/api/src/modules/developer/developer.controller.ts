@@ -3,6 +3,7 @@ import {
   removeProviderKeys,
   saveProviderKeys,
   startUpdateJob,
+  type Failures,
   type PhoneApps,
   type ProviderKeys,
   type RemoveProviderKeys,
@@ -21,6 +22,7 @@ import {
   SelfAudited,
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { FailuresService } from "./failures.service.js";
 import { PhoneAppsService } from "./phone-apps.service.js";
 import { ProviderKeysService } from "./provider-keys.service.js";
 import { UpdatesService } from "./updates.service.js";
@@ -35,6 +37,7 @@ export class DeveloperController {
     private readonly updates: UpdatesService,
     private readonly phones: PhoneAppsService,
     private readonly keys: ProviderKeysService,
+    private readonly failures: FailuresService,
   ) {}
 
   @Get("updates")
@@ -73,6 +76,14 @@ export class DeveloperController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<UpdatesBoard> {
     return this.updates.start(body, principal);
+  }
+
+  @Get("failures")
+  @RequirePermission(READ)
+  @RateLimit(DEVELOPER)
+  @Header("Cache-Control", "no-store")
+  failed(@CurrentPrincipal() principal: Principal): Promise<Failures> {
+    return this.failures.read(principal);
   }
 
   @Get("keys")

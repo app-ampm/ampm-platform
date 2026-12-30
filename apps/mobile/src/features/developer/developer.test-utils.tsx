@@ -1,4 +1,5 @@
 import type {
+  Failures,
   GitHubReport,
   GitHubTest,
   PhoneApp,
@@ -159,10 +160,17 @@ export const keys = (over: Partial<ProviderKeys> = {}): ProviderKeys => ({
   ...over,
 });
 
+/** Nothing failed, unless told otherwise. */
+export const failures = (over: Partial<Failures> = {}): Failures => ({
+  ...{ isQueueHeard: true, jobs: [], messages: [], messageCount: 0 },
+  ...over,
+});
+
 export interface Answers {
   readonly board?: UpdatesBoard | Response;
   readonly phones?: PhoneApps;
   readonly keys?: ProviderKeys;
+  readonly failures?: Failures | Response;
   /** What a change answers with; the board or the keys as they were otherwise. */
   readonly change?: Response;
 }
@@ -175,10 +183,12 @@ export async function showDeveloper(answers: Answers = {}) {
   setToday(TODAY);
   const sent: { readonly path: string; readonly body: unknown }[] = [];
   const shown = answers.board ?? board();
+  const failed = answers.failures ?? failures();
   const reads: Record<string, () => Response> = {
     "/admin/developer/updates": () => (shown instanceof Response ? shown.clone() : ok(shown)),
     "/admin/developer/updates/apps": () => ok(answers.phones ?? phones),
     "/admin/developer/keys": () => ok(answers.keys ?? keys()),
+    "/admin/developer/failures": () => (failed instanceof Response ? failed.clone() : ok(failed)),
   };
   const fetch: FetchFn = (input, init) => {
     const path = new URL(String(input)).pathname;

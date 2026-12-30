@@ -26,10 +26,12 @@ import { OneTimeCodeMessages } from "./one-time-code-messages.js";
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
 import { NotificationSender } from "./notification-sender.service.js";
+import { NotificationSweep } from "./notification-sweep.service.js";
 import { NotificationService } from "./notification.service.js";
 import { OwnNotificationsController } from "./own-notifications.controller.js";
 import { OwnNotificationsRepository } from "./own-notifications.repository.js";
 import { OwnNotificationsService } from "./own-notifications.service.js";
+import { FailedMessages } from "./failed-messages.service.js";
 import { GatewaySmsAdapter } from "./gateway-sms.adapter.js";
 import { PUSH_TRANSPORT, pushTransportFor } from "./expo-push.transport.js";
 import { PushDeviceController } from "./push-device.controller.js";
@@ -140,7 +142,7 @@ export function buildAdapters(
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
  * (NoticeSender, D-265), and the one way a one-time code goes out (OneTimeCodeMessages, D-442); a module that keeps its own record of whom it wrote to follows its messages
- * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394), and of an enquiry by SentMessages (D-395). Every principal reads their own in-app inbox at
+ * (NotificationFollowers, D-372), and what it holds of a guest is found and erased by SentMessagesRecord (D-394), and of an enquiry by SentMessages (D-395). What did not arrive is told by FailedMessages (D-452). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
  * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213), and Meta what became
  * of a WhatsApp message at `/notifications/webhooks/whatsapp`, which goes by email when it could not be delivered
@@ -157,6 +159,7 @@ export function buildAdapters(
     PushDeviceController,
   ],
   providers: [
+    FailedMessages,
     SentMessages,
     SentMessagesRecord,
     { provide: NotificationRepository, useClass: PrismaNotificationRepository },
@@ -179,6 +182,7 @@ export function buildAdapters(
     NotificationFollowers,
     KeptWords,
     NotificationSender,
+    NotificationSweep,
     NotificationService,
     OneTimeCodeMessages,
     NoticeSender,
@@ -194,6 +198,7 @@ export function buildAdapters(
     WhatsappDeliveryService,
   ],
   exports: [
+    FailedMessages,
     NotificationService,
     OneTimeCodeMessages,
     NotificationFollowers,

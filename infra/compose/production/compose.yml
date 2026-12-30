@@ -284,6 +284,18 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+    # Healthy while it has said within the last minute and a half that it takes jobs, which it does only while Redis
+    # answers too (D-454, worker-beat.ts). A version from before that says nothing, so going back to one passes.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const fs=require('fs');if(!fs.existsSync('dist/jobs/worker-beat.js'))process.exit(0);process.exit(Date.now()-fs.statSync('/tmp/ampm-worker.beat').mtimeMs<90000?0:1)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     deploy:
       resources:
         limits: { cpus: "1", memory: 1g }
