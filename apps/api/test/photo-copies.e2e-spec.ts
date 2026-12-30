@@ -6,10 +6,11 @@ import { join } from "node:path";
 import type { MediaGalleryItem } from "@ampm/core";
 import sharp from "sharp";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { CopyRenewal } from "../src/modules/media/copy-renewal.service.js";
+import { requestContext } from "../src/common/request-context.js";
 import { MediaService } from "../src/modules/media/media.service.js";
 import { everyCopyOf } from "../src/modules/media/photo-copies.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../src/storage/storage.types.js";
@@ -58,7 +59,10 @@ describe("A photo's copies (e2e)", () => {
       () => false,
     );
   const gallery = (): Promise<MediaGalleryItem[]> =>
-    app.get(MediaService).clientGallery("hotel", hotelId, "client");
+    requestContext.run(
+      { requestId: "copies", ip: null, principal: null, access: null, takesNewFields: true },
+      () => app.get(MediaService).clientGallery("hotel", hotelId, "client"),
+    );
   const served = async (url: string) => {
     const file = await request(app.getHttpServer()).get(url).buffer(true);
     const { format, width } = await sharp(file.body).metadata();
@@ -91,7 +95,7 @@ describe("A photo's copies (e2e)", () => {
 
     for (const item of await gallery()) {
       expect(await served(item.webUrl)).toEqual([200, "image/webp", "webp", 1600]);
-      expect(await served(item.mediumUrl)).toEqual([200, "image/webp", "webp", 800]);
+      expect(await served(item.mediumUrl ?? "")).toEqual([200, "image/webp", "webp", 800]);
       expect(await served(item.thumbnailUrl)).toEqual([200, "image/webp", "webp", 400]);
     }
     const files = await Promise.all([storageKey, ...everyCopyOf(storageKey)].map(isThere));
@@ -100,6 +104,20 @@ describe("A photo's copies (e2e)", () => {
       where: { id: second.id },
     });
     expect([webKey, uploadStartedAt]).toEqual([`${storageKey}.web.webp`, null]);
+  });
+
+  it("leaves no copy behind of a photo that is deleted while they are made", async () => {
+    const { id, row } = await photoOfBefore();
+    const read = store.getObject.bind(store);
+    const reading = vi.spyOn(store, "getObject").mockImplementation(async (key) => {
+      const bytes = await read(key);
+      if (key === row.storageKey) await prisma.mediaAsset.delete({ where: { id } });
+      return bytes;
+    });
+    await app.get(CopyRenewal).run();
+    reading.mockRestore();
+    const copies = await Promise.all(everyCopyOf(row.storageKey).map(isThere));
+    expect(copies).not.toContain(true);
   });
 
   it("leaves a photo alone while its file is replaced, and one whose file is lost as it was", async () => {

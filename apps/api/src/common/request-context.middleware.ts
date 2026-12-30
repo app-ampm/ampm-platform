@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { DEVICE_ID_HEADER, deviceId } from "@ampm/core";
+import { CONTRACT_HEADER, DEVICE_ID_HEADER, deviceId } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
 import { browserKeyOf, browserMark } from "../identity/browser-key.js";
@@ -32,6 +32,7 @@ export function requestContextMiddleware(req: Request, res: Response, next: Next
     {
       ...context,
       ...(device.success ? { deviceId: device.data } : {}),
+      ...(req.header(CONTRACT_HEADER) ? { takesNewFields: true } : {}),
       ...(userAgent ? { userAgent } : {}),
       ...(browserKey ? { browserMark: browserMark(browserKey) } : {}),
     },

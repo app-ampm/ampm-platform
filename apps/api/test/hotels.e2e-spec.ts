@@ -322,7 +322,6 @@ describe("Hotel discovery (e2e)", () => {
         "caption",
         "id",
         "kind",
-        "mediumUrl",
         "purpose",
         "subjectId",
         "thumbnailUrl",

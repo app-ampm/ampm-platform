@@ -4,6 +4,7 @@ import type { VendorClientView } from "@ampm/core";
 import { Card, PhotoPlaceholder, Stack, Text } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
+import { middleCopy } from "@/components/middle-copy";
 
 import { vendorScene } from "./vendors.format";
 
@@ -34,7 +35,7 @@ export function VendorClientCard({ vendor }: { readonly vendor: VendorClientView
     <Card tone="paper" padding="none" className="overflow-hidden" testID="vendor-client-card">
       {cover ? (
         <MediaImage
-          uri={cover.mediumUrl}
+          uri={middleCopy(cover)}
           alt={cover.caption ?? `Work by ${name}`}
           radius="none"
           className={PICTURE}

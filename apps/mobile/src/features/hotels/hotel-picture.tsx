@@ -2,6 +2,7 @@ import type { HotelDetailView } from "@ampm/core";
 import { useBreakpoint } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
+import { middleCopy } from "@/components/middle-copy";
 
 import { HotelPhoto } from "./hotel-photo";
 import { galleryImages } from "./hotels.format";
@@ -22,7 +23,7 @@ export function HotelPicture({ hotel, className }: HotelPictureProps) {
   if (!photo) return <HotelPhoto hotel={hotel} className={className} />;
   return (
     <MediaImage
-      uri={isWide ? photo.webUrl : photo.mediumUrl}
+      uri={isWide ? photo.webUrl : middleCopy(photo)}
       alt={photo.caption ?? `Photo of ${hotel.name}`}
       radius="none"
       className={className}

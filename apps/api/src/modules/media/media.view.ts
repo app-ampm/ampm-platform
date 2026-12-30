@@ -1,5 +1,6 @@
 import { errors, type MediaAssetView, type MediaGalleryItem } from "@ampm/core";
 
+import { requestContext } from "../../common/request-context.js";
 import type { GalleryReadyRow } from "./media-rules.js";
 import type { MediaAssetRow } from "./media.repository.js";
 import { mediumKeyOf } from "./photo-copies.js";
@@ -37,7 +38,10 @@ export function toMediaAssetView(row: MediaAssetRow): MediaAssetView {
   };
 }
 
-/** A photo of a gallery as whoever may see it gets it: a signed link to each of its copies, and no key. */
+/**
+ * A photo of a gallery as whoever may see it gets it: a signed link to each of its copies, and no key. The middle copy
+ * is named only to an app that takes new fields.
+ */
 export function toGalleryItem(
   { id, kind, caption, purpose, subjectId, thumbnailKey, webKey }: GalleryReadyRow,
   sign: (key: string) => string,
@@ -45,7 +49,7 @@ export function toGalleryItem(
   return {
     ...{ id, kind, caption, purpose, subjectId },
     thumbnailUrl: sign(thumbnailKey),
-    mediumUrl: sign(mediumKeyOf(webKey)),
+    ...(requestContext.get()?.takesNewFields ? { mediumUrl: sign(mediumKeyOf(webKey)) } : {}),
     webUrl: sign(webKey),
   };
 }

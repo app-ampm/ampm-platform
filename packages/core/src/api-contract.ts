@@ -1,6 +1,8 @@
 /**
- * An app on a phone is updated days or weeks after the API. New fields in an answer are no trouble: the app leaves out
- * what it doesn't know. A change it can't live with raises `CONTRACT`, and `OLDEST_CONTRACT` when the API stops serving
+ * An app on a phone is updated days or weeks after the API. New fields in an answer are no trouble to an app that sends
+ * this header: it leaves out what it doesn't know. The apps from before it fail on them, so they are not sent any
+ * (`takesNewFields` of the API's request context), and a new field is optional, since the API may be put back to the
+ * version from before it. A change the newer apps can't live with raises `CONTRACT`, and `OLDEST_CONTRACT` when the API stops serving
  * the apps from before it; those then say "Update AMPM" instead of failing page by page (D-462).
  */
 

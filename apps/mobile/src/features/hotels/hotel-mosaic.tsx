@@ -4,6 +4,7 @@ import type { HotelDetailView, MediaGalleryItem } from "@ampm/core";
 import { Artwork, Button, Row, type SceneName } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
+import { middleCopy } from "@/components/middle-copy";
 
 import { picturesLabel, type HotelSection } from "./hotel-page.format";
 import { HotelPicture } from "./hotel-picture";
@@ -27,7 +28,7 @@ function SidePicture({
     <View className="flex-1 overflow-hidden rounded-2xl">
       {image ? (
         <MediaImage
-          uri={image.mediumUrl}
+          uri={middleCopy(image)}
           alt={image.caption ?? "Hotel photo"}
           radius="none"
           className="h-full w-full"
