@@ -139,7 +139,8 @@ describe("Artists (e2e)", () => {
         const text = JSON.stringify(res.body);
         expect(res.status).toBe(200);
         expect(text).toContain("Paid");
-        expect(text).not.toMatch(/735119|73511900|[fF]ee/);
+        // A field's name, not three letters in the middle of an id.
+        expect(text).not.toMatch(/735119|73511900|"\w*[fF]ee\w*":/);
       }
     });
   });

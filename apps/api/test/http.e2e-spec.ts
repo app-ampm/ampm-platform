@@ -149,8 +149,10 @@ describe("the HTTP edge (e2e)", () => {
     const run = vi.spyOn(requestContext, "run");
     try {
       const response = await request(app.getHttpServer()).get("/health").expect(200);
-      expect(run).toHaveBeenCalledTimes(1);
-      expect(run.mock.calls[0]?.[0].requestId).toBe(response.headers["x-request-id"]);
+      // The log's line about the request is written in the same one, once the answer is out (D-471).
+      const [context, ...others] = new Set(run.mock.calls.map(([given]) => given));
+      expect(others).toEqual([]);
+      expect(context?.requestId).toBe(response.headers["x-request-id"]);
     } finally {
       run.mockRestore();
     }

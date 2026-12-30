@@ -64,6 +64,7 @@ describe("Signing in from a browser (e2e)", () => {
       select: { id: true },
     });
     const ids = users.map((user) => user.id);
+    await prisma.authToken.deleteMany({ where: { userId: { in: ids } } });
     await prisma.session.deleteMany({ where: { userId: { in: ids } } });
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
     await app.close();
