@@ -22,7 +22,8 @@ export interface ConversationAbout {
  * The destination itself is not stored: the client's first message names it.
  *
  * And which wedding (slice 1h, D-315): the enquiry's own when it has one, else the one the writer names,
- * else the family's only one. A client asks about a wedding of theirs, staff about one of the account's.
+ * else the family's only one. A client asks about a wedding of theirs, staff about one of the account's. One the
+ * family no longer reads is left out (D-448), as they would not find the conversation again.
  */
 @Injectable()
 export class ChatSubjects {
@@ -37,12 +38,20 @@ export class ChatSubjects {
     request: ConversationCreate,
   ): Promise<ConversationAbout> {
     const { projectId: enquirys, ...subject } = await this.subject(accountId, request);
-    if (enquirys) return { ...subject, projectId: enquirys };
+    if (enquirys) {
+      const isRead = await this.isRead(principal, enquirys);
+      return { ...subject, projectId: isRead ? enquirys : null };
+    }
     const named = request.projectId;
     const projectId = await (principal.type === "client"
       ? this.weddings.forFamily(principal, named)
       : this.weddings.forAccount(accountId, named));
     return { ...subject, projectId };
+  }
+
+  private async isRead(principal: Principal, projectId: string): Promise<boolean> {
+    if (principal.type !== "client") return !(await this.weddings.isReadToTheEnd(projectId));
+    return (await this.weddings.readBy(principal.userId)).includes(projectId);
   }
 
   private async subject(

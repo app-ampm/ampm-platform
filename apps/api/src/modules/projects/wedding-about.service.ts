@@ -59,6 +59,17 @@ export class WeddingAbout {
     return first && others.length === 0 ? first.id : null;
   }
 
+  /** The weddings this person of a family is on and still reads, as they stand now (§3). */
+  readBy(userId: string): Promise<string[]> {
+    return this.weddings.readBy(userId, new Date());
+  }
+
+  /** Whether the time a family reads this wedding is over, so that what is written about it reaches none of them. */
+  async isReadToTheEnd(id: string): Promise<boolean> {
+    const state = await this.weddings.stateOf(id);
+    return state === null || weddingAccess(state, new Date()) === "archived";
+  }
+
   /** The weddings of that account its family still reads, by name, for staff to say which one is meant. */
   async choicesOf(accountId: string): Promise<{ readonly id: string; readonly name: string }[]> {
     if (!(await this.isOn())) return [];

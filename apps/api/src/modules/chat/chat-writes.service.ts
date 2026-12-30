@@ -14,6 +14,7 @@ import type { ConversationStatus } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { WeddingAbout } from "../projects/wedding-about.service.js";
 import { ChatAccess } from "./chat-access.js";
 import { ChatAwayNotices } from "./chat-away.js";
 import { ChatEvents } from "./chat-events.js";
@@ -22,6 +23,10 @@ import { ChatSubjects } from "./chat-subject.js";
 import { ChatRepository, type ConversationRow } from "./chat.repository.js";
 import { ChatService } from "./chat.service.js";
 import { toMessageView, type ChatSide } from "./chat.view.js";
+
+/** Staff write into no conversation that nobody of the family opens any more. */
+const OVER =
+  "The family can’t read about this wedding any more. Start a new conversation with them";
 
 /** A message moves the conversation to the other side's turn. */
 const STATUS_AFTER: Record<ChatSide, ConversationStatus> = {
@@ -42,6 +47,7 @@ export class ChatWriteService {
     private readonly access: ChatAccess,
     private readonly chat: ChatRepository,
     private readonly subjects: ChatSubjects,
+    private readonly weddings: WeddingAbout,
     private readonly reads: ChatService,
     private readonly audit: AuditService,
     private readonly principals: PrincipalService,
@@ -74,6 +80,8 @@ export class ChatWriteService {
   async send(principal: Principal, id: string, request: ChatMessageSend): Promise<ChatMessageView> {
     const { side, userId } = this.access.actor(principal);
     const conversation = await this.access.conversation(principal, id, "create");
+    const { projectId } = conversation;
+    if (projectId && (await this.weddings.isReadToTheEnd(projectId))) throw errors.conflict(OVER);
     const row = await this.prisma.$transaction((tx) =>
       this.chat.addMessage(
         id,
