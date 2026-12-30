@@ -47,6 +47,7 @@ import {
 } from "./hooks/wedding-keys";
 import type { WaitingChanges } from "./kept-answers";
 import { isOneTask, weddingAt } from "./kept-paths";
+import { readLeniently } from "./read-answer";
 
 /*
  * Where a change made on a phone shows before AMPM has it (D-413): on what is read at an address, on the pages already
@@ -89,7 +90,7 @@ const onTasks: Put<TaskList> = (data, change) =>
 const placed =
   <Data>(schema: ZodType<Data>, put: Put<Data>) =>
   (data: unknown, changes: readonly PhoneChange[], by: DayPerson): unknown => {
-    const read = schema.safeParse(data);
+    const read = readLeniently(schema, data);
     if (!read.success) return data;
     return changes.reduce((now, change) => put(now, change, by), read.data);
   };

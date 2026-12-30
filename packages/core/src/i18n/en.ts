@@ -6,6 +6,7 @@ export const en = {
     forbidden: "You cannot do that.",
     not_found: "We could not find that.",
     conflict: "That change is not possible right now.",
+    app_outdated: "This needs the newest AMPM. Update the app, or reload the page.",
     rate_limited: "Too many attempts. Please wait a moment.",
     internal: "Something went wrong on our side.",
     unavailable: "The service is not available right now.",

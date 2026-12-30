@@ -162,10 +162,12 @@ describe("what is read", () => {
 
   it("asks for the list with only the filters given", async () => {
     const query = { projectId: WEDDING, side: "bride", sort: "household" } as const;
-    expect(guestsPath({})).toBe(`${LIST}?limit=50`);
+    expect(guestsPath({})).toBe(`${LIST}?limit=100`);
     const { queryKey, queryFn } = useQueryOf(() => useGuests(query));
     await queryFn({});
-    expect(seen.asked).toEqual([`${LIST}?projectId=${WEDDING}&side=bride&sort=household&limit=50`]);
+    expect(seen.asked).toEqual([
+      `${LIST}?projectId=${WEDDING}&side=bride&sort=household&limit=100`,
+    ]);
     expect(queryKey).toEqual([...LIST_KEY, "list", query]);
   });
 

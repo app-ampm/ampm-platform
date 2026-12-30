@@ -2,8 +2,14 @@ import type { IncomingMessage } from "node:http";
 
 import type { NestApplicationOptions } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DEVICE_ID_HEADER, WHATSAPP_WEBHOOK_PATH } from "@ampm/core";
-import type { NextFunction, Request, Response } from "express";
+import {
+  CONTRACT_HEADER,
+  DEVICE_ID_HEADER,
+  errors,
+  isContractServed,
+  WHATSAPP_WEBHOOK_PATH,
+} from "@ampm/core";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 
 import { answerParserRefusal } from "./common/app-error.filter.js";
 import { edgeProxy } from "./common/edge-proxy.js";
@@ -72,9 +78,24 @@ export function corsOptions(env: Pick<Env, "CORS_ORIGINS" | "NODE_ENV">): ApiCor
   return {
     origin: origins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["authorization", "content-type", "x-request-id", DEVICE_ID_HEADER],
+    allowedHeaders: [
+      "authorization",
+      "content-type",
+      "x-request-id",
+      DEVICE_ID_HEADER,
+      CONTRACT_HEADER,
+    ],
     exposedHeaders: [...EXPOSED_HEADERS],
     maxAge: 600,
+  };
+}
+
+/** Tells an app from before the oldest contract the API serves that it has to be updated (D-462). */
+export function refuseOldApps(oldest?: number): RequestHandler {
+  return (req, res, next) => {
+    if (isContractServed(req.header(CONTRACT_HEADER), oldest)) return next();
+    const refusal = errors.appOutdated();
+    res.status(refusal.status).json(refusal.toEnvelope());
   };
 }
 
@@ -107,6 +128,7 @@ export function configureHttp(app: NestExpressApplication): void {
     res.setHeader("Cache-Control", "no-store");
     next();
   });
+  app.use(refuseOldApps());
   app.useBodyParser("json", { limit: JSON_BODY_LIMIT, type: isParsedAsJson });
   app.use(answerParserRefusal);
   // Says nothing a caller needs and names the framework to anyone probing for it.

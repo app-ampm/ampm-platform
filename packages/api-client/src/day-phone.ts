@@ -42,7 +42,8 @@ export const phoneOf =
       if (isAnswered) onReached();
     };
     const direct = createApiClient({ ...asked, onAnswered, isAttended });
-    const reads = withKeptAnswers(direct, day, { onOld, onSignedOut: day.signedOut });
+    const { onOutdated } = asked;
+    const reads = withKeptAnswers(direct, day, { onOld, onSignedOut: day.signedOut, onOutdated });
     const lane = createDayLane({ client: reads, day, queries });
     const start = (): (() => void) => {
       const stop = lane.start();

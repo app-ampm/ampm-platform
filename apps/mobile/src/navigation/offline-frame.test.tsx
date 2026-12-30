@@ -4,6 +4,7 @@ import { TextInput } from "react-native";
 import { createQueryClient, ME_QUERY_KEY, useMe } from "@ampm/api-client";
 import { QueryErrorState, Text } from "@ampm/ui";
 
+import { appUpdate } from "@/lib/app-update/app-update";
 import { setAccessToken } from "@/lib/session";
 
 import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
@@ -125,4 +126,16 @@ describe("OfflineFrame", () => {
     });
     expect(screen.queryByTestId("offline-strip")).toBeNull();
   }, 10_000);
+
+  it("says that there is a newer AMPM once an answer can't be read, and gets it (D-462)", async () => {
+    const start = jest.spyOn(appUpdate, "start").mockImplementation(() => undefined);
+    await open(answering);
+    expect(await screen.findByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+    expect(screen.queryByText("There’s a newer AMPM.")).toBeNull();
+
+    await act(() => appUpdate.isNeeded(null));
+    expect(screen.getByText("There’s a newer AMPM.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Update AMPM" }));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });

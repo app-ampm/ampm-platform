@@ -13,6 +13,8 @@ export const ERROR_CODES = {
   payload_too_large: 413,
   /** The request body's media type or charset is not one the API reads. */
   unsupported_media_type: 415,
+  /** The app is older than the API can serve, or than the answer it got (D-462): it has to be updated. */
+  app_outdated: 426,
   rate_limited: 429,
   internal: 500,
   unavailable: 503,
@@ -117,6 +119,9 @@ export const errors = {
     new AppError("payload_too_large", message),
   unsupportedMediaType: (message = "Unsupported media type") =>
     new AppError("unsupported_media_type", message),
+  appOutdated: (
+    message = "This needs the newest AMPM. Update the app, or reload the page, then try again.",
+  ) => new AppError("app_outdated", message),
   /** A 429; with `retryAfterSeconds`, the API also answers `Retry-After` (D-189 §3). */
   rateLimited: (message = "Too many requests", retryAfterSeconds?: number) =>
     new AppError("rate_limited", message, undefined, undefined, retryAfterSeconds),

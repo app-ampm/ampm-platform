@@ -43,7 +43,7 @@ const A_DAY_MS = 24 * 60 * 60_000;
 
 /** What was read is nothing for this reader any more. */
 const REFUSALS = ["unauthenticated", "forbidden", "not_found"];
-const NEVER_RETRIED = [...REFUSALS, "validation_failed"];
+const NEVER_RETRIED = [...REFUSALS, "validation_failed", "app_outdated"];
 
 /**
  * A page already open stays as it was when reading it again gets no answer: its query keeps the data and
@@ -125,12 +125,21 @@ function useConnectionWatch(baseUrl: string, fetchImpl: typeof fetch | undefined
 
 /** The client every page reads through: a phone's own where it keeps its owner's weddings. */
 function useClient(props: ApiProviderProps, queries: QueryClient): ApiClient {
-  const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, phone } = props;
+  const {
+    baseUrl,
+    getAccessToken,
+    fetch: fetchImpl,
+    deviceIds,
+    phone,
+    contract,
+    onOutdated,
+  } = props;
   const { heard } = useConnectionWatch(baseUrl, fetchImpl);
   const { client, start } = useMemo(() => {
-    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, onAnswered: heard };
+    const told = { onAnswered: heard, onOutdated };
+    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, contract, ...told };
     return phone ? phone({ asked, queries }) : { client: createApiClient(asked), start: null };
-  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, phone, queries]);
+  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, contract, onOutdated, phone, queries]);
   useEffect(() => start?.(), [start]);
   return client;
 }

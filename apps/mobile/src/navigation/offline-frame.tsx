@@ -1,35 +1,36 @@
 import { usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
-import { View } from "react-native";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { cn, OfflineBanner, type Ground } from "@ampm/ui";
+import { cn, OfflineBanner, type Ground, type IconName } from "@ampm/ui";
 
-import type { StripWords } from "@/features/day-phone/strip-words";
 import { useStripWords } from "@/features/day-phone/use-strip-words";
+import { appUpdate } from "@/lib/app-update/app-update";
 
 import { useGroundAt } from "./page-ground";
 import { TopStripFrame } from "./top-strip-frame";
+import { updateWords } from "./update-words";
 import { usePageLink } from "./use-page-link";
 
 /** Where the phone's own list is, with what waits on it. */
 const LIST = "/account";
 
-interface OfflineStripProps {
-  readonly words: StripWords;
+interface StripProps {
+  readonly title: string;
+  readonly icon: IconName;
+  /** What can be pressed at its end, if anything. */
+  readonly press: { readonly label: string; readonly onPress: () => void } | null;
   readonly ground: Ground;
-  readonly path: string;
 }
 
 /**
  * One line, what is safe in it: a pill in the gutter on a phone, a thin bar across a wider window. Over the team's
  * light pages, whose menu is paper too, a pill at every width with night all round it.
  */
-function OfflineStrip({ words, ground, path }: OfflineStripProps) {
+function Strip({ title, icon, press, ground }: StripProps) {
   const insets = useSafeAreaInsets();
-  const { onPress } = usePageLink()(LIST);
-  const more = path === LIST ? null : words.more;
   return (
     // The inset is the device's own measure, so it is a style, not a class (styling.md).
     <View style={{ paddingTop: insets.top }} className="bg-surface" testID="offline-strip">
@@ -42,11 +43,11 @@ function OfflineStrip({ words, ground, path }: OfflineStripProps) {
         )}
       >
         <OfflineBanner
-          title={words.title}
+          title={title}
           description=""
-          icon={words.icon}
-          onRetry={more === null ? undefined : onPress}
-          retryLabel={more ?? undefined}
+          icon={icon}
+          onRetry={press?.onPress}
+          retryLabel={press?.label}
           className="self-stretch md:self-center md:py-2"
         />
       </View>
@@ -54,17 +55,38 @@ function OfflineStrip({ words, ground, path }: OfflineStripProps) {
   );
 }
 
+/** What there is to say over every page: that AMPM can't be reached, or else that it is ahead of this app (D-462). */
+function useStrip(): Omit<StripProps, "ground"> | null {
+  const offline = useStripWords();
+  const step = useSyncExternalStore(appUpdate.subscribe, appUpdate.getStep, appUpdate.getStep);
+  const { onPress } = usePageLink()(LIST);
+  const isOnList = usePathname() === LIST;
+  if (offline) {
+    const more = isOnList ? null : offline.more;
+    return { ...offline, press: more === null ? null : { label: more, onPress } };
+  }
+  const update = updateWords(step, Platform.OS);
+  if (!update) return null;
+  const { title, press } = update;
+  return {
+    title,
+    icon: "refresh",
+    press: press === null ? null : { label: press, onPress: appUpdate.start },
+  };
+}
+
 /**
  * Wraps the app and its toasts: while AMPM can't be reached, a paper strip above every screen says so, and
  * that what is open is safe. It goes by itself once AMPM answers, and the pages on screen read again. On a phone that
- * keeps its owner's weddings it says since when, how many updates wait, and later what wasn't taken (AC-33.6).
+ * keeps its owner's weddings it says since when, how many updates wait, and later what wasn't taken (AC-33.6). With a
+ * signal it says when AMPM is ahead of this app, with the way to the newest one.
  *
  *   <OfflineFrame><ToastProvider>…</ToastProvider></OfflineFrame>
  */
 export function OfflineFrame({ children }: { readonly children: ReactNode }) {
-  const words = useStripWords();
-  const path = usePathname();
-  const groundAt = useGroundAt();
-  const strip = words && <OfflineStrip words={words} ground={groundAt(path)} path={path} />;
-  return <TopStripFrame strip={strip}>{children}</TopStripFrame>;
+  const strip = useStrip();
+  const ground = useGroundAt()(usePathname());
+  return (
+    <TopStripFrame strip={strip && <Strip {...strip} ground={ground} />}>{children}</TopStripFrame>
+  );
 }

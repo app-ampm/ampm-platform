@@ -152,12 +152,12 @@ describe("useHotelInfoRequests", () => {
     ]);
   });
 
-  it("refuses a row carrying the recipient or the link: the inbox is summaries alone", async () => {
+  it("leaves the recipient and the link out of a row: the inbox is summaries alone", async () => {
     seen.answers = [
       ok({ items: [{ ...summary(), recipientEmail: "x@y.example" }], nextCursor: null }),
     ];
     useHotelInfoRequests();
-    await expect(run()).rejects.toThrow(/recipientEmail/);
+    await expect(run()).resolves.toMatchObject({ items: [summary()] });
   });
 });
 
@@ -226,11 +226,11 @@ describe("useHotelInfoRequest", () => {
     expect(seen.urls).toEqual([`${BASE}/hotels-admin/info-requests/${REQUEST_ID}`]);
   });
 
-  it("reads the summary for a reader, refuses anything else, and waits for an id", async () => {
+  it("reads the summary for a reader, leaves out anything else, and waits for an id", async () => {
     seen.answers = [ok(summary()), ok({ ...summary(), tokenHash: "x" })];
     useHotelInfoRequest(REQUEST_ID);
     await expect(run()).resolves.toEqual(summary());
-    await expect(run()).rejects.toThrow();
+    await expect(run()).resolves.toEqual(summary());
     useHotelInfoRequest(null);
     expect(seen.options?.["enabled"]).toBe(false);
   });
@@ -262,7 +262,7 @@ describe("useHotelFormMode", () => {
     expect(seen.options?.["queryKey"]).toEqual(HOTEL_FORM_MODE_QUERY_KEY);
     expect(seen.options?.["staleTime"]).toBe(0);
     await expect(run()).resolves.toBe("test_only");
-    await expect(run()).rejects.toThrow(/replyTo/);
+    await expect(run()).resolves.toBe("on");
     expect(seen.urls[0]).toBe(`${BASE}/hotels-admin/hotel-form-mode`);
   });
 });

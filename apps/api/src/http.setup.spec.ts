@@ -1,6 +1,25 @@
+import express from "express";
+import request from "supertest";
 import { describe, expect, it } from "vitest";
 
-import { corsOptions, HTTP_APP_OPTIONS, isParsedAsJson } from "./http.setup.js";
+import { corsOptions, HTTP_APP_OPTIONS, isParsedAsJson, refuseOldApps } from "./http.setup.js";
+
+describe("an app that is too old (D-462)", () => {
+  const app = express()
+    .use(refuseOldApps(2))
+    .get("/hotels", (_req, res) => void res.json({ data: [] }));
+
+  it("is told to update, whatever it asks", async () => {
+    const answer = await request(app).get("/hotels").set("x-ampm-contract", "1");
+    expect(answer.status).toBe(426);
+    expect(answer.body).toMatchObject({ error: { code: "app_outdated" } });
+  });
+
+  it("is served from the oldest contract on, as is whoever sends none", async () => {
+    await request(app).get("/hotels").set("x-ampm-contract", "2").expect(200);
+    await request(app).get("/hotels").expect(200);
+  });
+});
 
 describe("the HTTP settings main.ts and the e2e suite share", () => {
   it("keeps the raw request bytes for the webhook, and registers no parser but JSON (D-187)", () => {
@@ -29,7 +48,9 @@ describe("the HTTP settings main.ts and the e2e suite share", () => {
     });
     expect(options.origin).toEqual(["https://app.example.test"]);
     expect(options.exposedHeaders).toEqual(["x-request-id", "retry-after", "x-ampm-device"]);
-    expect(options.allowedHeaders).toContain("x-ampm-device");
+    expect(options.allowedHeaders).toEqual(
+      expect.arrayContaining(["x-ampm-device", "x-ampm-contract"]),
+    );
   });
 
   it("allows the local Metro and Next origins in development when none are configured", () => {

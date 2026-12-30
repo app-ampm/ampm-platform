@@ -12,6 +12,7 @@ import { z } from "zod";
 
 import type { ApiClient, RequestOptions } from "./client";
 import { KEPT_PATIENCE_MS } from "./patience";
+import { readAnswer, readLeniently, type OnOutdated } from "./read-answer";
 
 /** One reading of an address the app may keep the answer of. */
 export interface KeptRead {
@@ -131,6 +132,8 @@ export interface KeptOptions {
   readonly onOld?: (() => void) | undefined;
   /** The session's own token was refused, whatever was asked with it. */
   readonly onSignedOut?: (() => void) | undefined;
+  /** As for `createApiClient`: this client reads the answers of what it asks. */
+  readonly onOutdated?: OnOutdated | undefined;
 }
 
 /** No answer at all, or none while AMPM starts again. Any other failure is an answer of its own. */
@@ -144,11 +147,12 @@ async function readKept<T>(
   kept: KeptAnswers,
   path: string,
   options: RequestOptions<T>,
-  onOld: KeptOptions["onOld"],
+  { onOld, onOutdated }: KeptOptions,
 ): Promise<T> {
   const opened = await kept.open(path).catch(() => null);
   if (opened === null) return client.request(path, options);
-  const held = options.isFresh || !opened.last ? null : options.schema.safeParse(opened.last.data);
+  const held =
+    options.isFresh || !opened.last ? null : readLeniently(options.schema, opened.last.data);
   const old = held?.success ? { data: held.data } : null;
   const showOld = (shown: { readonly data: T }): T => {
     onOld?.();
@@ -165,8 +169,8 @@ async function readKept<T>(
     else if (old) return showOld(old);
     throw error;
   }
-  const answer = options.schema.parse(data);
-  const withWaiting = options.schema.safeParse(await opened.answered(data));
+  const answer = readAnswer(options.schema, data, { method: "GET", path }, onOutdated);
+  const withWaiting = readLeniently(options.schema, await opened.answered(data));
   return withWaiting.success ? withWaiting.data : answer;
 }
 
@@ -179,14 +183,14 @@ async function readKept<T>(
 export function withKeptAnswers(
   client: ApiClient,
   kept: KeptAnswers,
-  { onOld, onSignedOut }: KeptOptions = {},
+  told: KeptOptions = {},
 ): ApiClient {
   /** Tells when it is the session itself that was refused, and not somebody still signing in. */
   const heeded = async <T>(asked: Promise<T>): Promise<T> => {
     try {
       return await asked;
     } catch (error) {
-      if (isAppError(error) && error.code === "unauthenticated") onSignedOut?.();
+      if (isAppError(error) && error.code === "unauthenticated") told.onSignedOut?.();
       throw error;
     }
   };
@@ -195,7 +199,7 @@ export function withKeptAnswers(
     if (!isTheirs) return client.request(path, options);
     const isRead = options.method === undefined || options.method === "GET";
     return heeded(
-      isRead ? readKept(client, kept, path, options, onOld) : client.request(path, options),
+      isRead ? readKept(client, kept, path, options, told) : client.request(path, options),
     );
   };
   return {

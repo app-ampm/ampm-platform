@@ -1,5 +1,6 @@
 import {
   AppError,
+  CONTRACT_HEADER,
   DEVICE_ID_HEADER,
   deviceId,
   errors,
@@ -13,6 +14,7 @@ import {
 import type { ZodType } from "zod";
 
 import type { KeptDay, NewPhonePhoto } from "./kept-answers";
+import { readAnswer, type Asked, type OnOutdated } from "./read-answer";
 
 export interface ApiClientOptions {
   readonly baseUrl: string;
@@ -40,6 +42,16 @@ export interface ApiClientOptions {
    *   createApiClient({ baseUrl, isAttended: () => Date.now() - lastTouch < QUARTER_HOUR })
    */
   readonly isAttended?: (() => boolean) | undefined;
+  /**
+   * The contract this app was written for (`CONTRACT` of @ampm/core), sent on every request, so that the API can say it
+   * is too old (D-462). The website sends none: it is as new as its page.
+   */
+  readonly contract?: number | undefined;
+  /**
+   * Told when the API is ahead of this app: an answer it can't read, for the error tracker, or null when the API said
+   * so itself. The call fails with `app_outdated`.
+   */
+  readonly onOutdated?: OnOutdated | undefined;
 }
 
 /** The app's device id store: what it holds now, and keeping a new one. */
@@ -210,14 +222,20 @@ function unwordedFailure(status: number, retryAfterSeconds: number | undefined):
  * against the shared schema.
  */
 /** Unwraps an answered envelope, maps a failure to AppError, and validates the data against the schema. */
-function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodType<T>): T {
+function settle<T>(
+  { ok, status, retryAfter, envelope }: Answered,
+  schema: ZodType<T>,
+  asked: Asked,
+  onOutdated: OnOutdated | undefined,
+): T {
   if (!ok || envelope === null || isApiFailure(envelope)) {
     const failure = envelope && isApiFailure(envelope) ? envelope.error : null;
     const retryIn = retryAfterSecondsOf(retryAfter);
     if (!failure) throw unwordedFailure(status, retryIn);
+    if (failure.code === "app_outdated") onOutdated?.(null);
     throw new AppError(failure.code, failure.message, failure.details, undefined, retryIn);
   }
-  return schema.parse(envelope.data);
+  return readAnswer(schema, envelope.data, asked, onOutdated);
 }
 
 /** Ends a request that takes longer than its caller can wait, or that its caller ends. */
@@ -298,6 +316,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const device = options.deviceIds ? await options.deviceIds.read() : null;
     if (device) headers[DEVICE_ID_HEADER] = device;
     if (options.isAttended?.() === false) headers[UNATTENDED_HEADER] = "1";
+    if (options.contract !== undefined) headers[CONTRACT_HEADER] = String(options.contract);
     if (anonymous) return headers;
     const token = accessToken ?? (options.getAccessToken ? await options.getAccessToken() : null);
     if (token) headers["authorization"] = `Bearer ${token}`;
@@ -329,7 +348,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
     if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
     const retryAfter = response.headers.get("retry-after");
-    return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
+    const answered = { ok: response.ok, status: response.status, retryAfter, envelope };
+    return settle(answered, schema, { method: init.method ?? "GET", path }, options.onOutdated);
   }
 
   async function upload<T>(path: string, sent: UploadOptions<T>): Promise<T> {
@@ -338,7 +358,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
       const { onAnswered } = options;
       const upload = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
-      return settle(await sendWithProgress(upload), schema);
+      const answered = await sendWithProgress(upload);
+      return settle(answered, schema, { method: "POST", path }, options.onOutdated);
     }
     const init = { method: "POST", headers, body, ...(signal ? { signal } : {}), patienceMs };
     return run(path, init, schema);

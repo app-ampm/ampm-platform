@@ -2,6 +2,7 @@ import { isAppError, type ErrorCode } from "@ampm/core";
 
 const UNANSWERED: readonly ErrorCode[] = [
   "network_error",
+  "app_outdated",
   "internal",
   "unavailable",
   "rate_limited",
