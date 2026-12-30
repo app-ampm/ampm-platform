@@ -1,21 +1,28 @@
 import { once } from "node:events";
-import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { ReadStream } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { connect, type AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ExpressAdapter } from "@nestjs/platform-express";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Request, Response } from "express";
 
+import { LocalStorageAdapter, OPEN_FILES_MAX } from "../storage/local.adapter.js";
 import { sendFile, type ServedFile } from "./file-response.js";
 
+const LARGE = 25 * 1024 * 1024;
+
 /** The headers and body a file response sends. */
-function served(file: Omit<ServedFile, "bytes" | "cacheControl">) {
+function served(file: Omit<ServedFile, "content" | "cacheControl">) {
   const headers = new Map<string, string>();
   const send = vi.fn();
   const res = { setHeader: (name: string, value: string) => headers.set(name, value), send };
-  const bytes = Buffer.from("bytes");
-  sendFile(res as never, { ...file, bytes, cacheControl: "private, no-store" });
-  expect(send).toHaveBeenCalledWith(bytes);
+  const content = Buffer.from("bytes");
+  void sendFile(res as never, { ...file, content, cacheControl: "private, no-store" });
+  expect(send).toHaveBeenCalledWith(content);
   return Object.fromEntries(headers);
 }
 
@@ -60,31 +67,43 @@ describe("sendFile: a stored file, served restrictively (D-187 §5)", () => {
   });
 });
 
-describe("sendFile: a video, in the pieces a player asks for (D-248)", () => {
-  const bytes = Buffer.from("0123456789");
-  let server: Server;
-  let url = "";
-
-  beforeAll(async () => {
-    const app = new ExpressAdapter();
-    app.get("/video", (_req: Request, res: Response) =>
-      sendFile(res, {
-        bytes,
-        mimeType: "video/mp4",
-        fileName: "video.mp4",
-        cacheControl: "private",
-      }),
-    );
-    server = createServer(app.getInstance());
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/video`;
+/** A store with two files, and a server that sends them. */
+async function startStore() {
+  const dir = await mkdtemp(join(tmpdir(), "ampm-sending-"));
+  const store = new LocalStorageAdapter(dir, "test-media-signing-secret-at-least-32-chars");
+  await store.putObject("small", Buffer.from("0123456789"), "video/mp4");
+  await store.putObject("large", Buffer.alloc(LARGE), "video/mp4");
+  const app = new ExpressAdapter();
+  let mimeType = "video/mp4";
+  const sending: Promise<void>[] = [];
+  app.get("/:name", async (req: Request<{ name: string }>, res: Response) => {
+    const content = await store.openObject(req.params.name);
+    const file = { content, mimeType, fileName: "video.mp4", cacheControl: "private" };
+    sending.push(sendFile(res, file));
   });
-  afterAll(() => server.close());
+  const server = createServer(app.getInstance());
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return {
+    ...{ store, url, sending },
+    sendAs: (type: string) => (mimeType = type),
+    stop: async () => {
+      server.close();
+      server.closeAllConnections();
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+describe("sendFile: a stored video, in the pieces a player asks for (D-248)", () => {
+  let on: Awaited<ReturnType<typeof startStore>>;
+  beforeAll(async () => (on = await startStore()));
+  afterAll(() => on.stop());
 
   /** The status, range headers and body the server answers a request with these headers. */
   async function ask(headers: Record<string, string> = {}) {
-    const response = await fetch(url, { headers });
+    const response = await fetch(`${on.url}/small`, { headers });
     return {
       status: response.status,
       range: response.headers.get("content-range"),
@@ -131,5 +150,62 @@ describe("sendFile: a video, in the pieces a player asks for (D-248)", () => {
     ["a piece of an earlier copy", { range: "bytes=0-1", "if-range": '"old"' }],
   ])("sends the whole video for %s", async (_name, headers) => {
     expect(await ask(headers)).toMatchObject({ status: 200, range: null, body: "0123456789" });
+  });
+});
+
+describe("sendFile: a stored file, never whole in memory (D-460)", () => {
+  let on: Awaited<ReturnType<typeof startStore>>;
+  beforeEach(async () => (on = await startStore()));
+  afterEach(() => on.stop());
+
+  it("reads no further ahead than it is taken, and closes the file when somebody goes", async () => {
+    const reads = vi.spyOn(ReadStream.prototype, "push");
+    const socket = connect(Number(new URL(on.url).port), "127.0.0.1");
+    socket.pause();
+    socket.write("GET /large HTTP/1.1\r\nHost: x\r\n\r\n");
+    const taken = () =>
+      reads.mock.calls.reduce((sum, [piece]) => sum + ((piece as Buffer | null)?.length ?? 0), 0);
+    await vi.waitFor(async () => {
+      const before = taken();
+      expect(before).toBeGreaterThan(0);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(taken()).toBe(before);
+    });
+    expect(taken()).toBeLessThan(LARGE / 4);
+    reads.mockRestore();
+    socket.destroy();
+    await expect(Promise.all(on.sending)).resolves.toBeDefined();
+  });
+
+  it("answers that the copy a browser kept is still right", async () => {
+    on.sendAs("image/webp");
+    const first = await fetch(`${on.url}/small`);
+    expect(await first.text()).toBe("0123456789");
+    const etag = first.headers.get("etag") ?? "";
+    expect(etag).toMatch(/^W\/"[0-9a-f]+-[0-9a-f]+"$/);
+    const again = await fetch(`${on.url}/small`, {
+      headers: { "if-none-match": etag, "cache-control": "max-age=0" },
+    });
+    expect([again.status, await again.text()]).toEqual([304, ""]);
+  });
+
+  it("answers what it would send without sending it", async () => {
+    const res = await fetch(`${on.url}/large`, { method: "HEAD" });
+    expect([res.status, res.headers.get("content-length")]).toEqual([200, String(LARGE)]);
+    expect(await res.text()).toBe("");
+  });
+
+  it("opens no more than it may at once, and one again as soon as one is closed", async () => {
+    const all = await Promise.all(
+      Array.from({ length: OPEN_FILES_MAX }, () => on.store.openObject("small")),
+    );
+    const busy = { code: "unavailable", retryAfterSeconds: 5 };
+    await expect(on.store.openObject("small")).rejects.toMatchObject(busy);
+    await all[0]?.close();
+    await all[0]?.close();
+    const next = await on.store.openObject("small");
+    await expect(on.store.openObject("small")).rejects.toMatchObject(busy);
+    await Promise.all([next, ...all].map((one) => one.close()));
+    await expect(on.store.openObject("absent")).rejects.toMatchObject({ code: "not_found" });
   });
 });

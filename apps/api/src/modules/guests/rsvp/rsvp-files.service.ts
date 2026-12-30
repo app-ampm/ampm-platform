@@ -96,7 +96,7 @@ export class RsvpFiles {
     if (functions.length === 0) throw errors.notFound();
     const { make, mimeType, fileName } = FILES[address.as];
     const wedding = guest.link.project.name;
-    return { bytes: await make({ wedding, functions }, now), mimeType, fileName };
+    return { content: await make({ wedding, functions }, now), mimeType, fileName };
   }
 
   private async guestOf(sessionId: string): Promise<GuestAtWork> {

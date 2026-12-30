@@ -22,3 +22,4 @@ paths:
 - Real time: the chat and notification channel is a WebSocket gateway on the API with Redis as the bus; the same principal and permission checks apply to every socket event.
 - What a process keeps in memory: only through `SharedCaches` (`src/common/shared-cache/`, D-457), which tells every process when it changed. Call `forget` after the commit, never inside the transaction.
 - Configuration, not code: plans, prices, demo limits, categories, thresholds, labels, templates, approval settings and feature switches are `configurations` rows read through one typed accessor.
+- Files: a stored file goes out through `openObject` and `sendFile`, a few kilobytes at a time (D-460). `getObject` holds the whole file in memory: only for work on the bytes themselves.

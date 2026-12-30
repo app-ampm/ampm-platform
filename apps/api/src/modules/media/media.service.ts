@@ -17,7 +17,11 @@ import {
 } from "@ampm/core";
 
 import { AuditService } from "../../policy/audit.service.js";
-import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
+import {
+  STORAGE_ADAPTER,
+  type OpenedObject,
+  type StorageAdapter,
+} from "../../storage/storage.types.js";
 import {
   CLIENT_VISIBILITIES,
   DEMO_VISIBILITIES,
@@ -361,12 +365,12 @@ export class MediaService {
     key: string,
     expiresAtEpoch: number,
     signature: string,
-  ): Promise<{ bytes: Buffer; mimeType: string; fileName: string }> {
+  ): Promise<{ content: OpenedObject; mimeType: string; fileName: string }> {
     if (!this.storage.verifyDownload(key, expiresAtEpoch, signature)) throw errors.notFound();
     const asset = await this.repo.findByAnyKey(key);
     if (!asset || asset.scanStatus !== "clean") throw errors.notFound();
     return {
-      bytes: await this.storage.getObject(key),
+      content: await this.storage.openObject(key),
       mimeType: asset.mimeType,
       fileName: mediaFileName(asset.mimeType),
     };

@@ -1,13 +1,30 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { access, constants, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  constants,
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+  type FileHandle,
+} from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 
 import { errors } from "@ampm/core";
 
-import type { SignedUrl, StorageAdapter } from "./storage.types.js";
+import type { OpenedObject, SignedUrl, StorageAdapter } from "./storage.types.js";
 
 /** The download route the signed URL points at; the media download controller serves it (feature 9.3). */
 const DOWNLOAD_PATH = "/media/blob";
+
+/**
+ * Files being sent at once. Each holds one of the process's open files and some 64 KB, never the file, so this only keeps
+ * a flood of downloads from using up what the rest of the API opens.
+ */
+export const OPEN_FILES_MAX = 256;
+const RETRY_AFTER_SECONDS = 5;
 
 /**
  * The development and staging object store (feature 9.3): bytes on the local filesystem under a base
@@ -16,6 +33,8 @@ const DOWNLOAD_PATH = "/media/blob";
  * is media's own (security.md three-key rule); an empty key is only ever reached in local dev.
  */
 export class LocalStorageAdapter implements StorageAdapter {
+  private openFiles = 0;
+
   constructor(
     private readonly baseDir: string,
     private readonly signingSecret: string,
@@ -51,6 +70,40 @@ export class LocalStorageAdapter implements StorageAdapter {
     } catch {
       throw errors.notFound();
     }
+  }
+
+  async openObject(key: string): Promise<OpenedObject> {
+    if (this.openFiles >= OPEN_FILES_MAX) {
+      throw errors.unavailable(
+        "AMPM is very busy right now. Try again in a moment.",
+        RETRY_AFTER_SECONDS,
+      );
+    }
+    this.openFiles += 1;
+    let file: FileHandle | undefined;
+    try {
+      file = await open(this.resolveKey(key), "r");
+      const { size, mtimeMs } = await file.stat();
+      const version = `${size.toString(16)}-${Math.trunc(mtimeMs).toString(16)}`;
+      return this.opened(file, { size, version });
+    } catch {
+      this.openFiles -= 1;
+      await file?.close();
+      throw errors.notFound();
+    }
+  }
+
+  private opened(file: FileHandle, of: Pick<OpenedObject, "size" | "version">): OpenedObject {
+    let isOpen = true;
+    return {
+      ...of,
+      read: (range) => file.createReadStream(range),
+      close: async () => {
+        if (isOpen) this.openFiles -= 1;
+        isOpen = false;
+        await file.close();
+      },
+    };
   }
 
   async deleteObject(key: string): Promise<void> {

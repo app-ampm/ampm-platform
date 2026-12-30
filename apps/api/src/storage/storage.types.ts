@@ -5,6 +5,8 @@
  * download is reached only through a short-lived signed URL this port mints and verifies (security.md).
  */
 
+import type { Readable } from "node:stream";
+
 /** A time-boxed, tamper-evident link to one object (never a permanent path; AC-20, 15-minute default). */
 export interface SignedUrl {
   /** The URL the client fetches — relative to the API origin for the local store, absolute for a CDN. */
@@ -12,11 +14,23 @@ export interface SignedUrl {
   readonly expiresAt: Date;
 }
 
+/** An object to send on: its size, and its bytes a little at a time. Whoever opens one closes it, read or not. */
+export interface OpenedObject {
+  readonly size: number;
+  /** Differs once the object's bytes do, for a browser that kept a copy; null where no copy may be kept. */
+  readonly version: string | null;
+  /** The bytes from `start` to `end`, both included; all of them without a range. Once only. */
+  read(range?: { readonly start: number; readonly end: number }): Readable;
+  close(): Promise<void>;
+}
+
 export interface StorageAdapter {
   /** Writes the object's bytes under `key`, creating the container as needed. Overwrites an existing key. */
   putObject(key: string, body: Buffer, contentType: string): Promise<void>;
-  /** Reads the object's bytes; throws `notFound` when the key is absent (the download path and the scan job). */
+  /** Reads the object's bytes, all at once, for work on them; throws `notFound` when the key is absent. */
   getObject(key: string): Promise<Buffer>;
+  /** Opens the object to send it to somebody (`sendFile`); throws `notFound`, or 503 when too many are open. */
+  openObject(key: string): Promise<OpenedObject>;
   /** Removes the object; a missing key is a no-op so a re-run is idempotent. */
   deleteObject(key: string): Promise<void>;
   /** A signed URL to download `key`, valid for `ttlSeconds` — the only way bytes leave the store (AC-20). */

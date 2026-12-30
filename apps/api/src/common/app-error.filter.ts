@@ -66,6 +66,11 @@ export class AppErrorFilter implements ExceptionFilter {
     } else {
       this.logger.info("request.rejected", { code: error.code, status: error.status });
     }
+    if (response.headersSent) {
+      // Part of the answer has gone out (a file that broke off): no other can follow, so the connection ends.
+      response.destroy();
+      return;
+    }
     // A typed error that says how long to wait answers it as Retry-After (D-189 §3), so a service that
     // counts its own limits needs no response object; the api-client reads it back.
     if (error.retryAfterSeconds !== undefined) {

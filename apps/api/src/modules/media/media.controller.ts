@@ -64,7 +64,7 @@ export class MediaController {
   @RateLimit({ name: "media.blob", limit: 600, windowMs: 60_000, failClosed: false })
   async blob(@ZodQuery(blobQuery) query: BlobQuery, @Res() res: Response): Promise<void> {
     const blob = await this.media.streamBlob(query.key, query.exp, query.sig);
-    sendFile(res, { ...blob, cacheControl: "private, max-age=900" });
+    await sendFile(res, { ...blob, cacheControl: "private, max-age=900" });
   }
 
   @Post()

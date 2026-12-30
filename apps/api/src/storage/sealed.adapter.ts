@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { Readable } from "node:stream";
 
-import type { SignedUrl, StorageAdapter } from "./storage.types.js";
+import type { OpenedObject, SignedUrl, StorageAdapter } from "./storage.types.js";
 
 /** Says how the rest was sealed, so that another way can be told from this one later. */
 const MARK = Buffer.from("AMPMSEAL1");
@@ -44,6 +45,18 @@ export class SealedStorageAdapter implements StorageAdapter {
       .setAAD(Buffer.from(key))
       .setAuthTag(tag);
     return Buffer.concat([decipher.update(object.subarray(HEAD_BYTES)), decipher.final()]);
+  }
+
+  /** Whole, as the seal can only be checked over all of it, and nothing goes out before it is. No copy may be kept. */
+  async openObject(key: string): Promise<OpenedObject> {
+    const bytes = await this.getObject(key);
+    return {
+      size: bytes.length,
+      version: null,
+      read: ({ start, end } = { start: 0, end: bytes.length - 1 }) =>
+        Readable.from([bytes.subarray(start, end + 1)]),
+      close: () => Promise.resolve(),
+    };
   }
 
   deleteObject(key: string): Promise<void> {
