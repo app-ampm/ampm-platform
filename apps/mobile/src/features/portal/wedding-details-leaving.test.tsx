@@ -14,10 +14,10 @@ const api: typeof fetch = async (input, init) =>
     ? jsonResponse({ data: { ...WEDDING, ...(JSON.parse(String(init.body)) as object) } })
     : answers(input, init);
 
-const open = () =>
+const open = (fetchImpl = api) =>
   renderPages(
     { "portal/wedding/details": Wedding, "portal/wedding/index": () => <Text>The wedding</Text> },
-    { initialUrl: "/portal/wedding/details", fetchImpl: api },
+    { initialUrl: "/portal/wedding/details", fetchImpl },
   );
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
 
@@ -32,6 +32,19 @@ describe("WeddingDetailsScreen: leaving", () => {
     await press("Save");
     await waitFor(() => expect(app.getPathname()).toBe("/portal/wedding"));
     expect(screen.queryByText("Leave without saving?")).toBeNull();
+  });
+
+  it("says so, as an alert, when the save did not go through, and keeps what was typed", async () => {
+    const refuses: typeof fetch = async (input, init) =>
+      init?.method === "PUT"
+        ? jsonResponse({ error: { code: "internal", message: "Something went wrong" } }, 500)
+        : answers(input, init);
+    const app = await open(refuses);
+    await fireEvent.changeText(await screen.findByTestId("wedding-bride"), "Anaya");
+    await press("Save");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Something went wrong/);
+    expect(app.getPathname()).toBe("/portal/wedding/details");
+    expect(screen.getByTestId("wedding-bride")).toHaveDisplayValue("Anaya");
   });
 
   it("goes straight back while nothing has changed", async () => {
