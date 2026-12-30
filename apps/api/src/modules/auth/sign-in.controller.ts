@@ -26,18 +26,15 @@ import {
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../common/zod.js";
+import { isFromBrowser } from "../../identity/browser-key.js";
 import { AuditExempt, CallerChecked, Public, SelfAudited } from "../../policy/decorators.js";
 import { PasswordResetService } from "./password-reset.service.js";
 import { StaffActivationService } from "./staff-activation.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
+import { BrowserKeyInterceptor } from "./browser-key.interceptor.js";
 import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 const MINUTE = 60_000;
-
-/** Every browser says so by itself on a request that sends something, and no page can keep it from that; the app does not. */
-const isFromBrowser = (headers: IncomingHttpHeaders): boolean =>
-  headers.origin !== undefined ||
-  Object.keys(headers).some((name) => name.startsWith("sec-fetch-"));
 
 /**
  * AMPM's own sign-in (D-142): staff password + authenticator code, invitation activation that sets both,
@@ -47,7 +44,7 @@ const isFromBrowser = (headers: IncomingHttpHeaders): boolean =>
  * Sign-out is capped per account and fails open: ending a session must always work.
  */
 @Controller("auth")
-@UseInterceptors(IssuedDeviceIdInterceptor)
+@UseInterceptors(IssuedDeviceIdInterceptor, BrowserKeyInterceptor)
 export class SignInController {
   constructor(
     private readonly signIns: StaffSignInService,

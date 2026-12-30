@@ -48,6 +48,9 @@ export type GrantUser = Pick<
  * authenticator) reach this token too: there is a session row to revoke. Called only after the password
  * and the authenticator code (or a recovery code) were both accepted.
  *
+ * In a browser the token is tied to the key that browser holds and no page can read (D-473): copied elsewhere, it opens
+ * nothing.
+ *
  *   return this.grants.grant(user); // { accessToken, user: { id, name, email } }
  */
 @Injectable()
@@ -67,14 +70,14 @@ export class SignInGrants {
     expiresIn: GrantTtl = STAFF_TOKEN_TTL,
   ): Promise<SignInGrant> {
     if (!user.identitySubject) throw errors.unauthenticated(SIGN_IN_ERRORS.challengeExpired);
+    const store = requestContext.get();
     const accessToken = await this.keys.tokens.mint(user.identitySubject, {
-      email: user.email,
-      expiresIn,
+      ...{ email: user.email, expiresIn },
+      ...(store?.browserMark ? { browserMark: store.browserMark } : {}),
     });
     const verified = await this.keys.tokens.verifyAccessToken(accessToken);
     const principal = await this.principals.resolve(verified);
     // The session-create audit records the person who just signed in as its actor, as AuthGuard does.
-    const store = requestContext.get();
     if (store) store.principal = principal;
     await this.sessions.touch(verified, principal, now);
     await this.devices.signedIn(user, now);

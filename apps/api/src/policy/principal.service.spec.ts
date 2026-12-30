@@ -76,6 +76,7 @@ const identity = (subject: string) => ({
   expiresAt: new Date("2026-11-30T00:00:00.000Z"),
   email: null,
   phone: null,
+  browserMark: null,
 });
 
 const record = (overrides: Partial<PrincipalRecord>): PrincipalRecord => ({

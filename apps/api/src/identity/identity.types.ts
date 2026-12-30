@@ -9,10 +9,15 @@ export interface VerifiedIdentity {
   readonly expiresAt: Date;
   readonly email: string | null;
   readonly phone: string | null;
+  /** The mark of the browser the token was made for (`requireSameBrowser`), or null: it goes anywhere. */
+  readonly browserMark: string | null;
 }
 
 export interface IdentityAdapter {
-  /** Verifies an access token's signature, issuer, audience, expiry and use; throws `unauthenticated` otherwise. */
+  /**
+   * Verifies an access token's signature, issuer, audience, expiry and use; throws `unauthenticated` otherwise. Whoever
+   * takes a token off a request asks `requireSameBrowser` as well.
+   */
   verifyAccessToken(token: string): Promise<VerifiedIdentity>;
 }
 

@@ -2,7 +2,8 @@
  * Where a sign-in's token is kept on the web (D-231): `device` (a remembered device, or staff) in
  * localStorage, kept across browser restarts; `session` in sessionStorage, gone when the tab or browser
  * closes. Writing one clears the other, so a token is never in both. Every access is guarded: no
- * storage (private mode, server render) just means the token is not kept.
+ * storage (private mode, server render) just means the token is not kept. Kept here it is good in this browser alone:
+ * the API ties it to a cookie no page can read (D-473).
  *
  *   storeToken("ampm.accessToken", token, "session");
  */

@@ -22,6 +22,7 @@ import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
 import { ActivationService } from "../../identity/activation.service.js";
 import { DevLoginService } from "../../identity/dev-login.service.js";
 import { DevOtpService } from "../../identity/dev-otp.service.js";
+import { BrowserKeyInterceptor } from "./browser-key.interceptor.js";
 import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 /**
@@ -40,7 +41,7 @@ import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
  * token that the activation screen then presents to `activate` (DevLoginService.signInForInvite).
  */
 @Controller("auth")
-@UseInterceptors(IssuedDeviceIdInterceptor)
+@UseInterceptors(IssuedDeviceIdInterceptor, BrowserKeyInterceptor)
 export class ActivationController {
   constructor(
     private readonly activation: ActivationService,

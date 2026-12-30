@@ -32,6 +32,7 @@ function build(cfg: Config = {}) {
         expiresAt: new Date("2026-11-30T00:00:00.000Z"),
         email: cfg.verifiedEmail === undefined ? "u@x.com" : cfg.verifiedEmail,
         phone: null,
+        browserMark: null,
       },
   );
   const findValidInvite = vi.fn(async () =>

@@ -43,6 +43,8 @@ export interface RequestContext {
   readonly userAgent?: string;
   /** A device id a sign-in made because the request carried none; the sign-in answer hands it back. */
   issuedDeviceId?: string;
+  /** The mark of the browser this request comes from, once it sent its key back (D-473): a sign-in is tied to it. */
+  readonly browserMark?: string;
   /** The `jti` of the access token AuthGuard verified: the session that sign-out ends (D-142). */
   tokenId?: string;
   /**

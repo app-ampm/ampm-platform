@@ -21,6 +21,7 @@ import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
 import { ClientActivationService } from "./client-activation.service.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
 import { DemoEntryService } from "./demo-entry.service.js";
+import { BrowserKeyInterceptor } from "./browser-key.interceptor.js";
 import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 const MINUTE = 60_000;
@@ -31,7 +32,7 @@ const MINUTE = 60_000;
  * number and email and the per-code tries in the services.
  */
 @Controller("auth")
-@UseInterceptors(IssuedDeviceIdInterceptor)
+@UseInterceptors(IssuedDeviceIdInterceptor, BrowserKeyInterceptor)
 export class ClientSignInController {
   constructor(
     private readonly signIns: ClientSignInService,

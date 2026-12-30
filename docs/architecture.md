@@ -143,7 +143,7 @@ flowchart LR
 Who talks to what, in words:
 
 - **Public visitors and guests** use only the public and guest web app. Public pages are static and cacheable; the RSVP pages are token-gated and call the API with that token.
-- **Prospects, clients and staff** use the authenticated web app, which calls the API with a session cookie.
+- **Prospects, clients and staff** use the authenticated web app, which calls the API with its access token (D-473).
 - **The API** is the only process that reads or writes the database and object storage on behalf of users. **The worker** runs jobs and receives provider webhooks; it shares the API's code and policy modules.
 - **Providers** never receive more than the data the integration needs (§10).
 
@@ -326,7 +326,7 @@ Every request, file download and export runs the same pipeline. This is the impl
 
 ```mermaid
 flowchart LR
-    req["Request"] --> authn["1. Authenticate: session cookie, guest token or webhook signature"]
+    req["Request"] --> authn["1. Authenticate: access token, guest token or webhook signature"]
     authn --> principal["2. Principal: staff, client, demo, guest, system"]
     principal --> ent["3. Entitlements (clients): subscription + agreements + memberships, cached 5 minutes"]
     ent --> guard["4. Guard: permission key and scope (all, assigned, own)"]
@@ -339,7 +339,7 @@ flowchart LR
 
 Design details that matter:
 
-- **Sessions.** Staff and client sessions are server-side records in Redis referenced by a secure, HttpOnly, SameSite cookie; they expire after 12 hours of inactivity for staff and 30 days for clients, and are revoked on role or membership change. What the phone app asks by itself while nobody has touched it for a quarter of an hour carries `x-ampm-unattended` and counts as no activity (D-415). Guest tokens from `rsvp_tokens` are exchanged once for a short session bound to the family group. Webhooks authenticate by provider signature and are processed by the worker.
+- **Sessions.** Staff and client sessions are server-side records (`sessions`) behind an access token the app sends as a Bearer. In a browser the token is good only together with that browser's own key, a `__Host-` cookie (HttpOnly, Secure, SameSite=Strict) no page can read (D-473); the phone app keeps its token in the phone's safe. They expire after 12 hours of inactivity for staff and 30 days for clients, and are revoked on role or membership change. What the phone app asks by itself while nobody has touched it for a quarter of an hour carries `x-ampm-unattended` and counts as no activity (D-415). Guest tokens from `rsvp_tokens` are exchanged once for a short session bound to the family group. Webhooks authenticate by provider signature and are processed by the worker.
 - **Permission keys** are seeded from permission-matrix.md §10 and attached to roles; the guard checks the key and the scope qualifier before any data is read.
 - **Every route says who may call it** (D-456): `@Public()`, `@RequirePermission(key)`, or `@CallerChecked(how, who)` for a family's own pages and for what everybody may do about themselves. The guard refuses a route that says nothing, and a caller of another kind than `who`, both with a 404; `route-marks.spec.ts` fails CI for the first.
 - **Scoping is in the repository layer**, not in each service: every query on a project-owned table is filtered by the principal's project memberships; demo principals are filtered by `is_demo`; soft-deleted rows are excluded by default. PostgreSQL row-level security can be enabled on the same tables in Phase 5 as a second line of defence.

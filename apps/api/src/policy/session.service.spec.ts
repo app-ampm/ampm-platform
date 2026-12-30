@@ -152,6 +152,7 @@ const identity = (tokenId: string): VerifiedIdentity => ({
   expiresAt: new Date("2026-11-30T00:00:00.000Z"),
   email: null,
   phone: null,
+  browserMark: null,
 });
 
 const userBase = {
