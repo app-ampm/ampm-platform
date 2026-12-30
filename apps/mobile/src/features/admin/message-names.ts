@@ -138,6 +138,14 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Server space has run out",
     when: "When the server’s disk is almost full",
   },
+  "system.database_backup_late": {
+    name: "Database not backed up",
+    when: "Once a day, while the last copy is more than a day old, to every Super Admin",
+  },
+  "system.files_backup_late": {
+    name: "Files not backed up",
+    when: "Once a day, while the last copy is more than a day old, to every Super Admin",
+  },
   "system.hotel_form_digest": { name: "Hotel form, the day in brief", when: "Once a day" },
   "system.hotel_form_submitted": {
     name: "Hotel form sent in",

@@ -1308,7 +1308,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Operations, P1, Phase 5, automated.
 - **Steps.** Simulate a failed snapshot copy.
 - **Expected.** Alarm raised to the on-call channel within the configured delay.
-- **References.** Architecture §12 monitoring.
+- **References.** Architecture §12 monitoring; D-451. Automated in `apps/api/test/backup-check.e2e-spec.ts`: the Super Admins are told in the app and by email once the newest good copy is over 26 hours old. That a copy which fails is written down as failed is in `deploy/backup-media.test.sh`.
 
 ### AC-23 Search, filters, pagination and bulk operations (SPEC §10; W-11)
 

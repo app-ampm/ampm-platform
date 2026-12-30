@@ -40,6 +40,7 @@
 #   APP_IMAGE_FILE  names the image (default $VHOST_ROOT/ampm-prod-state/app-image); when it is missing,
 #                   the running ampm-api-1 container's image
 #   LOCK_FILE       the lock the runs share (default $VHOST_ROOT/ampm-prod-state/backup-media.lock)
+#   POSTGRES        the database's container, where each run is written down (default ampm-postgres-1)
 set -euo pipefail
 
 VHOST_ROOT="${VHOST_ROOT:-/var/www/vhosts/app.ampmverse.com}"
@@ -52,6 +53,7 @@ KEEP_DAYS="${KEEP_DAYS:-14}"
 OWNER="${OWNER:-1000:1000}"
 IMAGE_FILE="${APP_IMAGE_FILE:-$VHOST_ROOT/ampm-prod-state/app-image}"
 LOCK="${LOCK_FILE:-$VHOST_ROOT/ampm-prod-state/backup-media.lock}"
+POSTGRES="${POSTGRES:-ampm-postgres-1}"
 
 die() {
   printf 'backup-media: %s\n' "$*" >&2
@@ -68,6 +70,22 @@ owner_uid=$((10#${OWNER%%:*}))
 command -v flock >/dev/null || die "flock (util-linux) not found"
 exec 9>>"$LOCK" || die "cannot open the lock file $LOCK"
 flock -n 9 || die "another run holds $LOCK, so this one stops"
+
+# From here on the run is written down on job_runs however it ends, as the database's backup is
+# (infra/pgbackrest/backup.sh): the worker's backup check (D-451) tells the Super Admins once a day has gone by
+# without a good one. Not being able to write it down is said, and never costs a snapshot.
+started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+outcome=failed
+write_down() {
+  # shellcheck disable=SC2016  # the container's sh expands them, from postgres.env
+  docker exec -i "$POSTGRES" sh -c \
+    'exec psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<SQL ||
+INSERT INTO job_runs (id, job_name, idempotency_key, status, started_at, finished_at, created_at)
+VALUES (gen_random_uuid(), 'backup.media', 'backup.media:${started%%T*}', '$outcome', '$started', now(), now());
+SQL
+    echo "backup-media: this run ($outcome) could not be written down on job_runs" >&2
+}
+trap write_down EXIT
 
 [[ -d "$SRC" ]] || die "media dir $SRC not found"
 [[ -d "$(dirname "$SNAPSHOTS")" ]] || die "the parent of the snapshot root $SNAPSHOTS not found"
@@ -154,6 +172,7 @@ printf "media snapshot %s: %s files, %s snapshots kept\n" "$stamp" "$files" "$ke
 vhost_gid="$(ls -nd "$root" | awk '{print $4}')"
 "${run[@]}" --user "$OWNER" --group-add "$vhost_gid" -v "$root:/v" --entrypoint /bin/sh "$image" \
   -c "$SNAPSHOT_SH" sh "/v/${media#"$root"/}" "/v/${snaps#"$root"/}" "$(date -u +%Y%m%dT%H%M%SZ)" "$KEEP"
+outcome=succeeded
 
 # Only after a snapshot exists, so a failing snapshot never leaves the box with no media backup at all.
 if [[ -d "$DEST" ]]; then

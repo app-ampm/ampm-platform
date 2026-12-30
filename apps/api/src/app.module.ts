@@ -9,6 +9,7 @@ import { AuthModule } from "./modules/auth/auth.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
 import { AuditLogModule } from "./modules/admin/audit-log/audit-log.module.js";
 import { ConfigModule } from "./modules/admin/config/config.module.js";
+import { BackupCheckModule } from "./modules/admin/backup-check/backup-check.module.js";
 import { DiskCheckModule } from "./modules/admin/disk-check/disk-check.module.js";
 import { NotificationModule } from "./modules/admin/notification/notification.module.js";
 import { PartitionsModule } from "./modules/admin/partitions/partitions.module.js";
@@ -91,6 +92,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     PermissionSetsModule,
     AuditLogModule,
     PartitionsModule,
+    BackupCheckModule,
     DiskCheckModule,
     DeveloperModule,
     StaffUsersModule,
