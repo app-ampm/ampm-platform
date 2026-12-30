@@ -1,4 +1,4 @@
-import { link, mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -87,6 +87,20 @@ describe("LocalStorageAdapter", () => {
     const signed = store.signDownloadUrl("hotels/abc/photo.jpg", -1); // already in the past
     const { key, exp, sig } = parse(signed.url);
     expect(store.verifyDownload(key, exp, sig)).toBe(false);
+  });
+
+  it("is ready once its folder is there and may be written to, and puts nothing in it (D-454)", async () => {
+    const mine = await mkdtemp(join(tmpdir(), "ampm-ready-"));
+    const store = new LocalStorageAdapter(join(mine, "not", "yet"), SECRET);
+    try {
+      expect(await store.isReady()).toBe(true);
+      expect(await readdir(join(mine, "not", "yet"))).toEqual([]);
+      await chmod(join(mine, "not", "yet"), 0o500);
+      expect(await store.isReady()).toBe(false);
+    } finally {
+      await chmod(join(mine, "not", "yet"), 0o700);
+      await rm(mine, { recursive: true });
+    }
   });
 
   it("refuses a key that escapes the base directory", async () => {

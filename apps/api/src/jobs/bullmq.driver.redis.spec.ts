@@ -7,6 +7,7 @@ import { Redis } from "ioredis";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { BullMqJobDriver } from "./bullmq.driver.js";
+import type { JobPolicy } from "./job.types.js";
 
 const REDIS_URL = process.env.REDIS_URL;
 
@@ -66,6 +67,29 @@ describe.skipIf(!REDIS_URL)("BullMqJobDriver against Redis", () => {
     while (drivers.length > 0) await drivers.pop()?.close();
   });
 
+  it("tells of the jobs that failed for good: the last of each, and how many there are (D-452)", async () => {
+    const driver = makeDriver();
+    const name = `test.failures.${randomUUID()}`;
+    onTestFinished(() => forget(name));
+    driver.register(name, { attempts: 1, backoffMs: 1 }, async (payload) => {
+      throw new Error(`refused ${(payload as { id: number }).id}`);
+    });
+    for (const id of [1, 2]) {
+      await driver.enqueue(name, { id }, {});
+      await vi.waitFor(async () => {
+        const mine = (await driver.failures())?.find((failure) => failure.name === name);
+        expect(mine).toMatchObject({ times: id, error: `refused ${id}`, at: expect.any(Date) });
+      }, 5_000);
+    }
+  });
+
+  it("knows of no failures while Redis is away, and says so", async () => {
+    const { logger } = createMemoryLogger();
+    const driver = new BullMqJobDriver("redis://127.0.0.1:1", logger, false);
+    drivers.push(driver);
+    expect(await driver.failures()).toBeNull();
+  });
+
   it("enqueues with a notification-shaped idempotency key and runs the handler (A1)", async () => {
     const driver = makeDriver();
     const name = `test.send.${randomUUID()}`;
@@ -106,6 +130,67 @@ describe.skipIf(!REDIS_URL)("BullMqJobDriver against Redis", () => {
     await driver.enqueue(name, { id }, { idempotencyKey: `test.fail.${id}` });
     await expect(withTimeout(deadLettered.promise, 10_000)).resolves.toEqual({ id });
     expect(attempts).toBe(2);
+  });
+
+  describe("a job that may have been lost (D-452)", () => {
+    /** A job of the test's own, and the queue it is in. */
+    function make(policy: JobPolicy, run: (payload: unknown) => Promise<void>) {
+      const driver = makeWaitingDriver();
+      const name = `test.lost.${randomUUID()}`;
+      driver.register(name, policy, run);
+      const connection = new Redis(REDIS_URL as string, { maxRetriesPerRequest: null });
+      const queue = new Queue(name, { connection });
+      onTestFinished(async () => {
+        await queue.obliterate({ force: true });
+        await queue.close();
+        await connection.quit();
+      });
+      return { driver, name, queue };
+    }
+
+    it("is enqueued again when Redis has forgotten it, and left alone while it waits", async () => {
+      const ran: unknown[] = [];
+      const { driver, name, queue } = make({ attempts: 1, backoffMs: 1 }, async (payload) => {
+        ran.push(payload);
+      });
+      await driver.enqueue(name, { n: 1 }, { idempotencyKey: "row.1" });
+      expect(await driver.enqueueIfLost(name, { n: 1 }, "row.1")).toBe(false);
+      await queue.obliterate({ force: true }); // what a Redis with nothing on disk does when it restarts
+
+      expect(await driver.enqueueIfLost(name, { n: 1 }, "row.1")).toBe(true);
+      expect(await driver.enqueueIfLost(name, { n: 1 }, "row.1")).toBe(false);
+      driver.start();
+
+      await vi.waitFor(() => expect(ran).toEqual([{ n: 1 }]), 5_000);
+    });
+
+    it("is left alone between two tries, and runs again once it had failed for good", async () => {
+      let isBroken = true;
+      let runs = 0;
+      const { driver, name, queue } = make({ attempts: 2, backoffMs: 400 }, async () => {
+        runs += 1;
+        if (isBroken) throw new Error("boom");
+      });
+      driver.start();
+      await driver.enqueue(name, {}, { idempotencyKey: "row.1" });
+      await vi.waitFor(async () => expect(await queue.getDelayedCount()).toBe(1), 5_000);
+      expect(await driver.enqueueIfLost(name, {}, "row.1")).toBe(false);
+      await vi.waitFor(async () => expect(await queue.getFailedCount()).toBe(1), 5_000);
+      expect(runs).toBe(2);
+
+      isBroken = false;
+      expect(await driver.enqueueIfLost(name, {}, "row.1")).toBe(true);
+
+      await vi.waitFor(() => expect(runs).toBe(3), 5_000);
+      await vi.waitFor(async () => expect(await queue.getFailedCount()).toBe(0), 5_000);
+    });
+
+    it("keeps the newest thousand that failed, for a month", async () => {
+      const { driver, name, queue } = make({ attempts: 1, backoffMs: 1 }, async () => undefined);
+      await driver.enqueue(name, {}, { idempotencyKey: "row.1" });
+      const job = await queue.getJob("row.1");
+      expect(job?.opts.removeOnFail).toEqual({ count: 1000, age: 30 * 24 * 60 * 60 });
+    });
   });
 
   it("takes no job before it is started, and then every one that waited, once", async () => {

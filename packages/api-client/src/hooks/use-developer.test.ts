@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  useFailures,
   useLookForUpdates,
   usePhoneApps,
   useProviderKeys,
@@ -104,6 +105,17 @@ describe("what runs and what is new", () => {
     const { queryKey, queryFn } = useOptionsOf(() => usePhoneApps("j1"));
     await queryFn({});
     expect([queryKey, seen.asked]).toEqual([[...PHONES, "j1"], ["/admin/developer/updates/apps"]]);
+  });
+});
+
+describe("what failed", () => {
+  it("is read when the page opens (D-452)", async () => {
+    const { queryKey, queryFn } = useOptionsOf(useFailures);
+    await queryFn({});
+    expect([queryKey, seen.asked]).toEqual([
+      ["admin", "developer", "failures"],
+      ["/admin/developer/failures"],
+    ]);
   });
 });
 

@@ -164,7 +164,8 @@ log "[5/7] migrate"
 "${COMPOSE[@]}" --profile migrate run --rm migrate ||
   die "migration failed — api and worker were left on the previous image; see 'prisma migrate status'"
 
-# 6. The application tier on the new image.
+# 6. The application tier on the new image. Both are waited for: the API answers 503 without the database, Redis or its
+#    files, and the worker is healthy only once it takes jobs (D-454).
 log "[6/7] recreate api, worker and web"
 "${COMPOSE[@]}" up -d --no-deps --wait --wait-timeout 240 api worker web ||
   rollback "containers did not become healthy"

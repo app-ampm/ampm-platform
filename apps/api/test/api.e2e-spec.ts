@@ -2,9 +2,10 @@ import { errors } from "@ampm/core";
 import { STAFF_ROLES } from "@ampm/policy";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { STORAGE_ADAPTER, type StorageAdapter } from "../src/storage/storage.types.js";
 import { startApi } from "./start-api.js";
 
 const PROJECT = "0192f3a0-7d3e-7b1a-9c2f-aaaaaaaaaaaa";
@@ -23,10 +24,23 @@ describe("API (e2e)", () => {
     await app.close();
   });
 
-  it("GET /health answers without a token and names the database", async () => {
+  it("GET /health answers without a token and says how each part stands (D-454)", async () => {
     const response = await request(app.getHttpServer()).get("/health").expect(200);
-    expect(response.body.data).toMatchObject({ status: "ok", checks: { database: "ok" } });
+    expect(response.body.data).toMatchObject({
+      status: "ok",
+      // Jobs run in the API itself here, so there is neither a Redis nor a worker to ask.
+      checks: { database: "ok", files: "ok", redis: "skipped", worker: "skipped" },
+    });
     expect(response.headers["x-request-id"]).toMatch(/[0-9a-f-]{36}/);
+  });
+
+  it("GET /health answers 503 while the files are out of reach, and 200 once they are back", async () => {
+    const files = vi.spyOn(app.get<StorageAdapter>(STORAGE_ADAPTER), "isReady");
+    files.mockResolvedValueOnce(false);
+    const away = await request(app.getHttpServer()).get("/health").expect(503);
+    expect(away.body.data).toMatchObject({ status: "degraded", checks: { files: "down" } });
+    files.mockRestore();
+    await request(app.getHttpServer()).get("/health").expect(200);
   });
 
   it("GET /me needs a token (401 with the envelope)", async () => {

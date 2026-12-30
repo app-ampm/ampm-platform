@@ -50,6 +50,10 @@ export class SealedStorageAdapter implements StorageAdapter {
     return this.inner.deleteObject(key);
   }
 
+  isReady(): Promise<boolean> {
+    return this.inner.isReady();
+  }
+
   signDownloadUrl(): SignedUrl {
     throw new Error("The sealed store hands out no links");
   }

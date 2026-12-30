@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  failures,
   phoneApps,
   providerKeys,
   updatesBoard,
+  type Failures,
   type PhoneApps,
   type ProviderKeys,
   type RemoveProviderKeys,
@@ -14,17 +16,20 @@ import {
 import { useApiClient } from "../provider";
 
 /*
- * The Developer page, a Super Admin's alone: what runs and what is new (D-437), and the keys of the providers (D-436).
+ * The Developer page, a Super Admin's alone: what runs and what is new (D-437), the keys of the providers (D-436), and
+ * what failed lately (D-452).
  * No key ever comes back from here, only how it ends.
  */
 
 const UPDATES_PATH = "/admin/developer/updates";
 const PHONES_PATH = `${UPDATES_PATH}/apps`;
 const KEYS_PATH = "/admin/developer/keys";
+const FAILURES_PATH = "/admin/developer/failures";
 
 const BOARD_QUERY_KEY = ["admin", "developer", "updates"] as const;
 const PHONES_QUERY_KEY = ["admin", "developer", "apps"] as const;
 const KEYS_QUERY_KEY = ["admin", "developer", "keys"] as const;
+const FAILURES_QUERY_KEY = ["admin", "developer", "failures"] as const;
 
 /** How often the board is read again: while something is being done, and while nothing is. */
 const WHILE_BUSY_MS = 3_000;
@@ -139,3 +144,16 @@ export const useSaveProviderKeys = () => useKeysChange<SaveProviderKeys>(KEYS_PA
  */
 export const useRemoveProviderKeys = () =>
   useKeysChange<RemoveProviderKeys>(`${KEYS_PATH}/remove`, "POST");
+
+/**
+ * The jobs and the messages that failed in the last thirty days.
+ *
+ *   const { data, isPending, error } = useFailures();
+ */
+export function useFailures() {
+  const api = useApiClient();
+  return useQuery<Failures>({
+    queryKey: FAILURES_QUERY_KEY,
+    queryFn: ({ signal }) => api.get(FAILURES_PATH, failures, signal),
+  });
+}

@@ -33,6 +33,11 @@ done
 echo "smoke: /health over HTTPS through Caddy -> HTTP $code"
 [ "$code" = "200" ] || { echo "smoke FAILED: health $code"; exit 1; }
 
+# The database, Redis, the files and the worker: `ok` only when every one of them answers (D-454).
+health=$(curl -sSk https://localhost:8443/health)
+echo "smoke: $health"
+echo "$health" | grep -qF '"status":"ok"' || { echo "smoke FAILED: a part of the stack is away"; exit 1; }
+
 redirect=$(curl -sk -o /dev/null -w '%{http_code}' http://localhost:8080/health)
 echo "smoke: http://:8080 -> $redirect (expect 308)"
 [ "$redirect" = "308" ] || { echo "smoke FAILED: no HTTP->HTTPS redirect ($redirect)"; exit 1; }

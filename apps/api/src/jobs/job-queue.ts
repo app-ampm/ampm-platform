@@ -12,6 +12,8 @@ import {
   type JobDefinition,
   type JobDriver,
   type JobHandler,
+  type JobsHealth,
+  type KeptFailure,
 } from "./job.types.js";
 
 /**
@@ -56,6 +58,21 @@ export class JobQueue implements OnApplicationBootstrap, OnApplicationShutdown {
     await this.driver.enqueue(job.name, job.schema.parse(payload), options);
   }
 
+  /**
+   * Enqueues a job again if the queue has lost it, for a sweep over records whose job should still come; answers whether
+   * it had. Asked twice, or while the job is on its way, it changes nothing.
+   *
+   * @example
+   * await this.jobs.enqueueIfLost(sendNotification, { notificationId }, notificationId); // false: it still waits
+   */
+  async enqueueIfLost<T>(
+    job: JobDefinition<T>,
+    payload: T,
+    idempotencyKey: string,
+  ): Promise<boolean> {
+    return this.driver.enqueueIfLost(job.name, job.schema.parse(payload), idempotencyKey);
+  }
+
   /** Schedules a job to run on a cron pattern; the worker process runs it (no-op without Redis). */
   async scheduleRepeatable<T>(
     job: JobDefinition<T>,
@@ -63,6 +80,16 @@ export class JobQueue implements OnApplicationBootstrap, OnApplicationShutdown {
     payload: T,
   ): Promise<void> {
     await this.driver.scheduleRepeatable(job.name, cronPattern, job.schema.parse(payload));
+  }
+
+  /** What the queue kept of the jobs that failed for good; null while it does not answer (D-452). */
+  failures(): Promise<readonly KeptFailure[] | null> {
+    return this.driver.failures();
+  }
+
+  /** How the job store and the worker stand; null where jobs run in this process (D-454). */
+  health(): Promise<JobsHealth | null> {
+    return this.driver.health();
   }
 
   /**

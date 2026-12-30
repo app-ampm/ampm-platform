@@ -52,6 +52,21 @@ export interface EnqueueOptions {
   readonly idempotencyKey?: string;
 }
 
+/** How the job store and the worker stand, for the health check (D-454). */
+export interface JobsHealth {
+  readonly isStoreUp: boolean;
+  /** Whether a worker said within the last two minutes that it takes jobs; false as well while the store is away. */
+  readonly isWorkerUp: boolean;
+}
+
+/** What the queue kept of one job's failures: the last of them, and how many there are (D-452). */
+export interface KeptFailure {
+  readonly name: string;
+  readonly at: Date;
+  readonly times: number;
+  readonly error: string | null;
+}
+
 /** The transport behind the queue: inline in development and tests, BullMQ on Redis in production. */
 export interface JobDriver {
   register(
@@ -67,10 +82,19 @@ export interface JobDriver {
   start(): void;
   enqueue(name: string, payload: unknown, options: EnqueueOptions): Promise<void>;
   /**
+   * Enqueues a job that the queue should have and may have lost. One that still waits, sleeps between two tries or runs
+   * is left alone, and answers false; one that failed for good without its dead-letter handler getting through runs again.
+   */
+  enqueueIfLost(name: string, payload: unknown, idempotencyKey: string): Promise<boolean>;
+  /**
    * Schedules a job on a cron pattern, and keeps it scheduled for as long as the worker runs, also when Redis forgets it
    * (D-450). A no-op inline, where there is no scheduler.
    */
   scheduleRepeatable(name: string, cronPattern: string, payload: unknown): Promise<void>;
+  /** One for each job that failed for good and is still kept; null while the store does not answer. */
+  failures(): Promise<readonly KeptFailure[] | null>;
+  /** Answers within a second or so; null inline, where there is neither a store nor a worker. */
+  health(): Promise<JobsHealth | null>;
   /** Releases resources (the BullMQ/Redis connections); a no-op for the inline driver. */
   close(): Promise<void>;
 }

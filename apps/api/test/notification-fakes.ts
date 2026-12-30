@@ -9,7 +9,7 @@ import type { AppLogger } from "../src/common/logger.service.js";
 import { SecretBox } from "../src/identity/secret-box.js";
 import { InlineJobDriver } from "../src/jobs/inline.driver.js";
 import { JobQueue } from "../src/jobs/job-queue.js";
-import type { JobDriver } from "../src/jobs/job.types.js";
+import type { JobDriver, JobsHealth } from "../src/jobs/job.types.js";
 import type { Prisma } from "../src/generated/prisma/client.js";
 import type { ConfigService } from "../src/modules/admin/config/config.service.js";
 import {
@@ -72,10 +72,23 @@ export class FakeNotificationRepository extends NotificationRepository {
       data: data.data ?? null,
       recipientAddress: data.recipientAddress ?? null,
       replyTo: data.replyTo ?? null,
-      createdAt: new Date("2026-10-28T00:00:00.000Z"),
+      createdAt: new Date(),
     };
     this.rows.set(id, row);
     return row;
+  }
+
+  /** Has a message wait as long as this, as if nobody had come for it. */
+  async waited(id: string, ms: number): Promise<void> {
+    const row = this.rows.get(id);
+    if (row) this.rows.set(id, { ...row, createdAt: new Date(Date.now() - ms) });
+  }
+
+  async leftQueued(before: Date, take: number): Promise<readonly NotificationRow[]> {
+    const rows = [...this.rows.values()].filter(
+      (row) => row.status === "queued" && row.createdAt < before,
+    );
+    return rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).slice(0, take);
   }
 
   async findById(id: string): Promise<NotificationRow | null> {
@@ -201,27 +214,46 @@ export class RefusingJobDriver implements JobDriver {
     throw new Error("the job queue is unreachable");
   }
 
+  async enqueueIfLost(): Promise<boolean> {
+    throw new Error("the job queue is unreachable");
+  }
+
   async scheduleRepeatable(): Promise<void> {}
+
+  async failures(): Promise<null> {
+    return null;
+  }
+
+  async health(): Promise<JobsHealth> {
+    return { isStoreUp: false, isWorkerUp: false };
+  }
 
   async close(): Promise<void> {}
 }
 
+interface HarnessOptions {
+  adapter?: NotificationAdapter;
+  templates?: NotificationTemplates;
+  driver?: JobDriver;
+  /** The channels that reach a real provider (`NotificationAdapters.isLive`); none by default. */
+  live?: readonly ExternalChannel[];
+  /** Those that still do when a message is sent; the same ones by default. */
+  liveAtSending?: readonly ExternalChannel[];
+  followers?: NotificationFollowers;
+  /** Meta's app secret: with one, a WhatsApp message keeps its words until Meta reports on it (D-439). */
+  appSecret?: string;
+}
+
 export function makeService(
   repo: FakeNotificationRepository,
-  options: {
-    adapter?: NotificationAdapter;
-    templates?: NotificationTemplates;
-    driver?: JobDriver;
-    /** The channels that reach a real provider (`NotificationAdapters.isLive`); none by default. */
-    live?: readonly ExternalChannel[];
-    /** Those that still do when a message is sent; the same ones by default. */
-    liveAtSending?: readonly ExternalChannel[];
-    followers?: NotificationFollowers;
-    /** Meta's app secret: with one, a WhatsApp message keeps its words until Meta reports on it (D-439). */
-    appSecret?: string;
-  } = {},
+  options: HarnessOptions = {},
 ): NotificationService {
-  const { logger } = createMemoryLogger();
+  return makeNotifications(repo, options).service;
+}
+
+/** The same with the parts behind it, for a test of one of them. */
+export function makeNotifications(repo: FakeNotificationRepository, options: HarnessOptions = {}) {
+  const { logger, entries } = createMemoryLogger();
   const jobs = new JobQueue(options.driver ?? new InlineJobDriver(logger));
   const config = { get: async () => options.templates ?? TEMPLATES } as unknown as ConfigService;
   const adapter = options.adapter ?? new ConsoleNotificationAdapter(logger);
@@ -246,7 +278,8 @@ export function makeService(
     ),
   );
   sender.onModuleInit();
-  return new NotificationService(repo, sender, appLogger, {
+  const service = new NotificationService(repo, sender, appLogger, {
     WEB_APP_URL: "https://app.example.test",
   });
+  return { service, sender, jobs, logger: appLogger, entries };
 }

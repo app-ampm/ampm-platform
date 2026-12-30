@@ -146,7 +146,7 @@ db-metrics` and its logs; it skips a cycle whenever a query fails (DB down, auth
 ### EdgeProbeDown
 
 The in-box blackbox probe of the edge has failed for 5m — Caddy or the API is not serving 200. Check
-`docker compose ... ps caddy api` and their logs, and the app health (`/health`). Correlate with the
+`docker compose ... ps caddy api` and their logs, and the app health (`/health`, below). Correlate with the
 external uptime monitor to tell "edge down" from "this probe is broken".
 
 ### CertificateExpiringSoon
@@ -161,7 +161,9 @@ and the domain resolves to the box. Caddy renews automatically once the cause is
 
 Background job failures are elevated (`ampm_jobs_failed_total`). Check the worker logs and the `job_runs`
 table for the failing job (`status = 'failed'`, its `job_name` and `error`); most jobs are idempotent and
-retry. The count is one total across all jobs (D-247).
+retry. The count is one total across all jobs (D-247). A Super Admin sees the same without the server: Settings,
+Developer, Failures lists each job that failed in the last 30 days, with its last problem and whether it has worked
+since, and the messages that did not arrive (D-452). Redis keeps a job's last 1,000 failures, for 30 days.
 
 ### WebhookFailuresHigh
 
@@ -226,6 +228,24 @@ These run off-box by design — an on-box monitor cannot page when the box itsel
   to `LOG_UPLOAD_URL` via `systemd-journal-upload`. Point it at a journal-remote receiver or a hosted log
   service; set `LOG_UPLOAD_URL` in the bootstrap environment. Until it is set, host logs stay on the box.
 
+## What /health says
+
+`GET /health` asks each part of the server and needs no sign-in (D-454). `"status":"ok"` means that all of them answer.
+
+| Part       | `down` means                                                   | Look at                                                                            |
+| ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `database` | PostgreSQL does not answer                                     | `docker compose ... ps postgres` and its logs                                      |
+| `redis`    | Redis does not answer: no job is handed out                    | `docker compose ... ps redis` and its logs                                         |
+| `files`    | The folder of the stored files cannot be read or written       | that `STORAGE_LOCAL_DIR` is mounted and belongs to uid 1000; a full or broken disk |
+| `worker`   | No worker was heard for two minutes: nothing is sent or tidied | `docker compose ... ps worker` and its logs; start it again                        |
+
+`skipped` means that nobody can say: the worker while Redis is away. Without the database, Redis or the files the answer
+is 503, and the API's container is unhealthy too. With only the worker silent it is 200 with `"status":"degraded"`: people
+can still work, so the API's container stays healthy, but the uptime check looks for `"status":"ok"` and raises its alert.
+
+The worker says every 20 seconds that it takes jobs, in Redis (`ampm:worker:beat`) and in a file in its container
+(`/tmp/ampm-worker.beat`). Its own health check looks at the file, and an update waits for it.
+
 ## Uptime check
 
 **The alert means that AMPM answered neither Cloudflare nor two of GitHub's machines.** Every five minutes:
@@ -243,9 +263,12 @@ It names each address and what each side got:
 - **no answer**, or from Cloudflare **HTTP 521, 522 or 523**: the box, its web server or the network is down.
   Open the address yourself first. From Cloudflare, 525 and 526 mean a certificate at fault, and 530 a name that
   does not resolve.
-- **HTTP 502 or 503**: the web server is up and AMPM's container is not, or the database does not answer.
-  Look at `docker compose ps` and the `api`, `web` and `postgres` logs.
-- **HTTP 200 without the expected text**: something other than AMPM's API answers at that address.
+- **HTTP 502**: the web server is up and AMPM's container is not. Look at `docker compose ps` and the `api` and
+  `web` logs.
+- **HTTP 503**: the API is up, and the database, Redis or the files are not. Open the address: it says which
+  ("What /health says", above).
+- **HTTP 200 without the expected text**: the API is up and no worker is, so nothing is sent; the address says
+  `"worker":"down"`. If it says nothing of the kind, something other than AMPM's API answers there.
 - **"Only GitHub asked"**: the timer passed nothing on, so this may be the refusal below and no outage. Either
   someone started the run by hand, or the timer has stopped and GitHub's backup schedule ran: see "The timer". While
   the timer runs, a backup run that gets no answer opens nothing and leaves it to the timer's next run.

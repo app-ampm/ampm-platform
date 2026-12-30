@@ -91,6 +91,7 @@ describe("The Developer page (e2e)", () => {
       ["post", "/updates/look"],
       ["post", "/updates/jobs", { kind: "roll_back" }],
       ["get", "/keys"],
+      ["get", "/failures"],
       ["put", "/keys", { set: "whatsapp", values: WHATSAPP }],
       ["post", "/keys/remove", { set: "whatsapp" }],
     ];

@@ -74,6 +74,11 @@ export interface NotificationPage {
 export abstract class NotificationRepository {
   abstract create(data: NewNotification, tx?: Prisma.TransactionClient): Promise<NotificationRow>;
   abstract findById(id: string): Promise<NotificationRow | null>;
+  /** Those still waiting to be sent that were written before `before`, the oldest first (D-452). */
+  abstract leftQueued(
+    before: Date,
+    take: number,
+  ): Promise<readonly Pick<NotificationRow, "id" | "recipientType">[]>;
   /** Moves a row; `then` runs in the same transaction, for whoever keeps a record of their own. */
   abstract updateStatus(
     id: string,
@@ -158,6 +163,16 @@ export class PrismaNotificationRepository extends NotificationRepository {
   async findById(id: string): Promise<NotificationRow | null> {
     // notifications is partitioned (composite PK id + created_at), so id alone is not a findUnique key.
     return this.prisma.notification.findFirst({ where: { id } });
+  }
+
+  /** Every minute, over the index of the waiting rows alone (`notifications_waiting`). */
+  leftQueued(before: Date, take: number) {
+    return this.prisma.notification.findMany({
+      where: { status: "queued", createdAt: { lt: before } },
+      orderBy: { createdAt: "asc" },
+      take,
+      select: { id: true, recipientType: true },
+    });
   }
 
   async updateStatus(

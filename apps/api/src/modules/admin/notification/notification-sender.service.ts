@@ -20,6 +20,7 @@ import {
   type NotificationAdapters,
   type NotificationResult,
 } from "./notification.adapter.js";
+import { isPastUse } from "./notification-age.js";
 import { renderVariablesOf } from "./notification-data.js";
 import {
   NotificationFollowers,
@@ -43,22 +44,33 @@ import { emailFallbackOf, hasEmailToo } from "./notification-routing.js";
 import { SendGates, type SendGate } from "./notification-send-gates.js";
 import { templateOf } from "./notification-template.js";
 
-/** The send job: loads the row and delivers it. The payload carries only the id (nothing in Redis is the only copy). */
+/**
+ * The send job: loads the row and delivers it. The payload carries only the id (nothing in Redis is the only copy). Five
+ * tries within two and a half minutes (D-452): a mail server that is away for a minute costs nobody a message, and the
+ * last try still comes while a one-time code holds. Five at a time (D-453), so that a sign-in code doesn't wait behind a
+ * message whose provider is slow to answer.
+ */
 export const sendNotificationJob = defineJob(
   "notification.send",
   z.object({ notificationId: uuid }),
+  { attempts: 5, backoffMs: 10_000, concurrency: 5 },
 );
 
 /**
  * The same for a message to a wedding's guest (D-372), in a queue of its own: a wedding writes to hundreds of homes at
- * once, and a sign-in code must not wait behind them. It keeps to its share of what the mail server takes in a second,
- * and tries longer, since nobody is watching for it.
+ * once, and a sign-in code must not wait behind them. It keeps to its share of what the mail server takes in a second.
  */
 export const sendGuestNotificationJob = defineJob(
   "notification.send_guest",
   z.object({ notificationId: uuid }),
   { attempts: 5, backoffMs: 5000, concurrency: 5 },
 );
+
+const sendJobOf = ({ recipientType }: Pick<NotificationRow, "recipientType">) =>
+  recipientType === "guest" ? sendGuestNotificationJob : sendNotificationJob;
+
+/** One job for one row, whoever hands it over. '.' and not ':': BullMQ refuses a custom jobId with ':' (A1). */
+const sendKeyOf = ({ id }: Pick<NotificationRow, "id">) => `notification.send.${id}`;
 
 /** What the log says of a message that has nowhere to go. */
 const REFUSALS = {
@@ -117,12 +129,8 @@ export class NotificationSender implements OnModuleInit {
    */
   async enqueue(row: NotificationRow): Promise<void> {
     try {
-      await this.jobs.enqueue(
-        row.recipientType === "guest" ? sendGuestNotificationJob : sendNotificationJob,
-        { notificationId: row.id },
-        // '.' separator, not ':': BullMQ refuses a custom jobId containing ':' (bullmq.driver.ts, A1).
-        { idempotencyKey: `notification.send.${row.id}` },
-      );
+      const idempotencyKey = sendKeyOf(row);
+      await this.jobs.enqueue(sendJobOf(row), { notificationId: row.id }, { idempotencyKey });
     } catch (error) {
       const fields = { templateKey: row.templateKey, channel: row.channel };
       this.logger.warn("notification.enqueue_failed", fields);
@@ -133,9 +141,20 @@ export class NotificationSender implements OnModuleInit {
     }
   }
 
+  /** Hands over a row that still waits, unless its job is there after all (D-452); answers whether it was lost. */
+  enqueueIfLost(row: Pick<NotificationRow, "id" | "recipientType">): Promise<boolean> {
+    return this.jobs.enqueueIfLost(sendJobOf(row), { notificationId: row.id }, sendKeyOf(row));
+  }
+
   private async deliver(notificationId: string): Promise<void> {
     const row = await this.repository.findById(notificationId);
     if (!row || row.status !== "queued") return;
+    if (isPastUse(row, new Date())) {
+      const { templateKey, channel } = row;
+      this.logger.warn("notification.too_late", { templateKey, channel });
+      await this.fail(row, "gave_up");
+      return;
+    }
     if (!(await this.gates.admits(gatedOf(row)))) {
       // Dropped at send time: never sent, and its render data, address and Reply-To are cleared now.
       this.logger.info("notification.dropped", {

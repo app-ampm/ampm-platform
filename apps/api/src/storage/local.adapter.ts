@@ -1,5 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, constants, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 
 import { errors } from "@ampm/core";
@@ -55,6 +55,17 @@ export class LocalStorageAdapter implements StorageAdapter {
 
   async deleteObject(key: string): Promise<void> {
     await rm(this.resolveKey(key), { force: true });
+  }
+
+  /** Makes the folder as the first write would. One that is not mounted or not the API's own cannot be written to. */
+  async isReady(): Promise<boolean> {
+    try {
+      await mkdir(this.baseDir, { recursive: true, ...(this.isPrivate && { mode: 0o700 }) });
+      await access(this.baseDir, constants.R_OK | constants.W_OK);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   signDownloadUrl(key: string, ttlSeconds: number): SignedUrl {

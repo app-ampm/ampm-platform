@@ -2,7 +2,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { SYSTEMS, type System } from "./systems";
 
-export type DeveloperTab = "updates" | "keys";
+const TABS = ["updates", "keys", "failures"] as const;
+export type DeveloperTab = (typeof TABS)[number];
 
 export interface DeveloperPlace {
   readonly tab: DeveloperTab;
@@ -22,10 +23,10 @@ export function useDeveloperPlace(): DeveloperPlace {
   const router = useRouter();
   const { tab, system } = useLocalSearchParams<{ tab?: string; system?: string }>();
   return {
-    tab: tab === "keys" ? "keys" : "updates",
+    tab: TABS.find((one) => one === tab) ?? "updates",
     system: SYSTEMS.find((one) => one === system) ?? null,
     openTab: (next) =>
-      router.setParams({ tab: next === "keys" ? next : undefined, system: undefined }),
+      router.setParams({ tab: next === "updates" ? undefined : next, system: undefined }),
     openSystem: (next) => router.setParams({ system: next ?? undefined }),
   };
 }

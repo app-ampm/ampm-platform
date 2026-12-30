@@ -146,7 +146,7 @@ The limits: five codes an hour and ten a day per number, with a 30-second pause 
 2. `cp ~/ampm-prod/deploy/app-ampmverse/compose.production-box.example.yml ~/ampm-prod/infra/compose/production/compose.box.yml`.
 3. Directories: `ampm-prod-storage` owned by uid 1000 and `ampm-backups/pgbackrest-prod` owned by uid 999. The SSH user cannot `chown`, so a throwaway container does it as root, for example `docker run --rm --user 0 -v <dir>:/d --entrypoint chown ampm-prod-postgres:current 999:999 /d`.
 4. `~/bin/prod-secrets.sh init`, then the operator values (section 2).
-5. `bash ~/ampm-prod/deploy/redeploy-prod.sh`: builds, starts the data tier, takes a full backup on first start (the pgBackRest scheduler), migrates, starts the API, worker and website, and gates on `/health`.
+5. `bash ~/ampm-prod/deploy/redeploy-prod.sh`: builds, starts the data tier, takes a full backup on first start (the pgBackRest scheduler), migrates, starts the API, worker and website, waits until the worker takes jobs, and gates on `/health` ([what it says](../../infra/runbooks/monitoring.md#what-health-says)).
 6. Reference data and the first Super Admin, in a one-off container of the app image (so it works before the API can boot), with the link going straight into a private file:
    `docker compose -f … -f … --profile migrate run --rm -T migrate node --import tsx prisma/bootstrap.ts --super-admin-email <email> --super-admin-name "<name>" > ~/ampm-prod-secrets/first-admin-link.txt`
    They open the link (it works once, for 7 days), choose a password, scan the authenticator QR code, confirm its first code and save the ten recovery codes; the account is then active (D-142). Later staff are invited from the app, and a lost phone is an administrator's **Reset authenticator**.

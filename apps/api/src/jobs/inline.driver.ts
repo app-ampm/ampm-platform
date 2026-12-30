@@ -1,6 +1,6 @@
 import type { LogFields, Logger } from "@ampm/core";
 
-import type { EnqueueOptions, JobDriver, JobPolicy } from "./job.types.js";
+import type { EnqueueOptions, JobDriver, JobPolicy, KeptFailure } from "./job.types.js";
 
 /** The job driver only logs; this is the slice of the logger it needs. */
 type JobLogger = Pick<Logger, "info" | "warn"> & {
@@ -50,10 +50,26 @@ export class InlineJobDriver implements JobDriver {
     await this.run(name, registration, payload);
   }
 
+  async enqueueIfLost(name: string, payload: unknown, idempotencyKey: string): Promise<boolean> {
+    // A job runs to its end as it is enqueued, so one that was seen is neither waiting nor lost.
+    if (this.seen.has(idempotencyKey)) return false;
+    await this.enqueue(name, payload, { idempotencyKey });
+    return true;
+  }
+
   async scheduleRepeatable(name: string): Promise<void> {
     // Development and tests have no scheduler; repeatable jobs (e.g. the session reaper) run only
     // under the BullMQ worker. Flag it so a missing reap in dev is not a mystery.
     this.logger.info("job.schedule_skipped", { job: name });
+  }
+
+  /** A job that fails here fails for whoever asked for it: nothing is kept. */
+  async failures(): Promise<readonly KeptFailure[]> {
+    return [];
+  }
+
+  async health(): Promise<null> {
+    return null;
   }
 
   async close(): Promise<void> {
