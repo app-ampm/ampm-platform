@@ -83,7 +83,7 @@ describe("Checkbox", () => {
     expect(classes(screen.getByTestId("demo-box").props.className)).toContain("opacity-45");
     expect(
       classes(screen.getByText("Send me occasional news from AMPM").props.className),
-    ).toContain("text-primary/45");
+    ).toContain("text-primary/70");
   });
 
   it("shows an error in the alert colour and announces it", async () => {

@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { isIsoDate } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { Button } from "../button";
 import { DateInput } from "../date-input";
 import { Stack } from "../layout";
@@ -84,6 +85,7 @@ export function DateRangeSheet(props: {
     props.onChange(range);
     props.onClose();
   };
+  const arrowKeys = useArrowKeys("radio");
   const activeKey = matchPreset(props.value, props.now);
   const id = (suffix: string): string | undefined =>
     props.testID ? `${props.testID}-${suffix}` : undefined;
@@ -95,7 +97,12 @@ export function DateRangeSheet(props: {
       asksBeforeClosing={false}
       testID={id("sheet")}
     >
-      <View accessibilityRole="radiogroup" accessibilityLabel={props.title} className="gap-2">
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={props.title}
+        className="gap-2"
+        {...arrowKeys}
+      >
         {props.presets.map((preset) => (
           <OptionRow
             key={preset.key}

@@ -24,7 +24,7 @@ export function MoneyOverview({ budget, payments }: MoneyOverviewProps) {
     return (
       <Stack gap={3} testID="budget-overview">
         <Stack gap={1}>
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" aria-level={2}>
             {title}
           </Text>
           {of ? (

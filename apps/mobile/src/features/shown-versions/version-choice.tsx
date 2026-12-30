@@ -2,7 +2,15 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import type { ShownVersion } from "@ampm/core";
-import { cn, focusRingStyles, Grid, SegmentedControl, Text, useGround } from "@ampm/ui";
+import {
+  cn,
+  focusRingStyles,
+  Grid,
+  SegmentedControl,
+  Text,
+  useArrowKeys,
+  useGround,
+} from "@ampm/ui";
 
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -67,6 +75,7 @@ function VersionCard({ version, cover, isNewest, isOn, onPress }: VersionCardPro
 export function VersionChoice<V extends AnyShown>(props: VersionChoiceProps<V>) {
   const { versions, version, onChoose, coverOf } = props;
   const { isWide } = useWindowClass();
+  const arrowKeys = useArrowKeys("radio");
   if (versions.length < 2) return null;
   if (!isWide)
     return (
@@ -84,7 +93,7 @@ export function VersionChoice<V extends AnyShown>(props: VersionChoiceProps<V>) 
       />
     );
   return (
-    <View role="radiogroup" aria-label="Versions" testID="versions">
+    <View role="radiogroup" aria-label="Versions" testID="versions" {...arrowKeys}>
       <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5}>
         {versions.map((each, index) => (
           <VersionCard

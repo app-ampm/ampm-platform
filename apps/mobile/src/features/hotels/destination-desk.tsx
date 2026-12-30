@@ -44,7 +44,7 @@ function PlaceHotels({ place, hotels }: Omit<DestinationPageProps, "onBack">) {
     <Card tone="peacock" className="grow gap-4 rounded-3xl md:px-7 md:py-5.5">
       <Stack gap={1}>
         <Text weight="semibold">Hotels you can open here</Text>
-        <Text variant="title" className="text-4xl">
+        <Text variant="title" accessibilityRole="text" className="text-4xl">
           {hotelCountLabel(place.hotelCount, false)}
         </Text>
       </Stack>

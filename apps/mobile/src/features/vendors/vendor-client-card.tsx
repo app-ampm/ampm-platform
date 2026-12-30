@@ -44,7 +44,9 @@ export function VendorClientCard({ vendor }: { readonly vendor: VendorClientView
       )}
       <View className="p-6">
         <Stack gap={2}>
-          <Text variant="title">{name}</Text>
+          <Text variant="title" aria-level={2}>
+            {name}
+          </Text>
           {description ? <Text>{description}</Text> : null}
           <Text tone="muted" className="text-md">
             {workLine(vendor)}

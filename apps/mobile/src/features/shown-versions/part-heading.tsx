@@ -31,7 +31,7 @@ export function PartHeading({ title, standing, add, beside }: PartHeadingProps) 
   return (
     <Row gap={4} justify="between" align="end" wrap>
       <Stack className="min-w-48 flex-1">
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" aria-level={2}>
           {title}
         </Text>
         {standing ? <Text tone="muted">{standing}</Text> : null}

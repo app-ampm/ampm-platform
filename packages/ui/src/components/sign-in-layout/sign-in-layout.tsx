@@ -47,7 +47,6 @@ function SignInHeading({ title, subtitle, steps, audience }: HeadingProps) {
         <Text
           variant="title"
           accessibilityRole="header"
-          aria-level={1}
           className={signInTitleStyles({ mode, audience })}
         >
           {title}

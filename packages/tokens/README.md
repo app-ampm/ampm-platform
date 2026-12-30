@@ -20,7 +20,7 @@ runs it before any task that needs it):
 - `tokens.css` — the CSS variables, for the rare context without Tailwind.
 
 Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step
-(`bg-overlay/70`, `text-primary/45`). The steps in `opacity.ts` are the whole tint vocabulary. Festival
+(`bg-overlay/70`, `text-primary/70`). The steps in `opacity.ts` are the whole tint vocabulary. Festival
 Night follows no light or dark setting: both schemes hold the same values. Pages stand on night, and the team's own
 on the light `on-day` (D-352), which is a scope like a card's.
 

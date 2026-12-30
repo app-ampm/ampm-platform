@@ -56,7 +56,7 @@ function Heading({ words, onAdd }: HeadingProps) {
   return (
     <Row gap={4} justify="between" align="center" wrap>
       <Stack className="min-w-72 flex-1">
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" aria-level={2}>
           Payments
         </Text>
         <Text tone="muted">{words}</Text>

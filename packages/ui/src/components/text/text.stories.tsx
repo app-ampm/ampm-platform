@@ -63,7 +63,7 @@ export const stories = defineStories({
           <Text tone="primary">Primary: headings and values</Text>
           <Text tone="body">Body: running text</Text>
           <Text tone="muted">Muted: labels and metadata</Text>
-          <Text tone="disabled">Disabled 45</Text>
+          <Text tone="disabled">Disabled 70</Text>
           <Text tone="accent" weight="bold">
             Accent: links and the emphasised word
           </Text>

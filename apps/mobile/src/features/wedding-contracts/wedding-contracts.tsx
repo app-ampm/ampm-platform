@@ -23,7 +23,7 @@ function OpenContracts({ wedding }: WeddingOf) {
   return (
     <Stack gap={4.5} testID="wedding-contracts">
       <Stack>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" aria-level={2}>
           Contracts
         </Text>
         <Text tone="muted">

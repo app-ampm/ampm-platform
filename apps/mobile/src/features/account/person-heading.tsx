@@ -14,7 +14,7 @@ function ClientHeading({ me }: { readonly me: MeResponse }) {
       <Row gap={3.5} align="center" className="min-h-18">
         <Avatar name={name} size="2xl" />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text variant="heading" accessibilityRole="header" className="text-xl">
+          <Text variant="heading" accessibilityRole="header" aria-level={1} className="text-xl">
             {name}
           </Text>
           {line ? (
@@ -38,7 +38,7 @@ function StaffHeading({ me }: { readonly me: MeResponse }) {
     <Row gap={3.5} align="center" testID="person">
       <Avatar name={me.principal.name} size="2xl" tone="highlight" />
       <View className="min-w-0 flex-1">
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
+        <Text variant="heading" accessibilityRole="header" aria-level={1} className="text-3xl">
           {me.principal.name}
         </Text>
         <Text tone="muted" className="text-md">

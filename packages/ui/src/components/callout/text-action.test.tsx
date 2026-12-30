@@ -25,7 +25,7 @@ describe("TextAction", () => {
     await renderWithProviders(<TextAction label="Retry now" onPress={onPress} disabled />);
     const action = screen.getByRole("button", { name: "Retry now" });
     expect(action).toBeDisabled();
-    expect(classes(screen.getByText("Retry now").props.className)).toContain("text-primary/45");
+    expect(classes(screen.getByText("Retry now").props.className)).toContain("text-primary/70");
     await fireEvent.press(action);
     expect(onPress).not.toHaveBeenCalled();
   });

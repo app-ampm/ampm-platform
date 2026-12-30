@@ -56,7 +56,7 @@ function OpenRequests({ wedding }: WeddingOf) {
     <Stack gap={4.5} testID="wedding-requests">
       <Row gap={4} justify="between" align="center" wrap>
         <Stack className="min-w-72 flex-1">
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" aria-level={2}>
             Requests
           </Text>
           <Text tone="muted">{counts ? queueSentence(counts) : "What the family asks us"}</Text>

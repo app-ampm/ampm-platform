@@ -25,7 +25,7 @@ export interface SegmentProps {
   /** The segment was pressed while it is the selected one. */
   readonly onReselect?: (() => void) | undefined;
   readonly onLayout: (event: LayoutChangeEvent) => void;
-  /** The Tab key moved here: a pointer that presses a segment does not count. */
+  /** The Tab key or an arrow moved here: a pointer that presses a segment does not count. */
   readonly onKeyboardReach: () => void;
   readonly testID: string | undefined;
 }
@@ -34,6 +34,9 @@ type PillProps = Pick<
   SegmentProps,
   "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "testID"
 >;
+
+/** The keys that move the focus to a segment. */
+const MOVES: ReadonlySet<string> = new Set(["Tab", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
 /** "Waiting, 4", or the name alone where there is no count. */
 const wordsOf = ({ label, badge }: SegmentedControlOption): string =>
@@ -93,10 +96,10 @@ export function Segment({
     else onChange(option.value);
   };
   const space = spacePress(disabled ? undefined : select);
-  // Tab goes down on the element it leaves and comes up on the one it reaches.
+  // A key that moves goes down on the element it leaves and comes up on the one it reaches.
   const onKeyUp = (event: KeyUpEvent) => {
     space.onKeyUp?.(event);
-    if (event.nativeEvent.key === "Tab") onKeyboardReach();
+    if (MOVES.has(event.nativeEvent.key)) onKeyboardReach();
   };
   return (
     <Pressable

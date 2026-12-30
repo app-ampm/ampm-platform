@@ -31,7 +31,7 @@ export function NextFunction({ projectId, entry, now }: NextFunctionProps) {
     >
       <Stack gap={1}>
         <Text weight="extrabold">Next</Text>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" aria-level={2}>
           {fn.name}
         </Text>
         <Text weight="bold">{[functionWhen(entry), fn.venue].filter(Boolean).join(". ")}</Text>

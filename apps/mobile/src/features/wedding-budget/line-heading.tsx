@@ -80,7 +80,7 @@ function Figure({ label, amount, none }: FigureProps) {
       {amount ? (
         <MoneyText amount={clientAmount(amount.minor)} variant="title" />
       ) : (
-        <Text variant="title" tone="muted">
+        <Text variant="title" accessibilityRole="text" tone="muted">
           {none}
         </Text>
       )}

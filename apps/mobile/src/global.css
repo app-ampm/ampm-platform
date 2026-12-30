@@ -15,4 +15,8 @@
   body {
     background-color: rgb(var(--color-surface));
   }
+  /* A page's title takes the focus when the page opens, to be read out; it does nothing, so it shows no ring. */
+  h1[tabindex="-1"] {
+    outline: none;
+  }
 }

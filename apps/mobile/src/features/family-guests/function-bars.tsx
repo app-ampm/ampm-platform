@@ -64,7 +64,7 @@ export function FunctionBars({ functions }: FunctionBarsProps) {
     <Stack gap={3}>
       {isWide ? (
         <Row>
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" aria-level={2}>
             Function by function
           </Text>
         </Row>

@@ -43,7 +43,7 @@ export function OptionRow({
         // The sheet is paper already. Named here too, or NativeWind makes the row again once it is chosen.
         selected ? "on-peacock bg-surface" : "on-paper bg-surface-inset",
         !selected && !disabled && "active:opacity-80 web:hover:opacity-85",
-        disabled && "opacity-45",
+        disabled && "opacity-70",
       )}
     >
       <View className="flex-1">

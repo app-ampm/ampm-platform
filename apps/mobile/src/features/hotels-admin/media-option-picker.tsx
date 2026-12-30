@@ -1,6 +1,6 @@
 import { Platform, Pressable, View } from "react-native";
 
-import { cn, groupFocusRingStyles, requiredLabel, Row, Stack, Text } from "@ampm/ui";
+import { cn, groupFocusRingStyles, requiredLabel, Row, Stack, Text, useArrowKeys } from "@ampm/ui";
 
 import { FieldAlert } from "./field-alert";
 
@@ -94,6 +94,7 @@ export function MediaOptionPicker<T extends string>({
   required = false,
   testID,
 }: MediaOptionPickerProps<T>) {
+  const arrowKeys = useArrowKeys("radio");
   const name = Platform.OS === "web" ? label : requiredLabel(label, required);
   return (
     <Stack gap={2}>
@@ -105,6 +106,7 @@ export function MediaOptionPicker<T extends string>({
         accessibilityLabel={name}
         aria-required={required}
         testID={testID}
+        {...arrowKeys}
       >
         {options.map((option) => (
           <OptionChip

@@ -85,7 +85,7 @@ function EnquiryWorkspace({ enquiry, back }: WorkspaceProps) {
         back={back}
         chip={isWide ? null : <EnquiryChip enquiry={enquiry} />}
       >
-        <EnquiryHeading enquiry={enquiry} />
+        <EnquiryHeading enquiry={enquiry} isBesideList={back === undefined} />
         <EnquiryAgreementNotice enquiryId={enquiry.id} onOpenBooking={toBooking} />
         <SegmentedControl
           variant="tabs"

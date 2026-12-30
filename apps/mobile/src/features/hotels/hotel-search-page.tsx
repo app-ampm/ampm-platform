@@ -141,7 +141,7 @@ function SearchTop({ page, isWide }: { readonly page: SearchPage; readonly isWid
     <Stack gap={4.5}>
       <DiscoveryTabs current="search" />
       {/* The search bar leads the page; the heading is for screen readers and the page's outline. */}
-      <Text accessibilityRole="header" className="native:hidden web:sr-only">
+      <Text accessibilityRole="header" aria-level={1} className="native:hidden web:sr-only">
         {title}
       </Text>
       <HotelSearchBar

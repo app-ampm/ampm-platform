@@ -38,7 +38,7 @@ export const textStyles = variants("", {
       primary: "text-primary",
       body: "text-body",
       muted: "text-muted",
-      disabled: "text-primary/45",
+      disabled: "text-primary/70",
       // Links and the emphasised word: gold on night, deep peacock on paper.
       accent: "text-accent",
       // Late, refused, wrong: the only red in the product (on paper), and only ever text.

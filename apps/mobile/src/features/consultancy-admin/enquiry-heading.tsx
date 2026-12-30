@@ -24,18 +24,29 @@ export function EnquiryChip({ enquiry }: { readonly enquiry: Enquiry }) {
   );
 }
 
+export interface EnquiryHeadingProps {
+  readonly enquiry: Enquiry;
+  readonly isBesideList?: boolean;
+}
+
 /**
  * The head of an enquiry (Admin-Enquiries, Team-Enquiry): the hotel, who it is for and when, and who on
- * the team holds it. At a desk the chip stands at its right; on a phone it is over the picture.
+ * the team holds it. At a desk the chip stands at its right; on a phone it is over the picture. Beside the list, it heads
+ * a part of the list's page.
  */
-export function EnquiryHeading({ enquiry }: { readonly enquiry: Enquiry }) {
+export function EnquiryHeading({ enquiry, isBesideList = false }: EnquiryHeadingProps) {
   const isWide = useLayoutAt("md");
   // Without the hotel's name (its record gone), what is being planned names the enquiry.
   const title = enquiry.hotelName ?? enquiry.functionsSummary ?? ENQUIRY_FALLBACK_TITLE;
   return (
     <Row gap={4} justify="between" align="start" testID="enquiry-heading">
       <Stack gap={0} className="min-w-0 flex-1">
-        <Text variant="title" accessibilityRole="header" className="text-3xl md:text-4xl">
+        <Text
+          variant="title"
+          accessibilityRole="header"
+          aria-level={isBesideList ? 2 : 1}
+          className="text-3xl md:text-4xl"
+        >
           {title}
         </Text>
         <Text weight="semibold" tone="muted" className="text-sm md:text-base">

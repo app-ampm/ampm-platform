@@ -22,7 +22,7 @@ function ToPay({ views }: { readonly views: PaymentsViews }) {
   return (
     <InternalPanel className={`${FIGURE_CARD} rounded-xl md:rounded-3xl`} testID="owed-to-pay">
       <Text variant="label">To pay hotels and vendors</Text>
-      <Text variant="title" className={FIGURE_SIZE}>
+      <Text variant="title" accessibilityRole="text" className={FIGURE_SIZE}>
         {costText(both)}
       </Text>
       <Text tone={late.minor > 0 ? "alert" : "muted"} className="text-md">
