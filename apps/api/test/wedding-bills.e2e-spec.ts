@@ -53,6 +53,20 @@ describe("The bills of a wedding's hotels and vendors (e2e)", () => {
     });
   });
 
+  it("is still written down once the wedding is closed, and Finance and the Super Admins hear it", async () => {
+    const { prisma, userId } = payments.suite;
+    const wedding = await payments.suite.wedding("Late");
+    const heardBy = async (subject: string) => payments.heard(await userId(subject), wedding);
+    await payments.owe(wedding);
+    expect(await heardBy(SA)).toEqual([]);
+    const closed = { status: "closed", closedAt: new Date() } as const;
+    await prisma.weddingProject.update({ where: { id: wedding }, data: closed });
+    await payments.owe(wedding);
+    expect(await heardBy(SA)).toEqual(["final_account.late_bill"]);
+    // Whoever wrote it down knows.
+    expect(await heardBy(FA)).toEqual([]);
+  });
+
   it("moves with what AMPM paid, and back when a payment is taken off", async () => {
     const { id: bill } = await payments.owe(id);
     expect((await pay(bill, 100_000)).status).toBe(201);

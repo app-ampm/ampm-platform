@@ -1842,7 +1842,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Approve — Archive the project after the window (Q23)",
     "sourceRoles": [
       "SA"
@@ -5951,7 +5951,7 @@
     "scope": "all",
     "conditions": [],
     "isStaffOnly": true,
-    "isEscalationLocked": false,
+    "isEscalationLocked": true,
     "label": "Approve — Readiness exceptions (Q10: Eva's authorised personnel only)",
     "sourceRoles": [
       "SA"

@@ -46,8 +46,9 @@ function erasureOf(projectId: string, homes: readonly Home[], agreed: Agreed): G
 
 /**
  * How long a wedding's guests are kept (AC-15.8, AC-27.3, D-395, D-429): so many months after it was closed, and never past
- * the twelve after its last day that their own page tells them, whether or not AMPM has closed it. Each goes as one who asked for it does (D-394), home by home, so the
- * numbers of the functions stay; and with them the guest lists the family sent as a file.
+ * the twelve after its last day that their own page tells them, whether or not AMPM has closed it. Each goes as one who
+ * asked for it does (D-394), home by home, so the numbers of the functions stay; and with the last of them the guest lists
+ * the family sent as a file, and whatever else may name one: calls for help, typed names, what went wrong (D-448).
  */
 @Injectable()
 export class WeddingGuestsRetention extends KeptForATime {
@@ -63,21 +64,24 @@ export class WeddingGuestsRetention extends KeptForATime {
     super();
   }
 
+  /** A wedding is due while one of its homes is still there, or something else that may name a guest of it (D-448). */
   async due(clock: RetentionClock, projectId?: string): Promise<DueToGo[]> {
-    const homes = await this.prisma.familyGroup.findMany({
+    const left = await Promise.all(this.records.map((record) => record.leftIn(projectId)));
+    const weddings = await this.prisma.weddingProject.findMany({
       where: {
-        erasedAt: null,
-        project: { isDemo: false },
-        ...(projectId === undefined ? {} : { projectId }),
+        isDemo: false,
+        ...(projectId === undefined ? {} : { id: projectId }),
+        OR: [
+          { households: { some: { erasedAt: null } } },
+          { id: { in: [...new Set(left.flat())] } },
+        ],
       },
-      distinct: ["projectId"],
-      orderBy: { projectId: "asc" },
-      select: { projectId: true, project: { select: { dateTo: true, closedAt: true } } },
+      orderBy: { id: "asc" },
+      select: { id: true, dateTo: true, closedAt: true },
     });
-    const due = homes.flatMap(({ projectId: subjectId, project }) => {
-      const closedOn = project.closedAt && indiaDay(project.closedAt);
-      const days = { dateTo: isoDay(project.dateTo), closedOn };
-      const goesOn = guestsGoOn(days, clock.periods.guestMonths);
+    const due = weddings.flatMap(({ id: subjectId, dateTo, closedAt }) => {
+      const closedOn = closedAt && indiaDay(closedAt);
+      const goesOn = guestsGoOn({ dateTo: isoDay(dateTo), closedOn }, clock.periods.guestMonths);
       return goesOn <= proposedThrough(clock) ? [{ subjectId, goesOn }] : [];
     });
     const counts = await this.prisma.guest.groupBy({
@@ -89,21 +93,22 @@ export class WeddingGuestsRetention extends KeptForATime {
     return due.map((each) => ({ ...each, count: countOf.get(each.subjectId) ?? 0 }));
   }
 
+  /** Answers how many guests went, or how much else, where the last of them went before. */
   async erase(projectId: string, clock: RetentionClock, agreed: Agreed): Promise<number> {
     const [due] = await this.due(clock, projectId);
     if (!due) return 0;
     let erased = 0;
     for (;;) {
-      const { homes, people } = await this.prisma.$transaction(
+      const { homes, people, left } = await this.prisma.$transaction(
         (tx) => this.eraseSome(projectId, agreed, tx),
         { timeout: 120_000 },
       );
       erased += people;
-      if (homes < HOMES_AT_ONCE) return erased;
+      if (homes < HOMES_AT_ONCE) return erased || left;
     }
   }
 
-  /** The next of its homes; the files that list them go with the last. */
+  /** The next of its homes; what hangs on none of them, and the files that list them, go with the last. */
   private async eraseSome(projectId: string, agreed: Agreed, tx: Prisma.TransactionClient) {
     await this.weddings.lock(projectId, tx);
     const homes = await tx.familyGroup.findMany({
@@ -119,7 +124,28 @@ export class WeddingGuestsRetention extends KeptForATime {
     }
     const erasure = erasureOf(projectId, homes, agreed);
     for (const record of this.records) await record.erase(erasure, tx);
-    if (homes.length < HOMES_AT_ONCE) await this.files.erase({ projectId }, agreed, tx);
-    return { homes: homes.length, people: erasure.people.length };
+    const isLast = homes.length < HOMES_AT_ONCE;
+    const left = isLast ? await this.eraseLeft(projectId, agreed, tx) : 0;
+    return { homes: homes.length, people: erasure.people.length, left };
+  }
+
+  private async eraseLeft(
+    projectId: string,
+    agreed: Agreed,
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    let left = 0;
+    for (const record of this.records) left += await record.eraseLeft({ projectId, ...agreed }, tx);
+    if (left > 0) {
+      const event = {
+        action: "delete",
+        entityType: "wedding_project",
+        entityId: projectId,
+      } as const;
+      const after = { ...erased(agreed.at), reason: "retention", besideTheList: left };
+      await this.audit.record({ ...event, projectId, after }, tx);
+    }
+    await this.files.erase({ projectId }, agreed, tx);
+    return left;
   }
 }

@@ -2,14 +2,16 @@ import { Injectable } from "@nestjs/common";
 import type { ProductionStatus } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
+import { staffId, type Principal } from "../../policy/principal.types.js";
 import { CheckEvidence, type EvidenceStanding } from "../readiness/check-evidence.service.js";
+import { mayMarkChecks } from "../readiness/check-rights.js";
 import { ProductionItemsRepository } from "./production-items.repository.js";
 
 /** The thing whose change is followed, and who made it. */
 export interface ItemMoved {
   readonly id: string;
   readonly name: string;
-  readonly actorId: string;
+  readonly principal: Principal;
   readonly when: Date;
 }
 
@@ -38,14 +40,16 @@ export class ItemChecks {
   async follow(
     projectId: string,
     checkIds: readonly (string | null)[],
-    { id: itemId, ...by }: ItemMoved,
+    { id: itemId, name, principal, when }: ItemMoved,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
+    const mayMark = mayMarkChecks(principal, projectId);
+    const by = { itemId, name, actorId: staffId(principal), mayMark, when };
     for (const checkId of new Set(checkIds)) {
       if (checkId === null) continue;
       const behind = await this.items.behind(checkId, tx);
       const standing = standingOf(behind.map(({ status }) => status));
-      await this.evidence.follow({ projectId, checkId }, { ...by, itemId, standing }, tx);
+      await this.evidence.follow({ projectId, checkId }, { ...by, standing }, tx);
     }
   }
 }

@@ -14,6 +14,7 @@ import {
   type ClosingItemPatch,
   type ClosingItemRow,
 } from "./closing-list.repository.js";
+import { ClosingRecords, type OpenOf } from "./closing-records.service.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -35,6 +36,7 @@ export class ClosingItemRecord {
     private readonly prisma: PrismaService,
     private readonly records: WeddingRecords,
     private readonly items: ClosingListRepository,
+    private readonly standing: ClosingRecords,
     private readonly audit: AuditService,
   ) {}
 
@@ -50,11 +52,11 @@ export class ClosingItemRecord {
     throw mayOnClosing(caller, "read", key, projectId) ? errors.forbidden() : errors.notFound();
   }
 
-  /** Answers with the item as it was. */
+  /** Answers with the item as it was. The change is told what of it is open as the wedding is held. */
   write(
     principal: Principal,
     { projectId, key }: ClosingItemParam,
-    change: (row: ClosingItemRow) => ItemChange,
+    change: (row: ClosingItemRow, open: OpenOf) => ItemChange,
   ): Promise<ClosingItemRow> {
     const actorId = staffId(principal);
     return this.prisma.$transaction(async (tx: Tx) => {
@@ -62,16 +64,37 @@ export class ClosingItemRecord {
       if (status !== "closure") throw errors.conflict("This wedding isn’t being closed yet");
       const row = (await this.items.itemsMade(projectId, actorId, tx)).get(key);
       if (!row) throw errors.notFound();
-      const made = change(row);
-      if (!made) return row;
-      const { patch, action, before, after } = made;
-      await this.items.update(row.id, patch, actorId, tx);
-      const about = { entityType: CLOSING_ITEM, entityId: row.id, projectId };
-      await this.audit.record(
-        { action, ...about, before: { key, ...before }, after: { key, ...after } },
-        tx,
-      );
+      const made = change(row, (await this.standing.open(projectId, tx))[key]);
+      if (made) await this.save(projectId, row, made, actorId, tx);
       return row;
     });
+  }
+
+  /**
+   * Ends every leave a wedding was closed with, as it is opened again (D-449): it was given for that closing, and what is
+   * still open is asked about anew. The caller holds the wedding.
+   */
+  async endLeave(projectId: string, actorId: string, tx: Tx): Promise<void> {
+    for (const row of (await this.items.items(projectId, tx)).values()) {
+      if (row.exceptionStatus !== "allowed") continue;
+      const patch = { exceptionStatus: "ended" } as const;
+      const said = { before: { exception: "allowed" }, after: { exception: "ended" } };
+      await this.save(projectId, row, { patch, action: "update", ...said }, actorId, tx);
+    }
+  }
+
+  private async save(
+    projectId: string,
+    { id, itemKey: key }: ClosingItemRow,
+    { patch, action, before, after }: NonNullable<ItemChange>,
+    actorId: string,
+    tx: Tx,
+  ): Promise<void> {
+    await this.items.update(id, patch, actorId, tx);
+    const about = { entityType: CLOSING_ITEM, entityId: id, projectId };
+    await this.audit.record(
+      { action, ...about, before: { key, ...before }, after: { key, ...after } },
+      tx,
+    );
   }
 }

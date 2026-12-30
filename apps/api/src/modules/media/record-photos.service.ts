@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 
 import { Injectable } from "@nestjs/common";
 
+import type { MediaOwnerType } from "@ampm/core";
+
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { PhotoStore } from "./photo-store.service.js";
 import { RecordPicturesRepository, type PictureOwner } from "./record-pictures.repository.js";
+import { RecordPictures } from "./record-pictures.service.js";
 
 /** A photo somebody of the team took for a record. */
 export interface TakenPhoto {
@@ -24,7 +27,8 @@ type Tx = Prisma.TransactionClient;
 
 /**
  * The photos the team takes for a record of its own, such as an incident (D-416): checked, scanned and stripped of where
- * they were taken before a byte of them is kept, and internal for good. `RecordPictures` lists them and takes them off.
+ * they were taken before a byte of them is kept, and internal for good. `RecordPictures` lists them. Each has files of its
+ * own, which go with it: a design's may stand in a later version too, so those are never taken off here.
  */
 @Injectable()
 export class RecordPhotos {
@@ -32,6 +36,7 @@ export class RecordPhotos {
     private readonly prisma: PrismaService,
     private readonly photos: PhotoStore,
     private readonly pictures: RecordPicturesRepository,
+    private readonly shown: RecordPictures,
     private readonly audit: AuditService,
   ) {}
 
@@ -58,5 +63,38 @@ export class RecordPhotos {
         }),
       Boolean,
     );
+  }
+
+  /**
+   * Takes one off for good, its files too, once that is saved (D-448). The module that owns the record holds it in
+   * `detach`, in the same transaction, and refuses there whoever may not.
+   */
+  async takeOff(
+    { id, owner, actorId }: Pick<TakenPhoto, "id" | "owner" | "actorId">,
+    detach: (tx: Tx) => Promise<void>,
+  ): Promise<void> {
+    const files = await this.prisma.$transaction(async (tx) => {
+      await detach(tx);
+      const [keys] = await this.pictures.filesOf(owner.ownerType, [owner.ownerId], tx, id);
+      await this.shown.remove(owner, id, actorId, tx);
+      return keys;
+    });
+    if (files) await this.photos.forget(files);
+  }
+
+  /**
+   * Takes all that these records ever had, those taken off before too, with what they were (D-395). The files go last, and
+   * a store that keeps one leaves all of it as it was, to be asked again.
+   */
+  async eraseAll(
+    ownerType: MediaOwnerType,
+    ownerIds: readonly string[],
+    actorId: string,
+    tx: Tx,
+  ): Promise<void> {
+    if (ownerIds.length === 0) return;
+    const files = await this.pictures.filesOf(ownerType, ownerIds, tx);
+    for (const ownerId of ownerIds) await this.shown.removeAll({ ownerType, ownerId }, actorId, tx);
+    await this.photos.remove(files.flatMap((keys) => Object.values(keys)));
   }
 }

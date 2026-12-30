@@ -60,6 +60,7 @@ export class ArtistFiles {
       { ...file, previousVersionId: null },
       staffId(principal),
       async (_document, tx) => {
+        await this.records.hold(projectId, tx);
         if ((await this.versions.countLive(owner, tx)) > MAX_ARTIST_FILES) throw tooMany();
       },
     );
@@ -86,7 +87,9 @@ export class ArtistFiles {
     await this.records.requireOpen(principal, access, at.projectId);
     await this.require(at);
     const owner = ownerOf(at.artistId);
-    await this.versions.removeWithVersions(documentId, owner, staffId(principal));
+    await this.versions.removeWithVersions(documentId, owner, staffId(principal), (tx) =>
+      this.records.hold(at.projectId, tx),
+    );
   }
 
   private async require({ projectId, artistId }: ArtistAt): Promise<void> {

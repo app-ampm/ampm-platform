@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { SAMPLE_WEDDING, restoreSampleWedding } from "../src/modules/demo/sample-wedding.js";
 import { FA, PM, SA } from "./budget-suite.js";
-import { NOBODY } from "./functions-suite.js";
+import { messageOf, NOBODY } from "./functions-suite.js";
+import { closedMeanwhile } from "./locks.js";
 import { startPayments, type PaymentsSuite } from "./payments-suite.js";
 import { weddingFilesOn, type WeddingFilesCalls } from "./wedding-files-suite.js";
 import type { Login } from "./weddings-suite.js";
@@ -154,6 +155,16 @@ describe("A wedding's own files (e2e)", () => {
       expect(await statusOf(files.link(PM, id, gone))).toBe(404);
     }
     expect(await payments.audit("document", first.id)).toEqual(["create", "delete"]);
+  });
+
+  it("stays when the wedding is closed as somebody takes it off", async () => {
+    const { suite } = payments;
+    const over = await suite.wedding("Closing now");
+    const plan = await files.add(PM, over, { title: "The last plan" });
+    const path = `/projects-admin/weddings/${over}/files/${plan.id}`;
+    const res = await closedMeanwhile(suite.prisma, over, () => suite.call(PM, "delete", path));
+    expect([res.status, messageOf(res)]).toEqual([409, "This wedding is closed"]);
+    expect(await payments.audit("document", plan.id)).toEqual(["create"]);
   });
 
   it("is nobody else's: another family's, a stranger's on the team, or a demo's to add to", async () => {

@@ -5,6 +5,7 @@ import { findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { WeddingAbout } from "../projects/wedding-about.service.js";
 import { clientCan, staffCan, staffReach, type ChatAction } from "./chat-reach.js";
 import { ChatRepository, type ConversationRow } from "./chat.repository.js";
 import type { ChatSide } from "./chat.view.js";
@@ -13,14 +14,16 @@ const NOT_FOUND = "No such conversation";
 
 /**
  * Who reaches which conversations, for each action (D-220): a client their own account's, by their
- * §6 row; staff by §5.9 row 259 through the engine (chat-reach.ts). Anything out of reach is the 404
- * of a missing conversation (denial equals absence).
+ * §6 row, and of those about a wedding only the ones about a wedding they are on and still read (note 55, D-448);
+ * staff by §5.9 row 259 through the engine (chat-reach.ts). Anything out of reach is the 404 of a missing
+ * conversation (denial equals absence).
  */
 @Injectable()
 export class ChatAccess {
   constructor(
     private readonly prisma: PrismaService,
     private readonly chat: ChatRepository,
+    private readonly weddings: WeddingAbout,
   ) {}
 
   /** The reader's side; a system or guest caller has none here. */
@@ -49,8 +52,11 @@ export class ChatAccess {
 
   /** The conversations the action reaches, as a filter that may match none; the 404 without the right. */
   async reach(principal: Principal, action: ChatAction): Promise<Prisma.ConversationWhereInput> {
-    if (principal.type === "client")
-      return { accountId: await this.clientAccount(principal, action) };
+    if (principal.type === "client") {
+      const accountId = await this.clientAccount(principal, action);
+      const projectId = { in: await this.weddings.readBy(principal.userId) };
+      return { accountId, OR: [{ projectId: null }, { projectId }] };
+    }
     const where = staffReach(principal, action);
     if (!where) throw errors.notFound(NOT_FOUND);
     return where;

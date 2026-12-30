@@ -10,12 +10,10 @@ import { can } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { byOurClock, whenItHappened } from "../../common/when-it-happened.js";
-import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import type { PictureOwner } from "../media/record-pictures.repository.js";
 import { RecordPhotos } from "../media/record-photos.service.js";
-import { RecordPictures } from "../media/record-pictures.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { IncidentBoard } from "./incident-board.service.js";
 import { INCIDENTS } from "./incident-keys.js";
@@ -43,12 +41,10 @@ const ownerOf = ({ incidentId }: IncidentAt): PictureOwner => ({
 @Injectable()
 export class IncidentPhotos {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly records: WeddingRecords,
     private readonly incidents: IncidentsRepository,
     private readonly photos: IncidentPhotosRepository,
     private readonly kept: RecordPhotos,
-    private readonly pictures: RecordPictures,
     private readonly board: IncidentBoard,
   ) {}
 
@@ -80,18 +76,17 @@ export class IncidentPhotos {
     return this.board.read(projectId);
   }
 
-  /** Whoever took one takes it off again, and so does whoever runs the wedding. */
+  /** Whoever took one takes it off again for good, and so does whoever runs the wedding. */
   async remove(principal: Principal, access: Access, at: PhotoAt): Promise<WeddingIncidents> {
     const { projectId, photoId } = at;
     await this.records.requireOpen(principal, access, projectId);
     const runsIt = can(toPolicyPrincipal(principal), `${INCIDENTS}.update`, { projectId });
     const actorId = staffId(principal);
-    await this.prisma.$transaction(async (tx) => {
+    await this.kept.takeOff({ id: photoId, owner: ownerOf(at), actorId }, async (tx) => {
       await this.records.hold(projectId, tx);
       const { takenByUserId } = await this.requirePhoto(at, tx);
       if (!runsIt && takenByUserId !== actorId) throw errors.forbidden(NOT_YOURS);
       await this.photos.remove(photoId, tx);
-      await this.pictures.remove(ownerOf(at), photoId, actorId, tx);
     });
     return this.board.read(projectId);
   }

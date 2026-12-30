@@ -27,11 +27,12 @@ const take = vi.fn(async (_who: Principal, _change: PhoneChange, writeDown: Writ
 );
 const keepWords = vi.fn(async () => undefined);
 const add = vi.fn(async (_row: object, _tx?: unknown): Promise<boolean> => true);
+const addNotTaken = vi.fn(async (_row: object): Promise<boolean> => true);
 const error = vi.fn();
 const changes = new PhoneChanges(
   { readable: async () => ({}) } as unknown as WeddingRecords,
   { take, keepWords } as unknown as PhoneChangeTakers,
-  { find: async () => null, add } as unknown as PhoneChangesRepository,
+  { find: async () => null, add, addNotTaken } as unknown as PhoneChangesRepository,
   { error } as unknown as AppLogger,
 );
 const send = async (...sent: readonly PhoneChange[]) => sendAs(id(9), ...sent);
@@ -62,14 +63,25 @@ describe("a phone's changes, one after another (D-413)", () => {
     expect(await send(mark(1, 5), mark(2, 5), mark(3, 5))).toEqual([
       ...["clashed", "refused", "applied"],
     ]);
-    expect(add.mock.calls.map(([row]) => row)).toMatchObject([
+    expect(addNotTaken.mock.calls.map(([row]) => row)).toMatchObject([
       { outcome: "clashed", stands: "blocked", request: mark(1, 5) },
       { outcome: "refused", stands: null, message: "This isn’t yours to say" },
-      { outcome: "applied" },
     ]);
-    expect(add.mock.calls[2]?.[0]).not.toHaveProperty("request");
     // One that is made is written down in the transaction that makes it, and nowhere else.
-    expect(add.mock.calls.map(([, tx]) => tx)).toEqual([undefined, undefined, "tx"]);
+    expect(add.mock.calls).toMatchObject([[{ outcome: "applied" }, "tx"]]);
+    expect(add.mock.calls[0]?.[0]).not.toHaveProperty("request");
+  });
+
+  it("writes a time that can't be down as when AMPM heard of it", async () => {
+    take.mockRejectedValueOnce(errors.notFound());
+    const [far, before] = ["9999-01-01T00:00:00.000Z", "0001-01-01T00:00:00.000Z"];
+    await send({ ...mark(1, 5), happenedAt: far }, { ...mark(2, 6), happenedAt: before });
+    const heard = { happenedAt: NOW };
+    expect(addNotTaken.mock.calls[0]?.[0]).toMatchObject({
+      ...heard,
+      request: { happenedAt: NOW.toISOString() },
+    });
+    expect(add.mock.calls[0]?.[0]).toMatchObject(heard);
   });
 
   it("makes one that was sent twice at once only once, and answers it the next time", async () => {

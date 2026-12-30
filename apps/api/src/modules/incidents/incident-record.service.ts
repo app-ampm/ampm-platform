@@ -27,6 +27,24 @@ export interface IncidentStep {
   readonly after: object;
 }
 
+/** What of an incident is somebody's own words, or a name. */
+const WORDS: ReadonlySet<string> = new Set(["title", "description", "text", "holder"]);
+
+/**
+ * An incident as the history keeps it: which words there were, and not what they said. Nothing is ever taken off the
+ * history, and what is written of an incident may name a guest (D-448).
+ *
+ * @example
+ * asRecorded({ status: "resolved", text: "The fuse was changed" }); // { status: "resolved", text: true }
+ */
+export const asRecorded = (image: object): object =>
+  Object.fromEntries(
+    Object.entries(image).map(([key, value]) => [
+      key,
+      WORDS.has(key) && value !== null ? true : value,
+    ]),
+  );
+
 const TOO_LONG = "That’s as much as one incident holds. Report what is new as another";
 
 /**
@@ -65,7 +83,7 @@ export class IncidentRecord {
       }
       await this.incidents.update(incidentId, step.patch, actorId, tx);
       if (step.line) await this.incidents.addLines(incidentId, [step.line], tx);
-      const { before, after } = step;
+      const [before, after] = [asRecorded(step.before), asRecorded(step.after)];
       const event = { action: "update", entityType: INCIDENT, entityId: incidentId } as const;
       await this.audit.record({ ...event, projectId, before, after }, tx);
       return { row, isChanged: true };

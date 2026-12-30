@@ -77,6 +77,8 @@ export function useStartUpdate() {
     onSuccess: (board) => queryClient.setQueryData(BOARD_QUERY_KEY, board),
     // Refused: something changed since the page was read, so it is read again.
     onError: () => void queryClient.invalidateQueries({ queryKey: BOARD_QUERY_KEY }),
+    // The code of the authenticator is among what was sent, and is not kept once the sheet lets go.
+    gcTime: 0,
   });
 }
 

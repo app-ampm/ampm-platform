@@ -76,7 +76,7 @@ export class ClosingLists {
 
   /** What is still open of one item; null once nothing is. */
   async openOf(projectId: string, key: ClosingKey): Promise<string | null> {
-    return (await this.standing.open(projectId))[key];
+    return (await this.standing.open(projectId))[key].words;
   }
 
   private async all(projectId: string, tx?: Prisma.TransactionClient): Promise<ClosingItem[]> {

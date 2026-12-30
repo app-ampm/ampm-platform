@@ -203,6 +203,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "final_account.prepared": push("A final account waits for a yes", "Open it to look at it."),
   "final_account.approved": push("A final account is approved", "What it came to is settled."),
   "final_account.returned": push("A final account came back", "Open it to read why."),
+  "final_account.late_bill": push("A bill came after a wedding closed", "Open its final account."),
   "roster.sent": push("Your times at a wedding", "Open them to see when you are needed."),
   "readiness.exception_ended": push("An exception is over", "Its check is open again."),
   "identity.opened": push(

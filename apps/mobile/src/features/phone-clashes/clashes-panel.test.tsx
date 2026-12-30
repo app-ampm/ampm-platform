@@ -1,4 +1,10 @@
-import { indiaMoment, type MeResponse, type PhoneChange, type PhoneClash } from "@ampm/core";
+import {
+  indiaMoment,
+  PHONE_CLASHES_AT_ONCE,
+  type MeResponse,
+  type PhoneChange,
+  type PhoneClash,
+} from "@ampm/core";
 
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
@@ -12,6 +18,7 @@ import {
   written,
 } from "../weddings/weddings.test-utils";
 import { ClashesPanel } from "./clashes-panel";
+import { fullWords } from "./clashes.format";
 
 /* AC-33.3 for whoever runs the wedding (D-415): what a phone sent that wasn't taken, until somebody has looked. */
 
@@ -110,6 +117,18 @@ describe("updates from phones that weren't taken", () => {
     await fireEvent.press(screen.getByTestId("clash-looked"));
     await waitFor(() => expect(screen.queryByTestId("phone-clashes")).toBeNull());
     expect(written(api)).toHaveLength(1);
+  });
+
+  it("say that there may be more where the list is full", async () => {
+    const full = "These are the last 100. If there are more, they come up as you look at these.";
+    expect(fullWords(PHONE_CLASHES_AT_ONCE - 1)).toBeNull();
+    await open(
+      Array.from({ length: PHONE_CLASHES_AT_ONCE }, (_, n) => ({
+        ...NOTE,
+        id: `0192f1a0-0000-7000-8000-${String(n).padStart(12, "0")}`,
+      })),
+    );
+    expect(await screen.findByText(full)).toBeOnTheScreen();
   });
 
   it("stay where AMPM refuses, and say why", async () => {

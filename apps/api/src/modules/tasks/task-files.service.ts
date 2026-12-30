@@ -42,15 +42,15 @@ export class TaskFiles {
 
   async add(
     principal: Principal,
-    { id, projectId }: TaskRow,
+    row: TaskRow,
     file: { readonly title: string; readonly bytes: Buffer },
   ): Promise<void> {
-    const owner = ownerOf(id);
+    const owner = ownerOf(row.id);
     await this.documents.store(
       {
         owner,
         accountId: null,
-        projectId,
+        projectId: row.projectId,
         documentType: "other",
         title: file.title,
         bytes: file.bytes,
@@ -58,6 +58,7 @@ export class TaskFiles {
       },
       staffId(principal),
       async (_document, tx) => {
+        await this.access.holdWedding(row, tx);
         if ((await this.versions.countLive(owner, tx)) > TASK_FILES_MAX) throw tooMany();
       },
     );
@@ -79,7 +80,9 @@ export class TaskFiles {
         "Only whoever added a file, or whoever runs the wedding, can remove it",
       );
     }
-    await this.versions.removeWithVersions(documentId, ownerOf(taskId), staffId(principal));
+    await this.versions.removeWithVersions(documentId, ownerOf(taskId), staffId(principal), (tx) =>
+      this.access.holdWedding(row, tx),
+    );
   }
 
   /** They may change the task, and its wedding is not closed. */

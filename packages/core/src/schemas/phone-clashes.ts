@@ -29,6 +29,15 @@ export const phoneClash = z
   .strict();
 export type PhoneClash = z.infer<typeof phoneClash>;
 
-/** The ones nobody has looked at yet, the newest first. */
+/** As many as are shown at once. Those behind them come up as somebody looks at these. */
+export const PHONE_CLASHES_AT_ONCE = 100;
+
+/**
+ * As many of one person's as wait to be looked at on a wedding, of either outcome: a phone that sends more says nothing
+ * new, and nobody fills the list for everybody else. Whoever made a change is told of it on their phone either way.
+ */
+export const PHONE_CLASHES_EACH = 50;
+
+/** The ones nobody has looked at yet: those somebody else was faster with first, and of each the last AMPM heard of. */
 export const weddingPhoneClashes = z.object({ clashes: z.array(phoneClash) }).strict();
 export type WeddingPhoneClashes = z.infer<typeof weddingPhoneClashes>;

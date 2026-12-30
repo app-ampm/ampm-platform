@@ -19,6 +19,7 @@ import { staffId, toPolicyPrincipal, type Principal } from "../../policy/princip
 import { StandingFunctions } from "../functions/standing-functions.service.js";
 import { TeamReaders } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { mayMarkChecks } from "../readiness/check-rights.js";
 import { ChecksRepository } from "../readiness/checks.repository.js";
 import { ChosenVendors } from "../vendors/options/chosen-vendors.service.js";
 import { ItemChecks } from "./item-checks.service.js";
@@ -40,6 +41,7 @@ type Tx = Prisma.TransactionClient;
 type Terms = Required<ProductionItemUpdateRequest>;
 
 const CHANGED = "Somebody changed this meanwhile. Look at it again";
+const NOT_THEIR_CHECK = "Somebody who marks this wedding’s checks says which one it stands behind";
 const OWNER = { key: `${PRODUCTION}.read`, path: "ownerId" } as const;
 
 const termsOf = (row: ProductionItemRow): Terms => ({
@@ -92,7 +94,9 @@ export class ProductionItems {
       await this.records.hold(projectId, tx);
       const at = { projectId, functionId };
       await this.functions.requireOne(projectId, functionId, tx);
-      await this.assertLinks(at, terms, tx);
+      const { vendorOptionId, checkId } = terms;
+      const links = { vendorOptionId, checkId: checkId ?? undefined };
+      await this.assertLinks(principal, at, links, tx);
       if ((await this.items.count(functionId, tx)) >= MAX_PRODUCTION_ITEMS) {
         throw errors.conflict(`A function has ${MAX_PRODUCTION_ITEMS} things at most`);
       }
@@ -100,7 +104,7 @@ export class ProductionItems {
       const id = await this.items.add(at, toStored(terms), actorId, tx);
       const event = { action: "create", entityType: ITEM, entityId: id } as const;
       await this.audit.record({ ...event, projectId, after: { functionId, ...terms } }, tx);
-      const by = { id, name: terms.description, actorId, when: new Date() };
+      const by = { id, name: terms.description, principal, when: new Date() };
       await this.itemChecks.follow(projectId, [terms.checkId], by, tx);
     });
     return this.production.read(principal, projectId);
@@ -120,13 +124,13 @@ export class ProductionItems {
       const stored = termsOf(row);
       const { before, after } = changesOf(stored, request);
       if (!isChanged({ before, after })) return;
-      await this.assertLinks({ projectId, functionId: row.functionId }, after, tx);
+      await this.assertLinks(principal, { projectId, functionId: row.functionId }, after, tx);
       const next = { ...stored, ...after };
       await this.items.update(row.id, toStored(next), actorId, tx);
       const event = { action: "update", entityType: ITEM, entityId: row.id } as const;
       await this.audit.record({ ...event, projectId, before, after }, tx);
       if (after.checkId === undefined) return;
-      const by = { id: row.id, name: next.description, actorId, when: new Date() };
+      const by = { id: row.id, name: next.description, principal, when: new Date() };
       await this.itemChecks.follow(projectId, [stored.checkId, next.checkId], by, tx);
     });
     return this.production.read(principal, projectId);
@@ -153,7 +157,7 @@ export class ProductionItems {
       const event = { action: "update", entityType: ITEM, entityId: row.id } as const;
       const after = { status, happenedAt: when.toISOString() };
       await this.audit.record({ ...event, projectId, before: { status: row.status }, after }, tx);
-      const by = { id: row.id, name: row.description, actorId, when };
+      const by = { id: row.id, name: row.description, principal, when };
       await this.itemChecks.follow(projectId, [row.checklistItemId], by, tx);
     });
     return this.production.read(principal, projectId);
@@ -172,7 +176,7 @@ export class ProductionItems {
       const event = { action: "delete", entityType: ITEM, entityId: row.id } as const;
       const before = { ...termsOf(row), status: row.status };
       await this.audit.record({ ...event, projectId, before }, tx);
-      const by = { id: row.id, name: row.description, actorId, when: new Date() };
+      const by = { id: row.id, name: row.description, principal, when: new Date() };
       await this.itemChecks.follow(projectId, [row.checklistItemId], by, tx);
     });
     return this.production.read(principal, projectId);
@@ -194,14 +198,20 @@ export class ProductionItems {
     if (ownerId) await this.readers.assertOne(projectId, OWNER, ownerId);
   }
 
-  /** A vendor the family chose, and a check of the same function. */
+  /** A vendor the family chose, and a check of the same function, from somebody who marks the wedding's checks. */
   private async assertLinks(
+    principal: Principal,
     { projectId, functionId }: { readonly projectId: string; readonly functionId: string },
     { vendorOptionId, checkId }: ProductionItemUpdateRequest,
     tx: Tx,
   ): Promise<void> {
     await this.vendors.assertOne(projectId, vendorOptionId, tx);
-    if (!checkId) return;
+    // The same words whether or not there is such a check: whoever doesn't read them is told nothing of them.
+    if (checkId === undefined) return;
+    if (!mayMarkChecks(principal, projectId)) {
+      throw errors.validation([{ path: "checkId", message: NOT_THEIR_CHECK }]);
+    }
+    if (checkId === null) return;
     const check = await this.checks.find(projectId, checkId, tx);
     if (check?.checklist.functionId === functionId) return;
     const message = "Choose one of this function’s checks";

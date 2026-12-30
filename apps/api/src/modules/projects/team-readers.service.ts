@@ -4,6 +4,9 @@ import { errors, type DayContact, type DayPerson } from "@ampm/core";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { WeddingRecords } from "./wedding-records.service.js";
 
+/** Who is on a wedding's team is itself something not everyone reads (permission-matrix §5.5). */
+export const READ_TEAM = "projects.project_members_staff.read";
+
 /** Where on a request somebody was chosen, and what they have to be able to open. */
 export interface ReaderAsked {
   readonly key: string;

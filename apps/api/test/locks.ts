@@ -21,3 +21,29 @@ export async function blockedBehind(prisma: PrismaService, pid: number): Promise
   }
   throw new Error("nothing waited for the change under way");
 }
+
+/**
+ * Closes a wedding while a request that changes something of it is under way: the request has made its checks, waits for the
+ * wedding, and finds it closed.
+ *
+ * @example
+ * const res = await closedMeanwhile(prisma, projectId, () => day.on(PM, "delete", projectId, path));
+ * expect(res.status).toBe(409);
+ */
+export async function closedMeanwhile<T>(
+  prisma: PrismaService,
+  projectId: string,
+  send: () => Promise<T>,
+): Promise<T> {
+  const { answer } = await prisma.$transaction(async (tx) => {
+    const [backend] = await tx.$queryRaw<{ pid: number }[]>`
+      SELECT pg_backend_pid()::int AS pid FROM wedding_projects
+      WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
+    const sent = { answer: send() };
+    await blockedBehind(prisma, backend?.pid ?? -1);
+    const closed = { status: "closed", closedAt: new Date() } as const;
+    await tx.weddingProject.update({ where: { id: projectId }, data: closed });
+    return sent;
+  });
+  return answer;
+}

@@ -8,8 +8,25 @@ import { LostPropertyBoard } from "../lost-property/lost-property-board.service.
 import { Departures } from "../travel/departures/departures.service.js";
 import { ChosenVendors } from "../vendors/options/chosen-vendors.service.js";
 
-/** What is still open of each item, in a sentence that names it; null where nothing is. */
-export type StillOpen = Readonly<Record<ClosingKey, string | null>>;
+type Named = { readonly id: string; readonly name: string };
+
+/** What is still open of one item. */
+export interface OpenOf {
+  /** In a sentence that names it; null where nothing is. */
+  readonly words: string | null;
+  /** Each thing of it, for leave to close is given for these and for nothing that turns up later (D-449). */
+  readonly ids: readonly string[];
+}
+
+export type StillOpen = Readonly<Record<ClosingKey, OpenOf>>;
+
+const NOTHING: OpenOf = { words: null, ids: [] };
+
+/** One vendor may be there for two kinds of work, and is named once. */
+const openOf = (key: Parameters<typeof closingOpen>[0], things: readonly Named[]): OpenOf => ({
+  words: closingOpen(key, [...new Set(things.map(({ name }) => name))]),
+  ids: things.map(({ id }) => id),
+});
 
 /**
  * What the wedding's records say of its closing (AC-15.1 to AC-15.4, D-427), asked of the modules that keep them. For the
@@ -32,19 +49,21 @@ export class ClosingRecords {
       this.vendors.on(projectId, tx),
       this.accounts.forClosing(projectId, tx),
     ]);
-    // One vendor may be there for two kinds of work.
-    const working = [...new Set(vendors.map(({ name }) => name))];
-    const unpaid = money.unpaid.map(({ supplier, number }) => `${supplier}’s bill ${number}`);
-    const unasked = money.missing.milestones.map(({ name }) => `“${name}”`);
+    const working = vendors.map(({ optionId, name }) => ({ id: optionId, name }));
+    const unpaid = money.unpaid.map(({ id, supplier, number }) => ({
+      ...{ id, name: `${supplier}’s bill ${number}` },
+    }));
+    const unasked = money.missing.milestones.map(({ id, name }) => ({ id, name: `“${name}”` }));
     return {
-      departures: closingOpen("departures", here),
-      lost_and_found: closingOpen("lost_and_found", lost),
-      vendors_finished: closingOpen("vendors_finished", working),
-      vendors_paid: closingOpen("vendors_paid", unpaid),
-      last_invoice: closingOpen("last_invoice", unasked),
-      final_account: money.waitsFor,
-      photos_delivered: null,
-      feedback_asked: null,
+      departures: openOf("departures", here),
+      lost_and_found: openOf("lost_and_found", lost),
+      vendors_finished: openOf("vendors_finished", working),
+      vendors_paid: openOf("vendors_paid", unpaid),
+      last_invoice: openOf("last_invoice", unasked),
+      // Nobody closes without the account, so it is never left open.
+      final_account: { ...NOTHING, words: money.waitsFor },
+      photos_delivered: NOTHING,
+      feedback_asked: NOTHING,
     };
   }
 
@@ -52,7 +71,7 @@ export class ClosingRecords {
   private async stillHere(
     projectId: string,
     tx?: Prisma.TransactionClient,
-  ): Promise<readonly string[]> {
+  ): Promise<readonly Named[]> {
     const flags = await this.config.get("feature.flags");
     return isGuestListOn(flags) ? this.departures.stillHere(projectId, tx) : [];
   }

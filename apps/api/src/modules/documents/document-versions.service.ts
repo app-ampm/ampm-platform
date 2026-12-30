@@ -113,12 +113,19 @@ export class DocumentVersionsService {
 
   /**
    * Soft-deletes a live document named by its latest version, with every earlier version, and audits
-   * each row, in one transaction.
+   * each row, in one transaction. `first` runs in it before anything is changed: it holds what the document
+   * hangs on, and refuses when that takes no changes any more.
    */
-  async removeWithVersions(id: string, owner: DocumentOwner, actorId: string): Promise<void> {
+  async removeWithVersions(
+    id: string,
+    owner: DocumentOwner,
+    actorId: string,
+    first?: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ): Promise<void> {
     const document = await this.requireLatest(id, owner);
     const rows = [document.latest, ...document.earlier];
     await this.repo.transaction(async (tx) => {
+      await first?.(tx);
       await this.lockLatest(id, owner, null, tx);
       await this.repo.softDelete(
         rows.map((row) => row.id),

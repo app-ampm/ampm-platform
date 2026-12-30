@@ -25,6 +25,7 @@ import {
   type InvoiceRow,
 } from "./invoices.repository.js";
 import { assertDaysInOrder, termsOf, toTerms, type InvoiceAt } from "./issued-invoices.service.js";
+import { PaymentNotices } from "./payment-notices.js";
 import { assertDayCame, PaymentWrites, type HeldPayments } from "./payment-writes.service.js";
 
 const CANCELLED = "This invoice was cancelled";
@@ -56,6 +57,7 @@ export class BillsService {
     private readonly ledger: WeddingLedger,
     private readonly costs: InvoiceCosts,
     private readonly suppliers: PaperSuppliers,
+    private readonly notices: PaymentNotices,
   ) {}
 
   async list(principal: Principal, access: Access, projectId: string): Promise<WeddingBillList> {
@@ -63,7 +65,7 @@ export class BillsService {
     return this.read(principal, projectId);
   }
 
-  create(
+  async create(
     principal: Principal,
     access: Access,
     projectId: string,
@@ -74,7 +76,9 @@ export class BillsService {
     if (!billsWithin(principal, "create", projectId).includes(direction)) {
       throw errors.forbidden("You can only write down invoices from the side you look after");
     }
-    return this.writes.on(principal, access, projectId, async (held) => {
+    let isLate = false;
+    const bills = await this.writes.on(principal, access, projectId, async (held) => {
+      isLate = held.wedding.status === "closed";
       await this.assertRoom(held);
       const from = await this.suppliers.columnsOf("invoice", supplier, { projectId, tx: held.tx });
       const terms = { ...printed, invoiceNumber, totalAmount: moneyToDecimalString(cost) };
@@ -86,6 +90,8 @@ export class BillsService {
       await this.follow(held, id, lineId, staffId(principal));
       return this.read(principal, projectId, held);
     });
+    if (isLate) await this.notices.billAfterClosing(projectId, staffId(principal));
+    return bills;
   }
 
   update(

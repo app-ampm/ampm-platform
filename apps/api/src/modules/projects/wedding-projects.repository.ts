@@ -11,7 +11,7 @@ import { OPEN_CHANGE } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
-import type { WeddingState } from "../../policy/wedding-state.js";
+import { familyWeddingsWhere, type WeddingState } from "../../policy/wedding-state.js";
 import { weddingsInScope } from "./weddings-in-scope.js";
 
 const NAMED = { select: { id: true, name: true } } as const;
@@ -206,6 +206,21 @@ export class WeddingProjectsRepository {
       where: principal.type === "demo" ? sample : weddingsInScope(principal, "assigned"),
       orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
       select: CLIENT_SELECT,
+    });
+  }
+
+  /** Which weddings a person of a family still reads. */
+  async readBy(userId: string, now: Date): Promise<string[]> {
+    const where = familyWeddingsWhere(userId, now);
+    const rows = await this.prisma.weddingProject.findMany({ where, select: { id: true } });
+    return rows.map(({ id }) => id);
+  }
+
+  /** Where one wedding stands for its family; null when it is gone. */
+  stateOf(id: string): Promise<WeddingState | null> {
+    return this.prisma.weddingProject.findFirst({
+      where: { id, deletedAt: null },
+      select: { status: true, clientAccessUntil: true, archivedAt: true },
     });
   }
 

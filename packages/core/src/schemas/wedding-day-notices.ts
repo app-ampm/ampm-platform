@@ -146,4 +146,10 @@ export const WEDDING_DAY_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "closing",
     "beside",
   ),
+  "final_account.late_bill": say(
+    "A bill came after a wedding was closed",
+    "The wedding cost more than its final account says. Open it to look at the figures again.",
+    "closing",
+    "beside",
+  ),
 };

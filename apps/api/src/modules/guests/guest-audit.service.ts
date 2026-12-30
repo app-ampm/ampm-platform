@@ -16,7 +16,8 @@ interface GuestEvent {
     | "invitation_batch"
     | "invitation_recipient"
     | "guest_call"
-    | "identity_document";
+    | "identity_document"
+    | "wedding_project";
   readonly entityId: string;
   readonly projectId: string;
   /** Which fields, how many people, or whose rows: never what was written. */

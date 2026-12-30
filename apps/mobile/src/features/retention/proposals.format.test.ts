@@ -1,6 +1,13 @@
-import { RETENTION_KEEP_DAYS, type RetentionAnswered } from "@ampm/core";
+import { RETENTION_KEEP_DAYS, type RetentionAnswered, type RetentionProposal } from "@ampm/core";
 
-import { clearedWords, keptWords, KEEP_SPAN_DAYS, KEEP_SPANS } from "./proposals.format";
+import {
+  clearedWords,
+  keptWords,
+  KEEP_SPAN_DAYS,
+  KEEP_SPANS,
+  proposalEffect,
+  proposalLine,
+} from "./proposals.format";
 
 const answered = (...outcomes: RetentionAnswered["outcome"][]): RetentionAnswered[] =>
   outcomes.map((outcome, at) => ({ id: `p${at}`, outcome, count: 1 }));
@@ -27,5 +34,28 @@ describe("what an answer did", () => {
 
   it("offers every span the server takes", () => {
     expect(KEEP_SPANS.map((span) => KEEP_SPAN_DAYS[span])).toEqual([...RETENTION_KEEP_DAYS]);
+  });
+});
+
+describe("what a wedding's guests hold", () => {
+  const guests = (count: number) =>
+    ({
+      kind: "guests",
+      count,
+      goesOn: "2027-03-01",
+      isLate: false,
+      kept: null,
+    }) as RetentionProposal;
+
+  it("counts them, and says so when only what we wrote is left", () => {
+    expect(proposalLine(guests(1))).toBe("1 guest. Due by 1 Mar 2027");
+    expect(proposalLine(guests(240))).toBe("240 guests. Due by 1 Mar 2027");
+    expect(proposalLine(guests(0))).toBe(
+      "No guests left, only what we wrote about them. Due by 1 Mar 2027",
+    );
+  });
+
+  it("names the notes and photos that go with the last of them", () => {
+    expect(proposalEffect("guests")).toContain("our notes and photos of what went wrong");
   });
 });

@@ -38,6 +38,9 @@ const UNDER_WAY: ReadonlySet<LockedWedding["status"]> = new Set([
   "live",
 ]);
 
+const NOT_YET = "This wedding isn’t getting ready yet, so nothing of it can go live";
+const CLOSING = "This wedding is being closed, so nothing of it can go live again";
+
 /** A function of a wedding that is held, at one moment. */
 interface Held {
   readonly row: WeddingFunctionRow;
@@ -114,11 +117,12 @@ export class FunctionDayMoves {
     { from, reason }: FunctionBackRequest,
   ): Promise<WeddingReadiness> {
     await this.records.requireOpen(principal, access, at.projectId);
-    await this.write(at, async ({ row, now, tx }) => {
+    await this.write(at, async ({ row, wedding, now, tx }) => {
       if (row.readinessStatus !== from) {
         throw errors.conflict(`The ${row.name} changed meanwhile; look again`);
       }
       assertMay(principal, at, from, from === "live" ? "ready" : "live");
+      if (from === "completed") assertUnderWay(wedding, CLOSING);
       const to = from === "live" ? await this.beforeLive(at, now, tx) : backToLive(row);
       await this.record(principal, at, { row, tx }, { to, said: { reason } });
     });
@@ -139,10 +143,7 @@ export class FunctionDayMoves {
   /** Only a confirmed function of a wedding that is getting ready begins, and only with nothing required left open. */
   private async assertCanBegin({ row, wedding, now, tx }: Held): Promise<void> {
     const { id, name } = row;
-    if (wedding.status === "on_hold") throw errors.conflict("This wedding is on hold");
-    if (!UNDER_WAY.has(wedding.status)) {
-      throw errors.conflict("This wedding isn’t getting ready yet, so nothing of it can go live");
-    }
+    assertUnderWay(wedding, NOT_YET);
     if (row.status !== "confirmed") throw errors.conflict(`Confirm the ${name} first`);
     const checks = (await this.checks.ofFunction(id, tx))?.items ?? [];
     if (checks.length === 0) throw errors.conflict(`Give the ${name} its checks first`);
@@ -173,6 +174,12 @@ export class FunctionDayMoves {
       return change({ row, wedding, now: new Date(), tx });
     });
   }
+}
+
+/** Refuses to let anything go on at a wedding that isn't under way: a function never goes on while its wedding is closed. */
+function assertUnderWay({ status }: LockedWedding, why: string): void {
+  if (status === "on_hold") throw errors.conflict("This wedding is on hold");
+  if (!UNDER_WAY.has(status)) throw errors.conflict(why);
 }
 
 /** Refuses (403) whoever §7 doesn't name for this move, and Hospitality before the day itself. */

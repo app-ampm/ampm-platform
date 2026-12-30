@@ -15,6 +15,7 @@ import { LostPropertyBoard } from "../src/modules/lost-property/lost-property-bo
 import { LostPropertyRecord } from "../src/modules/lost-property/lost-property.record.js";
 import { jpeg } from "./designs-suite.js";
 import { auditsOf, faultsOf } from "./functions-suite.js";
+import { filesOf } from "./photo-files.js";
 import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
 import type { Login } from "./weddings-suite.js";
 
@@ -152,8 +153,11 @@ describe("Lost and found (e2e)", () => {
     expect((await photo(box, randomUUID())).status).toBe(409);
     const [kept] = (await list()).filter(({ id }) => id === box.id);
     expect(kept?.photos.map(({ id }) => id).sort()).toEqual([first, ...others].sort());
+    const files = await filesOf(day, first);
+    await expect(files.stored()).resolves.toBe(3);
     const off = await day.on(PM, "delete", projectId, `${PAGE}/${box.id}/photos/${first}`);
     expect(off.status, JSON.stringify(off.body)).toBe(200);
+    await expect(files.stored()).resolves.toBe(0);
     const row = await day.suite.prisma.mediaAsset.findFirstOrThrow({ where: { id: others[0] } });
     expect(row).toMatchObject({ visibility: "internal", ownerType: "lost_item" });
   });
@@ -176,14 +180,20 @@ describe("Lost and found (e2e)", () => {
   it("knows what still waits, and tells a guest what is kept for them until they are erased", async () => {
     const watch = await found("Watch");
     await moved(watch, { status: "claimed", owner: { guestId } });
-    expect(await day.suite.app.get(LostPropertyBoard).stillOpen(projectId)).toContain("Watch");
+    const open = await day.suite.app.get(LostPropertyBoard).stillOpen(projectId);
+    expect(open.map(({ name }) => name)).toContain("Watch");
     const held = () =>
       day.suite.app.get(LostPropertyRecord).held({ projectId, guestId, householdId });
     expect(JSON.stringify(await held())).toContain("We are keeping it for you");
+    // Somebody typed her name, and did not choose her from the list.
+    const shawl = await found("Shawl");
+    await moved(shawl, { status: "claimed", owner: { name: "meera kapoor" } });
+    expect(JSON.stringify(await held())).toContain("Shawl");
     const at = `/guests-admin/data/weddings/${projectId}/guests/${guestId}/erase`;
     await day.suite.call("local:admin", "post", at, { askedBy: "guest" });
     expect((await held()).parts).toEqual([{ title: "What you lost", facts: [] }]);
-    expect((await list()).find(({ id }) => id === watch.id)?.owner?.name).toBe("Erased");
+    const names = new Map((await list()).map(({ id, owner }) => [id, owner?.name]));
+    expect([names.get(watch.id), names.get(shawl.id)]).toEqual(["Erased", "Erased"]);
   });
 
   it("isn’t there while the wedding day is switched off", async () => {

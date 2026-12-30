@@ -186,16 +186,23 @@ describe("What was kept long enough (e2e)", () => {
     const { prisma } = suite();
     const list = { type: "guest_list", title: `The ${WORD}s` };
     const { id: fileId } = await weddingFilesOn(suite()).add(PM, projectId, list);
+    const photoId = await old.besideTheList(projectId, WORD);
+    const { storageKey } = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: photoId } });
     const before = await headcount(projectId);
     const id = await idOf(projectId, "guests");
     expect(await old.cleared([id])).toEqual([{ id, outcome: "cleared", count: 4 }]);
     expect(await headcount(projectId)).toEqual(before);
     expect(await old.data.tablesWith(WORD)).toEqual([]);
+    expect(await old.data.tablesWith("98200555")).toEqual([]);
     const file = await prisma.document.findUniqueOrThrow({ where: { id: fileId } });
     expect(file).toMatchObject({ title: "Guest list", deletedAt: expect.any(Date) });
-    await expect(
-      suite().app.get<StorageAdapter>(STORAGE_ADAPTER).getObject(file.storageKey),
-    ).rejects.toThrow();
+    const store = suite().app.get<StorageAdapter>(STORAGE_ADAPTER);
+    for (const key of [file.storageKey, storageKey]) {
+      await expect(store.getObject(key)).rejects.toThrow();
+    }
+    // What went wrong is still counted, by its kind and by how bad it was.
+    const incident = await prisma.incident.findFirstOrThrow({ where: { projectId } });
+    expect(incident).toMatchObject({ category: "medical", severity: "critical", title: "Erased" });
     const where = { projectId, erasedAt: null };
     expect(await prisma.guest.count({ where })).toBe(0);
     expect(await prisma.familyGroup.count({ where })).toBe(0);
@@ -204,6 +211,26 @@ describe("What was kept long enough (e2e)", () => {
     expect(await old.cleared([id])).toEqual([{ id, outcome: "skipped", count: 0 }]);
     // The guests of the other wedding are all there.
     expect(await prisma.guest.count({ where: { ...where, projectId: recent.id } })).toBe(2);
+  });
+
+  it("asks again about a wedding whose guests are gone, once something else names one", async () => {
+    const { id: projectId } = home.wedding;
+    await old.look();
+    expect(await old.waiting(projectId)).toEqual([]);
+    await old.besideTheList(projectId, WORD);
+    await old.look();
+    const [asked] = await old.waiting(projectId);
+    expect(asked).toMatchObject({ kind: "guests", count: 0, isLate: true });
+    const id = asked?.id ?? NOBODY;
+    expect(await old.cleared([id])).toEqual([{ id, outcome: "cleared", count: 4 }]);
+    expect(await old.data.tablesWith(WORD)).toEqual([]);
+    await old.look();
+    expect(await old.waiting(projectId)).toEqual([]);
+    const [event] = (await auditsOf(suite(), projectId)).slice(-1);
+    expect(event).toMatchObject({
+      action: "delete",
+      afterJson: { erased: true, reason: "retention", besideTheList: 4 },
+    });
   });
 
   it("counts a wedding's guests from the day it was closed (D-429)", async () => {

@@ -84,5 +84,6 @@ export function leaveLines({ exception }: Pick<ClosingItem, "exception">): reado
   if (status === "allowed")
     return [`${who} lets it stay open: ${sentence(answer ?? reason)}`, instead];
   if (status === "refused") return [`${who} says it has to be settled: ${sentence(answer ?? "")}`];
-  return ["It could stay open, and has to be settled after all."];
+  // Taken back, or something is open that nobody asked about, or the wedding was opened again.
+  return ["It could stay open, and can’t any more. Settle it, or ask again."];
 }

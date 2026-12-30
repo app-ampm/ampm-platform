@@ -111,14 +111,17 @@ const LOCKED_ANYWHERE = [
   "guest_data_requests",
   "approve_retention_deletion_proposed",
   "vendor_bank_details",
+  "readiness_exceptions",
+  "archive_project_after_window",
 ];
 
 /**
  * Whether a capability stays with the system roles that hold it, so that no custom role or permission set is ever
  * given it: role administration is the escalation vector, the settings switch features and channels on, the audit log
  * and the hotel form's contributors are read across everything, the Developer page holds the providers' keys (D-436),
- * identity access is break-glass (security.md), bank details are the finance team's, and a deletion is the Super
- * Admin's to agree (Q17, D-394).
+ * identity access is break-glass (security.md), bank details are the finance team's, a deletion is the Super Admin's
+ * to agree (Q17, D-394), and so are letting a function go live without a required check (Q10) and putting a wedding away
+ * or letting its family read it again (D-429).
  *
  * @example
  * isEscalationLocked("admin", "roles"); // true

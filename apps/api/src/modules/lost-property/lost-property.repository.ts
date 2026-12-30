@@ -70,13 +70,13 @@ export class LostPropertyRepository {
   }
 
   /** What still waits or is known to be somebody's: what keeps a wedding from closing (AC-15.2). */
-  async open(projectId: string, tx: Tx = this.prisma): Promise<string[]> {
+  async open(projectId: string, tx: Tx = this.prisma): Promise<{ id: string; name: string }[]> {
     const rows = await tx.lostItem.findMany({
       where: { projectId, deletedAt: null, status: { in: ["logged", "claimed"] } },
       orderBy: { id: "asc" },
-      select: { what: true },
+      select: { id: true, what: true },
     });
-    return rows.map(({ what }) => what);
+    return rows.map(({ id, what }) => ({ id, name: what }));
   }
 
   async isOnGuestList(projectId: string, guestId: string, tx: Tx): Promise<boolean> {

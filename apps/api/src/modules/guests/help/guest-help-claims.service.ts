@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import type { GuestAnswerBy, GuestHelpKind } from "@ampm/core";
+import { errors, RSVP_ERRORS, type GuestAnswerBy, type GuestHelpKind } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { GuestAudit } from "../guest-audit.service.js";
+import { isWeddingOver } from "../rsvp/rsvp-link-state.js";
 import { comparable } from "../rsvp/rsvp-names.js";
 import { GuestHelpNotices } from "./guest-help-notices.js";
 
@@ -38,13 +40,19 @@ type Tx = Prisma.TransactionClient;
 export class GuestHelpClaims {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly weddings: WeddingRecords,
     private readonly audit: GuestAudit,
     private readonly notices: GuestHelpNotices,
   ) {}
 
-  /** Somebody the list does not know, or whose link has stopped. */
+  /**
+   * Somebody the list does not know, or whose link has stopped. The wedding is held first, as whoever closes it holds it:
+   * nobody's name and number come in after that (409).
+   */
   async keep({ projectId, linkId, kind, name, phone }: NewClaim): Promise<void> {
     const isNew = await this.prisma.$transaction(async (tx) => {
+      const wedding = await this.weddings.lock(projectId, tx);
+      if (isWeddingOver(wedding)) throw errors.conflict(RSVP_ERRORS.otherKind);
       await this.holdLink(linkId, tx);
       const kept = { ...waiting(projectId, linkId), requestType: kind, claimedPhone: phone };
       const select = { id: true, claimedName: true };

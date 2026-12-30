@@ -1,6 +1,8 @@
 import type { TaskOptions } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { messageOf } from "./functions-suite.js";
+import { closedMeanwhile } from "./locks.js";
 import { PM, SA, startTasks, type TasksSuite } from "./tasks-suite.js";
 import type { Login } from "./weddings-suite.js";
 
@@ -188,6 +190,23 @@ describe("Who reaches a task (e2e)", () => {
       const refused = await tasks.upload(designer.subject, theirs, "x", Buffer.from("MZ not it"));
       expect(refused.status).toBeGreaterThanOrEqual(400);
       expect((await tasks.upload(outsider.subject, theirs, "x", PDF)).status).toBe(404);
+    });
+
+    it("keeps its files as they are when the wedding is closed meanwhile", async () => {
+      const { functions, suite, upload } = tasks;
+      const over = await functions.wedding("Closing now");
+      const { id } = await tasks.give({ projectId: over });
+      const added = await upload(SA, id, "Car list", PDF);
+      const [file] = added.body.data.files;
+      const off = await closedMeanwhile(suite.prisma, over, () =>
+        tasks.at(SA, "delete", `/${id}/files/${file.id}`),
+      );
+      expect([off.status, messageOf(off)]).toEqual([409, "This wedding is closed"]);
+      const open = { status: "planning", closedAt: null } as const;
+      await suite.prisma.weddingProject.update({ where: { id: over }, data: open });
+      const late = await closedMeanwhile(suite.prisma, over, () => upload(SA, id, "x", PDF));
+      expect(late.status).toBe(409);
+      expect((await tasks.read(SA, id)).files).toMatchObject([{ id: file.id }]);
     });
   });
 

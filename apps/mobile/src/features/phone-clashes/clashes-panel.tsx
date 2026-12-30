@@ -8,7 +8,7 @@ import { Panel } from "@/components/panel";
 import { PartError } from "@/features/day-phone/part-error";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { clashesTitle, clashLine, type ClashLine } from "./clashes.format";
+import { clashesTitle, clashLine, fullWords, type ClashLine } from "./clashes.format";
 import { useReadsClashes } from "./use-reads-clashes";
 
 interface ClashButtonsProps {
@@ -76,6 +76,17 @@ function ClashRow({ clash, isFirst, ...buttons }: ClashRowProps) {
   );
 }
 
+/** That there is more than the page holds, under the last of them; nothing while all of them are there. */
+function MoreWords({ count }: { readonly count: number }) {
+  const words = fullWords(count);
+  if (!words) return null;
+  return (
+    <Text tone="muted" className="pt-3 text-md">
+      {words}
+    </Text>
+  );
+}
+
 export interface ClashesPanelProps {
   readonly wedding: Pick<WeddingProjectStaffView, "id" | "projectLead">;
 }
@@ -120,6 +131,7 @@ export function ClashesPanel({ wedding }: ClashesPanelProps) {
           />
         ))}
       </View>
+      <MoreWords count={clashes.length} />
     </Panel>
   );
 }

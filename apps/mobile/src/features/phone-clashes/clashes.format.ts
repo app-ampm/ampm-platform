@@ -3,6 +3,7 @@ import {
   countWord,
   indiaClock,
   isKind,
+  PHONE_CLASHES_AT_ONCE,
   type CheckStatus,
   type CueStatus,
   type IncidentStatus,
@@ -66,6 +67,17 @@ export const clashesTitle = (count: number): string =>
   count === 1
     ? "One update from a phone wasn’t taken"
     : `${capitalised(countWord(count))} updates from phones weren’t taken`;
+
+/**
+ * What is said under a list that is full; null for every other.
+ *
+ * @example
+ * fullWords(100); // "These are the last 100. If there are more, they come up as you look at these."
+ */
+export const fullWords = (count: number): string | null =>
+  count < PHONE_CLASHES_AT_ONCE
+    ? null
+    : `These are the last ${count}. If there are more, they come up as you look at these.`;
 
 /** What had it when the update came in: "It was already skipped.", "Kabir Anand had it by then." */
 function stoodWords({ change, stands }: PhoneClash): string | null {

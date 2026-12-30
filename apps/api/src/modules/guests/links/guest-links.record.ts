@@ -9,6 +9,7 @@ import {
   type Held,
   type HeldFact,
   type HeldGuest,
+  type WeddingErasure,
 } from "../../../common/guest-record.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { GuestHelpKind, Prisma } from "../../../generated/prisma/client.js";
@@ -63,6 +64,11 @@ const goesWith = (people: readonly Known[]): Prisma.GuestSupportRequestWhereInpu
   ...surelyOf(people),
   ...people.map(({ name }) => ({ ...named(name), status: "closed" as const })),
 ];
+
+/** A claim has a name and no message, and what a known household wrote has a message and no name. */
+const NOT_ERASED = {
+  OR: [{ claimedName: { not: ERASED } }, { message: { not: ERASED } }],
+} as const satisfies Prisma.GuestSupportRequestWhereInput;
 
 /**
  * What the links hold of a guest (D-394): `rsvp_tokens`, `guest_sessions` and `guest_support_requests`. A household that
@@ -152,12 +158,29 @@ export class GuestLinksRecord extends GuestRecord {
     await this.eraseRequests(theirs, { by, at }, tx);
   }
 
-  /** Each keeps its kind and its days; one that waits is closed, since nobody is left to answer. */
+  /** Strangers who asked for help and were found on no list, or wrote again after their household went. */
+  override async leftIn(projectId?: string): Promise<readonly string[]> {
+    const rows = await this.prisma.guestSupportRequest.findMany({
+      where: { ...NOT_ERASED, ...(projectId === undefined ? {} : { projectId }) },
+      distinct: ["projectId"],
+      select: { projectId: true },
+    });
+    return rows.map((row) => row.projectId);
+  }
+
+  override eraseLeft({ projectId, ...agreed }: WeddingErasure, tx: Tx): Promise<number> {
+    return this.eraseRequests({ ...NOT_ERASED, projectId }, agreed, tx);
+  }
+
+  /**
+   * Each keeps its kind and its days; one that waits is closed, since nobody is left to answer. Answers how many there
+   * were.
+   */
   private async eraseRequests(
     theirs: Prisma.GuestSupportRequestWhereInput,
     { by, at }: Pick<GuestErasure, "by" | "at">,
     tx: Tx,
-  ): Promise<void> {
+  ): Promise<number> {
     const ids = await tx.guestSupportRequest.findMany({ where: theirs, select: { id: true } });
     const these = { id: { in: ids.map(({ id }) => id) } };
     await tx.guestSupportRequest.updateMany({
@@ -176,5 +199,6 @@ export class GuestLinksRecord extends GuestRecord {
       where: { ...these, requestType: { notIn: CLAIMS } },
       data: { message: ERASED, updatedBy: by },
     });
+    return ids.length;
   }
 }

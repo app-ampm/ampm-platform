@@ -19,6 +19,7 @@ import { IncidentRecord } from "./incident-record.service.js";
 import { IncidentStandings } from "./incident-standings.service.js";
 import { IncidentsController } from "./incidents.controller.js";
 import { IncidentsGoingUp } from "./incidents-going-up.service.js";
+import { IncidentsRecord } from "./incidents.record.js";
 import { IncidentsRepository } from "./incidents.repository.js";
 import { Incidents } from "./incidents.service.js";
 
@@ -49,7 +50,8 @@ import { Incidents } from "./incidents.service.js";
     IncidentPhotos,
     IncidentsGoingUp,
     IncidentStandings,
+    IncidentsRecord,
   ],
-  exports: [Incidents, IncidentMoves, IncidentsRepository, IncidentStandings],
+  exports: [Incidents, IncidentMoves, IncidentsRepository, IncidentStandings, IncidentsRecord],
 })
 export class IncidentsModule {}

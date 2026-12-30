@@ -206,6 +206,28 @@ describe("Going live (e2e)", () => {
     }
   });
 
+  it("a function that is over stays over once its wedding is being closed, or is on hold", async () => {
+    const at = await readyDay("Closing");
+    await move(PM, at, "go-live");
+    await move(PM, at, "finish");
+    const back = { from: "completed", ...SLIP };
+    expect((await wedding(PM, at.projectId, "start-closing")).status).toBe(200);
+    const closing = await move(PM, at, "take-back", back);
+    expect([closing.status, messageOf(closing)]).toEqual([
+      409,
+      "This wedding is being closed, so nothing of it can go live again",
+    ]);
+    const onHold = { status: "on_hold", statusBeforeHold: "live", onHoldReason: "Dates" } as const;
+    const where = { id: at.projectId };
+    await day.suite.prisma.weddingProject.update({ where, data: onHold });
+    const held = await move(SA, at, "take-back", back);
+    expect([held.status, messageOf(held)]).toEqual([409, "This wedding is on hold"]);
+    expect((await functionOf(at)).readiness).toBe("completed");
+    const again = { status: "live", statusBeforeHold: null, onHoldReason: null } as const;
+    await day.suite.prisma.weddingProject.update({ where, data: again });
+    expect((await move(PM, at, "take-back", back)).status).toBe(200);
+  });
+
   it("a wedding is ready once every confirmed function is, by its Project Manager or a Super Admin", async () => {
     const at = await day.dayWedding("Whole", hospitality);
     const { projectId } = at;

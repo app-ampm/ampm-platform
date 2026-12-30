@@ -15,6 +15,7 @@ import { TravelModule } from "../travel/travel.module.js";
 import { DayPhoneController } from "./day-phone.controller.js";
 import { KeptWeddingsService } from "./kept-weddings.service.js";
 import { PhoneChangeTakers } from "./phone-change-takers.js";
+import { PhoneChangesRecord } from "./phone-changes.record.js";
 import { PhoneChangesRepository } from "./phone-changes.repository.js";
 import { PhoneChanges } from "./phone-changes.service.js";
 import { PhoneClashesController } from "./phone-clashes.controller.js";
@@ -45,6 +46,9 @@ import { RecordTitles } from "./record-titles.service.js";
     PhoneChangesRepository,
     PhoneClashes,
     RecordTitles,
+    PhoneChangesRecord,
   ],
+  // Its words go with the wedding's last guests (D-448).
+  exports: [PhoneChangesRecord],
 })
 export class DayPhoneModule {}

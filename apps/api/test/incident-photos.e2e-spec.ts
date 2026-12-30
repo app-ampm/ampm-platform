@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LocalIdentityAdapter } from "../src/identity/local.adapter.js";
 import { jpeg } from "./designs-suite.js";
 import { auditsOf, messageOf } from "./functions-suite.js";
+import { filesOf } from "./photo-files.js";
 import { incidentsOf, PAGE, PM } from "./incidents-suite.js";
 import { startWeddingDay, type WeddingDaySuite } from "./wedding-day-suite.js";
 import type { Login } from "./weddings-suite.js";
@@ -113,12 +114,16 @@ describe("Photos of an incident (e2e)", () => {
 
   it("is taken off by whoever took it or runs the wedding", async () => {
     const id = await taken(hanna);
+    const files = await filesOf(day, id);
     const refused = await off(sana.subject, id);
     expect([refused.status, messageOf(refused)]).toEqual([
       403,
       "Whoever took it takes it off, or whoever runs the wedding",
     ]);
+    await expect(files.stored()).resolves.toBe(3);
     expect((await off(PM, id)).status).toBe(200);
+    // It isn't put back, so nothing of it stays on the disk.
+    await expect(files.stored()).resolves.toBe(0);
     const actions = (await auditsOf(day.suite, id)).map(({ action }) => action);
     expect(actions).toEqual(["create", "delete"]);
   });
