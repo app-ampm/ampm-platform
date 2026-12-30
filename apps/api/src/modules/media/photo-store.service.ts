@@ -41,6 +41,11 @@ export interface PhotoKeys {
   readonly thumbnailKey: string;
 }
 
+/** The files a stored photo may have; one that never arrived has no renditions. */
+export type StoredKeys = Pick<PhotoKeys, "storageKey"> & {
+  readonly [Key in "webKey" | "thumbnailKey"]: string | null;
+};
+
 /**
  * A photo as it is kept when it comes from a camera (D-197 §3, D-416): its original isn't kept as sent, for the file of a
  * photo says where it was taken. It is turned upright, stripped of every metadata block and bounded to 2,560 px, and
@@ -92,6 +97,23 @@ export class PhotoStore {
         await Promise.all(Object.values(keys).map((key) => this.storage.deleteObject(key)));
       }
     }
+  }
+
+  /**
+   * Takes the files of a photo that was taken off its record, once that is saved. One the store doesn't give up now is
+   * logged without its key: nothing names it any more, so nobody is shown it.
+   */
+  async forget({ storageKey, webKey, thumbnailKey }: StoredKeys): Promise<void> {
+    try {
+      await this.remove([storageKey, webKey, thumbnailKey]);
+    } catch (error) {
+      this.logger.warn("media.photo_bytes_failed", { error: String(error).slice(0, 200) });
+    }
+  }
+
+  /** Takes these files, or fails; one that is gone already is no fault. */
+  async remove(keys: readonly (string | null)[]): Promise<void> {
+    await Promise.all(keys.flatMap((key) => (key ? [this.storage.deleteObject(key)] : [])));
   }
 
   /** The photo's kind, by its bytes, among JPEG, PNG and WebP; a refusal is logged with its rule only. */

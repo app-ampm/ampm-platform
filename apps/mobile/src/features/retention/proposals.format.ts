@@ -36,10 +36,13 @@ const COPY: Readonly<Record<RetentionKind, KindCopy>> = {
   guests: {
     title: "Guests of past weddings",
     effect:
-      "Erases the guests’ names, how to reach them and all they told us, and deletes the guest lists on file. The wedding and its numbers stay.",
+      "Erases the guests’ names, how to reach them and all they told us, and deletes the guest lists on file. With the last of them go our notes and photos of what went wrong or was found. The wedding and its numbers stay.",
     kept: ({ guestMonths }) =>
       `We keep them for ${counted(guestMonths, "month", "months")} after the wedding is closed, and never past 12 months after it.`,
-    holds: (count) => counted(count, "guest", "guests"),
+    holds: (count) =>
+      count > 0
+        ? counted(count, "guest", "guests")
+        : "No guests left, only what we wrote about them",
   },
   leads: {
     title: "Old leads",

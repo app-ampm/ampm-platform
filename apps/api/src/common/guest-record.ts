@@ -52,8 +52,24 @@ export interface GuestErasure {
   readonly at: Date;
 }
 
+/** A wedding whose guests have all gone, and who said yes to it. */
+export type WeddingErasure = Pick<GuestErasure, "projectId" | "by" | "at">;
+
 export abstract class GuestRecord {
   abstract held(guest: HeldGuest): Promise<Held>;
   /** Takes off, for good, all that says who they were. What it leaves is a number, a day or an id. */
   abstract erase(erasure: GuestErasure, tx: Prisma.TransactionClient): Promise<void>;
+
+  /**
+   * The weddings that hold something which may name a guest and hangs on nobody of the list: a name somebody typed, a call
+   * for help from a stranger. Of one wedding alone when it is named; none for a record that always knows whose it is.
+   */
+  leftIn(_projectId?: string): Promise<readonly string[]> {
+    return Promise.resolve([]);
+  }
+
+  /** Takes that off with the last of the wedding's homes; answers how much it was. */
+  eraseLeft(_wedding: WeddingErasure, _tx: Prisma.TransactionClient): Promise<number> {
+    return Promise.resolve(0);
+  }
 }

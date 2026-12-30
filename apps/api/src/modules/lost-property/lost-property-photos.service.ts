@@ -7,7 +7,6 @@ import {
 } from "@ampm/core";
 
 import type { Access } from "../../common/request-context.js";
-import { PrismaService } from "../../db/prisma.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
 import type { PictureOwner } from "../media/record-pictures.repository.js";
 import { RecordPhotos } from "../media/record-photos.service.js";
@@ -32,7 +31,6 @@ const ownerOf = ({ itemId }: LostItemAt): PictureOwner => ({
 @Injectable()
 export class LostPropertyPhotos {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly records: WeddingRecords,
     private readonly items: LostPropertyRepository,
     private readonly kept: RecordPhotos,
@@ -67,10 +65,10 @@ export class LostPropertyPhotos {
   ): Promise<WeddingLostProperty> {
     const { projectId, photoId } = at;
     await this.records.requireOpen(principal, access, projectId);
-    await this.prisma.$transaction(async (tx) => {
+    const photo = { id: photoId, owner: ownerOf(at), actorId: staffId(principal) };
+    await this.kept.takeOff(photo, async (tx) => {
       await this.records.hold(projectId, tx);
       if (!(await this.items.find(at, tx))) throw errors.notFound();
-      await this.pictures.remove(ownerOf(at), photoId, staffId(principal), tx);
     });
     return this.board.read(projectId);
   }

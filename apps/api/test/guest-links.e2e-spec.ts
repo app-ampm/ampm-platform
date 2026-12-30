@@ -1,6 +1,7 @@
 import type { GuestHelpItem, GuestLink } from "@ampm/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { GuestHelpClaims } from "../src/modules/guests/help/guest-help-claims.service.js";
 import { auditsOf, NOBODY } from "./functions-suite.js";
 import { DEV_BOT_CHECK, secretOf, startRsvp, type RsvpSuite } from "./rsvp-suite.js";
 import { YEAR, type Login } from "./weddings-suite.js";
@@ -98,13 +99,24 @@ describe("The links a team hands out (e2e)", () => {
       ]);
     });
 
-    it("says it is over once the wedding is closed", async () => {
+    it("says it is over once the wedding is closed, and takes no name after that", async () => {
       const closing = await rsvp.rsvpWedding("Closing");
       const link = await rsvp.link(closing, { scope: "wedding" });
+      const old = await rsvp.link(closing, { scope: "side", side: "groom" });
+      await rsvp.on(team(), "post", closing, `/guest-links/${old.id}/stop`);
       const { prisma } = rsvp.suite;
       const closed = { status: "closed", closedAt: new Date() } as const;
       await prisma.weddingProject.update({ where: { id: closing }, data: closed });
-      expect(await rsvp.open(link.secret)).toMatchObject({ state: "over", wedding: null });
+      for (const { secret } of [link, old]) {
+        expect(await rsvp.open(secret)).toMatchObject({ state: "over", wedding: null });
+      }
+      const who = { name: "Vikram Das", phone: "+91 98765 00102" };
+      const asked = { token: old.secret, ...who, botToken: DEV_BOT_CHECK };
+      expect((await rsvp.guest("post", "new-link", asked)).status).toBe(409);
+      // Nor from a page that was open when it was closed.
+      const claim = { projectId: closing, linkId: link.id, kind: "match", ...who } as const;
+      await expect(rsvp.suite.app.get(GuestHelpClaims).keep(claim)).rejects.toThrow();
+      expect(await prisma.guestSupportRequest.count({ where: { projectId: closing } })).toBe(0);
       const again = await rsvp.on(team(), "post", closing, "/guest-links", {
         scope: "side",
         side: "bride",

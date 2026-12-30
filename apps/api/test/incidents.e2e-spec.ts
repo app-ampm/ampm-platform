@@ -107,6 +107,9 @@ describe("Incidents (e2e)", () => {
       for (const status of ["in_progress", "resolved", "closed"]) {
         expect(history).toContainEqual(expect.objectContaining({ status }));
       }
+      // That there were words, and not what they said: nothing is ever taken off the history.
+      expect(history).toContainEqual(expect.objectContaining({ status: "resolved", text: true }));
+      expect(JSON.stringify(history)).not.toContain("New bulb");
     });
 
     it("doesn't start what nobody has, and gives nothing that is fixed", async () => {

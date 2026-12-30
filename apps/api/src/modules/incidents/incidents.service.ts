@@ -26,7 +26,12 @@ import { IncidentBoard } from "./incident-board.service.js";
 import { IncidentHolders, type StoredIncidentHolder } from "./incident-holders.service.js";
 import { INCIDENT, INCIDENTS } from "./incident-keys.js";
 import { IncidentNotices } from "./incident-notices.js";
-import { IncidentRecord, type IncidentAt, type IncidentStep } from "./incident-record.service.js";
+import {
+  asRecorded,
+  IncidentRecord,
+  type IncidentAt,
+  type IncidentStep,
+} from "./incident-record.service.js";
 import {
   IncidentsRepository,
   type IncidentLineData,
@@ -178,7 +183,7 @@ export class Incidents {
     ];
     await this.incidents.addLines(incidentId, lines, tx);
     const event = { action: "create", entityType: INCIDENT, entityId: incidentId } as const;
-    const after = { ...said, status, happenedAt: at.toISOString() };
+    const after = asRecorded({ ...said, status, happenedAt: at.toISOString() });
     await this.audit.record({ ...event, projectId, after }, tx);
   }
 
