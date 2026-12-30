@@ -381,7 +381,7 @@ Same legend as §5. "Own" means the wedding or account the principal belongs to;
 | Notifications (own inbox) | R | — | R |
 | Feedback after the wedding | C | — | — |
 | Exports | To confirm (Q4); never guest data | — | — |
-| Live chat (Q20) | CRU own conversations; those about a wedding while they read it (note 55) | — | C, routed to Sales |
+| Live chat (Q20) | CRU own conversations | — | C, routed to Sales |
 
 Guest link rules (P-4 changed by Q7): a link identifies a side (bride or groom) or the whole wedding, and a guest identifies their household against the loaded list before responding; a household link remains possible. The RSVP portal never shows counts, other households, budgets or staff names. A submitted response is locked; corrections go to the RSVP team. Revoking a link invalidates it immediately; a new link is issued. Every submission writes an `rsvp_responses` snapshot.
 
