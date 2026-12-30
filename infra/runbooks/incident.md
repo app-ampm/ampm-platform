@@ -1,5 +1,7 @@
 # Incident response (feature 6.8, D-056)
 
+> **Not for today's production.** This is for a server of AMPM's own. Production runs on the shared Plesk box: use [server-lost.md](../../deploy/app-ampmverse/runbooks/server-lost.md).
+
 Triggered by a page — the external uptime monitor, GlitchTip, or Alertmanager (feature 6.7). The job is to
 triage fast, route to the right runbook, and keep the project lead informed when a wedding is live.
 
