@@ -1,6 +1,7 @@
 import { CONFIG_REGISTRY } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
+import { ownCaches } from "../../../common/shared-cache/testing.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService, type AuditInput } from "../../../policy/audit.service.js";
 import { ConfigRepository, type ConfigRecord } from "./config.repository.js";
@@ -44,7 +45,7 @@ function build(rows?: Map<string, ConfigRecord>) {
   const prisma = {
     $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}),
   } as unknown as PrismaService;
-  return { service: new ConfigService(repository, audit, prisma), repository, audit };
+  return { service: new ConfigService(repository, audit, prisma, ownCaches()), repository, audit };
 }
 
 describe("ConfigService", () => {

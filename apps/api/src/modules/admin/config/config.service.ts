@@ -43,10 +43,11 @@ import {
   type VendorConfirmationPolicy,
 } from "@ampm/core";
 
+import type { Found, SharedCache } from "../../../common/shared-cache/shared-cache.js";
+import { SharedCaches } from "../../../common/shared-cache/shared-caches.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import { ConfigCache } from "./config.cache.js";
 import { ConfigRepository } from "./config.repository.js";
 
 /**
@@ -61,13 +62,16 @@ import { ConfigRepository } from "./config.repository.js";
  */
 @Injectable()
 export class ConfigService {
-  private readonly cache = new ConfigCache();
+  private readonly cache: SharedCache<unknown>;
 
   constructor(
     private readonly repository: ConfigRepository,
     private readonly audit: AuditService,
     private readonly prisma: PrismaService,
-  ) {}
+    caches: SharedCaches,
+  ) {
+    this.cache = caches.open("configurations");
+  }
 
   get(key: "session.idle_timeouts"): Promise<SessionIdleTimeouts>;
   get(key: "notification.default_channels"): Promise<NotificationChannelDefaults>;
@@ -120,7 +124,7 @@ export class ConfigService {
   getFresh(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
   getFresh(key: "feature.flags"): Promise<FeatureFlags>;
   async getFresh(key: ConfigKey): Promise<unknown> {
-    return this.parse(key, await this.load(key));
+    return this.parse(key, await this.cache.fresh(key, () => this.load(key)));
   }
 
   /**
@@ -150,8 +154,7 @@ export class ConfigService {
 
   /** Loads a known key from the cache or its row, validates it against the key's schema, and returns it. */
   private async resolve(key: ConfigKey): Promise<unknown> {
-    const cached = this.cache.get(key);
-    return this.parse(key, cached !== undefined ? cached : await this.load(key));
+    return this.parse(key, await this.cache.through(key, () => this.load(key)));
   }
 
   /** A stored value checked against its key's schema; a value that does not match is a 500. */
@@ -172,7 +175,7 @@ export class ConfigService {
     if (!isConfigKey(key)) throw errors.notFound("Unknown configuration key");
     // The write and its audit commit together; the cache is dropped only after the transaction commits.
     const result = await this.prisma.$transaction((tx) => this.setWithin(key, value, tx));
-    this.cache.invalidate(key);
+    this.cache.forget(key);
     return result;
   }
 
@@ -212,15 +215,13 @@ export class ConfigService {
     return { key, value: parsed.data };
   }
 
-  /** Drops a key from the cache; the write path calls this after a change. */
+  /** Drops a key from the cache of every process (D-457); the write path calls this after a change is committed. */
   invalidate(key: ConfigKey): void {
-    this.cache.invalidate(key);
+    this.cache.forget(key);
   }
 
-  private async load(key: ConfigKey): Promise<unknown> {
+  private async load(key: ConfigKey): Promise<Found<unknown>> {
     const row = await this.repository.findByKey(key);
-    const raw = row ? row.valueJson : CONFIG_REGISTRY[key].default;
-    this.cache.set(key, raw);
-    return raw;
+    return { value: row ? row.valueJson : CONFIG_REGISTRY[key].default };
   }
 }

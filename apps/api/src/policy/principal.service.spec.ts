@@ -3,6 +3,7 @@ import { decide } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
 import type { AppLogger } from "../common/logger.service.js";
+import { ownCaches } from "../common/shared-cache/testing.js";
 import type { Env } from "../env.js";
 import {
   PrincipalRepository,
@@ -66,7 +67,7 @@ class FakeRepository extends PrincipalRepository {
 const env = (dynamicRoles: boolean): Env => ({ DYNAMIC_ROLES: dynamicRoles }) as unknown as Env;
 const logger = { warn: () => undefined } as unknown as AppLogger;
 const service = (repo: FakeRepository, dynamicRoles = false) =>
-  new PrincipalService(repo, env(dynamicRoles), logger);
+  new PrincipalService(repo, env(dynamicRoles), logger, ownCaches());
 
 const identity = (subject: string) => ({
   subject,

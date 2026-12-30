@@ -1,6 +1,7 @@
 import type { Entitlements } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
+import { ownCaches } from "../common/shared-cache/testing.js";
 import { PrismaService } from "../db/prisma.service.js";
 import type { VerifiedIdentity } from "../identity/identity.types.js";
 import { ConfigRepository, type ConfigRecord } from "../modules/admin/config/config.repository.js";
@@ -132,7 +133,12 @@ function makeService() {
   const audit = new FakeAudit();
   const service = new SessionService(
     repository,
-    new ConfigService(new FakeConfigRepository(), new FakeAudit(), {} as unknown as PrismaService),
+    new ConfigService(
+      new FakeConfigRepository(),
+      new FakeAudit(),
+      {} as unknown as PrismaService,
+      ownCaches(),
+    ),
     audit,
   );
   return { service, repository, audit };
@@ -224,6 +230,7 @@ describe("SessionService", () => {
         new FakeConfigRepository(),
         new FakeAudit(),
         {} as unknown as PrismaService,
+        ownCaches(),
       ),
       audit,
     );
@@ -241,6 +248,7 @@ describe("SessionService", () => {
         new FakeConfigRepository(),
         new FakeAudit(),
         {} as unknown as PrismaService,
+        ownCaches(),
       ),
       new FakeAudit(),
     );
