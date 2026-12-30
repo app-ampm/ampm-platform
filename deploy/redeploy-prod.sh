@@ -168,7 +168,7 @@ log "     $(du -h "$dump" | cut -f1) -> $dump"
 # 5. Expand-only migrations, before the new API starts. A failure leaves api and worker untouched.
 log "[5/7] migrate"
 "${COMPOSE[@]}" --profile migrate run --rm migrate ||
-  die "migration failed — api and worker were left on the previous image; see 'prisma migrate status'"
+  die "migration failed — api and worker were left on the previous image. If a lock was not had in time, mark it as rolled back, then release again: see 'A migration that failed' in production-setup.md"
 
 # 6. The application tier on the new image. Both are waited for: the API answers 503 without the database, Redis or its
 #    files, and the worker is healthy only once it takes jobs (D-454).

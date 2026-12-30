@@ -175,6 +175,20 @@ docker exec ampm-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -A
 docker exec ampm-api-1 node dist/database-limits.js
 ```
 
+### A migration that failed
+
+`redeploy-prod.sh` stops at step 5 and leaves the running version as it is. The usual cause is `canceling statement due to
+lock timeout`: a table was busy for five seconds. Prisma keeps the statements before it and refuses every later release
+until the migration is marked. Where the file can run twice (`IF NOT EXISTS`, `IF EXISTS`; the rule in `.claude/rules/data.md`
+since D-459), mark it as rolled back, with the image that was just built, and release again at a quiet hour:
+
+```bash
+AMPM_IMAGE=ampm-prod-app:COMMIT docker compose -f infra/compose/production/compose.yml -f infra/compose/production/compose.box.yml --profile migrate run --rm migrate node /repo/node_modules/.bin/prisma migrate resolve --rolled-back MIGRATION
+```
+
+`COMMIT` is the first twelve characters of the commit, `MIGRATION` the folder's name as the error gives it. For a file that
+can't run twice, finish the rest of it by hand and mark it with `--applied` instead.
+
 ### Updates from the Developer page
 
 The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the newest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.

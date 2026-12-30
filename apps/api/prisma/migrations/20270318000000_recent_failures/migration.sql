@@ -3,5 +3,5 @@
 
 SET lock_timeout = '5s';
 
-CREATE INDEX "job_runs_failed" ON "job_runs"("finished_at") WHERE "status" = 'failed';
-CREATE INDEX "webhook_events_failed" ON "webhook_events"("processed_at") WHERE "status" = 'failed';
+CREATE INDEX IF NOT EXISTS "job_runs_failed" ON "job_runs"("finished_at") WHERE "status" = 'failed';
+CREATE INDEX IF NOT EXISTS "webhook_events_failed" ON "webhook_events"("processed_at") WHERE "status" = 'failed';
