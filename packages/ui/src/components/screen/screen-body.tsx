@@ -14,7 +14,7 @@ import {
   useTypedFieldInView,
   type TypedFieldInViewOptions,
 } from "../../hooks/use-typed-field-in-view";
-import { ScrollMovesProvider, useScrollMoves } from "../long-rows";
+import { ScrollMovesProvider, useScrollMoves } from "../long-rows/scroll-moves";
 import { usePullToRefresh } from "./pull-to-refresh";
 import type { ScreenEdges } from "./screen.styles";
 import { useFollowEnd } from "./use-follow-end";

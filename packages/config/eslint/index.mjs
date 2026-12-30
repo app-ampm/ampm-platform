@@ -75,6 +75,7 @@ export const ampm = defineConfig([
   globalIgnores([
     "**/node_modules/**",
     "**/dist/**",
+    "**/dist-e2e/**",
     "**/.next/**",
     "**/.expo/**",
     "**/.turbo/**",
