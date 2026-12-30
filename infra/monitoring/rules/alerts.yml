@@ -126,21 +126,21 @@ groups:
   - name: app
     rules:
       - alert: JobFailuresHigh
-        expr: increase(ampm_jobs_failed_total[15m]) > 5
+        expr: ampm_jobs_failed_15m > 5
         for: 0m
         labels: { severity: warning }
         annotations:
           summary: "Background job failures are elevated"
-          description: "{{ $value }} job failures in 15m (ampm_jobs_failed_total)."
+          description: "{{ $value }} job failures in 15m (ampm_jobs_failed_15m)."
           runbook: "infra/runbooks/monitoring.md#jobfailureshigh"
 
       - alert: WebhookFailuresHigh
-        expr: increase(ampm_webhook_failures_total[15m]) > 0
+        expr: ampm_webhook_failures_15m > 0
         for: 10m
         labels: { severity: warning }
         annotations:
           summary: "Incoming webhook events are failing to process"
-          description: "{{ $value }} webhook events (payments, email delivery) failed in 15m (ampm_webhook_failures_total)."
+          description: "{{ $value }} webhook events (payments, email delivery) failed in 15m (ampm_webhook_failures_15m)."
           runbook: "infra/runbooks/monitoring.md#webhookfailureshigh"
 
       # The requests, the queues and the process (D-471): the API's own figures since it started.

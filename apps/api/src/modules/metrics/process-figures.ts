@@ -28,7 +28,7 @@ export class ProcessFigures {
     return [
       gauge("memory_bytes", "Memory the process holds, in bytes.", rss),
       gauge("heap_bytes", "Memory its own objects take, in bytes.", heapUsed),
-      gauge("uptime_seconds", "How long it has been running.", Math.round(process.uptime())),
+      gauge("uptime_seconds", "How long it has been running.", process.uptime()),
       gauge(
         "event_loop_delay_seconds",
         "How late the event loop was since the last reading: the 99th percentile.",

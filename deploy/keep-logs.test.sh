@@ -85,7 +85,7 @@ unset STUB_LOCKED
 echo "# 3. Old files go"
 touch -t 202601010000 "$logs/ampm-api-1-20260101T000500Z.log.gz" "$logs/by-hand.txt"
 want "a run" keep 2027-01-09T00:05:00Z
-want "takes those from more than thirty days ago" test ! -e "$logs/ampm-api-1-20260101T000500Z.log.gz"
+want "takes those from more than ninety days ago" test ! -e "$logs/ampm-api-1-20260101T000500Z.log.gz"
 want "and nothing else" test -e "$logs/by-hand.txt"
 
 echo "# 4. The line in the crontab"

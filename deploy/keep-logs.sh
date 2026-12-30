@@ -12,13 +12,13 @@
 # Env, each defaulting to production's value:
 #   VHOST_ROOT  default /var/www/vhosts/app.ampmverse.com
 #   LOGS_DIR    where they are kept (default $VHOST_ROOT/ampm-backups/logs)
-#   KEEP_DAYS   default 30
+#   KEEP_DAYS   default 90 (docs/architecture.md)
 #   CONTAINERS  default "ampm-api-1 ampm-worker-1 ampm-web-1"
 set -euo pipefail
 
 VHOST_ROOT="${VHOST_ROOT:-/var/www/vhosts/app.ampmverse.com}"
 LOGS="${LOGS_DIR:-$VHOST_ROOT/ampm-backups/logs}"
-KEEP_DAYS="${KEEP_DAYS:-30}"
+KEEP_DAYS="${KEEP_DAYS:-90}"
 read -r -a containers <<<"${CONTAINERS:-ampm-api-1 ampm-worker-1 ampm-web-1}"
 MARK="# ampm-keep-logs"
 

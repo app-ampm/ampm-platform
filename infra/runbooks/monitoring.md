@@ -34,23 +34,23 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 
 ## Thresholds
 
-| Signal                   | Normal       | Wedding-day mode | Source                                  |
-| ------------------------ | ------------ | ---------------- | --------------------------------------- |
-| Disk used                | 80%          | 70%              | node-exporter                           |
-| Memory used              | 90%          | 80%              | node-exporter                           |
-| CPU busy                 | 90% for 15m  | —                | node-exporter                           |
-| Backup age               | 26h          | 13h              | db-metrics (job_runs)                   |
-| WAL archive lag          | 10m          | 5m               | db-metrics (pg_stat_archiver)           |
-| Cert expiry              | 14 days      | 21 days          | blackbox-exporter                       |
-| Job failures             | >5 in 15m    | —                | app `/metrics` (ampm_jobs_failed_total) |
-| Webhook failures         | >0 in 15m    | —                | app `/metrics`                          |
-| Requests failed (500+)   | >5 in 15m    | —                | app `/metrics`                          |
-| A request, on average    | 1s for 15m   | —                | app `/metrics`                          |
-| Jobs waiting             | >100 for 15m | —                | app `/metrics`                          |
-| Hotel form review wait   | 5 days       | —                | db-metrics (hotel_info_requests)        |
-| Hotel form daily jobs    | 26h          | —                | db-metrics (job_runs)                   |
-| Hotel form hourly sweeps | 3h           | —                | db-metrics (job_runs)                   |
-| Hotel form codes asked   | >50 in 1h    | —                | db-metrics (hotel_info_request_events)  |
+| Signal                   | Normal       | Wedding-day mode | Source                                 |
+| ------------------------ | ------------ | ---------------- | -------------------------------------- |
+| Disk used                | 80%          | 70%              | node-exporter                          |
+| Memory used              | 90%          | 80%              | node-exporter                          |
+| CPU busy                 | 90% for 15m  | —                | node-exporter                          |
+| Backup age               | 26h          | 13h              | db-metrics (job_runs)                  |
+| WAL archive lag          | 10m          | 5m               | db-metrics (pg_stat_archiver)          |
+| Cert expiry              | 14 days      | 21 days          | blackbox-exporter                      |
+| Job failures             | >5 in 15m    | —                | app `/metrics` (ampm_jobs_failed_15m)  |
+| Webhook failures         | >0 in 15m    | —                | app `/metrics`                         |
+| Requests failed (500+)   | >5 in 15m    | —                | app `/metrics`                         |
+| A request, on average    | 1s for 15m   | —                | app `/metrics`                         |
+| Jobs waiting             | >100 for 15m | —                | app `/metrics`                         |
+| Hotel form review wait   | 5 days       | —                | db-metrics (hotel_info_requests)       |
+| Hotel form daily jobs    | 26h          | —                | db-metrics (job_runs)                  |
+| Hotel form hourly sweeps | 3h           | —                | db-metrics (job_runs)                  |
+| Hotel form codes asked   | >50 in 1h    | —                | db-metrics (hotel_info_request_events) |
 
 ## Wedding-day mode
 
@@ -162,15 +162,15 @@ and the domain resolves to the box. Caddy renews automatically once the cause is
 
 ### JobFailuresHigh
 
-Background job failures are elevated (`ampm_jobs_failed_total`). Check the worker logs and the `job_runs`
+Background job failures are elevated (`ampm_jobs_failed_15m`). Check the worker logs and the `job_runs`
 table for the failing job (`status = 'failed'`, its `job_name` and `error`); most jobs are idempotent and
-retry. The count is one total across all jobs (D-247). A Super Admin sees the same without the server: Settings,
+retry. The count is one number across all jobs (D-247), of the last 15 minutes. A Super Admin sees the same without the server: Settings,
 Developer, Failures lists each job that failed in the last 30 days, with its last problem and whether it has worked
 since, and the messages that did not arrive (D-452). Redis keeps a job's last 1,000 failures, for 30 days.
 
 ### WebhookFailuresHigh
 
-An incoming webhook event failed to process after its retries (`ampm_webhook_failures_total`): a Razorpay
+An incoming webhook event failed to process after its retries (`ampm_webhook_failures_15m`): a Razorpay
 payment or a Resend email report. Look at `webhook_events` (`status = 'failed'`, its `provider` and `error`)
 and the worker logs. A failed payment event can mean a client paid and their plan is not active: check it
 against Razorpay and Finance's reconciliation (TW-80) first.
@@ -461,7 +461,7 @@ wait and run, left out while Redis does not answer; and the process: memory, pro
 
 The API writes a line for each request (D-471): its route as a pattern, never the address, the status, and the
 milliseconds from its first byte to the end of the answer. 499 is a caller who left before it. The health check is left
-out unless it fails. `deploy/keep-logs.sh` keeps the lines for 30 days, over every release, and `deploy/slow-routes.py`
+out unless it fails. `deploy/keep-logs.sh` keeps the lines for 90 days, over every release, and `deploy/slow-routes.py`
 reads them. On the server:
 
 ```bash

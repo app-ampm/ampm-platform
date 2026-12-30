@@ -55,12 +55,12 @@ describe("MetricsServer (D-247)", () => {
     const body = await response.text();
     expect(body.split("# HELP ampm_http_requests_total")[0]).toBe(
       [
-        "# HELP ampm_jobs_failed_total Background job runs that failed (job_runs).",
-        "# TYPE ampm_jobs_failed_total counter",
-        "ampm_jobs_failed_total 3",
-        "# HELP ampm_webhook_failures_total Incoming webhook events that failed to process (webhook_events).",
-        "# TYPE ampm_webhook_failures_total counter",
-        "ampm_webhook_failures_total 1",
+        "# HELP ampm_jobs_failed_15m Background job runs that failed in the last 15 minutes (job_runs).",
+        "# TYPE ampm_jobs_failed_15m gauge",
+        "ampm_jobs_failed_15m 3",
+        "# HELP ampm_webhook_failures_15m Incoming webhook events that failed to process in the last 15 minutes (webhook_events).",
+        "# TYPE ampm_webhook_failures_15m gauge",
+        "ampm_webhook_failures_15m 1",
         "# HELP ampm_wedding_live 1 while one of AMPM's weddings is live, 0 otherwise (wedding_projects).",
         "# TYPE ampm_wedding_live gauge",
         "ampm_wedding_live 0",

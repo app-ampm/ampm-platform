@@ -7,6 +7,9 @@ import { exposition, type MetricFamily } from "./metrics.format.js";
 import { MetricsRepository } from "./metrics.repository.js";
 import { ProcessFigures } from "./process-figures.js";
 
+/** What the alert rules look back; the names of the two metrics say it. */
+const RECENTLY_MS = 15 * 60 * 1000;
+
 const counter = (name: string, help: string, value: number): MetricFamily => ({
   name,
   type: "counter",
@@ -22,7 +25,7 @@ const gauge = (name: string, help: string, value: number): MetricFamily => ({
 
 /**
  * The API's metrics for Prometheus (D-247). The failed jobs and webhooks are read from the tables the
- * jobs and webhooks write, so they count the worker's runs too and survive a restart. One total each, with no labels: the alerts watch growth, which Prometheus cannot see for a
+ * jobs and webhooks write, so they count the worker's runs too and survive a restart. One number each, with no labels: the alerts watch growth, which Prometheus cannot see for a
  * label's first failure, and a payment's job name holds its event's id. The tables say which one failed.
  *
  * `ampm_wedding_live` is 1 while one of AMPM's weddings is live, which wakes the wedding-day rules (D-431).
@@ -41,17 +44,22 @@ export class MetricsService {
   ) {}
 
   async render(): Promise<string> {
+    const since = new Date(Date.now() - RECENTLY_MS);
     const [jobs, webhooks, isWeddingLive, queues] = await Promise.all([
-      this.repository.failedJobs(),
-      this.repository.failedWebhooks(),
+      this.repository.failedJobs(since),
+      this.repository.failedWebhooks(since),
       this.weddings.isAny(),
       this.queues(),
     ]);
     return exposition([
-      counter("ampm_jobs_failed_total", "Background job runs that failed (job_runs).", jobs),
-      counter(
-        "ampm_webhook_failures_total",
-        "Incoming webhook events that failed to process (webhook_events).",
+      gauge(
+        "ampm_jobs_failed_15m",
+        "Background job runs that failed in the last 15 minutes (job_runs).",
+        jobs,
+      ),
+      gauge(
+        "ampm_webhook_failures_15m",
+        "Incoming webhook events that failed to process in the last 15 minutes (webhook_events).",
         webhooks,
       ),
       gauge(
