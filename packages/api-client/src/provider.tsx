@@ -9,7 +9,7 @@ import {
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { isAppError } from "@ampm/core";
 
-import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
+import { createApiClient, isGivenUp, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
 import type { ConnectPhone } from "./day-phone";
 import { letGoOfFarPages } from "./long-lists";
@@ -76,6 +76,7 @@ function letGoOfRefused(error: Error, query: Query<unknown, unknown>): void {
 export function createQueryClient(options: QueryClientOptions = {}): QueryClient {
   const isRetried = (error: Error): boolean => {
     if (!isAppError(error)) return true;
+    if (isGivenUp(error)) return false;
     if (error.code === "rate_limited") return options.retryRateLimited ?? true;
     return !NEVER_RETRIED.includes(error.code);
   };

@@ -2,7 +2,7 @@ import { isAppError } from "@ampm/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createApiClient } from "./client";
+import { createApiClient, isGivenUp } from "./client";
 
 /*
  * An upload that reports its progress (D-197: the hotel form's progress bar) goes through
@@ -68,6 +68,45 @@ afterEach(() => {
 });
 
 describe("upload with progress", () => {
+  it("gives up once nothing of it moves for a minute, however long it was on its way (D-463)", async () => {
+    vi.useFakeTimers();
+    try {
+      const heard: { moved?: (event: ProgressEvent) => void } = {};
+      class Stalling {
+        upload = {
+          set onprogress(told: (event: ProgressEvent) => void) {
+            heard.moved = told;
+          },
+        };
+        open() {}
+        setRequestHeader() {}
+        send() {}
+        abort() {}
+      }
+      vi.stubGlobal("XMLHttpRequest", Stalling);
+      const sent = api
+        .upload("/hotel-form/files/f1/content", {
+          body: new Uint8Array([1]),
+          contentType: "application/octet-stream",
+          schema,
+          onProgress: () => undefined,
+        })
+        .then(
+          () => "sent",
+          (error: Error) => (isGivenUp(error) ? "given up" : error.message),
+        );
+      for (let minutes = 0; minutes < 4; minutes += 1) {
+        await vi.advanceTimersByTimeAsync(55_000);
+        heard.moved?.({ lengthComputable: true, loaded: minutes, total: 9 } as ProgressEvent);
+      }
+      await expect(Promise.race([sent, Promise.resolve("on its way")])).resolves.toBe("on its way");
+      await vi.advanceTimersByTimeAsync(60_000);
+      await expect(sent).resolves.toBe("given up");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sends through XMLHttpRequest with the token given, telling progress, and reads the envelope", async () => {
     const xhr = installXhr(200, { data: { ok: true } });
     const progress: [number, number][] = [];

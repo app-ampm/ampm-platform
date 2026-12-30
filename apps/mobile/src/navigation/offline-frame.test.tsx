@@ -23,7 +23,9 @@ jest.mock("expo-router", () => ({
 function Page() {
   const me = useMe();
   if (me.isPending) return <Text>Loading</Text>;
-  if (me.isError) return <QueryErrorState error={me.error} />;
+  if (me.isError) {
+    return <QueryErrorState error={me.error} onRetry={() => void me.refetch()} />;
+  }
   return (
     <>
       <Text>{me.data.principal.name}</Text>
@@ -126,6 +128,23 @@ describe("OfflineFrame", () => {
     });
     expect(screen.queryByTestId("offline-strip")).toBeNull();
   }, 10_000);
+
+  it("says there is no signal, with another try, when the server never answers (D-463)", async () => {
+    jest.useFakeTimers();
+    try {
+      const never: FetchFn = (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      await open(never);
+      expect(screen.getByText("Loading")).toBeOnTheScreen();
+      await act(() => jest.advanceTimersByTimeAsync(20_000));
+      expect(screen.getByText("No signal")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 
   it("says that there is a newer AMPM once an answer can't be read, and gets it (D-462)", async () => {
     const start = jest.spyOn(appUpdate, "start").mockImplementation(() => undefined);

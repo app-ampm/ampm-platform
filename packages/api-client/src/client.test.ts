@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { isAppError } from "@ampm/core";
 
-import { createApiClient, isUnwordedFailure, retryAfterSecondsOf } from "./client";
+import { createApiClient, isGivenUp, isUnwordedFailure, retryAfterSecondsOf } from "./client";
 
 const schema = z.object({ ok: z.boolean() });
 
@@ -72,6 +72,32 @@ describe("createApiClient", () => {
       code: "network_error",
     });
     expect(onAnswered.mock.calls).toEqual([[false]]);
+  });
+
+  it("gives up on a server that never answers, a read before a change (D-463)", async () => {
+    vi.useFakeTimers();
+    try {
+      const never: typeof fetch = (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      const api = createApiClient({ baseUrl: "http://api.test", fetch: never });
+      const ends = (asked: Promise<unknown>) =>
+        asked.then(
+          () => "answered",
+          (error: Error) => (isGivenUp(error) ? "given up" : error.message),
+        );
+      const read = ends(api.get("/me", schema));
+      const change = ends(api.request("/me", { method: "POST", body: {}, schema }));
+      const soon = () => Promise.resolve("waits");
+      await vi.advanceTimersByTimeAsync(20_000);
+      await expect(read).resolves.toBe("given up");
+      await expect(Promise.race([change, soon()])).resolves.toBe("waits");
+      await vi.advanceTimersByTimeAsync(40_000);
+      await expect(change).resolves.toBe("given up");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("unwraps the envelope, validates the data and sends the bearer token", async () => {
