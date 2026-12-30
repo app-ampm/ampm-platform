@@ -17,7 +17,8 @@ const NEWS_DAYS = 14;
 /**
  * What is said of a wedding's payments (permission-matrix §8, D-325): the family hears that an invoice came, that
  * it is due or late, and that their money arrived; whoever runs the wedding hears that a milestone was paid.
- * Finance hears that a family says it has paid (D-326). Sent after the change commits; one that cannot be queued is logged and never fails the change.
+ * Finance hears that a family says it has paid (D-326), and of a supplier's bill that came once a wedding was closed
+ * (D-449). Sent after the change commits; one that cannot be queued is logged and never fails the change.
  */
 @Injectable()
 export class PaymentNotices {
@@ -61,6 +62,13 @@ export class PaymentNotices {
   async saidPaid(projectId: string): Promise<void> {
     const wedding = { entityType: "wedding_project", entityId: projectId };
     await this.sender.tell(() => this.staff.ids(["FA"]), "payment.said_paid", wedding, FAILURE);
+  }
+
+  /** A bill on a wedding that is closed changes what it cost after its final account: Finance and the Super Admins look. */
+  async billAfterClosing(projectId: string, actorId: string): Promise<void> {
+    const wedding = { entityType: "wedding_project", entityId: projectId };
+    const others = async () => (await this.staff.ids(["FA", "SA"])).filter((id) => id !== actorId);
+    await this.sender.tell(others, "final_account.late_bill", wedding, FAILURE);
   }
 
   private async toFamily(projectId: string, milestoneId: string, key: FamilyNotice): Promise<void> {

@@ -42,6 +42,9 @@ chmod +x "$work/bin/"*
 echo old >"$work/vhost/httpdocs/index.html"
 echo own >"$work/vhost/httpdocs/.htaccess"
 echo "the new one" >"$work/portal/index.html"
+mkdir -p "$work/portal/_expo/static/js/web" "$work/portal/assets/node_modules/@expo"
+for kind in _expo/static/js/web/entry-1f.js metadata.json favicon.ico assets/mark.1f.png assets/node_modules/@expo/Icons.b4.ttf \
+  assets/a.woff2 assets/a.svg assets/a.css assets/OFL.txt; do echo x >"$work/portal/$kind"; done
 echo abc >"$work/portal/.deployed-commit"
 publish() {
   env PATH="$work/bin:$PATH" AMPM_VHOST="$work/vhost" AMPM_WEB_TARGET=production WEB_SSH=local WEB_DIST="$work/portal" "$@" \
@@ -55,7 +58,7 @@ want "it is the new one" is "$work/vhost/httpdocs/index.html" "the new one"
 want "with the version it is of" is "$work/vhost/httpdocs/.deployed-commit" abc
 want "the server's own files stay" is "$work/vhost/httpdocs/.htaccess" own
 want "the one before is kept" is "$work/vhost/ampm-prod-state/portal-before/index.html" old
-for odd in shell.php assets/.htaccess .user.ini link; do
+for odd in shell.php assets/.htaccess .user.ini link shell.php.txt run.sh page.shtml assets/tool .env assets/.deployed-commit; do
   mkdir -p "$work/portal/assets"
   if [[ "$odd" == link ]]; then ln -s /etc "$work/portal/link"; else echo x >"$work/portal/$odd"; fi
   echo "newer still" >"$work/portal/index.html"

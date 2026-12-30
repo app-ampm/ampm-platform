@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { LocalIdentityAdapter } from "../src/identity/local.adapter.js";
 import { faultsOf, messageOf, NOBODY } from "./functions-suite.js";
+import { closedMeanwhile } from "./locks.js";
 import { startProduction, type ProductionSuite } from "./production-suite.js";
 import { PAPER } from "./vendors-suite.js";
 import type { WeddingDaySuite } from "./wedding-day-suite.js";
@@ -92,6 +93,23 @@ describe("Artists (e2e)", () => {
       const gone = await day.on(PM, "delete", id, link);
       expect(gone.status).toBe(200);
       expect((await day.on(PM, "post", id, `${link}/link`)).status).toBe(404);
+
+      // The wedding is closed in the moment somebody adds one or takes one off: neither happens.
+      const { prisma } = day.suite;
+      const last = (await send(vendors.subject)).status;
+      const kept = (await read()).artists.find((artist) => artist.id === made.id)?.files[0];
+      expect([last, kept?.title]).toEqual([201, "Rider"]);
+      const { status } = await prisma.weddingProject.findUniqueOrThrow({ where: { id } });
+      for (const change of [
+        () => day.on(PM, "delete", id, `${path}/${kept?.id ?? NOBODY}`),
+        () => send(vendors.subject),
+      ]) {
+        const res = await closedMeanwhile(prisma, id, change);
+        expect([res.status, messageOf(res)]).toEqual([409, "This wedding is closed"]);
+        await prisma.weddingProject.update({ where: { id }, data: { status, closedAt: null } });
+      }
+      const still = (await read()).artists.find((artist) => artist.id === made.id)?.files;
+      expect(still?.map((one) => one.id)).toEqual([kept?.id]);
     });
   });
 

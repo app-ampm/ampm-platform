@@ -9,6 +9,8 @@ import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { taskScope } from "./task-scope.js";
 import { TasksRepository, type TaskRow } from "./tasks.repository.js";
 
+type Tx = Prisma.TransactionClient;
+
 /** What decides who reaches a stored task. */
 export const peopleOf = (
   row: Pick<TaskRow, "projectId" | "ownerUserId" | "createdBy">,
@@ -49,6 +51,11 @@ export class TaskAccess {
     return row;
   }
 
+  /** Holds the wedding a task is of, while it is still open (409), for a change of what hangs on the task. */
+  async holdWedding({ projectId }: Pick<TaskRow, "projectId">, tx: Tx): Promise<void> {
+    if (projectId !== null) await this.records.hold(projectId, tx);
+  }
+
   /**
    * Runs one change of a task in a transaction, for someone who may do it (403) on a wedding that is still
    * open (409).
@@ -60,11 +67,11 @@ export class TaskAccess {
     principal: Principal,
     id: string,
     action: TaskAction,
-    work: (row: TaskRow, tx: Prisma.TransactionClient) => Promise<T>,
+    work: (row: TaskRow, tx: Tx) => Promise<T>,
   ): Promise<T> {
-    const { projectId } = await this.require(principal, id);
+    const seen = await this.require(principal, id);
     return this.prisma.$transaction(async (tx) => {
-      if (projectId !== null) await this.records.hold(projectId, tx);
+      await this.holdWedding(seen, tx);
       await this.tasks.lock(id, tx);
       const row = await this.tasks.find(id, taskScope(principal), tx);
       if (!row) throw errors.notFound();

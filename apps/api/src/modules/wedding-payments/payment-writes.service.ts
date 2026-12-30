@@ -65,8 +65,8 @@ export class PaymentWrites {
     const wedding = await this.records.require(principal, access, projectId);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        await this.records.lock(projectId, tx);
-        return change({ wedding, tx });
+        const { status } = await this.records.lock(projectId, tx);
+        return change({ wedding: { ...wedding, status }, tx });
       });
     } catch (error) {
       throw numberTaken(error) ?? error;

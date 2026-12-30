@@ -81,10 +81,13 @@ fi
   echo "there is no portal in $DIST" >&2
   exit 2
 }
-# The export is pages, scripts and pictures. A link, or a file the web server runs or takes its settings from, is none of
-# them: it came with a package, and nothing is put out.
-odd="$(find "$DIST" \( -type l -o -iname '*.php*' -o -iname '*.phtml' -o -iname '*.phar' -o -iname '*.cgi' \
-  -o -name '.ht*' -o -name '.user.ini' \) -print)"
+# The export is pages, scripts, styles, fonts and pictures, and the version it is of. Anything else came with a package, a
+# link and a file the web server runs or takes its settings from among them, and nothing is put out. Some web servers run
+# a file by any part of its name, so a script's ending is refused in the middle of one too.
+odd="$(cd "$DIST" && find . -mindepth 1 ! -path ./.deployed-commit \( -name '.*' -o ! -type d \( ! -type f \
+  -o -iname '*.ph*' -o -iname '*.cgi*' -o -iname '*.shtml*' -o ! \( -name '*.html' -o -name '*.js' -o -name '*.css' \
+  -o -name '*.json' -o -name '*.txt' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.gif' \
+  -o -name '*.svg' -o -name '*.ico' -o -name '*.ttf' -o -name '*.otf' -o -name '*.woff' -o -name '*.woff2' \) \) \) -print)"
 [[ -z "$odd" ]] || {
   printf 'REFUSED: the portal holds what no export makes:\n%s\n' "$odd" >&2
   exit 5

@@ -4,12 +4,11 @@ import { can } from "@ampm/policy";
 
 import { PrincipalService } from "../../policy/principal.service.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { READ_TEAM } from "../projects/team-readers.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import type { TaskRow } from "./tasks.repository.js";
 
 const READ_TASKS = "tasks.tasks.read";
-/** Who is on a wedding's team is itself something not everyone reads (permission-matrix §5.5). */
-const READ_TEAM = "projects.project_members_staff.read";
 
 type Choice = TaskOptions["people"][number];
 

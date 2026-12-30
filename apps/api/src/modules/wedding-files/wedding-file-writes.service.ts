@@ -115,7 +115,9 @@ export class WeddingFileWrites {
   async remove(principal: Principal, access: Access, at: WeddingFileAt): Promise<WeddingFileList> {
     await this.changing(principal, access, at, "delete");
     const owner = filesOf(at.projectId);
-    await this.versions.removeWithVersions(at.fileId, owner, staffId(principal));
+    await this.versions.removeWithVersions(at.fileId, owner, staffId(principal), (tx) =>
+      this.records.hold(at.projectId, tx),
+    );
     return this.files.list(principal, access, at.projectId);
   }
 

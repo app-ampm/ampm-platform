@@ -127,4 +127,8 @@ export const WEDDING_DAY_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Final account sent back",
     when: "When a wedding’s final account goes back, to whoever prepared it and, once it was approved, whoever runs the wedding",
   },
+  "final_account.late_bill": {
+    name: "Bill after a wedding closed",
+    when: "When somebody writes down a supplier’s bill for a closed wedding, to Finance and every Super Admin",
+  },
 };
