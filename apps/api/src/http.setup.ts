@@ -15,6 +15,7 @@ import { answerParserRefusal } from "./common/app-error.filter.js";
 import { edgeProxy } from "./common/edge-proxy.js";
 import { AppLogger } from "./common/logger.service.js";
 import { requestContextMiddleware } from "./common/request-context.middleware.js";
+import { RequestLog } from "./common/request-log/request-log.js";
 import { ENV, type Env } from "./env.js";
 
 /**
@@ -101,7 +102,7 @@ export function refuseOldApps(oldest?: number): RequestHandler {
 
 /**
  * HTTP settings shared by the server and the e2e suite, so the tests exercise what runs. Express
- * runs middleware in the order it is added: whose word is taken for the caller's address, then the request context (step 0), so the JSON
+ * runs middleware in the order it is added: whose word is taken for the caller's address, then the request context (step 0) and the request's line in the log, so the JSON
  * parser and its refusals run inside it, and the parser's refusals are answered right after it,
  * in fixed wording, before Nest rewrites them. The JSON parser is the only one (D-187): a body of any
  * other type is left unread for the route, and only an upload route reads one, after the guards.
@@ -117,6 +118,7 @@ export function configureHttp(app: NestExpressApplication): void {
     });
   app.use(edgeProxy({ secret: app.get<Env>(ENV).EDGE_PROXY_SECRET, onStranger }));
   app.use(requestContextMiddleware);
+  app.use(app.get(RequestLog).follow);
   // Baseline response hardening on the JSON API (Caddy adds HSTS and the edge headers): never let a
   // browser sniff the content type, leak a referrer cross-origin, or frame an API response. Set before
   // the body parser so even its refusals (malformed, oversized or unsupported body) carry the headers.

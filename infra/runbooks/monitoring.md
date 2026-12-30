@@ -34,20 +34,23 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 
 ## Thresholds
 
-| Signal                   | Normal      | Wedding-day mode | Source                                  |
-| ------------------------ | ----------- | ---------------- | --------------------------------------- |
-| Disk used                | 80%         | 70%              | node-exporter                           |
-| Memory used              | 90%         | 80%              | node-exporter                           |
-| CPU busy                 | 90% for 15m | —                | node-exporter                           |
-| Backup age               | 26h         | 13h              | db-metrics (job_runs)                   |
-| WAL archive lag          | 10m         | 5m               | db-metrics (pg_stat_archiver)           |
-| Cert expiry              | 14 days     | 21 days          | blackbox-exporter                       |
-| Job failures             | >5 in 15m   | —                | app `/metrics` (ampm_jobs_failed_total) |
-| Webhook failures         | >0 in 15m   | —                | app `/metrics`                          |
-| Hotel form review wait   | 5 days      | —                | db-metrics (hotel_info_requests)        |
-| Hotel form daily jobs    | 26h         | —                | db-metrics (job_runs)                   |
-| Hotel form hourly sweeps | 3h          | —                | db-metrics (job_runs)                   |
-| Hotel form codes asked   | >50 in 1h   | —                | db-metrics (hotel_info_request_events)  |
+| Signal                   | Normal       | Wedding-day mode | Source                                  |
+| ------------------------ | ------------ | ---------------- | --------------------------------------- |
+| Disk used                | 80%          | 70%              | node-exporter                           |
+| Memory used              | 90%          | 80%              | node-exporter                           |
+| CPU busy                 | 90% for 15m  | —                | node-exporter                           |
+| Backup age               | 26h          | 13h              | db-metrics (job_runs)                   |
+| WAL archive lag          | 10m          | 5m               | db-metrics (pg_stat_archiver)           |
+| Cert expiry              | 14 days      | 21 days          | blackbox-exporter                       |
+| Job failures             | >5 in 15m    | —                | app `/metrics` (ampm_jobs_failed_total) |
+| Webhook failures         | >0 in 15m    | —                | app `/metrics`                          |
+| Requests failed (500+)   | >5 in 15m    | —                | app `/metrics`                          |
+| A request, on average    | 1s for 15m   | —                | app `/metrics`                          |
+| Jobs waiting             | >100 for 15m | —                | app `/metrics`                          |
+| Hotel form review wait   | 5 days       | —                | db-metrics (hotel_info_requests)        |
+| Hotel form daily jobs    | 26h          | —                | db-metrics (job_runs)                   |
+| Hotel form hourly sweeps | 3h           | —                | db-metrics (job_runs)                   |
+| Hotel form codes asked   | >50 in 1h    | —                | db-metrics (hotel_info_request_events)  |
 
 ## Wedding-day mode
 
@@ -171,6 +174,24 @@ An incoming webhook event failed to process after its retries (`ampm_webhook_fai
 payment or a Resend email report. Look at `webhook_events` (`status = 'failed'`, its `provider` and `error`)
 and the worker logs. A failed payment event can mean a client paid and their plan is not active: check it
 against Razorpay and Finance's reconciliation (TW-80) first.
+
+### RequestFailuresHigh
+
+The API answered more than five requests in a quarter of an hour with an error of its own. The error tracker (below) has
+each with its route and stack. Which routes: `slow-routes.py` ("Which route is slow", below) counts them in its last
+column but one.
+
+### RequestsSlow
+
+A request takes more than a second on average. Find out which route ("Which route is slow", below), then look at
+`ampm_process_event_loop_delay_seconds`: above 0.1 the API itself is busy and every route waits, and below that it is the
+route's own queries, which `pg_stat_statements` ranks
+([production-setup.md](../../deploy/app-ampmverse/production-setup.md)). An upload counts with the time its sender took.
+
+### JobsPilingUp
+
+More than a hundred jobs wait: mails, notices and clean-ups come late. `ampm_jobs_running` at 0 means that no worker takes
+any (`/health` says so as well: start the worker again). Otherwise one kind takes long: the worker's log names it.
 
 ## Job alerts
 
@@ -430,6 +451,29 @@ not published on the host, so only Prometheus on the Compose network reads it. R
 
 ```bash
 docker compose exec api node -e "fetch('http://localhost:9464/metrics').then((r) => r.text()).then(console.log)"
+```
+
+Besides the failed jobs and webhook events, which it reads from the tables, it tells what this API saw since it started
+(D-471): the requests answered, those that failed and how long all of them took, without the health check; the jobs that
+wait and run, left out while Redis does not answer; and the process: memory, processor time, how late its event loop is.
+
+## Which route is slow
+
+The API writes a line for each request (D-471): its route as a pattern, never the address, the status, and the
+milliseconds from its first byte to the end of the answer. 499 is a caller who left before it. The health check is left
+out unless it fails. `deploy/keep-logs.sh` keeps the lines for 30 days, over every release, and `deploy/slow-routes.py`
+reads them. On the server:
+
+```bash
+python3 ~/ampm-prod/deploy/slow-routes.py                       # yesterday, the slowest route first
+python3 ~/ampm-prod/deploy/slow-routes.py --day 2027-01-05      # another day
+docker logs ampm-api-1 2>&1 | python3 ~/ampm-prod/deploy/slow-routes.py --day "$(TZ=Asia/Kolkata date +%F)" -   # today
+```
+
+One request, from the reference an error page shows or an answer's `x-request-id`:
+
+```bash
+zgrep -h <reference> /var/www/vhosts/app.ampmverse.com/ampm-backups/logs/ampm-api-1-*.log.gz
 ```
 
 ## Paging webhook (Alertmanager)

@@ -526,6 +526,8 @@ jobs:
         run: bash deploy/update-helper.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub
         run: bash deploy/backup-media.test.sh
+      - name: the logs kept over a release, and the slowest route read from them, against a docker stub
+        run: bash deploy/keep-logs.test.sh
 
   # A committed plaintext secret could land in any file, so this runs on every change (feature 6.4):
   # reuse the transcript redactor's detector over every tracked file, and refuse any plaintext-secret

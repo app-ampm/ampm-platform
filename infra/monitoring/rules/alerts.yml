@@ -143,6 +143,36 @@ groups:
           description: "{{ $value }} webhook events (payments, email delivery) failed in 15m (ampm_webhook_failures_total)."
           runbook: "infra/runbooks/monitoring.md#webhookfailureshigh"
 
+      # The requests, the queues and the process (D-471): the API's own figures since it started.
+      - alert: RequestFailuresHigh
+        expr: increase(ampm_http_request_failures_total[15m]) > 5
+        for: 0m
+        labels: { severity: warning }
+        annotations:
+          summary: "The API answers with errors of its own"
+          description: "{{ $value }} requests in 15m were answered 500 or above."
+          runbook: "infra/runbooks/monitoring.md#requestfailureshigh"
+
+      - alert: RequestsSlow
+        expr: >
+          increase(ampm_http_request_seconds_total[15m]) / increase(ampm_http_requests_total[15m]) > 1
+          and increase(ampm_http_requests_total[15m]) > 50
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "The API is slow"
+          description: "A request takes {{ $value | humanizeDuration }} on average over 15m."
+          runbook: "infra/runbooks/monitoring.md#requestsslow"
+
+      - alert: JobsPilingUp
+        expr: ampm_jobs_waiting > 100
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Jobs wait longer than they should"
+          description: "{{ $value }} jobs have been waiting for a worker for 15m."
+          runbook: "infra/runbooks/monitoring.md#jobspilingup"
+
   # The hotel information form (Slice 14, D-201; plan §4.10), from the db-metrics counters. The worker
   # already alerts the Super Admin and the Hotel team for the SMS cap and the disk (a scanner outage and
   # upload refusals alert no one: see deploy/app-ampmverse/runbooks); these page the developer when the

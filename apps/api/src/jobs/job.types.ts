@@ -59,6 +59,12 @@ export interface JobsHealth {
   readonly isWorkerUp: boolean;
 }
 
+/** How much work the queues hold, over all of them: what waits for a worker, and what one is at. */
+export interface JobsDepth {
+  readonly waiting: number;
+  readonly running: number;
+}
+
 /** What the queue kept of one job's failures: the last of them, and how many there are (D-452). */
 export interface KeptFailure {
   readonly name: string;
@@ -93,6 +99,8 @@ export interface JobDriver {
   scheduleRepeatable(name: string, cronPattern: string, payload: unknown): Promise<void>;
   /** One for each job that failed for good and is still kept; null while the store does not answer. */
   failures(): Promise<readonly KeptFailure[] | null>;
+  /** How much waits and runs now; null while the store does not answer, and inline, where nothing waits. */
+  depth(): Promise<JobsDepth | null>;
   /** Answers within a second or so; null inline, where there is neither a store nor a worker. */
   health(): Promise<JobsHealth | null>;
   /** Releases resources (the BullMQ/Redis connections); a no-op for the inline driver. */

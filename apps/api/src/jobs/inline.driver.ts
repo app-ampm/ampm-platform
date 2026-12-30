@@ -68,6 +68,10 @@ export class InlineJobDriver implements JobDriver {
     return [];
   }
 
+  async depth(): Promise<null> {
+    return null;
+  }
+
   async health(): Promise<null> {
     return null;
   }

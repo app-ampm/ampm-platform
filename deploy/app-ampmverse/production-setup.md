@@ -28,6 +28,7 @@ Box paths outside the source trees (none is served by a web root):
 | `ampm-prod-storage/`             | uploaded media (D-106)                                                    | uid 1000 (the containers' `node`) |
 | `ampm-backups/pgbackrest-prod/`  | the encrypted pgBackRest repository (D-139)                               | uid 999 (the image's `postgres`)  |
 | `ampm-backups/pgdump/` (700)     | a logical dump before every deploy, 14 days kept                          | app_ampmverse                     |
+| `ampm-backups/logs/` (700)       | what the containers wrote, 30 days kept (section 5, "The logs")           | app_ampmverse                     |
 | `ampm-media-snapshots/` (750)    | 14 nightly hard-link snapshots of the media store (D-177)                 | uid 1000                          |
 | `ampm-backups/media-prod/` (700) | the nightly archives written until 24 Nov 2026, each pruned after 14 days | app_ampmverse                     |
 | `ampm-prod-state/app-image`      | the app image that last passed the health gate (the rollback target)      | app_ampmverse                     |
@@ -288,6 +289,19 @@ docker compose -f infra/compose/production/compose.yml -f infra/compose/producti
 The check after the copy (the fourth line) must print no path, then the number of files. Then open a hotel's gallery in the app and load a photo.
 
 **The second layer, off the box.** The VPS provider's daily disk backup copies the whole disk off the server, so it covers the loss of the server, which the snapshots cannot. It cannot be seen or checked from the box. The developer confirms in the provider's panel that it is on, that it runs daily and when it last ran, and records that in HF-G5's notes. Restoring it brings back the whole disk as it was at that backup.
+
+### The logs (D-471)
+
+Docker keeps the last 30 MB or so of each container's log, and drops it when the container is replaced. [`keep-logs.sh`](../keep-logs.sh) writes what is new of the API's, the worker's and the website's into `ampm-backups/logs`, a file for each container and run, and drops files older than 30 days. A release and a way back run it before they replace a container, also when the new one fails its health check. Once a night cron runs it too. Turn that on once, after the release that brings the script:
+
+```bash
+bash ~/ampm-prod/deploy/keep-logs.sh --nightly
+```
+
+It adds one line to the crontab of `app_ampmverse`; `--remove` takes it out. What the logs answer, such as yesterday's slowest route, is in [`monitoring.md`](../../infra/runbooks/monitoring.md), "Which route is slow".
+
+- **What is in them:** requests by route, status and time, jobs, and errors, with the ids of accounts and records. No names, addresses, numbers or codes (`packages/core/src/logger.ts` blanks them). They are this user's alone.
+- **What it does not cover:** losing this server. The files stay on this disk until AMPM chooses a place outside it.
 
 ### Identity documents (D-392), not set up
 

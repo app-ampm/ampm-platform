@@ -113,8 +113,14 @@ write_compose_env() {
     "AMPM_DOMAIN=$AMPM_DOMAIN" "ACME_EMAIL=$ACME_EMAIL" >infra/compose/production/.env
 }
 
+# A container that is replaced takes its log with it, also the one that says why a release failed (D-471).
+keep_logs() {
+  VHOST_ROOT="$VHOST" bash deploy/keep-logs.sh || log "WARNING: the logs could not all be kept; the release goes on"
+}
+
 rollback() {
   log "$1"
+  keep_logs
   [[ -n "$previous_app" ]] ||
     die "health gate FAILED and there is no previous image to roll back to — investigate now"
   log "rolling api and worker back to $previous_app"
@@ -167,6 +173,7 @@ log "[5/7] migrate"
 # 6. The application tier on the new image. Both are waited for: the API answers 503 without the database, Redis or its
 #    files, and the worker is healthy only once it takes jobs (D-454).
 log "[6/7] recreate api, worker and web"
+keep_logs
 "${COMPOSE[@]}" up -d --no-deps --wait --wait-timeout 240 api worker web ||
   rollback "containers did not become healthy"
 

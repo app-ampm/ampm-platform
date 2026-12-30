@@ -44,6 +44,8 @@ portal_back() {
 }
 
 start() {
+  # A container that is replaced takes its log with it, and this one says why somebody goes back (D-471).
+  VHOST_ROOT="$VHOST" bash deploy/keep-logs.sh || echo "the logs could not all be kept; going on" >&2
   AMPM_IMAGE="$1" "${COMPOSE[@]}" up -d --no-deps --no-build --wait --wait-timeout 180 api worker || return 1
   local code=000
   for _ in $(seq 1 "${AMPM_HEALTH_TRIES:-30}"); do

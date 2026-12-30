@@ -12,6 +12,7 @@ import {
   type JobDefinition,
   type JobDriver,
   type JobHandler,
+  type JobsDepth,
   type JobsHealth,
   type KeptFailure,
 } from "./job.types.js";
@@ -85,6 +86,11 @@ export class JobQueue implements OnApplicationBootstrap, OnApplicationShutdown {
   /** What the queue kept of the jobs that failed for good; null while it does not answer (D-452). */
   failures(): Promise<readonly KeptFailure[] | null> {
     return this.driver.failures();
+  }
+
+  /** How much work waits and runs, for the metrics; null while nothing can say (D-471). */
+  depth(): Promise<JobsDepth | null> {
+    return this.driver.depth();
   }
 
   /** How the job store and the worker stand; null where jobs run in this process (D-454). */
