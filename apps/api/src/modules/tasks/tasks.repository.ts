@@ -7,6 +7,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
 import type { Prisma, TaskStatus } from "../../generated/prisma/client.js";
+import { readTaskPage, taskOrder } from "./task-pages.js";
 
 const PERSON = { select: { id: true, name: true } } as const;
 
@@ -128,18 +129,6 @@ function named(words: string): Prisma.TaskWhereInput {
   return { OR: [{ title: like }, { project: { name: like } }, { owner: { name: like } }] };
 }
 
-/** Open ones by when they are due, the most pressing first on a day; the rest by when they last closed or changed. */
-function order(state: TaskState): Prisma.TaskOrderByWithRelationInput[] {
-  if (state === "closed") return [{ closedAt: "desc" }, { id: "desc" }];
-  if (state === "any") return [{ updatedAt: "desc" }, { id: "desc" }];
-  return [
-    { dueDate: { sort: "asc", nulls: "last" } },
-    { dueTime: { sort: "asc", nulls: "last" } },
-    { priority: "desc" },
-    { id: "asc" },
-  ];
-}
-
 /**
  * Queries on `tasks`. Every read takes the scope its service worked out for the caller (`taskScope`), and
  * every write the row its service has already locked.
@@ -153,25 +142,22 @@ export class TasksRepository {
     query: TaskListQuery & { readonly ownerId?: string | undefined },
     now: Date,
   ): Promise<{ rows: TaskRow[]; nextCursor: string | null }> {
-    const { cursor, limit, state, when, projectId, ownerId, q } = query;
-    const found = await this.prisma.task.findMany({
-      where: {
-        AND: [
-          scope,
-          inState(state),
-          when ? dueWhen(when, now) : {},
-          projectId ? { projectId } : {},
-          ownerId ? { ownerUserId: ownerId } : {},
-          q ? named(q) : {},
-        ],
-      },
-      orderBy: order(state),
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: TASK_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    const { state, when, projectId, ownerId, q } = query;
+    const asked = [
+      scope,
+      inState(state),
+      when ? dueWhen(when, now) : {},
+      projectId ? { projectId } : {},
+      ownerId ? { ownerUserId: ownerId } : {},
+      q ? named(q) : {},
+    ];
+    return readTaskPage(query, ({ after, ...page }) =>
+      this.prisma.task.findMany({
+        where: { AND: [...asked, after] },
+        ...page,
+        select: TASK_SELECT,
+      }),
+    );
   }
 
   /** The open tasks of these weddings whose day has passed, the longest late first. */
@@ -184,7 +170,7 @@ export class TasksRepository {
       where: {
         AND: [scope, inState("open"), dueWhen("late", now), { projectId: { in: [...projectIds] } }],
       },
-      orderBy: order("open"),
+      orderBy: taskOrder("open"),
       select: { id: true, title: true, dueDate: true, projectId: true },
     });
     return rows.flatMap(({ projectId, dueDate, ...task }) =>
@@ -207,7 +193,7 @@ export class TasksRepository {
           { OR: [{ projectId: null }, { projectId: { in: [...projectIds] } }] },
         ],
       },
-      orderBy: order("open"),
+      orderBy: taskOrder("open"),
       select: DAY_SELECT,
     });
     return rows.flatMap(({ dueDate, ...task }) => (dueDate === null ? [] : [{ ...task, dueDate }]));

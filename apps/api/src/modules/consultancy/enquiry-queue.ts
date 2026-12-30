@@ -1,5 +1,6 @@
 import { errors, HOTEL_ENQUIRY_OPEN_STATUSES, HOTEL_ENQUIRY_WAITING_ON_AMPM } from "@ampm/core";
 
+import { during, justAfter } from "../../db/after-place.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 type Where = Prisma.HotelEnquiryWhereInput;
@@ -17,14 +18,6 @@ interface QueueOrder {
   readonly momentOf: (row: QueueRow) => Date | null;
   readonly after: (moment: Date | null, id: string) => Where;
 }
-
-const justAfter = (moment: Date): Date => new Date(moment.getTime() + 1);
-
-/**
- * One moment as the database holds it: to the microsecond, where it is read to the millisecond. What SQL
- * wrote stands a little after the moment read, so it is never equal to it.
- */
-const during = (moment: Date) => ({ gte: moment, lt: justAfter(moment) });
 
 /** By when the client sent it; one without that moment, from before it was kept, comes after the rest. */
 const LONGEST_WAIT: QueueOrder = {

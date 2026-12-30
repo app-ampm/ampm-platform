@@ -1,5 +1,6 @@
 import { errors } from "@ampm/core";
 
+import { during } from "../../db/after-place.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 /** Where a conversation page ended: the last row's latest-message time and id (the sort's tie-break). */
@@ -27,6 +28,9 @@ export function decodeConversationCursor(text: string): ConversationCursor {
 /** The rows after the cursor in the list's order (latest message first, then id descending). */
 export function afterCursor(cursor: ConversationCursor): Prisma.ConversationWhereInput {
   return {
-    OR: [{ lastMessageAt: { lt: cursor.at } }, { lastMessageAt: cursor.at, id: { lt: cursor.id } }],
+    OR: [
+      { lastMessageAt: { lt: cursor.at } },
+      { lastMessageAt: during(cursor.at), id: { lt: cursor.id } },
+    ],
   };
 }
