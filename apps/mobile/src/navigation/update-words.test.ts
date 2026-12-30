@@ -10,6 +10,13 @@ describe("updateWords (D-462)", () => {
     expect(updateWords("needed", "web")?.press).toBe("Reload the page");
   });
 
+  it("lets a phone without a signal try again", () => {
+    expect(updateWords("not_got", "ios")).toEqual({
+      title: "We couldn’t get the newest AMPM.",
+      press: "Try again",
+    });
+  });
+
   it("names the store of the phone where the update isn't to be had here", () => {
     expect(updateWords("in_store", "ios")?.title).toContain("the App Store");
     expect(updateWords("in_store", "android")?.title).toContain("the Play Store");

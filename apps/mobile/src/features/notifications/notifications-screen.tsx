@@ -83,20 +83,29 @@ function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
   );
 }
 
-/** What they have not seen, then the rest, then Load more; on one paper card at a desk. */
-function Notices({ inbox }: { readonly inbox: Inbox }) {
+interface ShownProps {
+  readonly inbox: Inbox;
+  readonly shown: NoticesShown;
+}
+
+/**
+ * What they have not seen, then the rest, then Load more; on one paper card at a desk. The count and "Mark all read" are
+ * about every notice, so one kind alone has neither.
+ */
+function Notices({ inbox, shown }: ShownProps) {
+  const isOneKind = shownQuery(shown).topic !== undefined;
   const { isWide } = useWindowClass();
   const unread = useOwnUnreadCount().data?.unread ?? 0;
   const { unseen, earlier } = groupNotices(inbox.items);
   // What is still unread may be further down than what has loaded: it can be cleared all the same.
-  const isFurtherDown = unseen.length === 0 && unread > 0;
+  const isFurtherDown = unseen.length === 0 && unread > 0 && !isOneKind;
   const list = (
     <Stack gap={isWide ? 5 : 3}>
       <NoticeGroup
-        title={unseenTitle(Math.max(unread, unseen.length))}
+        title={isOneKind ? "Not seen yet" : unseenTitle(Math.max(unread, unseen.length))}
         notices={unseen}
         isCard={!isWide}
-        action={<MarkAllRead />}
+        action={isOneKind ? undefined : <MarkAllRead />}
       />
       <NoticeGroup
         title="Earlier"
@@ -140,7 +149,7 @@ function NoNotices() {
 }
 
 /** Loading, error and empty, then the notices. */
-function NoticesBody({ inbox, shown }: { readonly inbox: Inbox; readonly shown: NoticesShown }) {
+function NoticesBody({ inbox, shown }: ShownProps) {
   const goToSignIn = useGoToSignIn();
   if (inbox.isPending) {
     return (
@@ -164,7 +173,7 @@ function NoticesBody({ inbox, shown }: { readonly inbox: Inbox; readonly shown: 
   if (inbox.items.length === 0) {
     return shown === EVERYTHING ? <NoNotices /> : <NoneLikeIt shown={shown} />;
   }
-  return <Notices inbox={inbox} />;
+  return <Notices inbox={inbox} shown={shown} />;
 }
 
 /** The notices with the pick of which to show over them, once there are any. */

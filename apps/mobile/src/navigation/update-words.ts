@@ -24,5 +24,6 @@ export function updateWords(step: AppUpdateStep, platform: string): UpdateWords 
   if (step === "in_store" && store) {
     return { title: `Update AMPM in ${store} to go on.`, press: null };
   }
+  if (step === "not_got") return { title: "We couldn’t get the newest AMPM.", press: "Try again" };
   return { title: "There’s a newer AMPM.", press: store ? "Update AMPM" : "Reload the page" };
 }

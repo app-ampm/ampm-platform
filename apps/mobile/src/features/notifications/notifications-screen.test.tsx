@@ -142,6 +142,23 @@ describe("NotificationsScreen", () => {
     expect(screen.getByTestId("notices-pick")).toBeOnTheScreen();
   });
 
+  it("offers to mark all read over everything, not over one kind, whose others would go too", async () => {
+    await renderWithApi(
+      <NotificationsScreen />,
+      routedFetch({
+        "/me": () => ok(clientMe([])),
+        "/me/notifications": inbox(UNREAD, READ),
+        "/me/notifications/unread-count": () => ok({ unread: 8 }),
+      }),
+    );
+    expect(await screen.findByText(/^Eight you haven’t seen/)).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("notices-pick"));
+    await fireEvent.press(await screen.findByTestId("notices-pick-option-plan"));
+    expect(await screen.findByText("Not seen yet")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Eight you haven’t seen/)).toBeNull();
+    expect(screen.queryByTestId("notices-mark-all")).toBeNull();
+  });
+
   it("offers a retry when the inbox cannot load", async () => {
     await renderWithApi(
       <NotificationsScreen />,
