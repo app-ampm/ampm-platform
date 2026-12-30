@@ -1,12 +1,9 @@
-import type { LogFields, Logger } from "@ampm/core";
+import type { LogFields } from "@ampm/core";
 import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 
 import type { EnqueueOptions, JobDriver, JobPolicy } from "./job.types.js";
-
-type JobLogger = Pick<Logger, "info" | "warn"> & {
-  error(event: string, fields?: LogFields, cause?: unknown): void;
-};
+import { ScheduleKeeper, type JobLogger, type ScheduleTiming } from "./schedule-keeper.js";
 
 interface Registration {
   readonly policy: JobPolicy;
@@ -19,22 +16,26 @@ interface Registration {
  * de-duplication (idempotency), `attempts` and exponential `backoff`. A job still failing after its
  * attempts stays in BullMQ's failed set — the dead-letter. Workers run only in the worker process
  * (`runWorkers`); the API process registers queues so it can enqueue but consumes nothing. A worker takes
- * no job before `start()`, so what waited in Redis over a restart finds every module ready for it.
+ * no job before `start()`, so what waited in Redis over a restart finds every module ready for it. From then on it
+ * also looks after the schedules, which a Redis that restarts by itself forgets (D-450, ScheduleKeeper).
  */
 export class BullMqJobDriver implements JobDriver {
   private readonly connection: Redis;
   private readonly registrations = new Map<string, Registration>();
   private readonly queues = new Map<string, Queue>();
   private readonly workers: Worker[] = [];
+  private readonly schedules: ScheduleKeeper;
   private hasStarted = false;
 
   constructor(
     redisUrl: string,
     private readonly logger: JobLogger,
     private readonly runWorkers: boolean,
+    timing: Partial<ScheduleTiming> = {},
   ) {
     // maxRetriesPerRequest must be null for the blocking connection BullMQ workers use.
     this.connection = new Redis(redisUrl, { maxRetriesPerRequest: null });
+    this.schedules = new ScheduleKeeper(logger, timing);
   }
 
   register(
@@ -71,6 +72,9 @@ export class BullMqJobDriver implements JobDriver {
     if (this.hasStarted) return;
     this.hasStarted = true;
     for (const worker of this.workers) this.run(worker);
+    if (!this.runWorkers) return;
+    this.schedules.start();
+    this.connection.on("ready", () => void this.schedules.check());
   }
 
   /** Lets a worker take jobs until it is closed; a loop that breaks is reported as BullMQ's `autorun` reports it. */
@@ -107,27 +111,16 @@ export class BullMqJobDriver implements JobDriver {
   async scheduleRepeatable(name: string, cronPattern: string, payload: unknown): Promise<void> {
     const registration = this.registrations.get(name);
     if (!registration) throw new Error(`No handler registered for job "${name}"`);
-    // BullMQ v6 job scheduler: upsert is idempotent on the scheduler id, so scheduling from each
-    // process (API and worker) is safe; the worker runs the enqueued instances. The scheduled instances
-    // carry the job's retry policy, exactly as enqueue() does, so a failed run retries with backoff
-    // then dead-letters rather than failing on the first attempt.
-    await this.queue(name).upsertJobScheduler(
-      name,
-      { pattern: cronPattern },
-      {
-        name,
-        data: payload,
-        opts: {
-          attempts: registration.policy.attempts,
-          backoff: { type: "exponential", delay: registration.policy.backoffMs },
-          removeOnComplete: true,
-          removeOnFail: false,
-        },
-      },
-    );
+    await this.schedules.add(name, {
+      queue: this.queue(name),
+      pattern: cronPattern,
+      payload,
+      policy: registration.policy,
+    });
   }
 
   async close(): Promise<void> {
+    this.schedules.stop();
     await Promise.all(this.workers.map((worker) => worker.close()));
     await Promise.all([...this.queues.values()].map((queue) => queue.close()));
     await this.connection.quit();

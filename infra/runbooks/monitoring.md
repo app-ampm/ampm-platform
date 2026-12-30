@@ -103,6 +103,19 @@ logs and the most recent `job_runs` row (`job_name='backup.pgbackrest'`). Run on
 `docker compose -f infra/compose/<env>/compose.yml exec pgbackrest sh /usr/local/bin/backup.sh diff`. See
 [backups.md](backups.md) if present, and the pgBackRest config in [`infra/pgbackrest/`](../pgbackrest/).
 
+### A backup notice from AMPM itself
+
+Where Prometheus does not run, as on the shared box today, the worker asks the same question every hour
+(`system.backup_check`, D-451) and tells every Super Admin, in the app and by email, once a day until there is
+a new copy. It reads `job_runs`, so a backup that failed, one that never started and one whose container is
+gone all look the same: the newest good row is over 26 hours old.
+
+- **"AMPM's database wasn't backed up"**: `job_name = 'backup.pgbackrest'`; follow BackupTooOld, above.
+- **"AMPM's photos and documents weren't backed up"**: `job_name = 'backup.media'`, written by the box's
+  nightly `backup-media.sh`. Its log says what went wrong (`ampm-backups/media-backup.log`); see "Media
+  snapshots" in [production-setup.md](../../deploy/app-ampmverse/production-setup.md). A log that says a run
+  "could not be written down" means that the snapshot is there and only the row is missing.
+
 ### BackupMetricsMissing
 
 No backup metric at all for 2h — either the db-metrics collector is down or no backup has ever succeeded.
@@ -156,6 +169,22 @@ An incoming webhook event failed to process after its retries (`ampm_webhook_fai
 payment or a Resend email report. Look at `webhook_events` (`status = 'failed'`, its `provider` and `error`)
 and the worker logs. A failed payment event can mean a client paid and their plan is not active: check it
 against Razorpay and Finance's reconciliation (TW-80) first.
+
+## Job alerts
+
+These come as errors to the tracker ("Error tracking", below), from the worker.
+
+### job.schedules_lost
+
+Redis started again without the worker, so the jobs that run by the clock were gone. The worker has already
+written them again, and run at once what came due in between (D-450): nothing is left to do for them. Check
+that the messages of that minute went out (`notifications`), then find out why Redis started again
+(`docker inspect`, its logs, memory).
+
+### job.schedule_late
+
+A job that runs by the clock is an hour past its time (`job`, `dueAt`): the run before it most likely never
+ended. Look at its newest `job_runs` rows and the worker's logs; starting the worker again frees it.
 
 ## Hotel form alerts
 

@@ -15,6 +15,8 @@
 #     snapshot root that is a link, holds the store or sits in it, or is an existing folder that is not the
 #     owner's, OWNER uid 0, and an image that cannot be found;
 #   - a run whose new snapshot is pruned at once (a clock behind the newest names) fails;
+#   - each run writes down on job_runs whether it made a snapshot, and one that cannot write it down says so
+#     and still counts as the backup it is (D-451);
 #   - a second run stops while another holds the lock.
 #   bash deploy/backup-media.test.sh
 set -euo pipefail
@@ -40,6 +42,16 @@ exits() {
 }
 said() { if grep -qF -- "$1" "$work/out"; then ok "output says '$1'"; else bad "output does not say '$1'"; fi; }
 ran() { if grep -qF -- "$1" "$work/docker.log"; then ok "docker ran with '$1'"; else bad "docker never ran with '$1'"; fi; }
+# recorded <status>: the run wrote one row about itself on job_runs, with this status.
+recorded() {
+  if [[ "$(grep -c "INSERT INTO job_runs" "$work/sql.log")" == 1 ]] && grep -qF "'backup.media'" "$work/sql.log" &&
+    grep -qF "'$1'" "$work/sql.log"; then
+    ok "the run is written down as $1"
+  else
+    bad "the run is not written down as $1"
+    sed 's/^/     | /' "$work/sql.log" >&2
+  fi
+}
 never() { if grep -qF -- "$1" "$work/docker.log"; then bad "docker ran with '$1'"; else ok "docker never ran with '$1'"; fi; }
 present() { if [[ -e "$1" ]]; then ok "$2"; else bad "$2 (missing: ${1#"$work"/})"; fi; }
 absent() { if [[ ! -e "$1" ]]; then ok "$2"; else bad "$2 (still there: ${1#"$work"/})"; fi; }
@@ -63,7 +75,7 @@ listing() { printf '%s | %s\n' "$(ls -nd "$1" | awk '{print $1, $3, $4}')" "$(ls
 # The stand-in for docker. `run` executes the container's `sh -c` script here, its container paths mapped
 # back through the -v mounts, or fails the snapshot container when STUB_FAIL_SNAPSHOT=1; `inspect`
 # answers the running API's image when STUB_RUNNING_IMAGE is set; `image inspect` finds the image unless
-# STUB_NO_IMAGE=1. Every call is logged.
+# STUB_NO_IMAGE=1; `exec` keeps the SQL it is given, or fails when STUB_NO_DATABASE=1. Every call is logged.
 mkdir -p "$work/bin"
 cat >"$work/bin/docker" <<'STUB'
 #!/usr/bin/env bash
@@ -76,6 +88,11 @@ case "${1:-}" in
     exit 0
     ;;
   image) [[ "${STUB_NO_IMAGE:-}" != 1 ]] && exit 0 || exit 1 ;;
+  exec)
+    [[ "${STUB_NO_DATABASE:-}" != 1 ]] || exit 1
+    cat >>"$SQL_LOG"
+    exit 0
+    ;;
   run) shift ;;
   *) exit 0 ;;
 esac
@@ -168,8 +185,9 @@ old_archive() {
 backup() {
   status=0
   : >"$work/docker.log"
+  : >"$work/sql.log"
   env -u MEDIA_DIR -u BACKUP_DIR -u DUMP_DIR -u SNAPSHOT_DIR -u KEEP -u KEEP_DAYS -u APP_IMAGE_FILE -u LOCK_FILE \
-    PATH="$work/bin:$PATH" DOCKER_LOG="$work/docker.log" VHOST_ROOT="$vhost" OWNER="$(id -u):$(id -g)" "$@" \
+    PATH="$work/bin:$PATH" DOCKER_LOG="$work/docker.log" SQL_LOG="$work/sql.log" VHOST_ROOT="$vhost" OWNER="$(id -u):$(id -g)" "$@" \
     bash "$here/app-ampmverse/backup-media.sh" >"$work/out" 2>&1 || status=$?
 }
 # cron [NAME=value ...]: a run as production's crontab makes it, with MEDIA_DIR and BACKUP_DIR set.
@@ -218,6 +236,8 @@ first="$(snapshots)"
 if [[ "$(printf '%s\n' "$first" | grep -c .)" == 1 ]]; then ok "one snapshot, $first"; else bad "snapshots after the first run: $first"; fi
 linked "$first"
 said "media snapshot $first: 4 files, 1 snapshots kept"
+recorded succeeded
+ran "exec -i ampm-postgres-1 "
 absent "$archives/media-20200101T021500Z.tar.gz" "the archive older than 14 days is pruned"
 present "$archives/media-recent.tar.gz" "a recent archive is kept"
 if [[ "$(find "$archives" -name 'media-*.tar.gz' | grep -c .)" == 1 ]]; then ok "no new archive is written"; else bad "an archive was written"; fi
@@ -273,10 +293,12 @@ old_archive
 cron STUB_FAIL_SNAPSHOT=1
 exits 1 "a run whose snapshot container fails"
 present "$archives/media-20200101T021500Z.tar.gz" "the old archive is kept while no new snapshot exists"
+recorded failed
 
 echo "# 5. Refusals, before any container runs"
 cron MEDIA_DIR="$work/elsewhere"
 refused "a media dir outside the vhost root" "is not inside the vhost root"
+recorded failed
 cron MEDIA_DIR="$vhost/../elsewhere"
 refused "a media dir that climbs out with .." "is not inside the vhost root"
 cron SNAPSHOT_DIR="$work/elsewhere/snapshots"
@@ -334,7 +356,14 @@ exits 0 "a run with the running API's image"
 ran "--entrypoint /bin/sh ampm-prod-app:bbbbbbbbbbbb"
 printf '%s\n' ampm-prod-app:aaaaaaaaaaaa >"$vhost/ampm-prod-state/app-image"
 
-echo "# 7. A clock behind the newest snapshot names fails the run"
+echo "# 7. A database that does not answer never costs a snapshot"
+settle
+cron STUB_NO_DATABASE=1
+exits 0 "a run that cannot be written down"
+linked "$(snapshots | tail -n 1)"
+said "could not be written down"
+
+echo "# 8. A clock behind the newest snapshot names fails the run"
 future="$vhost/future-snapshots"
 mkdir "$future"
 for day in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do mkdir "$future/209901${day}T021500Z"; done
@@ -347,7 +376,7 @@ else
   bad "the snapshots left: $(snapshots "$future" | tr '\n' ' ')"
 fi
 
-echo "# 8. Two runs never overlap"
+echo "# 9. Two runs never overlap"
 if ((lock_works)); then
   settle
   exec 8>>"$vhost/ampm-prod-state/backup-media.lock"
@@ -355,6 +384,7 @@ if ((lock_works)); then
   cron
   exec 8>&-
   refused "a run while another holds the lock" "another run holds"
+  never "exec "
   cron
   exits 0 "the next run, once the lock is free,"
 else

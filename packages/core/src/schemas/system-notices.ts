@@ -44,6 +44,18 @@ export const SYSTEM_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "nothing",
     "none",
   ),
+  "system.database_backup_late": say(
+    "AMPM’s database wasn’t backed up",
+    "The last good copy is more than a day old. AMPM keeps working, but ask whoever looks after its server to see to it today. We tell you once a day until there is a new copy.",
+    "nothing",
+    "beside",
+  ),
+  "system.files_backup_late": say(
+    "AMPM’s photos and documents weren’t backed up",
+    "The last good copy is more than a day old. AMPM keeps working, but ask whoever looks after its server to see to it today. We tell you once a day until there is a new copy.",
+    "nothing",
+    "beside",
+  ),
   "system.hotel_form_sms_cap": say(
     "The hotel form's SMS limit was reached",
     "No more form codes go by SMS until the limit resets.",
