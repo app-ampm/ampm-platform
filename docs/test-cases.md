@@ -123,7 +123,7 @@ Verification-specific assumptions. Data-model (A), permission (P), technology (T
 - **Principal.** CR of account A; DP.
 - **Steps.** Request account B's conversation and message ids.
 - **Expected.** 404. A demo has no chat: its "Talk to AMPM" goes to Sales, on the lead.
-- **References.** Architecture §6; D-206. Automated in `apps/api/test/chat.e2e-spec.ts`, `apps/api/test/chat-gateway.e2e-spec.ts` and `apps/api/test/demo-reach.e2e-spec.ts`.
+- **References.** Architecture §6; D-206. A chat about a wedding ends for its family with their time to read it: `apps/api/test/chat-of-a-wedding.e2e-spec.ts` (D-448). Automated in `apps/api/test/chat.e2e-spec.ts`, `apps/api/test/chat-gateway.e2e-spec.ts` and `apps/api/test/demo-reach.e2e-spec.ts`.
 
 #### AC-37.5 Unanswered conversations surface
 - **Type and priority.** Job test, P2, first release, automated.
@@ -998,8 +998,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-13.4 Production item status feeds the checklist
 - **Type and priority.** API integration, P2, Phase 4, automated.
 - **Steps.** Link a production item to a readiness item; set the production item `tested`.
-- **Expected.** The checklist item becomes `done` with the production item as evidence, once everything linked to it is tested; it opens again when one of them no longer is, and a check marked by hand never does.
-- **References.** TW-64, TW-74; D-405. Automated in `apps/api/test/production.e2e-spec.ts`; that no answer carries an artist's fee is there too.
+- **Expected.** The checklist item becomes `done` with the production item as evidence, once everything linked to it is tested; it opens again when one of them no longer is, and a check marked by hand never does. Whoever may not mark checks on that wedding can't move one through a thing.
+- **References.** TW-64, TW-74; D-405, D-448. Automated in `apps/api/test/production.e2e-spec.ts`; that no answer carries an artist's fee is there too.
 
 #### AC-13.5 Readiness board works offline
 - **Type and priority.** End to end with offline emulation, P2, Phase 4, automated (V-4).
@@ -1091,7 +1091,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** HL (a); PM (a).
 - **Steps.** HL asks for an exception on the lost-and-found item; PM attempts to allow it; SA allows it with a reason; close.
 - **Expected.** The PM's attempt returns 403 (Q10); the project closes with that item open; the exception and who allowed it are recorded.
-- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): also a no, one taken back by either side, and the final account, which can never be left out.
+- **Automated in** `apps/api/test/closing-a-wedding.e2e-spec.ts` (6c, D-427): also a no, one taken back by either side, and the final account, which can never be left out. Something found after the leave, or between the question and the answer, is asked about again, and so is all of it once the wedding is opened again (D-449).
 - **References.** P-8; SPEC §7 closure.
 
 #### AC-15.7 Access window ends and reopening is restricted
@@ -1428,7 +1428,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-27.3 Retention jobs delete only after the threshold
 - **Type and priority.** Covered by AC-15.8 and extended to leads (closed 24 months) and demo resets.
 - **Expected.** A lead closed 24 months ago is proposed, one closed last month is not; after the yes no table holds its name, number or address, and its demo login can't sign in. A demo wedding is never proposed: it is put back as it was.
-- **References.** D-395; `apps/api/test/retention.e2e-spec.ts`, which looks through every table of the database after the guests of a wedding, and after a lead, were cleared.
+- **References.** D-395, D-448; `apps/api/test/retention.e2e-spec.ts`, which also proposes what is left beside a guest list, and looks through every table of the database after the guests of a wedding, and after a lead, were cleared.
 
 #### AC-27.4 Breach runbook drill
 - **Type and priority.** Operations, P2, Phase 5, manual.
@@ -1607,7 +1607,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-33.3 Conflict rules
 - **Type and priority.** End to end with offline emulation, P1, Phase 4, automated.
 - **Steps.** Offline device marks a cue done while another user online skips it; reconnect.
-- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes`, and whoever runs the wedding reads it on the wedding's page (who, what, when, what stood by then) until they have seen it. A note written about an incident is an addition, so it is never lost to somebody else's.
+- **Expected.** The server status stands (skipped), and whoever marked it reads why. What the phone sent is kept in `phone_changes`, and whoever runs the wedding reads it on the wedding's page (who, what, when, what stood by then) until they have seen it; what was sent is then emptied. A phone's clock that can't be right is not believed. A note written about an incident is an addition, so it is never lost to somebody else's.
 - **References.** T-11; D-413, D-415. Automated in `apps/api/test/phone-changes.e2e-spec.ts`, `apps/api/test/phone-clashes.e2e-spec.ts` and `apps/mobile/src/features/phone-clashes/clashes-panel.test.tsx`.
 
 #### AC-33.4 A phone keeps only its owner's weddings, near their day
