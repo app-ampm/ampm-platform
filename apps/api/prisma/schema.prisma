@@ -803,6 +803,7 @@ model WeddingProject {
   @@index([primaryServiceAgreementId])
   @@index([projectLeadUserId])
   @@index([deletedAt])
+  @@index([archivedBy])
   @@map("wedding_projects")
 }
 
@@ -1202,6 +1203,8 @@ model LegalDocument {
 
   @@unique([kind, version])
   @@index([kind, status, publishedAt])
+  @@index([createdBy])
+  @@index([publishedBy])
   @@map("legal_documents")
 }
 
@@ -1229,7 +1232,7 @@ model Notification {
   updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@id([id, createdAt])
-  @@index([recipientType, recipientId, status])
+  @@index([recipientId, channel, status])
   @@index([entityType, entityId])
   /// A provider's delivery report finds its row by the reference the send returned (D-213).
   @@index([providerRef])
@@ -1322,6 +1325,7 @@ model ImportJob {
   creator User? @relation(fields: [createdBy], references: [id])
 
   @@index([projectId, status])
+  @@index([createdBy])
   @@map("import_jobs")
 }
 
@@ -1573,6 +1577,7 @@ model Lead {
   @@index([phone])
   @@index([duplicateOfLeadId])
   @@index([deletedAt])
+  @@index([name(ops: raw("gin_trgm_ops")), email(ops: raw("gin_trgm_ops")), phone(ops: raw("gin_trgm_ops"))], map: "leads_searched", type: Gin)
   @@map("leads")
 }
 
@@ -1694,6 +1699,7 @@ model ClientAccount {
   @@index([status])
   @@index([primaryContactUserId])
   @@index([deletedAt])
+  @@index([name(ops: raw("gin_trgm_ops")), coupleNames(ops: raw("gin_trgm_ops"))], map: "client_accounts_searched", type: Gin)
   @@map("client_accounts")
 }
 
@@ -1997,6 +2003,7 @@ model EmailSuppression {
 
   webhookEvent WebhookEvent? @relation(fields: [webhookEventId], references: [id])
 
+  @@index([webhookEventId])
   @@map("email_suppressions")
 }
 
@@ -2547,6 +2554,7 @@ model HotelWeddingReference {
 
   @@index([hotelId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("hotel_wedding_references")
 }
 
@@ -3841,6 +3849,8 @@ model Conversation {
   @@index([assignedUserId])
   @@index([projectId])
   @@index([deletedAt])
+  @@index([hotelEnquiryId])
+  @@index([hotelId])
   @@map("conversations")
 }
 
@@ -3867,7 +3877,8 @@ model Message {
   clientRequest ClientRequest? @relation(fields: [clientRequestId], references: [id], onDelete: Restrict)
 
   @@index([conversationId, id])
-  @@index([conversationId, senderType, readAt])
+  // The unread ones have a partial index of their own (messages_unread), in its migration.
+  @@index([senderId])
   @@index([deletedAt])
   @@map("messages")
 }
@@ -4013,6 +4024,8 @@ model Comment {
 
   @@index([entityType, entityId, id])
   @@index([deletedAt])
+  @@index([authorUserId])
+  @@index([parentCommentId])
   @@map("comments")
 }
 
@@ -4739,6 +4752,7 @@ model Vendor {
   @@index([status])
   @@index([bankDetailsDocumentId])
   @@index([deletedAt])
+  @@index([name(ops: raw("gin_trgm_ops")), baseCity(ops: raw("gin_trgm_ops"))], map: "vendors_searched", type: Gin)
   @@map("vendors")
 }
 
@@ -4958,6 +4972,7 @@ model VendorDeliverable {
   @@index([deliveredBy])
   @@index([acceptedBy])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("vendor_deliverables")
 }
 
@@ -4994,6 +5009,7 @@ model VendorQuote {
   @@index([createdBy])
   @@index([documentId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("vendor_quotes")
 }
 
@@ -5507,6 +5523,7 @@ model GuestFunctionAttendance {
   @@index([guestId, projectId])
   @@index([functionId, projectId, status])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("guest_function_attendance")
 }
 
@@ -5535,6 +5552,7 @@ model FunctionCheckIn {
   @@index([functionId, projectId])
   @@index([guestId, projectId])
   @@index([checkedInBy])
+  @@index([projectId])
   @@map("function_check_ins")
 }
 
@@ -5652,6 +5670,10 @@ model WeddingArchiving {
   opener  User?          @relation("ReadingOpened", fields: [againBy], references: [id])
 
   // CHECKs in raw SQL (20270307000000): who and when together, and why with a refusal and a reading.
+
+  @@index([askedBy])
+  @@index([againBy])
+  @@index([refusedBy])
   @@map("wedding_archivings")
 }
 
@@ -5784,6 +5806,7 @@ model RsvpResponse {
   @@index([familyGroupId, projectId, submittedAt])
   @@index([capturedByUserId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("rsvp_responses")
 }
 
@@ -5864,6 +5887,7 @@ model GuestSession {
   @@index([rsvpTokenId, projectId])
   @@index([familyGroupId, projectId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("guest_sessions")
 }
 
@@ -6063,6 +6087,7 @@ model InvitationRecipient {
   @@index([rsvpTokenId, projectId])
   @@index([sentBy])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("invitation_recipients")
 }
 
@@ -6145,6 +6170,7 @@ model GuestCall {
   @@index([familyGroupId, projectId, calledAt])
   @@index([calledBy])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("guest_calls")
 }
 
@@ -6470,6 +6496,7 @@ model RoomAllocationOccupant {
   @@index([roomAllocationId, projectId])
   @@index([guestId, projectId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("room_allocation_occupants")
 }
 
@@ -6627,6 +6654,7 @@ model TravelSegmentGuest {
   @@index([travelSegmentId, projectId])
   @@index([guestId, projectId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("travel_segment_guests")
 }
 
@@ -6718,6 +6746,7 @@ model TransferPassenger {
   @@index([transferId, projectId])
   @@index([guestId, projectId])
   @@index([deletedAt])
+  @@index([projectId])
   @@map("transfer_passengers")
 }
 

@@ -82,8 +82,21 @@ export class GuestListRepository {
       take: limit + 1,
       select: listedGuest(answers),
     });
-    const rows = found.slice(0, limit);
+    const page = found.slice(0, limit);
+    const people = await this.peopleOf(page.map(({ household }) => household.id));
+    const rows = page.map((row) => ({ ...row, householdGuests: people(row.household.id) }));
     return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+  }
+
+  /** How many people each of these households has. Prisma's own `_count` would count every household there is. */
+  private async peopleOf(ids: readonly string[]): Promise<(id: string) => number> {
+    const groups = await this.prisma.guest.groupBy({
+      by: ["familyGroupId"],
+      where: { familyGroupId: { in: [...new Set(ids)] }, deletedAt: null },
+      _count: { _all: true },
+    });
+    const people = new Map(groups.map((each) => [each.familyGroupId, each._count._all]));
+    return (id) => people.get(id) ?? 0;
   }
 
   async counts(

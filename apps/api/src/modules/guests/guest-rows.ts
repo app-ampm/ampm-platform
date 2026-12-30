@@ -48,7 +48,6 @@ export const listedGuest = (answers: Answers) =>
         name: true,
         side: true,
         tier: true,
-        _count: { select: { guests: { where: { deletedAt: null } } } },
       },
     },
   }) as const satisfies Prisma.GuestSelect;
@@ -81,7 +80,10 @@ export const wholeHousehold = (answers: Answers) =>
     },
   }) as const satisfies Prisma.FamilyGroupSelect;
 
-export type ListedGuestRow = Prisma.GuestGetPayload<{ select: ReturnType<typeof listedGuest> }>;
+type ListedRow = Prisma.GuestGetPayload<{ select: ReturnType<typeof listedGuest> }>;
+
+/** With how many people their household has, counted for the page's households alone. */
+export type ListedGuestRow = ListedRow & { readonly householdGuests: number };
 export type HouseholdRow = Prisma.FamilyGroupGetPayload<{
   select: ReturnType<typeof wholeHousehold>;
 }>;
