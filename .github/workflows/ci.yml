@@ -369,6 +369,9 @@ jobs:
           else
             pnpm exec turbo run build --affected
           fi
+      - name: The website stays light (D-468)
+        if: ${{ needs.changes.outputs.web == 'true' }}
+        run: pnpm --filter web size:check
 
   # The hotel form in a real browser (apps/web/e2e: D-175, D-189 §8, in CI since D-277): the API with
   # its development settings and the built site, against a disposable PostgreSQL, each page checked with
@@ -423,6 +426,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Mobile bundles (web, iOS, Android)
         run: pnpm --filter mobile bundle:check
+      - name: The portal stays light (D-468)
+        run: pnpm --filter mobile size:check
 
   # The permission matrix is generated from docs/permission-matrix.md; CI fails if the committed
   # output drifts from the document. Scoped to its own inputs plus install/workflow — not lint config.

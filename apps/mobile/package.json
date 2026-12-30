@@ -71,6 +71,7 @@
     "dev": "expo start --port 8082",
     "send-update": "node scripts/send-update.mjs",
     "native:prebuild": "APP_VARIANT=development expo prebuild --clean",
+    "size:check": "node scripts/file-sizes.mjs dist",
     "typecheck": "expo customize tsconfig.json && tsc --noEmit",
     "bundle:check": "EXPO_NO_DOTENV=1 EXPO_PUBLIC_DEV_ACCESS_TOKEN=not-a-token-bundle-check-marker expo export --platform all --output-dir dist && ! grep -rl not-a-token-bundle-check-marker dist"
   },

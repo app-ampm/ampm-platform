@@ -4,6 +4,7 @@
   "private": true,
   "description": "The permission matrix as code: keys, scopes, visibility classes, transitions, and the authorisation test generator (docs/engineering/standards.md \u00a72.5).",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

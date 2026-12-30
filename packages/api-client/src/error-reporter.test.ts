@@ -1,7 +1,8 @@
 import { errors } from "@ampm/core";
 import { describe, expect, it, vi } from "vitest";
 
-import { createErrorReporter, watchUncaughtErrors } from "./error-reporter";
+import { createErrorReporter } from "./error-reporter";
+import { watchUncaughtErrors } from "./uncaught-errors";
 
 function setup(
   answer: () => Promise<Response> = async () => Response.json({ data: { received: true } }),

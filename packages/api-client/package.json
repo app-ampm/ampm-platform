@@ -4,6 +4,7 @@
   "private": true,
   "description": "Typed API client and TanStack Query hooks for the apps (.claude/rules/api.md).",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -16,6 +17,10 @@
     "./error-reporter": {
       "types": "./src/error-reporter.ts",
       "default": "./src/error-reporter.ts"
+    },
+    "./uncaught-errors": {
+      "types": "./src/uncaught-errors.ts",
+      "default": "./src/uncaught-errors.ts"
     }
   },
   "scripts": {
