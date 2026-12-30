@@ -30,11 +30,23 @@ export const OWN_NOTIFICATIONS_QUERY_KEY = ["me", "notifications"] as const;
 const LIST_KEY = [...OWN_NOTIFICATIONS_QUERY_KEY, "list"] as const;
 const UNREAD_COUNT_KEY = [...OWN_NOTIFICATIONS_QUERY_KEY, "unread-count"] as const;
 
+/** What of the inbox to show: only what is not seen yet, or one kind (a key of `NOTIFICATION_TOPICS`). */
+export interface NotificationsShown {
+  readonly limit?: number;
+  readonly unread?: boolean;
+  readonly topic?: string | undefined;
+}
+
 /** The list's address for one page. */
-export function ownNotificationsPath(cursor: string | undefined, limit: number): string {
+export function ownNotificationsPath(
+  cursor: string | undefined,
+  { limit = 30, unread = false, topic }: NotificationsShown = {},
+): string {
   const params = new URLSearchParams();
   if (cursor) params.set("cursor", cursor);
   params.set("limit", String(limit));
+  if (unread) params.set("unread", "true");
+  if (topic) params.set("topic", topic);
   return `/me/notifications?${params.toString()}`;
 }
 
@@ -42,13 +54,16 @@ export function ownNotificationsPath(cursor: string | undefined, limit: number):
  * The own inbox, cursor-paginated for a Load more footer.
  *
  *   const inbox = useOwnNotifications();
- *   inbox.items.filter((notice) => notice.status === "delivered"); // the unread ones
+ *   const unread = useOwnNotifications({ unread: true });
  */
-export function useOwnNotifications(limit = 30, options: CursorListOptions = {}) {
+export function useOwnNotifications(
+  shown: NotificationsShown = {},
+  options: CursorListOptions = {},
+) {
   const api = useApiClient();
   return useCursorList<NotificationView>(
-    [...LIST_KEY, { limit }],
-    (cursor, signal) => api.get(ownNotificationsPath(cursor, limit), notificationPage, signal),
+    [...LIST_KEY, shown],
+    (cursor, signal) => api.get(ownNotificationsPath(cursor, shown), notificationPage, signal),
     options,
   );
 }

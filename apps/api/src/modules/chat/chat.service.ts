@@ -35,6 +35,14 @@ function assigneeFilter(
   return { assignedUserId: assignee };
 }
 
+/** The words are in the client's name, the couple's, or in what the conversation is about. */
+function named(words: string): Prisma.ConversationWhereInput {
+  const like = { contains: words, mode: "insensitive" } as const;
+  return {
+    OR: [{ account: { OR: [{ name: like }, { coupleNames: like }] } }, { subject: like }],
+  };
+}
+
 /**
  * Live chat, the reads (Q20, D-220): the conversations a principal reaches with their unread counts,
  * one conversation, its message history newest first, and the read receipt that marks the other
@@ -52,7 +60,12 @@ export class ChatService {
     const side = this.access.side(principal);
     const reach = await this.access.reach(principal, "read");
     const where = {
-      AND: [reach, statusFilter(query.status), assigneeFilter(principal, query.assignee)],
+      AND: [
+        reach,
+        statusFilter(query.status),
+        assigneeFilter(principal, query.assignee),
+        query.q ? named(query.q) : {},
+      ],
     };
     const cursor = query.cursor ? decodeConversationCursor(query.cursor) : undefined;
     const rows = await this.chat.list(where, query.limit, cursor);

@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { NOTIFICATION_TOPICS, type OwnNotificationQuery } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { NotificationPage, NotificationRow } from "./notification.repository.js";
@@ -27,11 +28,16 @@ function inboxOf(userId: string) {
 export class OwnNotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(userId: string, limit: number, cursor?: string): Promise<NotificationPage> {
+  async list(
+    userId: string,
+    { limit, cursor, unread, topic }: OwnNotificationQuery,
+  ): Promise<NotificationPage> {
+    const kind = NOTIFICATION_TOPICS.find(({ key }) => key === topic);
     const rows = await this.prisma.notification.findMany({
       where: {
         ...inboxOf(userId),
-        status: { in: ["delivered", "read"] },
+        status: { in: unread ? ["delivered"] : ["delivered", "read"] },
+        ...(kind ? { templateKey: { in: [...kind.eventTypes] } } : {}),
         ...(cursor ? { id: { lt: cursor } } : {}),
       },
       orderBy: { id: "desc" },

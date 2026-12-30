@@ -45,9 +45,19 @@ export function viewQuery(view: ConsoleView): Partial<Omit<ConversationListQuery
   return { status: "active" };
 }
 
-/** The inbox, or a conversation in it, with the view carried along: `/chat/abc?view=mine`. */
-export function consoleHref(view: ConsoleView, id?: string): Href {
-  const params = view === "waiting" ? {} : { view };
+/** What the queue shows: a view's chats or, while somebody is looked for, every chat that names them. */
+export function queueQuery(view: ConsoleView, words: string): ReturnType<typeof viewQuery> {
+  return words ? { status: "all", q: words } : viewQuery(view);
+}
+
+/** The `q` search param: whom the queue is searched for, or "" for nobody. */
+export function parseWords(value: Param): string {
+  return ((Array.isArray(value) ? value[0] : value) ?? "").trim().slice(0, 100);
+}
+
+/** The inbox, or a conversation in it, with the view and the search carried along: `/chat/abc?view=mine`. */
+export function consoleHref(view: ConsoleView, id?: string, words = ""): Href {
+  const params = { ...(view === "waiting" ? {} : { view }), ...(words ? { q: words } : {}) };
   return id ? { pathname: "/chat/[id]", params: { id, ...params } } : { pathname: "/chat", params };
 }
 

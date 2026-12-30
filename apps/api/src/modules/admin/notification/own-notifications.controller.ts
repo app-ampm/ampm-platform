@@ -1,11 +1,11 @@
 import { Controller, Get, HttpCode, Post } from "@nestjs/common";
 import {
-  cursorQuery,
+  ownNotificationQuery,
   uuid,
-  type CursorQuery,
   type NotificationPage,
   type NotificationView,
   type OwnNotificationCount,
+  type OwnNotificationQuery,
   type OwnNotificationsMarked,
 } from "@ampm/core";
 import { z } from "zod";
@@ -40,7 +40,7 @@ export class OwnNotificationsController {
 
   @Get()
   list(
-    @ZodQuery(cursorQuery) query: CursorQuery,
+    @ZodQuery(ownNotificationQuery) query: OwnNotificationQuery,
     @CurrentPrincipal() principal: Principal,
   ): Promise<NotificationPage> {
     return this.inbox.list(principal, query);

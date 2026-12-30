@@ -2,10 +2,10 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   notificationPage,
-  type CursorQuery,
   type NotificationPage,
   type NotificationView,
   type OwnNotificationCount,
+  type OwnNotificationQuery,
   type OwnNotificationsMarked,
 } from "@ampm/core";
 
@@ -25,9 +25,9 @@ import { OwnNotificationsRepository } from "./own-notifications.repository.js";
 export class OwnNotificationsService {
   constructor(private readonly inbox: OwnNotificationsRepository) {}
 
-  async list(principal: Principal, query: CursorQuery): Promise<NotificationPage> {
+  async list(principal: Principal, query: OwnNotificationQuery): Promise<NotificationPage> {
     const userId = ownInboxReader(principal);
-    const result = await this.inbox.list(userId, query.limit, query.cursor);
+    const result = await this.inbox.list(userId, query);
     return notificationPage.parse({
       items: result.rows.map(toNotificationView),
       nextCursor: result.nextCursor,

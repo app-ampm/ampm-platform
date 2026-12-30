@@ -65,4 +65,18 @@ describe("The list of conversations (e2e)", () => {
     }
     expect(seen.toSorted()).toEqual(ids.toSorted());
   });
+
+  it("finds a client's by their name or by what it is about, whatever its state", async () => {
+    const kapoor = await conversation("Kapoor and Mehta");
+    const shah = await conversation("Shah", "Rooms for the Kapoors' friends");
+    await conversation("Iyer");
+    await prisma.conversation.update({ where: { id: shah }, data: { status: "closed" } });
+    const found = async (query: Record<string, string>) =>
+      (await list({ ...query, limit: 100 })).items.map(({ id }) => id);
+    expect(await found({ status: "all", q: `${TAG} kapoor` })).toEqual([kapoor]);
+    const named = await found({ status: "all", q: "kapoor" });
+    expect(named).toEqual(expect.arrayContaining([kapoor, shah]));
+    expect(await found({ q: "kapoor" })).not.toContain(shah);
+    expect(await found({ status: "all", q: `${TAG} nobody` })).toEqual([]);
+  });
 });

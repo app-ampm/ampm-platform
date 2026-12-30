@@ -4,6 +4,7 @@ import { setAccessToken } from "@/lib/session";
 
 import { failure, ok, renderWithApi, routedFetch, type Route } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
+import { clientMe } from "../hotels/hotels.test-utils";
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
 import { NotificationsScreen } from "./notifications-screen";
 
@@ -114,6 +115,31 @@ describe("NotificationsScreen", () => {
   it("says so when there is nothing yet", async () => {
     await renderWithApi(<NotificationsScreen />, inboxApi([], inbox()));
     expect(await screen.findByText("Nothing new yet")).toBeOnTheScreen();
+  });
+
+  it("shows what is not seen yet alone, or one kind, and says when there is none", async () => {
+    const asked: string[] = [];
+    const api = routedFetch({
+      "/me": () => ok(clientMe([])),
+      "/me/notifications": inbox(UNREAD, READ),
+      "/me/notifications/unread-count": () => ok({ unread: 1 }),
+    });
+    await renderWithApi(<NotificationsScreen />, (input, init) => {
+      const address = String(input);
+      if (address.includes("topic=plan")) return Promise.resolve(inbox()(init));
+      asked.push(address);
+      return api(input, init);
+    });
+    await fireEvent.press(await screen.findByTestId("notices-pick"));
+    await fireEvent.press(await screen.findByTestId("notices-pick-option-unread"));
+    await waitFor(() =>
+      expect(asked.some((address) => address.endsWith("?limit=30&unread=true"))).toBe(true),
+    );
+    await fireEvent.press(await screen.findByTestId("notices-pick"));
+    await fireEvent.press(await screen.findByTestId("notices-pick-option-plan"));
+    expect(await screen.findByText("Nothing of this kind")).toBeOnTheScreen();
+    // The way back to everything stays.
+    expect(screen.getByTestId("notices-pick")).toBeOnTheScreen();
   });
 
   it("offers a retry when the inbox cannot load", async () => {

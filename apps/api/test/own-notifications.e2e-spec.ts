@@ -44,6 +44,7 @@ describe("Own notifications inbox (e2e)", () => {
       where: {
         OR: [
           { templateKey: { startsWith: TAG } },
+          { entityType: TAG },
           { templateKey: "auth.e2e-inbox", recipientId: { in: Object.values(users) } },
         ],
       },
@@ -81,6 +82,38 @@ describe("Own notifications inbox (e2e)", () => {
       .expect(200);
     return res.body.data.unread as number;
   };
+
+  it("narrows to what is not seen yet, and to one kind", async () => {
+    const client = users["local:client"] ?? "";
+    const of = (templateKey: string, status: NotificationStatus) =>
+      prisma.notification.create({
+        data: {
+          ...{ recipientType: "user", recipientId: client, channel: "in_app" },
+          ...{ templateKey, status, entityType: TAG },
+        },
+        select: { id: true },
+      });
+    const [message, seen, plan] = [
+      (await of("visit.confirmed", "delivered")).id,
+      (await of("visit.confirmed", "read")).id,
+      (await of("subscription.activated", "delivered")).id,
+    ];
+    const ids = async (query: string): Promise<string[]> => {
+      const res = await http()
+        .get(`/me/notifications?limit=100&${query}`)
+        .set("authorization", await as("local:client"))
+        .expect(200);
+      const mine = new Set([message, seen, plan]);
+      const items = res.body.data.items as { id: string }[];
+      return items.map(({ id }) => id).filter((id) => mine.has(id));
+    };
+    expect(await ids("unread=true")).toEqual([plan, message]);
+    expect(await ids("topic=requests")).toEqual([seen, message]);
+    expect(await ids("topic=requests&unread=true")).toEqual([message]);
+    expect(await ids("topic=plan")).toEqual([plan]);
+    const bearer = await as("local:client");
+    await http().get("/me/notifications?topic=no_such").set("authorization", bearer).expect(400);
+  });
 
   it("needs a token", async () => {
     await http().get("/me/notifications").expect(401);

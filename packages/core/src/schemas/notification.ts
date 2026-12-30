@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { isoDateTime, page, uuid } from "./common";
+import { NOTIFICATION_TOPICS } from "../notification/topics";
+import { cursorQuery, isoDateTime, page, uuid } from "./common";
 
 /** The delivery channels of a notification (`notifications.channel`, data-model.md). */
 export const notificationChannel = z.enum(["in_app", "email", "whatsapp", "sms", "push"]);
@@ -43,6 +44,18 @@ export type NotificationView = z.infer<typeof notificationView>;
 /** A page of notifications (`GET /notifications`), cursor-paginated newest first. */
 export const notificationPage = page(notificationView);
 export type NotificationPage = z.infer<typeof notificationPage>;
+
+/** What narrows the own inbox (`GET /me/notifications`): what is not seen yet, and one kind, as the preferences name them. */
+export const ownNotificationQuery = cursorQuery
+  .extend({
+    unread: z.literal("true").optional(),
+    topic: z
+      .string()
+      .refine((key) => NOTIFICATION_TOPICS.some((topic) => topic.key === key), "No such kind")
+      .optional(),
+  })
+  .strict();
+export type OwnNotificationQuery = z.infer<typeof ownNotificationQuery>;
 
 /**
  * How many of the caller's own in-app notices are unread (`GET /me/notifications/unread-count`), for the
