@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { savedHotelView, type SavedHotelView } from "@ampm/core";
 
-import { atOnce } from "../at-once";
+import { atOnce, readAgain } from "../at-once";
 import { useApiClient } from "../provider";
 import { showSaved } from "./use-saved-hotel-ids";
 import { SAVED_HOTELS_QUERY_KEY } from "./use-saved-hotels";
@@ -23,7 +23,7 @@ export function useSaveHotel(hotelId: string) {
         () => api.request(`/hotels/${hotelId}/save`, { method: "POST", schema: savedHotelView }),
       ),
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: SAVED_HOTELS_QUERY_KEY });
+      void readAgain(queryClient, SAVED_HOTELS_QUERY_KEY);
     },
   });
 }

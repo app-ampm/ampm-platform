@@ -17,8 +17,10 @@ import type { KeptDay, NewPhonePhoto } from "./kept-answers";
 import {
   CHANGE_PATIENCE_MS,
   READ_PATIENCE_MS,
-  UPLOAD_PATIENCE_MS,
   UPLOAD_STALL_MS,
+  afterAwake,
+  startWait,
+  uploadPatience,
 } from "./patience";
 import { readAnswer, type Asked, type OnOutdated } from "./read-answer";
 
@@ -130,7 +132,7 @@ export interface UploadOptions<T> {
    *   api.upload(path, { body: file, contentType, schema, accessToken, onProgress: (sent, total) => … })
    */
   readonly onProgress?: ((sentBytes: number, totalBytes: number) => void) | undefined;
-  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`); else five minutes. */
+  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`); else by its size. */
   readonly patienceMs?: number | undefined;
 }
 
@@ -257,24 +259,6 @@ function giveUp(): AppError {
 /** Whether the app gave up waiting for this answer (D-463): asking again at once would only wait as long again. */
 export const isGivenUp = (error: Error): boolean => GIVEN_UP.has(error);
 
-/** Ends a request that takes longer than its caller can wait, or that its caller ends. */
-function startWait(patienceMs: number, callers: AbortSignal | null | undefined) {
-  const controller = new AbortController();
-  let isOver = false;
-  const end = (): void => controller.abort();
-  const timer = setTimeout(() => {
-    isOver = true;
-    end();
-  }, patienceMs);
-  callers?.addEventListener("abort", end, { once: true });
-  if (callers?.aborted) end();
-  const stop = (): void => {
-    clearTimeout(timer);
-    callers?.removeEventListener("abort", end);
-  };
-  return { signal: controller.signal, isOver: () => isOver, stop };
-}
-
 /** An upload XMLHttpRequest sends, reporting its progress. */
 interface ProgressUpload {
   readonly url: string;
@@ -291,16 +275,16 @@ function sendWithProgress(upload: ProgressUpload): Promise<Answered> {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", upload.url);
     for (const [name, value] of Object.entries(upload.headers)) xhr.setRequestHeader(name, value);
-    let stalled: ReturnType<typeof setTimeout> | undefined;
+    let stopWaiting = (): void => undefined;
     const isMoving = (): void => {
-      clearTimeout(stalled);
-      stalled = setTimeout(() => {
+      stopWaiting();
+      stopWaiting = afterAwake(UPLOAD_STALL_MS, () => {
         reject(giveUp());
         upload.onAnswered?.(false);
         xhr.abort();
-      }, UPLOAD_STALL_MS);
+      });
     };
-    xhr.onloadend = () => clearTimeout(stalled);
+    xhr.onloadend = () => stopWaiting();
     xhr.upload.onprogress = (event) => {
       isMoving();
       if (event.lengthComputable) upload.onProgress(event.loaded, event.total);
@@ -389,7 +373,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   async function upload<T>(path: string, sent: UploadOptions<T>): Promise<T> {
     const { body, contentType, schema, signal, accessToken, onProgress } = sent;
-    const { patienceMs = UPLOAD_PATIENCE_MS } = sent;
+    const { patienceMs = uploadPatience(sent.body) } = sent;
     const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
       const { onAnswered } = options;

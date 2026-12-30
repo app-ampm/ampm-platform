@@ -16,7 +16,7 @@ import {
   type OwnNotificationsMarked,
 } from "@ampm/core";
 
-import { atOnce, withLines } from "../at-once";
+import { atOnce, readAgain, withLines } from "../at-once";
 import { useApiClient } from "../provider";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 
@@ -114,7 +114,7 @@ function useMarkRead<Answer, Given>(
       const show = (): void => showRead(queries, idOf(given));
       return atOnce(queries, OWN_NOTIFICATIONS_QUERY_KEY, show, () => send(given));
     },
-    onSettled: () => queries.invalidateQueries({ queryKey: OWN_NOTIFICATIONS_QUERY_KEY }),
+    onSettled: () => readAgain(queries, OWN_NOTIFICATIONS_QUERY_KEY),
   });
 }
 

@@ -1,8 +1,8 @@
 import { errors, type NotificationPage, type SavedHotelPage } from "@ampm/core";
 import { QueryClient, type InfiniteData } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { atOnce, withLines } from "./at-once";
+import { atOnce, readAgain, withLines } from "./at-once";
 import { showRead } from "./hooks/use-own-notifications";
 import { showSaved } from "./hooks/use-saved-hotel-ids";
 
@@ -37,6 +37,74 @@ describe("atOnce", () => {
       code: "internal",
     });
     expect(queries.getQueryData(["marks"])).toEqual(["a"]);
+  });
+
+  /** Two changes of one list on their way together, each to be ended by hand. */
+  async function twoAtOnce() {
+    const queries = start();
+    const marks = () => queries.getQueryData(["marks"]);
+    const mark = (name: string) => {
+      const ended = {
+        resolve: (_answer: string): void => undefined,
+        reject: (_error: Error): void => undefined,
+      };
+      const answer = new Promise<string>((resolve, reject) =>
+        Object.assign(ended, { resolve, reject }),
+      );
+      const put = () =>
+        void queries.setQueryData<string[]>(["marks"], (old = []) => [...old, name]);
+      const sent = atOnce(queries, ["marks"], put, () => answer).catch(() => "taken off");
+      return {
+        resolve: (said: string) => ended.resolve(said),
+        reject: (error: Error) => ended.reject(error),
+        sent,
+      };
+    };
+    const b = mark("b");
+    await vi.waitFor(() => expect(marks()).toEqual(["a", "b"]));
+    const c = mark("c");
+    await vi.waitFor(() => expect(marks()).toEqual(["a", "b", "c"]));
+    return { queries, marks, b, c };
+  }
+
+  it("takes off only what isn't made, however the changes on their way end", async () => {
+    const { marks, b, c } = await twoAtOnce();
+    b.reject(errors.network());
+    await b.sent;
+    expect(marks()).toEqual(["a", "c"]);
+    c.reject(errors.network());
+    await c.sent;
+    expect(marks()).toEqual(["a"]);
+  });
+
+  it("leaves one that is made when the other isn't", async () => {
+    const { marks, b, c } = await twoAtOnce();
+    c.reject(errors.network());
+    await c.sent;
+    expect(marks()).toEqual(["a", "b"]);
+    b.resolve("taken");
+    await b.sent;
+    expect(marks()).toEqual(["a", "b"]);
+
+    const again = await twoAtOnce();
+    again.b.resolve("taken");
+    await again.b.sent;
+    again.c.reject(errors.network());
+    await again.c.sent;
+    expect(again.marks()).toEqual(["a", "b"]);
+  });
+
+  it("reads the list again once the last of them has ended, not under the others", async () => {
+    const { queries, b, c } = await twoAtOnce();
+    const isOld = () => queries.getQueryState(["marks"])?.isInvalidated;
+    b.resolve("taken");
+    await b.sent;
+    void readAgain(queries, ["marks"]);
+    expect(isOld()).toBe(false);
+    c.resolve("taken");
+    await c.sent;
+    void readAgain(queries, ["marks"]);
+    expect(isOld()).toBe(true);
   });
 });
 
