@@ -100,6 +100,12 @@ describe("PrincipalService", () => {
     expect(repo.touched).toHaveLength(1);
   });
 
+  it("notes nothing for somebody who was here a moment ago", async () => {
+    const repo = new FakeRepository([record({ lastLoginAt: new Date() })]);
+    await service(repo).resolve(identity("admin"));
+    expect(repo.touched).toEqual([]);
+  });
+
   const member = {
     projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
     projectRole: "client_representative" as const,

@@ -17,6 +17,7 @@ import type { Found, SharedCache } from "../common/shared-cache/shared-cache.js"
 import { SharedCaches } from "../common/shared-cache/shared-caches.js";
 import { ENV, type Env } from "../env.js";
 import type { VerifiedIdentity } from "../identity/identity.types.js";
+import { isTimeToNote } from "./last-here.js";
 import { effectiveSubscription, nextTermEnd } from "./subscription-state.js";
 import {
   PrincipalRepository,
@@ -85,7 +86,9 @@ export class PrincipalService {
     const record = await this.repository.findByIdentitySubject(identity.subject);
     if (!record) throw errors.unauthenticated("No account for this sign-in");
     if (record.status !== "active") throw errors.unauthenticated("This account is not active");
-    void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
+    if (isTimeToNote(record.lastLoginAt, now)) {
+      void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
+    }
     if (record.userType === "staff") return this.staffPrincipal(record);
     const entitlements = await this.entitlementsFor(record);
     // A suspended account's logins are refused on every request, not only at sign-in (Flow 12, D-215):
