@@ -1,3 +1,5 @@
+import type { TaskSummary } from "@ampm/core";
+
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
@@ -174,7 +176,16 @@ describe("the tasks (TW-70, D-319)", () => {
 
 describe("ticking a task off its list", () => {
   it("marks it as done, and takes it back", async () => {
-    const api = await open({}, onBothWeddings());
+    let task: TaskSummary = HENNA;
+    const move = `/tasks/${HENNA.id}/status`;
+    const routes = taskRoutes({
+      "/tasks": () => ok({ items: [task], nextCursor: null }),
+      [move]: (init) => {
+        task = { ...task, ...(JSON.parse(String(init?.body)) as Pick<TaskSummary, "status">) };
+        return ok(taskDetailFixture({ status: task.status }));
+      },
+    });
+    const api = await open({}, onBothWeddings(), routes);
     const box = await screen.findByTestId(`task-${HENNA.id}-tick`);
     expect(box).toHaveAccessibleName(`Done: ${HENNA.title}`);
     await fireEvent.press(box);

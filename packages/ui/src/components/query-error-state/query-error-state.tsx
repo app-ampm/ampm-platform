@@ -1,4 +1,4 @@
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use, useEffect, type ReactNode } from "react";
 
 import { isAppError, type ErrorCode } from "@ampm/core";
 
@@ -27,6 +27,17 @@ export interface QueryErrorSignIn {
 
 /** Gets the newest app and opens it: the app gives it, once, around its pages. Without it the state only says so. */
 export const AppUpdateContext = createContext<(() => void) | null>(null);
+
+/** Hears which failures the pages show themselves, so that the app speaks of the others only (D-464). */
+export const ToldErrorsContext = createContext<{
+  /** Notes an error as shown, until the function it returns is called. */
+  readonly tell: (error: unknown) => () => void;
+} | null>(null);
+
+function useToldError(error: unknown): void {
+  const told = use(ToldErrorsContext);
+  useEffect(() => told?.tell(error), [told, error]);
+}
 
 /** What reaches whichever state is drawn: `className`, `testID`, `tone` and the other view props. */
 type StateBaseProps = Omit<
@@ -135,6 +146,7 @@ export function QueryErrorState({
   errorFooter,
   ...rest
 }: QueryErrorStateProps) {
+  useToldError(error);
   const code = isAppError(error) ? error.code : null;
   if (code === "network_error") return <OfflineState onRetry={onRetry} {...rest} />;
   if (code === "app_outdated") return <OutdatedState {...rest} />;

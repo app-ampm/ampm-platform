@@ -22,3 +22,4 @@ paths:
 - The stories file documents every variant and state; it is the living catalogue of the design system. Shape: `export const stories = defineStories({ title, stories: [{ name, render }] })`, listed in `src/stories/index.ts` and rendered by the `Gallery` on web and native (Storybook, if adopted, wraps these modules).
 - User-facing defaults live only in `src/copy.ts` until the apps' i18n replaces them; every component also takes its strings as props.
 - Web is server-rendered: nothing that depends on the window or the colour scheme may change the markup before hydration (`useIsClient()`; the theme resolves light until the client takes over).
+- A press whose answer is nearly always yes (a heart, a tick, a read mark) shows at once: its hook sends through `atOnce` (`packages/api-client/src/at-once.ts`) and reads again in `onSettled` (D-464). Not for money, for a message or for what AMPM may well refuse.

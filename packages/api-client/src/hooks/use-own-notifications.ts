@@ -1,14 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   notificationPage,
   notificationView,
   ownNotificationCount,
   ownNotificationsMarked,
+  type NotificationPage,
   type NotificationView,
   type OwnNotificationCount,
   type OwnNotificationsMarked,
 } from "@ampm/core";
 
+import { atOnce, withLines } from "../at-once";
 import { useApiClient } from "../provider";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 
@@ -19,6 +27,7 @@ import { useCursorList, type CursorListOptions } from "./use-cursor-list";
  */
 
 export const OWN_NOTIFICATIONS_QUERY_KEY = ["me", "notifications"] as const;
+const LIST_KEY = [...OWN_NOTIFICATIONS_QUERY_KEY, "list"] as const;
 const UNREAD_COUNT_KEY = [...OWN_NOTIFICATIONS_QUERY_KEY, "unread-count"] as const;
 
 /** The list's address for one page. */
@@ -38,7 +47,7 @@ export function ownNotificationsPath(cursor: string | undefined, limit: number):
 export function useOwnNotifications(limit = 30, options: CursorListOptions = {}) {
   const api = useApiClient();
   return useCursorList<NotificationView>(
-    [...OWN_NOTIFICATIONS_QUERY_KEY, "list", { limit }],
+    [...LIST_KEY, { limit }],
     (cursor, signal) => api.get(ownNotificationsPath(cursor, limit), notificationPage, signal),
     options,
   );
@@ -59,10 +68,39 @@ export function useOwnUnreadCount(options: { readonly enabled?: boolean } = {}) 
   });
 }
 
-/** Refreshes the list and the badge after a read. */
-function useRefreshInbox() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: OWN_NOTIFICATIONS_QUERY_KEY });
+const isUnread = ({ status }: NotificationView): boolean => status === "delivered";
+
+/** Shows one notice as read, or every one, on what the pages have read. */
+export function showRead(queries: QueryClient, id: string | null): void {
+  let marked = 0;
+  const read = (notice: NotificationView): NotificationView => {
+    if (!isUnread(notice) || (id !== null && notice.id !== id)) return notice;
+    marked = 1;
+    return { ...notice, status: "read" };
+  };
+  queries.setQueriesData<InfiniteData<NotificationPage>>(
+    { queryKey: LIST_KEY },
+    (old) => old && withLines<NotificationView, NotificationPage>(old, read),
+  );
+  queries.setQueryData<OwnNotificationCount>(
+    UNREAD_COUNT_KEY,
+    (old) => old && { ...old, unread: id === null ? 0 : Math.max(0, old.unread - marked) },
+  );
+}
+
+/** Marks read, on the pages at once (D-464), and has the list and the badge read again after. */
+function useMarkRead<Answer, Given>(
+  idOf: (given: Given) => string | null,
+  send: (given: Given) => Promise<Answer>,
+) {
+  const queries = useQueryClient();
+  return useMutation<Answer, Error, Given>({
+    mutationFn: (given) => {
+      const show = (): void => showRead(queries, idOf(given));
+      return atOnce(queries, OWN_NOTIFICATIONS_QUERY_KEY, show, () => send(given));
+    },
+    onSettled: () => queries.invalidateQueries({ queryKey: OWN_NOTIFICATIONS_QUERY_KEY }),
+  });
 }
 
 /**
@@ -73,12 +111,11 @@ function useRefreshInbox() {
  */
 export function useMarkNotificationRead() {
   const api = useApiClient();
-  const refresh = useRefreshInbox();
-  return useMutation<NotificationView, Error, string>({
-    mutationFn: (id) =>
+  return useMarkRead<NotificationView, string>(
+    (id) => id,
+    (id) =>
       api.request(`/me/notifications/${id}/read`, { method: "POST", schema: notificationView }),
-    onSuccess: refresh,
-  });
+  );
 }
 
 /**
@@ -88,10 +125,9 @@ export function useMarkNotificationRead() {
  */
 export function useMarkAllNotificationsRead() {
   const api = useApiClient();
-  const refresh = useRefreshInbox();
-  return useMutation<OwnNotificationsMarked, Error, void>({
-    mutationFn: () =>
+  return useMarkRead<OwnNotificationsMarked, void>(
+    () => null,
+    () =>
       api.request("/me/notifications/read-all", { method: "POST", schema: ownNotificationsMarked }),
-    onSuccess: refresh,
-  });
+  );
 }

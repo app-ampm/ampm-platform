@@ -20,6 +20,8 @@ import {
   type PhoneChange,
   type TaskDetail,
   type TaskList,
+  type TaskMoved,
+  type TaskSummary,
   type TeamToday,
   type WeddingCheckIns,
   type WeddingIncidents,
@@ -31,6 +33,7 @@ import {
 import type { InfiniteData, QueryClient, QueryKey } from "@tanstack/react-query";
 import type { ZodType } from "zod";
 
+import { withLines } from "./at-once";
 import {
   checkInsKey,
   functionsKey,
@@ -125,6 +128,18 @@ export function answerWith(
   return place && here.length > 0 ? place.put(data, here, by) : data;
 }
 
+/** Shows a task as moved on what the pages have read already. */
+export function showTaskMoved(queries: QueryClient, move: TaskMoved): void {
+  queries.setQueryData<TaskDetail>(
+    taskKey(move.recordId),
+    (old) => old && withTaskMoved(old, move),
+  );
+  queries.setQueriesData<InfiniteData<TaskList>>(
+    { queryKey: [...TASKS_QUERY_KEY, "list"] },
+    (old) => old && withLines<TaskSummary, TaskList>(old, (task) => withTaskMoved(task, move)),
+  );
+}
+
 /** Shows a change on what the pages have read already, at once. */
 export function showChange(queries: QueryClient, change: PhoneChange, by: DayPerson): void {
   const { projectId } = change;
@@ -139,13 +154,8 @@ export function showChange(queries: QueryClient, change: PhoneChange, by: DayPer
   }
   if (change.kind === "guests_in") return show(checkInsKey(projectId), onCheckIns);
   if (change.kind === "arrival_mark") return show([...travelKey(projectId), "all"], onTravel);
-  if (change.kind !== "task_move") return show(incidentsKey(projectId), onIncidents);
-  show(taskKey(change.recordId), onTask);
-  const queryKey = [...TASKS_QUERY_KEY, "list"];
-  queries.setQueriesData<InfiniteData<TaskList>>(
-    { queryKey },
-    (old) => old && { ...old, pages: old.pages.map((page) => onTasks(page, change, by)) },
-  );
+  if (change.kind === "task_move") return showTaskMoved(queries, change);
+  show(incidentsKey(projectId), onIncidents);
 }
 
 /** What says something else once AMPM has a change of one of these kinds. */

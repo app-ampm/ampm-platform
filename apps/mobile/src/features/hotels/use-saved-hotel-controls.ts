@@ -16,10 +16,11 @@ export interface SavedHotelRemoval {
 export function useSavedHotelRemoval(item: SavedHotelView): SavedHotelRemoval {
   const toast = useToast();
   const unsave = useUnsaveHotel(item.hotel.id);
+  // Its card goes at once, and what is given to `mutate` is dropped with the card.
   const remove = (): void => {
-    unsave.mutate(undefined, {
-      onError: () => toast.show({ title: "Could not remove the hotel", tone: "danger" }),
-    });
+    unsave
+      .mutateAsync()
+      .catch(() => toast.show({ title: "Could not remove the hotel", tone: "danger" }));
   };
   return { remove, removing: unsave.isPending };
 }

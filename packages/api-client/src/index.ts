@@ -7,6 +7,8 @@ export { createApiClient, isUnwordedFailure, retryAfterSecondsOf } from "./clien
 export type { ApiClient, ApiClientOptions, DeviceIdStore, RequestOptions } from "./client";
 export { useIsOnline } from "./connection"; // whether AMPM can be reached
 export { isUnanswered } from "./unanswered";
+export { watchAppInFront } from "./app-in-front"; // D-464, with the next line
+export { useMissingReads, useReadPagesAgain } from "./missing-reads";
 export type { OnOutdated, UnreadableAnswer } from "./read-answer"; // D-462
 export { createErrorReporter, watchUncaughtErrors } from "./error-reporter"; // D-254
 export type { ErrorReporter, ErrorReporterOptions } from "./error-reporter";

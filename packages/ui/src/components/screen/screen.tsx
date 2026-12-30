@@ -47,7 +47,6 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly tabBar?: ReactNode;
   /** Classes for the column holding the header and children (gap, padding overrides). */
   readonly contentClassName?: string | undefined;
-  readonly refreshControl?: ScrollViewProps["refreshControl"];
   /** Defaults to "handled", so a tap on a button works while the keyboard is up. */
   readonly keyboardShouldPersistTaps?: ScrollViewProps["keyboardShouldPersistTaps"];
   /**
@@ -69,7 +68,6 @@ type StageProps = Pick<
   | "header"
   | "tabBar"
   | "contentClassName"
-  | "refreshControl"
   | "keyboardShouldPersistTaps"
   | "followKey"
   | "testID"
@@ -131,7 +129,6 @@ function ScreenStage({
   insets,
   hasFooter,
   adjustKeyboardInsets,
-  ...scrollProps
 }: StageProps) {
   const frame = useScreenFrame();
   const room = isPresent(tabBar) ? "tabBar" : "none";
@@ -143,7 +140,6 @@ function ScreenStage({
         edges={edges}
         insetBelow={hasFooter || edges === "bleed" ? 0 : insets.bottom}
         testID={testID}
-        refreshControl={scrollProps.refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         automaticallyAdjustKeyboardInsets={adjustKeyboardInsets}
         followKey={followKey}
@@ -239,7 +235,6 @@ export function Screen({
   footerTone,
   tabBar,
   contentClassName,
-  refreshControl,
   keyboardShouldPersistTaps,
   followKey,
   className,
@@ -265,7 +260,6 @@ export function Screen({
         {...stage}
         footer={footer}
         tone={footerTone}
-        refreshControl={refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         followKey={followKey}
       >

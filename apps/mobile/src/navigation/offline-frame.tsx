@@ -4,7 +4,8 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { cn, OfflineBanner, type Ground, type IconName } from "@ampm/ui";
+import { useMissingReads } from "@ampm/api-client";
+import { cn, OfflineBanner, ToldErrorsContext, type Ground, type IconName } from "@ampm/ui";
 
 import { useStripWords } from "@/features/day-phone/use-strip-words";
 import { appUpdate } from "@/lib/app-update/app-update";
@@ -55,8 +56,17 @@ function Strip({ title, icon, press, ground }: StripProps) {
   );
 }
 
+type Words = Omit<StripProps, "ground">;
+
+/** Part of the page is missing, and nothing on the page says so (D-464). */
+const missingWords = (readAgain: () => void): Words => ({
+  title: "Some of this page didn’t load.",
+  icon: "alert-circle",
+  press: { label: "Try again", onPress: readAgain },
+});
+
 /** What there is to say over every page: that AMPM can't be reached, or else that it is ahead of this app (D-462). */
-function useStrip(): Omit<StripProps, "ground"> | null {
+function useStrip(): Words | null {
   const offline = useStripWords();
   const step = useSyncExternalStore(appUpdate.subscribe, appUpdate.getStep, appUpdate.getStep);
   const { onPress } = usePageLink()(LIST);
@@ -79,14 +89,19 @@ function useStrip(): Omit<StripProps, "ground"> | null {
  * Wraps the app and its toasts: while AMPM can't be reached, a paper strip above every screen says so, and
  * that what is open is safe. It goes by itself once AMPM answers, and the pages on screen read again. On a phone that
  * keeps its owner's weddings it says since when, how many updates wait, and later what wasn't taken (AC-33.6). With a
- * signal it says when AMPM is ahead of this app, with the way to the newest one.
+ * signal it says when AMPM is ahead of this app, with the way to the newest one, or that part of the page didn't load
+ * where the page itself doesn't.
  *
  *   <OfflineFrame><ToastProvider>…</ToastProvider></OfflineFrame>
  */
 export function OfflineFrame({ children }: { readonly children: ReactNode }) {
-  const strip = useStrip();
-  const ground = useGroundAt()(usePathname());
+  const path = usePathname();
+  const missing = useMissingReads(path);
+  const strip = useStrip() ?? (missing.isMissing ? missingWords(missing.readAgain) : null);
+  const ground = useGroundAt()(path);
   return (
-    <TopStripFrame strip={strip && <Strip {...strip} ground={ground} />}>{children}</TopStripFrame>
+    <TopStripFrame strip={strip && <Strip {...strip} ground={ground} />}>
+      <ToldErrorsContext value={missing.told}>{children}</ToldErrorsContext>
+    </TopStripFrame>
   );
 }

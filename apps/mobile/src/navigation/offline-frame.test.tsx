@@ -8,7 +8,7 @@ import { appUpdate } from "@/lib/app-update/app-update";
 import { setAccessToken } from "@/lib/session";
 
 import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
-import { offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
+import { failure, offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
 import { act, fireEvent, screen, waitFor } from "../test/render";
 import { OfflineFrame } from "./offline-frame";
 import { withTeamLook } from "./team-look.fixtures";
@@ -145,6 +145,29 @@ describe("OfflineFrame", () => {
       jest.useRealTimers();
     }
   });
+
+  it("says that part of a page didn't load where the page doesn't, and reads it again (D-464)", async () => {
+    function Picker() {
+      const me = useMe();
+      return <Text>{me.data ? me.data.principal.name : "Nobody to choose"}</Text>;
+    }
+    const failing = routedFetch({ "/me": () => failure("internal", 500) });
+    const wire = { fetch: failing };
+    await renderWithApi(
+      <OfflineFrame>
+        <Picker />
+      </OfflineFrame>,
+      (input, init) => wire.fetch(input, init),
+      { queryClient },
+    );
+    const again = { name: "Try again" };
+    const line = "Some of this page didn’t load.";
+    expect(await screen.findByText(line, {}, { timeout: 6_000 })).toBeOnTheScreen();
+    wire.fetch = answering;
+    await fireEvent.press(screen.getByRole("button", again));
+    expect(await screen.findByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+    expect(screen.queryByText(line)).toBeNull();
+  }, 10_000);
 
   it("says that there is a newer AMPM once an answer can't be read, and gets it (D-462)", async () => {
     const start = jest.spyOn(appUpdate, "start").mockImplementation(() => undefined);

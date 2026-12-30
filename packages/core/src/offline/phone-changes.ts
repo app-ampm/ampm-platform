@@ -129,10 +129,16 @@ export const withShiftMoved = <Shown extends { readonly shifts: readonly Shift[]
 const isClosed = (status: TaskSummary["status"]): boolean =>
   status === "completed" || status === "cancelled";
 
+/** Which task was moved, from what it was, and when. */
+export type TaskMoved = Pick<
+  PhoneChangeOf<"task_move">,
+  "recordId" | "seen" | "happenedAt" | "body"
+>;
+
 /** A task that was moved, in full or as a list shows it; any other as it was. */
 export function withTaskMoved<
   Task extends Pick<TaskSummary, "id" | "status" | "blockedReason" | "closedAt">,
->(task: Task, { recordId, seen, happenedAt, body }: PhoneChangeOf<"task_move">): Task {
+>(task: Task, { recordId, seen, happenedAt, body }: TaskMoved): Task {
   if (task.id !== recordId || task.status !== seen) return task;
   const { status, blockedReason = null } = body;
   return { ...task, status, blockedReason, closedAt: isClosed(status) ? happenedAt : null };

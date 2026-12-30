@@ -16,6 +16,7 @@ import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
 import { useAppFonts } from "@/lib/app-fonts";
+import { hearAppInFront } from "@/lib/app-in-front";
 import { appUpdate } from "@/lib/app-update/app-update";
 import { noteTouch } from "@/lib/attended";
 import { env } from "@/lib/env";
@@ -33,6 +34,7 @@ import { PageToasts } from "@/navigation/page-toasts";
 
 SplashScreen.preventAutoHideAsync();
 reportUncaughtErrors();
+hearAppInFront();
 
 // A crash outside every screen (providers, chrome, demo banner) replaces this layout with AppCrash;
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).

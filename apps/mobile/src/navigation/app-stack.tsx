@@ -2,11 +2,13 @@ import { Stack, ThemeProvider, useIsFocused, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, type ReactNode } from "react";
 
+import { useReadPagesAgain } from "@ampm/api-client";
 import { colors, surfaceScopes } from "@ampm/tokens";
-import { useTheme } from "@ampm/ui";
+import { PageRefreshContext, useTheme } from "@ampm/ui";
 
 import { AppChrome } from "./app-chrome";
 import { AppTabBar } from "./app-tab-bar";
+import { isAudienceRoute } from "./chrome-audience";
 import { IsInFrontContext } from "./in-front";
 import { navigationTheme } from "./navigation-theme";
 import { useGroundAt } from "./page-ground";
@@ -23,12 +25,18 @@ interface StackPageProps {
   readonly children: ReactNode;
 }
 
-/** One page of the stack, with the row of its place's pages, told whether it is the one in front. */
+/**
+ * One page of the stack, with the row of its place's pages, told whether it is the one in front. Pulled down, the pages
+ * of somebody who is signed in read again (D-464); sign-in has nothing to read.
+ */
 function StackPage({ routeKey, path, children }: StackPageProps) {
+  const readAgain = useReadPagesAgain();
   return (
     <IsInFrontContext value={useIsFocused()}>
       <PageSheets routeKey={routeKey}>
-        <PagesFrame pathname={path}>{children}</PagesFrame>
+        <PageRefreshContext value={isAudienceRoute(path) ? readAgain : null}>
+          <PagesFrame pathname={path}>{children}</PagesFrame>
+        </PageRefreshContext>
       </PageSheets>
     </IsInFrontContext>
   );

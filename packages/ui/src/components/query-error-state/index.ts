@@ -1,4 +1,4 @@
-export { AppUpdateContext, QueryErrorState } from "./query-error-state";
+export { AppUpdateContext, QueryErrorState, ToldErrorsContext } from "./query-error-state";
 export type {
   QueryErrorMeaning,
   QueryErrorSignIn,

@@ -70,6 +70,8 @@ vi.mock("@tanstack/react-query", () => {
       invalidateQueries: ({ queryKey }: { queryKey: unknown }) => seen.invalidated.push(queryKey),
       removeQueries: ({ queryKey }: { queryKey: unknown }) => seen.removed.push(queryKey),
       setQueryData: (...set: unknown[]) => seen.cached.push(set),
+      getQueryData: () => undefined,
+      getQueriesData: () => [],
     }),
   };
 });
