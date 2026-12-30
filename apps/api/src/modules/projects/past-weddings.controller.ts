@@ -3,7 +3,7 @@ import type { PastWeddings } from "@ampm/core";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { WeddingArchives } from "./wedding-archives.service.js";
@@ -16,6 +16,7 @@ import { WeddingArchives } from "./wedding-archives.service.js";
 @Controller("projects/past-weddings")
 @UseGuards(WeddingDayGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked("only closed weddings that the caller belonged to; anybody but a client has none")
 export class PastWeddingsController {
   constructor(private readonly archives: WeddingArchives) {}
 

@@ -24,7 +24,13 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
-import { AuditExempt, CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import {
+  AuditExempt,
+  CallerChecked,
+  CurrentPrincipal,
+  EITHER_SIDE,
+  SelfAudited,
+} from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatWriteService } from "./chat-writes.service.js";
 import { ChatService } from "./chat.service.js";
@@ -39,6 +45,10 @@ const idParam = z.object({ id: uuid });
  */
 @Controller("chat/conversations")
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "ChatAccess finds the conversation among those the caller reaches, on either side",
+  EITHER_SIDE,
+)
 export class ChatController {
   constructor(
     private readonly reads: ChatService,

@@ -4,7 +4,7 @@ import { registerPushDevice, type PushDeviceState, type RegisterPushDevice } fro
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../../common/rate-limit/route-limits.js";
 import { ZodBody } from "../../../common/zod.js";
-import { AuditExempt, CurrentPrincipal } from "../../../policy/decorators.js";
+import { AuditExempt, CallerChecked, CurrentPrincipal } from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { PushDeviceService } from "./push-device.service.js";
 
@@ -19,6 +19,7 @@ const OWN_PHONE =
  */
 @Controller("me/push-device")
 @RateLimit(CLIENT_READS)
+@CallerChecked("everybody signed in, about the phone they are on: the caller's id and session")
 export class PushDeviceController {
   constructor(private readonly phones: PushDeviceService) {}
 

@@ -2,11 +2,12 @@ import { Controller, Get } from "@nestjs/common";
 import type { MeResponse } from "@ampm/core";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { MeService } from "./me.service.js";
 
 @Controller("me")
+@CallerChecked("everybody signed in, about themselves: it is built from the caller alone")
 export class MeController {
   constructor(private readonly me: MeService) {}
 

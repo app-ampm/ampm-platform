@@ -11,6 +11,7 @@ paths:
 - Modules mirror `docs/data-model.md` modules A to Q (architecture §5). Dependencies point downward only; a module never queries another module's tables; cross-module reactions go through domain events handled by the worker.
 - Response envelope: `{ data }` on success; `{ error: { code, message, details? } }` with the correct status on failure. Error codes are an enum in `packages/core/src/errors.ts`.
 - Authentication: the identity service's token is verified in middleware; handlers receive the principal (staff, client, demo, guest, system). Authorisation is checked in the service, every time, through `packages/policy`. Never trust a client-supplied identifier for ownership: look it up and compare.
+- Every route carries exactly one of `@Public()`, `@RequirePermission(key)` and `@CallerChecked("<what keeps the caller to their own records>", FAMILY | STAFF_ONLY | EITHER_SIDE)` (D-456). The guard refuses a route without one. A route marked `@CallerChecked` takes `@CurrentPrincipal()` and hands it to its service, which checks it before anything is read.
 - Lists are cursor-paginated by default and return `nextCursor`.
 - Validate every input at the edge, including params and headers. Structured logging with a request id; never log secrets, tokens or personal data.
 - `packages/core` and `packages/policy` stay pure: no React, no Node APIs, no fetch. They must run in browser, native and server.

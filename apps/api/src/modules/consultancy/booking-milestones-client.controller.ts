@@ -11,7 +11,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import { ZodParams, ZodQuery } from "../../common/zod.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { BookingMilestonesClientService } from "./booking-milestones-client.service.js";
 
@@ -25,6 +25,7 @@ const enquiryParam = z.object({ enquiryId: uuid });
  */
 @Controller("consultancy")
 @RateLimit(CLIENT_READS)
+@CallerChecked("the enquiry is looked for on the caller's own account", FAMILY)
 export class BookingMilestonesClientController {
   constructor(private readonly milestones: BookingMilestonesClientService) {}
 

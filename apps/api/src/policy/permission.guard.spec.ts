@@ -110,8 +110,6 @@ class Routes {
 
   @RequirePermission(`${CLOSING_ITEMS}.update`, { projectParam: "projectId" })
   tickClosingUnnarrowed(): void {}
-
-  open(): void {}
 }
 
 function membership(projectId: string): Membership {
@@ -175,10 +173,6 @@ function run(principal: Principal | null, route: keyof Routes, projectId = MEMBE
 }
 
 describe("PermissionGuard (architecture §6 step 4)", () => {
-  it("lets a route without a permission key through", () => {
-    expect(run(staff(["PM"]), "open").allowed).toBe(true);
-  });
-
   it("D-304: passes a grant on the caller's own weddings where a list narrows to them", () => {
     expect(run(staff(["PM"]), "listIncidents")).toMatchObject({
       allowed: true,

@@ -12,7 +12,12 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import {
+  CallerChecked,
+  CurrentPrincipal,
+  SelfAudited,
+  STAFF_ONLY,
+} from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatConsoleService } from "./chat-console.service.js";
 import { ChatEnquiryService } from "./chat-enquiry.service.js";
@@ -24,6 +29,10 @@ import { ChatEnquiryService } from "./chat-enquiry.service.js";
  */
 @Controller("chat")
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "ChatAccess: staff alone, and only a conversation that their roles reach",
+  STAFF_ONLY,
+)
 export class ChatConsoleController {
   constructor(
     private readonly console: ChatConsoleService,

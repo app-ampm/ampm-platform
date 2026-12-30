@@ -26,7 +26,7 @@ import {
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../common/zod.js";
-import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
+import { AuditExempt, CallerChecked, Public, SelfAudited } from "../../policy/decorators.js";
 import { PasswordResetService } from "./password-reset.service.js";
 import { StaffActivationService } from "./staff-activation.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
@@ -83,6 +83,7 @@ export class SignInController {
   @RateLimit({ name: "auth.sign_out", limit: 30, windowMs: MINUTE, failClosed: false })
   @HttpCode(200)
   @SelfAudited()
+  @CallerChecked("everybody signed in, for the session they are in: it ends that one alone")
   signOut(): Promise<Acknowledged> {
     return this.signIns.signOut();
   }

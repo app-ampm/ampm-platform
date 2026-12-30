@@ -74,14 +74,43 @@ export interface PermissionRequirement {
 export const RequirePermission = (key: string, options: Omit<PermissionRequirement, "key"> = {}) =>
   SetMetadata(PERMISSION, { key, ...options } satisfies PermissionRequirement);
 
+export const CALLER_CHECKED = "ampm:caller-checked";
+
+/** The kinds of people who sign in. */
+type Caller = Exclude<Principal["type"], "system">;
+/** The client portals: families, and prospects who look at the demo. */
+export const FAMILY: readonly Caller[] = ["client", "demo"];
+export const STAFF_ONLY: readonly Caller[] = ["staff"];
+/** Both sides of one record: a conversation. */
+export const EITHER_SIDE: readonly Caller[] = ["client", "staff"];
+
+export interface CallerCheck {
+  /** What keeps the caller to their own records, in a few words. */
+  readonly by: string;
+  /** Who it is for; everybody who is signed in when left out. */
+  readonly only?: readonly Caller[] | undefined;
+}
+
+/**
+ * Step 4 for a route that no permission key opens (D-456): a family's own pages, or what everybody may do about themselves.
+ * Its service keeps the caller to their own records, and `by` says how. PermissionGuard refuses a caller who isn't
+ * of the kinds in `only` with a 404, and it refuses a route that has neither this, a permission nor `@Public`.
+ *
+ * @example
+ * \@CallerChecked("the enquiry is looked for on the caller's own account", FAMILY)
+ */
+export const CallerChecked = (by: string, only?: readonly Caller[]) =>
+  SetMetadata(CALLER_CHECKED, { by, only } satisfies CallerCheck);
+
+/** Named, so that a test can tell which routes ask who is calling. */
+export function currentPrincipal(_data?: unknown, _context?: ExecutionContext): Principal {
+  const principal = requestContext.principal();
+  if (!principal) throw new Error("CurrentPrincipal used on a route without authentication");
+  return principal;
+}
+
 /** The principal of the current request, for handlers. */
-export const CurrentPrincipal = createParamDecorator(
-  (_data: unknown, _context: ExecutionContext): Principal => {
-    const principal = requestContext.principal();
-    if (!principal) throw new Error("CurrentPrincipal used on a route without authentication");
-    return principal;
-  },
-);
+export const CurrentPrincipal = createParamDecorator(currentPrincipal);
 
 /**
  * What PermissionGuard allowed on this route, for the repository scope (step 5).

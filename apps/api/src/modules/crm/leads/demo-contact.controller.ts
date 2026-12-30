@@ -3,7 +3,12 @@ import { demoContactRequest, type DemoContactRequest, type DemoContactResponse }
 
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../../policy/decorators.js";
+import {
+  CallerChecked,
+  CurrentPrincipal,
+  FAMILY,
+  SelfAudited,
+} from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { DemoContactService } from "./demo-contact.service.js";
 
@@ -15,6 +20,7 @@ const HOUR = 60 * 60_000;
  * every request emails Sales; the service writes the audit (`@SelfAudited`).
  */
 @Controller("crm/demo")
+@CallerChecked("a demo prospect, about the enquiry that their own demo came from", FAMILY)
 export class DemoContactController {
   constructor(private readonly contacts: DemoContactService) {}
 

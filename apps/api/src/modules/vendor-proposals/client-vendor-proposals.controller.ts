@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import { ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ClientVendorProposals } from "./client-vendor-proposals.service.js";
@@ -20,6 +20,10 @@ const proposalParam = z.object({ projectId: uuid, proposalId: uuid });
 @Controller("projects/weddings/:projectId/vendor-proposals")
 @UseGuards(WeddingsFeatureGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "requireOwn finds the wedding among the caller's own, before anything of it is read",
+  FAMILY,
+)
 export class ClientVendorProposalsController {
   constructor(private readonly proposals: ClientVendorProposals) {}
 

@@ -14,7 +14,7 @@ One developer builds AMPM with Claude Code. This page is the working method; the
 Contract first, in this order (api.md):
 
 1. Zod request and response schemas in `packages/core/src/schemas/<domain>.ts`; types through `z.infer`.
-2. The permission matrix row: curate its resource name in `packages/policy/src/resources.ts`, run `pnpm authz:generate`, and use the key with `@RequirePermission()`.
+2. The permission matrix row: curate its resource name in `packages/policy/src/resources.ts`, run `pnpm authz:generate`, and use the key with `@RequirePermission()`. A page for families, or about the caller alone, has no key: it says `@CallerChecked("<how>", FAMILY)` (D-456).
 3. The Prisma model in `apps/api/prisma/schema.prisma` mirroring `docs/data-model.md` (the document changes in the same task), `pnpm --filter api db:migrate` for the migration, raw SQL migrations for partitions, policies and views.
 4. Controller (thin, validates with the schema), service (business rule, `decide()` and `canTransition()` from `@ampm/policy`), repository (Prisma with `projectScope()`, the demo flag, visibility and soft delete). One response model per audience, parsed through its schema so nothing else leaves.
 5. The TanStack Query hook in `packages/api-client`.

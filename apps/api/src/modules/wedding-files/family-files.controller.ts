@@ -15,7 +15,7 @@ import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import { UploadRoute } from "../../common/upload-slot/upload-route.decorator.js";
 import { ZodParams, ZodQuery } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { FamilyFiles } from "./family-files.service.js";
@@ -30,6 +30,10 @@ const fileParam = z.object({ projectId: uuid, fileId: uuid });
 @Controller("projects/weddings/:projectId/files")
 @UseGuards(WeddingsFeatureGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "requireOwn finds the wedding among the caller's own, before anything of it is read",
+  FAMILY,
+)
 export class FamilyFilesController {
   constructor(private readonly files: FamilyFiles) {}
 

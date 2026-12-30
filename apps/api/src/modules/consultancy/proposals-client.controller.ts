@@ -13,7 +13,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ProposalsClientService } from "./proposals-client.service.js";
 
@@ -27,6 +27,7 @@ const enquiryParam = z.object({ enquiryId: uuid });
  */
 @Controller("consultancy")
 @RateLimit(CLIENT_READS)
+@CallerChecked("the proposal is looked for on the caller's own account", FAMILY)
 export class ProposalsClientController {
   constructor(private readonly proposals: ProposalsClientService) {}
 

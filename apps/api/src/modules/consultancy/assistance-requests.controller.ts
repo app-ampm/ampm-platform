@@ -11,7 +11,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams } from "../../common/zod.js";
-import { AuditExempt, CurrentPrincipal } from "../../policy/decorators.js";
+import { AuditExempt, CallerChecked, CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { AssistanceRequestsService } from "./assistance-requests.service.js";
 
@@ -24,6 +24,9 @@ const HOUR = 60 * 60 * 1000;
  */
 @Controller("consultancy")
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "the plan of the caller, and a draft of their own account; the list of services also with the key to enquiries",
+)
 export class AssistanceRequestsController {
   constructor(private readonly requests: AssistanceRequestsService) {}
 
