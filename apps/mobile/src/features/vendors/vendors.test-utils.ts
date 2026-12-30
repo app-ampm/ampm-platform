@@ -134,6 +134,7 @@ export const clientViewFixture = (overrides: Partial<VendorClientView> = {}): Ve
       purpose: null,
       subjectId: null,
       thumbnailUrl: "https://files.example/thumb.jpg",
+      mediumUrl: "https://files.example/medium.jpg",
       webUrl: "https://files.example/web.jpg",
     },
   ],

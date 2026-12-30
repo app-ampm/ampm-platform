@@ -125,6 +125,7 @@ describe("hotelDetailView (GET /hotels/:id)", () => {
       purpose: "room",
       subjectId: room.id,
       thumbnailUrl: "https://example.com/t",
+      mediumUrl: "https://example.com/m",
       webUrl: "https://example.com/w",
     };
     const full = { ...detail, venues: [venue], rooms: [room], gallery: [photo] };
@@ -177,7 +178,8 @@ describe("the client venue and room views (Slice 12)", () => {
 
 describe("mediaGalleryItem", () => {
   it("names what the photo shows and its row, both nullable", () => {
-    const item = { id: ID, kind: "image", caption: null, thumbnailUrl: "t", webUrl: "w" };
+    const links = { thumbnailUrl: "t", mediumUrl: "m", webUrl: "w" };
+    const item = { id: ID, kind: "image", caption: null, ...links };
     expect(mediaGalleryItem.safeParse({ ...item, purpose: null, subjectId: null }).success).toBe(
       true,
     );

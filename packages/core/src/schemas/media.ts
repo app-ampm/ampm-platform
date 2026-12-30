@@ -219,6 +219,7 @@ export const mediaGalleryItem = z
     purpose: mediaPurpose.nullable(),
     subjectId: uuid.nullable(),
     thumbnailUrl: z.string(), // signed link to the thumbnail derivative
+    mediumUrl: z.string(), // the same picture for a tile or a phone's page (D-469)
     webUrl: z.string(), // signed link to the web-size derivative
   })
   .strict();

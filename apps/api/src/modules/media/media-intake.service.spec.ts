@@ -15,7 +15,7 @@ import { INTAKE_MAX_EDGE, PhotoStore } from "./photo-store.service.js";
 
 /*
  * The hotel form's photos (D-197 §3): checked by their bytes (JPEG, PNG or WebP only), capped, scanned,
- * then kept stripped at 2,560 px with web and thumbnail renditions made from that, one image at a time,
+ * then kept stripped at 2,560 px with the copies the pages show made from that, one image at a time,
  * as a request-owned, internal, consent_required asset with no uploader. Nothing is written before every
  * check passed, and the bytes are removed when the row does not commit.
  */
@@ -28,6 +28,7 @@ function build(
   options: { readonly scan?: "clean" | "infected"; readonly attachFails?: boolean } = {},
 ) {
   const derive = vi.fn<ImageProcessor["derive"]>(async (_input, edge) => Buffer.from([edge % 256]));
+  const copy = vi.fn<ImageProcessor["copy"]>(async (_input, edge) => Buffer.from([edge % 256]));
   const putObject = vi.fn(async (_key: string, _body: Buffer, _type?: string) => undefined);
   const deleteObject = vi.fn(async (_key: string) => undefined);
   const createIntake = vi.fn(async () => ({ id: "asset-1", ownerType: "hotel_info_request" }));
@@ -35,7 +36,7 @@ function build(
   const photos = new PhotoStore(
     { putObject, deleteObject } as unknown as StorageAdapter,
     { scan: vi.fn(async () => options.scan ?? "clean") } as unknown as AvScanner,
-    { derive } as unknown as ImageProcessor,
+    { derive, copy } as unknown as ImageProcessor,
     { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as AppLogger,
   );
   const service = new MediaIntakeService(
@@ -49,7 +50,7 @@ function build(
   const attach = vi.fn(async () => {
     if (options.attachFails) throw new Error("the request was submitted meanwhile");
   });
-  return { service, derive, putObject, deleteObject, createIntake, audit, attach };
+  return { service, derive, copy, putObject, deleteObject, createIntake, audit, attach };
 }
 
 const input = (bytes: Buffer, capBytes = 20 * 1024 * 1024) => ({
@@ -64,11 +65,13 @@ describe("MediaIntakeService.storePhoto", () => {
   it("keeps the photo stripped at 2,560 px with its renditions, as a request-owned asset", async () => {
     const built = build();
     const photo = await built.service.storePhoto(input(JPEG), built.attach);
-    expect(built.derive.mock.calls.map(([, edge]) => edge)).toEqual([INTAKE_MAX_EDGE, 1600, 400]);
+    expect(built.derive.mock.calls.map(([, edge]) => edge)).toEqual([INTAKE_MAX_EDGE]);
+    expect(built.copy.mock.calls.map(([, edge]) => edge)).toEqual([1600, 800, 400]);
     expect(built.putObject.mock.calls.map(([key]) => key)).toEqual([
       KEY,
-      `${KEY}.web`,
-      `${KEY}.thumb`,
+      `${KEY}.web.webp`,
+      `${KEY}.medium.webp`,
+      `${KEY}.thumb.webp`,
     ]);
     expect(built.createIntake).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -115,6 +118,9 @@ describe("MediaIntakeService.storePhoto", () => {
     await expect(built.service.storePhoto(input(JPEG), built.attach)).rejects.toThrow("submitted");
     expect(built.deleteObject.mock.calls.map(([key]) => key)).toEqual([
       KEY,
+      `${KEY}.web.webp`,
+      `${KEY}.medium.webp`,
+      `${KEY}.thumb.webp`,
       `${KEY}.web`,
       `${KEY}.thumb`,
     ]);

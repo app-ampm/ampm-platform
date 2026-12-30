@@ -27,7 +27,7 @@ function SidePicture({
     <View className="flex-1 overflow-hidden rounded-2xl">
       {image ? (
         <MediaImage
-          uri={image.webUrl}
+          uri={image.mediumUrl}
           alt={image.caption ?? "Hotel photo"}
           radius="none"
           className="h-full w-full"

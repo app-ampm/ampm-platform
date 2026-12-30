@@ -8,18 +8,16 @@ import { AV_SCANNER, type AvScanner } from "../../storage/av-scanner.js";
 import { IMAGE_PROCESSOR, type ImageProcessor } from "../../storage/image.processor.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
 import { inspectContent } from "../documents/content/inspect-content.js";
-import {
-  isDerivableImage,
-  MAX_UPLOAD_BYTES,
-  MEDIA_CONTENT_KINDS,
-  thumbnailKeyOf,
-  THUMBNAIL_MAX_EDGE,
-  webKeyOf,
-  WEB_MAX_EDGE,
-  type DerivativeKeys,
-  type Renditions,
-} from "./media-content.js";
+import { isDerivableImage, MAX_UPLOAD_BYTES, MEDIA_CONTENT_KINDS } from "./media-content.js";
 import { MediaRepository, type MediaAssetRow } from "./media.repository.js";
+import {
+  everyCopyOf,
+  makeCopies,
+  oldCopiesOf,
+  storeCopies,
+  type CopyKeys,
+  type PhotoCopies,
+} from "./photo-copies.js";
 
 /** What an upload was found to be: its kind, and the type it is stored and served as. */
 interface DetectedMedia {
@@ -73,7 +71,7 @@ export class MediaUploadService {
     // while the existing asset is untouched, so a 400 for undecodable bytes leaves a clean, published image
     // exactly as it was (no demote, overwrite or half-written audit) — like the earlier validation checks.
     const scanStatus = await this.scanner.scan(bytes);
-    const renditions = scanStatus === "clean" ? await this.renderImage(bytes, detected) : null;
+    const copies = scanStatus === "clean" ? await this.renderImage(bytes, detected) : null;
     const storageKey = await this.storageKeyOrThrow(id);
     // Only now mutate. Claim-and-demote in one atomic compare-and-swap (slice 5c): it serializes concurrent
     // uploads to this asset (a second upload gets a 409 rather than interleaving its writes and tearing the
@@ -84,7 +82,7 @@ export class MediaUploadService {
     try {
       const keys =
         scanStatus === "clean"
-          ? await this.writeRenditions(storageKey, bytes, renditions, detected)
+          ? await this.writeFiles(storageKey, bytes, copies, detected)
           : await this.discardBytes(storageKey); // infected: keep nothing, revoke every link
       return await this.commitUpload(
         id,
@@ -106,19 +104,16 @@ export class MediaUploadService {
   }
 
   /**
-   * Derive the web + thumbnail renditions of a clean image IN MEMORY, rejecting bytes that sniffed as an
+   * Make the copies of a clean image IN MEMORY, rejecting bytes that sniffed as an
    * image but cannot be decoded (AC-20.2): a corrupt or crafted file must not be stored as a usable image.
    * Runs before any stored state changes, so the 400 leaves the existing asset untouched. A video or gif is
-   * non-derivable and returns null (it keeps only its original). The renditions are made one after the
-   * other, as the process works on one image at a time (D-187); an image over the pixel limit is refused
+   * non-derivable and returns null (it keeps only its original). An image over the pixel limit is refused
    * with the processor's own message.
    */
-  private async renderImage(bytes: Buffer, detected: DetectedMedia): Promise<Renditions | null> {
+  private async renderImage(bytes: Buffer, detected: DetectedMedia): Promise<PhotoCopies | null> {
     if (!isDerivableImage(detected.kind)) return null;
     try {
-      const web = await this.images.derive(bytes, WEB_MAX_EDGE);
-      const thumbnail = await this.images.derive(bytes, THUMBNAIL_MAX_EDGE);
-      return { web, thumbnail };
+      return await makeCopies(this.images, bytes);
     } catch (error) {
       if (isAppError(error)) throw error;
       throw uploadRefusal("image_undecodable");
@@ -145,28 +140,18 @@ export class MediaUploadService {
     throw uploadRefusal(result.reason);
   }
 
-  /** Store the original (always kept — AC-24.1) and its derivatives; a non-derivable file clears stale ones. */
-  private async writeRenditions(
+  /** Store the original (always kept — AC-24.1) and its copies; a file that has none clears those of the one before. */
+  private async writeFiles(
     storageKey: string,
     bytes: Buffer,
-    renditions: Renditions | null,
+    copies: PhotoCopies | null,
     detected: DetectedMedia,
-  ): Promise<DerivativeKeys> {
+  ): Promise<Partial<CopyKeys>> {
     await this.storage.putObject(storageKey, bytes, detected.mimeType);
-    if (!renditions) {
-      await Promise.all([
-        this.storage.deleteObject(webKeyOf(storageKey)),
-        this.storage.deleteObject(thumbnailKeyOf(storageKey)),
-      ]);
-      return {};
-    }
-    const webKey = webKeyOf(storageKey);
-    const thumbnailKey = thumbnailKeyOf(storageKey);
-    await Promise.all([
-      this.storage.putObject(webKey, renditions.web, detected.mimeType),
-      this.storage.putObject(thumbnailKey, renditions.thumbnail, detected.mimeType),
-    ]);
-    return { thumbnailKey, webKey };
+    const keys = copies ? await storeCopies(this.storage, storageKey, copies) : {};
+    const stale = copies ? oldCopiesOf(storageKey) : everyCopyOf(storageKey);
+    await Promise.all(stale.map((key) => this.storage.deleteObject(key)));
+    return keys;
   }
 
   /** The upload's row write and its audit, committed together (@SelfAudited has no interceptor backstop). */
@@ -176,7 +161,7 @@ export class MediaUploadService {
     detected: DetectedMedia,
     sizeBytes: number,
     scanStatus: MediaAssetRow["scanStatus"],
-    keys: DerivativeKeys,
+    keys: Partial<CopyKeys>,
     actorId: string,
   ): Promise<MediaAssetRow> {
     return this.repo.transaction(async (tx) => {
@@ -218,13 +203,10 @@ export class MediaUploadService {
     });
   }
 
-  /** A rejected upload keeps no bytes: remove the original and any derivatives from a prior clean upload. */
-  private async discardBytes(storageKey: string): Promise<DerivativeKeys> {
-    await Promise.all([
-      this.storage.deleteObject(storageKey),
-      this.storage.deleteObject(webKeyOf(storageKey)),
-      this.storage.deleteObject(thumbnailKeyOf(storageKey)),
-    ]);
+  /** A rejected upload keeps no bytes: remove the original and any copies from a prior clean upload. */
+  private async discardBytes(storageKey: string): Promise<Partial<CopyKeys>> {
+    const files = [storageKey, ...everyCopyOf(storageKey)];
+    await Promise.all(files.map((key) => this.storage.deleteObject(key)));
     return {};
   }
 

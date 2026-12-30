@@ -34,7 +34,7 @@ export function VendorClientCard({ vendor }: { readonly vendor: VendorClientView
     <Card tone="paper" padding="none" className="overflow-hidden" testID="vendor-client-card">
       {cover ? (
         <MediaImage
-          uri={cover.webUrl}
+          uri={cover.mediumUrl}
           alt={cover.caption ?? `Work by ${name}`}
           radius="none"
           className={PICTURE}

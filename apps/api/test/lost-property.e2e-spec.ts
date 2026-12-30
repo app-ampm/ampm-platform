@@ -154,7 +154,7 @@ describe("Lost and found (e2e)", () => {
     const [kept] = (await list()).filter(({ id }) => id === box.id);
     expect(kept?.photos.map(({ id }) => id).sort()).toEqual([first, ...others].sort());
     const files = await filesOf(day, first);
-    await expect(files.stored()).resolves.toBe(3);
+    await expect(files.stored()).resolves.toBe(4);
     const off = await day.on(PM, "delete", projectId, `${PAGE}/${box.id}/photos/${first}`);
     expect(off.status, JSON.stringify(off.body)).toBe(200);
     await expect(files.stored()).resolves.toBe(0);

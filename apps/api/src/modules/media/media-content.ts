@@ -69,22 +69,6 @@ export function mimeForRef(ref: string): string {
   return "image/jpeg";
 }
 
-/** Longest-edge ceilings for the stored derivatives (AC-24.1). The original is always kept alongside. */
-export const WEB_MAX_EDGE = 1600;
-export const THUMBNAIL_MAX_EDGE = 400;
-
-/** The object keys of a clean image's stored derivatives; empty for a video, gif or rejected upload. */
-export type DerivativeKeys = { thumbnailKey?: string; webKey?: string };
-
-/** The in-memory renditions derived from an upload before anything is stored; null for a non-derivable file. */
-export type Renditions = { web: Buffer; thumbnail: Buffer };
-
-// The derivative keys are SIBLINGS of the original (a suffix, not a child path): the original is a stored
-// object, so a child key like `${storageKey}/web` would collide with it on a filesystem store (the parent of
-// the child is the original file itself). A suffix keeps both objects under the same container.
-export const webKeyOf = (storageKey: string): string => `${storageKey}.web`;
-export const thumbnailKeyOf = (storageKey: string): string => `${storageKey}.thumb`;
-
 /**
  * The visibility levels a principal may see in a gallery, "at or below" their own (AC-24.4). The chain is
  * public < demo < client < internal: a demo prospect sees demo and public, a client sees those plus client,

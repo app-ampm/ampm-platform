@@ -53,6 +53,7 @@ const photo = (id: string, subjectId: string | null): MediaGalleryItem => ({
   subjectId,
   caption: null,
   thumbnailUrl: "https://media.test/t.jpg",
+  mediumUrl: "https://media.test/m.jpg",
   webUrl: "https://media.test/w.jpg",
 });
 

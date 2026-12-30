@@ -50,8 +50,8 @@ export class LocalStorageAdapter implements StorageAdapter {
    * snapshots hard-link the live files (deploy/app-ampmverse/backup-media.sh, D-177), so rewriting a file
    * in place would change the copy every snapshot shares, and a crash mid-write would truncate it in all
    * of them; a reader mid-download keeps the file it opened. The temporary sibling sits in the key's own
-   * directory, so the rename stays on one filesystem and is atomic. Media originals, their `.web` and
-   * `.thumb` derivatives and documents are all written here.
+   * directory, so the rename stays on one filesystem and is atomic. Media originals, their
+   * copies and documents are all written here.
    */
   async putObject(key: string, body: Buffer, _contentType: string): Promise<void> {
     const path = this.resolveKey(key);

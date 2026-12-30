@@ -61,6 +61,9 @@ describe("HotelFormFileSweepService", () => {
     expect(built.expire).toHaveBeenCalledTimes(2);
     expect(built.deleteObject.mock.calls.map(([key]) => key)).toEqual([
       "hotel_info_request/r/files/late",
+      "hotel_info_request/r/files/late.web.webp",
+      "hotel_info_request/r/files/late.medium.webp",
+      "hotel_info_request/r/files/late.thumb.webp",
       "hotel_info_request/r/files/late.web",
       "hotel_info_request/r/files/late.thumb",
     ]);

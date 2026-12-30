@@ -98,6 +98,7 @@ export function photoOf(digit: string, caption: string | null = null): MediaGall
     ...PHOTO_EXTRAS,
     caption,
     thumbnailUrl: "https://media.test/thumb.jpg",
+    mediumUrl: "https://media.test/medium.jpg",
     webUrl: "https://media.test/web.jpg",
   };
 }

@@ -73,13 +73,13 @@ export class RecordPhotos {
     { id, owner, actorId }: Pick<TakenPhoto, "id" | "owner" | "actorId">,
     detach: (tx: Tx) => Promise<void>,
   ): Promise<void> {
-    const files = await this.prisma.$transaction(async (tx) => {
+    const file = await this.prisma.$transaction(async (tx) => {
       await detach(tx);
-      const [keys] = await this.pictures.filesOf(owner.ownerType, [owner.ownerId], tx, id);
+      const [file] = await this.pictures.filesOf(owner.ownerType, [owner.ownerId], tx, id);
       await this.shown.remove(owner, id, actorId, tx);
-      return keys;
+      return file;
     });
-    if (files) await this.photos.forget(files);
+    if (file !== undefined) await this.photos.forget(file);
   }
 
   /**
@@ -95,6 +95,6 @@ export class RecordPhotos {
     if (ownerIds.length === 0) return;
     const files = await this.pictures.filesOf(ownerType, ownerIds, tx);
     for (const ownerId of ownerIds) await this.shown.removeAll({ ownerType, ownerId }, actorId, tx);
-    await this.photos.remove(files.flatMap((keys) => Object.values(keys)));
+    await this.photos.remove(files);
   }
 }

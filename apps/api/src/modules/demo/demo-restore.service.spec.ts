@@ -65,12 +65,12 @@ describe("DemoRestoreService", () => {
     );
   });
 
-  it("keeps the sample designs' drawings, each at its three sizes, and the sample's files (D-337, D-344)", async () => {
+  it("keeps the sample designs' drawings, with its three copies, and the sample's files (D-337, D-344)", async () => {
     const api = build();
     await api.service.restore("key-3");
     const keys = api.putObject.mock.calls.map(([key]) => key);
-    expect(keys).toHaveLength(15);
-    expect(keys).toContain("sample/designs/stage.web");
+    expect(keys).toHaveLength(19);
+    expect(keys).toContain("sample/designs/stage.web.webp");
     expect(keys).toContain("sample/files/dinner");
   });
 

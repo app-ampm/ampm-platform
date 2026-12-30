@@ -143,19 +143,18 @@ export class RecordPicturesRepository {
     await tx.mediaAsset.create({ data: { ...photo, ...is, ...by }, select: { id: true } });
   }
 
-  /** Where the files are of what these records have, or ever had; of one alone when it is named. */
-  filesOf(
+  /** The storage keys of what these records have, or ever had; of one alone when it is named. */
+  async filesOf(
     ownerType: MediaOwnerType,
     ownerIds: readonly string[],
     tx: Prisma.TransactionClient,
     id?: string,
-  ): Promise<
-    Pick<Prisma.MediaAssetGetPayload<object>, "storageKey" | "webKey" | "thumbnailKey">[]
-  > {
-    return tx.mediaAsset.findMany({
+  ): Promise<string[]> {
+    const rows = await tx.mediaAsset.findMany({
       where: { ownerType, ownerId: { in: [...ownerIds] }, ...(id !== undefined && { id }) },
-      select: { storageKey: true, webKey: true, thumbnailKey: true },
+      select: { storageKey: true },
     });
+    return rows.map(({ storageKey }) => storageKey);
   }
 
   /** Writes another record's pictures down for this one, as the team's own again; only those that arrived. */

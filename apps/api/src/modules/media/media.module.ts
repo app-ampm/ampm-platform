@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { CopyRenewal } from "./copy-renewal.service.js";
 import { MediaAdoptionRepository } from "./media-adoption.repository.js";
 import { MediaAdoptionService } from "./media-adoption.service.js";
 import { MediaController } from "./media.controller.js";
@@ -26,6 +27,7 @@ import { RecordPictures } from "./record-pictures.service.js";
   // production (AV_PROVIDER), and sharp for the metadata-stripped derivatives (feature 9.3c), one image at
   // a time for the whole process (D-187).
   providers: [
+    CopyRenewal,
     MediaIntakePurgeService,
     MediaService,
     MediaUploadService,

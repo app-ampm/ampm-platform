@@ -1,6 +1,8 @@
-import { errors, type MediaAssetView } from "@ampm/core";
+import { errors, type MediaAssetView, type MediaGalleryItem } from "@ampm/core";
 
+import type { GalleryReadyRow } from "./media-rules.js";
 import type { MediaAssetRow } from "./media.repository.js";
+import { mediumKeyOf } from "./photo-copies.js";
 
 /**
  * Maps a repository row to the staff media view. The return type is the @ampm/core view, so TypeScript
@@ -32,5 +34,18 @@ export function toMediaAssetView(row: MediaAssetRow): MediaAssetView {
     subjectType: row.subjectType,
     subjectId: row.subjectId,
     createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** A photo of a gallery as whoever may see it gets it: a signed link to each of its copies, and no key. */
+export function toGalleryItem(
+  { id, kind, caption, purpose, subjectId, thumbnailKey, webKey }: GalleryReadyRow,
+  sign: (key: string) => string,
+): MediaGalleryItem {
+  return {
+    ...{ id, kind, caption, purpose, subjectId },
+    thumbnailUrl: sign(thumbnailKey),
+    mediumUrl: sign(mediumKeyOf(webKey)),
+    webUrl: sign(webKey),
   };
 }

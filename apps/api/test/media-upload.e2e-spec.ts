@@ -242,7 +242,9 @@ describe("Media upload and signed download (e2e)", () => {
       const served = await http()
         .get(minted.body.data.url as string)
         .expect(200);
-      expect(served.headers["content-type"]).toContain("image/jpeg");
+      // A copy is a WebP whatever the photo came as (D-469); the original stays what it is.
+      const type = variant === "original" ? "image/jpeg" : "image/webp";
+      expect(served.headers["content-type"]).toBe(type);
     }
   });
 
