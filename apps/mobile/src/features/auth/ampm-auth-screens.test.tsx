@@ -46,6 +46,7 @@ const mockApi = {
   },
 };
 jest.mock("@ampm/api-client", () => ({
+  isUnanswered: () => false,
   useInvitationPreview: () => mockApi.preview,
   useForgotPassword: () => mockApi.forgot,
   useResetPassword: () => mockApi.reset,
