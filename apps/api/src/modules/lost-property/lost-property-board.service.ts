@@ -46,7 +46,10 @@ export class LostPropertyBoard {
   }
 
   /** What keeps the wedding from closing (AC-15.2). */
-  stillOpen(projectId: string, tx?: Prisma.TransactionClient): Promise<readonly string[]> {
+  stillOpen(
+    projectId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<readonly { readonly id: string; readonly name: string }[]> {
     return this.items.open(projectId, tx);
   }
 }

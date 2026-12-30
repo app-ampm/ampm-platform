@@ -129,6 +129,71 @@ describe("Closing a wedding (e2e)", () => {
     });
   });
 
+  it("keeps leave for what was open when it was asked, and asks again about what turns up later", async () => {
+    const { hanna, item, leave, move } = closing;
+    const projectId = await closing.over("One more");
+    const key = "lost_and_found";
+    const standing = async () => (await item(projectId, key)).exception?.status ?? null;
+    await closing.find(projectId, "A red shawl");
+    await closing.approveAccount(projectId);
+    await closing.settle(projectId, [key]);
+    await leave(hanna.subject, projectId, key, "ask");
+    await closing.find(projectId, "A gold ring");
+    // The answer would be about more than was asked.
+    const more = await leave(SA, projectId, key, "allow");
+    expect([more.status, messageOf(more)]).toEqual([
+      409,
+      "More is open since somebody asked for this. Take that back and ask again",
+    ]);
+    await leave(hanna.subject, projectId, key, "back");
+    await leave(hanna.subject, projectId, key, "ask");
+    expect((await leave(SA, projectId, key, "allow")).status).toBe(200);
+    expect(await standing()).toBe("allowed");
+    // The next one is found after the yes, so it needs one of its own.
+    await closing.find(projectId, "A silver watch");
+    expect(await standing()).toBe("ended");
+    const early = await move(PM, projectId, "close");
+    expect([early.status, messageOf(early)]).toEqual([409, "Still to settle: the lost property"]);
+    expect((await leave(hanna.subject, projectId, key, "ask")).status).toBe(200);
+    expect((await leave(SA, projectId, key, "allow")).status).toBe(200);
+    // Less being open than was asked about changes nothing.
+    const { id } = await closing.day.suite.prisma.lostItem.findFirstOrThrow({
+      where: { projectId, what: "A red shawl" },
+    });
+    await closing.day.suite.prisma.lostItem.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+    expect((await move(PM, projectId, "close")).body.data?.status).toBe("closed");
+  });
+
+  it("asks about what is still open again once the wedding is opened again", async () => {
+    const { day, item, leave, move } = closing;
+    const projectId = await closing.over("Opened");
+    const key = "lost_and_found";
+    await closing.find(projectId, "A red shawl");
+    await closing.approveAccount(projectId);
+    await closing.settle(projectId, [key]);
+    // A Super Admin may ask and answer alone: the account has had a second person already.
+    await leave(SA, projectId, key, "ask");
+    expect((await leave(SA, projectId, key, "allow")).status).toBe(200);
+    expect((await move(PM, projectId, "close")).status).toBe(200);
+    expect((await move(SA, projectId, "reopen", { reason: "One more bill" })).status).toBe(200);
+    expect((await item(projectId, key)).exception?.status).toBe("ended");
+    expect(messageOf(await move(PM, projectId, "close"))).toBe(
+      "Still to settle: the lost property",
+    );
+    const row = await day.suite.prisma.checklistItem.findFirstOrThrow({
+      where: { itemKey: key, checklist: { projectId } },
+    });
+    expect((await auditsOf(day.suite, row.id)).slice(-1)).toMatchObject([
+      { beforeJson: { key, exception: "allowed" }, afterJson: { key, exception: "ended" } },
+    ]);
+    await leave(SA, projectId, key, "ask");
+    await leave(SA, projectId, key, "allow");
+    expect((await move(PM, projectId, "close")).status).toBe(200);
+  });
+
   it("asks again after a no, takes back what was asked or allowed, and never leaves the account out", async () => {
     const { hanna, item, leave, told } = closing;
     const projectId = await closing.over("Back");

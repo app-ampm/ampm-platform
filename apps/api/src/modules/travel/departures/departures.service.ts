@@ -63,12 +63,15 @@ export class Departures {
   }
 
   /** Whom the page shows as still here: what keeps a wedding from closing (AC-15.1). */
-  async stillHere(projectId: string, tx?: Prisma.TransactionClient): Promise<readonly string[]> {
+  async stillHere(
+    projectId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<readonly { readonly id: string; readonly name: string }[]> {
     const parties = leavingParties(await this.known(projectId, tx), indiaDay(new Date()));
     return parties
       .flatMap(({ people }) => people)
       .filter(({ standing }) => standing === "here")
-      .map(({ name }) => name);
+      .map(({ guestId, name }) => ({ id: guestId, name }));
   }
 
   /** Says that guests have left or never came, or takes that back; all of them or none. Said twice, the first stands. */

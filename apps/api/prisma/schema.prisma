@@ -6834,6 +6834,8 @@ model ChecklistItem {
   exceptionAnswer     String?               @map("exception_answer") @db.Text
   exceptionAnsweredBy String?               @map("exception_answered_by") @db.Uuid
   exceptionAnsweredAt DateTime?             @map("exception_answered_at") @db.Timestamptz(6)
+  /// What was open of a closing item when somebody asked (D-449): leave is for these, and for nothing that turns up later.
+  exceptionOpen       String[]              @default([]) @map("exception_open") @db.Uuid
 
   /// The thing whose test ticked it (AC-13.4, D-405); null when somebody marked it.
   doneWithItemId String? @map("done_with_item_id") @db.Uuid
@@ -6858,6 +6860,7 @@ model ChecklistItem {
   // once it is done, and a required check is never left out. 20270221000000: an exception whole or not at all, answered
   // exactly once it is no longer asked, and only of a required check that is still open. 20270222000000: a thing
   // stands behind a done check alone. 20270305000000: a closing item once on its list, whose exception has no end.
+  // 20270314000000: what was open is kept for a closing item alone.
   @@index([checklistId, position])
   @@index([ownerUserId])
   @@index([completedBy])
@@ -7232,7 +7235,7 @@ model PhoneChange {
   stands     String?            @db.VarChar(255)
   /// What whoever made it was told.
   message    String?            @db.Text
-  /// What was sent, kept only where it was not taken.
+  /// What was sent, kept only where it was not taken, and only until somebody has looked at it (D-448).
   request    Json?
 
   /// Who looked at a clash and let it go.
@@ -7245,7 +7248,8 @@ model PhoneChange {
   user    User           @relation("PhoneChangeMaker", fields: [userId], references: [id])
   looker  User?          @relation("PhoneChangeLooker", fields: [lookedBy], references: [id])
 
-  // CHECK in raw SQL (20270226000000): what was sent is there exactly where it was not taken.
+  // CHECK in raw SQL (20270313000000): what was sent is never there where it was taken, and is there until somebody has
+  // looked where it was not.
   @@index([projectId, outcome])
   @@index([userId])
   @@index([lookedBy])

@@ -22,6 +22,7 @@ const ITEM = {
   exceptionAnswer: true,
   answerer: { select: { name: true } },
   exceptionAnsweredAt: true,
+  exceptionOpen: true,
 } as const satisfies Prisma.ChecklistItemSelect;
 
 export type ClosingItemRow = Prisma.ChecklistItemGetPayload<{ select: typeof ITEM }>;
@@ -39,6 +40,7 @@ export type ClosingItemPatch = Pick<
   | "exceptionAnswer"
   | "exceptionAnsweredBy"
   | "exceptionAnsweredAt"
+  | "exceptionOpen"
 >;
 
 const STANDING = { deletedAt: null } as const;

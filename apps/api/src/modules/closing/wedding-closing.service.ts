@@ -6,6 +6,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { WeddingArchives } from "../projects/wedding-archives.service.js";
 import { standingAt, WeddingStatusService } from "../projects/wedding-status.service.js";
 import { ArchivingsRepository } from "./archivings.repository.js";
+import { ClosingItemRecord } from "./closing-item-record.service.js";
 import { ClosingLists } from "./closing-list.service.js";
 
 /** What a wedding that is not closed keeps of that: nothing. */
@@ -27,6 +28,7 @@ export class WeddingClosing {
     private readonly lists: ClosingLists,
     private readonly archives: WeddingArchives,
     private readonly archivings: ArchivingsRepository,
+    private readonly items: ClosingItemRecord,
   ) {}
 
   async close(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
@@ -58,6 +60,7 @@ export class WeddingClosing {
       along: async (actorId, tx) => {
         await this.archives.bringBack(id, actorId, tx);
         await this.archivings.forget(id, tx);
+        await this.items.endLeave(id, actorId, tx);
       },
       said: { reason },
       notice: "wedding.reopened",
