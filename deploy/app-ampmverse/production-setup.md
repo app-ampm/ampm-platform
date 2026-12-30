@@ -162,6 +162,18 @@ Done on 20 Nov 2026 (UTC): production built at 09:02. The API and worker started
 
 The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source and `AMPM_WEB_TARGET=test` for its web bundle. Keep checking free disk (`df -h /`, `docker system df`) before a build. `redeploy-prod.sh` prunes dangling build cache itself below 15 GB free, and after every deploy that passes its gate it trims the build cache to 8 GiB, least recently used first (section 6). Never prune volumes: other tenants' data lives in them.
 
+### When a setting of PostgreSQL changed
+
+An update doesn't start PostgreSQL again when only `infra/postgres/postgresql.conf` changed, and some settings are read at its
+start alone. `shared_preload_libraries` is one: `pg_stat_statements` counts the slow queries only after this (D-455). Do it at a
+quiet hour, a few seconds without the platform:
+
+```bash
+docker compose -f infra/compose/production/compose.yml -f infra/compose/production/compose.box.yml restart postgres
+docker exec ampm-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT count(*) FROM pg_stat_statements"'
+docker exec ampm-api-1 node dist/database-limits.js
+```
+
 ### Updates from the Developer page
 
 The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the newest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.

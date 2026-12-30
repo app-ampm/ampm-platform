@@ -3,12 +3,13 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 import { ENV, type Env } from "../env.js";
 import { PrismaClient } from "../generated/prisma/client.js";
+import { databasePool } from "./database-pool.js";
 
-/** One Prisma client per process, on the pg driver adapter (Prisma 7). */
+/** One Prisma client per process, on the pg driver adapter (Prisma 7), with the limits of `databasePool`. */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {
   constructor(@Inject(ENV) env: Env) {
-    super({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
+    super({ adapter: new PrismaPg(databasePool(env)) });
   }
 
   async onModuleInit(): Promise<void> {

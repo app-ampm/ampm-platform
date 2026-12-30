@@ -60,4 +60,13 @@ row=$($COMPOSE exec -T -e PGPASSWORD=ampm postgres \
 echo "smoke: pgbackrest bootstrap full backup + check -> job_runs status='$row'"
 [ "$row" = "succeeded" ] || { echo "smoke FAILED: backup not recorded succeeded"; exit 1; }
 
+# --- the database: it adds up its queries, and the API's connections have their limits (D-455).
+counted=$($COMPOSE exec -T -e PGPASSWORD=ampm postgres \
+	psql -U ampm -d ampm -Atc "select count(*) > 0 from pg_stat_statements;")
+echo "smoke: pg_stat_statements counts queries -> $counted"
+[ "$counted" = "t" ] || { echo "smoke FAILED: the database does not add up its queries"; exit 1; }
+limits=$($COMPOSE exec -T api node dist/database-limits.js)
+echo "smoke: the API's connections -> $limits"
+echo "$limits" | grep -qF 'statement_timeout=15s' || { echo "smoke FAILED: no limit on a statement"; exit 1; }
+
 echo "smoke OK: edge serves HTTPS with headers, and pgBackRest backs up + checks + records job_runs"

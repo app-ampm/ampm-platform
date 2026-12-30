@@ -246,6 +246,38 @@ can still work, so the API's container stays healthy, but the uptime check looks
 The worker says every 20 seconds that it takes jobs, in Redis (`ampm:worker:beat`) and in a file in its container
 (`/tmp/ampm-worker.beat`). Its own health check looks at the file, and an update waits for it.
 
+## The limits of the database, and its slowest queries
+
+Every connection of the API and of the worker has limits that PostgreSQL enforces (`apps/api/src/db/database-pool.ts`, D-455).
+Read back what a running container has:
+
+```bash
+docker compose exec api node dist/database-limits.js
+docker compose exec worker node dist/database-limits.js
+```
+
+| Limit                                       | API        | Worker     | When it runs out                                                                                  |
+| ------------------------------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| One statement                               | 15 seconds | 2 minutes  | `request.timed_out` with `limit: statement`: a slow query, find it below                          |
+| The wait for a row that somebody else holds | 4 seconds  | 15 seconds | The same with `limit: lock`, a warning: two people at one record. Many at once: a long change     |
+| The wait for a free connection, of 20       | 10 seconds | 10 seconds | The same with `limit: connection`: every connection is busy. Look at what `pg_stat_activity` runs |
+| A transaction that does nothing             | 1 minute   | 1 minute   | The database closes it, so that what it held is free                                              |
+
+The person gets a 503 that asks them to try again in a moment, and nothing of their change was kept. A job is tried again.
+
+What the database spends its time on, slowest first. It counts from the last restart of PostgreSQL that loaded the library
+(`shared_preload_libraries` in `infra/postgres/postgresql.conf`); before that the query answers with an error that says so:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+SELECT calls, round(mean_exec_time) AS mean_ms, round(max_exec_time) AS max_ms,
+  round(total_exec_time / 1000) AS total_s, left(regexp_replace(query, '\s+', ' ', 'g'), 120) AS query
+FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
+SQL
+```
+
+The queries carry no values (`$1` stands for them), so no name and no number is shown.
+
 ## Uptime check
 
 **The alert means that AMPM answered neither Cloudflare nor two of GitHub's machines.** Every five minutes:

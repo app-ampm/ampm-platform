@@ -15,5 +15,6 @@ paths:
 - Time stored in UTC, displayed in the wedding's time zone.
 - Partitioning: `audit_events` and `notifications` by month from day one; partitions, row-level security policies, the hotel search view and trigram indexes are raw SQL migrations, committed and never hand-edited after they run.
 - Migrations are expand-and-contract: add first, deploy code that writes both, backfill, remove in a later release. No destructive migration ships with the code that depends on it.
+- Limits: every connection of the API and the worker has the limits of `src/db/database-pool.ts` (D-455): a statement 15 seconds (worker 2 minutes), the wait for a held row 4 seconds (15). A request that runs into one answers 503 through `databaseRefusal`. Work that needs longer is split into parts, or is a job; never raise the limits for one query.
 - Demo isolation: demo accounts and projects carry `is_demo`; hotels carry `demo_visible`; the repository layer filters every query for a demo principal; a nightly job restores demo data from the seed.
 - Seed and fixtures are synthetic: fictitious names, reserved phone ranges, example-domain emails, generated images. Never real guest data outside production.
