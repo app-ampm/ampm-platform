@@ -14,6 +14,7 @@ import {
   useTypedFieldInView,
   type TypedFieldInViewOptions,
 } from "../../hooks/use-typed-field-in-view";
+import { ScrollMovesProvider, useScrollMoves } from "../long-rows";
 import type { ScreenEdges } from "./screen.styles";
 import { useFollowEnd } from "./use-follow-end";
 
@@ -99,6 +100,7 @@ export function ScreenBody({
     isInset: scrollProps.automaticallyAdjustKeyboardInsets,
     above: isUnderClock ? insets.top : 0,
   });
+  const { moves, onScroll: tellRows } = useScrollMoves();
   const follow = useFollowEnd(scrollRef, followKey, typedField);
   const spacer =
     insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
@@ -111,9 +113,11 @@ export function ScreenBody({
       {...scrollProps}
       {...typedField}
       {...follow}
-      {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll)}
+      {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll, tellRows)}
     >
-      <TypedFormContext value={typedForm}>{children}</TypedFormContext>
+      <TypedFormContext value={typedForm}>
+        <ScrollMovesProvider value={moves}>{children}</ScrollMovesProvider>
+      </TypedFormContext>
       {spacer}
     </ScrollView>
   ) : (

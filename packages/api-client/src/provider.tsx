@@ -12,6 +12,7 @@ import { isAppError } from "@ampm/core";
 import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
 import type { ConnectPhone } from "./day-phone";
+import { letGoOfFarPages } from "./long-lists";
 import { isUnanswered } from "./unanswered";
 
 const ApiContext = createContext<ApiClient | null>(null);
@@ -81,13 +82,15 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
   // A press sends, and the button must be busy before the next press can land: TanStack tells the screen
   // in a timer, which a fast double press beats, so tell it in the same turn instead (D-268).
   notifyManager.setScheduler(queueMicrotask);
+  const queryCache = new QueryCache({
+    onError: (error, query) => {
+      keepWhatWasRead(error, query);
+      if (options.holdsAnswers) letGoOfRefused(error, query);
+    },
+  });
+  if (!options.holdsAnswers) letGoOfFarPages(queryCache);
   return new QueryClient({
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        keepWhatWasRead(error, query);
-        if (options.holdsAnswers) letGoOfRefused(error, query);
-      },
-    }),
+    queryCache,
     defaultOptions: {
       queries: {
         staleTime: 30_000,

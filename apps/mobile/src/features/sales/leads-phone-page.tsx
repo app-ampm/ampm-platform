@@ -2,7 +2,7 @@ import type { LeadStatus, LeadView } from "@ampm/core";
 import { Button, Card, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
 
 import { ListPart } from "@/components/list-part";
-import { RowList } from "@/components/row-list";
+import { LongRowList } from "@/components/row-list";
 
 import { inOrderOfNeed, leadsToCallFirst } from "./lead-order";
 import { LeadPhoneCard } from "./lead-phone-card";
@@ -80,18 +80,19 @@ function Rest({ leads, now, linkTo, title, isPending, stage, onStage }: RestProp
     >
       {isPending ? <Skeleton className="h-20 w-full rounded-xl" /> : null}
       {!isPending && leads.length === 0 ? <Text tone="muted">Nobody is at this stage.</Text> : null}
-      <RowList>
-        {inOrderOfNeed(leads, now).map((lead, index) => (
+      <LongRowList
+        rows={inOrderOfNeed(leads, now)}
+        keyExtractor={({ id }) => id}
+        renderRow={(lead, index) => (
           <LeadPhoneRow
-            key={lead.id}
             lead={lead}
             now={now}
             link={linkTo(lead.id)}
             ends={stage ? "call" : "stage"}
             isFirst={index === 0}
           />
-        ))}
-      </RowList>
+        )}
+      />
     </ListPart>
   );
 }

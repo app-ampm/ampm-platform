@@ -1,5 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 
+import { isReadAgain } from "../long-lists";
+
 /** One page of a cursor-paginated list: its items and the cursor for the next page (null at the end). */
 export interface CursorPage<T> {
   readonly items: readonly T[];
@@ -59,6 +61,8 @@ export function useCursorPages<T, Page extends CursorPage<T>>(
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: options.enabled ?? true,
     refetchInterval: options.refetchInterval ?? false,
+    refetchOnMount: isReadAgain,
+    refetchOnWindowFocus: isReadAgain,
     ...(options.staleTime === undefined ? {} : { staleTime: options.staleTime }),
     // Hold the last list while a changed key loads (filter/search), like useQuery's keepPreviousData; the
     // first load of a key (no previous pages) still shows the pending state.

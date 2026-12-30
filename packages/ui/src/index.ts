@@ -86,6 +86,7 @@ export * from "./components/card";
 export * from "./components/list-item";
 export * from "./components/data-table";
 export * from "./components/load-more";
+export * from "./components/long-rows";
 export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";
