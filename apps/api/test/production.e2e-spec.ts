@@ -1,8 +1,8 @@
 import type { ProductionItemCreateInput } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { auditsOf, faultsOf, NOBODY } from "./functions-suite.js";
-import { startProduction, type ProductionSuite } from "./production-suite.js";
+import { auditsOf, faultsOf, messageOf, NOBODY } from "./functions-suite.js";
+import { startProduction, type ProductionSuite, type Stage } from "./production-suite.js";
 import type { WeddingDaySuite } from "./wedding-day-suite.js";
 import { YEAR, type Login } from "./weddings-suite.js";
 
@@ -101,6 +101,65 @@ describe("What a stage needs (e2e)", () => {
       const optionId = await day.vendorOn(id, "Not chosen", "option");
       const unchosen = await post({ vendorOptionId: optionId });
       expect([unchosen.status, Object.keys(faultsOf(unchosen))]).toEqual([400, ["vendorOptionId"]]);
+    });
+  });
+
+  describe("somebody who looks after every wedding's stage, and isn't on this one (D-448)", () => {
+    const put = (who: Login, on: Stage, itemId: string, body: object) =>
+      day.on(who.subject, "put", on.projectId, `/production/items/${itemId}/status`, body);
+
+    it("changes what is on the list, and neither reads the checks nor links one", async () => {
+      const outsider = await day.suite.staff("vc-out", "vendor_coordinator");
+      const { subject } = outsider;
+      const on = await day.dayWedding("Outside", hospitality);
+      await day.startChecks(on.projectId);
+      const [check] = await day.checks(on.projectId);
+      const checkId = check?.id ?? NOBODY;
+      expect((await day.on(subject, "get", on.projectId, "/readiness")).status).toBe(404);
+      const seen = (await day.on(subject, "get", on.projectId, "/production")).body.data;
+      expect([seen.people, seen.functions[0].checks]).toEqual([[], []]);
+      const post = (body: Partial<ProductionItemCreateInput>) =>
+        day.on(subject, "post", on.projectId, "/production/items", thingOf(body, on));
+      const words = "Somebody who marks this wedding’s checks says which one it stands behind";
+      for (const asked of [checkId, NOBODY]) {
+        const res = await post({ checkId: asked });
+        expect([res.status, faultsOf(res)], asked).toEqual([400, { checkId: words }]);
+      }
+      const added = await post({});
+      expect(added.status, JSON.stringify(added.body)).toBe(201);
+      const [item] = added.body.data.functions[0].items;
+      const path = `/production/items/${item.id}`;
+      expect((await put(outsider, on, item.id, { status: "tested", version: 1 })).status).toBe(200);
+      const linked = await day.on(subject, "patch", on.projectId, path, { checkId });
+      expect([linked.status, faultsOf(linked)]).toEqual([400, { checkId: words }]);
+      const by = hospitality.subject;
+      expect((await day.on(by, "patch", on.projectId, path, { checkId })).status).toBe(200);
+      expect((await day.checks(on.projectId))[0]).toMatchObject({ status: "done" });
+    });
+
+    it("moves a thing as far as no check of the wedding changes by it", async () => {
+      const outsider = await day.suite.staff("vc-far", "vendor_coordinator");
+      const on = await day.dayWedding("Afar", hospitality);
+      await day.startChecks(on.projectId);
+      const [check] = await day.checks(on.projectId);
+      const { id } = await thing({ checkId: check?.id ?? NOBODY }, on);
+      const standing = async () => (await day.checks(on.projectId))[0]?.status;
+      const refused = [403, expect.stringContaining("one of the wedding’s checks")];
+      const moved = async (status: string) => {
+        const { version } = await day.suite.prisma.productionItem.findUniqueOrThrow({
+          where: { id },
+        });
+        const res = await put(outsider, on, id, { status, version });
+        return [res.status, res.status === 200 ? null : messageOf(res)];
+      };
+      expect(await moved("installed")).toEqual([200, null]);
+      expect(await moved("tested")).toEqual(refused);
+      expect(await standing()).toBe("pending");
+      await move(on, id, "tested");
+      expect(await standing()).toBe("done");
+      expect(await moved("installed")).toEqual(refused);
+      expect(await standing()).toBe("done");
+      expect(await moved("struck")).toEqual([200, null]);
     });
   });
 

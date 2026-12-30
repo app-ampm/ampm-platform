@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
 
-import type { PhoneClash } from "@ampm/core";
+import { PHONE_CLASHES_EACH, type PhoneClash } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { auditsOf } from "./functions-suite.js";
 import { incidentsOf } from "./incidents-suite.js";
-import { PM, startPhoneChanges, type PhoneChangesSuite } from "./phone-changes-suite.js";
+import {
+  ago,
+  MINUTE_MS,
+  PM,
+  startPhoneChanges,
+  type PhoneChangesSuite,
+} from "./phone-changes-suite.js";
 
 const DONE = { status: "done", skipReason: null } as const;
 
@@ -74,6 +80,8 @@ describe("updates from phones that weren't taken (e2e)", () => {
     const { suite } = phone.day;
     const row = await suite.prisma.phoneChange.findUniqueOrThrow({ where: { id: mine.id } });
     expect(row.lookedBy).toBe(await suite.userId(PM));
+    // Nobody reads its words after that, so they are not kept.
+    expect(row.request).toBeNull();
     expect((await look("local:admin", mine.id)).status).toBe(200);
     expect(await phone.written(mine.id)).toEqual(row);
     expect((await auditsOf(suite, mine.id)).map(({ action }) => action)).toEqual(["update"]);
@@ -103,6 +111,54 @@ describe("updates from phones that weren't taken (e2e)", () => {
     expect((await look(PM, id)).status).toBe(404);
     await flags(true);
     expect((await look(PM, id)).status).toBe(200);
+  });
+
+  it("come up by when AMPM heard of them, whatever a phone's clock says, and those of one person end somewhere", async () => {
+    const { day, hospitality, change, send } = phone;
+    const at = await day.dayWedding("Many", hospitality);
+    const listed = async (): Promise<PhoneClash[]> => {
+      const res = await day.on(PM, "get", at.projectId, "/phone-clashes");
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      return res.body.data.clashes;
+    };
+    // Of an incident that isn't there.
+    const gone = (happenedAt: string) =>
+      change(
+        { kind: "incident_note", recordId: randomUUID(), body: { text: "x" }, happenedAt },
+        at.projectId,
+      );
+    const late = gone("9999-01-01T00:00:00.000Z");
+    const madeBy = await day.suite.userId(hospitality.subject);
+    const sent = { sentAt: "2020-01-01T00:00:00.000Z", madeBy, changes: [late] };
+    const res = await day.suite.call(hospitality.subject, "post", "/day-phone/changes", sent);
+    expect(res.body.data.answers).toMatchObject([{ id: late.id, outcome: "refused" }]);
+    const [first] = await listed();
+    expect(first).toMatchObject({ id: late.id, happenedAt: expect.stringMatching(/^20\d\d-/) });
+    const heard = Date.parse(first?.heardAt ?? "") - Date.parse(first?.happenedAt ?? "");
+    expect(Math.abs(heard)).toBeLessThan(MINUTE_MS);
+
+    const real = gone(ago(20));
+    await send(PM, real);
+    for (let list = 0; list < 5; list += 1) {
+      const many = Array.from({ length: 20 }, () => gone("9999-01-01T00:00:00.000Z"));
+      const answers = await send(hospitality.subject, ...many);
+      expect(new Set(answers.map(({ outcome }) => outcome))).toEqual(new Set(["refused"]));
+    }
+    const all = await listed();
+    expect(all.filter((each) => each.madeBy.id === hospitality.userId)).toHaveLength(
+      PHONE_CLASHES_EACH,
+    );
+    expect(all.some(({ id }) => id === real.id)).toBe(true);
+  });
+
+  it("put what somebody else was faster with before what couldn't be done", async () => {
+    const mine = await clash("The band");
+    const { change, send, hospitality } = phone;
+    const note = { kind: "incident_note", recordId: randomUUID(), body: { text: "x" } } as const;
+    await send(hospitality.subject, change(note));
+    const outcomes = (await list()).map(({ outcome }) => outcome);
+    expect(outcomes).toEqual([...outcomes].sort());
+    expect((await list())[0]).toMatchObject({ id: mine.id });
   });
 
   it("are for whoever runs the wedding, and of that wedding alone", async () => {

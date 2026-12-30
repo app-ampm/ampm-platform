@@ -124,7 +124,7 @@ export class PhoneChanges {
     }
     const decision = await this.make(principal, change);
     if (decision.outcome !== "applied") {
-      await this.changes.add({ ...rowOf(principal, change, decision), request: change });
+      await this.changes.addNotTaken({ ...rowOf(principal, change, decision), request: change });
     }
     return decision;
   }

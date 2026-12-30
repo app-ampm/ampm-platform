@@ -52,6 +52,8 @@ describe("the capability catalog", () => {
     expect(isEscalationLocked("admin", "hotel_form_contributors")).toBe(true);
     expect(isEscalationLocked("vendors", "vendor_bank_details")).toBe(true);
     expect(isEscalationLocked("closure", "approve_retention_deletion_proposed")).toBe(true);
+    expect(isEscalationLocked("functions", "readiness_exceptions")).toBe(true);
+    expect(isEscalationLocked("closure", "archive_project_after_window")).toBe(true);
     expect(isEscalationLocked("vendors", "vendor_contacts")).toBe(false);
     expect(isEscalationLocked("tasks", "tasks")).toBe(false);
 
@@ -59,6 +61,44 @@ describe("the capability catalog", () => {
     expect(assignable.every((capability) => !capability.isEscalationLocked)).toBe(true);
     expect(assignable.length).toBeLessThan(GRANTABLE_CAPABILITIES.length);
     expect(GRANTABLE_CAPABILITIES.every((capability) => capability.isStaffOnly)).toBe(true);
+  });
+});
+
+describe("what only a Super Admin holds", () => {
+  /** What a custom role may be given all the same: AMPM's plans and the links to files, which end by themselves. */
+  const MAY_BE_GIVEN = ["crm.plans", "documents.expiring_access_links"];
+
+  it("can't be given to a custom role, but for taking a record away and what is named here", () => {
+    const holders = new Map<string, Set<string>>();
+    for (const { module, resource, action, sourceRoles } of GRANTABLE_CAPABILITIES) {
+      const key = `${module}.${resource}.${action}`;
+      holders.set(key, new Set([...(holders.get(key) ?? []), ...sourceRoles]));
+    }
+    const theirs = GRANTABLE_CAPABILITIES.filter(({ module, resource, action }) => {
+      const roles = holders.get(`${module}.${resource}.${action}`);
+      return roles?.size === 1 && roles.has("SA") && action !== "delete";
+    });
+    const open = theirs.filter((capability) => !capability.isEscalationLocked);
+    const names = new Set(open.map(({ module, resource }) => `${module}.${resource}`));
+    expect([...names].sort()).toEqual(MAY_BE_GIVEN);
+    // What the matrix's notes call the Super Admin's alone, by its own name.
+    const ids = assignableCapabilities().map(({ id }) => id);
+    for (const key of [
+      "closure.approve_retention_deletion_proposed.approve",
+      "closure.archive_project_after_window.approve",
+      "closure.guest_data_requests",
+      "functions.readiness_exceptions.approve",
+      "admin.developer",
+    ]) {
+      expect(
+        GRANTABLE_CAPABILITIES.some(({ id }) => id.startsWith(key)),
+        key,
+      ).toBe(true);
+      expect(
+        ids.filter((id) => id.startsWith(key)),
+        key,
+      ).toEqual([]);
+    }
   });
 });
 

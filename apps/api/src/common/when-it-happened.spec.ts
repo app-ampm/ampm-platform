@@ -36,4 +36,22 @@ describe("byOurClock", () => {
     expect(byOurClock(told, "2027-02-13T16:00:00.000Z", now)).toBe("2027-02-13T13:05:00.000Z");
     expect(byOurClock(told, "2027-02-13T14:30:00.000Z", now)).toBe("2027-02-13T14:35:00.000Z");
   });
+
+  it("puts one right however wrong the phone's clock is", () => {
+    const [then, sent] = ["2001-01-01T00:05:00.000Z", "2001-01-01T01:00:00.000Z"];
+    expect(byOurClock(then, sent, now)).toBe(told);
+  });
+
+  it("is now for a time that can't be", () => {
+    const right = now.toISOString();
+    for (const [then, sent] of [
+      ["9999-01-01T00:00:00.000Z", right],
+      ["9999-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z"],
+      ["2027-02-13T15:00:30.000Z", right],
+      ["0001-01-01T00:00:00.000Z", right],
+      ["0001-01-01T00:00:00.000Z", "9999-01-01T00:00:00.000Z"],
+    ] as const) {
+      expect(byOurClock(then, sent, now), `${then} sent ${sent}`).toBe(right);
+    }
+  });
 });

@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { errors } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
 import { CheckRecord, type CheckAt } from "./check-record.service.js";
@@ -13,8 +14,13 @@ export interface EvidenceStanding {
   readonly itemId: string;
   readonly name: string;
   readonly actorId: string;
+  /** Whether whoever moved it marks this wedding's checks (`mayMarkChecks`). */
+  readonly mayMark: boolean;
   readonly when: Date;
 }
+
+const NOT_THEIRS =
+  "This would change one of the wedding’s checks. Somebody who marks its checks has to do it.";
 
 const OPEN_AGAIN: CheckPatch = {
   status: "pending",
@@ -25,7 +31,9 @@ const OPEN_AGAIN: CheckPatch = {
 
 /**
  * A check that a thing of the function answers (AC-13.4, D-405): done once everything behind it is tested, and open again
- * once some of it no longer is. One that somebody marked by hand is theirs, and is never opened from here.
+ * once some of it no longer is. One that somebody marked by hand is theirs, and is never opened from here. It follows
+ * only the hand of somebody who could have marked it (D-448): anybody else's move is refused, so that what stands behind
+ * a check and the check itself never say two things.
  */
 @Injectable()
 export class CheckEvidence {
@@ -38,11 +46,16 @@ export class CheckEvidence {
   async follow(at: CheckAt, by: EvidenceStanding, tx: Prisma.TransactionClient): Promise<void> {
     // Taken away since it was linked: nothing waits for the thing any more.
     if (!(await this.checks.find(at.projectId, at.checkId, tx))) return;
-    const { standing, itemId, name, actorId, when } = by;
+    const { standing, itemId, name, actorId, mayMark, when } = by;
     await this.record.writeIn(
       at,
       async (row) => {
         const isWaiting = row.status === "pending" || row.status === "blocked";
+        const isLost =
+          standing === "missing" && row.status === "done" && row.doneWithItemId !== null;
+        if (!mayMark && (isLost || (standing === "whole" && isWaiting))) {
+          throw errors.forbidden(NOT_THEIRS);
+        }
         if (standing === "whole" && isWaiting) {
           const done = { status: "done", completedAt: when, completedBy: actorId } as const;
           const mark = { ...done, blockedReason: null, doneWithItemId: itemId, ...NO_EXCEPTION };
@@ -50,7 +63,7 @@ export class CheckEvidence {
           const after = { status: "done", tested: name, happenedAt: when.toISOString() };
           return { action: "update", before: { status: row.status }, after };
         }
-        if (standing === "missing" && row.status === "done" && row.doneWithItemId !== null) {
+        if (isLost) {
           await this.checks.update(at.checkId, OPEN_AGAIN, actorId, tx);
           const after = { status: "pending", notTested: name };
           return { action: "update", before: { status: row.status }, after };
