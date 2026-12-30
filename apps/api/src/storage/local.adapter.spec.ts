@@ -2,7 +2,7 @@ import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LocalStorageAdapter } from "./local.adapter.js";
 
@@ -81,6 +81,20 @@ describe("LocalStorageAdapter", () => {
     const tamperedSig = sig.slice(0, -1) + (sig.slice(-1) === "0" ? "1" : "0");
     expect(store.verifyDownload(key, exp, tamperedSig)).toBe(false); // tampered signature
     expect(store.verifyDownload("hotels/abc/other.jpg", exp, sig)).toBe(false); // signature is key-bound
+  });
+
+  it("gives a file one address for five minutes, which never lasts longer than asked for (D-467)", () => {
+    vi.useFakeTimers({ now: new Date("2027-01-01T10:00:20Z"), toFake: ["Date"] });
+    try {
+      const first = store.signDownloadUrl("hotels/abc/photo.jpg", 900);
+      expect(first.expiresAt.toISOString()).toBe("2027-01-01T10:15:00.000Z");
+      vi.setSystemTime(new Date("2027-01-01T10:04:59Z"));
+      expect(store.signDownloadUrl("hotels/abc/photo.jpg", 900).url).toBe(first.url);
+      vi.setSystemTime(new Date("2027-01-01T10:05:00Z"));
+      expect(store.signDownloadUrl("hotels/abc/photo.jpg", 900).url).not.toBe(first.url);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("rejects an expired signed URL", () => {

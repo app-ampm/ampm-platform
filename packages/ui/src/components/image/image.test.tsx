@@ -36,6 +36,23 @@ describe("Image", () => {
     expect(policy("Anybody's")).not.toBe("memory");
   });
 
+  it("knows a picture again behind the next link to it (D-467)", async () => {
+    const link = (until: number) => ({
+      uri: `https://example.com/storage?key=hotel%2Fa.web&exp=${until}&sig=s${until}`,
+    });
+    await renderWithProviders(
+      <>
+        <Image source={link(1)} alt="Before" />
+        <Image source={link(2)} alt="After" />
+        <Image source={source} alt="Anybody's" />
+      </>,
+    );
+    const keyOf = (alt: string) => screen.getByLabelText(alt).props.source[0].cacheKey;
+    expect(keyOf("Before")).toBe("https://example.com/storage?key=hotel%2Fa.web");
+    expect(keyOf("After")).toBe(keyOf("Before"));
+    expect(keyOf("Anybody's")).toBeUndefined();
+  });
+
   it("loads on a skeleton and drops it once the picture is in", async () => {
     const onLoad = jest.fn();
     await renderWithProviders(

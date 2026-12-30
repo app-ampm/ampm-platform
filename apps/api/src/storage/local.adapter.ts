@@ -26,6 +26,9 @@ const DOWNLOAD_PATH = "/media/blob";
 export const OPEN_FILES_MAX = 256;
 const RETRY_AFTER_SECONDS = 5;
 
+/** A file keeps one address for this long, so a browser that has it doesn't fetch it again with every answer. */
+const ADDRESS_WINDOW_SECONDS = 300;
+
 /**
  * The development and staging object store (feature 9.3): bytes on the local filesystem under a base
  * directory, downloads behind an HMAC-signed, expiring URL served by the API itself (no CDN in dev).
@@ -121,8 +124,14 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
+  /**
+   * The expiry is brought forward to a full five minutes, so links to one file made in the same five minutes are the
+   * same link (D-467). None is valid for longer than asked for.
+   */
   signDownloadUrl(key: string, ttlSeconds: number): SignedUrl {
-    const expiresAtEpoch = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const latest = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const expiresAtEpoch =
+      ttlSeconds > 2 * ADDRESS_WINDOW_SECONDS ? latest - (latest % ADDRESS_WINDOW_SECONDS) : latest;
     const signature = this.sign(key, expiresAtEpoch);
     const query = `key=${encodeURIComponent(key)}&exp=${expiresAtEpoch}&sig=${signature}`;
     return { url: `${DOWNLOAD_PATH}?${query}`, expiresAt: new Date(expiresAtEpoch * 1000) };
