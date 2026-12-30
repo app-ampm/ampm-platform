@@ -20,6 +20,10 @@ describe("a limit of the database that ran out", () => {
     });
   });
 
+  it("asks to try again when two changes waited for each other", () => {
+    expect(databaseRefusal(refused("40P01"))?.limit).toBe("lock");
+  });
+
   it.each([
     ["a statement that took too long", refused("57014"), "statement"],
     ["a full pool", new Error("timeout exceeded when trying to connect"), "connection"],

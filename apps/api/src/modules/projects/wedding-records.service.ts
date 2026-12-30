@@ -130,6 +130,23 @@ export class WeddingRecords {
     return this.hotels.lock(projectId, tx);
   }
 
+  /**
+   * Holds it still against `hold` and `lock` alone, beside everybody else who shares it (D-458): for what touches nothing
+   * that another sharer writes, as the answer of one household, or an import, which only adds. What two sharers could
+   * both write they lock for themselves, afterwards. Whoever shares it never goes on to `hold` or `lock` it in the same
+   * transaction: two who did would wait for each other.
+   */
+  share(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
+    return this.hotels.share(projectId, tx);
+  }
+
+  /** The same for a wedding that has to be open, as `hold` is to `lock`. */
+  async shareOpen(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
+    const wedding = await this.share(projectId, tx);
+    if (wedding.status === "closed") throw errors.conflict(CLOSED);
+    return wedding;
+  }
+
   /** Those of the family on this wedding who sign in, by name. */
   familyOf(projectId: string): Promise<{ readonly id: string; readonly name: string }[]> {
     return this.team.family(projectId);

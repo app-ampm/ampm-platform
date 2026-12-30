@@ -48,6 +48,16 @@ export class WeddingHotelsRepository {
    */
   async lock(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
     await tx.$queryRaw`SELECT id FROM wedding_projects WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
+    return this.locked(projectId, tx);
+  }
+
+  /** The same against whoever locks it, and beside everybody else who shares it (`WeddingRecords.share`). */
+  async share(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
+    await tx.$queryRaw`SELECT id FROM wedding_projects WHERE id = ${projectId}::uuid FOR SHARE`;
+    return this.locked(projectId, tx);
+  }
+
+  private locked(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
     return tx.weddingProject.findUniqueOrThrow({
       where: { id: projectId },
       select: LOCKED_SELECT,

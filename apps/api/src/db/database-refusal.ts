@@ -11,6 +11,8 @@ export interface DatabaseRefusal {
 /** What PostgreSQL says, by its code, when it gives up on a statement. */
 const BY_POSTGRES: Readonly<Record<string, DatabaseLimit>> = {
   "55P03": "lock",
+  // Two changes that waited for each other: PostgreSQL ends one of them, which finds the way free a moment later.
+  "40P01": "lock",
   "57014": "statement",
 };
 /** Prisma's own: the transaction ran out of time, or never got to begin. */

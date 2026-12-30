@@ -62,6 +62,8 @@ export class IdentityFiles {
     const of = { owner: ownerOf(documentId), accountId: null, projectId, previousVersionId: null };
     const input = { ...of, documentType: "identity", title: TITLE, bytes } as const;
     await this.documents.store(input, actorId, async ({ id: fileDocumentId }, tx) => {
+      // Held before the guest's page shares it: two pictures that both shared it first would wait for each other.
+      if (stands) await this.records.lock(projectId, tx);
       await stands?.(tx);
       const { dateTo } = await this.records.hold(projectId, tx);
       const retentionUntil = keptUntil(nights, isoDay(dateTo), identityDays);
