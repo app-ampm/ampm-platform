@@ -24,7 +24,7 @@ import {
   type TaskUpdateRequest,
 } from "@ampm/core";
 
-import { atOnce } from "../at-once";
+import { atOnce, readAgain } from "../at-once";
 import type { ThroughPhone } from "../client";
 import { showTaskMoved } from "../day-places";
 import { useApiClient } from "../provider";
@@ -120,9 +120,9 @@ export function useTaskOptions(projectId: string | null, options: ReadOptions = 
   });
 }
 
-/** Has every list, count and page of the tasks read again. */
+/** Has every list, count and page of the tasks read again, once no move of one is on its way. */
 export const readTasksAgain = (queryClient: QueryClient): void =>
-  void queryClient.invalidateQueries({ queryKey: TASKS_QUERY_KEY });
+  void readAgain(queryClient, TASKS_QUERY_KEY);
 
 interface TaskWrite {
   readonly method: "POST" | "PATCH" | "DELETE";

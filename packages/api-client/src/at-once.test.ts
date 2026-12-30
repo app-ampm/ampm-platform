@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { atOnce, readAgain, withLines } from "./at-once";
 import { showRead } from "./hooks/use-own-notifications";
 import { showSaved } from "./hooks/use-saved-hotel-ids";
+import { readTasksAgain, TASKS_QUERY_KEY } from "./hooks/use-tasks";
 
 /* A press shows before AMPM has answered, and is taken off again when it wasn't taken (D-464). */
 
@@ -104,6 +105,28 @@ describe("atOnce", () => {
     c.resolve("taken");
     await c.sent;
     void readAgain(queries, ["marks"]);
+    expect(isOld()).toBe(true);
+  });
+});
+
+describe("readTasksAgain", () => {
+  it("leaves the tasks as they are shown while a move is on its way", async () => {
+    const queries = new QueryClient();
+    queries.setQueryData([...TASKS_QUERY_KEY, "list"], ["open"]);
+    const isOld = () => queries.getQueryState([...TASKS_QUERY_KEY, "list"])?.isInvalidated;
+    let end = (_answer: string): void => undefined;
+    const sent = atOnce(
+      queries,
+      TASKS_QUERY_KEY,
+      () => undefined,
+      () => new Promise<string>((resolve) => (end = resolve)),
+    );
+    await new Promise((resolve) => setTimeout(resolve));
+    readTasksAgain(queries);
+    expect(isOld()).toBe(false);
+    end("moved");
+    await sent;
+    readTasksAgain(queries);
     expect(isOld()).toBe(true);
   });
 });
