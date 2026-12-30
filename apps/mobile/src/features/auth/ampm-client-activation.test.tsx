@@ -6,6 +6,7 @@ import { authFetch, GRANT, ok, refused, renderWithApi } from "./auth.test-utils"
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }),
 }));
 const mockSetAccessToken = jest.fn();

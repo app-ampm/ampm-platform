@@ -5,7 +5,9 @@ import { STAFF_INPUT_ERRORS } from "./staff-input-errors";
 import { useAmpmSignIn } from "./use-ampm-sign-in";
 
 const mockReplace = jest.fn();
+let mockParams: { to?: string } = {};
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }),
 }));
 
@@ -31,6 +33,7 @@ const GRANT = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
 });
 
 async function signedInWithPassword() {
@@ -56,6 +59,18 @@ describe("useAmpmSignIn", () => {
     expect(mockCode).toHaveBeenCalledWith({ challenge: "challenge-1", code: "123456" });
     expect(mockSetAccessToken).toHaveBeenCalledWith("token-1");
     expect(mockClear).toHaveBeenCalled();
+  });
+
+  it("goes on to the page that asked them to sign in, and to none outside AMPM (D-466)", async () => {
+    mockCode.mockResolvedValue(GRANT);
+    mockParams = { to: "/leads/018f" };
+    const back = await signedInWithPassword();
+    await act(() => back.result.current.submitChallenge("123456"));
+    await waitFor(() => expect(mockReplace).toHaveBeenLastCalledWith("/leads/018f"));
+    mockParams = { to: "//elsewhere.example/portal" };
+    const { result } = await signedInWithPassword();
+    await act(() => result.current.submitChallenge("123456"));
+    await waitFor(() => expect(mockReplace).toHaveBeenLastCalledWith("/"));
   });
 
   it("takes a recovery code instead of the authenticator code", async () => {

@@ -37,6 +37,7 @@ const mockCreate: Mutation = {
 };
 
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }),
   Link: ({ children }: { readonly children: ReactNode }) => children,
 }));

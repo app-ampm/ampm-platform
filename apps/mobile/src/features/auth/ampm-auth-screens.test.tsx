@@ -13,6 +13,7 @@ import type { AmpmClientSignIn } from "./use-ampm-client-sign-in";
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: mockReplace, push: mockPush, back: jest.fn() }),
 }));
 jest.mock("react-native-qrcode-svg", () => () => null);

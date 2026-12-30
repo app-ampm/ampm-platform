@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 
 import { useApiClient, useSignOut as useServerSignOut } from "@ampm/api-client";
 
@@ -10,18 +10,23 @@ import { dropSession, getAccessToken, setAccessToken } from "@/lib/session";
 
 import { askHeldPage, isPageHeld } from "./held-pages";
 import { leaveForSignIn } from "./leave-for-sign-in";
+import { signInAndReturn } from "./return-address";
 import { askAboutUpdates } from "./updates-question";
 
-/** Leaves for sign-in, asking nobody, once `end` has let go of the session, with nothing of it left on the pages. */
-function useLeaving(end: () => void): () => void {
+/**
+ * Leaves for sign-in, asking nobody, once `end` has let go of the session, with nothing of it left on the pages.
+ * `signIn` says where that is.
+ */
+function useLeaving(end: () => void, signIn: () => Href = () => "/sign-in"): () => void {
   const router = useRouter();
   const queryClient = useQueryClient();
   return () => {
+    const next = signIn();
     void PUSH_PHONE.forget();
     end();
     queryClient.clear();
     void forgetPictures();
-    leaveForSignIn(router);
+    leaveForSignIn(router, next);
   };
 }
 
@@ -67,11 +72,12 @@ export function useSignOut(): () => void {
 
 /**
  * The way back to sign-in from a session AMPM has ended: there is nothing to sign out of, and what its owner did without a
- * signal waits for them (D-413).
+ * signal waits for them (D-413). Signing in again opens the page they were on (D-466); signing out leaves no such trace
+ * for whoever is next.
  *
  *   const leave = useLeaveEndedSession();
  */
 export function useLeaveEndedSession(): () => void {
-  const leave = useLeaving(dropSession);
+  const leave = useLeaving(dropSession, signInAndReturn);
   return () => unlessHeld(leave);
 }
