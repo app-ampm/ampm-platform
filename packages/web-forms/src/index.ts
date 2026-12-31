@@ -44,6 +44,8 @@ export { FieldMessage, fieldAria } from "./field-message";
 export type { FieldMessageOptions } from "./field-message";
 export { FieldShell } from "./field-shell";
 export type { FieldShellProps } from "./field-shell";
+export { LineFields, useFieldFrame } from "./line-fields";
+export type { FieldFrame } from "./line-fields";
 export { MOBILE_PREFIX, MobileField } from "./mobile-field";
 export type { MobileFieldProps } from "./mobile-field";
 export { NumberUnitField, unitSelectId } from "./number-unit-field";

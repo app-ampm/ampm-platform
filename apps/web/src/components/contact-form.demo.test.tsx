@@ -68,6 +68,7 @@ beforeEach(async () => {
   page = await mount(
     <ContactForm
       intro={null}
+      aside={null}
       receivedArt={null}
       destinations={[]}
       initialRequestedDemo
@@ -226,5 +227,5 @@ it("still sends an enquiry without the demo, and asks for no code", async () => 
   await press(byId("requestedDemo"));
   const calls = await asked({ "/crm/enquiries": { firstName: "Ananya" } });
   expect(calls.map((call) => call.path)).toEqual(["/crm/enquiries"]);
-  expect(heading()).toBe("We’ve got it, Ananya. Thank you.");
+  expect(heading()).toBe("Thank you, Ananya.");
 });

@@ -40,7 +40,7 @@ describe("legal pages", () => {
     fetchLegalDocument.mockResolvedValue(null);
     const privacy = renderToStaticMarkup(await PrivacyPage());
     expect(fetchLegalDocument).toHaveBeenCalledWith("privacy");
-    expect(privacy).toMatch(/<h1 [^>]*>Privacy notice<\/h1>/);
+    expect(privacy).toMatch(/<h1 [^>]*>Privacy<\/h1>/);
     expect(privacy).toMatch(/<p role="note"[^>]*>This is sample wording\./);
     expect(privacy).toMatch(/<h2 [^>]*>What we collect<\/h2>/);
     expect(privacy).not.toContain("Version ");
@@ -60,13 +60,14 @@ describe("legal pages", () => {
     expect(terms).not.toContain("sample wording");
   });
 
-  it("offer a way to ask, and the text that goes with each", async () => {
+  it("offer a way to ask, and the other two, the one on screen marked", async () => {
     fetchLegalDocument.mockResolvedValue(PUBLISHED);
     const privacy = renderToStaticMarkup(await PrivacyPage());
-    expect(privacy).toMatch(/<aside aria-labelledby="legal-questions"/);
-    expect(privacy).toMatch(/href="\/contact"[^>]*><span[^>]*>Write to us<\/span>/);
-    expect(privacy).toMatch(/href="\/terms"[^>]*><span/);
-    expect(renderToStaticMarkup(await TermsPage())).toMatch(/href="\/privacy"[^>]*><span/);
+    expect(privacy).toMatch(/href="\/contact"[^>]*>Write to us<\/a>/);
+    expect(privacy).toContain('<nav aria-label="Legal pages"');
+    for (const href of ["/privacy", "/terms", "/refunds"])
+      expect(privacy).toMatch(new RegExp(`href="${href}"[^>]*><span`));
+    expect(privacy.match(/aria-current="page"/g)).toHaveLength(1);
   });
 
   it("state the no-refund rule until a refund page is published, then show that page", async () => {

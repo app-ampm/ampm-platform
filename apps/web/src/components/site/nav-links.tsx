@@ -3,20 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { cn } from "@ampm/ui/styles";
-
-import { SITE_NAV_LINKS, isCurrentPath } from "./site-links";
+import { isCurrentPath, type SiteNavLink } from "./site-links";
 import { navLinkStyles } from "./site.styles";
 
+export interface NavLinksProps {
+  readonly links: readonly SiteNavLink[];
+}
+
 /**
- * The five pages in the bar: Manrope 16, gold under the pointer; the page on screen is heavier over a
- * gold underline, with `aria-current="page"`. A client component only to read the current path.
+ * The pages in the bar: the one on screen stands over a gold line, with `aria-current="page"`. A client component only to
+ * read the current path.
+ *
+ *   <NavLinks links={BAR_LINKS} />
  */
-export function NavLinks({ className }: { readonly className?: string | undefined }) {
+export function NavLinks({ links }: NavLinksProps) {
   const pathname = usePathname();
   return (
-    <ul className={cn("flex items-center gap-4 xl:gap-6.5", className)}>
-      {SITE_NAV_LINKS.map(({ href, label }) => {
+    <ul className="flex items-center gap-5">
+      {links.map(({ href, label }) => {
         const isCurrent = isCurrentPath(pathname, href);
         return (
           <li key={href}>

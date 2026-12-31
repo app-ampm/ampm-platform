@@ -3,13 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { Band } from "./band";
 import { ButtonLink } from "./button-link";
-import { Chip } from "./chip";
 import { ClosingBand } from "./closing-band";
+import { GroundPlan } from "./ground-plan";
 import { Photo } from "./photo";
 import { PhotoOpening } from "./photo-opening";
 import { ProgressSteps } from "./progress-steps";
 import { SectionHeading } from "./section-heading";
-import { SectionIntro } from "./section-intro";
 
 /** The DOM building blocks every page reuses, rendered as the server sends them. */
 describe("site building blocks", () => {
@@ -60,35 +59,21 @@ describe("site building blocks", () => {
     expect(focusable).toContain('tabindex="-1"');
   });
 
-  it("Band carries its colour's scope with its fill, and none on the page's own midnight", () => {
-    const haldi = renderToStaticMarkup(
-      <Band ground="haldi" labelledBy="heading">
+  it("Band carries its colour's scope with its fill, and none on the page's own dark", () => {
+    const gold = renderToStaticMarkup(
+      <Band ground="gold" labelledBy="heading">
         <h2 id="heading">Tell us</h2>
       </Band>,
     );
-    expect(haldi).toMatch(/^<section aria-labelledby="heading" class="[^"]*on-haldi bg-surface/);
+    expect(gold).toMatch(/^<section aria-labelledby="heading" class="[^"]*on-gold bg-surface/);
     expect(renderToStaticMarkup(<Band>Night</Band>)).not.toContain("bg-surface");
   });
 
-  it("SectionIntro puts the link to the rest after what the heading opens", () => {
-    const html = renderToStaticMarkup(
-      <SectionIntro
-        title="Where we plan"
-        headingId="places"
-        action={{ href: "/destinations", label: "All destinations" }}
-      >
-        <p>Udaipur</p>
-      </SectionIntro>,
-    );
-    expect(html).toMatch(/<h2 id="places"[^>]*>Where we plan<\/h2>/);
-    expect(html.indexOf("Udaipur")).toBeLessThan(html.indexOf(">All destinations</a>"));
-  });
-
-  it("ClosingBand asks for the demo or an enquiry, and promises no WhatsApp without a number", () => {
+  it("ClosingBand asks for a consultation or the demo, and promises no WhatsApp without a number", () => {
     const html = renderToStaticMarkup(<ClosingBand headingId="closing" photo="mandap" />);
-    expect(html).toMatch(/<h2 id="closing"[^>]*>Tell us about your wedding<\/h2>/);
-    expect(html).toMatch(/href="\/contact\?type=demo"[^>]*><span[^>]*>Request a demo<\/span>/);
-    expect(html).toMatch(/href="\/contact"[^>]*><span[^>]*>Send an enquiry<\/span>/);
+    expect(html).toMatch(/<h2 id="closing"[^>]*>Start a conversation.<\/h2>/);
+    expect(html).toMatch(/href="\/contact\?type=demo"[^>]*><span[^>]*>Open the free demo<\/span>/);
+    expect(html).toMatch(/href="\/contact"[^>]*><span[^>]*>Request a consultation<\/span>/);
     expect(html).not.toContain("WhatsApp");
     expect(html).toContain("mandap.jpg");
   });
@@ -121,24 +106,24 @@ describe("site building blocks", () => {
     expect(html.indexOf("Udaipur</h1>")).toBeLessThan(html.indexOf("Lakes and palaces"));
   });
 
+  it("GroundPlan is one picture to a screen reader, its rooms' words with it only in an example", () => {
+    const empty = renderToStaticMarkup(<GroundPlan label="Ground plan of a lakeside venue" />);
+    expect(empty).toMatch(/^<svg role="img" aria-label="Ground plan of a lakeside venue"/);
+    expect(empty).not.toContain("<text");
+    const room = { name: "Sangeet", line: "236 of 350" };
+    const example = renderToStaticMarkup(
+      <GroundPlan
+        label="An example"
+        rooms={{ court: room, terrace: room, hall: room, lawn: room }}
+      />,
+    );
+    expect(example.match(/>236 of 350<\/text>/g)).toHaveLength(4);
+  });
+
   it("ProgressSteps counts the steps, the done ones in gold", () => {
     const html = renderToStaticMarkup(<ProgressSteps steps={6} done={2} label="Step 2 of 6" />);
     expect(html).toContain('role="img" aria-label="Step 2 of 6"');
     expect(html.match(/bg-brand/g)).toHaveLength(2);
     expect(html.match(/bg-track/g)).toHaveLength(4);
-  });
-
-  it("Chip always carries its word, with an optional icon", () => {
-    const html = renderToStaticMarkup(<Chip tone="success">Verified 2 Nov</Chip>);
-    expect(html).toContain("Verified 2 Nov");
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("border-strong");
-    const large = renderToStaticMarkup(
-      <Chip tone="neutral" size="lg" icon={null}>
-        Not started
-      </Chip>,
-    );
-    expect(large).toContain("Not started");
-    expect(large).not.toContain("<svg");
   });
 });

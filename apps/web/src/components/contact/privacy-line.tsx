@@ -16,7 +16,7 @@ export interface PrivacyLineProps {
  */
 export function PrivacyLine({ text, linkLabel, newTab }: PrivacyLineProps) {
   return (
-    <p className={cn(textStyles({ tone: "muted" }), "text-md")}>
+    <p className={cn(textStyles({ tone: "muted" }), "text-sm lg:text-sm")}>
       {`${text} `}
       <a
         href={PRIVACY_HREF}

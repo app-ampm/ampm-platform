@@ -226,6 +226,8 @@ jobs:
           if [ "${{ needs.changes.outputs.shared }}" = "true" ]; then scope=(); fi
           pnpm exec turbo run lint typecheck "${scope[@]}" --filter='!api'
           pnpm exec turbo run test "${scope[@]}" --filter='!api' --filter='!mobile'
+      - name: No sample picture can go live by accident
+        run: node --test packages/ui/scripts/check-pictures.test.mjs
 
   # The phone app's and the portal's tests, in three parts side by side: inside `quality` they had grown to the
   # 20 minutes that job is given. Each part takes a third of the files. A suite that outgrows this gets a fourth

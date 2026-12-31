@@ -201,12 +201,30 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `BackLink` ● | The way back over a page's title, naming where it goes |
 | `WaitingWords` ● | "By 20 January" in gold behind the waiting mark (a circled exclamation mark, on the boards 181 times; never a clock), at the end of a row that waits for the reader |
 
+### The website's own (`apps/web/src/components/site`)
+
+Plain HTML with the kit's own classes (`@ampm/ui/styles`), since the site carries no React Native.
+
+| Part | What it is |
+|---|---|
+| `PhotoOpening` ● | The top of a page: its picture, its one `h1` and what it is about. 820 tall for the homepage, less for the rest |
+| `Band` ● | A part of a page on `night`, `paper` or `gold`, 104 above and below at a desk and 56 on a phone |
+| `SplitBand` ● | Words beside a picture, half the page each; `height` is `tall` (640) or `low` (520) |
+| `PhotoBand` ● | Words on a full-width picture, on the dark end of its fade |
+| `ClosingBand` ● | The end of a page: one question, the gold button and the free demo |
+| `RuledRows`, `RuledColumns` ● | Facts between hairlines, one under another or side by side |
+| `GroundPlan` ● | A venue drawn as an architect would. It is never a real hotel's: with `rooms` it says that it is an example |
+| `TopicPills` ● | The choices over a list; the chosen one is pressed |
+| `VerseMark` ● | AMPMverse's name, read as one word |
+
+Forms on ivory use the underlined fields (`look="line"`, and `LineFields` of `@ampm/web-forms` for the shared ones).
+
 ## 5. Pictures
 
 - Photographs only. Dusk and lantern light, real venues, real people with their permission.
 - A heading on a photograph always stands on the dark end of the fade, never on leaves or faces.
 - Radius 3, no frame, no arch. A caption says what it is; empty `alt` only when the caption already says it.
-- **The photographs are the design's samples, used as they are until AMPM has its own (D-478).** They are in `packages/ui/assets/photos/`; its README says where each one shows. To replace one, save the better photograph under the same name and build again. The files stay out of this public repository, and a checkout without them shows a plain dark ground. See [OPEN-QUESTIONS.md](../../reference_docs/design/dusk/OPEN-QUESTIONS.md).
+- **The photographs are the design's samples, used as they are until AMPM has its own (D-478).** They are in `packages/ui/assets/photos/`; its README says where each one shows. To replace one, save the better photograph under the same name and build again. The files stay out of this public repository, and a checkout without them shows a plain dark ground. **They can't go live by accident:** the live website's and the live portal's builds run `packages/ui/scripts/check-pictures.mjs` first, which knows the samples by their bytes and stops while one is there, unless the build says that AMPM has cleared them (`AMPM_SAMPLE_PICTURES=cleared`). See [OPEN-QUESTIONS.md](../../reference_docs/design/dusk/OPEN-QUESTIONS.md).
 - **A hotel, a vendor or a design never shows a sample:** it would show somebody else's building or work.
 
 | Where | Smallest size | Framing |

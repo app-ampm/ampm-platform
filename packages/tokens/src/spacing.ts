@@ -44,6 +44,7 @@ export const spacing = {
   "20": "5rem",
   "21": "5.25rem", // 84 · the width of the picture in a row, at a desk
   "24": "6rem",
+  "26": "6.5rem", // 104 · above and below a part of a website page
   "28": "7rem",
   "30": "7.5rem", // 120 · a hotel's picture, three across a phone
   "32": "8rem",
@@ -57,6 +58,9 @@ export const spacing = {
   "80": "20rem",
   "96": "24rem",
   "112": "28rem",
+  "120": "30rem", // 480 · a place's picture on the website
+  "130": "32.5rem", // 520 · a photograph across the website with words at its foot
+  "150": "37.5rem", // 600 · a place on the destinations page
   "160": "40rem", // 640 · a design at its largest, at a desk
 } as const;
 
@@ -64,7 +68,7 @@ export const spacing = {
  * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the team's
  * navigation rail (268px: `w-rail`), the list of a place's pages beside the folded rail (236px: `w-pages`),
  * the list column beside a detail (432px: `w-list`), a form beside a picture (480px: `max-w-form`), the panel over the
- * sign-in's picture (540px: `w-panel`) and the desktop
+ * sign-in's picture (540px: `w-panel`), the website's opening photograph (820px: `min-h-hero`) and the desktop
  * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
  * portal's top navigation on wider windows.
  */
@@ -75,6 +79,7 @@ export const sizes = {
   list: "27rem",
   form: "30rem",
   panel: "33.75rem",
+  hero: "51.25rem",
   frame: "90rem",
 } as const;
 

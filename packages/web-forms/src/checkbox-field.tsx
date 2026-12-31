@@ -14,6 +14,8 @@ import { SiteIcon } from "./site-icon";
 export interface CheckboxFieldProps {
   readonly id: string;
   readonly label: string;
+  /** A quieter line under the label: what ticking it leads to. */
+  readonly detail?: string | undefined;
   readonly checked: boolean;
   readonly onChange: (event: { target: { checked: boolean } }) => void;
   /** Shown under the row, with the box's line in the alert colour; marks the checkbox invalid. */
@@ -56,6 +58,7 @@ function CheckboxBox({
 export function CheckboxField({
   id,
   label,
+  detail,
   checked,
   onChange,
   error,
@@ -81,6 +84,9 @@ export function CheckboxField({
           >
             {label}
           </span>
+          {detail ? (
+            <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>{detail}</span>
+          ) : null}
         </span>
       </label>
       <FieldMessage id={id} error={error} />

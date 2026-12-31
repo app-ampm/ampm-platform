@@ -2,13 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { DestinationPage } from "./destination-page";
-import { PUBLIC_DESTINATIONS, UDAIPUR_PAGE } from "./destinations.fixtures";
+import { UDAIPUR_PAGE } from "./destinations.fixtures";
 
 /** One destination's page (PUB-04, D-241) as the server sends it. */
 describe("destination page", () => {
-  const html = renderToStaticMarkup(
-    <DestinationPage destination={UDAIPUR_PAGE} all={PUBLIC_DESTINATIONS} />,
-  );
+  const html = renderToStaticMarkup(<DestinationPage destination={UDAIPUR_PAGE} />);
 
   it("names the place as the page's one heading, over what it is like", () => {
     expect(html.match(/<h1 /g)).toHaveLength(1);
@@ -18,23 +16,22 @@ describe("destination page", () => {
 
   it("says when to go and how to get there", () => {
     expect(html).toContain("<dt");
-    expect(html).toContain("When to go");
+    expect(html).toContain("Best months");
     expect(html).toContain("October to March, warm days and cool evenings.");
     expect(html).toContain("Getting there");
   });
 
-  it("names the hotels AMPM works with, then shows them once one has a public cover", () => {
+  it("shows the hotels AMPM works with once one has a public cover, and names them either way", () => {
     expect(html).toContain("We work here with Aravalli Lake Resort and Raj Niwas Palace.");
-    expect(html).toContain('<ul aria-labelledby="destination-hotels"');
+    expect(html).toMatch(/<h2 [^>]*id="destination-hotels"[^>]*>Hotels we work with here<\/h2>/);
     expect(html).toMatch(
       /<img src="http:\/\/localhost:3900\/media\/blob\?key=a&amp;sig=1" alt="Hotel photo of Aravalli Lake Resort"/,
     );
-    expect(html).toContain(">Raj Niwas Palace</p>");
+    expect(html).toContain(">Raj Niwas Palace</h3>");
     expect(html).not.toContain('alt="Hotel photo of Raj Niwas Palace"');
     const uncovered = renderToStaticMarkup(
       <DestinationPage
         destination={{ ...UDAIPUR_PAGE, hotels: [{ name: "Raj Niwas Palace", coverUrl: null }] }}
-        all={null}
       />,
     );
     expect(uncovered).toContain("We work here with Raj Niwas Palace.");
@@ -57,20 +54,17 @@ describe("destination page", () => {
           gettingThere: null,
           hotels: [],
         }}
-        all={null}
       />,
     );
     expect(bare).not.toContain("<dl");
     expect(bare).not.toContain("destination-hotels");
     expect(bare).not.toContain("We work here with");
-    expect(bare).not.toContain("places we know well");
+    expect(bare).toContain("Rooms, venues and rates are in AMPMverse.");
   });
 
-  it("goes on to every destination, this one marked as the page on screen, and quotes no price", () => {
-    expect(html).toContain(">Seven places we know well</h2>");
-    const current = [...html.matchAll(/<a [^>]*>/g)].filter((m) => m[0].includes("aria-current"));
-    expect(current).toHaveLength(1);
-    expect(current[0]?.[0]).toContain('href="/destinations/udaipur"');
+  it("leads to the hotels and back to every destination, and quotes no price", () => {
+    expect(html).toMatch(/href="\/access"[^>]*><span[^>]*>See the hotels<\/span>/);
+    expect(html).toMatch(/href="\/destinations"[^>]*><span[^>]*>All destinations<\/span>/);
     expect(html).not.toMatch(/₹|INR|lakh/);
   });
 });

@@ -8,6 +8,7 @@
 #   AMPM_WEB_TARGET      (required) production | test
 #   EXPO_PUBLIC_API_URL  the API base the UI calls (defaults per target, below)
 #   EXPO_PUBLIC_SITE_URL the public website, whose /access-help the sign-in screens link to (D-230)
+#   AMPM_SAMPLE_PICTURES cleared: AMPM has said that the design's sample photographs may go live
 # The portal says which commit it is of, in .deployed-commit; one made from a changed checkout says nothing.
 set -euo pipefail
 
@@ -34,6 +35,9 @@ case "$AMPM_WEB_TARGET" in
 esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+# The design's sample photographs stop a build for the live product unless AMPM has cleared them (docs/design/dusk.md §5).
+if [[ "$AMPM_WEB_TARGET" == production ]]; then node "$ROOT/packages/ui/scripts/check-pictures.mjs"; fi
 
 # The app imports @ampm/core and @ampm/policy through their package exports, which point at the compiled
 # dist/, not src/. Export without rebuilding them and the bundle carries whatever dist the checkout last

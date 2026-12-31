@@ -15,7 +15,7 @@ import { paperPillRingStyles } from "./site.styles";
 /** The button looks a link may take on the site. */
 export type ButtonLinkVariant = Extract<
   ButtonVariant,
-  "primary" | "secondary" | "ink" | "paper" | "ghost"
+  "primary" | "gold" | "secondary" | "ink" | "paper" | "ghost"
 >;
 
 /** The kit's sizes, and `xl` for the one action that opens or closes a page (58, 60 on the boards). */
@@ -27,9 +27,9 @@ export interface ButtonLinkProps extends Omit<
 > {
   /** A page of the site ("/contact?type=demo") or a full URL. */
   readonly href: string;
-  /** The words on the pill. */
+  /** The words on it. */
   readonly children: ReactNode;
-  /** primary (the main action: gold on night, the band's ink on a colour), secondary (outline), ink (midnight on paper), paper. */
+  /** primary (gold; obsidian on an ivory or gold band), gold (gold on an ivory band too), secondary (outline), ink, paper. */
   readonly variant?: ButtonLinkVariant | undefined;
   readonly size?: ButtonLinkSize | undefined;
   readonly icon?: SiteIconName | undefined;
@@ -42,10 +42,10 @@ export interface ButtonLinkProps extends Omit<
 
 /**
  * A link that looks like the kit's Button: next/link with `buttonStyles` on the anchor and
- * `buttonLabelStyles` on the words, so the site's pills match the apps' buttons, hover, press and focus
+ * `buttonLabelStyles` on the words, so the site's buttons match the apps', hover, press and focus
  * ring included.
  *
- *   <ButtonLink href="/contact?type=demo" size="xl">Request a demo</ButtonLink>
+ *   <ButtonLink href="/contact?type=demo" size="xl">Open the free demo</ButtonLink>
  *   <ButtonLink href={whatsApp} variant="secondary" icon="message-circle">WhatsApp</ButtonLink>
  */
 export function ButtonLink({

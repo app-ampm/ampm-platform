@@ -21,23 +21,22 @@ export interface StatusPageProps {
  * photograph. No business words and no hooks, so the server-rendered not-found page and the client error pages share it.
  *
  *   <StatusPage title="We can’t find that page" body="…"
- *     actions={<ButtonLink href="/" size="xl">Go to the home page</ButtonLink>} />
+ *     actions={<ButtonLink href="/" size="lg">Go to the home page</ButtonLink>} />
  */
 export function StatusPage({ title, body, actions }: StatusPageProps) {
   return (
     <PhotoOpening
       photo="tree"
+      frame={{ left: 50, top: 50 }}
       headingId={HEADING_ID}
       heading={
-        <SectionHeading as="h1" id={HEADING_ID} className="lg:max-w-2xl">
+        <SectionHeading as="h1" id={HEADING_ID} className="max-w-4xl">
           {title}
         </SectionHeading>
       }
     >
-      <p className={cn(textStyles({ tone: "body" }), "text-lg")}>{body}</p>
-      <div className="flex w-full flex-col gap-3 md:w-auto md:items-start lg:flex-row lg:flex-wrap">
-        {actions}
-      </div>
+      <p className={cn(textStyles({ tone: "body" }), "text-lg lg:text-lg")}>{body}</p>
+      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap">{actions}</div>
     </PhotoOpening>
   );
 }

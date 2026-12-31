@@ -1,13 +1,16 @@
 import type { PublicDestinationCard } from "@ampm/core";
 
-import { ClosingBand } from "@/components/site";
+import { ARTICLES, areInsightsReady } from "@/features/insights/articles";
+import { isOurWorkReady } from "@/features/our-work/case-studies";
 
 import { DestinationsSection } from "./destinations-section";
-import { FunctionsSection } from "./functions-section";
 import { Hero } from "./hero";
-import { FINAL_CTA_HEADING_ID } from "./home-ids";
-import { PromisesSection } from "./promises-section";
-import { StagesSection } from "./stages-section";
+import { InsightsSection } from "./insights-section";
+import { PropertySection } from "./property-section";
+import { ServicesStrip } from "./services-strip";
+import { StartSection } from "./start-section";
+import { VerseSection } from "./verse-section";
+import { WorkSection } from "./work-section";
 
 export interface HomePageProps {
   /** The destinations the team marks public (D-241), or null when the API could not say. */
@@ -15,17 +18,20 @@ export interface HomePageProps {
 }
 
 /**
- * PUB-01, the home page (Web-Home, WebM-Home): the lake at dusk, the three stages, the four functions, what AMPM holds itself to, the destinations and the closing band.
+ * PUB-01, the home page (Main): who AMPM is, its six services, the hotel consultancy, the platform, the places, and the
+ * start of a conversation. A wedding AMPM ran and its articles stand before the end once there are real ones.
  */
 export function HomePage({ destinations }: HomePageProps) {
   return (
     <>
       <Hero />
-      <StagesSection />
-      <FunctionsSection />
-      <PromisesSection />
+      <ServicesStrip />
+      <PropertySection />
+      <VerseSection />
       <DestinationsSection destinations={destinations} />
-      <ClosingBand headingId={FINAL_CTA_HEADING_ID} photo="mandap" />
+      {isOurWorkReady ? <WorkSection /> : null}
+      {areInsightsReady ? <InsightsSection articles={ARTICLES} /> : null}
+      <StartSection />
     </>
   );
 }

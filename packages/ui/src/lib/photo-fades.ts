@@ -60,6 +60,12 @@ export const PHOTO_FADES = {
     [0.55, 0.05],
     [1, 0.45],
   ],
+  /** Dark all over, where a title and pictures of the app stand on it (AsVerse). */
+  veil: [
+    [0, 1],
+    [0.5, 0.78],
+    [1, 0.7],
+  ],
   /** A band across a page with a title and a button on it. */
   band: [
     [0, 1],

@@ -119,8 +119,12 @@ export const fontWeight = {
   extrabold: "800",
 } as const;
 
-/** `tracking-wordmark` for the website's wordmark, `tracking-button` for a button's capitals (Tailwind's own steps stay available). */
+/**
+ * `tracking-wordmark` for the website's wordmark and `tracking-company` for the "Management" after it,
+ * `tracking-button` for a button's capitals (Tailwind's own steps stay available).
+ */
 export const letterSpacing = {
   wordmark: "0.06em",
+  company: "0.3em",
   button: "0.1em",
 } as const;

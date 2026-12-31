@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PRIVACY_HREF, SITE_COPY } from "@/components/site";
+import { SITE_COPY, TERMS_HREF } from "@/components/site";
 import { fetchLegalDocument } from "@/features/legal/legal-documents";
 import { LegalDocumentPage, legalVersionOf } from "@/features/legal/legal-document-page";
 import { LEGAL_SAMPLES } from "@/features/legal/legal-samples";
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 const FRAME = {
   lead: SITE_COPY.termsDescription,
-  other: { href: PRIVACY_HREF, label: SITE_COPY.privacy },
-};
+  current: TERMS_HREF,
+} as const;
 
 // Matches the layout's per-request rendering so the strict-nonce CSP reaches Next's scripts (D-046).
 export const dynamic = "force-dynamic";

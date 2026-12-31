@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useRequestAccessHelp } from "@ampm/api-client";
 import { accessHelpRequest, type AccessHelpRequest } from "@ampm/core";
+import { cn, textStyles } from "@ampm/ui/styles";
 import { TextAreaField, TextField, useFocusFirstError } from "@ampm/web-forms";
 
-import { Band } from "@/components/site/band";
+import { ButtonLink } from "@/components/site/button-link";
+import { SectionHeading } from "@/components/site/section-heading";
 import { env } from "@/env";
 
 import { BotCheckField } from "../bot-check/bot-check-field";
 import { useBotCheck } from "../bot-check/use-bot-check";
-import { BOT_CHECK_ID, CONTACT_HEADING_ID } from "../contact/contact-ids";
+import { BOT_CHECK_ID, CONTACT_HEADING_ID, RECEIVED_HEADING_ID } from "../contact/contact-ids";
 import { ENQUIRY_COPY } from "../contact/enquiry-copy";
 import { PrivacyLine } from "../contact/privacy-line";
-import { RequestReceived } from "../contact/request-received";
 import { FormActions } from "../enquiry-fields";
 import { sendFailureOf } from "../enquiry-payload";
 import { ACCESS_HELP_ACTIONS, ACCESS_HELP_COPY as COPY } from "./access-help-copy";
@@ -126,6 +127,7 @@ function AccessHelpEntry({ form }: { readonly form: ReturnType<typeof useAccessH
         onRetry={botCheck.reset}
       />
       <FormActions
+        isWide
         isPending={send.isPending}
         canSend={botCheck.token !== null}
         failure={sendFailureOf(send.error)}
@@ -136,53 +138,50 @@ function AccessHelpEntry({ form }: { readonly form: ReturnType<typeof useAccessH
   );
 }
 
+/** The thanks in the form's place: how AMPM will answer, and the way on. It takes focus, so that it is read out. */
+function AccessHelpSent({ request }: { readonly request: AccessHelpRequest }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+  const first = request.name.trim().split(/\s+/)[0] ?? request.name;
+  return (
+    <div role="status" className="flex flex-col items-start gap-5">
+      <SectionHeading as="h1" size="band" id={RECEIVED_HEADING_ID} headingRef={headingRef}>
+        {COPY.thanksTitle(first)}
+      </SectionHeading>
+      <p className={cn(textStyles({ tone: "body" }), "break-words")}>
+        {`${COPY.received} ${COPY.reach} `}
+        <strong className={textStyles({ weight: "bold" })}>{request.email}</strong>
+        {` ${COPY.purpose}`}
+      </p>
+      <ButtonLink href="/" size="lg" className="mt-2">
+        {COPY.backHome}
+      </ButtonLink>
+    </div>
+  );
+}
+
 export interface AccessHelpFormProps {
   /** The heading and what happens, over the form; rendered on the server like the rest. */
   readonly intro: ReactNode;
   /** The help under the form. */
   readonly footer: ReactNode;
-  /** The photograph that fills the page's other half at a desk. */
-  readonly picture: ReactNode;
-  /** The photograph beside the thanks. */
-  readonly receivedArt: ReactNode;
 }
 
-/** The page body: the picture beside the form at a desk; the same receipt for everyone once sent. */
-function AccessHelpBody({ intro, footer, picture, receivedArt }: AccessHelpFormProps) {
+/** The form between its words, or the same receipt for everyone once it is sent. */
+function AccessHelpBody({ intro, footer }: AccessHelpFormProps) {
   const form = useAccessHelpForm();
-  if (form.sent) {
-    const first = form.sent.name.trim().split(/\s+/)[0] ?? form.sent.name;
-    return (
-      <Band className="pt-2 md:pt-10 xl:pt-10">
-        <RequestReceived
-          title={COPY.thanksTitle(first)}
-          lead={COPY.received}
-          reach={{ channel: "email", address: form.sent.email }}
-          reachVia={COPY.reachVia}
-          purpose={COPY.purpose}
-          steps={COPY.steps}
-          action={{ label: COPY.backHome, href: "/" }}
-          art={receivedArt}
-        />
-      </Band>
-    );
-  }
+  if (form.sent) return <AccessHelpSent request={form.sent} />;
   return (
-    <div className="flex flex-1">
-      {picture}
-      <div className="flex flex-1 flex-col items-center px-5 pb-13 pt-2 md:px-10 md:py-10">
-        <div className="flex w-full max-w-md flex-col gap-4.5">
-          {intro}
-          <AccessHelpEntry form={form} />
-          {footer}
-        </div>
-      </div>
-    </div>
+    <>
+      {intro}
+      <AccessHelpEntry form={form} />
+      {footer}
+    </>
   );
 }
 
 /**
- * AUTH-04 access help (W6 slice 6a, D-230; Staff-Help): "Need access? Contact AMPM" from either sign-in
+ * AUTH-04 access help (W6 slice 6a, D-230; AHelp): "Need access? Contact AMPM" from either sign-in
  * screen lands here. Name, email and message go to Sales as a lead under Access help; no account is
  * created, and the receipt is the same whoever asks. Bot-checked by Turnstile, as the enquiry form is.
  */

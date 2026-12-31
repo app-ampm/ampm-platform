@@ -35,7 +35,7 @@ function reachRadio(html: string, value: string): string {
 
 describe("PUB-06 fields", () => {
   it("marks a field with an error invalid and points it at the error text (E5)", () => {
-    const html = renderToStaticMarkup(<ReplyFields {...groupProps({ email: "Bad email" })} />);
+    const html = renderToStaticMarkup(<IdentityFields {...groupProps({ email: "Bad email" })} />);
     expect(html).toContain('id="email-error"');
     expect(html).toContain('role="alert"');
     expect(html).toContain("Bad email");
@@ -47,14 +47,13 @@ describe("PUB-06 fields", () => {
     const identity = renderToStaticMarkup(<IdentityFields {...groupProps()} />);
     expect(identity).toMatch(/<input[^>]*id="name"[^>]*aria-required="true"/);
     expect(identity).not.toMatch(/<input[^>]*id="phone"[^>]*aria-required="true"/);
-    const reply = renderToStaticMarkup(<ReplyFields {...groupProps()} />);
-    expect(reply).toMatch(/<input[^>]*id="email"[^>]*aria-required="true"/);
-    expect(reply).not.toContain("optional");
+    expect(identity).toMatch(/<input[^>]*id="email"[^>]*aria-required="true"/);
+    expect(identity).not.toContain("optional");
   });
 
   it("says under the email that the demo's code comes there, and ties the words to it (E5)", () => {
     const fields = { ...EMPTY, requestedDemo: true };
-    const html = renderToStaticMarkup(<ReplyFields {...groupProps()} fields={fields} />);
+    const html = renderToStaticMarkup(<IdentityFields {...groupProps()} fields={fields} />);
     expect(html).toMatch(/id="email-help"[^>]*>Your code comes to this email\.</);
     expect(html).toMatch(/<input[^>]*aria-describedby="email-help"/);
   });
@@ -137,28 +136,36 @@ describe("PUB-09 actions", () => {
     reachVia: { call: "", whatsapp: "", email: "" },
     purpose: "",
     steps: [
-      { title: "We call to understand the wedding" },
-      { title: "We walk you through it", detail: "If" },
+      { title: "A consultant calls you", detail: "About ten minutes." },
+      { title: "You decide", detail: "Nothing is booked before." },
     ],
+    stepsTitle: "While you wait",
     action: { label: "Look at destinations", href: "/destinations" },
     art: null,
   };
 
-  it("numbers the steps, each with its quieter line where it has one", () => {
+  it("says what to know meanwhile, each with its line, under its own heading", () => {
     const html = renderToStaticMarkup(<RequestReceived {...base} />);
-    expect(html.match(/<li /g)).toHaveLength(2);
-    expect(html).toMatch(/<span aria-hidden="true"[^>]*>2<\/span>/);
-    expect(html).toContain(">If</span>");
+    expect(html).toMatch(/<h2 [^>]*>While you wait<\/h2>/);
+    expect(html.match(/<dt /g)).toHaveLength(2);
+    expect(html).toContain(">Nothing is booked before.</dd>");
   });
 
-  it("leads on to the destinations in gold, with the chat beside it once there is a number", () => {
+  it("makes its button the gold one where there is nothing else to say", () => {
+    const html = renderToStaticMarkup(
+      <RequestReceived {...base} steps={[]} stepsTitle={undefined} />,
+    );
+    expect(html).toMatch(/<a class="[^"]*\bbg-brand\b[^"]*" href="\/destinations"/);
+    expect(html).not.toContain("<dl");
+  });
+
+  it("leads on to the destinations, with the chat beside it once there is a number", () => {
     const html = renderToStaticMarkup(
       <RequestReceived
         {...base}
         chat={{ label: "Message us now", href: "https://wa.me/910000000000" }}
       />,
     );
-    expect(html).toMatch(/<a class="[^"]*\bbg-brand\b[^"]*" href="\/destinations"/);
     expect(html).toMatch(/href="https:\/\/wa.me\/910000000000"/);
     expect(html.indexOf(">Look at destinations<")).toBeLessThan(html.indexOf(">Message us now<"));
   });

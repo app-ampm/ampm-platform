@@ -11,6 +11,7 @@ import {
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
+import { useFieldFrame } from "./line-fields";
 import { useIsReadOnly } from "./read-only";
 
 type NativeInputProps = Omit<
@@ -81,9 +82,10 @@ export function TextField({
 }: TextFieldProps) {
   // Read-only, never disabled, so the text can still be selected and copied (ReadOnlyFields).
   const isReadOnly = useIsReadOnly();
+  const look = useFieldFrame();
   return (
     <FieldShell {...{ id, label, optionalText, error, help, className }}>
-      <div className={fieldStyles({ state: frameStateOf(error, isReadOnly) })}>
+      <div className={fieldStyles({ look, state: frameStateOf(error, isReadOnly) })}>
         {prefixText ? <FieldPrefix text={prefixText} /> : null}
         <input
           id={id}
@@ -91,7 +93,7 @@ export function TextField({
           value={value}
           onChange={onChange}
           readOnly={isReadOnly || undefined}
-          className={cn(fieldTextStyles(), "min-w-0 tabular-nums")}
+          className={cn(fieldTextStyles({ look }), "min-w-0 tabular-nums")}
           {...input}
         />
       </div>

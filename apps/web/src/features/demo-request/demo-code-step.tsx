@@ -2,11 +2,11 @@ import { formatCountdown, formatPhone } from "@ampm/core";
 import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 import { CodeField } from "@ampm/web-forms";
 
-import { formCardStyles } from "@/components/contact/contact.styles";
 import { FormButton } from "@/components/form/form-button";
 import { ShownCode } from "@/components/form/shown-code";
 import { useCountdown } from "@/components/form/use-countdown";
 import { WaitButton } from "@/components/form/wait-button";
+import { Band } from "@/components/site/band";
 import { SectionHeading } from "@/components/site/section-heading";
 
 import { DEMO_REQUEST_COPY as COPY } from "./demo-request-copy";
@@ -41,7 +41,7 @@ function Destination({ way, address }: CodeDestination) {
 /** "We sent a 6-digit code to +91 98765 43210 on WhatsApp and ananya@… by email." */
 function SentLine({ asked }: Pick<CodeState, "asked">) {
   return (
-    <p id={SENT_LINE_ID} className={cn(textStyles(), "text-lg md:text-xl")}>
+    <p id={SENT_LINE_ID} className={cn(textStyles({ tone: "body" }), "text-lg lg:text-lg")}>
       {COPY.sent}{" "}
       {destinationsOf(asked.sent, asked.request).map((destination, index) => (
         <span key={destination.way}>
@@ -159,9 +159,9 @@ export function DemoCodeStep({
   readonly demo: DemoRequestControl;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6.5">
-      <div className="flex flex-col gap-4">
-        <SectionHeading as="h1" id={DEMO_CODE_HEADING_ID}>
+    <Band ground="paper" className="grow gap-8 md:gap-11 xl:py-20">
+      <div className="flex max-w-3xl flex-col gap-4">
+        <SectionHeading as="h1" size="band" id={DEMO_CODE_HEADING_ID}>
           {COPY.title}
         </SectionHeading>
         <SentLine asked={state.asked} />
@@ -174,12 +174,12 @@ export function DemoCodeStep({
           event.preventDefault();
           demo.verify();
         }}
-        className={cn(formCardStyles, "lg:w-full")}
+        className="flex max-w-xl flex-col gap-5.5"
       >
         <Refused notice={state.notice} />
         <CodeEntry state={state} demo={demo} />
         <OtherWays state={state} demo={demo} />
       </form>
-    </div>
+    </Band>
   );
 }

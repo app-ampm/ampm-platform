@@ -7,11 +7,11 @@ import { SITE_COPY } from "./site-copy";
 export interface WordmarkProps {
   /** Runs before navigating (the phone menu closes itself). */
   readonly onNavigate?: (() => void) | undefined;
-  /** The footer's is larger: `text-3xl md:text-4xl`. */
+  /** Its size, where it is not the bar's. */
   readonly className?: string | undefined;
 }
 
-/** "AMPM" in Cormorant Garamond, linking home: 24 on a phone, 30 at a desk. */
+/** "AMPM" in Cormorant Garamond, linking home: 30 on a phone, 36 at a desk. */
 export function Wordmark({ onNavigate, className }: WordmarkProps) {
   return (
     <Link
@@ -21,7 +21,7 @@ export function Wordmark({ onNavigate, className }: WordmarkProps) {
       className={cn(
         linkStyles({ variant: "nav" }),
         textStyles({ variant: "wordmark" }),
-        "self-center tracking-wordmark lg:text-3xl",
+        "self-center text-3xl tracking-wordmark lg:text-4xl",
         className,
       )}
     >

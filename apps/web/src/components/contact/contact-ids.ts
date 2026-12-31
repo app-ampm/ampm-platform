@@ -4,6 +4,8 @@ import { CHAT_HREF } from "@/components/site/site-links";
 
 /** Element ids the contact page (PUB-06, PUB-09) labels and links to. */
 export const CONTACT_HEADING_ID = "contact-heading";
+/** The form's own heading, on its ivory. */
+export const ENQUIRY_HEADING_ID = "enquiry-heading";
 export const RECEIVED_HEADING_ID = "request-received-heading";
 
 /** The bot check's widget container, and the status line that describes Send while it waits. */

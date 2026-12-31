@@ -40,7 +40,7 @@ export function ErrorPage(props: ErrorPageProps) {
         actions={
           <>
             <RetryButton onRetry={retry}>{words.retry}</RetryButton>
-            <ButtonLink href={homeHref} variant="secondary" size="xl" fullWidth>
+            <ButtonLink href={homeHref} variant="secondary" size="lg">
               {words.home}
             </ButtonLink>
           </>

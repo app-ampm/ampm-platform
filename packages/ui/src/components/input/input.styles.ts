@@ -12,6 +12,7 @@ import { textStyles } from "../text/text.styles";
  * field's line on day.
  * `bar` is a field of a desk's search bar, beside `ChoiceRow`'s: its label inside, over the text.
  * `row` is a line of a phone's card: its label at the left, what is typed at the right.
+ * `line` is a field on the website's ivory: only the line under it, in the ink of the words around it.
  *
  *   <div className={fieldStyles({ state: invalid ? "error" : "default" })}>
  *     <span className={fieldAffixStyles}>
@@ -33,6 +34,7 @@ export const fieldStyles = variants(
         search: "rounded bg-field",
         bar: "min-h-13 flex-1 rounded-xs bg-transparent px-3.5",
         row: "min-h-12 rounded-sm bg-transparent px-0",
+        line: "rounded-none border-0 border-b bg-transparent px-0",
       },
       state: {
         default: "border-field-line",
@@ -49,6 +51,7 @@ export const fieldStyles = variants(
     compoundVariants: [
       { look: ["bar", "row"], state: "default", className: "border-transparent" },
       { look: "search", ground: "day", className: "bg-field" },
+      { look: "line", state: "default", className: "border-current" },
       { look: "bar", size: "md", className: "min-h-13" },
       { look: "row", size: "md", className: "min-h-12" },
     ],
@@ -85,6 +88,7 @@ export const fieldTextStyles = variants(
           "native:selection:text-accent text-right text-primary caret-accent placeholder:text-muted",
           "min-w-0 font-sans-extrabold web:font-extrabold",
         ],
+        line: "text-lg text-primary caret-accent placeholder:text-muted lg:text-lg",
       },
       disabled: { true: "text-muted placeholder:text-muted", false: "" },
       multiline: { true: "min-h-24 align-top font-sans-medium web:font-medium", false: "" },
@@ -113,5 +117,6 @@ export const fieldErrorStyles = textStyles({ variant: "label", tone: "alert" });
 
 export type FieldStyleProps = VariantProps<typeof fieldStyles>;
 export type FieldState = NonNullable<FieldStyleProps["state"]>;
-export type FieldLook = NonNullable<FieldStyleProps["look"]>;
+/** The looks the app's Input takes; `line` is the website's alone. */
+export type FieldLook = Exclude<NonNullable<FieldStyleProps["look"]>, "line">;
 export type InputSize = NonNullable<FieldStyleProps["size"]>;

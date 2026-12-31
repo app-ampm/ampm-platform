@@ -10,21 +10,16 @@ import { AccessHelpForm, accessHelpStep } from "./access-help-form";
 
 const html = () =>
   renderToStaticMarkup(
-    <AccessHelpForm
-      intro={<h1 id="contact-heading">Help</h1>}
-      footer={<p>No account yet?</p>}
-      picture={<span>Palace</span>}
-      receivedArt={<span>Peacock</span>}
-    />,
+    <AccessHelpForm intro={<h1 id="contact-heading">Help</h1>} footer={<p>No account yet?</p>} />,
   );
 
 describe("access help form", () => {
   it("asks for a name, an email to reply to and what goes wrong, named by the heading", () => {
     const page = html();
     expect(page).toMatch(/<form novalidate="" aria-labelledby="contact-heading"/i);
-    for (const label of ["Your name", "Email to reply to", "What happens when you sign in?"])
+    for (const label of ["Your name", "Email to reply to", "What happened?"])
       expect(page).toContain(label);
-    expect(page).toMatch(/<button type="submit"[^>]*><span[^>]*>Send to AMPM<\/span>/);
+    expect(page).toMatch(/<button type="submit"[^>]*><span[^>]*>Ask for help<\/span>/);
   });
 
   it("puts the bot check above Send, which waits for its token", () => {
@@ -36,11 +31,10 @@ describe("access help form", () => {
     expect(page.indexOf('id="bot-check"')).toBeGreaterThan(page.indexOf('id="message"'));
   });
 
-  it("stands beside its picture with who opens accounts under it, the thanks waiting", () => {
+  it("has who opens accounts under it, the thanks waiting", () => {
     const page = html();
-    expect(page).toContain("Palace");
     expect(page.indexOf("No account yet?")).toBeGreaterThan(page.indexOf('type="submit"'));
-    expect(page).not.toContain("Peacock");
+    expect(page).not.toContain("We have your message.");
   });
 
   it("opens the privacy notice in a new tab", () => {

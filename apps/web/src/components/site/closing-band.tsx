@@ -1,97 +1,90 @@
 import type { ReactNode } from "react";
 
-import { cn, textStyles, type PhotoFrame, type PhotoName } from "@ampm/ui/styles";
+import { textStyles, type PhotoFrame, type PhotoName } from "@ampm/ui/styles";
 
-import { channelHref } from "@/components/contact/contact-channels";
-
+import { Band } from "./band";
 import { ButtonLink } from "./button-link";
-import { FULL_BLEED, Photo } from "./photo";
-import { PhotoFade } from "./photo-fade";
+import { PhotoBand } from "./photo-band";
 import { SectionHeading } from "./section-heading";
 import { SITE_COPY } from "./site-copy";
 import { DEMO_HREF, ENQUIRY_HREF } from "./site-links";
-import { siteColumnStyles, siteGutterStyles } from "./site.styles";
+
+/** What a band asks for: the words on a button and where it leads. */
+export interface ClosingAction {
+  readonly label: string;
+  readonly href: string;
+}
 
 export interface ClosingBandProps {
   readonly headingId: string;
-  /** "Tell us about your wedding" unless the page asks for something else. */
+  /** "Start a conversation." unless the page asks for something else. */
   readonly title?: string | undefined;
   readonly body?: ReactNode;
-  /** The photograph it stands on. */
-  readonly photo: PhotoName;
+  /** The gold button: the enquiry unless the page asks for something else. */
+  readonly action?: ClosingAction | undefined;
+  /** The outlined one beside it: the free demo, or null for none. */
+  readonly second?: ClosingAction | null | undefined;
+  /** The photograph it stands on; ivory without one. */
+  readonly photo?: PhotoName | undefined;
   readonly frame?: PhotoFrame | undefined;
 }
 
-/**
- * The second way in: WhatsApp once AMPM has given its number (contact-channels.ts), so the site never
- * promises a chat it cannot open; the enquiry form until then.
- */
-function SecondAction() {
-  const whatsApp = channelHref("whatsapp");
-  if (whatsApp)
-    return (
-      <ButtonLink href={whatsApp} variant="secondary" size="xl" icon="message-circle" fullWidth>
-        {SITE_COPY.messageOnWhatsApp}
-      </ButtonLink>
-    );
-  return (
-    <ButtonLink href={ENQUIRY_HREF} variant="secondary" size="xl" fullWidth>
-      {SITE_COPY.sendEnquiry}
-    </ButtonLink>
-  );
-}
+const ENQUIRY: ClosingAction = { label: SITE_COPY.requestConsultation, href: ENQUIRY_HREF };
+const DEMO: ClosingAction = { label: SITE_COPY.tryDemo, href: DEMO_HREF };
 
-/** The demo request, then the second way in: stacked across a phone, side by side from a tablet. */
-function Actions() {
+type ActionsProps = Pick<ClosingBandProps, "action" | "second">;
+
+/** The gold button, gold on the ivory band too, and the second way in. */
+function Actions({ action = ENQUIRY, second = DEMO }: ActionsProps) {
   return (
-    <div className="flex flex-col gap-3 pt-1 md:flex-row md:flex-wrap">
-      <ButtonLink href={DEMO_HREF} size="xl" fullWidth>
-        {SITE_COPY.requestDemo}
+    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap">
+      <ButtonLink href={action.href} variant="gold" size="lg">
+        {action.label}
       </ButtonLink>
-      <SecondAction />
+      {second ? (
+        <ButtonLink href={second.href} variant="secondary" size="lg">
+          {second.label}
+        </ButtonLink>
+      ) : null}
     </div>
   );
 }
 
-/**
- * How every page of the site ends: what to do next in the biggest type and the demo request, at the foot of a photograph.
- *
- *   <ClosingBand headingId="final-cta-heading" photo="mandap" />
- *   <ClosingBand headingId="demo-heading" photo="hero" title="Try it before you buy" body="The demo has…" />
- */
-export function ClosingBand({
-  headingId,
-  title = SITE_COPY.closingTitle,
-  body = SITE_COPY.closingBody,
-  photo,
-  frame,
-}: ClosingBandProps) {
+/** The title at the left, and the line with the buttons at the right at a desk. */
+function Words({ headingId, title, body, action, second }: ClosingBandProps) {
   return (
-    <section
-      aria-labelledby={headingId}
-      className={cn(
-        siteGutterStyles,
-        "on-night relative flex min-h-160 flex-col justify-end overflow-hidden bg-surface text-primary md:min-h-112",
-      )}
-    >
-      {/* Absolute: the photograph lies behind the words, which stand on its dark foot. */}
-      <Photo name={photo} frame={frame} sizes={FULL_BLEED} className="absolute inset-0" />
-      <PhotoFade name="phone" className="md:hidden" />
-      <PhotoFade name="band" className="hidden md:block" />
-      <div
-        className={cn(
-          siteColumnStyles,
-          "relative gap-6 py-13 md:pb-14 md:pt-40 lg:flex-row lg:items-end lg:justify-between lg:gap-14",
-        )}
-      >
-        <SectionHeading id={headingId} size="page" className="lg:max-w-2xl xl:text-6.5xl">
-          {title}
-        </SectionHeading>
-        <div className="flex flex-col gap-4.5 lg:max-w-md">
-          <p className={cn(textStyles({ tone: "body" }), "text-lg")}>{body}</p>
-          <Actions />
-        </div>
+    <>
+      <SectionHeading id={headingId} size="page" className="xl:max-w-4xl xl:text-6.5xl">
+        {title ?? SITE_COPY.closingTitle}
+      </SectionHeading>
+      <div className="flex max-w-xl flex-col gap-5.5 xl:w-112 xl:shrink-0">
+        <p className={textStyles({ tone: "body" })}>{body ?? SITE_COPY.closingBody}</p>
+        <Actions action={action} second={second} />
       </div>
-    </section>
+    </>
+  );
+}
+
+/**
+ * How a page of the site ends: what to do next, at the foot of a photograph or on ivory, with the one gold button.
+ *
+ *   <ClosingBand headingId="closing-heading" photo="lake" />
+ *   <ClosingBand headingId="closing-heading" title="Not sure where to start?" action={{ label: "Ask us", href: "/contact" }} />
+ */
+export function ClosingBand({ photo, frame, ...words }: ClosingBandProps) {
+  if (photo)
+    return (
+      <PhotoBand photo={photo} frame={frame} labelledBy={words.headingId}>
+        <Words {...words} />
+      </PhotoBand>
+    );
+  return (
+    <Band
+      ground="paper"
+      labelledBy={words.headingId}
+      className="gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-16 xl:py-24"
+    >
+      <Words {...words} />
+    </Band>
   );
 }

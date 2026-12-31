@@ -1,5 +1,5 @@
 import { cn, fieldLabelStyles, fieldStyles, fieldTextStyles, textStyles } from "@ampm/ui/styles";
-import { FieldMessage, SiteIcon, fieldAria } from "@ampm/web-forms";
+import { FieldMessage, SiteIcon, fieldAria, useFieldFrame } from "@ampm/web-forms";
 
 /** One end of the range: its own input, spoken name and error. */
 export interface DateBound {
@@ -30,6 +30,7 @@ function DateInput({
   readonly bound: DateBound;
   readonly min: string | undefined;
 }) {
+  const look = useFieldFrame();
   return (
     <input
       id={bound.id}
@@ -39,7 +40,7 @@ function DateInput({
       aria-label={bound.label}
       value={bound.value}
       onChange={bound.onChange}
-      className={cn(fieldTextStyles(), "min-w-0 tabular-nums")}
+      className={cn(fieldTextStyles({ look }), "min-w-0 tabular-nums")}
     />
   );
 }
@@ -56,6 +57,7 @@ export function DateRangeField({
   min,
   className,
 }: DateRangeFieldProps) {
+  const look = useFieldFrame();
   const failing = to.error ? to : from.error ? from : undefined;
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
@@ -67,7 +69,7 @@ export function DateRangeField({
           </span>
         ) : null}
       </legend>
-      <div className={cn(fieldStyles({ state: failing ? "error" : "default" }), "gap-2")}>
+      <div className={cn(fieldStyles({ look, state: failing ? "error" : "default" }), "gap-2")}>
         <DateInput bound={from} min={min} />
         <SiteIcon name="arrow-right" className="size-4.5 text-field-muted" />
         <DateInput bound={to} min={from.value || min} />

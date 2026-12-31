@@ -3,68 +3,46 @@ import { describe, expect, it } from "vitest";
 
 import { SiteFooter } from "./site-footer";
 import { INSTAGRAM_URL } from "./site-links";
+import { CLIENT_LINKS, COMPANY_LINKS, SERVICE_LINKS } from "./site-pages";
 
-/** The links of the navigation landmark opened by `opening`, as [href, words]. */
-function linksIn(html: string, opening: string): (string | undefined)[][] {
-  const start = html.indexOf(opening);
-  const nav = html.slice(start, html.indexOf("</nav>", start));
-  return [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+/** Every link of the footer, as [href, words], with no tags inside the words. */
+function linksIn(html: string): (readonly [string, string])[] {
+  return [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(
+    ([, href = "", words = ""]) => [href, words.replace(/<[^>]+>/g, "")] as const,
+  );
 }
 
-const PAGES = [
-  ["/how-it-works", "How it works"],
-  ["/destinations", "Destinations"],
-  ["/services", "Services"],
-  ["/about", "About"],
-];
-const SMALL_PRINT = [
-  ["/privacy", "Privacy notice"],
-  ["/terms", "Terms"],
-  ["/refunds", "Refunds"],
-];
-const SIGN_IN = ["http://localhost:8082/sign-in", "Client sign-in"];
-
-describe("site footer (Web-Home, WebM-Home)", () => {
+describe("site footer (Main)", () => {
   const html = renderToStaticMarkup(<SiteFooter />);
+  const links = linksIn(html);
 
   it("stands under a hairline, with no picture over it", () => {
     expect(html).toMatch(/^<footer class="[^"]*border-t[^"]*"/);
     expect(html).not.toContain("<img");
   });
 
-  it("gives AMPM's line, the pages, and signing in with the small print from a tablet", () => {
-    expect(html).toContain("Destination weddings in India, planned and run by one team.");
-    expect(linksIn(html, '<nav aria-labelledby="footer-explore"')).toEqual([
-      ...PAGES,
-      ["/contact", "Contact"],
-    ]);
-    expect(linksIn(html, '<nav aria-labelledby="footer-small-print"')).toEqual([
-      SIGN_IN,
-      ...SMALL_PRINT,
-    ]);
+  it("gives AMPM's line, then the services, the company and what a client looks for", () => {
+    expect(html).toContain("Structure behind the celebration.");
+    for (const { href, label } of [...SERVICE_LINKS, ...COMPANY_LINKS, ...CLIENT_LINKS])
+      expect(links).toContainEqual([href, label]);
+    expect(links).toContainEqual(["http://localhost:8082/sign-in", "Client login"]);
   });
 
-  it("leads the Contact column to the enquiry while AMPM's channels have no address", () => {
-    expect(linksIn(html, '<nav aria-labelledby="footer-contact"')).toEqual([
-      ["/contact", "Send an enquiry"],
-    ]);
+  it("has the small print, the refund rule with it", () => {
+    for (const link of [
+      ["/privacy", "Privacy"],
+      ["/terms", "Terms"],
+      ["/refunds", "Refunds"],
+    ])
+      expect(links).toContainEqual(link);
   });
 
-  it("lists the pages, the enquiry and signing in on a phone, where the bar hides them", () => {
-    expect(linksIn(html, '<nav aria-label="Site"')).toEqual([
-      ...PAGES,
-      ["/contact", "Send an enquiry"],
-      SIGN_IN,
-    ]);
-    expect(linksIn(html, '<nav aria-label="Small print"')).toEqual(SMALL_PRINT);
-  });
-
-  it("leaves Instagram out until its address is known", () => {
+  it("leaves out what AMPM has not given: a number, an Instagram, weddings and articles", () => {
     expect(INSTAGRAM_URL).toBeNull();
-    expect(html).not.toContain("Instagram");
+    expect(html).not.toMatch(/Instagram|tel:|wa\.me|Our Work|Insights/);
   });
 
   it("closes with the copyright", () => {
-    expect(html).toContain("© 2026 AMPM");
+    expect(html).toContain("© 2026 AMPM Management");
   });
 });

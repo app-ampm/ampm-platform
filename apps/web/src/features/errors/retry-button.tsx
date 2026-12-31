@@ -18,7 +18,7 @@ export function RetryButton({ onRetry, children }: RetryButtonProps) {
     <button
       type="button"
       onClick={() => onRetry()}
-      className={cn(buttonStyles({ size: "lg", fullWidth: true }), "min-h-14.5 px-8")}
+      className={cn(buttonStyles({ size: "lg" }), "self-start")}
     >
       <span className={cn(buttonLabelStyles({ size: "lg" }), "whitespace-nowrap")}>{children}</span>
     </button>

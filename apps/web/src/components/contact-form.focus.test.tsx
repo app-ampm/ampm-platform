@@ -28,6 +28,7 @@ it("goes to the first field an enquiry still needs, and says so in plain words",
   const { host, unmount } = await mount(
     <ContactForm
       intro={null}
+      aside={null}
       receivedArt={null}
       destinations={[]}
       initialRequestedDemo={false}
@@ -41,9 +42,7 @@ it("goes to the first field an enquiry still needs, and says so in plain words",
 });
 
 it("does the same on the access help form", async () => {
-  const { host, unmount } = await mount(
-    <AccessHelpForm intro={null} footer={null} picture={null} receivedArt={null} />,
-  );
+  const { host, unmount } = await mount(<AccessHelpForm intro={null} footer={null} />);
   await send(host);
   expect(document.activeElement).toBe(byId("name"));
   expect(byId("message-error").textContent).toBe("Tell us what happens when you sign in");

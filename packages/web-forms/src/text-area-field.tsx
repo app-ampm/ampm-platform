@@ -2,6 +2,7 @@ import { fieldStyles, fieldTextStyles } from "@ampm/ui/styles";
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
+import { useFieldFrame } from "./line-fields";
 import { useIsReadOnly } from "./read-only";
 import { frameStateOf } from "./text-field";
 
@@ -29,9 +30,12 @@ export function TextAreaField({
   className,
 }: TextAreaFieldProps) {
   const isReadOnly = useIsReadOnly();
+  const look = useFieldFrame();
   return (
     <FieldShell {...{ id, label, error, help, className }}>
-      <div className={fieldStyles({ state: frameStateOf(error, isReadOnly), multiline: true })}>
+      <div
+        className={fieldStyles({ look, state: frameStateOf(error, isReadOnly), multiline: true })}
+      >
         <textarea
           id={id}
           {...fieldAria(id, { error, help })}
@@ -39,7 +43,7 @@ export function TextAreaField({
           value={value}
           onChange={onChange}
           readOnly={isReadOnly || undefined}
-          className={fieldTextStyles({ multiline: true })}
+          className={fieldTextStyles({ look, multiline: true })}
         />
       </div>
     </FieldShell>

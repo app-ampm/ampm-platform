@@ -3,12 +3,12 @@ import type { ReactNode, Ref } from "react";
 import { cn, textStyles } from "@ampm/ui/styles";
 
 /**
- * How big a heading stands: `page` opens a page or closes one (44 on a phone, 64 on a tablet, 88 at a
- * desk), `band` opens a part of it (36, 52, 64).
+ * How big a heading stands: `page` opens a page or closes one (50 on a phone, 76 on a tablet, 96 at a
+ * desk), `band` opens a part of it (42, 50, 60).
  */
 const SIZES = {
-  page: "text-5xl md:text-6xl xl:text-7xl",
-  band: "text-4xl md:text-5.5xl xl:text-6xl",
+  page: "text-5.5xl md:text-6.5xl xl:text-7xl",
+  band: "text-5xl md:text-5.5xl xl:text-6xl",
 } as const;
 
 export interface SectionHeadingProps {
