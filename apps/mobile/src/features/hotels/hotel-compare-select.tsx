@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 
 import { HOTEL_COMPARE_MAX, HOTEL_COMPARE_MIN } from "@ampm/core";
-import { Button, Checkbox, politeLiveRegion, Row, Text, useAnnounce } from "@ampm/ui";
+import { Button, Card, Checkbox, politeLiveRegion, Text, useAnnounce } from "@ampm/ui";
 
 export interface HotelCompareSelection {
   readonly comparing: boolean;
@@ -98,7 +98,7 @@ export function HotelCompareCheckbox({
       onCheckedChange={() => onToggle(hotelId)}
       disabled={!checked && selected.length >= HOTEL_COMPARE_MAX}
       testID={`compare-select-${hotelId}`}
-      className={label ? undefined : "on-night grow rounded-xl bg-surface-elevated px-4.5 py-3.5"}
+      className={label ? undefined : "grow rounded bg-surface-elevated px-5 py-4"}
     />
   );
 }
@@ -122,24 +122,17 @@ export function CompareBar({ count, opening = false, onCompare }: CompareBarProp
         : `${count} selected`;
   useAnnounce(atMax ? message : undefined, atMax, { web: true });
   return (
-    <Row
-      gap={3}
-      justify="between"
-      align="center"
-      className="rounded-xl bg-surface-elevated py-3 pl-4.5 pr-3"
+    <Card
+      tone="ivory"
+      padding="none"
+      className="flex-row items-center justify-between gap-3 py-4 pl-5 pr-4 md:pl-7"
     >
       <Text weight="semibold" className="shrink" {...politeLiveRegion()}>
         {message}
       </Text>
-      <Button
-        variant="primary"
-        size="sm"
-        disabled={!ready || opening}
-        loading={opening}
-        onPress={onCompare}
-      >
+      <Button disabled={!ready || opening} loading={opening} onPress={onCompare}>
         Compare
       </Button>
-    </Row>
+    </Card>
   );
 }

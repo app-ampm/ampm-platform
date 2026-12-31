@@ -21,6 +21,12 @@ import {
 const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
+let mockSignedIn = false;
+jest.mock("@/lib/session", () => ({
+  ...jest.requireActual<object>("@/lib/session"),
+  useIsSignedIn: () => mockSignedIn,
+}));
+
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -51,13 +57,15 @@ function placesApi(
 
 beforeEach(() => {
   mockWindow.width = 390;
+  mockSignedIn = false;
   jest.clearAllMocks();
 });
 
 describe("HotelDestinationsScreen (CP-02)", () => {
-  it("counts the places in its title and opens one from its card, which says it all", async () => {
+  it("counts the hotels and the places under its title and opens one from its card, which says it all", async () => {
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
-    expect(await screen.findByRole("header", { name: "2 places to marry" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Where in India?" })).toBeOnTheScreen();
+    expect(await screen.findByText("6 hotels, in two places")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Jaipur, 1 hotel, Rajasthan" })).toBeOnTheScreen();
     expect(screen.getByTestId("photo-lake", { includeHiddenElements: true })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Udaipur, 5 hotels, Rajasthan" }));
@@ -70,7 +78,7 @@ describe("HotelDestinationsScreen (CP-02)", () => {
   it.each([
     [390, [1, 1, 1]],
     [768, [2, 2]],
-    [1440, [4]],
+    [1440, [3]],
   ])("sets the cards in as many columns as %i holds, the last row padded", async (width, rows) => {
     mockWindow.width = width;
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D, GOA_D]).fetch);
@@ -88,6 +96,18 @@ describe("HotelDestinationsScreen (CP-02)", () => {
     expect(screen.queryByRole("link", { name: /^Udaipur/ })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "All, 3" }));
     expect(screen.getByRole("link", { name: /^Udaipur/ })).toBeOnTheScreen();
+  });
+
+  it("offers to look into another place, to a client who may chat with AMPM", async () => {
+    mockSignedIn = true;
+    const chatter = clientMe(["hotel_discovery", "live_chat"]);
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D], chatter).fetch);
+    expect(await screen.findByRole("link", { name: "Ask about another place" })).toBeOnTheScreen();
+    await screen.unmount();
+    mockSignedIn = false;
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
+    await screen.findByRole("link", { name: /^Udaipur/ });
+    expect(screen.queryByText("Thinking of somewhere else?")).toBeNull();
   });
 
   it("offers no regions when they would only name the places again", async () => {
@@ -115,7 +135,7 @@ describe("HotelDestinationsScreen in every other state", () => {
   it("shows the cards' shapes while the places load, over the tab bar the route passes", async () => {
     await renderWithApi(<HotelDestinationsScreen tabBar={<Text>Tab bar</Text>} />, pendingFetch);
     expect(screen.getByTestId("destinations-loading")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Places to marry" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Where in India?" })).toBeOnTheScreen();
     expect(screen.getByText("Tab bar")).toBeOnTheScreen();
   });
 

@@ -42,12 +42,29 @@ beforeEach(() => {
 });
 
 describe("HotelsScreen (Module C)", () => {
-  it("lists what the search found as cards that open the hotel", async () => {
+  it("opens a phone on the first hotel it found, over the others, each opening its page", async () => {
+    await renderWithApi(<HotelsScreen />, searchApi([PAVILION, HAVELI]).fetch);
+    const view = await screen.findByRole("link", { name: "View The Lake Pavilion" });
+    expect(screen.getByText("1 more hotel")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("link", { name: /^Amber Haveli in Jaipur, Rajasthan/ }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels/[id]",
+      params: { id: HAVELI.id },
+    });
+    await fireEvent.press(view);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels/[id]",
+      params: { id: PAVILION.id },
+    });
+  });
+
+  it("lists what it found as cards at a desk, with how many and their order", async () => {
+    mockWindow.width = 1440;
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION, HAVELI]).fetch);
     const card = await screen.findByRole("link", {
       name: /^The Lake Pavilion in Udaipur, Rajasthan/,
     });
-    expect(screen.getByText("2 hotels")).toBeOnTheScreen();
+    expect(screen.getByText("2 hotels, A to Z")).toBeOnTheScreen();
     await fireEvent.press(card);
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels/[id]",
@@ -64,17 +81,17 @@ describe("HotelsScreen (Module C)", () => {
         : ok(pageOf([PAVILION], "p2"));
     });
     await renderWithApi(<HotelsScreen />, api.fetch);
-    expect(await screen.findByText("1+ hotels")).toBeOnTheScreen();
+    expect(await screen.findByText("More hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("hotels-load-more"));
     expect(await screen.findByRole("link", { name: /^Amber Haveli in Jaipur/ })).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "View The Lake Pavilion" })).toBeOnTheScreen();
     expect(api.calls).toContain("GET /hotels?cursor=p2&limit=50");
   });
 
   it("speaks how many it found when the search settles (WCAG 4.1.3)", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions");
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION, HAVELI]).fetch);
-    await screen.findByText("2 hotels");
+    await screen.findByText("1 more hotel");
     expect(announce).toHaveBeenCalledWith("2 hotels", { queue: true });
     announce.mockRestore();
   });
@@ -91,7 +108,7 @@ describe("HotelsScreen (Module C)", () => {
   it("offers no saved hotels to an account that keeps none", async () => {
     const me = clientMe(["hotel_discovery"]);
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION], { me }).fetch);
-    await screen.findByRole("link", { name: /^The Lake Pavilion/ });
+    await screen.findByRole("link", { name: "View The Lake Pavilion" });
     expect(screen.getByRole("tab", { name: "Places" })).toBeOnTheScreen();
     expect(screen.queryByRole("tab", { name: "Saved" })).toBeNull();
   });

@@ -23,13 +23,31 @@ export type ScreenHeaderVariant = NonNullable<ScreenHeaderStyleProps["variant"]>
  * The text block and the actions: stacked on a phone, where the actions wrap under the subtitle; from
  * 768 the actions stand at the right, level with the last line of the text (ALead, AFunctions).
  */
-export const screenHeaderBodyStyles = "flex flex-col gap-4 md:flex-row md:items-end md:gap-8";
+export const screenHeaderBodyStyles = variants("flex flex-col gap-4", {
+  variants: {
+    size: {
+      title: "md:flex-row md:items-end md:gap-8",
+      display: "md:flex-row md:items-end md:gap-8",
+      // At 76 and more a tablet has no room for buttons beside it.
+      hero: "lg:flex-row lg:items-end lg:gap-8",
+    },
+  },
+  defaultVariants: { size: "title" },
+});
 /**
  * The actions wrap rather than run off the edge: under the title on a phone, and onto a second line
  * at the right from 768 when the title needs its floor (a record's header on a tablet: T3).
  */
-export const screenHeaderActionsStyles =
-  "flex flex-row flex-wrap items-center gap-2.5 md:shrink md:justify-end";
+export const screenHeaderActionsStyles = variants("flex flex-row flex-wrap items-center gap-2.5", {
+  variants: {
+    size: {
+      title: "md:shrink md:justify-end",
+      display: "md:shrink md:justify-end",
+      hero: "lg:shrink lg:justify-end",
+    },
+  },
+  defaultVariants: { size: "title" },
+});
 /** The way back in words over the title: 44 tall, as wide as its words. */
 export const screenHeaderBackStyles =
   "min-h-touch flex-row items-center gap-2.5 self-start rounded active:opacity-80";

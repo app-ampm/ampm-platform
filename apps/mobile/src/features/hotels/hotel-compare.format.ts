@@ -1,6 +1,6 @@
 import {
   figureText,
-  formatDay,
+  formatLongAmount,
   formatShortAmount,
   formatShortDay,
   starsLabel,
@@ -11,7 +11,7 @@ import {
 } from "@ampm/core";
 import { formatMoney } from "@ampm/ui";
 
-import { rateLine } from "./hotel-page.format";
+import { rateLine } from "./hotel-costs.format";
 import {
   destinationLabel,
   hasRateAmounts,
@@ -25,10 +25,14 @@ export interface CompareCell {
   readonly hotelId: string;
   /** Short enough for a third of a phone: "₹18–24K", "420", "2 Nov". */
   readonly text: string;
+  /** With room for all of it, at a desk: "₹18,000–24,000". */
+  readonly full: string;
   /** The same in full, for a screen reader. */
   readonly spoken: string;
   /** The best of the hotels on this line; false on every hotel when they are level. */
   readonly isBest: boolean;
+  /** An old rate: grey, and never the best on its line. */
+  readonly isOld: boolean;
 }
 
 export interface CompareLine {
@@ -37,11 +41,20 @@ export interface CompareLine {
   readonly cells: readonly CompareCell[];
 }
 
+/** One part of the side by side: "Will we fit?", "What it costs", "Good to know". */
+export interface CompareGroup {
+  readonly key: "fit" | "costs" | "know";
+  readonly title: string;
+  readonly lines: readonly CompareLine[];
+}
+
 /** What a line reads from a hotel, with a number to rank it by; null when it cannot be ranked. */
 interface Reading {
   readonly text: string;
+  readonly full?: string;
   readonly spoken?: string;
   readonly score?: number | null;
+  readonly isOld?: boolean;
 }
 
 type Better = "less" | "more" | "neither";
@@ -82,11 +95,13 @@ function line(
   return {
     key,
     label,
-    cells: readings.map(({ hotelId, text, spoken, score }) => ({
+    cells: readings.map(({ hotelId, text, full, spoken, score, isOld }) => ({
       hotelId,
       text,
-      spoken: spoken ?? text,
+      full: full ?? text,
+      spoken: spoken ?? full ?? text,
       isBest: best !== null && score === best,
+      isOld: isOld ?? false,
     })),
   };
 }
@@ -113,7 +128,10 @@ export function rateForType(
   };
 }
 
-/** A hotel's rate on a line: ranked by the middle of its range, and only when quoted in the line's unit. */
+/**
+ * A hotel's rate on a line: ranked by the middle of its range, only when quoted in the line's unit, and never once it is
+ * old: what a hotel charged in June does not beat what another charges now.
+ */
 function rateReading(
   rates: HotelRatesView,
   type: HotelRateItemType,
@@ -122,16 +140,27 @@ function rateReading(
   if (!hasRateAmounts(rates)) return { text: "On request" };
   const rate = rateForType(rates, type);
   if (!rate) return NOT_GIVEN;
+  const isOld = rates.status === "stale";
   const middle = (rate.amount.minor + (rate.amountMax ?? rate.amount).minor) / 2;
-  const score = rate.unit === unit ? middle : null;
-  if (rate.unit === "percent") return { text: percentLabel(rate), score };
+  const score = rate.unit === unit && !isOld ? middle : null;
+  const old = isOld ? ", an old rate" : "";
+  if (rate.unit === "percent") {
+    const text = percentLabel(rate);
+    return { text, spoken: `${text}${old}`, score, isOld };
+  }
   const { amount, amountMax } = rateAmounts(rate);
   const short = formatShortAmount(amount, amountMax);
+  const money = formatMoney(amount, amountMax);
+  // A package runs to lakhs, which nobody reads digit by digit.
+  const inFull = type === "wedding_package" ? formatLongAmount(amount, amountMax) : money.text;
+  // A hotel that quotes another way says so, since the line's own unit would be wrong for it.
+  const per = rate.unit === unit ? "" : ` ${priceRangeUnit(rate.unit)}`;
   return {
-    // A hotel that quotes another way says so, since the line's own unit would be wrong for it.
-    text: rate.unit === unit ? short : `${short} ${priceRangeUnit(rate.unit)}`,
-    spoken: `${formatMoney(amount, amountMax).label} ${priceRangeUnit(rate.unit)}`,
+    text: `${short}${per}`,
+    full: `${inFull}${per}`,
+    spoken: `${money.label} ${priceRangeUnit(rate.unit)}${old}`,
     score,
+    isOld,
   };
 }
 
@@ -146,14 +175,22 @@ function rateLines(items: readonly HotelCompareItem[]): CompareLine[] {
   });
 }
 
-/** When AMPM last checked the rates: the latest is the one to trust; an old one never wins. */
-function checkedReading({ rates }: HotelCompareItem, now: Date): Reading {
-  if (rates.status === "on_request" || !rates.asOf) return { text: "On request" };
+/** The day a hotel's rates were last checked, which stands over them. */
+export interface RatesDay {
+  /** "Checked 2 Dec", "Old rates, 14 Jun", "On request". */
+  readonly label: string;
+  /** For a third of a phone: "Old, 14 Jun". */
+  readonly short: string;
+  readonly isOld: boolean;
+}
+
+export function ratesDay({ rates }: HotelCompareItem, now: Date): RatesDay {
+  if (rates.status === "on_request" || !rates.asOf)
+    return { label: "On request", short: "On request", isOld: false };
   const day = formatShortDay(rates.asOf, now);
-  const full = formatDay(rates.asOf);
-  if (rates.status === "stale") return { text: `Old, ${day}`, spoken: `old rate, checked ${full}` };
-  // Ranked by the day, not the minute: two rates checked on one day are level.
-  return { text: day, spoken: `checked ${full}`, score: Date.parse(rates.asOf.slice(0, 10)) };
+  if (rates.status === "stale")
+    return { label: `Old rates, ${day}`, short: `Old, ${day}`, isOld: true };
+  return { label: `Checked ${day}`, short: `Checked ${day}`, isOld: false };
 }
 
 const count = (value: number | null): Reading =>
@@ -163,19 +200,25 @@ const count = (value: number | null): Reading =>
 const differs = (items: readonly HotelCompareItem[], of: (item: HotelCompareItem) => unknown) =>
   new Set(items.map(of)).size > 1;
 
-/**
- * The lines of the side by side (App-Compare, Portal-Compare): what each hotel charges, how many it holds
- * and sleeps, and when AMPM last checked. A line no hotel has an answer for is left out, and so are the
- * place and the stars when they are the same everywhere.
- */
-export function compareLines(items: readonly HotelCompareItem[], now: Date): CompareLine[] {
-  const lines = rateLines(items);
+function fitLines(items: readonly HotelCompareItem[]): CompareLine[] {
+  const lines: CompareLine[] = [];
   if (items.some((item) => item.summary.capacity))
     lines.push(
-      line("holds", "Holds", items, (item) => count(item.summary.capacity?.max ?? null), "more"),
+      line(
+        "holds",
+        "Largest venue holds",
+        items,
+        (item) => count(item.summary.capacity?.max ?? null),
+        "more",
+      ),
     );
   if (items.some((item) => item.totalRooms !== null))
-    lines.push(line("rooms", "Rooms on site", items, (item) => count(item.totalRooms), "more"));
+    lines.push(line("rooms", "Rooms", items, (item) => count(item.totalRooms), "more"));
+  return lines;
+}
+
+function knowLines(items: readonly HotelCompareItem[]): CompareLine[] {
+  const lines: CompareLine[] = [];
   if (differs(items, (item) => item.destination.id))
     lines.push(
       line("place", "Place", items, (item) => ({
@@ -189,8 +232,64 @@ export function compareLines(items: readonly HotelCompareItem[], now: Date): Com
         item.starCategory ? { text: starsLabel(item.starCategory) } : NOT_GIVEN,
       ),
     );
-  lines.push(line("checked", "Rate checked", items, (item) => checkedReading(item, now), "more"));
   return lines;
+}
+
+/**
+ * The parts of the side by side (ACompare): whether everyone fits, what each hotel charges, and what else tells them
+ * apart. A line no hotel has an answer for is left out, the place and the stars when they are the same everywhere, and a
+ * part with no line.
+ */
+export function compareGroups(items: readonly HotelCompareItem[]): CompareGroup[] {
+  const groups: CompareGroup[] = [
+    { key: "fit", title: "Will we fit?", lines: fitLines(items) },
+    { key: "costs", title: "What it costs", lines: rateLines(items) },
+    { key: "know", title: "Good to know", lines: knowLines(items) },
+  ];
+  return groups.filter(({ lines }) => lines.length > 0);
+}
+
+/** The same with only the lines the hotels answer differently. */
+export function onlyDifferences(groups: readonly CompareGroup[]): CompareGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      lines: group.lines.filter(({ cells }) => new Set(cells.map(({ full }) => full)).size > 1),
+    }))
+    .filter(({ lines }) => lines.length > 0);
+}
+
+/** Whether the largest venue takes everyone, in a sentence; null while either number is missing. */
+function fitWords({ summary }: HotelCompareItem, guests: number | null): string | null {
+  if (guests === null || !summary.capacity) return null;
+  const holds = figureText(summary.capacity.max);
+  return summary.capacity.max >= guests
+    ? `Its largest venue holds all ${figureText(guests)}.`
+    : `Its largest venue holds ${holds}, too few for ${figureText(guests)}.`;
+}
+
+/**
+ * What tells one hotel apart from the others, in a sentence or two (ACompare, AmCompare's "In short"): whether everyone
+ * fits, and how far its rates can be trusted.
+ */
+export function compareWords(
+  item: HotelCompareItem,
+  groups: readonly CompareGroup[],
+  guests: number | null,
+  now: Date,
+): string {
+  const costs = groups.find(({ key }) => key === "costs")?.lines ?? [];
+  const room = costs.find(({ key }) => key === "room_rate")?.cells;
+  const hasLowest = room?.find(({ hotelId }) => hotelId === item.id)?.isBest ?? false;
+  const { isOld, label } = ratesDay(item, now);
+  const rates = isOld
+    ? `Its rates are old${item.rates.asOf ? `, from ${formatShortDay(item.rates.asOf, now)}` : ""}.`
+    : label === "On request"
+      ? "Its rates are on request."
+      : null;
+  return [fitWords(item, guests), hasLowest ? "The lowest room rate checked lately." : null, rates]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** A cell as one spoken line: "The Lake Pavilion, Holds: 900, the best of these". */

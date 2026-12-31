@@ -26,6 +26,8 @@ export interface SheetFrameProps {
   readonly size?: "auto" | "half" | "full" | undefined;
   /** `panel` (default) for a form, `ivory` where the sheet asks for a yes. */
   readonly tone?: SheetTone | undefined;
+  /** A dialog wide enough for pictures; a phone's sheet is as wide as its window either way. */
+  readonly isWide?: boolean | undefined;
   readonly closeLabel?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -129,6 +131,7 @@ export function SheetFrame({
   onClose,
   size = "auto",
   tone = "panel",
+  isWide = false,
   closeLabel = uiCopy.close,
   testID,
   question,
@@ -140,7 +143,7 @@ export function SheetFrame({
   const isDialog = useLayoutAt("md");
   const dialog = useRef(null);
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
-  const panel = { isDialog, size, tone, closeLabel, onClose, testID, isCovered: isAsking };
+  const panel = { isDialog, size, tone, isWide, closeLabel, onClose, testID, isCovered: isAsking };
   return (
     <Modal
       ref={dialog}

@@ -34,6 +34,7 @@ const FACTS: WeddingFacts = {
   wedding: WEDDING,
   dates: "12 to 14 February 2027",
   guests: 160,
+  enquiries: [],
 };
 const START: HotelSearchChoices = { place: "any", name: "", filters: { star: "5" } };
 const HAVELI = hotelFixture({ id: "018f0000-0000-7000-8000-00000000cafe", destination: JAIPUR });

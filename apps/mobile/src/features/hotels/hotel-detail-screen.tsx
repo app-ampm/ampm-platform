@@ -1,57 +1,31 @@
-import { useState, type ReactNode } from "react";
-
 import { useHotel } from "@ampm/api-client";
-import { formatShortDayRange, type HotelDetailView } from "@ampm/core";
+import { formatDayRange, formatShortDayRange, type HotelDetailView } from "@ampm/core";
 import { QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
-import { BackLink, type BackLinkProps } from "@/components/back-link";
+import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useAreaNavigation } from "@/navigation/use-area-navigation";
 import { useBackTo } from "@/navigation/use-back-to";
 
-import { useHotelPagePermissions, type HotelPagePermissions } from "./hotel-actions";
-import { HotelDeskPage } from "./hotel-desk-page";
+import { latestByHotel, savedStatus } from "../portal/saved-status.format";
+import { useHotelPagePermissions } from "./hotel-actions";
+import { datesAsked } from "./hotel-answers.format";
 import { HotelLoading } from "./hotel-loading";
-import type { HotelSection } from "./hotel-page.format";
-import { HotelPhonePage } from "./hotel-phone-page";
+import { HotelPage, type HotelDates } from "./hotel-page";
 import { hotelCountLabel } from "./hotels.format";
-import { useWeddingFacts } from "./use-wedding-facts";
+import { useWeddingFacts, type WeddingFacts } from "./use-wedding-facts";
 
 const NOT_FOUND = {
   title: "Hotel not found",
   description: "This hotel is not available to you.",
 };
 
-export interface HotelPageProps {
-  readonly hotel: HotelDetailView;
-  /** What the account may do here; staff previewing the page (D-236) pass none. */
-  readonly permissions: HotelPagePermissions;
-  /** How many are coming and when, as the client told AMPM; null while they have not. */
-  readonly guests: number | null;
-  readonly dates: string | null;
-  /** The round arrow over a phone's picture: where the client came from. */
-  readonly onBack: () => void;
-  /** The link over the page at a desk, which says where it goes. */
-  readonly upLink: Pick<BackLinkProps, "label" | "href" | "onPress">;
-  /** A notice on the page: the staff preview's "as a client sees it". */
-  readonly banner?: ReactNode;
-}
-
-/**
- * The loaded hotel, on a phone and a tablet or at a desk. The two are different trees, so the picked tab
- * lives here, above the switch: a tablet turning or a window resizing across 1024 keeps it.
- */
-export function HotelPage(props: HotelPageProps) {
-  const [picked, setPicked] = useState<HotelSection | undefined>(undefined);
-  const isDesk = useLayoutAt("lg");
-  const Page = isDesk ? HotelDeskPage : HotelPhonePage;
-  return <Page {...props} picked={picked} onPick={setPicked} />;
-}
-
-/** The dates as a button says them: "12 to 14 Feb", without the year while they are less than one away. */
-function useShortDates(wedding: ReturnType<typeof useWeddingFacts>["wedding"]): string | null {
+/** The dates as a sentence and as a button say them; the button leaves out the year while they are near. */
+function weddingHotelDates(wedding: WeddingFacts["wedding"]): HotelDates | null {
   const from = wedding?.tentativeDateFrom;
-  return from ? formatShortDayRange(from, wedding.tentativeDateTo ?? from, new Date()) : null;
+  if (!from) return null;
+  const to = wedding.tentativeDateTo ?? from;
+  return { long: formatDayRange(from, to), short: formatShortDayRange(from, to, new Date()) };
 }
 
 /** The hotel with what AMPM knows about this wedding, and the way up to the other hotels in its place. */
@@ -64,7 +38,9 @@ function ClientHotel({
 }) {
   const { link } = useAreaNavigation();
   const permissions = useHotelPagePermissions();
-  const { places, wedding, guests } = useWeddingFacts(permissions.canRequest);
+  const { places, wedding, guests, enquiries } = useWeddingFacts(permissions.canRequest);
+  const dates = weddingHotelDates(wedding);
+  const enquiry = latestByHotel(enquiries).get(hotel.id);
   const { id, name } = hotel.destination;
   const inPlace = places.find((place) => place.id === id)?.hotelCount;
   const upLink = {
@@ -76,7 +52,12 @@ function ClientHotel({
       hotel={hotel}
       permissions={permissions}
       guests={guests}
-      dates={useShortDates(wedding)}
+      dates={dates}
+      asked={
+        permissions.canRequest
+          ? datesAsked(dates?.long ?? null, enquiry, savedStatus(enquiry, new Date()).line)
+          : null
+      }
       onBack={onBack}
       upLink={upLink}
     />

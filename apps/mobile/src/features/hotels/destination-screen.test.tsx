@@ -2,13 +2,16 @@ import type { DestinationDetailView, EntitlementModule } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen } from "../../test/render";
+import type * as PortalTestRouter from "../portal/portal.test-router";
 import { DestinationScreen } from "./destination-screen";
 import {
   clientMe,
   fail,
   fakeApi,
+  hotelFixture,
   offlineFetch,
   ok,
+  pageOf,
   pendingFetch,
   renderWithApi,
   UDAIPUR,
@@ -16,14 +19,19 @@ import {
 
 const mockRouter = {
   back: jest.fn(),
-  canGoBack: () => true,
   push: jest.fn(),
   replace: jest.fn(),
   dismissTo: jest.fn(),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () =>
+  jest.requireActual<typeof PortalTestRouter>("../portal/portal.test-router").expoRouterStub({
+    push: (href) => mockRouter.push(href),
+    replace: (href) => mockRouter.replace(href),
+    dismissTo: (href) => mockRouter.dismissTo(href),
+    back: () => mockRouter.back(),
+  }),
+);
 
-// The window decides the page: the picture over a sheet on a phone, the wide picture and cards from 768.
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -39,9 +47,18 @@ const PLACE: DestinationDetailView = {
   hotelCount: 2,
 };
 
+/** More of its hotels than the page has rows for. */
+const HOTELS = Array.from({ length: 6 }, (_, index) =>
+  hotelFixture({
+    id: `018f0000-0000-7000-8000-0000000000c${index}`,
+    name: `Synthetic Palace ${index + 1}`,
+  }),
+);
+
 function placeApi(place: DestinationDetailView, modules: readonly EntitlementModule[] = []) {
   return fakeApi((method, url) => {
     if (url.pathname === "/me") return ok(clientMe(modules));
+    if (url.pathname === "/hotels") return ok(pageOf(HOTELS));
     return method === "GET" && url.pathname === `/hotels/destinations/${UDAIPUR.id}`
       ? ok(place)
       : undefined;
@@ -64,33 +81,42 @@ describe.each([
     mockWindow.width = width;
   });
 
-  it("says where it is, what it is like and when to go, and plainly what nobody has written", async () => {
+  it("says what it is like and when to go, and plainly what nobody has written", async () => {
     await show(placeApi(PLACE).fetch);
     expect(await screen.findByRole("header", { name: "Udaipur" })).toBeOnTheScreen();
-    expect(screen.getByText("Mewar, Rajasthan")).toBeOnTheScreen();
     expect(screen.getByText("Palaces on the water.")).toBeOnTheScreen();
     expect(screen.getByText("October to March, cool and dry.")).toBeOnTheScreen();
     expect(screen.getByText("Getting there")).toBeOnTheScreen();
     expect(screen.getAllByText(/AMPM has not written this yet/)).toHaveLength(1);
+    await screen.unmount();
+    await show(placeApi({ ...PLACE, description: null }).fetch);
+    expect(await screen.findByText("Mewar, Rajasthan")).toBeOnTheScreen();
   });
 
-  it("opens the search on this place, on a button that counts its hotels", async () => {
-    await show(placeApi(PLACE).fetch);
-    await fireEvent.press(await screen.findByRole("link", { name: "Show 2 hotels" }));
+  it("shows its first four hotels, each opening its page, and the search for all of them", async () => {
+    const api = placeApi({ ...PLACE, hotelCount: 6 });
+    await show(api.fetch);
+    const first = await screen.findByRole("link", { name: /^Synthetic Palace 1\. 900 guests/ });
+    expect(screen.getAllByRole("link", { name: /^Synthetic Palace/ })).toHaveLength(4);
+    expect(api.calls.some((call) => call.includes(`destinationId=${UDAIPUR.id}`))).toBe(true);
+    await fireEvent.press(first);
     expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: "/hotels",
-      params: { destinationId: UDAIPUR.id },
+      pathname: "/hotels/[id]",
+      params: { id: HOTELS[0]?.id },
     });
+    await fireEvent.press(screen.getByRole("link", { name: "See all 6 in Udaipur" }));
+    expect(mockRouter.push).toHaveBeenLastCalledWith(`/hotels?destinationId=${UDAIPUR.id}`);
   });
 
   it("shows no search for a place without a hotel yet", async () => {
     await show(placeApi({ ...PLACE, hotelCount: 0 }).fetch);
-    expect(await screen.findByRole("button", { name: "No hotels here yet" })).toBeDisabled();
+    expect(await screen.findByText("No hotels here yet.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("destination-show-hotels")).toBeNull();
   });
 
   it("asks AMPM about the place, for an account that may (W5 slice 5c)", async () => {
     await show(placeApi(PLACE, ["hotel_discovery", "hotel_assistance"]).fetch);
-    await fireEvent.press(await screen.findByRole("link", { name: "Ask AMPM about this place" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask AMPM" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/requests/new",
       params: { destinationId: UDAIPUR.id },
@@ -131,20 +157,15 @@ describe("DestinationScreen on the way in and out", () => {
     );
     expect(screen.getByRole("header", { name: "Udaipur" })).toBeOnTheScreen();
     expect(screen.getByTestId("destination-loading")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
+    await fireEvent.press(screen.getByRole("link", { name: "All places" }));
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
-  it("goes back from the arrow over a phone's picture, and from the link at a desk", async () => {
-    await show(placeApi(PLACE).fetch);
-    await fireEvent.press(await screen.findByRole("button", { name: "Back to places" }));
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
-    await screen.unmount();
-    mockWindow.width = 1440;
+  it.each([390, 1440])("goes back in words over the title at %i", async (width) => {
+    mockWindow.width = width;
     await show(placeApi(PLACE).fetch);
     await screen.findByRole("header", { name: "Udaipur" });
-    expect(screen.queryByRole("button", { name: "Back to places" })).toBeNull();
     await fireEvent.press(screen.getByRole("link", { name: "All places" }));
-    expect(mockRouter.back).toHaveBeenCalledTimes(2);
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 });

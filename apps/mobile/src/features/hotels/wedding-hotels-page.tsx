@@ -42,7 +42,7 @@ export function WeddingHotelsPage({ tabBar, me }: WeddingHotelsPageProps) {
   return (
     <Screen
       tabBar={tabBar}
-      width="split"
+      width="wide"
       header={<ScreenHeader size="display" title="Your wedding’s hotels" />}
     >
       {isEmpty ? (

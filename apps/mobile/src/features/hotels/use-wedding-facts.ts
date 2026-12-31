@@ -18,6 +18,7 @@ export function useWeddingFacts(canAsk: boolean) {
     /** "12 to 14 Feb 2027", or null while the client has not decided. */
     dates: weddingDates(wedding),
     guests: enquiries.items[0]?.guestEstimate ?? null,
+    enquiries: enquiries.items,
   };
 }
 

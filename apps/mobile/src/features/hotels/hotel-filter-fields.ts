@@ -110,8 +110,11 @@ export const MORE_FILTERS: readonly HotelFilterField[] = [
   SORT_FIELD,
 ];
 
-/** The order as the page says it: "Best fit first". */
-export function sortLabel(filters: HotelFilters): string {
-  const chosen = SORT_FIELD.valueOf(filters);
-  return SORT_OPTIONS.find((option) => option.value === chosen)?.label ?? "Best fit first";
+/**
+ * The order as the page says it, after how many there are: "A to Z". The API ranks a search only by the name typed in
+ * it, so without one its own order is the alphabet's.
+ */
+export function orderWords(filters: HotelFilters, name: string): string {
+  if (filters.sort === "recently_verified") return "newest rates first";
+  return filters.sort !== "name" && name.trim() ? "best match first" : "A to Z";
 }

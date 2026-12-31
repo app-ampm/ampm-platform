@@ -36,6 +36,8 @@ export interface FilterChipProps extends Omit<PressableProps, "children" | "disa
   readonly of?: FunctionColour | undefined;
   readonly selected?: boolean | undefined;
   readonly icon?: IconName | undefined;
+  /** A heart that is on. */
+  readonly iconFilled?: boolean | undefined;
   /** A number after the label, quieter than it: "Old rates 27". */
   readonly count?: number | undefined;
   readonly disabled?: boolean | undefined;
@@ -48,6 +50,7 @@ interface PillProps {
   readonly kind: FilterChipKind;
   readonly of: FunctionColour | undefined;
   readonly icon: IconName | undefined;
+  readonly iconFilled: boolean;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly testID: string | undefined;
@@ -74,7 +77,15 @@ function ChipPill(pill: PillProps) {
       )}
       testID={testID ? `${testID}-pill` : undefined}
     >
-      {icon ? <Icon name={icon} size="sm" tone="inherit" className={chipInk(pill)} /> : null}
+      {icon ? (
+        <Icon
+          name={icon}
+          size="sm"
+          tone="inherit"
+          filled={pill.iconFilled}
+          className={chipInk(pill)}
+        />
+      ) : null}
       <Text
         variant="label"
         tone="inherit"
@@ -112,6 +123,7 @@ export const FilterChip: ForwardRefExoticComponent<
     of,
     selected = false,
     icon,
+    iconFilled = false,
     count,
     disabled = false,
     className,
@@ -138,7 +150,7 @@ export const FilterChip: ForwardRefExoticComponent<
       onPress={press}
       {...rest}
     >
-      <ChipPill {...{ label, count, kind, of, icon, selected, disabled, testID }} />
+      <ChipPill {...{ label, count, kind, of, icon, iconFilled, selected, disabled, testID }} />
     </Pressable>
   );
 });

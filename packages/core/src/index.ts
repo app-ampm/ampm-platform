@@ -124,22 +124,7 @@ export type {
   HotelRowMatch,
 } from "./hotel-row-match";
 
-export {
-  addDays,
-  addMonths,
-  dayInFull,
-  dayOfWeek,
-  monthInWeeks,
-  monthOf,
-  monthsAfter,
-  monthTitle,
-  monthWeeks,
-  readDay,
-  shortDayOfWeek,
-  weekFrom,
-  WEEKDAY_NAMES,
-} from "./calendar";
-export type { CalendarMonth } from "./calendar";
+export * from "./calendar";
 export { BACKUP_KEPT_DAYS } from "./backups";
 export {
   clockTime,
@@ -157,6 +142,7 @@ export {
   indiaDay,
   relativeDay,
   formatShortDayRange,
+  withShortMonths,
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
 export { clientRequestTitle } from "./client-request-title";

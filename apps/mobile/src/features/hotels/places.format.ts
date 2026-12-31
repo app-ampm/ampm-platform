@@ -1,4 +1,4 @@
-import type { DestinationBrowseItem, HotelDestinationView } from "@ampm/core";
+import { countWord, type DestinationBrowseItem, type HotelDestinationView } from "@ampm/core";
 
 import { hotelCountLabel } from "./hotels.format";
 
@@ -18,10 +18,14 @@ export function placeWhere({ region, state }: PlacedDestination): string {
   return [...new Set([region, state].filter(Boolean))].join(", ");
 }
 
-/** "14 places to marry", or the words alone until the number is known. */
-export function placesTitle(count: number | undefined): string {
-  if (!count) return "Places to marry";
-  return count === 1 ? "1 place to marry" : `${count} places to marry`;
+/** Under the title: "48 hotels, in six places"; undefined until they are known. */
+export function placesLine(
+  items: readonly DestinationBrowseItem[] | undefined,
+): string | undefined {
+  if (!items || items.length === 0) return undefined;
+  const hotels = items.reduce((total, { hotelCount }) => total + hotelCount, 0);
+  const places = items.length === 1 ? "one place" : `${countWord(items.length)} places`;
+  return `${hotelCountLabel(hotels, false)}, in ${places}`;
 }
 
 export interface PlaceRegion {
@@ -39,9 +43,4 @@ export function placeRegions(items: readonly DestinationBrowseItem[]): PlaceRegi
   return [...counts]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
-
-/** The place's main button: "Show 14 hotels", or that there is none to show yet. */
-export function showCountLabel(count: number): string {
-  return count === 0 ? "No hotels here yet" : `Show ${hotelCountLabel(count, false)}`;
 }

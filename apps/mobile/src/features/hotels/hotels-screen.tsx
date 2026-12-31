@@ -32,7 +32,7 @@ function HotelsFrame({ tabBar, trailing, children }: HotelsFrameProps) {
   return (
     <Screen
       tabBar={tabBar}
-      width="split"
+      width="wide"
       header={<ScreenHeader size="display" title="Hotels" trailing={trailing} />}
     >
       {children}

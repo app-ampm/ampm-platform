@@ -3,6 +3,7 @@ import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, within } from "../../test/render";
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
+import type * as PortalTestRouter from "../portal/portal.test-router";
 import { CompareScreen } from "./compare-screen";
 import { ratesOf, ROOM_RATE } from "./hotel-page.fixtures";
 import { FORT, HAVELI, PAVILION, SUBSCRIBER, WEDDING } from "./hotels-screen.fixtures";
@@ -23,12 +24,18 @@ import {
 
 const mockRouter = {
   back: jest.fn(),
-  canGoBack: () => true,
   push: jest.fn(),
   replace: jest.fn(),
   dismissTo: jest.fn(),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () =>
+  jest.requireActual<typeof PortalTestRouter>("../portal/portal.test-router").expoRouterStub({
+    push: (href) => mockRouter.push(href),
+    replace: (href) => mockRouter.replace(href),
+    dismissTo: (href) => mockRouter.dismissTo(href),
+    back: () => mockRouter.back(),
+  }),
+);
 
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -85,30 +92,66 @@ describe.each([
     // On request shows no amount, only the words (AC-04).
     expect(screen.getByLabelText("Amber Haveli, Room, a night: On request")).toBeOnTheScreen();
     expect(
-      screen.getByLabelText("The Lake Pavilion, Holds: 900, the best of these"),
+      screen.getByLabelText("The Lake Pavilion, Largest venue holds: 900, the best of these"),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText("Amber Haveli, Holds: 420")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Amber Haveli, Largest venue holds: 420")).toBeOnTheScreen();
     expect(screen.getByLabelText("Amber Haveli, Place: Jaipur, Rajasthan")).toBeOnTheScreen();
     expect(screen.getByTestId("compare-card")).toBeOnTheScreen();
   });
 
-  it("says in words what the green marks, for as many as stand here", async () => {
-    await show(IDS, compareApi([LAKE, AMBER]).fetch);
-    expect(await screen.findByText(/best of the two on that line/i)).toBeOnTheScreen();
-    await screen.unmount();
-    await show([...IDS, FORT.id], compareApi([LAKE, AMBER, FORT_ITEM]).fetch);
-    expect(await screen.findByText(/best of the three on that line/i)).toBeOnTheScreen();
+  it("leaves out the lines on which the hotels agree, when asked", async () => {
+    const same = { ...AMBER, totalRooms: LAKE.totalRooms };
+    await show(IDS, compareApi([LAKE, same]).fetch);
+    expect(await screen.findByLabelText("Amber Haveli, Rooms: 84")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("switch", { name: "Only show differences" }));
+    expect(screen.queryByLabelText("Amber Haveli, Rooms: 84")).toBeNull();
+    expect(screen.getByLabelText("Amber Haveli, Largest venue holds: 420")).toBeOnTheScreen();
   });
 
-  it("asks about all of them at once, or goes back to choose others (W5 slice 5c)", async () => {
+  it("never lets an old rate win, and says that it is old (AC-04)", async () => {
+    const june = "2026-06-14T06:30:00.000Z";
+    const low = { ...ROOM_RATE, amount: { minor: 100, currency: "INR" as const }, amountMax: null };
+    const stale = { ...AMBER, rates: ratesOf("stale", [low], june) };
+    await show(IDS, compareApi([LAKE, stale]).fetch);
+    expect(
+      await screen.findByLabelText("Amber Haveli, Room, a night: ₹1 a night, an old rate"),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Amber Haveli: Old rates, 14 Jun/)).toBeOnTheScreen();
+  });
+
+  it("asks only about the hotels nobody has asked yet, and says which were", async () => {
+    const asked = { ...ENQUIRY, hotelId: LAKE.id };
+    const answers = { "/me": ok(ASKER), "/consultancy/enquiries": ok(pageOf([asked])) };
+    await show([...IDS, FORT.id], compareApi([LAKE, AMBER, FORT_ITEM], answers).fetch);
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask about the other two" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/portal/requests/new",
+      params: { hotelIds: `${AMBER.id},${FORT.id}` },
+    });
+  });
+
+  it("shows the client's own notes, and opens one to edit", async () => {
+    const entry = {
+      ...savedFixture(PAVILION, "018f0000-0000-7000-8000-0000000000a1"),
+      note: "Nani loves the lake view.",
+    };
+    await show(IDS, compareApi([LAKE, AMBER], { "/hotels/saved": ok(pageOf([entry])) }).fetch);
+    expect(await screen.findByText("Nani loves the lake view.")).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Edit, your note on The Lake Pavilion" }),
+    );
+    expect(await screen.findByLabelText("Your note")).toHaveDisplayValue(
+      "Nani loves the lake view.",
+    );
+  });
+
+  it("asks about all of them at once (W5 slice 5c)", async () => {
     await show(IDS, compareApi([LAKE, AMBER], { "/me": ok(ASKER) }).fetch);
     await fireEvent.press(await screen.findByRole("link", { name: "Ask about both" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/requests/new",
       params: { hotelIds: `${LAKE.id},${AMBER.id}` },
     });
-    await fireEvent.press(screen.getByRole("link", { name: "Choose other hotels" }));
-    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels/saved");
   });
 
   it("offers no question to an account that may not ask", async () => {
@@ -116,16 +159,6 @@ describe.each([
     await screen.findByTestId("compare-card");
     expect(screen.queryByTestId("compare-request")).toBeNull();
     expect(screen.queryByTestId(`compare-action-${LAKE.id}`)).toBeNull();
-  });
-
-  it("gives each hotel its own next step, from the client's latest enquiry to it", async () => {
-    const enquiry = { ...ENQUIRY, hotelId: LAKE.id };
-    const answers = { "/me": ok(ASKER), "/consultancy/enquiries": ok(pageOf([enquiry])) };
-    await show(IDS, compareApi([LAKE, AMBER], answers).fetch);
-    expect(
-      await screen.findByRole("link", { name: /^See (the )?proposal, The Lake Pavilion$/ }),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: /, Amber Haveli$/ })).toBeOnTheScreen();
   });
 
   it("borrows the pictures from the saved hotels, which the side by side does not carry", async () => {
@@ -161,10 +194,35 @@ describe("CompareScreen's title and arrangement", () => {
     expect(screen.queryByTestId("compare-phone")).toBeNull();
   });
 
-  it("goes back from a phone's round button", async () => {
+  it("gives each hotel its own next step at a desk, from the latest enquiry to it", async () => {
+    mockWindow.width = 1440;
+    const enquiry = { ...ENQUIRY, hotelId: LAKE.id };
+    const answers = { "/me": ok(ASKER), "/consultancy/enquiries": ok(pageOf([enquiry])) };
+    await show(IDS, compareApi([LAKE, AMBER], answers).fetch);
+    expect(
+      await screen.findByRole("link", { name: "See the proposal, The Lake Pavilion" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("link", { name: "Ask about these dates, Amber Haveli" }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("link", { name: "Choose hotels" }));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels/saved");
+  });
+
+  it("says on a phone what tells the hotels apart, and which was asked", async () => {
+    const enquiry = { ...ENQUIRY, hotelId: LAKE.id };
+    const answers = { "/me": ok(ASKER), "/consultancy/enquiries": ok(pageOf([enquiry])) };
+    await show(IDS, compareApi([LAKE, AMBER], answers).fetch);
+    const short = within(await screen.findByTestId("compare-in-short"));
+    expect(short.getByText(/^Amber Haveli\. .*Its rates are on request\.$/)).toBeOnTheScreen();
+    expect(await screen.findByText("You have asked The Lake Pavilion.")).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Ask about the other one" })).toBeOnTheScreen();
+  });
+
+  it("goes back in words over the title", async () => {
     await show(IDS, compareApi([LAKE, AMBER]).fetch);
     expect(await screen.findByTestId("compare-phone")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
+    await fireEvent.press(screen.getByRole("link", { name: "Saved hotels" }));
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 });

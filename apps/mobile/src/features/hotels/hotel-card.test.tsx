@@ -1,9 +1,9 @@
 import { Text } from "react-native";
 
 import { fireEvent, renderWithProviders, screen, within } from "../../test/render";
-import { HotelCard } from "./hotel-card";
-import { HotelCardBody } from "./hotel-card-body";
+import { HotelCard, type HotelCardProps } from "./hotel-card";
 import { HotelCardsLoading } from "./hotel-cards-loading";
+import { HotelSmallTile } from "./hotel-small-tile";
 import {
   COVER_URL,
   hotelFixture,
@@ -31,18 +31,27 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-/** The panel only repeats the name beside it, so a screen reader skips it. */
 const HIDDEN = { includeHiddenElements: true } as const;
 
-describe("HotelCardBody: a hotel's picture and words (B11)", () => {
-  it("says where and how big it is, what it costs, how many it holds and when that was checked", async () => {
-    await renderWithProviders(<HotelCardBody hotel={hotelFixture()} guests={null} />);
-    expect(screen.getByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("Udaipur, 5-star, 84 rooms")).toBeOnTheScreen();
-    expect(screen.getByText("₹18,000–24,000")).toBeOnTheScreen();
-    expect(screen.getByText("a night")).toBeOnTheScreen();
-    expect(screen.getByText("Holds 900")).toBeOnTheScreen();
-    expect(screen.getByText("Checked 2 Nov")).toBeOnTheScreen();
+/** The card speaks for what is drawn inside it, which a screen reader skips. */
+const drawn = (text: string | RegExp) => screen.queryAllByText(text, HIDDEN)[0];
+const show = (props: Partial<HotelCardProps> = {}) =>
+  renderWithProviders(
+    <HotelCard hotel={hotelFixture()} href="/hotels/1" onPress={() => {}} {...props} />,
+  );
+
+describe("a hotel's card in words (B11)", () => {
+  it("says where and how big it is, what it costs and when that was checked", async () => {
+    await show();
+    for (const text of [
+      "The Lake Pavilion",
+      "Udaipur, Rajasthan",
+      "900 guests, 84 rooms, 5-star",
+      "₹18,000–24,000",
+      "a night",
+      "Checked 2 Nov",
+    ])
+      expect(drawn(text)).toBeDefined();
   });
 
   it("calls an old rate old and keeps its amounts on screen", async () => {
@@ -50,32 +59,34 @@ describe("HotelCardBody: a hotel's picture and words (B11)", () => {
       ratesFreshness: "stale",
       ratesAsOf: "2026-06-14T06:30:00.000Z",
     });
-    await renderWithProviders(<HotelCardBody hotel={hotelFixture({ summary })} guests={null} />);
-    expect(screen.getByText("Old rate, 14 Jun")).toBeOnTheScreen();
-    expect(screen.getByText("₹18,000–24,000")).toBeOnTheScreen();
+    await show({ hotel: hotelFixture({ summary }) });
+    expect(drawn("Old rate, 14 Jun")).toBeDefined();
+    expect(drawn("₹18,000–24,000")).toBeDefined();
   });
 
   it("shows no amount for rates on request (AC-04), and no size the hotel has not given", async () => {
-    const hotel = hotelFixture({ summary: ON_REQUEST });
-    await renderWithProviders(<HotelCardBody hotel={hotel} guests={300} />);
-    expect(screen.getByText("Rates on request")).toBeOnTheScreen();
-    expect(screen.queryByText(/₹/)).toBeNull();
-    expect(screen.queryByText(/Holds|Checked/)).toBeNull();
+    await show({ hotel: hotelFixture({ summary: ON_REQUEST }), guests: 300 });
+    expect(drawn("Rates on request")).toBeDefined();
+    expect(drawn("84 rooms, 5-star")).toBeDefined();
+    expect(drawn(/₹|Checked|Too small/)).toBeUndefined();
   });
 
   it("says in words when the hotel is too small for the guests who are coming", async () => {
-    await renderWithProviders(<HotelCardBody hotel={hotelFixture()} guests={1000} />);
-    expect(screen.getByText("Holds 900, too small for 1,000")).toBeOnTheScreen();
+    await show({ guests: 1000 });
+    expect(drawn("Too small for 1,000")).toBeDefined();
   });
 
   it("shows the hotel's cover when it has one, else a plain panel with its name", async () => {
-    await renderWithProviders(<HotelCardBody hotel={hotelFixture()} guests={null} />);
+    await show();
     expect(screen.getByTestId("photo-panel", HIDDEN)).toHaveTextContent("The Lake Pavilion");
     await screen.unmount();
     // The cover is a signed link the API minted, so it resolves against the API's address.
     const withCover = hotelFixture({ coverUrl: COVER_URL });
-    await renderWithApi(<HotelCardBody hotel={withCover} guests={null} />, pendingFetch);
-    expect(screen.getByLabelText("Photo of The Lake Pavilion")).toBeOnTheScreen();
+    await renderWithApi(
+      <HotelCard hotel={withCover} href="/hotels/1" onPress={() => {}} />,
+      pendingFetch,
+    );
+    expect(screen.getByLabelText("Photo of The Lake Pavilion", HIDDEN)).toBeTruthy();
     expect(screen.queryByTestId("photo-panel", HIDDEN)).toBeNull();
   });
 });
@@ -88,7 +99,7 @@ describe("HotelCard", () => {
     );
     await fireEvent.press(
       screen.getByRole("link", {
-        name: "The Lake Pavilion in Udaipur, Rajasthan. ₹18,000 to ₹24,000 a night. Checked 2 Nov. Holds 900",
+        name: "The Lake Pavilion in Udaipur, Rajasthan. 900 guests, 84 rooms, 5-star. ₹18,000 to ₹24,000 a night. Checked 2 Nov",
       }),
     );
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -99,7 +110,7 @@ describe("HotelCard", () => {
     await renderWithProviders(<HotelCard hotel={hotel} href="/hotels/1" onPress={() => {}} />);
     expect(
       screen.getByRole("link", {
-        name: "The Lake Pavilion in Udaipur, Rajasthan. Rates on request",
+        name: "The Lake Pavilion in Udaipur, Rajasthan. 84 rooms, 5-star. Rates on request",
       }),
     ).toBeOnTheScreen();
   });
@@ -119,13 +130,51 @@ describe("HotelCard", () => {
   });
 });
 
+describe("HotelSmallTile, a phone's other hotels", () => {
+  it("opens the hotel and speaks what the card does, with a shorter amount to look at", async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <HotelSmallTile
+        hotel={hotelFixture()}
+        guests={1000}
+        href="/hotels/1"
+        onPress={onPress}
+        action={<Text>Heart</Text>}
+      />,
+    );
+    expect(drawn("₹18–24K a night")).toBeDefined();
+    expect(drawn("Too small for 1,000")).toBeDefined();
+    const tile = screen.getByRole("link", {
+      name: "The Lake Pavilion in Udaipur, Rajasthan. 900 guests, 84 rooms, 5-star. Too small for 1,000. ₹18,000 to ₹24,000 a night. Checked 2 Nov",
+    });
+    expect(within(tile).queryByText("Heart")).toBeNull();
+    await fireEvent.press(tile);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no amount for rates on request (AC-04)", async () => {
+    await renderWithProviders(
+      <HotelSmallTile
+        hotel={hotelFixture({ summary: ON_REQUEST })}
+        guests={null}
+        href="/hotels/1"
+        onPress={() => {}}
+      />,
+    );
+    expect(drawn("Rates on request")).toBeDefined();
+    expect(drawn(/₹|Checked/)).toBeUndefined();
+  });
+});
+
 describe("HotelCardsLoading", () => {
   it.each([
-    [390, [1, 1, 1, 1]],
-    [1440, [2, 2]],
-  ])("lays its shapes at %i as the cards will be", async (width, rows) => {
+    [390, "cards", [1, 1, 1, 1]],
+    [390, "tiles", [2, 2]],
+    [768, "cards", [2, 2]],
+    [1440, "cards", [4]],
+  ] as const)("lays its shapes at %i as the %s will be", async (width, look, rows) => {
     mockWindow.width = width;
-    await renderWithProviders(<HotelCardsLoading testID="loading" />);
+    await renderWithProviders(<HotelCardsLoading testID="loading" look={look} />);
     expect(
       screen
         .getByTestId("loading")

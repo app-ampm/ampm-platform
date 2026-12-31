@@ -13,14 +13,17 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { NotePanel } from "@/components/note-panel";
+import { useIsChatClient } from "@/navigation/client-chat";
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { AskAmpmButton } from "../chat/ask-ampm-button";
 import { DestinationRegions } from "./destination-regions";
 import { DestinationTile } from "./destination-tile";
 import { DISCOVERY_SIGN_IN } from "./hotels.format";
-import { placeRegion, placeRegions, placesTitle } from "./places.format";
+import { placeRegion, placeRegions, placesLine } from "./places.format";
 import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelDestinationsScreenProps {
@@ -28,28 +31,37 @@ export interface HotelDestinationsScreenProps {
   readonly tabBar?: ReactNode;
 }
 
-/** One column on a phone, four at a desk: as many as keep a card near its board's 325. */
-const TILE_COLUMNS = { base: 1, md: 2, lg: 3, xl: 4 } as const;
+const TILE_COLUMNS = { base: 1, md: 2, lg: 3 } as const;
+
+/** A place that is not here yet: the client says where, and AMPM says which hotels there suit a wedding. */
+function SomewhereElse() {
+  if (!useIsChatClient()) return null;
+  return (
+    <NotePanel
+      icon="map-pin"
+      title="Thinking of somewhere else?"
+      text="Tell us where. We’ll say which hotels there suit a wedding."
+    >
+      <AskAmpmButton about={{}} label="Ask about another place" className="self-start" />
+    </NotePanel>
+  );
+}
 
 /**
- * The places page (CP-02, Portal-Places): every place the account can open hotels in, each with its
+ * The places page (CP-02, ADests): every place the account can open hotels in, each with its
  * picture and its number of hotels, by region once there are two.
  */
 export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps) {
   const link = usePageLink();
-  const places = useDestinations().data?.items.length;
+  const places = useDestinations().data?.items;
   return (
     <Screen
       tabBar={tabBar}
-      width="split"
+      width="wide"
       header={
         <Stack gap={5}>
           <DiscoveryTabs current="places" />
-          <ScreenHeader
-            size="display"
-            title={placesTitle(places)}
-            subtitle="Tap one to see its hotels, when to go and how to get there."
-          />
+          <ScreenHeader size="hero" title="Where in India?" subtitle={placesLine(places)} />
         </Stack>
       }
     >
@@ -61,6 +73,7 @@ export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps
           })
         }
       />
+      <SomewhereElse />
     </Screen>
   );
 }
@@ -102,14 +115,14 @@ function DestinationCards({ items, linkTo }: DestinationCardsProps) {
   const [region, setRegion] = useState<string | null>(null);
   const shown = region === null ? items : items.filter((item) => placeRegion(item) === region);
   return (
-    <Stack gap={5}>
+    <Stack gap={8}>
       <DestinationRegions
         total={items.length}
         regions={placeRegions(items)}
         selected={region}
         onSelect={setRegion}
       />
-      <Grid columns={TILE_COLUMNS} testID="destination-tiles">
+      <Grid columns={TILE_COLUMNS} gap={9} testID="destination-tiles">
         {shown.map((item) => (
           <DestinationTile key={item.id} item={item} {...linkTo(item)} />
         ))}
@@ -123,9 +136,9 @@ const LOADING_TILES = ["first", "second", "third", "fourth"] as const;
 /** Four cards the size of what arrives. */
 function DestinationsLoading() {
   return (
-    <Grid columns={TILE_COLUMNS} testID="destinations-loading">
+    <Grid columns={TILE_COLUMNS} gap={9} testID="destinations-loading">
       {LOADING_TILES.map((key) => (
-        <Skeleton key={key} className="h-64 w-full rounded-3xl md:h-80" />
+        <Skeleton key={key} className="h-64 w-full lg:h-80" />
       ))}
     </Grid>
   );

@@ -11,13 +11,11 @@ import { SegmentedControl } from "@ampm/ui";
 
 import { useAreaNavigation } from "./use-area-navigation";
 
-type DiscoveryTab = "search" | "places" | "saved";
-
-/** The pages of the hotel search: the three tabs, and the side by side, which is part of Saved. */
-export type DiscoveryPage = DiscoveryTab | "compare";
+/** The pages of the hotel search. */
+export type DiscoveryPage = "search" | "places" | "saved";
 
 const TABS: readonly {
-  readonly value: DiscoveryTab;
+  readonly value: DiscoveryPage;
   readonly label: string;
   readonly href: Href;
 }[] = [
@@ -73,13 +71,11 @@ export function DiscoveryTabs({ current }: { readonly current: DiscoveryPage }) 
       variant="nav"
       accessibilityLabel="Hotel pages"
       options={offered}
-      value={current === "compare" ? "saved" : current}
+      value={current}
       onChange={(value) => {
         const tab = offered.find((candidate) => candidate.value === value);
         if (tab) open(tab.href);
       }}
-      // The side by side lies under Saved: pressing its tab goes back to the saved hotels.
-      onReselect={current === "compare" ? () => open("/hotels/saved") : undefined}
       testID="discovery-tabs"
     />
   );

@@ -145,6 +145,17 @@ describe("ScreenHeader", () => {
     expect(String(actions?.parent?.props.className)).toContain("md:flex-row");
   });
 
+  it("keeps a hero's buttons under it until a desk, where they fit beside it", async () => {
+    await renderWithProviders(
+      <ScreenHeader size="hero" title="Saved hotels" actions={<Text>Compare all three</Text>} />,
+    );
+    const actions = screen.getByText("Compare all three").parent;
+    expect(actions?.props["className"]).toContain("lg:shrink");
+    expect(actions?.props["className"]).not.toContain("md:shrink");
+    expect(actions?.parent?.props["className"]).toContain("lg:flex-row");
+    expect(actions?.parent?.props["className"]).not.toContain("md:flex-row");
+  });
+
   it("reads a badge right after the title, not pushed to the far right", async () => {
     await renderWithProviders(
       <ScreenHeader title="Rohit Malhotra" badge={<Text>Demo granted</Text>} />,

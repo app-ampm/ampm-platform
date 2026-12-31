@@ -15,6 +15,8 @@ const WIDTH = {
   wide: "px-5",
   // A list beside a record (the chat, the inbox): the same gutters, closer to the navigation.
   split: "px-5",
+  // Parts that run to the window's edges, one under another, each with its own column (`Band`).
+  bands: "",
 } as const;
 
 const FRAME = { none: "", topNav: "", rail: "" } as const;
@@ -47,12 +49,26 @@ export const screenContentStyles = variants("flex w-full flex-col gap-4 pt-4 md:
     // The boards' rhythm: 22 to 44 under the title, and between the parts of a page.
     { width: "wide", class: "gap-6 pt-4.5 md:gap-9 md:pt-8 lg:gap-11 lg:pt-10" },
     { width: "split", frame: ["topNav", "rail"], class: "md:pt-6" },
+    { width: "bands", class: "gap-0 pt-0 md:gap-0" },
+    { width: "bands", room: "none", class: "pb-0 md:pb-0" },
   ],
   defaultVariants: { width: "full", frame: "none", room: "none", scroll: true },
 });
 
 export type ScreenContentStyleProps = VariantProps<typeof screenContentStyles>;
 export type ScreenWidth = NonNullable<ScreenContentStyleProps["width"]>;
+
+/** The column inside a `Band`: the frame's width and gutters, as a `wide` page has them. */
+export const bandColumnStyles = variants("flex w-full flex-col px-5", {
+  variants: {
+    frame: {
+      none: "max-w-frame self-center md:px-8 lg:px-10",
+      topNav: "max-w-frame self-center md:px-8 lg:px-10",
+      rail: "md:px-6 lg:px-10",
+    },
+  },
+  defaultVariants: { frame: "none" },
+});
 
 /**
  * The sticky footer along the bottom edge, under a rule: the canvas on every page. The three
@@ -80,11 +96,11 @@ export const screenFooterContentStyles = variants("flex w-full pt-4", {
   },
   compoundVariants: [
     {
-      width: ["wide", "split"],
+      width: ["wide", "split", "bands"],
       frame: ["none", "topNav"],
-      class: "max-w-frame self-center md:px-8 lg:px-10",
+      class: "max-w-frame self-center px-5 md:px-8 lg:px-10",
     },
-    { width: ["wide", "split"], frame: "rail", class: "md:px-6 lg:px-10" },
+    { width: ["wide", "split", "bands"], frame: "rail", class: "px-5 md:px-6 lg:px-10" },
   ],
   defaultVariants: { width: "full", frame: "none", insetBelow: false },
 });

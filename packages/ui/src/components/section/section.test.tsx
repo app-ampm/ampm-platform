@@ -20,6 +20,13 @@ describe("Section", () => {
     expect(screen.getByText("Rate negotiation")).toBeOnTheScreen();
   });
 
+  it("is as large as a page's own title on a page read from top to bottom, and still a part", async () => {
+    await renderWithProviders(<Section title="The venues, to scale" size="lg" lead="Each one." />);
+    const title = screen.getByRole("header", { name: "The venues, to scale" });
+    expect(String(title.props.className)).toContain("lg:text-6xl");
+    expect(title).toHaveProp("aria-level", 2);
+  });
+
   it("stands with a title alone", async () => {
     await renderWithProviders(<Section title="Payments" testID="payments" />);
     expect(screen.getByTestId("payments")).toBeOnTheScreen();

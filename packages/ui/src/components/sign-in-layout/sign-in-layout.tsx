@@ -6,7 +6,7 @@ import { spacingPx } from "@ampm/tokens";
 
 import { FormArea } from "../form-area";
 import { Stack } from "../layout";
-import { Screen } from "../screen";
+import { Screen } from "../screen/screen";
 import { Text } from "../text";
 import {
   signInColumnStyles,

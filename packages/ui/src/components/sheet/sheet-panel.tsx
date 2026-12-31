@@ -31,7 +31,9 @@ const PANEL = "rounded-t-3xl px-5 pt-3";
  * The centred-dialog panel (768 and up): a comfortable form width with 28 inside,
  * and a height capped to the viewport (the container's padding) so long forms scroll inside.
  */
-const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt-6";
+const DIALOG_PANEL = "max-h-full w-full self-center rounded-3xl px-7 pt-6";
+/** One that is looked at rather than filled in, as a hotel's pictures are, takes more of the window. */
+const DIALOG_WIDTH = { form: "max-w-lg", wide: "max-w-5xl" } as const;
 
 /** Where a panel stands in the window: in the middle as a dialog, else at the bottom edge. */
 export const sheetPlace = (isDialog: boolean): string =>
@@ -116,6 +118,7 @@ export interface SheetPanelProps {
   readonly isDialog: boolean;
   readonly size: keyof typeof SIZE;
   readonly tone: SheetTone;
+  readonly isWide?: boolean | undefined;
   readonly closeLabel: string;
   /** A question stands over it, so a screen reader reads that alone. */
   readonly isCovered?: boolean | undefined;
@@ -126,6 +129,7 @@ export function SheetPanel({
   isDialog,
   size,
   tone,
+  isWide = false,
   title,
   closeLabel,
   onClose,
@@ -139,7 +143,11 @@ export function SheetPanel({
     <View
       accessibilityElementsHidden={isCovered}
       importantForAccessibility={isCovered ? "no-hide-descendants" : "auto"}
-      className={cn(FILL[tone], GIVES_WAY, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
+      className={cn(
+        FILL[tone],
+        GIVES_WAY,
+        isDialog ? cn(DIALOG_PANEL, DIALOG_WIDTH[isWide ? "wide" : "form"]) : cn(PANEL, SIZE[size]),
+      )}
       // The home indicator's inset is a run-time number; the 16 above it is the class below.
       style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
       testID={testID ? `${testID}-panel` : undefined}

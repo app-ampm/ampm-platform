@@ -6,9 +6,7 @@ import type { HotelFilters } from "./hotels.format";
 
 async function setup(props: Partial<HotelFilterChipsProps> = {}) {
   const onChange = jest.fn();
-  await renderWithProviders(
-    <HotelFilterChips filters={{}} onChange={onChange} scrolls {...props} />,
-  );
+  await renderWithProviders(<HotelFilterChips filters={{}} onChange={onChange} {...props} />);
   return onChange;
 }
 
@@ -18,39 +16,27 @@ describe("HotelFilterChips", () => {
   it.each<[string, HotelFilters]>([
     ["Rates checked", { verifiedRatesOnly: true }],
     ["Outdoor venue", { venueSetting: "outdoor" }],
+    ["Indoor venue", { venueSetting: "indoor" }],
     ["5-star", { star: "5" }],
-    ["Holds 1,200+", { minGuestCapacity: 1200 }],
+    ["100+ rooms", { minRooms: 100 }],
   ])("switches '%s' on and off, keeping the other filters", async (label, on) => {
-    const held = { minRooms: 100 };
-    const onChange = await setup({ filters: held, guests: 1200 });
+    const held = { sort: "name" } as const;
+    const onChange = await setup({ filters: held });
     expect(screen.getByRole("button", { name: label })).not.toBeSelected();
     await press(label);
     expect(onChange).toHaveBeenCalledWith({ ...held, ...on });
     await screen.unmount();
 
-    const onChangeBack = await setup({ filters: { ...held, ...on }, guests: 1200 });
+    const onChangeBack = await setup({ filters: { ...held, ...on } });
     expect(screen.getByRole("button", { name: label })).toBeSelected();
     await press(label);
     const [key] = Object.keys(on);
     expect(onChangeBack).toHaveBeenCalledWith({ ...held, [String(key)]: undefined });
   });
 
-  it("offers the guests only where the page passes their number", async () => {
-    await setup({ guests: null });
-    expect(screen.queryByRole("button", { name: /^Holds/ })).toBeNull();
+  it("is one named group, with the page's own chips after it", async () => {
+    await setup({ children: <Text>Compare</Text> });
+    expect(screen.getByLabelText("Search filters")).toBeOnTheScreen();
+    expect(screen.getByText("Compare")).toBeOnTheScreen();
   });
-
-  it("does not claim another number of guests is the client's own", async () => {
-    await setup({ guests: 160, filters: { minGuestCapacity: 300 } });
-    expect(screen.getByRole("button", { name: "Holds 160+" })).not.toBeSelected();
-  });
-
-  it.each([true, false])(
-    "is one named group, with the page's own chips after it",
-    async (scrolls) => {
-      await setup({ scrolls, children: <Text>Compare</Text> });
-      expect(screen.getByLabelText("Search filters")).toBeOnTheScreen();
-      expect(screen.getByText("Compare")).toBeOnTheScreen();
-    },
-  );
 });

@@ -312,3 +312,7 @@ export function formatShortDayRange(
   if (!from || !to || from.year !== to.year) return text;
   return isNearAhead(to, now) ? text.replace(` ${to.year}`, "") : text;
 }
+
+/** Its months in three letters, for a phone's button: "12 to 14 February" is "12 to 14 Feb". */
+export const withShortMonths = (dates: string): string =>
+  MONTHS.reduce((text, month) => text.replaceAll(month, month.slice(0, 3)), dates);

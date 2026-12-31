@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 
 import { useHotels } from "@ampm/api-client";
-import { Button, Card, ChoiceRow, Input, Select, useDebouncedValue } from "@ampm/ui";
+import { Button, ChoiceRow, Input, Select, useDebouncedValue } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -81,9 +82,18 @@ function GuestsField({ draft, facts, onDraft }: DraftFieldProps) {
   );
 }
 
+/** One field of the bar, with the faint line that parts it from the next. */
+function BarPart({ children }: { readonly children: ReactNode }) {
+  return (
+    <View className="min-w-0 grow basis-40 flex-row items-center border-r border-subtle px-2 py-2.5">
+      {children}
+    </View>
+  );
+}
+
 /**
- * The search at a desk (AHotels): the place, the wedding's nights, the guests and a hotel's name on one ivory
- * card. Its dark button counts what they would find as they change, and shows it when pressed.
+ * The search at a desk (AHotels): the place, the wedding's nights, the guests and a hotel's name in one dark bar over the
+ * photograph. The gold button at its end counts what they would find as they change, and shows it when pressed.
  * Give it a `key` of the page's choices, so it starts again from them when they change elsewhere.
  *
  *   <HotelSearchBar choices={choices} facts={facts} onSearch={change} />
@@ -94,29 +104,37 @@ export function HotelSearchBar({ choices, facts, onSearch }: HotelSearchBarProps
   const label = useFoundLabel(draft);
   const search = () => onSearch(draft);
   return (
-    <Card
-      tone="ivory"
-      padding="none"
-      className="flex-row items-center gap-3 p-3"
+    <View
+      className="flex-row items-stretch rounded border border-strong bg-surface/85"
       testID="hotel-search-bar"
     >
-      <PlaceField draft={draft} facts={facts} onDraft={setDraft} />
-      {isDesktop && facts.dates ? <DatesField dates={facts.dates} /> : null}
-      <GuestsField draft={draft} facts={facts} onDraft={setDraft} />
-      <Input
-        look="bar"
-        label="Hotel’s name"
-        placeholder="Any hotel"
-        value={draft.name}
-        onChangeText={(name) => setDraft({ ...draft, name })}
-        onSubmitEditing={search}
-        returnKeyType="search"
-        className="min-w-0 flex-1"
-        testID="hotel-search-name"
-      />
-      <Button onPress={search} className="min-h-13 self-center" testID="hotel-search-show">
+      <BarPart>
+        <PlaceField draft={draft} facts={facts} onDraft={setDraft} />
+      </BarPart>
+      {isDesktop && facts.dates ? (
+        <BarPart>
+          <DatesField dates={facts.dates} />
+        </BarPart>
+      ) : null}
+      <BarPart>
+        <GuestsField draft={draft} facts={facts} onDraft={setDraft} />
+      </BarPart>
+      <BarPart>
+        <Input
+          look="bar"
+          label="Hotel’s name"
+          placeholder="Any hotel"
+          value={draft.name}
+          onChangeText={(name) => setDraft({ ...draft, name })}
+          onSubmitEditing={search}
+          returnKeyType="search"
+          className="min-w-0 flex-1"
+          testID="hotel-search-name"
+        />
+      </BarPart>
+      <Button onPress={search} className="self-stretch px-5 lg:px-8" testID="hotel-search-show">
         {label}
       </Button>
-    </Card>
+    </View>
   );
 }

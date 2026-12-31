@@ -3,16 +3,19 @@ import { EmptyState, Grid, LoadMore, QueryErrorState, Stack, type PageLink } fro
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { HOTEL_CARD_COLUMNS, HotelCardsLoading } from "./hotel-cards-loading";
-import { HotelCompareCheckbox, type HotelCompareSelection } from "./hotel-compare-select";
-import { destinationLabel, SAVED_CLOSED } from "./hotels.format";
+import { HotelCardsLoading } from "./hotel-cards-loading";
+import { SAVED_CLOSED } from "./hotels.format";
 import { SavedHotelCard } from "./saved-hotel-card";
 import { usePlanNeeded } from "./use-plan-needed";
+import type { SavedPicks } from "./use-saved-picks";
+
+/** Three at a desk, each as wide as its note needs. */
+const SAVED_COLUMNS = { base: 1, md: 2, lg: 3 } as const;
 
 export interface SavedHotelListProps {
   readonly saved: ReturnType<typeof useSavedHotels>;
-  readonly compare: HotelCompareSelection;
-  readonly guests: number | null;
+  /** Which hotels stand side by side; absent where there is nothing to compare. */
+  readonly picks: SavedPicks | undefined;
   readonly linkTo: (hotelId: string) => PageLink;
   /** Opens the screen's note sheet for a saved hotel (by its entry id). */
   readonly onEditNote: (entryId: string) => void;
@@ -48,29 +51,17 @@ export function SavedHotelList(props: SavedHotelListProps) {
   return <SavedCards {...props} />;
 }
 
-function SavedCards({ saved, compare, guests, linkTo, onEditNote }: SavedHotelListProps) {
+function SavedCards({ saved, picks, linkTo, onEditNote }: SavedHotelListProps) {
   return (
-    <Stack gap={3.5}>
-      <Grid columns={HOTEL_CARD_COLUMNS} gap={3.5} testID="saved-grid">
+    <Stack gap={5}>
+      <Grid columns={SAVED_COLUMNS} gap={5} testID="saved-grid">
         {saved.items.map((item) => (
           <SavedHotelCard
             key={item.id}
             item={item}
-            guests={guests}
             link={linkTo(item.hotel.id)}
             onEditNote={() => onEditNote(item.id)}
-            comparePick={
-              compare.comparing ? (
-                <HotelCompareCheckbox
-                  hotelId={item.hotel.id}
-                  name={item.hotel.name}
-                  destinationText={destinationLabel(item.hotel.destination)}
-                  selected={compare.selected}
-                  onToggle={compare.toggle}
-                  label="Compare"
-                />
-              ) : undefined
-            }
+            picks={picks}
           />
         ))}
       </Grid>

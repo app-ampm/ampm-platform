@@ -17,6 +17,7 @@ import {
   passedWeddingDate,
   relativeDay,
   type DateFormatOptions,
+  withShortMonths,
 } from "./dates";
 
 const WRITTEN: DateFormatOptions = { day: "written" };
@@ -294,5 +295,13 @@ describe("formatShortDayRange", () => {
     expect(formatShortDayRange("2026-12-30", "2027-01-02", now)).toBe(
       "30 December 2026 to 2 January 2027",
     );
+  });
+});
+
+describe("withShortMonths", () => {
+  it("says the months of a sentence in three letters", () => {
+    expect(withShortMonths("12 to 14 February")).toBe("12 to 14 Feb");
+    expect(withShortMonths("28 February to 2 March 2027")).toBe("28 Feb to 2 Mar 2027");
+    expect(withShortMonths("")).toBe("");
   });
 });

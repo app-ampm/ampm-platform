@@ -83,14 +83,6 @@ describe("DiscoveryTabs", () => {
     }
   });
 
-  it("marks Saved on the side by side, and goes back to the saved hotels from there", async () => {
-    await show(clientMe(FULL), "compare");
-    const saved = await screen.findByRole("tab", { name: "Saved" });
-    expect(saved).toBeSelected();
-    await fireEvent.press(saved);
-    expect(mockDismissTo).toHaveBeenCalledWith("/hotels/saved");
-  });
-
   it("stays where it is when the page on screen is pressed", async () => {
     await show(clientMe(FULL), "places");
     await fireEvent.press(await screen.findByRole("tab", { name: "Places" }));

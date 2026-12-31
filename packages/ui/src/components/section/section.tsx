@@ -10,6 +10,8 @@ export interface SectionProps extends Omit<ViewProps, "children"> {
   readonly trailing?: ReactNode;
   /** A line under the title: "Some help costs extra. Nothing starts until you accept it here." */
   readonly lead?: string | undefined;
+  /** `lg` (42, 60 at a desk) for the parts of a page that is read from top to bottom, as a hotel's is. */
+  readonly size?: "md" | "lg" | undefined;
   readonly children?: ReactNode;
   readonly className?: string;
 }
@@ -22,18 +24,39 @@ export interface SectionProps extends Omit<ViewProps, "children"> {
  *     <RowList>…</RowList>
  *   </Section>
  */
-export function Section({ title, trailing, lead, children, className, ...rest }: SectionProps) {
+export function Section({
+  title,
+  trailing,
+  lead,
+  size = "md",
+  children,
+  className,
+  ...rest
+}: SectionProps) {
+  const isLarge = size === "lg";
   return (
-    <View className={cn("flex flex-col gap-3.5 lg:gap-4.5", className)} {...rest}>
+    <View
+      className={cn(
+        "flex flex-col",
+        isLarge ? "gap-4.5 lg:gap-7" : "gap-3.5 lg:gap-4.5",
+        className,
+      )}
+      {...rest}
+    >
       <View className="flex flex-col">
         {/* A title keeps 144 for itself: with less, what stands beside it goes to the next line. */}
         <View className="flex flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <Text variant="heading" className="min-w-36 shrink lg:text-4xl">
+          <Text
+            variant={isLarge ? "title" : "heading"}
+            // As large as a page's own title, and still a part of it.
+            aria-level={2}
+            className={cn("min-w-36 shrink", isLarge ? "lg:text-6xl" : "lg:text-4xl")}
+          >
             {title}
           </Text>
           {trailing}
         </View>
-        {lead ? <Text className="pt-1.5 text-md">{lead}</Text> : null}
+        {lead ? <Text className={cn("pt-1.5", !isLarge && "text-md")}>{lead}</Text> : null}
       </View>
       {children}
     </View>

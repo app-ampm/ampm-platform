@@ -70,6 +70,20 @@ describe("Sheet by width", () => {
     expect(JSON.stringify(screen.toJSON())).not.toContain("bg-field-edge");
   });
 
+  it("takes more of the window for what is looked at, and is a phone's sheet below 768 all the same", async () => {
+    mockWindow.width = 1440;
+    await renderWithProviders(
+      <Sheet open isWide onClose={() => undefined} title="Photos" testID="sheet">
+        <Text>Pictures</Text>
+      </Sheet>,
+    );
+    expect(panelClasses()).toContain("max-w-5xl");
+    expect(panelClasses()).not.toContain("max-w-lg");
+    await resizeTo(390);
+    expect(panelClasses()).toContain("rounded-t-3xl");
+    expect(panelClasses()).not.toContain("max-w-5xl");
+  });
+
   it("keeps what was typed when the window crosses 768, both ways", async () => {
     await renderWithProviders(<NoteSheet />);
     await fireEvent.changeText(screen.getByPlaceholderText("Add a note"), "Lakeview, please");

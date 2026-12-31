@@ -1,6 +1,13 @@
 import type { HotelCompareItem, HotelRatesView } from "@ampm/core";
 
-import { cellSpoken, compareLines, rateForType } from "./hotel-compare.format";
+import {
+  cellSpoken,
+  compareGroups,
+  compareWords,
+  onlyDifferences,
+  rateForType,
+  ratesDay,
+} from "./hotel-compare.format";
 import { ratesOf, ROOM_RATE, TAX, VEG_PLATE } from "./hotel-page.fixtures";
 import { hotelFixture, JAIPUR, summaryFixture } from "./hotels.test-utils";
 
@@ -27,8 +34,10 @@ const roomAt = (rupees: number) => ({
   amountMax: null,
 });
 
+const linesOf = (items: readonly HotelCompareItem[]) =>
+  compareGroups(items).flatMap(({ lines }) => lines);
 const lineOf = (items: readonly HotelCompareItem[], key: string) =>
-  compareLines(items, NOW).find((line) => line.key === key);
+  linesOf(items).find((line) => line.key === key);
 const best = (items: readonly HotelCompareItem[], key: string) =>
   lineOf(items, key)
     ?.cells.filter(({ isBest }) => isBest)
@@ -51,7 +60,7 @@ describe("rateForType", () => {
   });
 });
 
-describe("compareLines: which lines there are", () => {
+describe("compareGroups: which lines there are", () => {
   it("gives a line to each rate a hotel prices, and leaves out what none answers", () => {
     const items = [
       pavilion({ totalRooms: null, summary: summaryFixture({ capacity: null }) }),
@@ -61,11 +70,27 @@ describe("compareLines: which lines there are", () => {
         rates: ratesOf("verified", [VEG_PLATE, TAX]),
       }),
     ];
-    expect(compareLines(items, NOW).map(({ label }) => label)).toEqual([
+    expect(linesOf(items).map(({ label }) => label)).toEqual([
       "Room, a night",
-      "Veg plate",
-      "Taxes",
-      "Rate checked",
+      "Veg plate, a guest",
+      "Taxes, on everything",
+    ]);
+    // Nothing on whether everyone fits, so that part is not there either.
+    expect(compareGroups(items).map(({ title }) => title)).toEqual(["What it costs"]);
+  });
+
+  it("puts them under what a family asks: whether they fit, what it costs, what else", () => {
+    const items = [pavilion(), haveli({ destination: JAIPUR })];
+    expect(compareGroups(items).map(({ title }) => title)).toEqual([
+      "Will we fit?",
+      "What it costs",
+      "Good to know",
+    ]);
+    expect(linesOf(items).map(({ label }) => label)).toEqual([
+      "Largest venue holds",
+      "Rooms",
+      "Room, a night",
+      "Place",
     ]);
   });
 
@@ -95,11 +120,11 @@ describe("compareLines: which lines there are", () => {
   it("shows no amount for a hotel whose rates are on request (AC-04)", () => {
     const items = [pavilion(), haveli({ rates: { ...ON_REQUEST, items: [ROOM_RATE] } })];
     expect(lineOf(items, "room_rate")?.cells[1]).toMatchObject({ text: "On request" });
-    expect(lineOf(items, "checked")?.cells[1]).toMatchObject({ text: "On request" });
+    expect(ratesDay(haveli({ rates: ON_REQUEST }), NOW).label).toBe("On request");
   });
 });
 
-describe("compareLines: the best on a line", () => {
+describe("compareGroups: the best on a line", () => {
   it("is the lowest rate by the middle of its range, and the most guests and rooms", () => {
     // 21,000 in the middle against 20,000: the lower start alone does not win.
     const items = [
@@ -119,7 +144,6 @@ describe("compareLines: the best on a line", () => {
   it("is nobody when the hotels are level, or only one can be ranked", () => {
     expect(best([pavilion(), haveli()], "room_rate")).toEqual([]);
     expect(best([pavilion(), haveli({ rates: ON_REQUEST })], "room_rate")).toEqual([]);
-    expect(best([pavilion(), haveli({ rates: ON_REQUEST })], "checked")).toEqual([]);
   });
 
   it("is each of the hotels that share the best of three", () => {
@@ -136,18 +160,66 @@ describe("compareLines: the best on a line", () => {
     expect(lineOf(items, "room_rate")?.cells[1]?.text).toBe("₹9,000 an event");
   });
 
-  it("is the latest day AMPM checked, by the day and not the minute, and never an old rate", () => {
-    const at = (asOf: string) => ratesOf("verified", [ROOM_RATE], asOf);
-    const later = haveli({ rates: at("2026-12-01T06:30:00.000Z") });
-    expect(best([pavilion(), later], "checked")).toEqual([HAVELI_ID]);
-    const sameDay = haveli({ rates: at("2026-11-02T11:00:00.000Z") });
-    expect(best([pavilion(), sameDay], "checked")).toEqual([]);
-    const stale = haveli({ rates: ratesOf("stale", [ROOM_RATE], JUNE) });
-    expect(best([pavilion(), stale], "checked")).toEqual([]);
-    expect(lineOf([pavilion(), stale], "checked")?.cells[1]).toMatchObject({
-      text: "Old, 14 Jun",
-      spoken: "old rate, checked 14 June 2026",
+  it("is never an old rate, however low: June's price does not beat what others charge now", () => {
+    const stale = haveli({ rates: ratesOf("stale", [roomAt(9000)], JUNE) });
+    const third = pavilion({
+      id: "018f0000-0000-7000-8000-00000000f047",
+      rates: ratesOf("verified", [roomAt(30000)]),
     });
+    expect(best([pavilion(), stale, third], "room_rate")).toEqual([pavilion().id]);
+    expect(best([pavilion(), stale], "room_rate")).toEqual([]);
+    expect(lineOf([pavilion(), stale], "room_rate")?.cells.map(({ isOld }) => isOld)).toEqual([
+      false,
+      true,
+    ]);
+  });
+});
+
+describe("onlyDifferences", () => {
+  it("keeps the lines on which the hotels differ, and no empty part", () => {
+    const groups = compareGroups([pavilion(), haveli({ totalRooms: 52 })]);
+    expect(onlyDifferences(groups).flatMap(({ lines }) => lines.map(({ key }) => key))).toEqual([
+      "rooms",
+    ]);
+    expect(onlyDifferences(compareGroups([pavilion(), haveli()]))).toEqual([]);
+  });
+});
+
+describe("the day the rates were checked", () => {
+  it("stands over them, and says when they are old", () => {
+    expect(ratesDay(pavilion(), NOW)).toEqual({
+      label: "Checked 2 Nov",
+      short: "Checked 2 Nov",
+      isOld: false,
+    });
+    expect(ratesDay(haveli({ rates: ratesOf("stale", [ROOM_RATE], JUNE) }), NOW)).toEqual({
+      label: "Old rates, 14 Jun",
+      short: "Old, 14 Jun",
+      isOld: true,
+    });
+  });
+});
+
+describe("compareWords", () => {
+  const cheap = haveli({ rates: ratesOf("verified", [roomAt(9000)]) });
+  const items = [pavilion(), cheap];
+  const words = (item: HotelCompareItem, guests: number | null) =>
+    compareWords(item, compareGroups(items), guests, NOW);
+
+  it("says whether everyone fits, and which has the lowest room rate", () => {
+    expect(words(pavilion(), 260)).toBe("Its largest venue holds all 260.");
+    expect(words(cheap, 1200)).toBe(
+      "Its largest venue holds 900, too few for 1,200. The lowest room rate checked lately.",
+    );
+  });
+
+  it("says when a hotel's rates cannot be relied on, and nothing it does not know", () => {
+    expect(words(pavilion(), null)).toBe("");
+    const stale = haveli({ rates: ratesOf("stale", [ROOM_RATE], JUNE) });
+    expect(words(stale, null)).toContain("Its rates are old, from 14 Jun.");
+    expect(compareWords(haveli({ rates: ON_REQUEST }), [], null, NOW)).toBe(
+      "Its rates are on request.",
+    );
   });
 });
 
@@ -155,12 +227,24 @@ describe("what a screen reader hears", () => {
   it("is the amount in full, though the eye gets it short", () => {
     expect(lineOf([pavilion(), haveli()], "room_rate")?.cells[0]).toMatchObject({
       text: "₹18–24K",
+      full: "₹18,000–24,000",
       spoken: "₹18,000 to ₹24,000 a night",
     });
+    const stale = haveli({ rates: ratesOf("stale", [ROOM_RATE], JUNE) });
+    expect(lineOf([pavilion(), stale], "room_rate")?.cells[1]?.spoken).toBe(
+      "₹18,000 to ₹24,000 a night, an old rate",
+    );
   });
 
   it("names the hotel and the line in every cell, and the best in words, not only in green", () => {
-    const cell = { hotelId: HAVELI_ID, text: "900", spoken: "900", isBest: true };
+    const cell = {
+      hotelId: HAVELI_ID,
+      text: "900",
+      full: "900",
+      spoken: "900",
+      isBest: true,
+      isOld: false,
+    };
     expect(cellSpoken("Amber Haveli", "Holds", cell)).toBe(
       "Amber Haveli, Holds: 900, the best of these",
     );

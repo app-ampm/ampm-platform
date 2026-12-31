@@ -82,14 +82,26 @@ beforeEach(() => {
 });
 
 describe("the hotel page's actions on a phone", () => {
-  it("asks about the dates from the bar's one gold button, beside the price", async () => {
+  it("asks about the dates from the bar's one gold button", async () => {
     await show();
     const ask = await screen.findByRole("link", { name: "Ask about my dates" });
     expect(String(ask.props.className)).toContain("bg-brand");
-    // Once in the costs and once in the bar that stays in reach.
-    expect(screen.getAllByText("₹18–24K")).toHaveLength(2);
     await fireEvent.press(ask);
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/new?hotelId=${HOTEL_ID}`);
+  });
+
+  it("names the dates on it where they are short enough to stand beside Compare", async () => {
+    await show({ wedding: WEDDING });
+    expect(await screen.findByRole("link", { name: "Ask about 12 to 14 Feb" })).toBeOnTheScreen();
+    await screen.unmount();
+    await show({ wedding: { ...WEDDING, tentativeDateTo: "2027-03-01" } });
+    expect(await screen.findByRole("link", { name: "Ask about my dates" })).toBeOnTheScreen();
+  });
+
+  it("sets this hotel beside the client's others from the bar too", async () => {
+    await show({ saved: [PAVILION, HAVELI] });
+    const compare = await screen.findByRole("link", { name: "Compare with one saved" });
+    expect(within(compare).getByText("Compare", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("keeps the save on a heart over the picture, which says when the hotel is saved", async () => {
@@ -112,7 +124,7 @@ describe("the hotel page's actions on a phone", () => {
     await waitFor(() => expect(api.calls).toContain(`POST /hotels/${HOTEL_ID}/save`));
   });
 
-  it("turns that button peacock once saved, and removes the hotel on a second press", async () => {
+  it("turns that button brown once saved, and removes the hotel on a second press", async () => {
     const api = await show({ me: clientMe(SAVER), saved: [PAVILION] });
     await screen.findByRole("button", { name: "Saved" });
     expect(classOf("Saved")).toContain("bg-highlight");
@@ -168,27 +180,29 @@ describe("the hotel page's actions at a desk", () => {
 
   const side = () => within(screen.getByTestId("hotel-detail-side"));
 
-  it("asks AMPM to check the dates from the card beside the hotel", async () => {
+  it("asks about the dates beside the costs, and closes the page on the gold button", async () => {
     await show();
-    await fireEvent.press(await screen.findByRole("link", { name: "Ask AMPM to check my dates" }));
-    expect(classOf("Ask AMPM to check my dates", "link")).toContain("bg-brand");
+    await fireEvent.press(await side().findByRole("link", { name: "Ask about my dates" }));
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/new?hotelId=${HOTEL_ID}`);
+    const closing = within(screen.getByTestId("hotel-closing"));
+    expect(closing.getByRole("header", { name: "Is it free on your dates?" })).toBeOnTheScreen();
+    await fireEvent.press(closing.getByRole("link", { name: "Ask us to check" }));
+    expect(mockPush).toHaveBeenCalledTimes(2);
   });
 
-  it("names the wedding's dates once the client has told AMPM, in fewer words below 1280", async () => {
+  it("names the wedding's dates once the client has told AMPM", async () => {
     await show({ wedding: WEDDING });
     expect(
-      await screen.findByRole("link", { name: /^Ask AMPM to check 12 to 14 Feb/ }),
+      await screen.findByRole("header", { name: "Is 12 to 14 February 2027 free?" }),
     ).toBeOnTheScreen();
-    await screen.unmount();
-    mockWindow.width = 1024;
-    await show({ wedding: WEDDING });
-    expect(await screen.findByRole("link", { name: /^Ask about 12 to 14 Feb/ })).toBeOnTheScreen();
+    expect(side().getByRole("link", { name: /^Ask about 12 to 14 February/ })).toBeOnTheScreen();
   });
 
   it("sets this hotel beside the client's others once it is one of two to four saved", async () => {
     await show({ saved: [PAVILION, HAVELI, FORT] });
-    await fireEvent.press(await screen.findByRole("link", { name: "Compare my three" }));
+    const [compare] = await screen.findAllByRole("link", { name: "Compare with two saved" });
+    if (!compare) throw new Error("no compare");
+    await fireEvent.press(compare);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels/compare",
       params: { ids: `${HOTEL_ID},${HAVELI.id},${FORT.id}` },
@@ -200,7 +214,9 @@ describe("the hotel page's actions at a desk", () => {
       hotelFixture({ id: `018f0000-0000-7000-8000-0000000000${end}` }),
     );
     await show({ saved: [PAVILION, HAVELI, FORT, ...more] });
-    await fireEvent.press(await screen.findByRole("link", { name: "Compare saved hotels" }));
+    const [compare] = await screen.findAllByRole("link", { name: "Compare saved hotels" });
+    if (!compare) throw new Error("no compare");
+    await fireEvent.press(compare);
     expect(mockPush).toHaveBeenCalledWith("/hotels/saved");
   });
 
@@ -214,13 +230,13 @@ describe("the hotel page's actions at a desk", () => {
     expect(screen.queryByTestId("hotel-compare")).toBeNull();
   });
 
-  it("keeps the heart beside the name, or the save in the card for an account that may not ask", async () => {
+  it("saves from the row under the picture, or from the costs for an account that may not ask", async () => {
     await show();
-    const heading = within(screen.getByTestId("hotel-heading"));
-    expect(await heading.findByRole("button", { name: "Save hotel" })).toBeOnTheScreen();
+    expect(await screen.findByTestId("hotel-save")).toHaveAccessibleName("Save hotel");
     await screen.unmount();
     await show({ me: clientMe(SAVER) });
     expect(await side().findByRole("button", { name: "Save hotel" })).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Save hotel" })).toHaveLength(1);
+    expect(screen.queryByTestId("hotel-closing")).toBeNull();
   });
 });

@@ -1,13 +1,7 @@
 import type { DestinationBrowseItem } from "@ampm/core";
 
 import { JAIPUR, UDAIPUR } from "./hotels.test-utils";
-import {
-  placeRegion,
-  placeRegions,
-  placesTitle,
-  placeWhere,
-  showCountLabel,
-} from "./places.format";
+import { placeRegion, placeRegions, placesLine, placeWhere } from "./places.format";
 
 const place = (overrides: Partial<DestinationBrowseItem>): DestinationBrowseItem => ({
   ...UDAIPUR,
@@ -29,18 +23,14 @@ describe("where a place is", () => {
   });
 });
 
-describe("the places page's words", () => {
-  it("counts the places once they are known", () => {
-    expect(placesTitle(undefined)).toBe("Places to marry");
-    expect(placesTitle(0)).toBe("Places to marry");
-    expect(placesTitle(1)).toBe("1 place to marry");
-    expect(placesTitle(14)).toBe("14 places to marry");
-  });
-
-  it("names what a place's button shows, or that there is nothing to show", () => {
-    expect(showCountLabel(14)).toBe("Show 14 hotels");
-    expect(showCountLabel(1)).toBe("Show 1 hotel");
-    expect(showCountLabel(0)).toBe("No hotels here yet");
+describe("placesLine", () => {
+  it("counts the hotels and the places once they are known", () => {
+    expect(placesLine(undefined)).toBeUndefined();
+    expect(placesLine([])).toBeUndefined();
+    expect(placesLine([place({ hotelCount: 1 })])).toBe("1 hotel, in one place");
+    expect(placesLine([place({ hotelCount: 14 }), place({ ...JAIPUR, hotelCount: 11 })])).toBe(
+      "25 hotels, in two places",
+    );
   });
 });
 

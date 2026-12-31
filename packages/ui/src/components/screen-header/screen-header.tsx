@@ -181,9 +181,9 @@ export function ScreenHeader({
   const back = onBack ? <BackWords label={backLabel} onPress={onBack} /> : null;
   return (
     <Frame className={cn(screenHeaderStyles({ size, variant }), className)} {...view}>
-      <View className={screenHeaderBodyStyles}>
+      <View className={screenHeaderBodyStyles({ size })}>
         <HeaderText {...text} back={back} />
-        {actions ? <View className={screenHeaderActionsStyles}>{actions}</View> : null}
+        {actions ? <View className={screenHeaderActionsStyles({ size })}>{actions}</View> : null}
       </View>
     </Frame>
   );

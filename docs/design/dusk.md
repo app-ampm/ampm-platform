@@ -130,6 +130,7 @@ The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 7
 - `Screen` gives the edges and the air: the page's parts stand 36 apart at a desk, 44 from 1024 (`width="wide"`), 24 on a phone. `ScreenHeader` holds the one title, the line under it and, over it, the way back in words (`BackLink`).
 - **Two columns** at 1.4 to 1 with 72 between on the client's pages, 48 on the team's: `PageColumns` with what the page is about in `main` (its sections 48 apart) and what there is to do about it in `side` (its panels 24 apart). On a phone they stand one under another; `isSideFirst` puts the answer first there, and `foot` stays last.
 - A part of a page is a `Section`, straight on the page: its heading and, at the right, one quiet link. It stands on a `Panel` only when it is not the page's own subject: the plan, the payments, whom to ask. The page's one ivory `Panel` holds what waits for the reader, with a dark button the panel's whole width.
+- **A page that is read from top to bottom**, as a hotel's is, is `Screen width="bands"`: each part a `Band` whose colour and rule run to the window's edges while its words keep the column. One `Band` may be ivory, for what is read rather than looked at. The links to its parts (`useScrollToPart`) stand at the head of it.
 - Whatever repeats is **rows, not cards**: `RowList` rules them above, between and below. A row says its name in 600, a second line muted, and at its end an arrow, or gold words where it waits for the reader (`WaitingWords`).
 
 ## 4. Parts (`packages/ui`)
@@ -146,14 +147,16 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `SignInLayout` ● | A photograph beside the form from 1024, over it on a tablet and behind the title on a phone. `welcome` puts AMPM's line on it (the page everybody comes in by); without it the photograph is a strip |
 | `Link` ● | Ivory, 600 and always underlined: in a sentence at its size, `standalone` at 14 for "See all" and "Edit" |
 | `Select` look `row`, `bar`, `ChoiceRow` ● | A choice as its label over what is chosen, with no line and no icon, on the ivory search card (Where, Nights, Guests) |
-| `FilterChip` ● | 44 tall, round, a line. On: brown, gold line, a tick where several can be on |
+| `FilterChip` ● | 44 tall, round, a line. On: brown, gold line, a tick where several can be on, or its own icon filled (`iconFilled`, a saved hotel's heart) |
+| `ScreenHeader` ● | The one title, the line under it, the way back. Its buttons stand beside the title from 768, beside a `hero` only from 1024 |
+| `MoneyText` ● | In full, with a range in one line. `inWords` for a headline: "₹65–80 lakh", spoken in full |
 | `Checkbox`, `Toggle` ● | Gold when on, with a dark tick or knob. On ivory, dark |
 | `SegmentedControl` ● | `pill`: brown for the one that is on. `tabs` and `nav`: words, with a gold line under the open one |
 | `StatusChip` ● | A small label, radius 2. `danger` gold: someone must act now. `warning` brown: someone else has it. `success` a line and a gold tick. `info` a faint line. `neutral` grey: old or closed |
 | `Badge` ● | Brown with ivory figures. It counts what waits for the reader, never a total |
 | `Card`, `ListItem` ● | Section 1 |
 | `NavRail`, `PageList`, `TabBar` ● | On the page's own ground with a line at the edge. The open place: one step in at a desk, gold icon and word on a phone |
-| `Sheet`, `ConfirmSheet` ● | A panel for a form, ivory where it asks for a yes. The button repeats the action: "Approve version 3", never "Yes" or "OK" |
+| `Sheet`, `ConfirmSheet` ● | A panel for a form, ivory where it asks for a yes. The button repeats the action: "Approve version 3", never "Yes" or "OK". `isWide` for pictures |
 | `Toast` ● | Ivory, with Undo where it can be undone |
 | `OfflineBanner` ● | A line round it. Says what is safe first |
 | `DataTable` | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick |
@@ -173,11 +176,12 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `PhotoFade` ● | The fade over a photograph, by where it stands (`lib/photo-fades.ts`) |
 | `PhotoHero` ● | A photograph with the fade under the words: 100% obsidian at the foot, 72% a quarter up, 5% above the middle, 86% behind the menu. On a phone the 72% stands at half the height | AGuide3, APortal, Main |
 | `Wordmark` ● | "AMPM" upright and "verse" in italics and pale gold. It is the name in the menu and on the sign-in pages; the logo mark, the app's icon and the opening stay as they are | ALogin, AHomeSub |
-| `Section` ● | A part of a page: a heading at 30, 36 at a desk, a quiet link at its right, what it holds | AHomeSub |
+| `Section` ● | A part of a page: a heading at 30, 36 at a desk, a quiet link at its right, what it holds. `size="lg"` (42, 60 at a desk) on a page read from top to bottom | AHomeSub, AHotel |
+| `Band` ● | One part of a page that runs to the window's edges, on `Screen width="bands"` | AHotel |
 | `NumberedList` ● | Steps that are not anybody's yet, with a gold numeral at 30 | AStart |
 | `CheckList` ● | What is in something (a gold tick) or not (a lock) | APlans, ADemo |
 | `VenuePlan` | The hotel's plan as line work: solid walls indoors, a dashed line for open air, the chosen function gold | AGuide3, APortal |
-| `VenueScale` | Every venue of a hotel at one scale, from its length and width. One circle is a table of ten | AHotel |
+| `VenueScale`, `VenueScaleKey` ● | Every venue of a hotel at one scale, from its length and width: solid walls indoors, a dashed line in the open air. One circle is a table of ten, gold for the guests who are coming. A venue without its measures has its words alone | AHotel |
 | `BudgetRooms` | The budget as rooms. Area is the planned amount, hatching is approved, gold is paid. The table always stands under it | ABudget, AFinance |
 | `BookingSteps` | Steps with a day and whose each one is | ABooking |
 | `PriceBar` | A price and its parts, in the same order as the lines | AProposal |

@@ -28,7 +28,8 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly scroll?: boolean | undefined;
   /**
    * full (default): phone layouts · content: a centred 768 column (forms, one reading column) · wide: a
-   * page that fills the window's frame · split: the same, for a page in columns (`screenContentStyles`).
+   * page that fills the window's frame · split: the same, for a page in columns · bands: parts that run to
+   * the window's edges, each a `Band` (`screenContentStyles`).
    */
   readonly width?: ScreenWidth | undefined;
   /**

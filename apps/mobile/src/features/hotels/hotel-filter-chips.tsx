@@ -1,20 +1,18 @@
 import type { ReactNode } from "react";
 
-import { figureText } from "@ampm/core";
-import { FilterChip, Row, ScrollRow } from "@ampm/ui";
+import { FilterChip, Row } from "@ampm/ui";
 
 import type { HotelFilters } from "./hotels.format";
 
 export interface HotelFilterChipsProps {
   readonly filters: HotelFilters;
   readonly onChange: (next: HotelFilters) => void;
-  /** The number of guests to offer as a chip, where no search bar asks for it. */
-  readonly guests?: number | null | undefined;
   /** Chips after these: compare, and what else the page switches. */
   readonly children?: ReactNode;
-  /** One line that scrolls sideways, for a phone; otherwise they wrap. */
-  readonly scrolls: boolean;
 }
+
+/** The rooms a hotel needs for a wedding’s guests to sleep under one roof, or nearly. */
+const LARGE_HOTEL = 100;
 
 interface QuickFilter {
   readonly label: string;
@@ -22,45 +20,47 @@ interface QuickFilter {
   readonly next: HotelFilters;
 }
 
-function quickFilters(props: Omit<HotelFilterChipsProps, "children" | "scrolls">): QuickFilter[] {
-  const { filters, guests } = props;
+function quickFilters(filters: HotelFilters): QuickFilter[] {
   const isOutdoor = filters.venueSetting === "outdoor";
-  const holdsGuests = guests != null && filters.minGuestCapacity === guests;
-  const chips: (QuickFilter | null)[] = [
+  const isIndoor = filters.venueSetting === "indoor";
+  const isLarge = filters.minRooms === LARGE_HOTEL;
+  return [
     {
       label: "Rates checked",
       isOn: filters.verifiedRatesOnly ?? false,
       next: { ...filters, verifiedRatesOnly: filters.verifiedRatesOnly ? undefined : true },
     },
-    guests == null
-      ? null
-      : {
-          label: `Holds ${figureText(guests)}+`,
-          isOn: holdsGuests,
-          next: { ...filters, minGuestCapacity: holdsGuests ? undefined : guests },
-        },
     {
       label: "Outdoor venue",
       isOn: isOutdoor,
       next: { ...filters, venueSetting: isOutdoor ? undefined : "outdoor" },
     },
     {
+      label: "Indoor venue",
+      isOn: isIndoor,
+      next: { ...filters, venueSetting: isIndoor ? undefined : "indoor" },
+    },
+    {
       label: "5-star",
       isOn: filters.star === "5",
       next: { ...filters, star: filters.star === "5" ? undefined : "5" },
     },
+    {
+      label: `${LARGE_HOTEL}+ rooms`,
+      isOn: isLarge,
+      next: { ...filters, minRooms: isLarge ? undefined : LARGE_HOTEL },
+    },
   ];
-  return chips.filter((chip) => chip !== null);
 }
 
 /**
- * The search's quick switches (App-Search, Portal-Search): each one that is on turns peacock with a tick.
- * The rest are in the filter sheet, and the hotels already saved have a tab of their own.
+ * The search's quick switches at a desk (AHotels): each one that is on is brown with a gold line and a tick. The rest are
+ * in the filter sheet, which is where a phone has all of them.
  */
-export function HotelFilterChips({ children, scrolls, ...props }: HotelFilterChipsProps) {
-  const chips = (
-    <>
-      {quickFilters(props).map(({ label, isOn, next }) => (
+export function HotelFilterChips({ children, ...props }: HotelFilterChipsProps) {
+  return (
+    <Row gap={2} wrap className="flex-1" accessibilityLabel="Search filters">
+      {quickFilters(props.filters).map(({ label, isOn, next }) => (
         <FilterChip
           key={label}
           kind="filter"
@@ -70,17 +70,6 @@ export function HotelFilterChips({ children, scrolls, ...props }: HotelFilterChi
         />
       ))}
       {children}
-    </>
-  );
-  if (!scrolls)
-    return (
-      <Row gap={2} wrap className="flex-1" accessibilityLabel="Search filters">
-        {chips}
-      </Row>
-    );
-  return (
-    <ScrollRow bleeds accessibilityLabel="Search filters" testID="hotel-filter-chips">
-      {chips}
-    </ScrollRow>
+    </Row>
   );
 }
