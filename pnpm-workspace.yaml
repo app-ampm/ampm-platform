@@ -69,13 +69,16 @@ minimumReleaseAgeExclude:
 # for it asks for the fixed release itself.
 overrides:
   "cross-spawn@7": ^7.1.1
+  "js-yaml@3": ^3.15.3
+  "js-yaml@4": ^4.3.3
   "multer@2": ^2.5.0
   "node-forge@1": ^1.5.0
   "postcss-selector-parser@6": ^6.1.6
   "semver@6": ^6.3.2
   "semver@7": ^7.8.6
   "terser@5": ^5.51.3
-  "ws@7": ^7.5.14
+  "ws@7": ^7.5.16
+  "ws@8": ^8.23.4
 
 # Advisories that `pnpm audit` passes over (ci.yml, dependencies.yml), each with why. Both are in domutils 3, which
 # react-native-svg asks for through css-select to read SVG files with style sheets; the apps draw none, and the fixed
