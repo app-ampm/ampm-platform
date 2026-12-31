@@ -2,10 +2,11 @@ import { useEffect } from "react";
 
 import { ButtonLink } from "@/components/site/button-link";
 
-import { logPageError, type PageErrorScope } from "./error-log";
+import type { PageErrorScope } from "./error-log";
 import { ERROR_CONTENT as COPY, type ErrorWords } from "./errors-content";
 import { RetryButton } from "./retry-button";
 import { StatusPage } from "./status-page";
+import { tellPageError } from "./tell";
 
 export interface ErrorPageProps {
   /** What the page threw: an Error from a Server Component, or any value from a Client Component. */
@@ -29,7 +30,7 @@ export interface ErrorPageProps {
  */
 export function ErrorPage(props: ErrorPageProps) {
   const { error, retry, scope, words = COPY, homeHref = "/" } = props;
-  useEffect(() => logPageError(scope, error), [scope, error]);
+  useEffect(() => tellPageError(scope, error), [scope, error]);
   return (
     <>
       <title>{words.metaTitle}</title>

@@ -1,11 +1,11 @@
 import { Controller, Get, HttpCode, Post } from "@nestjs/common";
 import {
-  cursorQuery,
+  ownNotificationQuery,
   uuid,
-  type CursorQuery,
   type NotificationPage,
   type NotificationView,
   type OwnNotificationCount,
+  type OwnNotificationQuery,
   type OwnNotificationsMarked,
 } from "@ampm/core";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { z } from "zod";
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../../common/rate-limit/route-limits.js";
 import { ZodParams, ZodQuery } from "../../../common/zod.js";
-import { AuditExempt, CurrentPrincipal } from "../../../policy/decorators.js";
+import { AuditExempt, CallerChecked, CurrentPrincipal } from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { OwnNotificationsService } from "./own-notifications.service.js";
 
@@ -32,12 +32,15 @@ const READ_RECEIPT =
  */
 @Controller("me/notifications")
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "everybody signed in, about their own notices: ownInboxReader gives the one id it reads",
+)
 export class OwnNotificationsController {
   constructor(private readonly inbox: OwnNotificationsService) {}
 
   @Get()
   list(
-    @ZodQuery(cursorQuery) query: CursorQuery,
+    @ZodQuery(ownNotificationQuery) query: OwnNotificationQuery,
     @CurrentPrincipal() principal: Principal,
   ): Promise<NotificationPage> {
     return this.inbox.list(principal, query);

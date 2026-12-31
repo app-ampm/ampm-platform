@@ -86,6 +86,41 @@ describe("SharpImageProcessor", () => {
   });
 });
 
+describe("SharpImageProcessor.copy: what the pages show (D-469)", () => {
+  const processor = new SharpImageProcessor(recordingLogger());
+
+  it.each(["jpeg", "png"] as const)("makes a smaller, upright WebP of a %s", async (format) => {
+    const sent = await flat(2000, 1000)
+      .withMetadata({ orientation: 6 })
+      .withExif({ IFD0: { Make: "TestCam" } })
+      .toFormat(format)
+      .toBuffer();
+    const copy = await sharp(await processor.copy(sent, 800)).metadata();
+    expect([copy.format, copy.width, copy.height]).toEqual(["webp", 400, 800]);
+    expect(copy.exif).toBeUndefined();
+  });
+
+  it("weighs about half of the same size in the photo's own format", async () => {
+    const noise = { type: "gaussian", mean: 128, sigma: 12 } as const;
+    const canvas = {
+      width: 1600,
+      height: 1000,
+      channels: 3,
+      background: "grey",
+      noise,
+    } as const;
+    const photo = await sharp({ create: canvas }).blur(1.2).jpeg({ quality: 90 }).toBuffer();
+    const [own, copy] = [await processor.derive(photo, 800), await processor.copy(photo, 800)];
+    expect(copy.length / own.length).toBeLessThan(0.7);
+  });
+
+  it("refuses an image over 25 megapixels, like every other", async () => {
+    await expect(processor.copy(await claimedPng(5001, 5000), 400)).rejects.toMatchObject({
+      message: UPLOAD_REFUSAL_MESSAGES.image_too_many_pixels,
+    });
+  });
+});
+
 describe("SharpImageProcessor limits (D-187 §4)", () => {
   const processor = new SharpImageProcessor(recordingLogger());
 

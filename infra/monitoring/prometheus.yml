@@ -34,8 +34,9 @@ scrape_configs:
       - targets: ["node-exporter:9100"]
 
   - job_name: api
-    # The application's own metrics (D-247): ampm_jobs_failed_total and ampm_webhook_failures_total, on
-    # the API's internal metrics port (METRICS_PORT, 9464), which the public proxy never forwards.
+    # The application's own metrics (D-247): what failed in the last 15 minutes (ampm_jobs_failed_15m,
+    # ampm_webhook_failures_15m), the requests, the queues and the process, on the API's internal metrics
+    # port (METRICS_PORT, 9464), which the public proxy never forwards.
     # ampm_wedding_live (the flag that turns on wedding-day mode) arrives with live weddings; until then
     # the wedding-day alerts have no series and stay silent.
     # There is deliberately NO "api metrics target is down" alert: the blackbox probe and the external

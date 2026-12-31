@@ -125,11 +125,11 @@ export class GuestInvites {
     await this.invites.add(projectId, added, actorId, tx);
     await this.invites.setInvited(back, true, actorId, tx);
     await this.invites.setInvited(off, false, actorId, tx);
-    for (const [entityId, change] of byGuest) {
+    const events = [...byGuest].map(([entityId, change]) => {
       const after = { ...change, together: byGuest.size };
-      const of = { action: "update", entityType: "guest", entityId, projectId } as const;
-      await this.audit.record({ ...of, after }, tx);
-    }
+      return { action: "update", entityType: "guest", entityId, projectId, after } as const;
+    });
+    await this.audit.recordAll(events, tx);
     return byGuest.size;
   }
 

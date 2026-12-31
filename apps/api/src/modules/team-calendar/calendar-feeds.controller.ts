@@ -31,9 +31,9 @@ export class CalendarFeedsController {
     @ZodParams(feedParams) { file }: z.infer<typeof feedParams>,
     @Res() res: Response,
   ): Promise<void> {
-    const bytes = await this.links.feed(file.slice(0, -".ics".length));
-    sendFile(res, {
-      bytes,
+    const content = await this.links.feed(file.slice(0, -".ics".length));
+    await sendFile(res, {
+      content,
       mimeType: "text/calendar; charset=utf-8",
       fileName: "ampm.ics",
       cacheControl: "private, no-store",

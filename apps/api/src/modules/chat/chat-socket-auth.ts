@@ -1,6 +1,9 @@
+import type { IncomingHttpHeaders } from "node:http";
+
 import { Inject, Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
 
+import { requireSameBrowser } from "../../identity/browser-key.js";
 import {
   IDENTITY_ADAPTER,
   type IdentityAdapter,
@@ -29,6 +32,17 @@ export class ChatSocketAuth {
     private readonly principals: PrincipalService,
     private readonly sessions: SessionService,
   ) {}
+
+  /**
+   * The caller of a new socket. The token must be good in the browser that opens it; from then on nobody else is on the
+   * socket, so `check` needs no more of its headers.
+   */
+  async accept(token: unknown, headers: IncomingHttpHeaders): Promise<SocketCaller> {
+    if (typeof token === "string") {
+      requireSameBrowser(await this.identity.verifyAccessToken(token), headers);
+    }
+    return this.check(token, true);
+  }
 
   async check(token: unknown, activity: boolean, now = new Date()): Promise<SocketCaller> {
     if (typeof token !== "string" || token.length === 0) throw errors.unauthenticated();

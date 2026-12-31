@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../common/logger.service.js";
+import type { RequestLog } from "../../common/request-log/request-log.js";
 import type { Env } from "../../env.js";
+import type { JobQueue } from "../../jobs/job-queue.js";
+import type { JobsDepth } from "../../jobs/job.types.js";
 import type { LiveWeddings } from "../projects/live-weddings.service.js";
 import type { MetricsRepository } from "./metrics.repository.js";
 import { MetricsServer } from "./metrics.server.js";
 import { MetricsService } from "./metrics.service.js";
+import { ProcessFigures } from "./process-figures.js";
 
 const logger = { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger;
 
@@ -13,7 +17,10 @@ const logger = { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger;
 async function serve(
   env: Partial<Env>,
   repository: Partial<MetricsRepository> = {},
-  isWeddingLive = false,
+  {
+    isWeddingLive = false,
+    depth = null,
+  }: { isWeddingLive?: boolean; depth?: JobsDepth | null } = {},
 ) {
   const metrics = new MetricsService(
     {
@@ -22,6 +29,9 @@ async function serve(
       ...repository,
     } as MetricsRepository,
     { isAny: async () => isWeddingLive } as LiveWeddings,
+    { figures: () => ({ answered: 40, failed: 2, seconds: 6.5 }) } as RequestLog,
+    { depth: async () => depth } as JobQueue,
+    new ProcessFigures(),
   );
   const server = new MetricsServer(metrics, logger, { JOB_WORKER: false, ...env } as Env);
   await server.onApplicationBootstrap();
@@ -43,14 +53,14 @@ describe("MetricsServer (D-247)", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/plain; version=0.0.4");
     const body = await response.text();
-    expect(body).toBe(
+    expect(body.split("# HELP ampm_http_requests_total")[0]).toBe(
       [
-        "# HELP ampm_jobs_failed_total Background job runs that failed (job_runs).",
-        "# TYPE ampm_jobs_failed_total counter",
-        "ampm_jobs_failed_total 3",
-        "# HELP ampm_webhook_failures_total Incoming webhook events that failed to process (webhook_events).",
-        "# TYPE ampm_webhook_failures_total counter",
-        "ampm_webhook_failures_total 1",
+        "# HELP ampm_jobs_failed_15m Background job runs that failed in the last 15 minutes (job_runs).",
+        "# TYPE ampm_jobs_failed_15m gauge",
+        "ampm_jobs_failed_15m 3",
+        "# HELP ampm_webhook_failures_15m Incoming webhook events that failed to process in the last 15 minutes (webhook_events).",
+        "# TYPE ampm_webhook_failures_15m gauge",
+        "ampm_webhook_failures_15m 1",
         "# HELP ampm_wedding_live 1 while one of AMPM's weddings is live, 0 otherwise (wedding_projects).",
         "# TYPE ampm_wedding_live gauge",
         "ampm_wedding_live 0",
@@ -60,8 +70,29 @@ describe("MetricsServer (D-247)", () => {
   });
 
   it("says when a wedding is live, which wakes the wedding-day rules (D-431)", async () => {
-    const { get } = await serve({ METRICS_PORT: 0 }, {}, true);
+    const { get } = await serve({ METRICS_PORT: 0 }, {}, { isWeddingLive: true });
     expect(await (await get("/metrics")).text()).toMatch(/^ampm_wedding_live 1$/m);
+  });
+
+  it("tells the requests, how much work waits, and how the process is doing (D-471)", async () => {
+    const { get } = await serve({ METRICS_PORT: 0 }, {}, { depth: { waiting: 7, running: 1 } });
+    const body = await (await get("/metrics")).text();
+    const value = (name: string) => Number(new RegExp(`^${name} (.+)$`, "m").exec(body)?.[1]);
+    expect(value("ampm_http_requests_total")).toBe(40);
+    expect(value("ampm_http_request_failures_total")).toBe(2);
+    expect(value("ampm_http_request_seconds_total")).toBe(6.5);
+    expect(value("ampm_jobs_waiting")).toBe(7);
+    expect(value("ampm_jobs_running")).toBe(1);
+    expect(value("ampm_process_memory_bytes")).toBeGreaterThan(1_000_000);
+    expect(value("ampm_process_heap_bytes")).toBeGreaterThan(1_000_000);
+    expect(value("ampm_process_cpu_seconds_total")).toBeGreaterThan(0);
+    expect(value("ampm_process_uptime_seconds")).toBeGreaterThan(0);
+    expect(value("ampm_process_event_loop_delay_seconds")).toBeGreaterThanOrEqual(0);
+  });
+
+  it("leaves the queues out while Redis does not answer: a zero would say that nothing waits", async () => {
+    const { get } = await serve({ METRICS_PORT: 0 });
+    expect(await (await get("/metrics")).text()).not.toMatch(/ampm_jobs_(waiting|running)/);
   });
 
   it("answers nothing but GET /metrics", async () => {

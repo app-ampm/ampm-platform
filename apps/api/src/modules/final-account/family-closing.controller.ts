@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
 import { FamilyClosing } from "./family-closing.service.js";
@@ -17,6 +17,10 @@ type ProjectParam = z.infer<typeof projectParam>;
 @Controller("projects/weddings/:projectId/closing-statement")
 @UseGuards(WeddingDayGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "requireOwn finds the wedding among the caller's own, before anything of it is read",
+  FAMILY,
+)
 export class FamilyClosingController {
   constructor(private readonly closing: FamilyClosing) {}
 

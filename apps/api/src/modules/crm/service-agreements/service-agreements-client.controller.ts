@@ -12,7 +12,12 @@ import { z } from "zod";
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams, ZodQuery } from "../../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../../policy/decorators.js";
+import {
+  CallerChecked,
+  CurrentPrincipal,
+  FAMILY,
+  SelfAudited,
+} from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ServiceAgreementsClientService } from "./service-agreements-client.service.js";
 
@@ -26,6 +31,7 @@ const agreementParam = z.object({ agreementId: uuid });
  */
 @Controller("crm/portal")
 @RateLimit(CLIENT_READS)
+@CallerChecked("the agreement is looked for on the client's own account", FAMILY)
 export class ServiceAgreementsClientController {
   constructor(private readonly agreements: ServiceAgreementsClientService) {}
 

@@ -34,20 +34,23 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 
 ## Thresholds
 
-| Signal                   | Normal      | Wedding-day mode | Source                                  |
-| ------------------------ | ----------- | ---------------- | --------------------------------------- |
-| Disk used                | 80%         | 70%              | node-exporter                           |
-| Memory used              | 90%         | 80%              | node-exporter                           |
-| CPU busy                 | 90% for 15m | —                | node-exporter                           |
-| Backup age               | 26h         | 13h              | db-metrics (job_runs)                   |
-| WAL archive lag          | 10m         | 5m               | db-metrics (pg_stat_archiver)           |
-| Cert expiry              | 14 days     | 21 days          | blackbox-exporter                       |
-| Job failures             | >5 in 15m   | —                | app `/metrics` (ampm_jobs_failed_total) |
-| Webhook failures         | >0 in 15m   | —                | app `/metrics`                          |
-| Hotel form review wait   | 5 days      | —                | db-metrics (hotel_info_requests)        |
-| Hotel form daily jobs    | 26h         | —                | db-metrics (job_runs)                   |
-| Hotel form hourly sweeps | 3h          | —                | db-metrics (job_runs)                   |
-| Hotel form codes asked   | >50 in 1h   | —                | db-metrics (hotel_info_request_events)  |
+| Signal                   | Normal       | Wedding-day mode | Source                                 |
+| ------------------------ | ------------ | ---------------- | -------------------------------------- |
+| Disk used                | 80%          | 70%              | node-exporter                          |
+| Memory used              | 90%          | 80%              | node-exporter                          |
+| CPU busy                 | 90% for 15m  | —                | node-exporter                          |
+| Backup age               | 26h          | 13h              | db-metrics (job_runs)                  |
+| WAL archive lag          | 10m          | 5m               | db-metrics (pg_stat_archiver)          |
+| Cert expiry              | 14 days      | 21 days          | blackbox-exporter                      |
+| Job failures             | >5 in 15m    | —                | app `/metrics` (ampm_jobs_failed_15m)  |
+| Webhook failures         | >0 in 15m    | —                | app `/metrics`                         |
+| Requests failed (500+)   | >5 in 15m    | —                | app `/metrics`                         |
+| A request, on average    | 1s for 15m   | —                | app `/metrics`                         |
+| Jobs waiting             | >100 for 15m | —                | app `/metrics`                         |
+| Hotel form review wait   | 5 days       | —                | db-metrics (hotel_info_requests)       |
+| Hotel form daily jobs    | 26h          | —                | db-metrics (job_runs)                  |
+| Hotel form hourly sweeps | 3h           | —                | db-metrics (job_runs)                  |
+| Hotel form codes asked   | >50 in 1h    | —                | db-metrics (hotel_info_request_events) |
 
 ## Wedding-day mode
 
@@ -159,18 +162,36 @@ and the domain resolves to the box. Caddy renews automatically once the cause is
 
 ### JobFailuresHigh
 
-Background job failures are elevated (`ampm_jobs_failed_total`). Check the worker logs and the `job_runs`
+Background job failures are elevated (`ampm_jobs_failed_15m`). Check the worker logs and the `job_runs`
 table for the failing job (`status = 'failed'`, its `job_name` and `error`); most jobs are idempotent and
-retry. The count is one total across all jobs (D-247). A Super Admin sees the same without the server: Settings,
+retry. The count is one number across all jobs (D-247), of the last 15 minutes. A Super Admin sees the same without the server: Settings,
 Developer, Failures lists each job that failed in the last 30 days, with its last problem and whether it has worked
 since, and the messages that did not arrive (D-452). Redis keeps a job's last 1,000 failures, for 30 days.
 
 ### WebhookFailuresHigh
 
-An incoming webhook event failed to process after its retries (`ampm_webhook_failures_total`): a Razorpay
+An incoming webhook event failed to process after its retries (`ampm_webhook_failures_15m`): a Razorpay
 payment or a Resend email report. Look at `webhook_events` (`status = 'failed'`, its `provider` and `error`)
 and the worker logs. A failed payment event can mean a client paid and their plan is not active: check it
 against Razorpay and Finance's reconciliation (TW-80) first.
+
+### RequestFailuresHigh
+
+The API answered more than five requests in a quarter of an hour with an error of its own. The error tracker (below) has
+each with its route and stack. Which routes: `slow-routes.py` ("Which route is slow", below) counts them in its last
+column but one.
+
+### RequestsSlow
+
+A request takes more than a second on average. Find out which route ("Which route is slow", below), then look at
+`ampm_process_event_loop_delay_seconds`: above 0.1 the API itself is busy and every route waits, and below that it is the
+route's own queries, which `pg_stat_statements` ranks
+([production-setup.md](../../deploy/app-ampmverse/production-setup.md)). An upload counts with the time its sender took.
+
+### JobsPilingUp
+
+More than a hundred jobs wait: mails, notices and clean-ups come late. `ampm_jobs_running` at 0 means that no worker takes
+any (`/health` says so as well: start the worker again). Otherwise one kind takes long: the worker's log names it.
 
 ## Job alerts
 
@@ -245,6 +266,38 @@ can still work, so the API's container stays healthy, but the uptime check looks
 
 The worker says every 20 seconds that it takes jobs, in Redis (`ampm:worker:beat`) and in a file in its container
 (`/tmp/ampm-worker.beat`). Its own health check looks at the file, and an update waits for it.
+
+## The limits of the database, and its slowest queries
+
+Every connection of the API and of the worker has limits that PostgreSQL enforces (`apps/api/src/db/database-pool.ts`, D-455).
+Read back what a running container has:
+
+```bash
+docker compose exec api node dist/database-limits.js
+docker compose exec worker node dist/database-limits.js
+```
+
+| Limit                                       | API        | Worker     | When it runs out                                                                                  |
+| ------------------------------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| One statement                               | 15 seconds | 2 minutes  | `request.timed_out` with `limit: statement`: a slow query, find it below                          |
+| The wait for a row that somebody else holds | 4 seconds  | 15 seconds | The same with `limit: lock`, a warning: two people at one record. Many at once: a long change     |
+| The wait for a free connection, of 20       | 10 seconds | 10 seconds | The same with `limit: connection`: every connection is busy. Look at what `pg_stat_activity` runs |
+| A transaction that does nothing             | 1 minute   | 1 minute   | The database closes it, so that what it held is free                                              |
+
+The person gets a 503 that asks them to try again in a moment, and nothing of their change was kept. A job is tried again.
+
+What the database spends its time on, slowest first. It counts from the last restart of PostgreSQL that loaded the library
+(`shared_preload_libraries` in `infra/postgres/postgresql.conf`); before that the query answers with an error that says so:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+SELECT calls, round(mean_exec_time) AS mean_ms, round(max_exec_time) AS max_ms,
+  round(total_exec_time / 1000) AS total_s, left(regexp_replace(query, '\s+', ' ', 'g'), 120) AS query
+FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
+SQL
+```
+
+The queries carry no values (`$1` stands for them), so no name and no number is shown.
 
 ## Uptime check
 
@@ -398,6 +451,29 @@ not published on the host, so only Prometheus on the Compose network reads it. R
 
 ```bash
 docker compose exec api node -e "fetch('http://localhost:9464/metrics').then((r) => r.text()).then(console.log)"
+```
+
+Besides the failed jobs and webhook events, which it reads from the tables, it tells what this API saw since it started
+(D-471): the requests answered, those that failed and how long all of them took, without the health check; the jobs that
+wait and run, left out while Redis does not answer; and the process: memory, processor time, how late its event loop is.
+
+## Which route is slow
+
+The API writes a line for each request (D-471): its route as a pattern, never the address, the status, and the
+milliseconds from its first byte to the end of the answer. 499 is a caller who left before it. The health check is left
+out unless it fails. `deploy/keep-logs.sh` keeps the lines for 90 days, over every release, and `deploy/slow-routes.py`
+reads them. On the server:
+
+```bash
+python3 ~/ampm-prod/deploy/slow-routes.py                       # yesterday, the slowest route first
+python3 ~/ampm-prod/deploy/slow-routes.py --day 2027-01-05      # another day
+docker logs ampm-api-1 2>&1 | python3 ~/ampm-prod/deploy/slow-routes.py --day "$(TZ=Asia/Kolkata date +%F)" -   # today
+```
+
+One request, from the reference an error page shows or an answer's `x-request-id`:
+
+```bash
+zgrep -h <reference> /var/www/vhosts/app.ampmverse.com/ampm-backups/logs/ampm-api-1-*.log.gz
 ```
 
 ## Paging webhook (Alertmanager)

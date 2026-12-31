@@ -23,7 +23,7 @@ export function VendorsHeading({ wedding, options, onAdd, onSend }: VendorsHeadi
     <>
       <Row gap={4} justify="between" align="end" wrap>
         <Stack className="min-w-48 flex-1">
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" aria-level={2}>
             Vendors
           </Text>
           {isAny ? <Text tone="muted">{vendorsStanding(options)}</Text> : null}

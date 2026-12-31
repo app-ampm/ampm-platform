@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
-import sharp, { type Metadata, type SharpOptions } from "sharp";
+import sharp, { type Metadata, type Sharp, type SharpOptions } from "sharp";
 
 import { AppLogger } from "../common/logger.service.js";
 import { uploadRefusal } from "../common/upload-refusal.js";
@@ -33,9 +33,11 @@ export interface ImageProcessor {
   /**
    * A rendition of `input` bounded to `maxEdge` pixels on its longest side (never enlarged), auto-oriented
    * from its EXIF orientation and then STRIPPED of every metadata block — no GPS or device tags survive
-   * (AC-20.4). The output keeps the input's image format, so one stored mime type describes every rendition.
+   * (AC-20.4). The output keeps the input's image format.
    */
   derive(input: Buffer, maxEdge: number): Promise<Buffer>;
+  /** The same as `derive`, as a WebP whatever the input is: a copy to show, at about half its weight (D-469). */
+  copy(input: Buffer, maxEdge: number): Promise<Buffer>;
   /**
    * `input` re-encoded for keeping as a document (D-187 §3): turned upright from its EXIF orientation,
    * stripped of every metadata block, never downscaled, in the same format (a JPEG at quality 90, a PNG
@@ -132,15 +134,15 @@ export class SharpImageProcessor implements ImageProcessor {
   derive(input: Buffer, maxEdge: number): Promise<Buffer> {
     return this.queued("derive", input, async () => {
       await withinPixelLimit(input);
-      // .rotate() bakes in the EXIF orientation first, so dropping metadata next cannot mis-orient the
-      // result. sharp copies no EXIF/XMP/ICC unless .withMetadata() is called — which it is not — so the
-      // derivative carries no location or device metadata (AC-20.4). No output format is set, so the
-      // input format is preserved and the asset's single mime type stays correct for every rendition.
-      return sharp(input, SHARP_INPUT)
-        .timeout(SHARP_TIMEOUT)
-        .rotate()
-        .resize({ width: maxEdge, height: maxEdge, fit: "inside", withoutEnlargement: true })
-        .toBuffer();
+      // No output format is set, so the input's is kept.
+      return fitted(input, maxEdge).toBuffer();
+    });
+  }
+
+  copy(input: Buffer, maxEdge: number): Promise<Buffer> {
+    return this.queued("copy", input, async () => {
+      await withinPixelLimit(input);
+      return fitted(input, maxEdge).webp({ quality: COPY_QUALITY }).toBuffer();
     });
   }
 
@@ -158,7 +160,7 @@ export class SharpImageProcessor implements ImageProcessor {
 
   /** `work` on the shared queue, its timeout logged with the job's name and the input's size only. */
   private queued(
-    job: "derive" | "reencode",
+    job: "derive" | "copy" | "reencode",
     input: Buffer,
     work: () => Promise<Buffer>,
   ): Promise<Buffer> {
@@ -170,6 +172,21 @@ export class SharpImageProcessor implements ImageProcessor {
       }),
     );
   }
+}
+
+/** Where a WebP of a photo can't be told from the JPEG it was made from, side by side at its full size. */
+const COPY_QUALITY = 75;
+
+/**
+ * `input` within `maxEdge`, upright. .rotate() bakes in the EXIF orientation first, so dropping metadata next cannot
+ * mis-orient the result. sharp copies no EXIF/XMP/ICC unless .withMetadata() is called, which it is not, so what comes out
+ * carries no location or device metadata (AC-20.4).
+ */
+function fitted(input: Buffer, maxEdge: number): Sharp {
+  return sharp(input, SHARP_INPUT)
+    .timeout(SHARP_TIMEOUT)
+    .rotate()
+    .resize({ width: maxEdge, height: maxEdge, fit: "inside", withoutEnlargement: true });
 }
 
 /**

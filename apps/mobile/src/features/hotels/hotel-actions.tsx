@@ -39,8 +39,8 @@ export function useHotelPagePermissions(): HotelPagePermissions {
  * Whether the hotel is saved, and the toggle that adds or removes it. `isSaved` comes from the
  * complete saved-ids lookup (useSavedHotelIds), so a hotel saved anywhere on the list, not only on its
  * first page, reads as saved. While the lookup loads or if it fails the hotel reads as unsaved, a brief and
- * benign default (saving again is a server-idempotent no-op). Saving or removing invalidates the
- * `["hotels","saved"]` prefix, which the ids lookup shares, so the heart flips once the mutation settles.
+ * benign default (saving again is a server-idempotent no-op). The lookup says it at once (D-464), so the heart flips
+ * as it is pressed; the next press counts once this one is answered.
  */
 function useSavedToggle(hotel: HotelView) {
   const toast = useToast();
@@ -49,12 +49,13 @@ function useSavedToggle(hotel: HotelView) {
   const unsave = useUnsaveHotel(hotel.id);
   const isSaved = savedIds.ids.has(hotel.id);
   const toggle = (): void => {
+    if (save.isPending || unsave.isPending) return;
     const mutation = isSaved ? unsave : save;
     mutation.mutate(undefined, {
       onError: () => toast.show({ title: "Could not update your saved hotels", tone: "danger" }),
     });
   };
-  return { isSaved, toggle, pending: save.isPending || unsave.isPending };
+  return { isSaved, toggle };
 }
 
 /** The heart/button label. In a repeated LIST control (B12) a hotel name makes each action's target unambiguous (WCAG 2.4.4); the single detail page omits it. */
@@ -80,13 +81,12 @@ export interface SaveButtonProps {
  * Saved, it turns peacock; pressing it again removes the hotel.
  */
 export function SaveButton({ hotel, className }: SaveButtonProps) {
-  const { isSaved, toggle, pending } = useSavedToggle(hotel);
+  const { isSaved, toggle } = useSavedToggle(hotel);
   return (
     <Button
       variant={isSaved ? "highlight" : "primary"}
       icon="heart"
       iconFilled={isSaved}
-      loading={pending}
       onPress={toggle}
       className={className}
     >
@@ -109,14 +109,13 @@ export interface SaveHeartButtonProps {
  * `namedLabel` so the accessible name carries the hotel, since the list repeats the control (WCAG 2.4.4).
  */
 export function SaveHeartButton({ hotel, namedLabel = false, size = "sm" }: SaveHeartButtonProps) {
-  const { isSaved, toggle, pending } = useSavedToggle(hotel);
+  const { isSaved, toggle } = useSavedToggle(hotel);
   return (
     <Button
       variant={isSaved ? "primary" : size === "lg" ? "secondary" : "paper"}
       size={size}
       icon="heart"
       iconFilled={isSaved}
-      loading={pending}
       accessibilityLabel={savedLabel(isSaved, namedLabel ? hotel.name : undefined)}
       onPress={toggle}
       className="self-end"

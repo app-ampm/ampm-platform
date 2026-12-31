@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   useMarkAllNotificationsRead,
@@ -30,6 +30,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { NoticeRow } from "./notice-row";
+import { EVERYTHING, NoneLikeIt, NoticesPick, shownQuery, type NoticesShown } from "./notices-pick";
 import { groupNotices, unseenTitle } from "./notices.format";
 import { PushOfferCard } from "./push/push-offer-card";
 
@@ -82,20 +83,29 @@ function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
   );
 }
 
-/** What they have not seen, then the rest, then Load more; on one paper card at a desk. */
-function Notices({ inbox }: { readonly inbox: Inbox }) {
+interface ShownProps {
+  readonly inbox: Inbox;
+  readonly shown: NoticesShown;
+}
+
+/**
+ * What they have not seen, then the rest, then Load more; on one paper card at a desk. The count and "Mark all read" are
+ * about every notice, so one kind alone has neither.
+ */
+function Notices({ inbox, shown }: ShownProps) {
+  const isOneKind = shownQuery(shown).topic !== undefined;
   const { isWide } = useWindowClass();
   const unread = useOwnUnreadCount().data?.unread ?? 0;
   const { unseen, earlier } = groupNotices(inbox.items);
   // What is still unread may be further down than what has loaded: it can be cleared all the same.
-  const isFurtherDown = unseen.length === 0 && unread > 0;
+  const isFurtherDown = unseen.length === 0 && unread > 0 && !isOneKind;
   const list = (
     <Stack gap={isWide ? 5 : 3}>
       <NoticeGroup
-        title={unseenTitle(Math.max(unread, unseen.length))}
+        title={isOneKind ? "Not seen yet" : unseenTitle(Math.max(unread, unseen.length))}
         notices={unseen}
         isCard={!isWide}
-        action={<MarkAllRead />}
+        action={isOneKind ? undefined : <MarkAllRead />}
       />
       <NoticeGroup
         title="Earlier"
@@ -139,7 +149,7 @@ function NoNotices() {
 }
 
 /** Loading, error and empty, then the notices. */
-function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
+function NoticesBody({ inbox, shown }: ShownProps) {
   const goToSignIn = useGoToSignIn();
   if (inbox.isPending) {
     return (
@@ -161,21 +171,36 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
     );
   }
   if (inbox.items.length === 0) {
-    return <NoNotices />;
+    return shown === EVERYTHING ? <NoNotices /> : <NoneLikeIt shown={shown} />;
   }
-  return <Notices inbox={inbox} />;
+  return <Notices inbox={inbox} shown={shown} />;
+}
+
+/** The notices with the pick of which to show over them, once there are any. */
+function ShownNotices() {
+  const [shown, setShown] = useState<NoticesShown>(EVERYTHING);
+  const inbox = useOwnNotifications(shownQuery(shown));
+  return (
+    <>
+      {shown !== EVERYTHING || inbox.items.length > 0 ? (
+        <Row>
+          <NoticesPick shown={shown} onPick={setShown} />
+        </Row>
+      ) : null}
+      <NoticesBody inbox={inbox} shown={shown} />
+    </>
+  );
 }
 
 /**
  * CP-39's notifications (App-Notifications; W2 slice 2b, D-210; staff too, D-250): what the person has not
- * seen, then what came earlier, newest first. Opening one marks it read and goes to what it is about; "Mark
+ * seen, then what came earlier, newest first, or one kind of it alone. Opening one marks it read and goes to what it is about; "Mark
  * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count; the
  * gear opens CP-39's other half, how each topic reaches them (D-212).
  */
 export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const link = usePageLink();
   const { isWide } = useWindowClass();
-  const inbox = useOwnNotifications();
   const settings = (
     <Button
       variant="night"
@@ -207,7 +232,7 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
       }
     >
       <PushOfferCard />
-      <NoticesBody inbox={inbox} />
+      <ShownNotices />
     </Screen>
   );
 }

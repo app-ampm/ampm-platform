@@ -30,11 +30,10 @@ function shared(row: ListedGuestRow | HouseholdGuestRow, readsAnswers: boolean) 
 }
 
 export function toListedGuest(row: ListedGuestRow, readsAnswers: boolean): GuestListItem {
-  const { _count, ...household } = row.household;
   return {
     ...shared(row, readsAnswers),
     projectId: row.projectId,
-    household: { ...household, guests: _count.guests },
+    household: { ...row.household, guests: row.householdGuests },
   };
 }
 

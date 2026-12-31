@@ -32,6 +32,7 @@ const JOBS: Readonly<Record<string, string>> = {
   "hotels.search.rebuild": "Renewing the hotel search every day",
   "hotels.search.refresh": "Bringing the hotel search up to date",
   "incidents.go_up": "Passing on incidents nobody took",
+  "media.renew_copies": "Making photos lighter",
   "notification.email_delivery_report": "Noting whether an email arrived",
   "notification.forget_sent_words": "Clearing the words of sent messages",
   "notification.push_receipts": "Noting whether phone alerts arrived",

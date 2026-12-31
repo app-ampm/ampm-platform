@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, use, useEffect, type ReactNode } from "react";
 
 import { isAppError, type ErrorCode } from "@ampm/core";
 
@@ -23,6 +23,20 @@ export interface QueryErrorSignIn {
   readonly title?: string | undefined;
   readonly description?: string | undefined;
   readonly actionLabel?: string | undefined;
+}
+
+/** Gets the newest app and opens it: the app gives it, once, around its pages. Without it the state only says so. */
+export const AppUpdateContext = createContext<(() => void) | null>(null);
+
+/** Hears which failures the pages show themselves, so that the app speaks of the others only (D-464). */
+export const ToldErrorsContext = createContext<{
+  /** Notes an error as shown, until the function it returns is called. */
+  readonly tell: (error: unknown) => () => void;
+} | null>(null);
+
+function useToldError(error: unknown): void {
+  const told = use(ToldErrorsContext);
+  useEffect(() => told?.tell(error), [told, error]);
 }
 
 /** What reaches whichever state is drawn: `className`, `testID`, `tone` and the other view props. */
@@ -75,6 +89,23 @@ function SignInState({ onSignIn, copy, ...rest }: SignInStateProps) {
   );
 }
 
+/** The app is too old for what the API answers (D-462). */
+function OutdatedState(rest: StateBaseProps) {
+  const onUpdate = use(AppUpdateContext);
+  const { title, description, action } = uiCopy.queryError.outdated;
+  return (
+    <EmptyState
+      icon="refresh"
+      title={title}
+      description={description}
+      {...(onUpdate
+        ? { action: { label: action, variant: "primary" as const, onPress: onUpdate } }
+        : {})}
+      {...rest}
+    />
+  );
+}
+
 /** A refusal, whichever way the API says it: "denial equals absence" makes a closed page a 404 too. */
 function isRefusal(code: ErrorCode | null): boolean {
   return code === "not_found" || code === "forbidden";
@@ -92,7 +123,7 @@ function meaningOf(
 
 /**
  * A failed query in the shared states (code.md: every screen handles error and offline): offline
- * with a retry; signed out, with the gold way back to sign-in, where the screen gives one; a 404 or a
+ * with a retry; an app that is too old, with the way to the newest one; signed out, with the gold way back to sign-in, where the screen gives one; a 404 or a
  * 403 as the screen words it, else as "This isn't open to you", with nothing to retry; otherwise the
  * generic error with a retry, which never shows the raw message. The strings default from `uiCopy`;
  * screens pass their own.
@@ -115,8 +146,10 @@ export function QueryErrorState({
   errorFooter,
   ...rest
 }: QueryErrorStateProps) {
+  useToldError(error);
   const code = isAppError(error) ? error.code : null;
   if (code === "network_error") return <OfflineState onRetry={onRetry} {...rest} />;
+  if (code === "app_outdated") return <OutdatedState {...rest} />;
   if (code === "unauthenticated" && onSignIn) {
     return <SignInState onSignIn={onSignIn} copy={signIn} {...rest} />;
   }

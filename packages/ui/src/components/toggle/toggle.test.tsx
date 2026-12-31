@@ -67,7 +67,7 @@ describe("Toggle", () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(classes(screen.getByTestId("remember-track").props.className)).toContain("opacity-45");
     expect(classes(screen.getByText("Remember this device").props.className)).toContain(
-      "text-primary/45",
+      "text-primary/70",
     );
   });
 

@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { RATING_MAX } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
 import { focusRingStyles } from "../../lib/surface-styles";
@@ -42,6 +43,7 @@ export function RatingInput(props: RatingInputProps) {
   const { label, value, onChange, on = "night", className, testID } = props;
   const id = useId();
   const choose = useUnsavedField(value, onChange);
+  const arrowKeys = useArrowKeys("radio");
   const { helpText, errorText } = props;
   const given = value === null ? helpText : uiCopy.rating.given(value, RATING_MAX);
   return (
@@ -50,6 +52,7 @@ export function RatingInput(props: RatingInputProps) {
         role="radiogroup"
         accessibilityLabel={requiredLabel(label, true)}
         className="flex-row gap-3"
+        {...arrowKeys}
       >
         {FLOWERS.map((flower) => (
           <Pressable

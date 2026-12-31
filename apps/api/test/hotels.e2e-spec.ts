@@ -315,7 +315,7 @@ describe("Hotel discovery (e2e)", () => {
     expect(asClient.gallery.map((m) => m.caption).sort()).toEqual(["client", "demo", "public"]);
     expect(asDemo.gallery.map((m) => m.caption).sort()).toEqual(["demo", "public"]);
 
-    // Each item is a pair of signed blob links, the caption and what it shows (Slice 12), and nothing else —
+    // Each item is its signed blob links, the caption and what it shows (Slice 12), and nothing else —
     // no object-key field crosses the boundary.
     for (const item of asClient.gallery) {
       expect(Object.keys(item).sort()).toEqual([

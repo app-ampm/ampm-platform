@@ -52,18 +52,27 @@ export class LocalIdentityAdapter implements IdentityAdapter {
         expiresAt: new Date(payload.exp * 1000),
         email: typeof payload.email === "string" ? payload.email : null,
         phone: typeof payload.phone_number === "string" ? payload.phone_number : null,
+        browserMark: typeof payload.browser === "string" ? payload.browser : null,
       };
     } catch {
       throw errors.unauthenticated();
     }
   }
 
-  /** Mints a token for a subject; the seed's subjects are `local:<handle>`. A `jti` may be fixed for tests. */
+  /**
+   * Mints a token for a subject; the seed's subjects are `local:<handle>`. With a `browserMark` it is good in that browser
+   * alone (D-473). A `jti` may be fixed for tests.
+   */
   async mint(
     subject: string,
-    options: { email?: string; expiresIn?: string; jti?: string } = {},
+    options: { email?: string; expiresIn?: string; jti?: string; browserMark?: string } = {},
   ): Promise<string> {
-    return new SignJWT({ token_use: "access", ...(options.email ? { email: options.email } : {}) })
+    const { email, browserMark } = options;
+    return new SignJWT({
+      token_use: "access",
+      ...(email ? { email } : {}),
+      ...(browserMark ? { browser: browserMark } : {}),
+    })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuer(this.issuer)
       .setSubject(subject)

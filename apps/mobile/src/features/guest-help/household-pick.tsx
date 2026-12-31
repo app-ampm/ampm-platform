@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import type { GuestHelpMaybe } from "@ampm/core";
-import { Button, cn, focusRingStyles, Icon, Stack, Text } from "@ampm/ui";
+import { Button, cn, focusRingStyles, Icon, Stack, Text, useArrowKeys } from "@ampm/ui";
 
 import { FindHouseholdSheet } from "./find-household-sheet";
 import { likeWords } from "./guest-help.format";
@@ -54,11 +54,12 @@ interface ChoicesProps {
 }
 
 function Choices({ households, value, onChange }: ChoicesProps) {
+  const arrowKeys = useArrowKeys("radio");
   if (households.length === 0) {
     return <Text tone="muted">Nobody on the list has this number or this name.</Text>;
   }
   return (
-    <View role="radiogroup" aria-label={QUESTION} className="gap-2">
+    <View role="radiogroup" aria-label={QUESTION} className="gap-2" {...arrowKeys}>
       {households.map((household) => (
         <HouseholdRow
           key={household.id}

@@ -21,7 +21,7 @@ export function BudgetHeader({ actions }: { readonly actions: ReactNode }) {
   return (
     <Row gap={4} justify="between" align="center" wrap>
       <Stack className="min-w-72 flex-1">
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" aria-level={2}>
           Budget
         </Text>
         <Text tone="muted">

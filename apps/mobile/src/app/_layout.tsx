@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ApiProvider } from "@ampm/api-client";
-import { ThemeProvider } from "@ampm/ui";
+import { CONTRACT } from "@ampm/core";
+import { AppUpdateContext, ThemeProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
 import { DayKeeperHost } from "@/features/day-phone/day-keeper-host";
@@ -15,6 +16,8 @@ import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
 import { Opening } from "@/features/opening/opening";
 import { useAppFonts } from "@/lib/app-fonts";
+import { hearAppInFront } from "@/lib/app-in-front";
+import { appUpdate } from "@/lib/app-update/app-update";
 import { noteTouch } from "@/lib/attended";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
@@ -31,6 +34,7 @@ import { PageToasts } from "@/navigation/page-toasts";
 
 SplashScreen.preventAutoHideAsync();
 reportUncaughtErrors();
+hearAppInFront();
 
 // A crash outside every screen (providers, chrome, demo banner) replaces this layout with AppCrash;
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
@@ -40,13 +44,15 @@ export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
 function Pages() {
   return (
     <PageInFront>
-      <LegalConsentGate>
-        <DemoAccountFrame>
-          <AppStack />
-          <PushHost />
-          <DayKeeperHost />
-        </DemoAccountFrame>
-      </LegalConsentGate>
+      <AppUpdateContext value={appUpdate.start}>
+        <LegalConsentGate>
+          <DemoAccountFrame>
+            <AppStack />
+            <PushHost />
+            <DayKeeperHost />
+          </DemoAccountFrame>
+        </LegalConsentGate>
+      </AppUpdateContext>
       <UpdatesQuestionHost />
     </PageInFront>
   );
@@ -76,6 +82,8 @@ export default function RootLayout() {
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
       phone={DAY_PHONE}
+      contract={CONTRACT}
+      onOutdated={appUpdate.isNeeded}
     >
       {/* White for the phone's clock over the midnight canvas; the team's light pages say otherwise (AppStack). */}
       <ThemeProvider initialPreference="dark">

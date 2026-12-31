@@ -95,6 +95,7 @@ describe("who they are and what they cost", () => {
       purpose: null,
       subjectId: null,
       thumbnailUrl: "https://files.test/1-small.jpg",
+      mediumUrl: "https://files.test/1-medium.jpg",
       webUrl: "https://files.test/1.jpg",
     };
     await show(LUMEN, {

@@ -5,15 +5,9 @@
 import { randomUUID } from "node:crypto";
 
 import type { VersionStatus } from "@ampm/core";
-import sharp from "sharp";
 
 import type { PrismaClient } from "../src/generated/prisma/client.js";
-import {
-  THUMBNAIL_MAX_EDGE,
-  thumbnailKeyOf,
-  WEB_MAX_EDGE,
-  webKeyOf,
-} from "../src/modules/media/media-content.js";
+import { keepDrawing } from "../src/modules/demo/kept-drawing.js";
 import type { LocalStorageAdapter } from "../src/storage/local.adapter.js";
 import type { SeedWedding } from "./seed-wedding.js";
 
@@ -48,22 +42,16 @@ export async function seedPicture(
   [svg, caption]: SeedPicture,
   { ownerType, ownerId, sortOrder, isShown, by }: PictureOf,
 ): Promise<void> {
-  const original = await sharp(Buffer.from(svg)).jpeg().toBuffer();
-  const fit = (edge: number) => sharp(original).resize(edge, edge, { fit: "inside" }).toBuffer();
   const storageKey = `${ownerType}/${ownerId}/${randomUUID()}`;
-  const keys = { thumbnailKey: thumbnailKeyOf(storageKey), webKey: webKeyOf(storageKey) };
-  await storage.putObject(storageKey, original, "image/jpeg");
-  await storage.putObject(keys.thumbnailKey, await fit(THUMBNAIL_MAX_EDGE), "image/jpeg");
-  await storage.putObject(keys.webKey, await fit(WEB_MAX_EDGE), "image/jpeg");
+  const kept = await keepDrawing(storage, storageKey, svg);
   await prisma.mediaAsset.create({
     data: {
       ownerType,
       ownerId,
       kind: "image",
       storageKey,
-      ...keys,
+      ...kept,
       mimeType: "image/jpeg",
-      sizeBytes: original.length,
       scanStatus: "clean",
       caption,
       sortOrder,

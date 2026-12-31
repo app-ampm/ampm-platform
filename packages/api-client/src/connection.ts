@@ -1,11 +1,16 @@
 import { onlineManager } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 
+import { within } from "./patience";
+
 /** How often AMPM is asked again while it gives no answer. */
 export const CONNECTION_CHECK_MS = 5_000;
 
 /** A page being left takes its requests with it, which says nothing of the connection: by now it is gone. */
 export const CONNECTION_DOUBT_MS = 400;
+
+/** No answer by then is none: on a stalled connection a question neither comes back nor fails. */
+const ANSWER_PATIENCE_MS = 10_000;
 
 /** Watches the connection to AMPM. */
 export interface ConnectionWatch {
@@ -40,16 +45,16 @@ export function createConnectionWatch(ask: () => Promise<unknown>): ConnectionWa
   };
 
   const check = (doubt: object): void => {
-    ask().then(
-      () => {
-        if (current === doubt) isBack();
-      },
-      () => {
-        if (current !== doubt) return;
-        onlineManager.setOnline(false);
-        timer = setTimeout(() => check(doubt), CONNECTION_CHECK_MS);
-      },
+    const answered = ask().then(
+      () => true,
+      () => false,
     );
+    void within(ANSWER_PATIENCE_MS, answered).then((isAnswered) => {
+      if (current !== doubt) return;
+      if (isAnswered) return isBack();
+      onlineManager.setOnline(false);
+      timer = setTimeout(() => check(doubt), CONNECTION_CHECK_MS);
+    });
   };
 
   return {

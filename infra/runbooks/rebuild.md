@@ -1,5 +1,7 @@
 # Rebuild from nothing (feature 6.8, D-056)
 
+> **Not for today's production.** This is for a server of AMPM's own. Production runs on the shared Plesk box: use [server-lost.md](../../deploy/app-ampmverse/runbooks/server-lost.md).
+
 Use this when the box is lost — hardware failure, a destroyed VPS, a region move. The server is rebuilt
 entirely from this repository plus two things that are NOT in the repository: the **age private key** and
 the **backup repository** (the encrypted S3 bucket in Mumbai, which survives the box). Target: **under 4

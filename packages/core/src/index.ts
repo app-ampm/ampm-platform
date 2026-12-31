@@ -159,8 +159,7 @@ export {
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
 export { clientRequestTitle } from "./client-request-title";
-export { TASK_WHENS, taskWeekEnds, taskWhen } from "./task-days";
-export type { TaskWhen } from "./task-days";
+export { TASK_WHENS, taskWeekEnds, taskWhen, type TaskWhen } from "./task-days";
 export * from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";
 export { csvCell, csvText } from "./csv";
@@ -175,6 +174,7 @@ export {
   MAX_RETRY_AFTER_SECONDS,
 } from "./errors";
 export type { ApiEnvelope, ApiFailure, ApiSuccess, ErrorCode, ErrorDetail } from "./errors";
+export * from "./api-contract"; // which apps the API still serves (D-462)
 
 export { consoleSink, createLogger, createMemoryLogger, redact } from "./logger";
 export type { LogEntry, LogFields, LogLevel, LogSink, Logger, LoggerOptions } from "./logger";

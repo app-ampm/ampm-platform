@@ -1,8 +1,12 @@
+import { pipeline } from "node:stream/promises";
+
 import type { Response } from "express";
 
-/** A stored file as a byte route serves it. */
+import type { OpenedObject } from "../storage/storage.types.js";
+
+/** A file as a byte route serves it: one from the store, opened, or one made for this answer. */
 export interface ServedFile {
-  readonly bytes: Buffer;
+  readonly content: Buffer | OpenedObject;
   /** The type detected from the bytes at upload, never the one the uploader declared. */
   readonly mimeType: string;
   /** A fixed, PII-free name with the detected extension. */
@@ -26,12 +30,13 @@ const RASTER_IMAGES: ReadonlySet<string> = new Set([
  * (`default-src 'none'`), sandboxed when it is a raster image (a PDF is not sandboxed until HF-G11 checks
  * each browser's viewer; its scripts are refused at upload); to same-site pages only; and inline only
  * when it is a PDF or a raster image, every other type (Office files, videos) as a download. A video
- * is also served in the pieces a player asks for (D-248).
+ * is also served in the pieces a player asks for (D-248). A stored file is never read whole: it goes out as fast as it
+ * is taken, a few kilobytes at a time (D-460).
  *
  * @example
- * sendFile(res, { ...blob, cacheControl: "private, no-store" }); // blob: bytes, mimeType, fileName
+ * await sendFile(res, { ...blob, cacheControl: "private, no-store" }); // blob: content, mimeType, fileName
  */
-export function sendFile(res: Response, file: ServedFile): void {
+export async function sendFile(res: Response, file: ServedFile): Promise<void> {
   const raster = RASTER_IMAGES.has(file.mimeType);
   const inline = raster || file.mimeType === "application/pdf";
   res.setHeader("Content-Type", file.mimeType);
@@ -46,30 +51,67 @@ export function sendFile(res: Response, file: ServedFile): void {
     `${inline ? "inline" : "attachment"}; filename="${file.fileName}"`,
   );
   res.setHeader("Cache-Control", file.cacheControl);
-  if (file.mimeType.startsWith("video/")) sendInPieces(res, file.bytes);
-  else res.send(file.bytes);
+  if (Buffer.isBuffer(file.content)) {
+    res.send(file.content);
+    return;
+  }
+  await sendStored(res, file.content, file.mimeType.startsWith("video/"));
 }
 
+async function sendStored(res: Response, object: OpenedObject, isVideo: boolean): Promise<void> {
+  try {
+    if (object.version !== null) res.setHeader("ETag", `W/"${object.version}"`);
+    const piece = isVideo ? pieceOf(res, object.size) : null;
+    if (piece === "past the end") {
+      res.setHeader("Content-Range", `bytes */${object.size}`);
+      res.status(416).end();
+      return;
+    }
+    if (piece) {
+      res.status(206);
+      res.setHeader("Content-Range", `bytes ${piece.start}-${piece.end}/${object.size}`);
+    } else if (res.req.fresh) {
+      // The copy the browser kept is this one.
+      res.status(304).end();
+      return;
+    }
+    res.setHeader("Content-Length", piece ? piece.end - piece.start + 1 : object.size);
+    if (res.req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    await pipeline(object.read(piece ?? undefined), res);
+  } catch (error) {
+    // Somebody who closes the page, or scrolls past a picture before it comes, is no fault.
+    if (!isGone(error)) throw error;
+  } finally {
+    await object.close();
+  }
+}
+
+/** What Node calls an answer whose reader left: halfway, before it began, and in between. */
+const GONE: ReadonlySet<unknown> = new Set([
+  "ERR_STREAM_PREMATURE_CLOSE",
+  "ERR_STREAM_UNABLE_TO_PIPE",
+  "ERR_STREAM_DESTROYED",
+]);
+
+const isGone = (error: unknown): boolean =>
+  error instanceof Error && "code" in error && GONE.has(error.code);
+
 /**
- * Serves a video whole, or the one byte range the player asks for (206): Safari and iPhones play a video
- * only from a server that answers ranges, and every browser needs them to skip ahead. Several ranges at
- * once, a malformed one, or one tied to an earlier copy (If-Range) get the whole file, as HTTP allows.
+ * The one byte range of a video the player asks for (206), or null for all of it: Safari and iPhones play a video only
+ * from a server that answers ranges, and every browser needs them to skip ahead. Several ranges at once, a malformed
+ * one, or one tied to an earlier copy (If-Range) get the whole file, as HTTP allows.
  */
-function sendInPieces(res: Response, bytes: Buffer): void {
+function pieceOf(
+  res: Response,
+  size: number,
+): { readonly start: number; readonly end: number } | "past the end" | null {
   res.setHeader("Accept-Ranges", "bytes");
-  const ranges = res.req.headers["if-range"] ? undefined : res.req.range(bytes.length);
-  if (ranges === -1) {
-    res.setHeader("Content-Range", `bytes */${bytes.length}`);
-    res.status(416).end();
-    return;
-  }
-  const only = Array.isArray(ranges) && ranges.length === 1 ? ranges[0] : undefined;
-  if (!only || (Array.isArray(ranges) && ranges.type !== "bytes")) {
-    res.send(bytes);
-    return;
-  }
-  const piece = bytes.subarray(only.start, only.end + 1);
-  res.setHeader("Content-Range", `bytes ${only.start}-${only.end}/${bytes.length}`);
-  res.setHeader("Content-Length", piece.length);
-  res.status(206).end(piece);
+  const ranges = res.req.headers["if-range"] ? undefined : res.req.range(size);
+  if (ranges === -1) return "past the end";
+  if (!Array.isArray(ranges) || ranges.type !== "bytes") return null;
+  const [only, another] = ranges;
+  return only && !another ? { start: only.start, end: only.end } : null;
 }

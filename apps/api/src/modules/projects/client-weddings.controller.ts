@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import { ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
@@ -20,6 +20,7 @@ const projectParam = z.object({ projectId: uuid });
 @Controller("projects/weddings")
 @UseGuards(WeddingsFeatureGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked("only the weddings that the caller belongs to are read", FAMILY)
 export class ClientWeddingsController {
   constructor(private readonly weddings: ClientWeddingsService) {}
 

@@ -1,4 +1,4 @@
-import type { useRouter } from "expo-router";
+import type { Href, useRouter } from "expo-router";
 
 import { letGoOfHeldPages } from "./held-pages";
 
@@ -7,8 +7,11 @@ import { letGoOfHeldPages } from "./held-pages";
  * (use-area-navigation.web.ts), and what a person had open must not stay loaded for whoever uses the
  * computer next.
  */
-export function leaveForSignIn(router: ReturnType<typeof useRouter>): void {
+export function leaveForSignIn(
+  router: ReturnType<typeof useRouter>,
+  signIn: Href = "/sign-in",
+): void {
   letGoOfHeldPages();
   if (router.canDismiss()) router.dismissAll();
-  router.replace("/sign-in");
+  router.replace(signIn);
 }

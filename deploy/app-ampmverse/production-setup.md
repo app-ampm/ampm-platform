@@ -28,6 +28,7 @@ Box paths outside the source trees (none is served by a web root):
 | `ampm-prod-storage/`             | uploaded media (D-106)                                                    | uid 1000 (the containers' `node`) |
 | `ampm-backups/pgbackrest-prod/`  | the encrypted pgBackRest repository (D-139)                               | uid 999 (the image's `postgres`)  |
 | `ampm-backups/pgdump/` (700)     | a logical dump before every deploy, 14 days kept                          | app_ampmverse                     |
+| `ampm-backups/logs/` (700)       | what the containers wrote, 90 days kept (section 5, "The logs")           | app_ampmverse                     |
 | `ampm-media-snapshots/` (750)    | 14 nightly hard-link snapshots of the media store (D-177)                 | uid 1000                          |
 | `ampm-backups/media-prod/` (700) | the nightly archives written until 24 Nov 2026, each pruned after 14 days | app_ampmverse                     |
 | `ampm-prod-state/app-image`      | the app image that last passed the health gate (the rollback target)      | app_ampmverse                     |
@@ -162,6 +163,32 @@ Done on 20 Nov 2026 (UTC): production built at 09:02. The API and worker started
 
 The test stack deploys the same way, with `AMPM_SHIP_TARGET=test` for its source and `AMPM_WEB_TARGET=test` for its web bundle. Keep checking free disk (`df -h /`, `docker system df`) before a build. `redeploy-prod.sh` prunes dangling build cache itself below 15 GB free, and after every deploy that passes its gate it trims the build cache to 8 GiB, least recently used first (section 6). Never prune volumes: other tenants' data lives in them.
 
+### When a setting of PostgreSQL changed
+
+An update doesn't start PostgreSQL again when only `infra/postgres/postgresql.conf` changed, and some settings are read at its
+start alone. `shared_preload_libraries` is one: `pg_stat_statements` counts the slow queries only after this (D-455). Do it at a
+quiet hour, a few seconds without the platform:
+
+```bash
+docker compose -f infra/compose/production/compose.yml -f infra/compose/production/compose.box.yml restart postgres
+docker exec ampm-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT count(*) FROM pg_stat_statements"'
+docker exec ampm-api-1 node dist/database-limits.js
+```
+
+### A migration that failed
+
+`redeploy-prod.sh` stops at step 5 and leaves the running version as it is. The usual cause is `canceling statement due to
+lock timeout`: a table was busy for five seconds. Prisma keeps the statements before it and refuses every later release
+until the migration is marked. Where the file can run twice (`IF NOT EXISTS`, `IF EXISTS`; the rule in `.claude/rules/data.md`
+since D-459), mark it as rolled back, with the image that was just built, and release again at a quiet hour:
+
+```bash
+AMPM_IMAGE=ampm-prod-app:COMMIT docker compose -f infra/compose/production/compose.yml -f infra/compose/production/compose.box.yml --profile migrate run --rm migrate node /repo/node_modules/.bin/prisma migrate resolve --rolled-back MIGRATION
+```
+
+`COMMIT` is the first twelve characters of the commit, `MIGRATION` the folder's name as the error gives it. For a file that
+can't run twice, finish the rest of it by hand and mark it with `--applied` instead.
+
 ### Updates from the Developer page
 
 The Super Admin can do all of this from Settings, Developer, Updates (D-437): see what is new, put the newest version live, go back to the one before, send the phones an update and have a new preview app made. The API never touches the server for it. It writes down what was asked for, and a helper on the box, started every minute by cron, does it with the scripts of this section.
@@ -276,6 +303,19 @@ docker compose -f infra/compose/production/compose.yml -f infra/compose/producti
 The check after the copy (the fourth line) must print no path, then the number of files. Then open a hotel's gallery in the app and load a photo.
 
 **The second layer, off the box.** The VPS provider's daily disk backup copies the whole disk off the server, so it covers the loss of the server, which the snapshots cannot. It cannot be seen or checked from the box. The developer confirms in the provider's panel that it is on, that it runs daily and when it last ran, and records that in HF-G5's notes. Restoring it brings back the whole disk as it was at that backup.
+
+### The logs (D-471)
+
+Docker keeps the last 30 MB or so of each container's log, and drops it when the container is replaced. [`keep-logs.sh`](../keep-logs.sh) writes what is new of the API's, the worker's and the website's into `ampm-backups/logs`, a file for each container and run, and drops files older than 90 days. A release and a way back run it before they replace a container, also when the new one fails its health check. Once a night cron runs it too. Turn that on once, after the release that brings the script:
+
+```bash
+bash ~/ampm-prod/deploy/keep-logs.sh --nightly
+```
+
+It adds one line to the crontab of `app_ampmverse`; `--remove` takes it out. What the logs answer, such as yesterday's slowest route, is in [`monitoring.md`](../../infra/runbooks/monitoring.md), "Which route is slow".
+
+- **What is in them:** requests by route, status and time, jobs, and errors, with the ids of accounts and records. No names, addresses, numbers or codes (`packages/core/src/logger.ts` blanks them). They are this user's alone.
+- **What it does not cover:** losing this server. The files stay on this disk until AMPM chooses a place outside it.
 
 ### Identity documents (D-392), not set up
 

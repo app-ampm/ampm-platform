@@ -7,6 +7,7 @@ import { getAccessToken, setAccessToken } from "@/lib/session";
 
 import { offlineFetch, ok, renderWithApi } from "../test/api";
 import { fireEvent, screen, waitFor } from "../test/render";
+import { noteAddress } from "./return-address";
 import { useGoToSignIn } from "./sign-in";
 import { useSignOut } from "./sign-out";
 
@@ -88,5 +89,21 @@ describe("useGoToSignIn", () => {
     expect(mockKeeper.forget).not.toHaveBeenCalled();
     expect(told).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("has sign-in come back to the page that was open, where signing out leaves no trace (D-466)", async () => {
+    noteAddress("/portal/requests/018f");
+    await renderWithApi(
+      <>
+        <SessionOver />
+        <SignOut />
+      </>,
+      offlineFetch,
+    );
+    await fireEvent.press(screen.getByText("Sign in again"));
+    const params = { to: "/portal/requests/018f" };
+    expect(mockReplace).toHaveBeenLastCalledWith({ pathname: "/sign-in", params });
+    await fireEvent.press(screen.getByText("Sign out"));
+    expect(mockReplace).toHaveBeenLastCalledWith("/sign-in");
   });
 });

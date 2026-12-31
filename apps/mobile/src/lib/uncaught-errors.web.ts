@@ -1,4 +1,4 @@
-import { watchUncaughtErrors } from "@ampm/api-client";
+import { watchUncaughtErrors } from "@ampm/api-client/uncaught-errors";
 
 import { errorReporter } from "./error-reporter";
 

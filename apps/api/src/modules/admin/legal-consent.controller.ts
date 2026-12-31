@@ -8,7 +8,7 @@ import {
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { LegalConsentService } from "./legal-consent.service.js";
 
@@ -23,6 +23,9 @@ function userIdOf(principal: Principal): string {
  * principal, about themselves only, so there is no id in the path.
  */
 @Controller("me/legal-consent")
+@CallerChecked(
+  "everybody signed in, about their own consent: the caller's id is the only one it reads or writes",
+)
 export class LegalConsentController {
   constructor(private readonly consent: LegalConsentService) {}
 

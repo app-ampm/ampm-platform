@@ -11,7 +11,12 @@ import { z } from "zod";
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams } from "../../../common/zod.js";
-import { AuditExempt, CurrentPrincipal, SelfAudited } from "../../../policy/decorators.js";
+import {
+  AuditExempt,
+  CallerChecked,
+  CurrentPrincipal,
+  SelfAudited,
+} from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { NotificationPreferencesService } from "./notification-preferences.service.js";
 
@@ -30,6 +35,9 @@ const OWN_CHOICE =
  */
 @Controller("me")
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "everybody signed in, about their own choices: the service works on the caller's id alone",
+)
 export class NotificationPreferencesController {
   constructor(private readonly preferences: NotificationPreferencesService) {}
 

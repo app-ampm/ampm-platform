@@ -1,6 +1,8 @@
 import { Children, type ReactNode } from "react";
 import { View } from "react-native";
 
+import { LongRows, type LongRowsProps } from "@ampm/ui";
+
 export interface RowListProps {
   /** The rows, top to bottom. */
   readonly children: ReactNode;
@@ -18,6 +20,22 @@ export function RowList({ children }: RowListProps) {
       {Children.map(children, (row) =>
         row === null || row === undefined ? null : <View role="listitem">{row}</View>,
       )}
+    </View>
+  );
+}
+
+/**
+ * The same for a list that can grow to hundreds: only the rows near the window are drawn (`LongRows`).
+ *
+ *   <LongRowList rows={leads} keyExtractor={({ id }) => id} renderRow={(lead) => <LeadPhoneRow lead={lead} … />} />
+ */
+export function LongRowList<Row>({ renderRow, ...rows }: LongRowsProps<Row>) {
+  return (
+    <View role="list">
+      <LongRows
+        {...rows}
+        renderRow={(row, index) => <View role="listitem">{renderRow(row, index)}</View>}
+      />
     </View>
   );
 }

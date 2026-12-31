@@ -10,7 +10,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { FamilyPaymentsService } from "./family-payments.service.js";
@@ -29,6 +29,10 @@ type MilestoneParam = z.infer<typeof milestoneParam>;
 @Controller("projects")
 @UseGuards(WeddingsFeatureGuard)
 @RateLimit(CLIENT_READS)
+@CallerChecked(
+  "requireOwn finds the wedding, or the wedding of the payment, among the caller's own",
+  FAMILY,
+)
 export class FamilyPaymentsController {
   constructor(
     private readonly payments: FamilyPaymentsService,

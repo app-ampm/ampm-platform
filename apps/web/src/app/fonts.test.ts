@@ -19,4 +19,11 @@ describe("site fonts", () => {
       /import \{ Gilda_Display, Manrope, Noto_Sans_Devanagari, Rozha_One \} from "next\/font\/google"/,
     );
   });
+
+  it("has a page fetch the Hindi faces only once it shows some Hindi", () => {
+    for (const name of ["devanagari", "hindi"]) {
+      const loader = new RegExp(`const ${name} = \\w+\\(\\{[^}]*\\}\\)`).exec(source)?.[0];
+      expect(loader).toContain("preload: false");
+    }
+  });
 });

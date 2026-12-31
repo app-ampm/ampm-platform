@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { View } from "react-native";
 
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { useTabIndicator, type TabIndicator } from "../../hooks/use-tab-indicator";
 import { AnimatedView } from "../../lib/animated-view";
 import type { TabSlot } from "../../lib/tab-positions";
@@ -18,7 +19,7 @@ export interface SegmentRowProps extends Pick<
 > {
   /** Told where the selected segment is, once measured and whenever that changes. */
   readonly onSelectedFrame?: ((frame: TabSlot) => void) | undefined;
-  /** Told where a segment is, once measured, when the Tab key moves to it. */
+  /** Told where a segment is, once measured, when the keyboard moves to it. */
   readonly onKeyboardFrame?: ((frame: TabSlot | undefined) => void) | undefined;
 }
 
@@ -53,12 +54,13 @@ export function SegmentRow({
     value,
     options.map((option) => option.value),
   );
+  const arrowKeys = useArrowKeys("tab");
   const active = indicator.slots[value];
   useEffect(() => {
     if (active) onSelectedFrame?.(active);
   }, [active, onSelectedFrame]);
   return (
-    <View className={segmentedRowStyles({ variant: shared.variant })}>
+    <View className={segmentedRowStyles({ variant: shared.variant })} {...arrowKeys}>
       {indicator.ready ? (
         <SegmentIndicator
           indicator={indicator}

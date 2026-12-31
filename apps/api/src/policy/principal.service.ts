@@ -13,9 +13,11 @@ import {
 } from "@ampm/policy";
 
 import { AppLogger } from "../common/logger.service.js";
+import type { Found, SharedCache } from "../common/shared-cache/shared-cache.js";
+import { SharedCaches } from "../common/shared-cache/shared-caches.js";
 import { ENV, type Env } from "../env.js";
 import type { VerifiedIdentity } from "../identity/identity.types.js";
-import { EntitlementCache } from "./entitlement.cache.js";
+import { isTimeToNote } from "./last-here.js";
 import { effectiveSubscription, nextTermEnd } from "./subscription-state.js";
 import {
   PrincipalRepository,
@@ -69,19 +71,24 @@ function soonest(moments: readonly (Date | null)[]): Date | null {
  */
 @Injectable()
 export class PrincipalService {
-  private readonly entitlements = new EntitlementCache();
+  private readonly entitlements: SharedCache<Entitlements>;
 
   constructor(
     private readonly repository: PrincipalRepository,
     @Inject(ENV) private readonly env: Env,
     private readonly logger: AppLogger,
-  ) {}
+    caches: SharedCaches,
+  ) {
+    this.entitlements = caches.open("entitlements");
+  }
 
   async resolve(identity: VerifiedIdentity, now: Date = new Date()): Promise<Principal> {
     const record = await this.repository.findByIdentitySubject(identity.subject);
     if (!record) throw errors.unauthenticated("No account for this sign-in");
     if (record.status !== "active") throw errors.unauthenticated("This account is not active");
-    void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
+    if (isTimeToNote(record.lastLoginAt, now)) {
+      void this.repository.touchLastLogin(record.id, now).catch(() => undefined);
+    }
     if (record.userType === "staff") return this.staffPrincipal(record);
     const entitlements = await this.entitlementsFor(record);
     // A suspended account's logins are refused on every request, not only at sign-in (Flow 12, D-215):
@@ -122,8 +129,9 @@ export class PrincipalService {
     return this.entitlementsFor(record);
   }
 
+  /** After a change to what a client may do is committed: every process reads it again (D-457). */
   invalidateEntitlements(userId: string): void {
-    this.entitlements.invalidate(userId);
+    this.entitlements.forget(userId);
   }
 
   /**
@@ -256,9 +264,11 @@ export class PrincipalService {
     };
   }
 
-  private async entitlementsFor(record: PrincipalRecord): Promise<Entitlements> {
-    const cached = this.entitlements.get(record.id);
-    if (cached) return cached;
+  private entitlementsFor(record: PrincipalRecord): Promise<Entitlements> {
+    return this.entitlements.through(record.id, () => this.readEntitlements(record));
+  }
+
+  private async readEntitlements(record: PrincipalRecord): Promise<Found<Entitlements>> {
     // The account's subscriptions (feature 8.3) and the person's weddings (D-307) each say where they stand;
     // a membership that names no wedding opens nothing.
     const now = new Date();
@@ -266,7 +276,7 @@ export class PrincipalService {
     const terms = isClient ? await this.repository.accountSubscriptions(record.id) : [];
     const projectIds = isClient ? record.memberships.map(({ projectId }) => projectId) : [];
     const weddings = await this.repository.weddingStates(projectIds);
-    const entitlements = resolveClientEntitlements({
+    const value = resolveClientEntitlements({
       isDemo: record.userType === "demo",
       suspended: isClient && (await this.repository.accountSuspended(record.id)),
       subscription: effectiveSubscription(terms, now),
@@ -275,8 +285,7 @@ export class PrincipalService {
         isClient && (await this.repository.accountHasActiveHotelAgreement(record.id)),
       project: effectiveWedding(weddings, now),
     });
-    const until = soonest([nextTermEnd(terms, now), nextWindowEnd(weddings, now)]);
-    this.entitlements.set(record.id, entitlements, until);
-    return entitlements;
+    // A plan's end and a wedding's are when it stops being true: it is not kept past either (D-275).
+    return { value, until: soonest([nextTermEnd(terms, now), nextWindowEnd(weddings, now)]) };
   }
 }

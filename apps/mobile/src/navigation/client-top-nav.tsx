@@ -192,6 +192,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const waiting = useClientWaiting();
   return (
     <View
+      role="banner"
       className="bg-surface"
       style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}
       testID="client-top-nav"

@@ -17,7 +17,11 @@ import {
 } from "@ampm/core";
 
 import { AuditService } from "../../policy/audit.service.js";
-import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
+import {
+  STORAGE_ADAPTER,
+  type OpenedObject,
+  type StorageAdapter,
+} from "../../storage/storage.types.js";
 import {
   CLIENT_VISIBILITIES,
   DEMO_VISIBILITIES,
@@ -27,13 +31,7 @@ import {
   visibilitiesFor,
   type MediaAudience,
 } from "./media-content.js";
-import {
-  assertPublishable,
-  importedImageKey,
-  isGalleryReady,
-  rightsImage,
-  type GalleryReadyRow,
-} from "./media-rules.js";
+import { assertPublishable, importedImageKey, isGalleryReady, rightsImage } from "./media-rules.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaIntakeRepository } from "./media-intake.repository.js";
 import {
@@ -42,7 +40,8 @@ import {
   type MediaAssetRow,
   type MediaReach,
 } from "./media.repository.js";
-import { toMediaAssetView } from "./media.view.js";
+import { toGalleryItem, toMediaAssetView } from "./media.view.js";
+import { mimeTypeOf, rowKeyOf } from "./photo-copies.js";
 
 /** The lifetime of a signed media download link (security.md: 15 minutes). */
 const DOWNLOAD_TTL_SECONDS = 900;
@@ -162,7 +161,9 @@ export class MediaService {
   ): Promise<MediaGalleryItem[]> {
     const visibilities = audience === "demo" ? DEMO_VISIBILITIES : CLIENT_VISIBILITIES;
     const rows = await this.repo.listGallery(ownerType, ownerId, [...visibilities]);
-    return rows.filter(isGalleryReady).map((row) => this.toGalleryItem(row));
+    const sign = (key: string): string =>
+      this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS).url;
+    return rows.filter(isGalleryReady).map((row) => toGalleryItem(row, sign));
   }
 
   /**
@@ -361,23 +362,16 @@ export class MediaService {
     key: string,
     expiresAtEpoch: number,
     signature: string,
-  ): Promise<{ bytes: Buffer; mimeType: string; fileName: string }> {
+  ): Promise<{ content: OpenedObject; mimeType: string; fileName: string }> {
     if (!this.storage.verifyDownload(key, expiresAtEpoch, signature)) throw errors.notFound();
-    const asset = await this.repo.findByAnyKey(key);
+    const asset = await this.repo.findByAnyKey(rowKeyOf(key));
     if (!asset || asset.scanStatus !== "clean") throw errors.notFound();
+    const mimeType = mimeTypeOf(key, asset.mimeType);
     return {
-      bytes: await this.storage.getObject(key),
-      mimeType: asset.mimeType,
-      fileName: mediaFileName(asset.mimeType),
+      content: await this.storage.openObject(key),
+      mimeType,
+      fileName: mediaFileName(mimeType),
     };
-  }
-
-  private toGalleryItem(row: GalleryReadyRow): MediaGalleryItem {
-    const { id, kind, caption, purpose, subjectId } = row;
-    const sign = (key: string): string =>
-      this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS).url;
-    const urls = { thumbnailUrl: sign(row.thumbnailKey), webUrl: sign(row.webKey) };
-    return { id, kind, caption, purpose, subjectId, ...urls };
   }
 
   private async keysOrThrow(

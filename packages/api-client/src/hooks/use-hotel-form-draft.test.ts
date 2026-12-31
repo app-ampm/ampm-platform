@@ -71,7 +71,7 @@ describe("the form's calls", () => {
     expect(route(wire.sent[0])).toEqual(["GET", "/hotel-form/draft"]);
     expect(wire.sent[0]?.headers["authorization"]).toBe(`Bearer ${SESSION}`);
     answer({ ...DRAFT, hotelName: "Not for the form" });
-    await expect(calls.draft(SESSION)).rejects.toThrow();
+    await expect(calls.draft(SESSION)).resolves.toEqual(DRAFT);
   });
 
   it("save a section compact, its blanks left out, under the section's own path", async () => {
@@ -139,7 +139,7 @@ describe("the form's calls", () => {
     answer({ ok: true, correctionId: "x" });
     await expect(
       calls.requestCorrection({ sessionToken: SESSION, correction: { message: "x" } }),
-    ).rejects.toThrow();
+    ).resolves.toEqual({ ok: true });
   });
 
   it("raise a colleague's newer save as an AppError whose details core reads back", async () => {

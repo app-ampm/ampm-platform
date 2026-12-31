@@ -1,14 +1,8 @@
-import sharp from "sharp";
-
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { StorageAdapter } from "../../storage/storage.types.js";
-import {
-  THUMBNAIL_MAX_EDGE,
-  thumbnailKeyOf,
-  WEB_MAX_EDGE,
-  webKeyOf,
-} from "../media/media-content.js";
+import { copyKeysOf } from "../media/photo-copies.js";
 import { DEMO_USER } from "./demo-baseline.js";
+import { keepDrawing } from "./kept-drawing.js";
 import { askSample, type SampleShown } from "./sample-asks.js";
 import { board, card, stage, swing } from "./sample-design-art.js";
 
@@ -131,12 +125,7 @@ const VERSION_IDS = DESIGNS.flatMap(({ versions }) => versions.map(versionId));
  */
 export async function keepSampleArt(storage: StorageAdapter): Promise<void> {
   for (const [art, drawing] of Object.entries(ART)) {
-    const key = artKey(art);
-    const original = await sharp(Buffer.from(drawing)).jpeg().toBuffer();
-    const fit = (edge: number) => sharp(original).resize(edge, edge, { fit: "inside" }).toBuffer();
-    await storage.putObject(key, original, "image/jpeg");
-    await storage.putObject(thumbnailKeyOf(key), await fit(THUMBNAIL_MAX_EDGE), "image/jpeg");
-    await storage.putObject(webKeyOf(key), await fit(WEB_MAX_EDGE), "image/jpeg");
+    await keepDrawing(storage, artKey(art), drawing);
   }
 }
 
@@ -166,8 +155,7 @@ async function writePictures(db: SampleDesignWriter, version: SampleVersion): Pr
       ownerId,
       kind: "image" as const,
       storageKey: artKey(art),
-      thumbnailKey: thumbnailKeyOf(artKey(art)),
-      webKey: webKeyOf(artKey(art)),
+      ...copyKeysOf(artKey(art)),
       mimeType: "image/jpeg",
       sizeBytes: 1,
       scanStatus: "clean" as const,

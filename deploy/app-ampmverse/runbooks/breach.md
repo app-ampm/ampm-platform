@@ -49,7 +49,7 @@ Never delete or edit anything that shows what happened.
 
 - `audit_events` is append-only: it records who did what, when and from which address.
 - The hotel form's own history is in `hotel_info_request_events`.
-- Container logs are lost when a container is recreated, so save them before any redeploy:
+- `ampm-backups/logs` keeps 90 days of the containers' logs, and a release keeps what is new before it replaces a container ([production-setup.md](../production-setup.md), "The logs"). Copy that folder too, before its files age out. What the containers hold now:
 
   ```bash
   ts=$(date -u +%Y%m%dT%H%M%SZ); mkdir -p ~/ampm-prod-state/incident-$ts

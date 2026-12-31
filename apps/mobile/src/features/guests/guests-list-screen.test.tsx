@@ -73,7 +73,7 @@ describe("the list (TW-50)", () => {
     expect(table.getByText("Not asked")).toBeOnTheScreen();
     expect(await screen.findByRole("header", { name: "340 guests" })).toBeOnTheScreen();
     expect(screen.getByText("Ananya & Kabir, 118 households")).toBeOnTheScreen();
-    expect(asked(api, GUESTS)).toBe(`projectId=${WEDDING_ID}&sort=name&limit=50`);
+    expect(asked(api, GUESTS)).toBe(`projectId=${WEDDING_ID}&sort=name&limit=100`);
     await fireEvent.press(screen.getByLabelText(/^Rohan Kapoor\. Kapoor, 3 people/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/guests/[projectId]/[householdId]",
@@ -95,7 +95,7 @@ describe("the list (TW-50)", () => {
     expect(asked(api, GUESTS)).toContain(`projectId=${OTHER_WEDDING_ID}`);
     await press("guests-wedding");
     await press("guests-wedding-option-every");
-    await waitFor(() => expect(asked(api, GUESTS)).toBe("sort=name&limit=50"));
+    await waitFor(() => expect(asked(api, GUESTS)).toBe("sort=name&limit=100"));
     const table = within(await screen.findByTestId("guests-table"));
     expect(await table.findByText("Wedding")).toBeOnTheScreen();
     expect(table.getAllByText("Ananya & Kabir")).toHaveLength(2);

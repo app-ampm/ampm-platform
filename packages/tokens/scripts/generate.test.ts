@@ -14,7 +14,7 @@ import { opacity } from "../src/opacity.ts";
 import { shadows } from "../src/shadows.ts";
 import { webFontVariables } from "../src/typography.ts";
 import { contrastFailures, scopePairs } from "./check-contrast.ts";
-import { contrast } from "./contrast.ts";
+import { channels, contrast } from "./contrast.ts";
 import { DARK_ROOT_SELECTOR, generate } from "./generate.ts";
 
 const require = createRequire(import.meta.url);
@@ -81,6 +81,21 @@ describe("contrast", () => {
     expect(words).toHaveLength(textColors.length * surfaceColors.length);
     for (const { text, on, ratio } of words)
       expect(ratio, `${text} on ${on}`).toBeGreaterThanOrEqual(5.1);
+  });
+
+  it("keeps the words of what is off readable, on night, on day and on paper", () => {
+    const strength = Number(opacity["70"]);
+    for (const scope of ["on-night", "on-day", "on-paper"] as const)
+      for (const on of surfaceColors) {
+        const { primary, [on]: ground } = surfaceScopes[scope] as Record<string, Hex>;
+        if (!primary || !ground) throw new Error(`${scope} has no ${on}`);
+        const under = channels(ground);
+        const mixed = channels(primary).map((ink, at) =>
+          Math.round(ink * strength + (under[at] ?? 0) * (1 - strength)),
+        );
+        const words = `#${mixed.map((part) => part.toString(16).padStart(2, "0")).join("")}` as Hex;
+        expect(contrast(words, ground), `${scope} ${on}`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      }
   });
 
   it("would fail a colour that drops below the gate", () => {

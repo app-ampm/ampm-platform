@@ -129,11 +129,11 @@ describe("the file calls", () => {
     expect(wire.sent[1]?.body).toBe(body);
   });
 
-  it("refuse an answer that carries more than the file's view", async () => {
+  it("leave out of an answer what is more than the file's view", async () => {
     wire.answer = { ...file(), storageKey: "hotel_info_request/x" };
     await expect(
       calls.update({ sessionToken: SESSION, fileId: FILE_ID, change: { caption: null } }),
-    ).rejects.toThrow();
+    ).resolves.toEqual(file());
   });
 });
 

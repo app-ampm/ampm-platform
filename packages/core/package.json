@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pure TypeScript: domain types, Zod schemas, business rules, constants, errors, logger, i18n keys. No React, no I/O (.claude/rules/api.md).",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -17,7 +17,13 @@ import {
 
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { ZodBody } from "../../../common/zod.js";
-import { AuditExempt, CurrentPrincipal, SelfAudited } from "../../../policy/decorators.js";
+import {
+  AuditExempt,
+  CallerChecked,
+  CurrentPrincipal,
+  FAMILY,
+  SelfAudited,
+} from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { PortalService } from "./portal.service.js";
 
@@ -38,6 +44,10 @@ const HOUR = 60 * MINUTE;
  * signature (or the stub gate) is what protects them, and the signed webhook activates in any case.
  */
 @Controller("crm/portal")
+@CallerChecked(
+  "a client, for their own account: a payment is looked for among its subscriptions",
+  FAMILY,
+)
 export class PortalController {
   constructor(private readonly portal: PortalService) {}
 

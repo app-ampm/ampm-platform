@@ -35,6 +35,14 @@ export class GuestAudit {
 
   /** Records one event in the transaction that made the change. */
   record(event: GuestEvent, tx: Prisma.TransactionClient): Promise<void> {
-    return this.audit.record({ ...event, maskImages: false }, tx);
+    return this.recordAll([event], tx);
+  }
+
+  /** The same for the many events of one change: an import, or an invitation to a whole list. */
+  recordAll(events: readonly GuestEvent[], tx: Prisma.TransactionClient): Promise<void> {
+    return this.audit.recordAll(
+      events.map((event) => ({ ...event, maskImages: false })),
+      tx,
+    );
   }
 }

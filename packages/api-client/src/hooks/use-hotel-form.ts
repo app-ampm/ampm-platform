@@ -33,7 +33,7 @@ import { useApiClient } from "../provider";
  * anonymous: the link's secret travels in the POST body, and no token the client holds (a staff or
  * client session) ever goes with it. After the code, the form's own session (`hfs_…`) is passed in by
  * the page and sent as the Bearer, never read from a token store. Every answer is parsed with the
- * strict schemas of @ampm/core, so a field beyond the contract fails the call. Nothing is stored here:
+ * strict schemas of @ampm/core, so a field beyond the contract is left out. Nothing is stored here:
  * the page keeps the link and the session in sessionStorage itself.
  */
 

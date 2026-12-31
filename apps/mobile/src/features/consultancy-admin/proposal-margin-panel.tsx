@@ -14,7 +14,7 @@ export function ProposalMarginPanel({ draft }: { readonly draft: ProposalDraftSt
   const margin = marginOfTyped(totals.clientTotal, totals.internalTotal);
   return (
     <InternalPanel className="rounded-2xl md:px-6 md:py-5" testID="proposal-form-internal">
-      <Text variant="title" className="text-3xl">
+      <Text variant="title" accessibilityRole="text" className="text-3xl">
         {margin ? `${margin.percent} margin` : "Your margin"}
       </Text>
       <Text weight="semibold" tone={margin ? "primary" : "muted"}>

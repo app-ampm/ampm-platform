@@ -180,6 +180,12 @@ export const uiCopy = {
     },
     // Refused, or not there for this account (the API answers both the same way): trying again never
     // helps, so it says so instead of offering a retry.
+    // AMPM's server is ahead of this app (D-462): trying again can't help, a newer app does.
+    outdated: {
+      title: "Update AMPM to see this",
+      description: "AMPM has changed since you last updated it.",
+      action: "Update AMPM",
+    },
     notOpen: {
       title: "This isn’t open to you",
       description: "Your account doesn’t include it. If you think it should, ask the AMPM team.",

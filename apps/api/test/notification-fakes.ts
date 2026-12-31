@@ -224,6 +224,10 @@ export class RefusingJobDriver implements JobDriver {
     return null;
   }
 
+  async depth(): Promise<null> {
+    return null;
+  }
+
   async health(): Promise<JobsHealth> {
     return { isStoreUp: false, isWorkerUp: false };
   }

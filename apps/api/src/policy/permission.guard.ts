@@ -6,7 +6,14 @@ import type { Request } from "express";
 
 import { AppLogger } from "../common/logger.service.js";
 import { requestContext } from "../common/request-context.js";
-import { PERMISSION, type PermissionRequirement } from "./decorators.js";
+import {
+  CALLER_CHECKED,
+  IS_PUBLIC,
+  PERMISSION,
+  SOCKET_CHECKED,
+  type CallerCheck,
+  type PermissionRequirement,
+} from "./decorators.js";
 import { toPolicyPrincipal } from "./principal.types.js";
 import { refusalFor } from "./refusal.js";
 import { accessTo, targetOf } from "./route-access.js";
@@ -20,6 +27,9 @@ import { accessTo, targetOf } from "./route-access.js";
  * the record is read whether it is the principal's, so the refusal is a 404: denial equals absence
  * (refusalFor). What a limited grant opens is `accessTo`'s to say.
  *
+ * A route without a key says why it needs none (`@Public`, `@CallerChecked`, a socket's `@SocketChecked`). One that says
+ * nothing is refused, so a route whose author forgot is closed, not open (D-456).
+ *
  * @example
  * // policy.module.ts, after AuthGuard has put the principal on the request context:
  * { provide: APP_GUARD, useClass: PermissionGuard }
@@ -32,11 +42,8 @@ export class PermissionGuard implements CanActivate {
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requirement = this.reflector.getAllAndOverride<PermissionRequirement | undefined>(
-      PERMISSION,
-      [context.getHandler(), context.getClass()],
-    );
-    if (!requirement) return true;
+    const requirement = this.markOf<PermissionRequirement>(PERMISSION, context);
+    if (!requirement) return this.withoutKey(context);
     const principal = requestContext.principal();
     if (!principal) throw errors.unauthenticated();
     const projectId = projectOf(context.switchToHttp().getRequest<Request>(), requirement);
@@ -54,6 +61,29 @@ export class PermissionGuard implements CanActivate {
       status: refusal.status,
     });
     throw refusal;
+  }
+
+  /** The mark on the handler, else on its controller. */
+  private markOf<T>(key: string, context: ExecutionContext): T | undefined {
+    const places = [context.getHandler(), context.getClass()];
+    return this.reflector.getAllAndOverride<T | undefined>(key, places);
+  }
+
+  private withoutKey(context: ExecutionContext): true {
+    if (this.markOf<boolean>(IS_PUBLIC, context)) return true;
+    // A socket's gateway has checked the caller by now (AuthGuard refuses one that doesn't).
+    if (context.getType() !== "http" && this.markOf<boolean>(SOCKET_CHECKED, context)) return true;
+    const check = this.markOf<CallerCheck>(CALLER_CHECKED, context);
+    if (!check) {
+      const route = `${context.getClass().name}.${context.getHandler().name}`;
+      this.logger.error("permission.route_unmarked", { route });
+      throw errors.notFound();
+    }
+    const principal = requestContext.principal();
+    if (!principal) throw errors.unauthenticated();
+    const isForThem = principal.type !== "system" && (check.only?.includes(principal.type) ?? true);
+    if (!isForThem) throw errors.notFound();
+    return true;
   }
 }
 

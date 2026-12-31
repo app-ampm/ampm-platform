@@ -38,7 +38,7 @@ describe("MediaUploadService release-on-failure (slice 5c)", () => {
       }),
     } as unknown as StorageAdapter;
     const scanner = { scan: vi.fn(async () => "clean" as const) } as unknown as AvScanner;
-    const images = { derive: vi.fn(async () => Buffer.from([1])) } as unknown as ImageProcessor;
+    const images = { copy: vi.fn(async () => Buffer.from([1])) } as unknown as ImageProcessor;
     const service = new MediaUploadService(repo, audit, storage, scanner, images, logger);
 
     const asset = { kind: "image", scanStatus: "clean" } as unknown as MediaAssetRow;
@@ -50,8 +50,8 @@ describe("MediaUploadService release-on-failure (slice 5c)", () => {
   });
 });
 
-/** A service whose image processor is `derive`, with the rest mocked as far as rendering. */
-function renderingService(derive: ImageProcessor["derive"], kind: "image" | "video" = "image") {
+/** A service whose image processor makes copies with `copy`, with the rest mocked as far as rendering. */
+function renderingService(copy: ImageProcessor["copy"], kind: "image" | "video" = "image") {
   const setUploaded = vi.fn(async (_id: string, data: Record<string, unknown>) => ({
     kind,
     ...data,
@@ -65,10 +65,10 @@ function renderingService(derive: ImageProcessor["derive"], kind: "image" | "vid
   const audit = { record: vi.fn() } as unknown as AuditService;
   const storage = { putObject: vi.fn(), deleteObject: vi.fn() } as unknown as StorageAdapter;
   const scanner = { scan: vi.fn(async () => "clean" as const) } as unknown as AvScanner;
-  const images = { derive, reencode: vi.fn() } as unknown as ImageProcessor;
+  const images = { copy, reencode: vi.fn() } as unknown as ImageProcessor;
   const asset = { kind, scanStatus: "pending" } as unknown as MediaAssetRow;
   const service = new MediaUploadService(repo, audit, storage, scanner, images, logger);
-  return { service, asset, scanner, derive, setUploaded };
+  return { service, asset, scanner, copy, storage, setUploaded };
 }
 
 /** An ISO media file: an `ftyp` box with these brands, then a little padding. */
@@ -85,25 +85,43 @@ function ftyp(major: string, compatible: readonly string[]): Buffer {
 }
 
 describe("MediaUploadService renditions (D-187 §4)", () => {
-  it("derives the web rendition, then the thumbnail: one image at a time", async () => {
+  it("makes the large copy, then the others: one image at a time", async () => {
     let finishWeb: (web: Buffer) => void = () => undefined;
-    const derive = vi
-      .fn<ImageProcessor["derive"]>()
+    const copy = vi
+      .fn<ImageProcessor["copy"]>()
       .mockImplementationOnce(() => new Promise<Buffer>((resolve) => (finishWeb = resolve)))
       .mockImplementationOnce(async () => {
-        throw new Error("vips: thumbnail failed");
+        throw new Error("vips: the middle one failed");
       });
-    const { service, asset } = renderingService(derive);
+    const { service, asset } = renderingService(copy);
     const applying = service.apply("id", asset, JPEG, "actor");
     await new Promise((resolve) => setTimeout(resolve, 10));
-    expect(derive).toHaveBeenCalledTimes(1); // the thumbnail waits for the web rendition
+    expect(copy).toHaveBeenCalledTimes(1); // the next one waits for it
     finishWeb(Buffer.from([1]));
     await expect(applying).rejects.toMatchObject({
       code: "validation_failed",
       message: UPLOAD_REFUSAL_MESSAGES.image_undecodable,
       details: [{ path: "file", message: UPLOAD_REFUSAL_MESSAGES.image_undecodable }],
     });
-    expect(derive.mock.calls.map(([, edge]) => edge)).toEqual([1600, 400]);
+    expect(copy.mock.calls.map(([, edge]) => edge)).toEqual([1600, 800]);
+  });
+
+  it("stores three WebP copies beside the photo, and takes the two of before away (D-469)", async () => {
+    const { service, asset, storage, setUploaded } = renderingService(
+      vi.fn<ImageProcessor["copy"]>(async () => Buffer.from([1])),
+    );
+    await service.apply("id", asset, JPEG, "actor");
+    const stored = vi.mocked(storage.putObject).mock.calls.map(([key, , type]) => [key, type]);
+    expect(stored).toEqual([
+      ["hotel/h/k", "image/jpeg"],
+      ["hotel/h/k.web.webp", "image/webp"],
+      ["hotel/h/k.medium.webp", "image/webp"],
+      ["hotel/h/k.thumb.webp", "image/webp"],
+    ]);
+    const removed = vi.mocked(storage.deleteObject).mock.calls.map(([key]) => key);
+    expect(removed).toEqual(["hotel/h/k.web", "hotel/h/k.thumb"]);
+    const keys = { webKey: "hotel/h/k.web.webp", thumbnailKey: "hotel/h/k.thumb.webp" };
+    expect(setUploaded.mock.calls[0]?.[1]).toMatchObject(keys);
   });
 
   it("refuses an image over the pixel limit with the processor's own message", async () => {
@@ -112,7 +130,7 @@ describe("MediaUploadService renditions (D-187 §4)", () => {
       "Images can be at most 25 megapixels",
     );
     const { service, asset } = renderingService(
-      vi.fn<ImageProcessor["derive"]>(async () => {
+      vi.fn<ImageProcessor["copy"]>(async () => {
         throw tooLarge;
       }),
     );
@@ -121,13 +139,13 @@ describe("MediaUploadService renditions (D-187 §4)", () => {
 });
 
 describe("MediaUploadService: what a media file is, by the content checks (D-187 §2)", () => {
-  const noDerive = () => vi.fn<ImageProcessor["derive"]>(async () => Buffer.from([1]));
+  const anyCopy = () => vi.fn<ImageProcessor["copy"]>(async () => Buffer.from([1]));
 
   it.each([
     ["a HEIC photo", "sips-macos-26.5.heic"],
     ["an AVIF photo", "sips-macos-26.5.avif"],
   ])("refuses %s with 415, before the scan", async (_name, file) => {
-    const { service, asset, scanner } = renderingService(noDerive());
+    const { service, asset, scanner } = renderingService(anyCopy());
     const message = UPLOAD_REFUSAL_MESSAGES.heif_image;
     await expect(service.apply("id", asset, contentFixture(file), "actor")).rejects.toMatchObject({
       code: "unsupported_media_type",
@@ -139,7 +157,7 @@ describe("MediaUploadService: what a media file is, by the content checks (D-187
   });
 
   it("refuses a JPEG with a ZIP behind it: a polyglot", async () => {
-    const { service, asset, scanner } = renderingService(noDerive());
+    const { service, asset, scanner } = renderingService(anyCopy());
     const zip = writeZip([{ name: "payload.txt", data: "Sample Hotel" }]);
     const polyglot = Buffer.concat([contentFixture("pillow-12.2.0.jpg"), zip]);
     await expect(service.apply("id", asset, polyglot, "actor")).rejects.toMatchObject({
@@ -150,7 +168,7 @@ describe("MediaUploadService: what a media file is, by the content checks (D-187
   });
 
   it("refuses a video for an image asset with 415: a kind that asset does not take", async () => {
-    const { service, asset } = renderingService(noDerive());
+    const { service, asset } = renderingService(anyCopy());
     await expect(
       service.apply("id", asset, ftyp("isom", ["isom", "mp41"]), "actor"),
     ).rejects.toMatchObject({ code: "unsupported_media_type", status: 415 });
@@ -160,10 +178,10 @@ describe("MediaUploadService: what a media file is, by the content checks (D-187
     ["an MP4", ftyp("isom", ["isom", "mp41"])],
     ["a QuickTime MOV (qt brand), as before", ftyp("qt  ", ["qt  "])],
   ])("takes %s for a video asset, as video/mp4", async (_name, bytes) => {
-    const { service, asset, scanner, derive, setUploaded } = renderingService(noDerive(), "video");
+    const { service, asset, scanner, copy, setUploaded } = renderingService(anyCopy(), "video");
     await service.apply("id", asset, bytes, "actor");
     expect(scanner.scan).toHaveBeenCalledWith(bytes);
-    expect(derive).not.toHaveBeenCalled();
+    expect(copy).not.toHaveBeenCalled();
     expect(setUploaded.mock.calls[0]?.[1]).toMatchObject({
       mimeType: "video/mp4",
       scanStatus: "clean",

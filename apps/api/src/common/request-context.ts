@@ -39,10 +39,14 @@ export interface RequestContext {
   access: Access | null;
   /** The app's device id from `x-ampm-device`, when well formed (D-232); never an identity on its own. */
   readonly deviceId?: string;
+  /** Set for an app that says its contract (D-462): it leaves out a field it doesn't know, where one from before fails. */
+  readonly takesNewFields?: boolean;
   /** The User-Agent, cut to 512 characters: the new-device notice names the device from it. */
   readonly userAgent?: string;
   /** A device id a sign-in made because the request carried none; the sign-in answer hands it back. */
   issuedDeviceId?: string;
+  /** The mark of the browser this request comes from, once it sent its key back (D-473): a sign-in is tied to it. */
+  readonly browserMark?: string;
   /** The `jti` of the access token AuthGuard verified: the session that sign-out ends (D-142). */
   tokenId?: string;
   /**

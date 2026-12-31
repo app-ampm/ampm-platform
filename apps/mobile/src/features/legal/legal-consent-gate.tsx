@@ -4,6 +4,7 @@ import { Button, SignInLayout } from "@ampm/ui";
 
 import { StartLoading } from "@/components/start-loading";
 import { useIsSignedIn } from "@/lib/session";
+import { MainPart } from "@/navigation/main-part";
 import { useSignOut } from "@/navigation/sign-out";
 
 import { LegalConsentCard, legalConsentTitle } from "./legal-consent-card";
@@ -27,18 +28,20 @@ export function LegalConsentGate({ children }: { readonly children: ReactNode })
   if (consent.isPending) return <StartLoading />;
   if (!consent.data.required) return children;
   return (
-    <SignInLayout
-      testID="legal-consent"
-      audience="client"
-      title={legalConsentTitle(consent.data)}
-      subtitle="Please read AMPM’s privacy notice and terms. You need to accept them to use AMPM."
-      aside={
-        <Button variant="ghost" className="self-center" onPress={signOut}>
-          Sign out
-        </Button>
-      }
-    >
-      <LegalConsentCard status={consent.data} />
-    </SignInLayout>
+    <MainPart>
+      <SignInLayout
+        testID="legal-consent"
+        audience="client"
+        title={legalConsentTitle(consent.data)}
+        subtitle="Please read AMPM’s privacy notice and terms. You need to accept them to use AMPM."
+        aside={
+          <Button variant="ghost" className="self-center" onPress={signOut}>
+            Sign out
+          </Button>
+        }
+      >
+        <LegalConsentCard status={consent.data} />
+      </SignInLayout>
+    </MainPart>
   );
 }

@@ -7,6 +7,7 @@ import { DemoArrivalScreen } from "./demo-arrival-screen";
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn();
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }),
   Redirect: ({ href }: { href: string }) => {
     mockRedirect(href);

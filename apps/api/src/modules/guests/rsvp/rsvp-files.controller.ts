@@ -45,6 +45,6 @@ export class RsvpFilesController {
     @ZodParams(fileParam) { name }: z.infer<typeof fileParam>,
     @Res() res: Response,
   ): Promise<void> {
-    sendFile(res, { ...(await this.files.open(name)), cacheControl: "private, no-store" });
+    await sendFile(res, { ...(await this.files.open(name)), cacheControl: "private, no-store" });
   }
 }

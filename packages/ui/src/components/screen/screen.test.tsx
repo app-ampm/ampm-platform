@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
-import { RefreshControl, ScrollView, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { mockFrames, mockKeyboard, nextFrame } from "../../test/keyboard";
-import { classes, fireEvent, renderWithProviders, screen, within } from "../../test/render";
+import { act, classes, fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { TabBar } from "../tab-bar";
+import { PageRefreshContext } from "./pull-to-refresh";
 import { keyboardAvoidance, Screen } from "./screen";
 import { ScreenFrameProvider } from "./screen-frame";
 import { screenContentStyles, screenFooterContentStyles } from "./screen.styles";
@@ -42,17 +43,28 @@ describe("Screen", () => {
   });
 
   it("scrolls by default and keeps button taps working under the keyboard", async () => {
-    const onRefresh = jest.fn();
-    await renderWithProviders(
-      <Screen
-        testID="screen"
-        refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
-      />,
-    );
+    await renderWithProviders(<Screen testID="screen" />);
     const scroll = screen.getByTestId("screen-scroll");
     expect(scroll).toHaveProp("keyboardShouldPersistTaps", "handled");
-    expect(scroll.props.refreshControl).toBeTruthy();
+    expect(scroll.props.refreshControl).toBeUndefined();
     expect(screen.queryByTestId("screen-body")).toBeNull();
+  });
+
+  it("reads again when it is pulled down, turning until it is answered (D-464)", async () => {
+    let end = (): void => undefined;
+    const readAgain = jest.fn(() => new Promise<void>((resolve) => (end = resolve)));
+    await renderWithProviders(
+      <PageRefreshContext value={readAgain}>
+        <Screen testID="screen" />
+      </PageRefreshContext>,
+    );
+    const wheel = () => screen.getByTestId("screen-scroll").props.refreshControl.props;
+    expect(wheel().refreshing).toBe(false);
+    await act(async () => wheel().onRefresh());
+    expect(readAgain).toHaveBeenCalledTimes(1);
+    expect(wheel().refreshing).toBe(true);
+    await act(async () => end());
+    expect(wheel().refreshing).toBe(false);
   });
 
   it("fills the window without scrolling", async () => {

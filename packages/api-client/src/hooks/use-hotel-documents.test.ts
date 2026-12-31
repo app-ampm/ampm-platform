@@ -166,10 +166,10 @@ describe("useHotelDocuments", () => {
     ]);
   });
 
-  it("refuses a document carrying a field the contract does not name", async () => {
+  it("leaves out of a document a field the contract does not name", async () => {
     seen.answer = ok({ items: [{ ...documentView(), storageKey: "hotels/secret.pdf" }] });
     useHotelDocuments(HOTEL_ID);
-    await expect(seen.queryFn?.({})).rejects.toThrow(/storageKey/);
+    await expect(seen.queryFn?.({})).resolves.toEqual([documentView()]);
   });
 });
 

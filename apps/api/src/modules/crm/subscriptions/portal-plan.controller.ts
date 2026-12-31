@@ -3,7 +3,7 @@ import type { PortalPaymentList, PortalPlan } from "@ampm/core";
 
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../../common/rate-limit/route-limits.js";
-import { CurrentPrincipal } from "../../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal, FAMILY } from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { PortalPlanService } from "./portal-plan.service.js";
 
@@ -15,6 +15,7 @@ import { PortalPlanService } from "./portal-plan.service.js";
  */
 @Controller("crm/portal")
 @RateLimit(CLIENT_READS)
+@CallerChecked("a client, about the plan and payments of their own account", FAMILY)
 export class PortalPlanController {
   constructor(private readonly portalPlan: PortalPlanService) {}
 

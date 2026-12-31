@@ -93,7 +93,9 @@ function Total({ total, cost }: TotalProps) {
   const isOver = cost ? total.minor > cost.minor : false;
   return (
     <Stack testID="budget-line-spent-total">
-      <Text variant="title">{costText(total)}</Text>
+      <Text variant="title" accessibilityRole="text">
+        {costText(total)}
+      </Text>
       {cost === undefined ? null : (
         <Text tone={isOver ? "alert" : "muted"} weight={isOver ? "bold" : "normal"}>
           {expectedWords({ total, cost })}

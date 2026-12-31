@@ -369,6 +369,9 @@ jobs:
           else
             pnpm exec turbo run build --affected
           fi
+      - name: The website stays light (D-468)
+        if: ${{ needs.changes.outputs.web == 'true' }}
+        run: pnpm --filter web size:check
 
   # The hotel form in a real browser (apps/web/e2e: D-175, D-189 §8, in CI since D-277): the API with
   # its development settings and the built site, against a disposable PostgreSQL, each page checked with
@@ -406,6 +409,40 @@ jobs:
       - name: The hotel form and the guest pages in a browser
         run: pnpm --filter web test:e2e
 
+  # The portal in a real browser: the pages each role uses, read by the accessibility checker at a desk and on a
+  # phone, and a walk with the keyboard alone (D-470). The people and the wedding are the seed's.
+  portal-e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile == 'true' || needs.changes.outputs.api == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ampm
+          POSTGRES_PASSWORD: ampm
+          POSTGRES_DB: ampm
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ampm" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp apps/api/.env.example apps/api/.env
+      - run: pnpm db:generate
+      - name: Build what the API and the app import
+        run: pnpm exec turbo run build --filter='api^...' --filter='mobile^...'
+      - name: Migrate and seed the disposable database
+        run: pnpm --filter api db:deploy && pnpm --filter api db:seed
+      - name: The portal's pages in a browser
+        run: pnpm --filter mobile test:e2e
+
   # The Expo app is bundled for every platform: lint and typecheck do not resolve native or web-only
   # modules, so a module Metro cannot bundle (expo-sqlite's web worker, 27 Oct 2026) passes them.
   mobile:
@@ -423,6 +460,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Mobile bundles (web, iOS, Android)
         run: pnpm --filter mobile bundle:check
+      - name: The portal stays light (D-468)
+        run: pnpm --filter mobile size:check
 
   # The permission matrix is generated from docs/permission-matrix.md; CI fails if the committed
   # output drifts from the document. Scoped to its own inputs plus install/workflow — not lint config.
@@ -487,6 +526,8 @@ jobs:
         run: bash deploy/update-helper.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub
         run: bash deploy/backup-media.test.sh
+      - name: the logs kept over a release, and the slowest route read from them, against a docker stub
+        run: bash deploy/keep-logs.test.sh
 
   # A committed plaintext secret could land in any file, so this runs on every change (feature 6.4):
   # reuse the transcript redactor's detector over every tracked file, and refuse any plaintext-secret
@@ -603,6 +644,7 @@ jobs:
         api-e2e,
         build,
         web-e2e,
+        portal-e2e,
         mobile,
         mobile-tests,
         matrix,

@@ -24,7 +24,7 @@ import { useCursorList, type CursorListOptions } from "./use-cursor-list";
  * unless named): the inbox (TW-99) and a hotel's history by cursor, one request in the caller's model,
  * the count of requests to review, the hotel form's mode, and the Invite sheet's duplicate hints. Every
  * answer is parsed by its strict core schema, so a field the contract does not name (the link, its hash)
- * is refused rather than shown. The writes are in use-hotel-info-request-actions.ts.
+ * is left out rather than shown. The writes are in use-hotel-info-request-actions.ts.
  */
 
 /** The prefix of every request read: a write refreshes them all. */

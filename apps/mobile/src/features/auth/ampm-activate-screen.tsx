@@ -2,8 +2,8 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
 import { ACTIVATION_ERRORS, SIGN_IN_ERRORS, type InvitationPreview } from "@ampm/core";
-import { useInvitationPreview } from "@ampm/api-client";
-import { Button, SignInLayout, Stack, Stepper, Text, useAnnounce } from "@ampm/ui";
+import { isUnanswered, useInvitationPreview } from "@ampm/api-client";
+import { Button, QueryErrorState, SignInLayout, Stack, Stepper, Text, useAnnounce } from "@ampm/ui";
 
 import { useAreaAhead } from "@/areas/use-area-ahead";
 
@@ -250,7 +250,18 @@ export function AmpmActivateScreen({ inviteToken }: { readonly inviteToken: stri
       </NoticePage>
     );
   }
-  if (preview.isError) return <NoticePage>{previewFailure(preview.error.message)}</NoticePage>;
+  if (preview.isError) {
+    const { error, refetch } = preview;
+    return (
+      <NoticePage>
+        {isUnanswered(error) ? (
+          <QueryErrorState error={error} onRetry={() => void refetch()} />
+        ) : (
+          previewFailure(error.message)
+        )}
+      </NoticePage>
+    );
+  }
   const Activation = preview.data.userType === "client" ? ClientActivation : StaffActivation;
   return <Activation token={inviteToken} invitation={preview.data} />;
 }

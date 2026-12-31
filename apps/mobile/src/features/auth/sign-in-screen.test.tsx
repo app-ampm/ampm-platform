@@ -32,6 +32,7 @@ const mockVerifyOtp = { mutate: jest.fn(), reset: jest.fn(), isPending: false, e
 const mockCreate = { mutate: jest.fn(), reset: jest.fn(), isPending: false, error: null };
 
 jest.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }),
   // The shared Link renders Expo Router's with `asChild`: the pressable it wraps is what shows.
   Link: ({ children }: { readonly children: ReactNode }) => children,

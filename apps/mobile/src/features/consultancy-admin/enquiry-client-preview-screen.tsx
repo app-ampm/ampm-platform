@@ -51,7 +51,7 @@ function PreviewPicture({
     <View className="h-64 justify-end overflow-hidden rounded-xl p-4.5 md:h-80 md:rounded-3xl md:p-6">
       {staff ? <EnquiryPicture enquiry={staff} /> : null}
       <View className="max-w-full self-start rounded-lg bg-surface px-4.5 pb-3 pt-2.5 md:rounded-bar md:px-6 md:pb-3.5 md:pt-3">
-        <Text variant="title" className="text-2xl md:text-3xl lg:text-4xl">
+        <Text variant="title" aria-level={2} className="text-2xl md:text-3xl lg:text-4xl">
           {staff?.hotelName ?? ENQUIRY_FALLBACK_TITLE}
         </Text>
         <Text weight="semibold">{enquiryLine(enquiry, new Date())}</Text>

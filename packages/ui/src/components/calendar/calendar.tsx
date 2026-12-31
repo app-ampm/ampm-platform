@@ -19,6 +19,7 @@ import { focusRingStyles } from "../../lib/surface-styles";
 import { Button } from "../button";
 import { Row, Stack } from "../layout";
 import { Text } from "../text";
+import { useDayKeys, type DayKeyProps } from "./use-day-keys";
 
 export interface CalendarProps {
   /** The day chosen, YYYY-MM-DD; anything else is no day yet. */
@@ -41,7 +42,7 @@ function openingMonth(props: CalendarProps, today: string): CalendarMonth {
   return monthOf(day ?? today);
 }
 
-interface DayProps {
+interface DayProps extends DayKeyProps {
   readonly day: string;
   readonly isChosen: boolean;
   readonly isToday: boolean;
@@ -50,9 +51,10 @@ interface DayProps {
 }
 
 /** One day: its number in a round, deep peacock once chosen and ringed when it is today. */
-function Day({ day, isChosen, isToday, isDisabled, onPress }: DayProps) {
+function Day({ day, isChosen, isToday, isDisabled, onPress, ...keys }: DayProps) {
   return (
     <Pressable
+      {...keys}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
@@ -131,7 +133,7 @@ function Weekdays() {
 /**
  * A month of days to choose one from, with the months either side. Days outside `earliest` and `latest`
  * are struck through and can't be pressed. `DateInput` opens it beside its field; use it alone only where
- * a day is chosen and never typed.
+ * a day is chosen and never typed. In a browser the arrows go through the days (`useDayKeys`).
  *
  *   <Calendar value={from} onSelect={setFrom} earliest={indiaDay(new Date())} />
  */
@@ -143,6 +145,12 @@ export function Calendar(props: CalendarProps) {
   const days = weeks.flat().filter((day) => day !== null);
   const isOutside = (day: string): boolean =>
     (earliest !== undefined && day < earliest) || (latest !== undefined && day > latest);
+  const keys = useDayKeys({
+    days: days.filter((day) => !isOutside(day)),
+    stop: [value, today].find((day) => days.includes(day) && !isOutside(day)),
+    isOutside,
+    onMonth: setMonth,
+  });
   return (
     <Stack gap={2} testID={testID}>
       <MonthBar
@@ -152,7 +160,7 @@ export function Calendar(props: CalendarProps) {
         canGoOn={latest === undefined || (days.at(-1) ?? "") < latest}
       />
       <Weekdays />
-      <View>
+      <View {...keys.group}>
         {weeks.map((week, row) => (
           <Row key={`${monthTitle(month)} ${row}`} gap={0}>
             {week.map((day, column) =>
@@ -161,6 +169,7 @@ export function Calendar(props: CalendarProps) {
               ) : (
                 <Day
                   key={day}
+                  {...keys.of(day)}
                   day={day}
                   isChosen={day === value}
                   isToday={day === today}

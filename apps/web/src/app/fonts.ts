@@ -27,10 +27,12 @@ const sans = Manrope({
   variable: "--font-sans",
 });
 
+// The greeting's face with Devanagari in it: on the site only the guests' pages show some (the language switch).
 const devanagari = Rozha_One({
   weight: "400",
   subsets: ["devanagari", "latin"],
   display: "swap",
+  preload: false,
   variable: "--font-devanagari",
 });
 

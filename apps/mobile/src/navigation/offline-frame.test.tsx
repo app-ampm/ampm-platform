@@ -4,10 +4,11 @@ import { TextInput } from "react-native";
 import { createQueryClient, ME_QUERY_KEY, useMe } from "@ampm/api-client";
 import { QueryErrorState, Text } from "@ampm/ui";
 
+import { appUpdate } from "@/lib/app-update/app-update";
 import { setAccessToken } from "@/lib/session";
 
 import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
-import { offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
+import { failure, offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
 import { act, fireEvent, screen, waitFor } from "../test/render";
 import { OfflineFrame } from "./offline-frame";
 import { withTeamLook } from "./team-look.fixtures";
@@ -22,7 +23,9 @@ jest.mock("expo-router", () => ({
 function Page() {
   const me = useMe();
   if (me.isPending) return <Text>Loading</Text>;
-  if (me.isError) return <QueryErrorState error={me.error} />;
+  if (me.isError) {
+    return <QueryErrorState error={me.error} onRetry={() => void me.refetch()} />;
+  }
   return (
     <>
       <Text>{me.data.principal.name}</Text>
@@ -125,4 +128,56 @@ describe("OfflineFrame", () => {
     });
     expect(screen.queryByTestId("offline-strip")).toBeNull();
   }, 10_000);
+
+  it("says there is no signal, with another try, when the server never answers (D-463)", async () => {
+    jest.useFakeTimers();
+    try {
+      const never: FetchFn = (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      await open(never);
+      expect(screen.getByText("Loading")).toBeOnTheScreen();
+      await act(() => jest.advanceTimersByTimeAsync(20_000));
+      expect(screen.getByText("No signal")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("says that part of a page didn't load where the page doesn't, and reads it again (D-464)", async () => {
+    function Picker() {
+      const me = useMe();
+      return <Text>{me.data ? me.data.principal.name : "Nobody to choose"}</Text>;
+    }
+    const failing = routedFetch({ "/me": () => failure("internal", 500) });
+    const wire = { fetch: failing };
+    await renderWithApi(
+      <OfflineFrame>
+        <Picker />
+      </OfflineFrame>,
+      (input, init) => wire.fetch(input, init),
+      { queryClient },
+    );
+    const again = { name: "Try again" };
+    const line = "Some of this page didn’t load.";
+    expect(await screen.findByText(line, {}, { timeout: 6_000 })).toBeOnTheScreen();
+    wire.fetch = answering;
+    await fireEvent.press(screen.getByRole("button", again));
+    expect(await screen.findByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+    expect(screen.queryByText(line)).toBeNull();
+  }, 10_000);
+
+  it("says that there is a newer AMPM once an answer can't be read, and gets it (D-462)", async () => {
+    const start = jest.spyOn(appUpdate, "start").mockImplementation(() => undefined);
+    await open(answering);
+    expect(await screen.findByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+    expect(screen.queryByText("There’s a newer AMPM.")).toBeNull();
+
+    await act(() => appUpdate.isNeeded(null));
+    expect(screen.getByText("There’s a newer AMPM.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Update AMPM" }));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });

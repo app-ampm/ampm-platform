@@ -11,7 +11,7 @@ function run(exception: unknown) {
   const request = { method: "GET", route: { path: "/enquiries/:id" }, url: "/enquiries/1?token=x" };
   const http = { getResponse: () => response, getRequest: () => request };
   const host = { switchToHttp: () => http };
-  const logger = { info: vi.fn(), error: vi.fn() } as unknown as AppLogger;
+  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as AppLogger;
   new AppErrorFilter(logger).catch(exception, host as never);
   return {
     status: response.status.mock.calls[0]?.[0],
@@ -111,6 +111,27 @@ describe("AppErrorFilter", () => {
     answer(typed);
     expect(passed.slice(2)).toEqual([unexpected, typed]);
     expect(passed[3]).toBe(typed);
+  });
+
+  it("asks to try again when a limit of the database ran out, and logs which one (D-455)", () => {
+    const cause = { originalCode: "55P03" };
+    const meta = { driverAdapterError: { cause } };
+    const held = run(Object.assign(new Error("Raw query failed"), { code: "P2010", meta }));
+    expect(held.status).toBe(503);
+    expect(held.headers).toEqual([["Retry-After", "5"]]);
+    expect(held.body.error).toEqual({
+      code: "unavailable",
+      message: "Somebody else is changing this right now. Try again in a moment.",
+    });
+    const where = { route: "GET /enquiries/:id" };
+    expect(held.logger.warn).toHaveBeenCalledWith("request.timed_out", { ...where, limit: "lock" });
+    expect(held.logger.error).not.toHaveBeenCalled();
+
+    const full = new Error("timeout exceeded when trying to connect");
+    const { status, logger } = run(full);
+    expect(status).toBe(503);
+    const fields = { ...where, limit: "connection" };
+    expect(logger.error).toHaveBeenCalledWith("request.timed_out", fields, full);
   });
 
   it("maps framework exceptions by status and hides unexpected errors", () => {

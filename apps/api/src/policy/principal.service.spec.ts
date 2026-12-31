@@ -3,6 +3,7 @@ import { decide } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
 import type { AppLogger } from "../common/logger.service.js";
+import { ownCaches } from "../common/shared-cache/testing.js";
 import type { Env } from "../env.js";
 import {
   PrincipalRepository,
@@ -66,7 +67,7 @@ class FakeRepository extends PrincipalRepository {
 const env = (dynamicRoles: boolean): Env => ({ DYNAMIC_ROLES: dynamicRoles }) as unknown as Env;
 const logger = { warn: () => undefined } as unknown as AppLogger;
 const service = (repo: FakeRepository, dynamicRoles = false) =>
-  new PrincipalService(repo, env(dynamicRoles), logger);
+  new PrincipalService(repo, env(dynamicRoles), logger, ownCaches());
 
 const identity = (subject: string) => ({
   subject,
@@ -75,6 +76,7 @@ const identity = (subject: string) => ({
   expiresAt: new Date("2026-11-30T00:00:00.000Z"),
   email: null,
   phone: null,
+  browserMark: null,
 });
 
 const record = (overrides: Partial<PrincipalRecord>): PrincipalRecord => ({
@@ -96,6 +98,12 @@ describe("PrincipalService", () => {
     const principal = await service(repo).resolve(identity("admin"));
     expect(principal).toMatchObject({ type: "staff", roles: ["SA"] });
     expect(repo.touched).toHaveLength(1);
+  });
+
+  it("notes nothing for somebody who was here a moment ago", async () => {
+    const repo = new FakeRepository([record({ lastLoginAt: new Date() })]);
+    await service(repo).resolve(identity("admin"));
+    expect(repo.touched).toEqual([]);
   });
 
   const member = {

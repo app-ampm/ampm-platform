@@ -4,11 +4,12 @@ import { AppLogger } from "../../common/logger.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
+import { everyCopyOf } from "./photo-copies.js";
 
 /**
  * Purges the photos a hotel information request still owns, once the Super Admin approves their retention
  * clean-up (Slice 14c, D-201; plan decision 20): each asset is deleted (soft, audited `delete`), then its
- * original, web and thumbnail renditions. A photo a merge adopted is owned by the hotel and never reached.
+ * original and copies. A photo a merge adopted is owned by the hotel and never reached.
  * Idempotent, as the documents' purge is.
  */
 @Injectable()
@@ -25,7 +26,7 @@ export class MediaIntakePurgeService {
     if (ids.length === 0) return 0;
     const rows = await this.prisma.mediaAsset.findMany({
       where: { id: { in: [...ids] }, ownerType: "hotel_info_request", deletedAt: null },
-      select: { id: true, ownerId: true, storageKey: true, webKey: true, thumbnailKey: true },
+      select: { id: true, ownerId: true, storageKey: true },
     });
     for (const row of rows) {
       await this.prisma.$transaction(async (tx) => {
@@ -45,10 +46,7 @@ export class MediaIntakePurgeService {
           tx,
         );
       });
-      const keys = [row.storageKey, row.webKey, row.thumbnailKey].flatMap((key) =>
-        key ? [key] : [],
-      );
-      await this.removeBytes(keys);
+      await this.removeBytes([row.storageKey, ...everyCopyOf(row.storageKey)]);
     }
     return rows.length;
   }

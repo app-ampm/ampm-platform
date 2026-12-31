@@ -4,6 +4,7 @@ import { ScrollView, View } from "react-native";
 import { cn } from "../../lib/cn";
 import type { PressTarget } from "../link/page-press";
 import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
+import { LongRows } from "../long-rows";
 import { ColumnHeading } from "./column-heading";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
 import { DataTableStacked } from "./data-table-stacked";
@@ -183,17 +184,20 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
           it (scrolling) when they are wider. */}
       <View className="min-w-full" style={width === undefined ? undefined : { width }}>
         <HeaderRow columns={columns} />
-        {rows.map((row, index) => (
-          <DataRow
-            key={keyExtractor(row)}
-            row={row}
-            columns={columns}
-            press={rowPress(row, props)}
-            label={props.rowAccessibilityLabel?.(row)}
-            last={index === rows.length - 1}
-            selected={selectedKey !== undefined && keyExtractor(row) === selectedKey}
-          />
-        ))}
+        <LongRows
+          rows={rows}
+          keyExtractor={keyExtractor}
+          renderRow={(row, index) => (
+            <DataRow
+              row={row}
+              columns={columns}
+              press={rowPress(row, props)}
+              label={props.rowAccessibilityLabel?.(row)}
+              last={index === rows.length - 1}
+              selected={selectedKey !== undefined && keyExtractor(row) === selectedKey}
+            />
+          )}
+        />
       </View>
     </ScrollView>
   );

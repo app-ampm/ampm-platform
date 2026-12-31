@@ -1,13 +1,33 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { access, constants, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  constants,
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+  type FileHandle,
+} from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 
 import { errors } from "@ampm/core";
 
-import type { SignedUrl, StorageAdapter } from "./storage.types.js";
+import type { OpenedObject, SignedUrl, StorageAdapter } from "./storage.types.js";
 
 /** The download route the signed URL points at; the media download controller serves it (feature 9.3). */
 const DOWNLOAD_PATH = "/media/blob";
+
+/**
+ * Files being sent at once. Each holds one of the process's open files and some 64 KB, never the file, so this only keeps
+ * a flood of downloads from using up what the rest of the API opens.
+ */
+export const OPEN_FILES_MAX = 256;
+const RETRY_AFTER_SECONDS = 5;
+
+/** A file keeps one address for this long, so a browser that has it doesn't fetch it again with every answer. */
+const ADDRESS_WINDOW_SECONDS = 300;
 
 /**
  * The development and staging object store (feature 9.3): bytes on the local filesystem under a base
@@ -16,6 +36,8 @@ const DOWNLOAD_PATH = "/media/blob";
  * is media's own (security.md three-key rule); an empty key is only ever reached in local dev.
  */
 export class LocalStorageAdapter implements StorageAdapter {
+  private openFiles = 0;
+
   constructor(
     private readonly baseDir: string,
     private readonly signingSecret: string,
@@ -28,8 +50,8 @@ export class LocalStorageAdapter implements StorageAdapter {
    * snapshots hard-link the live files (deploy/app-ampmverse/backup-media.sh, D-177), so rewriting a file
    * in place would change the copy every snapshot shares, and a crash mid-write would truncate it in all
    * of them; a reader mid-download keeps the file it opened. The temporary sibling sits in the key's own
-   * directory, so the rename stays on one filesystem and is atomic. Media originals, their `.web` and
-   * `.thumb` derivatives and documents are all written here.
+   * directory, so the rename stays on one filesystem and is atomic. Media originals, their
+   * copies and documents are all written here.
    */
   async putObject(key: string, body: Buffer, _contentType: string): Promise<void> {
     const path = this.resolveKey(key);
@@ -53,6 +75,40 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
+  async openObject(key: string): Promise<OpenedObject> {
+    if (this.openFiles >= OPEN_FILES_MAX) {
+      throw errors.unavailable(
+        "AMPM is very busy right now. Try again in a moment.",
+        RETRY_AFTER_SECONDS,
+      );
+    }
+    this.openFiles += 1;
+    let file: FileHandle | undefined;
+    try {
+      file = await open(this.resolveKey(key), "r");
+      const { size, mtimeMs } = await file.stat();
+      const version = `${size.toString(16)}-${Math.trunc(mtimeMs).toString(16)}`;
+      return this.opened(file, { size, version });
+    } catch {
+      this.openFiles -= 1;
+      await file?.close();
+      throw errors.notFound();
+    }
+  }
+
+  private opened(file: FileHandle, of: Pick<OpenedObject, "size" | "version">): OpenedObject {
+    let isOpen = true;
+    return {
+      ...of,
+      read: (range) => file.createReadStream(range),
+      close: async () => {
+        if (isOpen) this.openFiles -= 1;
+        isOpen = false;
+        await file.close();
+      },
+    };
+  }
+
   async deleteObject(key: string): Promise<void> {
     await rm(this.resolveKey(key), { force: true });
   }
@@ -68,8 +124,14 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
+  /**
+   * The expiry is brought forward to a full five minutes, so links to one file made in the same five minutes are the
+   * same link (D-467). None is valid for longer than asked for.
+   */
   signDownloadUrl(key: string, ttlSeconds: number): SignedUrl {
-    const expiresAtEpoch = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const latest = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const expiresAtEpoch =
+      ttlSeconds > 2 * ADDRESS_WINDOW_SECONDS ? latest - (latest % ADDRESS_WINDOW_SECONDS) : latest;
     const signature = this.sign(key, expiresAtEpoch);
     const query = `key=${encodeURIComponent(key)}&exp=${expiresAtEpoch}&sig=${signature}`;
     return { url: `${DOWNLOAD_PATH}?${query}`, expiresAt: new Date(expiresAtEpoch * 1000) };

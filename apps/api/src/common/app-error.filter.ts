@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from "
 import { AppError, errors, isAppError, type ApiFailure, type ErrorCode } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
+import { databaseRefusal } from "../db/database-refusal.js";
 import { AppLogger } from "./logger.service.js";
 
 const STATUS_CODES: Readonly<Record<number, ErrorCode>> = {
@@ -37,7 +38,8 @@ const PARSER_TYPES: ReadonlyMap<string, number> = new Map([
  * code, edge validation included (the Zod pipes throw validation_failed with the field paths), and their
  * `retryAfterSeconds` as a `Retry-After` header. A
  * framework exception keeps its 4xx status with the matching code; a body-parser refusal does too,
- * in the fixed wording of PARSER_MESSAGES (answerParserRefusal types it before Nest sees it).
+ * in the fixed wording of PARSER_MESSAGES (answerParserRefusal types it before Nest sees it). A limit of the
+ * database that ran out is a 503 to try again after (databaseRefusal), and is logged by which limit it was.
  * Anything else, a ZodError from the API's own response models among it, is logged with the
  * request id and answered as internal, without its message.
  */
@@ -48,17 +50,26 @@ export class AppErrorFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const response = http.getResponse<Response>();
-    const error = toAppError(exception);
-    if (error.code === "internal") {
-      const { method, route } = http.getRequest<Request>();
-      const fields = {
-        error: exception instanceof Error ? exception.message : String(exception),
-        // The route's pattern, never the address asked for: that can hold a token.
-        route: `${method} ${routePath(route)}`,
-      };
-      this.logger.error("request.failed", fields, exception);
+    const timedOut = databaseRefusal(exception);
+    const error = timedOut?.answer ?? toAppError(exception);
+    // The route's pattern, never the address asked for: that can hold a token.
+    const { method, route } = http.getRequest<Request>();
+    const where = { route: `${method} ${routePath(route)}` };
+    if (timedOut?.limit === "lock") {
+      // Two people at the same record: nothing is wrong with the server.
+      this.logger.warn("request.timed_out", { ...where, limit: timedOut.limit });
+    } else if (timedOut) {
+      this.logger.error("request.timed_out", { ...where, limit: timedOut.limit }, exception);
+    } else if (error.code === "internal") {
+      const reason = exception instanceof Error ? exception.message : String(exception);
+      this.logger.error("request.failed", { error: reason, ...where }, exception);
     } else {
       this.logger.info("request.rejected", { code: error.code, status: error.status });
+    }
+    if (response.headersSent) {
+      // Part of the answer has gone out (a file that broke off): no other can follow, so the connection ends.
+      response.destroy();
+      return;
     }
     // A typed error that says how long to wait answers it as Retry-After (D-189 §3), so a service that
     // counts its own limits needs no response object; the api-client reads it back.

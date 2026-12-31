@@ -3,7 +3,14 @@ import { Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 
 import { within } from "../common/within.js";
-import type { EnqueueOptions, JobDriver, JobPolicy, JobsHealth, KeptFailure } from "./job.types.js";
+import type {
+  EnqueueOptions,
+  JobDriver,
+  JobPolicy,
+  JobsDepth,
+  JobsHealth,
+  KeptFailure,
+} from "./job.types.js";
 import { runOptions } from "./run-options.js";
 import { ScheduleKeeper, type JobLogger, type ScheduleTiming } from "./schedule-keeper.js";
 import { WorkerBeat, type BeatOptions } from "./worker-beat.js";
@@ -159,6 +166,18 @@ export class BullMqJobDriver implements JobDriver {
     const asked = [...this.queues.values()].map((queue) => failuresOf(queue));
     try {
       return (await within(FAILURES_MS, Promise.all(asked))).filter((one) => one !== null);
+    } catch {
+      return null;
+    }
+  }
+
+  async depth(): Promise<JobsDepth | null> {
+    if (this.connection.status !== "ready") return null;
+    const asked = [...this.queues.values()].map((queue) => queue.getJobCounts("wait", "active"));
+    try {
+      const counts = await within(ANSWER_MS, Promise.all(asked));
+      const sum = (state: string) => counts.reduce((total, one) => total + (one[state] ?? 0), 0);
+      return { waiting: sum("wait"), running: sum("active") };
     } catch {
       return null;
     }

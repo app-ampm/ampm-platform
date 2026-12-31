@@ -35,6 +35,17 @@ describe("createConnectionWatch", () => {
     expect(ask).toHaveBeenCalledOnce();
   });
 
+  it("takes a question that never comes back for no answer (D-463)", async () => {
+    const watch = createConnectionWatch(() => new Promise(() => undefined));
+    watch.heard(false);
+    await settle();
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(onlineManager.isOnline()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(onlineManager.isOnline()).toBe(false);
+    watch.stop();
+  });
+
   it("goes on asking until AMPM answers, then says so and stops", async () => {
     const ask = vi.fn<() => Promise<unknown>>(noAnswer);
     createConnectionWatch(ask).heard(false);

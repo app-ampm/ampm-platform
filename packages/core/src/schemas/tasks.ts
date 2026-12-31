@@ -141,7 +141,7 @@ export type TaskOverviewInput = z.input<typeof taskOverviewQuery>;
 
 export const taskListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
+    cursor: z.string().min(1).max(200).optional(),
     who: taskWho.default("everyone"),
     projectId: uuid.optional(),
     state: taskState.default("open"),

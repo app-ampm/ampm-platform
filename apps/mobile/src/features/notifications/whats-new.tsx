@@ -16,7 +16,7 @@ const LATEST = 3;
  */
 export function WhatsNew() {
   const link = usePageLink();
-  const { items } = useOwnNotifications(LATEST);
+  const { items } = useOwnNotifications({ limit: LATEST });
   if (items.length === 0) return null;
   return (
     <Panel

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, View, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TypedFormContext, useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
+import { ScrollMovesProvider, useScrollMoves } from "../long-rows";
 import { Text } from "../text";
 
 // A sheet below 768 and a centred dialog from there, on every platform (docs/design/festival-night.md
@@ -69,22 +70,36 @@ function SheetHeader({
   );
 }
 
+/** The field in focus, where it listens, and the long list both hear the sheet scroll. */
+const tellingBoth = (field: ScrollViewProps["onScroll"], rows: () => void): ScrollViewProps => ({
+  onScroll: (event) => {
+    field?.(event);
+    rows();
+  },
+  scrollEventThrottle: 16,
+});
+
 type SheetBodyProps = Pick<SheetPanelProps, "children" | "footer" | "testID">;
 
 function SheetBody({ children, footer, testID }: SheetBodyProps) {
   const { scroll, typedForm, ...list } = useTypedFieldInView({ endsWithButton: !footer });
+  // Its own, never the page's beneath: a long list in the sheet moves with the sheet.
+  const { moves, onScroll } = useScrollMoves();
   return (
     <>
       <ScrollView
         ref={scroll}
         {...list}
+        {...(onScroll ? tellingBoth(list.onScroll, onScroll) : undefined)}
         // Larger than its content by the ring round a field in focus, which the scrolling would cut off.
         className="-mx-1.5 -mt-1.5 shrink"
         contentContainerClassName="gap-3 px-1.5 pb-2 pt-1.5"
         keyboardShouldPersistTaps="handled"
         testID={testID ? `${testID}-scroll` : undefined}
       >
-        <TypedFormContext value={typedForm}>{children}</TypedFormContext>
+        <TypedFormContext value={typedForm}>
+          <ScrollMovesProvider value={moves}>{children}</ScrollMovesProvider>
+        </TypedFormContext>
       </ScrollView>
       {footer ? <View className="gap-2 pt-3">{footer}</View> : null}
     </>

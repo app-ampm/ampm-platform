@@ -24,7 +24,7 @@ const BOX = "min-w-36 flex-1 gap-0.5";
 function ValueAndNote({ figure: { value, note, isLate } }: { readonly figure: PageFigure }) {
   return (
     <>
-      <Text variant="title" className="text-2xl tabular-nums">
+      <Text variant="title" accessibilityRole="text" className="text-2xl tabular-nums">
         {value}
       </Text>
       <Text tone={isLate ? "alert" : "muted"} className="text-md">

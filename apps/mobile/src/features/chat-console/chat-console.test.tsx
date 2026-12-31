@@ -104,6 +104,36 @@ describe("ChatConsoleScreen (TW-98)", () => {
     expect(await screen.findByText("Nobody’s waiting")).toBeOnTheScreen();
   });
 
+  it("keeps whom the queue is searched for in the address", async () => {
+    await renderWithApi(<ChatConsoleScreen view="mine" />, consoleApi(staff(["SM"]), []));
+    await fireEvent.changeText(screen.getByLabelText("Search the chats"), " Mehra ");
+    await waitFor(() => expect(mockRouter.setParams).toHaveBeenCalledWith({ q: "Mehra" }));
+  });
+
+  it("looks among every chat, whichever view is open, and holds the search as one opens", async () => {
+    const asked: string[] = [];
+    const api = consoleApi(staff(["SM"]), []);
+    const listening: typeof api = (input, init) => {
+      asked.push(String(input));
+      return api(input, init);
+    };
+    await renderWithApi(<ChatConsoleScreen view="mine" words="Mehra" />, listening);
+    await fireEvent.press(await screen.findByTestId(`console-row-${CONVERSATION_ID}`));
+    expect(asked.some((address) => address.endsWith("?status=all&q=Mehra"))).toBe(true);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/chat/[id]",
+      params: { id: CONVERSATION_ID, view: "mine", q: "Mehra" },
+    });
+    expect(mockRouter.setParams).not.toHaveBeenCalled();
+  });
+
+  it("says that it found none", async () => {
+    const none = { [`GET ${BASE}`]: () => ok({ items: [], nextCursor: null }) };
+    const api = consoleApi(staff(["SM"]), [], "ok", none);
+    await renderWithApi(<ChatConsoleScreen view="mine" words="nobody" />, api);
+    expect(await screen.findByText("No chat found")).toBeOnTheScreen();
+  });
+
   it("asks for a choice beside the queue at a desk, and opens it in place of the page", async () => {
     mockWindow.width = 1440;
     await renderWithApi(<ChatConsoleScreen view="waiting" />, consoleApi(staff(["SM"]), []));

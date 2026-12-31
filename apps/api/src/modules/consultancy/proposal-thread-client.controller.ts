@@ -14,7 +14,13 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
-import { AuditExempt, CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
+import {
+  AuditExempt,
+  CallerChecked,
+  CurrentPrincipal,
+  FAMILY,
+  SelfAudited,
+} from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ProposalCommentsService } from "./proposal-comments.service.js";
 import { ProposalDocumentService } from "./proposal-document.service.js";
@@ -26,6 +32,7 @@ import { ProposalDocumentService } from "./proposal-document.service.js";
  */
 @Controller("consultancy/proposals/:proposalId")
 @RateLimit(CLIENT_READS)
+@CallerChecked("the proposal is looked for on the caller's own account", FAMILY)
 export class ProposalThreadClientController {
   constructor(
     private readonly comments: ProposalCommentsService,

@@ -25,13 +25,18 @@ export interface TextProps extends NativeTextProps {
   readonly className?: string;
 }
 
-const HEADING_VARIANTS: ReadonlySet<TextVariant> = new Set([
-  "hero",
-  "display",
-  "title",
-  "heading",
-  "subheading",
+/**
+ * How deep a heading lies in its page, for a browser, whose screen readers go from heading to heading: the page's title,
+ * its parts, and what is in a part. A heading in another variant is in a part. `aria-level` says otherwise at one place.
+ */
+const HEADING_LEVELS: ReadonlyMap<TextVariant, number> = new Map([
+  ["hero", 1],
+  ["display", 1],
+  ["title", 1],
+  ["heading", 2],
+  ["subheading", 3],
 ]);
+const LEVEL_OF_OTHERS = 3;
 
 const CAPPED_VARIANTS: ReadonlySet<TextVariant> = new Set(["hero", "display", "title", "stat"]);
 
@@ -68,12 +73,13 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
-  const role = accessibilityRole ?? (HEADING_VARIANTS.has(variant) ? "header" : undefined);
+  const role = accessibilityRole ?? (HEADING_LEVELS.has(variant) ? "header" : undefined);
   const resolvedTone = tone ?? DEFAULT_TONE[variant] ?? "primary";
   const resolvedWeight = SINGLE_WEIGHT_VARIANTS.has(variant) ? "normal" : weight;
   return (
     <NativeText
       {...(role ? { accessibilityRole: role } : {})}
+      {...(role === "header" && { "aria-level": HEADING_LEVELS.get(variant) ?? LEVEL_OF_OTHERS })}
       maxFontSizeMultiplier={CAPPED_VARIANTS.has(variant) ? 1.3 : 2}
       className={cn(
         textStyles({ variant, tone: resolvedTone, weight: resolvedWeight, align }),

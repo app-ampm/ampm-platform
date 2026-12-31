@@ -31,6 +31,7 @@ import {
 import {
   RESTRICTED_STORE,
   STORAGE_ADAPTER,
+  type OpenedObject,
   type StorageAdapter,
 } from "../../storage/storage.types.js";
 import { inspectContent } from "./content/inspect-content.js";
@@ -105,9 +106,9 @@ export interface KeptContent {
   readonly sizeBytes: number;
 }
 
-/** The bytes a link serves, with the content type and a PII-free file name for the download. */
+/** The file a link serves, opened, with the content type and a PII-free file name for the download. */
 export interface DocumentBlob {
-  readonly bytes: Buffer;
+  readonly content: OpenedObject;
   readonly mimeType: string;
   readonly fileName: string;
 }
@@ -267,7 +268,7 @@ export class DocumentsService {
     const blob = await this.repo.blobOf(link.documentId);
     if (!blob) throw errors.notFound();
     return {
-      bytes: await this.storeOf(blob.documentType).getObject(blob.storageKey),
+      content: await this.storeOf(blob.documentType).openObject(blob.storageKey),
       mimeType: blob.mimeType,
       fileName: downloadFileName(blob.documentType, blob.versionNumber, blob.mimeType),
     };

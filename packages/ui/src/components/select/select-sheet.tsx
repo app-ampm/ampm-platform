@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { Input } from "../input";
 import { Sheet } from "../sheet";
 import { Text } from "../text";
@@ -30,6 +31,7 @@ function SelectOptions<T extends string>({
   readonly empty: string | null;
   readonly testID: string | undefined;
 }) {
+  const arrowKeys = useArrowKeys("radio");
   if (empty) {
     return (
       <Text variant="bodySmall" tone="muted" testID={testID ? `${testID}-empty` : undefined}>
@@ -38,7 +40,12 @@ function SelectOptions<T extends string>({
     );
   }
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={title} className="gap-2">
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={title}
+      className="gap-2"
+      {...arrowKeys}
+    >
       {shown.map((option) => (
         <OptionRow
           key={option.value}

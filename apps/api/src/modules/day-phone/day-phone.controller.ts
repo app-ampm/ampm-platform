@@ -13,10 +13,13 @@ import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import type { Access } from "../../common/request-context.js";
 import { ZodBody } from "../../common/zod.js";
 import {
+  CallerChecked,
   CurrentAccess,
   CurrentPrincipal,
+  FAMILY,
   RequirePermission,
   SelfAudited,
+  STAFF_ONLY,
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingDayGuard } from "../../policy/wedding-day.guard.js";
@@ -45,6 +48,7 @@ export class DayPhoneController {
   /** The same for a family's own phone (D-417): the service answers for their weddings, and 404s everyone else. */
   @Get("own-weddings")
   @RateLimit(CLIENT_READS)
+  @CallerChecked("a client, about the weddings they belong to", FAMILY)
   ownWeddings(@CurrentPrincipal() principal: Principal): Promise<KeptOwnWeddings> {
     return this.kept.forFamily(principal);
   }
@@ -57,6 +61,10 @@ export class DayPhoneController {
   @HttpCode(200)
   @RateLimit({ name: "day_phone.changes", limit: 120, windowMs: 60_000, failClosed: false })
   @SelfAudited()
+  @CallerChecked(
+    "each change is checked by itself: the wedding must be one they reach, and its own service decides",
+    STAFF_ONLY,
+  )
   take(
     @ZodBody(phoneChangesRequest) body: PhoneChangesRequest,
     @CurrentPrincipal() principal: Principal,

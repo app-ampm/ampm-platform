@@ -2,7 +2,7 @@
 # Runs the portal's own .htaccess (app-ampmverse/htaccess.production.example) in a real Apache, against a small portal
 # and a stand-in for the API that says what it was sent. It proves that:
 #   - every file goes out with the security headers, rewritten once so that it stays with Apache (Plesk hands any other
-#     file over 1 KB to nginx, which adds none), and a hashed script may be kept for a year;
+#     file over 1 KB to nginx, which adds none), and a hashed script or picture may be kept for a year, a font for a month;
 #   - an address with no file opens the app, and a file the web server would run is refused, as a dot file is;
 #   - the API hears the web server's secret and never the caller's own, with or without a body, and `prod-secrets.sh edge`
 #     writes one secret into both places, changes nothing the second time and stops at a file without the line;
@@ -40,10 +40,11 @@ is() { if [[ "$2" == "$3" ]]; then ok "$1"; else bad "$1: got '$2', wanted '$3'"
 
 # --- a portal, the stand-in API and the web server ----------------------------------------------------------
 site="$work/httpdocs"
-mkdir -p "$site/_expo/static/js" "$site/assets" "$site/fonts" "$work/secrets"
+mkdir -p "$site/_expo/static/js" "$site/assets/__node_modules" "$site/fonts" "$work/secrets"
 page="$(printf '<html>the app</html>%2000s' '')"
 printf '%s' "$page" >"$site/index.html"
-for file in _expo/static/js/index-0a1b.js assets/hall.0a1b.png fonts/one.woff2 favicon.ico metadata.json 'a b.txt'; do
+picture=assets/__node_modules/mark.017bc6ba3fc25503e5eb5e53826d48a8.png
+for file in _expo/static/js/index-0a1b.js assets/hall.0a1b.png "$picture" fonts/one.woff2 favicon.ico metadata.json 'a b.txt'; do
   printf '%3000s' "$file" >"$site/$file"
 done
 printf '<?php echo 1;' >"$site/left.php"
@@ -155,11 +156,19 @@ is "with its type" "$(header content-type)" "text/javascript"
 get '/_expo/static/js/index-0a1b.js?v=1' >/dev/null
 is "whatever follows its name" "$(header cache-control)" "public, max-age=31536000, immutable"
 is "a part of a file is still a part" "$(get /assets/hall.0a1b.png -H 'Range: bytes=0-9')" 206
+get "/$picture" >/dev/null
+is "a hashed picture is kept as long" "$(header cache-control)" "public, max-age=31536000, immutable"
+get /assets/hall.0a1b.png >/dev/null
+is "one without the hash is not" "$(header cache-control)" ""
+get /fonts/one.woff2 >/dev/null
+is "a font is kept for a month" "$(header cache-control)" "public, max-age=2592000"
 get /requests/123 >/dev/null
 is "an address of the app opens the app" "$(cat "$work/body")" "$page"
 is "which is asked for every time" "$(header cache-control)" "no-cache"
-get /_expo/static/js/gone-0a1b.js >/dev/null
-is "a script that is gone is never kept" "$(header cache-control)" "no-cache"
+for path in /_expo/static/js/gone-0a1b.js "/${picture/017b/ffff}" /fonts/gone.woff2; do
+  get "$path" >/dev/null
+  is "$path is gone, and never kept" "$(header cache-control)" "no-cache"
+done
 is "the front page has one address" "$(get /index.html)" 302
 for path in /left.php /nothing.php /assets/x.PHP /left.php/more /x.phtml /x.phar /.ampm-target /.htaccess; do
   is "$path is refused" "$(get "$path")" 403

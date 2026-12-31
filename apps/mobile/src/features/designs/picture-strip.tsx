@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 
-import { cn, focusRingStyles, Icon } from "@ampm/ui";
+import { cn, focusRingStyles, Icon, useArrowKeys } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -57,6 +57,7 @@ export interface PictureStripProps {
  *   <PictureStrip pictures={version.pictures} shownId={picture?.id} onShow={show} />
  */
 export function PictureStrip({ pictures, shownId, onShow, className }: PictureStripProps) {
+  const arrowKeys = useArrowKeys("radio");
   if (pictures.length < 2) return null;
   return (
     <View
@@ -64,6 +65,7 @@ export function PictureStrip({ pictures, shownId, onShow, className }: PictureSt
       aria-label="Pictures"
       className={cn("flex-row flex-wrap gap-2.5", className)}
       testID="design-pictures"
+      {...arrowKeys}
     >
       {pictures.map((picture, index) => (
         <Thumbnail

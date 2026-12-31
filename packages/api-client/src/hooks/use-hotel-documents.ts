@@ -20,7 +20,7 @@ import { staffHotelQueryKey } from "./use-staff-hotels";
  * document is INTERNAL; the routes are keyed `hotels.hotel_documents.*` (read SA/SM/HT/PM, write SA/HT,
  * a replacement also needs the update key), gated server-side, and a role without the read key gets a
  * 404. Every response is parsed through its strict @ampm/core schema, so a field the contract does not
- * name (a storage key, a checksum) is refused rather than kept.
+ * name (a storage key, a checksum) is left out rather than kept.
  */
 
 /** The query key for a hotel's documents (nested under the hotel). */

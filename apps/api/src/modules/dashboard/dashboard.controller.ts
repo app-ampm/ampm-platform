@@ -2,7 +2,7 @@ import { Controller, Get } from "@nestjs/common";
 import { errors, type StaffDashboard } from "@ampm/core";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CallerChecked, CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { DashboardService } from "./dashboard.service.js";
 
@@ -11,6 +11,9 @@ import { DashboardService } from "./dashboard.service.js";
  * service's decision, card by card, so the route itself needs no single permission.
  */
 @Controller("dashboard")
+@CallerChecked(
+  "staff alone (anybody else hears so), and each card with the key of the list it sums up",
+)
 export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 

@@ -1,6 +1,7 @@
 import { contactPreference, indiaDay, type WeddingDetailsView } from "@ampm/core";
 import {
   Button,
+  Callout,
   Card,
   DateInput,
   FormArea,
@@ -132,7 +133,7 @@ export function WeddingDetailsForm({
             {form.needed}
           </Text>
         ) : null}
-        {form.errorText ? <Text tone="muted">{form.errorText}</Text> : null}
+        {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
         <Button
           fullWidth
           loading={form.isSubmitting}

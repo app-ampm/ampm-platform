@@ -1,12 +1,12 @@
 /**
- * Opacity steps: the `/n` in `bg-primary/8` and `text-primary/45`, and `opacity-n`. Festival Night's
+ * Opacity steps: the `/n` in `bg-primary/8` and `text-primary/70`, and `opacity-n`. Festival Night's
  * cards are solid, so a tint is only for a moment or a state (Tailwind v3 accepts no step that is not
  * a key here):
  *
  *   5 to 16    a fill under the pointer, a press on a button with no fill of its own
  *   24 to 30   the divider of a faint list, a drawing behind words
- *   45         disabled
- *   50 to 75   the scrim behind a sheet, a picture's shade under its words, a locked tab's name (70)
+ *   45         a box, a switch or a drawing that is off; never words, which take 70
+ *   50 to 75   the scrim behind a sheet, a picture's shade under its words, a locked tab's name (70), words that are off (70)
  *   80 to 90   a press or a hover on a solid button or a card
  */
 export const opacity = {

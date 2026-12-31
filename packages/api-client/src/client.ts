@@ -1,5 +1,6 @@
 import {
   AppError,
+  CONTRACT_HEADER,
   DEVICE_ID_HEADER,
   deviceId,
   errors,
@@ -13,6 +14,15 @@ import {
 import type { ZodType } from "zod";
 
 import type { KeptDay, NewPhonePhoto } from "./kept-answers";
+import {
+  CHANGE_PATIENCE_MS,
+  READ_PATIENCE_MS,
+  UPLOAD_STALL_MS,
+  afterAwake,
+  startWait,
+  uploadPatience,
+} from "./patience";
+import { readAnswer, type Asked, type OnOutdated } from "./read-answer";
 
 export interface ApiClientOptions {
   readonly baseUrl: string;
@@ -40,6 +50,16 @@ export interface ApiClientOptions {
    *   createApiClient({ baseUrl, isAttended: () => Date.now() - lastTouch < QUARTER_HOUR })
    */
   readonly isAttended?: (() => boolean) | undefined;
+  /**
+   * The contract this app was written for (`CONTRACT` of @ampm/core), sent on every request, so that the API can say it
+   * is too old (D-462). The website sends none: it is as new as its page.
+   */
+  readonly contract?: number | undefined;
+  /**
+   * Told when the API is ahead of this app: an answer it can't read, for the error tracker, or null when the API said
+   * so itself. The call fails with `app_outdated`.
+   */
+  readonly onOutdated?: OnOutdated | undefined;
 }
 
 /** The app's device id store: what it holds now, and keeping a new one. */
@@ -81,7 +101,8 @@ export interface RequestOptions<T> {
   readonly keepalive?: boolean | undefined;
   /**
    * Give up after this many milliseconds, as if there were no signal: for a request that has something to fall back on
-   * (what a phone keeps, or its own list of changes to send, D-412). Without it a request waits as long as the phone lets it.
+   * (what a phone keeps, or its own list of changes to send, D-412). Without it a read waits 20 seconds and a change a
+   * minute (D-463).
    *
    *   api.request(path, { schema, patienceMs: 6_000 })
    */
@@ -111,7 +132,7 @@ export interface UploadOptions<T> {
    *   api.upload(path, { body: file, contentType, schema, accessToken, onProgress: (sent, total) => … })
    */
   readonly onProgress?: ((sentBytes: number, totalBytes: number) => void) | undefined;
-  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`). */
+  /** Give up after this many milliseconds, as if there were no signal (`RequestOptions.patienceMs`); else by its size. */
   readonly patienceMs?: number | undefined;
 }
 
@@ -210,30 +231,33 @@ function unwordedFailure(status: number, retryAfterSeconds: number | undefined):
  * against the shared schema.
  */
 /** Unwraps an answered envelope, maps a failure to AppError, and validates the data against the schema. */
-function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodType<T>): T {
+function settle<T>(
+  { ok, status, retryAfter, envelope }: Answered,
+  schema: ZodType<T>,
+  asked: Asked,
+  onOutdated: OnOutdated | undefined,
+): T {
   if (!ok || envelope === null || isApiFailure(envelope)) {
     const failure = envelope && isApiFailure(envelope) ? envelope.error : null;
     const retryIn = retryAfterSecondsOf(retryAfter);
     if (!failure) throw unwordedFailure(status, retryIn);
+    if (failure.code === "app_outdated") onOutdated?.(null);
     throw new AppError(failure.code, failure.message, failure.details, undefined, retryIn);
   }
-  return schema.parse(envelope.data);
+  return readAnswer(schema, envelope.data, asked, onOutdated);
 }
 
-/** Ends a request that takes longer than its caller can wait, or that its caller ends. */
-function startWait(patienceMs: number | undefined, callers: AbortSignal | null | undefined) {
-  if (patienceMs === undefined) return null;
-  const controller = new AbortController();
-  const end = (): void => controller.abort();
-  const timer = setTimeout(end, patienceMs);
-  callers?.addEventListener("abort", end, { once: true });
-  if (callers?.aborted) end();
-  const stop = (): void => {
-    clearTimeout(timer);
-    callers?.removeEventListener("abort", end);
-  };
-  return { signal: controller.signal, stop };
+/** Those that ended because nobody could wait any longer. */
+const GIVEN_UP = new WeakSet<Error>();
+
+function giveUp(): AppError {
+  const error = errors.network();
+  GIVEN_UP.add(error);
+  return error;
 }
+
+/** Whether the app gave up waiting for this answer (D-463): asking again at once would only wait as long again. */
+export const isGivenUp = (error: Error): boolean => GIVEN_UP.has(error);
 
 /** An upload XMLHttpRequest sends, reporting its progress. */
 interface ProgressUpload {
@@ -251,7 +275,18 @@ function sendWithProgress(upload: ProgressUpload): Promise<Answered> {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", upload.url);
     for (const [name, value] of Object.entries(upload.headers)) xhr.setRequestHeader(name, value);
+    let stopWaiting = (): void => undefined;
+    const isMoving = (): void => {
+      stopWaiting();
+      stopWaiting = afterAwake(UPLOAD_STALL_MS, () => {
+        reject(giveUp());
+        upload.onAnswered?.(false);
+        xhr.abort();
+      });
+    };
+    xhr.onloadend = () => stopWaiting();
     xhr.upload.onprogress = (event) => {
+      isMoving();
       if (event.lengthComputable) upload.onProgress(event.loaded, event.total);
     };
     xhr.onload = () => {
@@ -266,7 +301,10 @@ function sendWithProgress(upload: ProgressUpload): Promise<Answered> {
     upload.signal?.addEventListener("abort", () => xhr.abort(), { once: true });
     if (upload.signal?.aborted) xhr.abort();
     // XMLHttpRequest sends every BodyInit fetch does but a ReadableStream, which no caller sends.
-    else xhr.send(upload.body as XMLHttpRequestBodyInit);
+    else {
+      isMoving();
+      xhr.send(upload.body as XMLHttpRequestBodyInit);
+    }
   });
 }
 
@@ -298,6 +336,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const device = options.deviceIds ? await options.deviceIds.read() : null;
     if (device) headers[DEVICE_ID_HEADER] = device;
     if (options.isAttended?.() === false) headers[UNATTENDED_HEADER] = "1";
+    if (options.contract !== undefined) headers[CONTRACT_HEADER] = String(options.contract);
     if (anonymous) return headers;
     const token = accessToken ?? (options.getAccessToken ? await options.getAccessToken() : null);
     if (token) headers["authorization"] = `Bearer ${token}`;
@@ -307,38 +346,40 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   /** Fetch, unwrap the envelope, map a failure to AppError, and validate the data against the schema. */
   async function run<T>(
     path: string,
-    { patienceMs, ...init }: RequestInit & { readonly patienceMs?: number | undefined },
+    { patienceMs, ...init }: RequestInit & { readonly patienceMs: number },
     schema: ZodType<T>,
   ): Promise<T> {
     const wait = startWait(patienceMs, init.signal);
     let response: Response;
     let envelope: ApiEnvelope<unknown> | null;
     try {
-      const signal = wait ? { signal: wait.signal } : {};
-      response = await doFetch(`${base}${path}`, { ...init, ...signal });
+      response = await doFetch(`${base}${path}`, { ...init, signal: wait.signal });
       envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
       // A bad signal can stall after the first line of an answer: half of one is none.
-      if (wait?.signal.aborted) throw errors.network();
+      if (wait.signal.aborted) throw errors.network();
     } catch {
       if (!init.signal?.aborted) options.onAnswered?.(false);
-      throw errors.network();
+      throw wait.isOver() ? giveUp() : errors.network();
     } finally {
-      wait?.stop();
+      wait.stop();
     }
     options.onAnswered?.(true);
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
     if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
     const retryAfter = response.headers.get("retry-after");
-    return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
+    const answered = { ok: response.ok, status: response.status, retryAfter, envelope };
+    return settle(answered, schema, { method: init.method ?? "GET", path }, options.onOutdated);
   }
 
   async function upload<T>(path: string, sent: UploadOptions<T>): Promise<T> {
-    const { body, contentType, schema, signal, accessToken, onProgress, patienceMs } = sent;
+    const { body, contentType, schema, signal, accessToken, onProgress } = sent;
+    const { patienceMs = uploadPatience(sent.body) } = sent;
     const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
       const { onAnswered } = options;
       const upload = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
-      return settle(await sendWithProgress(upload), schema);
+      const answered = await sendWithProgress(upload);
+      return settle(answered, schema, { method: "POST", path }, options.onOutdated);
     }
     const init = { method: "POST", headers, body, ...(signal ? { signal } : {}), patienceMs };
     return run(path, init, schema);
@@ -354,7 +395,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       anonymous = false,
       accessToken,
       keepalive,
-      patienceMs,
+      patienceMs = method === "GET" ? READ_PATIENCE_MS : CHANGE_PATIENCE_MS,
     }: RequestOptions<T>,
   ): Promise<T> {
     const headers = await authHeaders(

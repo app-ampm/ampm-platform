@@ -77,14 +77,22 @@ function imageAccessibility(alt: string) {
 /** A link AMPM signed for one person and a few minutes. */
 const SIGNED = /[?&]sig=/u;
 
+/** The file a signed link is to, which every next link to it names again. */
+const SIGNED_FILE = /^[^?]*\?(?:.*&)?key=[^&]+/u;
+
 /**
- * A picture behind a signed link is somebody's own, so it stays in memory and never lands in the phone's files. That
- * costs nothing: the next link to it is another, which no kept copy would answer.
+ * A picture behind a signed link is somebody's own, so it stays in memory and never lands in the phone's files. A phone
+ * keeps it there under the file's name (D-467): the next link to it is another, and the picture is the same.
  */
-function keptWhere(source: ExpoImageProps["source"]): Pick<ExpoImageProps, "cachePolicy"> {
+function keptWhere(
+  source: ExpoImageProps["source"],
+): Partial<Pick<ExpoImageProps, "cachePolicy" | "source">> {
   const uri =
     typeof source === "object" && source !== null && "uri" in source ? source.uri : source;
-  return typeof uri === "string" && SIGNED.test(uri) ? { cachePolicy: "memory" } : {};
+  if (typeof uri !== "string" || !SIGNED.test(uri)) return {};
+  const cacheKey = SIGNED_FILE.exec(uri)?.[0];
+  const of = typeof source === "object" ? source : { uri };
+  return { cachePolicy: "memory", ...(cacheKey && { source: { ...of, cacheKey } }) };
 }
 
 /**
@@ -108,6 +116,7 @@ export function Image({
   const load = useLoadState(onLoad, onError, onLoadEnd);
   const reducedMotion = useReducedMotion();
   const failed = load.state === "failed";
+  const kept = keptWhere(rest.source);
   return (
     <View
       className={cn("overflow-hidden", RADIUS[radius], failed && PHOTO_SURFACE, className)}
@@ -130,8 +139,9 @@ export function Image({
         onLoad={load.handleLoad}
         onError={load.handleError}
         onLoadEnd={load.handleLoadEnd}
-        {...keptWhere(rest.source)}
         {...rest}
+        {...kept}
+        {...(rest.cachePolicy && { cachePolicy: rest.cachePolicy })}
       />
     </View>
   );

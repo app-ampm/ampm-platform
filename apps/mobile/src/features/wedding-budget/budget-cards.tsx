@@ -18,7 +18,7 @@ export function MarginPanel({ costs, isInRow = false }: MarginPanelProps) {
   const { marginPercent, margin, spent } = costs;
   return (
     <InternalPanel className={`${FIGURE_CARD} rounded-xl md:rounded-3xl`} testID="budget-margin">
-      <Text variant="title" className={isInRow ? FIGURE_SIZE : undefined}>
+      <Text variant="title" accessibilityRole="text" className={isInRow ? FIGURE_SIZE : undefined}>
         {marginPercent === null ? "No margin yet" : `${percentText(marginPercent)} margin`}
       </Text>
       {marginPercent === null ? null : (

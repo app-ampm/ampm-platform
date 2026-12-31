@@ -32,6 +32,8 @@ export interface AuditInput {
   readonly maskImages?: boolean;
 }
 
+const EVENTS_AT_ONCE = 500;
+
 /** Who an audit event names as its actor. */
 interface AuditActor {
   readonly actorUserId: string | null;
@@ -81,25 +83,35 @@ export class AuditService {
 
   /** `client` lets a caller record inside its own transaction, so a mutation and its audit commit together. */
   async record(input: AuditInput, client: Prisma.TransactionClient = this.prisma): Promise<void> {
+    await client.auditEvent.create({ data: this.rowsOfNow()(input) });
+  }
+
+  /** Many events of one change, a few hundred to a statement: two thousand guests are not two thousand round trips. */
+  async recordAll(inputs: readonly AuditInput[], client: Prisma.TransactionClient): Promise<void> {
+    const row = this.rowsOfNow();
+    for (let at = 0; at < inputs.length; at += EVENTS_AT_ONCE) {
+      const data = inputs.slice(at, at + EVENTS_AT_ONCE).map(row);
+      await client.auditEvent.createMany({ data });
+    }
+  }
+
+  /** How an event is written by whoever acts in this context. */
+  private rowsOfNow() {
     const context = requestContext.get();
     const outsider = outsiderOf(context);
     const actor = outsider ?? principalActor(context?.principal ?? null);
-    const image = (value: unknown) =>
-      outsider
-        ? jsonImage(hotelFormAuditImage(value), false)
-        : jsonImage(value, input.maskImages ?? true);
-    await client.auditEvent.create({
-      data: {
-        ...actor,
-        action: input.action,
-        entityType: input.entityType,
-        entityId: input.entityId,
-        projectId: input.projectId ?? null,
-        beforeJson: image(input.before),
-        afterJson: image(input.after),
-        ipAddress: context?.ip ?? null,
-        requestId: context?.requestId ?? null,
-      },
+    const imageOf = (value: unknown, { maskImages = true }: AuditInput) =>
+      outsider ? jsonImage(hotelFormAuditImage(value), false) : jsonImage(value, maskImages);
+    return (input: AuditInput): Prisma.AuditEventCreateManyInput => ({
+      ...actor,
+      action: input.action,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      projectId: input.projectId ?? null,
+      beforeJson: imageOf(input.before, input),
+      afterJson: imageOf(input.after, input),
+      ipAddress: context?.ip ?? null,
+      requestId: context?.requestId ?? null,
     });
   }
 }

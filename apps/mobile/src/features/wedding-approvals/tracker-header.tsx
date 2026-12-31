@@ -30,7 +30,7 @@ export function TrackerHeader({ counts, view, onView, actions }: TrackerHeaderPr
     <Stack gap={4.5}>
       <Row gap={4} justify="between" align="center" wrap>
         <Stack className="min-w-72 flex-1">
-          <Text variant="title" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header" aria-level={2}>
             {trackerTitle(counts)}
           </Text>
           <Text tone="muted">Everything they’ve been asked to decide, and what they said</Text>

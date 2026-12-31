@@ -4,7 +4,7 @@ import { errors } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { QueryErrorState } from "./query-error-state";
+import { AppUpdateContext, QueryErrorState } from "./query-error-state";
 
 const LEAD_GONE = { title: "Lead not found", description: "It may have been removed." };
 const NOT_YOURS = { title: "Not available for your role" };
@@ -17,6 +17,19 @@ describe("QueryErrorState", () => {
     expect(screen.getByText(uiCopy.offline.title)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: uiCopy.retry }));
     expect(onRetry).toHaveBeenCalled();
+  });
+
+  it("offers the newest app when this one is too old, and never a retry (D-462)", async () => {
+    const onUpdate = jest.fn();
+    await renderWithProviders(
+      <AppUpdateContext value={onUpdate}>
+        <QueryErrorState error={errors.appOutdated()} onRetry={jest.fn()} />
+      </AppUpdateContext>,
+    );
+    expect(screen.getByText(uiCopy.queryError.outdated.title)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Update AMPM" }));
+    expect(onUpdate).toHaveBeenCalled();
   });
 
   it("asks a signed-out person to sign in through the gold action, not a retry", async () => {

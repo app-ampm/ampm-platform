@@ -32,27 +32,30 @@ function NothingOpen() {
  */
 export function ChatConsoleScreen({
   view,
+  words = "",
   tabBar,
 }: {
   readonly view: ConsoleView;
+  /** Whom the queue is searched for. */
+  readonly words?: string;
   readonly tabBar?: ReactNode;
 }) {
   const isSplit = useLayoutAt("lg");
   const router = useRouter();
   const link = usePageLink();
   const linkInPlace = (id: string): PageLink => {
-    const href = consoleHref(view, id);
+    const href = consoleHref(view, id, words);
     return { href, onPress: () => router.replace(href) };
   };
   if (isSplit)
     return (
-      <ConsoleFrame view={view} linkTo={linkInPlace}>
+      <ConsoleFrame view={view} words={words} linkTo={linkInPlace}>
         <NothingOpen />
       </ConsoleFrame>
     );
   return (
     <Screen width="wide" tabBar={tabBar} header={<ConsoleHeader view={view} />}>
-      <ConsoleQueue view={view} linkTo={(id) => link(consoleHref(view, id))} />
+      <ConsoleQueue view={view} words={words} linkTo={(id) => link(consoleHref(view, id, words))} />
     </Screen>
   );
 }

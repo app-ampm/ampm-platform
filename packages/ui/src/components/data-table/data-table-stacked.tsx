@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { LongRows } from "../long-rows";
 import { ColumnHeading } from "./column-heading";
 import { rowPress, type DataTableProps } from "./data-table";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
@@ -71,15 +72,18 @@ export function DataTableStacked<Row>({
 }: StackedProps<Row>) {
   return (
     <View testID="data-table-stacked">
-      {rows.map((each, index) => (
-        <StackedRow
-          key={keyExtractor(each)}
-          row={each}
-          last={index === rows.length - 1}
-          selected={selectedKey !== undefined && keyExtractor(each) === selectedKey}
-          {...row}
-        />
-      ))}
+      <LongRows
+        rows={rows}
+        keyExtractor={keyExtractor}
+        renderRow={(each, index) => (
+          <StackedRow
+            row={each}
+            last={index === rows.length - 1}
+            selected={selectedKey !== undefined && keyExtractor(each) === selectedKey}
+            {...row}
+          />
+        )}
+      />
     </View>
   );
 }

@@ -18,6 +18,7 @@ const GONE = "The incident it is of isn’t there";
 /** What says that nothing gets through now, or nothing of this person's. */
 const NOBODY_THERE: readonly ErrorCode[] = [
   "network_error",
+  "app_outdated",
   "unauthenticated",
   "rate_limited",
   "unavailable",

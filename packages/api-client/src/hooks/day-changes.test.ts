@@ -39,6 +39,8 @@ vi.mock("@tanstack/react-query", () => ({
     getQueryData: () => seen.shown,
     getQueriesData: () => seen.lists.map((list) => [[], list]),
     setQueryData: seen.set,
+    setQueriesData: () => undefined,
+    cancelQueries: async () => undefined,
     invalidateQueries: () => undefined,
     removeQueries: () => undefined,
   }),

@@ -44,10 +44,10 @@ const filtersOf = (query: GuestCountsQuery) => {
  * The list's address for its filters, only those given.
  *
  * @example
- * guestsPath({ side: "bride" }); // "/guests-admin/guests?side=bride&limit=50"
+ * guestsPath({ side: "bride" }); // "/guests-admin/guests?side=bride&limit=100"
  */
 export function guestsPath(query: GuestsQuery & { readonly cursor?: string | undefined }): string {
-  const { side, sort, cursor, limit = 50 } = query;
+  const { side, sort, cursor, limit = 100 } = query;
   return addressOf(GUESTS_PATH, { ...filtersOf(query), side, sort, cursor, limit: String(limit) });
 }
 

@@ -200,10 +200,12 @@ describe("useReissueHotelInfoRequest", () => {
     expect(seen.invalidated).toEqual([HOTEL_INFO_REQUESTS_QUERY_KEY]);
   });
 
-  it("refuses an answer carrying anything beyond the request, the link and the email", async () => {
+  it("leaves out of an answer anything beyond the request, the link and the email", async () => {
     seen.answer = ok({ request: summary(), link: LINK, email: "queued", tokenHash: "x" });
     useReissueHotelInfoRequest();
-    await expect(mutate({ requestId: REQUEST_ID, body: {} })).rejects.toThrow(/tokenHash/);
+    await expect(mutate({ requestId: REQUEST_ID, body: {} })).resolves.not.toHaveProperty(
+      "tokenHash",
+    );
   });
 });
 

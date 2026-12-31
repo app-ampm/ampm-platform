@@ -35,21 +35,26 @@ describe("createApiClient", () => {
     expect(onAnswered.mock.calls).toEqual([[false], [true]]);
   });
 
-  it("doesn't wait for the rest of an answer longer than its caller can", async () => {
-    const onAnswered = vi.fn();
-    // The first line comes, and nothing after it until the wait is over.
-    const stalled: typeof fetch = async (_input, init) => {
-      const body = new ReadableStream({
-        start: (stream) =>
-          init?.signal?.addEventListener("abort", () => stream.error(new Error("aborted"))),
-      });
-      return new Response(body, { status: 200 });
-    };
-    const api = createApiClient({ baseUrl: "http://api.test", fetch: stalled, onAnswered });
-    await expect(api.request("/me", { schema, patienceMs: 10 })).rejects.toMatchObject({
-      code: "network_error",
-    });
-    expect(onAnswered.mock.calls).toEqual([[false]]);
+  it("says which contract it was written for, and when the API is ahead of it (D-462)", async () => {
+    const onOutdated = vi.fn();
+    const capture: { init?: RequestInit | undefined } = {};
+    const api = (fetchImpl: typeof fetch) =>
+      createApiClient({ baseUrl: "http://api.test", fetch: fetchImpl, contract: 3, onOutdated });
+    const strict = z.strictObject({ ok: z.boolean() });
+
+    const added = fakeFetch(200, { data: { ok: true, extra: 1 } }, capture);
+    await expect(api(added).get("/me", strict)).resolves.toEqual({ ok: true });
+    expect(capture.init?.headers).toMatchObject({ "x-ampm-contract": "3" });
+    expect(onOutdated).not.toHaveBeenCalled();
+
+    const gone = fakeFetch(200, { data: {} });
+    await expect(api(gone).get("/me", strict)).rejects.toMatchObject({ code: "app_outdated" });
+    const message = "GET /me: ok invalid_type";
+    expect(onOutdated).toHaveBeenLastCalledWith(expect.objectContaining({ message }));
+
+    const refused = fakeFetch(426, { error: { code: "app_outdated", message: "Update" } });
+    await expect(api(refused).get("/me", strict)).rejects.toMatchObject({ code: "app_outdated" });
+    expect(onOutdated).toHaveBeenLastCalledWith(null);
   });
 
   it("unwraps the envelope, validates the data and sends the bearer token", async () => {

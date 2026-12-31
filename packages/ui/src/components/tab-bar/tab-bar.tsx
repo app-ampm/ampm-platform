@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacingPx } from "@ampm/tokens";
 
 import { uiCopy } from "../../copy";
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { cn } from "../../lib/cn";
 import { TabBarTab, type TabBarItem } from "./tab-bar-item";
 import { tabBarStyles } from "./tab-bar.styles";
@@ -76,6 +77,7 @@ export function TabBar({
   ...rest
 }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const arrowKeys = useArrowKeys("tab");
   const foot = docked ? Math.max(FOOT, insets.bottom - INTO_INSET) : FOOT;
   return (
     <View
@@ -84,6 +86,7 @@ export function TabBar({
       className={cn(tabBarStyles({ docked }), className)}
       style={[{ paddingBottom: foot }, style]}
       testID={testID}
+      {...arrowKeys}
       {...rest}
     >
       {items.slice(0, MAX_TABS).map((item) => (

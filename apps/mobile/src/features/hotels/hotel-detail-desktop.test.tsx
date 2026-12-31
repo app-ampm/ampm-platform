@@ -102,6 +102,17 @@ describe("HotelDetailScreen at a desk (Portal-Hotel)", () => {
     expect(side().getByText(/These are ranges, not a quote/)).toBeOnTheScreen();
   });
 
+  it("fetches the large copy of the first picture alone, and none on a phone", async () => {
+    const gallery = [photoOf("1", "The lawn at dusk"), photoOf("2", "The pool")];
+    await show(detailFixture({ gallery }));
+    const linkOf = (alt: string) => screen.getAllByLabelText(alt)[0]?.props["source"][0];
+    const link = (copy: string) =>
+      expect.objectContaining({ uri: `https://media.test/${copy}.jpg` });
+    expect([linkOf("The lawn at dusk"), linkOf("The pool")]).toEqual([link("web"), link("medium")]);
+    await resizeTo(390);
+    expect(linkOf("The lawn at dusk")).toEqual(link("medium"));
+  });
+
   it("opens on the venues in a table, with what the kitchen cooks under it", async () => {
     await show(HOTEL, { guests: 300 });
     expect(tab("Venues")).toBeSelected();

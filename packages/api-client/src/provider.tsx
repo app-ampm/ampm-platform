@@ -9,9 +9,10 @@ import {
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { isAppError } from "@ampm/core";
 
-import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
+import { createApiClient, isGivenUp, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
 import type { ConnectPhone } from "./day-phone";
+import { letGoOfFarPages } from "./long-lists";
 import { isUnanswered } from "./unanswered";
 
 const ApiContext = createContext<ApiClient | null>(null);
@@ -42,7 +43,7 @@ const A_DAY_MS = 24 * 60 * 60_000;
 
 /** What was read is nothing for this reader any more. */
 const REFUSALS = ["unauthenticated", "forbidden", "not_found"];
-const NEVER_RETRIED = [...REFUSALS, "validation_failed"];
+const NEVER_RETRIED = [...REFUSALS, "validation_failed", "app_outdated"];
 
 /**
  * A page already open stays as it was when reading it again gets no answer: its query keeps the data and
@@ -75,19 +76,22 @@ function letGoOfRefused(error: Error, query: Query<unknown, unknown>): void {
 export function createQueryClient(options: QueryClientOptions = {}): QueryClient {
   const isRetried = (error: Error): boolean => {
     if (!isAppError(error)) return true;
+    if (isGivenUp(error)) return false;
     if (error.code === "rate_limited") return options.retryRateLimited ?? true;
     return !NEVER_RETRIED.includes(error.code);
   };
   // A press sends, and the button must be busy before the next press can land: TanStack tells the screen
   // in a timer, which a fast double press beats, so tell it in the same turn instead (D-268).
   notifyManager.setScheduler(queueMicrotask);
+  const queryCache = new QueryCache({
+    onError: (error, query) => {
+      keepWhatWasRead(error, query);
+      if (options.holdsAnswers) letGoOfRefused(error, query);
+    },
+  });
+  if (!options.holdsAnswers) letGoOfFarPages(queryCache);
   return new QueryClient({
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        keepWhatWasRead(error, query);
-        if (options.holdsAnswers) letGoOfRefused(error, query);
-      },
-    }),
+    queryCache,
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -122,12 +126,21 @@ function useConnectionWatch(baseUrl: string, fetchImpl: typeof fetch | undefined
 
 /** The client every page reads through: a phone's own where it keeps its owner's weddings. */
 function useClient(props: ApiProviderProps, queries: QueryClient): ApiClient {
-  const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, phone } = props;
+  const {
+    baseUrl,
+    getAccessToken,
+    fetch: fetchImpl,
+    deviceIds,
+    phone,
+    contract,
+    onOutdated,
+  } = props;
   const { heard } = useConnectionWatch(baseUrl, fetchImpl);
   const { client, start } = useMemo(() => {
-    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, onAnswered: heard };
+    const told = { onAnswered: heard, onOutdated };
+    const asked = { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, contract, ...told };
     return phone ? phone({ asked, queries }) : { client: createApiClient(asked), start: null };
-  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, phone, queries]);
+  }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, contract, onOutdated, phone, queries]);
   useEffect(() => start?.(), [start]);
   return client;
 }

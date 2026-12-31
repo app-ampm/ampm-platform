@@ -147,7 +147,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnModule
     const auth: unknown = socket.handshake.auth;
     const token =
       typeof auth === "object" && auth !== null && "token" in auth ? auth.token : undefined;
-    const { principal } = await this.auth.check(token, true);
+    const { principal } = await this.auth.accept(token, socket.handshake.headers);
     if (principal.type !== "client" && principal.type !== "staff") throw errors.unauthenticated();
     await this.limit(`chat-connect:${principal.userId}`, SOCKET_CONNECTS_PER_MINUTE);
     const data: ChatSocketData = {

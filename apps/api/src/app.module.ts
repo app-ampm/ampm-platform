@@ -12,6 +12,7 @@ import { ConfigModule } from "./modules/admin/config/config.module.js";
 import { BackupCheckModule } from "./modules/admin/backup-check/backup-check.module.js";
 import { DiskCheckModule } from "./modules/admin/disk-check/disk-check.module.js";
 import { NotificationModule } from "./modules/admin/notification/notification.module.js";
+import { OldRowsModule } from "./modules/admin/old-rows/old-rows.module.js";
 import { PartitionsModule } from "./modules/admin/partitions/partitions.module.js";
 import { ChangeReviewsModule } from "./modules/change-reviews/change-reviews.module.js";
 import { ClientRequestsModule } from "./modules/client-requests/client-requests.module.js";
@@ -92,6 +93,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     PermissionSetsModule,
     AuditLogModule,
     PartitionsModule,
+    OldRowsModule,
     BackupCheckModule,
     DiskCheckModule,
     DeveloperModule,

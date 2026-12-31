@@ -61,7 +61,7 @@ export const colors = {
   "field-line": same(palette.field),
   "field-edge": same("#6673B8"),
 
-  // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/45`.
+  // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/70`.
   primary: same(palette.pearl),
   body: same("#D8D6DC"),
   muted: same("#B9B8C4"),

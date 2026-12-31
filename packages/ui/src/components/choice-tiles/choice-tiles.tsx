@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Pressable, View } from "react-native";
 
+import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { Icon, type IconName } from "../icon";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
@@ -75,10 +76,11 @@ export function ChoiceTiles<Value extends string>(props: ChoiceTilesProps<Value>
   const { helpText, errorText } = props;
   const id = useId();
   const choose = useUnsavedField(value, onChange);
+  const arrowKeys = useArrowKeys("radio");
   return (
     <View className="gap-2" testID={testID}>
       <FieldLabel id={`${id}-label`} label={label} required={required} />
-      <View role="radiogroup" accessibilityLabel={requiredLabel(label, required)}>
+      <View role="radiogroup" accessibilityLabel={requiredLabel(label, required)} {...arrowKeys}>
         <Grid columns={columns} gap={2}>
           {tiles.map((tile) => (
             <Tile

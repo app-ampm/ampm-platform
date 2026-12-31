@@ -36,6 +36,7 @@ export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/
 export { GroundProvider, PageGround, groundScope, useGround } from "./theme/ground";
 export type { GroundProviderProps } from "./theme/ground";
 export type { Ground } from "./theme/ground.types";
+export { useArrowKeys } from "./hooks/use-arrow-keys";
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";
@@ -86,6 +87,7 @@ export * from "./components/card";
 export * from "./components/list-item";
 export * from "./components/data-table";
 export * from "./components/load-more";
+export * from "./components/long-rows";
 export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";

@@ -63,7 +63,9 @@ export function BudgetCategory({ projectId, lines, onToggle, ...head }: BudgetCa
       {isOpen ? (
         <View role="list" className="pb-2 md:pl-18">
           {lines.map((line) => (
-            <CategoryLine key={line.id} {...{ projectId, line, showsPlanned }} />
+            <View key={line.id} role="listitem">
+              <CategoryLine {...{ projectId, line, showsPlanned }} />
+            </View>
           ))}
         </View>
       ) : null}

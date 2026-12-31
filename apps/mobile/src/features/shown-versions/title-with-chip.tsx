@@ -21,7 +21,7 @@ export function TitleWithChip({ title, chip, isHeading = false }: TitleWithChipP
     <Row gap={3} align="start" justify="between" wrap>
       <Text
         variant="title"
-        accessibilityRole={isHeading ? "header" : undefined}
+        accessibilityRole={isHeading ? "header" : "text"}
         className="min-w-56 flex-1"
       >
         {title}

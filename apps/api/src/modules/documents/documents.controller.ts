@@ -34,6 +34,6 @@ export class DocumentsController {
   @RateLimit({ name: "documents.link", limit: 60, windowMs: 60_000, failClosed: false })
   async open(@ZodParams(linkParams) params: LinkParams, @Res() res: Response): Promise<void> {
     const blob = await this.documents.open(params.linkId, params.token);
-    sendFile(res, { ...blob, cacheControl: "private, no-store" });
+    await sendFile(res, { ...blob, cacheControl: "private, no-store" });
   }
 }

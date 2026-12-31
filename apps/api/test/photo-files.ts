@@ -1,3 +1,4 @@
+import { everyCopyOf } from "../src/modules/media/photo-copies.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../src/storage/storage.types.js";
 import type { WeddingDaySuite } from "./wedding-day-suite.js";
 
@@ -6,15 +7,15 @@ import type { WeddingDaySuite } from "./wedding-day-suite.js";
  *
  * @example
  * const files = await filesOf(day, photoId);
- * await files.stored(); // 3: as it was sent, for the page, and in small
+ * await files.stored(); // 4: as it was sent, and its three copies
  */
 export async function filesOf({ suite }: WeddingDaySuite, id: string) {
   const store = suite.app.get<StorageAdapter>(STORAGE_ADAPTER);
-  const { storageKey, webKey, thumbnailKey } = await suite.prisma.mediaAsset.findUniqueOrThrow({
+  const { storageKey } = await suite.prisma.mediaAsset.findUniqueOrThrow({
     where: { id },
-    select: { storageKey: true, webKey: true, thumbnailKey: true },
+    select: { storageKey: true },
   });
-  const keys = [storageKey, webKey, thumbnailKey].flatMap((key) => key ?? []);
+  const keys = [storageKey, ...everyCopyOf(storageKey)];
   return {
     /** How many of them the store still has. */
     stored: async (): Promise<number> => {

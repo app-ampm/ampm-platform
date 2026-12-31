@@ -28,7 +28,7 @@ type Tx = Prisma.TransactionClient;
 
 /**
  * The reply a household sends from its own page (GR-06, AC-10.1, D-365): once, whole, and in one transaction that holds
- * the wedding still, so of two sent at the same moment the first stands and the other is told so (AC-10.8). The same one
+ * the household still, so of two sent at the same moment the first stands and the other is told so (AC-10.8). The same one
  * sent twice, by a double press or over a bad line, is told that it stands (AC-26.1). The answers are the rows the team
  * writes too, so nothing is ever there twice.
  */

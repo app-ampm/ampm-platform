@@ -33,7 +33,7 @@ function whyNot({ owner, waitingFor, status }: Ticked): string {
   return `${owner.name} does it`;
 }
 
-/** Ids whose tick shows before the list has been read again. */
+/** The tasks whose tick is on its way, which can't be pressed until it is answered. */
 function useIds() {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
   const add = (id: string): void => setIds((held) => new Set(held).add(id));
@@ -47,25 +47,27 @@ function useFinish() {
   const toast = useToast();
   // Awaited one by one: several can be on their way at once, and each says how it went.
   const { mutateAsync } = useMoveTask();
-  const done = useIds();
+  const sent = useIds();
   const failed = (error: unknown): void =>
     void toast.show({
       title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
       tone: "danger",
     });
   const reopen = async ({ id, title }: Ticked): Promise<void> => {
+    sent.add(id);
     try {
       const answer = await mutateAsync({ taskId: id, status: VERB_STATUS.reopen });
-      done.drop(id);
       toast.show(
         isWaiting(answer) ? WAITS_FOR_SIGNAL : { title: `Open again: ${title}`, tone: "info" },
       );
     } catch (error) {
       failed(error);
+    } finally {
+      sent.drop(id);
     }
   };
   const finish = async (task: Ticked): Promise<void> => {
-    done.add(task.id);
+    sent.add(task.id);
     try {
       const answer = await mutateAsync({ taskId: task.id, status: VERB_STATUS.finish });
       const action = { label: "Undo", onPress: () => void reopen(task) };
@@ -74,16 +76,17 @@ function useFinish() {
         : ({ title: `Done: ${task.title}`, tone: "success" } as const);
       toast.show({ ...said, durationMs: UNDO_MS, action });
     } catch (error) {
-      done.drop(task.id);
       failed(error);
+    } finally {
+      sent.drop(task.id);
     }
   };
-  return { finish, reopen, isOnItsWay: (id: string): boolean => done.ids.has(id) };
+  return { finish, reopen, isOnItsWay: (id: string): boolean => sent.ids.has(id) };
 }
 
 /**
- * The ticks of a list of tasks: one shows as done at once, and is said with a way to take it back, since a
- * list is easy to tick on the wrong line.
+ * The ticks of a list of tasks: one shows as done at once (`useMoveTask`), and is said with a way to take it back,
+ * since a list is easy to tick on the wrong line.
  *
  *   const tickOf = useTaskTicks();
  *   <TaskLine task={task} tick={tickOf(task)} … />
@@ -93,9 +96,7 @@ export function useTaskTicks(): (task: Ticked) => TaskTickState {
   const { finish, reopen, isOnItsWay } = useFinish();
   return (task) => {
     const isDone = task.status === "completed";
-    if (!isDone && isOnItsWay(task.id)) {
-      return { isTicked: true, onTick: undefined, why: undefined };
-    }
+    if (isOnItsWay(task.id)) return { isTicked: isDone, onTick: undefined, why: undefined };
     const isTheirs = rightsOn(task).moves.includes(isDone ? "reopen" : "finish");
     const press = isDone ? reopen : finish;
     return {

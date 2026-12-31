@@ -8,7 +8,12 @@ import {
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../../common/rate-limit/route-limits.js";
 import { ZodBody } from "../../../common/zod.js";
-import { CurrentPrincipal, SelfAudited } from "../../../policy/decorators.js";
+import {
+  CallerChecked,
+  CurrentPrincipal,
+  FAMILY,
+  SelfAudited,
+} from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { PortalWeddingService } from "./portal-wedding.service.js";
 
@@ -20,6 +25,7 @@ import { PortalWeddingService } from "./portal-wedding.service.js";
  */
 @Controller("crm/portal")
 @RateLimit(CLIENT_READS)
+@CallerChecked("a client, about the wedding on their own account", FAMILY)
 export class PortalWeddingController {
   constructor(private readonly wedding: PortalWeddingService) {}
 

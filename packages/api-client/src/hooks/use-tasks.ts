@@ -24,7 +24,9 @@ import {
   type TaskUpdateRequest,
 } from "@ampm/core";
 
+import { atOnce, readAgain } from "../at-once";
 import type { ThroughPhone } from "../client";
+import { showTaskMoved } from "../day-places";
 import { useApiClient } from "../provider";
 import { isThroughPhone, throughPhone } from "../through-phone";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
@@ -118,9 +120,9 @@ export function useTaskOptions(projectId: string | null, options: ReadOptions = 
   });
 }
 
-/** Has every list, count and page of the tasks read again. */
+/** Has every list, count and page of the tasks read again, once no move of one is on its way. */
 export const readTasksAgain = (queryClient: QueryClient): void =>
-  void queryClient.invalidateQueries({ queryKey: TASKS_QUERY_KEY });
+  void readAgain(queryClient, TASKS_QUERY_KEY);
 
 interface TaskWrite {
   readonly method: "POST" | "PATCH" | "DELETE";
@@ -190,8 +192,8 @@ function shownTask(queryClient: QueryClient, taskId: string): TaskSummary | Task
 }
 
 /**
- * Move a task along: start it, mark it stuck with the reason, finish it, open it again, or cancel it. One of a wedding
- * the phone keeps moves without a signal too (D-413).
+ * Move a task along: start it, mark it stuck with the reason, finish it, open it again, or cancel it. The pages show
+ * it moved at once (D-464), and one of a wedding the phone keeps moves without a signal too (D-413).
  *
  *   const move = useMoveTask();
  *   move.mutate({ taskId: task.id, status: "completed" });
@@ -207,7 +209,12 @@ export function useMoveTask() {
       return { kind: "task_move", ...of, body };
     });
     if (onPhone) return onPhone;
-    return api.request(`${taskPath(taskId)}/status`, { method: "POST", body, schema: taskDetail });
+    const send = () =>
+      api.request(`${taskPath(taskId)}/status`, { method: "POST", body, schema: taskDetail });
+    const seen = shownTask(queryClient, taskId)?.status;
+    if (!seen) return send();
+    const move = { recordId: taskId, seen, happenedAt: new Date().toISOString(), body };
+    return atOnce(queryClient, TASKS_QUERY_KEY, () => showTaskMoved(queryClient, move), send);
   });
 }
 

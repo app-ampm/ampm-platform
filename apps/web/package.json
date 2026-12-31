@@ -9,7 +9,8 @@
     "lint": "eslint . && node ../../packages/config/tailwind/class-audit.mjs web src",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "size:check": "node scripts/page-sizes.mjs"
   },
   "dependencies": {
     "@ampm/api-client": "workspace:*",

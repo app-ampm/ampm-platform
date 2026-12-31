@@ -7,7 +7,7 @@ import { ENV, type Env } from "../../../env.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../../../storage/storage.types.js";
-import { thumbnailKeyOf, webKeyOf } from "../../media/media-content.js";
+import { everyCopyOf } from "../../media/photo-copies.js";
 import { HotelFormFilesRepository } from "./hotel-form-files.repository.js";
 
 /** The hourly expiry of files registered and never sent; see HotelFormFileSweepService. */
@@ -79,7 +79,7 @@ export class HotelFormFileSweepService implements OnModuleInit {
       const batch = await this.files.expire(now, FILE_SWEEP_BATCH);
       for (const file of batch) {
         if (file.storageKey === null) continue;
-        const keys = [file.storageKey, webKeyOf(file.storageKey), thumbnailKeyOf(file.storageKey)];
+        const keys = [file.storageKey, ...everyCopyOf(file.storageKey)];
         await Promise.all(keys.map((key) => this.storage.deleteObject(key)));
       }
       expired += batch.length;

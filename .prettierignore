@@ -1,6 +1,8 @@
 # Only the code is formatted: the design package, the vault, the graph and generated output are left alone.
 node_modules
 dist
+# The portal as its own Playwright tests build it (apps/mobile/e2e).
+dist-e2e
 .next
 .expo
 .turbo

@@ -1,4 +1,4 @@
-import { env } from "@/env";
+import { PORTAL_ADDRESS } from "@/portal-address";
 
 /** A page of the site in the top navigation, the phone menu and the footer. */
 export interface SiteNavLink {
@@ -40,7 +40,7 @@ export const INSTAGRAM_URL: string | null = null;
  * An address in the client portal (the Expo web export, its own origin), keeping any path the base
  * carries: `portalUrl("/sign-in")` is `http://localhost:8082/sign-in` by default.
  */
-export function portalUrl(path: string, base: string = env.NEXT_PUBLIC_PORTAL_URL): string {
+export function portalUrl(path: string, base: string = PORTAL_ADDRESS): string {
   return `${base.replace(/\/+$/, "")}${path}`;
 }
 

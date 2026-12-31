@@ -1,6 +1,8 @@
 import { parseEnv } from "@ampm/core";
 import { z } from "zod";
 
+import { PORTAL_ADDRESS } from "./portal-address";
+
 /**
  * Cloudflare's always-pass test site key: it works on any hostname, localhost included, and its dummy
  * token passes only a stub bot check (the local and test APIs); production's API refuses it.
@@ -52,7 +54,7 @@ export const publicEnvSchema = z.object({
  */
 export const env = parseEnv(publicEnvSchema, {
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-  NEXT_PUBLIC_PORTAL_URL: process.env.NEXT_PUBLIC_PORTAL_URL,
+  NEXT_PUBLIC_PORTAL_URL: PORTAL_ADDRESS,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   SITE_INDEXING: process.env.SITE_INDEXING,

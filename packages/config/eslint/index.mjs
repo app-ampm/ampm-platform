@@ -75,6 +75,7 @@ export const ampm = defineConfig([
   globalIgnores([
     "**/node_modules/**",
     "**/dist/**",
+    "**/dist-e2e/**",
     "**/.next/**",
     "**/.expo/**",
     "**/.turbo/**",
@@ -150,7 +151,7 @@ export const ampm = defineConfig([
     files: [
       "apps/web/src/app/**/*.{ts,tsx}",
       "apps/mobile/src/app/**/*.{ts,tsx}",
-      "apps/web/e2e/global-{setup,teardown}.ts",
+      "apps/{web,mobile}/e2e/global-{setup,teardown}.ts",
       "**/*.config.{js,cjs,mjs,ts}",
       "**/*.config.*.{js,cjs,mjs,ts}",
     ],

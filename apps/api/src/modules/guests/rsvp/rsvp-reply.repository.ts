@@ -24,10 +24,15 @@ export interface SentReply {
   readonly sendId: string | null;
 }
 
-/** What a household's own reply writes, in the transaction that holds the wedding. No user wrote any of it. */
+/** What a household's own reply writes, in the transaction that holds the household. No user wrote any of it. */
 @Injectable()
 export class RsvpReplyRepository {
   constructor(private readonly needs: GuestPrivateRepository) {}
+
+  /** One at a time for each household, whichever link they came by. */
+  async hold({ householdId }: GuestAtWork, tx: Tx): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM family_groups WHERE id = ${householdId}::uuid FOR NO KEY UPDATE`;
+  }
 
   /** Whether the session, its link and its household all stand, now that nothing else can change them. */
   async stands({ sessionId }: GuestAtWork, tx: Tx): Promise<boolean> {

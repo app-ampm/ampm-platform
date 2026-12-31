@@ -4,13 +4,14 @@ import { errors, UNATTENDED_HEADER } from "@ampm/core";
 import type { Request } from "express";
 
 import { requestContext } from "../common/request-context.js";
+import { requireSameBrowser } from "../identity/browser-key.js";
 import { IDENTITY_ADAPTER, type IdentityAdapter } from "../identity/identity.types.js";
 import { IS_PUBLIC, SOCKET_CHECKED } from "./decorators.js";
 import { PrincipalService } from "./principal.service.js";
 import { SessionService } from "./session.service.js";
 
 /**
- * Steps 1 to 3 for every route that is not @Public(): bearer token → verified identity →
+ * Steps 1 to 3 for every route that is not @Public(): bearer token → verified identity, in the browser it was made for →
  * principal (with entitlements), placed on the request context for guards, services and logs; then
  * step 3b, the server-side session (SessionService) that expires on idle and revokes on change.
  */
@@ -39,6 +40,7 @@ export class AuthGuard implements CanActivate {
     const [scheme, token] = header.split(" ");
     if (scheme?.toLowerCase() !== "bearer" || !token) throw errors.unauthenticated();
     const verified = await this.identity.verifyAccessToken(token);
+    requireSameBrowser(verified, request.headers);
     const principal = await this.principals.resolve(verified);
     // Set the principal before touching the session, so the session-create audit has its actor.
     const store = requestContext.get();

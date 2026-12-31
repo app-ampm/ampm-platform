@@ -1,5 +1,5 @@
 import type { GuestListItem } from "@ampm/core";
-import { Card, ListItem, Row, StatusChip } from "@ampm/ui";
+import { Card, ListItem, LongRows, Row, StatusChip } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
 
@@ -24,29 +24,32 @@ function metaOf(guest: GuestListItem, weddingOf: GuestsListProps["weddingOf"]): 
 export function GuestsRows({ guests, linkTo, picking, functions, weddingOf }: GuestsListProps) {
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2" testID="guests-rows">
-      {guests.map((guest, index) => (
-        <ListItem
-          key={guest.id}
-          tone="plain"
-          title={guestName(guest)}
-          titleLines={2}
-          subtitle={householdLine(guest.household)}
-          meta={metaOf(guest, weddingOf)}
-          leading={picking ? <PickMark isPicked={isPicked(picking, guest.id)} /> : undefined}
-          footer={
-            guest.invitedTo ? (
-              <Row gap={2} wrap>
-                <GuestFunctionsMarks invitedTo={guest.invitedTo} functions={functions} isSmall />
-                <StatusChip size="sm" {...replyLook(guest.invitedTo)} />
-              </Row>
-            ) : undefined
-          }
-          {...(picking ? { onPress: () => picking.onToggle(guest.id) } : linkTo(guest))}
-          accessibilityLabel={guestRowLabel(guest, { picking, weddingOf })}
-          className={index === 0 ? "border-t-0" : undefined}
-          testID={`guest-row-${guest.id}`}
-        />
-      ))}
+      <LongRows
+        rows={guests}
+        keyExtractor={({ id }) => id}
+        renderRow={(guest, index) => (
+          <ListItem
+            tone="plain"
+            title={guestName(guest)}
+            titleLines={2}
+            subtitle={householdLine(guest.household)}
+            meta={metaOf(guest, weddingOf)}
+            leading={picking ? <PickMark isPicked={isPicked(picking, guest.id)} /> : undefined}
+            footer={
+              guest.invitedTo ? (
+                <Row gap={2} wrap>
+                  <GuestFunctionsMarks invitedTo={guest.invitedTo} functions={functions} isSmall />
+                  <StatusChip size="sm" {...replyLook(guest.invitedTo)} />
+                </Row>
+              ) : undefined
+            }
+            {...(picking ? { onPress: () => picking.onToggle(guest.id) } : linkTo(guest))}
+            accessibilityLabel={guestRowLabel(guest, { picking, weddingOf })}
+            className={index === 0 ? "border-t-0" : undefined}
+            testID={`guest-row-${guest.id}`}
+          />
+        )}
+      />
     </Card>
   );
 }

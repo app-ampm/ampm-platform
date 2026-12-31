@@ -36,7 +36,7 @@ export interface GuestImportRef {
   readonly importId: string;
 }
 
-/** Two thousand guests with their history take some seconds; a busy database gets longer. */
+/** Two thousand guests with their history take a second; a busy database gets longer. */
 const TIMEOUT_MS = 45_000;
 
 /** The right each of these takes beside the one to add guests. */
@@ -114,7 +114,9 @@ export class GuestImports {
     const offers = await this.offers(principal, projectId);
     const actorId = staffId(principal);
     const run = async (tx: Tx): Promise<GuestImportResult> => {
-      await this.records.hold(projectId, tx);
+      // It only adds, so guests answer beside it (D-458); the team's changes and another import wait.
+      await this.records.shareOpen(projectId, tx);
+      await this.imports.hold(projectId, tx);
       const table = await this.imports.read({ projectId, importId, actorId }, tx);
       assertMay(principal, projectId, plan, offers);
       const known = await this.imports.known(projectId, tx);
@@ -154,11 +156,12 @@ export class GuestImports {
     tx: Tx,
   ): Promise<void> {
     const of = { action: "create", projectId } as const;
-    await this.audit.record({ ...of, entityType: "import_job", entityId: importId, after }, tx);
-    for (const { id: entityId, guestIds } of added) {
-      const household = { ...of, entityType: "family_group", entityId } as const;
-      await this.audit.record({ ...household, after: { guestIds, importJobId: importId } }, tx);
-    }
+    const file = { ...of, entityType: "import_job", entityId: importId, after } as const;
+    const households = added.map(({ id: entityId, guestIds }) => {
+      const what = { guestIds, importJobId: importId };
+      return { ...of, entityType: "family_group", entityId, after: what } as const;
+    });
+    await this.audit.recordAll([file, ...households], tx);
   }
 
   private async offers(principal: Principal, projectId: string): Promise<ImportOffers> {

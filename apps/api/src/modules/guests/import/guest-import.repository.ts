@@ -127,6 +127,12 @@ export class GuestImportRepository {
     }));
   }
 
+  /** One import at a time for each wedding, so the second sees whom the first has added. */
+  async hold(projectId: string, tx: Tx): Promise<void> {
+    const key = `ampm.guest_import:${projectId}`;
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))::text AS locked`;
+  }
+
   /** Puts households on the list with their people, the first of each its main contact. */
   async add(
     projectId: string,

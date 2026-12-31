@@ -9,18 +9,18 @@ import { startApi } from "./start-api.js";
 const JOB = "e2e.metrics.job";
 const PROVIDER = "e2e-metrics";
 
-/** The counters the alert rules read, from the real tables: only failures count. */
+/** The counts the alert rules read, from the real tables: only failures count, and only the latest. */
 describe("The metrics Prometheus reads (e2e, D-247)", () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
 
-  /** The two totals as Prometheus would read them now. */
+  /** The two counts as Prometheus would read them now. */
   async function totals(): Promise<{ jobs: number; webhooks: number }> {
     const body = await app.get(MetricsService).render();
     const read = (name: string) => Number(new RegExp(`^${name} (\\d+)$`, "m").exec(body)?.[1]);
     return {
-      jobs: read("ampm_jobs_failed_total"),
-      webhooks: read("ampm_webhook_failures_total"),
+      jobs: read("ampm_jobs_failed_15m"),
+      webhooks: read("ampm_webhook_failures_15m"),
     };
   }
 
@@ -58,23 +58,34 @@ describe("The metrics Prometheus reads (e2e, D-247)", () => {
 
   it("counts the failed runs and events, and leaves out the rest", async () => {
     const before = await totals();
-    const run = (status: "failed" | "succeeded", key: string) => ({
+    const now = new Date();
+    const earlier = new Date(now.getTime() - 16 * 60 * 1000);
+    const run = (status: "failed" | "succeeded", key: string, finishedAt = now) => ({
       jobName: JOB,
       idempotencyKey: `${JOB}:${key}`,
       status,
-      startedAt: new Date(),
+      startedAt: finishedAt,
+      finishedAt,
     });
     await prisma.jobRun.createMany({
-      data: [run("failed", "1"), run("failed", "2"), run("succeeded", "3")],
+      data: [
+        run("failed", "1"),
+        run("failed", "2"),
+        run("succeeded", "3"),
+        run("failed", "4", earlier),
+      ],
     });
-    const event = (status: "failed" | "processed") => ({
+    const event = (status: "failed" | "processed", processedAt = now) => ({
       provider: PROVIDER,
-      eventId: `${PROVIDER}-${status}`,
+      eventId: `${PROVIDER}-${status}-${processedAt.getTime()}`,
       eventType: "test",
       payload: {},
       status,
+      processedAt,
     });
-    await prisma.webhookEvent.createMany({ data: [event("failed"), event("processed")] });
+    await prisma.webhookEvent.createMany({
+      data: [event("failed"), event("processed"), event("failed", earlier)],
+    });
     expect(await totals()).toEqual({ jobs: before.jobs + 2, webhooks: before.webhooks + 1 });
   });
 });

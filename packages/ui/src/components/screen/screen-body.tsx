@@ -14,6 +14,8 @@ import {
   useTypedFieldInView,
   type TypedFieldInViewOptions,
 } from "../../hooks/use-typed-field-in-view";
+import { ScrollMovesProvider, useScrollMoves } from "../long-rows/scroll-moves";
+import { usePullToRefresh } from "./pull-to-refresh";
 import type { ScreenEdges } from "./screen.styles";
 import { useFollowEnd } from "./use-follow-end";
 
@@ -71,7 +73,6 @@ export interface ScreenBodyProps {
   readonly insetBelow: number;
   /** The screen's test ID; the body adds the suffixes main, scroll or body, and inset. */
   readonly testID: string | undefined;
-  readonly refreshControl: ScrollViewProps["refreshControl"];
   readonly keyboardShouldPersistTaps: ScrollViewProps["keyboardShouldPersistTaps"];
   readonly automaticallyAdjustKeyboardInsets: boolean;
   /** Changes as the person adds to the page's foot, which the page then keeps in sight. */
@@ -99,7 +100,9 @@ export function ScreenBody({
     isInset: scrollProps.automaticallyAdjustKeyboardInsets,
     above: isUnderClock ? insets.top : 0,
   });
+  const { moves, onScroll: tellRows } = useScrollMoves();
   const follow = useFollowEnd(scrollRef, followKey, typedField);
+  const refreshControl = usePullToRefresh(edges === "bleed" ? insets.top : 0);
   const spacer =
     insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
   const body = scroll ? (
@@ -109,11 +112,14 @@ export function ScreenBody({
       contentContainerClassName="grow"
       testID={part(testID, "scroll")}
       {...scrollProps}
+      {...(refreshControl && { refreshControl })}
       {...typedField}
       {...follow}
-      {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll)}
+      {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll, tellRows)}
     >
-      <TypedFormContext value={typedForm}>{children}</TypedFormContext>
+      <TypedFormContext value={typedForm}>
+        <ScrollMovesProvider value={moves}>{children}</ScrollMovesProvider>
+      </TypedFormContext>
       {spacer}
     </ScrollView>
   ) : (

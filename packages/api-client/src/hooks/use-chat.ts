@@ -28,6 +28,7 @@ export function conversationsPath(query: Partial<ConversationListQuery>): string
   const params = new URLSearchParams();
   if (query.status) params.set("status", query.status);
   if (query.assignee) params.set("assignee", query.assignee);
+  if (query.q) params.set("q", query.q);
   if (query.cursor) params.set("cursor", query.cursor);
   if (query.limit) params.set("limit", String(query.limit));
   const text = params.toString();

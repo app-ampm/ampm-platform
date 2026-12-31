@@ -153,9 +153,9 @@ describe("the identity routes, before any session", () => {
     expect(wire.sent.every((sent) => sent.headers["authorization"] === undefined)).toBe(true);
   });
 
-  it("refuses an answer that carries more than the contract, such as a code by SMS", async () => {
+  it("leaves out of an answer what is more than the contract, such as a code by SMS", async () => {
     answer({ state: "ready", expiresAt: null, helpContact: null, hotelName: "Not for the form" });
-    await expect(calls.open({ token: "hfl_secret" })).rejects.toThrow();
+    await expect(calls.open({ token: "hfl_secret" })).resolves.not.toHaveProperty("hotelName");
     answer({
       challengeId: CHALLENGE,
       maskedMobile: "+91 ••••• •1234",
@@ -172,7 +172,7 @@ describe("the identity routes, before any session", () => {
         mobile: "+917000001234",
         noticeVersion: HOTEL_FORM_NOTICE_VERSION,
       }),
-    ).rejects.toThrow();
+    ).resolves.not.toHaveProperty("code");
   });
 
   it("hands a 429's Retry-After to the page as seconds", async () => {
@@ -204,9 +204,9 @@ describe("the session routes", () => {
     expect(wire.sent[1]?.body).toEqual({ designation: "Director of Sales" });
   });
 
-  it("refuse a sign-out answer with anything but its one field", async () => {
+  it("leave out of a sign-out answer all but its one field", async () => {
     answer({ ok: true, sessionsLeft: 2 });
-    await expect(calls.signOut({ sessionToken: SESSION })).rejects.toThrow();
+    await expect(calls.signOut({ sessionToken: SESSION })).resolves.toEqual({ ok: true });
   });
 
   it("raise a session refusal the page can read the reason of", async () => {

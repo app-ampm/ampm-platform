@@ -124,12 +124,14 @@ export type ConversationAssign = z.infer<typeof conversationAssign>;
 
 /**
  * The conversation list's filters: `active` (the default) is everything not closed; staff may also
- * narrow to theirs (`me`), the unassigned (`none`), or one colleague's.
+ * narrow to theirs (`me`), the unassigned (`none`), or one colleague's. `q` finds a client by their name, or a
+ * conversation by what it is about.
  */
 export const conversationListQuery = z
   .object({
     status: z.enum(["active", "open", "waiting_on_client", "closed", "all"]).default("active"),
     assignee: z.union([z.literal("me"), z.literal("none"), uuid]).optional(),
+    q: z.string().trim().min(1).max(100).optional(),
     cursor: z.string().min(1).max(200).optional(),
     limit: z.coerce.number().int().min(1).max(100).default(30),
   })

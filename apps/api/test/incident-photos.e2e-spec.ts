@@ -120,7 +120,7 @@ describe("Photos of an incident (e2e)", () => {
       403,
       "Whoever took it takes it off, or whoever runs the wedding",
     ]);
-    await expect(files.stored()).resolves.toBe(3);
+    await expect(files.stored()).resolves.toBe(4);
     expect((await off(PM, id)).status).toBe(200);
     // It isn't put back, so nothing of it stays on the disk.
     await expect(files.stored()).resolves.toBe(0);
