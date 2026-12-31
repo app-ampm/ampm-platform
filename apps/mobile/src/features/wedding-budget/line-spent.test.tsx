@@ -75,7 +75,7 @@ describe("what was spent on a line (TW-37, D-324)", () => {
     expect(total.getByText("₹1,00,000")).toBeOnTheScreen();
     expect(await total.findByText("Of ₹8,20,000 expected.")).toBeOnTheScreen();
     const first = await inside(`spent-${FIRST.id}`);
-    expect(first.getByText("2 Nov 2026, by Farah Finance")).toBeOnTheScreen();
+    expect(first.getByText("2 November 2026, by Farah Finance")).toBeOnTheScreen();
   });
 
   it("says by how much it has gone past what was expected", async () => {

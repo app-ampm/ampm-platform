@@ -53,7 +53,7 @@ describe("RequestDetailScreen", () => {
   it("titles the enquiry with its hotel, and says how far it has come", async () => {
     await renderDetail(enquiryApi());
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February, 300 guests, 80 rooms")).toBeOnTheScreen();
     const standing = within(screen.getByTestId("enquiry-standing"));
     expect(standing.getByLabelText("Your enquiry")).toHaveAccessibilityValue({
       text: "4 of 5 done",
@@ -70,7 +70,7 @@ describe("RequestDetailScreen", () => {
     expect(message.getByText(summary)).toBeOnTheScreen();
     expect(message.getByText("AMPM, 3 Nov")).toBeOnTheScreen();
     const asked = within(screen.getByTestId("enquiry-about"));
-    expect(asked.getByText("12–14 Feb 2027")).toBeOnTheScreen();
+    expect(asked.getByText("12 to 14 February 2027")).toBeOnTheScreen();
     expect(asked.getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     const soFar = within(screen.getByTestId("enquiry-activity"));
     expect(soFar.getByText("Hotel responded")).toBeOnTheScreen();

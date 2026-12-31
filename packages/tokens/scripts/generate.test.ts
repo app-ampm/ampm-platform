@@ -177,7 +177,7 @@ describe("generate", () => {
     expect(preset.theme.colors).not.toHaveProperty("blue");
     expect(preset.theme.colors).not.toHaveProperty("gold");
     expect(preset.theme.opacity["16"]).toBe("0.16");
-    expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.1em");
+    expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.06em");
     expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
     expect(preset.theme.fontFamily.quote?.[0]).toBe("CormorantGaramond-Medium");
     expect(preset.plugins).toHaveLength(2);

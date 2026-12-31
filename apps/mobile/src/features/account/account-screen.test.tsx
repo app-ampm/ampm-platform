@@ -262,7 +262,7 @@ describe("AccountScreen at a desk", () => {
     expect(person.getByText("Ananya Sharma")).toBeOnTheScreen();
     expect(person.getByText("ananya@example.com")).toBeOnTheScreen();
     const plan = within(await screen.findByTestId("account-plan"));
-    expect(plan.getByText("Open until 10 Jan 2027")).toBeOnTheScreen();
+    expect(plan.getByText("Open until 10 January 2027")).toBeOnTheScreen();
     await fireEvent.press(plan.getByRole("link", { name: "Your plan and receipts" }));
     const topics = within(await screen.findByTestId("topics"));
     expect(topics.getByText("Your enquiries")).toBeOnTheScreen();

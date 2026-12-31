@@ -55,12 +55,12 @@ describe("HotelSavedByClients", () => {
     );
     expect(await screen.findByText("Saved by 2 clients")).toBeOnTheScreen();
     expect(screen.getByText("The Verma wedding")).toBeOnTheScreen();
-    expect(screen.getByText("21 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("21 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("The Sharma wedding")).toBeOnTheScreen();
     expect(screen.getByText("“Loved the lake-facing lawn”")).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        "The Sharma wedding, note: Loved the lake-facing lawn, saved 20 Nov 2026",
+        "The Sharma wedding, note: Loved the lake-facing lawn, saved 20 November 2026",
       ),
     ).toBeOnTheScreen();
     expect(asked).toHaveLength(1);

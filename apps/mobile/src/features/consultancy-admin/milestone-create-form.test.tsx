@@ -41,7 +41,7 @@ describe("MilestoneCreateForm", () => {
     await fireEvent.changeText(due, "2027-02-30");
     await fireEvent(due, "blur");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Enter the whole due date, like 12 Feb 2027",
+      "Enter the whole due date, like 12 February 2027",
     );
     expect(submitButton()).toBeDisabled();
     await fireEvent.changeText(due, "2027-01-31");

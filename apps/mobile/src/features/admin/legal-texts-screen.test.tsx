@@ -95,11 +95,11 @@ describe("LegalTextsScreen (D-242)", () => {
   it("shows the privacy notice on the website, the next version and the earlier ones", async () => {
     await renderWithApi(<LegalTextsScreen />, legalFetch([]));
     expect(
-      await screen.findByText("Version 2027-01, published on 2 Jan 2027 by Asha Rao"),
+      await screen.findByText("Version 2027-01, published on 2 January 2027 by Asha Rao"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Version 2027-02, last changed on 5 Jan 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Version 2027-02, last changed on 5 January 2027")).toBeOnTheScreen();
     expect(
-      screen.getByText("Version 2026-12, published on 1 Dec 2026 by Asha Rao"),
+      screen.getByText("Version 2026-12, published on 1 December 2026 by Asha Rao"),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-read"));
     expect(screen.getByText("Who we are")).toBeOnTheScreen();
@@ -150,7 +150,7 @@ describe("LegalTextsScreen (D-242)", () => {
   it("lets Finance read without drafting or publishing", async () => {
     await renderWithApi(<LegalTextsScreen />, legalFetch([], ["FA"]));
     expect(
-      await screen.findByText("Version 2027-02, last changed on 5 Jan 2027"),
+      await screen.findByText("Version 2027-02, last changed on 5 January 2027"),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("legal-text-publish")).toBeNull();
     expect(screen.queryByTestId("legal-text-edit")).toBeNull();

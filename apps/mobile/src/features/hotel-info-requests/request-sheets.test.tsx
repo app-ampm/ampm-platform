@@ -142,7 +142,7 @@ describe("a refusal shows the API's own message in its sheet, once", () => {
   });
 
   it("on an extension, under the days", async () => {
-    const message = "This link can be extended to 22 Feb 2099 at the latest";
+    const message = "This link can be extended to 22 February 2099 at the latest";
     const sent: Sent = {};
     await renderActions(
       { [REQUEST]: () => refusal(400, "validation_failed", message, "extendDays") },

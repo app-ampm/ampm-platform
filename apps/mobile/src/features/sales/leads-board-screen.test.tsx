@@ -167,7 +167,7 @@ describe("LeadsListScreen from 768 up (Admin-Leads)", () => {
   it("puts where, when, how many, what is next and the owner on each card", async () => {
     await renderList(leadsFetch(pipelineFixture()));
     const card = within(await screen.findByTestId(`lead-card-${LEAD_ID}`));
-    expect(card.getByText("Udaipur or Goa, Dec 2027, 250 guests")).toBeOnTheScreen();
+    expect(card.getByText("Udaipur or Goa, December 2027, 250 guests")).toBeOnTheScreen();
     expect(card.getByText("Came in today")).toBeOnTheScreen();
     expect(card.getByText("No owner")).toBeOnTheScreen();
     const owned = within(screen.getByTestId(`lead-card-${SECOND_LEAD_ID}`));

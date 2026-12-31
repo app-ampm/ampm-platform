@@ -143,8 +143,8 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     );
     const dates = within(await screen.findByTestId("subscription-facts"));
     expect(dates.getByText("28 days left")).toBeOnTheScreen();
-    expect(dates.getByLabelText("Starts: 1 Jan 2027")).toBeOnTheScreen();
-    expect(dates.getByLabelText("Ends: 1 Jun 2027")).toBeOnTheScreen();
+    expect(dates.getByLabelText("Starts: 1 January 2027")).toBeOnTheScreen();
+    expect(dates.getByLabelText("Ends: 1 June 2027")).toBeOnTheScreen();
     expect(dates.getByLabelText("Paid: Recorded by the team")).toBeOnTheScreen();
   });
 

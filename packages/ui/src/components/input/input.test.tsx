@@ -249,7 +249,7 @@ describe("Input", () => {
     const words = screen.getAllByText("Hotel’s name", { includeHiddenElements: true });
     expect(words.filter((word) => word.props["aria-hidden"] === true)).toHaveLength(1);
     expect(classes(fieldStyles({ look: "bar" }))).toEqual(
-      expect.arrayContaining(["min-h-16.5", "bg-transparent", "border-transparent"]),
+      expect.arrayContaining(["min-h-13", "bg-transparent", "border-transparent"]),
     );
   });
 

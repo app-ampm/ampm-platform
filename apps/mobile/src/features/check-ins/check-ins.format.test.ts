@@ -40,7 +40,7 @@ describe("whose guests come now (D-422)", () => {
 
   it("says when guests can be checked in, until they can", () => {
     expect(notYetWords(Sangeet.function, THE_WEEK_BEFORE)).toBe(
-      "Guests are checked in from the day itself on, 13 Feb 2027",
+      "Guests are checked in from the day itself on, 13 February 2027",
     );
     expect(notYetWords(Sangeet.function, THE_DAY)).toBeNull();
   });

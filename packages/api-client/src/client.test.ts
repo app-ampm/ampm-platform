@@ -258,16 +258,16 @@ describe("retryAfterSecondsOf", () => {
   it("reads delay-seconds and an HTTP date as whole seconds from now", () => {
     expect(retryAfterSecondsOf("30", now)).toBe(30);
     expect(retryAfterSecondsOf(" 0 ", now)).toBe(0);
-    expect(retryAfterSecondsOf("Wed, 25 Nov 2026 10:01:30 GMT", now)).toBe(90);
+    expect(retryAfterSecondsOf("Wed, 25 November 2026 10:01:30 GMT", now)).toBe(90);
     // A date already past means "now", never a negative wait.
-    expect(retryAfterSecondsOf("Wed, 25 Nov 2026 09:00:00 GMT", now)).toBe(0);
+    expect(retryAfterSecondsOf("Wed, 25 November 2026 09:00:00 GMT", now)).toBe(0);
   });
 
   it("never reads a wait longer than a day, however far the header points", () => {
     expect(retryAfterSecondsOf("86400", now)).toBe(86_400);
     expect(retryAfterSecondsOf("86401", now)).toBe(86_400);
     expect(retryAfterSecondsOf("9".repeat(400), now)).toBe(86_400);
-    expect(retryAfterSecondsOf("Thu, 25 Nov 2027 10:00:00 GMT", now)).toBe(86_400);
+    expect(retryAfterSecondsOf("Thu, 25 November 2027 10:00:00 GMT", now)).toBe(86_400);
   });
 
   it("gives none for no header or one it cannot read", () => {

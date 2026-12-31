@@ -42,7 +42,7 @@ describe("the vendors' words", () => {
     expect(vendorsTitle({ total: 1, categories: [] })).toBe("1 vendor");
     expect(ratingText(null)).toBe("—");
     expect(heardLine({ verifiedAt: HEARD, verifiedBy: { name: "Asha Verma" } })).toBe(
-      "Heard 2 Nov 2026, by Asha Verma",
+      "Heard 2 November 2026, by Asha Verma",
     );
   });
 });

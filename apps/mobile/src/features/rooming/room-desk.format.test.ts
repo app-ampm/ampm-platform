@@ -37,7 +37,7 @@ describe("what is said of it", () => {
     expect(deskWords(FULL, sameDay)).toBeNull();
     expect(deskWords(IN, sameDay)).toBe("Here since 14:05");
     expect(deskWords(IN, new Date("2027-02-12T12:00:00.000Z"))).toBe(
-      "Here since 14:05 on 11 Feb 2027",
+      "Here since 14:05 on 11 February 2027",
     );
     expect(deskWords(OUT, new Date("2027-02-15T12:00:00.000Z"))).toBe("Left at 10:30");
   });

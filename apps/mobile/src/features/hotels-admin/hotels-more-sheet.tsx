@@ -145,7 +145,7 @@ export function HotelsMoreSheet({ open, onClose, ...actions }: HotelsMoreSheetPr
   const items = [...taskItems(actions), ...pages].filter((item) => item !== null);
   return (
     <Sheet open={open} onClose={onClose} title="More for hotels" testID="hotels-more-sheet">
-      {items.map((item, index) => (
+      {items.map((item) => (
         <ListItem
           key={item.testID}
           tone="plain"
@@ -158,7 +158,6 @@ export function HotelsMoreSheet({ open, onClose, ...actions }: HotelsMoreSheetPr
             onClose();
             item.onPress();
           }}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={item.testID}
         />
       ))}

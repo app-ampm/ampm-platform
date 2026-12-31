@@ -15,7 +15,7 @@ export function WeddingChip({ wedding }: { readonly wedding: WeddingProjectStaff
   return <StatusChip label={label} tone={tone} testID="wedding-status" />;
 }
 
-/** "12–14 Feb 2027, Raj Niwas Palace. 98 days to go." */
+/** "12 to 14 Feb 2027, Raj Niwas Palace. 98 days to go." */
 export function underName(wedding: WeddingProjectStaffView): string {
   const where = wedding.primaryHotel?.name ?? wedding.destination?.name;
   const days = weddingDays(wedding);

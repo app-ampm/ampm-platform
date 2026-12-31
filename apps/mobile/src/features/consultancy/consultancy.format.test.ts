@@ -88,11 +88,11 @@ describe("the facts of an enquiry", () => {
 
   it("puts the stay on one line, as in a sentence", () => {
     expect(enquiryFacts({ ...stay, roomsRequired: 80, datesFlexible: true })).toBe(
-      "12–14 Feb 2027, 300 guests, 80 rooms, flexible dates",
+      "12 to 14 February 2027, 300 guests, 80 rooms, flexible dates",
     );
     expect(
       enquiryFacts({ ...stay, guestEstimate: 1, roomsRequired: null, datesFlexible: false }),
-    ).toBe("12–14 Feb 2027, 1 guest");
+    ).toBe("12 to 14 February 2027, 1 guest");
     expect(guestsLabel(1200)).toBe("1,200 guests");
   });
 
@@ -101,26 +101,26 @@ describe("the facts of an enquiry", () => {
     const facts = { ...stay, roomsRequired: null, datesFlexible: false };
     expect(
       enquiryFacts({ ...facts, budgetMin: money(50_000_000), budgetMax: money(80_000_000) }),
-    ).toBe("12–14 Feb 2027, 300 guests, ₹5,00,000–₹8,00,000");
+    ).toBe("12 to 14 February 2027, 300 guests, ₹5,00,000–₹8,00,000");
     expect(enquiryFacts({ ...facts, budgetMin: null, budgetMax: money(80_000_000) })).toBe(
-      "12–14 Feb 2027, 300 guests, ₹8,00,000",
+      "12 to 14 February 2027, 300 guests, ₹8,00,000",
     );
   });
 
   it("dates a proposal by when it was shared and how long it holds", () => {
     expect(proposalDates({ sharedAt: null, validUntil: "2026-11-20" })).toBe(
-      "Valid until 20 Nov 2026",
+      "Valid until 20 November 2026",
     );
     const sharedAt = new Date(2026, 10, 3, 14, 5).toISOString();
     expect(proposalDates({ sharedAt, validUntil: "2026-11-20" })).toBe(
-      "Shared 3 Nov 2026, valid until 20 Nov 2026",
+      "Shared 3 November 2026, valid until 20 November 2026",
     );
     expect(proposalDates({ sharedAt: null, validUntil: null })).toBeNull();
   });
 
   it("dates a visit or a due date by the day staff picked, sent as midnight UTC", () => {
-    expect(formatPickedDay("2027-01-31T00:00:00.000Z")).toBe("31 Jan 2027");
-    expect(formatPickedDay("2027-01-20T23:30:00.000Z")).toBe("20 Jan 2027");
+    expect(formatPickedDay("2027-01-31T00:00:00.000Z")).toBe("31 January 2027");
+    expect(formatPickedDay("2027-01-20T23:30:00.000Z")).toBe("20 January 2027");
   });
 
   it("names what happened, and an event it does not know in its own words", () => {

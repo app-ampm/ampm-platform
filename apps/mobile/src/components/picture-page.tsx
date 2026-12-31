@@ -57,7 +57,7 @@ function PictureTop({ picture, height, controls }: PictureTopProps) {
         {picture}
         <View
           // Absolute: the controls stand on the picture, which takes every press beside them.
-          className="absolute inset-x-0 px-4.5 pt-2"
+          className="absolute inset-x-0 px-5 pt-2"
           style={{ top: insets.top }}
           pointerEvents="box-none"
         >
@@ -70,7 +70,7 @@ function PictureTop({ picture, height, controls }: PictureTopProps) {
     <View className="overflow-hidden md:rounded-t-3xl" style={{ paddingTop: insets.top }}>
       <ClockOverPicture />
       {picture}
-      <View className={cn("px-4.5 pt-2", PICTURE_HEIGHT[height])}>{controls}</View>
+      <View className={cn("px-5 pt-2", PICTURE_HEIGHT[height])}>{controls}</View>
     </View>
   );
 }
@@ -84,7 +84,7 @@ function PictureWords({ sheet, children, footer, tabBar }: PictureWordsProps) {
   return (
     <View
       className={cn(
-        "-mt-8 grow gap-4 rounded-t-3xl bg-surface px-4.5 pt-6",
+        "-mt-8 grow gap-4 rounded-t-3xl bg-surface px-5 pt-6",
         SHEET_SCOPE[sheet],
         // The tab bar lies over the page: the sheet runs on under it, so its colour reaches the foot.
         tabBar ? "pb-28" : "",

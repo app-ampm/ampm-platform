@@ -89,7 +89,7 @@ describe("one change as a line", () => {
       ...{ key: id(1), label: "14:05", title: "Fire permit" },
       detail: "Marked done, Rhea & Aarav",
     });
-    expect(sinceWords(at(11, 9, 0).toISOString(), NOW)).toBe("11 Feb 2027, 09:00");
+    expect(sinceWords(at(11, 9, 0).toISOString(), NOW)).toBe("11 February 2027, 09:00");
   });
 
   it("has AMPM's words where it wasn't taken, and goes without a name it doesn't know", () => {

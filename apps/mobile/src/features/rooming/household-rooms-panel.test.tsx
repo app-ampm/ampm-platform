@@ -46,7 +46,7 @@ describe("where a household sleeps (TW-51, D-383)", () => {
     for (const text of [
       "Room 211, confirmed",
       "Rohan Kapoor, Meera Kapoor, Ved Kapoor",
-      "Lake-view suite, Lake wing, Second floor. 11–15 Feb 2027, 4 nights",
+      "Lake-view suite, Lake wing, Second floor. 11 to 15 February 2027, 4 nights",
       "They asked for",
       "A cot, please",
     ]) {

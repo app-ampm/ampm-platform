@@ -1,5 +1,7 @@
 import type { PrincipalType } from "@ampm/core";
-import { Button, Card, Icon, Row, Stack, Text } from "@ampm/ui";
+import { Button, Row } from "@ampm/ui";
+
+import { NotePanel } from "@/components/note-panel";
 
 import { usePhonePush, type PhonePush } from "./use-phone-push";
 import { usePushSwitch } from "./use-push-switch";
@@ -21,7 +23,7 @@ function OfferActions({ phone }: { readonly phone: PhonePush }) {
   const { turnOn, notNow, isBusy } = usePushSwitch(phone);
   return (
     <Row gap={2}>
-      <Button variant="ink" size="sm" loading={isBusy} onPress={turnOn} testID="push-turn-on">
+      <Button variant="secondary" size="sm" loading={isBusy} onPress={turnOn} testID="push-turn-on">
         Turn on
       </Button>
       <Button
@@ -41,20 +43,14 @@ function OfferActions({ phone }: { readonly phone: PhonePush }) {
 function Offer({ phone }: { readonly phone: PhonePush }) {
   const { title, body } = offerCopy(phone.audience);
   return (
-    <Card tone="paper" testID="push-offer">
-      <Stack gap={3}>
-        <Row gap={2.5} align="center">
-          <Icon name="bell-ring" />
-          <Text variant="heading" accessibilityRole="header" className="flex-1 text-xl">
-            {title}
-          </Text>
-        </Row>
-        <Text variant="bodySmall" tone="muted">
-          {`${body} Notifications never show names, hotels or prices.`}
-        </Text>
-        <OfferActions phone={phone} />
-      </Stack>
-    </Card>
+    <NotePanel
+      icon="bell-ring"
+      title={title}
+      text={`${body} Notifications never show names, hotels or prices.`}
+      testID="push-offer"
+    >
+      <OfferActions phone={phone} />
+    </NotePanel>
   );
 }
 

@@ -44,9 +44,9 @@ const openTab = (name: string) => fireEvent.press(screen.getByRole("tab", { name
 describe("the hotel's own answers on its page (Slice 12)", () => {
   it("says at the foot of every tab when AMPM checked the details, and nothing when it has not", async () => {
     await show({ lastVerifiedAt: "2026-12-01T06:30:00.000Z" });
-    expect(screen.getByText("Details checked by AMPM on 1 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Details checked by AMPM on 1 December 2026")).toBeOnTheScreen();
     await openTab("About");
-    expect(screen.getByText("Details checked by AMPM on 1 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Details checked by AMPM on 1 December 2026")).toBeOnTheScreen();
     await screen.unmount();
     await show({ lastVerifiedAt: null });
     expect(screen.queryByText(/checked by AMPM/)).toBeNull();

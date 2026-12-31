@@ -54,7 +54,7 @@ describe("proposal.format (CP-10)", () => {
 
   it("names who wrote a comment, marking AMPM's side", () => {
     expect(commentMeta(comment("ampm", "Meera Shah"))).toMatch(
-      /^Meera from AMPM, 1 Feb 2027, \d\d:\d\d$/,
+      /^Meera from AMPM, 1 February 2027, \d\d:\d\d$/,
     );
     expect(commentMeta(comment("ampm", null))).toMatch(/^AMPM, \d/);
     expect(commentMeta(comment("client", "Rhea Kapoor"))).toMatch(/^Rhea, /);

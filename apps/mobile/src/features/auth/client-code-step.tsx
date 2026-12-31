@@ -1,5 +1,5 @@
 import { formatCountdown, formatPhone, indianPhone, spokenCountdown } from "@ampm/core";
-import { Button, Card, OtpInput, Row, Stack, Text, useSignInLayoutMode } from "@ampm/ui";
+import { Button, Card, OtpInput, Row, Stack, Text } from "@ampm/ui";
 import type { ReactNode } from "react";
 
 import type { CodeDelivery, CodeStep, SentCode } from "./client-code-step.types";
@@ -59,7 +59,7 @@ function ShownCode({ step, code, caption }: ShownCodeProps) {
           <Text
             variant="data"
             tone="primary"
-            className="text-3xl tracking-widest"
+            className="text-2xl tracking-widest lg:text-2xl"
             accessibilityLabel={code.split("").join(" ")}
           >
             {code}
@@ -93,8 +93,8 @@ function Destination({ step, delivery, destination, spokenDestination }: Destina
   return (
     <Row gap={2} align="center" justify="between">
       <Text
-        weight="bold"
-        className="shrink text-lg tabular-nums"
+        weight="semibold"
+        className="shrink tabular-nums"
         {...(spoken ? { accessibilityLabel: spoken } : {})}
       >
         {destination}
@@ -129,7 +129,7 @@ function ResendButton({ step, sent }: { readonly step: CodeStep; readonly sent: 
         waiting ? `Send a new code in ${spokenCountdown(left)}` : "Send a new code"
       }
     >
-      {waiting ? `Resend ${formatCountdown(left)}` : "Resend"}
+      {waiting ? `Resend in ${formatCountdown(left)}` : "Resend"}
     </Button>
   );
 }
@@ -139,7 +139,7 @@ function CodeFoot({ step, sent }: { readonly step: CodeStep; readonly sent: Sent
   return (
     <Stack>
       <Row gap={2} align="center" justify="between">
-        <Text variant="caption" tone="muted" className="shrink">
+        <Text variant="bodySmall" tone="muted" className="shrink">
           {`It lasts ${expiryLabel(sent.expiresInSeconds)}.`}
         </Text>
         <ResendButton step={step} sent={sent} />
@@ -161,16 +161,14 @@ function CodeFoot({ step, sent }: { readonly step: CodeStep; readonly sent: Sent
  */
 export function ClientCodeStep(props: ClientCodeStepProps) {
   const { step, sent, delivery, verifyLabel = "Verify", children } = props;
-  const mode = useSignInLayoutMode();
   const shown = sent.screenCode;
   return (
-    <Stack gap={4} testID="client-code-step">
+    <Stack gap={5} testID="client-code-step">
       <Destination {...props} />
       {shown ? <ShownCode step={step} code={shown} caption={shownCodeCaption(delivery)} /> : null}
       <Stack gap={1}>
         <OtpInput
           hideLabel
-          look={mode === "phone" ? "boxes" : "field"}
           value={step.code}
           onChangeText={step.setCode}
           onComplete={step.confirm}

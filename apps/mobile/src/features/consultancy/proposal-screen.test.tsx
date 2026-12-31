@@ -153,7 +153,7 @@ describe("ProposalScreen (CP-10)", () => {
     const calls: FakeCall[] = [];
     await renderProposal(proposalApi(SHARED_PROPOSAL, {}, calls));
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
-    expect(screen.getByText(/^Meera from AMPM, 17 Dec 2026/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Meera from AMPM, 17 December 2026/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("proposal-comment-field"), "And parking?");
     await fireEvent.press(screen.getByTestId("proposal-comment-send"));
     await waitFor(() =>

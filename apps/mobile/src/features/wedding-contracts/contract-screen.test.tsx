@@ -78,7 +78,7 @@ describe("one contract (D-324)", () => {
     mockWindow.width = width;
     await renderWithApi(pageOf(WITH_PALACE), contractsApi(weddingsMe(["SA"])).fetch);
     expect(await screen.findByRole("header", { name: WITH_PALACE.title })).toBeOnTheScreen();
-    expect(screen.getByText("With Raj Niwas Palace. 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(screen.getByText("With Raj Niwas Palace. 12 to 14 February 2027")).toBeOnTheScreen();
     expect(screen.getByText("We pay ₹8,20,000")).toBeOnTheScreen();
     expect((await inside("contract-file")).getByText("Version 1")).toBeOnTheScreen();
     expect((await inside("contract-covers")).getByText(HALL.title)).toBeOnTheScreen();

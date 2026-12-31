@@ -126,9 +126,9 @@ describe("the homes to call (TW-53, D-375)", () => {
     const api = await open(callsApi("RG", kept));
     await press("call-later");
     expect(screen.queryByTestId("call-save")).toBeNull();
-    await fireEvent.changeText(screen.getByTestId("call-again-on"), "1 Nov 2026");
+    await fireEvent.changeText(screen.getByTestId("call-again-on"), "1 November 2026");
     expect(screen.getByTestId("call-later-save")).toBeDisabled();
-    await fireEvent.changeText(screen.getByTestId("call-again-on"), "12 Nov 2026");
+    await fireEvent.changeText(screen.getByTestId("call-again-on"), "12 November 2026");
     await press("call-later-save");
     expect(await screen.findByText("They’re on the list again on 12 Nov")).toBeOnTheScreen();
     expect(wrote(api)).toEqual([

@@ -18,11 +18,11 @@ describe("dateErrors", () => {
 
   it("names the field whose date is not real", () => {
     expect(dateErrors("2099-02-30", "2099-03-02")).toEqual({
-      dateFrom: "Enter the whole first night, like 12 Feb 2027.",
+      dateFrom: "Enter the whole first night, like 12 February 2027.",
     });
     expect(dateErrors("2099-02-14", "16/02/2099")).toEqual({
       dateFrom: undefined,
-      dateTo: "Enter the whole last night, like 14 Feb 2027.",
+      dateTo: "Enter the whole last night, like 14 February 2027.",
     });
   });
 

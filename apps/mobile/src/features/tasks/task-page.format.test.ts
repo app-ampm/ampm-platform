@@ -76,7 +76,7 @@ describe("the one thing to know first", () => {
     expect(taskBand(taskDetailFixture(), NOW)).toBeNull();
     expect(closedWords(taskDetailFixture())).toBeNull();
     expect(closedWords(taskDetailFixture({ status: "cancelled", closedAt }))).toBe(
-      "Cancelled on 5 Nov 2026",
+      "Cancelled on 5 November 2026",
     );
   });
 

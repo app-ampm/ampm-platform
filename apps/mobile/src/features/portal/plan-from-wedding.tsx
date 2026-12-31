@@ -1,5 +1,7 @@
 import { useWeddingDetails } from "@ampm/api-client";
-import { Stack, Text } from "@ampm/ui";
+import { Section } from "@ampm/ui";
+
+import { PageColumns } from "@/components/page-columns";
 
 import { PlanList } from "./plan-list";
 import { WeddingStep } from "./wedding-step";
@@ -12,17 +14,18 @@ import { WeddingStep } from "./wedding-step";
 export function PlanFromWedding() {
   const isConfirmed = useWeddingDetails().data?.confirmedAt != null;
   return (
-    <Stack gap={4} testID="plan-from-wedding">
-      <Stack gap={1.5}>
-        <Text variant="heading" accessibilityRole="header">
-          See every hotel
-        </Text>
-        <Text tone="muted">
-          Your wedding’s own hotels are open to you already. A plan opens all the others, with their
-          rates.
-        </Text>
-      </Stack>
-      {isConfirmed ? <PlanList /> : <WeddingStep />}
-    </Stack>
+    <PageColumns
+      isSideFirst={isConfirmed}
+      main={
+        <Section
+          title="See every hotel"
+          lead="Your wedding’s own hotels are open to you already. A plan opens all the others, with their rates."
+        >
+          {isConfirmed ? null : <WeddingStep />}
+        </Section>
+      }
+      side={isConfirmed ? <PlanList /> : null}
+      testID="plan-from-wedding"
+    />
   );
 }

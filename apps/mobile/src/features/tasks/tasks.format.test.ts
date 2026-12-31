@@ -24,8 +24,8 @@ describe("when a task is due", () => {
   });
 
   it("says the whole of it on its page", () => {
-    expect(dueInFull(due("2026-11-09", "14:00"))).toBe("Mon 9 Nov 2026 at 14:00");
-    expect(dueInFull(due("2026-11-09"))).toBe("Mon 9 Nov 2026");
+    expect(dueInFull(due("2026-11-09", "14:00"))).toBe("Mon 9 November 2026 at 14:00");
+    expect(dueInFull(due("2026-11-09"))).toBe("Mon 9 November 2026");
     expect(dueInFull(due(null))).toBeNull();
   });
 

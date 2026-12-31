@@ -54,7 +54,7 @@ function PageIcon({ page }: Pick<PageProps, "page">) {
   );
 }
 
-function PageRow({ isFirst, ...props }: PageProps & { readonly isFirst: boolean }) {
+function PageRow({ ...props }: PageProps) {
   const link = usePageLink();
   const { page, waiting } = props;
   return (
@@ -67,7 +67,6 @@ function PageRow({ isFirst, ...props }: PageProps & { readonly isFirst: boolean 
       showChevron={waiting === 0}
       {...link(page.href)}
       accessibilityLabel={labelOf(props)}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`admin-section-${page.key}`}
     />
   );
@@ -128,13 +127,8 @@ export function SettingsList({ groups }: SettingsListProps) {
             ) : (
               <Card padding="none" className="px-4 py-1">
                 <RowList>
-                  {pages.map((page, index) => (
-                    <PageRow
-                      key={page.key}
-                      page={page}
-                      waiting={waitingOn(page)}
-                      isFirst={index === 0}
-                    />
+                  {pages.map((page) => (
+                    <PageRow key={page.key} page={page} waiting={waitingOn(page)} />
                   ))}
                 </RowList>
               </Card>

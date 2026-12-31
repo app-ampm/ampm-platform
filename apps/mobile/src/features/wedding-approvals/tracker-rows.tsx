@@ -20,7 +20,7 @@ export function TrackerRows({ approvals, onOpen }: TrackerTableProps) {
   const now = new Date();
   return (
     <Card tone="paper" className="rounded-xl" testID="approvals-rows">
-      {approvals.map((approval, index) => (
+      {approvals.map((approval) => (
         <ListItem
           key={approval.id}
           tone="plain"
@@ -33,7 +33,6 @@ export function TrackerRows({ approvals, onOpen }: TrackerTableProps) {
           showChevron
           onPress={() => onOpen(approval)}
           accessibilityLabel={rowSummary(approval, now)}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`approval-${approval.id}`}
         />
       ))}

@@ -47,7 +47,7 @@ export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
   const now = new Date();
   return (
     <RowList>
-      {options.map((option, index) => {
+      {options.map((option) => {
         const figures = figuresOf?.(option.id);
         const spoken = [optionSummary(option, now), figures && figuresSummary(figures)];
         return (
@@ -73,7 +73,6 @@ export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
             showChevron
             {...link(weddingVendorHref(projectId, option.id))}
             accessibilityLabel={spoken.filter(Boolean).join(", ")}
-            className={index === 0 ? "border-t-0" : undefined}
             testID={`option-${option.id}`}
           />
         );

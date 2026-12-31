@@ -8,9 +8,9 @@ const { en: EN, hi: HI } = RSVP_COPY;
 describe("days and places on the guest pages", () => {
   it("names the wedding’s days once each part is the same", () => {
     const days = (dateFrom: string, dateTo: string) => weddingDays({ dateFrom, dateTo }, "en-IN");
-    expect(days("2027-02-12", "2027-02-14")).toBe("12–14 February 2027");
+    expect(days("2027-02-12", "2027-02-14")).toBe("12 to 14 February 2027");
     expect(days("2027-02-12", "2027-02-12")).toBe("12 February 2027");
-    expect(days("2027-02-27", "2027-03-01")).toBe("27 February – 1 March 2027");
+    expect(days("2027-02-27", "2027-03-01")).toBe("27 February to 1 March 2027");
   });
 
   it("says a function’s day and time as short as a column’s head", () => {

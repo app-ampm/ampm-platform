@@ -73,7 +73,7 @@ describe("ProposalAcceptScreen", () => {
     await show(acceptApi(SHARED_PROPOSAL, { [`${ENQUIRY_PATH}/milestones`]: ok(page([DEPOSIT])) }));
     expect(await screen.findByText("Book The Lake Pavilion?")).toBeOnTheScreen();
     expect(
-      await screen.findByText("12–14 Feb 2027, for ₹70,50,000 before taxes"),
+      await screen.findByText("12 to 14 February 2027, for ₹70,50,000 before taxes"),
     ).toBeOnTheScreen();
     expect(screen.getByText("80 rooms, on these terms")).toBeOnTheScreen();
     expect(await screen.findByText("By 15 Jan")).toBeOnTheScreen();

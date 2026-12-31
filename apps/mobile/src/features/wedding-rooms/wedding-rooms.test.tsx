@@ -73,7 +73,7 @@ describe("the rooms held for a wedding (TW-55, D-382)", () => {
       "Contract signed",
       "Give back by 12 Jan",
       "35 rooms, 5 given back",
-      "11–15 Feb 2027, 4 nights",
+      "11 to 15 February 2027, 4 nights",
       "The ground floor is kept for grandparents.",
     ]) {
       expect(rowOf(SIGNED).getByText(text)).toBeOnTheScreen();

@@ -1,4 +1,9 @@
-import { formatShortDay, type HotelEnquiryClientView, type HotelEnquiryOutcome } from "@ampm/core";
+import {
+  formatNearDay,
+  formatShortDay,
+  type HotelEnquiryClientView,
+  type HotelEnquiryOutcome,
+} from "@ampm/core";
 
 import type { Badge } from "../consultancy/consultancy.format";
 import { endedLine } from "../consultancy/proposal.format";
@@ -54,6 +59,17 @@ export function answerDue(enquiry: HotelEnquiryClientView, now: Date): string | 
   if (!isAnswerDue(enquiry, now)) return null;
   const { answerBy } = enquiry;
   return answerBy ? `Needs your answer by ${answerDay(answerBy, now)}` : "Needs your answer";
+}
+
+/**
+ * The same in the two words a row has room for, in gold at its end; null where no answer is due.
+ *
+ *   dueWords(enquiry, new Date()) // "By 5 January"
+ */
+export function dueWords(enquiry: HotelEnquiryClientView, now: Date): string | null {
+  if (!isAnswerDue(enquiry, now)) return null;
+  const { answerBy } = enquiry;
+  return answerBy ? `By ${formatNearDay(answerBy, now, { day: "written" })}` : "Needs your answer";
 }
 
 /** A proposal nobody has answered: the day to decide by, or that the day is over (D-282). */
@@ -123,11 +139,4 @@ export function latestByHotel(
     if (!known || known.createdAt < enquiry.createdAt) latest.set(enquiry.hotelId, enquiry);
   }
   return latest;
-}
-
-/** "Your hotel", "Your two", "Your three": how the boards head the hotels a client has kept. */
-export function yourHotelsTitle(count: number): string {
-  if (count === 2) return "Your two";
-  if (count === 3) return "Your three";
-  return count === 1 ? "Your hotel" : "Your hotels";
 }

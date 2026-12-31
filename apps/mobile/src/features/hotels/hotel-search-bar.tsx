@@ -37,8 +37,7 @@ function PlaceField({ draft, facts, onDraft }: DraftFieldProps) {
   return (
     <Select
       look="bar"
-      label="Place"
-      leadingIcon="map-pin"
+      label="Where"
       value={draft.place}
       options={[
         { value: ANY, label: "Anywhere" },
@@ -56,8 +55,7 @@ function DatesField({ dates }: { readonly dates: string }) {
   return (
     <ChoiceRow
       look="bar"
-      icon="calendar"
-      label="Dates"
+      label="Nights"
       value={dates}
       {...link("/portal/wedding/details")}
       accessibilityHint="Opens your wedding’s details"
@@ -73,7 +71,6 @@ function GuestsField({ draft, facts, onDraft }: DraftFieldProps) {
     <Select
       look="bar"
       label="Guests"
-      leadingIcon="users"
       value={fromMinimum(guests)}
       options={guestOptions(facts.guests ?? guests ?? null)}
       onChange={(next) =>
@@ -85,8 +82,8 @@ function GuestsField({ draft, facts, onDraft }: DraftFieldProps) {
 }
 
 /**
- * The search at a desk (Portal-Search): the place, the wedding's dates, the guests and a hotel's name in
- * one paper bar. The gold button counts what they would find as they change, and shows it when pressed.
+ * The search at a desk (AHotels): the place, the wedding's nights, the guests and a hotel's name on one ivory
+ * card. Its dark button counts what they would find as they change, and shows it when pressed.
  * Give it a `key` of the page's choices, so it starts again from them when they change elsewhere.
  *
  *   <HotelSearchBar choices={choices} facts={facts} onSearch={change} />
@@ -98,9 +95,9 @@ export function HotelSearchBar({ choices, facts, onSearch }: HotelSearchBarProps
   const search = () => onSearch(draft);
   return (
     <Card
-      tone="paper"
+      tone="ivory"
       padding="none"
-      className="flex-row items-center gap-1 p-2 md:rounded-full"
+      className="flex-row items-center gap-3 p-3"
       testID="hotel-search-bar"
     >
       <PlaceField draft={draft} facts={facts} onDraft={setDraft} />
@@ -109,7 +106,6 @@ export function HotelSearchBar({ choices, facts, onSearch }: HotelSearchBarProps
       <Input
         look="bar"
         label="Hotel’s name"
-        leadingIcon="search"
         placeholder="Any hotel"
         value={draft.name}
         onChangeText={(name) => setDraft({ ...draft, name })}
@@ -118,7 +114,7 @@ export function HotelSearchBar({ choices, facts, onSearch }: HotelSearchBarProps
         className="min-w-0 flex-1"
         testID="hotel-search-name"
       />
-      <Button size="lg" onPress={search} className="self-center" testID="hotel-search-show">
+      <Button onPress={search} className="min-h-13 self-center" testID="hotel-search-show">
         {label}
       </Button>
     </Card>

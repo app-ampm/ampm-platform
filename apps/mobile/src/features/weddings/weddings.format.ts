@@ -276,13 +276,13 @@ export function daysToGo(span: Span, now: Date): string {
 /** Whether a wedding has begun and is not over, which a phone's card marks in gold. */
 export const isNow = (span: Span, now: Date): boolean => startsIn(span, now) === "Now";
 
-/** "14–15 Nov, Jaipur"; the days alone while no place is chosen. */
+/** "14 to 15 Nov, Jaipur"; the days alone while no place is chosen. */
 export function whenAndWhere(wedding: WeddingProjectSummary, now: Date): string {
   const days = formatShortDayRange(wedding.dateFrom, wedding.dateTo, now);
   return wedding.destination ? `${days}, ${wedding.destination.name}` : days;
 }
 
-/** The days a record keeps, year and all: "12–14 Feb 2027". */
+/** The days a record keeps, year and all: "12 to 14 Feb 2027". */
 export const weddingDays = ({ dateFrom, dateTo }: Span): string => formatDayRange(dateFrom, dateTo);
 
 /** Beside a wedding whose large changes somebody has still to look at (D-327): "2 changes to look at". */

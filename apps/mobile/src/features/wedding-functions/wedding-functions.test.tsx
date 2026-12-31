@@ -129,7 +129,7 @@ describe("adding a function", () => {
     await choose("function-type", /^Sangeet/);
     expect(await screen.findByTestId("function-name")).toHaveProp("value", "Sangeet");
     await type("function-name", "Sangeet by the lake");
-    await type("function-day", "13 Feb 2027");
+    await type("function-day", "13 February 2027");
     await type("function-starts", "7.30 pm");
     await type("function-ends", "1 am");
     await choose("function-venue", /^Darbar Hall/);
@@ -158,7 +158,9 @@ describe("adding a function", () => {
   });
 
   it("shows the server's refusal under its field, and keeps what was typed", async () => {
-    const refused = [{ path: "functionDate", message: "Choose a day of the wedding: 13 Feb 2027" }];
+    const refused = [
+      { path: "functionDate", message: "Choose a day of the wedding: 13 February 2027" },
+    ];
     const routes = functionRoutes();
     const api = weddingsApi(weddingsMe(["SA"]), {
       ...routes,
@@ -170,13 +172,15 @@ describe("adding a function", () => {
     await renderWithApi(page, api.fetch);
     await press("function-add");
     await choose("function-type", /^Haldi/);
-    await type("function-day", "12 Feb 2027");
+    await type("function-day", "12 February 2027");
     await press("function-submit");
     const sheet = within(await screen.findByTestId("function-sheet"));
-    expect(await sheet.findByText("Choose a day of the wedding: 13 Feb 2027")).toBeOnTheScreen();
+    expect(
+      await sheet.findByText("Choose a day of the wedding: 13 February 2027"),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId("function-name")).toHaveProp("value", "Haldi");
-    await type("function-day", "13 Feb 2027");
-    expect(sheet.queryByText("Choose a day of the wedding: 13 Feb 2027")).toBeNull();
+    await type("function-day", "13 February 2027");
+    expect(sheet.queryByText("Choose a day of the wedding: 13 February 2027")).toBeNull();
   });
 });
 

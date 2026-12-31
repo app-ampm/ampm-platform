@@ -19,16 +19,18 @@ const event = (
 
 describe("an enquiry in a line", () => {
   it("leaves the year out while it can only mean the coming one", () => {
-    expect(enquiryLine(ENQUIRY, NOW)).toBe("12–14 Feb, 300 guests, 80 rooms");
+    expect(enquiryLine(ENQUIRY, NOW)).toBe("12 to 14 February, 300 guests, 80 rooms");
     const later = { ...ENQUIRY, dateFrom: "2028-02-12", dateTo: "2028-02-14" };
-    expect(enquiryLine(later, NOW)).toBe("12–14 Feb 2028, 300 guests, 80 rooms");
+    expect(enquiryLine(later, NOW)).toBe("12 to 14 February 2028, 300 guests, 80 rooms");
   });
 
   it("says one of each, and nothing of rooms nobody named", () => {
     expect(enquiryLine({ ...ENQUIRY, guestEstimate: 1, roomsRequired: 1 }, NOW)).toBe(
-      "12–14 Feb, 1 guest, 1 room",
+      "12 to 14 February, 1 guest, 1 room",
     );
-    expect(enquiryLine({ ...ENQUIRY, roomsRequired: null }, NOW)).toBe("12–14 Feb, 300 guests");
+    expect(enquiryLine({ ...ENQUIRY, roomsRequired: null }, NOW)).toBe(
+      "12 to 14 February, 300 guests",
+    );
   });
 
   it("settles once booked or closed, not while the client still decides", () => {
@@ -93,7 +95,7 @@ describe("what the client asked for", () => {
     expect(all).toContainEqual({
       key: "dates",
       label: "Dates",
-      title: "12–14 Feb 2027",
+      title: "12 to 14 February 2027",
       detail: "These can move by a few days",
     });
     expect(all).toContainEqual({

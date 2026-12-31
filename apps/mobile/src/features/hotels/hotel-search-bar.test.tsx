@@ -32,7 +32,7 @@ const FACTS: WeddingFacts = {
     { ...JAIPUR, hotelCount: 1 },
   ],
   wedding: WEDDING,
-  dates: "12–14 Feb 2027",
+  dates: "12 to 14 February 2027",
   guests: 160,
 };
 const START: HotelSearchChoices = { place: "any", name: "", filters: { star: "5" } };

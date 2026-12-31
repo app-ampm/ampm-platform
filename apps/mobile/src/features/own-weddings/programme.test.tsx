@@ -93,7 +93,7 @@ describe("the family's programme (CP-22)", () => {
     await showTab();
     const name = await screen.findByText("Farewell brunch");
     expect(String(name.props.className)).toContain("line-through");
-    expect(screen.getByText("Cancelled on 20 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Cancelled on 20 December 2026")).toBeOnTheScreen();
     expect(screen.queryByText("Venue to come")).toBeNull();
     expect(String(screen.getByText("Sangeet").props.className)).not.toContain("line-through");
   });
@@ -200,7 +200,7 @@ describe("one function of it (CP-23)", () => {
     await showFunction({
       [`${WEDDING}/functions/${SANGEET.id}`]: data({ ...SANGEET_DETAIL, ...OFF }),
     });
-    expect(await screen.findByText("Cancelled on 20 Dec 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Cancelled on 20 December 2026")).toBeOnTheScreen();
     expect(screen.queryByText("Ask for a change")).toBeNull();
     expect(screen.queryByText("Welcome drinks and dhol")).toBeNull();
     expect(screen.queryByText("236")).toBeNull();

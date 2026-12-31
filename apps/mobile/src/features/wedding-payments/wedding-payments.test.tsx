@@ -162,7 +162,7 @@ describe("what the family has paid, where the wedding itself is read", () => {
     const paid = await inside("wedding-paid");
     expect(paid.getByText("₹5,00,000")).toBeOnTheScreen();
     expect(paid.getByText("Of ₹15,00,000 in milestones.")).toBeOnTheScreen();
-    expect(paid.getByText(/₹10,00,000 is owed by 1 Dec 2026/)).toBeOnTheScreen();
+    expect(paid.getByText(/₹10,00,000 is owed by 1 December 2026/)).toBeOnTheScreen();
   });
 
   it("stands beside what they approved on the budget", async () => {
@@ -229,7 +229,7 @@ describe("what hotels and vendors ask for", () => {
     expect(await bills.findByText("₹4,20,000 asked for, ₹60,000 paid")).toBeOnTheScreen();
     expect(
       bills.getByLabelText(
-        "Marigold Lane, invoice ML-88, From 20 Oct 2026, for Flowers, we pay ₹1,20,000, Three days late",
+        "Marigold Lane, invoice ML-88, From 20 October 2026, for Flowers, we pay ₹1,20,000, Three days late",
       ),
     ).toBeOnTheScreen();
     await press(`bill-${FLORIST_BILL.id}`);

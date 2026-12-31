@@ -176,7 +176,7 @@ describe("when they are free", () => {
     await renderWithApi(page, api.fetch);
     const fresh = await screen.findByTestId(`vendor-days-${DAYS_ID}`);
     expect(within(fresh).getByText("Free")).toBeOnTheScreen();
-    expect(within(fresh).getByText("Heard 2 Nov 2026, by Asha Verma")).toBeOnTheScreen();
+    expect(within(fresh).getByText("Heard 2 November 2026, by Asha Verma")).toBeOnTheScreen();
     expect(screen.queryByTestId(`vendor-days-confirm-${DAYS_ID}`)).toBeNull();
     const old = screen.getByTestId(`vendor-days-${OLD_DAYS_ID}`);
     expect(within(old).getByText("Ask them again")).toBeOnTheScreen();

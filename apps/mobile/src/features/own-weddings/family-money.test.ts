@@ -88,7 +88,7 @@ describe("what it came to in the end (D-428)", () => {
   it("counts what they were billed, and names what is still to pay", () => {
     const account = familyAccount([PAID_PART, TO_PAY, LATER]);
     expect(account).toMatchObject({ billed: 150_000_000, chip: { label: "₹6,50,000 left" } });
-    expect(account?.line).toBe("“Before the invitations go” is due 4 Jan 2027.");
+    expect(account?.line).toBe("“Before the invitations go” is due 4 January 2027.");
     expect(familyAccount([{ ...TO_PAY, dueDate: null }])?.line).toMatch(/is still to pay\.$/);
   });
 

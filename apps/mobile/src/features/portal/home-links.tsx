@@ -27,7 +27,7 @@ export function EnquiriesLink() {
 export function OwnEnquiries({ me }: { readonly me: MeResponse }) {
   if (!hasHotelAssistance(me)) return null;
   return (
-    <Card padding="none" className="px-4 py-1">
+    <Card padding="none" className="px-5 py-1 md:px-8">
       <EnquiriesLink />
     </Card>
   );
@@ -43,7 +43,7 @@ export function ChatCard() {
   const waiting = useClientChatUnread();
   if (!canChat) return null;
   return (
-    <Card padding="none" className="px-4 py-1" testID="home-links">
+    <Card padding="none" className="px-5 py-1 md:px-8" testID="home-links">
       <ListItem
         tone="plain"
         title="Chat with AMPM"

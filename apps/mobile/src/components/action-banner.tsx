@@ -25,16 +25,14 @@ export function ActionBanner({ icon, title, children, action, testID }: ActionBa
   return (
     <Card
       tone="gold"
-      className="gap-3 rounded-xl p-4.5 md:flex-row md:items-center md:gap-5 md:rounded-2xl md:px-5.5 md:py-4"
+      className="gap-4 p-5 md:flex-row md:items-center md:gap-5 md:px-7 md:py-5"
       testID={testID}
     >
       <View className="min-w-0 flex-row items-center gap-3 md:flex-1 md:gap-5">
         <Icon name={icon} size="lg" />
         <View className="min-w-0 flex-1">
-          <Text weight="extrabold" className="text-lg">
-            {title}
-          </Text>
-          {children ? <Text weight="semibold">{children}</Text> : null}
+          <Text weight="semibold">{title}</Text>
+          {children ? <Text className="text-md">{children}</Text> : null}
         </View>
       </View>
       {action}

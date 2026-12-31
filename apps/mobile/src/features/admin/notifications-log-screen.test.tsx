@@ -66,7 +66,7 @@ describe("NotificationsLogScreen", () => {
     expect(sheet.getByText("Written")).toBeOnTheScreen();
     expect(sheet.getByText("Sent")).toBeOnTheScreen();
     // Written, sent and arrived within the same minute.
-    expect(sheet.getAllByText("5 Nov 2026, 18:00")).toHaveLength(3);
+    expect(sheet.getAllByText("5 November 2026, 18:00")).toHaveLength(3);
   });
 
   it("says when nothing has been sent", async () => {

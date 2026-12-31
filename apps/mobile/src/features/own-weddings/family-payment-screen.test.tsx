@@ -100,7 +100,7 @@ describe("one payment for their wedding", () => {
     expect(await screen.findByTestId("payment-say-paid")).toBeOnTheScreen();
     await screen.unmount();
     await show({ ...TO_PAY, saidPaidAt: "2026-12-21T06:30:00.000Z" });
-    expect(await screen.findByText(/You told AMPM on 21 Dec 2026/)).toBeOnTheScreen();
+    expect(await screen.findByText(/You told AMPM on 21 December 2026/)).toBeOnTheScreen();
     expect(screen.queryByTestId("payment-say-paid")).toBeNull();
   });
 

@@ -22,12 +22,7 @@ const MONTHS = [
 ];
 
 /** The dashboard's greeting: "Good morning, Eva", by the hour, to the first name. */
-export function greeting(now: Date, name: string): string {
-  const hour = now.getHours();
-  const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
-  const first = name.trim().split(/\s+/)[0];
-  return first ? `Good ${part}, ${first}` : `Good ${part}`;
-}
+export { dayGreeting as greeting } from "@/lib/day-greeting";
 
 /** The open conversations waiting on a reply from AMPM, from the console's first page. */
 export interface ChatSummary {

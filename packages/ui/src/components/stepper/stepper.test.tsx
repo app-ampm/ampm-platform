@@ -53,11 +53,11 @@ describe("Stepper", () => {
 
   it("draws the detail line and, vertically, the step's content", async () => {
     const steps: StepperStep[] = [
-      { key: "hold", label: "Hold placed", detail: "2 Nov 2026" },
+      { key: "hold", label: "Hold placed", detail: "2 November 2026" },
       { key: "advance", label: "Advance payment", content: <Text>Pay by 15 Dec</Text> },
     ];
     await renderWithProviders(<Stepper steps={steps} current={1} orientation="vertical" />);
-    expect(screen.getByText("2 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("2 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("Pay by 15 Dec")).toBeOnTheScreen();
     expect(screen.getByLabelText("Advance payment, current step")).toBeOnTheScreen();
   });

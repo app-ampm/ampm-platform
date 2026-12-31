@@ -17,7 +17,7 @@ import { eventLabel, guestsLabel } from "./consultancy.format";
 const roomsLabel = (rooms: number): string =>
   `${figureText(rooms)} ${rooms === 1 ? "room" : "rooms"}`;
 
-/** An enquiry under its hotel's name: "12–14 Feb, 300 guests, 80 rooms". */
+/** An enquiry under its hotel's name: "12 to 14 Feb, 300 guests, 80 rooms". */
 export function enquiryLine(
   enquiry: Pick<HotelEnquiryClientView, "dateFrom" | "dateTo" | "guestEstimate" | "roomsRequired">,
   now: Date,

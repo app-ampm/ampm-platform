@@ -9,10 +9,9 @@ const PRESSABLE = cn(
 );
 
 /**
- * A row in a list: "My selection", enquiries, leads. `flat` is one step in from the card it sits in, at
- * radius 16. `plain` has no fill and a rule above each row, so the last row ends the card clean. `night`
- * and `paper` are cards of their own on the page, at radius 22: paper for the ones still to read or
- * answer. Pressable rows keep the 44px target, dim on hover and press, and show the focus ring.
+ * A row in a list: "My selection", enquiries, leads. `plain` is the row the boards draw: no fill, a rule above it,
+ * 68 tall; the list closes with a rule of its own (`RowList`). `flat` is one step in from the card it sits in. `night`
+ * and `paper` are panels of their own on the page. Pressable rows keep the 44px target, dim on hover and press, and show the focus ring.
  *
  * The website (plain DOM) uses the same recipe on an <a> or a <div>, hence `flex` in the base:
  *
@@ -22,7 +21,7 @@ export const listItemStyles = variants("flex flex-row items-center gap-3", {
   variants: {
     tone: {
       flat: cn("rounded px-3.5 py-3", flatTintStyles),
-      plain: "border-t border-subtle py-3",
+      plain: "min-h-17 gap-4 border-t border-subtle py-3",
       night: "rounded-lg bg-surface-elevated py-3 pl-3 pr-3.5",
       paper: "rounded-lg bg-surface-elevated py-3 pl-3 pr-3.5",
     },

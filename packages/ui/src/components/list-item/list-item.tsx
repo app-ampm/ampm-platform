@@ -16,15 +16,15 @@ import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
 
 export interface ListItemProps extends Omit<ViewProps, "children"> {
-  /** Manrope 700, on one line unless `titleLines` allows more; in full once the phone's text is large. */
+  /** Manrope 600, on one line unless `titleLines` allows more; in full once the phone's text is large. */
   readonly title: string;
   /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
   readonly titleLines?: 1 | 2 | 3 | undefined;
-  /** Up to two lines under the title, muted, unless `subtitleLines` allows more. */
+  /** Up to two lines under the title, unless `subtitleLines` allows more. */
   readonly subtitle?: string | undefined;
   /** 4 where the subtitle names who or what is waited for, so that none of it is cut. */
   readonly subtitleLines?: 2 | 4 | undefined;
-  /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
+  /** Data under the subtitle, tabular: a price range, dates ("12 to 14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
    * A thumbnail (Photo, Image) or an avatar before the text. Decorative: screen readers
@@ -40,7 +40,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
    * stay readable (the chat queue).
    */
   readonly footer?: ReactNode;
-  /** A chevron at the end, for rows that open a detail screen. */
+  /** An arrow at the end, for rows that open a page of their own. */
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
   readonly onPress?: (() => void) | undefined;
@@ -73,7 +73,7 @@ function ListItemText(props: TextBlockProps) {
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="bodySmall" tone="muted" numberOfLines={lines(subtitleLines)}>
+        <Text variant="bodySmall" numberOfLines={lines(subtitleLines)}>
           {subtitle}
         </Text>
       ) : null}
@@ -201,8 +201,8 @@ export const ListItem: ForwardRefExoticComponent<
       ) : null}
       {showChevron ? (
         <Icon
-          name="chevron-right"
-          tone="muted"
+          name="arrow-right"
+          tone="accent"
           size="sm"
           testID={testID ? `${testID}-chevron` : undefined}
         />

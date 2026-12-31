@@ -61,7 +61,7 @@ describe("the list", () => {
     await renderWithApi(page, deliveryApi(priyasMe()).fetch);
     const teaser = await row(TEASER.id);
     expect(teaser.getByText("A film for the invitation")).toBeOnTheScreen();
-    expect(teaser.getByText("Sangeet. Due Wed 4 Nov 2026 at 18:00")).toBeOnTheScreen();
+    expect(teaser.getByText("Sangeet. Due Wed 4 November 2026 at 18:00")).toBeOnTheScreen();
     expect(teaser.getByText("Under way")).toBeOnTheScreen();
     expect(teaser.getByText("Two days late")).toBeOnTheScreen();
     expect(teaser.getByText("One minute, with music.")).toBeOnTheScreen();

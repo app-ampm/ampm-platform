@@ -97,7 +97,7 @@ describe("HotelsListScreen across widths (Admin-Hotels)", () => {
   it("shows the table's columns from 768, and rows on a phone", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch);
     expect(await screen.findByText("Last checked")).toBeOnTheScreen();
-    expect(screen.getByText("2 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("2 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("On website")).toBeOnTheScreen();
     expect(screen.getByText("Shown")).toBeOnTheScreen();
     await resizeTo(390);

@@ -69,14 +69,11 @@ describe("PortalScreen while /me loads or fails", () => {
 });
 
 describe("PortalScreen subscriber home (CP-01)", () => {
-  it("greets the subscriber by first name and asks where it will happen", async () => {
+  it("welcomes a subscriber who has kept nothing yet, by first name, over the search", async () => {
     await renderPortal(portalApi(ME_SUBSCRIBER));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
-    expect(screen.getByText("Hello, Ananya")).toBeOnTheScreen();
-    // A phone-sized window: the header carries the client's avatar, which opens their account.
-    expect(screen.getByRole("link", { name: "Your account" })).toBeOnTheScreen();
-    // The activation page and its payment are gone once discovery is active.
-    expect(screen.queryByTestId("activation-steps")).toBeNull();
+    expect(await screen.findByRole("header", { name: "Welcome, Ananya" })).toBeOnTheScreen();
+    expect(screen.getByTestId("venue-search")).toBeOnTheScreen();
+    // The payment page and its button are gone once discovery is active.
     expect(screen.queryByRole("button", { name: /^Pay / })).toBeNull();
   });
 
@@ -85,7 +82,9 @@ describe("PortalScreen subscriber home (CP-01)", () => {
     await renderPortal(portalApi(ME_SUBSCRIBER));
     await fireEvent.press(await screen.findByRole("link", { name: "Show hotels" }));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: "/hotels", params: {} });
-    await fireEvent.press(await screen.findByRole("link", { name: "Dates: 12–14 Feb 2027" }));
+    await fireEvent.press(
+      await screen.findByRole("link", { name: "Nights: 12 to 14 February 2027" }),
+    );
     expect(mockPush).toHaveBeenLastCalledWith("/portal/wedding/details");
     await fireEvent.press(screen.getByTestId("chat-link"));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/chat");
@@ -93,7 +92,7 @@ describe("PortalScreen subscriber home (CP-01)", () => {
 
   it("leaves the enquiries to their tab, and signing out to More", async () => {
     await renderPortal(portalApi(ME_SUBSCRIBER));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiries-link")).toBeNull();
     // Sign-out lives on the account (More) screen.
     expect(screen.queryByText("Sign out")).toBeNull();
@@ -102,7 +101,7 @@ describe("PortalScreen subscriber home (CP-01)", () => {
   it("does not load the plan catalogue once discovery is active", async () => {
     const plans = jest.fn(() => failure("internal", 500));
     await renderPortal(portalApi(ME_SUBSCRIBER, { "GET /crm/plans": plans }));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     expect(plans).not.toHaveBeenCalled();
   });
 });
@@ -110,7 +109,7 @@ describe("PortalScreen subscriber home (CP-01)", () => {
 describe("PortalScreen for a client still locked out", () => {
   it("shows the activation page, not the subscriber home", async () => {
     await renderPortal(portalApi(ME_LOCKED));
-    expect(await screen.findByTestId("activation-steps")).toBeOnTheScreen();
-    expect(screen.queryByText("Where will it happen?")).toBeNull();
+    expect(await screen.findByText("See every hotel, with its rates")).toBeOnTheScreen();
+    expect(screen.queryByTestId("venue-search")).toBeNull();
   });
 });

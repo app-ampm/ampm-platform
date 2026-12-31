@@ -1,19 +1,17 @@
 import type { ReactNode } from "react";
 
-import type { MeResponse, PlanPublicView, PortalPlan, SubscriptionClientView } from "@ampm/core";
-import { clientAmount } from "@ampm/core";
-import { Screen, Stack, Text, formatMoney } from "@ampm/ui";
+import type { MeResponse, PortalPlan, SubscriptionClientView } from "@ampm/core";
+import { Screen, ScreenHeader, Text } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
+import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
 
 import { PaymentHistory } from "./payment-history";
-import { PlanAction } from "./plan-action";
-import { PlanList, PlansOnSale } from "./plan-list";
 import { endedWords } from "./plan-status.format";
-import { hasHotelAssistance, termWords } from "./portal.format";
+import { hasHotelAssistance } from "./portal.format";
+import { RenewCard } from "./renew-card";
 import { StillYours } from "./still-yours";
-import { usePlanPurchase } from "./use-plan-purchase";
-import { WeddingFirst } from "./wedding-step";
 
 export interface EndedViewProps {
   readonly me: MeResponse;
@@ -21,67 +19,43 @@ export interface EndedViewProps {
   readonly tabBar?: ReactNode;
 }
 
-/** The lone plan's button: "Renew for ₹50,000", and what another one gives. */
-function RenewLone({ plan }: { readonly plan: PlanPublicView }) {
-  const purchase = usePlanPurchase(plan.id, plan.name);
-  const price = formatMoney(clientAmount(plan.price.minor, plan.price.currency)).text;
-  return (
-    <Stack gap={3}>
-      <PlanAction purchase={purchase} label={`Renew for ${price}`} noteClassName="text-left" />
-      {plan.termDays === null || purchase.phase !== "idle" ? null : (
-        <Text tone="muted">{`${termWords(plan.termDays).replace(/^a /, "Another ")}, from the day you pay.`}</Text>
-      )}
-    </Stack>
-  );
+interface EndedPageProps extends Pick<EndedViewProps, "me" | "tabBar"> {
+  readonly term: SubscriptionClientView;
 }
 
-function Renew() {
+function EndedPage({ me, term, tabBar }: EndedPageProps) {
+  const { title, line, again } = endedWords(term, new Date());
   return (
-    <PlansOnSale>
-      {([only, ...others]) =>
-        only && others.length === 0 ? <RenewLone plan={only} /> : <PlanList />
-      }
-    </PlansOnSale>
-  );
-}
-
-/** What ended, what stays and the way back in. A paused plan is AMPM's to open, so it offers no payment. */
-function EndedWords({ term }: { readonly term: SubscriptionClientView }) {
-  const words = endedWords(term);
-  return (
-    <Stack gap={4}>
-      <Text variant="title" className="text-3xl md:text-5xl">
-        {words.title}
-      </Text>
-      <Text tone="muted" className="md:text-lg">
-        {words.body}
-      </Text>
-      {words.canBuy ? (
-        <WeddingFirst>
-          <Renew />
-        </WeddingFirst>
-      ) : null}
-    </Stack>
-  );
-}
-
-function EndedPage({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> & TermProps) {
-  return (
-    <Screen width="split" tabBar={tabBar}>
-      <EndedWords term={term} />
-      <PastWeddingsCard />
-      <StillYours canAsk={hasHotelAssistance(me)} />
-      <PaymentHistory hidesWhenEmpty />
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<ScreenHeader size="display" title={title} subtitle={line} />}
+    >
+      <PageColumns
+        isSideFirst
+        main={
+          <>
+            <StillYours canAsk={hasHotelAssistance(me)} />
+            <PastWeddingsCard />
+          </>
+        }
+        side={
+          <>
+            {again ? <RenewCard {...again} /> : <AskAmpmButton about={{}} label="Talk to AMPM" />}
+            {again ? (
+              <Text className="text-sm">Not looking any more? You don’t need to do anything.</Text>
+            ) : null}
+          </>
+        }
+        foot={<PaymentHistory hidesWhenEmpty />}
+        testID="ended-columns"
+      />
     </Screen>
   );
 }
 
-interface TermProps {
-  readonly term: SubscriptionClientView;
-}
-
 /**
- * The client's home once their plan is over (CP-11, D-217, AmEnded and AEnded): it says so, says
+ * The client's home once their plan is over (CP-11, D-217, AEnded): it says so, says
  * what stays theirs to read, and renews it. A plan AMPM paused or cancelled says that instead.
  */
 export function EndedView({ me, plan, tabBar }: EndedViewProps) {

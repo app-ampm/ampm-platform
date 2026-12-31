@@ -208,9 +208,9 @@ export function VersionPictures(props: VersionPicturesProps) {
         pictures={version.pictures}
         shownId={picture?.id}
         onShow={onShow}
-        className="px-4.5 pt-4 md:px-7"
+        className="px-5 pt-4 md:px-7"
       />
-      <Row gap={3} justify="between" wrap className="px-4.5 py-4 md:px-7">
+      <Row gap={3} justify="between" wrap className="px-5 py-4 md:px-7">
         <PictureWords version={version} picture={picture} />
         <PictureButtons
           {...{ version, picture, rights }}

@@ -31,11 +31,9 @@ const TITLE = "Agreements";
  */
 function AgreementRow({
   agreement,
-  isFirst,
   press,
 }: {
   readonly agreement: ServiceAgreementStaffView;
-  readonly isFirst: boolean;
   /** The enquiry it was drafted for, or its own sheet. */
   readonly press: PressTarget;
 }) {
@@ -58,7 +56,6 @@ function AgreementRow({
       showChevron
       {...press}
       accessibilityLabel={`${agreement.serviceName}, ${badge.label}, ${structure}`}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`account-agreement-${agreement.id}`}
     />
   );
@@ -86,13 +83,8 @@ function AgreementsBody({
   }
   return (
     <View>
-      {items.map((agreement, index) => (
-        <AgreementRow
-          key={agreement.id}
-          agreement={agreement}
-          isFirst={index === 0}
-          press={pressOf(agreement)}
-        />
+      {items.map((agreement) => (
+        <AgreementRow key={agreement.id} agreement={agreement} press={pressOf(agreement)} />
       ))}
     </View>
   );

@@ -37,7 +37,7 @@ export interface LinkProps extends Omit<
    * target; `nav` is site and workspace navigation (plain text, the accent on hover).
    */
   readonly variant?: LinkVariant | undefined;
-  /** The accent by default (`body` for `nav`); any other tone takes the accent on hover. */
+  /** The heading ink by default (`body` for `nav`); any other tone takes the accent on hover. */
   readonly tone?: LinkTone | undefined;
   readonly textVariant?: TextVariant | undefined;
   /** Opens the system browser instead of navigating in the app. */

@@ -34,7 +34,7 @@ describe("a scrolling strip", () => {
     expect(strip).toHaveProp("accessibilityRole", "tablist");
     expect(strip).toHaveProp("horizontal", true);
     expect(classes(strip.props.className)).toEqual(
-      expect.arrayContaining(["rounded-full", "native:overflow-hidden"]),
+      expect.arrayContaining(["rounded-md", "native:overflow-hidden"]),
     );
     // In a browser a plain overflow-hidden turns off the scroll view's own sideways scrolling, and a
     // phone could not reach a hotel's Rates tab.
@@ -97,7 +97,7 @@ describe("a scrolling strip", () => {
   });
 
   it("covers a tab's corners at the strip's end, where there is no track to round them", () => {
-    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-full");
+    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-md");
     const end = classes(stripArrowStyles({ variant: "tabs", side: "end" }));
     expect(end).toEqual(expect.arrayContaining(["rounded-l-full", "bg-surface"]));
     expect(end).not.toContain("rounded-full");

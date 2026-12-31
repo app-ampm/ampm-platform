@@ -48,7 +48,7 @@ export function HotelPage(props: HotelPageProps) {
   return <Page {...props} picked={picked} onPick={setPicked} />;
 }
 
-/** The dates as a button says them: "12–14 Feb", without the year while they are less than one away. */
+/** The dates as a button says them: "12 to 14 Feb", without the year while they are less than one away. */
 function useShortDates(wedding: ReturnType<typeof useWeddingFacts>["wedding"]): string | null {
   const from = wedding?.tentativeDateFrom;
   return from ? formatShortDayRange(from, wedding.tentativeDateTo ?? from, new Date()) : null;

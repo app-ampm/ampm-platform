@@ -189,7 +189,7 @@ describe("on a phone", () => {
   it("puts those whose rates turned old first, then every hotel", async () => {
     await open(390);
     const first = within(await screen.findByTestId("hotels-old-rates"));
-    expect(first.getByText("Rates from 14 Jun 2026")).toBeOnTheScreen();
+    expect(first.getByText("Rates from 14 June 2026")).toBeOnTheScreen();
     // Its rates are still good for a while.
     expect(first.queryByText("The Desert Fort")).toBeNull();
     const all = within(screen.getByTestId("hotels-rows"));

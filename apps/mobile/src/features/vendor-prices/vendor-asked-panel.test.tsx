@@ -42,7 +42,7 @@ describe("what they asked us, wedding by wedding (TW-61, D-332)", () => {
     const panel = within(await screen.findByTestId("vendor-asked"));
     expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(await panel.findByText("₹5,25,000, version 2")).toBeOnTheScreen();
-    expect(panel.getByText("Tara & Dev. Photography. Came 2 Nov 2026")).toBeOnTheScreen();
+    expect(panel.getByText("Tara & Dev. Photography. Came 2 November 2026")).toBeOnTheScreen();
     expect(panel.queryByRole("link", { name: /Tara & Dev/ })).toBeNull();
     await fireEvent.press(panel.getByRole("link", { name: /Ananya & Kabir/ }));
     expect(mockPush).toHaveBeenCalledWith({

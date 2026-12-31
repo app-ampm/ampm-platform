@@ -22,10 +22,9 @@ export interface DecidedListProps {
 interface DecidedRowProps {
   readonly approval: ClientApproval;
   readonly hasMany: boolean;
-  readonly isFirst: boolean;
 }
 
-function DecidedRow({ approval, hasMany, isFirst }: DecidedRowProps) {
+function DecidedRow({ approval, hasMany }: DecidedRowProps) {
   const { isWide } = useWindowClass();
   const readerId = useReaderId();
   const link = useApprovalLink()(approval);
@@ -41,7 +40,6 @@ function DecidedRow({ approval, hasMany, isFirst }: DecidedRowProps) {
       {...(isWide ? { trailing: chip } : { footer: chip })}
       showChevron={link !== undefined}
       {...link}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`decided-${approval.id}`}
     />
   );
@@ -70,8 +68,8 @@ export function DecidedList({ title, hasMany }: DecidedListProps) {
       {decided.items.length === 0 ? (
         <Text tone="muted">Nothing yet. Each answer you give is kept here.</Text>
       ) : null}
-      {decided.items.map((approval, index) => (
-        <DecidedRow key={approval.id} approval={approval} hasMany={hasMany} isFirst={index === 0} />
+      {decided.items.map((approval) => (
+        <DecidedRow key={approval.id} approval={approval} hasMany={hasMany} />
       ))}
       <LoadMore
         hasMore={decided.hasMore}

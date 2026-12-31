@@ -45,14 +45,17 @@ function Field() {
   return <TextInput accessibilityLabel="Mobile number" value={value} onChangeText={setValue} />;
 }
 
-const renderLayout = (audience: SignInAudience) =>
+const WELCOME = { title: "Your wedding, in one place", text: "Hotels, designs, guests." };
+
+const renderLayout = (audience: SignInAudience, welcome?: typeof WELCOME) =>
   renderWithProviders(
     <SignInLayout
       testID="sign-in"
       audience={audience}
+      welcome={welcome}
       title="Welcome back"
       subtitle="Type the mobile number AMPM has for you."
-      steps={<Text>Step 2 of 3</Text>}
+      above={<Text>Step 2 of 3</Text>}
       aside={<Mode />}
     >
       <Field />
@@ -73,7 +76,7 @@ describe("SignInLayout", () => {
     expect(className("sign-in-form")).toEqual(
       expect.arrayContaining(["flex-1", "items-center", "justify-center"]),
     );
-    expect(className("sign-in-column")).toContain("max-w-md");
+    expect(className("sign-in-column")).toContain("max-w-form");
     expect(screen.getByText("mode split")).toBeOnTheScreen();
     // The screen's own gutters give way: the picture runs to the edges.
     expect(className("sign-in-content")).toEqual(expect.arrayContaining(["p-0", "lg:px-0"]));
@@ -88,26 +91,38 @@ describe("SignInLayout", () => {
     expect(screen.getByText("mode band")).toBeOnTheScreen();
   });
 
-  it("stands the form from the photograph's dark foot down, a client's and the team's", async () => {
+  it("stands the form under the photograph on a phone, and on its dark foot in the welcome", async () => {
     mockWindow.width = 390;
     const { unmount } = await renderLayout("client");
-    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["-mt-20", "grow"]));
-    expect(screen.getByText("AMPM")).toBeOnTheScreen();
+    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["grow", "px-5"]));
+    expect(className("sign-in-picture")).toContain("h-64");
     await unmount();
-    await renderLayout("team");
-    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["-mt-20", "grow"]));
-    expect(className("sign-in-form")).not.toContain("on-paper");
-    expect(screen.getByText("AMPM team")).toBeOnTheScreen();
+    await renderLayout("client", WELCOME);
+    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["justify-end", "pt-56"]));
+    expect(className("sign-in-picture")).toContain("absolute");
+    // What AMPM is stands on a desk's photograph alone.
+    expect(screen.queryByText(WELCOME.title)).toBeNull();
+    await resizeTo(1440);
+    expect(screen.getByText(WELCOME.title)).toBeOnTheScreen();
   });
 
   it.each([
-    [390, "client", ["pavilion2"]],
-    [1440, "client", ["pavilion"]],
+    [390, "client", ["arches"]],
+    [1440, "client", ["arches"]],
     [390, "team", ["pavilion2"]],
     [1440, "team", ["pavilion2"]],
   ] as const)("shows at %i, for the %s, %j", async (width, audience, expected) => {
     mockWindow.width = width;
     await renderLayout(audience);
+    expect(pictures()).toEqual(expected);
+  });
+
+  it.each([
+    [390, ["pavilion2"]],
+    [1440, ["pavilion"]],
+  ] as const)("welcomes at %i with %j", async (width, expected) => {
+    mockWindow.width = width;
+    await renderLayout("client", WELCOME);
     expect(pictures()).toEqual(expected);
   });
 

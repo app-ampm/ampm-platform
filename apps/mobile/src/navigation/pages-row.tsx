@@ -47,7 +47,7 @@ export function PagesRow({ look, menu }: PagesRowProps) {
   const canShowList = look.window.hasPageList && look.isListHidden;
   return (
     <View className="on-night bg-surface" style={{ paddingTop: top }}>
-      <View className="flex-row items-center gap-1 px-4.5 pb-1 pt-2 md:px-6 md:pt-4 lg:px-8">
+      <View className="flex-row items-center gap-1 px-5 pb-1 pt-2 md:px-6 md:pt-4 lg:px-10">
         {canShowList ? (
           <Button
             variant="ghost"

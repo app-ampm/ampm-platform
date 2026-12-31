@@ -69,7 +69,9 @@ describe("LeadDetailScreen", () => {
     await renderDetail(detailFetch(leadFixture()));
     const header = within(await screen.findByTestId("lead-header"));
     expect(await header.findByText("Rohit Malhotra")).toBeOnTheScreen();
-    expect(header.getByText("Udaipur or Goa, 12–14 Dec 2027, about 250 guests")).toBeOnTheScreen();
+    expect(
+      header.getByText("Udaipur or Goa, 12 to 14 December 2027, about 250 guests"),
+    ).toBeOnTheScreen();
     expect(header.getByTestId("lead-contact-call")).toBeOnTheScreen();
     expect(header.getByTestId("lead-contact-whatsapp")).toBeOnTheScreen();
     expect(await header.findByTestId("lead-invite-open")).toBeOnTheScreen();

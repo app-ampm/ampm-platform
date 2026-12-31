@@ -52,7 +52,7 @@ describe("what is settled before a wedding is closed (TW-45, D-427)", () => {
     await show(listFixture(extra, { settled: 1 }));
     expect((await inItem("departures")).getByText(STILL_HERE)).toBeOnTheScreen();
     const vendors = await inItem("vendors_finished");
-    expect(vendors.getByText("Ticked by Hanna Dsouza on 19 Feb 2027")).toBeOnTheScreen();
+    expect(vendors.getByText("Ticked by Hanna Dsouza on 19 February 2027")).toBeOnTheScreen();
     expect(screen.getByTestId("closing-count")).toHaveTextContent("1 of 8");
     const photos = await inItem("photos_delivered");
     expect(photos.getByText("Tick it once they have them")).toBeOnTheScreen();
@@ -170,7 +170,7 @@ describe("closing a wedding (AC-15.5, D-427)", () => {
   it("opens again with a Super Admin's reason alone", async () => {
     const closed = listFixture({}, { settled: 8, closedOn: "2027-02-19", readUntil: "2027-05-19" });
     await show(closed, { status: "closed" });
-    expect(await screen.findByText("Closed on 19 Feb 2027")).toBeOnTheScreen();
+    expect(await screen.findByText("Closed on 19 February 2027")).toBeOnTheScreen();
     expect(screen.getByText("Until 19 May 2027")).toBeOnTheScreen();
     expect(screen.getByText("Settled before it was closed")).toBeOnTheScreen();
     expect(screen.queryByText("Before you can close")).toBeNull();

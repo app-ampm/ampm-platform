@@ -105,7 +105,7 @@ type Days = Pick<WeddingProjectStaffView, "dateFrom" | "dateTo" | "datesTentativ
 
 function dayError(day: string, wedding: Days): string | undefined {
   if (day.trim() === "") return "Choose its day";
-  if (!isIsoDate(day)) return "Enter a whole date, like 12 Feb 2027";
+  if (!isIsoDate(day)) return "Enter a whole date, like 12 February 2027";
   const { dateFrom, dateTo, datesTentative } = wedding;
   if (datesTentative || (day >= dateFrom && day <= dateTo)) return undefined;
   return `Choose a day of the wedding: ${formatDayRange(dateFrom, dateTo)}`;

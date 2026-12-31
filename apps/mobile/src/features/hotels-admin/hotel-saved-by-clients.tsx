@@ -23,7 +23,7 @@ function SaverList({
 }) {
   return (
     <View>
-      {saved.items.map((item, index) => (
+      {saved.items.map((item) => (
         <ListItem
           key={item.id}
           tone="plain"
@@ -33,7 +33,6 @@ function SaverList({
           showChevron={linkTo !== undefined}
           {...linkTo?.(item.account.id)}
           accessibilityLabel={savedByClientSummary(item)}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`hotel-saver-${item.id}`}
         />
       ))}

@@ -27,7 +27,7 @@ export function GuestsRows({ guests, linkTo, picking, functions, weddingOf }: Gu
       <LongRows
         rows={guests}
         keyExtractor={({ id }) => id}
-        renderRow={(guest, index) => (
+        renderRow={(guest) => (
           <ListItem
             tone="plain"
             title={guestName(guest)}
@@ -45,7 +45,6 @@ export function GuestsRows({ guests, linkTo, picking, functions, weddingOf }: Gu
             }
             {...(picking ? { onPress: () => picking.onToggle(guest.id) } : linkTo(guest))}
             accessibilityLabel={guestRowLabel(guest, { picking, weddingOf })}
-            className={index === 0 ? "border-t-0" : undefined}
             testID={`guest-row-${guest.id}`}
           />
         )}

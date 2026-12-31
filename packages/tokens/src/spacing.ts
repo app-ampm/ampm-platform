@@ -35,10 +35,14 @@ export const spacing = {
   "13": "3.25rem",
   "14": "3.5rem",
   "14.5": "3.625rem", // 58 · a code's cell on a phone
+  "15": "3.75rem",
+  "15.5": "3.875rem", // 62 · the picture in a row, at a desk
   "16": "4rem",
   "16.5": "4.125rem", // 66 · a code's cell at a desk, a field of the venue search
+  "17": "4.25rem", // 68 · a row of a list
   "18": "4.5rem",
   "20": "5rem",
+  "21": "5.25rem", // 84 · the width of the picture in a row, at a desk
   "24": "6rem",
   "28": "7rem",
   "30": "7.5rem", // 120 · a hotel's picture, three across a phone
@@ -59,7 +63,8 @@ export const spacing = {
 /**
  * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the team's
  * navigation rail (268px: `w-rail`), the list of a place's pages beside the folded rail (236px: `w-pages`),
- * the list column beside a detail (432px: `w-list`) and the desktop
+ * the list column beside a detail (432px: `w-list`), a form beside a picture (480px: `max-w-form`), the panel over the
+ * sign-in's picture (540px: `w-panel`) and the desktop
  * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
  * portal's top navigation on wider windows.
  */
@@ -68,8 +73,13 @@ export const sizes = {
   rail: "16.75rem",
   pages: "14.75rem",
   list: "27rem",
+  form: "30rem",
+  panel: "33.75rem",
   frame: "90rem",
 } as const;
+
+/** `flex-picture`: a picture's share of the width beside a form (`flex-1`), 760 to its 680 at 1440. */
+export const flexShares = { picture: "1.42 1 0%" } as const;
 
 /**
  * The spacing steps in pixels (rem at 16, as NativeWind inlines it), for the layout maths a class

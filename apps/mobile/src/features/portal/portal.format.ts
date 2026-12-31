@@ -1,8 +1,6 @@
 import {
-  billingTypeLabel,
   entitlementModuleLabel,
   formatShortDay,
-  type BillingType,
   type EntitlementModule,
   type MeResponse,
 } from "@ampm/core";
@@ -40,20 +38,15 @@ export function hasHotelAssistance(me: MeResponse): boolean {
 
 /** What a client gets from a plan's module, in a sentence; the rest go by their own names. */
 const PROMISE: Partial<Record<EntitlementModule, { icon: IconName; text: string }>> = {
-  hotel_discovery: { icon: "hotel", text: "Every hotel, with the date we checked its rates" },
-  saved_hotels: { icon: "columns", text: "Save and compare the ones you like" },
-  hotel_assistance: { icon: "calendar-check", text: "We check your dates with the hotel" },
-  live_chat: { icon: "message", text: "Ask our hotel team anything" },
+  hotel_discovery: { icon: "hotel", text: "Every hotel we’ve checked, with its rates" },
+  saved_hotels: { icon: "columns", text: "Save the ones you like and compare them side by side" },
+  hotel_assistance: { icon: "calendar-check", text: "Ask about your dates, as often as you like" },
+  live_chat: { icon: "message", text: "Someone at AMPM to answer your questions" },
 };
 
 /** One line of what a plan includes. */
 export function planPromise(module: EntitlementModule): { icon: IconName; text: string } {
   return PROMISE[module] ?? { icon: "check", text: entitlementModuleLabel(module) };
-}
-
-/** The plan's billing as its chip reads it: "One time". */
-export function billingLabel(billing: BillingType): string {
-  return billing === "one_time" ? "One time" : billingTypeLabel(billing);
 }
 
 /** A plan's length as people say it: "a month" for its 28 to 31 days, "a year", else "10 days". */

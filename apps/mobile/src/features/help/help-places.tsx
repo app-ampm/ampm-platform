@@ -27,23 +27,10 @@ function PageCard({ page: { label, href } }: { readonly page: HelpPage }) {
   );
 }
 
-function PageRow({
-  page: { label, href },
-  isFirst,
-}: {
-  readonly page: HelpPage;
-  isFirst: boolean;
-}) {
+function PageRow({ page: { label, href } }: { readonly page: HelpPage }) {
   const link = usePageLink();
   return (
-    <ListItem
-      tone="plain"
-      title={label}
-      subtitle={lineOf(href)}
-      showChevron
-      {...link(href)}
-      className={isFirst ? "border-t-0" : undefined}
-    />
+    <ListItem tone="plain" title={label} subtitle={lineOf(href)} showChevron {...link(href)} />
   );
 }
 
@@ -67,8 +54,8 @@ export function HelpPlaces({ places }: { readonly places: readonly HelpPlace[] }
           ) : (
             <Card padding="none" className="px-4 py-1">
               <RowList>
-                {pages.map((page, index) => (
-                  <PageRow key={page.href} page={page} isFirst={index === 0} />
+                {pages.map((page) => (
+                  <PageRow key={page.href} page={page} />
                 ))}
               </RowList>
             </Card>

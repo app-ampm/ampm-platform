@@ -122,7 +122,7 @@ describe("AccountDetailScreen's layout (Admin-Account)", () => {
     // The layout did switch, and the sheet kept what was typed.
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-row");
     expect(screen.getByTestId("payment-reference")).toHaveDisplayValue("UTR-4471");
-    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("12 Nov 2026");
+    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("12 November 2026");
     expect(screen.getByRole("button", { name: "UPI" })).toBeSelected();
     await resizeTo(390);
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-col");

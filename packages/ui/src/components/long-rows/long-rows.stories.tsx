@@ -15,9 +15,7 @@ export const stories = defineStories({
           <LongRows
             rows={GUESTS}
             keyExtractor={(guest) => guest}
-            renderRow={(guest, index) => (
-              <ListItem tone="plain" title={guest} className={index === 0 ? "border-t-0" : ""} />
-            )}
+            renderRow={(guest) => <ListItem tone="plain" title={guest} />}
           />
         </Card>
       ),

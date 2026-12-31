@@ -40,7 +40,7 @@ function OtherConversations({ currentId }: { readonly currentId: string | undefi
       <Text variant="heading" accessibilityRole="header" className="pb-2 text-2xl">
         {others.length > 0 ? "You also asked about" : "Something else?"}
       </Text>
-      {others.map((conversation, index) => (
+      {others.map((conversation) => (
         <ListItem
           key={conversation.id}
           tone="plain"
@@ -50,7 +50,6 @@ function OtherConversations({ currentId }: { readonly currentId: string | undefi
           onPress={() =>
             router.replace({ pathname: "/portal/chat/[id]", params: { id: conversation.id } })
           }
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`chat-other-${conversation.id}`}
         />
       ))}

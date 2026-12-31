@@ -22,6 +22,7 @@ import { stories as photo } from "../components/photo/photo.stories";
 import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
 import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
 import { stories as valuePill } from "../components/value-pill/value-pill.stories";
+import { stories as wordmark } from "../components/wordmark/wordmark.stories";
 import { stories as video } from "../components/video/video.stories";
 import { stories as input } from "../components/input/input.stories";
 import { stories as internalPanel } from "../components/internal-panel/internal-panel.stories";
@@ -32,6 +33,8 @@ import { stories as loadMore } from "../components/load-more/load-more.stories";
 import { stories as longRows } from "../components/long-rows/long-rows.stories";
 import { stories as moneyText } from "../components/money-text/money-text.stories";
 import { stories as navRail } from "../components/nav-rail/nav-rail.stories";
+import { stories as checkList } from "../components/check-list/check-list.stories";
+import { stories as numberedList } from "../components/numbered-list/numbered-list.stories";
 import { stories as offlineBanner } from "../components/offline-banner/offline-banner.stories";
 import { stories as otpInput } from "../components/otp-input/otp-input.stories";
 import { stories as phoneInput } from "../components/phone-input/phone-input.stories";
@@ -43,6 +46,7 @@ import { stories as screenHeader } from "../components/screen-header/screen-head
 import { stories as sectionError } from "../components/section-error/section-error.stories";
 import { stories as signInLayout } from "../components/sign-in-layout/sign-in-layout.stories";
 import { stories as screen } from "../components/screen/screen.stories";
+import { stories as section } from "../components/section/section.stories";
 import { stories as segmentedControl } from "../components/segmented-control/segmented-control.stories";
 import { stories as select } from "../components/select/select.stories";
 import { stories as drawer } from "../components/drawer/drawer.stories";
@@ -69,6 +73,7 @@ import { stories as tokens } from "./tokens.stories";
 export const allStories: readonly StoryModule[] = [
   tokens,
   text,
+  wordmark,
   icon,
   layout,
   button,
@@ -92,6 +97,7 @@ export const allStories: readonly StoryModule[] = [
   badge,
   card,
   listItem,
+  section,
   dataTable,
   loadMore,
   longRows,
@@ -106,6 +112,8 @@ export const allStories: readonly StoryModule[] = [
   offlineBanner,
   moneyText,
   factList,
+  numberedList,
+  checkList,
   foodMark,
   functionBar,
   photo,

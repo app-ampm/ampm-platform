@@ -45,7 +45,7 @@ function sectionLabel(section: SettingsPage): string {
 function SectionList({ linkTo, pages, testID }: SectionsProps) {
   return (
     <Card padding="none" className="px-4 py-1" testID={testID}>
-      {pages.map((section, index) => (
+      {pages.map((section) => (
         <ListItem
           key={section.key}
           tone="plain"
@@ -54,7 +54,6 @@ function SectionList({ linkTo, pages, testID }: SectionsProps) {
           showChevron
           {...linkTo(section.href)}
           accessibilityLabel={sectionLabel(section)}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`admin-section-${section.key}`}
         />
       ))}

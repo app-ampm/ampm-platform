@@ -134,14 +134,14 @@ describe("the proposal tracking words", () => {
     );
     expect(
       proposalStanding({ status: "shared", sharedAt: "2026-11-15T09:00:00.000Z", decidedAt: null }),
-    ).toBe("Sent 15 Nov 2026, waiting for the client’s answer.");
+    ).toBe("Sent 15 November 2026, waiting for the client’s answer.");
     expect(
       proposalStanding({
         status: "accepted",
         sharedAt: "2026-11-15T09:00:00.000Z",
         decidedAt: "2026-12-01T09:00:00.000Z",
       }),
-    ).toBe("Accepted by the client 1 Dec 2026.");
+    ).toBe("Accepted by the client 1 December 2026.");
   });
 
   it("calls a version a draft until it is sent", () => {

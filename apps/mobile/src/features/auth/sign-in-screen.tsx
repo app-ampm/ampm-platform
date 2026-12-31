@@ -8,6 +8,7 @@ import { DevSignInShortcuts } from "./dev-sign-in-shortcuts";
 import { accessHeading, ClientAccessForm } from "./mobile-otp-sign-in";
 import { useClientAccess } from "./use-client-access";
 import { useStartSession } from "./use-start-session";
+import { WELCOME } from "./welcome-words";
 
 /** Signs in against the local dev endpoints, stores the token, and lets the entry gate route by role. */
 function useDevSignIn() {
@@ -61,6 +62,7 @@ export function SignInScreen() {
     <SignInLayout
       testID="sign-in"
       audience="client"
+      welcome={WELCOME}
       {...accessHeading(access)}
       aside={<DevSignInShortcuts {...session} />}
     >

@@ -79,7 +79,7 @@ describe("one vendor of a wedding (D-330)", () => {
     expect(screen.getByText("Photography. Sangeet, 13 Feb. Jaipur")).toBeOnTheScreen();
     expect(screen.getByText("Two photographers for every function.")).toBeOnTheScreen();
     const days = within(screen.getByTestId("option-days-panel"));
-    expect(days.getByText("13 Feb 2027")).toBeOnTheScreen();
+    expect(days.getByText("13 February 2027")).toBeOnTheScreen();
     // It warns, and stops nothing (AC-08.3).
     expect(days.getByText(/They said they’re booked.*all the same\.$/)).toBeOnTheScreen();
     expect(await screen.findByLabelText("Call Booking desk")).toBeOnTheScreen();

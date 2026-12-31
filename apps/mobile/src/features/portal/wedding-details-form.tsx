@@ -102,8 +102,6 @@ export interface WeddingDetailsFormProps {
   readonly onSaved: () => void;
   /** The button's words: "Continue to payment" before paying, "Save" when editing. */
   readonly submitLabel: string;
-  /** Its heading: "Your wedding" by default, "1. Is this right?" on a desk's payment page. */
-  readonly title?: string | undefined;
 }
 
 /**
@@ -111,19 +109,14 @@ export interface WeddingDetailsFormProps {
  * and how to reach them, then the page's one gold action, disabled until the details are complete. The
  * page it stands on asks before a change is lost.
  */
-export function WeddingDetailsForm({
-  details,
-  onSaved,
-  submitLabel,
-  title = "Your wedding",
-}: WeddingDetailsFormProps) {
+export function WeddingDetailsForm({ details, onSaved, submitLabel }: WeddingDetailsFormProps) {
   const form = useWeddingForm(details);
   const page = useUnsavedPage(form.isChanged);
   return (
     <Card tone="paper" padding="lg" testID="wedding-form">
       <FormArea gap={4}>
         <Stack gap={1}>
-          <Text variant="heading">{title}</Text>
+          <Text variant="heading">Your wedding</Text>
           <Text tone="body">Tell us a little about it, so the right team can help.</Text>
         </Stack>
         <CoupleFields form={form} />

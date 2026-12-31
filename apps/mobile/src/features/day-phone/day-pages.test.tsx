@@ -103,7 +103,7 @@ const wedding = (section: WeddingSection) => (
 );
 /** Each page a phone opens without a signal, and something only its own answer says. */
 const PAGES: readonly (readonly [string, ReactElement, string | RegExp])[] = [
-  ["the weddings", <WeddingsListScreen key="page" />, "12–14 Feb, Jaipur"],
+  ["the weddings", <WeddingsListScreen key="page" />, "12 to 14 February, Jaipur"],
   ["the functions", wedding("functions"), "Ghat Side Lawn"],
   ["the checks", wedding("readiness"), "Sound check"],
   ["the run of show", wedding("run-of-show"), "Dinner opens"],

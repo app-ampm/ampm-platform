@@ -23,7 +23,7 @@ export function ClientAddressField({ address, ...field }: ClientAddressFieldProp
       {isPhone ? (
         <PhoneInput
           key="phone"
-          label="Mobile"
+          label="Mobile number"
           size="lg"
           value={address.phone}
           onChange={address.setPhone}

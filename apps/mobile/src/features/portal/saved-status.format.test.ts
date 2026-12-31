@@ -1,7 +1,7 @@
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
 import { hotelFixture } from "../hotels/hotels.test-utils";
 import { answerFirst, isAnswerDue, nextStep } from "./next-step";
-import { answerDue, latestByHotel, savedStatus, yourHotelsTitle } from "./saved-status.format";
+import { answerDue, latestByHotel, savedStatus } from "./saved-status.format";
 import { guestOptions, showHotelsLabel } from "../hotels/search.format";
 import { preferredPlace } from "./use-venue-search";
 
@@ -69,15 +69,6 @@ describe("where a saved hotel stands", () => {
     const old = { ...ENQUIRY, id: "old", createdAt: "2026-10-01T09:00:00.000Z" };
     const late = { ...ENQUIRY, id: "late", createdAt: "2026-11-01T09:00:00.000Z" };
     expect(latestByHotel([late, old]).get(ENQUIRY.hotelId)?.id).toBe("late");
-  });
-
-  it("counts the hotels in words", () => {
-    expect([1, 2, 3, 4].map(yourHotelsTitle)).toEqual([
-      "Your hotel",
-      "Your two",
-      "Your three",
-      "Your hotels",
-    ]);
   });
 });
 

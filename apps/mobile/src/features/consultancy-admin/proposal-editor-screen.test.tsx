@@ -143,7 +143,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     });
     expect(await screen.findByTestId("proposal-client-total")).toHaveDisplayValue("1850000");
     expect(screen.getByTestId("proposal-internal-total")).toHaveDisplayValue("1700000");
-    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 Jan 2099");
+    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 January 2099");
     expect(within(screen.getByTestId("proposal-line-1")).getByText("Deluxe rooms, 3 nights"));
 
     await type("proposal-client-total", "1900000");

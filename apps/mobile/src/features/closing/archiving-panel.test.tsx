@@ -83,7 +83,7 @@ describe("a closed wedding its family has read to the end", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("archiving-approve")).toBeNull();
     await press("archiving-read-again");
-    expect(await screen.findByText(/everything until 21 Jun 2027, and change/)).toBeOnTheScreen();
+    expect(await screen.findByText(/everything until 21 June 2027, and change/)).toBeOnTheScreen();
     await press("archiving-sheet-confirm");
     expect(await screen.findByText("Say why")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("archiving-sheet-reason"), ` ${WHY} `);
@@ -93,7 +93,7 @@ describe("a closed wedding its family has read to the end", () => {
     );
     expect(
       await screen.findByText(
-        "Its family reads all of it until 21 Jun 2027. It can be archived after that.",
+        "Its family reads all of it until 21 June 2027. It can be archived after that.",
       ),
     ).toBeOnTheScreen();
     // They read it as long as they could be let in now.

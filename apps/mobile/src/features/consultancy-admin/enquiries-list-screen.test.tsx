@@ -106,12 +106,12 @@ describe("StaffEnquiriesListScreen", () => {
     const fresh = await screen.findByTestId(`enquiry-card-${ENQUIRY_ID}`);
     expect(within(fresh).getByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(within(fresh).getByText("Ananya Sharma")).toBeOnTheScreen();
-    expect(within(fresh).getByText("12–14 Feb 2027, 300 guests")).toBeOnTheScreen();
+    expect(within(fresh).getByText("12 to 14 February 2027, 300 guests")).toBeOnTheScreen();
     expect(within(fresh).getByText("Waiting 3 days")).toBeOnTheScreen();
     expect(within(fresh).getByText("Unassigned")).toBeOnTheScreen();
     const held = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
     expect(within(held).getByText("Kapoor family")).toBeOnTheScreen();
-    expect(within(held).getByText("28 Feb – 2 Mar 2027, 1 guest")).toBeOnTheScreen();
+    expect(within(held).getByText("28 February to 2 March 2027, 1 guest")).toBeOnTheScreen();
     expect(within(held).getByText("Proposal 2, sent")).toBeOnTheScreen();
     expect(within(held).getByText("Meera I.")).toBeOnTheScreen();
     // Without the account's name, what is being planned names the card.
@@ -122,12 +122,12 @@ describe("StaffEnquiriesListScreen", () => {
     await renderList(routedFetch({ [LIST]: () => page(queue()) }));
     expect(
       await screen.findByLabelText(
-        "The Lake Pavilion, Ananya Sharma, 12–14 Feb 2027, 300 guests, Submitted, Waiting 3 days, Unassigned",
+        "The Lake Pavilion, Ananya Sharma, 12 to 14 February 2027, 300 guests, Submitted, Waiting 3 days, Unassigned",
       ),
     ).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        "Rose Fort Palace, Kapoor family, 28 Feb – 2 Mar 2027, 1 guest, Awaiting hotel, Proposal 2, sent, Held by Meera Iyer",
+        "Rose Fort Palace, Kapoor family, 28 February to 2 March 2027, 1 guest, Awaiting hotel, Proposal 2, sent, Held by Meera Iyer",
       ),
     ).toBeOnTheScreen();
   });

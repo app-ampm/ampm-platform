@@ -55,9 +55,7 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     const api = weddingApi(FROM_ENQUIRY);
     await renderPortal(api.fetchImpl);
     expect(await screen.findByTestId("wedding-form")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
-      text: "0 of 3 done",
-    });
+    expect(await screen.findByTestId("plan-details-first")).toBeOnTheScreen();
     expect(screen.queryByText("Pay ₹50,000")).toBeNull();
     // What the enquiry said is already filled in.
     expect(screen.getByDisplayValue("Udaipur")).toBeOnTheScreen();
@@ -85,16 +83,14 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
         contactPreference: "phone",
       },
     ]);
-    expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
-      text: "1 of 3 done",
-    });
+    expect(screen.queryByTestId("plan-details-first")).toBeNull();
     expect(screen.getByText("Ananya & Rohan")).toBeOnTheScreen();
   });
 
   it("shows the confirmed details with the way to change them", async () => {
     await renderPortal(weddingApi(WEDDING).fetchImpl);
     expect(await screen.findByTestId("wedding-summary")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb 2027, Udaipur")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February 2027, Udaipur")).toBeOnTheScreen();
     expect(screen.getByText("We’ll reach you by WhatsApp")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("edit-wedding-link"));
     expect(mockPush).toHaveBeenCalledWith("/portal/wedding/details");

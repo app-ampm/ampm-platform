@@ -1,6 +1,6 @@
 import { useServiceAgreements } from "@ampm/api-client";
 import type { ServiceAgreementClientView } from "@ampm/core";
-import { Link, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Link, Section, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { ClientAgreementCard } from "../consultancy/client-agreement-card";
 
@@ -45,11 +45,16 @@ export function PlanAgreements() {
   }
   if (agreements.data.items.length === 0) return null;
   return (
-    <Stack gap={3} testID="plan-agreements">
-      <Text variant="heading">Agreements</Text>
-      {agreements.data.items.map((agreement) => (
-        <PlanAgreement key={agreement.id} agreement={agreement} />
-      ))}
-    </Stack>
+    <Section
+      title="Extra help from AMPM"
+      lead="Some help costs extra. Nothing starts until you accept it here."
+      testID="plan-agreements"
+    >
+      <Stack gap={4}>
+        {agreements.data.items.map((agreement) => (
+          <PlanAgreement key={agreement.id} agreement={agreement} />
+        ))}
+      </Stack>
+    </Section>
   );
 }

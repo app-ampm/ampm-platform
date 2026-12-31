@@ -22,8 +22,8 @@ const SAMPLES: Readonly<Record<string, readonly (readonly unknown[])[]>> = {
   "steps.count": [[3, 6]],
   "steps.spoken": [[3, 6]],
   "welcome.invites": [
-    [{ side: "bride", place: "Raj Niwas Palace, Udaipur", days: "12–14 February 2027" }],
-    [{ side: null, place: "", days: "12–14 February 2027" }],
+    [{ side: "bride", place: "Raj Niwas Palace, Udaipur", days: "12 to 14 February 2027" }],
+    [{ side: null, place: "", days: "12 to 14 February 2027" }],
   ],
   "welcome.replyBy": [["24 January"]],
   "who.lead": [["groom"], [null]],

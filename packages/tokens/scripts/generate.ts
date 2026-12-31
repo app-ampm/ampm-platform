@@ -18,7 +18,7 @@ import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
 import { borderWidth, radii } from "../src/radii.ts";
 import { shadows } from "../src/shadows.ts";
-import { sizes, spacing } from "../src/spacing.ts";
+import { flexShares, sizes, spacing } from "../src/spacing.ts";
 import {
   fontFamily,
   fontSize,
@@ -92,6 +92,7 @@ function webFontFamily(): Record<FamilyName, string[]> {
 const WEB_WEIGHT_UTILITIES = {
   ".font-display": { fontWeight: fontWeight.medium },
   ".font-display-semibold": { fontWeight: fontWeight.semibold },
+  ".font-display-italic": { fontWeight: fontWeight.medium, fontStyle: "italic" },
   ".font-quote": { fontWeight: fontWeight.medium },
   ".font-sans-medium": { fontWeight: fontWeight.medium },
   ".font-sans-semibold": { fontWeight: fontWeight.semibold },
@@ -141,6 +142,7 @@ function theme(families: Record<string, readonly string[]>) {
       width: sizes,
       minWidth: sizes,
       maxWidth: sizes,
+      flex: flexShares,
       letterSpacing,
     },
   };

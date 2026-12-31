@@ -154,7 +154,7 @@ describe("a family's home once its wedding is over", () => {
     const owed = { [`GET ${AT}/payments`]: data({ ...PAYMENTS, milestones: [TO_PAY] }) };
     await show({ extra: owed });
     expect(await screen.findByTestId("after-account-left")).toHaveTextContent("₹6,50,000 left");
-    const line = "“Before the invitations go” is due 4 Jan 2027.";
+    const line = "“Before the invitations go” is due 4 January 2027.";
     expect(screen.getByText(line)).toBeOnTheScreen();
     await screen.unmount();
     await show({ extra: { [`GET ${AT}/payments`]: data({ ...PAYMENTS, milestones: [] }) } });

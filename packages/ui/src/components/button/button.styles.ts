@@ -163,7 +163,7 @@ export const buttonLabelTone = {
   gold: "onBrand",
   paper: "primary",
   ghost: "primary",
-  link: "accent",
+  link: "primary",
   destructive: "alert",
 } as const satisfies Record<ButtonVariant, TextTone & IconTone>;
 

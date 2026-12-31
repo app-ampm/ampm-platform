@@ -60,7 +60,7 @@ describe("a day that isn't the wedding's", () => {
   const wedding = { dateFrom: "2027-02-12", dateTo: "2027-02-14" };
 
   it("is said to be outside it, and a day of it isn't", () => {
-    const outside = "Outside the wedding’s days, 12–14 Feb 2027";
+    const outside = "Outside the wedding’s days, 12 to 14 February 2027";
     expect(outsideWords("2027-02-11", wedding)?.replaceAll("\u00A0", " ")).toBe(outside);
     expect(outsideWords("2027-02-15", wedding)?.replaceAll("\u00A0", " ")).toBe(outside);
     for (const day of ["2027-02-12", "2027-02-14", ""])

@@ -15,11 +15,13 @@ describe("reviewWords", () => {
       after: { dateFrom: "2028-02-20", dateTo: "2028-02-22" },
     });
     expect(dates.title).toBe("Look again: the wedding has new dates");
-    expect(dates.description).toContain("It was 14–16 Feb 2028. It is now 20–22 Feb 2028.");
+    expect(dates.description).toContain(
+      "It was 14 to 16 February 2028. It is now 20 to 22 February 2028.",
+    );
     const moved = { kind: "function_date", function: sangeet } as const;
     const day = reviewWords({ ...moved, before: "2028-02-14", after: "2028-02-15" });
     expect(day.title).toBe("Look again: Sangeet has a new day");
-    expect(day.description).toContain("It was on 14 Feb 2028. It is now on 15 Feb 2028.");
+    expect(day.description).toContain("It was on 14 February 2028. It is now on 15 February 2028.");
     const lawn = { id, name: "Lake Lawn" };
     const place = { kind: "function_venue", function: sangeet, before: lawn } as const;
     expect(reviewWords({ ...place, after: null }).description).toContain(

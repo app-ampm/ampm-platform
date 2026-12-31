@@ -2,7 +2,7 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { textStyles } from "../text/text.styles";
 
-const TRACK_FRAME = "rounded-full bg-track";
+const TRACK_FRAME = "rounded-md border border-track-active bg-transparent";
 const TRACK_LAYOUT = "flex flex-row gap-1 p-1";
 /** Tabs have no track: each is a pill of its own on the page or the card, 8 apart. */
 const TABS_LAYOUT = "flex flex-row gap-2";
@@ -10,7 +10,7 @@ const TABS_LAYOUT = "flex flex-row gap-2";
 const NAV_LAYOUT = "flex flex-row gap-0.5";
 
 /**
- * The pill track: a night card on night, pearl shade on paper, 4 inside, segments 4 apart. It hugs its
+ * The track: a line round the choices, 4 inside, segments 4 apart. It hugs its
  * segments, or spans the width with `fullWidth` and shares it equally between them.
  *
  *   <div role="tablist" className={segmentedTrackStyles({ fullWidth: true })}>
@@ -53,7 +53,7 @@ export const segmentedScrollStyles = variants("native:overflow-hidden grow-0", {
 export const stripArrowStyles = variants("absolute inset-y-0 justify-center p-px", {
   variants: {
     side: { start: "left-0", end: "right-0" },
-    variant: { pill: "rounded-full bg-track", tabs: "bg-surface", nav: "bg-surface" },
+    variant: { pill: "rounded-md bg-track", tabs: "bg-surface", nav: "bg-surface" },
   },
   compoundVariants: [
     { variant: ["tabs", "nav"], side: "start", className: "rounded-r-full" },
@@ -92,7 +92,7 @@ export const segmentedRowStyles = variants("relative flex grow flex-row", {
  * The selection mark that slides to the next selection: the pill behind the selected segment, peacock on
  * night and midnight on paper, or behind the selected tab, pearl on night and midnight on paper.
  */
-export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-full", {
+export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-sm", {
   variants: {
     variant: {
       pill: "bg-track-active",
@@ -114,7 +114,7 @@ export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounde
  */
 export const segmentStyles = variants(
   [
-    "flex min-w-touch flex-row items-center justify-center rounded-full bg-transparent",
+    "flex min-w-touch flex-row items-center justify-center rounded-sm bg-transparent",
     "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
   ],
   {

@@ -57,7 +57,7 @@ describe("StaffUserDetailScreen", () => {
     expect(card.getByText("+919900000000")).toBeOnTheScreen();
     expect(card.getByText("2 Nov, 14:00")).toBeOnTheScreen();
     expect(card.getByText("Yes")).toBeOnTheScreen();
-    expect(card.getByText("1 Oct 2026")).toBeOnTheScreen();
+    expect(card.getByText("1 October 2026")).toBeOnTheScreen();
     const header = within(screen.getByTestId("staff-user-header"));
     expect(header.getByText("Super Admin")).toBeOnTheScreen();
     expect(header.getByText("Active")).toBeOnTheScreen();

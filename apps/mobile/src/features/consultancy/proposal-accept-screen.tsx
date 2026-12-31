@@ -44,7 +44,7 @@ interface AcceptProps {
 const proposalHref = (id: string) =>
   ({ pathname: "/portal/proposals/[id]", params: { id } }) as const;
 
-/** "12–14 Feb 2027, for ₹70,50,000 before taxes", as much of it as has loaded. */
+/** "12 to 14 Feb 2027, for ₹70,50,000 before taxes", as much of it as has loaded. */
 function termsLine(
   { clientTotal, lines }: HotelProposalClientView,
   enquiry: HotelEnquiryClientDetailView | undefined,

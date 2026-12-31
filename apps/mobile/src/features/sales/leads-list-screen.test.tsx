@@ -88,7 +88,7 @@ describe("LeadsListScreen on a phone (Team-Leads)", () => {
     // It answers the pointer, in a narrow window on a computer.
     expect(card).toHaveProp("className", expect.stringContaining("web:hover:bg-primary/5"));
     const row = within(card);
-    expect(row.getByText("Udaipur or Goa, Dec 2027, 250 guests")).toBeOnTheScreen();
+    expect(row.getByText("Udaipur or Goa, December 2027, 250 guests")).toBeOnTheScreen();
     expect(row.getByText("Came in today")).toBeOnTheScreen();
     expect(row.getByText("Asked for a demo")).toBeOnTheScreen();
     expect(row.getByText("Maybe a duplicate")).toBeOnTheScreen();

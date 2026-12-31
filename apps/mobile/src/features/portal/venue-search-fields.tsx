@@ -4,18 +4,17 @@ import type { VenueSearch } from "./use-venue-search";
 
 export interface VenueSearchFieldsProps {
   readonly search: VenueSearch;
-  /** `row` in the phone's card, `bar` across a desk's. */
+  /** `row` in a phone's card, `bar` across a desk's. */
   readonly look: ChoiceRowLook;
 }
 
-/** Place, dates and guests: each shows what is chosen and opens the way to change it. */
+/** Where, which nights and how many guests: each shows what is chosen and opens the way to change it. */
 export function VenueSearchFields({ search, look }: VenueSearchFieldsProps) {
   return (
     <>
       <Select
         look={look}
-        label="Place"
-        leadingIcon="map-pin"
+        label="Where"
         value={search.place}
         options={search.places}
         onChange={search.setPlace}
@@ -24,8 +23,7 @@ export function VenueSearchFields({ search, look }: VenueSearchFieldsProps) {
       />
       <ChoiceRow
         look={look}
-        icon="calendar"
-        label="Dates"
+        label="Nights"
         value={search.dates}
         {...search.datesPage}
         accessibilityHint="Opens your wedding’s details"
@@ -34,7 +32,6 @@ export function VenueSearchFields({ search, look }: VenueSearchFieldsProps) {
       <Select
         look={look}
         label="Guests"
-        leadingIcon="users"
         value={search.guests}
         options={search.guestCounts}
         onChange={search.setGuests}

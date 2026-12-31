@@ -53,7 +53,7 @@ function SeeLarger({ picture, uri, alt }: SeeLargerProps) {
         accessibilityLabel="See the picture larger"
         onPress={() => setLarge(true)}
         // Absolute: over the corner of the picture (App-Approve).
-        className="absolute right-4.5 top-2 md:top-4.5"
+        className="absolute right-5 top-2 md:top-4.5"
         testID="design-picture-larger"
       />
       <PictureViewer

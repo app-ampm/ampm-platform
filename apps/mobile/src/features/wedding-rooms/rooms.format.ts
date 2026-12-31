@@ -43,7 +43,7 @@ const peopleWords = (people: number): string => (people === 1 ? "1 person" : `${
 export const statusLook = (block: RoomBlock): Look =>
   roomsKept(block) === 0 ? { label: "Given back", tone: "neutral" } : STATUS_LOOK[block.status];
 
-/** Which nights: "11–14 Feb 2027, 3 nights", from the day they arrive to the one they leave. */
+/** Which nights: "11 to 14 Feb 2027, 3 nights", from the day they arrive to the one they leave. */
 export const stayLine = (stay: Stay): string =>
   `${formatDayRange(stay.checkIn, stay.checkOut)}, ${nightsWords(nightsOf(stay))}`;
 

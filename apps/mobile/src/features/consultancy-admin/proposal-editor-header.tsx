@@ -10,7 +10,7 @@ export interface ProposalEditorHeaderProps
   readonly onBack: () => void;
 }
 
-/** "The Lake Pavilion, 31 Mar – 2 Apr 2027, 180 guests. Draft saved 7 Dec 2026, 09:41." */
+/** "The Lake Pavilion, 31 Mar to 2 Apr 2027, 180 guests. Draft saved 7 Dec 2026, 09:41." */
 function subtitleOf({ enquiry, proposal }: ProposalMainActionProps): string {
   const where = [enquiry.hotelName, stayLine(enquiry)].filter(Boolean).join(", ");
   const saved = proposal ? `Draft saved ${formatMoment(proposal.updatedAt)}` : "Not saved yet";

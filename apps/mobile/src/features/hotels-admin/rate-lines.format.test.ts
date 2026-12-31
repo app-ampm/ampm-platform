@@ -33,10 +33,10 @@ describe("the season on the rates page", () => {
 
   it("says when it runs, as far as its days are known", () => {
     expect(seasonDays({ validFrom: "2026-10-01", validTo: "2027-03-31" })).toBe(
-      "1 Oct 2026 to 31 Mar 2027",
+      "1 October 2026 to 31 March 2027",
     );
-    expect(seasonDays({ validFrom: "2026-10-01", validTo: null })).toBe("From 1 Oct 2026");
-    expect(seasonDays({ validFrom: null, validTo: "2027-03-31" })).toBe("Until 31 Mar 2027");
+    expect(seasonDays({ validFrom: "2026-10-01", validTo: null })).toBe("From 1 October 2026");
+    expect(seasonDays({ validFrom: null, validTo: "2027-03-31" })).toBe("Until 31 March 2027");
     expect(seasonDays({ validFrom: null, validTo: null })).toBeNull();
   });
 

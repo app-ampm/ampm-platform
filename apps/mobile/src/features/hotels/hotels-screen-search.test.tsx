@@ -53,10 +53,12 @@ describe("searching on a phone (App-Search)", () => {
     const enquiries = [{ ...ENQUIRY, guestEstimate: 160 }];
     const api = searchApi([PAVILION], { me: ASKER, wedding: WEDDING, enquiries });
     await renderWithApi(<HotelsScreen />, api.fetch);
-    expect(await screen.findByText("12–14 Feb 2027, 1 hotel")).toBeOnTheScreen();
+    expect(await screen.findByText("12 to 14 February 2027, 1 hotel")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByRole("button", { name: "Holds 160+" }));
     await waitFor(() => expect(api.calls).toContain("GET /hotels?minGuestCapacity=160&limit=50"));
-    expect(await screen.findByText("12–14 Feb 2027, 160 guests, 1 hotel")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("12 to 14 February 2027, 160 guests, 1 hotel"),
+    ).toBeOnTheScreen();
   });
 
   it("tells each card how many are coming, so it says whether they fit", async () => {

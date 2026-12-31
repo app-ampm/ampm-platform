@@ -5,7 +5,7 @@ import { usePlans } from "@ampm/api-client";
 import type { PlanPublicView } from "@ampm/core";
 import { EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
 
-import { PlanCard } from "./plan-card";
+import { PlanPayCard } from "./plan-pay-card";
 
 export interface PlansOnSaleProps {
   readonly children: (plans: readonly PlanPublicView[]) => ReactNode;
@@ -17,7 +17,7 @@ export function PlansOnSale({ children }: PlansOnSaleProps) {
   if (plans.isPending) {
     return (
       <View testID="portal-plans-loading" accessible accessibilityLabel="Loading plans">
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-md" />
       </View>
     );
   }
@@ -28,14 +28,18 @@ export function PlansOnSale({ children }: PlansOnSaleProps) {
   return children(plans.data.items);
 }
 
-/** Every plan on sale as its own card to pay for. A lone plan's button is the page's one gold action. */
-export function PlanList({ startsAfter }: { readonly startsAfter?: string | null | undefined }) {
+export interface PlanListProps {
+  readonly startsAfter?: string | null | undefined;
+}
+
+/** Every plan on sale, each on its own card to pay for; a lone one is the page's ivory card. */
+export function PlanList({ startsAfter }: PlanListProps) {
   return (
     <PlansOnSale>
       {(plans) => (
         <Stack gap={6}>
           {plans.map((plan) => (
-            <PlanCard
+            <PlanPayCard
               key={plan.id}
               plan={plan}
               isOneOfMany={plans.length > 1}

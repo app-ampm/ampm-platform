@@ -33,14 +33,13 @@ export function LateWeddingsPanel() {
   return (
     <Panel title={LATE_TITLE} className="gap-1" testID="dashboard-late">
       <View>
-        {shown.map(({ wedding, ...parts }, index) => (
+        {shown.map(({ wedding, ...parts }) => (
           <LateRow
             key={wedding.id}
             title={wedding.name}
             detail={lateSummary(parts)}
             meta={daysToGo(wedding, now)}
             href={weddingHref(wedding.id)}
-            isFirst={index === 0}
             testID={`late-wedding-${wedding.id}`}
           />
         ))}

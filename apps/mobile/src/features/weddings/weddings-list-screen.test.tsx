@@ -50,12 +50,12 @@ describe("WeddingsListScreen", () => {
     await renderWithApi(<WeddingsListScreen />, weddingsApi(weddingsMe(["SA"])).fetch);
     const table = await screen.findByTestId("weddings-table");
     expect(within(table).getByText("Ananya & Kabir")).toBeOnTheScreen();
-    expect(within(table).getByText("12–14 Feb, Jaipur")).toBeOnTheScreen();
+    expect(within(table).getByText("12 to 14 February, Jaipur")).toBeOnTheScreen();
     expect(within(table).getByText("In 98 days")).toBeOnTheScreen();
     expect(within(table).getByText("Planning")).toBeOnTheScreen();
     expect(within(table).getByText("Priya Manager")).toBeOnTheScreen();
     expect(await screen.findByRole("header", { name: "1 wedding" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText(/^Ananya & Kabir, 12–14 Feb/));
+    await fireEvent.press(screen.getByLabelText(/^Ananya & Kabir, 12 to 14 February/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]",
       params: { projectId: WEDDING_ID },

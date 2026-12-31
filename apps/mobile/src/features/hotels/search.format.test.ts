@@ -62,8 +62,8 @@ describe("the number of guests to search for", () => {
 
 describe("weddingDates", () => {
   it("reads the dates as the client gave them, one day or several", () => {
-    expect(weddingDates(wedding("2027-02-12", "2027-02-14"))).toBe("12–14 Feb 2027");
-    expect(weddingDates(wedding("2027-02-12", null))).toBe("12 Feb 2027");
+    expect(weddingDates(wedding("2027-02-12", "2027-02-14"))).toBe("12 to 14 February 2027");
+    expect(weddingDates(wedding("2027-02-12", null))).toBe("12 February 2027");
   });
 
   it("is nothing while they have not decided, or the wedding has not loaded", () => {
@@ -81,8 +81,8 @@ describe("what a search found", () => {
   });
 
   it("says when, for how many and how many hotels, only what is known", () => {
-    expect(foundLine({ dates: "12–14 Feb 2027", guests: 300, count: "14 hotels" })).toBe(
-      "12–14 Feb 2027, 300 guests, 14 hotels",
+    expect(foundLine({ dates: "12 to 14 February 2027", guests: 300, count: "14 hotels" })).toBe(
+      "12 to 14 February 2027, 300 guests, 14 hotels",
     );
     expect(foundLine({ dates: null, guests: 1200, count: null })).toBe("1,200 guests");
     expect(foundLine({ dates: null, guests: undefined, count: null })).toBe("");

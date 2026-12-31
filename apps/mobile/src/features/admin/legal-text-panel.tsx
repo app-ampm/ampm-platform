@@ -107,13 +107,13 @@ function Earlier({ history }: { readonly history: readonly LegalDocumentAdminVie
   if (history.length === 0) return null;
   return (
     <Panel title="Earlier versions" tone="night">
-      {history.map((document, index) => (
+      {history.map((document) => (
         <ListItem
           key={document.id}
           tone="plain"
           title={document.version}
           subtitle={publishedLine(document)}
-          className={index === 0 ? "border-t-0 px-0" : "px-0"}
+          className="px-0"
           testID={`legal-text-${document.version}`}
         />
       ))}

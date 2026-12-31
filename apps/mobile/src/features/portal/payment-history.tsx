@@ -2,24 +2,27 @@ import { View } from "react-native";
 
 import { usePortalPayments } from "@ampm/api-client";
 import { clientAmount, type PaymentClientView } from "@ampm/core";
-import { Card, MoneyText, Row, SectionError, Skeleton, Stack, StatusChip, Text } from "@ampm/ui";
+import { formatMoney, ListItem, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 
 import { receiptLine } from "./plan-status.format";
 
 /** One receipt: the amount, refunded or not, and what it paid for, how and when. */
 function Receipt({ payment }: { readonly payment: PaymentClientView }) {
   return (
-    <Stack gap={1} testID={`receipt-${payment.id}`}>
-      <Row gap={2} align="center" justify="between">
-        <MoneyText amount={clientAmount(payment.amount.minor, payment.amount.currency)} />
-        {payment.status === "refunded" ? (
+    <ListItem
+      tone="plain"
+      title={formatMoney(clientAmount(payment.amount.minor, payment.amount.currency)).text}
+      subtitle={receiptLine(payment.purpose, payment.method, payment.paidAt)}
+      trailing={
+        payment.status === "refunded" ? (
           <StatusChip label="Refunded" tone="neutral" size="sm" />
-        ) : null}
-      </Row>
-      <Text variant="bodySmall" tone="muted">
-        {receiptLine(payment.purpose, payment.method, payment.paidAt)}
-      </Text>
-    </Stack>
+        ) : null
+      }
+      testID={`receipt-${payment.id}`}
+    />
   );
 }
 
@@ -45,11 +48,11 @@ function Receipts() {
     return <Text tone="muted">No payments yet. Your receipts show here once you pay.</Text>;
   }
   return (
-    <Stack gap={4}>
+    <RowList>
       {payments.data.items.map((payment) => (
         <Receipt key={payment.id} payment={payment} />
       ))}
-    </Stack>
+    </RowList>
   );
 }
 
@@ -64,11 +67,8 @@ export function PaymentHistory({ className, hidesWhenEmpty = false }: PaymentHis
   const payments = usePortalPayments();
   if (hidesWhenEmpty && (payments.data?.items.length ?? 0) === 0) return null;
   return (
-    <Card tone="paper" className={className} testID="payment-history">
-      <Stack gap={4}>
-        <Text variant="heading">Payments</Text>
-        <Receipts />
-      </Stack>
-    </Card>
+    <Panel title="Payments" className={className} testID="payment-history">
+      <Receipts />
+    </Panel>
   );
 }

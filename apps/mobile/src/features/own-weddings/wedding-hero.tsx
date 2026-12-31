@@ -17,7 +17,7 @@ export interface PhoneWeddingHeroProps {
   readonly children?: ReactNode;
 }
 
-/** "Raj Niwas Palace, Udaipur. 12–14 Feb 2027". */
+/** "Raj Niwas Palace, Udaipur. 12 to 14 Feb 2027". */
 const whereAndWhen = (wedding: ClientWeddingView): string =>
   [weddingPlace(wedding), weddingDates(wedding)].filter(Boolean).join(". ");
 
@@ -38,7 +38,7 @@ export function PhoneWeddingHero({ wedding, children }: PhoneWeddingHeroProps) {
       photo="mandap"
       frame={PHONE_FRAME}
       fade="home"
-      className="min-h-96 px-4.5 pb-2"
+      className="min-h-96 px-5 pb-2"
       // The status bar's height is the device's own measure.
       style={{ paddingTop: insets.top }}
       top={

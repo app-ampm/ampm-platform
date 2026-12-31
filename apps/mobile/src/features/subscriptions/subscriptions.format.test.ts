@@ -31,7 +31,7 @@ describe("subscriptions.format", () => {
     );
     expect(historyTitle(entry({ kind: "created", fromStatus: null }))).toBe("Ordered");
     expect(historyTitle(entry({ kind: "extended", endsAt: "2027-03-01T06:00:00.000Z" }))).toMatch(
-      /^Extended to 1 Mar 2027$/i,
+      /^Extended to 1 March 2027$/i,
     );
     expect(historyBy(entry({}))).toBe("Farah Finance");
     expect(historyBy(entry({ actorName: null }))).toBe("The team");

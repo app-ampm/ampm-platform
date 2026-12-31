@@ -223,7 +223,7 @@ describe("A wedding's functions (e2e)", () => {
 
       const late = sangeet({ functionDate: `${YEAR}-11-23` });
       expect(faultsOf(await at("local:pm", "post", id, "", late)).functionDate).toContain(
-        `20–22 Nov ${YEAR}`,
+        `20 to 22 Nov ${YEAR}`,
       );
       expect(faultsOf(await setDays(id, { dateFrom: `${YEAR}-11-21` }))).toHaveProperty("dateFrom");
       const before = await suite.prisma.weddingProject.findUniqueOrThrow({ where: { id } });

@@ -136,7 +136,7 @@ export function roomWords({ capacity }: Room, guests: number | null): string | u
  * day of the wedding, or none.
  *
  * @example
- * outsideWords("2027-04-14", wedding); // "Outside the wedding’s days, 10–12 Apr 2027"
+ * outsideWords("2027-04-14", wedding); // "Outside the wedding’s days, 10 to 12 Apr 2027"
  */
 export function outsideWords(
   day: string,

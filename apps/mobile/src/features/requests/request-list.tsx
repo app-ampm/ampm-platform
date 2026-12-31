@@ -27,7 +27,6 @@ interface RowProps {
   readonly request: ClientRequest;
   /** The family has more than one wedding, so each says which it is for. */
   readonly hasMany: boolean;
-  readonly isFirst: boolean;
 }
 
 /** A phone's card: what they asked, where it stands, and when (App-Requests). */
@@ -54,7 +53,7 @@ function RequestCard({ request, hasMany }: RowProps) {
 }
 
 /** A desk's line on the paper card (Portal-Requests). */
-function RequestRow({ request, hasMany, isFirst }: RowProps) {
+function RequestRow({ request, hasMany }: RowProps) {
   const link = usePageLink();
   const line = requestLine(request, useReaderId(), new Date());
   return (
@@ -65,7 +64,6 @@ function RequestRow({ request, hasMany, isFirst }: RowProps) {
       subtitle={hasMany ? `${request.wedding.name}. ${line}` : line}
       trailing={<StatusChip {...requestChip(request)} />}
       {...link(requestHref(request.id))}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`request-${request.id}`}
     />
   );
@@ -74,18 +72,16 @@ function RequestRow({ request, hasMany, isFirst }: RowProps) {
 interface PagesProps {
   readonly requests: Requests;
   readonly hasMany: boolean;
-  /** Nothing stands over them on the card. */
-  readonly isFirst?: boolean | undefined;
   readonly testID: string;
 }
 
-function Pages({ requests, hasMany, isFirst = false, testID }: PagesProps) {
+function Pages({ requests, hasMany, testID }: PagesProps) {
   const { isDesktop } = useWindowClass();
   const Item = isDesktop ? RequestRow : RequestCard;
   return (
     <>
-      {requests.items.map((request, index) => (
-        <Item key={request.id} {...{ request, hasMany }} isFirst={isFirst && index === 0} />
+      {requests.items.map((request) => (
+        <Item key={request.id} {...{ request, hasMany }} />
       ))}
       <LoadMore
         hasMore={requests.hasMore}
@@ -196,7 +192,7 @@ export function RequestList({ hasMany, ask }: RequestListProps) {
       {open.items.length === 0 ? (
         <Text tone="muted">Nothing is waiting. What you asked before is settled.</Text>
       ) : null}
-      <Pages requests={open} hasMany={hasMany} isFirst testID="requests-more-open" />
+      <Pages requests={open} hasMany={hasMany} testID="requests-more-open" />
       <Settled settled={settled} hasMany={hasMany} />
     </>
   );

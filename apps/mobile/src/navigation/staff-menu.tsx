@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { MeResponse } from "@ampm/core";
-import { NavRail, Text, type NavRailItem } from "@ampm/ui";
+import { NavRail, Text, Wordmark, type NavRailItem } from "@ampm/ui";
 
 import { ADMIN_CONSOLE } from "./staff-area-list";
 import type { StaffArea, StaffAreaKey } from "./staff-area.types";
@@ -122,9 +122,13 @@ export function StaffMenu(props: StaffMenuProps) {
         collapsed={collapsed}
         onToggleCollapsed={onToggle}
         header={
-          <Text variant="wordmark" accessibilityLabel="AMPM">
-            {collapsed ? "A" : "AMPM"}
-          </Text>
+          collapsed ? (
+            <Text variant="wordmark" accessibilityLabel="AMPMverse">
+              A
+            </Text>
+          ) : (
+            <Wordmark />
+          )
         }
         footer={
           me ? (

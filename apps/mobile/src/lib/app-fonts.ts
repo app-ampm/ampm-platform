@@ -18,6 +18,8 @@ import { fontFaces } from "@ampm/tokens";
 const FONTS = {
   [fontFaces.display]: CormorantGaramond_500Medium,
   [fontFaces.displaySemibold]: CormorantGaramond_600SemiBold,
+  // The letters of "AMPMverse" and no others: 3 KB in place of the whole face's 400.
+  [fontFaces.displayItalic]: require("../../public/fonts/cormorant-garamond-italic-ampmverse.ttf"),
   [fontFaces.sans]: Manrope_400Regular,
   [fontFaces.sansMedium]: Manrope_500Medium,
   [fontFaces.sansSemibold]: Manrope_600SemiBold,

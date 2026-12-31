@@ -1,6 +1,5 @@
 import { ME_DEMO, ME_LOCKED, ME_SUBSCRIBER } from "./portal.fixtures";
 import {
-  billingLabel,
   canBrowseHotels,
   firstName,
   greeting,
@@ -32,10 +31,8 @@ describe("portal.format", () => {
   });
 
   it("names the plan's modules, billing and term for the card", () => {
-    expect(planPromise("hotel_assistance").text).toBe("We check your dates with the hotel");
+    expect(planPromise("hotel_assistance").text).toBe("Ask about your dates, as often as you like");
     expect(planPromise("menus").text).toBe("Menus");
-    expect(billingLabel("one_time")).toBe("One time");
-    expect(billingLabel("recurring")).toBe("Recurring");
     expect([termWords(30), termWords(365), termWords(10), termWords(1)]).toEqual([
       "a month",
       "a year",

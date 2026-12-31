@@ -31,11 +31,9 @@ import {
  */
 function AccountSavedHotelRow({
   item,
-  isFirst,
   ...link
 }: PageLink & {
   readonly item: SavedHotelStaffView;
-  readonly isFirst: boolean;
 }) {
   const chip = savedHotelStatusChip(item.hotel);
   return (
@@ -49,7 +47,6 @@ function AccountSavedHotelRow({
       showChevron
       {...link}
       accessibilityLabel={savedHotelSummary(item)}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`account-saved-hotel-${item.id}`}
     />
   );
@@ -65,13 +62,8 @@ function SavedHotelList({
 }) {
   return (
     <View>
-      {saved.items.map((item, index) => (
-        <AccountSavedHotelRow
-          key={item.id}
-          item={item}
-          isFirst={index === 0}
-          {...linkTo(item.hotel.id)}
-        />
+      {saved.items.map((item) => (
+        <AccountSavedHotelRow key={item.id} item={item} {...linkTo(item.hotel.id)} />
       ))}
       <LoadMore
         hasMore={saved.hasMore}

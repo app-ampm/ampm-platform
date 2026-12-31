@@ -75,7 +75,7 @@ describe("what a family reads of its guests' rooms (CP-31, CP-32, D-385)", () =>
         key: KAPOOR_ROOMS.rooms[0]?.id,
         label: "Lake-view suite, The Lake Pavilion",
         value: "Meera Kapoor, Rohan Kapoor",
-        detail: "11–15 Feb 2027, 4 nights",
+        detail: "11 to 15 February 2027, 4 nights",
       },
     ]);
   });

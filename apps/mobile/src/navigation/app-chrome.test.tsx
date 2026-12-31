@@ -110,7 +110,7 @@ describe("AppChrome for staff", () => {
   it("draws the rail of the granted areas beside the stack, the area of the path selected", async () => {
     await renderChrome("/leads/018f0000-0000-7000-8000-0000000000a1", SALES);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
-    expect(screen.getByText("AMPM")).toBeOnTheScreen();
+    expect(screen.getByText("AMPMverse")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
     expect(screen.queryByRole("link", { name: "Tasks and operations" })).toBeNull();

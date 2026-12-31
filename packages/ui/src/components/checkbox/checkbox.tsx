@@ -70,15 +70,23 @@ interface TextProps {
   readonly isStruck: boolean | undefined;
 }
 
-/** A plain label is a sentence to agree to; a step's is bold, and quiet with a line through it once done. */
+/**
+ * A plain label is a sentence to agree to, or a choice's name over the line that explains it; a step's is bold, and quiet
+ * with a line through it once done.
+ */
 function CheckboxLabel({
   label,
   disabled,
   isStruck,
-}: Pick<TextProps, "label" | "disabled" | "isStruck">) {
+  isExplained,
+}: Pick<TextProps, "label" | "disabled" | "isStruck"> & { readonly isExplained: boolean }) {
   if (isStruck === undefined) {
     return (
-      <Text variant="bodySmall" tone={disabled ? "disabled" : "body"}>
+      <Text
+        variant="bodySmall"
+        weight={isExplained ? "semibold" : undefined}
+        tone={disabled ? "disabled" : isExplained ? "primary" : "body"}
+      >
         {label}
       </Text>
     );
@@ -98,7 +106,7 @@ function CheckboxText({ description, descriptionId, ...words }: TextProps) {
   const { disabled } = words;
   return (
     <View className={checkboxTextStyles}>
-      <CheckboxLabel {...words} />
+      <CheckboxLabel {...words} isExplained={Boolean(description)} />
       {description ? (
         <Text variant="bodySmall" tone={disabled ? "disabled" : "muted"} nativeID={descriptionId}>
           {description}

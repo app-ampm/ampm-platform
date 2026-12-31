@@ -34,7 +34,7 @@ jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const ENTRY = savedFixture(PAVILION, "018f0000-0000-7000-8000-0000000000a1");
 const SECOND = savedFixture(HAVELI, "018f0000-0000-7000-8000-0000000000a2");
-const CARD_NAME = "The Lake Pavilion in Udaipur, Rajasthan, saved 2 Nov 2026";
+const CARD_NAME = "The Lake Pavilion in Udaipur, Rajasthan, saved 2 November 2026";
 const REMOVE_NAME = "Remove The Lake Pavilion from your saved hotels";
 
 interface SavedApi {

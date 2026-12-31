@@ -43,19 +43,13 @@ const PAY = { name: "Pay ₹50,000" } as const;
 const COMPLETE = { name: "Complete payment (demo)" } as const;
 
 describe("PortalScreen activation and payment (CP-11)", () => {
-  it("shows where they stand, then the plan with its price, what it opens and the terms", async () => {
+  it("shows the plan with its price, what it opens, how to pay and the terms", async () => {
     await renderPortal(portalApi(ME_LOCKED));
-    expect(await screen.findByText("Open every hotel for a month")).toBeOnTheScreen();
-    expect(screen.getByTestId("activation-steps")).toBeOnTheScreen();
-    // The count comes from its own wedding-details query, which can answer after the title.
-    await waitFor(() =>
-      expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
-        text: "1 of 3 done",
-      }),
-    );
+    expect(await screen.findByText("See every hotel, with its rates")).toBeOnTheScreen();
     expect(await screen.findByText("₹50,000")).toBeOnTheScreen();
-    expect(screen.getByText("One time")).toBeOnTheScreen();
-    expect(screen.getByText("We check your dates with the hotel")).toBeOnTheScreen();
+    expect(screen.getByText("Hotel Discovery, for a month")).toBeOnTheScreen();
+    expect(screen.getByText("Ask about your dates, as often as you like")).toBeOnTheScreen();
+    expect(await screen.findByRole("radio", { name: /^Card, UPI or net banking/ })).toBeChecked();
     expect(screen.getByText(/^Open from today, /)).toBeOnTheScreen();
     expect(screen.getByText(/can’t be refunded/)).toBeOnTheScreen();
     expect(screen.getByRole("button", PAY)).toBeOnTheScreen();
@@ -81,7 +75,7 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", PAY)).toBeNull();
     await fireEvent.press(screen.getByRole("button", COMPLETE));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
   });
 
   it("keeps the payment from being sent twice while it activates", async () => {
@@ -157,7 +151,6 @@ describe("PortalScreen plan catalogue states", () => {
     const two: Handler = () => jsonResponse({ data: { items: [PLAN, second] } });
     await renderPortal(portalApi(ME_LOCKED, { "GET /crm/plans": two }));
     expect(await screen.findAllByRole("button", PAY)).toHaveLength(2);
-    // Each says which it is; one plan alone needs no name.
-    expect(screen.getAllByRole("header", { name: "Hotel Discovery" })).toHaveLength(2);
+    expect(screen.getAllByRole("header", { name: "Hotel Discovery, for a month" })).toHaveLength(2);
   });
 });

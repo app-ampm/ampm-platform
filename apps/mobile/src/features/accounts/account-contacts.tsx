@@ -30,7 +30,7 @@ function ContactList({
 }) {
   return (
     <View>
-      {contacts.map((contact, index) => (
+      {contacts.map((contact) => (
         <ListItem
           key={contact.id}
           tone="plain"
@@ -40,7 +40,6 @@ function ContactList({
           meta={reachLine(contact)}
           onPress={onEdit ? () => onEdit(contact) : undefined}
           accessibilityLabel={onEdit ? `Edit ${contact.name}, ${roleLine(contact)}` : undefined}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`contact-${contact.id}`}
         />
       ))}

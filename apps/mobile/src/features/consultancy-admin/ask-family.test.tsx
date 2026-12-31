@@ -57,7 +57,7 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
     const sent = await renderSend(WEDDING_ID);
     expect(await screen.findByText(/everyone who approves for the family/)).toBeOnTheScreen();
     expect(sent).toEqual([]);
-    await type("20 Nov 2026");
+    await type("20 November 2026");
     expect(await screen.findByText("Version 1 sent to Ananya")).toBeOnTheScreen();
     expect(sent).toEqual([{ method: "POST", path: SHARE, body: { answerBy: "2026-11-20" } }]);
     expect(screen.queryByTestId("ask-family-send")).toBeNull();
@@ -72,7 +72,7 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
 
   it("refuses a day after the offer ends, before anything is sent", async () => {
     const sent = await renderSend(WEDDING_ID);
-    await type("4 Jan 2027");
+    await type("4 January 2027");
     expect(
       await screen.findByText("The offer ends before that day. Choose an earlier one"),
     ).toBeOnTheScreen();
@@ -81,9 +81,9 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
 
   it("stays open with the day kept when it could not be sent", async () => {
     await renderSend(WEDDING_ID, () => failure("conflict", 409, "Nobody on it can approve yet"));
-    await type("20 Nov 2026");
+    await type("20 November 2026");
     expect(await screen.findByText("Nobody on it can approve yet")).toBeOnTheScreen();
-    expect(screen.getByTestId("ask-family-day")).toHaveDisplayValue("20 Nov 2026");
+    expect(screen.getByTestId("ask-family-day")).toHaveDisplayValue("20 November 2026");
   });
 
   it("sends a plain enquiry's at once, as it always did", async () => {

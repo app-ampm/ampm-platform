@@ -66,7 +66,7 @@ describe("finance.format", () => {
       "Prasad & Partner, Hotel Discovery, ₹50,000",
     );
     expect(reportRowSummary(reportRowFixture({}))).toBe(
-      "Prasad & Partner, Hotel Discovery, not paid since 15 Nov 2026",
+      "Prasad & Partner, Hotel Discovery, not paid since 15 November 2026",
     );
     expect(reportRowSummary(activeRow())).toBe("Meera & Dev, Hotel Discovery, open");
   });

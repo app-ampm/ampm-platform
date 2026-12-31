@@ -13,19 +13,19 @@ const nothing = { minor: 0, currency: "INR" } as const;
 
 describe("one payment as the family reads it (CP-25, D-325)", () => {
   it.each([
-    [TO_PAY, NOW, "Due 4 Jan", "₹3,50,000 has come so far. Please pay the rest by 4 Jan 2027."],
-    [{ ...TO_PAY, received: nothing }, NOW, "Due 4 Jan", "Please pay it by 4 Jan 2027."],
+    [TO_PAY, NOW, "Due 4 Jan", "₹3,50,000 has come so far. Please pay the rest by 4 January 2027."],
+    [{ ...TO_PAY, received: nothing }, NOW, "Due 4 Jan", "Please pay it by 4 January 2027."],
     [
       { ...TO_PAY, received: nothing },
       AFTER,
       "Late",
-      "It was due on 4 Jan 2027. If you’ve paid it, say so here and AMPM looks for it.",
+      "It was due on 4 January 2027. If you’ve paid it, say so here and AMPM looks for it.",
     ],
     [
       { ...TO_PAY, received: nothing, saidPaidAt: "2027-01-03T06:30:00.000Z" },
       AFTER,
       "AMPM is checking",
-      "You told AMPM on 3 Jan 2027 that it’s paid. They’re looking for it, and tell you once it has come.",
+      "You told AMPM on 3 January 2027 that it’s paid. They’re looking for it, and tell you once it has come.",
     ],
     [
       { ...TO_PAY, dueDate: null },
@@ -77,6 +77,6 @@ describe("one payment as the family reads it (CP-25, D-325)", () => {
   it("says which part it is, and how they paid", () => {
     expect(whichPart(TO_PAY)).toBe("Payment 2 of 3 for your wedding");
     expect(whichPart({ position: 1, of: 1 })).toBe("The one payment for your wedding");
-    expect(howPaid({ paidOn: "2026-12-21", method: "cheque" })).toBe("21 Dec 2026, by cheque");
+    expect(howPaid({ paidOn: "2026-12-21", method: "cheque" })).toBe("21 December 2026, by cheque");
   });
 });

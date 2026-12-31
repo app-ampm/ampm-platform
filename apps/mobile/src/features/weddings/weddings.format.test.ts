@@ -47,14 +47,14 @@ describe("how far off a wedding is", () => {
 describe("what a wedding reads as", () => {
   it("gives its days and its place, and the days alone while no place is chosen", () => {
     const wedding = weddingSummaryFixture();
-    expect(whenAndWhere(wedding, NOON)).toBe("12–14 Feb, Jaipur");
-    expect(whenAndWhere({ ...wedding, destination: null }, NOON)).toBe("12–14 Feb");
-    expect(weddingDays(wedding)).toBe("12–14 Feb 2027");
+    expect(whenAndWhere(wedding, NOON)).toBe("12 to 14 February, Jaipur");
+    expect(whenAndWhere({ ...wedding, destination: null }, NOON)).toBe("12 to 14 February");
+    expect(weddingDays(wedding)).toBe("12 to 14 February 2027");
   });
 
   it("is one line to a screen reader, saying when the dates are not fixed", () => {
     expect(weddingRowSummary(weddingSummaryFixture(), NOON)).toBe(
-      "Ananya & Kabir, 12–14 Feb, Jaipur, In 98 days, Planning, run by Priya Manager",
+      "Ananya & Kabir, 12 to 14 February, Jaipur, In 98 days, Planning, run by Priya Manager",
     );
     expect(weddingRowSummary(weddingSummaryFixture({ datesTentative: true }), NOON)).toContain(
       "dates not fixed",

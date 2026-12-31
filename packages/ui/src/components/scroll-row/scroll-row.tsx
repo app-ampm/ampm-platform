@@ -34,7 +34,7 @@ export function ScrollRow({
 }: ScrollRowProps) {
   const { scroll, edges, page, row: _row, onViewportLayout, ...strip } = useScrollStrip();
   return (
-    <View className={cn("relative shrink", bleeds && "-mx-4.5", className)}>
+    <View className={cn("relative shrink", bleeds && "-mx-5", className)}>
       <ScrollView
         ref={scroll}
         horizontal
@@ -46,7 +46,7 @@ export function ScrollRow({
         // keeps clear as it scrolls stops a chip the Tab key moves to from landing under an arrow.
         className="grow-0 web:scroll-px-12"
         // 4 above and below keep the chips' 44 targets, which a sideways scroll would clip.
-        contentContainerClassName={cn("gap-2 py-1", bleeds && "px-4.5", contentClassName)}
+        contentContainerClassName={cn("gap-2 py-1", bleeds && "px-5", contentClassName)}
         testID={testID}
         onLayout={onViewportLayout}
         {...strip}

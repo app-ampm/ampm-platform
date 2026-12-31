@@ -55,7 +55,7 @@ function inCompareRange(ids: readonly string[]): boolean {
   return ids.length >= HOTEL_COMPARE_MIN && ids.length <= HOTEL_COMPARE_MAX;
 }
 
-/** "For 300 guests, 12–14 Feb", from what the client has told AMPM; nothing while they have not. */
+/** "For 300 guests, 12 to 14 Feb", from what the client has told AMPM; nothing while they have not. */
 function useForWhom(canAsk: boolean): string | undefined {
   const { guests, wedding } = useWeddingFacts(canAsk);
   const from = wedding?.tentativeDateFrom;

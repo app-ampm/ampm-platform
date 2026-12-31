@@ -16,7 +16,7 @@ import { HotelPriceNote } from "./hotel-price-note";
 export interface HotelSideCardProps {
   readonly hotel: HotelDetailView;
   readonly permissions: HotelPagePermissions;
-  /** "12–14 Feb", when the client has told AMPM. */
+  /** "12 to 14 Feb", when the client has told AMPM. */
   readonly dates: string | null;
 }
 

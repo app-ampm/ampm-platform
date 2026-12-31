@@ -49,11 +49,11 @@ describe("where a milestone stands", () => {
   });
 
   it.each([
-    [ASKED, NOW, "₹10,00,000 is owed by 1 Dec 2026."],
+    [ASKED, NOW, "₹10,00,000 is owed by 1 December 2026."],
     [
       { ...ASKED, received: rupees(400_000) },
       NOW,
-      "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 Dec 2026.",
+      "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 December 2026.",
     ],
     [ASKED, DAY_AFTER, "One day late. ₹10,00,000 is still owed."],
     [HELD, NOW, "All of it has come."],
@@ -90,10 +90,10 @@ describe("where a milestone stands", () => {
 
   it("says who told AMPM that it is paid, and what to do about it", () => {
     expect(milestoneStanding(SAID, DAY_AFTER)).toBe(
-      "Meera Shah said on 30 Nov 2026 that it’s paid. Look for it in the bank, then write it down. One day late. ₹10,00,000 is still owed.",
+      "Meera Shah said on 30 November 2026 that it’s paid. Look for it in the bank, then write it down. One day late. ₹10,00,000 is still owed.",
     );
     const nobody = { ...SAID, saidPaid: { ...SAID.saidPaid, by: null } };
-    expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 Nov 2026/);
+    expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 November 2026/);
   });
 
   it("has Finance look in the bank before reminding them", () => {

@@ -109,8 +109,8 @@ export function nextLeadStatus(status: LeadStatus): LeadStatus | null {
 }
 
 /**
- * A lead's tentative dates: "12–14 Feb 2027", "28 Feb – 2 Mar 2027",
- * "30 Dec 2027 – 2 Jan 2028", or the one date given. Null when the lead has no dates.
+ * A lead's tentative dates: "12 to 14 Feb 2027", "28 Feb to 2 Mar 2027",
+ * "30 Dec 2027 to 2 Jan 2028", or the one date given. Null when the lead has no dates.
  */
 export function formatStay(from: string | null, to: string | null): string | null {
   if (from && to) return formatDayRange(from, to);
@@ -122,7 +122,7 @@ export function formatStay(from: string | null, to: string | null): string | nul
 // so the sales screens import every one of their formatters from this one module.
 export { formatMoment };
 
-/** Where, when and how many, for a lead's own page: "Udaipur or Goa, 12–14 Dec 2027, about 250 guests". */
+/** Where, when and how many, for a lead's own page: "Udaipur or Goa, 12 to 14 Dec 2027, about 250 guests". */
 export function leadFacts(lead: LeadView): string | undefined {
   const parts = [
     lead.destinationText,

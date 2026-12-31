@@ -164,7 +164,7 @@ export function countdown(
   };
 }
 
-/** "12–14 Feb 2027", and that it is not fixed while it may still move. */
+/** "12 to 14 Feb 2027", and that it is not fixed while it may still move. */
 export function weddingDates(
   wedding: Dates & Pick<ClientWeddingView, "datesTentative" | "status">,
 ): string {
@@ -190,7 +190,7 @@ export function weddingTitle({ name, destination, dateFrom, dateTo }: ClientWedd
   return capitalised(`${count} in ${destination.name}`);
 }
 
-/** Under it: "Raj Niwas Palace, 12–14 Feb 2027." */
+/** Under it: "Raj Niwas Palace, 12 to 14 Feb 2027." */
 export function weddingSubtitle(wedding: ClientWeddingView): string {
   const where = wedding.primaryHotel?.name;
   const dates = weddingDates(wedding);

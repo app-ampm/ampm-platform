@@ -121,7 +121,7 @@ describe("the team's calendar at a desk (TW-02, D-341)", () => {
     await screen.findByTestId("calendar-month");
     await fireEvent.press(screen.getByText("Week"));
     await screen.findByTestId("calendar-week");
-    expect(screen.getByRole("header", { name: "2–8 Nov 2026" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "2 to 8 November 2026" })).toBeOnTheScreen();
     expect(asked(api).at(-1)).toBe("from=2026-11-02&to=2026-11-08");
     await press("calendar-after");
     await fireEvent.press(await screen.findByTestId(`entry-${SANGEET.id}`));
@@ -153,7 +153,7 @@ describe("the team's calendar on a phone", () => {
     await open();
     await press("day-2026-11-14");
     await fireEvent.press(screen.getByText("Week"));
-    expect(await screen.findByRole("header", { name: "9–15 Nov 2026" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "9 to 15 November 2026" })).toBeOnTheScreen();
     await screen.findByTestId("calendar-week");
     expect(inDay("2026-11-14").getByText("Sangeet")).toBeOnTheScreen();
     expect(screen.queryByTestId("day-2026-11-10")).toBeNull();

@@ -86,7 +86,7 @@ function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBa
         <AccountAvatar name={me.principal.name} />
         <HomeChatButton />
       </PhoneWeddingHero>
-      <Stack gap={4} className="px-4.5">
+      <Stack gap={4} className="px-5">
         {isPending ? (
           <Skeleton className="h-48 w-full rounded-xl" testID="home-loading" />
         ) : (

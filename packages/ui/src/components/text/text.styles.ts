@@ -17,7 +17,7 @@ export const textStyles = variants("", {
       title: "font-display text-5xl lining-nums", // 42 · screen titles; 60 at a desk
       heading: "font-display text-3xl lining-nums", // 30 · card titles, sections in a screen
       stat: "font-display-semibold text-5xl lining-nums", // 42 · countdowns and big numbers (not a heading)
-      wordmark: "font-quote text-2xl lining-nums tracking-wordmark", // the "AMPM" wordmark
+      wordmark: "font-quote text-2xl lining-nums", // the product's name; the website spaces its capitals (`tracking-wordmark`)
       quote: "font-quote text-2xl lining-nums", // a person's own words
       // Manrope
       subheading: "font-sans-semibold text-base web:font-semibold", // 16 · row titles

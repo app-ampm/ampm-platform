@@ -22,7 +22,7 @@ describe("demoRequestNote (D-250)", () => {
       services: ["Availability check", "Site visit"],
       details: DETAILS,
     });
-    expect(note).toMatch(/^Lake Pavilion, Rose Fort\. 14.16 Feb 2027 \(flexible\)\. /);
+    expect(note).toMatch(/^Lake Pavilion, Rose Fort\. 14 to 16 February 2027 \(flexible\)\. /);
     expect(note).toContain("300 guests, 120 rooms. Functions: Mehendi, sangeet. ");
     expect(note).toContain("Help with: Availability check, Site visit. Prefers: WhatsApp. ");
     expect(note).toMatch(/Note: We would like a lake view\.$/);
@@ -38,7 +38,7 @@ describe("demoRequestNote (D-250)", () => {
       notesClient: null,
     };
     expect(demoRequestNote({ hotels: [], services: [], details })).toMatch(
-      /^14.16 Feb 2027\. 300 guests\.$/,
+      /^14 to 16 February 2027\. 300 guests\.$/,
     );
   });
 });

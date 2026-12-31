@@ -156,7 +156,7 @@ describe("the verification queue (TW-24, D-235)", () => {
     await renderWithApi(<VerificationQueueScreen />, api.fetchImpl);
     await screen.findByTestId("queue-table");
     expect(screen.getByText("Old")).toBeOnTheScreen();
-    expect(screen.getByText("Until 12 Jan 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Until 12 January 2027")).toBeOnTheScreen();
     expect(screen.getByText(/within 30 days/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("queue-filter-all"));
     await waitFor(() =>

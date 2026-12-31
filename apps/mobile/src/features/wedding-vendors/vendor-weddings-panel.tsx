@@ -40,13 +40,7 @@ function WeddingMarks({ it }: { readonly it: VendorWeddingItem }) {
 }
 
 /** One wedding: the way to the vendor's page there, for someone who works on it. */
-function WeddingRow({
-  it,
-  isFirst,
-}: {
-  readonly it: VendorWeddingItem;
-  readonly isFirst: boolean;
-}) {
+function WeddingRow({ it }: { readonly it: VendorWeddingItem }) {
   const link = usePageLink();
   const { wedding } = it;
   const principal = useWeddingPrincipal()(wedding);
@@ -68,7 +62,6 @@ function WeddingRow({
       showChevron={mayOpen}
       {...(mayOpen ? link(weddingVendorHref(wedding.id, it.id)) : {})}
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`vendor-wedding-${it.id}`}
     />
   );
@@ -93,8 +86,8 @@ export function VendorWeddingsPanel({ vendorId }: { readonly vendorId: string })
         <Text tone="muted">Not offered for a wedding yet.</Text>
       ) : null}
       <RowList>
-        {weddings.items.map((it, index) => (
-          <WeddingRow key={it.id} it={it} isFirst={index === 0} />
+        {weddings.items.map((it) => (
+          <WeddingRow key={it.id} it={it} />
         ))}
       </RowList>
       <LoadMore

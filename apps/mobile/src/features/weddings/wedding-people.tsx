@@ -37,13 +37,12 @@ function Team({ wedding }: WeddingProps) {
         add={may.canAdd ? { label: "Add someone", onPress: () => setIsAdding(true) } : undefined}
         testID="wedding-team"
       >
-        {team.data?.items.map((member, index) => (
+        {team.data?.items.map((member) => (
           <PersonRow
             key={member.userId}
             name={member.name}
             role={teamLine(member)}
             chip={member.isLead ? "Runs it" : undefined}
-            isFirst={index === 0}
             onChange={canChange(member) ? () => setChanging(member) : undefined}
             testID={`team-${member.userId}`}
           />
@@ -65,13 +64,12 @@ interface FamilyRowsProps extends WeddingFamily {
 /** The two have equal rights (Q5), so what they may do is said once, over both. */
 function FamilyRows({ items, onChange }: FamilyRowsProps) {
   if (items.length === 0) return <Text tone="muted">Nobody can see this wedding yet.</Text>;
-  const rows = items.map((person, index) => (
+  const rows = items.map((person) => (
     <PersonRow
       key={person.userId}
       name={person.name}
       role={representativeRole(person)}
       waiting={waitingWords(person, new Date())}
-      isFirst={index === 0}
       onChange={onChange(person)}
       testID={`family-${person.userId}`}
     />

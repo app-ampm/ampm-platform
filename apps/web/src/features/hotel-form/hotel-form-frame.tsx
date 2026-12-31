@@ -28,7 +28,9 @@ export function HotelFormFrame({ children }: { readonly children: ReactNode }) {
               "min-h-touch flex-row items-center justify-between gap-4",
             )}
           >
-            <p className={cn(textStyles({ variant: "wordmark" }), "shrink-0")}>{COPY.wordmark}</p>
+            <p className={cn(textStyles({ variant: "wordmark" }), "shrink-0 tracking-wordmark")}>
+              {COPY.wordmark}
+            </p>
             <SignedInAs />
           </div>
         </header>

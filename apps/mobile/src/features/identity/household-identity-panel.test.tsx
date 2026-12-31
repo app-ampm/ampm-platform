@@ -129,7 +129,7 @@ describe("opening one", () => {
     await press("identity-open");
     expect(await screen.findByText("Ends in A123")).toBeOnTheScreen();
     expect(screen.getByText("India")).toBeOnTheScreen();
-    expect(screen.getByText("2 Apr 2030")).toBeOnTheScreen();
+    expect(screen.getByText("2 April 2030")).toBeOnTheScreen();
     expect(screen.getByLabelText("Meera Kapoor: Passport")).toBeOnTheScreen();
     expect(written(api)).toMatchObject([
       { method: "POST", path: `${PAPER}/open`, body: { reason: null } },

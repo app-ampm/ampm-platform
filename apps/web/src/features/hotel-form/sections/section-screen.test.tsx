@@ -159,7 +159,7 @@ describe("a colleague's save", () => {
     const html = screen(editorAt(ROOMS, { save: { kind: "conflict", theirs } }));
     expect(html).toMatch(/<section role="alert" aria-labelledby="hf-conflict-heading"/);
     expect(html).toContain(
-      `A colleague saved this section at ${timeOfDay(EDITED_AT)} on 26 Nov 2026`,
+      `A colleague saved this section at ${timeOfDay(EDITED_AT)} on 26 November 2026`,
     );
     expect(html).toContain("Ravi Kumar saved it after you opened it.");
     expect(buttonsIn(html)).toEqual(["Keep mine", "Take theirs"]);

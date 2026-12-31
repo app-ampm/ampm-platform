@@ -98,7 +98,7 @@ describe("what a version changed", () => {
         key: "hold",
         label: "Hold",
         title: "Four more days to decide",
-        detail: "Until 9 Jan 2027",
+        detail: "Until 9 January 2027",
       },
     ]);
   });

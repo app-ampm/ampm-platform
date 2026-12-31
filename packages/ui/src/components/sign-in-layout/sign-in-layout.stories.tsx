@@ -10,7 +10,6 @@ import { Stack } from "../layout";
 import { OtpInput } from "../otp-input";
 import { Stepper } from "../stepper";
 import { SignInLayout } from "./sign-in-layout";
-import { useSignInLayoutMode } from "./use-sign-in-layout-mode";
 
 const noop = () => undefined;
 
@@ -44,15 +43,9 @@ function MobileForm() {
 }
 
 function CodeForm() {
-  const mode = useSignInLayoutMode();
   return (
     <Stack gap={5}>
-      <OtpInput
-        hideLabel
-        look={mode === "phone" ? "boxes" : "field"}
-        value="482"
-        onChangeText={noop}
-      />
+      <OtpInput hideLabel value="482" onChangeText={noop} />
       <Button fullWidth size="lg" disabled>
         Continue
       </Button>
@@ -90,7 +83,7 @@ export const stories = defineStories({
             audience="team"
             title="Add AMPM to your phone"
             subtitle="Scan this with an authenticator app, then type the six numbers it shows."
-            steps={
+            above={
               <Stepper
                 orientation="inline"
                 current={1}

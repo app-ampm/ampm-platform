@@ -67,7 +67,7 @@ describe("AccountAccess", () => {
 
   it("says since when and why an account is paused, and opens it again after asking", async () => {
     const sent = await renderAccess(PAUSED);
-    expect(screen.getByLabelText("Paused: 14 Dec 2026, Cheque bounced")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Paused: 14 December 2026, Cheque bounced")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("account-reopen"));
     expect(await screen.findByText("Open Riya & Arjun’s account again?")).toBeOnTheScreen();
     expect(sent.verb).toBeUndefined();

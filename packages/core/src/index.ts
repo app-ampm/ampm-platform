@@ -146,6 +146,7 @@ export {
   formatDay,
   formatDayRange,
   formatMoment,
+  formatNearDay,
   formatShortDay,
   hasDayPassed,
   passedWeddingDate,
@@ -300,8 +301,7 @@ export {
 
 export * from "./offline";
 
-export { createI18n, en } from "./i18n";
-export type { Locale } from "./i18n";
+export { createI18n, en, type Locale } from "./i18n";
 
 export {
   isLockedOn,

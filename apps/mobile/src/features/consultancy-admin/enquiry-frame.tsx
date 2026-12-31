@@ -36,7 +36,7 @@ export function EnquiryFrame({ picture, back, chip, children, testID }: EnquiryF
       <View className="overflow-hidden" style={{ paddingTop: back ? insets.top : 0 }}>
         {back ? <ClockOverPicture /> : null}
         {picture}
-        <Row justify="between" align="start" className="h-48 px-4.5 pt-2 md:h-40 md:px-7 md:pt-5">
+        <Row justify="between" align="start" className="h-48 px-5 pt-2 md:h-40 md:px-7 md:pt-5">
           {back ? (
             <Button
               variant="paper"
@@ -49,7 +49,7 @@ export function EnquiryFrame({ picture, back, chip, children, testID }: EnquiryF
           {chip}
         </Row>
       </View>
-      <View className="-mt-8 gap-4 rounded-t-3xl bg-surface px-4.5 pt-6 md:mt-0 md:rounded-t-none md:bg-transparent md:px-7 md:pb-7">
+      <View className="-mt-8 gap-4 rounded-t-3xl bg-surface px-5 pt-6 md:mt-0 md:rounded-t-none md:bg-transparent md:px-7 md:pb-7">
         {children}
       </View>
     </View>

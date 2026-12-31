@@ -241,9 +241,9 @@ describe("moving the day to answer by", () => {
       await fireEvent(field, "blur");
       await press("answer-by-move");
     };
-    await type("1 Dec 2026");
+    await type("1 December 2026");
     expect(await screen.findByText(late)).toBeOnTheScreen();
-    await type("24 Nov 2026");
+    await type("24 November 2026");
     expect(await screen.findByText("They have until 24 Nov")).toBeOnTheScreen();
     expect(written(api).map(({ body }) => body)).toEqual([
       { answerBy: "2026-12-01" },

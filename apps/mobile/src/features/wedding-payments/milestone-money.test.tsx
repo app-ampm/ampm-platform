@@ -155,7 +155,7 @@ describe("what the family pays", () => {
 
   it("only reads to someone who does not keep it", async () => {
     await show({ ...HELD, payments: [WITH_REFUND] }, onBothWeddings());
-    expect(screen.getByText("Given back: ₹50,000 on 3 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Given back: ₹50,000 on 3 November 2026")).toBeOnTheScreen();
     for (const verb of [`${FIRST_PAYMENT.id}-back`, `${GIVEN_BACK.id}-off`]) {
       expect(screen.queryByTestId(`money-${verb}`)).toBeNull();
     }

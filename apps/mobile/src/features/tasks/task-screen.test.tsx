@@ -85,8 +85,8 @@ describe("one task (TW-71, D-319)", () => {
     expect(screen.getByText("Forty guests want it before the lunch.")).toBeOnTheScreen();
     const details = within(screen.getByTestId("task-details"));
     expect(details.getByText("Priya Manager")).toBeOnTheScreen();
-    expect(details.getByText("Mon 9 Nov 2026")).toBeOnTheScreen();
-    expect(details.getByText("1 Nov 2026")).toBeOnTheScreen();
+    expect(details.getByText("Mon 9 November 2026")).toBeOnTheScreen();
+    expect(details.getByText("1 November 2026")).toBeOnTheScreen();
     expect(within(screen.getByTestId("task-steps")).getByText("1 of 2")).toBeOnTheScreen();
     expect(within(screen.getByTestId("task-files")).getByText("PDF, 1.2 MB")).toBeOnTheScreen();
     expect(await screen.findByText("Zoya Creative, today, 09:20")).toBeOnTheScreen();
@@ -154,7 +154,7 @@ describe("what someone should know first", () => {
   it("says when it was done, and opens it again", async () => {
     const closedAt = "2026-11-05T09:00:00.000Z";
     const api = await open(taskDetailFixture({ status: "completed", closedAt }));
-    expect(await screen.findByText("Done on 5 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Done on 5 November 2026")).toBeOnTheScreen();
     // What it says stays as it was, though the receipt may still be added.
     expect(await screen.findByTestId("file-add")).toBeOnTheScreen();
     hasNone("task-edit", "step-add", "task-band-late");

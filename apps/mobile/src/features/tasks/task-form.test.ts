@@ -62,7 +62,7 @@ describe("checking a task", () => {
 
   it("asks for the day a time is on, and for whole ones", () => {
     expect(dayFault("", "14:00")).toBe("Choose a day too");
-    expect(dayFault("2026-13")).toBe("Enter a whole date, like 12 Feb 2027");
+    expect(dayFault("2026-13")).toBe("Enter a whole date, like 12 February 2027");
     const time = checkTask({ ...opened, time: "2 pm" }, opened, NOW).time;
     expect(time).toBe("Enter a time, such as 19:30");
   });

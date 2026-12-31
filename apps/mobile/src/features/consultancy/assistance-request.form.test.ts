@@ -204,7 +204,7 @@ describe("the words that go with it", () => {
     };
     const message = helpMeChooseMessage("Jaipur", state, ["Check availability"]);
     expect(message).toContain("Please help me choose a hotel in Jaipur.");
-    expect(message).toContain("Dates: 14–16 Feb 2099, can move by a few days");
+    expect(message).toContain("Dates: 14 to 16 February 2099, can move by a few days");
     expect(message).toContain("Functions: Sangeet");
     expect(message).toContain("Help with: Check availability");
     expect(message).not.toContain("Budget");

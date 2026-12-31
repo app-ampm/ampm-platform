@@ -40,7 +40,7 @@ export function StaffUsersList({ users, linkTo }: StaffUsersListProps) {
   const now = new Date();
   return (
     <TableCard testID="staff-users-list">
-      {users.map((user, index) => (
+      {users.map((user) => (
         <ListItem
           key={user.id}
           tone="plain"
@@ -51,7 +51,7 @@ export function StaffUsersList({ users, linkTo }: StaffUsersListProps) {
           trailing={<RowChip user={user} />}
           {...linkTo(user.id)}
           accessibilityLabel={`${user.name}: ${staffUserSummary(user)}`}
-          className={index === 0 ? "border-t-0 px-2" : "px-2"}
+          className="px-2"
           testID={`staff-user-row-${user.id}`}
         />
       ))}

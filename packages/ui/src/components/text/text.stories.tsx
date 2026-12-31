@@ -40,7 +40,7 @@ export const stories = defineStories({
           <Text variant="bodySmall">Body small 14</Text>
           <Text variant="label">Label 14</Text>
           <Text variant="caption">Caption 13</Text>
-          <Text variant="data">{`${SAMPLE_AMOUNTS.weddingBudget} · 12–14 Feb 2027`}</Text>
+          <Text variant="data">{`${SAMPLE_AMOUNTS.weddingBudget} · 12 to 14 Feb 2027`}</Text>
         </Stack>
       ),
     },

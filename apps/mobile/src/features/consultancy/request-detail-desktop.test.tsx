@@ -80,7 +80,7 @@ describe("RequestDetailScreen at a desk", () => {
     setAccessToken("signed-in-token");
     await renderDetail(enquiryApi({ "GET /me": ok(clientMe(["hotel_assistance"])) }));
     expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February, 300 guests, 80 rooms")).toBeOnTheScreen();
     expect(screen.getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Add a note" })).toBeOnTheScreen();
     expect(await screen.findByTestId(`proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();

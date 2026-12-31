@@ -10,7 +10,7 @@ export { colors, surfaceScopes, scopeReady } from "./colors";
 export type { Hex, ColorToken, ColorName, SurfaceScope, SurfaceScopeName } from "./colors";
 export { contrastPairs, textColors, surfaceColors, MIN_TEXT_CONTRAST } from "./contrast-pairs";
 export type { ContrastPair } from "./contrast-pairs";
-export { spacing, spacingPx, sizes } from "./spacing";
+export { spacing, spacingPx, sizes, flexShares } from "./spacing";
 export { borderWidth, radii } from "./radii";
 export {
   fontFaces,

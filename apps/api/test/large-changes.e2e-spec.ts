@@ -87,7 +87,7 @@ describe("A wedding's large changes (e2e)", () => {
       looksAgainAt: "wedding_dates",
       steps: [{ title: "Book the tent", isDone: false }],
     });
-    expect(theirs.description).toContain(`It is now 20–23 Nov ${YEAR}.`);
+    expect(theirs.description).toContain(`It is now 20 to 23 Nov ${YEAR}.`);
     // Whoever runs the wedding looks at the functions that stand; whoever changed it, only at their own contract.
     expect((await changes.look(id, change, changes.pmId)).steps).toMatchObject([
       { title: "Function: Sangeet" },

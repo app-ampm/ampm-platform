@@ -137,7 +137,7 @@ export interface HotelsTableProps {
 function HotelRows({ rows, linkTo }: HotelsTableProps) {
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2" testID="hotels-table">
-      {rows.map(({ hotel, place }, index) => (
+      {rows.map(({ hotel, place }) => (
         <ListItem
           key={hotel.id}
           tone="plain"
@@ -152,7 +152,6 @@ function HotelRows({ rows, linkTo }: HotelsTableProps) {
           trailing={hotel.status === "active" ? undefined : <StatusCell hotel={hotel} />}
           {...linkTo(hotel)}
           accessibilityLabel={hotelRowSummary(hotel)}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`hotel-row-${hotel.id}`}
         />
       ))}

@@ -68,7 +68,7 @@ beforeEach(() => {
 
 describe("one report (TW-83, D-342)", () => {
   it.each<[WeddingReport, RegExp, object | string]>([
-    ["weddings", /^Ananya & Kabir, 12–14 Feb 2027, run by/, { projectId: WEDDING_ID }],
+    ["weddings", /^Ananya & Kabir, 12 to 14 February 2027, run by/, { projectId: WEDDING_ID }],
     ["answers", /^Mandap with marigolds, Design for Ananya/, { projectId: WEDDING_ID }],
     ["guests", /^Sangeet, Ananya & Kabir, .*22 of 40 coming/, { wedding: WEDDING_ID }],
     ["budgets", /^Ananya & Kabir, 7 of 10 lines approved/, { projectId: WEDDING_ID }],

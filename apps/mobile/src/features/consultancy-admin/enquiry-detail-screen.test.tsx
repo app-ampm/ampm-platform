@@ -89,7 +89,7 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
     const heading = await screen.findByTestId("enquiry-heading");
     expect(within(heading).getByRole("header")).toHaveTextContent("The Lake Pavilion");
     expect(
-      within(heading).getByText("For Ananya Sharma, 12–14 Feb 2027, 300 guests"),
+      within(heading).getByText("For Ananya Sharma, 12 to 14 February 2027, 300 guests"),
     ).toBeOnTheScreen();
     expect(within(heading).getByText("Nobody on it yet")).toBeOnTheScreen();
     expect(

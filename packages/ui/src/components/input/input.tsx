@@ -172,7 +172,7 @@ function FieldWords({
   if (look !== "bar") return children;
   return (
     <View className="min-w-0 flex-1">
-      <Text variant="bodySmall" tone="muted" numberOfLines={1} aria-hidden>
+      <Text variant="caption" tone="muted" numberOfLines={1} aria-hidden className="lg:text-xs">
         {label}
       </Text>
       {children}

@@ -41,8 +41,8 @@ describe("planFacts", () => {
     planFacts({ ...NO_PLAN, current }, CLIENT).find(({ key }) => key === "search")?.title;
 
   it("says how long the hotels are open, or where the plan stands", () => {
-    expect(hotels(TERM)).toBe("Open until 10 Jan 2027");
-    expect(hotels({ ...TERM, status: "expired" })).toBe("Ended on 10 Jan 2027");
+    expect(hotels(TERM)).toBe("Open until 10 January 2027");
+    expect(hotels({ ...TERM, status: "expired" })).toBe("Ended on 10 January 2027");
     expect(hotels({ ...TERM, status: "cancelled", endsAt: null })).toBe("Ended");
     expect(hotels({ ...TERM, status: "suspended" })).toBe("Paused");
     expect(hotels({ ...TERM, endsAt: null })).toBe("Open");

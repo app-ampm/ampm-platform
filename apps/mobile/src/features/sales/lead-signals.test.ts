@@ -102,7 +102,7 @@ describe("where to start", () => {
 
   it("reads a card out whole, since it is one button", () => {
     expect(leadCardLabel(late, NOW)).toBe(
-      "Meera Shah, New, Udaipur or Goa, Dec 2027, 250 guests, Call was due 18 Dec, Asked for a demo, looked after by Sana Verma",
+      "Meera Shah, New, Udaipur or Goa, December 2027, 250 guests, Call was due 18 Dec, Asked for a demo, looked after by Sana Verma",
     );
     expect(leadCardLabel(newest, NOW)).toMatch(/, no owner$/);
   });

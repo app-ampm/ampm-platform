@@ -59,6 +59,14 @@
     U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF,
     U+11B00-11B0A;
 }
+/* Made from the whole face with: hb-subset --text="AMPMverse " --layout-features=kern --no-hinting */
+@font-face {
+  font-family: "CormorantGaramond-MediumItalic";
+  src: url("/fonts/cormorant-garamond-italic-ampmverse.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0020, U+0041, U+004D, U+0050, U+0065, U+0072-0073, U+0076;
+}
 @font-face {
   font-family: "TiroDevanagariHindi-Regular";
   src: url("/fonts/tiro-devanagari-hindi-devanagari.woff2") format("woff2");

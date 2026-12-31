@@ -21,7 +21,7 @@ export function Wordmark({ onNavigate, className }: WordmarkProps) {
       className={cn(
         linkStyles({ variant: "nav" }),
         textStyles({ variant: "wordmark" }),
-        "self-center lg:text-3xl",
+        "self-center tracking-wordmark lg:text-3xl",
         className,
       )}
     >

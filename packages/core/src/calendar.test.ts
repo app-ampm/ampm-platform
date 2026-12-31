@@ -20,7 +20,7 @@ describe("readDay", () => {
   it("reads a day however it is written, the day before the month", () => {
     for (const text of [
       "2027-02-14",
-      " 14 Feb 2027 ",
+      " 14 February 2027 ",
       "14 february 2027",
       "14th Feb, 2027",
       "14-Feb-2027",
@@ -39,7 +39,7 @@ describe("readDay", () => {
       "",
       "14 Feb",
       "14 Feb 27",
-      "31 Feb 2027",
+      "31 February 2027",
       "14/13/2027",
       "14 Foo 2027",
       "soon",

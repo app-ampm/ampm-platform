@@ -29,7 +29,7 @@ describe("the weddings on a client's page (TW-13, D-344)", () => {
     await renderWithApi(<AccountWeddings accountId={CLIENT_ID} />, api.fetch);
     await fireEvent.press(await screen.findByTestId(`account-wedding-${WEDDING_ID}`));
     expect(screen.getByText("Ananya & Kabir")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb 2027, Jaipur")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February 2027, Jaipur")).toBeOnTheScreen();
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]",
       params: { projectId: WEDDING_ID },

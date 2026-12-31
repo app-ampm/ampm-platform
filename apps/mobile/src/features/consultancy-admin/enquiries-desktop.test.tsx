@@ -183,12 +183,12 @@ describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
     const card = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
     expect(within(card).getByText(HOTEL_NAME)).toBeOnTheScreen();
     expect(within(card).getByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(within(card).getByText("12–14 Feb 2027, 300 guests")).toBeOnTheScreen();
+    expect(within(card).getByText("12 to 14 February 2027, 300 guests")).toBeOnTheScreen();
     expect(within(card).getByText("Unassigned")).toBeOnTheScreen();
     const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
     expect(within(other).getByText("Proposal 2, sent")).toBeOnTheScreen();
     expect(other).toHaveAccessibleName(
-      /^Rose Fort Palace, Kapoor family, 12–14 Feb 2027, 80 guests, Awaiting hotel/,
+      /^Rose Fort Palace, Kapoor family, 12 to 14 February 2027, 80 guests, Awaiting hotel/,
     );
     // The names come with the queue: one account read and one hotel's, both for the open enquiry (its
     // contacts, its place and number); none for the other card.
@@ -234,7 +234,7 @@ describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
     const pane = screen.getByTestId("enquiry-pane");
     const heading = within(pane).getByTestId("enquiry-heading");
     expect(
-      within(heading).getByText(`For ${CLIENT_NAME}, 12–14 Feb 2027, 300 guests`),
+      within(heading).getByText(`For ${CLIENT_NAME}, 12 to 14 February 2027, 300 guests`),
     ).toBeOnTheScreen();
     expect(within(heading).getByTestId("enquiry-chip")).toBeOnTheScreen();
     expect(within(pane).getByTestId("enquiry-pipeline")).toBeOnTheScreen();

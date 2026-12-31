@@ -1,22 +1,22 @@
 /**
- * Days as AMPM writes them (docs/design/festival-night.md §2): the day, a three-letter English month
- * and the year, "12 Feb 2027", and ranges that never repeat a month or year, "12–14 Feb 2027". The
- * months are a fixed list rather than Intl: a locale's short month can be "Sept", and a phone's
- * JavaScript engine need not carry the locale data at all. A month is a word everywhere, never capitals.
+ * Days as AMPM writes them (docs/design/dusk.md §2): the day, the month in full and the year, "12 February 2027", and
+ * ranges that never repeat a month or year, "12 to 14 February 2027". Only a day near enough to need no year is short, "5
+ * Dec", for a list or a chip. The months are a fixed list rather than Intl: a phone's JavaScript engine need not carry
+ * the locale data at all. A month is a word everywhere, never capitals.
  */
 const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
+  "January",
+  "February",
+  "March",
+  "April",
   "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ] as const;
 
 /**
@@ -88,15 +88,19 @@ const dayAndMonth = ({ day, month }: CalendarDay): string => `${day} ${MONTHS[mo
 
 const fullDay = (day: CalendarDay): string => `${dayAndMonth(day)} ${day.year}`;
 
+/** "5 Dec": three letters are enough where a day stands beside others like it. */
+const shortDayAndMonth = ({ day, month }: CalendarDay): string =>
+  `${day} ${(MONTHS[month - 1] ?? "").slice(0, 3)}`;
+
 /**
- * A day: "12 Feb 2027". A date-only value ("2027-02-12") is the calendar
+ * A day: "12 February 2027". A date-only value ("2027-02-12") is the calendar
  * date it names in every time zone; a date-time ("2026-11-02T06:30:00.000Z") is the day it was on
  * the device, or with `day: "written"` the day its text writes, in every time zone. Anything else
  * comes back as given, so a bad value shows rather than a wrong day.
  *
- *   formatDay("2027-02-12")                           // "12 Feb 2027"
- *   formatDay(event.occurredAt)                       // "3 Nov 2026"
- *   formatDay(visit.scheduledAt, { day: "written" })  // "20 Jan 2027", from "2027-01-20T00:00:00.000Z"
+ *   formatDay("2027-02-12")                           // "12 February 2027"
+ *   formatDay(event.occurredAt)                       // "3 November 2026"
+ *   formatDay(visit.scheduledAt, { day: "written" })  // "20 January 2027", from "2027-01-20T00:00:00.000Z"
  */
 export function formatDay(iso: string, options: DateFormatOptions = {}): string {
   const day = calendarDay(iso, options.day ?? "local");
@@ -122,16 +126,29 @@ function isNearAhead(day: CalendarDay, now: Date): boolean {
 export function formatShortDay(iso: string, now: Date, options: DateFormatOptions = {}): string {
   const day = calendarDay(iso, options.day ?? "local");
   if (!day) return iso;
+  const isNear = day.year === now.getFullYear() || isNearAhead(day, now);
+  return isNear ? shortDayAndMonth(day) : `${shortDayAndMonth(day)} ${day.year}`;
+}
+
+/**
+ * The same day in a sentence, its month in full: "7 January" in the year of `now` or in the months ahead, else "7
+ * January 2029".
+ *
+ *   `Your plan ends on ${formatNearDay(plan.endsAt, new Date())}` // "Your plan ends on 7 January"
+ */
+export function formatNearDay(iso: string, now: Date, options: DateFormatOptions = {}): string {
+  const day = calendarDay(iso, options.day ?? "local");
+  if (!day) return iso;
   return day.year === now.getFullYear() || isNearAhead(day, now) ? dayAndMonth(day) : fullDay(day);
 }
 
 const twoDigits = (value: number): string => String(value).padStart(2, "0");
 
 /**
- * A moment in the device's time, the day and the time on the 24-hour clock: "5 Nov 2026, 18:02".
+ * A moment in the device's time, the day and the time on the 24-hour clock: "5 November 2026, 18:02".
  * Anything that is not a date-time comes back as given.
  *
- *   formatMoment(event.occurredAt) // "5 Nov 2026, 18:02"
+ *   formatMoment(event.occurredAt) // "5 November 2026, 18:02"
  */
 export function formatMoment(iso: string): string {
   const date = new Date(iso);
@@ -154,7 +171,7 @@ export function clockTime(iso: string): string {
 const dayKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
 /**
- * "Today", "Yesterday", or the day itself ("12 Feb 2027"), on the device's calendar: the headings of
+ * "Today", "Yesterday", or the day itself ("12 February 2027"), on the device's calendar: the headings of
  * the notices inbox (CP-39) and of a chat thread (CP-42).
  *
  *   relativeDay(message.createdAt, new Date()) // "Today"
@@ -254,13 +271,13 @@ export function indiaClock(moment: Date | string): string {
 }
 
 /**
- * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
- * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
+ * A span of days in words, with nothing repeated: "12 to 14 February 2027", "28 February to 2 March
+ * 2027", "30 December 2026 to 2 January 2027", and one day when both ends fall on it ("12 February 2027"). The ends are read as `formatDay` reads them (with the
  * same `day` reading) and kept in the order given; when either cannot be read, both ends are written
  * out in full.
  *
- *   formatDayRange("2027-02-12", "2027-02-14") // "12–14 Feb 2027"
- *   formatDayRange("2027-02-28", "2027-03-02") // "28 Feb – 2 Mar 2027"
+ *   formatDayRange("2027-02-12", "2027-02-14") // "12 to 14 February 2027"
+ *   formatDayRange("2027-02-28", "2027-03-02") // "28 February to 2 March 2027"
  */
 export function formatDayRange(
   fromIso: string,
@@ -270,18 +287,18 @@ export function formatDayRange(
   const reading = options.day ?? "local";
   const from = calendarDay(fromIso, reading);
   const to = calendarDay(toIso, reading);
-  if (!from || !to) return `${formatDay(fromIso, options)} – ${formatDay(toIso, options)}`;
-  if (from.year !== to.year) return `${fullDay(from)} – ${fullDay(to)}`;
-  if (from.month !== to.month) return `${dayAndMonth(from)} – ${fullDay(to)}`;
-  if (from.day !== to.day) return `${from.day}–${fullDay(to)}`;
+  if (!from || !to) return `${formatDay(fromIso, options)} to ${formatDay(toIso, options)}`;
+  if (from.year !== to.year) return `${fullDay(from)} to ${fullDay(to)}`;
+  if (from.month !== to.month) return `${dayAndMonth(from)} to ${fullDay(to)}`;
+  if (from.day !== to.day) return `${from.day} to ${fullDay(to)}`;
   return fullDay(to);
 }
 
 /**
- * The same span without its year when it is still to come and less than a year away: "12–14 Feb". For a
+ * The same span without its year when it is still to come and less than a year away: "12 to 14 February". For a
  * button or a line about the wedding ahead; a record keeps its year (`formatDayRange`).
  *
- *   formatShortDayRange("2027-02-12", "2027-02-14", new Date()) // "12–14 Feb"
+ *   formatShortDayRange("2027-02-12", "2027-02-14", new Date()) // "12 to 14 February"
  */
 export function formatShortDayRange(
   fromIso: string,

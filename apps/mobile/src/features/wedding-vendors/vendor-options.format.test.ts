@@ -155,8 +155,8 @@ describe("their days", () => {
   });
 
   it("gives one day or several", () => {
-    expect(daysAsked(TAKEN)).toBe("13 Feb 2027");
-    expect(daysAsked(FREE)).toBe("12–14 Feb 2027");
+    expect(daysAsked(TAKEN)).toBe("13 February 2027");
+    expect(daysAsked(FREE)).toBe("12 to 14 February 2027");
     expect(whatFor(WAITING, NOW)).toBe("Sangeet, 13 Feb");
     expect(whatFor(CHOSEN, NOW)).toBe("The whole wedding");
   });

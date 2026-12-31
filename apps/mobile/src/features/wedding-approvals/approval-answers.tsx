@@ -12,11 +12,9 @@ type StaffAnswer = StaffApproval["answers"][number];
 function AnswerRow({
   approvalId,
   answer,
-  isFirst,
 }: {
   readonly approvalId: string;
   readonly answer: StaffAnswer;
-  readonly isFirst: boolean;
 }) {
   const { approver, comment, evidenceDocumentId } = answer;
   const link = useApprovalEvidenceLink(approvalId);
@@ -37,7 +35,6 @@ function AnswerRow({
           </Stack>
         ) : undefined
       }
-      className={isFirst ? "border-t-0" : undefined}
       testID={`answer-${approver.id}`}
     />
   );
@@ -52,17 +49,16 @@ export function ApprovalAnswers({ approval }: { readonly approval: StaffApproval
   }
   return (
     <RowList>
-      {answers.map((answer, index) => (
-        <AnswerRow key={answer.id} approvalId={id} answer={answer} isFirst={index === 0} />
+      {answers.map((answer) => (
+        <AnswerRow key={answer.id} approvalId={id} answer={answer} />
       ))}
-      {left.map((person, index) => (
+      {left.map((person) => (
         <ListItem
           key={person.id}
           tone="plain"
           leading={<Avatar name={person.name} />}
           title={person.name}
           subtitle="Hasn’t answered yet"
-          className={index === 0 && answers.length === 0 ? "border-t-0" : undefined}
           testID={`answer-${person.id}`}
         />
       ))}

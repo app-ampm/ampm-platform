@@ -1,127 +1,133 @@
 import type { ReactNode } from "react";
 
-import type { MeResponse } from "@ampm/core";
-import { Columns, Row, Screen, ScreenHeader, Stack, Text } from "@ampm/ui";
+import { usePortalPlan } from "@ampm/api-client";
+import { formatNearDay, type MeResponse } from "@ampm/core";
+import { Screen, ScreenHeader } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
+import { dayGreeting } from "@/lib/day-greeting";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { AccountAvatar } from "./account-avatar";
+import { HomeEnquiries } from "./home-enquiries";
 import { ChatCard } from "./home-links";
 import { HomeLoading } from "./home-loading";
-import { HomePlanNotice } from "./home-plan-notice";
-import { needsAnswer, nextStep } from "./next-step";
+import { HomePlanningCard } from "./home-planning-card";
+import { HomeSavedHotels } from "./home-saved-hotels";
+import { nextStep } from "./next-step";
 import { NextStepCard, StepCard } from "./next-step-card";
-import { PlanLine } from "./plan-line";
-import { greeting, hasHotelAssistance } from "./portal.format";
+import { PlanPanel } from "./plan-panel";
+import { firstName, hasHotelAssistance } from "./portal.format";
 import { StartPlaces } from "./start-places";
+import { StartSteps } from "./start-steps";
 import { useAgreementStep } from "./use-agreement-step";
 import { useVenueSearch } from "./use-venue-search";
-import { useYourHotels } from "./use-your-hotels";
-import { VenueHero } from "./venue-hero";
+import { useYourHotels, type YourHotels } from "./use-your-hotels";
 import { VenueSearchCard } from "./venue-search-card";
-import { YourHotelsPhotos } from "./your-hotels-photos";
-import { YourHotelsCard } from "./your-hotels-card";
 
 export interface SubscriberHomeProps {
   readonly me: MeResponse;
   readonly tabBar?: ReactNode;
 }
 
-/** A phone's greeting with the way to the account, and the page's question under it. */
-function PhoneHeader({ name }: { readonly name: string }) {
+interface WelcomeHeaderProps {
+  readonly name: string;
+  readonly endsAt: string | null | undefined;
+}
+
+/** "Welcome, Ishika" and until when their plan is open, before they have kept or asked anything. */
+function WelcomeHeader({ name, endsAt }: WelcomeHeaderProps) {
+  const first = firstName(name);
+  const open = endsAt ? `Your plan is open until ${formatNearDay(endsAt, new Date())}. ` : "";
   return (
-    <Stack gap={1}>
-      <Row justify="between" align="center" gap={3} className="min-h-touch">
-        <Text variant="eyebrow" className="text-base">
-          {greeting(name) ?? "Hello"}
-        </Text>
-        <AccountAvatar name={name} />
-      </Row>
-      <ScreenHeader title="Where will it happen?" />
-    </Stack>
+    <ScreenHeader
+      size="hero"
+      title={first ? `Welcome, ${first}` : "Welcome"}
+      subtitle={`${open}Tell us three things and see what fits.`}
+    />
   );
 }
 
-/** The client's hotels and the one thing to do next. */
-function useHotelsAndStep(canAsk: boolean, now: Date) {
-  const yours = useYourHotels(canAsk);
-  return { yours, step: nextStep(yours.saved, yours.enquiries, canAsk, now) };
+interface StepProps {
+  readonly yours: YourHotels;
+  readonly canAsk: boolean;
 }
 
-function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
-  const canAsk = hasHotelAssistance(me);
-  const search = useVenueSearch(canAsk);
-  const now = new Date();
-  const { yours, step } = useHotelsAndStep(canAsk, now);
-  // A phone's one gold card is what waits for their answer; the rest is a tab away.
-  const proposal = step?.kind === "proposal" ? <NextStepCard step={step} /> : null;
-  const isFirst = needsAnswer(step, now);
-  // An agreement has no last day, so a proposal the hotel holds comes before it.
+/** The home's one ivory card: an agreement to accept, hotels nobody has asked yet, else what AMPM can do beyond them. */
+function HomeStep({ yours, canAsk }: StepProps) {
   const agreement = useAgreementStep();
-  const header = <PhoneHeader name={me.principal.name} />;
-  if (yours.isPending) {
-    return (
-      <Screen width="wide" tabBar={tabBar} header={header}>
-        <HomeLoading />
-      </Screen>
-    );
-  }
+  if (agreement) return <StepCard {...agreement} />;
+  const step = nextStep(yours.saved, yours.enquiries, canAsk, new Date());
+  return step?.kind === "ask" ? <NextStepCard step={step} /> : <HomePlanningCard />;
+}
+
+/** What stands under the ivory card: the plan, what they had before, and the ways to be told and to ask. */
+function HomeFoot() {
+  const { isWide } = useWindowClass();
   return (
-    <Screen width="wide" tabBar={tabBar} header={header}>
-      {isFirst ? proposal : agreement && <StepCard {...agreement} />}
-      <VenueSearchCard search={search} />
-      <PlanLine />
-      <HomePlanNotice />
-      <YourHotelsPhotos yours={yours} />
-      {isFirst || agreement ? null : proposal}
+    <>
+      <PlanPanel />
       <PastWeddingsCard />
       <PushOfferCard />
-      <StartPlaces />
-      <ChatCard />
-    </Screen>
-  );
-}
-
-function DeskHome({ me }: { readonly me: MeResponse }) {
-  const { isDesktop } = useWindowClass();
-  const canAsk = hasHotelAssistance(me);
-  const search = useVenueSearch(canAsk);
-  const now = new Date();
-  const { yours, step: next } = useHotelsAndStep(canAsk, now);
-  const step = yours.isPending ? null : next;
-  const agreement = useAgreementStep();
-  const isDue = needsAnswer(step, now);
-  const showsYours = yours.isPending || yours.hotels.length > 0;
-  const hotels = showsYours ? (
-    <YourHotelsCard key="hotels" yours={yours} className="lg:flex-1" />
-  ) : null;
-  const offered = step ? <NextStepCard key="step" step={step} className="lg:flex-1" /> : null;
-  const card =
-    agreement && !isDue ? <StepCard key="step" {...agreement} className="lg:flex-1" /> : offered;
-  return (
-    <Screen width="split">
-      <VenueHero name={me.principal.name} search={search} />
-      <HomePlanNotice />
-      <Columns ratios={showsYours && card ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
-        {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}
-        {!isDesktop && (isDue || agreement) ? [card, hotels] : [hotels, card]}
-      </Columns>
-      <PastWeddingsCard />
-      <StartPlaces />
-    </Screen>
+      {isWide ? null : <ChatCard />}
+    </>
   );
 }
 
 /**
- * The client's home once hotel discovery is active (CP-01, App-FindVenue and Portal-Start): where the
- * wedding will happen, the hotels they kept with what each hotel said, the one thing to do next, and the
- * places to start from. A proposal that needs their answer comes first on a phone, and above their hotels
- * wherever the two are stacked; an agreement AMPM waits for them to accept has the same place (D-344). A phone adds the plan's days and the chat, which the portal's navigation
- * carries from 768.
+ * The client's home once hotel discovery is active (CP-01, AHomeSub): the search, what the hotels said with what needs
+ * an answer first, the hotels they kept, then the one thing to do next and their plan. Before they have kept or asked
+ * anything it is their welcome instead (AStart): the places to start from and how a hotel is found. An agreement AMPM
+ * waits for them to accept comes before the rest on a phone (D-344).
  */
 export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
-  const { isWide } = useWindowClass();
-  return isWide ? <DeskHome me={me} /> : <PhoneHome me={me} tabBar={tabBar} />;
+  const canAsk = hasHotelAssistance(me);
+  const search = useVenueSearch(canAsk);
+  const yours = useYourHotels(canAsk);
+  const plan = usePortalPlan();
+  const hasAgreement = useAgreementStep() !== null;
+  if (yours.isPending || plan.isPending) {
+    return (
+      <Screen width="wide" tabBar={tabBar}>
+        <HomeLoading />
+      </Screen>
+    );
+  }
+  const { name } = me.principal;
+  const isEmpty = yours.saved.length === 0 && yours.enquiries.length === 0;
+  const isFirstVisit = isEmpty && !yours.isError;
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        isFirstVisit ? (
+          <WelcomeHeader name={name} endsAt={plan.data?.current?.endsAt} />
+        ) : (
+          <ScreenHeader size="display" title={dayGreeting(new Date(), name)} />
+        )
+      }
+    >
+      <VenueSearchCard search={search} />
+      <PageColumns
+        isSideFirst={hasAgreement}
+        main={
+          <>
+            {isFirstVisit ? <StartPlaces /> : null}
+            <HomeEnquiries yours={yours} />
+            <HomeSavedHotels saved={yours.saved} />
+          </>
+        }
+        side={
+          <>
+            {isFirstVisit ? <StartSteps canAsk={canAsk} /> : null}
+            {isFirstVisit && !hasAgreement ? null : <HomeStep yours={yours} canAsk={canAsk} />}
+          </>
+        }
+        foot={<HomeFoot />}
+        testID="home-panels"
+      />
+    </Screen>
+  );
 }

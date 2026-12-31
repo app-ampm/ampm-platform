@@ -81,7 +81,7 @@ export function amountWords(contract: WeddingContract): string {
 
 type Days = Pick<WeddingContract, "startDate" | "endDate">;
 
-/** "12–14 Feb 2027", "From 12 Feb 2027", "Until 14 Feb 2027"; null while no day is given. */
+/** "12 to 14 Feb 2027", "From 12 Feb 2027", "Until 14 Feb 2027"; null while no day is given. */
 export function contractDays({ startDate, endDate }: Days): string | null {
   if (startDate && endDate) return formatDayRange(startDate, endDate);
   if (startDate) return `From ${formatDay(startDate)}`;

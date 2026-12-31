@@ -25,7 +25,7 @@ async function renderVisit(overrides: Partial<SiteVisitClientView> = {}): Promis
   const route = `GET /consultancy/enquiries/${ENQUIRY_ID}/visits`;
   const api = fakeApi({ [route]: ok(page([{ ...VISIT, ...overrides }])) });
   await renderWithApi(<VisitsSection enquiryId={ENQUIRY_ID} />, api);
-  await screen.findByText("Your visit, 22 Dec 2026");
+  await screen.findByText("Your visit, 22 December 2026");
 }
 
 describe("the client's visit to a hotel (D-274)", () => {

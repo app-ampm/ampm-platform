@@ -18,13 +18,7 @@ const TITLE = "Weddings";
 const READ_WEDDINGS = "projects.wedding_projects.read";
 
 /** One of their weddings: its name, when and where, and where it stands. */
-function WeddingRow({
-  wedding,
-  isFirst,
-}: {
-  readonly wedding: WeddingProjectSummary;
-  readonly isFirst: boolean;
-}) {
+function WeddingRow({ wedding }: { readonly wedding: WeddingProjectSummary }) {
   const link = usePageLink();
   const { label, tone } = weddingStatus(wedding.status);
   return (
@@ -37,7 +31,6 @@ function WeddingRow({
       showChevron
       {...link(weddingHref(wedding.id))}
       accessibilityLabel={weddingRowSummary(wedding, new Date())}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`account-wedding-${wedding.id}`}
     />
   );
@@ -84,8 +77,8 @@ export function AccountWeddings({ accountId }: { readonly accountId: string }) {
       {!weddings.isPending && weddings.items.length === 0 ? (
         <Text tone="muted">None yet. Theirs show here once somebody plans one.</Text>
       ) : null}
-      {weddings.items.map((wedding, index) => (
-        <WeddingRow key={wedding.id} wedding={wedding} isFirst={index === 0} />
+      {weddings.items.map((wedding) => (
+        <WeddingRow key={wedding.id} wedding={wedding} />
       ))}
     </Panel>
   );

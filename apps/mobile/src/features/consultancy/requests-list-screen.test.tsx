@@ -84,12 +84,12 @@ describe("RequestsListScreen", () => {
   it("lists each enquiry with its hotel, stay, party and a status chip", async () => {
     await renderList(listApi([ASKED, CLOSED_ENQUIRY]));
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February, 300 guests, 80 rooms")).toBeOnTheScreen();
     expect(screen.getByText("Asked hotel")).toBeOnTheScreen();
     expect(screen.getAllByText("3 Nov")).toHaveLength(2);
     // The second hotel is out of reach (404): the enquiry still names it, and says how it closed.
     expect(screen.getByText("The Amber Court")).toBeOnTheScreen();
-    expect(screen.getByText("28 Feb – 2 Mar, 1 guest")).toBeOnTheScreen();
+    expect(screen.getByText("28 February to 2 March, 1 guest")).toBeOnTheScreen();
     expect(screen.getByText("Not free")).toBeOnTheScreen();
   });
 
@@ -133,7 +133,7 @@ describe("RequestsListScreen", () => {
   it("opens an enquiry from its row, which reads as one line", async () => {
     await renderList(listApi([WAITING]));
     const row = await screen.findByRole("link", {
-      name: "The Lake Pavilion, Needs your answer by 9 Jan, 12–14 Feb, 300 guests, 80 rooms, updated 3 Nov",
+      name: "The Lake Pavilion, Needs your answer by 9 Jan, 12 to 14 February, 300 guests, 80 rooms, updated 3 Nov",
     });
     await fireEvent.press(row);
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);

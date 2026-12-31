@@ -17,7 +17,7 @@ const lineOf = ({ category, function: fn, receivedOn }: VendorWeddingQuote): str
   `${category.name}${fn ? `, ${fn.name}` : ""}. Came ${formatDay(receivedOn)}`;
 
 /** One quote: the way to the vendor's page on that wedding, for someone who works on it. */
-function AskedRow({ it, isFirst }: { readonly it: VendorWeddingQuote; readonly isFirst: boolean }) {
+function AskedRow({ it }: { readonly it: VendorWeddingQuote }) {
   const link = usePageLink();
   const { wedding, amount, versionNumber } = it;
   const principal = useWeddingPrincipal()(wedding);
@@ -33,7 +33,6 @@ function AskedRow({ it, isFirst }: { readonly it: VendorWeddingQuote; readonly i
       showChevron={mayOpen}
       {...(mayOpen ? link(weddingVendorHref(wedding.id, it.optionId)) : {})}
       accessibilityLabel={`${asked}, ${wedding.name}, ${lineOf(it)}`}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`vendor-asked-${it.id}`}
     />
   );
@@ -56,8 +55,8 @@ export function VendorAskedPanel({ vendorId }: { readonly vendorId: string }) {
       {quotes.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {!quotes.isPending && quotes.items.length === 0 ? <Text>No quote from them yet.</Text> : null}
       <RowList>
-        {quotes.items.map((it, index) => (
-          <AskedRow key={it.id} it={it} isFirst={index === 0} />
+        {quotes.items.map((it) => (
+          <AskedRow key={it.id} it={it} />
         ))}
       </RowList>
       <LoadMore

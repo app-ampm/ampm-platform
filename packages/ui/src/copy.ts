@@ -153,7 +153,7 @@ export const uiCopy = {
     custom: "Custom range",
     from: "From",
     to: "To",
-    invalidDate: "Enter a whole date, like 12 Feb 2027.",
+    invalidDate: "Enter a whole date, like 12 February 2027.",
     apply: "Apply range",
     orderError: "The end date is before the start date.",
     presets: {

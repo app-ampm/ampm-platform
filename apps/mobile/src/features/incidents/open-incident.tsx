@@ -19,7 +19,7 @@ function Band({ incident }: { readonly incident: Incident }) {
   return (
     <View
       className={cn(
-        "scope-ready flex-row items-center gap-3 px-4.5 py-3.5 md:px-7",
+        "scope-ready flex-row items-center gap-3 px-5 py-3.5 md:px-7",
         isSerious ? "on-gold bg-surface" : "bg-surface-inset",
       )}
       testID="incident-band"

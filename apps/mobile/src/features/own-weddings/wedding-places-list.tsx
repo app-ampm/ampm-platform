@@ -11,7 +11,7 @@ type HotelOf = ClientWeddingDetail["hotels"][number];
 type VenueOf = ClientWeddingDetail["venues"][number];
 
 /** One of its hotels, opening its page. */
-function HotelRow({ hotel, isFirst }: { readonly hotel: HotelOf; readonly isFirst: boolean }) {
+function HotelRow({ hotel }: { readonly hotel: HotelOf }) {
   const link = usePageLink();
   const { id, name, destinationName, role } = hotel;
   return (
@@ -23,14 +23,13 @@ function HotelRow({ hotel, isFirst }: { readonly hotel: HotelOf; readonly isFirs
       leading={<PhotoPanel name={name} isSmall className="h-14 w-16 rounded" />}
       showChevron
       {...link({ pathname: "/hotels/[id]", params: { id } })}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`own-wedding-hotel-${id}`}
     />
   );
 }
 
 /** A venue outside them: where it is, and no page to open. */
-function VenueRow({ venue, isFirst }: { readonly venue: VenueOf; readonly isFirst: boolean }) {
+function VenueRow({ venue }: { readonly venue: VenueOf }) {
   return (
     <ListItem
       tone="plain"
@@ -42,7 +41,6 @@ function VenueRow({ venue, isFirst }: { readonly venue: VenueOf; readonly isFirs
           <Icon name="map-pin" />
         </View>
       }
-      className={isFirst ? "border-t-0" : undefined}
       testID={`own-wedding-venue-${venue.id}`}
     />
   );
@@ -60,11 +58,11 @@ export function WeddingPlacesList({ wedding }: { readonly wedding: ClientWedding
         <Text tone="muted">The hotel shows here once it’s settled.</Text>
       ) : null}
       <View>
-        {hotels.map((hotel, index) => (
-          <HotelRow key={hotel.id} hotel={hotel} isFirst={index === 0} />
+        {hotels.map((hotel) => (
+          <HotelRow key={hotel.id} hotel={hotel} />
         ))}
-        {venues.map((venue, index) => (
-          <VenueRow key={venue.id} venue={venue} isFirst={index + hotels.length === 0} />
+        {venues.map((venue) => (
+          <VenueRow key={venue.id} venue={venue} />
         ))}
       </View>
     </Panel>

@@ -40,15 +40,15 @@ describe("the pipeline", () => {
 
 describe("formatStay", () => {
   it("writes a range the way the mocks do", () => {
-    expect(formatStay("2027-02-12", "2027-02-14")).toBe("12–14 Feb 2027");
-    expect(formatStay("2027-02-28", "2027-03-02")).toBe("28 Feb – 2 Mar 2027");
-    expect(formatStay("2027-12-30", "2028-01-02")).toBe("30 Dec 2027 – 2 Jan 2028");
+    expect(formatStay("2027-02-12", "2027-02-14")).toBe("12 to 14 February 2027");
+    expect(formatStay("2027-02-28", "2027-03-02")).toBe("28 February to 2 March 2027");
+    expect(formatStay("2027-12-30", "2028-01-02")).toBe("30 December 2027 to 2 January 2028");
   });
 
   it("writes one day when only one is known or both are the same", () => {
-    expect(formatStay("2027-02-12", null)).toBe("12 Feb 2027");
-    expect(formatStay(null, "2027-02-14")).toBe("14 Feb 2027");
-    expect(formatStay("2027-02-12", "2027-02-12")).toBe("12 Feb 2027");
+    expect(formatStay("2027-02-12", null)).toBe("12 February 2027");
+    expect(formatStay(null, "2027-02-14")).toBe("14 February 2027");
+    expect(formatStay("2027-02-12", "2027-02-12")).toBe("12 February 2027");
   });
 
   it("gives nothing without dates", () => {
@@ -58,7 +58,7 @@ describe("formatStay", () => {
 
 describe("formatMoment", () => {
   it("writes the device's day and time", () => {
-    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 Nov 2026, 18:02");
+    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 November 2026, 18:02");
   });
 });
 
@@ -71,13 +71,15 @@ describe("lead lines", () => {
   };
 
   it("joins where, the month and how many on a card, leaving out what the lead did not give", () => {
-    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa, Dec 2027, 250 guests");
+    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa, December 2027, 250 guests");
     expect(leadPlan(leadFixture({ ...nothing, guestEstimate: 250 }))).toBe("250 guests");
     expect(leadPlan(leadFixture(nothing))).toBe("No plans given yet");
   });
 
   it("gives the days on the lead's own page, or nothing", () => {
-    expect(leadFacts(leadFixture())).toBe("Udaipur or Goa, 12–14 Dec 2027, about 250 guests");
+    expect(leadFacts(leadFixture())).toBe(
+      "Udaipur or Goa, 12 to 14 December 2027, about 250 guests",
+    );
     expect(leadFacts(leadFixture(nothing))).toBeUndefined();
   });
 

@@ -102,7 +102,7 @@ export function withWedding(draft: TaskDraft, projectId: string): TaskDraft {
 function dayError(draft: TaskDraft, opened: TaskDraft, now: Date): string | undefined {
   const { day, time } = draft;
   if (day.trim() === "") return dueFault(null, textOrNull(time))?.message;
-  if (!isIsoDate(day)) return "Enter a whole date, like 12 Feb 2027";
+  if (!isIsoDate(day)) return "Enter a whole date, like 12 February 2027";
   return day !== opened.day && hasDayPassed(day, now) ? "That day has passed" : undefined;
 }
 

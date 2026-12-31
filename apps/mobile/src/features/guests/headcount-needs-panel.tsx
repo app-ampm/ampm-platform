@@ -30,7 +30,7 @@ function NeedsList({ projectId, functions, guests }: NeedsListProps) {
         <Text>Nobody who comes has told us of any.</Text>
       ) : (
         <RowList>
-          {guests.map((guest, index) => (
+          {guests.map((guest) => (
             <ListItem
               key={guest.guestId}
               tone="plain"
@@ -39,7 +39,6 @@ function NeedsList({ projectId, functions, guests }: NeedsListProps) {
               subtitle={needsWhoWords(guest)}
               meta={comingToWords(guest, functions)}
               {...link(householdHref(projectId, guest.household.id))}
-              className={index === 0 ? "border-t-0" : undefined}
               testID={`headcount-need-${guest.guestId}`}
             />
           ))}

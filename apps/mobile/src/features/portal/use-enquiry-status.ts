@@ -8,7 +8,13 @@ import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { isSettled } from "../consultancy/enquiry.format";
 import { useIsReadOnly } from "../consultancy/use-is-read-only";
 import { isAnswerDue } from "./next-step";
-import { answerDue, PROPOSAL_TO_READ, savedStatus, type SavedStatus } from "./saved-status.format";
+import {
+  answerDue,
+  dueWords,
+  PROPOSAL_TO_READ,
+  savedStatus,
+  type SavedStatus,
+} from "./saved-status.format";
 
 export interface EnquiryStatus {
   /** Where it stands, as `savedStatus` says it, or that its wedding is on hold. */
@@ -17,6 +23,8 @@ export interface EnquiryStatus {
   readonly isDue: (enquiry: HotelEnquiryClientView, now: Date) => boolean;
   /** "Needs your answer by 5 Jan" while it is due; null when it is not. */
   readonly dueLine: (enquiry: HotelEnquiryClientView, now: Date) => string | null;
+  /** The same for the end of a row: "By 5 January". */
+  readonly dueWords: (enquiry: HotelEnquiryClientView, now: Date) => string | null;
 }
 
 /**
@@ -72,5 +80,7 @@ export function useEnquiryStatus(): EnquiryStatus {
     isDue,
     dueLine: (enquiry, now) =>
       isDue(enquiry, now) ? answerDue(askedOf(enquiry, now).asked, now) : null,
+    dueWords: (enquiry, now) =>
+      isDue(enquiry, now) ? dueWords(askedOf(enquiry, now).asked, now) : null,
   };
 }

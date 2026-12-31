@@ -85,7 +85,7 @@ export const stories = defineStories({
           <Text variant="heading">Raj Niwas Palace</Text>
           <Callout kind="info">Rates are per night, before tax.</Callout>
           <Callout kind="verified">Rates verified on 2 Nov 2026 by the hotel team.</Callout>
-          <Callout kind="requested">Availability for 12–14 Feb is with the hotel.</Callout>
+          <Callout kind="requested">Availability for 12 to 14 Feb is with the hotel.</Callout>
         </Card>
       ),
     },

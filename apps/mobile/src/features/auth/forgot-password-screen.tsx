@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { typedEmail } from "@ampm/core";
 import { useForgotPassword } from "@ampm/api-client";
-import { Button, Input, SignInLayout, Stack } from "@ampm/ui";
+import { Button, Input, SignInLayout, Stack, Text } from "@ampm/ui";
 
 import { refusalText } from "./refusal-text";
 import { STAFF_INPUT_ERRORS } from "./staff-input-errors";
@@ -42,9 +42,25 @@ function RequestForm({ forgot, email, setEmail }: RequestFormProps) {
         disabled={!email.trim()}
         onPress={submit}
       >
-        Email me a link
+        Send me a link
       </Button>
+      <Text variant="bodySmall">The link works once, for 60 minutes.</Text>
     </Stack>
+  );
+}
+
+function BackToSignIn() {
+  const router = useRouter();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="arrow-left"
+      className="self-start px-0"
+      onPress={() => router.replace("/sign-in")}
+    >
+      Back to sign-in
+    </Button>
   );
 }
 
@@ -65,20 +81,17 @@ export function ForgotPasswordScreen() {
       subtitle={
         isSent
           ? `If an account exists for ${email}, we have emailed it a link to choose a new password. The link works once, for 60 minutes.`
-          : "Type your work email and we’ll send you a link to choose a new one."
+          : "Type your work email. If it’s one we know, a link is on its way."
       }
-      aside={
-        <Button
-          variant={isSent ? "primary" : "link"}
-          size={isSent ? "lg" : "sm"}
-          fullWidth={isSent}
-          onPress={() => router.replace("/sign-in")}
-        >
+      above={isSent ? undefined : <BackToSignIn />}
+    >
+      {isSent ? (
+        <Button fullWidth size="lg" onPress={() => router.replace("/sign-in")}>
           Back to sign-in
         </Button>
-      }
-    >
-      {isSent ? null : <RequestForm forgot={forgot} email={email} setEmail={setEmail} />}
+      ) : (
+        <RequestForm forgot={forgot} email={email} setEmail={setEmail} />
+      )}
     </SignInLayout>
   );
 }

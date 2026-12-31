@@ -47,6 +47,19 @@ export const PHOTO_FADES = {
     [0.88, 0.6],
     [1, 0.86],
   ],
+  /** A strip across a phone that runs out into the page, with the wordmark on its top. */
+  strip: [
+    [0, 1],
+    [0.44, 0.1],
+    [0.74, 0.8],
+    [1, 0.88],
+  ],
+  /** Fills a window: words at its foot, the wordmark at its top. */
+  welcome: [
+    [0, 0.86],
+    [0.55, 0.05],
+    [1, 0.45],
+  ],
   /** A band across a page with a title and a button on it. */
   band: [
     [0, 1],

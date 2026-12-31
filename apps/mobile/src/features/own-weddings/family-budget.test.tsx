@@ -203,7 +203,7 @@ describe("telling AMPM it is paid (D-326)", () => {
     await fireEvent.press(screen.getByText("Yes, I’ve paid"));
     const waiting = await inside("budget-waiting-payment");
     expect(
-      await waiting.findByText(/You told AMPM on 22 Dec 2026 that it’s paid/),
+      await waiting.findByText(/You told AMPM on 22 December 2026 that it’s paid/),
     ).toBeOnTheScreen();
     expect(waiting.queryByTestId("payment-say-paid")).toBeNull();
   });

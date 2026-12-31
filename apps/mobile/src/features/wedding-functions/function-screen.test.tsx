@@ -114,7 +114,7 @@ describe("the page of a function (TW-35, D-314)", () => {
 
   it("is only to read once it is cancelled, or once the wedding is finished", async () => {
     await renderWithApi(pageOf(BRUNCH.id), weddingsApi(priyasMe(), functionRoutes()).fetch);
-    expect(await screen.findByText("Cancelled on 3 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Cancelled on 3 November 2026")).toBeOnTheScreen();
     // One more may still be added to the wedding.
     hasNone(...CHANGES.filter((testID) => testID !== "function-add"));
     await screen.unmount();

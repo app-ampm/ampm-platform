@@ -78,12 +78,12 @@ describe("audit-log.format", () => {
 
   it("reads a row aloud: who, what and when", () => {
     expect(auditEventSummary(auditEventFixture(), PEOPLE)).toBe(
-      "Eva Menon: changed a colleague’s account, 5 Nov 2026, 18:00",
+      "Eva Menon: changed a colleague’s account, 5 November 2026, 18:00",
     );
   });
 
   it("formats a moment and leaves a bad date untouched", () => {
-    expect(formatMoment(auditEventFixture().occurredAt)).toBe("5 Nov 2026, 18:00");
+    expect(formatMoment(auditEventFixture().occurredAt)).toBe("5 November 2026, 18:00");
     expect(formatMoment("not-a-date")).toBe("not-a-date");
   });
 });

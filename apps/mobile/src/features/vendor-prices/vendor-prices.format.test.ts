@@ -100,7 +100,7 @@ describe("what it costs AMPM", () => {
 
 describe("a vendor's quote (TW-62)", () => {
   it("says when it came and how long it is good for", () => {
-    expect(quoteDays(quoteFixture(), NOW)).toBe("Came 3 Nov, good until 31 Dec 2026");
+    expect(quoteDays(quoteFixture(), NOW)).toBe("Came 3 Nov, good until 31 December 2026");
     expect(quoteDays(EARLIER_QUOTE, NOW)).toBe("Came 28 Oct");
   });
 

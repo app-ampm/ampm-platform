@@ -81,7 +81,7 @@ describe("Agreements on the client's plan page (CP-11, D-240)", () => {
 
   it("shows no section until AMPM sends an agreement", async () => {
     await renderWithApi(<PlanScreen />, api([]));
-    expect(await screen.findByText("Runs to 10 Jan 2027")).toBeOnTheScreen();
+    expect(await screen.findByText("Hotel Discovery, until 10 January 2027")).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-agreements")).toBeNull();
   });
 });

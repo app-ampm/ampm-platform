@@ -44,7 +44,7 @@ function RowChips({ vendor, work }: RowChipsProps) {
 export function VendorsRows({ vendors, linkTo, picking, work }: VendorsListProps) {
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2" testID="vendors-rows">
-      {vendors.map((vendor, index) => (
+      {vendors.map((vendor) => (
         <ListItem
           key={vendor.id}
           tone="plain"
@@ -62,7 +62,6 @@ export function VendorsRows({ vendors, linkTo, picking, work }: VendorsListProps
           footer={<RowChips vendor={vendor} work={work?.get(vendor.id)} />}
           {...(picking ? { onPress: () => picking.onToggle(vendor.id) } : linkTo(vendor.id))}
           accessibilityLabel={vendorRowLabel(vendor, { picking, work })}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`vendor-row-${vendor.id}`}
         />
       ))}

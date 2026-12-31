@@ -29,8 +29,8 @@ describe("the page before the app's code", () => {
   });
 
   it("takes its colours and typefaces from the tokens", () => {
-    const { surface, primary, muted, "surface-inset": inset } = colors;
-    const own = [surface, primary, muted, inset].map(({ dark }) => dark.toLowerCase());
+    const { surface, primary, muted, accent, "surface-inset": inset } = colors;
+    const own = [surface, primary, muted, accent, inset].map(({ dark }) => dark.toLowerCase());
     assert.deepEqual(new Set(all(html, /(#[\da-f]{6})\b/g)), new Set(own));
     const faces = new Set(Object.values(fontFaces));
     for (const face of all(html, /font: [^"]*"([^"]+)"/g)) assert.ok(faces.has(face), face);

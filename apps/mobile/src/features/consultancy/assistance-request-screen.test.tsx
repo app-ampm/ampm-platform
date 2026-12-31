@@ -141,7 +141,7 @@ describe("AssistanceRequestScreen", () => {
     const calls: FakeCall[] = [];
     await renderAsk(FOR_ONE, askApi({ [LIST]: ok(page([ENQUIRY])) }, calls));
     await waitFor(() =>
-      expect(screen.getByTestId("request-first-night")).toHaveDisplayValue("12 Feb 2027"),
+      expect(screen.getByTestId("request-first-night")).toHaveDisplayValue("12 February 2027"),
     );
     expect(screen.getByTestId("request-guests")).toHaveDisplayValue("300");
     expect(screen.getByTestId("request-function-wedding")).toBeSelected();

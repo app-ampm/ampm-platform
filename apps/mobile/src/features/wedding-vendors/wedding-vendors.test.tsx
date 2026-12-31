@@ -202,11 +202,11 @@ describe("adding some (AC-08.1 to AC-08.3)", () => {
   it("looks for the function's own day, and lets go of one offered for it already", async () => {
     const api = optionsApi(weddingsMe(["VC"], ON_IT), EVERY, { routes: PHOTOGRAPHERS });
     await forPhotography(api);
-    expect(screen.getByText("They’re needed 12–14 Feb 2027.")).toBeOnTheScreen();
+    expect(screen.getByText("They’re needed 12 to 14 February 2027.")).toBeOnTheScreen();
     await press(`pick-vendor-${SHUTTER_ID}`);
     await press("add-vendors-function");
     await fireEvent.press(await screen.findByRole("radio", { name: /Sangeet/ }));
-    expect(await screen.findByText("They’re needed 13 Feb 2027.")).toBeOnTheScreen();
+    expect(await screen.findByText("They’re needed 13 February 2027.")).toBeOnTheScreen();
     await waitFor(() => {
       const asked = api.sent.filter(({ path }) => path === VENDORS).at(-1)?.query;
       expect(asked?.get("from")).toBe(SANGEET.functionDate);

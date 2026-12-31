@@ -47,7 +47,7 @@ export function EnquiryPane({ enquiryId, back }: EnquiryPaneProps) {
   if (enquiry.isPending) return <EnquiryPaneLoading back={back} />;
   if (enquiry.isError)
     return (
-      <Stack gap={5} className="px-4.5 pt-4 md:px-0 md:pt-0">
+      <Stack gap={5} className="px-5 pt-4 md:px-0 md:pt-0">
         {back ? (
           <ScreenHeader
             title={ENQUIRY_FALLBACK_TITLE}
@@ -97,7 +97,7 @@ function EnquiryWorkspace({ enquiry, back }: WorkspaceProps) {
         />
         {tab === "enquiry" ? <EnquiryAnswer enquiry={enquiry} /> : null}
       </EnquiryFrame>
-      <Stack gap={5} className="px-4.5 md:px-0">
+      <Stack gap={5} className="px-5 md:px-0">
         <TabPanels enquiry={enquiry} tab={tab} onOpenTab={setTab} />
       </Stack>
     </Stack>

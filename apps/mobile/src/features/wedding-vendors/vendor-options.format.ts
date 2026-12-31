@@ -138,7 +138,7 @@ export function daysChip(option: VendorOptionItem): string | null {
 export const daysWarning = ({ warnings }: VendorOptionDays): string | null =>
   warnings.length === 0 ? null : warnings.map((warning) => DAYS[warning].text).join(" ");
 
-/** The days it is about: "12–14 Feb 2027". */
+/** The days it is about: "12 to 14 Feb 2027". */
 export const daysAsked = ({ from, to }: Pick<VendorOptionDays, "from" | "to">): string =>
   from === to ? formatDay(from) : formatDayRange(from, to);
 

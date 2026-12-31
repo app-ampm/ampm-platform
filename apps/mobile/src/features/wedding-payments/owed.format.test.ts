@@ -66,13 +66,13 @@ describe("what is owed over every wedding (Admin-Payments)", () => {
 
   it("reads each row out whole", () => {
     expect(dueMilestoneSummary(LATE_PART, NOW)).toBe(
-      "Ananya & Kabir, Before the invitations go, SAMPLE/26-27/014, due 1 Nov 2026, ₹6,00,000, Five days late",
+      "Ananya & Kabir, Before the invitations go, SAMPLE/26-27/014, due 1 November 2026, ₹6,00,000, Five days late",
     );
     expect(dueMilestoneSummary({ ...SOON, amount: null, dueDate: null }, NOW)).toContain(
       "no day yet, The rest",
     );
     expect(dueBillSummary(LATE_BILL, NOW)).toBe(
-      "Marigold Lane, invoice ML-88, Ananya & Kabir, due 3 Nov 2026, we pay ₹60,000, Three days late",
+      "Marigold Lane, invoice ML-88, Ananya & Kabir, due 3 November 2026, we pay ₹60,000, Three days late",
     );
   });
 });

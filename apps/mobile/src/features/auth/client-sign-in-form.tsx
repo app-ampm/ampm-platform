@@ -1,4 +1,4 @@
-import { Button, Stack, Toggle } from "@ampm/ui";
+import { Button, Checkbox, Stack } from "@ampm/ui";
 
 import { ClientAddressField } from "./client-address-field";
 import { ClientCodeStep } from "./client-code-step";
@@ -10,11 +10,11 @@ import type { AmpmClientSignIn } from "./use-ampm-client-sign-in";
  */
 function RememberDevice({ signIn }: { readonly signIn: AmpmClientSignIn }) {
   return (
-    <Toggle
+    <Checkbox
       label="Remember this device"
       description="Stay signed in here for 30 days. Leave it off on a shared device."
-      value={signIn.rememberDevice}
-      onValueChange={signIn.setRememberDevice}
+      checked={signIn.rememberDevice}
+      onCheckedChange={signIn.setRememberDevice}
       testID="remember-device"
     />
   );
@@ -54,7 +54,13 @@ function AddressForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
 export function ClientSignInForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
   if (!signIn.sent) return <AddressForm signIn={signIn} />;
   return (
-    <ClientCodeStep step={signIn} sent={signIn.sent} delivery="sent" destination={signIn.sentTo}>
+    <ClientCodeStep
+      step={signIn}
+      sent={signIn.sent}
+      delivery="sent"
+      destination={signIn.sentTo}
+      verifyLabel="Verify and sign in"
+    >
       <RememberDevice signIn={signIn} />
     </ClientCodeStep>
   );

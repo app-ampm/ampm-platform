@@ -20,6 +20,16 @@ const display = Cormorant_Garamond({
   variable: "--font-display",
 });
 
+// The "verse" of AMPMverse and the line under the site's name. Fetched only where one of them is shown.
+const displayItalic = Cormorant_Garamond({
+  weight: "500",
+  style: "italic",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-display-italic",
+});
+
 const sans = Manrope({
   subsets: ["latin", "latin-ext"],
   display: "swap",
@@ -44,9 +54,10 @@ const hindi = Noto_Sans_Devanagari({
   variable: "--font-hindi",
 });
 
-/** The classes that declare the four variables; the root layout puts them on <html>. */
+/** The classes that declare the variables; the root layout puts them on <html>. */
 export const fontVariables = [
   display.variable,
+  displayItalic.variable,
   sans.variable,
   devanagari.variable,
   hindi.variable,

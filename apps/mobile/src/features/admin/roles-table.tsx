@@ -119,7 +119,7 @@ export function RolesTable({ roles, onOpen }: RolesTableProps) {
   if (!isTable) {
     return (
       <TableCard testID="roles-table">
-        {roles.map((role, index) => (
+        {roles.map((role) => (
           <ListItem
             key={role.id}
             tone="plain"
@@ -128,7 +128,7 @@ export function RolesTable({ roles, onOpen }: RolesTableProps) {
             showChevron
             onPress={() => onOpen(role)}
             accessibilityLabel={roleSummary(role)}
-            className={index === 0 ? "border-t-0 px-2" : "px-2"}
+            className="px-2"
           />
         ))}
       </TableCard>

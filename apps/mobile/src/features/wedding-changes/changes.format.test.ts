@@ -5,7 +5,11 @@ const NOW = new Date("2026-11-06T06:30:00.000Z");
 
 describe("a wedding's large changes in words (D-327)", () => {
   it.each([
-    [FACTS.dates, "The wedding has new dates", "12–14 Feb 2027 before, 19–21 Feb 2027 now"],
+    [
+      FACTS.dates,
+      "The wedding has new dates",
+      "12 to 14 February 2027 before, 19 to 21 February 2027 now",
+    ],
     [FACTS.hotel, "The main hotel changed", "It was The lake lawn. Another is still to be chosen."],
     [FACTS.day, "Sangeet has a new day", "12 Feb before, 13 Feb now"],
     [FACTS.place, "Sangeet has a new place", "It was The lake lawn. Now it’s The Durbar Hall."],

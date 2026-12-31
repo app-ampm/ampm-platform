@@ -32,7 +32,7 @@ export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
       <LongRows
         rows={leads}
         keyExtractor={({ id }) => id}
-        renderRow={(lead, index) => {
+        renderRow={(lead) => {
           const picked = selection?.selected.includes(lead.id) ?? false;
           const summary = leadCardLabel(lead, now);
           return (
@@ -59,7 +59,6 @@ export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
               }
               {...(selection ? { onPress: () => selection.onToggle(lead.id) } : linkTo(lead.id))}
               accessibilityLabel={selection ? `${picked ? "Picked" : "Pick"}. ${summary}` : summary}
-              className={index === 0 ? "border-t-0" : undefined}
               testID={`lead-row-${lead.id}`}
             />
           );

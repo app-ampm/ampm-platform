@@ -49,8 +49,10 @@ describe("countdown", () => {
 
 describe("when and where", () => {
   it("says the days, and that they may still move", () => {
-    expect(weddingDates(wedding())).toBe("12–14 Feb 2027");
-    expect(weddingDates(wedding({ datesTentative: true }))).toBe("12–14 Feb 2027, not fixed yet");
+    expect(weddingDates(wedding())).toBe("12 to 14 February 2027");
+    expect(weddingDates(wedding({ datesTentative: true }))).toBe(
+      "12 to 14 February 2027, not fixed yet",
+    );
   });
 
   it("names the hotel and its place, the place once", () => {
@@ -65,8 +67,8 @@ describe("when and where", () => {
     expect(weddingTitle(wedding())).toBe("Three days in Udaipur");
     expect(weddingTitle(wedding({ dateTo: "2027-02-12" }))).toBe("One day in Udaipur");
     expect(weddingTitle(wedding({ destination: null }))).toBe("Ananya & Kabir");
-    expect(weddingSubtitle(wedding())).toBe("Raj Niwas Palace, 12–14 Feb 2027.");
-    expect(weddingSubtitle(wedding({ primaryHotel: null }))).toBe("12–14 Feb 2027.");
+    expect(weddingSubtitle(wedding())).toBe("Raj Niwas Palace, 12 to 14 February 2027.");
+    expect(weddingSubtitle(wedding({ primaryHotel: null }))).toBe("12 to 14 February 2027.");
   });
 });
 

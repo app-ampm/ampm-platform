@@ -132,15 +132,15 @@ describe("AMPM's own sign-in screen: client and team", () => {
     mockSession.current = session({});
     await renderWithProviders(<AmpmSignInScreen />);
     expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Mobile")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mobile number")).toBeOnTheScreen();
     expect(screen.queryByText("Work email")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
     expect(screen.getByText("Work email")).toBeOnTheScreen();
     expect(screen.queryByRole("header", { name: "Welcome back" })).toBeNull();
-    expect(screen.getByRole("header", { name: "Good to see you" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Team sign-in" })).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Client sign-in" }));
+    await fireEvent.press(screen.getByRole("button", { name: "I’m a client" }));
     expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
   });
 
@@ -169,7 +169,7 @@ describe("AMPM's own sign-in screen: client and team", () => {
     mockSession.current = session({ phase: { kind: "totpCode" } });
     await openTeamSignIn();
     expect(screen.getByLabelText("Authenticator code")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Client sign-in" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "I’m a client" })).toBeNull();
   });
 });
 
@@ -276,7 +276,7 @@ describe("password recovery screens", () => {
   it("asks for the work email and sends the reset request", async () => {
     await renderWithProviders(<ForgotPasswordScreen />);
     await fireEvent.changeText(screen.getByLabelText("Work email"), " sana@ampm.example ");
-    await fireEvent.press(screen.getByText("Email me a link"));
+    await fireEvent.press(screen.getByText("Send me a link"));
     expect(mockApi.forgot.mutate).toHaveBeenCalledWith({ email: "sana@ampm.example" });
   });
 

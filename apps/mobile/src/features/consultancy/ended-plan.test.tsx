@@ -47,7 +47,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 const PLAN_ROUTE = "GET /crm/portal/plan";
 const ENQUIRY_ROUTE = `GET /consultancy/enquiries/${ENQUIRY_ID}`;
 const PROPOSAL_ROUTE = `GET /consultancy/proposals/${PROPOSAL_ID}`;
-const TITLE = "Your plan ended on 6 Dec 2026";
+const TITLE = "Your plan ended on 6 December 2026";
 const WIDTHS = [
   ["on a phone", 390],
   ["at a desk", 1440],

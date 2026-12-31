@@ -12,7 +12,7 @@ import { PanelMore } from "@/components/panel-more";
 /** How many it names; the inbox has the rest. */
 const PEOPLE_SHOWN = 4;
 
-function PersonWaiting({ item, now, isFirst }: { item: InboxItem; now: Date; isFirst: boolean }) {
+function PersonWaiting({ item, now }: { item: InboxItem; now: Date }) {
   const link = usePageLink();
   return (
     <ListItem
@@ -27,7 +27,6 @@ function PersonWaiting({ item, now, isFirst }: { item: InboxItem; now: Date; isF
       }
       {...link(item.href)}
       accessibilityLabel={inboxSpoken(item, now)}
-      className={isFirst ? "border-t-0" : ""}
       testID={`home-waiting-${item.key}`}
     />
   );
@@ -57,8 +56,8 @@ export function WaitingPeople({ title, items, inboxHref, now }: WaitingPeoplePro
       testID="home-waiting"
     >
       <View>
-        {items.slice(0, PEOPLE_SHOWN).map((item, index) => (
-          <PersonWaiting key={item.key} item={item} now={now} isFirst={index === 0} />
+        {items.slice(0, PEOPLE_SHOWN).map((item) => (
+          <PersonWaiting key={item.key} item={item} now={now} />
         ))}
       </View>
     </Panel>

@@ -131,7 +131,7 @@ describe("the map link, the verification and the photo groups", () => {
 
   it("dates the verification, and says nothing when never verified", () => {
     expect(profileVerifiedLabel("2026-12-01T06:30:00.000Z")).toBe(
-      "Details checked by AMPM on 1 Dec 2026",
+      "Details checked by AMPM on 1 December 2026",
     );
     expect(profileVerifiedLabel(null)).toBeNull();
   });

@@ -57,9 +57,9 @@ describe("AccountSavedHotels", () => {
     );
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByText("2")).toBeOnTheScreen();
-    expect(screen.getByText("Udaipur, 5-star, saved 20 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Udaipur, 5-star, saved 20 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("“Loved the lake-facing lawn”")).toBeOnTheScreen();
-    expect(screen.getByText("Jaipur, saved 18 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Jaipur, saved 18 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("Inactive")).toBeOnTheScreen();
     expect(asked[0]).toContain(`accountId=${ACCOUNT_ID}`);
   });

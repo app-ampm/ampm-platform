@@ -119,7 +119,7 @@ function PhoneHead({ request, onBack }: Pick<PageProps, "request" | "onBack">) {
   return (
     <Card tone={requestTone(request)} padding="none" className="rounded-none rounded-b-3xl">
       {/* The clock's height is the device's own measure. */}
-      <View className="gap-3.5 px-4.5 pb-14" style={{ paddingTop: insets.top }}>
+      <View className="gap-3.5 px-5 pb-14" style={{ paddingTop: insets.top }}>
         <ClockOverPicture />
         <Row gap={3} align="center" className="pt-2">
           <Button
@@ -157,7 +157,7 @@ function PhoneRequest(page: PageProps) {
       testID="request-screen"
     >
       <PhoneHead request={request} onBack={page.onBack} />
-      <Stack gap={4.5} className="-mt-9 px-4.5">
+      <Stack gap={4.5} className="-mt-9 px-5">
         <PhoneStanding {...page} />
         <RequestThread request={request} />
       </Stack>

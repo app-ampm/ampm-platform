@@ -22,7 +22,7 @@ import { NewEnquirySheet } from "./new-enquiry-sheet";
 
 const TITLE = "Hotel enquiries";
 
-/** "12–14 Feb 2027, 250 guests": the stay they asked about and how many they are. */
+/** "12 to 14 Feb 2027, 250 guests": the stay they asked about and how many they are. */
 function stayLine({ dateFrom, dateTo, guestEstimate }: HotelEnquiryStaffView): string {
   return `${formatDayRange(dateFrom, dateTo)}, ${guestEstimate} guests`;
 }
@@ -33,11 +33,9 @@ function stayLine({ dateFrom, dateTo, guestEstimate }: HotelEnquiryStaffView): s
  */
 function AccountEnquiryRow({
   enquiry,
-  isFirst,
   ...link
 }: PageLink & {
   readonly enquiry: HotelEnquiryStaffView;
-  readonly isFirst: boolean;
 }) {
   const badge = staffEnquiryBadge[enquiry.status];
   const proposal = proposalTag(enquiry.latestProposal)?.label;
@@ -54,7 +52,6 @@ function AccountEnquiryRow({
       showChevron
       {...link}
       accessibilityLabel={[title, badge.label, stay, proposal].filter(Boolean).join(", ")}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`account-enquiry-${enquiry.id}`}
     />
   );
@@ -78,13 +75,8 @@ export function EnquiryList({ items, hasMore, linkTo, none }: EnquiryListProps) 
   if (items.length === 0) return <Text tone="muted">{none}</Text>;
   return (
     <View>
-      {items.map((enquiry, index) => (
-        <AccountEnquiryRow
-          key={enquiry.id}
-          enquiry={enquiry}
-          isFirst={index === 0}
-          {...linkTo(enquiry.id)}
-        />
+      {items.map((enquiry) => (
+        <AccountEnquiryRow key={enquiry.id} enquiry={enquiry} {...linkTo(enquiry.id)} />
       ))}
       {hasMore ? (
         <Text tone="muted" className="text-md">{`Showing the newest ${items.length}.`}</Text>

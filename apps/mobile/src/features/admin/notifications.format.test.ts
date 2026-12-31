@@ -36,12 +36,12 @@ describe("notifications.format", () => {
 
   it("summarises a row for a screen reader", () => {
     expect(notificationSummary(notificationFixture())).toBe(
-      "Invite to a client, Email, Arrived, 5 Nov 2026, 18:00",
+      "Invite to a client, Email, Arrived, 5 November 2026, 18:00",
     );
   });
 
   it("formats a moment and leaves a bad date untouched", () => {
-    expect(formatMoment(notificationFixture().createdAt)).toBe("5 Nov 2026, 18:00");
+    expect(formatMoment(notificationFixture().createdAt)).toBe("5 November 2026, 18:00");
     expect(formatMoment("not-a-date")).toBe("not-a-date");
   });
 });

@@ -64,7 +64,7 @@ const RAMP: readonly {
   { variant: "body", sample: "Tea is at four, on the terrace.", spec: "body, Manrope 400 16" },
   {
     variant: "data",
-    sample: `${SAMPLE_AMOUNTS.weddingBudget}, 12–14 Feb 2027`,
+    sample: `${SAMPLE_AMOUNTS.weddingBudget}, 12 to 14 Feb 2027`,
     spec: "data, Manrope 600 14, tabular",
   },
   { variant: "greeting", sample: "शुभ विवाह", spec: "greeting, Tiro Devanagari Hindi" },

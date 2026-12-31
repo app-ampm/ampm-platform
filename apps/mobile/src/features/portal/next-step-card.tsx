@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useHotelProposals } from "@ampm/api-client";
 import { clientAmount } from "@ampm/core";
-import { Button, Card, Text, formatMoney } from "@ampm/ui";
+import { Button, Card, Text, cn, formatMoney } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -11,7 +11,7 @@ import { isAnswerDue, type NextStep } from "./next-step";
 import { answerDue, savedStatus } from "./saved-status.format";
 
 interface StepWords {
-  /** The line over the title; "Next step" unless it can say when. */
+  /** The line over the title, where it says when: "Needs your answer by 5 January". */
   readonly label?: string | undefined;
   readonly title: string;
   readonly body: string;
@@ -19,30 +19,43 @@ interface StepWords {
   readonly href: Href;
 }
 
-/** The gold card itself: when, what, and the one button. */
+export interface StepCardProps extends StepWords {
+  readonly className?: string | undefined;
+  readonly testID?: string | undefined;
+}
+
+/** The ivory card of a home: when, what, and the one dark button (AHomeSub, AWedding). */
 export function StepCard({
-  label = "Next step",
+  label,
   title,
   body,
   button,
   href,
   className,
-}: StepWords & { readonly className?: string | undefined }) {
+  testID = "next-step",
+}: StepCardProps) {
   const link = usePageLink();
   return (
-    <Card tone="gold" padding="lg" className={className} testID="next-step">
-      <View className="grow gap-2.5">
-        <Text variant="label" tone="primary" className="lg:text-base">
-          {label}
-        </Text>
-        <Text variant="heading" className="text-3xl">
+    <Card
+      tone="ivory"
+      padding="none"
+      className={cn("p-5 md:px-9 md:py-8", className)}
+      testID={testID}
+    >
+      <View className="grow">
+        {label ? (
+          <Text variant="label" weight="bold" tone="primary" className="pb-2.5 lg:text-md">
+            {label}
+          </Text>
+        ) : null}
+        <Text variant="heading" className="font-display-semibold md:text-5xl">
           {title}
         </Text>
-        <Text tone="primary" weight="semibold" className="lg:text-lg">
+        <Text tone="primary" className="pt-3 text-md">
           {body}
         </Text>
       </View>
-      <Button fullWidth {...link(href)} className="mt-5" testID="next-step-go">
+      <Button size="lg" fullWidth {...link(href)} className="mt-5" testID="next-step-go">
         {button}
       </Button>
     </Card>

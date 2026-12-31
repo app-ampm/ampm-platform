@@ -58,7 +58,7 @@ describe("a wedding's contracts (D-324)", () => {
     expect(await client.findByText("Planning the wedding")).toBeOnTheScreen();
     expect(client.getByText("₹24,00,000")).toBeOnTheScreen();
     const hotel = await inside("contracts-hotel");
-    expect(await hotel.findByText("Raj Niwas Palace. 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(await hotel.findByText("Raj Niwas Palace. 12 to 14 February 2027")).toBeOnTheScreen();
     expect(hotel.getByText("Waiting for a signature")).toBeOnTheScreen();
     expect(hotel.getByText("We pay ₹8,20,000")).toBeOnTheScreen();
     expect((await inside("contracts-vendor")).getByText("Marigold Lane")).toBeOnTheScreen();

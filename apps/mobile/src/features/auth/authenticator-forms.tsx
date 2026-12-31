@@ -2,10 +2,13 @@ import { useState } from "react";
 import { View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
-import { colors } from "@ampm/tokens";
+import { surfaceScopes } from "@ampm/tokens";
 import { Button, copyText, Row, Stack, Text } from "@ampm/ui";
 
 import { CodeForm } from "./staff-sign-in-forms";
+
+/** The two colours the drawing takes as values: a class cannot reach them. */
+const PAPER = surfaceScopes["on-paper"];
 
 interface EnrollFormProps {
   readonly secret: string;
@@ -36,9 +39,8 @@ function CopyButton({ text, label }: { readonly text: string; readonly label: st
 function SetupKey({ secret }: { readonly secret: string }) {
   return (
     <Stack gap={1.5} className="min-w-40 flex-1">
-      <Text weight="extrabold">Can’t scan?</Text>
       <Text variant="bodySmall" tone="muted">
-        Type this key instead
+        Can’t scan? Type this key:
       </Text>
       <Text variant="data" selectable>
         {/* In fours, so it can be read across and wraps between groups; the copy has no spaces. */}
@@ -56,14 +58,14 @@ function SetupKey({ secret }: { readonly secret: string }) {
 export function EnrollForm({ secret, otpauthUri, ...form }: EnrollFormProps) {
   return (
     <Stack gap={5}>
-      <Row gap={4.5} align="center" wrap>
-        <View className="rounded bg-field p-3" testID="setup-qr">
-          {/* Midnight on cream, as a reader needs it: dark on light, with a quiet edge. */}
+      <Row gap={6} align="center" wrap>
+        <View className="on-paper rounded-md bg-surface p-3.5" testID="setup-qr">
+          {/* Obsidian on ivory: a reader needs dark on light, with a quiet edge. */}
           <QRCode
             value={otpauthUri}
-            size={166}
-            color={colors["field-ink"].dark}
-            backgroundColor={colors.field.dark}
+            size={148}
+            color={PAPER.primary}
+            backgroundColor={PAPER.surface}
           />
         </View>
         <SetupKey secret={secret} />

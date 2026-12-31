@@ -48,7 +48,7 @@ export function amountError(text: string, field: string, required: boolean): str
 export function dateError(text: string, field: string, required: boolean): string | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return required ? `Enter the ${field}` : undefined;
-  return isIsoDate(trimmed) ? undefined : `Enter the whole ${field}, like 12 Feb 2027`;
+  return isIsoDate(trimmed) ? undefined : `Enter the whole ${field}, like 12 February 2027`;
 }
 
 /** `dateError`, for a day that also has to be ahead: today in India or later (D-264). */

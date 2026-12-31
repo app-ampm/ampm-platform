@@ -178,12 +178,12 @@ describe("the hotel page's actions at a desk", () => {
   it("names the wedding's dates once the client has told AMPM, in fewer words below 1280", async () => {
     await show({ wedding: WEDDING });
     expect(
-      await screen.findByRole("link", { name: /^Ask AMPM to check 12–14 Feb/ }),
+      await screen.findByRole("link", { name: /^Ask AMPM to check 12 to 14 Feb/ }),
     ).toBeOnTheScreen();
     await screen.unmount();
     mockWindow.width = 1024;
     await show({ wedding: WEDDING });
-    expect(await screen.findByRole("link", { name: /^Ask about 12–14 Feb/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^Ask about 12 to 14 Feb/ })).toBeOnTheScreen();
   });
 
   it("sets this hotel beside the client's others once it is one of two to four saved", async () => {

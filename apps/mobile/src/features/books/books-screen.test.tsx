@@ -70,7 +70,7 @@ describe("AMPM's books for its accountant (D-343)", () => {
     const api = booksApi();
     await renderWithApi(<BooksScreen />, api.fetch);
     const panel = within(await screen.findByTestId("books-summary"));
-    expect(panel.getByText("1 Apr – 6 Nov 2026")).toBeOnTheScreen();
+    expect(panel.getByText("1 April to 6 November 2026")).toBeOnTheScreen();
     expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(panel.getByLabelText("Money in: ₹6,50,000, 3 payments")).toBeOnTheScreen();
     expect(

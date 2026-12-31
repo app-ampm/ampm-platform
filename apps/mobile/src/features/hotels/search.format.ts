@@ -108,7 +108,7 @@ export function cardSpoken(summary: HotelCardSummary, guests: number | null, now
     .join(". ");
 }
 
-/** What the search found, under its title on a phone: "12–14 Feb 2027, 300 guests, 14 hotels". */
+/** What the search found, under its title on a phone: "12 to 14 Feb 2027, 300 guests, 14 hotels". */
 export function foundLine({
   dates,
   guests,

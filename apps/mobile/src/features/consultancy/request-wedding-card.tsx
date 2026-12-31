@@ -84,7 +84,7 @@ function DatesSheet({ form, open, onClose }: DatesSheetProps) {
 }
 
 /**
- * The dates as a row of the phone's card, "12–14 Feb 2027"; pressing it opens the two nights. What is
+ * The dates as a row of the phone's card, "12 to 14 Feb 2027"; pressing it opens the two nights. What is
  * wrong with them is said under the row too, since they may come filled in from an older request.
  */
 function DatesRow({ form }: RequestFormProps) {

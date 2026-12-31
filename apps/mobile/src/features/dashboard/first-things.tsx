@@ -54,7 +54,7 @@ function OtherThings({ things }: { readonly things: readonly FirstThing[] }) {
   const link = usePageLink();
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-1.5 md:px-6">
-      {things.map(({ key, title, detail, href }, index) => (
+      {things.map(({ key, title, detail, href }) => (
         <ListItem
           key={key}
           tone="plain"
@@ -64,7 +64,6 @@ function OtherThings({ things }: { readonly things: readonly FirstThing[] }) {
           showChevron
           {...link(href)}
           accessibilityLabel={`${title}. ${detail}`}
-          className={index === 0 ? "border-t-0" : ""}
           testID={`home-first-${key}`}
         />
       ))}

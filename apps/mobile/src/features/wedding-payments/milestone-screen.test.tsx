@@ -101,11 +101,11 @@ describe("one milestone (TW-82, D-325)", () => {
     await renderWithApi(pageOf(ASKED), paymentsApi(weddingsMe(["SA"])).fetch);
     expect(await screen.findByRole("header", { name: ASKED.name })).toBeOnTheScreen();
     expect(screen.getByText("Milestone 2 of 3")).toBeOnTheScreen();
-    expect(screen.getByText("₹10,00,000 is owed by 1 Dec 2026.")).toBeOnTheScreen();
+    expect(screen.getByText("₹10,00,000 is owed by 1 December 2026.")).toBeOnTheScreen();
     const invoice = await inside("milestone-paper");
     expect(invoice.getByText(INVOICE.number)).toBeOnTheScreen();
     expect(
-      invoice.getByText("From 2 Nov 2026, due 1 Dec 2026. Sent 2 Nov 2026."),
+      invoice.getByText("From 2 November 2026, due 1 December 2026. Sent 2 November 2026."),
     ).toBeOnTheScreen();
     expect((await inside("milestone-money")).getByText("Nothing yet.")).toBeOnTheScreen();
   });

@@ -10,7 +10,7 @@
  * the CSS variables in `webFontVariables` (the web preset maps every family to its variable).
  *
  * Cormorant Garamond has two weights: 500 for headlines (`font-display`), 600 for large figures
- * (`font-display-semibold`). Its own digits hang below the line: never use either without `lining-nums`
+ * (`font-display-semibold`), and its slanted 500 for the name AMPMverse (`font-display-italic`). Its own digits hang below the line: never use either without `lining-nums`
  * (packages/ui, text.styles.ts). Never synthesise a bold
  * (`font-synthesis: none` on the web, and the Text component ignores `weight` on display variants). Sizes keep
  * Tailwind's t-shirt names so `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
@@ -22,6 +22,7 @@ const displayFallback = ["Georgia", "serif"];
 export const fontFaces = {
   display: "CormorantGaramond-Medium",
   displaySemibold: "CormorantGaramond-SemiBold",
+  displayItalic: "CormorantGaramond-MediumItalic",
   sans: "Manrope-Regular",
   sansMedium: "Manrope-Medium",
   sansSemibold: "Manrope-SemiBold",
@@ -33,6 +34,8 @@ export const fontFaces = {
 export const fontFamily = {
   display: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
   "display-semibold": [fontFaces.displaySemibold, "Cormorant Garamond", ...displayFallback],
+  // The "verse" of AMPMverse. The apps carry a file with the letters of that name and no others; the website has them all.
+  "display-italic": [fontFaces.displayItalic, "Cormorant Garamond", ...displayFallback],
   // The wordmark and a person's own words: the display face since Dusk, under its old name.
   quote: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
   sans: [fontFaces.sans, "Manrope", ...sansFallback],
@@ -53,6 +56,7 @@ export const fontFamily = {
  */
 export const webFontVariables = {
   display: "--font-display",
+  displayItalic: "--font-display-italic",
   sans: "--font-sans",
   devanagari: "--font-devanagari",
   /** Noto Sans Devanagari, on the site alone: what Manrope cannot draw, on the guest pages in Hindi (D-371). */
@@ -63,6 +67,7 @@ export const webFontVariables = {
 export const webFontFamilyTypeface = {
   display: "display",
   "display-semibold": "display",
+  "display-italic": "displayItalic",
   quote: "display",
   sans: "sans",
   "sans-medium": "sans",
@@ -114,8 +119,8 @@ export const fontWeight = {
   extrabold: "800",
 } as const;
 
-/** `tracking-wordmark` for the wordmark, `tracking-button` for a button's capitals (Tailwind's own steps stay available). */
+/** `tracking-wordmark` for the website's wordmark, `tracking-button` for a button's capitals (Tailwind's own steps stay available). */
 export const letterSpacing = {
-  wordmark: "0.1em",
+  wordmark: "0.06em",
   button: "0.1em",
 } as const;

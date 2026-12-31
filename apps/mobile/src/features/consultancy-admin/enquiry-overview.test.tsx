@@ -93,7 +93,7 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(within(client).getByLabelText("Prefers: WhatsApp after 6pm")).toBeOnTheScreen();
     const asked = screen.getByTestId("enquiry-request-card");
     expect(
-      within(asked).getByLabelText(/^Dates: 12–14 Feb 2027, They can move$/),
+      within(asked).getByLabelText(/^Dates: 12 to 14 February 2027, They can move$/),
     ).toBeOnTheScreen();
     expect(within(asked).getByLabelText("Guests: 300 guests")).toBeOnTheScreen();
     expect(within(asked).getByLabelText("Rooms: 60 rooms")).toBeOnTheScreen();

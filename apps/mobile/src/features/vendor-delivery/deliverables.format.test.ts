@@ -20,8 +20,8 @@ describe("where something a vendor brings stands", () => {
   });
 
   it("says what it is for and by when, as far as it is known", () => {
-    expect(deliverableAbout(TEASER)).toBe("Sangeet. Due Wed 4 Nov 2026 at 18:00");
-    expect(deliverableAbout(ALBUM)).toBe("Due Sat 20 Mar 2027");
+    expect(deliverableAbout(TEASER)).toBe("Sangeet. Due Wed 4 November 2026 at 18:00");
+    expect(deliverableAbout(ALBUM)).toBe("Due Sat 20 March 2027");
     expect(deliverableAbout(deliverableFixture({ dueDate: null }))).toBeNull();
   });
 

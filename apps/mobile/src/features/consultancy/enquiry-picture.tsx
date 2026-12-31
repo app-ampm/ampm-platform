@@ -7,7 +7,7 @@ import { HotelStandIn } from "./hotel-stand-in";
 import type { EnquiryHotel } from "./use-enquiry-hotel";
 
 export interface EnquiryPictureProps extends EnquiryHotel {
-  /** "12–14 Feb, 300 guests, 80 rooms". */
+  /** "12 to 14 Feb, 300 guests, 80 rooms". */
   readonly line: string;
 }
 

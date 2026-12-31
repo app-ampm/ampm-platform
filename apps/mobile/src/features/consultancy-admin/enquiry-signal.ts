@@ -75,7 +75,7 @@ export function enquiryChip(enquiry: Enquiry, now: number): Badge {
 
 type Stay = Pick<HotelEnquiryStaffView, "dateFrom" | "dateTo" | "guestEstimate">;
 
-/** The stay in the queue and under the hotel's name: "12–14 Feb 2027, 300 guests". */
+/** The stay in the queue and under the hotel's name: "12 to 14 Feb 2027, 300 guests". */
 export function stayLine({ dateFrom, dateTo, guestEstimate }: Stay): string {
   return `${formatDayRange(dateFrom, dateTo)}, ${guestsLabel(guestEstimate)}`;
 }

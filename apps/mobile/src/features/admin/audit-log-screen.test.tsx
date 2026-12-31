@@ -86,7 +86,7 @@ describe("AuditLogScreen", () => {
     await renderLog(eventsFetch());
     await fireEvent.press(await screen.findByLabelText(/^Someone signed in: changed a colleague/));
     const sheet = within(await screen.findByTestId("audit-event-detail-content"));
-    expect(sheet.getByText("5 Nov 2026, 18:00")).toBeOnTheScreen();
+    expect(sheet.getByText("5 November 2026, 18:00")).toBeOnTheScreen();
     expect(sheet.getByText("staff_user")).toBeOnTheScreen();
     expect(sheet.getByText("203.0.113.4")).toBeOnTheScreen();
     expect(sheet.getByText("Before")).toBeOnTheScreen();

@@ -137,13 +137,13 @@ function SelectChoice<T extends string>({ select, text, open, onOpen }: SelectPa
   return (
     <ChoiceRow
       ref={select.ref}
-      icon={select.leadingIcon ?? "search"}
       label={select.label}
       value={text}
       look={select.look === "bar" ? "bar" : "row"}
       expanded={open}
       onPress={onOpen}
-      className={select.className}
+      // Its share of the card's width is the frame's; in there it is as tall as its words.
+      className={cn("basis-auto", select.className)}
       testID={select.testID}
     />
   );
@@ -190,6 +190,9 @@ function SelectField<T extends string>({
   );
 }
 
+/** Its place among its neighbours: a field takes its row, a choice of a search shares the card with the others. */
+const selectFrame = { field: "gap-2", pill: "gap-2", row: "grow basis-30", bar: "flex-1" } as const;
+
 /**
  * A single-value select: a labelled field trigger (the chosen option or the placeholder, with a
  * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
@@ -219,7 +222,7 @@ export function Select<T extends string>(props: SelectProps<T>) {
     setOpen(false);
   };
   return (
-    <View className={look === "bar" ? "flex-1" : cn("gap-2", look === "field" && props.className)}>
+    <View className={cn(selectFrame[look], look === "field" && props.className)}>
       {look === "field" ? <SelectField {...part} /> : <SelectChoice {...part} />}
       <SelectSheet
         open={open}

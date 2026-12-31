@@ -46,8 +46,8 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "A desktop's six fields, the label for screen readers only",
-      render: () => <Demo look="field" label="Six-digit code" hideLabel initial="482" />,
+      name: "The label for screen readers only",
+      render: () => <Demo label="Six-digit code" hideLabel initial="482" />,
     },
     {
       name: "Disabled",

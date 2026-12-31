@@ -33,9 +33,9 @@ describe("a link in words (D-373)", () => {
     expect(linkChip({ state: "expired", opensUntil }, NOW).label).toBe("Ran out on 1 Dec");
     expect(linkChip({ state: "stopped", opensUntil }, NOW).label).toBe("Stopped");
     expect(lastDayWords({ lastDay: null, opensUntil })).toBe(
-      "1 Dec 2026, when the wedding is over",
+      "1 December 2026, when the wedding is over",
     );
-    expect(lastDayWords({ lastDay: opensUntil, opensUntil })).toBe("1 Dec 2026");
+    expect(lastDayWords({ lastDay: opensUntil, opensUntil })).toBe("1 December 2026");
   });
 
   it("opens the page on what its address asks for, and on whom to call else", () => {

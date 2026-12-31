@@ -30,15 +30,8 @@ export function WeddingLatePanel({
   return (
     <Panel title={LATE_TITLE} className="gap-1" testID="wedding-late">
       <View>
-        {lines.map(({ key, title, detail, href }, index) => (
-          <LateRow
-            key={key}
-            title={title}
-            detail={detail}
-            href={href}
-            isFirst={index === 0}
-            testID={`late-${key}`}
-          />
+        {lines.map(({ key, title, detail, href }) => (
+          <LateRow key={key} title={title} detail={detail} href={href} testID={`late-${key}`} />
         ))}
       </View>
     </Panel>

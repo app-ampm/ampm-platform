@@ -21,7 +21,7 @@ export interface AccountsListProps {
 export function AccountsList({ accounts, linkTo }: AccountsListProps) {
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2" testID="accounts-list">
-      {accounts.map((account, index) => (
+      {accounts.map((account) => (
         <ListItem
           key={account.id}
           tone="plain"
@@ -37,7 +37,6 @@ export function AccountsList({ accounts, linkTo }: AccountsListProps) {
           }
           {...linkTo(account.id)}
           accessibilityLabel={accountRowSummary(account.name, account.status)}
-          className={index === 0 ? "border-t-0" : undefined}
           testID={`account-row-${account.id}`}
         />
       ))}

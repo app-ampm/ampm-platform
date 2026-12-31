@@ -14,7 +14,7 @@ export interface PanelProps {
 }
 
 /**
- * One part of a team page on a card that carries its own heading (Admin-Account, Admin-Lead): the
+ * One part of a page on a panel that carries its own heading (APlan's "Payments", ALead's "Rohit Malhotra"): the
  * heading in the display face, a small action or a chip at its right, then the content.
  *
  *   <Panel title="Who can sign in" trailing={<Button size="sm" variant="secondary">Add</Button>}>
@@ -29,10 +29,11 @@ export function Panel({
   className,
   testID,
 }: PanelProps) {
+  const isIvory = tone === "ivory" || tone === "gold";
   return (
     <Card
       tone={tone}
-      className={cn("gap-3 rounded-xl p-4.5 md:rounded-3xl md:px-7 md:pb-5 md:pt-5.5", className)}
+      className={cn("gap-3 p-5", isIvory ? "md:px-9 md:py-8" : "md:px-8 md:py-7", className)}
       testID={testID}
     >
       {/* A title keeps 144 for itself: with less, what stands beside it goes to the next line. */}
@@ -40,7 +41,7 @@ export function Panel({
         <Text
           variant="heading"
           accessibilityRole="header"
-          className="min-w-36 flex-1 text-2xl md:text-3xl"
+          className={cn("min-w-36 flex-1", isIvory && "font-display-semibold md:text-5xl")}
         >
           {title}
         </Text>

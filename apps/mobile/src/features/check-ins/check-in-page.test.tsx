@@ -47,7 +47,7 @@ beforeEach(() => setToday("2027-02-13T13:20:00.000Z"));
 describe("checking guests in at a function (TW-50, D-422)", () => {
   it("opens on tonight’s, with how many are in and who is still to come", async () => {
     await open({ door: doorOf({ inside: [ROHAN_IN] }) });
-    expect(await screen.findByText("Sangeet, 13 Feb 2027, 19:30")).toBeOnTheScreen();
+    expect(await screen.findByText("Sangeet, 13 February 2027, 19:30")).toBeOnTheScreen();
     expect(screen.getByText("1 of 2 is in")).toBeOnTheScreen();
     const home = await kapoors();
     expect(home.getByText("In, 19:12")).toBeOnTheScreen();
@@ -101,7 +101,7 @@ describe("checking guests in at a function (TW-50, D-422)", () => {
     await open();
     await fireEvent.press(await screen.findByText("Sangeet"));
     expect(
-      await screen.findByText("Guests are checked in from the day itself on, 13 Feb 2027"),
+      await screen.findByText("Guests are checked in from the day itself on, 13 February 2027"),
     ).toBeOnTheScreen();
     expect((await kapoors()).queryByRole("button")).toBeNull();
   });

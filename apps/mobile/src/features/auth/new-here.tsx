@@ -1,4 +1,4 @@
-import { Card, Link, Text, useSignInLayoutMode } from "@ampm/ui";
+import { Link, Row, Text } from "@ampm/ui";
 
 import { env } from "@/lib/env";
 
@@ -9,17 +9,13 @@ const DEMO_REQUEST_URL = `${env.EXPO_PUBLIC_SITE_URL}/contact?type=demo`;
  * Under a client's sign-in, for someone AMPM has not met yet: the demo opens by itself on the website; their own account
  * is AMPM's to open (A-13).
  *
- *   <SignInLayout aside={<NewHereCard />} … />
+ *   <SignInLayout aside={<NewHere />} … />
  */
-export function NewHereCard() {
-  const mode = useSignInLayoutMode();
+export function NewHere() {
   return (
-    <Card tone={mode === "phone" ? "flat" : "night"} testID="new-here">
-      <Text weight="extrabold" className="text-lg">
+    <Row gap={2} testID="new-here">
+      <Text variant="bodySmall" tone="muted">
         New here?
-      </Text>
-      <Text tone="muted">
-        Try the demo first. Leave your email, and it opens as soon as you type our code.
       </Text>
       <Link
         href={DEMO_REQUEST_URL}
@@ -29,6 +25,6 @@ export function NewHereCard() {
       >
         Open the demo
       </Link>
-    </Card>
+    </Row>
   );
 }

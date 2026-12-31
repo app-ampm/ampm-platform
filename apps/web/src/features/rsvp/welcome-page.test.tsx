@@ -56,7 +56,7 @@ describe("the invitation", () => {
     expect(calls).toEqual([{ path: "/rsvp/open", body: { token: SECRET }, bearer: null }]);
     expect(byId("rsvp-welcome").textContent).toBe("Rhea & Aarav");
     expect(words()).toContain(
-      "The families invite you to The Lake Pavilion, Udaipur, 24–26 April 2027.",
+      "The families invite you to The Lake Pavilion, Udaipur, 24 to 26 April 2027.",
     );
     expect(words()).toContain("Please reply by Thursday 1 April.");
     expect(page.host.querySelector("a[href='tel:+919820011122']")).not.toBeNull();

@@ -29,7 +29,7 @@ const INK: Record<ButtonVariant, string> = {
   gold: "text-brand-ink",
   paper: "text-primary",
   ghost: "text-primary",
-  link: "text-accent",
+  link: "text-primary",
   destructive: "text-alert",
 };
 

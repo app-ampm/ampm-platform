@@ -146,7 +146,7 @@ describe("compareLines: the best on a line", () => {
     expect(best([pavilion(), stale], "checked")).toEqual([]);
     expect(lineOf([pavilion(), stale], "checked")?.cells[1]).toMatchObject({
       text: "Old, 14 Jun",
-      spoken: "old rate, checked 14 Jun 2026",
+      spoken: "old rate, checked 14 June 2026",
     });
   });
 });

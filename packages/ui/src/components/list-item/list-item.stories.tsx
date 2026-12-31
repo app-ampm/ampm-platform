@@ -90,14 +90,14 @@ export const stories = defineStories({
           <ListItem
             title="Bagh Mahal Retreat"
             subtitle="Ananya Sharma · 300 guests"
-            meta="ENQ-0418 · 12–14 Feb 2027"
+            meta="ENQ-0418 · 12 to 14 Feb 2027"
             trailing={<StatusChip label="Awaiting hotel" tone="warning" size="sm" />}
             onPress={() => undefined}
           />
           <ListItem
             title="Raj Niwas Palace"
             subtitle="Rohan Mehta · 180 guests"
-            meta="ENQ-0416 · 3–5 Mar 2027"
+            meta="ENQ-0416 · 3 to 5 Mar 2027"
             trailing={<StatusChip label="Proposal shared" tone="success" size="sm" />}
             onPress={() => undefined}
           />

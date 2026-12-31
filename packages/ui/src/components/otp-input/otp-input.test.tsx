@@ -54,17 +54,17 @@ describe("OtpInput", () => {
   it("fills the cells in order, each a field with its line", async () => {
     await renderWithProviders(<Harness initial="482" />);
     expect(screen.getByTestId("otp")).toHaveDisplayValue("482");
-    expect(cell(0)).toEqual(expect.arrayContaining(["bg-field", "border-field-line"]));
+    expect(cell(0)).toEqual(expect.arrayContaining(["bg-surface-elevated", "border-field-line"]));
     expect(screen.getByText("8", HIDDEN)).toBeOnTheScreen();
     expect(screen.queryByText("8")).toBeNull();
-    expect(cell(3)).toEqual(expect.arrayContaining(["border-field-edge", "bg-transparent"]));
+    expect(cell(3)).toEqual(expect.arrayContaining(["border-field-line", "bg-transparent"]));
   });
 
   it("marks the next cell while the field has focus", async () => {
     await renderWithProviders(<Harness initial="482" />);
     expect(cell(3)).not.toContain("border-focus");
     await fireEvent(screen.getByTestId("otp"), "focus");
-    expect(cell(3)).toEqual(expect.arrayContaining(["border-focus", "bg-surface-elevated"]));
+    expect(cell(3)).toEqual(expect.arrayContaining(["border-focus", "bg-transparent"]));
     await fireEvent(screen.getByTestId("otp"), "blur");
     expect(cell(3)).not.toContain("border-focus");
   });
@@ -149,27 +149,20 @@ describe("OtpInput", () => {
     );
   });
 
-  it("is six cream fields on a desktop, which stay cream as they fill", async () => {
-    await renderWithProviders(<Harness look="field" initial="48" />);
-    for (const index of [0, 5])
-      expect(cell(index)).toEqual(
-        expect.arrayContaining(["bg-field", "border-field-line", "h-16.5"]),
-      );
-    expect(cell(0)).not.toContain("bg-primary");
-    expect(classes(screen.getByText("4", HIDDEN).props.className)).toContain("text-field-ink");
-    // The same one field behind them, so typing, pasting and autofill work alike.
-    await fireEvent.changeText(screen.getByTestId("otp"), "482913");
-    expect(screen.getByTestId("otp")).toHaveDisplayValue("482913");
-  });
-
   it("draws each cell state from the tokens", () => {
     expect(classes(otpCellStyles({ state: "filled" }))).toEqual(
-      expect.arrayContaining(["bg-field", "border-field-line", "rounded", "h-14.5", "flex-1"]),
+      expect.arrayContaining([
+        "bg-surface-elevated",
+        "border-field-line",
+        "rounded-md",
+        "h-14.5",
+        "flex-1",
+      ]),
     );
     expect(classes(otpCellStyles({ state: "active" }))).toEqual(
-      expect.arrayContaining(["border-focus", "bg-surface-elevated"]),
+      expect.arrayContaining(["border-focus", "bg-transparent"]),
     );
-    expect(classes(otpCellStyles({ state: "empty" }))).toContain("border-field-edge");
+    expect(classes(otpCellStyles({ state: "empty" }))).toContain("border-field-line");
     expect(classes(otpCellStyles({ state: "error" }))).toContain("border-alert");
   });
 });

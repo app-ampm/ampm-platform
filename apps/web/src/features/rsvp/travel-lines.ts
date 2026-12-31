@@ -54,7 +54,7 @@ export function wayLines(
   ];
 }
 
-/** "The Lake Pavilion, 12–15 Feb", with who is in it. */
+/** "The Lake Pavilion, 12 to 15 Feb", with who is in it. */
 export const roomLine = (
   { hotel, checkIn, checkOut, people }: RsvpKeptRoom,
   { locale }: RsvpCopy,

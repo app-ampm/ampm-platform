@@ -149,7 +149,7 @@ describe("CompareScreen's title and arrangement", () => {
     };
     await show(IDS, compareApi([LAKE, AMBER], answers).fetch);
     expect(screen.getByRole("header", { name: "Side by side" })).toBeOnTheScreen();
-    expect(await screen.findByText("For 300 guests, 12–14 Feb")).toBeOnTheScreen();
+    expect(await screen.findByText("For 300 guests, 12 to 14 February")).toBeOnTheScreen();
   });
 
   it("heads each column with the hotel's name at a desk, so a screen reader can jump to it", async () => {

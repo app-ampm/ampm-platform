@@ -60,7 +60,7 @@ describe("the typefaces of the web export", () => {
 
   it("fetch a file for everyday words, one more for a price, and Hindi only for Hindi", () => {
     const { display } = fontFaces;
-    const everyday = filesFor(display, "Ananya & Kabir’s day: 14–16 Feb… “é” · 6 × 4");
+    const everyday = filesFor(display, "Ananya & Kabir’s day: 14 to 16 Feb… “é” · 6 × 4");
     assert.deepEqual(everyday, ["/fonts/cormorant-garamond-latin.woff2"]);
     assert.deepEqual(filesFor(display, "₹"), ["/fonts/cormorant-garamond-latin-ext.woff2"]);
     assert.deepEqual(filesFor(display, "शुभ विवाह".replace(" ", "")), [

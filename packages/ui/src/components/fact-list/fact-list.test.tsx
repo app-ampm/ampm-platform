@@ -15,7 +15,7 @@ describe("FactList", () => {
     expect(screen.getByLabelText("Then, We start planning")).toBeOnTheScreen();
   });
 
-  it("draws a rule between the facts, not over the first", async () => {
+  it("rules every fact off from the one before it, the first too", async () => {
     await renderWithProviders(
       <FactList
         items={[
@@ -24,7 +24,7 @@ describe("FactList", () => {
         ]}
       />,
     );
-    expect(classes(screen.getByLabelText("A, One").props.className)).not.toContain("border-t");
+    expect(classes(screen.getByLabelText("A, One").props.className)).toContain("border-t");
     expect(classes(screen.getByLabelText("B, Two").props.className)).toContain("border-t");
   });
 });
