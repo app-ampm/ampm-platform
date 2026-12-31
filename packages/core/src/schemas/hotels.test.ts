@@ -109,9 +109,9 @@ describe("hotelCardSummary (B11 — derived card figures, never internal data)",
 });
 
 describe("hotelListQuery", () => {
-  it("validates the cursor as a UUID, so a malformed cursor is a 400 at the edge, not a 500", () => {
-    expect(hotelListQuery.safeParse({ cursor: "not-a-uuid" }).success).toBe(false);
-    expect(hotelListQuery.safeParse({ cursor: ID }).success).toBe(true);
+  it("takes the cursor of the page before as it came: what it holds is the server's to read", () => {
+    expect(hotelListQuery.safeParse({ cursor: "" }).success).toBe(false);
+    expect(hotelListQuery.safeParse({ cursor: "WyJMYWtlIl0" }).success).toBe(true);
     expect(hotelListQuery.safeParse({}).success).toBe(true);
   });
 

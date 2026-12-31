@@ -93,7 +93,6 @@ export type StaffClientRequestList = z.infer<typeof staffClientRequestList>;
 
 export const staffClientRequestListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
     view: staffRequestView.default("to_answer"),
     projectId: uuid.optional(),
     /** Part of what it is called or says, or of the wedding's name. */

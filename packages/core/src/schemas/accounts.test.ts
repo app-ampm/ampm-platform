@@ -83,9 +83,9 @@ describe("accountClientView (AC-12.3)", () => {
 });
 
 describe("accountListQuery", () => {
-  it("validates the cursor as a UUID, so a malformed cursor is a 400 at the edge, not a 500", () => {
-    expect(accountListQuery.safeParse({ cursor: "not-a-uuid" }).success).toBe(false);
-    expect(accountListQuery.safeParse({ cursor: ID }).success).toBe(true);
+  it("takes the cursor of the page before as it came: what it holds is the server's to read", () => {
+    expect(accountListQuery.safeParse({ cursor: "" }).success).toBe(false);
+    expect(accountListQuery.safeParse({ cursor: "WyJMYWtlIl0" }).success).toBe(true);
     expect(accountListQuery.safeParse({}).success).toBe(true);
   });
 });

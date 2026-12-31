@@ -305,13 +305,11 @@ export const leadView = z.object({
 });
 export type LeadView = z.infer<typeof leadView>;
 
-/** List/filter the pipeline (TW-10). Cursor-paginated by lead id; `source` filters by source key, `q`
- *  searches. The cursor is a UUID, validated at the edge so a malformed cursor is a 400, not a 500.
+/** List/filter the pipeline (TW-10). Page by page; `source` filters by source key, `q` searches.
  *  `unassigned` keeps the leads nobody owns; `weddingFrom`/`weddingTo` keep the leads whose tentative
  *  wedding dates overlap the range (a lead without dates is left out while either is set, D-234). */
 export const leadListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
     status: leadStatus.optional(),
     ownerUserId: uuid.optional(),
     unassigned: z.literal("true").optional(),

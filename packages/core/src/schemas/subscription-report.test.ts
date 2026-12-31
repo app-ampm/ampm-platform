@@ -51,9 +51,9 @@ describe("subscriptionReportQuery", () => {
     expect(parsed).toEqual({ status: "pending_payment", limit: 20 });
   });
 
-  it("rejects an unknown status and a cursor that is not a UUID", () => {
+  it("rejects an unknown status and an empty cursor", () => {
     expect(subscriptionReportQuery.safeParse({ status: "unpaid" }).success).toBe(false);
-    expect(subscriptionReportQuery.safeParse({ cursor: "abc" }).success).toBe(false);
+    expect(subscriptionReportQuery.safeParse({ cursor: "" }).success).toBe(false);
   });
 });
 

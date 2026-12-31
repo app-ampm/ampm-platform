@@ -307,7 +307,6 @@ export const HOTEL_INFO_REQUEST_EXPIRING_SOON_DAYS = 3;
  */
 export const hotelInfoRequestListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
     status: hotelInfoRequestStatus.optional(),
     kind: hotelInfoRequestKind.optional(),
     chase: hotelInfoRequestChase.optional(),
@@ -321,9 +320,7 @@ export type HotelInfoRequestListQuery = z.output<typeof hotelInfoRequestListQuer
 export type HotelInfoRequestListQueryInput = z.input<typeof hotelInfoRequestListQuery>;
 
 /** `GET /hotels-admin/hotels/:hotelId/info-requests`: one hotel's requests, newest first, tests included. */
-export const hotelInfoRequestHistoryQuery = cursorQuery
-  .extend({ cursor: uuid.optional() })
-  .strict();
+export const hotelInfoRequestHistoryQuery = cursorQuery.strict();
 export type HotelInfoRequestHistoryQuery = z.output<typeof hotelInfoRequestHistoryQuery>;
 
 /**

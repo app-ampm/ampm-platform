@@ -320,7 +320,7 @@ describe("the queries", () => {
 
   it("pages a hotel's history from a cursor", () => {
     expect(hotelInfoRequestHistoryQuery.parse({})).toEqual({ limit: 50 });
-    expect(hotelInfoRequestHistoryQuery.safeParse({ cursor: "not-a-uuid" }).success).toBe(false);
+    expect(hotelInfoRequestHistoryQuery.safeParse({ cursor: "" }).success).toBe(false);
   });
 
   it("takes a name, a web address and the destination chosen (D-192), all or none, for the hints", () => {

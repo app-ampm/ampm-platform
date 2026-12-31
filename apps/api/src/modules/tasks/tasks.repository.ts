@@ -2,12 +2,13 @@ import { Injectable } from "@nestjs/common";
 import { indiaDate, taskWeekEnds, type TaskListQuery, type TaskState } from "@ampm/core";
 
 import type { DaySpan } from "../../calendar/calendar-ask.js";
+import { readPage } from "../../db/list-page.js";
 import { OPEN_TASK } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
 import type { Prisma, TaskStatus } from "../../generated/prisma/client.js";
-import { readTaskPage, taskOrder } from "./task-pages.js";
+import { taskOrder } from "./task-pages.js";
 
 const PERSON = { select: { id: true, name: true } } as const;
 
@@ -151,7 +152,7 @@ export class TasksRepository {
       ownerId ? { ownerUserId: ownerId } : {},
       q ? named(q) : {},
     ];
-    return readTaskPage(query, ({ after, ...page }) =>
+    return readPage(taskOrder(query.state), query, ({ after, ...page }) =>
       this.prisma.task.findMany({
         where: { AND: [...asked, after] },
         ...page,
@@ -170,7 +171,7 @@ export class TasksRepository {
       where: {
         AND: [scope, inState("open"), dueWhen("late", now), { projectId: { in: [...projectIds] } }],
       },
-      orderBy: taskOrder("open"),
+      orderBy: [...taskOrder("open").orderBy],
       select: { id: true, title: true, dueDate: true, projectId: true },
     });
     return rows.flatMap(({ projectId, dueDate, ...task }) =>
@@ -193,7 +194,7 @@ export class TasksRepository {
           { OR: [{ projectId: null }, { projectId: { in: [...projectIds] } }] },
         ],
       },
-      orderBy: taskOrder("open"),
+      orderBy: [...taskOrder("open").orderBy],
       select: DAY_SELECT,
     });
     return rows.flatMap(({ dueDate, ...task }) => (dueDate === null ? [] : [{ ...task, dueDate }]));

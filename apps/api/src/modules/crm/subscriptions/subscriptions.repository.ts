@@ -5,6 +5,7 @@ import {
   findAccountClientUserIds,
   findAccountSalesUserIds,
 } from "../../../db/account-lookup.js";
+import { NEWEST_FIRST, readPage } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import {
   Prisma,
@@ -218,16 +219,17 @@ export class SubscriptionsRepository {
     const where: Prisma.SubscriptionWhereInput = { deletedAt: null };
     if (filters.accountId) where.accountId = filters.accountId;
     if (filters.status) where.status = filters.status;
-    const subs = await this.prisma.subscription.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: SUBSCRIPTION_FIELDS,
-    });
-    const hasMore = subs.length > limit;
-    const rows = (hasMore ? subs.slice(0, limit) : subs).map(toRow);
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    const { rows, nextCursor } = await readPage(
+      NEWEST_FIRST,
+      { limit, cursor },
+      ({ after, ...page }) =>
+        this.prisma.subscription.findMany({
+          where: { AND: [where, after] },
+          ...page,
+          select: SUBSCRIPTION_FIELDS,
+        }),
+    );
+    return { rows: rows.map(toRow), nextCursor };
   }
 
   /** The client user ids attached to an account, so the activation can invalidate their entitlements. */

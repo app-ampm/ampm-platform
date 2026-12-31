@@ -7,6 +7,7 @@ import {
   type LeadStatus,
 } from "@ampm/core";
 
+import { NEWEST_FIRST, readPage } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { leadListWhere, type LeadListFilters } from "./lead-list-filters.js";
@@ -138,16 +139,13 @@ export class LeadsRepository {
     cursor?: string,
   ): Promise<{ rows: LeadRow[]; nextCursor: string | null }> {
     const where = leadListWhere(filters);
-    const leads = await this.prisma.lead.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      ...LEAD_WITH_JOINS,
-    });
-    const hasMore = leads.length > limit;
-    const rows = (hasMore ? leads.slice(0, limit) : leads).map(toLeadRow);
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    const { rows, nextCursor } = await readPage(
+      NEWEST_FIRST,
+      { limit, cursor },
+      ({ after, ...page }) =>
+        this.prisma.lead.findMany({ where: { AND: [where, after] }, ...page, ...LEAD_WITH_JOINS }),
+    );
+    return { rows: rows.map(toLeadRow), nextCursor };
   }
 
   /** The active lead sources, by name: the New lead form's and the filter's choices (D-234). */

@@ -72,9 +72,9 @@ describe("the client catalogue's WHERE and ORDER (W5 slice 5b)", () => {
   });
 
   it("orders never-verified hotels last, and every order ends on the id", () => {
-    expect(catalogueOrder("recently_verified")[0]).toEqual({
+    expect(catalogueOrder("recently_verified").orderBy[0]).toEqual({
       lastVerifiedAt: { sort: "desc", nulls: "last" },
     });
-    expect(catalogueOrder("name").at(-1)).toEqual({ id: "asc" });
+    expect(catalogueOrder("name").orderBy.at(-1)).toEqual({ id: "asc" });
   });
 });

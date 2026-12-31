@@ -95,12 +95,10 @@ export type ManualPaymentRequest = z.infer<typeof manualPaymentRequest>;
 
 /**
  * List the payment ledger (TW-14/finance, `crm.payments.read` — FA/SA only; every row is the
- * RESTRICTED-FINANCE view). Cursor-paginated by payment id (newest first); `accountId` narrows to one
- * client's payments and `direction` to inbound receipts or outbound settlements. The cursor is a UUID,
- * validated at the edge so a malformed cursor is a 400, not a Postgres uuid-cast 500.
+ * RESTRICTED-FINANCE view). Page by page, newest first; `accountId` narrows to one client's
+ * payments and `direction` to inbound receipts or outbound settlements.
  */
 export const paymentListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   accountId: uuid.optional(),
   /** One subscription's payments (TW-14, D-216). */
   subscriptionId: uuid.optional(),

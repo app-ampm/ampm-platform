@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { VENDOR_GOING_AHEAD, type VendorAssignmentStatus, type VendorDecision } from "@ampm/core";
 
 import type { RecordScope } from "../../../db/scoping.js";
+import { byDay, byId, readPage, thenBy, within } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 
@@ -52,6 +53,8 @@ const OPTION_SELECT = {
 } as const satisfies Prisma.VendorAssignmentSelect;
 
 export type VendorOptionRow = Prisma.VendorAssignmentGetPayload<{ select: typeof OPTION_SELECT }>;
+
+const LATEST_WEDDING = thenBy(within("project", byDay("dateFrom", "desc")), byId("desc"));
 
 const WEDDING_SELECT = {
   id: true,
@@ -303,23 +306,18 @@ export class VendorOptionsRepository {
   }
 
   /** The weddings a vendor was offered for, of those in reach, the latest first. */
-  async ofVendor(
+  ofVendor(
     vendorId: string,
     { where, isDemo }: RecordScope,
-    { limit, cursor }: { readonly limit: number; readonly cursor?: string | undefined },
+    query: { readonly limit: number; readonly cursor?: string | undefined },
   ): Promise<{ rows: VendorWeddingRow[]; nextCursor: string | null }> {
-    const found = await this.prisma.vendorAssignment.findMany({
-      where: {
-        ...where,
-        vendorId,
-        project: { deletedAt: null, ...(isDemo === undefined ? {} : { isDemo }) },
-      },
-      orderBy: [{ project: { dateFrom: "desc" } }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: WEDDING_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    const project = { deletedAt: null, ...(isDemo === undefined ? {} : { isDemo }) };
+    return readPage(LATEST_WEDDING, query, ({ after, ...page }) =>
+      this.prisma.vendorAssignment.findMany({
+        where: { AND: [{ ...where, vendorId, project }, after] },
+        ...page,
+        select: WEDDING_SELECT,
+      }),
+    );
   }
 }

@@ -69,6 +69,14 @@ export const phoneEngineSelectors = [
   },
 ];
 
+// Prisma's own way to go on with a list reads the last row of the page before again. Once that row has left the list or
+// moved in it, the next page passes over rows or shows none (D-474).
+export const listCursorSelector = {
+  selector: "Property[key.name='cursor'] > ObjectExpression.value",
+  message:
+    "A list goes on from its place, not from a row that may be gone: readPage (src/db/list-page.ts).",
+};
+
 const CODE = ["apps/**/*.{ts,tsx,js,mjs,cjs}", "packages/**/*.{ts,tsx,js,mjs,cjs}"];
 
 export const ampm = defineConfig([
@@ -188,6 +196,18 @@ export const ampm = defineConfig([
     // time, so an import that looks type-only to the linter is a value import. The fixer would break DI.
     files: ["apps/api/**/*.ts"],
     rules: { "@typescript-eslint/consistent-type-imports": "off" },
+  },
+  {
+    files: ["apps/api/src/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        hexColourSelector,
+        ...arbitraryValueSelectors,
+        ...answerLikeHintSelectors,
+        listCursorSelector,
+      ],
+    },
   },
   {
     files: ["**/*.{test,spec}.{ts,tsx}", "**/test/**/*.ts", "**/jest.setup.cjs"],

@@ -9,6 +9,7 @@ import type {
   MediaVisibility,
 } from "@ampm/core";
 
+import { byId, byNumber, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 
@@ -18,6 +19,9 @@ import { Prisma } from "../../generated/prisma/client.js";
  * audience, not a hide-flag). Media is polymorphic (owner_type + owner_id, no FK), so this repository
  * scopes by owner and never joins another module's tables (architecture §5, the C→N boundary).
  */
+/** As somebody arranged them; those with no place of their own after the rest. */
+const AS_ARRANGED = thenBy(byNumber("sortOrder"), byId("asc"));
+
 export const MEDIA_SELECT = {
   id: true,
   ownerType: true,
@@ -142,22 +146,18 @@ export class MediaRepository {
     });
   }
 
-  async listByOwner(
+  listByOwner(
     ownerType: MediaAssetRow["ownerType"],
     ownerId: string,
     query: MediaListQuery,
   ): Promise<{ rows: MediaAssetRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const rows = await this.prisma.mediaAsset.findMany({
-      where: { ownerType, ownerId, deletedAt: null },
-      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: MEDIA_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const items = hasMore ? rows.slice(0, limit) : rows;
-    return { rows: items, nextCursor: hasMore ? items[items.length - 1]!.id : null };
+    return readPage(AS_ARRANGED, query, ({ after, ...page }) =>
+      this.prisma.mediaAsset.findMany({
+        where: { AND: [{ ownerType, ownerId, deletedAt: null }, after] },
+        ...page,
+        select: MEDIA_SELECT,
+      }),
+    );
   }
 
   async update(

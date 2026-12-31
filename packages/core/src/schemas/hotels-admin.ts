@@ -312,7 +312,6 @@ export const hotelUpdateRequest = z
 export type HotelUpdateRequest = z.infer<typeof hotelUpdateRequest>;
 
 export const hotelStaffListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   destinationId: uuid.optional(),
   status: hotelStatus.optional(),
   q: z.string().trim().max(255).optional(),

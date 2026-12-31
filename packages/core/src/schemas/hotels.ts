@@ -220,10 +220,8 @@ export const hotelCompareResponse = z.object({ items: z.array(hotelCompareItem) 
 export type HotelCompareResponse = z.infer<typeof hotelCompareResponse>;
 
 /**
- * Search/browse hotels (CP discovery). Cursor-paginated by hotel id; `destinationId` filters to one
- * destination, `q` searches the hotel name. The cursor is a UUID, validated at the edge so a malformed
- * cursor is a 400, not a Postgres uuid-cast 500 (as subscriptionListQuery). Reach is applied in the
- * repository from the principal's entitlements — never a param a client sets.
+ * Search/browse hotels (CP discovery), page by page; `destinationId` filters to one destination, `q`
+ * searches the hotel name. Reach is applied in the repository from the principal's entitlements — never a param a client sets.
  */
 /**
  * The order of the client's results (CP-04, W5 slice 5b): `relevance` (a search's default; a browse has no
@@ -243,7 +241,6 @@ const queryFlag = z
   .optional();
 
 export const hotelListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   destinationId: uuid.optional(),
   q: z.string().trim().max(255).optional(),
   // Discovery filters (feature 9.4, AC-04.6). `star` keeps a rating however it is written; `minRooms` keeps
@@ -279,10 +276,8 @@ export const savedHotelView = z
   .strict();
 export type SavedHotelView = z.infer<typeof savedHotelView>;
 
-/** List the account's saved hotels (cursor-paginated by saved_hotels id). */
-export const savedHotelListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
-});
+/** List the account's saved hotels, page by page. */
+export const savedHotelListQuery = cursorQuery;
 export type SavedHotelListQuery = z.infer<typeof savedHotelListQuery>;
 
 export const savedHotelPage = page(savedHotelView);

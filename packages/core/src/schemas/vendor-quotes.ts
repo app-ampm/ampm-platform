@@ -109,5 +109,5 @@ export type VendorWeddingQuote = z.infer<typeof vendorWeddingQuote>;
 export const vendorWeddingQuotePage = page(vendorWeddingQuote);
 export type VendorWeddingQuotePage = z.infer<typeof vendorWeddingQuotePage>;
 
-export const vendorWeddingQuoteQuery = cursorQuery.extend({ cursor: uuid.optional() });
+export const vendorWeddingQuoteQuery = cursorQuery;
 export type VendorWeddingQuoteQuery = z.infer<typeof vendorWeddingQuoteQuery>;

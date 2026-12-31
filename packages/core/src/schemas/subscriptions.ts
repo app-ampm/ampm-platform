@@ -139,10 +139,8 @@ export const subscriptionClientView = z
   .strict();
 export type SubscriptionClientView = z.infer<typeof subscriptionClientView>;
 
-/** List/filter subscriptions (cursor-paginated by id); the cursor is a UUID, validated at the edge so a
- *  malformed cursor is a 400, not a Postgres uuid-cast 500. */
+/** List/filter subscriptions, page by page, newest first. */
 export const subscriptionListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   accountId: uuid.optional(),
   status: subscriptionStatus.optional(),
 });

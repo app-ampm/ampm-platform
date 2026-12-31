@@ -40,7 +40,7 @@ export type VendorMediaItem = z.infer<typeof vendorMediaItem>;
 export const vendorMediaPage = page(vendorMediaItem);
 export type VendorMediaPage = z.infer<typeof vendorMediaPage>;
 
-export const vendorMediaQuery = cursorQuery.extend({ cursor: uuid.optional() });
+export const vendorMediaQuery = cursorQuery;
 export type VendorMediaQuery = z.infer<typeof vendorMediaQuery>;
 
 /** Write down a picture or a video of their work; its bytes are sent after it. Whose it is comes from the address. */

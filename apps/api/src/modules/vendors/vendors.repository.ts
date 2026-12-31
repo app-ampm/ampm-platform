@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { VendorListQuery } from "@ampm/core";
 
+import { BY_NAME, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -91,21 +92,19 @@ function matching(filters: VendorFilters): Prisma.VendorWhereInput {
 export class VendorsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** By name; `nextCursor` is the last vendor of a page that has more after it. */
-  async list(
+  /** By name. */
+  list(
     filters: VendorFilters,
     limit: number,
     cursor: string | undefined,
   ): Promise<{ rows: VendorListRow[]; nextCursor: string | null }> {
-    const found = await this.prisma.vendor.findMany({
-      where: matching(filters),
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: LIST_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    return readPage(BY_NAME, { limit, cursor }, ({ after, ...page }) =>
+      this.prisma.vendor.findMany({
+        where: { AND: [matching(filters), after] },
+        ...page,
+        select: LIST_SELECT,
+      }),
+    );
   }
 
   /** How many vendors do each thing first, and how many do it as well. */

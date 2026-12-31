@@ -91,7 +91,6 @@ export type ClientRequestState = z.infer<typeof clientRequestState>;
 
 export const clientRequestListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
     state: clientRequestState.default("open"),
     projectId: uuid.optional(),
   })

@@ -7,6 +7,7 @@ import type {
   ApprovalStatus,
 } from "@ampm/core";
 
+import { byDay, byId, byMoment, readPage, thenBy, type Order } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -104,14 +105,15 @@ function filters({ state, projectId, recordType, recordId }: ApprovalListQuery) 
   return where;
 }
 
-/** The soonest day to answer first while they wait; the newest question first otherwise. */
-function order({
+/** While they wait, the soonest day to answer first. */
+const SOONEST_ANSWER = thenBy(byDay("answerBy", "asc"), byId("asc"));
+/** Otherwise the newest question first. */
+const NEWEST_QUESTION = thenBy(byMoment("requestedAt", "desc"), byId("desc"));
+
+const orderOf = ({
   state,
-}: ApprovalListQuery): Prisma.ApprovalFindManyArgs["orderBy"] & readonly unknown[] {
-  return state === "waiting"
-    ? [{ answerBy: "asc" }, { id: "asc" }]
-    : [{ requestedAt: "desc" }, { id: "desc" }];
-}
+}: ApprovalListQuery): Order<Pick<ApprovalRow, "answerBy" | "requestedAt" | "id">> =>
+  state === "waiting" ? SOONEST_ANSWER : NEWEST_QUESTION;
 
 /**
  * Queries on `approvals` and `approval_decisions` (data-model §11). Every read takes the scope its service
@@ -121,20 +123,17 @@ function order({
 export class ApprovalsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(
+  list(
     scope: Prisma.ApprovalWhereInput,
     query: ApprovalListQuery,
   ): Promise<{ rows: ApprovalRow[]; nextCursor: string | null }> {
-    const { cursor, limit } = query;
-    const rows = await this.prisma.approval.findMany({
-      where: { AND: [READABLE, scope, filters(query)] },
-      orderBy: order(query),
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: APPROVAL_SELECT,
-    });
-    const page = rows.slice(0, limit);
-    return { rows: page, nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null };
+    return readPage(orderOf(query), query, ({ after, ...page }) =>
+      this.prisma.approval.findMany({
+        where: { AND: [READABLE, scope, filters(query), after] },
+        ...page,
+        select: APPROVAL_SELECT,
+      }),
+    );
   }
 
   /** Those of these approvals the scope reaches, in the order they are named. */

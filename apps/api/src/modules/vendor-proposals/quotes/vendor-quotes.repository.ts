@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { byDay, byId, readPage, thenBy } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { RecordScope } from "../../../db/scoping.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -22,6 +23,8 @@ const QUOTE_SELECT = {
 } as const satisfies Prisma.VendorQuoteSelect;
 
 export type VendorQuoteRow = Prisma.VendorQuoteGetPayload<{ select: typeof QUOTE_SELECT }>;
+
+const LATEST_RECEIVED = thenBy(byDay("receivedOn", "desc"), byId("desc"));
 
 const ELSEWHERE_SELECT = {
   id: true,
@@ -123,20 +126,19 @@ export class VendorQuotesRepository {
   }
 
   /** What one vendor asked on the weddings in reach, the newest first. */
-  async ofVendor(
+  ofVendor(
     vendorId: string,
     { where, isDemo }: RecordScope,
-    { limit, cursor }: { readonly limit: number; readonly cursor?: string | undefined },
+    query: { readonly limit: number; readonly cursor?: string | undefined },
   ): Promise<{ rows: VendorWeddingQuoteRow[]; nextCursor: string | null }> {
     const project = { deletedAt: null, ...(isDemo === undefined ? {} : { isDemo }) };
-    const found = await this.prisma.vendorQuote.findMany({
-      where: { ...where, assignment: { vendorId, deletedAt: null, project } },
-      orderBy: [{ receivedOn: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: ELSEWHERE_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    const ofTheirs = { ...where, assignment: { vendorId, deletedAt: null, project } };
+    return readPage(LATEST_RECEIVED, query, ({ after, ...page }) =>
+      this.prisma.vendorQuote.findMany({
+        where: { AND: [ofTheirs, after] },
+        ...page,
+        select: ELSEWHERE_SELECT,
+      }),
+    );
   }
 }

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { HotelListQuery, SavedHotelListQuery } from "@ampm/core";
 
 import { findAccountIdForUser } from "../../db/account-lookup.js";
+import { NEWEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import {
   catalogueOrder,
@@ -45,7 +46,7 @@ export class HotelsRepository {
    * search's matches when the caller sorts them by something other than relevance; the search text is
    * then the ranking's, not a name filter. `savedAccountId` is read only with `savedOnly`.
    */
-  async list(
+  list(
     reach: ClientReach,
     query: HotelListQuery,
     options: CatalogueListOptions,
@@ -59,17 +60,13 @@ export class HotelsRepository {
           ],
         }
       : catalogueWhere(reach, query, options.savedAccountId);
-    const limit = query.limit;
-    const hotels = await this.prisma.hotel.findMany({
-      where,
-      orderBy: catalogueOrder(options.sort),
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: HOTEL_SELECT,
-    });
-    const hasMore = hotels.length > limit;
-    const rows = hasMore ? hotels.slice(0, limit) : hotels;
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    return readPage(catalogueOrder(options.sort), query, ({ after, ...page }) =>
+      this.prisma.hotel.findMany({
+        where: { AND: [where, after] },
+        ...page,
+        select: HOTEL_SELECT,
+      }),
+    );
   }
 
   /**
@@ -207,21 +204,17 @@ export class HotelsRepository {
     });
   }
 
-  async listSaved(
+  listSaved(
     accountId: string,
     query: SavedHotelListQuery,
   ): Promise<{ rows: SavedHotelRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const saved = await this.prisma.savedHotel.findMany({
-      where: { accountId, deletedAt: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: SAVED_SELECT,
-    });
-    const hasMore = saved.length > limit;
-    const rows = hasMore ? saved.slice(0, limit) : saved;
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    return readPage(NEWEST_FIRST, query, ({ after, ...page }) =>
+      this.prisma.savedHotel.findMany({
+        where: { AND: [{ accountId, deletedAt: null }, after] },
+        ...page,
+        select: SAVED_SELECT,
+      }),
+    );
   }
 
   /**

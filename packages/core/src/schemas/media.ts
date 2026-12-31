@@ -169,9 +169,8 @@ export const mediaAssetUpdateRequest = z
   .refine((v) => Object.keys(v).length > 0, "at least one field is required");
 export type MediaAssetUpdateRequest = z.infer<typeof mediaAssetUpdateRequest>;
 
-/** List one owner's media (staff), cursor-paginated by media id. Reach is the owner, not a param a client sets. */
+/** List one owner's media (staff), page by page. Reach is the owner, not a param a client sets. */
 export const mediaListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   ownerType: mediaOwnerType,
   ownerId: uuid,
 });

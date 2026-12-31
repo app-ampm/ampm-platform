@@ -8,6 +8,7 @@ import {
 import type { Scope } from "@ampm/policy";
 
 import { OPEN_CHANGE } from "../../db/open-changes.js";
+import { byDay, byId, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
@@ -146,28 +147,29 @@ function filters(query: WeddingProjectListQuery): Prisma.WeddingProjectWhereInpu
   ];
 }
 
+const SOONEST = thenBy(byDay("dateFrom", "asc"), byId("asc"));
+const LATEST = thenBy(byDay("dateFrom", "desc"), byId("desc"));
+
 /** Queries on `wedding_projects`; the service holds the rules. */
 @Injectable()
 export class WeddingProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** The weddings in reach, the soonest first; those that are over, the latest first. */
-  async list(
+  list(
     principal: Principal,
     scope: Scope,
     query: WeddingProjectListQuery,
   ): Promise<{ rows: WeddingSummaryRow[]; nextCursor: string | null }> {
-    const order = query.view === "finished" ? "desc" : "asc";
-    const found = await this.prisma.weddingProject.findMany({
-      where: { AND: [weddingsInScope(principal, scope), ...filters(query)] },
-      orderBy: [{ dateFrom: order }, { id: order }],
-      take: query.limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: WEDDING_SUMMARY_SELECT,
-    });
-    const hasMore = found.length > query.limit;
-    const rows = hasMore ? found.slice(0, query.limit) : found;
-    return { rows, nextCursor: hasMore ? (rows.at(-1)?.id ?? null) : null };
+    const order = query.view === "finished" ? LATEST : SOONEST;
+    const where = [weddingsInScope(principal, scope), ...filters(query)];
+    return readPage(order, query, ({ after, ...page }) =>
+      this.prisma.weddingProject.findMany({
+        where: { AND: [...where, after] },
+        ...page,
+        select: WEDDING_SUMMARY_SELECT,
+      }),
+    );
   }
 
   /** How many of the weddings in reach each view holds; `mine` are led by `leadUserId`. */
